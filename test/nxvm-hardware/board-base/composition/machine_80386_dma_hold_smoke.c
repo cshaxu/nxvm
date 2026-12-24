@@ -24,7 +24,7 @@ static void competition_trace(void *opaque,
     }
 }
 
-static void competition_dma_read(void *opaque, t_latch *latch)
+static void competition_dma_read(void *opaque, nxvm_hardware_board_base_latch *latch)
 {
     competition_dma_source *source = (competition_dma_source *)opaque;
 
@@ -83,13 +83,13 @@ static lib_i32 competition_find_transaction(const competition_probe *probe,
 
 lib_i32 main(void)
 {
-    static const nxvm_board_dma_channel_provider dma_provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider dma_provider = {
         competition_dma_read, LIB_NULL, LIB_NULL
     };
     const lib_u8 nop = 0x90u;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_dma_bus *dma = LIB_NULL;
-    nxvm_board_config config = {
+    nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
+    nxvm_hardware_board_base_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .l1_compatibility_policy = X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS
     };
@@ -97,7 +97,7 @@ lib_i32 main(void)
         0xfffffff0u, 0x000ffff0u, 16u
     };
     x86_core_machine_trace_provider trace;
-    nxvm_board_dma_request_binding binding = {0};
+    nxvm_hardware_board_base_dma_request_binding binding = {0};
     x86_core_machine_run_budget budget = {1u, 0u};
     x86_core_machine_run_result result;
     competition_probe probe = {{{0}}, 0u};
@@ -130,7 +130,7 @@ lib_i32 main(void)
     failed |= x86_core_machine_memory_write(machine, 0xfffffff0u, &nop, 1u) !=
         LIB_STATUS_OK;
     failed |= test_dma_competition_program_channel2(machine) != LIB_STATUS_OK;
-    nxvm_board_dma_request_assert(dma, &binding);
+    nxvm_hardware_board_base_dma_request_assert(dma, &binding);
     failed |= x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK;
     failed |= x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK;
     failed |= result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
@@ -161,13 +161,13 @@ lib_i32 main(void)
         X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &dma_commit);
     failed |= !competition_find_event_after(&probe, X86_CORE_MACHINE_TRACE_DMA_ADVANCE,
         dma_commit, &dma_advance);
-    failed |= !competition_find_event_after(&probe, NXVM_BOARD_TRACE_PIT_ADVANCE,
+    failed |= !competition_find_event_after(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE,
         dma_advance, &pit_advance);
-    failed |= !competition_find_event_after(&probe, NXVM_BOARD_TRACE_PIC_REFRESH,
+    failed |= !competition_find_event_after(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH,
         pit_advance, &pic_refresh);
-    failed |= competition_find_event(&probe, NXVM_BOARD_TRACE_FDC_ADVANCE,
+    failed |= competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_FDC_ADVANCE,
         &fdc_advance);
-    failed |= competition_find_event(&probe, NXVM_BOARD_TRACE_HDC_ADVANCE,
+    failed |= competition_find_event(&probe, NXVM_HARDWARE_BOARD_BASE_TRACE_HDC_ADVANCE,
         &hdc_advance);
     failed |= !competition_find_event(&probe,
         X86_CORE_MACHINE_TRACE_TRANSACTION_HOLD_REQUEST, &hold_request);
@@ -181,7 +181,7 @@ lib_i32 main(void)
         pit_advance >= pic_refresh || hold_request >= hold_acknowledge ||
         hold_acknowledge >= hold_release;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= nxvm_board_dma_has_pending_request(dma);
+    failed |= nxvm_hardware_board_base_dma_has_pending_request(dma);
 
     x86_core_machine_destroy(machine);
     if (failed) return 1;

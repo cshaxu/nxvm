@@ -12,7 +12,7 @@ typedef struct fpu_escape_machine {
 static lib_i32 prepare_machine(x86_fpu_profile fpu_profile,
     lib_u32 cr0, fpu_escape_machine *state)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = fpu_profile
@@ -28,7 +28,7 @@ static lib_i32 prepare_machine(x86_fpu_profile fpu_profile,
     };
     if (state == LIB_NULL) return 1;
     lib_memory_set(state, 0, sizeof(*state));
-    if (nxvm_board_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK) return 1;
     if (!test_nxvm_machine_fixture_bind_freeze_reset(state->machine,
             LIB_NULL, LIB_NULL) ||
         x86_core_machine_debug_patch_registers(state->machine, &entry) != LIB_STATUS_OK) {

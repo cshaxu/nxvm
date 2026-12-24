@@ -5,7 +5,7 @@
 
 lib_i32 main(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .ticks_per_instruction = 1u

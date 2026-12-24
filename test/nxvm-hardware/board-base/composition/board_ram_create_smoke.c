@@ -6,13 +6,13 @@
 
 static lib_i32 ram_create_success(lib_size memory_bytes)
 {
-    nxvm_board_config config = { .memory_bytes = memory_bytes };
+    nxvm_hardware_board_base_config config = { .memory_bytes = memory_bytes };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_size installed_bytes = 0u;
     lib_i32 failed = 0;
 
-    failed |= nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
     failed |= machine == LIB_NULL || board == LIB_NULL;
     failed |= !failed && x86_core_machine_get_memory_bytes(machine, &installed_bytes) !=
         LIB_STATUS_OK;
@@ -27,10 +27,10 @@ static lib_i32 ram_create_success(lib_size memory_bytes)
 
 static lib_i32 ram_create_failure(lib_size memory_bytes)
 {
-    nxvm_board_config config = { .memory_bytes = memory_bytes };
+    nxvm_hardware_board_base_config config = { .memory_bytes = memory_bytes };
     lib_size attempts = 0u;
     x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
-    nxvm_board_state *board = (nxvm_board_state *)(lib_uptr)1u;
+    nxvm_hardware_board_base_state *board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
     lib_status status = test_board_constructor_failure(
         &config, &machine, &board, &attempts);
 
@@ -40,19 +40,19 @@ static lib_i32 ram_create_failure(lib_size memory_bytes)
 
 static lib_i32 configuration_board_publication(void)
 {
-    const nxvm_board_config configurations[] = {
+    const nxvm_hardware_board_base_config configurations[] = {
         {0},
         {.auxiliary_pit_present = LIB_TRUE, .auxiliary_pit_base_port = 0x48u},
-        {.keyboard_topology = NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI,
-            .keyboard_binding = &nxvm_board_xt_binding,
-            .keyboard_settings = &(const nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0u, 0u},
-            .dma_controller_count = 1u, .pic_topology = NXVM_BOARD_PIC_TOPOLOGY_SINGLE}
+        {.keyboard_topology = NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI,
+            .keyboard_binding = &nxvm_hardware_board_base_xt_binding,
+            .keyboard_settings = &(const nxvm_hardware_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0u, 0u},
+            .dma_controller_count = 1u, .pic_topology = NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_SINGLE}
     };
     lib_i32 failed = 0;
 
     for (lib_size i = 0u; i < sizeof(configurations) / sizeof(configurations[0]); ++i) {
         x86_core_machine *machine = LIB_NULL;
-        nxvm_board_state *board = LIB_NULL;
+        nxvm_hardware_board_base_state *board = LIB_NULL;
         x86_core_machine_attachment expected;
         lib_status status = test_board_binding_create(&configurations[i], &machine, &expected);
         if (status == LIB_STATUS_OK) board = expected.context;
@@ -68,7 +68,7 @@ static lib_i32 configuration_board_publication(void)
 
 static lib_i32 ram_create_preflight(void)
 {
-    nxvm_board_config config = {0};
+    nxvm_hardware_board_base_config config = {0};
     x86_core_machine_clock_ratio *ratios[] = {
         &config.clock_plan.provider, &config.clock_plan.dma,
         &config.clock_plan.pit, &config.clock_plan.auxiliary_pit,
@@ -80,7 +80,7 @@ static lib_i32 ram_create_preflight(void)
     for (lib_size i = 0u; i < sizeof(ratios) / sizeof(ratios[0]); ++i) {
         lib_size attempts = 0u;
         x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
-        nxvm_board_state *board = (nxvm_board_state *)(lib_uptr)1u;
+        nxvm_hardware_board_base_state *board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
         ratios[i]->numerator = 1u;
         failed |= test_board_constructor_failure(&config,
             &machine, &board, &attempts) != LIB_STATUS_INVALID_ARGUMENT;
@@ -91,12 +91,12 @@ static lib_i32 ram_create_preflight(void)
     }
     {
         x86_core_machine *machine = (x86_core_machine *)(lib_uptr)1u;
-        nxvm_board_state *board = (nxvm_board_state *)(lib_uptr)1u;
-        failed |= nxvm_board_create(LIB_NULL, &machine, &board) !=
+        nxvm_hardware_board_base_state *board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
+        failed |= nxvm_hardware_board_base_create(LIB_NULL, &machine, &board) !=
             LIB_STATUS_INVALID_ARGUMENT;
         failed |= machine != LIB_NULL || board != LIB_NULL;
-        board = (nxvm_board_state *)(lib_uptr)1u;
-        failed |= nxvm_board_create(&config, LIB_NULL, &board) !=
+        board = (nxvm_hardware_board_base_state *)(lib_uptr)1u;
+        failed |= nxvm_hardware_board_base_create(&config, LIB_NULL, &board) !=
             LIB_STATUS_INVALID_ARGUMENT;
         failed |= board != LIB_NULL;
     }

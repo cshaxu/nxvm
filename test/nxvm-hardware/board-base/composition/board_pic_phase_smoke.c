@@ -10,8 +10,8 @@
 
 typedef struct pic_phase_state {
     x86_core_machine *machine;
-    nxvm_board_pic_bus *master;
-    nxvm_board_pic_bus *slave;
+    nxvm_hardware_board_base_pic_bus *master;
+    nxvm_hardware_board_base_pic_bus *slave;
     x86_core_machine_trace_event events[256u];
     lib_u32 count;
     lib_status reset_status;
@@ -21,26 +21,26 @@ typedef struct pic_phase_state {
 static lib_bool pic_phase_pending(void *opaque)
 {
     pic_phase_state *state = opaque;
-    return nxvm_board_pic_scan_interrupt(state->master, state->slave) ?
+    return nxvm_hardware_board_base_pic_scan_interrupt(state->master, state->slave) ?
         LIB_TRUE : LIB_FALSE;
 }
 
 static lib_u8 pic_phase_acknowledge(void *opaque)
 {
     pic_phase_state *state = opaque;
-    return nxvm_board_pic_get_interrupt(state->master, state->slave);
+    return nxvm_hardware_board_base_pic_get_interrupt(state->master, state->slave);
 }
 
 static void pic_phase_reset_pic(void *opaque)
 {
     pic_phase_state *state = opaque;
-    nxvm_board_pic_reset(state->master, state->slave);
+    nxvm_hardware_board_base_pic_reset(state->master, state->slave);
 }
 
 static void pic_phase_finalize(void *opaque)
 {
     pic_phase_state *state = opaque;
-    nxvm_board_pic_finalize(state->master, state->slave);
+    nxvm_hardware_board_base_pic_finalize(state->master, state->slave);
 }
 
 static lib_status pic_phase_create(const x86_core_machine_executor_config *config,
@@ -55,12 +55,12 @@ static lib_status pic_phase_create(const x86_core_machine_executor_config *confi
     };
     lib_status status = x86_core_machine_neutral_create(config, &state->machine);
     if (status == LIB_STATUS_OK)
-        status = nxvm_board_pic_initialize(&state->master, &state->slave,
-            state->machine, NXVM_BOARD_PIC_TOPOLOGY_CASCADED);
+        status = nxvm_hardware_board_base_pic_initialize(&state->master, &state->slave,
+            state->machine, NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED);
     if (status == LIB_STATUS_OK)
         status = x86_core_machine_bind_attachment(state->machine, &attachment);
     if (status != LIB_STATUS_OK) {
-        nxvm_board_pic_finalize(state->master, state->slave);
+        nxvm_hardware_board_base_pic_finalize(state->master, state->slave);
         x86_core_machine_destroy(state->machine);
         state->machine = LIB_NULL;
     }
@@ -132,7 +132,7 @@ static lib_i32 pic_phase_cascaded_bus(void)
     const x86_core_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_CPU_PROFILE_80386 };
     pic_phase_state state = {0};
     const x86_core_machine_trace_provider trace = { pic_phase_trace, &state };
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     const lib_u8 vector[] = {0x00u, 0x01u, 0x00u, 0x00u};
     const lib_u8 handler = 0xf4u;
     const x86_core_cpu_debug_register_patch entry = {
@@ -156,22 +156,22 @@ static lib_i32 pic_phase_cascaded_bus(void)
         x86_core_machine_memory_write(state.machine, 0x100u, &handler, 1u) != LIB_STATUS_OK ||
         x86_core_machine_set_trace_provider(state.machine, &trace) != LIB_STATUS_OK;
     if (!failed) {
-        nxvm_board_pic_bus *master = state.master;
-        nxvm_board_pic_bus *slave = state.slave;
-        nxvm_board_pic_write_register(master, 0u, 0x11u);
-        nxvm_board_pic_write_register(master, 1u, 0x20u);
-        nxvm_board_pic_write_register(master, 1u, 0x04u);
-        nxvm_board_pic_write_register(master, 1u, 0x01u);
-        nxvm_board_pic_write_register(slave, 0u, 0x11u);
-        nxvm_board_pic_write_register(slave, 1u, 0x28u);
-        nxvm_board_pic_write_register(slave, 1u, 0x02u);
-        nxvm_board_pic_write_register(slave, 1u, 0x01u);
+        nxvm_hardware_board_base_pic_bus *master = state.master;
+        nxvm_hardware_board_base_pic_bus *slave = state.slave;
+        nxvm_hardware_board_base_pic_write_register(master, 0u, 0x11u);
+        nxvm_hardware_board_base_pic_write_register(master, 1u, 0x20u);
+        nxvm_hardware_board_base_pic_write_register(master, 1u, 0x04u);
+        nxvm_hardware_board_base_pic_write_register(master, 1u, 0x01u);
+        nxvm_hardware_board_base_pic_write_register(slave, 0u, 0x11u);
+        nxvm_hardware_board_base_pic_write_register(slave, 1u, 0x28u);
+        nxvm_hardware_board_base_pic_write_register(slave, 1u, 0x02u);
+        nxvm_hardware_board_base_pic_write_register(slave, 1u, 0x01u);
         test_pic_bind_source(&irq, state.master,
             state.slave, 14u);
-        nxvm_board_pic_irq_source_assert(irq);
-        nxvm_board_pic_refresh(state.master,
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_refresh(state.master,
             state.slave);
-        failed |= !nxvm_board_pic_scan_interrupt(state.master, state.slave) ||
+        failed |= !nxvm_hardware_board_base_pic_scan_interrupt(state.master, state.slave) ||
             test_pic_read(state.master, 0x0bu) != 0u ||
             test_pic_read(state.slave, 0x0bu) != 0u;
         state.count = 0u;
@@ -183,7 +183,7 @@ static lib_i32 pic_phase_cascaded_bus(void)
             test_pic_read(state.master, 0x0bu) != 0x04u ||
             test_pic_read(state.slave, 0x0bu) != 0x40u ||
             !pic_phase_has_acknowledgement_before_frame(&state);
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
     }
     x86_core_machine_destroy(state.machine);
     return failed;
@@ -200,7 +200,7 @@ lib_i32 main(void)
     static const lib_u8 handler[] = { 0xf4u };
     static const lib_u8 vector[] = { 0x00u, 0x01u, 0x00u, 0x00u };
     pic_phase_state state;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_state cpu;
     const x86_core_cpu_debug_register_patch interrupt_entry = {
@@ -237,8 +237,8 @@ lib_i32 main(void)
         test_pic_program_vector(state.master, 0x20u);
         test_pic_bind_source(&irq, state.master,
             state.slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
-        failed |= !nxvm_board_pic_scan_interrupt(
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
+        failed |= !nxvm_hardware_board_base_pic_scan_interrupt(
             state.master, state.slave) ||
             x86_core_machine_run(state.machine, (x86_core_machine_run_budget){ 8u, 0u },
                 &result) != LIB_STATUS_OK || result.reason !=
@@ -247,7 +247,7 @@ lib_i32 main(void)
             cpu.eip != 0x0101u ||
             (((test_pic_read(state.master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u) || !(((test_pic_read(state.master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
             !pic_phase_has_acknowledgement_before_frame(&state);
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
         failed |= x86_core_machine_reset(state.machine) != LIB_STATUS_OK;
         if (!failed) {
             pic_phase_reset(&state);

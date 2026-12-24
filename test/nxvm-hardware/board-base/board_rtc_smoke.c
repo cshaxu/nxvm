@@ -19,19 +19,19 @@ static lib_bool initialize_pic(x86_core_machine *port)
 
 static void rtc_output(void *context, lib_bool asserted)
 {
-    nxvm_board_pic_irq_source *source = context;
-    if (asserted) nxvm_board_pic_irq_source_assert(source);
-    else nxvm_board_pic_irq_source_deassert(source);
+    nxvm_hardware_board_base_pic_irq_source *source = context;
+    if (asserted) nxvm_hardware_board_base_pic_irq_source_assert(source);
+    else nxvm_hardware_board_base_pic_irq_source_deassert(source);
 }
 
 lib_i32 main(void)
 {
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine *port;
-    nxvm_board_pic_bus *master = LIB_NULL;
-    nxvm_board_pic_bus *slave = LIB_NULL;
+    nxvm_hardware_board_base_pic_bus *master = LIB_NULL;
+    nxvm_hardware_board_base_pic_bus *slave = LIB_NULL;
     x86_rtc *rtc = LIB_NULL;
-    nxvm_board_pic_irq_source *irq_source = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq_source = LIB_NULL;
     x86_rtc_config config = {50000u, 0u, 0u, LIB_FALSE};
     lib_i32 failed = 0;
 
@@ -42,28 +42,28 @@ lib_i32 main(void)
     if (x86_core_machine_neutral_create(&executor_config, &machine) != LIB_STATUS_OK)
         return 1;
     port = machine;
-    if (nxvm_board_pic_initialize(&master, &slave, machine,
-            NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
+            NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) {
-        nxvm_board_pic_finalize(master, slave);
+        nxvm_hardware_board_base_pic_finalize(master, slave);
         x86_core_machine_destroy(machine);
         return 1;
     }
     if (!initialize_pic(port) ||
-        nxvm_board_pic_irq_source_bind(&irq_source, master, slave, 8u) !=
+        nxvm_hardware_board_base_pic_irq_source_bind(&irq_source, master, slave, 8u) !=
             LIB_STATUS_OK ||
         x86_rtc_create(&config, rtc_output, irq_source, &rtc) != LIB_STATUS_OK) {
-        nxvm_board_pic_finalize(master, slave);
+        nxvm_hardware_board_base_pic_finalize(master, slave);
         x86_core_machine_destroy(machine);
         return 1;
     }
     x86_rtc_write_register(rtc, X86_RTC_REG_B,
         X86_RTC_REG_B_24H | X86_RTC_REG_B_UIE);
     x86_rtc_advance(rtc, 50000u);
-    nxvm_board_pic_refresh(master, slave);
-    if (!nxvm_board_pic_scan_interrupt(master, slave) ||
-        nxvm_board_pic_get_interrupt(master, slave) != 0x70u) {
+    nxvm_hardware_board_base_pic_refresh(master, slave);
+    if (!nxvm_hardware_board_base_pic_scan_interrupt(master, slave) ||
+        nxvm_hardware_board_base_pic_get_interrupt(master, slave) != 0x70u) {
         failed = 1;
     }
     if ((x86_rtc_read_register(rtc, X86_RTC_REG_C) &
@@ -71,13 +71,13 @@ lib_i32 main(void)
         (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_UF)) {
         failed = 1;
     }
-    nxvm_board_pic_refresh(master, slave);
-    if (nxvm_board_pic_scan_interrupt(master, slave)) failed = 1;
-    x86_rtc_write_register(rtc, NXVM_BOARD_RTC_EQUIPMENT, 0x5au);
+    nxvm_hardware_board_base_pic_refresh(master, slave);
+    if (nxvm_hardware_board_base_pic_scan_interrupt(master, slave)) failed = 1;
+    x86_rtc_write_register(rtc, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT, 0x5au);
     x86_rtc_reset(rtc);
-    if (x86_rtc_read_register(rtc, NXVM_BOARD_RTC_EQUIPMENT) != 0x5au) failed = 1;
+    if (x86_rtc_read_register(rtc, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) != 0x5au) failed = 1;
     x86_rtc_destroy(rtc);
-    nxvm_board_pic_finalize(master, slave);
+    nxvm_hardware_board_base_pic_finalize(master, slave);
     x86_core_machine_destroy(machine);
     if (failed) return 1;
     lib_c_printf("%s\n", "CORE-RTC:OK");

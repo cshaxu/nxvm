@@ -33,7 +33,7 @@ static lib_i32 real_final_prepare(real_final_machine *state,
 {
     static const lib_u8 program[] = { 0xa1u, 0xffu, 0xffu };
     static const lib_u8 handler[] = { 0xf4u };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE

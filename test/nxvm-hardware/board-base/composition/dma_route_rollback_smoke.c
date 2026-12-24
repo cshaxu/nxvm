@@ -36,16 +36,16 @@ lib_i32 main(void)
     };
     const x86_core_machine_port_provider provider = {LIB_NULL, conflicting_write};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_dma_bus *bus = LIB_NULL;
+    nxvm_hardware_board_base_dma_bus *bus = LIB_NULL;
     lib_u8 marker = 0u;
     lib_bool failed = LIB_FALSE;
 
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
     failed |= x86_core_machine_install_port_provider(machine, 0xd4u, 0xd4u,
         &provider, &marker) != LIB_STATUS_OK;
-    failed |= nxvm_board_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_INVALID_STATE;
+    failed |= nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_INVALID_STATE;
     failed |= bus != LIB_NULL ||
-        nxvm_board_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_INVALID_STATE ||
+        nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_INVALID_STATE ||
         bus != LIB_NULL ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
@@ -58,15 +58,15 @@ lib_i32 main(void)
 
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
     reject_routes = LIB_TRUE;
-    failed |= nxvm_board_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_NO_MEMORY;
+    failed |= nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_NO_MEMORY;
     failed |= bus != LIB_NULL;
     reject_routes = LIB_FALSE;
-    failed |= nxvm_board_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_OK;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_bus_read(machine, 0u, &(lib_u32){0u}) != LIB_STATUS_OK ||
         x86_core_machine_bus_write(machine, 0x81u, 0u) != LIB_STATUS_OK;
     x86_core_machine_destroy(machine);
-    nxvm_board_dma_finalize(bus);
+    nxvm_hardware_board_base_dma_finalize(bus);
     return failed ? 1 : 0;
 }

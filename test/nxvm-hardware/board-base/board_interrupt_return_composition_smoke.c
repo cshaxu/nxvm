@@ -51,7 +51,7 @@ static lib_i32 interrupt_return_composition_real_irq_after_iret(void)
     static const lib_u8 iret[] = { 0xcfu };
     static const lib_u8 hlt[] = { 0xf4u };
     cli_sti_machine state;
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_diagnostic diagnostic;
     x86_core_cpu_debug_cpu_snapshot after;
@@ -81,12 +81,12 @@ static lib_i32 interrupt_return_composition_real_irq_after_iret(void)
         test_pic_program_vector(state.board->shared_pic_master, 0x20u);
         test_pic_bind_source(&irq, state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed |= x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){ 8u, 0u }, &result) != LIB_STATUS_OK ||
             x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK;
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
         after = test_board_capture_cpu(state.machine);
         if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             diagnostic.first_fault.valid || after.eip != irq_offset + 1u ||

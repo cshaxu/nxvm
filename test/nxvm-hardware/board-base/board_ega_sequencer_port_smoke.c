@@ -21,14 +21,14 @@ static lib_i32 nxvm_test_ega_read(x86_core_machine *machine, lib_u32 physical,
 
 lib_i32 main(void)
 {
-    const nxvm_board_display_config config = {
+    const nxvm_hardware_board_base_display_config config = {
         .text_timing = {48u, 8u, 8u},
         /* Owned CGA backing makes the public frame generation observable;
          * A0000 remains ordinary RAM with the EGA write observer. */
         .cga_memory = &x86_video_cga_aperture,
         .ega_present = LIB_TRUE,
         .ega_sequencer = {
-            NXVM_BOARD_VADP_EGA_APERTURE_BASE, NXVM_BOARD_VADP_EGA_APERTURE_BYTES,
+            NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
             0x03u, 0x00u, 0x0fu, 0x02u, LIB_FALSE
         },
         /* Whole-board configuration includes the controller; select the same
@@ -36,13 +36,13 @@ lib_i32 main(void)
         .ega_controllers = { .graphics = { [6] = 0x05u } }
     };
     x86_core_machine *machine;
-    t_vadp vadp;
+    nxvm_hardware_board_base_vadp vadp;
     lib_u8 value = 0u;
     lib_u64 dirty_generation;
     x86_video_snapshot_observation observation;
     lib_i32 failed = 0;
     machine = test_video_create(&vadp);
-    failed |= nxvm_board_vadp_configure(&vadp, &config) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_vadp_configure(&vadp, &config) != LIB_STATUS_OK;
     failed |= test_nxvm_machine_fixture_register_reset_mapping(machine,
         0xfffffff0u, 0x000ffff0u, 16u) != LIB_STATUS_OK;
     {
@@ -85,24 +85,24 @@ lib_i32 main(void)
 
     x86_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
     dirty_generation = observation.generation;
-    failed |= !nxvm_test_ega_write(machine, NXVM_BOARD_VADP_EGA_APERTURE_BASE,
+    failed |= !nxvm_test_ega_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE,
         0x5au);
-    failed |= !nxvm_test_ega_read(machine, NXVM_BOARD_VADP_EGA_APERTURE_BASE,
+    failed |= !nxvm_test_ega_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE,
         &value) || value != 0x5au;
     x86_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
     failed |= observation.generation != dirty_generation + 1u;
     failed |= !x86_video_ega_aperture_contains(vadp.chip,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE, 1u);
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, 1u);
     failed |= x86_video_ega_aperture_contains(vadp.chip,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE + NXVM_BOARD_VADP_EGA_APERTURE_BYTES,
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE + NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
         1u);
     dirty_generation = observation.generation;
     failed |= !nxvm_test_ega_write(machine,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE + NXVM_BOARD_VADP_EGA_APERTURE_BYTES,
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE + NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
         0xa5u);
     x86_video_observe_snapshot(vadp.chip, LIB_FALSE, 0u, &observation);
     failed |= observation.generation != dirty_generation;
-    failed |= !nxvm_test_ega_read(machine, NXVM_BOARD_VADP_VIDEO_BASE, &value) ||
+    failed |= !nxvm_test_ega_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_VIDEO_BASE, &value) ||
         value != 0u;
 
     {
@@ -141,7 +141,7 @@ lib_i32 main(void)
             result.executed != 4u || result.reason == X86_CORE_MACHINE_STOP_FAULT ||
             x86_core_machine_memory_read(machine, 0x0500u, &value, 1u) != LIB_STATUS_OK || value != 0x77u;
     }
-    nxvm_board_vadp_finalize(&vadp);
+    nxvm_hardware_board_base_vadp_finalize(&vadp);
     x86_core_machine_destroy(machine);
     if (failed) return 1;
     lib_c_printf("EGA-SEQUENCER:PORT:OK\n");

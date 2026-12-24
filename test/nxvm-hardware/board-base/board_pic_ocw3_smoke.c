@@ -7,8 +7,8 @@
 #include "x86-core-base/machine/machine_interface.h"
 
 typedef struct pic_ocw3_fixture {
-    nxvm_board_pic_bus *master;
-    nxvm_board_pic_bus *slave;
+    nxvm_hardware_board_base_pic_bus *master;
+    nxvm_hardware_board_base_pic_bus *slave;
     x86_core_machine *machine;
 } pic_ocw3_fixture;
 
@@ -21,15 +21,15 @@ static void pic_ocw3_initialize(pic_ocw3_fixture *fixture,
     };
     *fixture = (pic_ocw3_fixture){0};
     if (x86_core_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
-        nxvm_board_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
-            NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
+            NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(fixture->machine) != LIB_STATUS_OK) {
-        nxvm_board_pic_finalize(fixture->master, fixture->slave);
+        nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
         x86_core_machine_destroy(fixture->machine);
         lib_test_assert(LIB_FALSE);
     }
-    nxvm_board_pic_reset(fixture->master, fixture->slave);
+    nxvm_hardware_board_base_pic_reset(fixture->master, fixture->slave);
     test_pic_port_write(fixture->machine, 0x0020u, 0x11u);
     test_pic_port_write(fixture->machine, 0x0021u, 0x08u);
     test_pic_port_write(fixture->machine, 0x0021u, 0x04u);
@@ -42,27 +42,27 @@ static void pic_ocw3_initialize(pic_ocw3_fixture *fixture,
 
 static void pic_ocw3_finalize(pic_ocw3_fixture *fixture)
 {
-    nxvm_board_pic_finalize(fixture->master, fixture->slave);
+    nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
     x86_core_machine_destroy(fixture->machine);
 }
 
 static void pic_ocw3_raise(pic_ocw3_fixture *fixture,
-    nxvm_board_pic_irq_source **source, lib_u8 irq)
+    nxvm_hardware_board_base_pic_irq_source **source, lib_u8 irq)
 {
-    if (nxvm_board_pic_irq_source_bind(source, fixture->master, fixture->slave,
+    if (nxvm_hardware_board_base_pic_irq_source_bind(source, fixture->master, fixture->slave,
             irq) != LIB_STATUS_OK) {
         pic_ocw3_finalize(fixture);
         lib_test_assert(LIB_FALSE);
     }
-    nxvm_board_pic_irq_source_assert(*source);
+    nxvm_hardware_board_base_pic_irq_source_assert(*source);
 }
 
 static lib_i32 pic_ocw3_test_read_and_poll(void)
 {
     pic_ocw3_fixture fixture;
-    nxvm_board_pic_irq_source *irq4 = LIB_NULL;
-    nxvm_board_pic_irq_source *irq5 = LIB_NULL;
-    nxvm_board_pic_irq_source *irq14 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq4 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq5 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq14 = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_ocw3_initialize(&fixture, 0x01u);
@@ -92,7 +92,7 @@ static lib_i32 pic_ocw3_test_read_and_poll(void)
 
     pic_ocw3_initialize(&fixture, 0x01u);
     pic_ocw3_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
     test_pic_port_write(fixture.machine, 0x0020u, 0x0cu);
     failed |= test_pic_port_read(fixture.machine, 0x0020u) !=
         (VPIC_POLL_I | 2u) || test_pic_read(fixture.master, 0x0au) != 0u ||
@@ -109,20 +109,20 @@ static lib_i32 pic_ocw3_test_read_and_poll(void)
 static lib_i32 pic_ocw3_test_special_mask(void)
 {
     pic_ocw3_fixture fixture;
-    nxvm_board_pic_irq_source *irq1 = LIB_NULL;
-    nxvm_board_pic_irq_source *irq5 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq1 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq5 = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_ocw3_initialize(&fixture, 0x01u);
     pic_ocw3_raise(&fixture, &irq1, 1u);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x09u;
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x09u;
     pic_ocw3_raise(&fixture, &irq5, 5u);
-    failed |= nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     test_pic_port_write(fixture.machine, 0x0020u, 0x68u);
     test_pic_port_write(fixture.machine, 0x0021u, VPIC_OCW1_IMR(1u));
     failed |= test_pic_read(fixture.master, 0x0bu) != VPIC_ISR_IRQ(1u) ||
-        !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave) ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x0du;
+        !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave) ||
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x0du;
     test_pic_port_write(fixture.machine, 0x0020u, 0x20u);
     failed |= test_pic_read(fixture.master, 0x0bu) != VPIC_ISR_IRQ(1u);
     test_pic_port_write(fixture.machine, 0x0021u, 0u);
@@ -138,28 +138,28 @@ static lib_i32 pic_ocw3_test_special_mask(void)
 static lib_i32 pic_ocw3_test_sfnm(void)
 {
     pic_ocw3_fixture fixture;
-    nxvm_board_pic_irq_source *irq8 = LIB_NULL;
-    nxvm_board_pic_irq_source *irq14 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq8 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq14 = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_ocw3_initialize(&fixture, 0x01u);
     pic_ocw3_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u;
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u;
     pic_ocw3_raise(&fixture, &irq8, 8u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     pic_ocw3_finalize(&fixture);
     irq8 = irq14 = LIB_NULL;
 
     pic_ocw3_initialize(&fixture, 0x11u);
     pic_ocw3_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u;
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u;
     pic_ocw3_raise(&fixture, &irq8, 8u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave) ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x70u;
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave) ||
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x70u;
     pic_ocw3_finalize(&fixture);
     irq8 = irq14 = LIB_NULL;
     return failed;

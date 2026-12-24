@@ -120,7 +120,7 @@ static lib_i32 xchg_test_irq_no_shadow(void)
     static const lib_u8 code[] = { 0x87u, 0x06u, 0x00u, 0x10u, 0x90u };
     static const lib_u8 hlt = 0xf4u;
     test_board_instruction state;
-    nxvm_board_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after;
     lib_u16 offset = 0x0100u;
@@ -139,10 +139,10 @@ static lib_i32 xchg_test_irq_no_shadow(void)
         lib_memory_set(&source,0,sizeof(source));
         test_pic_program_vector(state.board->shared_pic_master, 0x20u);
         test_pic_bind_source(&source,state.board->shared_pic_master,state.board->shared_pic_slave,0u);
-        nxvm_board_pic_irq_source_assert(source);
+        nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed |= x86_core_machine_run(state.machine,(x86_core_machine_run_budget){2u,0u},&result)!=LIB_STATUS_OK ||
             result.reason!=X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        nxvm_board_pic_irq_source_deassert(source);
+        nxvm_hardware_board_base_pic_irq_source_deassert(source);
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
         if (!failed) failed |= x86_core_machine_memory_inspect(state.machine, after.ss.base + (lib_u16)after.esp, &frame, 2u)!=LIB_STATUS_OK || after.eip!=0x101u || frame!=4u ||
@@ -157,7 +157,7 @@ static lib_i32 xchg_test_accumulator_irq(void)
     static const lib_u8 code[] = { 0x91u, 0x90u };
     static const lib_u8 hlt = 0xf4u;
     test_board_instruction state;
-    nxvm_board_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after;
     lib_u16 offset = 0x0100u;
@@ -186,11 +186,11 @@ static lib_i32 xchg_test_accumulator_irq(void)
         test_pic_bind_source(&source,
             state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(source);
+        nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed |= x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-        nxvm_board_pic_irq_source_deassert(source);
+        nxvm_hardware_board_base_pic_irq_source_deassert(source);
         failed |= x86_core_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK;
         if (!failed) failed |= x86_core_machine_memory_inspect(state.machine, after.ss.base + (lib_u16)after.esp, &frame, 2u) != LIB_STATUS_OK ||

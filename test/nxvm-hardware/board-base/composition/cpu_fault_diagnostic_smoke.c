@@ -6,7 +6,7 @@
 
 static lib_bool diagnostic_run_case(lib_bool shutdown)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (16u * 1024u * 1024u)
     };
     lib_u8 program[X86_CORE_CPU_DIAGNOSTIC_WINDOW_CAPACITY + 2u];
@@ -32,7 +32,7 @@ static lib_bool diagnostic_run_case(lib_bool shutdown)
     };
     lib_size index;
 
-    if (nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) goto fail;
     /* REAL_UD_TERMINAL_GUEST_LIDT: compare a real UD handler with

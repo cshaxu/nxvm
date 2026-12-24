@@ -21,7 +21,7 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
         }
     };
     test_board_instruction state;
-    nxvm_board_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     x86_core_machine_run_result result;
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_u16 vector_offset = 0x0100u;
@@ -50,7 +50,7 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
         test_pic_bind_source(&source,
             state.board->shared_pic_master,
             state.board->shared_pic_slave, 0u);
-        nxvm_board_pic_irq_source_assert(source);
+        nxvm_hardware_board_base_pic_irq_source_assert(source);
         failed |= x86_core_machine_run(state.machine,
             (x86_core_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -63,7 +63,7 @@ static lib_i32 prefix_attributes_test_irq_no_shadow(void)
             (after.eax & 0xffu) != image ||
             !(((test_pic_read(state.board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
             (((test_pic_read(state.board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
-        nxvm_board_pic_irq_source_deassert(source);
+        nxvm_hardware_board_base_pic_irq_source_deassert(source);
     }
     x86_core_machine_destroy(state.machine);
     return !failed;

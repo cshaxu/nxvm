@@ -46,11 +46,11 @@ static const x86_core_machine_execution_provider arithmetic_data_timing_timing_p
 static lib_i32 arithmetic_data_timing_prepare(x86_core_cpu_profile profile,
     x86_core_machine **out_machine, arithmetic_data_timing_timing_state *state)
 {
-    const nxvm_board_config config = { .cpu_profile = profile };
+    const nxvm_hardware_board_base_config config = { .cpu_profile = profile };
     x86_core_machine *machine = LIB_NULL;
 
     if (out_machine == LIB_NULL || state == LIB_NULL ||
-        nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
         test_nxvm_machine_fixture_register_reset_mapping(machine,
             ARITHMETIC_DATA_TIMING_RESET_LINEAR, ARITHMETIC_DATA_TIMING_RESET_PHYSICAL,

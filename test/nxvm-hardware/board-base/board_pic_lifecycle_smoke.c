@@ -21,8 +21,8 @@ static void *pic_lifecycle_allocate_zero(lib_size count, lib_size bytes)
 #undef lib_allocate_zero
 
 typedef struct pic_lifecycle_fixture {
-    nxvm_board_pic_bus *master;
-    nxvm_board_pic_bus *slave;
+    nxvm_hardware_board_base_pic_bus *master;
+    nxvm_hardware_board_base_pic_bus *slave;
     x86_core_machine *machine;
 } pic_lifecycle_fixture;
 
@@ -35,17 +35,17 @@ static void pic_lifecycle_initialize(pic_lifecycle_fixture *fixture,
     };
     *fixture = (pic_lifecycle_fixture){0};
     if (x86_core_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
-        nxvm_board_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
-            NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
-        (pit != LIB_NULL && nxvm_board_pit_install_ports(fixture->machine, pit,
+        nxvm_hardware_board_base_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
+            NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
+        (pit != LIB_NULL && nxvm_hardware_board_base_pit_install_ports(fixture->machine, pit,
             0x0040u) != LIB_STATUS_OK) ||
         x86_core_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(fixture->machine) != LIB_STATUS_OK) {
-        nxvm_board_pic_finalize(fixture->master, fixture->slave);
+        nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
         x86_core_machine_destroy(fixture->machine);
         lib_test_assert(LIB_FALSE);
     }
-    nxvm_board_pic_reset(fixture->master, fixture->slave);
+    nxvm_hardware_board_base_pic_reset(fixture->master, fixture->slave);
     test_pic_port_write(fixture->machine, 0x0020u, icw1);
     test_pic_port_write(fixture->machine, 0x0021u, 0x08u);
     test_pic_port_write(fixture->machine, 0x0021u, 0x04u);
@@ -58,7 +58,7 @@ static void pic_lifecycle_initialize(pic_lifecycle_fixture *fixture,
 
 static void pic_lifecycle_finalize(pic_lifecycle_fixture *fixture)
 {
-    nxvm_board_pic_finalize(fixture->master, fixture->slave);
+    nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
     x86_core_machine_destroy(fixture->machine);
 }
 
@@ -70,9 +70,9 @@ static void pic_lifecycle_eoi(pic_lifecycle_fixture *fixture,
 }
 
 static void pic_lifecycle_bind(pic_lifecycle_fixture *fixture,
-    nxvm_board_pic_irq_source **source, lib_u8 irq)
+    nxvm_hardware_board_base_pic_irq_source **source, lib_u8 irq)
 {
-    if (nxvm_board_pic_irq_source_bind(source, fixture->master, fixture->slave,
+    if (nxvm_hardware_board_base_pic_irq_source_bind(source, fixture->master, fixture->slave,
             irq) != LIB_STATUS_OK) {
         pic_lifecycle_finalize(fixture);
         lib_test_assert(LIB_FALSE);
@@ -82,29 +82,29 @@ static void pic_lifecycle_bind(pic_lifecycle_fixture *fixture,
 static lib_i32 pic_lifecycle_test_master_level(void)
 {
     pic_lifecycle_fixture fixture;
-    nxvm_board_pic_irq_source *first = LIB_NULL;
-    nxvm_board_pic_irq_source *second = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *first = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *second = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_lifecycle_initialize(&fixture, 0x19u, LIB_NULL);
     pic_lifecycle_bind(&fixture, &first, 5u);
     pic_lifecycle_bind(&fixture, &second, 5u);
-    nxvm_board_pic_irq_source_assert(first);
-    nxvm_board_pic_irq_source_assert(second);
+    nxvm_hardware_board_base_pic_irq_source_assert(first);
+    nxvm_hardware_board_base_pic_irq_source_assert(second);
     failed |= fixture.master->additional_sources[5u] != 1u ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x0du;
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x0du;
     pic_lifecycle_eoi(&fixture, LIB_FALSE);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
-    nxvm_board_pic_irq_source_deassert(first);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_irq_source_deassert(first);
     failed |= (fixture.master->levels & (1u << 5u)) == 0u;
-    (void)nxvm_board_pic_get_interrupt(fixture.master, fixture.slave);
+    (void)nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave);
     pic_lifecycle_eoi(&fixture, LIB_FALSE);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
-    nxvm_board_pic_irq_source_deassert(second);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_irq_source_deassert(second);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     pic_lifecycle_finalize(&fixture);
     return failed;
 }
@@ -112,30 +112,30 @@ static lib_i32 pic_lifecycle_test_master_level(void)
 static lib_i32 pic_lifecycle_test_slave_level(void)
 {
     pic_lifecycle_fixture fixture;
-    nxvm_board_pic_irq_source *first = LIB_NULL;
-    nxvm_board_pic_irq_source *second = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *first = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *second = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_lifecycle_initialize(&fixture, 0x19u, LIB_NULL);
     pic_lifecycle_bind(&fixture, &first, 14u);
     pic_lifecycle_bind(&fixture, &second, 14u);
-    nxvm_board_pic_irq_source_assert(first);
-    nxvm_board_pic_irq_source_assert(second);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_irq_source_assert(first);
+    nxvm_hardware_board_base_pic_irq_source_assert(second);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
     failed |= fixture.slave->additional_sources[6u] != 1u ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u;
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u;
     pic_lifecycle_eoi(&fixture, LIB_TRUE);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
-    nxvm_board_pic_irq_source_deassert(first);
-    (void)nxvm_board_pic_get_interrupt(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_irq_source_deassert(first);
+    (void)nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave);
     pic_lifecycle_eoi(&fixture, LIB_TRUE);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
     failed |= (fixture.slave->levels & (1u << 6u)) == 0u ||
-        !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
-    nxvm_board_pic_irq_source_deassert(second);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+        !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_irq_source_deassert(second);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     pic_lifecycle_finalize(&fixture);
     return failed;
 }
@@ -144,21 +144,21 @@ static lib_i32 pic_lifecycle_test_pit_reset(void)
 {
     pic_lifecycle_fixture fixture;
     x86_pit *pit = LIB_NULL;
-    nxvm_board_pic_irq_source *irq0 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq0 = LIB_NULL;
     lib_i32 failed = 0;
 
     if (x86_pit_create(X86_PIT_PERSONALITY_8254, &pit) != LIB_STATUS_OK) return 1;
     pic_lifecycle_initialize(&fixture, 0x11u, pit);
     pic_lifecycle_bind(&fixture, &irq0, 0u);
     x86_pit_reset(pit);
-    x86_pit_set_output(pit, 0u, nxvm_board_pic_timer_output, irq0);
+    x86_pit_set_output(pit, 0u, nxvm_hardware_board_base_pic_timer_output, irq0);
     test_pic_port_write(fixture.machine, 0x0043u, 0x34u);
     test_pic_port_write(fixture.machine, 0x0040u, 3u);
     test_pic_port_write(fixture.machine, 0x0040u, 0u);
     /* The first clock transfers CR to CE; the IRQ0 edge is the fifth clock. */
     x86_pit_advance(pit, 5u);
     failed |= !irq0->asserted || (fixture.master->levels & (1u << 0u)) == 0u;
-    nxvm_board_pic_reset(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_reset(fixture.master, fixture.slave);
     x86_pit_reset(pit);
     failed |= irq0->asserted || (fixture.master->levels & (1u << 0u)) != 0u;
     test_pic_port_write(fixture.machine, 0x0043u, 0x34u);
@@ -176,25 +176,25 @@ static lib_i32 pic_lifecycle_test_pit_reset(void)
 static lib_i32 pic_lifecycle_test_edge_empty_and_bind(void)
 {
     pic_lifecycle_fixture fixture;
-    nxvm_board_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_lifecycle_initialize(&fixture, 0x11u, LIB_NULL);
     lib_memory_set(&source, 0u, sizeof(source));
-    failed |= nxvm_board_pic_irq_source_bind(&source, fixture.master,
+    failed |= nxvm_hardware_board_base_pic_irq_source_bind(&source, fixture.master,
         fixture.slave, 2u) != LIB_STATUS_INVALID_ARGUMENT;
-    failed |= source != LIB_NULL || nxvm_board_pic_irq_source_is_asserted(source);
-    failed |= nxvm_board_pic_irq_source_bind(&source, fixture.master,
+    failed |= source != LIB_NULL || nxvm_hardware_board_base_pic_irq_source_is_asserted(source);
+    failed |= nxvm_hardware_board_base_pic_irq_source_bind(&source, fixture.master,
         fixture.slave, 16u) != LIB_STATUS_INVALID_ARGUMENT;
-    failed |= source != LIB_NULL || nxvm_board_pic_irq_source_is_asserted(source);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x0fu ||
+    failed |= source != LIB_NULL || nxvm_hardware_board_base_pic_irq_source_is_asserted(source);
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x0fu ||
         test_pic_read(fixture.master, 0x0bu) != 0u || test_pic_read(fixture.slave, 0x0bu) != 0u;
     pic_lifecycle_bind(&fixture, &source, 1u);
-    nxvm_board_pic_irq_source_assert(source);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x09u;
-    nxvm_board_pic_irq_source_deassert(source);
+    nxvm_hardware_board_base_pic_irq_source_assert(source);
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x09u;
+    nxvm_hardware_board_base_pic_irq_source_deassert(source);
     pic_lifecycle_eoi(&fixture, LIB_FALSE);
-    failed |= nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     pic_lifecycle_finalize(&fixture);
     return failed;
 }
@@ -206,38 +206,38 @@ static lib_i32 pic_lifecycle_test_allocation_rollback(void)
         .memory_bytes = (2u * 1024u * 1024u)
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_pic_bus *master = LIB_NULL;
-    nxvm_board_pic_bus *slave = LIB_NULL;
-    nxvm_board_pic_irq_source *source = LIB_NULL;
-    nxvm_board_pic_irq_source *original;
+    nxvm_hardware_board_base_pic_bus *master = LIB_NULL;
+    nxvm_hardware_board_base_pic_bus *slave = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *original;
     lib_i32 failed = 0;
 
     if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
     pic_lifecycle_fail_allocation = LIB_TRUE;
-    failed |= nxvm_board_pic_initialize(&master, &slave, machine,
-        NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_NO_MEMORY;
+    failed |= nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
+        NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_NO_MEMORY;
     failed |= master != LIB_NULL || slave != LIB_NULL;
     pic_lifecycle_fail_allocation = LIB_FALSE;
-    if (failed || nxvm_board_pic_initialize(&master, &slave, machine,
-        NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK) {
+    if (failed || nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
+        NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK) {
         x86_core_machine_destroy(machine);
         return 1;
     }
     pic_lifecycle_fail_allocation = LIB_TRUE;
-    failed |= nxvm_board_pic_irq_source_bind(&source, master, slave, 1u) !=
+    failed |= nxvm_hardware_board_base_pic_irq_source_bind(&source, master, slave, 1u) !=
         LIB_STATUS_NO_MEMORY;
     failed |= source != LIB_NULL || master->sources != LIB_NULL;
     pic_lifecycle_fail_allocation = LIB_FALSE;
-    failed |= nxvm_board_pic_irq_source_bind(&source, master, slave, 1u) !=
+    failed |= nxvm_hardware_board_base_pic_irq_source_bind(&source, master, slave, 1u) !=
         LIB_STATUS_OK;
     original = source;
     pic_lifecycle_fail_allocation = LIB_TRUE;
-    failed |= nxvm_board_pic_irq_source_bind(&source, master, slave, 1u) !=
+    failed |= nxvm_hardware_board_base_pic_irq_source_bind(&source, master, slave, 1u) !=
         LIB_STATUS_OK || source != original;
     pic_lifecycle_fail_allocation = LIB_FALSE;
-    failed |= nxvm_board_pic_irq_source_bind(&source, master, slave, 2u) !=
+    failed |= nxvm_hardware_board_base_pic_irq_source_bind(&source, master, slave, 2u) !=
         LIB_STATUS_INVALID_ARGUMENT || source != original;
-    nxvm_board_pic_finalize(master, slave);
+    nxvm_hardware_board_base_pic_finalize(master, slave);
     x86_core_machine_destroy(machine);
     return failed;
 }
@@ -257,17 +257,17 @@ static lib_i32 pic_lifecycle_test_route_rollback(void)
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .memory_bytes = (2u * 1024u * 1024u)
     };
-    const nxvm_board_pic_topology topologies[] = {
-        NXVM_BOARD_PIC_TOPOLOGY_SINGLE, NXVM_BOARD_PIC_TOPOLOGY_CASCADED
+    const nxvm_hardware_board_base_pic_topology topologies[] = {
+        NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_SINGLE, NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED
     };
     lib_i32 failed = 0;
     for (lib_size index = 0u; index < sizeof(topologies) / sizeof(topologies[0]); ++index) {
         x86_core_machine *machine = LIB_NULL;
-        nxvm_board_pic_bus *master = LIB_NULL;
-        nxvm_board_pic_bus *slave = LIB_NULL;
+        nxvm_hardware_board_base_pic_bus *master = LIB_NULL;
+        nxvm_hardware_board_base_pic_bus *slave = LIB_NULL;
         lib_u8 existing_value = 0x5au;
         lib_u32 value = 0u;
-        const lib_u16 collision = topologies[index] == NXVM_BOARD_PIC_TOPOLOGY_SINGLE ?
+        const lib_u16 collision = topologies[index] == NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_SINGLE ?
             0x21u : 0xa1u;
         const x86_core_machine_port_route existing = {
             .address = collision, .read = pic_lifecycle_existing_port,
@@ -275,7 +275,7 @@ static lib_i32 pic_lifecycle_test_route_rollback(void)
         };
         if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
         failed |= x86_core_machine_install_port_routes(machine, &existing, 1u) != LIB_STATUS_OK;
-        failed |= nxvm_board_pic_initialize(&master, &slave, machine,
+        failed |= nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
             topologies[index]) != LIB_STATUS_INVALID_STATE;
         failed |= master != LIB_NULL || slave != LIB_NULL;
         failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||

@@ -26,7 +26,7 @@ static lib_i32 real_ud_prepare(real_ud_machine *state,
     const real_ud_case *test_case, lib_u16 idtr_limit)
 {
     static const lib_u8 handler[] = { 0x40u, 0xf4u };
-    nxvm_board_config config = {
+    nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -60,7 +60,7 @@ static lib_i32 real_ud_prepare(real_ud_machine *state,
     if (state == LIB_NULL || test_case == LIB_NULL) return 0;
     config.cpu_profile = test_case->profile;
     lib_memory_set(state, 0, sizeof(*state));
-    if (nxvm_board_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||
         x86_core_machine_debug_patch_registers(state->machine, &setup) != LIB_STATUS_OK ||

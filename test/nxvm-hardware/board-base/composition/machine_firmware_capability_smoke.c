@@ -142,7 +142,7 @@ static const x86_core_machine_firmware_provider firmware_failed_probe_provider =
 
 lib_i32 main(void)
 {
-    const nxvm_board_config config = { .memory_bytes = (2u * 1024u * 1024u) };
+    const nxvm_hardware_board_base_config config = { .memory_bytes = (2u * 1024u * 1024u) };
     x86_core_machine *machine = LIB_NULL;
     x86_core_machine_run_budget budget = { 1u, 0u };
     x86_core_machine_run_result result = {0};
@@ -159,7 +159,7 @@ lib_i32 main(void)
     x86_core_machine_port_provider port_provider = {firmware_probe_port_read,
         firmware_probe_port_write};
 
-    if (nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK) return 1;
+    if (nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK) return 1;
     failed |= x86_core_machine_register_immutable_rom_mapping(machine, 0xd0000u,
         &prior_rom, sizeof(prior_rom)) != LIB_STATUS_OK;
     failed |= x86_core_machine_install_port_provider(machine, 0x00e0u, 0x00e0u,

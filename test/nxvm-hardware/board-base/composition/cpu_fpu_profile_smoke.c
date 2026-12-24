@@ -5,7 +5,7 @@
 static lib_i32 verify_machine_profiles(x86_core_cpu_profile cpu_profile,
     x86_fpu_profile fpu_profile)
 {
-    nxvm_board_config config = {
+    nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = cpu_profile,
         .fpu_profile = fpu_profile
@@ -13,7 +13,7 @@ static lib_i32 verify_machine_profiles(x86_core_cpu_profile cpu_profile,
     x86_core_machine *machine = LIB_NULL;
     x86_core_cpu_profile observed_cpu;
     x86_fpu_profile observed_fpu;
-    lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_core_machine_get_cpu_profile(machine, &observed_cpu) != LIB_STATUS_OK ||
         x86_core_machine_get_fpu_profile(machine, &observed_fpu) != LIB_STATUS_OK ||
         observed_cpu != cpu_profile || observed_fpu != fpu_profile;
@@ -24,7 +24,7 @@ static lib_i32 verify_machine_profiles(x86_core_cpu_profile cpu_profile,
 
 lib_i32 main(void)
 {
-    nxvm_board_config default_config = {
+    nxvm_hardware_board_base_config default_config = {
         .memory_bytes = (2u * 1024u * 1024u)
     };
     x86_core_machine *machine = LIB_NULL;
@@ -42,7 +42,7 @@ lib_i32 main(void)
         X86_FPU_PROFILE_80287);
     failed |= verify_machine_profiles(X86_CORE_CPU_PROFILE_80386,
         X86_FPU_PROFILE_80387);
-    failed |= nxvm_board_create(&default_config, &machine, LIB_NULL) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_create(&default_config, &machine, LIB_NULL) != LIB_STATUS_OK;
     failed |= x86_core_machine_get_cpu_profile(machine, &cpu_profile) != LIB_STATUS_OK ||
         cpu_profile != X86_CORE_CPU_PROFILE_80386;
     failed |= x86_core_machine_get_fpu_profile(machine, &fpu_profile) != LIB_STATUS_OK ||

@@ -18,7 +18,7 @@ int main(void)
     static const lib_u8 handler = 0xf4u;
     static const lib_u32 esp0 = 0x9000u;
     test_protected_16_machine state = {0};
-    nxvm_board_pic_irq_source *irq = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq = LIB_NULL;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot after = {0};
     lib_bool failed = !test_protected_32_prepare(&state);
@@ -42,12 +42,12 @@ int main(void)
     }
     if (!failed) {
         test_pic_program_vector(state.board->shared_pic_master, 0x30u);
-        failed = nxvm_board_pic_irq_source_bind(&irq,
+        failed = nxvm_hardware_board_base_pic_irq_source_bind(&irq,
             state.board->shared_pic_master, state.board->shared_pic_slave,
             0u) != LIB_STATUS_OK;
     }
     if (!failed) {
-        nxvm_board_pic_irq_source_assert(irq);
+        nxvm_hardware_board_base_pic_irq_source_assert(irq);
         failed = x86_core_machine_run(state.machine,
                 (x86_core_machine_run_budget){2u,0u}, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -57,7 +57,7 @@ int main(void)
             (after.eflags & X86_CORE_CPU_DEBUG_EFLAGS_IF) != 0u ||
             (test_pic_read(state.board->shared_pic_master, 0x0bu) & 1u) == 0u ||
             (test_pic_read(state.board->shared_pic_master, 0x0au) & 1u) != 0u;
-        nxvm_board_pic_irq_source_deassert(irq);
+        nxvm_hardware_board_base_pic_irq_source_deassert(irq);
     }
     test_protected_16_destroy(&state);
     if (failed) return 1;

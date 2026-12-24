@@ -83,7 +83,7 @@ static lib_i32 imul_irq_no_shadow(void)
     static const lib_u8 memory_code[] = {
         0x69u, 0x06u, 0x00u, 0x40u, 0xfeu, 0xffu, 0x90u
     };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -97,13 +97,13 @@ static lib_i32 imul_irq_no_shadow(void)
         const lib_u8 *code = form ? memory_code : register_code;
         const lib_u8 instruction_bytes = form ? 6u : 4u;
         x86_core_machine *machine = LIB_NULL;
-        nxvm_board_state *board = LIB_NULL;
-        nxvm_board_pic_irq_source *source_irq = LIB_NULL;
+        nxvm_hardware_board_base_state *board = LIB_NULL;
+        nxvm_hardware_board_base_pic_irq_source *source_irq = LIB_NULL;
         x86_core_machine_run_result result = {0};
         x86_core_cpu_debug_cpu_snapshot before = {0}, after = {0};
         x86_core_cpu_debug_register_patch patch = {0};
         lib_u16 frame_ip = 0u, frame_flags = 0u;
-        lib_i32 failed = nxvm_board_create(&config, &machine, &board) !=
+        lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, &board) !=
                 LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK;
@@ -137,7 +137,7 @@ static lib_i32 imul_irq_no_shadow(void)
             test_pic_program_vector(board->shared_pic_master, 0x20u);
             test_pic_bind_source(&source_irq,
                 board->shared_pic_master, board->shared_pic_slave, 0u);
-            nxvm_board_pic_irq_source_assert(source_irq);
+            nxvm_hardware_board_base_pic_irq_source_assert(source_irq);
             failed = x86_core_machine_run(machine,
                     (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -166,7 +166,7 @@ static lib_i32 imul_irq_no_shadow(void)
                 (((frame_flags) & (X86_CORE_CPU_DEBUG_EFLAGS_OF)) != 0u) ||
                 !(((test_pic_read(board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u) ||
                 (((test_pic_read(board->shared_pic_master, 0x0au)) & (VPIC_IRR_IRQ(0u))) != 0u);
-            nxvm_board_pic_irq_source_deassert(source_irq);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source_irq);
         }
         x86_core_machine_destroy(machine);
         if (failed) return 0;

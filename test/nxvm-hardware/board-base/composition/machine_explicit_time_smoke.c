@@ -16,13 +16,13 @@ static lib_u8 machine_explicit_time_second(x86_core_machine *machine)
 }
 
 static lib_i32 machine_explicit_time_prepare(x86_core_machine **out_machine,
-    nxvm_board_state **out_board)
+    nxvm_hardware_board_base_state **out_board)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80286,
         .ticks_per_instruction = 1u
     };
-    const nxvm_board_rtc_cmos_config rtc = {
+    const nxvm_hardware_board_base_rtc_cmos_config rtc = {
         .index_port = 0x70u,
         .data_port = 0x71u,
         .irq = 8u,
@@ -32,17 +32,17 @@ static lib_i32 machine_explicit_time_prepare(x86_core_machine **out_machine,
     const x86_core_machine_memory_alias_config reset_alias = {
         0x00fffff0u, 0x000ffff0u, 16u
     };
-    nxvm_board_plan *plan = LIB_NULL;
+    nxvm_hardware_board_base_plan *plan = LIB_NULL;
     lib_bool prepared;
 
-    if (nxvm_board_plan_create(&config, &plan) != LIB_STATUS_OK) return LIB_FALSE;
-    prepared = nxvm_board_create_from_plan(plan, out_machine, out_board) == LIB_STATUS_OK &&
-        nxvm_board_configure_rtc_cmos(*out_board, &rtc) == LIB_STATUS_OK &&
+    if (nxvm_hardware_board_base_plan_create(&config, &plan) != LIB_STATUS_OK) return LIB_FALSE;
+    prepared = nxvm_hardware_board_base_create_from_plan(plan, out_machine, out_board) == LIB_STATUS_OK &&
+        nxvm_hardware_board_base_configure_rtc_cmos(*out_board, &rtc) == LIB_STATUS_OK &&
         x86_core_machine_install_memory_aliases(*out_machine, &reset_alias, 1u,
             LIB_FALSE) == LIB_STATUS_OK &&
         x86_core_machine_freeze_execution_providers(*out_machine) == LIB_STATUS_OK &&
         x86_core_machine_reset(*out_machine) == LIB_STATUS_OK;
-    nxvm_board_plan_destroy(plan);
+    nxvm_hardware_board_base_plan_destroy(plan);
     return prepared;
 }
 
@@ -73,13 +73,13 @@ static lib_i32 machine_explicit_time_advance_seconds(x86_core_machine *machine,
 
 static lib_i32 machine_explicit_time_rejects_unstarted_lifecycle(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80286
     };
     x86_core_machine *machine = LIB_NULL;
     lib_u64 elapsed = 1u;
     lib_u8 advanced = LIB_FALSE;
-    lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
+    lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK ||
         x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_INVALID_STATE ||
         x86_core_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_INVALID_STATE;
 
@@ -94,7 +94,7 @@ lib_i32 main(void)
     x86_core_machine_run_result first = {0};
     x86_core_machine_run_result second = {0};
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u64 elapsed = 0u;
     lib_u8 second_before_explicit_time = 0u;
     lib_i32 failed = 0;

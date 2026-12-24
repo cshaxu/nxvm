@@ -109,14 +109,14 @@ static lib_i32 retained_sentinel(x86_core_machine *machine, lib_u32 *writes)
     return failed;
 }
 
-lib_i32 test_video_registration_routes(t_vadp *adapter)
+lib_i32 test_video_registration_routes(nxvm_hardware_board_base_vadp *adapter)
 {
-    const nxvm_board_display_config config = {
+    const nxvm_hardware_board_base_display_config config = {
         .text_timing = {3u, 2u, 1u},
         .ega_present = LIB_TRUE,
         .ega_personality = X86_VIDEO_EGA_PERSONALITY_GENERIC,
-        .ega_sequencer = {NXVM_BOARD_VADP_EGA_APERTURE_BASE,
-            NXVM_BOARD_VADP_EGA_APERTURE_BYTES,
+        .ega_sequencer = {NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE,
+            NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
             0x03u, 0x00u, 0x0fu, 0x02u, LIB_TRUE}
     };
     static const lib_size port_counts[] = {15u, 29u};
@@ -137,7 +137,7 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
     x86_core_machine_destroy(machine);
 
     for (lib_u32 variant = 0u; variant < 2u; ++variant) {
-        nxvm_board_display_config selected = config;
+        nxvm_hardware_board_base_display_config selected = config;
 
         selected.vga_present = variant == 1u;
         for (lib_u32 dependency = 0u; dependency < 2u; ++dependency) {
@@ -153,7 +153,7 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
                 dependency == 0u, port_counts[variant]) ||
                 !test_video_registration_unconfigured(adapter) ||
                 expect_routes(machine, LIB_TRUE, LIB_FALSE, variant);
-            case_failed |= nxvm_board_vadp_configure(adapter, &selected) != LIB_STATUS_OK ||
+            case_failed |= nxvm_hardware_board_base_vadp_configure(adapter, &selected) != LIB_STATUS_OK ||
                 test_video_registration_unconfigured(adapter) ||
                 expect_routes(machine, LIB_TRUE, LIB_TRUE, variant);
             test_video_registration_finalize(adapter);
@@ -169,7 +169,7 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
     /* Collision at the last generic EGA port must roll back earlier routes.
      * Keep the CGA chip and its memory publication intact. */
     {
-        nxvm_board_display_config selected = config;
+        nxvm_hardware_board_base_display_config selected = config;
         lib_u8 collision_owner = 0u;
         const x86_core_machine_port_route collision = {
             .address = 0x3bau, .read = sentinel_read, .owner = &collision_owner
@@ -187,7 +187,7 @@ lib_i32 test_video_registration_routes(t_vadp *adapter)
             LIB_STATUS_INVALID_STATE) || !test_video_registration_unconfigured(adapter) ||
             expect_routes(machine, LIB_TRUE, LIB_FALSE, 0u);
         failed |= x86_core_machine_remove_port_routes(machine, &collision_owner) != LIB_STATUS_OK ||
-            nxvm_board_vadp_configure(adapter, &selected) != LIB_STATUS_OK ||
+            nxvm_hardware_board_base_vadp_configure(adapter, &selected) != LIB_STATUS_OK ||
             expect_routes(machine, LIB_TRUE, LIB_TRUE, 0u);
         test_video_registration_finalize(adapter);
         failed |= expect_routes(machine, LIB_FALSE, LIB_FALSE, 0u) ||

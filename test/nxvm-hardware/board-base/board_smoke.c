@@ -3,32 +3,32 @@
 #include "lib/types/test_interface.h"
 
 /* The complete board links without any App, firmware or media inputs. */
-static lib_i32 check_board(nxvm_board_keyboard_topology keyboard,
+static lib_i32 check_board(nxvm_hardware_board_base_keyboard_topology keyboard,
     x86_pit_personality pit)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 1000000u},
         .shared_pit_personality = pit,
         .keyboard_topology = keyboard,
-        .keyboard_binding = &nxvm_board_xt_binding,
-        .keyboard_settings = &(const nxvm_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
+        .keyboard_binding = &nxvm_hardware_board_base_xt_binding,
+        .keyboard_settings = &(const nxvm_hardware_board_xt_ppi_keyboard_config) {0x60u, 0x61u, 0x62u, 0x63u, 1u, 0x0du, 0x02u}
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
-    nxvm_board_plan *plan = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
+    nxvm_hardware_board_base_plan *plan = LIB_NULL;
     lib_u32 value = 0u;
     lib_u8 scan_set = 0u;
     lib_i32 failed = 1;
 
-    lib_test_assert(nxvm_board_plan_create(&config, &plan) == LIB_STATUS_OK);
-    lib_test_assert(nxvm_board_create_from_plan(plan, &machine, &board) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_plan_create(&config, &plan) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) == LIB_STATUS_OK);
     lib_test_assert(machine != LIB_NULL && board != LIB_NULL);
     lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
-    lib_test_assert(nxvm_board_keyboard_get_native_scan_set(board, &scan_set) == LIB_STATUS_OK);
-    lib_test_assert(scan_set == (keyboard == NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI ?
-        NXVM_BOARD_KEYBOARD_SCAN_SET_1 : NXVM_BOARD_KEYBOARD_SCAN_SET_2));
+    lib_test_assert(nxvm_hardware_board_base_keyboard_get_native_scan_set(board, &scan_set) == LIB_STATUS_OK);
+    lib_test_assert(scan_set == (keyboard == NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI ?
+        NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_1 : NXVM_HARDWARE_BOARD_BASE_KEYBOARD_SCAN_SET_2));
     /* CR is not CE until the next input clock; pit_ports owns the exact count
      * assertion. This matrix proves board route installation and reset. */
     if (x86_core_machine_bus_write(machine, 0x43u, 0x34u) != LIB_STATUS_OK ||
@@ -41,14 +41,14 @@ static lib_i32 check_board(nxvm_board_keyboard_topology keyboard,
     failed = 0;
 done:
     x86_core_machine_destroy(machine);
-    nxvm_board_plan_destroy(plan);
+    nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
 
 lib_i32 main(void)
 {
-    return check_board(NXVM_BOARD_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8254) |
-        check_board(NXVM_BOARD_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8253) |
-        check_board(NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8254) |
-        check_board(NXVM_BOARD_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8253);
+    return check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8254) |
+        check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_8042, X86_PIT_PERSONALITY_8253) |
+        check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8254) |
+        check_board(NXVM_HARDWARE_BOARD_BASE_KEYBOARD_TOPOLOGY_XT_PPI, X86_PIT_PERSONALITY_8253);
 }

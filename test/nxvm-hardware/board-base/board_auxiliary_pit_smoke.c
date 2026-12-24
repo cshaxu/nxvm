@@ -37,21 +37,21 @@ static lib_u16 read_counter0(x86_core_machine *machine, lib_u16 base)
 
 static lib_i32 auxiliary_pit_deadline_wiring(void)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .cpu_profile = X86_CORE_CPU_PROFILE_80286,
         .clock_plan.auxiliary_pit = {1u, 4u, 0u},
         .auxiliary_pit_present = LIB_TRUE,
         .auxiliary_pit_base_port = 0x48u
     };
-    const nxvm_board_plan_topology topology = {0};
-    nxvm_board_plan *plan = LIB_NULL;
+    const nxvm_hardware_board_base_plan_topology topology = {0};
+    nxvm_hardware_board_base_plan *plan = LIB_NULL;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     x86_core_machine_time_observation time = {0};
     lib_u8 advanced = LIB_FALSE;
-    lib_i32 failed = nxvm_board_plan_create(&config, &plan) != LIB_STATUS_OK ||
-        nxvm_board_plan_set_topology(plan, &topology) != LIB_STATUS_OK ||
-        nxvm_board_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK ||
+    lib_i32 failed = nxvm_hardware_board_base_plan_create(&config, &plan) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_plan_set_topology(plan, &topology) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK;
 
@@ -72,15 +72,15 @@ static lib_i32 auxiliary_pit_deadline_wiring(void)
             time.elapsed_ticks != 4u;
     }
     x86_core_machine_destroy(machine);
-    nxvm_board_plan_destroy(plan);
+    nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }
 
 lib_i32 main(void)
 {
-    nxvm_board_config config = { 0 };
+    nxvm_hardware_board_base_config config = { 0 };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_u32 value;
     lib_i32 failed = 0;
 
@@ -88,7 +88,7 @@ lib_i32 main(void)
     config.clock_plan.auxiliary_pit = (x86_core_machine_clock_ratio) {1u, 4u, 0u};
     config.auxiliary_pit_present = LIB_TRUE;
     config.auxiliary_pit_base_port = 0x0048u;
-    failed |= nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
     if (!failed) {
         failed |= board->auxiliary_pit == LIB_NULL;
         failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
@@ -103,10 +103,10 @@ lib_i32 main(void)
             read_counter0(machine, 0x0048u) != 0u;
         /* Unit inputs to the Board-owned clock conversion and PIT ordering;
          * the separate deadline case proves their real executor wiring. */
-        nxvm_board_before_internal_advance(board, 1u, 1u);
+        nxvm_hardware_board_base_before_internal_advance(board, 1u, 1u);
         failed |= read_counter0(machine, 0x0040u) != 3u ||
             read_counter0(machine, 0x0048u) != 0u;
-        nxvm_board_before_internal_advance(board, 3u, 4u);
+        nxvm_hardware_board_base_before_internal_advance(board, 3u, 4u);
         failed |= read_counter0(machine, 0x0040u) != 0u ||
             read_counter0(machine, 0x0048u) != 2u;
         pit_port_write(machine, 0x004bu, 0x00u);
@@ -114,14 +114,14 @@ lib_i32 main(void)
             pit_port_read(machine, 0x0048u) != 0u;
         pit_port_write(machine, 0x004bu, 0x12u);
         pit_port_write(machine, 0x0048u, 0x22u);
-        nxvm_board_before_internal_advance(board, 4u, 8u);
+        nxvm_hardware_board_base_before_internal_advance(board, 4u, 8u);
         pit_port_write(machine, 0x004bu, 0x00u);
         failed |= pit_port_read(machine, 0x0048u) != 0u ||
             pit_port_read(machine, 0x0048u) != 0u;
         /* Mode 1 loads CE only on the clock following a GATE trigger. */
         x86_pit_set_gate(board->auxiliary_pit, 0u, LIB_FALSE);
         x86_pit_set_gate(board->auxiliary_pit, 0u, LIB_TRUE);
-        nxvm_board_before_internal_advance(board, 4u, 12u);
+        nxvm_hardware_board_base_before_internal_advance(board, 4u, 12u);
         pit_port_write(machine, 0x004bu, 0x00u);
         failed |= pit_port_read(machine, 0x0048u) != 0x22u ||
             pit_port_read(machine, 0x0048u) != 0x22u;

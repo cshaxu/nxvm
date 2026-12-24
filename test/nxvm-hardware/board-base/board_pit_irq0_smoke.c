@@ -7,11 +7,11 @@
 #include "x86-core-base/machine/machine_interface.h"
 
 typedef struct pit_irq0_fixture {
-    nxvm_board_pic_bus *master;
-    nxvm_board_pic_bus *slave;
+    nxvm_hardware_board_base_pic_bus *master;
+    nxvm_hardware_board_base_pic_bus *slave;
     x86_pit *pit;
     x86_core_machine *machine;
-    nxvm_board_pic_irq_source *irq0;
+    nxvm_hardware_board_base_pic_irq_source *irq0;
 } pit_irq0_fixture;
 
 static void pit_irq0_finalize(pit_irq0_fixture *fixture);
@@ -22,25 +22,25 @@ static lib_status pit_irq0_initialize(pit_irq0_fixture *fixture)
     *fixture = (pit_irq0_fixture){0};
     lib_status status = x86_core_machine_neutral_create(&config, &fixture->machine);
     if (status != LIB_STATUS_OK) return status;
-    status = nxvm_board_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
-        NXVM_BOARD_PIC_TOPOLOGY_CASCADED);
+    status = nxvm_hardware_board_base_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
+        NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED);
     if (status != LIB_STATUS_OK) goto failed;
-    nxvm_board_pic_reset(fixture->master, fixture->slave);
-    if ((status = nxvm_board_pic_write_register(fixture->master, 0u, 0x11u)) != LIB_STATUS_OK ||
-        (status = nxvm_board_pic_write_register(fixture->master, 1u, 0x08u)) != LIB_STATUS_OK ||
-        (status = nxvm_board_pic_write_register(fixture->master, 1u, 0x04u)) != LIB_STATUS_OK ||
-        (status = nxvm_board_pic_write_register(fixture->master, 1u, 0x01u)) != LIB_STATUS_OK ||
-        (status = nxvm_board_pic_write_register(fixture->slave, 0u, 0x11u)) != LIB_STATUS_OK ||
-        (status = nxvm_board_pic_write_register(fixture->slave, 1u, 0x70u)) != LIB_STATUS_OK ||
-        (status = nxvm_board_pic_write_register(fixture->slave, 1u, 0x02u)) != LIB_STATUS_OK ||
-        (status = nxvm_board_pic_write_register(fixture->slave, 1u, 0x01u)) != LIB_STATUS_OK)
+    nxvm_hardware_board_base_pic_reset(fixture->master, fixture->slave);
+    if ((status = nxvm_hardware_board_base_pic_write_register(fixture->master, 0u, 0x11u)) != LIB_STATUS_OK ||
+        (status = nxvm_hardware_board_base_pic_write_register(fixture->master, 1u, 0x08u)) != LIB_STATUS_OK ||
+        (status = nxvm_hardware_board_base_pic_write_register(fixture->master, 1u, 0x04u)) != LIB_STATUS_OK ||
+        (status = nxvm_hardware_board_base_pic_write_register(fixture->master, 1u, 0x01u)) != LIB_STATUS_OK ||
+        (status = nxvm_hardware_board_base_pic_write_register(fixture->slave, 0u, 0x11u)) != LIB_STATUS_OK ||
+        (status = nxvm_hardware_board_base_pic_write_register(fixture->slave, 1u, 0x70u)) != LIB_STATUS_OK ||
+        (status = nxvm_hardware_board_base_pic_write_register(fixture->slave, 1u, 0x02u)) != LIB_STATUS_OK ||
+        (status = nxvm_hardware_board_base_pic_write_register(fixture->slave, 1u, 0x01u)) != LIB_STATUS_OK)
         goto failed;
-    status = nxvm_board_pic_irq_source_bind(&fixture->irq0, fixture->master,
+    status = nxvm_hardware_board_base_pic_irq_source_bind(&fixture->irq0, fixture->master,
         fixture->slave, 0u);
     if (status != LIB_STATUS_OK) goto failed;
     status = x86_pit_create(X86_PIT_PERSONALITY_8254, &fixture->pit);
     if (status == LIB_STATUS_OK) {
-        status = nxvm_board_pit_install_ports(fixture->machine,
+        status = nxvm_hardware_board_base_pit_install_ports(fixture->machine,
             fixture->pit, 0x0040u);
     }
     if (status != LIB_STATUS_OK) goto failed;
@@ -50,7 +50,7 @@ static lib_status pit_irq0_initialize(pit_irq0_fixture *fixture)
     if (status != LIB_STATUS_OK) goto failed;
     x86_pit_reset(fixture->pit);
     x86_pit_set_output(fixture->pit, 0u,
-        nxvm_board_pic_timer_output, fixture->irq0);
+        nxvm_hardware_board_base_pic_timer_output, fixture->irq0);
     return LIB_STATUS_OK;
 failed:
     pit_irq0_finalize(fixture);
@@ -60,7 +60,7 @@ failed:
 static void pit_irq0_finalize(pit_irq0_fixture *fixture)
 {
     x86_pit_destroy(fixture->pit);
-    nxvm_board_pic_finalize(fixture->master, fixture->slave);
+    nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
     x86_core_machine_destroy(fixture->machine);
 }
 
@@ -82,28 +82,28 @@ static lib_i32 pit_irq0_test_mode2_edge(void)
 
     if (pit_irq0_initialize(&fixture) != LIB_STATUS_OK) return 1;
     pit_irq0_program(fixture.machine, 0x34u, 3u);
-    failed |= !nxvm_board_pic_irq_source_is_asserted(fixture.irq0) ||
+    failed |= !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
         !x86_pit_get_output(fixture.pit, 0u) ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
     test_pic_port_write(fixture.machine, 0x0020u, 0x20u);
     x86_pit_advance(fixture.pit, 3u);
     failed |= x86_pit_get_output(fixture.pit, 0u) ||
-        nxvm_board_pic_irq_source_is_asserted(fixture.irq0) || nxvm_board_pic_scan_interrupt(fixture.master,
+        nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) || nxvm_hardware_board_base_pic_scan_interrupt(fixture.master,
             fixture.slave);
     x86_pit_advance(fixture.pit, 1u);
     failed |= !x86_pit_get_output(fixture.pit, 0u) ||
-        !nxvm_board_pic_irq_source_is_asserted(fixture.irq0) || (fixture.master->levels & (1u << 0u)) == 0u ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
+        !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) || (fixture.master->levels & (1u << 0u)) == 0u ||
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
     test_pic_port_write(fixture.machine, 0x0020u, 0x20u);
     failed |= test_pic_read(fixture.master, 0x0bu) != 0u ||
-        nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+        nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     x86_pit_advance(fixture.pit, 2u);
-    failed |= x86_pit_get_output(fixture.pit, 0u) || nxvm_board_pic_irq_source_is_asserted(fixture.irq0) ||
+    failed |= x86_pit_get_output(fixture.pit, 0u) || nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
         (fixture.master->levels & (1u << 0u)) != 0u;
     x86_pit_set_gate(fixture.pit, 0u, LIB_FALSE);
     failed |= !x86_pit_get_output(fixture.pit, 0u) ||
-        !nxvm_board_pic_irq_source_is_asserted(fixture.irq0) ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
+        !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
     pit_irq0_finalize(&fixture);
     return failed;
 }
@@ -152,15 +152,15 @@ static lib_i32 pit_irq0_test_gate_and_reset(void)
     x86_pit_set_gate(fixture.pit, 0u, LIB_FALSE);
     x86_pit_advance(fixture.pit, 4u);
     failed |= !x86_pit_get_output(fixture.pit, 0u) ||
-        !nxvm_board_pic_irq_source_is_asserted(fixture.irq0) ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
+        !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) ||
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x08u;
     test_pic_port_write(fixture.machine, 0x0020u, 0x20u);
     x86_pit_set_gate(fixture.pit, 0u, LIB_TRUE);
     x86_pit_advance(fixture.pit, 4u);
-    failed |= !x86_pit_get_output(fixture.pit, 0u) || !nxvm_board_pic_irq_source_is_asserted(fixture.irq0);
-    nxvm_board_pic_reset(fixture.master, fixture.slave);
+    failed |= !x86_pit_get_output(fixture.pit, 0u) || !nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0);
+    nxvm_hardware_board_base_pic_reset(fixture.master, fixture.slave);
     x86_pit_reset(fixture.pit);
-    failed |= nxvm_board_pic_irq_source_is_asserted(fixture.irq0) || (fixture.master->levels & (1u << 0u)) != 0u ||
+    failed |= nxvm_hardware_board_base_pic_irq_source_is_asserted(fixture.irq0) || (fixture.master->levels & (1u << 0u)) != 0u ||
         x86_pit_get_output(fixture.pit, 0u);
     pit_irq0_finalize(&fixture);
     return failed;

@@ -44,7 +44,7 @@ static const x86_core_machine_port_provider legacy_lock_port_provider = {
 static lib_i32 legacy_lock_prepare(x86_core_cpu_profile profile,
     legacy_lock_machine *state)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -57,7 +57,7 @@ static lib_i32 legacy_lock_prepare(x86_core_cpu_profile profile,
     };
 
     lib_memory_set(state, 0, sizeof(*state));
-    return nxvm_board_create(&config, &state->machine, LIB_NULL) == LIB_STATUS_OK &&
+    return nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) == LIB_STATUS_OK &&
         x86_core_machine_install_port_provider(state->machine, 0x005au, 0x005au,
             &legacy_lock_port_provider, state) == LIB_STATUS_OK &&
         x86_core_machine_freeze_execution_providers(state->machine) == LIB_STATUS_OK &&

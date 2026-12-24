@@ -13,7 +13,7 @@
 
 typedef struct protected_pic_board_fixture {
     x86_core_machine *machine;
-    nxvm_board_state *board;
+    nxvm_hardware_board_base_state *board;
 } protected_pic_board_fixture;
 
 /* Guest instructions establish hidden CPU state; one Machine owns both
@@ -40,7 +40,7 @@ static inline lib_bool protected_pic_board_prepare(protected_pic_board_fixture *
         0xb8u,0x10u,0,0x8eu,0xd0u,0xbcu,0,0x80u,
         0xeau,0,0,8,0
     };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -53,7 +53,7 @@ static inline lib_bool protected_pic_board_prepare(protected_pic_board_fixture *
         gdt[29] = 0x92u;
         bootstrap[24] = 0x18u;
     }
-    if (nxvm_board_create(&config, &board->machine, &board->board) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &board->machine, &board->board) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(board->machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(board->machine) != LIB_STATUS_OK ||
         x86_core_machine_memory_write(board->machine, 0xffff0u, reset_jump,
@@ -91,11 +91,11 @@ static inline void protected_pic_board_finalize(protected_pic_board_fixture *boa
 
 static inline lib_bool protected_pic_board_raise(protected_pic_board_fixture *board)
 {
-    nxvm_board_pic_irq_source *source = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
 
-    if (nxvm_board_pic_irq_source_bind(&source, board->board->shared_pic_master,
+    if (nxvm_hardware_board_base_pic_irq_source_bind(&source, board->board->shared_pic_master,
             board->board->shared_pic_slave, 0u) != LIB_STATUS_OK) return LIB_FALSE;
-    nxvm_board_pic_irq_source_assert(source);
+    nxvm_hardware_board_base_pic_irq_source_assert(source);
     return LIB_TRUE;
 }
 

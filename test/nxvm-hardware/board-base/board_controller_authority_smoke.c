@@ -13,20 +13,20 @@ static lib_i32 verify_partial_board_cleanup(void)
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .ticks_per_instruction = 1u
     };
-    const nxvm_board_config invalid_board = {
+    const nxvm_hardware_board_base_config invalid_board = {
         .clock_plan.pit = {1u, 0u}
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
 
     if (x86_core_machine_neutral_create(&executor, &machine) !=
             LIB_STATUS_OK) return 1;
     /* Board construction failure owns and destroys the unpublished Core. */
-    return nxvm_board_attach_machine(machine, &invalid_board, &board) !=
+    return nxvm_hardware_board_base_attach_machine(machine, &invalid_board, &board) !=
         LIB_STATUS_INVALID_ARGUMENT || board != LIB_NULL;
 }
 
-static void nxvm_test_controller_fdc_command(nxvm_board_fdc *fdc, x86_core_machine *port,
+static void nxvm_test_controller_fdc_command(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -37,7 +37,7 @@ static void nxvm_test_controller_fdc_command(nxvm_board_fdc *fdc, x86_core_machi
     test_fdc_advance(fdc);
 }
 
-static lib_i32 nxvm_test_controller_fdc_result(nxvm_board_fdc *fdc, x86_core_machine *port,
+static lib_i32 nxvm_test_controller_fdc_result(nxvm_hardware_board_base_fdc *fdc, x86_core_machine *port,
     lib_u8 *result, lib_size count)
 {
     lib_size index;
@@ -51,7 +51,7 @@ static lib_i32 nxvm_test_controller_fdc_result(nxvm_board_fdc *fdc, x86_core_mac
 }
 
 static lib_i32 nxvm_test_controller_hdc_program_chs(x86_core_machine *machine,
-    const nxvm_board_hdc_config *config)
+    const nxvm_hardware_board_base_hdc_config *config)
 {
     return x86_core_machine_bus_write(machine, config->bus.task_file.sector_count_port, 1u) ==
             LIB_STATUS_OK &&
@@ -74,22 +74,22 @@ lib_i32 main(void)
     static const lib_u8 write_absent[] = {
         0xc5u, 0x00u, 0x00u, 0x00u, 0x01u, 0x02u, 0x01u, 0x1bu, 0xffu
     };
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_8086,
         .fpu_profile = X86_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
-    const nxvm_board_dma_wiring dma_wiring = { .fdc_channel = 2u,
-        .controller_count = NXVM_BOARD_DMA_CONTROLLER_COUNT,
-        .cascade_channel = NXVM_BOARD_DMA_CASCADE_CHANNEL };
-    const nxvm_board_fdc_config fdc_config = {
+    const nxvm_hardware_board_base_dma_wiring dma_wiring = { .fdc_channel = 2u,
+        .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
+        .cascade_channel = NXVM_HARDWARE_BOARD_BASE_DMA_CASCADE_CHANNEL };
+    const nxvm_hardware_board_base_fdc_config fdc_config = {
         .dor_port = 0x03f2u, .status_port = 0x03f4u, .data_port = 0x03f5u,
         .direction_port = 0x03f7u, .control_port = 0x03f7u,
         .irq = 6u, .dma_channel = 2u
     };
-    const nxvm_board_hdc_config hdc_config = {
-        .protocol = NXVM_BOARD_HDC_PROTOCOL_ATA_PIO,
+    const nxvm_hardware_board_base_hdc_config hdc_config = {
+        .protocol = NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO,
         .irq = 14u, .bus.task_file = {
             .data_port = 0x01f0u, .error_features_port = 0x01f1u,
             .sector_count_port = 0x01f2u, .sector_number_port = 0x01f3u,
@@ -98,23 +98,23 @@ lib_i32 main(void)
             .alternate_status_device_control_port = 0x03f6u,
             .lba28_supported = LIB_TRUE}
     };
-    nxvm_board_media_registry *media = LIB_NULL;
-    nxvm_board_dma_request_binding dma_request = {0};
-    nxvm_board_fdc_topology fdc_topology = {
+    nxvm_hardware_board_base_media_registry *media = LIB_NULL;
+    nxvm_hardware_board_base_dma_request_binding dma_request = {0};
+    nxvm_hardware_board_base_fdc_topology fdc_topology = {
         .media_registry = LIB_NULL,
-        .drives = {{1u, NXVM_BOARD_MEDIA_ID_INVALID,
-            NXVM_BOARD_MEDIA_ID_INVALID, NXVM_BOARD_MEDIA_ID_INVALID}},
+        .drives = {{1u, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID,
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID}},
         .config = {
             .dor_port = 0x03f2u, .status_port = 0x03f4u, .data_port = 0x03f5u,
             .direction_port = 0x03f7u, .control_port = 0x03f7u,
             .irq = 6u, .dma_channel = 2u
         }
     };
-    nxvm_board_hdc_topology hdc_topology = {
+    nxvm_hardware_board_base_hdc_topology hdc_topology = {
         .media_registry = LIB_NULL,
         .media_id = 2u,
         .config = {
-            .protocol = NXVM_BOARD_HDC_PROTOCOL_ATA_PIO, .irq = 14u,
+            .protocol = NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_ATA_PIO, .irq = 14u,
             .bus.task_file = {
                 .data_port = 0x01f0u, .error_features_port = 0x01f1u,
                 .sector_count_port = 0x01f2u, .sector_number_port = 0x01f3u,
@@ -125,7 +125,7 @@ lib_i32 main(void)
         }
     };
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     x86_core_machine *port;
     lib_u8 result[7] = {0};
     lib_u32 status = 0u;
@@ -136,28 +136,28 @@ lib_i32 main(void)
     lib_status hdc_status = LIB_STATUS_OK;
     lib_i32 failed = verify_partial_board_cleanup();
 
-    if (nxvm_board_media_registry_create(&media) != LIB_STATUS_OK ||
-        nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK) failed |= 0x01;
+    if (nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK) failed |= 0x01;
     if (!failed) {
         fdc_topology.media_registry = media;
         hdc_topology.media_registry = media;
         fdc_topology.dma_request = dma_request;
-        fdc_before_dma = nxvm_board_configure_fdc(board, &fdc_topology);
-        dma_status = nxvm_board_configure_dma(board, &dma_wiring, &dma_request);
+        fdc_before_dma = nxvm_hardware_board_base_configure_fdc(board, &fdc_topology);
+        dma_status = nxvm_hardware_board_base_configure_dma(board, &dma_wiring, &dma_request);
         if (fdc_before_dma != LIB_STATUS_INVALID_STATE ||
             dma_status != LIB_STATUS_OK) {
             failed |= 0x02;
         }
         fdc_topology.dma_request = dma_request;
-        fdc_status = nxvm_board_configure_fdc(board, &fdc_topology);
-        hdc_status = nxvm_board_configure_hdc(board, &hdc_topology);
+        fdc_status = nxvm_hardware_board_base_configure_fdc(board, &fdc_topology);
+        hdc_status = nxvm_hardware_board_base_configure_hdc(board, &hdc_topology);
         if (fdc_status != LIB_STATUS_OK ||
-            nxvm_board_configure_fdc(board, &fdc_topology) !=
+            nxvm_hardware_board_base_configure_fdc(board, &fdc_topology) !=
                 LIB_STATUS_INVALID_STATE ||
             hdc_status != LIB_STATUS_OK ||
-            nxvm_board_configure_hdc(board, &hdc_topology) !=
+            nxvm_hardware_board_base_configure_hdc(board, &hdc_topology) !=
                 LIB_STATUS_INVALID_STATE ||
-            nxvm_board_media_registry_freeze(media) != LIB_STATUS_OK ||
+            nxvm_hardware_board_base_media_registry_freeze(media) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK) {
             failed |= 0x04;
@@ -214,7 +214,7 @@ lib_i32 main(void)
         }
     }
     x86_core_machine_destroy(machine);
-    nxvm_board_media_registry_destroy(media);
+    nxvm_hardware_board_base_media_registry_destroy(media);
     if (failed) {
         lib_c_fprintf(lib_c_stderr,
             "CONTROLLER-AUTHORITY:FAIL bits=%x status=%02x error=%02x fdc0=%d dma=%d fdc=%d hdc=%d\n",

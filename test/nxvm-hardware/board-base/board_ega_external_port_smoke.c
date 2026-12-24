@@ -21,7 +21,7 @@ static lib_u8 ega_read_crtc(x86_core_machine *machine, lib_u16 index_port,
 lib_i32 main(void)
 {
     const x86_video_ega_sequencer_config sequencer = {
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE, NXVM_BOARD_VADP_EGA_APERTURE_BYTES,
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
         0x03u, 0x00u, 0x0fu, 0x02u, LIB_TRUE
     };
     const x86_video_ega_controller_config controllers = {
@@ -31,30 +31,30 @@ lib_i32 main(void)
             0x01u, 0x00u, 0x0fu, 0x00u, 0x00u }
     };
     x86_core_machine *machine;
-    t_vadp vadp;
+    nxvm_hardware_board_base_vadp vadp;
     x86_video_snapshot snapshot;
     x86_video_snapshot_observation observation;
     const lib_u8 chain4_bytes[] = { 0x10u, 0x11u, 0x12u, 0x13u };
     lib_u64 vga_generation;
     lib_i32 failed = 0;
-    nxvm_board_display_config config = {
+    nxvm_hardware_board_base_display_config config = {
         .text_timing = {48u, 8u, 8u}, .ega_present = LIB_TRUE,
         .vga_present = LIB_TRUE
     };
     machine = test_video_create(&vadp);
     config.ega_sequencer = sequencer;
     config.ega_controllers = controllers;
-    failed |= nxvm_board_vadp_configure(&vadp, &config) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_vadp_configure(&vadp, &config) != LIB_STATUS_OK;
     x86_video_reset(vadp.chip);
-    failed |= !test_video_port_is_owned(machine, NXVM_BOARD_VADP_PORT_EGA_INPUT_STATUS_0, LIB_FALSE) ||
-        !test_video_port_is_owned(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_MASK, LIB_FALSE) ||
-        !test_video_port_is_owned(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_DATA, LIB_TRUE) ||
-        !test_video_port_is_owned(machine, NXVM_BOARD_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT, LIB_TRUE) ||
-        !test_video_port_is_owned(machine, NXVM_BOARD_VADP_PORT_MONO_STATUS, LIB_FALSE) ||
-        !test_video_port_is_owned(machine, NXVM_BOARD_VADP_PORT_EGA_FEATURE_CONTROL_MONO, LIB_TRUE) ||
-        !test_video_port_is_owned(machine, NXVM_BOARD_VADP_PORT_EGA_FEATURE_CONTROL_COLOR, LIB_TRUE) ||
+    failed |= !test_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_INPUT_STATUS_0, LIB_FALSE) ||
+        !test_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_MASK, LIB_FALSE) ||
+        !test_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA, LIB_TRUE) ||
+        !test_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT, LIB_TRUE) ||
+        !test_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_MONO_STATUS, LIB_FALSE) ||
+        !test_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_FEATURE_CONTROL_MONO, LIB_TRUE) ||
+        !test_video_port_is_owned(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_FEATURE_CONTROL_COLOR, LIB_TRUE) ||
         (test_video_port_read(machine,
-        NXVM_BOARD_VADP_PORT_EGA_INPUT_STATUS_0) & 0x7fu) != 0u;
+        NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_INPUT_STATUS_0) & 0x7fu) != 0u;
 
     failed |= test_video_port_read(machine, 0x03ccu) != 0u;
     /* Save, blank for a palette update, then restore as a VGA BIOS does. */
@@ -67,50 +67,50 @@ lib_i32 main(void)
     test_video_port_write(machine, 0x03c0u, saved);
     failed |= test_video_port_read(machine, 0x03c0u) != saved;
 
-    ega_write_crtc(machine, NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX, 0x0eu, 0x12u);
-    failed |= ega_read_crtc(machine, NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX, 0x0eu) !=
-        0x12u || ega_read_crtc(machine, NXVM_BOARD_VADP_PORT_CRTC_INDEX, 0x0eu) !=
+    ega_write_crtc(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_MONO_CRTC_INDEX, 0x0eu, 0x12u);
+    failed |= ega_read_crtc(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_MONO_CRTC_INDEX, 0x0eu) !=
+        0x12u || ega_read_crtc(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_INDEX, 0x0eu) !=
         0x0eu;
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT,
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT,
         0x01u);
     failed |= test_video_port_read(machine, 0x03ccu) != 0x01u;
-    ega_write_crtc(machine, NXVM_BOARD_VADP_PORT_CRTC_INDEX, 0x0eu, 0x34u);
-    failed |= ega_read_crtc(machine, NXVM_BOARD_VADP_PORT_CRTC_INDEX, 0x0eu) !=
-        0x34u || ega_read_crtc(machine, NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX,
+    ega_write_crtc(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_INDEX, 0x0eu, 0x34u);
+    failed |= ega_read_crtc(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_CRTC_INDEX, 0x0eu) !=
+        0x34u || ega_read_crtc(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_MONO_CRTC_INDEX,
         0x0eu) != 0x0eu;
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_EGA_FEATURE_CONTROL_MONO,
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_FEATURE_CONTROL_MONO,
         0x03u);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_EGA_FEATURE_CONTROL_COLOR,
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_FEATURE_CONTROL_COLOR,
         0x02u);
     /* Feature-control storage is verified by the independent chip case. */
 
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_WRITE_INDEX, 2u);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_DATA, 0x7fu);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_DATA, 0x15u);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_DATA, 0x2au);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_READ_INDEX, 2u);
-    failed |= test_video_port_read(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_DATA) !=
-        0x3fu || test_video_port_read(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_DATA) !=
-        0x15u || test_video_port_read(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_DATA) !=
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_WRITE_INDEX, 2u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA, 0x7fu);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA, 0x15u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA, 0x2au);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_READ_INDEX, 2u);
+    failed |= test_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA) !=
+        0x3fu || test_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA) !=
+        0x15u || test_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA) !=
         0x2au;
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_MASK, 0xa5u);
-    failed |= test_video_port_read(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_MASK) !=
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_MASK, 0xa5u);
+    failed |= test_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_MASK) !=
         0xa5u;
 
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_SEQUENCER_INDEX, 4u);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_SEQUENCER_DATA, 0x0eu);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_GRAPHICS_INDEX, 5u);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_GRAPHICS_DATA, 0x40u);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_GRAPHICS_INDEX, 6u);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_GRAPHICS_DATA, 0x05u);
-    (void)test_video_port_read(machine, NXVM_BOARD_VADP_PORT_STATUS);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_ATTRIBUTE, 0x30u);
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_ATTRIBUTE, 0x01u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_SEQUENCER_INDEX, 4u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_SEQUENCER_DATA, 0x0eu);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_GRAPHICS_INDEX, 5u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_GRAPHICS_DATA, 0x40u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_GRAPHICS_INDEX, 6u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_GRAPHICS_DATA, 0x05u);
+    (void)test_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_ATTRIBUTE, 0x30u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_ATTRIBUTE, 0x01u);
     failed |= x86_core_machine_memory_write(machine,
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE, chain4_bytes,
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, chain4_bytes,
         sizeof(chain4_bytes)) != LIB_STATUS_OK;
     lib_memory_set(&snapshot, 0, sizeof(snapshot));
-    failed |= nxvm_board_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
+    failed |= nxvm_hardware_board_base_vadp_capture_snapshot(&vadp, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != X86_VIDEO_KIND_VGA_320X200X256 ||
         snapshot.pixel_width != 320u || snapshot.pixel_height != 200u ||
         snapshot.pixels[0] != 0x10u || snapshot.pixels[1] != 0x11u ||
@@ -119,19 +119,19 @@ lib_i32 main(void)
     vga_generation = observation.generation;
     x86_video_observe_snapshot(vadp.chip, LIB_TRUE, vga_generation, &observation);
     failed |= !observation.generation_reliable || observation.capture_required;
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_DATA, 0x1fu);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_DATA, 0x1fu);
     x86_video_observe_snapshot(vadp.chip, LIB_TRUE, vga_generation, &observation);
     failed |= !observation.generation_reliable || !observation.capture_required ||
         observation.generation == vga_generation;
 
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_ATTRIBUTE, 0x00u);
-    (void)test_video_port_read(machine, NXVM_BOARD_VADP_PORT_STATUS);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_ATTRIBUTE, 0x00u);
+    (void)test_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_STATUS);
     x86_video_reset(vadp.chip);
-    failed |= test_video_port_read(machine, NXVM_BOARD_VADP_PORT_VGA_DAC_MASK) != 0xffu ||
-        ega_read_crtc(machine, NXVM_BOARD_VADP_PORT_MONO_CRTC_INDEX, 0x0eu) !=
+    failed |= test_video_port_read(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_VGA_DAC_MASK) != 0xffu ||
+        ega_read_crtc(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_MONO_CRTC_INDEX, 0x0eu) !=
         0u;
 
-    nxvm_board_vadp_finalize(&vadp);
+    nxvm_hardware_board_base_vadp_finalize(&vadp);
     x86_core_machine_destroy(machine);
     if (failed) {
         lib_c_fprintf(lib_c_stderr, "EGA-EXTERNAL-PORT:FAIL\n");

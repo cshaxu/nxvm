@@ -9,7 +9,7 @@ static lib_i32 sign_extend_test_irq(void)
 {
     static const lib_u8 opcodes[] = {0x98u, 0x99u};
     static const lib_u8 hlt = 0xf4u;
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -18,14 +18,14 @@ static lib_i32 sign_extend_test_irq(void)
 
     for (opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
         x86_core_machine *machine = LIB_NULL;
-        nxvm_board_state *board = LIB_NULL;
-        nxvm_board_pic_irq_source *source = LIB_NULL;
+        nxvm_hardware_board_base_state *board = LIB_NULL;
+        nxvm_hardware_board_base_pic_irq_source *source = LIB_NULL;
         x86_core_machine_run_result result = {0};
         x86_core_cpu_debug_cpu_snapshot after = {0};
         x86_core_cpu_debug_register_patch patch = {0};
         const lib_u8 code[] = {opcodes[opcode], 0x90u};
         lib_u16 offset = 0x0100u, segment = 0u, frame = 0u;
-        lib_i32 failed = nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK ||
+        lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
             x86_core_machine_reset(machine) != LIB_STATUS_OK;
 
@@ -69,7 +69,7 @@ static lib_i32 sign_extend_test_irq(void)
             test_pic_program_vector(board->shared_pic_master, 0x20u);
             test_pic_bind_source(&source,
                 board->shared_pic_master, board->shared_pic_slave, 0u);
-            nxvm_board_pic_irq_source_assert(source);
+            nxvm_hardware_board_base_pic_irq_source_assert(source);
             failed |= x86_core_machine_run(machine,
                     (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
                 result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -84,7 +84,7 @@ static lib_i32 sign_extend_test_irq(void)
                 after.edx != (opcodes[opcode] == 0x99u ?
                     0x5566ffffu : 0x55660000u) ||
                 !(((test_pic_read(board->shared_pic_master, 0x0bu)) & (VPIC_ISR_IRQ(0u))) != 0u);
-            nxvm_board_pic_irq_source_deassert(source);
+            nxvm_hardware_board_base_pic_irq_source_deassert(source);
         }
         x86_core_machine_destroy(machine);
         if (failed) return 0;

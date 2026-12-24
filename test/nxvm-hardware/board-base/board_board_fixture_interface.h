@@ -91,12 +91,12 @@ static inline lib_i32 test_nxvm_machine_fixture_shutdown_wait(
  * instruction-specific setup before or after this fixed sequence.
  */
 static inline lib_i32 test_nxvm_machine_fixture_create_bind_freeze_reset(
-    const nxvm_board_config *config,
+    const nxvm_hardware_board_base_config *config,
     const x86_core_machine_execution_provider *provider, void *provider_owner,
     x86_core_machine **out_machine,
-    nxvm_board_state **out_board)
+    nxvm_hardware_board_base_state **out_board)
 {
-    if (nxvm_board_create(config, out_machine, out_board) != LIB_STATUS_OK) return 0;
+    if (nxvm_hardware_board_base_create(config, out_machine, out_board) != LIB_STATUS_OK) return 0;
     x86_core_machine *machine = *out_machine;
     return test_nxvm_machine_fixture_bind_freeze_reset(machine, provider, provider_owner);
 }

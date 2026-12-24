@@ -57,7 +57,7 @@ static lib_status movx_query(void *owner, lib_u32 physical,
 static lib_i32 movx_prepare(x86_core_cpu_profile profile,
     movx_provider *provider, movx_machine *state)
 {
-    const nxvm_board_config config = {
+    const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
         .fpu_profile = X86_FPU_PROFILE_NONE
@@ -79,7 +79,7 @@ static lib_i32 movx_prepare(x86_core_cpu_profile profile,
 
     if (state == LIB_NULL) return 0;
     lib_memory_set(state, 0, sizeof(*state));
-    if (nxvm_board_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_create(&config, &state->machine, LIB_NULL) != LIB_STATUS_OK ||
         (provider != LIB_NULL && x86_core_machine_install_memory_device_routes(
             state->machine, routes, sizeof(routes) / sizeof(routes[0]),
             LIB_NULL, LIB_NULL, provider) != LIB_STATUS_OK) ||

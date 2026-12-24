@@ -19,7 +19,7 @@ static void pit_divider_output(void *opaque, lib_u8 asserted)
 }
 
 static void program_pit_divider(x86_core_machine *machine,
-    nxvm_board_state *board, lib_u8 control, lib_u16 divisor,
+    nxvm_hardware_board_base_state *board, lib_u8 control, lib_u16 divisor,
     pit_divider_probe *probe)
 {
     x86_pit_set_output(board->shared_pit, 0u, pit_divider_output, probe);
@@ -33,12 +33,12 @@ lib_i32 main(void)
 {
     const lib_u8 program[8] = { 0x90u, 0x90u, 0x90u, 0x90u,
         0x90u, 0x90u, 0x90u, 0x90u };
-    nxvm_board_config config = { 0 };
+    nxvm_hardware_board_base_config config = { 0 };
     x86_core_machine_run_budget four_instruction_budget = { 4u, 0u };
     x86_core_machine_run_budget two_instruction_budget = { 2u, 0u };
     x86_core_machine_run_result result;
     x86_core_machine *machine = LIB_NULL;
-    nxvm_board_state *board = LIB_NULL;
+    nxvm_hardware_board_base_state *board = LIB_NULL;
     pit_divider_probe probe = { 0u, 0u };
     lib_i32 failed = 0;
 
@@ -46,7 +46,7 @@ lib_i32 main(void)
     config.cpu_profile = X86_CORE_CPU_PROFILE_80286;
     config.clock_plan.pit.numerator = 1u;
     config.clock_plan.pit.denominator = 4u;
-    failed |= nxvm_board_create(&config, &machine, &board) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
     if (!failed) {
         const x86_core_machine_memory_alias_config alias = {0x00fffff0u, 0x000ffff0u, 15u};
         failed |= x86_core_machine_install_memory_aliases(machine, &alias, 1u,

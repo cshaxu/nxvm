@@ -21,7 +21,7 @@ static lib_i32 nxvm_test_ega_controller_read(x86_core_machine *machine, lib_u32 
 lib_i32 main(void)
 {
     const x86_video_ega_sequencer_config sequencer = {
-        NXVM_BOARD_VADP_EGA_APERTURE_BASE, NXVM_BOARD_VADP_EGA_APERTURE_BYTES,
+        NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BYTES,
         0x03u, 0x00u, 0x0fu, 0x02u, LIB_FALSE
     };
     const x86_video_ega_controller_config controllers = {
@@ -31,20 +31,20 @@ lib_i32 main(void)
             0x01u, 0x00u, 0x0fu, 0x00u, 0x00u }
     };
     x86_core_machine *machine;
-    t_vadp vadp;
+    nxvm_hardware_board_base_vadp vadp;
     lib_u8 value = 0u;
     x86_video_bus_observation bus;
-    nxvm_board_display_config config = {
+    nxvm_hardware_board_base_display_config config = {
         .text_timing = {48u, 8u, 8u}, .ega_present = LIB_TRUE
     };
     lib_i32 failed = 0;
     machine = test_video_create(&vadp);
     config.ega_sequencer = sequencer;
     config.ega_controllers = controllers;
-    failed |= nxvm_board_vadp_configure(&vadp, &config) != LIB_STATUS_OK;
+    failed |= nxvm_hardware_board_base_vadp_configure(&vadp, &config) != LIB_STATUS_OK;
     /* The complete generic board decodes the status port through Misc Output;
      * this fixture uses the color alias to reset the attribute flip-flop. */
-    test_video_port_write(machine, NXVM_BOARD_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT, 1u);
+    test_video_port_write(machine, NXVM_HARDWARE_BOARD_BASE_VADP_PORT_EGA_MISCELLANEOUS_OUTPUT, 1u);
 
     failed |= !test_video_port_read_is_unsupported(machine, 0x03ceu);
     failed |= !test_video_port_read_is_unsupported(machine, 0x03cfu);
@@ -125,16 +125,16 @@ lib_i32 main(void)
         !test_video_port_read_is_unsupported(machine, 0x03c5u);
     failed |= !test_video_port_read_is_unsupported(machine, 0x03ceu) ||
         !test_video_port_read_is_unsupported(machine, 0x03cfu);
-    failed |= nxvm_board_vadp_observe_bus(&vadp, &bus) != LIB_STATUS_OK ||
+    failed |= nxvm_hardware_board_base_vadp_observe_bus(&vadp, &bus) != LIB_STATUS_OK ||
         bus.sequencer_reset != 0x03u || bus.graphics_miscellaneous != 0x05u;
 
     if (failed) {
         lib_c_fprintf(lib_c_stderr, "EGA-CONTROLLER:FAIL\n");
-        nxvm_board_vadp_finalize(&vadp);
+        nxvm_hardware_board_base_vadp_finalize(&vadp);
         x86_core_machine_destroy(machine);
         return 1;
     }
-    nxvm_board_vadp_finalize(&vadp);
+    nxvm_hardware_board_base_vadp_finalize(&vadp);
     x86_core_machine_destroy(machine);
     lib_c_printf("EGA-CONTROLLER:PORT:OK\n");
     lib_c_printf("COMMON-OWNER:OK\n");

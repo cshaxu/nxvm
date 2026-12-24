@@ -21,19 +21,19 @@ static lib_status absent_test_install_routes(x86_core_machine *machine,
 #include "nxvm-hardware/board-base/machine_board.c"
 #undef x86_core_machine_install_memory_device_routes
 
-lib_status test_board_absent_memory_registration_failure(nxvm_board_state *board,
-    const nxvm_board_absent_memory_config *config, lib_size *out_attempts)
+lib_status test_board_absent_memory_registration_failure(nxvm_hardware_board_base_state *board,
+    const nxvm_hardware_board_base_absent_memory_config *config, lib_size *out_attempts)
 {
     lib_status status;
 
     *out_attempts = 0u;
     registration_attempts = out_attempts;
-    status = nxvm_board_configure_absent_memory(board, config);
+    status = nxvm_hardware_board_base_configure_absent_memory(board, config);
     registration_attempts = LIB_NULL;
     return status;
 }
 
-lib_bool test_board_absent_memory_is_configured(nxvm_board_state *board)
+lib_bool test_board_absent_memory_is_configured(nxvm_hardware_board_base_state *board)
 {
     return board->absent_memory[0].configured;
 }

@@ -112,7 +112,7 @@ static lib_i32 s47_outer_nmi(x86_core_cpu_profile profile, lib_u8 type)
     test_protected_16_machine state;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    nxvm_board_planar_parity_observation parity = {0};
+    nxvm_hardware_board_at_planar_parity_observation parity = {0};
     lib_u16 frame[5u] = {0};
     lib_i32 failed = !test_protected_16_prepare_with_planar_parity(&state,
         profile, LIB_TRUE, LIB_FALSE) ||
@@ -126,8 +126,8 @@ static lib_i32 s47_outer_nmi(x86_core_cpu_profile profile, lib_u8 type)
                 nop, sizeof(nop));
     }
     if (!failed) {
-        failed = nxvm_board_report_planar_parity_fault(state.board) !=
-            LIB_STATUS_OK || nxvm_board_get_planar_parity_observation(
+        failed = nxvm_hardware_board_base_report_planar_parity_fault(state.board) !=
+            LIB_STATUS_OK || nxvm_hardware_board_base_get_planar_parity_observation(
             state.board, &parity) != LIB_STATUS_OK || !parity.nmi_signaled;
     }
     if (!failed) {

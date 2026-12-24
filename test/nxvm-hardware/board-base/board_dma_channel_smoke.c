@@ -38,8 +38,8 @@ typedef struct nxvm_test_dma_fixture {
 
 typedef struct nxvm_test_dma_eop_fixture {
     nxvm_test_dma_fixture transfer;
-    nxvm_board_dma_bus *bus;
-    const nxvm_board_dma_request_binding *binding;
+    nxvm_hardware_board_base_dma_bus *bus;
+    const nxvm_hardware_board_base_dma_request_binding *binding;
     lib_u8 terminate_on_read;
 } nxvm_test_dma_eop_fixture;
 
@@ -52,7 +52,7 @@ typedef struct nxvm_test_dma_failure_fixture {
     lib_u32 writes;
 } nxvm_test_dma_failure_fixture;
 
-static void nxvm_test_dma_fixture_read(void *owner, t_latch *latch)
+static void nxvm_test_dma_fixture_read(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_fixture *fixture = (nxvm_test_dma_fixture *)owner;
 
@@ -60,7 +60,7 @@ static void nxvm_test_dma_fixture_read(void *owner, t_latch *latch)
     latch->data.byte = fixture->bytes[fixture->next++];
 }
 
-static void nxvm_test_dma_fixture_terminal(void *owner, t_latch *latch)
+static void nxvm_test_dma_fixture_terminal(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_fixture *fixture = (nxvm_test_dma_fixture *)owner;
 
@@ -68,7 +68,7 @@ static void nxvm_test_dma_fixture_terminal(void *owner, t_latch *latch)
     if (fixture != LIB_NULL) ++fixture->terminal_count;
 }
 
-static void nxvm_test_dma_eop_fixture_read(void *owner, t_latch *latch)
+static void nxvm_test_dma_eop_fixture_read(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_eop_fixture *fixture =
         (nxvm_test_dma_eop_fixture *)owner;
@@ -77,13 +77,13 @@ static void nxvm_test_dma_eop_fixture_read(void *owner, t_latch *latch)
     latch->data.byte = fixture->transfer.bytes[fixture->transfer.next++];
     if (fixture->terminate_on_read) {
         fixture->terminate_on_read = LIB_FALSE;
-        nxvm_board_dma_request_terminate(fixture->bus,
+        nxvm_hardware_board_base_dma_request_terminate(fixture->bus,
             fixture->binding);
     }
 }
 
 static void nxvm_test_dma_eop_fixture_terminal(void *owner,
-    t_latch *latch)
+    nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_eop_fixture *fixture =
         (nxvm_test_dma_eop_fixture *)owner;
@@ -92,7 +92,7 @@ static void nxvm_test_dma_eop_fixture_terminal(void *owner,
     if (fixture != LIB_NULL) ++fixture->transfer.terminal_count;
 }
 
-static void nxvm_test_dma_word_fixture_read(void *owner, t_latch *latch)
+static void nxvm_test_dma_word_fixture_read(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_word_fixture *fixture =
         (nxvm_test_dma_word_fixture *)owner;
@@ -102,7 +102,7 @@ static void nxvm_test_dma_word_fixture_read(void *owner, t_latch *latch)
 }
 
 static void nxvm_test_dma_failure_fixture_write(void *owner,
-    t_latch *latch)
+    nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_failure_fixture *fixture =
         (nxvm_test_dma_failure_fixture *)owner;
@@ -174,9 +174,9 @@ static lib_u16 nxvm_test_dma_read_pair(x86_core_machine *port,
         (test_dma_port_read(port, value_port) << 8u));
 }
 
-static void nxvm_test_dma_advance_phases(nxvm_board_dma_bus *bus, x86_core_machine *machine, lib_u64 ticks)
+static void nxvm_test_dma_advance_phases(nxvm_hardware_board_base_dma_bus *bus, x86_core_machine *machine, lib_u64 ticks)
 {
-    nxvm_board_dma_advance_transaction(bus, machine,
+    nxvm_hardware_board_base_dma_advance_transaction(bus, machine,
         ticks);
 }
 
@@ -187,21 +187,21 @@ typedef struct nxvm_test_dma_phase_fixture {
     lib_u16 last_write;
 } nxvm_test_dma_phase_fixture;
 
-static void nxvm_test_dma_phase_read(void *owner, t_latch *latch)
+static void nxvm_test_dma_phase_read(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_phase_fixture *fixture = owner;
     ++fixture->reads;
     latch->data.word = 0xa55au;
 }
 
-static void nxvm_test_dma_phase_write(void *owner, t_latch *latch)
+static void nxvm_test_dma_phase_write(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_phase_fixture *fixture = owner;
     ++fixture->writes;
     fixture->last_write = latch->data.word;
 }
 
-static void nxvm_test_dma_phase_terminal(void *owner, t_latch *latch)
+static void nxvm_test_dma_phase_terminal(void *owner, nxvm_hardware_board_base_latch *latch)
 {
     nxvm_test_dma_phase_fixture *fixture = owner;
     (void)latch;
@@ -220,7 +220,7 @@ static lib_status dma_conflicting_port(void *owner, lib_u16 address,
 
 static lib_bool dma_construction_rollback(void)
 {
-    nxvm_board_dma_bus *bus = LIB_NULL;
+    nxvm_hardware_board_base_dma_bus *bus = LIB_NULL;
     x86_core_machine *machine = LIB_NULL;
     lib_u8 marker = 0u;
     lib_u32 value = 0u;
@@ -230,7 +230,7 @@ static lib_bool dma_construction_rollback(void)
     lib_bool failed = LIB_FALSE;
     if (test_dma_core_create(&machine) != LIB_STATUS_OK) return LIB_TRUE;
     failed |= x86_core_machine_install_port_routes(machine, &route, 1u) != LIB_STATUS_OK;
-    failed |= nxvm_board_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_INVALID_STATE;
+    failed |= nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_INVALID_STATE;
     failed |= bus != LIB_NULL;
     failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
@@ -243,28 +243,28 @@ static lib_bool dma_construction_rollback(void)
     machine = LIB_NULL;
     if (test_dma_core_create(&machine) != LIB_STATUS_OK) return LIB_TRUE;
     dma_fail_allocation = LIB_TRUE;
-    failed |= nxvm_board_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_NO_MEMORY;
+    failed |= nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, LIB_FALSE) != LIB_STATUS_NO_MEMORY;
     failed |= bus != LIB_NULL;
     dma_fail_allocation = LIB_FALSE;
     failed |= test_dma_initialize(&bus, machine, 2u) != LIB_STATUS_OK;
     x86_core_machine_destroy(machine);
-    nxvm_board_dma_finalize(bus);
+    nxvm_hardware_board_base_dma_finalize(bus);
     return failed;
 }
 
 static lib_i32 nxvm_test_dma_first_service_matrix(lib_bool scratch_pages)
 {
-    static const nxvm_board_dma_channel_provider provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider provider = {
         nxvm_test_dma_phase_read, nxvm_test_dma_phase_write,
         nxvm_test_dma_phase_terminal
     };
     static const lib_u8 channels[] = {0u, 1u, 2u, 3u, 5u, 6u, 7u};
     static const lib_u8 primary_page_ports[] = {0x87u, 0x83u, 0x81u, 0x82u};
-    nxvm_board_dma_bus *bus = LIB_NULL;
+    nxvm_hardware_board_base_dma_bus *bus = LIB_NULL;
     x86_core_machine *machine = LIB_NULL;
 
 
-    nxvm_board_dma_request_binding bindings[7] = {{0}};
+    nxvm_hardware_board_base_dma_request_binding bindings[7] = {{0}};
     nxvm_test_dma_phase_fixture fixture = {0};
     lib_u32 row;
     lib_i32 failed = 0;
@@ -273,14 +273,14 @@ static lib_i32 nxvm_test_dma_first_service_matrix(lib_bool scratch_pages)
         failed = 1;
         goto done;
     }
-    if (nxvm_board_dma_initialize(&bus, machine, 2u, scratch_pages) != LIB_STATUS_OK ||
+    if (nxvm_hardware_board_base_dma_initialize(&bus, machine, 2u, scratch_pages) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK) {
         failed = 1;
         goto done;
     }
     for (row = 0u; row < 7u; ++row) {
-        if (nxvm_board_dma_bind_channel(bus,
+        if (nxvm_hardware_board_base_dma_bind_channel(bus,
                 channels[row], &provider, &fixture, &bindings[row]) != LIB_STATUS_OK) {
             failed = 1;
             goto done;
@@ -306,7 +306,7 @@ static lib_i32 nxvm_test_dma_first_service_matrix(lib_bool scratch_pages)
         lib_u8 phase;
         lib_i32 row_failed = 0;
 
-        nxvm_board_dma_reset(bus);
+        nxvm_hardware_board_base_dma_reset(bus);
         lib_memory_set(&fixture, 0u, sizeof(fixture));
         row_failed |= x86_core_machine_memory_write(machine, physical,
             bytes, sizeof(bytes)) != LIB_STATUS_OK;
@@ -322,7 +322,7 @@ static lib_i32 nxvm_test_dma_first_service_matrix(lib_bool scratch_pages)
         test_dma_port_write(machine, status_port,
             compressed ? 0x08u : 0u);
         test_dma_port_write(machine, word ? 0xd4u : 0x0au, channel);
-        nxvm_board_dma_request_assert(bus, &bindings[index]);
+        nxvm_hardware_board_base_dma_request_assert(bus, &bindings[index]);
         /* One arbitration tick enters S1; no transfer until S4 executes. */
         for (phase = 0u; phase < (compressed ? 3u : 4u); ++phase) {
             nxvm_test_dma_advance_phases(bus,
@@ -358,7 +358,7 @@ static lib_i32 nxvm_test_dma_first_service_matrix(lib_bool scratch_pages)
         }
     }
 done:
-    nxvm_board_dma_finalize(bus);
+    nxvm_hardware_board_base_dma_finalize(bus);
     x86_core_machine_destroy(machine);
 
     return failed;
@@ -366,30 +366,30 @@ done:
 
 lib_i32 main(void)
 {
-    static const nxvm_board_dma_channel_provider provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider provider = {
         nxvm_test_dma_fixture_read,
         LIB_NULL,
         nxvm_test_dma_fixture_terminal
     };
-    static const nxvm_board_dma_channel_provider word_provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider word_provider = {
         nxvm_test_dma_word_fixture_read, LIB_NULL, LIB_NULL
     };
-    static const nxvm_board_dma_channel_provider eop_provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider eop_provider = {
         nxvm_test_dma_eop_fixture_read, LIB_NULL,
         nxvm_test_dma_eop_fixture_terminal
     };
-    static const nxvm_board_dma_channel_provider failure_provider = {
+    static const nxvm_hardware_board_base_dma_channel_provider failure_provider = {
         LIB_NULL, nxvm_test_dma_failure_fixture_write, LIB_NULL
     };
-    nxvm_board_dma_bus *bus = LIB_NULL;
+    nxvm_hardware_board_base_dma_bus *bus = LIB_NULL;
     x86_core_machine *machine = LIB_NULL;
 
 
-    nxvm_board_dma_request_binding binding = {0};
-    nxvm_board_dma_request_binding priority_binding = {0};
-    nxvm_board_dma_request_binding eop_binding = {0};
-    nxvm_board_dma_request_binding failure_binding = {0};
-    nxvm_board_dma_request_binding word_bindings[3] = {{0}};
+    nxvm_hardware_board_base_dma_request_binding binding = {0};
+    nxvm_hardware_board_base_dma_request_binding priority_binding = {0};
+    nxvm_hardware_board_base_dma_request_binding eop_binding = {0};
+    nxvm_hardware_board_base_dma_request_binding failure_binding = {0};
+    nxvm_hardware_board_base_dma_request_binding word_bindings[3] = {{0}};
     nxvm_test_dma_fixture fixture = {{0xa5u, 0x5au}, 0u, 0u};
     nxvm_test_dma_fixture priority_fixture = {{0x71u, 0x72u}, 0u, 0u};
     nxvm_test_dma_eop_fixture eop_fixture = {{{0x91u, 0x92u}, 0u, 0u},
@@ -406,7 +406,7 @@ lib_i32 main(void)
     lib_i32 failed = nxvm_test_dma_first_service_matrix(LIB_FALSE) ||
         nxvm_test_dma_first_service_matrix(LIB_TRUE) || dma_construction_rollback();
     if (test_dma_core_create(&machine) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 2u,
+        nxvm_hardware_board_base_dma_bind_channel(bus, 2u,
             &provider, &fixture, &binding) != LIB_STATUS_INVALID_ARGUMENT) {
         failed = 1;
         goto done;
@@ -415,20 +415,20 @@ lib_i32 main(void)
         failed = 1;
         goto done;
     }
-    nxvm_board_dma_reset(bus);
-    if (nxvm_board_dma_bind_channel(bus, 2u,
+    nxvm_hardware_board_base_dma_reset(bus);
+    if (nxvm_hardware_board_base_dma_bind_channel(bus, 2u,
             &provider, &fixture, &binding) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 0u,
+        nxvm_hardware_board_base_dma_bind_channel(bus, 0u,
             &failure_provider, &failure_fixture, &failure_binding) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 1u,
+        nxvm_hardware_board_base_dma_bind_channel(bus, 1u,
             &provider, &priority_fixture, &priority_binding) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 3u,
+        nxvm_hardware_board_base_dma_bind_channel(bus, 3u,
             &eop_provider, &eop_fixture, &eop_binding) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 5u,
+        nxvm_hardware_board_base_dma_bind_channel(bus, 5u,
             &word_provider, &word_fixture, &word_bindings[0]) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 6u,
+        nxvm_hardware_board_base_dma_bind_channel(bus, 6u,
             &word_provider, &word_fixture, &word_bindings[1]) != LIB_STATUS_OK ||
-        nxvm_board_dma_bind_channel(bus, 7u,
+        nxvm_hardware_board_base_dma_bind_channel(bus, 7u,
             &word_provider, &word_fixture, &word_bindings[2]) != LIB_STATUS_OK) {
         failed = 1;
         goto done;
@@ -441,7 +441,7 @@ lib_i32 main(void)
     nxvm_test_dma_write_channel2(machine, 0x1200u, 0u, 0u, 0x86u);
     test_dma_port_write(machine, 0x000au, 0x02u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     nxvm_test_dma_advance_phases(bus, machine, 1u);
     nxvm_test_dma_advance_phases(bus, machine, 3u);
     if (fixture.next != 0u || x86_dma_get_signals(bus->primary.device).active_channel != 2u) {
@@ -452,7 +452,7 @@ lib_i32 main(void)
         failed = 1;
     }
     /* Verify is a real peripheral service cycle, but never touches RAM. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.next = 0u;
     bytes[0] = 0u;
     if (x86_core_machine_memory_write(machine, 0x11200u,
@@ -462,20 +462,20 @@ lib_i32 main(void)
     nxvm_test_dma_write_channel2(machine, 0x1200u, 0u, 0u, 0x82u);
     test_dma_port_write(machine, 0x000au, 0x02u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     nxvm_test_dma_advance_phases(bus, machine, 5u);
     if (fixture.next != 1u || x86_core_machine_memory_read(machine, 0x11200u,
             bytes, sizeof(bytes[0])) != LIB_STATUS_OK ||
         bytes[0] != 0u) {
         failed = 1;
     }
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.next = 0u;
     nxvm_test_dma_write_channel2(machine, 0x1200u, 0u, 0u, 0x86u);
     test_dma_port_write(machine, 0x0008u, 0x08u);
     test_dma_port_write(machine, 0x000au, 0x02u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     nxvm_test_dma_advance_phases(bus, machine, 3u);
     if (fixture.next != 0u || x86_dma_get_signals(bus->primary.device).active_channel != 2u) {
         failed = 1;
@@ -484,7 +484,7 @@ lib_i32 main(void)
     if (fixture.next != 1u || x86_dma_get_signals(bus->primary.device).active_channel != 4u) {
         failed = 1;
     }
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.next = 0u;
     fixture.terminal_count = 0u;
 
@@ -492,7 +492,7 @@ lib_i32 main(void)
      * may expose only one byte. */
     nxvm_test_dma_write_channel2(machine, 0x1234u, 0x01u, 1u, 0x86u);
     test_dma_port_write(machine, 0x000au, 0x02u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_port_write(machine, 0x00d4u, 0x00u);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
@@ -524,7 +524,7 @@ lib_i32 main(void)
     }
     nxvm_test_dma_write_channel2(machine, 0x1234u, 0x01u, 0u, 0x46u);
     test_dma_port_write(machine, 0x000au, 0x06u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x11234u,
             bytes, sizeof(bytes)) != LIB_STATUS_OK ||
@@ -532,7 +532,7 @@ lib_i32 main(void)
         failed = 1;
     }
     test_dma_port_write(machine, 0x000au, 0x02u);
-    nxvm_board_dma_request_deassert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_deassert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x11234u,
             bytes, sizeof(bytes)) != LIB_STATUS_OK ||
@@ -547,9 +547,9 @@ lib_i32 main(void)
     fixture.next = 0u;
     nxvm_test_dma_write_channel2(machine, 0x1236u, 0x01u, 0u, 0x96u);
     test_dma_port_write(machine, 0x000au, 0x02u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x11236u,
             bytes, 1u) != LIB_STATUS_OK ||
@@ -564,7 +564,7 @@ lib_i32 main(void)
     fixture.next = 0u;
     nxvm_test_dma_write_channel2(machine, 0x1238u, 0x01u, 0u, 0xa6u);
     test_dma_port_write(machine, 0x000au, 0x02u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x11238u,
             bytes, 1u) != LIB_STATUS_OK ||
@@ -579,11 +579,11 @@ lib_i32 main(void)
     fixture.bytes[1] = 0x22u;
     fixture.next = 0u;
     fixture.terminal_count = 0u;
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     nxvm_test_dma_write_channel2(machine, 0x1240u, 0x01u, 1u, 0x06u);
     test_dma_port_write(machine, 0x000au, 0x02u);
     test_dma_port_write(machine, 0x00d4u, 0x00u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x11240u,
@@ -596,11 +596,11 @@ lib_i32 main(void)
     fixture.bytes[1] = 0x44u;
     fixture.next = 0u;
     fixture.terminal_count = 0u;
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     nxvm_test_dma_write_channel2(machine, 0x1242u, 0x01u, 1u, 0x46u);
     test_dma_port_write(machine, 0x000au, 0x02u);
     test_dma_port_write(machine, 0x00d4u, 0x00u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x11242u,
@@ -620,7 +620,7 @@ lib_i32 main(void)
         failed = 1;
         goto done;
     }
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     nxvm_test_dma_write_primary_channel(machine, 0u, 0x0200u, 1u, 0x80u);
     nxvm_test_dma_write_primary_channel(machine, 1u, 0x0300u, 1u, 0x81u);
     test_dma_port_write(machine, 0x0008u, 0x01u);
@@ -664,7 +664,7 @@ lib_i32 main(void)
         failed = 1;
         goto done;
     }
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     nxvm_test_dma_write_primary_channel(machine, 0u, 0x0221u, 1u, 0xa0u);
     nxvm_test_dma_write_primary_channel(machine, 1u, 0x0320u, 1u, 0x81u);
     test_dma_port_write(machine, 0x0008u, 0x01u);
@@ -721,7 +721,7 @@ lib_i32 main(void)
         x86_dma *chip = channel ? bus->secondary.device : bus->primary.device;
         lib_u16 base = channel ? 0xc0u : 0u;
         lib_u16 stride = channel ? 2u : 1u;
-        nxvm_board_dma_reset(bus);
+        nxvm_hardware_board_base_dma_reset(bus);
         test_dma_port_write(machine, (lib_u16)(base + stride * 8u), 0x10u);
         test_dma_port_write(machine, (lib_u16)(base + stride * 11u), 0x82u);
         test_dma_port_write(machine, (lib_u16)(base + stride * 9u), 6u);
@@ -740,7 +740,7 @@ lib_i32 main(void)
 
     /* Channels 5--7 retain the real word address layout and their sparse
      * secondary-controller ports. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     test_dma_port_write(machine, 0x00dcu, 0u);
     word_fixture.next = 0u;
     for (channel = 1u; channel <= 3u; ++channel) {
@@ -757,7 +757,7 @@ lib_i32 main(void)
                 (lib_u16)(0x00c2u + channel * 4u)) != 0u) {
             failed = 1;
         }
-        nxvm_board_dma_request_assert(bus,
+        nxvm_hardware_board_base_dma_request_assert(bus,
             &word_bindings[channel - 1u]);
         test_dma_transfers(bus, machine, machine, 1u, 2u);
         if (x86_core_machine_memory_read(machine, physical,
@@ -769,14 +769,14 @@ lib_i32 main(void)
 
     /* Increment and decrement wrap the controller address while retaining the
      * programmed PC/AT page for byte and word channels. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     test_dma_port_write(machine, 0x00d4u, 0u);
     fixture.bytes[0] = 0x41u;
     fixture.bytes[1] = 0x42u;
     fixture.next = 0u;
     nxvm_test_dma_write_channel2(machine, 0xffffu, 0x01u, 1u, 0x86u);
     test_dma_port_write(machine, 0x000au, 0x02u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 2u, 2u);
     if (x86_core_machine_memory_read(machine, 0x1ffffu,
             bytes, 1u) != LIB_STATUS_OK ||
@@ -786,14 +786,14 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     test_dma_port_write(machine, 0x00dcu, 0u);
     word_fixture.words[0] = 0x369cu;
     word_fixture.words[1] = 0x48adu;
     word_fixture.next = 0u;
     nxvm_test_dma_write_secondary_channel(machine, 1u, 0u, 0x01u, 0x02u,
         0xa5u);
-    nxvm_board_dma_request_assert(bus, &word_bindings[0]);
+    nxvm_hardware_board_base_dma_request_assert(bus, &word_bindings[0]);
     test_dma_transfers(bus, machine, machine, 2u, 2u);
     if (x86_core_machine_memory_read(machine, 0x20000u,
             words, sizeof(words[0])) != LIB_STATUS_OK ||
@@ -804,14 +804,14 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     test_dma_port_write(machine, 0x00d4u, 0u);
     fixture.bytes[0] = 0x43u;
     fixture.bytes[1] = 0x44u;
     fixture.next = 0u;
     nxvm_test_dma_write_channel2(machine, 0u, 0x01u, 1u, 0xa6u);
     test_dma_port_write(machine, 0x000au, 0x02u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 2u, 2u);
     if (x86_core_machine_memory_read(machine, 0x10000u,
             bytes, 1u) != LIB_STATUS_OK ||
@@ -821,14 +821,14 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     test_dma_port_write(machine, 0x00dcu, 0u);
     word_fixture.words[0] = 0x1357u;
     word_fixture.words[1] = 0x2468u;
     word_fixture.next = 0u;
     nxvm_test_dma_write_secondary_channel(machine, 1u, 0xffffu, 0x01u,
         0x02u, 0x85u);
-    nxvm_board_dma_request_assert(bus, &word_bindings[0]);
+    nxvm_hardware_board_base_dma_request_assert(bus, &word_bindings[0]);
     test_dma_transfers(bus, machine, machine, 2u, 2u);
     if (x86_core_machine_memory_read(machine, 0x3fffeu,
             words, sizeof(words[0])) != LIB_STATUS_OK ||
@@ -842,7 +842,7 @@ lib_i32 main(void)
     /* Software request bits are non-maskable, but the 8237A admits them only
      * for block mode. A primary request reaches the primary controller through
      * the secondary controller's reserved cascade channel. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.bytes[0] = 0x61u;
     fixture.bytes[1] = 0x62u;
     fixture.next = 0u;
@@ -860,7 +860,7 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     bytes[0] = 0u;
     fixture.bytes[0] = 0x63u;
     fixture.next = 0u;
@@ -879,13 +879,13 @@ lib_i32 main(void)
 
     /* A programmed cascade slot delegates priority only: it must not invent
      * a transfer, terminal count, mask update or device completion. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.next = 0u;
     fixture.terminal_count = 0u;
     nxvm_test_dma_write_channel2(machine, 0x1820u, 0u, 0u, 0xc6u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
     if (fixture.next != 0u || fixture.terminal_count != 0u ||
@@ -897,7 +897,7 @@ lib_i32 main(void)
 
     /* Channel 4 is the board cascade path, not a bindable or software-forced
      * primary transfer source. */
-    if (nxvm_board_dma_bind_channel(bus, 4u,
+    if (nxvm_hardware_board_base_dma_bind_channel(bus, 4u,
             &provider, &fixture, &binding) != LIB_STATUS_INVALID_ARGUMENT) {
         failed = 1;
     }
@@ -910,7 +910,7 @@ lib_i32 main(void)
 
     /* Fixed priority selects the lower primary channel first. Rotating
      * priority moves the last served channel behind its peer. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.bytes[0] = 0x72u;
     fixture.next = 0u;
     priority_fixture.bytes[0] = 0x71u;
@@ -919,8 +919,8 @@ lib_i32 main(void)
     nxvm_test_dma_write_primary_channel(machine, 2u, 0x1902u, 0u, 0x46u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &priority_binding);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &priority_binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x1900u,
             bytes, 1u) != LIB_STATUS_OK || bytes[0] != 0x71u ||
@@ -929,7 +929,7 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.bytes[0] = 0x92u;
     fixture.bytes[1] = 0x93u;
     fixture.next = 0u;
@@ -941,8 +941,8 @@ lib_i32 main(void)
     test_dma_port_write(machine, 0x0008u, 0x10u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &priority_binding);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &priority_binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 2u, 2u);
     if (x86_core_machine_memory_read(machine, 0x1910u,
             bytes, 1u) != LIB_STATUS_OK || bytes[0] != 0x81u ||
@@ -953,7 +953,7 @@ lib_i32 main(void)
 
     /* Secondary local channels retain the same rotation rule without letting
      * their word transfers escape the secondary controller. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     word_fixture.words[0] = 0xa135u;
     word_fixture.words[1] = 0xb246u;
     word_fixture.next = 0u;
@@ -963,8 +963,8 @@ lib_i32 main(void)
         0x46u);
     test_dma_port_write(machine, 0x00d0u, 0x10u);
     test_dma_port_write(machine, 0x00dcu, 0u);
-    nxvm_board_dma_request_assert(bus, &word_bindings[0]);
-    nxvm_board_dma_request_assert(bus, &word_bindings[1]);
+    nxvm_hardware_board_base_dma_request_assert(bus, &word_bindings[0]);
+    nxvm_hardware_board_base_dma_request_assert(bus, &word_bindings[1]);
     test_dma_transfers(bus, machine, machine, 2u, 2u);
     if (x86_core_machine_memory_read(machine, 0x1400u,
             words, sizeof(words[0])) != LIB_STATUS_OK ||
@@ -977,7 +977,7 @@ lib_i32 main(void)
 
     /* A masked primary DREQ must not become a real secondary cascade request
      * and starve an unrelated unmasked secondary channel. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     words[0] = 0u;
     fixture.next = 0u;
     word_fixture.words[0] = 0xd357u;
@@ -986,8 +986,8 @@ lib_i32 main(void)
     nxvm_test_dma_write_secondary_channel(machine, 1u, 0x0b20u, 0u, 0u,
         0x85u);
     test_dma_port_write(machine, 0x00dcu, 0u);
-    nxvm_board_dma_request_assert(bus, &binding);
-    nxvm_board_dma_request_assert(bus, &word_bindings[0]);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &word_bindings[0]);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
     if (x86_core_machine_memory_read(machine, 0x1640u,
@@ -999,7 +999,7 @@ lib_i32 main(void)
 
     /* The secondary cascade DREQ obeys its own mask, even when the primary
      * channel is unmasked. Unmasking resumes the same accepted request. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     bytes[0] = 0u;
     fixture.bytes[0] = 0xa1u;
     fixture.next = 0u;
@@ -1007,48 +1007,48 @@ lib_i32 main(void)
     nxvm_test_dma_write_channel2(machine, 0x1a00u, 0u, 0u, 0x86u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0x04u);
-    nxvm_board_dma_request_assert(bus, &binding);
-    if (nxvm_board_dma_has_pending_request(bus)) failed = 1;
-    nxvm_board_dma_advance_transaction(bus, machine, 8u);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
+    if (nxvm_hardware_board_base_dma_has_pending_request(bus)) failed = 1;
+    nxvm_hardware_board_base_dma_advance_transaction(bus, machine, 8u);
     /* A long idle advance must retain a masked request for later unmasking. */
-    nxvm_board_dma_advance_transaction(bus, machine, 1024u);
+    nxvm_hardware_board_base_dma_advance_transaction(bus, machine, 1024u);
     if (fixture.next != 0u ||
-        nxvm_board_dma_get_signals(bus, 0u).active_channel != 4u ||
-        nxvm_board_dma_get_signals(bus, 1u).active_channel != 4u ||
+        nxvm_hardware_board_base_dma_get_signals(bus, 0u).active_channel != 4u ||
+        nxvm_hardware_board_base_dma_get_signals(bus, 1u).active_channel != 4u ||
         x86_core_machine_memory_read(machine, 0x1a00u, bytes, 1u) != LIB_STATUS_OK ||
         bytes[0] != 0u) failed = 1;
     test_dma_port_write(machine, 0x00d4u, 0u);
-    if (!nxvm_board_dma_has_pending_request(bus)) failed = 1;
+    if (!nxvm_hardware_board_base_dma_has_pending_request(bus)) failed = 1;
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (fixture.next != 1u ||
         x86_core_machine_memory_read(machine, 0x1a00u, bytes, 1u) != LIB_STATUS_OK ||
         bytes[0] != 0xa1u) failed = 1;
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.bytes[0] = 0x37u;
     fixture.next = 0u;
     fixture.terminal_count = 0u;
     nxvm_test_dma_write_channel2(machine, 0x1a00u, 0u, 0u, 0x86u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    lib_test_assert(!nxvm_board_dma_has_pending_request(bus));
-    nxvm_board_dma_request_assert(bus, &binding);
-    lib_test_assert(nxvm_board_dma_has_pending_request(bus));
-    nxvm_board_dma_request_deassert(bus, &binding);
-    lib_test_assert(!nxvm_board_dma_has_pending_request(bus));
-    nxvm_board_dma_request_assert(bus, &binding);
-    lib_test_assert(nxvm_board_dma_has_pending_request(bus));
-    nxvm_board_dma_advance_transaction(bus, machine, 1u);
-    lib_test_assert(nxvm_board_dma_get_signals(bus, 0u).active_channel == 2u);
-    lib_test_assert(nxvm_board_dma_get_signals(bus, 1u).active_channel == 0u);
+    lib_test_assert(!nxvm_hardware_board_base_dma_has_pending_request(bus));
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
+    lib_test_assert(nxvm_hardware_board_base_dma_has_pending_request(bus));
+    nxvm_hardware_board_base_dma_request_deassert(bus, &binding);
+    lib_test_assert(!nxvm_hardware_board_base_dma_has_pending_request(bus));
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
+    lib_test_assert(nxvm_hardware_board_base_dma_has_pending_request(bus));
+    nxvm_hardware_board_base_dma_advance_transaction(bus, machine, 1u);
+    lib_test_assert(nxvm_hardware_board_base_dma_get_signals(bus, 0u).active_channel == 2u);
+    lib_test_assert(nxvm_hardware_board_base_dma_get_signals(bus, 1u).active_channel == 0u);
     lib_test_assert(fixture.next == 0u);
 
     /* Secondary master clear resets its grant and mask, not the primary's. */
     test_dma_port_write(machine, 0x00dau, 0u);
-    lib_test_assert(nxvm_board_dma_get_signals(bus, 0u).active_channel == 2u);
-    lib_test_assert(nxvm_board_dma_get_signals(bus, 1u).enabled);
-    lib_test_assert(nxvm_board_dma_get_signals(bus, 1u).active_channel == 4u);
-    lib_test_assert(nxvm_board_dma_has_pending_request(bus));
+    lib_test_assert(nxvm_hardware_board_base_dma_get_signals(bus, 0u).active_channel == 2u);
+    lib_test_assert(nxvm_hardware_board_base_dma_get_signals(bus, 1u).enabled);
+    lib_test_assert(nxvm_hardware_board_base_dma_get_signals(bus, 1u).active_channel == 4u);
+    lib_test_assert(nxvm_hardware_board_base_dma_has_pending_request(bus));
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     lib_test_assert(fixture.next == 1u);
     lib_test_assert(x86_core_machine_memory_read(machine, 0x1a00u, bytes, 1u) == LIB_STATUS_OK);
@@ -1056,14 +1056,14 @@ lib_i32 main(void)
 
     /* Either controller disable gate prevents a pending bound request from
      * publishing a device or memory transfer until software reenables it. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     bytes[0] = 0u;
     fixture.bytes[0] = 0xa1u;
     fixture.next = 0u;
     nxvm_test_dma_write_channel2(machine, 0x1a00u, 0u, 0u, 0x86u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_port_write(machine, 0x0008u, 0x04u);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     test_dma_port_write(machine, 0x0008u, 0u);
@@ -1073,7 +1073,7 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     words[0] = 0u;
     word_fixture.words[0] = 0xb357u;
     word_fixture.next = 0u;
@@ -1081,7 +1081,7 @@ lib_i32 main(void)
         0x85u);
     test_dma_port_write(machine, 0x00dcu, 0u);
     test_dma_port_write(machine, 0x0008u, 0x04u);
-    nxvm_board_dma_request_assert(bus, &word_bindings[0]);
+    nxvm_hardware_board_base_dma_request_assert(bus, &word_bindings[0]);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x15e0u,
             words, sizeof(words[0])) != LIB_STATUS_OK ||
@@ -1089,14 +1089,14 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     words[0] = 0u;
     word_fixture.words[0] = 0xc357u;
     word_fixture.next = 0u;
     nxvm_test_dma_write_secondary_channel(machine, 1u, 0x0b00u, 0u, 0u,
         0x85u);
     test_dma_port_write(machine, 0x00dcu, 0u);
-    nxvm_board_dma_request_assert(bus, &word_bindings[0]);
+    nxvm_hardware_board_base_dma_request_assert(bus, &word_bindings[0]);
     test_dma_port_write(machine, 0x00d0u, 0x04u);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     test_dma_port_write(machine, 0x00d0u, 0u);
@@ -1109,7 +1109,7 @@ lib_i32 main(void)
 
     /* External EOP is accepted only from the active opaque binding. It closes
      * the active service, records TC/masking, and leaves other channels alone. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     eop_fixture.transfer.bytes[0] = 0xd1u;
     eop_fixture.transfer.bytes[1] = 0xd2u;
     eop_fixture.transfer.next = 0u;
@@ -1118,7 +1118,7 @@ lib_i32 main(void)
     nxvm_test_dma_write_primary_channel(machine, 3u, 0x1b00u, 2u, 0x87u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &eop_binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &eop_binding);
     test_dma_transfers(bus, machine, machine, 2u, 2u);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
     if (x86_core_machine_memory_read(machine, 0x1b00u,
@@ -1130,7 +1130,7 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     eop_fixture.transfer.bytes[0] = 0xe1u;
     eop_fixture.transfer.next = 0u;
     eop_fixture.transfer.terminal_count = 0u;
@@ -1138,7 +1138,7 @@ lib_i32 main(void)
     nxvm_test_dma_write_primary_channel(machine, 3u, 0x1b10u, 2u, 0x97u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &eop_binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &eop_binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
     if (eop_fixture.transfer.terminal_count != 1u ||
@@ -1150,14 +1150,14 @@ lib_i32 main(void)
 
     /* A rejected physical route is a preflight failure: no provider, memory,
      * latch, address/count, request, terminal, or mask state may publish. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     fixture.bytes[0] = 0xf1u;
     fixture.next = 0u;
     fixture.terminal_count = 0u;
     nxvm_test_dma_write_channel2(machine, 0x0000u, 0x20u, 0u, 0x86u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
     if (fixture.next != 0u || fixture.terminal_count != 0u ||
@@ -1168,13 +1168,13 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     failure_fixture.writes = 0u;
     nxvm_test_dma_write_primary_channel(machine, 0u, 0u, 0u, 0x88u);
     test_dma_port_write(machine, 0x0087u, 0x20u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &failure_binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &failure_binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
     if (failure_fixture.writes != 0u || test_dma_register_word(machine, LIB_FALSE, 0u * 2u) != 0u ||
@@ -1196,7 +1196,7 @@ lib_i32 main(void)
         failed = 1;
         goto done;
     }
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     priority_fixture.terminal_count = 0u;
     nxvm_test_dma_write_primary_channel(machine, 0u, 0x0210u, 0u, 0x90u);
     nxvm_test_dma_write_primary_channel(machine, 1u, 0x0310u, 0u, 0x91u);
@@ -1231,7 +1231,7 @@ lib_i32 main(void)
         failed = 1;
         goto done;
     }
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     priority_fixture.terminal_count = 0u;
     nxvm_test_dma_write_primary_channel(machine, 0u, 0x0220u, 1u, 0x80u);
     nxvm_test_dma_write_primary_channel(machine, 1u, 0x0320u, 1u, 0x81u);
@@ -1240,7 +1240,7 @@ lib_i32 main(void)
     test_dma_port_write(machine, 0x00d4u, 0u);
     test_dma_port_write(machine, 0x0009u, 0x04u);
     nxvm_test_dma_advance_phases(bus, machine, 9u);
-    nxvm_board_dma_request_terminate(bus, &failure_binding);
+    nxvm_hardware_board_base_dma_request_terminate(bus, &failure_binding);
     nxvm_test_dma_advance_phases(bus, machine, 3u);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
     if (x86_core_machine_memory_read(machine, 0x0320u,
@@ -1257,7 +1257,7 @@ lib_i32 main(void)
 
     /* M2M validates both physical routes before it moves its temporary latch,
      * count, current addresses, or software request. */
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     nxvm_test_dma_write_primary_channel(machine, 0u, 0u, 0u, 0x80u);
     nxvm_test_dma_write_primary_channel(machine, 1u, 0x0400u, 0u, 0x81u);
     test_dma_port_write(machine, 0x0087u, 0x20u);
@@ -1272,7 +1272,7 @@ lib_i32 main(void)
         failed = 1;
     }
 
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
     nxvm_test_dma_write_primary_channel(machine, 0u, 0x0410u, 0u, 0x80u);
     nxvm_test_dma_write_primary_channel(machine, 1u, 0u, 0u, 0x81u);
     test_dma_port_write(machine, 0x0083u, 0x20u);
@@ -1289,9 +1289,9 @@ lib_i32 main(void)
 
     /* Reset clears transient controller state but does not revoke a machine
      * binding; the previously issued opaque request remains usable. */
-    nxvm_board_dma_reset(bus);
-    nxvm_board_dma_request_assert(bus, &binding);
-    nxvm_board_dma_reset(bus);
+    nxvm_hardware_board_base_dma_reset(bus);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_reset(bus);
     dma_status = (lib_u8)test_dma_port_read(machine, 8u);
     if (bus->primary.connect.read_provider[2] != nxvm_test_dma_fixture_read ||
         bus->primary.connect.device_owner[2] != &fixture ||
@@ -1306,7 +1306,7 @@ lib_i32 main(void)
     nxvm_test_dma_write_channel2(machine, 0x1c00u, 0u, 0u, 0x86u);
     test_dma_port_write(machine, 0x000eu, 0u);
     test_dma_port_write(machine, 0x00d4u, 0u);
-    nxvm_board_dma_request_assert(bus, &binding);
+    nxvm_hardware_board_base_dma_request_assert(bus, &binding);
     test_dma_transfers(bus, machine, machine, 1u, 2u);
     if (x86_core_machine_memory_read(machine, 0x1c00u,
             bytes, 1u) != LIB_STATUS_OK ||
@@ -1315,7 +1315,7 @@ lib_i32 main(void)
     }
 
 done:
-    nxvm_board_dma_finalize(bus);
+    nxvm_hardware_board_base_dma_finalize(bus);
     x86_core_machine_destroy(machine);
 
     if (failed) return 1;

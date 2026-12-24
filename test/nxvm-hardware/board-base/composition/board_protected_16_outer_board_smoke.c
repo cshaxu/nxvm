@@ -31,7 +31,7 @@ static lib_i32 s47_outer_nmi(x86_core_cpu_profile profile,
     test_protected_16_machine state;
     x86_core_machine_run_result result = {0};
     x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    nxvm_board_planar_parity_observation parity = {0};
+    nxvm_hardware_board_at_planar_parity_observation parity = {0};
     lib_u16 frame[5u] = {0};
     lib_i32 failed = !test_protected_16_prepare_with_planar_parity(&state,
         profile, LIB_TRUE, LIB_FALSE) || !test_protected_16_enter_user_with_tss(&state,
@@ -42,8 +42,8 @@ static lib_i32 s47_outer_nmi(x86_core_cpu_profile profile,
             !test_protected_16_write(&state, TEST_PROTECTED_16_CODE_BASE +
                 0x0100u, nop, sizeof(nop)) || !s47_patch_eflags(&state,
                 X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF) ||
-            nxvm_board_report_planar_parity_fault(state.board) !=
-                LIB_STATUS_OK || nxvm_board_get_planar_parity_observation(
+            nxvm_hardware_board_base_report_planar_parity_fault(state.board) !=
+                LIB_STATUS_OK || nxvm_hardware_board_base_get_planar_parity_observation(
                 state.board, &parity) != LIB_STATUS_OK || !parity.nmi_signaled ||
             x86_core_machine_run(state.machine, (x86_core_machine_run_budget){32u,0u},
                 &result) != LIB_STATUS_OK || result.reason !=

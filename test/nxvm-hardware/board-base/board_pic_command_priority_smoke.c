@@ -7,8 +7,8 @@
 #include "x86-core-base/machine/machine_interface.h"
 
 typedef struct pic_command_priority_fixture {
-    nxvm_board_pic_bus *master;
-    nxvm_board_pic_bus *slave;
+    nxvm_hardware_board_base_pic_bus *master;
+    nxvm_hardware_board_base_pic_bus *slave;
     x86_core_machine *machine;
 } pic_command_priority_fixture;
 
@@ -44,59 +44,59 @@ static void pic_command_priority_initialize(pic_command_priority_fixture *fixtur
     };
     *fixture = (pic_command_priority_fixture){0};
     if (x86_core_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
-        nxvm_board_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
-            NXVM_BOARD_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
+        nxvm_hardware_board_base_pic_initialize(&fixture->master, &fixture->slave, fixture->machine,
+            NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         x86_core_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(fixture->machine) != LIB_STATUS_OK) {
-        nxvm_board_pic_finalize(fixture->master, fixture->slave);
+        nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
         x86_core_machine_destroy(fixture->machine);
         lib_test_assert(LIB_FALSE);
     }
-    nxvm_board_pic_reset(fixture->master, fixture->slave);
+    nxvm_hardware_board_base_pic_reset(fixture->master, fixture->slave);
     pic_command_priority_program(fixture->machine, 0x11u, 0x04u, master_icw4,
         0x11u, 0x02u, slave_icw4);
 }
 
 static void pic_command_priority_finalize(pic_command_priority_fixture *fixture)
 {
-    nxvm_board_pic_finalize(fixture->master, fixture->slave);
+    nxvm_hardware_board_base_pic_finalize(fixture->master, fixture->slave);
     x86_core_machine_destroy(fixture->machine);
 }
 
 static void pic_command_priority_raise(pic_command_priority_fixture *fixture,
-    nxvm_board_pic_irq_source **source, lib_u8 irq)
+    nxvm_hardware_board_base_pic_irq_source **source, lib_u8 irq)
 {
-    if (nxvm_board_pic_irq_source_bind(source, fixture->master, fixture->slave,
+    if (nxvm_hardware_board_base_pic_irq_source_bind(source, fixture->master, fixture->slave,
             irq) != LIB_STATUS_OK) {
         pic_command_priority_finalize(fixture);
         lib_test_assert(LIB_FALSE);
     }
-    nxvm_board_pic_irq_source_assert(*source);
+    nxvm_hardware_board_base_pic_irq_source_assert(*source);
 }
 
 static lib_i32 pic_command_priority_test_cascade_selection(void)
 {
     pic_command_priority_fixture fixture;
-    nxvm_board_pic_irq_source *irq3 = LIB_NULL;
-    nxvm_board_pic_irq_source *irq14 = LIB_NULL;
-    nxvm_board_pic_irq_source *irq15 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq3 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq14 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq15 = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_command_priority_initialize(&fixture, 0x01u, 0x01u);
     pic_command_priority_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u;
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u;
     test_pic_port_write(fixture.machine, 0x0020u, 0x20u);
     pic_command_priority_raise(&fixture, &irq15, 15u);
     pic_command_priority_raise(&fixture, &irq3, 3u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave) ||
-        nxvm_board_pic_peek_interrupt(fixture.master, fixture.slave) != 0x0bu ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x0bu;
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave) ||
+        nxvm_hardware_board_base_pic_peek_interrupt(fixture.master, fixture.slave) != 0x0bu ||
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x0bu;
     test_pic_port_write(fixture.machine, 0x0020u, 0x20u);
     test_pic_port_write(fixture.machine, 0x00a0u, 0x66u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x77u;
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x77u;
     test_pic_port_write(fixture.machine, 0x00a0u, 0x20u);
     test_pic_port_write(fixture.machine, 0x0020u, 0x20u);
 
@@ -106,8 +106,8 @@ static lib_i32 pic_command_priority_test_cascade_selection(void)
     pic_command_priority_raise(&fixture, &irq14, 14u);
     test_pic_port_write(fixture.machine, 0x00a1u, VPIC_OCW1_IMR(6u));
     pic_command_priority_raise(&fixture, &irq3, 3u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x0bu ||
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x0bu ||
         test_pic_bit_is_set(test_pic_read(fixture.master, 0x0bu), VPIC_ISR_IRQ(2u));
     test_pic_port_write(fixture.machine, 0x0020u, 0x20u);
     pic_command_priority_finalize(&fixture);
@@ -118,23 +118,23 @@ static lib_i32 pic_command_priority_test_cascade_selection(void)
 static lib_i32 pic_command_priority_test_programmed_cascade(void)
 {
     pic_command_priority_fixture fixture;
-    nxvm_board_pic_irq_source *irq14 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq14 = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_command_priority_initialize(&fixture, 0x01u, 0x01u);
     pic_command_priority_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
     failed |= test_pic_read(fixture.master, 0x0au) != VPIC_IRR_IRQ(2u);
     test_pic_port_write(fixture.machine, 0x0020u, 0x13u);
     failed |= test_pic_read(fixture.master, 0x0au) != 0u ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0u;
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0u;
     pic_command_priority_finalize(&fixture);
     irq14 = LIB_NULL;
 
     pic_command_priority_initialize(&fixture, 0x01u, 0x01u);
     pic_command_priority_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u ||
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u ||
         !test_pic_bit_is_set(test_pic_read(fixture.master, 0x0bu), VPIC_ISR_IRQ(2u)) ||
         !test_pic_bit_is_set(test_pic_read(fixture.slave, 0x0bu), VPIC_ISR_IRQ(6u));
     pic_command_priority_finalize(&fixture);
@@ -144,10 +144,10 @@ static lib_i32 pic_command_priority_test_programmed_cascade(void)
     pic_command_priority_program(fixture.machine, 0x11u, VPIC_ICW3_S(5u), 0x01u,
         0x11u, 5u, 0x01u);
     pic_command_priority_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
     failed |= test_pic_read(fixture.master, 0x0au) != VPIC_IRR_IRQ(5u) ||
-        nxvm_board_pic_peek_interrupt(fixture.master, fixture.slave) != 0x76u ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u ||
+        nxvm_hardware_board_base_pic_peek_interrupt(fixture.master, fixture.slave) != 0x76u ||
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0x76u ||
         !test_pic_bit_is_set(test_pic_read(fixture.master, 0x0bu), VPIC_ISR_IRQ(5u)) ||
         !test_pic_bit_is_set(test_pic_read(fixture.slave, 0x0bu), VPIC_ISR_IRQ(6u));
     pic_command_priority_finalize(&fixture);
@@ -157,8 +157,8 @@ static lib_i32 pic_command_priority_test_programmed_cascade(void)
     pic_command_priority_program(fixture.machine, 0x11u, VPIC_ICW3_S(4u), 0x01u,
         0x11u, 5u, 0x01u);
     pic_command_priority_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= test_pic_read(fixture.master, 0x0au) != 0u || nxvm_board_pic_scan_interrupt(
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= test_pic_read(fixture.master, 0x0au) != 0u || nxvm_hardware_board_base_pic_scan_interrupt(
         fixture.master, fixture.slave);
     pic_command_priority_finalize(&fixture);
     irq14 = LIB_NULL;
@@ -167,12 +167,12 @@ static lib_i32 pic_command_priority_test_programmed_cascade(void)
     pic_command_priority_program(fixture.machine, 0x13u, 0u, 0x01u,
         0x11u, 2u, 0x01u);
     pic_command_priority_raise(&fixture, &irq14, 14u);
-    nxvm_board_pic_refresh(fixture.master, fixture.slave);
-    failed |= test_pic_read(fixture.master, 0x0au) != 0u || nxvm_board_pic_scan_interrupt(
+    nxvm_hardware_board_base_pic_refresh(fixture.master, fixture.slave);
+    failed |= test_pic_read(fixture.master, 0x0au) != 0u || nxvm_hardware_board_base_pic_scan_interrupt(
         fixture.master, fixture.slave);
     test_pic_port_write(fixture.machine, 0x0020u, 0x13u);
     failed |= test_pic_read(fixture.master, 0x0au) != 0u ||
-        nxvm_board_pic_get_interrupt(fixture.master, fixture.slave) != 0u;
+        nxvm_hardware_board_base_pic_get_interrupt(fixture.master, fixture.slave) != 0u;
     pic_command_priority_finalize(&fixture);
     irq14 = LIB_NULL;
     return failed;
@@ -181,20 +181,20 @@ static lib_i32 pic_command_priority_test_programmed_cascade(void)
 static lib_i32 pic_command_priority_test_immediate_cascade(void)
 {
     pic_command_priority_fixture fixture;
-    nxvm_board_pic_irq_source *irq14 = LIB_NULL;
+    nxvm_hardware_board_base_pic_irq_source *irq14 = LIB_NULL;
     lib_i32 failed = 0;
 
     pic_command_priority_initialize(&fixture, 0x01u, 0x01u);
     pic_command_priority_raise(&fixture, &irq14, 14u);
     failed |= test_pic_read(fixture.master, 0x0au) != VPIC_IRR_IRQ(2u) ||
-        !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+        !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     test_pic_port_write(fixture.machine, 0x00a1u, VPIC_OCW1_IMR(6u));
     failed |= test_pic_read(fixture.master, 0x0au) != 0u ||
-        nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+        nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     test_pic_port_write(fixture.machine, 0x00a1u, 0u);
     failed |= test_pic_read(fixture.master, 0x0au) != VPIC_IRR_IRQ(2u) ||
-        !nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
-    nxvm_board_pic_reset(fixture.master, fixture.slave);
+        !nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
+    nxvm_hardware_board_base_pic_reset(fixture.master, fixture.slave);
     failed |= test_pic_read(fixture.master, 0x0au) != 0u ||
         test_pic_read(fixture.slave, 0x0au) != 0u;
     pic_command_priority_finalize(&fixture);
@@ -203,16 +203,16 @@ static lib_i32 pic_command_priority_test_immediate_cascade(void)
     pic_command_priority_initialize(&fixture, 0x01u, 0x01u);
     pic_command_priority_program(fixture.machine, 0x19u, 0x04u, 0x01u,
         0x19u, 0x02u, 0x01u);
-    if (nxvm_board_pic_irq_source_bind(&irq14, fixture.master, fixture.slave,
+    if (nxvm_hardware_board_base_pic_irq_source_bind(&irq14, fixture.master, fixture.slave,
             14u) != LIB_STATUS_OK) {
         pic_command_priority_finalize(&fixture);
         return 1;
     }
-    nxvm_board_pic_irq_source_assert(irq14);
+    nxvm_hardware_board_base_pic_irq_source_assert(irq14);
     failed |= test_pic_read(fixture.master, 0x0au) != VPIC_IRR_IRQ(2u);
-    nxvm_board_pic_irq_source_deassert(irq14);
+    nxvm_hardware_board_base_pic_irq_source_deassert(irq14);
     failed |= test_pic_read(fixture.master, 0x0au) != 0u ||
-        nxvm_board_pic_scan_interrupt(fixture.master, fixture.slave);
+        nxvm_hardware_board_base_pic_scan_interrupt(fixture.master, fixture.slave);
     pic_command_priority_finalize(&fixture);
     irq14 = LIB_NULL;
     return failed;

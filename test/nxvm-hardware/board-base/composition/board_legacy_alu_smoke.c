@@ -19,7 +19,7 @@ static lib_i32 legacy_alu_divide_error_delivery(void)
 
     for (index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
-        const nxvm_board_config config = {
+        const nxvm_hardware_board_base_config config = {
             .memory_bytes = (2u * 1024u * 1024u),
             .cpu_profile = profiles[index],
             .fpu_profile = X86_FPU_PROFILE_NONE
@@ -31,7 +31,7 @@ static lib_i32 legacy_alu_divide_error_delivery(void)
         x86_core_machine_run_result result = {0};
         lib_u16 frame[3] = {0};
         lib_u16 known = legacy_alu_real_flags_known_mask(profiles[index]);
-        lib_i32 failed = nxvm_board_create(&config, &machine, LIB_NULL) !=
+        lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) !=
                 LIB_STATUS_OK ||
             x86_core_machine_freeze_execution_providers(machine) !=
                 LIB_STATUS_OK ||
