@@ -2,10 +2,10 @@
 #include "lib/types/memory_interface.h"
 
 /* Fusion-MPT SPI, single bus. MPI frames and SGEs are little endian. */
-enum { DOORBELL = 1, REPLY = 8, DEPTH = 128 };
+enum { DOORBELL = 1, REPLY = 8, DEPTH = 128, FRAME_WORDS = 128 };
 typedef union frame {
-    lib_u32 word[32];
-    lib_u8 byte[128];
+    lib_u32 word[FRAME_WORDS];
+    lib_u8 byte[FRAME_WORDS * 4];
 } frame;
 
 typedef struct fifo {
@@ -88,17 +88,17 @@ static lib_bool transfer(x86_mpt *m, lib_u32 address, void *data, lib_u32 bytes,
     return m->bus.dma(m->bus.context, address, data, bytes, write);
 }
 
-/* A 32-word request frame holds the inline scatter list. No chain
+/* Fit an unaligned 128 KiB transfer even with 64-bit SGEs. No chain
  * capability is advertised. Reject DMA above the board address width. */
 static lib_bool scatter(x86_mpt *m, const frame *q, lib_u32 bytes)
 {
     lib_u32 done = 0;
-    for (unsigned i = 12; i < 31 && done < bytes; ) {
+    for (unsigned i = 12; i + 1 < FRAME_WORDS && done < bytes; ) {
         lib_u32 flags = q->word[i++];
         lib_u32 length = flags & 0xffffffu;
         lib_u32 address = q->word[i++];
         if ((flags & 0x34000000u) != 0x10000000u) return LIB_FALSE;
-        if ((flags & 0x02000000u) && (i == 32 || q->word[i++])) return LIB_FALSE;
+        if ((flags & 0x02000000u) && (i == FRAME_WORDS || q->word[i++])) return LIB_FALSE;
         if (length > bytes - done) length = bytes - done;
         if (length && !transfer(m, address, m->command.data + done, length, LIB_TRUE))
             return LIB_FALSE;
@@ -147,7 +147,7 @@ static void facts(const x86_mpt *m, frame *r)
     r->word[1] = 0x0d00;
     r->byte[21] = m->who;
     r->byte[22] = 8;
-    r->word[6] = (32u << 16) | DEPTH;
+    r->word[6] = (FRAME_WORDS << 16) | DEPTH;
     r->word[7] = 0x01200000;
     r->word[9] = 0x10020;
     r->word[11] = 0x01080000u | m->reply_bytes;
@@ -286,7 +286,7 @@ static void doorbell(x86_mpt *m, lib_u32 value)
         m->request = (frame){0};
         m->received = 0;
         m->expected = (value >> 16) & 255u;
-        if (m->expected > 32) m->expected = 0;
+        if (m->expected > FRAME_WORDS) m->expected = 0;
     }
     m->status |= DOORBELL;
 }

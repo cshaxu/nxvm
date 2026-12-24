@@ -113,7 +113,7 @@ static void level(void *context, lib_bool asserted)
     *(lib_bool *)context = asserted;
 }
 
-static lib_u32 ram[256];
+static lib_u32 ram[384];
 
 static lib_bool memory(void *context, lib_u32 address, void *data, lib_size bytes, lib_bool write)
 {
@@ -136,6 +136,17 @@ static void check_mpt(void)
     x86_optical_bus bus = {level, memory, wake, &irq};
     x86_mpt *m = x86_mpt_create(bus, &source, 1);
     lib_test_assert(m && x86_mpt_read(m, 0) == 0x10000000);
+    /* IOC Facts, RequestFrameSize is in dwords. */
+    x86_mpt_write(m, 0, 0x42030000);
+    x86_mpt_write(m, 0, 0x03000000);
+    x86_mpt_write(m, 0, 0);
+    x86_mpt_write(m, 0, 0);
+    for (unsigned i = 0; i < 32; ++i) {
+        lib_u32 value = x86_mpt_read(m, 0);
+        if (i == 13) lib_test_assert((value & 0xffff) == 128);
+        x86_mpt_write(m, 0x30, 0);
+    }
+    x86_mpt_write(m, 0x30, 0);
     x86_mpt_write(m, 0, 0x42060000);
     x86_mpt_write(m, 0, 0x02000002);
     x86_mpt_write(m, 0, 0x10800);
@@ -152,31 +163,31 @@ static void check_mpt(void)
     x86_mpt_write(m, 0x30, 0);
     x86_mpt_write(m, 0x34, 0);
     /* Windows 7 reads and updates IOC Page 1 before scanning the SPI bus. */
-    lib_u32 *q = ram + 1;
+    lib_u32 *q = ram + 256;
     q[0] = 0x04000002;
     q[5] = 0x01010000;
     q[7] = 0xd5000010;
     q[8] = 256;
     ram[65] = 0x10;
     x86_mpt_write(m, 0x44, 768);
-    x86_mpt_write(m, 0x40, 4);
+    x86_mpt_write(m, 0x40, 1024);
     lib_test_assert(x86_mpt_service(m) && ram[195] == 0);
     lib_test_assert(x86_mpt_read(m, 0x44) == 0x80000180u);
     ram[65] = 0;
     q[0] = 0x04000001;
     q[7] = 0xd1000010;
     x86_mpt_write(m, 0x44, 768);
-    x86_mpt_write(m, 0x40, 4);
+    x86_mpt_write(m, 0x40, 1024);
     lib_test_assert(x86_mpt_service(m) && ram[65] == 0x10);
     lib_test_assert(x86_mpt_read(m, 0x44) == 0x80000180u);
     q[5] = 0x09000000;
     q[7] = 0xd100004c;
     x86_mpt_write(m, 0x44, 768);
-    x86_mpt_write(m, 0x40, 4);
+    x86_mpt_write(m, 0x40, 1024);
     lib_test_assert(x86_mpt_service(m) && ram[64] == 0x09001300);
     lib_test_assert(x86_mpt_read(m, 0x44) == 0x80000180u);
     lib_test_assert(x86_mpt_read(m, 0x44) == LIB_UINT32_MAX && !irq);
-    lib_memory_set(q, 0, 128);
+    lib_memory_set(q, 0, 512);
     q[1] = 6;
     q[2] = 37;
     q[6] = 0x12;
@@ -186,18 +197,30 @@ static void check_mpt(void)
     q[13] = 256;
     q[14] = 0xd100001c;
     q[15] = 512;
-    x86_mpt_write(m, 0x40, 4);
+    x86_mpt_write(m, 0x40, 1024);
     lib_test_assert(!irq && x86_mpt_service(m) && irq);
     lib_test_assert((ram[64] & 255u) == 5 && ram[128] == 0x74736554);
     lib_test_assert(x86_mpt_read(m, 0x44) == 37);
     lib_test_assert(x86_mpt_read(m, 0x44) == LIB_UINT32_MAX && !irq);
+    /* Cross the former frame limit with 36 discontiguous 64-bit SGEs. */
+    for (unsigned i = 0; i < 36; ++i) {
+        q[12 + 3 * i] = i == 35 ? 0xd3000001u : 0x12000001u;
+        q[13 + 3 * i] = 512 + 2 * i;
+        q[14 + 3 * i] = 0;
+    }
+    lib_memory_set(ram + 128, 0xff, 72);
+    x86_mpt_write(m, 0x40, 1024);
+    lib_test_assert(x86_mpt_service(m) && irq);
+    lib_test_assert(ram[132] == 0xff65ff54u && ram[133] == 0xff74ff73u);
+    lib_test_assert(x86_mpt_read(m, 0x44) == 37);
+    lib_test_assert(x86_mpt_read(m, 0x44) == LIB_UINT32_MAX && !irq);
     q[0] = 1;
     x86_mpt_write(m, 0x44, 768);
-    x86_mpt_write(m, 0x40, 4);
+    x86_mpt_write(m, 0x40, 1024);
     lib_test_assert(x86_mpt_service(m) && irq);
     lib_test_assert(x86_mpt_read(m, 0x44) == 0x80000180u);
     lib_test_assert(ram[195] == 0x00430800);
-    x86_mpt_write(m, 0x40, 4);
+    x86_mpt_write(m, 0x40, 1024);
     x86_mpt_reset(m);
     lib_test_assert(!irq && !x86_mpt_service(m));
     x86_mpt_destroy(m);
