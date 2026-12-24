@@ -96,24 +96,7 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 ## Active packet
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective M5 T612 S2 after [S1](../history/M5-T612-frames.md). Latest numeric task closed, no active NXVM packet. |
-| Admission And Approval | Owner requests another exact ten-tree import under the latest T and allows only required references, types, extension fields and build names in x86-nxvm. |
-| Objective | Correct stale shared input, frame, product and shutdown bindings by synchronizing the same ten trees and their consumers. |
-| Non-goals | No CPU implementation changes, architecture split, guest behavior changes, Linux builds or RunOS task resumption. |
-| Reference Baseline | NXVM f6e3388b41 and pin 61d562fa. SoftPC main 2b1cf60856d138c3b554dcbcc808fd16bea9c6ee including ibmpc-product. P9 refreshes six files at T106 closure d96806f9c9401532a3c2e7972c98cc10c657981e under the same approval and repeats Large. |
-| Candidate Proposal | [S1 scope](../history/M5-T612-frames.md) and [name alignment only](../proposals/m5-public-component-boundaries.md). |
-| Files And ABI Surface | P1 admission, Shared P2 exact import, NXVM P3 pin, Shared and NXVM build and receiver updates, MyNES, MyRaidenII and runos receiver and Windows asset commits by owner. NXVM evidence last. |
-| Applicable Rules | All product guides, Current, source policies, architecture, coding, UI, contributing, NXVM queue and roadmap, shared [execution](../../rules/EXECUTION.md), architecture, coding and documentation rules. |
-| Verification | Ten Git trees, manifest coverage, unchanged CPU implementations, scoped diff, canonical Windows Large build, test, delivery and actual remote. Use current committed RunOS S17 P3. |
-| Expected Markers | 408 entries, 398 manifest hashes, standalone and global gates, seven products with 17 variants plus RunOS preview. |
-| Asset Needs | Existing authorized Windows inputs and stable caches only. Use canonical run directories, no guest disk edits or extra captures. |
-| Reporting Requirements | Record change review, failures, skipped items, hashes, cleanup and remote proof. |
-| Stop Conditions | Dirty import trees, unrelated edits, gate regression, missing required inputs or changes beyond approved consumer adaptation. |
-| Exit Criteria | Exact shared identity, affected matrix and documentation verified, delivery reconciled, owner review. |
-| Original Owner Request | Audit and import the ten SoftPC trees unmodified. Keep other shared components unchanged except explicitly approved x86-nxvm bindings and the two WHP integration sync renames with manifest. |
-| Similar-Issue Sweep | Inspect all App and fixture consumers, target declarations, package ownership, manifests, includes and name gates. |
+None.
 
 ## Status
 
@@ -144,7 +127,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
-| T612 | [Shared frames and exit closed](../history/M5-T612-frames.md#s1-verification-and-closure). |
+| T612 | [S1 frames and exit](../history/M5-T612-frames.md#s1-verification-and-closure) and [S2 ten-tree import](../history/M5-T612-frames.md#s2-verification-and-closure) closed. |
 | T611 | [Hardware isolation closed](../history/M5-T611-hardware.md#s1-verification-and-closure). |
 | T610 | [Session synchronization closed](../history/M5-T610-session.md#s1-verification-and-closure). |
 | T609 | [Test fixture races closed](../history/M5-T609-fixture-races.md#s1-acceptance-and-closure). |

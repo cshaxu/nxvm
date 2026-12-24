@@ -100,3 +100,129 @@ caches and receipts. 278.78 GiB free. S1 and T612 close at P9.
 | assets/nxvm/nxvm_0_5_0600_x64.exe | c7be032f81cad57e97167d99fc3771b6e21e128ff91134cf90961ea796273a8d |
 | assets/nxvm/nxvm_0_5_0600_x86.exe | 1333ab0c6b4a9f1814cb9e1b8931f45fffd493d4ebcb83c2c5b7a05bb2c67f1a |
 | assets/runos/runos.exe | 71a36bc882eb3b852546b5efe8f98e9ec2e172cd318892e1b30f10a73034bd56 |
+
+## S2 exact import and Windows delivery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T612 S2 after [S1](../history/M5-T612-frames.md). Latest numeric task closed, no active NXVM packet. |
+| Admission And Approval | Owner requests another exact ten-tree import under the latest T and allows only required references, types, extension fields and build names in x86-nxvm. |
+| Objective | Correct stale shared input, frame, product and shutdown bindings by synchronizing the same ten trees and their consumers. |
+| Non-goals | No CPU implementation changes, architecture split, guest behavior changes, Linux builds or RunOS task resumption. |
+| Reference Baseline | NXVM f6e3388b41 and pin 61d562fa. SoftPC main 2b1cf60856d138c3b554dcbcc808fd16bea9c6ee including ibmpc-product. P9 refreshes six files at T106 closure d96806f9c9401532a3c2e7972c98cc10c657981e under the same approval and repeats Large. |
+| Candidate Proposal | [S1 scope](../history/M5-T612-frames.md) and [name alignment only](../proposals/m5-public-component-boundaries.md). |
+| Files And ABI Surface | P1 admission, Shared P2 exact import, NXVM P3 pin, Shared and NXVM build and receiver updates, MyNES, MyRaidenII and runos receiver and Windows asset commits by owner. NXVM evidence last. |
+| Applicable Rules | All product guides, Current, source policies, architecture, coding, UI, contributing, NXVM queue and roadmap, shared [execution](../../rules/EXECUTION.md), architecture, coding and documentation rules. |
+| Verification | Ten Git trees, manifest coverage, unchanged CPU implementations, scoped diff, canonical Windows Large build, test, delivery and actual remote. Use current committed RunOS S17 P3. |
+| Expected Markers | 408 entries, 398 manifest hashes, standalone and global gates, seven products with 17 variants plus RunOS preview. |
+| Asset Needs | Existing authorized Windows inputs and stable caches only. Use canonical run directories, no guest disk edits or extra captures. |
+| Reporting Requirements | Record change review, failures, skipped items, hashes, cleanup and remote proof. |
+| Stop Conditions | Dirty import trees, unrelated edits, gate regression, missing required inputs or changes beyond approved consumer adaptation. |
+| Exit Criteria | Exact shared identity, affected matrix and documentation verified, delivery reconciled, owner review. |
+| Original Owner Request | Audit and import the ten SoftPC trees unmodified. Keep other shared components unchanged except explicitly approved x86-nxvm bindings and the two WHP integration sync renames with manifest. |
+| Similar-Issue Sweep | Inspect all App and fixture consumers, target declarations, package ownership, manifests, includes and name gates. |
+
+### S2 verification and closure
+
+P1 afc17c6539 admitted the refresh at f6e3388b41. P2 f3607b382b copied
+the ten Git trees at SoftPC main 2b1cf60856d138c3b554dcbcc808fd16bea9c6ee.
+P3 2772559f60 pinned them. All ten tree IDs, 408 entries and 398 manifest
+digests agree. Both old x86-ibmpc roots retired. No external checkout
+is needed. During delivery SoftPC closed T106 at d96806f9c9401532a3c2e7972c98cc10c657981e.
+P9 24605037cd imported its six changes including Hotkey internal names,
+standalone Hotkey and assembler probes and three manifests. P10 ceb9a46b80
+pins that final ten-tree set. Rechecked all tree IDs, files and digests.
+
+### Eight gate review
+
+1. Performance. S1's frame exchange and exit remain covered. S2 changes
+   receiver names and fields with no new conversion loop or frame copy.
+   Timings below measure qualification only. No matched runtime benchmark
+   or performance claim.
+2. Complexity. Static C/H scan of the five packages against the S2 base,
+   one per function plus if, loop, case, ternary and short-circuit decisions
+   before preprocessing. Production 1,577 functions / 7,137 to 1,574 / 7,115,
+   peak 263 in gettoken unchanged. Tests 1,077 / 4,455 to 1,089 / 4,559.
+   These are source estimates across platform branches. Receiver C edits
+   add no decisions. The MyNES window fixture registers an existing handler.
+3. Ownership. Entry composes parallel Command and Hotkey contexts. RunOS
+   uses Hotkey alone. MyPC110 extends command help and dispatch, MyOB300
+   binds its power key. Machine and boards stay in x86-nxvm.
+4. Simplicity. Package production C/H 34,642 to 32,301 lines, tests
+   21,069 to 21,372. Peripheral C/H production +180/-180 and tests
+   +473/-472. No forwarding headers, fallback close behavior or copied
+   controller. The one added binding uses the product pause decision.
+5. Direction. Checked header, corpus, dependency DAG and Console closure.
+   RunOS Release links Hotkey, base and WHP without PC Entry, Command,
+   Debugger or software CPU. All CPU production trees unchanged. Only
+   executor_smoke and machine_smoke need WHP sync names and manifest.
+6. Correspondence. Keep portable checks and exact local owner/class,
+   native link and interactive rules. Direct, transitive and mixed-owner
+   negatives, package tests and receiver coverage passed. Retain separate
+   RunOS software CPU test coverage.
+7. Efficiency. One final eight-slot full proof across owners. CTest
+   inventories and object caches reused. Equivalent obligations counted
+   once by the existing owner verifier. No integration removed.
+8. Consistency. Naming, public headers, build names, test roots, manifests
+   and baseline use the same flat ibmpc-product identity. Shared trees
+   have no downstream patches. No unrelated architecture migration.
+
+### Qualification record
+
+Earlier attempts stopped at local registration (67159496), an obsolete
+x86 Node cache path (d51fb5fe), then a stale WHP-only CTest slot
+(bb2ec1fd). Extended registration, rediscovered Node and cleared the
+single verified stale entry under lease. Resume 9e6d8bf9 exposed a
+missing MyNES test close callback. Retained WM_CLOSE, retirement and
+pause assertions and reran full coverage on the corrected inputs.
+RunOS T35 S17 was temporarily suspended with owner approval for the
+full scope. Its original packet was restored without a RunOS task edit.
+
+The first complete qualification used 5a1af765 (240.296 s) plus
+59e56076 (24.908 s) with identical inputs. The x86 NXVM window
+probe exited 1 once without a diagnostic, then passed in 0.93 s.
+Cause unconfirmed. P4 d5b0d0a994, P5 1ab878c466, P6 2a852e3bcc,
+P7 92fe74b9e2 and P8 a3f8075df5 were reviewed and pushed by owner.
+An early pre-publication digest list was rejected during staging.
+Every release below was checked against its final publication receipt.
+
+Final tools/delivery.cmd full at ceb9a46b80 with explicit base f6e3388b41,
+CMake/CTest 4.4.1, Node 24.24.0 and headless-run 2.0.0 on Windows.
+run-d1b0932c-be76-4f35-863a-d308bbebf649 exited 0 in 207.521 s.
+Build 9.282 s, discovery 1.059 s, publication 0.335 s and tests 187.801 s.
+Publication run-e6c4ba22-74b4-4fb0-a6e9-56b66c42b973. All 180 batches passed
+on first attempt. Both width checks, standalone assembler and Hotkey
+negatives, all four WHP link checks and x86 window passed.
+1,320 unit, 166 integration (21 RunOS) and 24 check executions cover
+1,591 registrations with 67 equivalent unit and 14 equivalent check
+obligations. No skipped integration. No Linux build.
+Removed 29 isolated probe files (26,506 bytes). No outstanding lease,
+busy marker or VHD under build/current. Retain delivery receipts and caches.
+P11 4b0665a94d, P12 9684a3c36e, P13 87fde393c9 and P14 5c5a4539e4
+each passed review, commit-push and remote readback. P14 accepted full
+baseline. P15 closes S2 and T612 with documentation checks.
+
+Input SHA-256 cb22da5c29d0e57fc78fbbecfcc7305ebfd203a23d72a66784adf123b0ea687c
+
+Selection SHA-256 2346e9676abf7ca823c3d58305b1a6565ec14586a591a8c774e2f57ed90e6b9e
+
+| Candidate and published receiver | SHA-256 |
+| --- | --- |
+| assets/my5160/my5160_0_5_0600_x64.exe | fb420bd2eab6c0d058b73f9b618989505dcae44713abbf3bed16159c42e21fa4 |
+| assets/my5160/my5160_0_5_0600_x86.exe | 03e5abb3c23ed6a52fc95bf983f9b598d4d71e5ddbc14a4b92920745b2aa6cf6 |
+| assets/my5170/my5170_0_5_0600_x64.exe | 5c452a216fa62d6c683e680112e1107a396eb7a24f83a060d20cfcde4f967f6d |
+| assets/my5170/my5170_0_5_0600_x86.exe | 78ffe1f4c7fc647ed7d5e18594121f7cda01d1e5beab2f9657b9629fed828371 |
+| assets/mynes/mynes_0_0_0044_x64.exe | cba7a8d0ff1164da46444fdba8fb7f56eef67bb3783b5d36db016452a6b0118e |
+| assets/mynes/mynes_0_0_0044_x86.exe | 12749655add2f948504d2ca0c6c8be22e2ad47aeaffc28346c1c51557b0f4e04 |
+| assets/myob300/myob300_0_5_0600_whp.exe | 1b880e8cbb0bbde8ec467fc49b7eefa2a02f9142f3d36415b7fe296fbc340dbd |
+| assets/myob300/myob300_0_5_0600_x64.exe | 02e1cf7181cae0969f8b1d6c58cf238f05dd6fdbc1c5737c2632371d8c341702 |
+| assets/myob300/myob300_0_5_0600_x86.exe | c68e6668eed14f119eccbfaef65efba2e7224427423892bb30a43e007eb84655 |
+| assets/mypc110/mypc110_whp.exe | 861b9f7f6a87aa0e8f5b2982b974a161ee54c5b2757f49caf24566e8aa30b2f4 |
+| assets/mypc110/mypc110_x64.exe | 91bce4f1b24e00797d88b7cbcbcad014151aba80296dd60735363a91e4ae2bbb |
+| assets/mypc110/mypc110_x86.exe | 01425d934e3a4567553d036df1ea7f6d4b42e44d1ed7ceaf8cd55bbdfabe99be |
+| assets/myraidenii/myraidenii_0_0_0007_x64.exe | 0b88ad906316f2b981c55ffd951bab3b301d4f22b9d73f2516a4b99b6c3e595e |
+| assets/myraidenii/myraidenii_0_0_0007_x86.exe | ba6cd2a317b9635e1258825d2cb17b1c77fdeda7880ed1c651a0e9b89a8b3983 |
+| assets/nxvm/nxvm_0_5_0600_whp.exe | de9a79d93270a07e94838287cec9ae9b029ef5c14f178b13bd06d6cd08676b11 |
+| assets/nxvm/nxvm_0_5_0600_x64.exe | 42c09d6ea5d92a644ee6c05d09757d0a6d7931a36945f860fbf2a2e8f99c361a |
+| assets/nxvm/nxvm_0_5_0600_x86.exe | 7c9ad58a638c00980ea5a4a9d2d5e731aa8767c38611da29be7a734ae782f165 |
+| assets/runos/runos.exe | 897de433053f4d65f65f6cc2e5ac93a7266a964076cacabab66bd34648de4283 |
