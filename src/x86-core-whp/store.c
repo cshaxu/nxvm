@@ -835,7 +835,8 @@ static lib_status x86_core_whp_store_transfer(x86_core_whp_store *store,
 /* Translation reuse is confined to the same linear page and access kind.
  * A changed walk always ends the grant, even if the new mapping is valid. */
 static lib_bool x86_core_whp_resolve(x86_core_whp_store *s, x86_core_whp_translation *page, WHV_PARTITION_HANDLE partition,
-    x86_core_base_machine_memory_map *map, const WHV_REGISTER_VALUE *root, lib_u32 address, lib_u8 bytes, lib_bool write)
+    x86_core_base_machine_memory_map *map, const WHV_REGISTER_VALUE *root, lib_u32 address, lib_u8 bytes, lib_bool write,
+    const x86_core_whp_translation *last)
 {
     if (x86_core_base_cpu_address_offset(address) + bytes > X86_CORE_WHP_PAGE_MASK + 1u) return LIB_FALSE;
     if (s->real) {
@@ -848,7 +849,7 @@ static lib_bool x86_core_whp_resolve(x86_core_whp_store *s, x86_core_whp_transla
     }
     const WHV_TRANSLATE_GVA_FLAGS access = write ? WHvTranslateGvaFlagValidateWrite : WHvTranslateGvaFlagValidateRead;
     if (page->directory) {
-        if (!x86_core_whp_unchanged(page)) return LIB_FALSE;
+        if (page != last && !x86_core_whp_unchanged(page)) return LIB_FALSE;
         if (page->linear == (address & ~4095u) && (page->access & access)) {
             page->physical = (page->physical & ~4095u) | x86_core_base_cpu_address_offset(address);
             return LIB_TRUE;
@@ -998,6 +999,10 @@ static lib_u32 x86_core_whp_staged_value(const lib_u8 *data, lib_u8 bytes,
 {
     lib_u32 value = 0u;
     const lib_uptr start = lib_pointer_to_uptr(data);
+    /* A matching last store supplies every requested byte, including
+     * a just-pushed return address. Older partial stores cannot win. */
+    if (count && updates[count - 1u].data == data && updates[count - 1u].bytes == bytes)
+        return x86_core_whp_scalar_field(updates[count - 1u].value, LIB_FALSE, bytes);
     if (bytes == 4u) value = x86_core_whp_word(data);
     else if (bytes == 1u) value = *data;
     else lib_memory_copy(&value, data, 2u);
@@ -1022,7 +1027,7 @@ static lib_bool x86_core_whp_ram_operand(x86_core_whp_store *s, WHV_PARTITION_HA
 {
     const lib_u32 linear = op->to_ram ? op->address : op->value;
     if (!x86_core_whp_resolve(s, &s->source, partition, map, s->registers, linear,
-            op->bytes, op->to_ram)) return LIB_FALSE;
+            op->bytes, op->to_ram, LIB_NULL)) return LIB_FALSE;
     const lib_u32 physical = s->source.physical;
     const x86_core_base_region page = s->source.region;
     if (!page.backing || page.parity_map) return LIB_FALSE;
@@ -1083,13 +1088,18 @@ static const lib_u8 *x86_core_whp_instruction_page(x86_core_whp_store *s, WHV_PA
     return page;
 }
 
+static lib_bool x86_core_whp_covers(const x86_core_whp_translation *page, const x86_core_whp_operand *op)
+{
+    return page->linear == (op->address & ~4095u) &&
+        (page->access & (op->write ? WHvTranslateGvaFlagValidateWrite : WHvTranslateGvaFlagValidateRead));
+}
+
 static x86_core_whp_translation *x86_core_whp_operand_page(x86_core_whp_store *s, const x86_core_whp_operand *op)
 {
     if (s->real) return &s->target;
     for (lib_u8 i = 0u; i < s->used; ++i) {
         x86_core_whp_translation *page = &s->pages[i];
-        if (page->linear == (op->address & ~4095u) &&
-            (page->access & (op->write ? WHvTranslateGvaFlagValidateWrite : WHvTranslateGvaFlagValidateRead)))
+        if (x86_core_whp_covers(page, op))
             return page;
     }
     if (s->used == sizeof(s->pages) / sizeof(s->pages[0])) return LIB_NULL;
@@ -1142,12 +1152,13 @@ enum x86_core_whp_operand_route { X86_CORE_WHP_STOP_GRANT, X86_CORE_WHP_LOCAL_OP
 
 static enum x86_core_whp_operand_route x86_core_whp_route_memory(x86_core_whp_store *s, WHV_PARTITION_HANDLE partition,
     x86_core_base_machine_memory_map *map, x86_core_whp_operand *op, x86_core_whp_pending_update *updates,
-    lib_u8 *count, lib_bool mixed)
+    lib_u8 *count, lib_bool mixed, x86_core_whp_translation **last)
 {
     const lib_u8 prior = s->used;
-    x86_core_whp_translation *walk = x86_core_whp_operand_page(s, op);
+    x86_core_whp_translation *walk = *last && x86_core_whp_covers(*last, op) ? *last : x86_core_whp_operand_page(s, op);
     if (!walk || !x86_core_whp_resolve(s, walk, partition, map, s->registers,
-            op->address, op->bytes, op->write)) return X86_CORE_WHP_STOP_GRANT;
+            op->address, op->bytes, op->write, *last)) return X86_CORE_WHP_STOP_GRANT;
+    if (!s->real) *last = walk;
     /* A new walk invalidates the stack proof. Existing walks were
      * already checked when each plain write was staged. */
     if (s->used != prior) {
@@ -1216,6 +1227,8 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
 {
     WHV_REGISTER_VALUE *v = s->registers;
     x86_core_whp_pending_update updates[X86_CORE_WHP_MAX_UPDATES];
+    /* No CPU or device can change the page tables until commit. */
+    x86_core_whp_translation *last = LIB_NULL;
     const lib_u16 es = v[X86_CORE_WHP_ES].Segment.Selector, ds = v[X86_CORE_WHP_DS].Segment.Selector;
     lib_u8 count = 0u;
     lib_u32 before = 0u, after = 0u;
@@ -1251,11 +1264,11 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
             if (s->real && s->port && !s->after_ins && !s->real_dx) break;
             const lib_bool push = op.action == X86_CORE_WHP_OPERAND_PUSH || op.action == X86_CORE_WHP_OPERAND_CALL;
             if (op.action == X86_CORE_WHP_OPERAND_LOCK_OR && attempts > 1u) break;
-            enum x86_core_whp_operand_route route = x86_core_whp_route_memory(s, partition, map, &op, updates, &count, mixed);
+            enum x86_core_whp_operand_route route = x86_core_whp_route_memory(s, partition, map, &op, updates, &count, mixed, &last);
             /* PUSH r/m reads the source before decrementing ESP. Both
              * addresses must be plain RAM before the stack can change. */
             if (push && route == X86_CORE_WHP_LOCAL_OPERAND)
-                route = x86_core_whp_route_memory(s, partition, map, &op, updates, &count, mixed);
+                route = x86_core_whp_route_memory(s, partition, map, &op, updates, &count, mixed, &last);
             if (route == X86_CORE_WHP_STOP_GRANT) break;
             if (op.action == X86_CORE_WHP_OPERAND_LOCK_OR) {
                 locked = LIB_TRUE;

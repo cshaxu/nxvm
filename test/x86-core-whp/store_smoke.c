@@ -784,6 +784,16 @@ static void x86_core_whp_test_overlap(x86_core_base_machine_memory_map *map, lib
     x86_core_whp_test_registers[7].Reg32 = x86_core_whp_test_address;
     lib_test_assert(x86_core_whp_test_resume(&s, map) && x86_core_whp_test_transfers == 1u && x86_core_whp_test_sample == 0x56u);
     lib_test_assert(ram[0x4000u / 4u] == 0x11225600u);
+    /* A same-page hit still cannot span a second page. Roll back the
+     * tentative byte if the following DWORD crosses the boundary. */
+    const lib_u8 split[] = {0xc6,0x06,0x22, 0x8b,0x06, 0x88,0x07};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, split, sizeof(split));
+    x86_core_whp_test_seed(&s);
+    x86_core_whp_test_registers[6].Reg32 = 0x4fffu;
+    x86_core_whp_test_registers[7].Reg32 = x86_core_whp_test_address;
+    const lib_u8 before = ((lib_u8 *)ram)[0x4fffu];
+    lib_test_assert(!x86_core_whp_test_resume(&s, map) && !x86_core_whp_test_transfers && ((lib_u8 *)ram)[0x4fffu] == before);
+    x86_core_whp_test_registers[6].Reg32 = 0x4000u;
     /* Thirty writes to a single slot must fit in the bounded journal. */
     const lib_u8 loop[] = {0xfe,0x06,0xe2,0xfc,0x8a,0x06,0x88,0x07};
     lib_memory_copy((lib_u8 *)ram + 0x109u, loop, sizeof(loop));
