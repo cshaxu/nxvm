@@ -5,7 +5,7 @@
 
 #include "test/setup/console_process_interface.h"
 
-static lib_bool write_ini(const char *path, const char *text)
+static lib_bool nxvm_product_test_integration_write_ini(const char *path, const char *text)
 {
     lib_c_file *file = lib_c_fopen(path, "wb");
     lib_size length = lib_text_length(text);
@@ -16,7 +16,7 @@ static lib_bool write_ini(const char *path, const char *text)
     return lib_c_fclose(file) == 0 && written;
 }
 
-static lib_bool rejects_missing_ini(const char *executable, const char *directory)
+static lib_bool nxvm_product_test_integration_rejects_missing_ini(const char *executable, const char *directory)
 {
     STARTUPINFOA startup = {.cb = sizeof(startup)};
     PROCESS_INFORMATION process = {0};
@@ -54,7 +54,7 @@ int main(int argc, char **argv)
     char cwd[MAX_PATH] = {0}, cwd_ini[MAX_PATH] = {0};
     char media[MAX_PATH] = {0};
     char paths[sizeof(names) / sizeof(names[0])][MAX_PATH] = {{0}};
-    nxvm_product_request request;
+    nxvm_product_composition_request request;
     lib_size selected = sizeof(names) / sizeof(names[0]);
     lib_i32 result = 1;
 
@@ -78,26 +78,26 @@ int main(int argc, char **argv)
     for (lib_size i = 0u; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (lib_c_snprintf(paths[i], sizeof(paths[i]), "%s/%s", directory, names[i]) >=
                 (lib_i32)sizeof(paths[i]) ||
-            !write_ini(paths[i], i == selected ? valid : "[invalid]\nkey=value\n"))
+            !nxvm_product_test_integration_write_ini(paths[i], i == selected ? valid : "[invalid]\nkey=value\n"))
             goto done;
     }
     /* The file loader must resolve media against this INI, independently of CWD.
      * Parsing needs no disk image; the real process checks below are media-free. */
-    if (!write_ini(paths[selected], "[media]\nfloppy0=probe.img|readonly\n") ||
-        nxvm_product_ini_load((const lib_u8 *)paths[selected], &request) != LIB_STATUS_OK ||
+    if (!nxvm_product_test_integration_write_ini(paths[selected], "[media]\nfloppy0=probe.img|readonly\n") ||
+        nxvm_product_composition_ini_load((const lib_u8 *)paths[selected], &request) != LIB_STATUS_OK ||
         lib_text_compare((const char *)request.floppy[0], media) != 0) goto done;
-    if (!write_ini(paths[selected], valid)) goto done;
+    if (!nxvm_product_test_integration_write_ini(paths[selected], valid)) goto done;
     /* A correct adjacent INI wins despite wrong product files and invalid CWD INI.
      * Renaming the test EXE also proves the name is not inferred from argv[0]. */
-    if (!write_ini(cwd_ini, "[invalid]\nkey=value\n") ||
+    if (!nxvm_product_test_integration_write_ini(cwd_ini, "[invalid]\nkey=value\n") ||
         !test_console_process_run(executable, cwd, commands, markers,
             sizeof(commands) / sizeof(commands[0]))) goto done;
-    if (!DeleteFileA(paths[selected]) || !write_ini(cwd_ini, valid)) goto done;
+    if (!DeleteFileA(paths[selected]) || !nxvm_product_test_integration_write_ini(cwd_ini, valid)) goto done;
     for (lib_size i = 0u; i < sizeof(names) / sizeof(names[0]); ++i)
-        if (i != selected && !write_ini(paths[i], valid)) goto done;
+        if (i != selected && !nxvm_product_test_integration_write_ini(paths[i], valid)) goto done;
     /* A sibling product's INI or the correct name in CWD must not replace
      * a missing executable-adjacent file. */
-    if (!rejects_missing_ini(executable, cwd)) goto done;
+    if (!nxvm_product_test_integration_rejects_missing_ini(executable, cwd)) goto done;
     result = 0;
 done:
     for (lib_size i = 0u; i < sizeof(names) / sizeof(names[0]); ++i)

@@ -51,7 +51,9 @@ function declaration(head, emit) {
 
 function violations(file, source, bindings) {
     const [root, owner] = file.split('/');
-    const prefix = owner.replaceAll('-', '_') + (root === 'test' ? '_test_' : '_');
+    const path = owner === 'nxvm-product' ? file.split('/').slice(2, -1) : [];
+    const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
+        .join('_').replaceAll('-', '_') + '_';
     const rows = [];
     declarations(source, (kind, name) => {
         if (kind === 'function' && name === 'main') return;
@@ -93,6 +95,10 @@ function audit() {
         }
     };
 }
+
+const productProbe = 'test/nxvm-product/composition/demo.c';
+assert.equal(violations(productProbe, 'int nxvm_product_test_demo;', new Set()).length, 1);
+assert.equal(violations(productProbe, 'int nxvm_product_test_composition_demo;', new Set()).length, 0);
 
 const probe = 'test/app-demo/demo.c';
 const sample = 'static int old(void) { int local = 1; return local; }';

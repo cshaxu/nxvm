@@ -1,13 +1,13 @@
 #include "lib/types/test_interface.h"
 #include "nxvm-product/composition/machine_interface.h"
 
-static nxvm_machine_speed current = NXVM_MACHINE_SPEED_STANDARD;
+static nxvm_machine_speed nxvm_product_test_composition_current = NXVM_MACHINE_SPEED_STANDARD;
 
-static lib_status information(const void *context, const void *machine,
-    nxvm_product_information *out)
+static lib_status nxvm_product_test_composition_information(const void *context, const void *machine,
+    nxvm_product_composition_information *out)
 {
     lib_test_assert(context == machine);
-    *out = (nxvm_product_information){
+    *out = (nxvm_product_composition_information){
         .machine_name = "fixture", .cpu_name = "fixture-cpu",
         .memory_bytes = 1024u, .floppy_image_bytes = 512u,
         .floppy_media_inserted = LIB_TRUE, .fixed_disk_present = LIB_TRUE,
@@ -16,26 +16,26 @@ static lib_status information(const void *context, const void *machine,
     return LIB_STATUS_OK;
 }
 
-static lib_status get_speed(const void *machine, nxvm_machine_speed *out)
+static lib_status nxvm_product_test_composition_get_speed(const void *machine, nxvm_machine_speed *out)
 {
-    lib_test_assert(machine == &current);
-    *out = current;
+    lib_test_assert(machine == &nxvm_product_test_composition_current);
+    *out = nxvm_product_test_composition_current;
     return LIB_STATUS_OK;
 }
 
-static lib_status set_speed(void *machine, nxvm_machine_speed speed)
+static lib_status nxvm_product_test_composition_set_speed(void *machine, nxvm_machine_speed speed)
 {
-    lib_test_assert(machine == &current);
-    current = speed;
+    lib_test_assert(machine == &nxvm_product_test_composition_current);
+    nxvm_product_test_composition_current = speed;
     return LIB_STATUS_OK;
 }
 
 lib_i32 main(void)
 {
-    nxvm_product_machine app = {
-        .composition = {.machine = &current}, .context = &current,
-        .information = information, .get_speed = get_speed, .set_speed = set_speed};
-    nxvm_product_information info = {0};
+    nxvm_product_composition_machine app = {
+        .composition = {.machine = &nxvm_product_test_composition_current}, .context = &nxvm_product_test_composition_current,
+        .information = nxvm_product_test_composition_information, .get_speed = nxvm_product_test_composition_get_speed, .set_speed = nxvm_product_test_composition_set_speed};
+    nxvm_product_composition_information info = {0};
     nxvm_machine_speed speed;
     lib_test_assert(app.information(app.context, app.composition.machine, &info) == LIB_STATUS_OK);
     lib_test_assert(info.machine_name && info.cpu_name && info.memory_bytes == 1024u);

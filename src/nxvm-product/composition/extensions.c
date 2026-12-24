@@ -7,7 +7,7 @@
 #include "nxvm-product/composition/factory_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 
-static void nxvm_product_extension_append(emulator_session_command_result *out,
+static void nxvm_product_composition_extension_append(emulator_session_command_result *out,
     const char *format, ...)
 {
     lib_size used;
@@ -26,7 +26,7 @@ static void nxvm_product_extension_append(emulator_session_command_result *out,
     out->arm_prompt = LIB_TRUE;
 }
 
-static lib_bool nxvm_product_extension_speed(const nxvm_product_machine *app,
+static lib_bool nxvm_product_composition_extension_speed(const nxvm_product_composition_machine *app,
     const emulator_product_monitor_arguments *arguments, emulator_session_command_result *out)
 {
     nxvm_machine_speed speed;
@@ -45,23 +45,23 @@ static lib_bool nxvm_product_extension_speed(const nxvm_product_machine *app,
         else return LIB_FALSE;
         if (target == LIB_NULL || app->set_speed == LIB_NULL ||
             app->set_speed(target, speed) != LIB_STATUS_OK) {
-            nxvm_product_extension_append(out,
+            nxvm_product_composition_extension_append(out,
                 "Cannot change speed while session is running.\r\n");
             return LIB_TRUE;
         }
     }
-    nxvm_product_extension_append(out, "Speed: %s\r\n",
+    nxvm_product_composition_extension_append(out, "Speed: %s\r\n",
         speed == NXVM_MACHINE_SPEED_TURBO ? "turbo" : "standard");
     return LIB_TRUE;
 }
 
-static lib_bool nxvm_product_standard_extension(void *context,
+static lib_bool nxvm_product_composition_standard_extension(void *context,
     emulator_machine *machine, emulator_session_machine_state state,
     const char *name, const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
 {
-    const nxvm_product_machine *app = context;
-    nxvm_product_information information;
+    const nxvm_product_composition_machine *app = context;
+    nxvm_product_composition_information information;
 
     if (app == LIB_NULL || name == LIB_NULL || arguments == LIB_NULL || out == LIB_NULL)
         return LIB_FALSE;
@@ -69,10 +69,10 @@ static lib_bool nxvm_product_standard_extension(void *context,
     if (lib_base_text_ascii_equal(name, "info") && arguments->count == 0u) {
         if (app->composition.machine == LIB_NULL || app->information == LIB_NULL ||
             app->information(app->context, app->composition.machine, &information) != LIB_STATUS_OK) {
-            nxvm_product_extension_append(out, "Machine information unavailable.\r\n");
+            nxvm_product_composition_extension_append(out, "Machine information unavailable.\r\n");
             return LIB_TRUE;
         }
-        nxvm_product_extension_append(out,
+        nxvm_product_composition_extension_append(out,
             "Device Info\r\n===========\r\nMachine:           %s\r\n"
             "%s%s\r\nRAM Size:          %u %s\r\n"
             "Floppy Disk Drive: %u bytes, %s\r\n",
@@ -85,31 +85,31 @@ static lib_bool nxvm_product_standard_extension(void *context,
             (lib_u32)information.floppy_image_bytes,
             information.floppy_media_inserted ? "inserted" : "not inserted");
         if (information.strict_data_reload)
-            nxvm_product_extension_append(out,
+            nxvm_product_composition_extension_append(out,
                 "Data segments:     Strict reload (no zero-descriptor substitution)\r\n");
         if (information.service_poll_ticks)
-            nxvm_product_extension_append(out,
+            nxvm_product_composition_extension_append(out,
                 "Repeated input:    %u ticks per poll, up to %u ms deferred\r\n",
                 information.service_poll_ticks, X86_CORE_MACHINE_POLL_MAX_DEFERRED_MS);
         if (information.fixed_disk_present)
-            nxvm_product_extension_append(out,
+            nxvm_product_composition_extension_append(out,
                 "Hard Disk Drive:   %u cylinders, %u bytes, %s\r\n",
                 (lib_u32)information.fixed_disk_cylinders,
                 (lib_u32)information.fixed_disk_image_bytes,
                 information.fixed_disk_media_connected ? "connected" : "disconnected");
-        nxvm_product_extension_append(out, "\r\nBIOS: %s\r\nRunning: %s\r\n",
+        nxvm_product_composition_extension_append(out, "\r\nBIOS: %s\r\nRunning: %s\r\n",
             information.external_firmware ? "external ROM mapped at F0000h" :
                 "profile ROM mapped",
             state == EMULATOR_SESSION_MACHINE_RUNNING ? "Yes" : "No");
         return LIB_TRUE;
     }
     if (lib_base_text_ascii_equal(name, "speed"))
-        return nxvm_product_extension_speed(app, arguments, out);
+        return nxvm_product_composition_extension_speed(app, arguments, out);
     return ibmpc_product_floppy.submit(ibmpc_product_floppy.context, machine, state,
         name, arguments, out);
 }
 
-lib_status nxvm_product_configure_standard_extensions(nxvm_product_machine *app,
+lib_status nxvm_product_composition_configure_standard_extensions(nxvm_product_composition_machine *app,
     ibmpc_product_extensions *out_extensions)
 {
     if (app == LIB_NULL || out_extensions == LIB_NULL)
@@ -120,7 +120,7 @@ lib_status nxvm_product_configure_standard_extensions(nxvm_product_machine *app,
         IBMPC_PRODUCT_FLOPPY_HELP_COUNT * sizeof(app->help[0]));
     *out_extensions = (ibmpc_product_extensions){
         .command.context = app,
-        .command.submit = nxvm_product_standard_extension,
+        .command.submit = nxvm_product_composition_standard_extension,
         .command.help = {app->help, sizeof(app->help) / sizeof(app->help[0])}
     };
     return LIB_STATUS_OK;

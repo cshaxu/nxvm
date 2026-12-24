@@ -12,9 +12,14 @@ function identity(app) {
     const banner = banners[app] || 'My' + app.slice(2);
     if (app === 'runos')
         return { banner, revision: read('src/app-runos/product/main.c').match(/\.banner = "RunOS ([\d.]+)/)[1] };
-    const header = ['mynes', 'myraidenii'].includes(app) ?
+    const separate = ['mynes', 'myraidenii'].includes(app);
+    const header = separate ?
         'src/app-' + app + '/product/version_interface.h' : 'src/nxvm-product/composition/version.h';
-    return { banner, revision: read(header).match(/_PRODUCT_VERSION "([\d.]+)"/)[1] };
+    const version = separate ? /_PRODUCT_VERSION "([\d.]+)"/ :
+        /^#define NXVM_PRODUCT_COMPOSITION_VERSION "([\d.]+)"$/m;
+    const match = read(header).match(version);
+    if (!match) throw new Error('Missing release version in ' + header);
+    return { banner, revision: match[1] };
 }
 
 function candidates(dir, phase) {

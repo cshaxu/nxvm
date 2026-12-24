@@ -1,5 +1,8 @@
 {
   "bindings": [
+    "src/app-myob300/host_service.c object nxvm_product_composition_execution_request",
+    "src/app-mypc110/host_service.c object nxvm_product_composition_execution_request",
+    "src/app-nxvm/host_service.c object nxvm_product_composition_execution_request",
     "test/app-mynes/diagnostic/performance_process.c function wmain",
     "test/app-myob300/integration/desktop_native.c function wmain",
     "test/app-mypc110/integration/product_composition_smoke.c function __real_lib_audio_pcm_stream_create",
@@ -31,6 +34,21 @@
     "test/app-runos/storage/vhd.c function __wrap_fclose",
     "test/app-runos/storage/vhd.c function __wrap_fflush",
     "test/app-runos/storage/vhd.c function __wrap_fwrite",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_bind_emulator_machine",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_create",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_describe_emulator_driver",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_destroy",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_get_information",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_get_speed",
+    "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_set_speed",
+    "test/nxvm-product/composition/factory_smoke.c function x86_core_cpu_profile_name",
+    "test/nxvm-product/composition/ini_smoke.c function lib_base_process_executable_directory",
+    "test/nxvm-product/composition/startup_smoke.c function ibmpc_product_run",
+    "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_compose_machine",
+    "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_configure_standard_extensions",
+    "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_configure_ui",
+    "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_ini_load",
+    "test/nxvm-product/setup/session_ini.c object vm_app_machine",
     "test/x86-core-whp/integration/cleanup_smoke.c function __real_x86_core_executor_capture_state",
     "test/x86-core-whp/integration/cleanup_smoke.c function __real_x86_core_executor_create",
     "test/x86-core-whp/integration/cleanup_smoke.c function __real_x86_core_executor_destroy",
@@ -65,20 +83,20 @@
       "f7b2e2ff7b9eda18c385781e87f8fc1bbd33adc5ae93d5bedc54d985ae41d20b"
     ],
     "src/app-myob300": [
-      227,
-      "bb1ebbce8e1d0a45ff98866687c818904997807ae03e4db629dedb89d1c1a38e"
+      226,
+      "d443b25de5b273f04bdbe6a816e27aadd2277ea065ccecc54abed01a1d5fd41a"
     ],
     "src/app-mypc110": [
-      355,
-      "0ed7b7278ea2321bd2a3ce67f2ea432948e8a3b0c7242147e6daf2232fe10ff2"
+      354,
+      "a96b479f18c00ad20e042d97a7b529c043756d9b1e863f3045ae86693de769ab"
     ],
     "src/app-myraidenii": [
       629,
       "0b84ea45005550e991f9c0a4c1d4389d3144f5a7aef62e0b96a749b8ded819af"
     ],
     "src/app-nxvm": [
-      36,
-      "2e33f950c2f09e9c40b79c5426f59473f906018839880883f36e9481f84028cf"
+      35,
+      "d7d46c9de714d99492bc6e387a4490658a751d985fbc04c37c3869e80d62e385"
     ],
     "src/app-runos": [
       595,
@@ -143,10 +161,6 @@
     "test/nxvm-machine": [
       263,
       "713c3663bb1940d2063c7d87c6cb769075347fe363fcea3d13bbbf23b9ff1f3a"
-    ],
-    "test/nxvm-product": [
-      113,
-      "eac62c6a9d49c2045b5db6ca2aa00c1aa033cdf983ce42f052ab421b7c36bc62"
     ],
     "test/x86-core-base": [
       68,

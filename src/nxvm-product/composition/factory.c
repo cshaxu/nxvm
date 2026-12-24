@@ -4,16 +4,16 @@
 #include "nxvm-product/composition/factory_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 
-static lib_status nxvm_product_bind(void *machine, emulator_machine *emulator);
-static lib_status nxvm_product_release_machine(void *machine);
-static lib_status nxvm_product_read_information(const void *context, const void *machine,
-    nxvm_product_information *out_info);
-static lib_status nxvm_product_read_speed(const void *machine,
+static lib_status nxvm_product_composition_bind(void *machine, emulator_machine *emulator);
+static lib_status nxvm_product_composition_release_machine(void *machine);
+static lib_status nxvm_product_composition_read_information(const void *context, const void *machine,
+    nxvm_product_composition_information *out_info);
+static lib_status nxvm_product_composition_read_speed(const void *machine,
     nxvm_machine_speed *out_speed);
-static lib_status nxvm_product_write_speed(void *machine, nxvm_machine_speed speed);
+static lib_status nxvm_product_composition_write_speed(void *machine, nxvm_machine_speed speed);
 
-lib_status nxvm_product_configure_machine(const nxvm_product_machine_binding *binding,
-    const nxvm_product_request *request,
+lib_status nxvm_product_composition_configure_machine(const nxvm_product_composition_machine_binding *binding,
+    const nxvm_product_composition_request *request,
     nxvm_machine_config *out_config)
 {
     lib_size index;
@@ -40,11 +40,11 @@ lib_status nxvm_product_configure_machine(const nxvm_product_machine_binding *bi
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_product_admit_execution(
-    const nxvm_product_machine_binding *binding,
+static lib_status nxvm_product_composition_admit_execution(
+    const nxvm_product_composition_machine_binding *binding,
     nxvm_machine_construction *construction)
 {
-    const nxvm_product_execution *request = binding->execution;
+    const nxvm_product_composition_execution *request = binding->execution;
     if (request == LIB_NULL) return LIB_STATUS_OK;
     if (request->machine_name == LIB_NULL)
         return request->service_rate == 0u && request->required_capabilities == 0u &&
@@ -61,8 +61,8 @@ static lib_status nxvm_product_admit_execution(
         request->required_capabilities, request->strict_data_reload, request->service_poll_ticks);
 }
 
-lib_status nxvm_product_compose_machine(const nxvm_product_machine_binding *binding,
-    const nxvm_product_request *request, nxvm_product_machine *out_machine)
+lib_status nxvm_product_composition_compose_machine(const nxvm_product_composition_machine_binding *binding,
+    const nxvm_product_composition_request *request, nxvm_product_composition_machine *out_machine)
 {
     nxvm_machine_config config;
     nxvm_machine_construction construction;
@@ -72,16 +72,16 @@ lib_status nxvm_product_compose_machine(const nxvm_product_machine_binding *bind
 
     if (out_machine == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    *out_machine = (nxvm_product_machine){0};
+    *out_machine = (nxvm_product_composition_machine){0};
     if (binding == LIB_NULL || binding->prepare == LIB_NULL ||
         (binding->initial_speed != NXVM_MACHINE_SPEED_STANDARD &&
          binding->initial_speed != NXVM_MACHINE_SPEED_TURBO))
         return LIB_STATUS_INVALID_ARGUMENT;
-    status = nxvm_product_configure_machine(binding, request, &config);
+    status = nxvm_product_composition_configure_machine(binding, request, &config);
     if (status == LIB_STATUS_OK)
         status = binding->prepare(&config, binding->firmware, &construction);
     if (status == LIB_STATUS_OK) {
-        status = nxvm_product_admit_execution(binding, &construction);
+        status = nxvm_product_composition_admit_execution(binding, &construction);
         if (status == LIB_STATUS_OK && binding->attach_context != LIB_NULL)
             status = binding->attach_context(binding->context, &construction);
         if (status != LIB_STATUS_OK && construction.profile.release != LIB_NULL)
@@ -97,38 +97,38 @@ lib_status nxvm_product_compose_machine(const nxvm_product_machine_binding *bind
         nxvm_machine_destroy(machine);
         return status;
     }
-    *out_machine = (nxvm_product_machine){
+    *out_machine = (nxvm_product_composition_machine){
         .composition = {
             .machine = machine,
             .driver = driver,
-            .bind = nxvm_product_bind,
-            .destroy = nxvm_product_release_machine},
+            .bind = nxvm_product_composition_bind,
+            .destroy = nxvm_product_composition_release_machine},
         .context = binding,
-        .information = nxvm_product_read_information,
-        .get_speed = nxvm_product_read_speed,
-        .set_speed = nxvm_product_write_speed
+        .information = nxvm_product_composition_read_information,
+        .get_speed = nxvm_product_composition_read_speed,
+        .set_speed = nxvm_product_composition_write_speed
     };
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_product_bind(void *machine, emulator_machine *emulator)
+static lib_status nxvm_product_composition_bind(void *machine, emulator_machine *emulator)
 { return nxvm_machine_bind_emulator_machine(machine, emulator); }
 
-static lib_status nxvm_product_release_machine(void *machine)
+static lib_status nxvm_product_composition_release_machine(void *machine)
 {
     return nxvm_machine_destroy(machine);
 }
 
-static lib_status nxvm_product_read_information(const void *context, const void *machine,
-    nxvm_product_information *out_info)
+static lib_status nxvm_product_composition_read_information(const void *context, const void *machine,
+    nxvm_product_composition_information *out_info)
 {
-    const nxvm_product_machine_binding *binding = context;
+    const nxvm_product_composition_machine_binding *binding = context;
     nxvm_machine_information info;
     lib_status status = nxvm_machine_get_information(machine, &info);
 
     if (status != LIB_STATUS_OK) return status;
-    const nxvm_product_execution *execution = info.host_service ? binding->execution : LIB_NULL;
-    *out_info = (nxvm_product_information){
+    const nxvm_product_composition_execution *execution = info.host_service ? binding->execution : LIB_NULL;
+    *out_info = (nxvm_product_composition_information){
         .machine_name = binding->name,
         .host_service = info.host_service,
         .strict_data_reload = execution != LIB_NULL && execution->strict_data_reload,
@@ -146,17 +146,17 @@ static lib_status nxvm_product_read_information(const void *context, const void 
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_product_read_speed(const void *machine, nxvm_machine_speed *out_speed)
+static lib_status nxvm_product_composition_read_speed(const void *machine, nxvm_machine_speed *out_speed)
 {
     return nxvm_machine_get_speed(machine, out_speed);
 }
 
-static lib_status nxvm_product_write_speed(void *machine, nxvm_machine_speed speed)
+static lib_status nxvm_product_composition_write_speed(void *machine, nxvm_machine_speed speed)
 {
     return nxvm_machine_set_speed(machine, speed);
 }
 
-lib_status nxvm_product_configure_ui(const nxvm_product_request *request,
+lib_status nxvm_product_composition_configure_ui(const nxvm_product_composition_request *request,
     ibmpc_product_ui_options *out_ui)
 {
     if (request == LIB_NULL || out_ui == LIB_NULL)

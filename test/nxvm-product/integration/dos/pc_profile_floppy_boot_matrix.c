@@ -17,37 +17,37 @@
 #include "test/nxvm-product/setup/session_ini_interface.h"
 #include "test/nxvm-hardware/board-base/support/controller_fixture_interface.h"
 
-#define BOOT_TIMEOUT 180000u
-#define BOOT_POLL 10u
-#define TEXT_CELLS (80u * 25u)
-#define ASSET_UNAVAILABLE 77
-#define BOOT_TRACE_KBC_TRANSACTIONS 32u
-#define BOOT_TRACE_FDC_TRANSACTIONS 64u
-#define BOOT_TRACE_POST_CODES 64u
+#define NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TIMEOUT 180000u
+#define NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_POLL 10u
+#define NXVM_PRODUCT_TEST_INTEGRATION_DOS_TEXT_CELLS (80u * 25u)
+#define NXVM_PRODUCT_TEST_INTEGRATION_DOS_ASSET_UNAVAILABLE 77
+#define NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_KBC_TRANSACTIONS 32u
+#define NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_FDC_TRANSACTIONS 64u
+#define NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_POST_CODES 64u
 
-typedef struct boot_trace_kbc_transaction {
+typedef struct nxvm_product_test_integration_dos_boot_trace_kbc_transaction {
     lib_u16 port;
     lib_u8 value;
     lib_u8 kind;
-} boot_trace_kbc_transaction;
+} nxvm_product_test_integration_dos_boot_trace_kbc_transaction;
 
-typedef struct boot_retirement_sample {
+typedef struct nxvm_product_test_integration_dos_boot_retirement_sample {
     lib_u64 tick;
     lib_u64 source;
     lib_u32 eip;
     lib_u32 eax;
     lib_u16 port;
     lib_u32 value;
-} boot_retirement_sample;
+} nxvm_product_test_integration_dos_boot_retirement_sample;
 
-typedef struct boot_trace_probe {
+typedef struct nxvm_product_test_integration_dos_boot_trace_probe {
     lib_u64 cpu_retires;
     lib_u64 external_cycle_commits;
     lib_u64 port61_reads;
     lib_u64 port61_refresh_low_reads;
     lib_u64 port61_refresh_high_reads;
     lib_u32 retirement_sample_count;
-    boot_retirement_sample retirement_samples[32];
+    nxvm_product_test_integration_dos_boot_retirement_sample retirement_samples[32];
     lib_u32 pit_writes;
     lib_u32 kbc_writes;
     lib_u32 last_pit_address;
@@ -55,35 +55,35 @@ typedef struct boot_trace_probe {
     lib_u32 last_kbc_address;
     lib_u32 last_kbc_value;
     lib_u32 kbc_transaction_count;
-    boot_trace_kbc_transaction kbc_transactions[BOOT_TRACE_KBC_TRANSACTIONS];
+    nxvm_product_test_integration_dos_boot_trace_kbc_transaction kbc_transactions[NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_KBC_TRANSACTIONS];
     lib_u32 fdc_transaction_count;
-    boot_trace_kbc_transaction fdc_transactions[BOOT_TRACE_FDC_TRANSACTIONS];
+    nxvm_product_test_integration_dos_boot_trace_kbc_transaction fdc_transactions[NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_FDC_TRANSACTIONS];
     lib_u32 kbc_data_read_values[256];
     lib_u32 interrupt_acknowledges;
     lib_u32 interrupt_vectors[256];
     lib_u32 post_interrupt_flag_writes;
     lib_u8 last_post_interrupt_flag;
     lib_u32 post_code_count;
-    lib_u8 post_codes[BOOT_TRACE_POST_CODES];
-} boot_trace_probe;
+    lib_u8 post_codes[NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_POST_CODES];
+} nxvm_product_test_integration_dos_boot_trace_probe;
 
-static void boot_retirement_observe(void *opaque,
+static void nxvm_product_test_integration_dos_boot_retirement_observe(void *opaque,
     const x86_core_machine_retirement_observation *observation)
 {
-    boot_trace_probe *probe = opaque;
+    nxvm_product_test_integration_dos_boot_trace_probe *probe = opaque;
 
     if (observation->instruction_entry_cpu.cs.selector != 0xf000u ||
         observation->instruction_entry_cpu.eip < 0xd120u ||
         observation->instruction_entry_cpu.eip >= 0xd140u) return;
     probe->retirement_samples[probe->retirement_sample_count++ % 32u] =
-        (boot_retirement_sample) {observation->elapsed_ticks, observation->source_ticks,
+        (nxvm_product_test_integration_dos_boot_retirement_sample) {observation->elapsed_ticks, observation->source_ticks,
             observation->instruction_entry_cpu.eip, observation->current_cpu.eax,
             observation->io_port, observation->io_value};
 }
 
-static void boot_trace_observe(void *opaque, const x86_core_machine_trace_event *event)
+static void nxvm_product_test_integration_dos_boot_trace_observe(void *opaque, const x86_core_machine_trace_event *event)
 {
-    boot_trace_probe *probe = (boot_trace_probe *)opaque;
+    nxvm_product_test_integration_dos_boot_trace_probe *probe = (nxvm_product_test_integration_dos_boot_trace_probe *)opaque;
 
     if (probe == LIB_NULL || event == LIB_NULL) return;
     if (event->type == X86_CORE_MACHINE_TRACE_CPU_RETIRE) {
@@ -97,8 +97,8 @@ static void boot_trace_observe(void *opaque, const x86_core_machine_trace_event 
     if (event->type == X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT &&
         (event->address == 0x0060u || event->address == 0x0064u)) {
         probe->kbc_transactions[probe->kbc_transaction_count %
-            BOOT_TRACE_KBC_TRANSACTIONS] =
-            (boot_trace_kbc_transaction) { (lib_u16)event->address,
+            NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_KBC_TRANSACTIONS] =
+            (nxvm_product_test_integration_dos_boot_trace_kbc_transaction) { (lib_u16)event->address,
                 (lib_u8)event->value, (lib_u8)(event->detail >> 8u) };
         ++probe->kbc_transaction_count;
         if (event->address == 0x0060u &&
@@ -109,8 +109,8 @@ static void boot_trace_observe(void *opaque, const x86_core_machine_trace_event 
     if (event->type == X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT &&
         (event->address == 0x03f5u || event->address == 0x03f7u)) {
         probe->fdc_transactions[probe->fdc_transaction_count %
-            BOOT_TRACE_FDC_TRANSACTIONS] =
-            (boot_trace_kbc_transaction) { (lib_u16)event->address,
+            NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_FDC_TRANSACTIONS] =
+            (nxvm_product_test_integration_dos_boot_trace_kbc_transaction) { (lib_u16)event->address,
                 (lib_u8)event->value, (lib_u8)(event->detail >> 8u) };
         ++probe->fdc_transaction_count;
     }
@@ -136,7 +136,7 @@ static void boot_trace_observe(void *opaque, const x86_core_machine_trace_event 
         return;
     }
     if (event->type == X86_CORE_MACHINE_TRACE_PORT_WRITE && event->address == 0x0080u) {
-        probe->post_codes[probe->post_code_count % BOOT_TRACE_POST_CODES] =
+        probe->post_codes[probe->post_code_count % NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_POST_CODES] =
             (lib_u8)event->value;
         ++probe->post_code_count;
     }
@@ -153,49 +153,49 @@ static void boot_trace_observe(void *opaque, const x86_core_machine_trace_event 
     }
 }
 
-static lib_i32 boot_text_has(const nxvm_test_dos_text *frame, const char *text)
+static lib_i32 nxvm_product_test_integration_dos_boot_text_has(const nxvm_test_dos_text *frame, const char *text)
 {
     lib_size cell;
     const lib_size length = text == LIB_NULL ? 0u : lib_text_length(text);
 
-    if (frame == LIB_NULL || length == 0u || length > TEXT_CELLS) return 0;
-    for (cell = 0u; cell + length <= TEXT_CELLS; ++cell) {
+    if (frame == LIB_NULL || length == 0u || length > NXVM_PRODUCT_TEST_INTEGRATION_DOS_TEXT_CELLS) return 0;
+    for (cell = 0u; cell + length <= NXVM_PRODUCT_TEST_INTEGRATION_DOS_TEXT_CELLS; ++cell) {
         if (frame->characters[cell] == (lib_u8)text[0] &&
             lib_memory_compare(&frame->characters[cell], text, length) == 0) return 1;
     }
     return 0;
 }
 
-static lib_i32 boot_terminal(const nxvm_test_dos_text *frame,
+static lib_i32 nxvm_product_test_integration_dos_boot_terminal(const nxvm_test_dos_text *frame,
     const char **out_name)
 {
     lib_size cell;
 
     if (frame == LIB_NULL || out_name == LIB_NULL) return 0;
-    for (cell = 0u; cell + 3u < TEXT_CELLS; ++cell) {
+    for (cell = 0u; cell + 3u < NXVM_PRODUCT_TEST_INTEGRATION_DOS_TEXT_CELLS; ++cell) {
         if (isalpha((lib_u8)frame->characters[cell]) && frame->characters[cell + 1u] == ':' &&
             frame->characters[cell + 2u] == '\\' && frame->characters[cell + 3u] == '>') {
             *out_name = "dos-prompt";
             return 1;
         }
     }
-    if (boot_text_has(frame, "Enter new date")) { *out_name = "date-input"; return 1; }
-    if (boot_text_has(frame, "ENTER=Continue")) { *out_name = "installer-ready"; return 1; }
-    if (boot_text_has(frame, "Setup is determining your system configuration")) {
+    if (nxvm_product_test_integration_dos_boot_text_has(frame, "Enter new date")) { *out_name = "date-input"; return 1; }
+    if (nxvm_product_test_integration_dos_boot_text_has(frame, "ENTER=Continue")) { *out_name = "installer-ready"; return 1; }
+    if (nxvm_product_test_integration_dos_boot_text_has(frame, "Setup is determining your system configuration")) {
         *out_name = "installer-running";
         return 1;
     }
     return 0;
 }
 
-static lib_i32 boot_post_reports_keyboard_failure(
+static lib_i32 nxvm_product_test_integration_dos_boot_post_reports_keyboard_failure(
     const nxvm_test_dos_text *frame)
 {
-    return frame != LIB_NULL && (boot_text_has(frame, "301-Keyboard") || boot_text_has(frame, "303-Keyboard"));
+    return frame != LIB_NULL && (nxvm_product_test_integration_dos_boot_text_has(frame, "301-Keyboard") || nxvm_product_test_integration_dos_boot_text_has(frame, "303-Keyboard"));
 }
 
-static void boot_timeout_report(const nxvm_machine *session, const char *name,
-    const boot_trace_probe *trace_probe)
+static void nxvm_product_test_integration_dos_boot_timeout_report(const nxvm_machine *session, const char *name,
+    const nxvm_product_test_integration_dos_boot_trace_probe *trace_probe)
 {
     nxvm_test_guest_display_frame frame;
     x86_core_cpu_state cpu;
@@ -283,7 +283,7 @@ static void boot_timeout_report(const nxvm_machine *session, const char *name,
                 trace_probe->retirement_sample_count : 32u;
             for (lib_u32 sample = trace_probe->retirement_sample_count - retained_samples;
                 sample < trace_probe->retirement_sample_count; ++sample) {
-                const boot_retirement_sample *value = &trace_probe->retirement_samples[sample % 32u];
+                const nxvm_product_test_integration_dos_boot_retirement_sample *value = &trace_probe->retirement_samples[sample % 32u];
                 lib_c_printf("BOOT-DIAG:RETIRE:pc=%04X:tick=%llu:source=%llu:eax=%08X:port=%04X:value=%02X\n",
                     value->eip, value->tick, value->source, value->eax,
                     (lib_u32)value->port, value->value);
@@ -306,22 +306,22 @@ static void boot_timeout_report(const nxvm_machine *session, const char *name,
                 trace_probe->last_post_interrupt_flag);
             lib_c_printf("NXVM:INI-BOOT:%s:POST-CODES:", name);
             const lib_u32 retained_post = trace_probe->post_code_count <
-                BOOT_TRACE_POST_CODES ? trace_probe->post_code_count : BOOT_TRACE_POST_CODES;
+                NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_POST_CODES ? trace_probe->post_code_count : NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_POST_CODES;
             const lib_u32 first_post = trace_probe->post_code_count - retained_post;
             for (index = 0u; index < retained_post; ++index) {
                 lib_c_printf("%02X ", trace_probe->post_codes[(first_post + index) %
-                    BOOT_TRACE_POST_CODES]);
+                    NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_POST_CODES]);
             }
             lib_c_printf("\n");
             lib_c_printf("NXVM:INI-BOOT:%s:KBC-CPU:", name);
             const lib_u32 retained = trace_probe->kbc_transaction_count <
-                BOOT_TRACE_KBC_TRANSACTIONS ? trace_probe->kbc_transaction_count :
-                BOOT_TRACE_KBC_TRANSACTIONS;
+                NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_KBC_TRANSACTIONS ? trace_probe->kbc_transaction_count :
+                NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_KBC_TRANSACTIONS;
             const lib_u32 first = trace_probe->kbc_transaction_count - retained;
             for (index = 0u; index < retained; ++index) {
-                const boot_trace_kbc_transaction *transaction =
+                const nxvm_product_test_integration_dos_boot_trace_kbc_transaction *transaction =
                     &trace_probe->kbc_transactions[(first + index) %
-                        BOOT_TRACE_KBC_TRANSACTIONS];
+                        NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_KBC_TRANSACTIONS];
                 lib_c_printf("%04X/%02X/%u ", transaction->port,
                     transaction->value, transaction->kind);
             }
@@ -336,14 +336,14 @@ static void boot_timeout_report(const nxvm_machine *session, const char *name,
                 trace_probe->kbc_data_read_values[0x83u]);
             lib_c_printf("NXVM:INI-BOOT:%s:FDC-CPU:", name);
             const lib_u32 retained_fdc = trace_probe->fdc_transaction_count <
-                BOOT_TRACE_FDC_TRANSACTIONS ? trace_probe->fdc_transaction_count :
-                BOOT_TRACE_FDC_TRANSACTIONS;
+                NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_FDC_TRANSACTIONS ? trace_probe->fdc_transaction_count :
+                NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_FDC_TRANSACTIONS;
             const lib_u32 first_fdc = trace_probe->fdc_transaction_count -
                 retained_fdc;
             for (index = 0u; index < retained_fdc; ++index) {
-                const boot_trace_kbc_transaction *transaction =
+                const nxvm_product_test_integration_dos_boot_trace_kbc_transaction *transaction =
                     &trace_probe->fdc_transactions[(first_fdc + index) %
-                        BOOT_TRACE_FDC_TRANSACTIONS];
+                        NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TRACE_FDC_TRANSACTIONS];
                 lib_c_printf("%04X/%02X/%u ", transaction->port,
                     transaction->value, transaction->kind);
             }
@@ -434,7 +434,7 @@ static void boot_timeout_report(const nxvm_machine *session, const char *name,
     }
 }
 
-static lib_i32 boot_timeout_parse(const char *text, lib_u32 *out_timeout)
+static lib_i32 nxvm_product_test_integration_dos_boot_timeout_parse(const char *text, lib_u32 *out_timeout)
 {
     lib_u64 value = 0u;
 
@@ -449,7 +449,7 @@ static lib_i32 boot_timeout_parse(const char *text, lib_u32 *out_timeout)
     return value != 0u;
 }
 
-static lib_i32 boot_cmos_seed_matches(const nxvm_machine *session)
+static lib_i32 nxvm_product_test_integration_dos_boot_cmos_seed_matches(const nxvm_machine *session)
 {
     lib_u8 index;
 
@@ -473,19 +473,19 @@ static lib_i32 boot_cmos_seed_matches(const nxvm_machine *session)
 
 int main(int argc, char **argv)
 {
-    integration_ini_session ini_session;
+    nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine *session;
     const char *terminal = LIB_NULL;
-    lib_u32 timeout = BOOT_TIMEOUT;
+    lib_u32 timeout = NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_TIMEOUT;
     ULONGLONG started;
-    boot_trace_probe trace_probe = {0};
+    nxvm_product_test_integration_dos_boot_trace_probe trace_probe = {0};
     lib_i32 trace_enabled = 0;
     lib_i32 standard_speed = 0;
     lib_i32 keyboard_post_failure_seen = 0;
     lib_i32 result = 1;
 
     if ((argc < 3 || argc > 6) ||
-        (argc >= 4 && !boot_timeout_parse(argv[3], &timeout)) ||
+        (argc >= 4 && !nxvm_product_test_integration_dos_boot_timeout_parse(argv[3], &timeout)) ||
         (argc >= 5 && lib_text_compare(argv[4], "trace") != 0 &&
             lib_text_compare(argv[4], "standard") != 0) ||
         (argc == 6 && (lib_text_compare(argv[4], "trace") != 0 ||
@@ -494,10 +494,10 @@ int main(int argc, char **argv)
     }
     trace_enabled = argc >= 5 && !lib_text_compare(argv[4], "trace");
     standard_speed = (argc == 5 && !lib_text_compare(argv[4], "standard")) || argc == 6;
-    if (integration_ini_session_open(argv[1], argv[2], &ini_session) ==
+    if (nxvm_product_test_setup_ini_session_open(argv[1], argv[2], &ini_session) ==
         LIB_STATUS_UNSUPPORTED) {
         lib_c_printf("NXVM:INI-BOOT:%s:UNAVAILABLE\n", argv[2]);
-        return ASSET_UNAVAILABLE;
+        return NXVM_PRODUCT_TEST_INTEGRATION_DOS_ASSET_UNAVAILABLE;
     }
     if (ini_session.session == LIB_NULL) {
         lib_c_fprintf(lib_c_stderr, "NXVM:INI-BOOT:%s:SESSION-OPEN-FAILED\n", argv[2]);
@@ -507,34 +507,34 @@ int main(int argc, char **argv)
     if (trace_enabled) {
         const test_nxvm_session_view view = test_nxvm_session_observe(session);
         if (x86_core_machine_set_retirement_observation_provider(view.core,
-                &(x86_core_machine_retirement_observation_provider) {boot_retirement_observe,
+                &(x86_core_machine_retirement_observation_provider) {nxvm_product_test_integration_dos_boot_retirement_observe,
                     &trace_probe}) != LIB_STATUS_OK) goto done;
         if (x86_core_machine_set_trace_provider(view.core,
-                &(x86_core_machine_trace_provider) {boot_trace_observe, &trace_probe}) !=
+                &(x86_core_machine_trace_provider) {nxvm_product_test_integration_dos_boot_trace_observe, &trace_probe}) !=
                 LIB_STATUS_OK) {
             lib_c_fprintf(lib_c_stderr, "NXVM:INI-BOOT:%s:TRACE-SETUP-FAILED\n", argv[2]);
             goto done;
         }
     }
-    if (!boot_cmos_seed_matches(session)) {
+    if (!nxvm_product_test_integration_dos_boot_cmos_seed_matches(session)) {
         lib_c_fprintf(lib_c_stderr, "NXVM:INI-BOOT:%s:CMOS-SEED-MISMATCH\n", argv[2]);
         goto done;
     }
     if (nxvm_machine_set_speed(session, standard_speed ? NXVM_MACHINE_SPEED_STANDARD :
             NXVM_MACHINE_SPEED_TURBO) != LIB_STATUS_OK ||
-        integration_ini_session_start(&ini_session) != LIB_STATUS_OK) goto done;
+        nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto done;
     started = GetTickCount64();
     while (GetTickCount64() - started < timeout) {
         nxvm_test_dos_text frame;
         if (test_nxvm_machine_capture_dos_text(session, &frame) == LIB_STATUS_OK) {
-            if (boot_post_reports_keyboard_failure(&frame)) keyboard_post_failure_seen = 1;
-            if (boot_terminal(&frame, &terminal)) break;
+            if (nxvm_product_test_integration_dos_boot_post_reports_keyboard_failure(&frame)) keyboard_post_failure_seen = 1;
+            if (nxvm_product_test_integration_dos_boot_terminal(&frame, &terminal)) break;
         }
-        Sleep(BOOT_POLL);
+        Sleep(NXVM_PRODUCT_TEST_INTEGRATION_DOS_BOOT_POLL);
     }
     if (terminal == LIB_NULL || keyboard_post_failure_seen) {
-        if (integration_ini_session_pause(&ini_session, 2000u) == LIB_STATUS_OK) {
-            boot_timeout_report(session, argv[2], trace_enabled ? &trace_probe : LIB_NULL);
+        if (nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u) == LIB_STATUS_OK) {
+            nxvm_product_test_integration_dos_boot_timeout_report(session, argv[2], trace_enabled ? &trace_probe : LIB_NULL);
         }
     }
     if (terminal == LIB_NULL || keyboard_post_failure_seen) {
@@ -549,6 +549,6 @@ int main(int argc, char **argv)
     lib_c_printf("NXVM:INI-BOOT:%s:%s\n", argv[2], terminal);
     result = 0;
 done:
-    integration_ini_session_close(&ini_session);
+    nxvm_product_test_setup_ini_session_close(&ini_session);
     return result;
 }

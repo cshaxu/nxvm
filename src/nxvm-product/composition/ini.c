@@ -6,25 +6,18 @@
 #include "nxvm-product/composition/ini_interface.h"
 #include "lib/storage/file_interface.h"
 
-#define NXVM_PRODUCT_INI_MAX_BYTES (64u * 1024u)
+#define NXVM_PRODUCT_COMPOSITION_INI_MAX_BYTES (64u * 1024u)
 
-static lib_bool nxvm_product_ini_copy(lib_u8 *destination, lib_size capacity,
+static lib_bool nxvm_product_composition_ini_copy(lib_u8 *destination, lib_size capacity,
     const lib_u8 *source)
 {
-    lib_size length;
-    length = lib_text_length((const char *)source);
+    const lib_size length = lib_text_length((const char *)source);
     if (length >= capacity) return LIB_FALSE;
     lib_memory_copy(destination, source, length + 1u);
     return LIB_TRUE;
 }
 
-static lib_bool nxvm_product_ini_absolute(const lib_u8 *path)
-{
-    return path[0] == '/' || path[0] == '\\' ||
-        (path[0] != '\0' && path[1] == ':');
-}
-
-static lib_u8 *nxvm_product_ini_last_separator(lib_u8 *path)
+static lib_u8 *nxvm_product_composition_ini_last_separator(lib_u8 *path)
 {
     lib_u8 *last = LIB_NULL;
     while (*path != '\0') {
@@ -34,24 +27,30 @@ static lib_u8 *nxvm_product_ini_last_separator(lib_u8 *path)
     return last;
 }
 
-static lib_bool nxvm_product_ini_path(lib_u8 *destination, lib_size capacity,
+lib_bool nxvm_product_composition_ini_join(lib_u8 *destination, lib_size capacity,
     const lib_u8 *directory, const lib_u8 *value)
 {
-    lib_size directory_length;
-    lib_size value_length;
-    if (value[0] == '\0') return LIB_FALSE;
-    if (nxvm_product_ini_absolute(value)) return nxvm_product_ini_copy(destination, capacity, value);
-    directory_length = lib_text_length((const char *)directory);
-    value_length = lib_text_length((const char *)value);
-    if (directory_length + 1u + value_length >= capacity) return LIB_FALSE;
-    lib_memory_copy(destination, directory, directory_length);
-    if (directory_length != 0u && directory[directory_length - 1u] != '/' &&
-        directory[directory_length - 1u] != '\\') destination[directory_length++] = '/';
-    lib_memory_copy(destination + directory_length, value, value_length + 1u);
+    const lib_size length = lib_text_length((const char *)directory);
+    const lib_bool separate = length && directory[length - 1u] != '/' && directory[length - 1u] != '\\';
+    const lib_size prefix = length + separate;
+    const lib_size bytes = lib_text_length((const char *)value) + 1u;
+    if (prefix >= capacity || bytes > capacity - prefix) return LIB_FALSE;
+    lib_memory_copy(destination, directory, length);
+    if (separate) destination[length] = '/';
+    lib_memory_copy(destination + prefix, value, bytes);
     return LIB_TRUE;
 }
 
-static lib_bool nxvm_product_ini_memory(const lib_u8 *value, lib_size *out_bytes)
+static lib_bool nxvm_product_composition_ini_path(lib_u8 *destination, lib_size capacity,
+    const lib_u8 *directory, const lib_u8 *value)
+{
+    if (!value[0]) return LIB_FALSE;
+    if (value[0] == '/' || value[0] == '\\' || value[1] == ':')
+        return nxvm_product_composition_ini_copy(destination, capacity, value);
+    return nxvm_product_composition_ini_join(destination, capacity, directory, value);
+}
+
+static lib_bool nxvm_product_composition_ini_memory(const lib_u8 *value, lib_size *out_bytes)
 {
     lib_u64 kib = 0u;
     const lib_u8 *cursor = value;
@@ -66,13 +65,13 @@ static lib_bool nxvm_product_ini_memory(const lib_u8 *value, lib_size *out_bytes
     return LIB_TRUE;
 }
 
-static lib_bool nxvm_product_ini_medium(nxvm_product_request *request,
+static lib_bool nxvm_product_composition_ini_medium(nxvm_product_composition_request *request,
     const lib_u8 *key, const lib_u8 *directory, lib_u8 *value)
 {
     lib_u8 *separator;
     const lib_u8 *path;
     const lib_u8 *mode;
-    lib_u8 (*paths)[NXVM_PRODUCT_REQUEST_PATH_MAX];
+    lib_u8 (*paths)[NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX];
     lib_storage_medium_mode *modes;
     lib_size *count;
     static const struct {
@@ -102,17 +101,17 @@ static lib_bool nxvm_product_ini_medium(nxvm_product_request *request,
     paths = floppy ? request->floppy : request->fixed_disk;
     modes = floppy ? request->floppy_mode : request->fixed_disk_mode;
     count = floppy ? &request->floppy_count : &request->fixed_disk_count;
-    if (slot != *count || paths[slot][0] != '\0' || !nxvm_product_ini_path(paths[slot],
-            NXVM_PRODUCT_REQUEST_PATH_MAX, directory, path) ||
+    if (slot != *count || !nxvm_product_composition_ini_path(paths[slot],
+            NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX, directory, path) ||
         !lib_storage_mode_parse((const char *)mode, LIB_FALSE, &modes[slot])) return LIB_FALSE;
     *count = slot + 1u;
     return LIB_TRUE;
 }
 
-lib_status nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *name,
-    lib_u8 *document, nxvm_product_request *out_request)
+lib_status nxvm_product_composition_ini_parse(const lib_u8 *directory, const lib_u8 *name,
+    lib_u8 *document, nxvm_product_composition_request *out_request)
 {
-    nxvm_product_request request = {0};
+    nxvm_product_composition_request request = {0};
     char *cursor = (char *)document;
     const char *section = LIB_NULL;
     const char *key, *value;
@@ -121,10 +120,10 @@ lib_status nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *name,
     lib_bool console_control_seen = LIB_FALSE;
 
     if (out_request == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_request = (nxvm_product_request) {0};
+    *out_request = (nxvm_product_composition_request) {0};
     if (directory == LIB_NULL || name == LIB_NULL || document == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (!nxvm_product_ini_copy(request.file_name, sizeof(request.file_name), name))
+    if (!nxvm_product_composition_ini_copy(request.file_name, sizeof(request.file_name), name))
         return LIB_STATUS_INVALID_ARGUMENT;
     request.floppy_mode[0u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.floppy_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
@@ -138,7 +137,7 @@ lib_status nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *name,
         if (kind != LIB_INI_PAIR || !section) return LIB_STATUS_INVALID_ARGUMENT;
         if (lib_text_compare(section, "machine") == 0 &&
             lib_text_compare(key, "memory_kib") == 0) {
-            if (memory_seen || !nxvm_product_ini_memory((const lib_u8 *)value, &request.memory_bytes))
+            if (memory_seen || !nxvm_product_composition_ini_memory((const lib_u8 *)value, &request.memory_bytes))
                 return LIB_STATUS_INVALID_ARGUMENT;
             memory_seen = LIB_TRUE;
         } else if (lib_text_compare(section, "presentation") == 0 &&
@@ -149,7 +148,7 @@ lib_status nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *name,
             else return LIB_STATUS_INVALID_ARGUMENT;
             console_control_seen = LIB_TRUE;
         } else if (lib_text_compare(section, "media") != 0 ||
-            !nxvm_product_ini_medium(&request, (const lib_u8 *)key, directory, (lib_u8 *)value)) {
+            !nxvm_product_composition_ini_medium(&request, (const lib_u8 *)key, directory, (lib_u8 *)value)) {
             return LIB_STATUS_INVALID_ARGUMENT;
         }
     }
@@ -158,29 +157,31 @@ lib_status nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *name,
     return LIB_STATUS_OK;
 }
 
-lib_status nxvm_product_ini_load(const lib_u8 *path, nxvm_product_request *out_request)
+lib_status nxvm_product_composition_ini_load(const lib_u8 *path, nxvm_product_composition_request *out_request)
 {
     char *document;
-    lib_u8 directory[NXVM_PRODUCT_REQUEST_PATH_MAX];
+    lib_u8 directory[NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX];
     lib_u8 *slash;
     lib_status status;
 
     if (out_request == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_request = (nxvm_product_request) {0};
+    *out_request = (nxvm_product_composition_request) {0};
     if (path == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = lib_storage_file_read_text((const char *)path, NXVM_PRODUCT_INI_MAX_BYTES, &document);
+    status = lib_storage_file_read_text((const char *)path, NXVM_PRODUCT_COMPOSITION_INI_MAX_BYTES, &document);
     if (status == LIB_STATUS_INVALID_ARGUMENT || status == LIB_STATUS_NO_MEMORY) return status;
     if (status != LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
-    if (!nxvm_product_ini_copy(directory, sizeof(directory), path)) {
+    if (!nxvm_product_composition_ini_copy(directory, sizeof(directory), path)) {
         lib_release(document);
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    slash = nxvm_product_ini_last_separator(directory);
-    if (slash == LIB_NULL) (void)nxvm_product_ini_copy(directory, sizeof(directory),
-        (const lib_u8 *)".");
+    slash = nxvm_product_composition_ini_last_separator(directory);
+    if (slash == LIB_NULL) {
+        directory[0] = '.';
+        directory[1] = '\0';
+    }
     else if (slash == directory) slash[1u] = '\0';
     else *slash = '\0';
-    status = nxvm_product_ini_parse(directory, path, (lib_u8 *)document, out_request);
+    status = nxvm_product_composition_ini_parse(directory, path, (lib_u8 *)document, out_request);
     lib_release(document);
     return status;
 }
