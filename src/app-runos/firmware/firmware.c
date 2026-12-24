@@ -160,7 +160,7 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bo
     if (status == LIB_STATUS_OK)
         status = runos_fwcfg_add_file("vgaroms/isavga.bin", vga, sizeof(vga));
     if (status == LIB_STATUS_OK)
-        status = runos_fwcfg_add_file("genroms/vbe.rom", x86_vbe_rom, sizeof(x86_vbe_rom));
+        status = runos_fwcfg_add_file("genroms/vbe.rom", nxvm_hardware_firmware_vbe_rom, sizeof(nxvm_hardware_firmware_vbe_rom));
     if (status == LIB_STATUS_OK && acpi) status = runos_acpi_install(kit);
     if (status == LIB_STATUS_OK && targets) status = install_boot_order(targets);
     if (status == LIB_STATUS_OK) status = runos_fwcfg_install(core);

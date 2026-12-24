@@ -16,13 +16,13 @@ int main(int argc, char **argv)
 {
     if (argc == 2 && !lib_text_compare(argv[1], "addon"))
         return runvbe_check_modes();
-    lib_test_assert(x86_vbe_rom[0] == 0x55 && x86_vbe_rom[1] == 0xaa);
-    lib_test_assert(x86_vbe_rom[2] * 512u == sizeof(x86_vbe_rom));
-    lib_test_assert(!checksum(x86_vbe_rom, sizeof(x86_vbe_rom)));
+    lib_test_assert(nxvm_hardware_firmware_vbe_rom[0] == 0x55 && nxvm_hardware_firmware_vbe_rom[1] == 0xaa);
+    lib_test_assert(nxvm_hardware_firmware_vbe_rom[2] * 512u == sizeof(nxvm_hardware_firmware_vbe_rom));
+    lib_test_assert(!checksum(nxvm_hardware_firmware_vbe_rom, sizeof(nxvm_hardware_firmware_vbe_rom)));
 
     unsigned entries = 0;
-    for (lib_size i = 0; i + 20u <= sizeof(x86_vbe_rom); ++i) {
-        const lib_u8 *info = x86_vbe_rom + i;
+    for (lib_size i = 0; i + 20u <= sizeof(nxvm_hardware_firmware_vbe_rom); ++i) {
+        const lib_u8 *info = nxvm_hardware_firmware_vbe_rom + i;
         if (lib_memory_compare(info, "PMID", 4u)) continue;
         ++entries;
         lib_test_assert(!checksum(info, 20u));
@@ -32,8 +32,8 @@ int main(int argc, char **argv)
     /* Validate the shipped descriptor, including its preferred timing. */
     static const lib_u8 header[] = {0,255,255,255,255,255,255,0};
     unsigned monitors = 0;
-    for (lib_size i = 0; i + 128u <= sizeof(x86_vbe_rom); ++i) {
-        const lib_u8 *block = x86_vbe_rom + i;
+    for (lib_size i = 0; i + 128u <= sizeof(nxvm_hardware_firmware_vbe_rom); ++i) {
+        const lib_u8 *block = nxvm_hardware_firmware_vbe_rom + i;
         if (lib_memory_compare(block, header, sizeof(header))) continue;
         ++monitors;
         lib_test_assert(block[18] == 1 && block[19] == 3 && block[126] == 0);

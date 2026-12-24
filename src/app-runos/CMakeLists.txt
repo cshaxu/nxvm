@@ -31,7 +31,7 @@ if(REPOSITORY_BUILD_WHP)
         $<TARGET_OBJECTS:app-runos-control-objects>
         $<TARGET_OBJECTS:app-runos-memory-objects>)
     set(runos_all_objects "${runos_all_objects}" PARENT_SCOPE)
-    nxvm_hardware_vbe(app-runos-vbe "${CMAKE_CURRENT_SOURCE_DIR}/firmware/display.inc")
+    nxvm_hardware_firmware_vbe(app-runos-vbe "${CMAKE_CURRENT_SOURCE_DIR}/firmware/display.inc")
     add_library(app-runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c firmware/acpi.c)
     target_include_directories(app-runos-firmware PRIVATE firmware)
     target_link_libraries(app-runos-firmware PRIVATE x86-core-base)
