@@ -83,7 +83,7 @@ function verify(file, target) {
     if (!target.endsWith('_interface.h')) throw Error('private import');
     if (to === 'app-utils') {
         if (target === 'src/app-utils/ini_interface.h' &&
-            ['app-mynes/product', 'app-myraidenii/product'].includes(from)) return;
+            ['x86-nxvm/product', 'app-mynes/product', 'app-myraidenii/product'].includes(from)) return;
         if (target === 'src/app-utils/snapshot_interface.h' && from === 'app-mynes/product') return;
         throw Error('unauthorized utility');
     }
@@ -154,6 +154,11 @@ assert.throws(() => verify('src/x86-nxvm/machine/fake.c',
 assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
     'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
 
+verify('src/x86-nxvm/product/ini.c', 'src/app-utils/ini_interface.h');
+assert.throws(() => verify('src/x86-nxvm/machine/machine.c',
+    'src/app-utils/ini_interface.h'), /unauthorized utility/);
+assert.throws(() => verify('src/x86-nxvm/product/ini.c',
+    'src/app-utils/snapshot_interface.h'), /unauthorized utility/);
 assert.throws(() => verify('src/ibmpc-product/command.c',
     'src/app-utils/ini_interface.h'), /unauthorized utility/);
 assert.throws(() => verify('src/app-runos/product/config.c',

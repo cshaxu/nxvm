@@ -7,13 +7,6 @@
 #include "x86-nxvm/product/factory_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
 
-static const emulator_product_help_row x86_nxvm_product_standard_help_rows[] = {
-    {"info", "list device information"},
-    {"speed [standard|turbo]", ""},
-    {"floppy insert <mode> <image>", "insert drive A media while stopped/paused"},
-    {"floppy eject", "eject drive A media while stopped/paused"}
-};
-
 static void x86_nxvm_product_extension_append(emulator_session_command_result *out,
     const char *format, ...)
 {
@@ -112,24 +105,8 @@ static lib_bool x86_nxvm_product_standard_extension(void *context,
     }
     if (lib_base_text_ascii_equal(name, "speed"))
         return x86_nxvm_product_extension_speed(app, arguments, out);
-    if (!ibmpc_product_floppy.submit(ibmpc_product_floppy.context, machine, state,
-            name, arguments, out)) return LIB_FALSE;
-    /* Keep the established PC monitor wording. Floppy owns dispatch and I/O. */
-    static const struct { const char *shared, *local; } messages[] = {
-        {"Floppy inserted.\r\n", "Floppy disk inserted.\r\n"},
-        {"Floppy ejected.\r\n", "Floppy disk ejected.\r\n"},
-        {"Cannot eject floppy.\r\n", "Cannot eject floppy disk.\r\n"},
-        {"Cannot insert floppy.\r\n", "Cannot read floppy disk.\r\n"},
-        {"Usage: floppy insert <readonly|direct|overlay> <image> | eject\r\n",
-         "Usage: floppy insert <readonly|direct|overlay> <image> | floppy eject\r\n"}
-    };
-    for (lib_size i = 0; i < sizeof(messages) / sizeof(messages[0]); ++i) {
-        if (!lib_text_compare((const char *)out->text, messages[i].shared)) {
-            lib_memory_copy(out->text, messages[i].local, lib_text_length(messages[i].local) + 1u);
-            break;
-        }
-    }
-    return LIB_TRUE;
+    return ibmpc_product_floppy.submit(ibmpc_product_floppy.context, machine, state,
+        name, arguments, out);
 }
 
 lib_status x86_nxvm_product_configure_standard_extensions(x86_nxvm_product_machine *app,
@@ -137,11 +114,14 @@ lib_status x86_nxvm_product_configure_standard_extensions(x86_nxvm_product_machi
 {
     if (app == LIB_NULL || out_extensions == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
+    app->help[0] = (emulator_product_help_row){"info", "list device information"};
+    app->help[1] = (emulator_product_help_row){"speed [standard|turbo]", ""};
+    lib_memory_copy(app->help + 2, ibmpc_product_floppy.help.rows,
+        IBMPC_PRODUCT_FLOPPY_HELP_COUNT * sizeof(app->help[0]));
     *out_extensions = (ibmpc_product_extensions){
         .command.context = app,
         .command.submit = x86_nxvm_product_standard_extension,
-        .command.help = {x86_nxvm_product_standard_help_rows,
-            sizeof(x86_nxvm_product_standard_help_rows) / sizeof(x86_nxvm_product_standard_help_rows[0])}
+        .command.help = {app->help, sizeof(app->help) / sizeof(app->help[0])}
     };
     return LIB_STATUS_OK;
 }

@@ -1,3 +1,4 @@
+#include "app-utils/ini_interface.h"
 #include "lib/storage/mode_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
@@ -6,19 +7,6 @@
 #include "lib/storage/file_interface.h"
 
 #define X86_NXVM_PRODUCT_INI_MAX_BYTES (64u * 1024u)
-
-static lib_bool x86_nxvm_product_ini_space(lib_u8 value)
-{ return value == ' ' || value == '\t' || value == '\r' || value == '\f'; }
-
-static lib_u8 *x86_nxvm_product_ini_trim(lib_u8 *text)
-{
-    lib_u8 *end;
-    while (*text != '\0' && x86_nxvm_product_ini_space(*text)) ++text;
-    end = text + lib_text_length((const char *)text);
-    while (end != text && x86_nxvm_product_ini_space(end[-1])) --end;
-    *end = '\0';
-    return text;
-}
 
 static lib_bool x86_nxvm_product_ini_copy(lib_u8 *destination, lib_size capacity,
     const lib_u8 *source)
@@ -109,8 +97,8 @@ static lib_bool x86_nxvm_product_ini_medium(x86_nxvm_product_request *request,
         if (*scan == '|') separator = scan;
     if (separator == LIB_NULL) return LIB_FALSE;
     *separator = '\0';
-    path = x86_nxvm_product_ini_trim(value);
-    mode = x86_nxvm_product_ini_trim(separator + 1u);
+    path = (const lib_u8 *)app_utils_ini_trim((char *)value);
+    mode = (const lib_u8 *)app_utils_ini_trim((char *)separator + 1);
     paths = floppy ? request->floppy : request->fixed_disk;
     modes = floppy ? request->floppy_mode : request->fixed_disk_mode;
     count = floppy ? &request->floppy_count : &request->fixed_disk_count;
@@ -125,9 +113,10 @@ lib_status x86_nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *nam
     lib_u8 *document, x86_nxvm_product_request *out_request)
 {
     x86_nxvm_product_request request = {0};
-    lib_u8 *line;
-    lib_u8 *cursor;
-    lib_u8 section[16] = {0};
+    char *cursor = (char *)document;
+    const char *section = LIB_NULL;
+    const char *key, *value;
+    app_utils_ini_kind kind;
     lib_bool memory_seen = LIB_FALSE;
     lib_bool console_control_seen = LIB_FALSE;
 
@@ -141,48 +130,30 @@ lib_status x86_nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *nam
     request.floppy_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.fixed_disk_mode[0u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.fixed_disk_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
-    /* Only whole-line comments are legal. Disk names may contain # and ;. */
-    cursor = document;
-    while (cursor != LIB_NULL && *cursor != '\0') {
-        lib_u8 *equals;
-        const lib_u8 *key;
-        lib_u8 *value;
-        line = cursor;
-        cursor = (lib_u8 *)lib_text_find_character((const char *)cursor, '\n');
-        if (cursor != LIB_NULL) *cursor++ = '\0';
-        line = x86_nxvm_product_ini_trim(line);
-        if (*line == '\0' || *line == ';' || *line == '#') continue;
-        if (line[0] == '[') {
-            lib_u8 *close = (lib_u8 *)lib_text_find_character((const char *)line, ']');
-            if (close == LIB_NULL || close[1] != '\0') return LIB_STATUS_INVALID_ARGUMENT;
-            *close = '\0';
-            if (!x86_nxvm_product_ini_copy(section, sizeof(section), line + 1u))
-                return LIB_STATUS_INVALID_ARGUMENT;
+    while ((kind = app_utils_ini_next(&cursor, &key, &value)) != APP_UTILS_INI_END) {
+        if (kind == APP_UTILS_INI_SECTION) {
+            section = key;
             continue;
         }
-        equals = (lib_u8 *)lib_text_find_character((const char *)line, '=');
-        if (equals == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-        *equals = '\0';
-        key = x86_nxvm_product_ini_trim(line);
-        value = x86_nxvm_product_ini_trim(equals + 1u);
-        if (lib_text_compare((const char *)section, "machine") == 0 &&
-            lib_text_compare((const char *)key, "memory_kib") == 0) {
-            if (memory_seen || !x86_nxvm_product_ini_memory(value, &request.memory_bytes))
+        if (kind != APP_UTILS_INI_PAIR || !section) return LIB_STATUS_INVALID_ARGUMENT;
+        if (lib_text_compare(section, "machine") == 0 &&
+            lib_text_compare(key, "memory_kib") == 0) {
+            if (memory_seen || !x86_nxvm_product_ini_memory((const lib_u8 *)value, &request.memory_bytes))
                 return LIB_STATUS_INVALID_ARGUMENT;
             memory_seen = LIB_TRUE;
-        } else if (lib_text_compare((const char *)section, "presentation") == 0 &&
-            lib_text_compare((const char *)key, "console_control") == 0) {
+        } else if (lib_text_compare(section, "presentation") == 0 &&
+            lib_text_compare(key, "console_control") == 0) {
             if (console_control_seen) return LIB_STATUS_INVALID_ARGUMENT;
-            if (lib_text_compare((const char *)value, "1") == 0) request.console_control = LIB_TRUE;
-            else if (lib_text_compare((const char *)value, "0") == 0) request.console_control = LIB_FALSE;
+            if (lib_text_compare(value, "1") == 0) request.console_control = LIB_TRUE;
+            else if (lib_text_compare(value, "0") == 0) request.console_control = LIB_FALSE;
             else return LIB_STATUS_INVALID_ARGUMENT;
             console_control_seen = LIB_TRUE;
-        } else if (lib_text_compare((const char *)section, "media") != 0 ||
-            !x86_nxvm_product_ini_medium(&request, key, directory, value)) {
+        } else if (lib_text_compare(section, "media") != 0 ||
+            !x86_nxvm_product_ini_medium(&request, (const lib_u8 *)key, directory, (lib_u8 *)value)) {
             return LIB_STATUS_INVALID_ARGUMENT;
         }
     }
-    if (section[0] == '\0') return LIB_STATUS_INVALID_ARGUMENT;
+    if (!section) return LIB_STATUS_INVALID_ARGUMENT;
     *out_request = request;
     return LIB_STATUS_OK;
 }

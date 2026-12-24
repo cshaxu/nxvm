@@ -15,7 +15,10 @@ descriptor; it does not define another speed enum or pacing implementation.
 `board-base` composes peripheral routes, media, video and guest clock wiring;
 `board-at` and `board-xt` own their distinct electrical adapters. `machine`
 adapts the composed board to Emulator Machine. `product` owns the NXVM-family
-INI grammar, factory, version/banner construction and command extensions.
+INI fields, factory, version/banner construction and command extensions.
+App Utils parses sections and assignments. Product borrows drive A help and
+dispatch from ibmpc-product. Machine supplies guest reads and writes to
+x86-debug-linear. Neither board nor chips imports these leaves.
 Machine does not depend on Product. Fixed model choices belong to the Apps.
 The frozen board-profile binding may receive the CPU's physical SMIACT output;
 the consuming profile owns its active-memory decode, not Board or the CPU.

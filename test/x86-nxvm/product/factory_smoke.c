@@ -164,6 +164,8 @@ lib_i32 main(void)
         speed != X86_NXVM_MACHINE_SPEED_STANDARD) return 8;
     speed_status = LIB_STATUS_OK;
     if (x86_nxvm_product_configure_standard_extensions(&machine, &extensions) != LIB_STATUS_OK ||
+        extensions.command.help.count != 4u ||
+        lib_text_compare(extensions.command.help.rows[3].key, "floppy eject") ||
         extensions.command.submit == LIB_NULL ||
         !extensions.command.submit(extensions.command.context, LIB_NULL,
             EMULATOR_SESSION_MACHINE_STOPPED, "info",
@@ -187,7 +189,7 @@ lib_i32 main(void)
             EMULATOR_SESSION_MACHINE_STOPPED, "FlOpPy",
             &(emulator_product_monitor_arguments){0}, &result) ||
         !result.arm_prompt || lib_text_compare(result.text,
-            "Usage: floppy insert <readonly|direct|overlay> <image> | floppy eject\r\n")) return 14;
+            "Usage: floppy insert <readonly|direct|overlay> <image> | eject\r\n")) return 14;
     if (!extensions.command.submit(extensions.command.context, LIB_NULL,
             EMULATOR_SESSION_MACHINE_RUNNING, "floppy",
             &(emulator_product_monitor_arguments){0}, &result) ||

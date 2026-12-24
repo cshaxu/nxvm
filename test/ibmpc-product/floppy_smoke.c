@@ -19,7 +19,8 @@ lib_i32 main(void)
     emulator_session_command_result result = {0};
     ibmpc_product_command_extension_submit submit = ibmpc_product_floppy.submit;
 
-    if (ibmpc_product_floppy.help.count != 2u ||
+    if (ibmpc_product_floppy.help.count != IBMPC_PRODUCT_FLOPPY_HELP_COUNT ||
+        lib_text_compare(ibmpc_product_floppy.help.rows[0].key, "floppy insert <mode> <image>") != 0 ||
         lib_text_compare(ibmpc_product_floppy.help.rows[1].key, "floppy eject") != 0)
         return 1;
     if (submit(LIB_NULL, LIB_NULL, EMULATOR_SESSION_MACHINE_STOPPED,

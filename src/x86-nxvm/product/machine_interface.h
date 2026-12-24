@@ -2,6 +2,7 @@
 #define X86_NXVM_PRODUCT_MACHINE_INTERFACE_H
 
 #include "emulator/product/machine_interface.h"
+#include "ibmpc-product/floppy_interface.h"
 #include "x86-nxvm/machine/speed_interface.h"
 
 /* Product formats copied Machine facts and uses Machine's speed contract. */
@@ -23,6 +24,7 @@ typedef struct x86_nxvm_product_information {
 
 typedef struct x86_nxvm_product_machine {
     emulator_product_machine composition;
+    emulator_product_help_row help[2u + IBMPC_PRODUCT_FLOPPY_HELP_COUNT];
     const void *context;
     /* Only a successfully published machine may persist its configuration. */
     lib_bool configuration_save_ready;
