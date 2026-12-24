@@ -31,7 +31,7 @@ static lib_u64 guest_ticks;
 static lib_u32 slept_ms;
 static lib_bool clock_fails;
 
-lib_status base_clock_milliseconds(lib_u64 *out_milliseconds)
+lib_status lib_base_clock_milliseconds(lib_u64 *out_milliseconds)
 {
     if (out_milliseconds == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (clock_fails) return LIB_STATUS_IO_ERROR;
@@ -39,7 +39,7 @@ lib_status base_clock_milliseconds(lib_u64 *out_milliseconds)
     return LIB_STATUS_OK;
 }
 
-void base_sync_sleep_milliseconds(lib_u32 milliseconds)
+void lib_base_sync_sleep_milliseconds(lib_u32 milliseconds)
 {
     slept_ms += milliseconds;
     clock_ms += milliseconds;
@@ -55,9 +55,9 @@ lib_status x86_core_machine_capture_time_observation(const x86_core_machine *mac
     return LIB_STATUS_OK;
 }
 
-lib_status emulator_machine_enqueue_input(emulator_machine *machine, const kvm_input_event *event)
+lib_status emulator_machine_enqueue_input(emulator_machine *machine, const kvm_types_input_event *event)
 {
-    if (machine == LIB_NULL || event == LIB_NULL || event->type != KVM_EVENT_KEY ||
+    if (machine == LIB_NULL || event == LIB_NULL || event->type != KVM_TYPES_EVENT_KEY ||
         event->data.key.pressed || queued_count == queue_fail_at) return LIB_STATUS_INVALID_STATE;
     if (queued_count >= sizeof(queued_keys) / sizeof(queued_keys[0])) return LIB_STATUS_LIMIT_EXCEEDED;
     queued_keys[queued_count++] = event->data.key.key;
@@ -202,7 +202,7 @@ lib_status lib_audio_pcm_stream_destroy(lib_audio_pcm_stream **stream)
     return LIB_STATUS_OK;
 }
 
-void base_sync_yield(void)
+void lib_base_sync_yield(void)
 {
 }
 
@@ -216,10 +216,10 @@ int main(void)
 {
     myraidenii_machine *machine = LIB_NULL;
     emulator_machine_driver driver = {0};
-    static kvm_window_frame_storage frame;
+    static kvm_types_window_frame_storage frame;
     lib_audio_pcm_stream *stream = (lib_audio_pcm_stream *)(lib_uptr)3u;
     lib_bool produced = LIB_FALSE;
-    kvm_input_event event = {0};
+    kvm_types_input_event event = {0};
     const struct {
         lib_key key;
         myraidenii_core_board_control control;
@@ -321,7 +321,7 @@ int main(void)
     if (driver.reset(driver.context) == LIB_FALSE ||
         driver.copy_frame(driver.context, &frame, &produced) != LIB_STATUS_OK ||
         produced != LIB_TRUE || frame_copy_count != 3 || frame.frame.sequence != 3u) return 1;
-    event.type = KVM_EVENT_KEY;
+    event.type = KVM_TYPES_EVENT_KEY;
     for (lib_size index = 0u; index < sizeof(mappings) / sizeof(mappings[0]); ++index) {
         event.data.key.key = mappings[index].key;
         event.data.key.pressed = LIB_TRUE;
@@ -335,9 +335,9 @@ int main(void)
     }
     event.data.key.key = 'Q';
     driver.deliver_input(driver.context, &event);
-    event.type = KVM_EVENT_INPUT_RESET;
+    event.type = KVM_TYPES_EVENT_INPUT_RESET;
     driver.deliver_input(driver.context, &event);
-    event.type = KVM_EVENT_SOURCE_RETIRED;
+    event.type = KVM_TYPES_EVENT_SOURCE_RETIRED;
     driver.deliver_input(driver.context, &event);
     if (control_count != (lib_i32)(2u * sizeof(mappings) / sizeof(mappings[0]))) return 1;
     driver.set_heartbeat(driver.context, LIB_FALSE);

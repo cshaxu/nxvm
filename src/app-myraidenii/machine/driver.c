@@ -45,7 +45,7 @@ static lib_status myraidenii_machine_pace(myraidenii_machine *machine,
             &observation) != LIB_STATUS_OK ||
         !observation.pacing_time_available || observation.pacing_ticks_per_second == 0u ||
         observation.pacing_ticks_per_second > LIB_UINT64_MAX / 1000u ||
-        base_clock_milliseconds(&now) != LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
+        lib_base_clock_milliseconds(&now) != LIB_STATUS_OK) return LIB_STATUS_INTERNAL_ERROR;
     if (!machine->pacing_ready || now < machine->pacing_host_ms ||
         observation.elapsed_ticks < machine->pacing_guest_ticks) {
         machine->pacing_host_ms = now;
@@ -71,7 +71,7 @@ static lib_status myraidenii_machine_pace(myraidenii_machine *machine,
     if (lib_atomic_i32_exchange_explicit(&machine->wake_requested, 0,
             LIB_MEMORY_ORDER_SEQ_CST) == 0 &&
         lib_atomic_i32_load_explicit(&machine->stop_requested, LIB_MEMORY_ORDER_SEQ_CST) == 0)
-        base_sync_sleep_milliseconds((lib_u32)(due - now > 5u ? 5u : due - now));
+        lib_base_sync_sleep_milliseconds((lib_u32)(due - now > 5u ? 5u : due - now));
     return LIB_STATUS_OK;
 }
 
@@ -150,7 +150,7 @@ static lib_bool myraidenii_machine_run(void *context)
             myraidenii_machine_fail(machine);
             return LIB_FALSE;
         }
-        if (advanced == LIB_FALSE) base_sync_yield();
+        if (advanced == LIB_FALSE) lib_base_sync_yield();
     }
     if (machine->executor_callback != LIB_NULL)
         machine->executor_callback(machine->executor_context);
@@ -231,7 +231,7 @@ static const struct {
 
 lib_bool myraidenii_machine_release_inputs(emulator_machine *machine)
 {
-    kvm_input_event event = { .type = KVM_EVENT_KEY };
+    kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY };
     if (machine == LIB_NULL) return LIB_FALSE;
     for (lib_size i = 0; i < sizeof(myraidenii_machine_controls) / sizeof(myraidenii_machine_controls[0]); ++i) {
         event.data.key.key = myraidenii_machine_controls[i].key;
@@ -253,12 +253,12 @@ static lib_bool myraidenii_machine_control_for_key(lib_key key,
     return LIB_FALSE;
 }
 
-static void myraidenii_machine_deliver_input(void *context, const kvm_input_event *event)
+static void myraidenii_machine_deliver_input(void *context, const kvm_types_input_event *event)
 {
     myraidenii_machine *machine = context;
     myraidenii_core_board_control control;
 
-    if (machine == LIB_NULL || event == LIB_NULL || event->type != KVM_EVENT_KEY ||
+    if (machine == LIB_NULL || event == LIB_NULL || event->type != KVM_TYPES_EVENT_KEY ||
         !myraidenii_machine_control_for_key(event->data.key.key, &control)) return;
     if (myraidenii_core_board_set_control(machine->board, control,
         event->data.key.pressed) != LIB_STATUS_OK)
@@ -266,12 +266,12 @@ static void myraidenii_machine_deliver_input(void *context, const kvm_input_even
 }
 
 static lib_status myraidenii_machine_copy_frame(void *context,
-    kvm_window_frame_storage *out_frame,
+    kvm_types_window_frame_storage *out_frame,
     lib_bool *out_produced)
 {
     myraidenii_machine *machine = context;
     myraidenii_core_board_video_observation observation;
-    kvm_window_graphics_frame *graphics;
+    kvm_types_window_graphics_frame *graphics;
     lib_status status;
 
     if (out_produced == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -283,7 +283,7 @@ static lib_status myraidenii_machine_copy_frame(void *context,
     status = myraidenii_core_board_frame_copy(machine->board, machine->native_pixels,
         MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS);
     if (status != LIB_STATUS_OK) return status;
-    status = kvm_window_frame_prepare_graphics(out_frame,
+    status = kvm_base_window_frame_prepare_graphics(out_frame,
         MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT, MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH,
         MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT);
     if (status != LIB_STATUS_OK) return status;

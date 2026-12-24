@@ -15,7 +15,7 @@ typedef struct myraidenii_product_config {
      * from the executable name or process working directory. */
     lib_u8 ini_directory[MYRAIDENII_PRODUCT_PATH_CAPACITY];
     lib_u8 image_paths[MYRAIDENII_MACHINE_IMAGE_COUNT][MYRAIDENII_PRODUCT_PATH_CAPACITY];
-    kvm_session_selection display;
+    kvm_types_session_selection display;
     lib_bool console_control;
 } myraidenii_product_config;
 

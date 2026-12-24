@@ -94,7 +94,7 @@ lib_bool myraidenii_product_config_load_text(const lib_u8 *text, lib_size text_l
     lib_bool display_seen = LIB_FALSE;
     lib_bool console_control_seen = LIB_FALSE;
     myraidenii_product_config candidate = {
-        .display = KVM_SESSION_WINDOW,
+        .display = KVM_TYPES_SESSION_WINDOW,
         .console_control = LIB_TRUE};
 
     if (text == LIB_NULL || out_config == LIB_NULL) return LIB_FALSE;
@@ -138,9 +138,9 @@ lib_bool myraidenii_product_config_load_text(const lib_u8 *text, lib_size text_l
             } else if (myraidenii_product_config_equals(key_start, key_end, "display")) {
                 if (display_seen) return LIB_FALSE;
                 if (myraidenii_product_config_equals(value_start, value_end, "window"))
-                    candidate.display = KVM_SESSION_WINDOW;
+                    candidate.display = KVM_TYPES_SESSION_WINDOW;
                 else if (myraidenii_product_config_equals(value_start, value_end, "console"))
-                    candidate.display = KVM_SESSION_CONSOLE;
+                    candidate.display = KVM_TYPES_SESSION_CONSOLE;
                 else return LIB_FALSE;
                 display_seen = LIB_TRUE;
             } else if (myraidenii_product_config_equals(key_start, key_end,
@@ -168,7 +168,7 @@ static lib_status myraidenii_product_config_path(lib_u8 *directory, lib_u8 *path
     lib_status status;
 
     if (directory == LIB_NULL || path == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = base_process_executable_directory((char *)directory,
+    status = lib_base_process_executable_directory((char *)directory,
         MYRAIDENII_PRODUCT_PATH_CAPACITY);
     if (status != LIB_STATUS_OK) return status;
     lib_memory_copy(path, directory, MYRAIDENII_PRODUCT_PATH_CAPACITY);

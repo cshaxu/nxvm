@@ -86,11 +86,11 @@ static lib_bool myraidenii_startup_parse_arguments(lib_i32 argument_count, char 
 static lib_status myraidenii_startup_set_control(const emulator_machine_driver *driver,
     lib_key key, lib_bool pressed)
 {
-    kvm_input_event event = {0};
+    kvm_types_input_event event = {0};
 
     if (driver == LIB_NULL || driver->context == LIB_NULL ||
         driver->deliver_input == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    event.type = KVM_EVENT_KEY;
+    event.type = KVM_TYPES_EVENT_KEY;
     event.data.key.key = key;
     event.data.key.pressed = pressed;
     driver->deliver_input(driver->context, &event);

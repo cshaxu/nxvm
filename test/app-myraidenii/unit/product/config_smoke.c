@@ -11,7 +11,7 @@ static const char *myraidenii_test_expected_path;
 static lib_status myraidenii_test_read_status = LIB_STATUS_OK;
 static lib_bool myraidenii_test_invalid_text = LIB_FALSE;
 
-lib_status base_process_executable_directory(char *output, lib_size capacity)
+lib_status lib_base_process_executable_directory(char *output, lib_size capacity)
 {
     lib_size length = lib_text_length(myraidenii_test_directory);
 
@@ -68,7 +68,7 @@ int main(void)
         "\\\\server\\share\\myraidenii.ini", "C:\\apps\\myraidenii.ini"};
 
     lib_test_assert(myraidenii_product_config_load_text(valid, sizeof(valid) - 1u, &config));
-    lib_test_assert(config.display == KVM_SESSION_CONSOLE &&
+    lib_test_assert(config.display == KVM_TYPES_SESSION_CONSOLE &&
         config.console_control == LIB_FALSE);
     lib_test_assert(lib_text_compare((const char *)config.image_paths[
         MYRAIDENII_MACHINE_IMAGE_SPRITES_4], "spr4.bin") == 0);
