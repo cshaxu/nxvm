@@ -40,7 +40,7 @@ nxvm_hardware_test_suite(hdc LINK nxvm-hardware-ata-dma nxvm-hardware-xebec nxvm
     chips/hdc/hdc_contract
     chips/hdc/hdc_taskfile)
 lib_test_register(nxvm-hardware chips/hdc/hdc_allocation "nxvm-hardware-xebec;nxvm-hardware-wd1003;nxvm-hardware-chip-hdc")
-nxvm_vbe(nxvm-hardware-vbe-fixture "${CMAKE_CURRENT_SOURCE_DIR}/firmware/vbe/fixture.inc")
+nxvm_hardware_vbe(nxvm-hardware-vbe-fixture "${CMAKE_CURRENT_SOURCE_DIR}/firmware/vbe/fixture.inc")
 nxvm_hardware_test_suite(vbe LINK nxvm-hardware-chip-svga x86-core-machine CASES firmware/vbe/boot)
 target_sources(nxvm-hardware-suite-vbe PRIVATE $<TARGET_OBJECTS:nxvm-hardware-vbe-fixture>)
 

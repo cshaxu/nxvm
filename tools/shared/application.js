@@ -4,7 +4,7 @@
 // carry the shared Board label but run against the selected product.
 
 function owns(app, arch, name, labels) {
-    if (app === 'runos') return name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/runos-soft-check';
+    if (app === 'runos') return name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/app-runos-test-soft-check';
     if (labels.includes('unit')) return labels.includes(app) || labels.includes('app-' + app);
     if (name === 'repository.myob300-desktop-data') return app === 'myob300';
     if (!labels.includes('integration')) return false;

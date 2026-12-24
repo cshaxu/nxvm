@@ -56,6 +56,21 @@ function checkGenerated() {
     assert.equal(partition(selected, graphs).length, 2);
 }
 
+// Both fixed boot matrices and individual observers use the PC media lane.
+{
+    const graph = 'x64-default.nxvm';
+    const media = ['integration.vm-profile-floppy-boot-matrix.example.ini',
+        'integration.app-nxvm-test-integration-dos-nxvm-dos-prompt'];
+    const linear = 'integration.app-nxvm-test-diagnostic-linear-hardware';
+    const cases = [...media, linear];
+    const tests = new Map(cases.map(name => [name, { name, command: ['example'],
+        properties: [{ name: 'LABELS', value: ['integration', 'app-nxvm'] }] }]));
+    const rows = partition(cases.map(name => ({ id: graph, name, group: 'integration' })),
+        new Map([[graph, tests]]));
+    assert.deepEqual(rows.find(row => row.task.endsWith('-media')).expected, media);
+    assert.deepEqual(rows.find(row => !row.task.endsWith('-media')).expected, [linear]);
+}
+
 function checkNative() {
     const name = 'lib.types/example';
     const ids = ['x64-default.lib', 'x86-default.lib'];

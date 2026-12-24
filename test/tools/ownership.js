@@ -105,4 +105,36 @@ assert.equal(violations(probe, '#define BAD 1\ntypedef enum bad { FIRST, NEXT } 
 assert.equal(violations(probe, 'int app_demo_bad(void);', new Set()).length, 1);
 assert.equal(violations(probe, '/* int bad(void); */ int main(void) {}', new Set()).length, 0);
 assert.deepEqual(violations(probe, 'typedef lib_status (*callback)(int);', new Set()), [probe + ' type callback']);
-module.exports = { audit, violations, fingerprint };
+
+// Validate the compiler's actual owner, including OBJECT libraries and
+// independent profiles. App selector IDs remain independent of target names.
+function verifyTarget(file, target) {
+    const [, owner, ...tail] = file.split('/');
+    const prefix = owner + '-test-';
+    if (owner.startsWith('app-') && !target.startsWith(prefix))
+        throw Error(file + ' compiled by foreign App target ' + target);
+    if (!file.endsWith('_smoke.c')) return;
+    const stem = tail.join('/').replace(/^unit\//, '').slice(0, -8).replace(/[/_]/g, '-');
+    const expected = prefix + stem;
+    if (target !== expected &&
+        !(stem === 'integration-dos-nxvm-ega-planar-dos' && target === expected + '-rom-int10') &&
+        !(stem === 'board-base-composition-cpu-fault-diagnostic' && target === expected + '-observable'))
+        throw Error(file + ' expected ' + expected + ', found ' + target);
+}
+
+function verifyGraph(graph) {
+    const path = require('node:path');
+    const commands = JSON.parse(require('node:fs').readFileSync(path.join(graph, 'compile_commands.json'), 'utf8'));
+    for (const { file, output } of commands) {
+        const source = path.relative(process.cwd(), file).replaceAll('\\', '/');
+        if (!/^test\/(?:app-|nxvm-|x86-core-)/.test(source)) continue;
+        const target = output.replaceAll('\\', '/').match(/\/CMakeFiles\/([^/]+)\.dir\//);
+        if (!target) throw Error('Missing object target for ' + source);
+        verifyTarget(source, target[1]);
+    }
+}
+
+verifyTarget('test/app-demo/unit/core/io_smoke.c', 'app-demo-test-core-io');
+assert.throws(() => verifyTarget('test/app-demo/helper.c', 'demo-helper'), /foreign/);
+assert.throws(() => verifyTarget('test/nxvm-machine/runtime/io_smoke.c', 'nxvm-machine-test-io'), /expected/);
+module.exports = { audit, violations, fingerprint, verifyGraph };

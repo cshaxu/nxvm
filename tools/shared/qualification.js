@@ -13,9 +13,9 @@ const { hash } = require('./publication.js');
 // The remaining product tests use the software variant.
 const nativeTests = new Map([
     ['nxvm-machine.integration/backend_contract_whp', 'x86-core-whp'],
-    ['integration.vm-service-lifecycle-smoke', 'nxvm'],
-    ['integration.vm-service-int13-pio-smoke', 'nxvm'],
-    ['integration.nxvm-linear-hardware', 'nxvm'],
+    ['integration.app-nxvm-test-integration-dos-nxvm-control-lifecycle-whp', 'nxvm'],
+    ['integration.app-nxvm-test-integration-hdd-nxvm-int13-pio-whp', 'nxvm'],
+    ['integration.app-nxvm-test-diagnostic-linear-hardware', 'nxvm'],
     ['nxvm-whp.integration/window', 'nxvm'],
     ['nxvm-whp.integration/dos', 'nxvm'],
     ['myob300.integration/desktop', 'myob300'],
@@ -33,13 +33,13 @@ function graphs(dir, rows, component, layers) {
             applies: component ? (_, props) => props.find(p => p.name === 'LABELS').value.includes(component) : undefined });
         else if (id.endsWith('-default')) result.set(id, { tree, required: ['unit', 'integration', 'checks'] });
         else if (id.endsWith('-runos')) result.set(id, { tree, required: ['unit', 'integration', 'checks'],
-            applies: name => name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/runos-soft-check' });
+            applies: name => name.startsWith('runos.') || name === 'x86-core-whp.links/app-runos' || name === 'x86-core-soft.links/app-runos-test-soft-check' });
         else result.set(id, { tree, required: id.startsWith('x64-') ? ['unit', 'integration'] : ['unit'] });
     }
     const softCheck = path.join(dir, 'soft-check.txt');
     if (fs.existsSync(softCheck)) result.set('x64-runos', {
         tree: fs.readFileSync(softCheck, 'utf8').trim(), required: ['unit', 'integration'],
-        applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/runos-soft-check'
+        applies: name => name === 'runos.soft' || name === 'x86-core-soft.links/app-runos-test-soft-check'
     });
     if (layers.length) {
         const { owns } = require('./application.js');

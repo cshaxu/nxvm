@@ -18,18 +18,18 @@ endfunction()
 
 if(REPOSITORY_BUILD_MYNES)
     foreach(cart IN ITEMS NROM MMC1 UXROM MMC3 MMC3_SMB3 MMC3_TMNT3)
-        owner_media(mynes ${cart} mynes-machine-owner-rom-probe
-            mynes-machine-owner-rom-probe mynes-controller-input-probe 600)
+        owner_media(mynes ${cart} app-mynes-test-diagnostic-owner-rom-probe
+            app-mynes-test-diagnostic-owner-rom-probe app-mynes-test-diagnostic-controller-input-probe 600)
     endforeach()
 endif()
 if(REPOSITORY_BUILD_MYRAIDENII)
-    owner_media(myraidenii window app-myraidenii myraidenii-selected-set-startup-probe
-        myraidenii-selected-set-product-console-smoke 300)
+    owner_media(myraidenii window app-myraidenii app-myraidenii-test-integration-selected-set-startup-probe
+        app-myraidenii-test-integration-selected-set-product-console 300)
 endif()
 if(REPOSITORY_BUILD_WHP)
     foreach(app IN ITEMS mypc110 myob300)
         if(TARGET app-${app}-whp)
-            owner_media(${app} desktop app-${app}-whp myob300-desktop-native myob300-desktop-native 1620)
+            owner_media(${app} desktop app-${app}-whp app-myob300-test-integration-desktop-native app-myob300-test-integration-desktop-native 1620)
         endif()
     endforeach()
 endif()
@@ -38,16 +38,16 @@ function(pc_profile_media)
         return()
     endif()
     owner_media(${NXVM_PRODUCT_ARTIFACT_NAME} setup ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}
-        nxvm-deployed-boot-probe nxvm-private-desktop 202)
+        app-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe app-nxvm-test-diagnostic-product-private-desktop 202)
 endfunction()
 
 if(NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
     owner_media(nxvm window ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}
-        nxvm-deployed-boot-probe nxvm-private-desktop 202)
+        app-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe app-nxvm-test-diagnostic-product-private-desktop 202)
     if(REPOSITORY_BUILD_WHP)
         foreach(mode IN ITEMS window dos)
             owner_media(nxvm-whp ${mode} ${PROJECT_CURRENT_VM_ARTIFACT_TARGET}-whp
-                nxvm-deployed-boot-probe nxvm-private-desktop 202)
+                app-nxvm-test-diagnostic-product-nxvm-deployed-boot-probe app-nxvm-test-diagnostic-product-private-desktop 202)
         endforeach()
     endif()
 else()

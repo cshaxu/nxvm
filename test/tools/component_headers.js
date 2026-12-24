@@ -154,6 +154,7 @@ for (const file of files) {
 }
 
 ownership.finish();
+if (process.argv[2]) require('./ownership.js').verifyGraph(process.argv[2]);
 assert.throws(() => verify('src/nxvm-machine/runtime/fake.c',
     'src/x86-core-base/machine/runtime_interface.h'), /outside backend/);
 assert.throws(() => verify('src/x86-core-soft/machine/machine.h',

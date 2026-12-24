@@ -11,7 +11,8 @@ set_tests_properties(repository.automation PROPERTIES LABELS "checks;repository"
 
 find_program(REPOSITORY_TEST_NODE NAMES node REQUIRED)
 add_test(NAME repository.component-headers
-    COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/component_headers.js")
+    COMMAND "${REPOSITORY_TEST_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/component_headers.js"
+        "${CMAKE_BINARY_DIR}")
 set_tests_properties(repository.component-headers PROPERTIES
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}" LABELS "checks;repository" TIMEOUT 60)
 

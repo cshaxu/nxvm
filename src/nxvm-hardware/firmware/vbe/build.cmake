@@ -1,5 +1,5 @@
 # Caller owns profile selection. The firmware package owns all build inputs.
-function(nxvm_vbe target profile)
+function(nxvm_hardware_vbe target profile)
     find_program(x86_vbe_nasm nasm REQUIRED)
     set(root "${CMAKE_CURRENT_FUNCTION_LIST_DIR}")
     set(image "${CMAKE_CURRENT_BINARY_DIR}/${target}.c")
