@@ -27,9 +27,11 @@ The concrete component and composition map belongs to the selected product's
 
 ## Peer ownership
 
-For the ten synchronized trees the order from inner to outer is Lib,
-KVM, Emulator, x86-debug, ibmpc-product, then the consuming App. Order
-constrains direction. Each edge also requires a declared dependency.
+The twelve synchronized trees share Lib, KVM and Emulator. The PC
+branch adds x86-debug and ibmpc-product. The independent app-utils
+branch provides INI records over Lib Types and optional Snapshot streams
+over Emulator Machine and Lib Storage. Neither branch imports the other.
+Apps select individual leaves. Each edge requires a declared dependency.
 Keep the separate Core and Board graph in each product map.
 
 Never move an outer capability, concept, policy, callback, constant or
