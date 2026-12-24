@@ -26,12 +26,12 @@ if(EXISTS "${test_build_root}/registrations.txt")
 endif()
 if(canonical AND width AND qualification)
     foreach(app IN ITEMS my5160 my5170)
-        list(APPEND auxiliary "${app}/pc-product-ini-identity-smoke" "${app}/session-ini-status-smoke")
+        list(APPEND auxiliary "${app}/nxvm-product-test-integration-product-ini-identity" "${app}/session-ini-status-smoke")
     endforeach()
     list(APPEND auxiliary
         my5160/vm-profile-floppy-boot-matrix.ibm-5160-model-268-360k.ini
         my5170/vm-profile-floppy-boot-matrix.ibm-5170-model-339-1200k.ini
-        my5170/my5170-console-lifecycle-smoke my5170/vm-ini-cmos-seed-smoke)
+        my5170/app-my5170-test-integration-my5170-console-lifecycle my5170/app-my5170-test-integration-ini-cmos-seed)
 endif()
 foreach(line IN LISTS ctest_lines)
     if(line MATCHES "^owner:")
