@@ -5,7 +5,7 @@
 #include "app-mypc110/product_card.h"
 
 typedef struct mypc110_product_context {
-    x86_ibmpc_product_command_extensions standard;
+    ibmpc_product_extensions standard;
     emulator_product_help_row help[8];
     mypc110_product_cards cards;
     void *plan;

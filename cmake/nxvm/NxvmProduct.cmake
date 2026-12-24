@@ -439,7 +439,7 @@ function(pc_product_binding)
         "${CMAKE_BINARY_DIR}/generated"
     )
     target_link_libraries(${pc_prefix}vm-app PUBLIC
-        x86-ibmpc-product
+        ibmpc-product
         x86-nxvm-product
         emulator-session
         x86-debug-product
@@ -2275,7 +2275,7 @@ file(GENERATE
 # substitutes for the direct compile command of a smoke source.
 set(PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS
     x86-nxvm-product
-    x86-ibmpc-product
+    ibmpc-product
     x86-nxvm-board-base
     x86-core-machine
     x86-core-soft-cpu

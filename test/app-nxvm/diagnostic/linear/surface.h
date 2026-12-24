@@ -13,7 +13,7 @@ typedef struct linear_surface {
     lib_u64 dirty[DISPLAY_PAGES / 64];
     /* Keep damage until each physical exchange slot has caught up. */
     struct {
-        kvm_window_frame_storage *slot;
+        kvm_types_window_frame_storage *slot;
         lib_u64 pending[DISPLAY_PAGES / 64];
     } writers[4];
     lib_u32 transfers;
@@ -23,7 +23,7 @@ lib_status linear_bind(linear_surface *surface, x86_core_machine *machine, lib_b
 void linear_release(linear_surface *surface);
 lib_status linear_mode(linear_surface *surface, lib_u32 width, lib_u32 height, lib_u32 depth);
 void linear_damage(linear_surface *surface, lib_u32 offset, lib_u32 bytes);
-lib_status linear_copy(linear_surface *surface, kvm_window_frame_storage *writer,
+lib_status linear_copy(linear_surface *surface, kvm_types_window_frame_storage *writer,
     lib_bool full, lib_u32 *converted);
 
 #endif

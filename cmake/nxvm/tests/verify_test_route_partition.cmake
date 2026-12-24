@@ -63,7 +63,7 @@ endforeach()
 
 set(checked 0)
 set(route_names unit integration diagnostic)
-set(owner_names lib kvm emulator x86-debug x86-ibmpc x86-nxvm x86-core-base x86-core-soft x86-core-whp)
+set(owner_names lib kvm emulator x86-debug ibmpc-product x86-nxvm x86-core-base x86-core-soft x86-core-whp)
 foreach(identity IN LISTS declared_tests)
     string(REGEX REPLACE "^[^|]+[|]" "" test_name "${identity}")
     string(REGEX REPLACE "[.].*$" "" prefix "${test_name}")

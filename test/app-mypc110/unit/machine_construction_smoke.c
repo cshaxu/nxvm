@@ -288,7 +288,7 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
         {0x03ceu, 6u}, {0x03cfu, 0x0eu}, {0x03d4u, 1u}, {0x03d5u, 0x4fu},
         {0x03d4u, 7u}, {0x03d5u, 0x1fu}, {0x03d4u, 9u}, {0x03d5u, 0x0fu},
         {0x03d4u, 18u}, {0x03d5u, 0x8fu}, {0x03d4u, 0x17u}, {0x03d5u, 0xa3u}};
-    kvm_window_frame_storage frame = {0};
+    kvm_types_window_frame_storage frame = {0};
     lib_bool produced = LIB_FALSE;
     lib_bool ok = LIB_FALSE;
     lib_u8 value = 0x60u;
@@ -297,7 +297,7 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
         !mypc110_test_port(driver, LIB_TRUE, X86_CT_VGA_EXTENSION_INDEX_PORT, &value)) goto done;
     value = 0x81u;
     if (!mypc110_test_port(driver, LIB_TRUE, X86_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
-    base_sync_sleep_milliseconds(20u); /* Existing display publication cadence. */
+    lib_base_sync_sleep_milliseconds(20u); /* Existing display publication cadence. */
     if (driver->copy_frame(driver->context, &frame, &produced) != LIB_STATUS_OK ||
         !produced || frame.frame.text == LIB_NULL ||
         frame.frame.text->text_columns != 80u || frame.frame.text->text_rows != 25u ||
@@ -312,7 +312,7 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
         !mypc110_test_port(driver, LIB_FALSE, X86_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
     ok = value == 0x83u;
 done:
-    kvm_window_frame_release(&frame);
+    kvm_base_window_frame_release(&frame);
     return ok;
 }
 
@@ -518,7 +518,7 @@ int main(int argc, char **argv)
         0xffu, 0xffu, 0xffu, 0x7fu, 0u, 0u, 0u, 0xffu, 0xc0u};
     x86_debug_response response = {0};
     lib_size response_bytes = 0u;
-    static kvm_window_frame_storage frame;
+    static kvm_types_window_frame_storage frame;
     lib_bool produced = LIB_FALSE;
     x86_core_machine_clock_domain pit_clock;
     int failed = 0;
@@ -660,7 +660,7 @@ int main(int argc, char **argv)
             .port = 0x15e0u, .bytes = 1u};
         x86_debug_request ack = {.operation = X86_DEBUG_WRITE_PORT,
             .port = 0x15e2u, .bytes = 1u};
-        kvm_input_event mouse = {.type = KVM_EVENT_MOUSE,
+        kvm_types_input_event mouse = {.type = KVM_TYPES_EVENT_MOUSE,
             .data.mouse = {.relative = LIB_TRUE, .delta_x = 3, .delta_y = -4,
                 .buttons = LIB_MOUSE_BUTTON_LEFT}};
         const lib_u8 expected_inking[] = {0x91u, 3u, 60u, 0x90u, 3u, 60u};
@@ -723,7 +723,7 @@ int main(int argc, char **argv)
                 LIB_STATUS_OK) failed = 64;
     }
     if (!failed) {
-        kvm_input_event key = {.type = KVM_EVENT_KEY,
+        kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY,
             .data.key = {.key = LIB_KEY_F12, .pressed = LIB_TRUE}};
         const x86_debug_request refresh = {.operation = X86_DEBUG_READ_PORT,
             .port = 0x704u, .bytes = 1u};

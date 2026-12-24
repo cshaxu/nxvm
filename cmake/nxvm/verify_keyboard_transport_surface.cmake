@@ -35,7 +35,7 @@ foreach(source_text IN ITEMS "${input_header}" "${input_source}" "${input_smoke_
     endforeach()
 endforeach()
 
-string(FIND "${input_source}" "KVM_EVENT_KEY" keypress_surface_position)
+string(FIND "${input_source}" "KVM_TYPES_EVENT_KEY" keypress_surface_position)
 string(FIND "${input_source}" "x86_nxvm_machine_deliver_emulator_input"
     keypress_operation_position)
 if(keypress_surface_position EQUAL -1 OR keypress_operation_position EQUAL -1 OR

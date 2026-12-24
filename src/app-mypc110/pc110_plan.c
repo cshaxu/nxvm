@@ -420,11 +420,11 @@ static lib_status mypc110_machine_output_active(void *opaque, lib_bool enabled)
 static void mypc110_machine_output_interrupt(void *opaque)
 { mypc110_audio_interrupt(&((mypc110_machine_plan *)opaque)->audio); }
 
-static lib_bool mypc110_machine_handle_input(void *opaque, const kvm_input_event *event)
+static lib_bool mypc110_machine_handle_input(void *opaque, const kvm_types_input_event *event)
 {
     mypc110_machine_plan *plan = opaque;
 
-    if (event->type == KVM_EVENT_MOUSE) {
+    if (event->type == KVM_TYPES_EVENT_MOUSE) {
         const lib_i64 x = event->data.mouse.relative ?
             (lib_i64)plan->pen_x + event->data.mouse.delta_x : event->data.mouse.absolute_x;
         const lib_i64 y = event->data.mouse.relative ?
@@ -442,7 +442,7 @@ static lib_bool mypc110_machine_handle_input(void *opaque, const kvm_input_event
         /* The pointing stick and signature pad remain separate guest devices. */
         return LIB_FALSE;
     }
-    if (event->type != KVM_EVENT_KEY || event->data.key.key != LIB_KEY_F12)
+    if (event->type != KVM_TYPES_EVENT_KEY || event->data.key.key != LIB_KEY_F12)
         return LIB_FALSE;
     const lib_status status = mypc110_pcic_set_resume_button(&plan->pcic,
         event->data.key.pressed);

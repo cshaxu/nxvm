@@ -10,7 +10,7 @@ endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/emulator/product/composition.c" composition_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/emulator/session/session.c" session_source)
-file(READ "${PROJECT_SOURCE_DIR}/src/x86-ibmpc/product/command.c" product_source)
+file(READ "${PROJECT_SOURCE_DIR}/src/ibmpc-product/command.c" product_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-nxvm/machine/debug_adapter.c"
     debug_source)
 
@@ -48,7 +48,7 @@ foreach(action create destroy)
     if(NOT composition_source MATCHES "emulator_session_${action}[(]")
         message(FATAL_ERROR "Composition lost Session ${action}")
     endif()
-    set(call "emulator_presentation_${action}[(]")
+    set(call "emulator_session_presentation_${action}[(]")
     if(NOT session_source MATCHES "${call}" OR composition_source MATCHES "${call}" OR
        product_source MATCHES "${call}")
         message(FATAL_ERROR "Session must own Presentation ${action}")

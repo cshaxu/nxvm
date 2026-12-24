@@ -3,7 +3,7 @@ if(NOT DEFINED PROJECT_SOURCE_DIR)
 endif()
 
 file(GLOB_RECURSE consumers "${PROJECT_SOURCE_DIR}/src/app-*/*.[ch]"
-    "${PROJECT_SOURCE_DIR}/src/x86-nxvm/*.[ch]" "${PROJECT_SOURCE_DIR}/src/x86-ibmpc/*.[ch]")
+    "${PROJECT_SOURCE_DIR}/src/x86-nxvm/*.[ch]" "${PROJECT_SOURCE_DIR}/src/ibmpc-product/*.[ch]")
 foreach(source IN LISTS consumers)
     file(READ "${source}" consumer)
     if(consumer MATCHES "x86-core-base/machine/(runtime|transaction)(_interface)?[.]h")

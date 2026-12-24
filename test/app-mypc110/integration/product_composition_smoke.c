@@ -3,7 +3,7 @@
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/audio/pcm/stream_interface.h"
-#include "x86-ibmpc/product/command_provider_interface.h"
+#include "ibmpc-product/entry_interface.h"
 #include "app-mypc110/product_binding_interface.h"
 #include "../unit/product_fixture_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
@@ -61,7 +61,7 @@ static void card_state(void *context, emulator_machine_state state, lib_u32 gene
     (void)generation;
     if (state == EMULATOR_MACHINE_RESET_COMPLETED || state == EMULATOR_MACHINE_STOPPED ||
         state == EMULATOR_MACHINE_ERROR)
-        (void)base_sync_event_signal(context);
+        (void)lib_base_sync_event_signal(context);
 }
 
 static void card_debug(emulator_machine *machine, const emulator_machine_debug_lease *lease,
@@ -89,11 +89,11 @@ static void audio_paused(void *context, emulator_machine_state state, lib_u32 ge
 {
     (void)generation;
     if (state == EMULATOR_MACHINE_PAUSED || state == EMULATOR_MACHINE_ERROR)
-        (void)base_sync_event_signal(context);
+        (void)lib_base_sync_event_signal(context);
 }
 
 static void audio_guest_transfer(emulator_machine *machine,
-    emulator_machine_debug_lease *lease, base_sync_event *event, lib_bool halt)
+    emulator_machine_debug_lease *lease, lib_base_sync_event *event, lib_bool halt)
 {
     static const lib_u16 ports[][2] = {
         {0x20u, 0x11u}, {0x21u, 0x08u}, {0x21u, 0x04u}, {0x21u, 0x01u},
@@ -155,13 +155,13 @@ static void audio_guest_transfer(emulator_machine *machine,
         card_debug(machine, lease, &request, &response);
     }
     emulator_machine_set_state_sink(machine, audio_paused, event);
-    lib_test_assert(base_sync_event_reset(event) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_reset(event) == LIB_STATUS_OK);
 #if defined(MYPC110_TEST_AUDIO_WRAP)
     lib_atomic_i32_store_explicit(&audio_first_sample, 0, LIB_MEMORY_ORDER_SEQ_CST);
     lib_atomic_i32_store_explicit(&audio_second_sample, 0, LIB_MEMORY_ORDER_SEQ_CST);
 #endif
     lib_test_assert(emulator_machine_resume(machine));
-    lib_test_assert(base_sync_event_wait(event, 30000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_wait(event, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
 #if defined(MYPC110_TEST_AUDIO_WRAP)
     if (lib_atomic_i32_load_explicit(&audio_endpoint, LIB_MEMORY_ORDER_SEQ_CST)) {
@@ -194,7 +194,7 @@ static void audio_guest_transfer(emulator_machine *machine,
 }
 
 static void audio_guest_fm(emulator_machine *machine,
-    emulator_machine_debug_lease *lease, base_sync_event *event)
+    emulator_machine_debug_lease *lease, lib_base_sync_event *event)
 {
     static const lib_u8 patch[][2] = {
         {0x20u, 1u}, {0x23u, 1u}, {0x40u, 0u}, {0x43u, 0u},
@@ -251,13 +251,13 @@ static void audio_guest_fm(emulator_machine *machine,
         .execution_kind = X86_DEBUG_EXECUTION_TRACE, .instruction_count = 300000u};
     card_debug(machine, lease, &request, &response);
     emulator_machine_set_state_sink(machine, audio_paused, event);
-    lib_test_assert(base_sync_event_reset(event) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_reset(event) == LIB_STATUS_OK);
 #if defined(MYPC110_TEST_AUDIO_WRAP)
     lib_atomic_i32_store_explicit(&audio_nonzero, 0, LIB_MEMORY_ORDER_SEQ_CST);
     lib_atomic_i32_store_explicit(&audio_mixed, 0, LIB_MEMORY_ORDER_SEQ_CST);
 #endif
     lib_test_assert(emulator_machine_resume(machine));
-    lib_test_assert(base_sync_event_wait(event, 30000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_wait(event, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
 #if defined(MYPC110_TEST_AUDIO_WRAP)
     if (lib_atomic_i32_load_explicit(&audio_endpoint, LIB_MEMORY_ORDER_SEQ_CST)) {
@@ -271,7 +271,7 @@ static void audio_guest_fm(emulator_machine *machine,
 }
 
 static void uart_guest_loopback(emulator_machine *machine,
-    emulator_machine_debug_lease *lease, base_sync_event *event)
+    emulator_machine_debug_lease *lease, lib_base_sync_event *event)
 {
     static const lib_u8 program[] = {
         0xbau, 0xfbu, 0x03u, 0xb0u, 0x80u, 0xeeu,
@@ -302,9 +302,9 @@ static void uart_guest_loopback(emulator_machine *machine,
         .execution_kind = X86_DEBUG_EXECUTION_TRACE, .instruction_count = 20000u};
     card_debug(machine, lease, &request, &response);
     emulator_machine_set_state_sink(machine, audio_paused, event);
-    lib_test_assert(base_sync_event_reset(event) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_reset(event) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_resume(machine));
-    lib_test_assert(base_sync_event_wait(event, 30000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_wait(event, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_debug_acquire(machine, lease) == LIB_STATUS_OK);
     request = (x86_debug_request){.operation = X86_DEBUG_READ_PORT, .port = 0x3fau, .bytes = 1u};
     card_debug(machine, lease, &request, &response);
@@ -386,10 +386,10 @@ int main(void)
         emulator_machine *executor = LIB_NULL;
         emulator_machine_debug_lease lease = {0};
         emulator_session_command_result result = {0};
-        x86_ibmpc_product_command_extensions extensions = {0};
-        x86_ibmpc_product_command_context command = {0};
+        ibmpc_product_extensions extensions = {0};
+        ibmpc_product_context command = {0};
         emulator_session_command_provider provider;
-        base_sync_event *paused = LIB_NULL;
+        lib_base_sync_event *paused = LIB_NULL;
         x86_debug_request read = {.operation = X86_DEBUG_READ_LINEAR,
             .address = 0xc0000u, .bytes = 1u};
         x86_debug_response response = {0};
@@ -408,13 +408,13 @@ int main(void)
             LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_write(writer, zeroes, sizeof(zeroes)) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &paused) == LIB_STATUS_OK);
-        kvm_publisher publisher;
-        lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-        lib_test_assert(emulator_machine_create(&machine.composition.driver, kvm_publisher_output(&publisher), &executor) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &paused) == LIB_STATUS_OK);
+        kvm_base_publisher publisher;
+        lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+        lib_test_assert(emulator_machine_create(&machine.composition.driver, kvm_base_publisher_output(&publisher), &executor) == LIB_STATUS_OK);
         lib_test_assert(machine.composition.bind(machine.composition.machine, executor) == LIB_STATUS_OK);
         lib_test_assert(binding.configure_extensions(binding.context, &machine, &extensions) == LIB_STATUS_OK);
-        lib_test_assert(x86_ibmpc_product_command_provider_initialize(&command, executor,
+        lib_test_assert(ibmpc_product_initialize(&command, executor,
             &extensions, &provider) == LIB_STATUS_OK);
         emulator_machine_set_state_sink(executor, card_state, paused);
         provider.submit_line(provider.context,
@@ -430,7 +430,7 @@ int main(void)
         }
 
         lib_test_assert(emulator_machine_reset(executor));
-        lib_test_assert(base_sync_event_wait(paused, 30000u) == BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(lib_base_sync_event_wait(paused, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_PAUSED);
         lib_test_assert(test_card_active(0u));
         lib_test_assert(emulator_machine_debug_acquire(executor, &lease) == LIB_STATUS_OK);
@@ -459,7 +459,7 @@ int main(void)
             EMULATOR_SESSION_MACHINE_PAUSED, "pccard eject a", &result);
         lib_test_assert(test_card_pending(0u) == LIB_NULL);
         lib_test_assert(emulator_machine_stop(executor));
-        lib_test_assert(base_sync_event_wait(paused, 30000u) == BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(lib_base_sync_event_wait(paused, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_STOPPED);
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
@@ -486,7 +486,7 @@ int main(void)
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED, "pccard eject a", &result);
         lib_test_assert(emulator_machine_reset(executor));
-        lib_test_assert(base_sync_event_wait(paused, 30000u) == BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(lib_base_sync_event_wait(paused, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_PAUSED);
         lib_test_assert(!test_card_active(0u));
         lib_test_assert(test_card_active(1u));
@@ -501,12 +501,12 @@ int main(void)
         card_debug(executor, &lease, &read, &response);
         lib_test_assert(response.data[0] == card_data[0]);
         lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
-        x86_ibmpc_product_command_dispose(&command);
+        ibmpc_product_dispose(&command);
         lib_test_assert(machine.composition.bind(machine.composition.machine, LIB_NULL) == LIB_STATUS_OK);
         lib_test_assert(mypc110_machine_release_cards(product) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
-        kvm_publisher_dispose(&publisher);
-        base_sync_event_destroy(paused);
+        kvm_base_publisher_dispose(&publisher);
+        lib_base_sync_event_destroy(paused);
         lib_test_assert(lib_storage_medium_open("pc110 card attribute.img",
             LIB_STORAGE_MEDIUM_READONLY, &second) == LIB_STATUS_OK);
         {

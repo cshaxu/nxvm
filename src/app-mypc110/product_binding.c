@@ -43,28 +43,28 @@ static lib_bool mypc110_product_submit(void *context, emulator_machine *machine,
     mypc110_product_context *product = context;
     if (product == LIB_NULL) return LIB_FALSE;
     if (mypc110_product_card_submit(&product->cards, machine, state, name, arguments, out)) return LIB_TRUE;
-    return product->standard.submit(product->standard.context, machine, state, name, arguments, out);
+    return product->standard.command.submit(product->standard.command.context, machine, state, name, arguments, out);
 }
 
 static lib_status mypc110_product_configure_extensions(void *context,
-    x86_nxvm_product_machine *machine, x86_ibmpc_product_command_extensions *out)
+    x86_nxvm_product_machine *machine, ibmpc_product_extensions *out)
 {
     mypc110_product_context *product = context;
     lib_status status;
     if (product == LIB_NULL || out == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_nxvm_product_configure_standard_extensions(machine, &product->standard);
     if (status != LIB_STATUS_OK) return status;
-    if (product->standard.help.count + 2u > sizeof(product->help) / sizeof(product->help[0]))
+    if (product->standard.command.help.count + 2u > sizeof(product->help) / sizeof(product->help[0]))
         return LIB_STATUS_LIMIT_EXCEEDED;
-    for (lib_size index = 0u; index < product->standard.help.count; ++index)
-        product->help[index] = product->standard.help.rows[index];
-    product->help[product->standard.help.count] = (emulator_product_help_row){
+    for (lib_size index = 0u; index < product->standard.command.help.count; ++index)
+        product->help[index] = product->standard.command.help.rows[index];
+    product->help[product->standard.command.help.count] = (emulator_product_help_row){
         "pccard insert <a|b> <mode> <common> <attribute>", "schedule a memory card while stopped"};
-    product->help[product->standard.help.count + 1u] = (emulator_product_help_row){
+    product->help[product->standard.command.help.count + 1u] = (emulator_product_help_row){
         "pccard eject <a|b>", "schedule card removal while stopped"};
-    *out = (x86_ibmpc_product_command_extensions){.context = product,
-        .submit = mypc110_product_submit,
-        .help = {product->help, product->standard.help.count + 2u}};
+    *out = (ibmpc_product_extensions){.command.context = product,
+        .command.submit = mypc110_product_submit,
+        .command.help = {product->help, product->standard.command.help.count + 2u}};
     return LIB_STATUS_OK;
 }
 

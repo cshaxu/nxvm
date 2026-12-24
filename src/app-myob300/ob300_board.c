@@ -286,11 +286,11 @@ void myob300_board_set_power_key(myob300_board *board, lib_bool pressed)
     }
 }
 
-lib_bool myob300_board_handle_power_input(myob300_board *board, const kvm_input_event *event)
+lib_bool myob300_board_handle_power_input(myob300_board *board, const kvm_types_input_event *event)
 {
     lib_bool power;
 
-    if (event->type != KVM_EVENT_KEY || event->data.key.key != 'O') return LIB_FALSE;
+    if (event->type != KVM_TYPES_EVENT_KEY || event->data.key.key != 'O') return LIB_FALSE;
 
     if (board->power_binding == MYOB300_POWER_BINDING_UP) {
         if (!event->data.key.pressed) return LIB_FALSE;

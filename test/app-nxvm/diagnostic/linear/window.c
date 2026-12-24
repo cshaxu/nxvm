@@ -9,7 +9,7 @@ typedef struct session {
     linear_surface *surface;
     emulator_machine *machine;
     kvm_window *window;
-    kvm_frame_exchange *frames;
+    kvm_base_frame_exchange *frames;
     emulator_machine_executor_callback callback;
     void *context;
     HANDLE wake, published, ack;
@@ -64,10 +64,10 @@ static lib_bool run(void *owner)
     return LIB_TRUE;
 }
 
-static void deliver(void *owner, const kvm_input_event *event)
+static void deliver(void *owner, const kvm_types_input_event *event)
 {
     session *s = owner;
-    lib_test_assert(event->type == KVM_EVENT_KEY && event->data.key.pressed);
+    lib_test_assert(event->type == KVM_TYPES_EVENT_KEY && event->data.key.pressed);
     s->delivered = now();
     s->full = event->data.key.scalar == 'F';
     s->surface->pixels[40960] ^= 0xffu;
@@ -75,7 +75,7 @@ static void deliver(void *owner, const kvm_input_event *event)
     s->ready = LIB_TRUE;
 }
 
-static lib_status copy(void *owner, kvm_window_frame_storage *writer,
+static lib_status copy(void *owner, kvm_types_window_frame_storage *writer,
     lib_bool *produced)
 {
     session *s = owner;
@@ -96,10 +96,10 @@ static void publish(void *owner, lib_u32 sequence, lib_bool graphics, lib_u32 ge
     lib_test_assert(SetEvent(s->published));
 }
 
-static lib_bool sink(void *owner, const kvm_input_event *event)
+static lib_bool sink(void *owner, const kvm_types_input_event *event)
 {
     session *s = owner;
-    if (event->type == KVM_EVENT_ACK) lib_test_assert(SetEvent(s->ack));
+    if (event->type == KVM_TYPES_EVENT_ACK) lib_test_assert(SetEvent(s->ack));
     return LIB_TRUE;
 }
 
@@ -175,7 +175,7 @@ void probe_window(linear_surface *surface)
     lib_test_assert(s.wake && s.published && s.ack);
     static const char title[] = "NXVM linear display qualification";
     const kvm_window_options options = {0};
-    const kvm_component_delivery delivery = {
+    const kvm_base_component_delivery delivery = {
         .input_context = &s, .input_sink = sink, .failure_sink = failure
     };
     const emulator_machine_driver driver = {
@@ -184,17 +184,17 @@ void probe_window(linear_surface *surface)
         .deliver_input = deliver, .copy_frame = copy
     };
     lib_test_assert(kvm_window_create(&options, &delivery, title, LIB_TRUE, &s.window) == LIB_STATUS_OK);
-    kvm_publisher publisher;
-    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    kvm_base_publisher publisher;
+    lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
     s.frames = publisher.frames;
-    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &s.machine) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &s.machine) == LIB_STATUS_OK);
     emulator_machine_set_frame_sink(s.machine, publish, &s);
     lib_test_assert(emulator_machine_start(s.machine));
     consume(&s);
     visible(title, surface);
     for (lib_u32 i = 0u; i < 64u; ++i) {
         const lib_u32 key = i % 4u == 0u || i % 4u == 3u ? 'F' : 'D';
-        const kvm_input_event event = {.type = KVM_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = key};
+        const kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = key};
         const lib_u64 start = now();
         lib_test_assert(emulator_machine_enqueue_input(s.machine, &event) == LIB_STATUS_OK);
         consume(&s);
@@ -204,7 +204,7 @@ void probe_window(linear_surface *surface)
     /* Publish an odd burst without waiting for the consumer. The final
      * client image must include the new pixel even if frames coalesced. */
     for (lib_u32 i = 0u; i < 17u; ++i) {
-        const kvm_input_event event = {.type = KVM_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = 'D'};
+        const kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = 'D'};
         lib_test_assert(emulator_machine_enqueue_input(s.machine, &event) == LIB_STATUS_OK);
         wait_event(s.published);
     }
@@ -215,6 +215,6 @@ void probe_window(linear_surface *surface)
     lib_test_assert(emulator_machine_shutdown(s.machine) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(s.window) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(s.machine) == LIB_STATUS_OK);
-    kvm_publisher_dispose(&publisher);
+    kvm_base_publisher_dispose(&publisher);
     lib_test_assert(CloseHandle(s.wake) && CloseHandle(s.published) && CloseHandle(s.ack));
 }

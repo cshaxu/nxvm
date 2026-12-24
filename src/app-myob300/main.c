@@ -98,17 +98,17 @@ static lib_status myob300_product_prepare(const x86_nxvm_machine_config *config,
 }
 
 static lib_status myob300_product_configure_extensions(void *context,
-    x86_nxvm_product_machine *machine, x86_ibmpc_product_command_extensions *out_extensions)
+    x86_nxvm_product_machine *machine, ibmpc_product_extensions *out_extensions)
 {
-    static const x86_ibmpc_product_hotkey power = {
+    static const ibmpc_product_hotkey power = {
         .help = {"Ctrl+Alt+O", "operate the OmniBook power switch"}
     };
     lib_status status = x86_nxvm_product_configure_standard_extensions(machine, out_extensions);
 
     (void)context;
     if (status != LIB_STATUS_OK) return status;
-    out_extensions->hotkeys = &power;
-    out_extensions->hotkey_count = 1u;
+    out_extensions->hotkey.hotkeys = &power;
+    out_extensions->hotkey.hotkey_count = 1u;
     return LIB_STATUS_OK;
 }
 

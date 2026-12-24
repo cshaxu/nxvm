@@ -177,14 +177,14 @@ static void mypc110_post_diagnostic_print_ports(mypc110_post_diagnostic_trace *t
 static lib_status mypc110_post_diagnostic_write_frame(x86_nxvm_machine *machine,
     const emulator_machine_driver *driver, const char *path)
 {
-    kvm_window_frame_storage frame = {0};
+    kvm_types_window_frame_storage frame = {0};
     lib_bool produced = LIB_FALSE;
     lib_status status = test_x86_nxvm_session_copy_current(machine, driver,
         &frame, &produced);
     lib_c_printf("PC110:SETUP:frame status=%d produced=%u graphics=%u\n",
         status, produced, frame.frame.graphics != LIB_NULL);
     if (status == LIB_STATUS_OK && produced && frame.frame.graphics != LIB_NULL) {
-        const kvm_window_graphics_frame *image = frame.frame.graphics;
+        const kvm_types_window_graphics_frame *image = frame.frame.graphics;
         lib_c_file *output = lib_c_fopen(path, "wb");
 
         lib_c_printf("PC110:SETUP:image width=%u height=%u stride=%u\n",
@@ -208,7 +208,7 @@ static lib_status mypc110_post_diagnostic_write_frame(x86_nxvm_machine *machine,
     } else if (status == LIB_STATUS_OK) {
         status = LIB_STATUS_UNSUPPORTED;
     }
-    kvm_window_frame_release(&frame);
+    kvm_base_window_frame_release(&frame);
     return status;
 }
 
@@ -485,7 +485,7 @@ static void mypc110_post_diagnostic_boot_progress(
 {
     x86_core_machine_observation observation = {0};
     lib_u64 milliseconds = 0u;
-    const lib_status clock = base_clock_milliseconds(&milliseconds);
+    const lib_status clock = lib_base_clock_milliseconds(&milliseconds);
     const lib_status capture = x86_core_machine_capture_observation(machine,
         &observation);
 
@@ -973,7 +973,7 @@ int main(int argc, char **argv)
             status = mypc110_post_diagnostic_write_frame(machine, &power_driver, before_path);
             mypc110_post_diagnostic_print_ports(&post_reset_trace);
             if (status != LIB_STATUS_OK) break;
-            kvm_input_event key = {.type = KVM_EVENT_KEY,
+            kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY,
                 .data.key = {.key = LIB_KEY_ENTER, .pressed = LIB_TRUE}};
             post_reset_trace.setup_input_deliveries = setup_input_count + 1u;
             power_driver.deliver_input(power_driver.context, &key);
@@ -1280,7 +1280,7 @@ int main(int argc, char **argv)
                         if (status != LIB_STATUS_OK) break;
                         lib_c_printf("PC110:INK:retirement-observation=on\n");
                     }
-                    kvm_input_event key = {.type = KVM_EVENT_KEY,
+                    kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY,
                         .data.key = {.key = LIB_KEY_ENTER, .pressed = LIB_TRUE}};
                     power_driver.deliver_input(power_driver.context, &key);
                     key.data.key.pressed = LIB_FALSE;
@@ -1326,7 +1326,7 @@ int main(int argc, char **argv)
                     status = mypc110_post_diagnostic_write_frame(machine, &power_driver, frame_path);
                     if (status != LIB_STATUS_OK) break;
                 }
-                kvm_input_event point = {.type = KVM_EVENT_MOUSE,
+                kvm_types_input_event point = {.type = KVM_TYPES_EVENT_MOUSE,
                     .data.mouse = {.relative = LIB_FALSE,
                         .absolute_x = corners[corner][0], .absolute_y = corners[corner][1],
                         .buttons = (os_inking_events & 1u) == 0u ? LIB_MOUSE_BUTTON_LEFT : 0u}};
@@ -1355,7 +1355,7 @@ int main(int argc, char **argv)
                     status = x86_nxvm_board_mouse_receive_relative(view.board, 40, -20, 0u);
                     if (status != LIB_STATUS_OK) break;
                 } else {
-                    const kvm_input_event motion = {.type = KVM_EVENT_MOUSE,
+                    const kvm_types_input_event motion = {.type = KVM_TYPES_EVENT_MOUSE,
                         .data.mouse = {.relative = LIB_TRUE, .delta_x = 40, .delta_y = 20}};
                     power_driver.deliver_input(power_driver.context, &motion);
                 }
@@ -1476,7 +1476,7 @@ int main(int argc, char **argv)
                         setup_wake_sent = LIB_TRUE;
                         setup_wake_pending = LIB_TRUE;
                     }
-                    kvm_input_event key = {.type = KVM_EVENT_KEY,
+                    kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY,
                         .data.key = {.key = LIB_KEY_F12, .pressed = LIB_TRUE}};
                     power_driver.deliver_input(power_driver.context, &key);
                     key.data.key.pressed = LIB_FALSE;
@@ -1783,23 +1783,23 @@ int main(int argc, char **argv)
             for (lib_u32 i = 0u; i < sizeof(code); ++i) lib_c_printf(" %02x", code[i]);
             lib_c_printf("\n");
         }
-        kvm_window_frame_storage frame = {0};
+        kvm_types_window_frame_storage frame = {0};
         lib_bool produced = LIB_FALSE;
         lib_status frame_status = test_x86_nxvm_session_copy_current(machine, &power_driver,
             &frame, &produced);
-        const kvm_text_frame *text = frame.frame.text;
+        const kvm_types_text_frame *text = frame.frame.text;
         lib_c_printf("PC110:SETUP:postreset-text status=%d produced=%u columns=%u rows=%u\n",
             frame_status, produced, text ? text->text_columns : 0u, text ? text->text_rows : 0u);
         if (frame_status == LIB_STATUS_OK && produced && text != LIB_NULL)
             for (lib_u32 row = 0u; row < text->text_rows; ++row) {
                 lib_c_printf("PC110:SETUP:row ");
                 for (lib_u32 col = 0u; col < text->text_columns; ++col) {
-                    const lib_u8 glyph = (lib_u8)kvm_text_symbol(text->cells[row * text->stride + col]);
+                    const lib_u8 glyph = (lib_u8)kvm_base_text_symbol(text->cells[row * text->stride + col]);
                     lib_c_printf("%c", glyph >= 32u && glyph < 127u ? glyph : ' ');
                 }
                 lib_c_printf("\n");
             }
-        kvm_window_frame_release(&frame);
+        kvm_base_window_frame_release(&frame);
         if (setup_media_checkpoint) {
             char final_path[512u];
             const lib_i32 length = lib_c_snprintf(final_path, sizeof(final_path),

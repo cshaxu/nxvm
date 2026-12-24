@@ -12,7 +12,7 @@
 
 static lib_bool default_firmware_text_geometry(const x86_video_snapshot *snapshot)
 {
-    kvm_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
+    kvm_types_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
     lib_bool passed;
 
     if (frame == LIB_NULL) return LIB_FALSE;
@@ -28,10 +28,10 @@ static lib_bool default_firmware_text_geometry(const x86_video_snapshot *snapsho
         const lib_u8 expected = row < 8u ? 0x55u : row < 16u ? 0x33u : 0u;
 
         passed = snapshot->text_glyphs[(lib_size)'A' * X86_VIDEO_TEXT_GLYPH_ROWS + row] ==
-            expected && frame->data.text->font->primary[(lib_size)'A' * KVM_WINDOW_FONT_HEIGHT + row] ==
+            expected && frame->data.text->font->primary[(lib_size)'A' * KVM_TYPES_WINDOW_FONT_HEIGHT + row] ==
             expected;
     }
-    kvm_window_frame_release(frame);
+    kvm_base_window_frame_release(frame);
     lib_release(frame);
     return passed;
 }

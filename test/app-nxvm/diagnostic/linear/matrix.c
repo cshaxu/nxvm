@@ -19,10 +19,10 @@ static lib_u64 cycles(void)
     return value;
 }
 
-static void verify(const linear_surface *s, const kvm_window_frame *frame, lib_u32 sequence)
+static void verify(const linear_surface *s, const kvm_types_window_frame *frame, lib_u32 sequence)
 {
     lib_test_assert(frame && frame->sequence == sequence && frame->graphics);
-    const kvm_window_graphics_frame *g = frame->graphics;
+    const kvm_types_window_graphics_frame *g = frame->graphics;
     lib_test_assert(g->width == s->width && g->height == s->height && g->stride == s->width);
     /* Compare every pixel. Constant loads keep the independent arithmetic
      * oracle free of a variable-size copy for each sample. */
@@ -77,25 +77,25 @@ static void draw(linear_surface *s, enum pattern pattern, lib_u32 step)
     }
 }
 
-static void sample(linear_surface *s, kvm_frame_exchange *exchange, lib_u32 sequence,
+static void sample(linear_surface *s, kvm_base_frame_exchange *exchange, lib_u32 sequence,
     lib_bool full, enum pattern pattern, lib_u32 step)
 {
     draw(s, pattern, step);
     lib_u32 changed;
     const lib_u64 cpu = cycles();
     const lib_u64 start = ticks();
-    kvm_window_frame_storage *writer = kvm_frame_exchange_writer(exchange);
+    kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(exchange);
     lib_test_assert(linear_copy(s, writer, full, &changed) == LIB_STATUS_OK);
     const lib_u64 copied = ticks();
     writer->frame.sequence = sequence;
-    lib_test_assert(kvm_window_frame_commit(exchange) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_window_frame_commit(exchange) == LIB_STATUS_OK);
     const lib_u64 published = ticks();
-    const kvm_window_frame *frame = kvm_frame_exchange_take(exchange, LIB_NULL);
+    const kvm_types_window_frame *frame = kvm_base_frame_exchange_take(exchange, LIB_NULL);
     const lib_u64 acquired = ticks();
     const lib_u64 used = cycles() - cpu;
     verify(s, frame, sequence);
     const lib_u64 before = ticks();
-    kvm_frame_exchange_finish(exchange, LIB_TRUE);
+    kvm_base_frame_exchange_finish(exchange, LIB_TRUE);
     const lib_u64 released = ticks();
     if (!full && pattern == CURSOR && step >= 4u) lib_test_assert(changed < s->width * s->height);
     lib_c_printf("sample,%u,%u,%u,%u,%u,%u,%u,%llu,%llu,%llu,%llu\n",
@@ -103,28 +103,28 @@ static void sample(linear_surface *s, kvm_frame_exchange *exchange, lib_u32 sequ
         copied - start, published - copied, acquired - published + released - before, used);
 }
 
-static void delayed(linear_surface *s, kvm_frame_exchange *exchange)
+static void delayed(linear_surface *s, kvm_base_frame_exchange *exchange)
 {
     lib_test_assert(linear_mode(s, 640u, 480u, 32u) == LIB_STATUS_OK);
-    const kvm_window_frame *held = LIB_NULL;
+    const kvm_types_window_frame *held = LIB_NULL;
     for (lib_u32 i = 1u; i <= 9u; ++i) {
         if (i == 5u) lib_test_assert(linear_mode(s, 800u, 600u, 16u) == LIB_STATUS_OK);
         lib_memory_set(s->pixels, (lib_u8)i, 4u);
         linear_damage(s, 0u, 4u);
         lib_u32 count;
-        kvm_window_frame_storage *writer = kvm_frame_exchange_writer(exchange);
+        kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(exchange);
         lib_test_assert(linear_copy(s, writer, LIB_FALSE, &count) == LIB_STATUS_OK);
         writer->frame.sequence = i;
-        lib_test_assert(kvm_window_frame_commit(exchange) == LIB_STATUS_OK);
-        if (i == 1u) held = kvm_frame_exchange_take(exchange, LIB_NULL);
+        lib_test_assert(kvm_base_window_frame_commit(exchange) == LIB_STATUS_OK);
+        if (i == 1u) held = kvm_base_frame_exchange_take(exchange, LIB_NULL);
         lib_test_assert(held && held->sequence == 1u && held->graphics->width == 640u &&
             held->graphics->pixels[0] == 0x010101u);
     }
-    kvm_frame_exchange_finish(exchange, LIB_FALSE);
-    verify(s, kvm_frame_exchange_take(exchange, LIB_NULL), 9u);
-    kvm_frame_exchange_finish(exchange, LIB_TRUE);
-    kvm_frame_exchange_invalidate(exchange);
-    lib_test_assert(!kvm_frame_exchange_take(exchange, LIB_NULL));
+    kvm_base_frame_exchange_finish(exchange, LIB_FALSE);
+    verify(s, kvm_base_frame_exchange_take(exchange, LIB_NULL), 9u);
+    kvm_base_frame_exchange_finish(exchange, LIB_TRUE);
+    kvm_base_frame_exchange_invalidate(exchange);
+    lib_test_assert(!kvm_base_frame_exchange_take(exchange, LIB_NULL));
 }
 
 void probe_matrix(linear_surface *s)
@@ -136,9 +136,9 @@ void probe_matrix(linear_surface *s)
     LARGE_INTEGER frequency;
     lib_test_assert(QueryPerformanceFrequency(&frequency));
     lib_c_printf("frequency,%lld\n", frequency.QuadPart);
-    kvm_frame_exchange *exchange;
-    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
-        kvm_window_frame_retire, &exchange) == LIB_STATUS_OK);
+    kvm_base_frame_exchange *exchange;
+    lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_window_frame_storage),
+        kvm_base_window_frame_retire, &exchange) == LIB_STATUS_OK);
     lib_test_assert(linear_mode(s, 1920u, 1080u, 32u) == LIB_STATUS_OK);
     lib_test_assert(linear_mode(s, LIB_UINT32_MAX, 2u, 32u) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(s->width == 1920u);
@@ -153,5 +153,5 @@ void probe_matrix(linear_surface *s)
                     sample(s, exchange, ++sequence, (side + i) % 2u, p, step);
         }
     }
-    kvm_frame_exchange_destroy(exchange);
+    kvm_base_frame_exchange_destroy(exchange);
 }

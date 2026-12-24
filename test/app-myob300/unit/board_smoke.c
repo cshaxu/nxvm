@@ -683,7 +683,7 @@ static x86_debug_response machine_debug(const emulator_machine_driver *driver,
 
 static void test_machine_display(const emulator_machine_driver *driver)
 {
-    kvm_window_frame_storage frame = {0};
+    kvm_types_window_frame_storage frame = {0};
     lib_bool produced = LIB_TRUE;
 
     lib_test_assert(driver->copy_frame(driver->context, &frame, &produced) ==
@@ -694,14 +694,14 @@ static void test_machine_display(const emulator_machine_driver *driver)
     (void)machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_LINEAR,
         .address = 0xa0000u, .bytes = 1u, .data = {0x80u}});
     /* Wait past the Machine's existing host display cadence. */
-    base_sync_sleep_milliseconds(20u);
+    lib_base_sync_sleep_milliseconds(20u);
     lib_test_assert(driver->copy_frame(driver->context, &frame, &produced) ==
         LIB_STATUS_OK && produced);
     lib_test_assert(frame.frame.graphics != LIB_NULL && frame.frame.text == LIB_NULL &&
         frame.frame.graphics->width == 640u && frame.frame.graphics->height == 480u);
     lib_test_assert(frame.frame.graphics->pixels[0] == 0xffffffu &&
         frame.frame.graphics->pixels[1] == 0u);
-    kvm_window_frame_release(&frame);
+    kvm_base_window_frame_release(&frame);
 }
 
 static void stop_machine_on_debug_completion(void *owner)
@@ -782,19 +782,19 @@ static void test_machine(const lib_u8 *card)
         reset.cs == 0xf000u && reset.ip == 0xfff0u);
     lib_test_assert(x86_nxvm_machine_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
     lib_test_assert(driver.reset(driver.context));
-    driver.deliver_input(driver.context, &(kvm_input_event){.type = KVM_EVENT_MOUSE,
+    driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_MOUSE,
         .data.mouse = {.delta_x = -4, .delta_y = -2, .relative = LIB_TRUE}});
     const x86_debug_request mouse_x = {.operation = X86_DEBUG_READ_PORT, .port = 0x238u, .bytes = 1u};
     const x86_debug_request mouse_y = {.operation = X86_DEBUG_READ_PORT, .port = 0x23au, .bytes = 1u};
     lib_test_assert(machine_debug(&driver, mouse_x).value == 16u);
     lib_test_assert(machine_debug(&driver, mouse_y).value == 0xfbu);
-    driver.deliver_input(driver.context, &(kvm_input_event){.type = KVM_EVENT_MOUSE,
+    driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_MOUSE,
         .data.mouse = {.delta_x = LIB_INT32_MIN, .delta_y = LIB_INT32_MAX, .relative = LIB_TRUE}});
     lib_test_assert(machine_debug(&driver, mouse_x).value == 0x31u);
     lib_test_assert(machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
         .port = 0x239u, .bytes = 1u}).value == 1u);
     lib_test_assert(machine_debug(&driver, mouse_y).value == 178u);
-    driver.deliver_input(driver.context, &(kvm_input_event){.type = KVM_EVENT_MOUSE,
+    driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_MOUSE,
         .data.mouse = {.delta_x = LIB_INT32_MAX, .delta_y = LIB_INT32_MIN, .relative = LIB_TRUE}});
     lib_test_assert(machine_debug(&driver, mouse_x).value == 28u);
     lib_test_assert(machine_debug(&driver, mouse_y).value == 66u);
@@ -809,7 +809,7 @@ static void test_machine(const lib_u8 *card)
         .port = 0xecu, .address = 0x02u, .bytes = 1u});
     const x86_debug_request power_sense = {.operation = X86_DEBUG_READ_PORT,
         .port = 0xedu, .bytes = 1u};
-    kvm_input_event power = {.type = KVM_EVENT_KEY, .origin.identity = 1u,
+    kvm_types_input_event power = {.type = KVM_TYPES_EVENT_KEY, .origin.identity = 1u,
         .data.key = {.key = 'O', .scan_code = 0x18u, .pressed = LIB_TRUE}};
     const lib_u8 chord = LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT;
 
@@ -830,7 +830,7 @@ static void test_machine(const lib_u8 *card)
     driver.deliver_input(driver.context, &power);
     lib_test_assert(machine_debug(&driver, power_sense).value == 0u);
 
-    driver.deliver_input(driver.context, &(kvm_input_event){.type = KVM_EVENT_KEY,
+    driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_KEY,
         .data.key = {.key = LIB_KEY_F13, .pressed = LIB_TRUE}});
     lib_test_assert(machine_debug(&driver, power_sense).value == 0u);
     (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,

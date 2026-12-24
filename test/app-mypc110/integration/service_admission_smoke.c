@@ -74,7 +74,7 @@ static void verify_resume(emulator_machine_driver *driver)
     lib_test_assert(x86_core_machine_run(machine, slice, &result) == LIB_STATUS_OK &&
         result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
         result.ticks == 0u && result.linear_pc == 0x39333u);
-    kvm_input_event key = {.type = KVM_EVENT_KEY,
+    kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY,
         .data.key = {.key = LIB_KEY_F12, .pressed = LIB_TRUE}};
     driver->deliver_input(driver->context, &key);
     key.data.key.pressed = LIB_FALSE;

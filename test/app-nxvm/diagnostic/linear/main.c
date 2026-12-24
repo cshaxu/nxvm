@@ -44,7 +44,7 @@ static void exercise(lib_bool direct)
     lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, code, sizeof(code)) == LIB_STATUS_OK);
     run_to_halt(machine);
     probe_collect(&s, direct);
-    kvm_window_frame_storage previous = {0};
+    kvm_types_window_frame_storage previous = {0};
     lib_u32 changed;
     lib_test_assert(linear_copy(&s, &previous, LIB_FALSE, &changed) == LIB_STATUS_OK);
     lib_test_assert(changed == 640u * 480u && previous.frame.graphics->pixels[0] == 0xe09030u);
@@ -80,7 +80,7 @@ static void exercise(lib_bool direct)
         lib_memory_copy(&expected, s.pixels + i * 4u, 4u);
         lib_test_assert(previous.frame.graphics->pixels[i] == (expected & 0xffffffu));
     }
-    kvm_window_frame_release(&previous);
+    kvm_base_window_frame_release(&previous);
     lib_test_assert(linear_mode(&s, 640u, 480u, 32u) == LIB_STATUS_OK);
     if (direct) {
         probe_window(&s);
@@ -93,7 +93,7 @@ static void exercise(lib_bool direct)
     lib_test_assert(linear_copy(&s, &previous, LIB_FALSE, &changed) == LIB_STATUS_OK);
     lib_test_assert(changed == 640u * 480u);
     for (lib_u32 i = 0u; i < changed; ++i) lib_test_assert(!previous.frame.graphics->pixels[i]);
-    kvm_window_frame_release(&previous);
+    kvm_base_window_frame_release(&previous);
     lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
     linear_release(&s);
 }

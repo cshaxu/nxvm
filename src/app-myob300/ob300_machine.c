@@ -25,12 +25,12 @@ static lib_status myob300_machine_configure(void *owner, x86_nxvm_board_plan *pl
         X86_NXVM_BOARD_MEDIA_ID_INVALID, &ata);
 }
 
-static lib_bool myob300_machine_handle_input(void *owner, const kvm_input_event *event)
+static lib_bool myob300_machine_handle_input(void *owner, const kvm_types_input_event *event)
 {
     const myob300_board_setup *setup = owner;
 
     if (myob300_board_handle_power_input(setup->profile, event)) return LIB_TRUE;
-    if (event->type != KVM_EVENT_MOUSE) return LIB_FALSE;
+    if (event->type != KVM_TYPES_EVENT_MOUSE) return LIB_FALSE;
     myob300_board_receive_mouse(setup->profile, event->data.mouse.delta_x,
         event->data.mouse.delta_y, event->data.mouse.buttons);
     return LIB_TRUE;

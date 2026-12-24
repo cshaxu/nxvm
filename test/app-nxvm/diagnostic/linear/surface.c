@@ -93,13 +93,13 @@ static lib_u32 convert(const lib_u8 *p, lib_u32 bytes)
     return ((v & 0xf800u) << 8) | ((v & 0x07e0u) << 5) | ((v & 31u) << 3);
 }
 
-lib_status linear_copy(linear_surface *s, kvm_window_frame_storage *writer,
+lib_status linear_copy(linear_surface *s, kvm_types_window_frame_storage *writer,
     lib_bool full, lib_u32 *converted)
 {
     lib_u32 slot = 0u;
     while (slot < 4u && s->writers[slot].slot && s->writers[slot].slot != writer) ++slot;
     if (slot == 4u || !s->depth) return LIB_STATUS_INVALID_STATE;
-    lib_status status = kvm_window_frame_prepare_graphics(writer, s->width, s->height, s->width);
+    lib_status status = kvm_base_window_frame_prepare_graphics(writer, s->width, s->height, s->width);
     if (status != LIB_STATUS_OK) return status;
     if (!s->writers[slot].slot) {
         s->writers[slot].slot = writer;

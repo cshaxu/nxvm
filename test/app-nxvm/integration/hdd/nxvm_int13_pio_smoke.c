@@ -56,7 +56,7 @@ static lib_bool transfer_completed(integration_ini_session *session)
             if (frame.characters[3] == 'P') return LIB_TRUE;
             if (frame.characters[3] == 'F') return LIB_FALSE;
         }
-        base_sync_sleep_milliseconds(10u);
+        lib_base_sync_sleep_milliseconds(10u);
     }
     return LIB_FALSE;
 }

@@ -21,7 +21,7 @@ static lib_bool wait_for_prompt(integration_ini_session *session, lib_bool echo)
                     return LIB_TRUE;
             }
         }
-        base_sync_sleep_milliseconds(10u);
+        lib_base_sync_sleep_milliseconds(10u);
     }
     return LIB_FALSE;
 }
@@ -81,7 +81,7 @@ int main(lib_i32 argc, char **argv)
         integration_ini_session_close(&ini_session);
         return 1;
     }
-    kvm_input_event key = {.type = KVM_EVENT_KEY};
+    kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY};
     key.data.key.scan_code = 0x2du;
     key.data.key.key = 'X';
     key.data.key.pressed = LIB_TRUE;

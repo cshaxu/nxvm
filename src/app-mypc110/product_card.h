@@ -3,7 +3,7 @@
 
 #include "lib/storage/medium_interface.h"
 #include "lib/types/atomic_interface.h"
-#include "x86-ibmpc/product/command_interface.h"
+#include "ibmpc-product/command_interface.h"
 
 #define MYPC110_CARD_SLOT_COUNT 2u
 
