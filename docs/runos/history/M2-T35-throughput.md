@@ -219,3 +219,166 @@ further I/O redesign. Vista installation remains queued.
 - src/app-runos/storage/optical.c | runos_optical_close 2 -> 2, runos_optical_refresh 10 -> 14, read_blocks 3 -> 11, discard_window - -> 1, read_device - -> 3
 - test/app-runos/integration/machine/control.c | main 6 -> 6
 - test/app-runos/storage/optical.c | check_optical_window - -> 9
+
+### M2 T35 S5 Guest optical throughput correction
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after S4 at 8cd22387d6, no successor. |
+| Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
+| Objective | Measure first boot.wim request through guest completion. Target Vista under one second and SSD-class native guest reads. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS Storage, Board and tests, shared x86-nxvm optical transports and tests only as needed. No frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Host device timing, real NT5 and NT6 media, one Windows Large by impact with only RunOS integrations. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Attribute guest and host intervals before changing completion. |
+| Original Owner Request | Deliver guest throughput with the Windows optical device only. |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### M2 T35 S6 LSI request sizing and loader costs
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S5. |
+| Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
+| Objective | Audit firmware latency and prototype larger inline scatter lists in Shared x86-nxvm and RunOS diagnostics. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS Storage, Board and tests, shared x86-nxvm optical transports and tests only as needed. No frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Host device timing, real NT5 and NT6 media, one Windows Large by impact with only RunOS integrations. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Establish loader limits and verify that the guest driver accepts the advertised frame. |
+| Original Owner Request | Deliver guest throughput with the Windows optical device only. |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### M2 T35 S7 Native guest attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S6. |
+| Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
+| Objective | Distinguish TYPE, binary reads, host scheduling, and controller queue depth. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS Storage, Board and tests, shared x86-nxvm optical transports and tests only as needed. No frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Host device timing, real NT5 and NT6 media, one Windows Large by impact with only RunOS integrations. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Separate guest consumption from optical device service. |
+| Original Owner Request | Deliver guest throughput with the Windows optical device only. |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### M2 T35 S8 Batched optical reads and request sizing
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S7. |
+| Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
+| Objective | Increase LSI request capacity and quantify host service options with actual guest commands. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS Storage, Board and tests, shared x86-nxvm optical transports and tests only as needed. No frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Host device timing, real NT5 and NT6 media, one Windows Large by impact with only RunOS integrations. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Qualify frame bounds, control replies and media validity before release. |
+| Original Owner Request | Deliver guest throughput with the Windows optical device only. |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+## S5 through S9 optical delivery
+
+S5 admission 65fa79ff7a. S6 to S8 development evidence below, joint
+S9 Shared P1 6f4a5d83cb, NXVM P2 70f76d2a2b and runos P3 2423e1d836.
+The S4 closure above is historical. The owner subsequently required
+actual guest reads and a one-second Vista loader challenge.
+
+### Timed boundaries
+
+Vista RTM x86 boot.wim is 144849680 bytes. Count the uninterrupted
+range from LBA 4964 through 70728 sectors, including the final partial
+sector. Scratch QPC trace from first MPT request submission to final
+DMA and reply, including time running the guest between requests.
+One sample per development condition, no historical executable rerun.
+Host optical device handles only. Cache state uncontrolled.
+
+| Loader | Requests | Wall ms | VP ms | Read ms | Verify ms | DMA ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S5 | 2350 | 1813.50 | 1079.9 | 153.31 | 180.51 | 16.80 |
+| S8 | 2350 | 1606.18 | 997.58 | 138.01 | 147.59 | 11.26 |
+
+S8 spans +2.362 to +3.968 s from launch. 86.01 MiB/s with 4781
+VP returns, 2349 intervening yields and no injected controller IRQ.
+389.87 ms inclusive controller time. No attribution of sample spread
+to the larger frame. The loader still requests mostly 31 sectors.
+Median intervening VP time was 303 us on those with no device read,
+2474 us after 16-sector tails without a device read. Includes hypervisor
+and scheduling, not proof of a particular guest algorithm. A processor
+affinity trial took 2141 ms. High QoS already took 1679 ms before
+the trace ended two commands short. Neither change retained. Removing
+all measured device reads and verification alone would still leave
+1321 ms. No relaxation of generation checks or fabricated shortcut.
+
+### Product results and eight checks
+
+1. Vista Overlay binary file copy including disk writes took 3839 ms
+   for a traced 137.66 MiB prefix (4405 requests). Expanded frame
+   prototype copied all bytes, confirmed by DIR, within 2359 ms.
+   Its traced 133.97 MiB prefix took 2163 ms (669 requests). These
+   partial traces have different endpoints. Do not infer loader gains.
+   Read-only diagnostic COPY /B of sources/boot.wim plus bootmgr to
+   NUL took 781 ms including echo and color. Traced native 135.31 MiB
+   prefix in 697.51 ms (1091 commands). No write to source or disk.
+2. Lexical changed decisions unchanged 15, peak 11. scatter 11 to 11,
+   facts 1 to 1, doorbell 6 to 6. check_mpt 14 to 21 including test
+   loops and assertions. No new production branches.
+3. One request size governs storage, IOC Facts, doorbell and inline
+   SGE bounds. No chain support or high DMA addresses advertised.
+   MMC, DMA ownership, interrupts and reset retained.
+4. Shared C +8/-8, tests +32/-9. App source unchanged. No new API,
+   workaround in firmware or alternate transport.
+5. Existing controller and matching test only. Ten frozen trees match
+   the pin (404 files, 394 manifest entries).
+6. IOC Facts, two-segment and 36 discontiguous 64-bit descriptor
+   inquiry, untouched gaps, configuration, IRQ, reset and absence
+   exercised. Reuse unchanged S4 NT5 PCscsi and T34 ATAPI and USB
+   evidence. Physical USB not available for new measurements.
+7. Windows Large run-48486652-1578-414d-8f72-53b99fd9664e passed in
+   70.762 s. Build 15.862, discovery 1.117, publish 0.374, tests
+   40.251. 598 selected, 585 JUnit entries in 40 batches, 21 RunOS
+   integrations. Publication run-3a00b042-5091-4108-8648-7480fe4f194a
+   refreshed 13 PC releases and RunOS 826824 bytes (+36), SHA256
+   20dfc0358507e695b3883d94f360ac03431779ae269e633a11a4ec21a8f5ee3a.
+8. That preview on visible Setup with LSI and XP Overlay read
+   boot.wim plus bootmgr to NUL. Enter to conditional green read-ok
+   took 594 ms on Vista and 859 ms on Windows 7. Vista Setup language
+   screen detected at 23.906 s, Windows 7 at 19.765 s. Initial Win7
+   fullscreen attempt lost typed characters, invalid command, no
+   throughput result. Retried only that check in a normal window.
+   The screenshots confirm both names and success. Includes guest
+   caching, command parsing and display. No claim of physical SSD
+   parity. Reclaimed 91 owned temporary files (50086708 bytes).
+   Verified empty slot. Original disks unchanged, O above 278 GiB
+   at checks. Keep build caches and qualification receipts.
+
+S9 hardware change delivered. T35 remains open for the one-second
+firmware read goal and 500 MiB/s challenge. Profile VP execution and
+host scheduling on the loader path before changing execution policy.
