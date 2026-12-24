@@ -688,3 +688,66 @@ No product source or release change in this documentation checkpoint.
   Keep the S11 result and the 500 MiB/s challenge distinct. No Win7
   candidate result. No acceptance or T closure. Cleared 35 owned files
   (8669596 bytes), verified empty slot. Keep receipts and build caches.
+
+### S17 P2 Resume and probe attribution
+
+S11 RAM advice and all guest, CPU, media-generation and controller
+contracts remain intact. The paused worker shared a synchronous file
+object with CHECK_VERIFY. In a complete visible Vista diagnostic
+(2350 commands), 275 overlapping probes cost 3994.00 ms, including
+3973.05 ms concurrent with the read. 273 exceeded 1 ms. The other
+2075 took 120.53 ms in total, only one above 1 ms. Queue dispatch
+was not the main wait. This establishes serialization at that boundary,
+not the device driver's internal reason for each long completion.
+
+1. One independent overlapped file object reopened from the verified
+   volume, no pool callbacks. Put data first to preserve allocator
+   alignment. The first unaligned async diagnostic recorded no usable
+   pending transfers. With aligned 512 KiB storage 275 completed.
+   A 1 MiB stream window accounts for the preceding equal-sized demand
+   request. No LBA, guest identity or firmware-specific condition.
+2. First through last probe, Vista LBA 4964 through 75691 inclusive,
+   70728 sectors, 660.58 ms (209.12 MiB/s approximate). 138 pending
+   checks 21.00 ms, 2212 others 116.54 ms. Result retrieval including
+   instrumentation 0.30 ms. Submission 12.46 ms inside the gaps.
+   After 2210 ordinary 31-sector requests 349.69 ms, after 138 tails
+   173.27 ms. No summing overlapping counters. S11 881.88 ms includes
+   the final DMA reply, missing here. 500 MiB/s requires 276.28 ms.
+   The observed gaps alone exceed that budget.
+3. A seek, loss, replacement or close drains the one outstanding read
+   before memory reuse. No speculative result reaches a different
+   stream. A failed open retains synchronous windows and a short
+   read falls back to exact demand. Uncounted media remain direct.
+4. Storage owns the window, no public package or frozen tree changes.
+   One 1 MiB buffer per active sequential counted drive, up 512 KiB.
+   No second cache, background worker or device protocol change.
+5. Production +80/-24 lines including the opaque pointer, test +23/-6.
+   Lexical path estimate read_blocks 11 to 16, fill 6, submit 2,
+   finish 3. Extra branches handle real I/O ownership and completion.
+6. Extended matching control integration with exact sector bytes,
+   full and short async completion, seek and pending media loss.
+   Existing transport and NT5 evidence retained. No physical USB claim.
+7. Obsolete Node path in CMake cache stopped run-df005523-d3dd-4451-9481-088339a5d767
+   before tests at 27.397 s. Refreshed four Node entries in that graph.
+   RunOS-only run-a99ae804-5a06-490b-ae7e-1d4b3f9e2222 passed in
+   46.069 s, build 11.312, publication 0.024, tests 24.389, all 21
+   integrations selected. Publication run-45aa7b28-a16c-45a2-a690-48ed0ba5d09d,
+   830174 bytes (+2124), SHA256
+   e14821fdba9f98cde4d8a462d228b96e84aaa0085f88ede4589c955993d477a0.
+8. Visible Windows 7 x86 LSI Setup on the exact published preview.
+   Shift+F10, COPY /B of E:\sources\boot.wim plus E:\bootmgr to NUL
+   with conditional read-ok and green screen took 630.81 ms including
+   input and display. WIM alone 190502752 bytes (T34), 288.01 MiB/s
+   command lower bound. Host caching unknown. XP VHD in Overlay.
+   Read-only Windows virtual disk attach and handle release only.
+   No ISO file streams. No isolated desktop. Vista language-screen
+   input attempts without a verified prompt or success marker excluded.
+
+P2 cac3d2e87a delivered the storage change. Visible Vista reached the
+language and install pages, but Shift+F10 did not yield a verified
+command prompt. The last observer found a live process and visible
+window. Do not count the Windows 7 marker or S11 result for Vista.
+The paused S15 executable remains rejected. Removed 44 owned scratch
+files (15496393 bytes), verified empty slot, O: 275.59 GiB sampled.
+Retain receipts and persistent caches. No other task inputs staged.
+Keep S17 open for native Vista, final-reply timing and remaining gaps.

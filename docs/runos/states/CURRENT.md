@@ -111,7 +111,7 @@ WinPE command 0.703 s on release. T35 remains open for SSD throughput.
 
 ### M2 T35 S17 Optical qualification
 
-Paused by owner at S17 P1. See [pause evidence](../history/M2-T35-throughput.md#s17-p1-pause). S11 remains deployed. Next P2 after resumption.
+Resumed by owner after [P1](../history/M2-T35-throughput.md#s17-p1-pause). [P2](../history/M2-T35-throughput.md#s17-p2-resume-and-probe-attribution) cac3d2e87a delivered independent reads and retains S11 RAM advice. P3 records qualification limits. Vista native read and final-reply timing remain open.
 
 | Field | Required record |
 | --- | --- |
