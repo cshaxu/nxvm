@@ -96,7 +96,24 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 ## Active packet
 
-None.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective M5 T612 S3 after [S2](../history/M5-T612-frames.md). Latest numeric task closed, no active NXVM packet. |
+| Admission And Approval | Owner approved exact twelve-tree import and deduplication after RunOS T35 S23 closure. Handoff clean, remote verified. |
+| Objective | Adopt T107 shared facilities, retire duplicate receiver logic, retain stricter gates and product semantics. |
+| Non-goals | No CPU implementation changes, architecture split, guest behavior changes, Linux builds or RunOS task resumption. |
+| Reference Baseline | NXVM b2f34bbf7f and pin d96806f9. SoftPC T107 closure 2aba1cd4cf815701db61c9da64a62774350c25e5. |
+| Candidate Proposal | [S2 scope](../history/M5-T612-frames.md) and [name alignment only](../proposals/m5-public-component-boundaries.md). |
+| Files And ABI Surface | P1 admission, Shared P2 exact import, NXVM P3 pin, Shared and NXVM build and receiver updates, MyNES, MyRaidenII and runos receiver and Windows asset commits by owner. NXVM evidence last. |
+| Applicable Rules | All product guides, Current, source policies, architecture, coding, UI, contributing, NXVM queue and roadmap, shared [execution](../../rules/EXECUTION.md), architecture, coding and documentation rules. |
+| Verification | Ten Git trees, manifest coverage, unchanged CPU implementations, scoped diff, canonical Windows Large build, test, delivery and actual remote. Use current committed RunOS S23 P3. |
+| Expected Markers | 428 entries, 416 manifest hashes, standalone and global gates, seven products with 17 variants plus RunOS preview. |
+| Asset Needs | Existing authorized Windows inputs and stable caches only. Use canonical run directories, no guest disk edits or extra captures. |
+| Reporting Requirements | Record change review, failures, skipped items, hashes, cleanup and remote proof. |
+| Stop Conditions | Dirty import trees, unrelated edits, gate regression, missing required inputs or changes beyond approved consumer adaptation. |
+| Exit Criteria | Exact shared identity, affected matrix and documentation verified, delivery reconciled, owner review. |
+| Original Owner Request | Import twelve trees unchanged, clean up all consolidated duplicates, retain product behavior, complete Windows Large and push. |
+| Similar-Issue Sweep | Inspect all App and fixture consumers, target declarations, package ownership, manifests, includes and name gates. |
 
 ## Status
 
