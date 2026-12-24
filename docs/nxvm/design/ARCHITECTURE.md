@@ -54,16 +54,16 @@ verification and acceptance; the task history retains the cutover sequence.
   receives an already constructed driver plus bounded bind, destroy and
   completed-state translation callbacks; it does not define an INI grammar,
   path construction, identity, board, CPU, firmware or App extension.
-- `x86-ibmpc/product` owns only the shared x86/IBM-PC Console/Debug/hotkey
+- `ibmpc-product` owns only the shared x86/IBM-PC Console/Debug/hotkey
   implementation that supplies Emulator Product capabilities.  It is a SoftPC
   and NXVM shared component, not a `x86-nxvm/product` member and not a dependency
   of MyNES.  The shared PC Machine adapter lives in `x86-nxvm/machine`.
-- `x86-nxvm/product` owns the four NXVM Apps' common INI grammar, path construction,
+- `x86-nxvm/product` owns the five NXVM Apps' common INI grammar, path construction,
   fixed-factory adaptation, shared `INFO`/`SPEED`/floppy extensions and NXVM
   identity. It is a private NXVM-family component, not an IBM PC or SoftPC
   dependency.
 - Each flat PC App consumes the shared PC identity/version and supplies its
-  fixed binding to the sole `x86-ibmpc/product`
+  fixed binding to the sole `ibmpc-product`
   process entry, banner and cleanup body. Its fixed composition binding selects
   one Profile's frozen values/assets and preparation for Product's shared factory.
   X86 NXVM Product consumes Machine's public creation/INFO/speed API; Machine has no
@@ -334,7 +334,7 @@ from an unimplemented hook. Never maintain a shadow interpreter.
 
 Use the [four-component review](../etc/evidence/t595-s6.md) for the
 current implementation. Preserve the [pinned SoftPC baseline](../../../tools/nxvm/shared_baseline.json) for both
-src and test under lib, emulator, x86-debug and x86-ibmpc, including
+src and test under lib, kvm, emulator, x86-debug and ibmpc-product, including
 build inputs and manifests. Neither copying these mechanisms nor
 redirecting generated code is an extension point. If a public seam
 cannot carry a demonstrated workload, record the failing operation,

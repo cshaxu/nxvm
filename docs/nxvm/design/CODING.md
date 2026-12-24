@@ -15,11 +15,13 @@ Current records the retained qualification limits.
 ```text
 src/
   lib/                  shared C and platform services
-  emulator/{machine,session,ui,product}/
+  kvm/{types,base,console,window,session}/
+                        host interaction and presentation
+  emulator/{machine,control,session,ui,product}/
                         ISA-neutral execution, control, UI and composition
   x86-debug/{xasm32,product}/
                         portable assembler/disassembler and Debug CLI
-  x86-ibmpc/product/     shared PC interaction and process entry
+  ibmpc-product/       shared PC interaction and process entry
   x86-nxvm/{chips,board-base,board-xt,board-at,machine,product}/
                         NXVM peripherals, PC boards, adapter and family product
   x86-core-soft/{cpu,fpu,machine}/
@@ -51,7 +53,7 @@ Common PC/AT descriptor/materialization and immutable ROM mapping live in
 x86-nxvm/board-base/pc_at_profile and pc_at_rom. Machine's pc_at_preparation owns the
 one allocated AT candidate and ROM preparation; each App supplies its fixed
 choices and validator. No mixed default/5170 compile guards remain.
-Shared PC Debug routing and hotkeys live in `src/x86-ibmpc/product`; reusable
+Shared PC Debug routing and hotkeys live in `src/ibmpc-product`; reusable
 Debug CLI and assembly tools live in `src/x86-debug`. Neutral Machine/Session/UI composition, fixed monitor
 command grammar and help/startup framing live in `src/emulator/product` and
 `test/emulator/product`. `x86-nxvm/product`
@@ -132,8 +134,8 @@ preparation; it has no second runtime-media projection or factory body.
 
 ## Source Organization
 
-Repository-only shared tests follow `test/{lib,emulator,x86-debug,x86-ibmpc,x86-nxvm,x86-core-base,x86-core-soft,x86-core-whp}`. The
-four-App NXVM-family Product component owns `test/x86-nxvm/product`; individual
+Repository-only shared tests follow `test/{lib,kvm,emulator,x86-debug,ibmpc-product,x86-nxvm,x86-core-base,x86-core-soft,x86-core-whp}`. The
+five-App NXVM-family Product component owns `test/x86-nxvm/product`; individual
 App-only tests live below their matching `test/app-*/` root.
 Shared board and family tests live in `test/x86-nxvm/board-base`,
 `test/x86-nxvm/board-at` and `test/x86-nxvm/board-xt`, with their actual source owners.
@@ -150,7 +152,7 @@ firmware tests remain in `test/app-nxvm/unit/firmware/`. All other NXVM unit tes
 live under their owners: peripheral chip tests in `test/x86-nxvm/chips`, CPU/FPU
 and neutral execution tests in `test/x86-core-soft`, and remaining board tests in
 `test/x86-nxvm`, preserving all CPU models. `test/x86-debug` covers
-portable Debug/Xasm32; `test/x86-ibmpc` owns PC interaction tests and
+portable Debug/Xasm32; `test/ibmpc-product` owns PC interaction tests and
 `test/x86-nxvm` owns peripheral, board, Machine adapter and family Product
 contracts, including information/speed. Neutral X86 Core tests build independently of
 NXVM board composition.

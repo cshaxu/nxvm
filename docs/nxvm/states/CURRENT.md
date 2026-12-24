@@ -102,7 +102,7 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 | Admission And Approval | Owner requests another exact ten-tree import under the latest T and allows only required references, types, extension fields and build names in x86-nxvm. |
 | Objective | Correct stale shared input, frame, product and shutdown bindings by synchronizing the same ten trees and their consumers. |
 | Non-goals | No CPU implementation changes, architecture split, guest behavior changes, Linux builds or RunOS task resumption. |
-| Reference Baseline | NXVM f6e3388b41 and pin 61d562fa. SoftPC main 2b1cf60856d138c3b554dcbcc808fd16bea9c6ee including ibmpc-product. |
+| Reference Baseline | NXVM f6e3388b41 and pin 61d562fa. SoftPC main 2b1cf60856d138c3b554dcbcc808fd16bea9c6ee including ibmpc-product. P9 refreshes six files at T106 closure d96806f9c9401532a3c2e7972c98cc10c657981e under the same approval and repeats Large. |
 | Candidate Proposal | [S1 scope](../history/M5-T612-frames.md) and [name alignment only](../proposals/m5-public-component-boundaries.md). |
 | Files And ABI Surface | P1 admission, Shared P2 exact import, NXVM P3 pin, Shared and NXVM build and receiver updates, MyNES, MyRaidenII and runos receiver and Windows asset commits by owner. NXVM evidence last. |
 | Applicable Rules | All product guides, Current, source policies, architecture, coding, UI, contributing, NXVM queue and roadmap, shared [execution](../../rules/EXECUTION.md), architecture, coding and documentation rules. |
