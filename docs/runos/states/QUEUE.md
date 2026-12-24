@@ -146,7 +146,7 @@ continues with optical correction before Vista installation.
 
 ## M2 active task
 
-T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened at S5. S6 loader, S7 native WinPE attribution, S8 measured I/O changes and S9 joint acceptance. Keep Vista Setup visible. Target under one second for Vista boot.wim reads.
+T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened at S5. S6 loader, S7 native WinPE attribution, S8 measured I/O changes and S9 joint acceptance. S10 investigates loader execution after S9. S11 applies measured WHP RAM population. Keep Vista Setup visible. Vista boot.wim read target met in S11. 500 MiB/s remains open.
 
 ## Later work
 

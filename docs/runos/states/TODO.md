@@ -2,6 +2,10 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **Shared CTest slots.** T35 S11 exposed stale x86-core-soft inventory
+  pointers when selecting only the board contract. Distinguish valid
+  generated targets from unknown files before switching graph selection
+  in qualification.js privateRoot. Retain lease and ownership checks.
 - **Window transition.** [T11](../history/M1-T11-display.md) exploratory
   S4 baseline a1 frame 42 had black x720..799 y0..114 at 800x600 login.
   Repeat and release pairs passed. On recurrence compare guest pixels,

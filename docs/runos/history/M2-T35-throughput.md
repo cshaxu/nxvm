@@ -382,3 +382,114 @@ all measured device reads and verification alone would still leave
 S9 hardware change delivered. T35 remains open for the one-second
 firmware read goal and 500 MiB/s challenge. Profile VP execution and
 host scheduling on the loader path before changing execution policy.
+
+### M2 T35 S9 Guest throughput qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S8. |
+| Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
+| Objective | Verify the expanded LSI frame and separate firmware WIM loading from WinPE throughput. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS Storage, Board and tests, shared x86-nxvm optical transports and tests only as needed. No frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Host device timing, real NT5 and NT6 media, one Windows Large by impact with only RunOS integrations. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Require correct DMA and takeover. Report the one-second loader target separately from native guest reads. |
+| Original Owner Request | Deliver guest throughput with the Windows optical device only. |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+### M2 T35 S10 Loader execution attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S9. |
+| Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
+| Objective | Attribute the remaining inter-request time to guest, hypervisor and host service. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS Storage, Board and tests, shared optical and transient WHP counter diagnostics only. No frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Host device timing, real NT5 and NT6 media, one Windows Large by impact with only RunOS integrations. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | Record measured boundaries and retain only verified improvements. |
+| Original Owner Request | Deliver guest throughput with the Windows optical device only. |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+## S10 and S11 Vista loader result
+
+Shared P1 05434d7de2, NXVM P2 d55a1e0ae2, runos P3 664ed30e32.
+S10 consumed the S9 firmware gap. S11 used the same read-only media,
+guest and SCSI path. Windows-mounted optical volume only, unknown
+host cache state, visible desktop and XP disk in Overlay. No timing
+of an old executable. No guest, ROM, controller or disk change.
+
+| Diagnostic | WIM ms | VP calls ms | Nested faults sampled | Launch to last reply ms |
+| --- | ---: | ---: | ---: | ---: |
+| S10 attribution | 1537.04 | 959.14 | 35056 | 3900.58 |
+| S10 broad prototype | 946.97 | 360.15 | 0 | 3240.71 |
+| S11 ordinary RAM | 881.88 | 358.00 | 380 | 3228.64 |
+
+Sampled WHP counters every 64 VP returns. S10 interior 4736 returns
+covered 952.81 ms of host call intervals, 492.89 ms reported VP total
+and 235.41 ms hypervisor runtime. S11 interior 4672 returns covered
+353.28, 324.94 and 116.14 ms respectively. These are overlapping
+observations, not additive CPU times. First touch dominated the gap.
+S10 broad populate cost 149.37 ms for the large RAM span, plus two
+unnecessary framebuffer calls removed in S11. Do not extrapolate to
+unmeasured hosts. S11 process working set 1048 MiB at 2.234 s and
+1069 MiB at 3.188 s for 1 GiB guest RAM. Earlier residency is a cost.
+
+### Eight review gates
+
+1. Exact trace spans all 2350 READ commands, LBA 4964, 70728 sectors,
+   first submission through final reply. 156.64 MiB/s, 45.1% less
+   wall than S9, 4750 VP returns, 2349 intervening yields, zero MPT
+   IRQ. Host read 127.92 ms for 147 MiB, verification 124.90 ms,
+   DMA 9.90 ms within 354.76 ms controller work. The one-second
+   target was met for reads only. This is not a 500 MiB/s result.
+2. Changed production lexical decisions 32 to 38. whp_update 30 to
+   30, whp_map 4 to 4, new whp_populate 7. Mapping test main 13 to 13.
+3. WHP owns the optional hint after successful mapping. No pin,
+   lifetime extension or changed permissions. Older hosts without
+   [the export](https://learn.microsoft.com/en-us/virtualization/api/hypervisor-platform/funcs/whvadvisegparange)
+   retain demand paging, as does a declined hint.
+4. Shared C +28/-4, test +6/-2, App source unchanged. No per-I/O work.
+   No second map or CPU. One test extended in place.
+5. Existing Base storage query checks address and backing. Excludes
+   ROM, framebuffer, parity, remapped aliases and small regions. No
+   new public API, device policy, product branch or Soft dependency.
+6. Moving provider, map/unmap fault recovery and untouched last byte
+   checked with 4 MiB. Ten frozen trees, 404 files and 394 entries
+   verified. Reuse S4 and S9 transport coverage. No new physical USB
+   or NT5 speed measurement.
+7. Windows run-b5f0507e-6da9-470d-86a1-348674d43967 took 34.640 s
+   including 20.611 build and 0.096 publication. Failed at stale Soft
+   inventory in a private CTest root. Verified inactive slots, removed
+   eight exact generated pointers only. Publication
+   run-b946e188-6443-443c-8c31-633a5e0bbdd4 unchanged. Resume
+   run-36e9d5b0-47c2-4991-9e3b-9bded7bb1746 passed in 32.266 s,
+   tests 24.423 s. Three retained batches, 13 executed, 35 selected
+   including 21 RunOS integrations. No rebuild or republication.
+   Refreshed three WHP PCs and RunOS 828050 bytes (+1226), SHA256
+   31822175238f38070dd18d87678437b034f21667310873e2e4ebd6133b3d9a9d.
+8. Release external process I/O samples show a 161.4 MiB burst from
+   +2.240 to +3.169 s. Includes other reads and sampling uncertainty.
+   Only diagnostics attribute exact WIM commands. Vista Setup detected
+   at 19.734 s, binary COPY of boot.wim plus bootmgr to NUL through
+   conditional green success took 703 ms. S9 native 594 ms remains
+   faster. Single command bounds include screen update, not evidence
+   of native acceleration. Removed 32 scratch files, 6734636 bytes.
+   Empty verified slot. O above 276 GiB at checks. Retain receipts,
+   selected screenshot and persistent build caches.
+
+S11 delivered. Keep the separate SSD throughput challenge open.

@@ -104,29 +104,29 @@ M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) clo
 [T34 optical boot](../history/M2-T34-boot.md) closed after d5da57c696.
 
 [T35 optical throughput](../history/M2-T35-throughput.md) first closed after 59310d1e73.
-Reopened at 65fa79ff7a. S9 delivered through 2423e1d836. Native WinPE
-read passed under one second. Loader still 1.606 s. T35 remains open.
+Reopened at 65fa79ff7a. S11 delivered through 664ed30e32. Vista loader reads 0.882 s in diagnostics,
+WinPE command 0.703 s on release. T35 remains open for SSD throughput.
 
 ## Active packet
 
-### M2 T35 S9 Guest throughput qualification
+### M2 T35 S11 WHP ordinary RAM population
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S8. |
+| Identifier Mode | Continuation after S10. |
 | Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
-| Objective | Verify the expanded LSI frame and separate firmware WIM loading from WinPE throughput. |
+| Objective | Reduce nested faults on large optical loads without changing guest or device semantics. |
 | Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
 | Reference Baseline | T33 and T34 optical traces and published T34 preview. |
 | Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
-| Files And ABI Surface | RunOS Storage, Board and tests, shared x86-nxvm optical transports and tests only as needed. No frozen changes. |
+| Files And ABI Surface | Shared P1 x86-core-whp mapping and regression, NXVM P2 NXVM/MyPC110/MyOB300 WHP releases, runos P3 preview and P4 record. No ABI, Soft or frozen changes. |
 | Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
-| Verification | Host device timing, real NT5 and NT6 media, one Windows Large by impact with only RunOS integrations. |
+| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
 | Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
 | Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
 | Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
 | Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
-| Exit Criteria | Require correct DMA and takeover. Report the one-second loader target separately from native guest reads. |
+| Exit Criteria | Check real loader counters, mapping rollback and release coverage. Report resource costs and remaining throughput gap. |
 | Original Owner Request | Deliver guest throughput with the Windows optical device only. |
 | Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
 
