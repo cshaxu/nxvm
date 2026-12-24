@@ -1,11 +1,11 @@
 # Explicit benchmark only: timing variance is not an ordinary CTest assertion.
 add_executable(mynes-performance-probe performance_probe.c)
-target_link_libraries(mynes-performance-probe PRIVATE mynes-rom-fixture base storage)
+target_link_libraries(mynes-performance-probe PRIVATE mynes-rom-fixture lib-base lib-storage)
 mynes_enable_strict_warnings(mynes-performance-probe)
 
 if(WIN32)
     add_executable(mynes-performance-process EXCLUDE_FROM_ALL performance_process.c)
-    target_link_libraries(mynes-performance-process PRIVATE types)
+    target_link_libraries(mynes-performance-process PRIVATE lib-types)
     mynes_enable_strict_warnings(mynes-performance-process)
     if(MINGW)
         target_link_options(mynes-performance-process PRIVATE -municode)

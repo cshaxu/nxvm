@@ -1,6 +1,6 @@
 add_library(app-mynes-core-protocol STATIC opcode.c)
 target_include_directories(app-mynes-core-protocol PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
-target_link_libraries(app-mynes-core-protocol PUBLIC types)
+target_link_libraries(app-mynes-core-protocol PUBLIC lib-types)
 mynes_enable_strict_warnings(app-mynes-core-protocol)
 
 add_library(app-mynes-core-hardware STATIC

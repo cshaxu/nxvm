@@ -7,7 +7,7 @@
 #include "core/opcode_interface.h"
 #include "emulator/product/monitor_interface.h"
 #include "lib/types/file_interface.h"
-#include "app-utils/snapshot_interface.h"
+#include "emulator/snapshot/snapshot_interface.h"
 
 #define APP_COMMAND_PATH_CAPACITY 1024u
 
@@ -263,7 +263,7 @@ static void app_command_save_snapshot(app_command_context *context, const char *
 {
     lib_bool was_paused = emulator_machine_state_get(context->machine) ==
                           EMULATOR_MACHINE_PAUSED;
-    lib_status status = app_utils_snapshot_save(context->machine, path);
+    lib_status status = emulator_snapshot_save(context->machine, path);
     app_command_complete_snapshot(context, APP_COMMAND_SNAPSHOT_SAVED, status,
                                   was_paused, out_result);
 }
@@ -271,7 +271,7 @@ static void app_command_save_snapshot(app_command_context *context, const char *
 static void app_command_load_snapshot(app_command_context *context, const char *path,
                                       emulator_session_command_result *out_result)
 {
-    lib_status status = app_utils_snapshot_load(context->machine, path);
+    lib_status status = emulator_snapshot_load(context->machine, path);
     app_command_complete_snapshot(context, APP_COMMAND_SNAPSHOT_LOADED, status,
                                   LIB_FALSE, out_result);
 }
