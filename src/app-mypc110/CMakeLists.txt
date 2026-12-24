@@ -63,11 +63,11 @@ if(COMMAND nxvm_require_manifest)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(app-mypc110-entry PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
-    ibmpc_add_product(app-mypc110 "$<TARGET_OBJECTS:app-mypc110-entry>"
+    nxvm_product_add_product(app-mypc110 "$<TARGET_OBJECTS:app-mypc110-entry>"
         "${PROJECT_ARTIFACT_ARCHITECTURE}" app-mypc110-product)
     set_target_properties(app-mypc110 PROPERTIES OUTPUT_NAME mypc110)
     if(REPOSITORY_BUILD_WHP)
-        ibmpc_add_product(app-mypc110-whp "$<TARGET_OBJECTS:app-mypc110-entry>"
+        nxvm_product_add_product(app-mypc110-whp "$<TARGET_OBJECTS:app-mypc110-entry>"
             x64 app-mypc110-product)
         set_target_properties(app-mypc110-whp PROPERTIES OUTPUT_NAME mypc110-whp)
         nxvm_select_service(app-mypc110-whp app-mypc110-product-service host_service.c)

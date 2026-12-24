@@ -40,7 +40,7 @@ function(pc_product_firmware)
     get_filename_component(nxvm_generated_product "${nxvm_app_directory}" NAME)
 
     # Only products and external integration link this target; unit fixtures do not.
-    ibmpc_embed_firmware(app-${NXVM_PRODUCT_ARTIFACT_NAME}-firmware
+    nxvm_product_embed_firmware(app-${NXVM_PRODUCT_ARTIFACT_NAME}-firmware
         "${CMAKE_BINARY_DIR}/generated/${nxvm_generated_product}/product/firmware.c"
         "${NXVM_PROFILE_BIOS_0}" "${NXVM_PROFILE_BIOS_1}" "${NXVM_PROFILE_VIDEO}"
         "${NXVM_PROFILE_CMOS}" "${NXVM_PROFILE_FONT}")
