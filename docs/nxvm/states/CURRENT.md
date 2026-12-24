@@ -96,7 +96,26 @@ Review scope includes documentation gates, RunOS governance, LF and remote.
 
 ## Active packet
 
-None.
+### M5 T613 S1 Public class B
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Numeric M5 T613 S1 following closed T612 S3. |
+| Admission And Approval | Owner request at 8842d231f3 approves isolated NXVM class B changes and INI migration without legacy dialects. Scope exception to SoftPC freeze for B only. |
+| Objective | Share linear debug operations, INI grammar and drive A help and messages. |
+| Non-goals | No class A edits, CPU changes, hardware split, sibling writes, RunOS changes or Linux products. |
+| Reference Baseline | origin/master 8842d231f3, SoftPC 2aba1cd4. |
+| Candidate Proposal | [Class B](../proposals/m5-class-b.md) and [record](../history/M5-T613-class-b.md). |
+| Files And ABI Surface | Shared x86-debug, ibmpc-product, app-utils src/test, pins and required x86-nxvm consumers. In-process C interfaces only. |
+| Applicable Rules | [Guide](../README.md), execution, architecture, coding, documentation and UI. Keep private headers private, manifests exact, targets optional and A unchanged. |
+| Verification | Windows component positives and negatives, consumer builds and tests, documentation, diff and remote tree checks. Large acceptance under active RunOS boundary before final integration. |
+| Expected Markers | No duplicate parser or linear algorithms. Exact fault prefix, section errors and drive A help. No frozen A drift. |
+| Asset Needs | Existing tracked configuration and isolated Windows outputs. No new media. |
+| Reporting Requirements | Record changed contracts, test results, omissions, drift from upstream and branch HEAD. |
+| Stop Conditions | Conflicting ownership, unsafe deployment or failed gate blocks integration. |
+| Exit Criteria | Reviewed implementation, required Windows receipts and clean verified delivery. Keep open pending acceptance. |
+| Original Owner Request | Implement public B first from latest commit in a new NXVM S worktree. Unify debugger and permit INI updates. |
+| Similar-Issue Sweep | Inspect five PC apps, NES, Raiden, RunOS and SoftPC consumers, fixtures, link isolation and error paths. |
 
 ## Status
 
