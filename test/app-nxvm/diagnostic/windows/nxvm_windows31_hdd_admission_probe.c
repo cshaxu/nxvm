@@ -148,11 +148,11 @@ lib_i32 main(lib_i32 argc, char **argv)
                 !advanced) goto done;
         }
         if (values[10] != 0u && first_command_count == 0u) {
-            first_sector_number = test_board_hdc_observe(view.board).sector_number;
-            first_cylinder_low = test_board_hdc_observe(view.board).cylinder_low;
-            first_cylinder_high = test_board_hdc_observe(view.board).cylinder_high;
-            first_drive_head = test_board_hdc_observe(view.board).drive_head;
-            first_command_count = test_board_hdc_observe(view.board).command_count;
+            first_sector_number = nxvm_hardware_test_board_base_support_hdc_observe(view.board).sector_number;
+            first_cylinder_low = nxvm_hardware_test_board_base_support_hdc_observe(view.board).cylinder_low;
+            first_cylinder_high = nxvm_hardware_test_board_base_support_hdc_observe(view.board).cylinder_high;
+            first_drive_head = nxvm_hardware_test_board_base_support_hdc_observe(view.board).drive_head;
+            first_command_count = nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count;
         }
         if (values[8] == 0xa55au) break;
     }
@@ -185,7 +185,7 @@ done:
     if (passed) {
         printf("NXVM:HDD-ADMISSION:OK lba=%u chs=%u/%u/%u spt=%u heads=%u "
             "ata_commands=%u\n", lba, cylinder, head, sector, sectors_per_track,
-            heads, test_board_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).command_count);
+            heads, nxvm_hardware_test_board_base_support_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).command_count);
     } else {
         fprintf(stderr,
             "NXVM:HDD-ADMISSION:FAIL done=%04X ah08=%04X/%04X/%04X/%04X "
@@ -200,10 +200,10 @@ done:
             guest_mbr[0], guest_mbr[1], guest_mbr[2], guest_mbr[3],
             host_mbr[0], host_mbr[1], host_mbr[2], host_mbr[3], guest_vbr[0], guest_vbr[1],
             guest_vbr[2], guest_vbr[3], cpu.cs, cpu.eip, cpu.halted, (lib_u32)result.reason,
-            (lib_u32)(session == LIB_NULL ? 0u : test_board_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).phase),
-            (lib_u32)(session == LIB_NULL ? 0u : test_board_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).data_index),
-            session == LIB_NULL ? 0u : test_board_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).status,
-            session == LIB_NULL ? 0u : test_board_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).command_count);
+            (lib_u32)(session == LIB_NULL ? 0u : nxvm_hardware_test_board_base_support_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).phase),
+            (lib_u32)(session == LIB_NULL ? 0u : nxvm_hardware_test_board_base_support_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).data_index),
+            session == LIB_NULL ? 0u : nxvm_hardware_test_board_base_support_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).status,
+            session == LIB_NULL ? 0u : nxvm_hardware_test_board_base_support_hdc_observe(nxvm_machine_test_runtime_support_session_observe(session).board).command_count);
     }
     lib_release(hdd_overlay);
     nxvm_product_test_setup_ini_session_close(&ini_session);

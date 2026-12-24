@@ -137,7 +137,7 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
     nxvm_hardware_board_base_dma_request_binding binding = {0};
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     x86_video_snapshot snapshot = {0};
-    test_board_composition_observation composition;
+    nxvm_hardware_test_board_base_support_composition_observation composition;
     const lib_u8 cells[] = { 'X', 0x1fu };
     lib_u8 open_bus_byte = 0u;
     lib_i32 failed = 1;
@@ -155,33 +155,33 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
         machine == LIB_NULL || board == LIB_NULL ||
         nxvm_hardware_board_base_get_fdc_dma_request_binding(board, &binding) != LIB_STATUS_OK ||
         binding.core_token == 0u || binding.channel != 2u) goto done;
-    composition = test_board_capture_composition(board);
+    composition = nxvm_hardware_test_board_base_support_capture_composition(board);
     if (composition.fdc.irq != 6u || composition.fdc.dma_channel != 2u ||
         composition.fdc.clock_ticks_per_second != 4772727u ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03f4u, LIB_FALSE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03f5u, LIB_FALSE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03f2u, LIB_TRUE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03f5u, LIB_TRUE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03f7u, LIB_FALSE, LIB_FALSE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03f7u, LIB_TRUE, LIB_FALSE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03d4u, LIB_TRUE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03d5u, LIB_FALSE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03d8u, LIB_TRUE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03d9u, LIB_TRUE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03dau, LIB_FALSE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x03c0u, LIB_FALSE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03f4u, LIB_FALSE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03f5u, LIB_FALSE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03f2u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03f5u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03f7u, LIB_FALSE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03f7u, LIB_TRUE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03d4u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03d5u, LIB_FALSE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03d8u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03d9u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03dau, LIB_FALSE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x03c0u, LIB_FALSE, LIB_FALSE) ||
         !composition.hdc_configured ||
         composition.hdc.protocol != NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_XEBEC_XT ||
         composition.hdc.bus.xebec.drive_type !=
             NXVM_HARDWARE_BOARD_BASE_XEBEC_DRIVE_TYPE_2 ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x0320u, LIB_FALSE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x0320u, LIB_TRUE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x0321u, LIB_FALSE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x0321u, LIB_TRUE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x0322u, LIB_FALSE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x0322u, LIB_TRUE, LIB_TRUE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x0323u, LIB_FALSE, LIB_FALSE) ||
-        test_nxvm_machine_fixture_expect_port(machine, 0x0323u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0320u, LIB_FALSE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0320u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0321u, LIB_FALSE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0321u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0322u, LIB_FALSE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0322u, LIB_TRUE, LIB_TRUE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0323u, LIB_FALSE, LIB_FALSE) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0323u, LIB_TRUE, LIB_TRUE) ||
         x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_machine_memory_read(machine, 0x000c8000u,

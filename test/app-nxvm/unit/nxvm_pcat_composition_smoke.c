@@ -55,7 +55,7 @@ static lib_i32 vm_pcat_composition_reset_rearms_selected_machine(
         return 1;
     }
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    test_nxvm_write_port_after_run(view.core, 0x0070u, 0x80u);
+    nxvm_hardware_test_board_base_composition_write_port_after_run(view.core, 0x0070u, 0x80u);
     if (x86_core_machine_get_nmi_mask(view.core, &nmi_masked) !=
             LIB_STATUS_OK || !nmi_masked) return 1;
     (void)nxvm_machine_test_runtime_support_session_reset(session);

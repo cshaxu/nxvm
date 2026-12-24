@@ -16,11 +16,11 @@ lib_i32 main(void)
 
     if (!failed) failed |= test_video_ega_ports(nxvm_machine_test_runtime_support_session_observe(session).core);
     if (!failed) failed |= !nxvm_machine_test_runtime_support_session_reset(session);
-    if (!failed) failed |= test_video_aperture_mismatch(nxvm_machine_test_runtime_support_session_observe(session).board, LIB_TRUE) << 5;
+    if (!failed) failed |= nxvm_hardware_test_board_base_support_video_aperture_mismatch(nxvm_machine_test_runtime_support_session_observe(session).board, LIB_TRUE) << 5;
     if (!failed) {
         lib_u32 value = 0xa5u;
 
-        test_nxvm_machine_fixture_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x3ceu, 6u);
+        nxvm_hardware_test_board_base_composition_machine_fixture_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x3ceu, 6u);
         failed |= (x86_core_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x3cfu, &value) !=
             LIB_STATUS_UNSUPPORTED || value != 0xa5u) << 6;
     }

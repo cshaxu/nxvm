@@ -142,11 +142,11 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     if(source IN_LIST project_cpu_fixture_lifecycle_public_board_sources)
         if(source IN_LIST project_cpu_fixture_lifecycle_public_limit_sources)
             if(NOT content MATCHES "cpu_board_limit_fixture[.]h" OR
-                NOT content MATCHES "test_cpu_board_limit_prepare[ \t\r\n]*\\(")
+                NOT content MATCHES "nxvm_hardware_test_board_base_cpu_board_limit_prepare[ \t\r\n]*\\(")
                 message(FATAL_ERROR "Public board fixture misses shared limit setup: ${source}")
             endif()
         else()
-            if(content MATCHES "test_board_instruction_prepare[ \t\r\n]*\\(")
+            if(content MATCHES "nxvm_hardware_test_board_base_support_instruction_prepare[ \t\r\n]*\\(")
                 if(NOT content MATCHES "support/instruction_fixture[.]h")
                     message(FATAL_ERROR "Board instruction fixture missing: ${source}")
                 endif()
@@ -233,7 +233,7 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     endif()
     if(NOT "${content}" MATCHES "(machine_cpu|core_machine_board)_fixture[.]h" OR
         NOT "${content}" MATCHES
-        "test_nxvm_machine_fixture_(create_bind_freeze_reset|bind_freeze_reset)")
+        "nxvm_hardware_test_board_base_machine_fixture_(create_bind_freeze_reset|bind_freeze_reset)")
         message(FATAL_ERROR "CPU fixture source omits shared setup: ${source}")
     endif()
     if("${content}" MATCHES "x86_core_machine_bind_execution_provider" OR
@@ -272,9 +272,9 @@ foreach(project_cpu_fixture_lifecycle_source IN LISTS project_cpu_fixture_lifecy
 endforeach()
 
 set(project_cpu_fixture_lifecycle_positive
-    "test_nxvm_machine_fixture_bind_freeze_reset(machine, provider, owner)")
+    "nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset(machine, provider, owner)")
 set(project_cpu_fixture_lifecycle_negative "x86_core_machine_freeze_execution_providers(machine)")
-if(NOT project_cpu_fixture_lifecycle_positive MATCHES "test_nxvm_machine_fixture_(create_bind_freeze_reset|bind_freeze_reset)" OR
+if(NOT project_cpu_fixture_lifecycle_positive MATCHES "nxvm_hardware_test_board_base_machine_fixture_(create_bind_freeze_reset|bind_freeze_reset)" OR
     NOT project_cpu_fixture_lifecycle_negative MATCHES "x86_core_machine_freeze_execution_providers")
     message(FATAL_ERROR "CPU fixture lifecycle verifier self-check failed.")
 endif()

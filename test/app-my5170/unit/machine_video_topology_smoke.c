@@ -22,7 +22,7 @@ lib_i32 main(void)
     if (!failed) {
         const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
 
-        failed = test_video_aperture_mismatch(view.board, LIB_FALSE) ||
+        failed = nxvm_hardware_test_board_base_support_video_aperture_mismatch(view.board, LIB_FALSE) ||
             nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot) != LIB_STATUS_OK ||
             snapshot.kind != X86_VIDEO_KIND_TEXT ||
             x86_core_machine_memory_write(view.core, 0x000a0000u,

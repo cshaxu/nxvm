@@ -20,7 +20,7 @@ static lib_bool sessions_are_isolated(x86_core_machine *first, x86_core_machine 
     lib_u32 index;
 
     if (first == LIB_NULL || second == LIB_NULL || first == second ||
-        !test_board_instances_are_distinct(first_board, second_board)) return LIB_FALSE;
+        !nxvm_hardware_test_board_base_support_instances_are_distinct(first_board, second_board)) return LIB_FALSE;
     for (index = 0u; index < 2u; ++index) {
         if (x86_core_machine_debug_write_real(machines[index], 0u, 0u,
                 &values[index], 1u) != LIB_STATUS_OK ||

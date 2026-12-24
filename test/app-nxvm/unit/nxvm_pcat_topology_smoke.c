@@ -19,7 +19,7 @@ static lib_i32 pcat_topology_registry_matches_profile(
     const nxvm_hardware_board_at_route *aux_route;
     const nxvm_hardware_board_at_route *cmos_route;
     const nxvm_hardware_board_at_route *fdc_route;
-    test_board_composition_observation board;
+    nxvm_hardware_test_board_base_support_composition_observation board;
     lib_size index;
     lib_i32 failed = 0;
 
@@ -29,13 +29,13 @@ static lib_i32 pcat_topology_registry_matches_profile(
         return 1;
     }
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    board = test_board_capture_composition(view.board);
+    board = nxvm_hardware_test_board_base_support_capture_composition(view.board);
     for (index = 0u; index < profile->port_leaf_count; ++index) {
         const nxvm_hardware_board_at_port_leaf *leaf =
             &profile->port_leaves[index];
 
-        failed |= test_nxvm_port_accepts_read(view.core, leaf->port) != leaf->read ||
-            test_nxvm_port_accepts_write(view.core, leaf->port) != leaf->write;
+        failed |= nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, leaf->port) != leaf->read ||
+            nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, leaf->port) != leaf->write;
     }
     failed |= x86_core_machine_reset(view.core) != LIB_STATUS_OK;
     pit_route = nxvm_hardware_board_at_route_find(profile->routes, profile->route_count,
@@ -50,30 +50,30 @@ static lib_i32 pcat_topology_registry_matches_profile(
         NXVM_HARDWARE_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
     failed |= pit_route == LIB_NULL || keyboard_route == LIB_NULL || aux_route == LIB_NULL ||
         cmos_route == LIB_NULL || fdc_route == LIB_NULL ||
-        !test_board_pic_source_matches(view.board, TEST_BOARD_PIT_IRQ0, pit_route->irq) ||
-        !test_board_pic_source_matches(view.board, TEST_BOARD_KEYBOARD_IRQ1, keyboard_route->irq) ||
-        !test_board_kbc_aux_enabled(view.board) ||
-        !test_board_kbc_command_matches(view.board,
+        !nxvm_hardware_test_board_base_support_pic_source_matches(view.board, NXVM_HARDWARE_TEST_BOARD_BASE_SUPPORT_PIT_IRQ0, pit_route->irq) ||
+        !nxvm_hardware_test_board_base_support_pic_source_matches(view.board, NXVM_HARDWARE_TEST_BOARD_BASE_SUPPORT_KEYBOARD_IRQ1, keyboard_route->irq) ||
+        !nxvm_hardware_test_board_base_support_kbc_aux_enabled(view.board) ||
+        !nxvm_hardware_test_board_base_support_kbc_command_matches(view.board,
             view.core, 0x20u, 0x20u, 0u) ||
-        !test_board_pic_source_matches(view.board, TEST_BOARD_KEYBOARD_IRQ12, aux_route->irq) ||
+        !nxvm_hardware_test_board_base_support_pic_source_matches(view.board, NXVM_HARDWARE_TEST_BOARD_BASE_SUPPORT_KEYBOARD_IRQ12, aux_route->irq) ||
         board.rtc_irq != cmos_route->irq ||
         board.fdc.irq != fdc_route->irq ||
         board.fdc.dma_channel !=
             fdc_route->dma_channel ||
         board.hdc.irq !=
             profile->hdc.irq;
-    failed |= !test_nxvm_port_accepts_read(view.core, 0x0061u) ||
-        !test_nxvm_port_accepts_write(view.core, 0x0061u) ||
-        test_nxvm_port_accepts_read(view.core, 0x0062u) ||
-        test_nxvm_port_accepts_write(view.core, 0x0062u) ||
-        test_nxvm_port_accepts_read(view.core, 0x0063u) ||
-        test_nxvm_port_accepts_write(view.core, 0x0063u) ||
-        test_nxvm_port_accepts_read(view.core, 0x03d6u) ||
-        test_nxvm_port_accepts_write(view.core, 0x03d6u) ||
-        test_nxvm_port_accepts_read(view.core, 0x03d7u) ||
-        test_nxvm_port_accepts_write(view.core, 0x03d7u) ||
-        test_nxvm_port_accepts_read(view.core, 0x03f3u) ||
-        test_nxvm_port_accepts_write(view.core, 0x03f3u);
+    failed |= !nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, 0x0061u) ||
+        !nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x0061u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, 0x0062u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x0062u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, 0x0063u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x0063u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, 0x03d6u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x03d6u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, 0x03d7u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x03d7u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, 0x03f3u) ||
+        nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x03f3u);
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     return failed;
 }

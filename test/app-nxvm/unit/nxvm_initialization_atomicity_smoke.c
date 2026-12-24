@@ -95,7 +95,7 @@ static lib_i32 verify_create_materialization(
     };
     nxvm_machine_runtime_instance *default_session = LIB_NULL;
     nxvm_machine_runtime_instance *configured_session = LIB_NULL;
-    test_board_plan_observation observed;
+    nxvm_hardware_test_board_base_support_plan_observation observed;
     lib_i32 failed = 1;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &default_session) != LIB_STATUS_OK ||

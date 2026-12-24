@@ -179,8 +179,8 @@ static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session 
     printf("NXVM:WINDOWS31:SETUP:CHECKPOINT stage=%s running=%d "
         "ata_commands=%u last_command=%02X\n", stage,
         was_running,
-        test_board_hdc_observe(view.board).command_count,
-        test_board_hdc_observe(view.board).last_command);
+        nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count,
+        nxvm_hardware_test_board_base_support_hdc_observe(view.board).last_command);
     if (diagnostic.first_fault.valid) {
         const x86_core_cpu_fault_snapshot *fault = &diagnostic.first_fault;
 

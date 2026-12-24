@@ -16,8 +16,8 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
     const nxvm_machine_runtime_config config = {0};
     nxvm_machine_runtime_instance *session = LIB_NULL;
     x86_core_machine_time_observation time_observation;
-    test_board_plan_observation plan;
-    test_board_composition_observation board;
+    nxvm_hardware_test_board_base_support_plan_observation plan;
+    nxvm_hardware_test_board_base_support_composition_observation board;
     lib_i32 failed = 0;
 
     if (model_339 == LIB_NULL ||
@@ -29,7 +29,7 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
 
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     plan = nxvm_machine_test_runtime_support_session_capture_plan(session);
-    board = test_board_capture_composition(view.board);
+    board = nxvm_hardware_test_board_base_support_capture_composition(view.board);
     failed = model_339->clock_plan.dma.numerator != 1u ||
         model_339->clock_plan.dma.denominator != 2u ||
         model_339->transaction_contract.refresh_cycle_source_ticks != 8u ||
@@ -93,16 +93,16 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
     failed = failed || plan.kbc_typematic_initial_ticks != 4000000u ||
         plan.kbc_typematic_repeat_ticks != 800000u ||
         plan.kbc_command_response_ticks != 800u;
-    failed = failed || test_board_keyboard_repeat_cadence(view.board, 4000000u, 800000u);
+    failed = failed || nxvm_hardware_test_board_base_support_keyboard_repeat_cadence(view.board, 4000000u, 800000u);
     {
         lib_u64 ticks = 0u;
         lib_u32 value = 0u;
         /* Interrupt-driven identification must not require a status read. */
         failed = failed || x86_core_machine_bus_write(view.core,
             0x60u, 0xf2u) != LIB_STATUS_OK ||
-            test_board_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
+            nxvm_hardware_test_board_base_support_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
             ticks != 800u;
-        if (!failed) test_board_kbc_advance(view.board, ticks);
+        if (!failed) nxvm_hardware_test_board_base_support_kbc_advance(view.board, ticks);
         failed = failed || x86_core_machine_bus_read(view.core,
             0x60u, &value) != LIB_STATUS_OK || value != 0xfau ||
             x86_core_machine_bus_read(view.core,
@@ -111,23 +111,23 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
                 0x60u, &value) != LIB_STATUS_OK || value != 0x41u;
         /* Exercise the selected keyboard through its real serial/controller
          * path. Native set-2 A is translated to the guest set-1 byte 1Eh. */
-        failed = failed || test_board_kbc_submit_native_byte(view.board, 0x1cu) != LIB_STATUS_OK;
+        failed = failed || nxvm_hardware_test_board_base_support_kbc_submit_native_byte(view.board, 0x1cu) != LIB_STATUS_OK;
         failed = failed || x86_core_machine_bus_read(view.core, 0x60u, &value) !=
             LIB_STATUS_OK || value != 0x1eu;
-        failed = failed || test_board_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
+        failed = failed || nxvm_hardware_test_board_base_support_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
             ticks != 4000000u;
-        if (!failed) test_board_kbc_advance(view.board, 3999999u);
+        if (!failed) nxvm_hardware_test_board_base_support_kbc_advance(view.board, 3999999u);
         failed = failed || x86_core_machine_bus_read(view.core, 0x64u, &value) !=
             LIB_STATUS_OK || (value & 0x01u) != 0u;
-        failed = failed || test_board_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
+        failed = failed || nxvm_hardware_test_board_base_support_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
             ticks != 1u;
-        if (!failed) test_board_kbc_advance(view.board, 1u);
+        if (!failed) nxvm_hardware_test_board_base_support_kbc_advance(view.board, 1u);
         failed = failed || x86_core_machine_bus_read(view.core, 0x60u, &value) !=
             LIB_STATUS_OK || value != 0x1eu;
-        failed = failed || test_board_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
+        failed = failed || nxvm_hardware_test_board_base_support_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
             ticks != 800000u;
-        failed = failed || test_board_kbc_submit_native_byte(view.board, 0xf0u) != LIB_STATUS_OK;
-        failed = failed || test_board_kbc_submit_native_byte(view.board, 0x1cu) != LIB_STATUS_OK;
+        failed = failed || nxvm_hardware_test_board_base_support_kbc_submit_native_byte(view.board, 0xf0u) != LIB_STATUS_OK;
+        failed = failed || nxvm_hardware_test_board_base_support_kbc_submit_native_byte(view.board, 0x1cu) != LIB_STATUS_OK;
     }
     failed = failed || x86_core_machine_capture_time_observation(view.core,
         &time_observation) != LIB_STATUS_OK || !time_observation.pacing_time_available ||

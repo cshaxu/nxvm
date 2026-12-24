@@ -42,8 +42,8 @@ static lib_bool vm_fdc_read_track_command(nxvm_hardware_board_base_state *board,
     for (index = 0u; index < count; ++index)
         if (x86_core_machine_bus_write(machine, 0x03f5u, bytes[index]) != LIB_STATUS_OK)
             return LIB_FALSE;
-    return test_board_fdc_advance_ticks(board, 1u) &&
-        test_board_fdc_advance_ticks(board, 1u);
+    return nxvm_hardware_test_board_base_support_fdc_advance_ticks(board, 1u) &&
+        nxvm_hardware_test_board_base_support_fdc_advance_ticks(board, 1u);
 }
 
 static lib_bool vm_fdc_read_track_read(x86_core_machine *machine, lib_u8 *bytes, lib_size count)
@@ -107,23 +107,23 @@ lib_i32 main(void)
     if (!vm_fdc_read_track_write_dma2(machine) ||
         !vm_fdc_read_track_command(view.board, machine, specify_dma, sizeof(specify_dma)) ||
         !vm_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)) ||
-        !test_board_fdc_interrupt_matches(view.board, LIB_TRUE) ||
+        !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE) ||
         !vm_fdc_read_track_read(machine, result, sizeof(result)) ||
-        result[0] != TEST_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
+        result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
         x86_core_machine_memory_read(view.core, 0x0500u, actual,
         sizeof(actual)) != LIB_STATUS_OK || lib_memory_compare(actual, untouched,
         sizeof(actual)) != 0 ||
         !vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
         !vm_fdc_read_track_read(machine, result, 2u) ||
-        !test_board_fdc_interrupt_matches(view.board, LIB_FALSE) ||
+        !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE) ||
         x86_core_machine_bus_write(machine, 0x03f2u, 0x2cu) != LIB_STATUS_OK ||
         !vm_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)) ||
-        !test_board_fdc_interrupt_matches(view.board, LIB_TRUE) ||
+        !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE) ||
         !vm_fdc_read_track_read(machine, result, sizeof(result)) ||
-        result[0] != TEST_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
+        result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
         !vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
         !vm_fdc_read_track_read(machine, result, 2u) ||
-        !test_board_fdc_interrupt_matches(view.board, LIB_FALSE) ||
+        !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE) ||
         x86_core_machine_bus_write(machine, 0x03f2u, 0x1cu) != LIB_STATUS_OK ||
         !vm_fdc_read_track_write_dma2(machine) ||
         !vm_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)))
@@ -132,30 +132,30 @@ lib_i32 main(void)
     /* Bound phase-level progression for the entire 18-sector transfer,
      * not merely 1024 events. Reaching this bound is never success. */
     for (index = 0u; index < sizeof(expected) * 16u + 1024u &&
-            !test_board_fdc_interrupt_matches(view.board, LIB_TRUE);
+            !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE);
             ++index) {
         if (x86_core_machine_advance_to_next_deadline(view.core,
                 &advanced) != LIB_STATUS_OK || !advanced) goto done;
     }
-    if (!test_board_fdc_interrupt_matches(view.board, LIB_TRUE) ||
+    if (!nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE) ||
         x86_core_machine_memory_read(view.core, 0x0500u, actual,
             sizeof(actual)) != LIB_STATUS_OK) {
         goto done;
     }
     if (lib_memory_compare(expected, actual, sizeof(expected)) != 0) goto done;
     stage = '6';
-    if (test_board_fdc_interrupt_matches(view.board, LIB_TRUE)) {
+    if (nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE)) {
         if (!vm_fdc_read_track_read(machine, result, sizeof(result)) ||
-            result[0] != TEST_FDC_ST0_NORMAL || result[1] != 0u ||
+            result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_NORMAL || result[1] != 0u ||
             result[2] != 0u || result[3] != 0u || result[4] != 0u ||
             result[5] != 0x13u || result[6] != 0x02u ||
             !vm_fdc_read_track_command(view.board, machine,
                 (const lib_u8[]){0x08u}, 1u) ||
             !vm_fdc_read_track_read(machine, result, 2u) ||
-            !test_board_fdc_interrupt_matches(view.board, LIB_FALSE)) goto done;
+            !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE)) goto done;
     } else {
         if (x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
-            value != TEST_FDC_MSR_RQM) goto done;
+            value != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM) goto done;
     }
     stage = '7';
 
@@ -163,10 +163,10 @@ lib_i32 main(void)
     if (!vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){
         0x02u, 0x00u, 0x00u, 0x00u, 0x01u, 0x02u, 0x12u, 0x1bu, 0xffu
     }, 9u) || !vm_fdc_read_track_read(machine, result, sizeof(result)) ||
-        result[0] != TEST_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
+        result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
         !vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
         !vm_fdc_read_track_read(machine, result, 2u) ||
-        !test_board_fdc_interrupt_matches(view.board, LIB_FALSE)) goto done;
+        !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE)) goto done;
 
     stage = '8';
     failed = 0;

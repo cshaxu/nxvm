@@ -28,11 +28,11 @@ lib_i32 main(void)
         NXVM_HARDWARE_BOARD_AT_ROUTE_FDC_IRQ6_DMA2);
     if (route == LIB_NULL || route->irq != 6u ||
         route->dma_channel != 2u ||
-        !test_nxvm_port_accepts_write(view.core, 0x03f2u) ||
-        !test_nxvm_port_accepts_read(view.core, 0x03f4u) ||
-        !test_nxvm_port_accepts_write(view.core, 0x03f5u)) goto done;
-    const test_board_composition_observation composition =
-        test_board_capture_composition(view.board);
+        !nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x03f2u) ||
+        !nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, 0x03f4u) ||
+        !nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x03f5u)) goto done;
+    const nxvm_hardware_test_board_base_support_composition_observation composition =
+        nxvm_hardware_test_board_base_support_capture_composition(view.board);
     failed = composition.fdc.irq != route->irq ||
         composition.fdc.dma_channel != route->dma_channel;
 done:

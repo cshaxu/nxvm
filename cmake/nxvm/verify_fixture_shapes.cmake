@@ -193,7 +193,7 @@ foreach(instruction IN ITEMS enter_leave gpr_mov gpr_push_pop legacy_sreg_stack
     set(receiver "test/nxvm-hardware/board-base/board_${instruction}_smoke.c")
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${receiver}" content)
     if(NOT content MATCHES "support/instruction_fixture[.]h" OR
-       NOT content MATCHES "test_board_instruction_prepare[ \t\r\n]*\\(" OR
+       NOT content MATCHES "nxvm_hardware_test_board_base_support_instruction_prepare[ \t\r\n]*\\(" OR
        content MATCHES "nxvm_hardware_board_base_create[ \t\r\n]*\\(")
         message(FATAL_ERROR "Board instruction fixture no longer shared: ${receiver}")
     endif()
@@ -410,7 +410,7 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_public_lim
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
         project_fixture_shapes_content)
     if(NOT project_fixture_shapes_content MATCHES "cpu_board_limit_fixture[.]h" OR
-        NOT project_fixture_shapes_content MATCHES "test_cpu_board_limit_prepare[ \t\r\n]*\\(" OR
+        NOT project_fixture_shapes_content MATCHES "nxvm_hardware_test_board_base_cpu_board_limit_prepare[ \t\r\n]*\\(" OR
         project_fixture_shapes_content MATCHES "nxvm_hardware_board_base_create[ \t\r\n]*\\(")
         message(FATAL_ERROR "Fixture-shape public limit fixture is not uniquely shared: ${project_fixture_shapes_source}")
     endif()
@@ -437,7 +437,7 @@ endforeach()
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_migrated_sources)
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
         project_fixture_shapes_content)
-    if(NOT project_fixture_shapes_content MATCHES "test_nxvm_machine_fixture_bind_freeze_reset" OR
+    if(NOT project_fixture_shapes_content MATCHES "nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset" OR
         project_fixture_shapes_content MATCHES "x86_core_machine_bind_execution_provider" OR
         project_fixture_shapes_content MATCHES "x86_core_machine_freeze_execution_providers")
         message(FATAL_ERROR "Fixture-shape migrated fixture restores a direct lifecycle tail: ${project_fixture_shapes_source}")

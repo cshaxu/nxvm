@@ -16,8 +16,8 @@ static lib_bool fdc_command(nxvm_hardware_board_base_state *board, x86_core_mach
     for (index = 0u; index < count; ++index)
         if (x86_core_machine_bus_write(machine, 0x03f5u, bytes[index]) != LIB_STATUS_OK)
             return LIB_FALSE;
-    return test_board_fdc_advance_ticks(board, 1u) &&
-        test_board_fdc_advance_ticks(board, 1u);
+    return nxvm_hardware_test_board_base_support_fdc_advance_ticks(board, 1u) &&
+        nxvm_hardware_test_board_base_support_fdc_advance_ticks(board, 1u);
 }
 
 static lib_bool fdc_read_result(nxvm_hardware_board_base_state *board, x86_core_machine *machine, lib_u8 *result,
@@ -25,16 +25,16 @@ static lib_bool fdc_read_result(nxvm_hardware_board_base_state *board, x86_core_
 {
     lib_size index;
     lib_u32 value;
-    if (!test_board_fdc_advance_ticks(board, 1u)) return LIB_FALSE;
+    if (!nxvm_hardware_test_board_base_support_fdc_advance_ticks(board, 1u)) return LIB_FALSE;
     for (index = 0u; index < count; ++index) {
         if (x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
-            (value & TEST_FDC_MSR_READY_READ) !=
-            TEST_FDC_MSR_READY_READ) return LIB_FALSE;
+            (value & NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_READY_READ) !=
+            NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_READY_READ) return LIB_FALSE;
         if (x86_core_machine_bus_read(machine, 0x03f5u, &value) != LIB_STATUS_OK) return LIB_FALSE;
         result[index] = (lib_u8)value;
     }
     return x86_core_machine_bus_read(machine, 0x03f4u, &value) == LIB_STATUS_OK &&
-        (value & (TEST_FDC_MSR_CB | TEST_FDC_MSR_DIO)) == 0u;
+        (value & (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_CB | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_DIO)) == 0u;
 }
 
 lib_i32 main(void)
@@ -78,13 +78,13 @@ lib_i32 main(void)
     stage = 2u;
     if (!fdc_command(view.board, machine, read_sector, sizeof(read_sector)) ||
         x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
-        (value & TEST_FDC_MSR_DIO) == 0u ||
+        (value & NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_DIO) == 0u ||
         !fdc_read_result(view.board, machine, result, sizeof(result)) ||
-        (result[0] & TEST_FDC_ST0_ABNORMAL) == 0u) goto done;
+        (result[0] & NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL) == 0u) goto done;
 
     nxvm_machine_test_runtime_support_session_create_floppy(session);
     stage = 3u;
-    test_board_fdc_refresh(view.board);
+    nxvm_hardware_test_board_base_support_fdc_refresh(view.board);
     if (x86_core_machine_bus_read(machine, 0x03f7u, &value) != LIB_STATUS_OK ||
         (value & 0x80u) == 0u) goto done;
     /* A real STEP clears disk-change; SEEK to the current PCN does not. */
@@ -94,7 +94,7 @@ lib_i32 main(void)
         !fdc_command(view.board, machine, (const lib_u8[]){ 0x0fu, 0x00u, 0x00u }, 3u) ||
         !fdc_command(view.board, machine, (const lib_u8[]){ 0x08u }, 1u) ||
         !fdc_read_result(view.board, machine, result, 2u)) goto done;
-    test_board_fdc_refresh(view.board);
+    nxvm_hardware_test_board_base_support_fdc_refresh(view.board);
     if (x86_core_machine_bus_read(machine, 0x03f7u, &value) != LIB_STATUS_OK ||
         (value & 0x80u) != 0u) goto done;
 
@@ -102,10 +102,10 @@ lib_i32 main(void)
     if (!fdc_command(view.board, machine, specify_non_dma, sizeof(specify_non_dma)) ||
         !fdc_command(view.board, machine, format_track, sizeof(format_track)) ||
         !fdc_command(view.board, machine, format_id, sizeof(format_id)) ||
-        !test_board_fdc_advance_ticks(view.board, 1u) ||
-        !test_board_controller_scan_interrupt(view.board) ||
+        !nxvm_hardware_test_board_base_support_fdc_advance_ticks(view.board, 1u) ||
+        !nxvm_hardware_test_board_base_support_controller_scan_interrupt(view.board) ||
         !fdc_read_result(view.board, machine, result, sizeof(result)) ||
-        result[0] != TEST_FDC_ST0_NORMAL ||
+        result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_NORMAL ||
         !fdc_command(view.board, machine, (const lib_u8[]){ 0x08u }, 1u) ||
         !fdc_read_result(view.board, machine, result, 1u) ||
         result[0] != 0x80u) goto done;
@@ -142,14 +142,14 @@ lib_i32 main(void)
 
     if (!fdc_command(view.board, machine, read_sector, sizeof(read_sector)) ||
         x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK || (value &
-        (TEST_FDC_MSR_RQM | TEST_FDC_MSR_DIO | TEST_FDC_MSR_NDM)) !=
-        (TEST_FDC_MSR_RQM | TEST_FDC_MSR_DIO | TEST_FDC_MSR_NDM) ||
+        (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_DIO | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_NDM)) !=
+        (NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_DIO | NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_NDM) ||
         x86_core_machine_bus_read(machine, 0x03f5u, &value) != LIB_STATUS_OK || value != 0xa5u)
         goto done;
     for (lib_u16 index = 1u; index < 512u; ++index)
         if (x86_core_machine_bus_read(machine, 0x03f5u, &value) != LIB_STATUS_OK) goto done;
     if (!fdc_read_result(view.board, machine, result, sizeof(result)) ||
-        result[0] != TEST_FDC_ST0_NORMAL) goto done;
+        result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_NORMAL) goto done;
     failed = 0;
 done:
     if (writer != LIB_NULL) (void)lib_storage_file_writer_close(&writer);

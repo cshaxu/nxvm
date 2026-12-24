@@ -42,11 +42,11 @@ add_executable(machine-8088-timing-manifest-runner
     ${NXVM_TEST_ROOT}/board-base/qualification/machine_8086_timing_manifest_runner.c)
 target_link_libraries(machine-8088-timing-manifest-runner PRIVATE x86-core-machine)
 target_compile_definitions(machine-8088-timing-manifest-runner PRIVATE
-    PROJECT_TEST_TIMING_MANIFEST_CPU_PROFILE=X86_CORE_CPU_PROFILE_8088
-    PROJECT_TEST_TIMING_MANIFEST_PROFILE_NAME="8088"
-    PROJECT_TEST_TIMING_MANIFEST_KEY_PREFIX="I88-"
-    PROJECT_TEST_TIMING_MANIFEST_RESULTS_PATH="${CMAKE_BINARY_DIR}/generated/test-results/8088-timing-results.json"
-    PROJECT_TEST_TIMING_MANIFEST_DECODER_INVENTORY_PATH="${CMAKE_BINARY_DIR}/generated/test-results/8088-decoder-inventory.json")
+    NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE=X86_CORE_CPU_PROFILE_8088
+    NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME="8088"
+    NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_KEY_PREFIX="I88-"
+    NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_RESULTS_PATH="${CMAKE_BINARY_DIR}/generated/test-results/8088-timing-results.json"
+    NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_DECODER_INVENTORY_PATH="${CMAKE_BINARY_DIR}/generated/test-results/8088-decoder-inventory.json")
 add_dependencies(machine-8088-timing-manifest-runner cpu-timing-manifest-catalog)
 target_include_directories(machine-8088-timing-manifest-runner PRIVATE "${CMAKE_BINARY_DIR}/generated")
 

@@ -38,7 +38,7 @@ static lib_i32 vm_model_339_selected_contract(void)
     const nxvm_machine_runtime_config config = {
         .bios_count = 2u
     };
-    test_board_composition_observation board;
+    nxvm_hardware_test_board_base_support_composition_observation board;
     x86_core_cpu_profile cpu_profile;
     nxvm_hardware_board_at_planar_parity_observation parity;
     nxvm_hardware_board_base_speaker_observation speaker;
@@ -53,7 +53,7 @@ static lib_i32 vm_model_339_selected_contract(void)
     x86_core_machine_executor_config executor = {0};
     lib_size constructor_count = 0u;
 
-    test_board_observe_constructor(&executor, &constructor_count);
+    nxvm_hardware_test_board_base_observe_constructor(&executor, &constructor_count);
     if (profile == LIB_NULL || !nxvm_hardware_board_base_pc_at_descriptor_is_valid(profile) ||
         !profile->hdc_present || !profile->planar_parity_present ||
         !profile->monochrome_aperture_absent || profile->diskette_drive_a_field_upgrade ||
@@ -65,14 +65,14 @@ static lib_i32 vm_model_339_selected_contract(void)
         nxvm_hardware_board_base_pc_at_enabled_devices(profile),
             NXVM_HARDWARE_BOARD_AT_DEVICE_HDC, 0x01f0u) == LIB_NULL ||
         vm_test_create_5170(&config, &session) != LIB_STATUS_OK || session == LIB_NULL) {
-        test_board_observe_constructor(LIB_NULL, LIB_NULL);
+        nxvm_hardware_test_board_base_observe_constructor(LIB_NULL, LIB_NULL);
         nxvm_machine_runtime_destroy(session);
         return 1;
     }
-    test_board_observe_constructor(LIB_NULL, LIB_NULL);
+    nxvm_hardware_test_board_base_observe_constructor(LIB_NULL, LIB_NULL);
     failed |= constructor_count != 1u;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    board = test_board_capture_composition(view.board);
+    board = nxvm_hardware_test_board_base_support_capture_composition(view.board);
     failed |= (nxvm_hardware_board_base_capture_display_snapshot(view.board,
         &snapshot) != LIB_STATUS_OK || !snapshot.text_glyphs_present ||
         snapshot.text_glyphs['A' *
@@ -94,13 +94,13 @@ static lib_i32 vm_model_339_selected_contract(void)
         speaker.timer_gate || !speaker.data_enabled || speaker.output != speaker.timer_output) ? 0x0004 : 0;
     failed |= (x86_core_machine_get_cpu_profile(view.core, &cpu_profile) !=
         LIB_STATUS_OK || cpu_profile != X86_CORE_CPU_PROFILE_80286) ? 0x0008 : 0;
-    failed |= (test_board_kbc_aux_enabled(view.board) ||
-        !test_board_kbc_command_matches(view.board,
+    failed |= (nxvm_hardware_test_board_base_support_kbc_aux_enabled(view.board) ||
+        !nxvm_hardware_test_board_base_support_kbc_command_matches(view.board,
             view.core, 0x20u,
             0x20u, 0u)) ? 0x0010 : 0;
-    failed |= (!test_board_kbc_command_matches(view.board,
+    failed |= (!nxvm_hardware_test_board_base_support_kbc_command_matches(view.board,
             view.core, 0xd0u, 0xffu, 0x03u) ||
-        !test_nxvm_a20_is_enabled(view.core)) ? 0x0011 : 0;
+        !nxvm_hardware_test_board_base_composition_a20_is_enabled(view.core)) ? 0x0011 : 0;
     failed |= (x86_core_machine_get_memory_bytes(view.core, &memory_bytes) !=
         LIB_STATUS_OK || memory_bytes != 512u * 1024u) ? 0x0020 : 0;
     failed |= (nxvm_hardware_board_base_get_planar_parity_observation(view.board,
@@ -118,12 +118,12 @@ static lib_i32 vm_model_339_selected_contract(void)
     failed |= (x86_core_machine_memory_read(view.core, 0x000c0000u,
         &option_rom_probe, sizeof(option_rom_probe)) != LIB_STATUS_OK ||
         option_rom_probe != 0xffu) ? 0x0900 : 0;
-    failed |= (!test_nxvm_port_accepts_read(view.core, 0x01f0u) ||
-        !test_nxvm_port_accepts_write(view.core, 0x01f0u) ||
-        test_nxvm_machine_fixture_read_bus(view.core, 0x03f1u) != 0x50u ||
+    failed |= (!nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, 0x01f0u) ||
+        !nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, 0x01f0u) ||
+        nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(view.core, 0x03f1u) != 0x50u ||
         board.hdc.service.command_ticks != 16000u ||
         board.hdc.service.next_sector_ticks != 7840u) ? 0x1000 : 0;
-    failed |= test_board_pic_unmask_delay_matches(view.board, 120u);
+    failed |= nxvm_hardware_test_board_base_support_pic_unmask_delay_matches(view.board, 120u);
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
@@ -158,7 +158,7 @@ static lib_i32 vm_model_339_floppy_contract(void)
         failed |= view.construction->floppy_kind != NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K ||
             view.construction->media_kind != NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K ||
             !nxvm_machine_test_runtime_support_session_fdd_matches(session, 40u, 2u, 9u) ||
-            test_board_capture_composition(view.board).drive_cylinders != 80u;
+            nxvm_hardware_test_board_base_support_capture_composition(view.board).drive_cylinders != 80u;
     }
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;

@@ -98,7 +98,7 @@ lib_i32 main(lib_i32 argc, char **argv)
                 fprintf(stderr,
                     "NXVM:HDC:SYSTEM-STOP reason=%u status=%u count=%u\n",
                     (lib_u32)result.reason, (lib_u32)run_status,
-                    test_board_hdc_observe(view.board).command_count);
+                    nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count);
             }
             goto fail;
         }
@@ -109,8 +109,8 @@ lib_i32 main(lib_i32 argc, char **argv)
                 !advanced) goto fail;
         }
         executed += result.executed;
-        if (test_board_hdc_observe(view.board).command_count >= 2u &&
-            test_board_hdc_observe(view.board).last_command == 0x20u &&
+        if (nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count >= 2u &&
+            nxvm_hardware_test_board_base_support_hdc_observe(view.board).last_command == 0x20u &&
             vm_hdc_hdd_boot_matches_partition_vbr(session)) {
             loaded = 1;
             break;
@@ -127,14 +127,14 @@ lib_i32 main(lib_i32 argc, char **argv)
             VM_HDC_HDD_BOOT_BYTES, image_bytes, sizeof(image_bytes), &image_result);
         fprintf(stderr,
             "NXVM:HDC:SYSTEM-NO-HANDOFF count=%u command=%02X memory=%02X%02X%02X%02X expected=%02X%02X%02X%02X\n",
-            test_board_hdc_observe(view.board).command_count,
-            test_board_hdc_observe(view.board).last_command,
+            nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count,
+            nxvm_hardware_test_board_base_support_hdc_observe(view.board).last_command,
             bytes[0], bytes[1], bytes[2], bytes[3],
             image_bytes[0], image_bytes[1], image_bytes[2], image_bytes[3]);
         goto fail;
     }
     printf("NXVM:HDD-ONLY-BOOT:OK command=20 reads=%u instructions=%u\n",
-        test_board_hdc_observe(view.board).command_count, executed);
+        nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count, executed);
     nxvm_product_test_setup_ini_session_close(&ini_session);
     return 0;
 

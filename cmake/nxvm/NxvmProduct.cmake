@@ -1010,7 +1010,7 @@ foreach(undefined_opcode_target IN LISTS PROJECT_UNDEFINED_OPCODE_UNIT_TEST_TARG
                 set(undefined_opcode_found TRUE)
             endif()
             if(undefined_opcode_source_text MATCHES
-                "test_nxvm_machine_fixture_preflight_real_ud_terminal|REAL_UD_TERMINAL_GUEST_LIDT|REAL_UD_TERMINAL_CPU_OWNER|REAL_UD_TERMINAL_IVT_REJECT")
+                "REAL_UD_TERMINAL_GUEST_LIDT|REAL_UD_TERMINAL_CPU_OWNER|REAL_UD_TERMINAL_IVT_REJECT")
                 set(undefined_opcode_terminal TRUE)
             endif()
             if(undefined_opcode_source_text MATCHES "REAL_UD_DELIVERY_CONTRACT")
@@ -1405,7 +1405,7 @@ get_directory_property(shared_cpu_test_targets
 set(shared_core_x86_test_targets ${NXVM_X86_TEST_TARGETS})
 get_directory_property(shared_core_board_test_targets
     DIRECTORY "${PROJECT_SOURCE_DIR}/test/nxvm-hardware"
-    DEFINITION NXVM_BOARD_TEST_TARGETS)
+    DEFINITION NXVM_HARDWARE_TEST_BOARD_TARGETS)
 list(APPEND shared_core_test_targets
     ${shared_core_x86_test_targets} ${shared_core_board_test_targets} ${shared_cpu_test_targets})
 foreach(app IN ITEMS nxvm my5160 my5170)

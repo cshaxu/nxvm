@@ -14,26 +14,26 @@
 
 static void cmos_write(x86_core_machine *core, lib_u8 reg, lib_u8 value)
 {
-    test_nxvm_machine_fixture_write_port(core, 0x0070u, reg);
-    test_nxvm_machine_fixture_write_port(core, 0x0071u, value);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0070u, reg);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0071u, value);
 }
 
 static lib_u8 cmos_read(x86_core_machine *core, lib_u8 reg)
 {
-    test_nxvm_machine_fixture_write_port(core, 0x0070u, reg);
-    return (lib_u8)test_nxvm_machine_fixture_read_bus(core, 0x0071u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0070u, reg);
+    return (lib_u8)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(core, 0x0071u);
 }
 
 static void initialize_pic(x86_core_machine *core)
 {
-    test_nxvm_machine_fixture_write_port(core, 0x0020u, 0x11u);
-    test_nxvm_machine_fixture_write_port(core, 0x0021u, 0x08u);
-    test_nxvm_machine_fixture_write_port(core, 0x0021u, 0x04u);
-    test_nxvm_machine_fixture_write_port(core, 0x0021u, 0x01u);
-    test_nxvm_machine_fixture_write_port(core, 0x00a0u, 0x11u);
-    test_nxvm_machine_fixture_write_port(core, 0x00a1u, 0x70u);
-    test_nxvm_machine_fixture_write_port(core, 0x00a1u, 0x02u);
-    test_nxvm_machine_fixture_write_port(core, 0x00a1u, 0x01u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0020u, 0x11u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0021u, 0x08u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0021u, 0x04u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0021u, 0x01u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x00a0u, 0x11u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x00a1u, 0x70u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x00a1u, 0x02u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x00a1u, 0x01u);
 }
 
 static lib_i32 default_at_cmos_seed_is_loaded(void)
@@ -89,33 +89,33 @@ lib_i32 main(void)
 
     if (cmos_read(core, X86_RTC_REG_D) != X86_RTC_REG_D_VRT) failed |= 0x0001;
     if (cmos_read(core, X86_RTC_SECOND) != 0x00u) failed |= 0x0002;
-    test_board_cmos_advance(view.board, 50000u);
+    nxvm_hardware_test_board_base_support_cmos_advance(view.board, 50000u);
     if (cmos_read(core, X86_RTC_SECOND) != 0x01u) failed |= 0x0004;
 
     cmos_write(core, X86_RTC_REG_B, X86_RTC_REG_B_24H | X86_RTC_REG_B_UIE);
-    test_board_cmos_advance(view.board, 50000u);
-    if (!test_board_cmos_scan_interrupt(view.board)) failed |= 0x0008;
-    if (test_board_cmos_get_interrupt(view.board) != 0x70u) failed |= 0x0010;
+    nxvm_hardware_test_board_base_support_cmos_advance(view.board, 50000u);
+    if (!nxvm_hardware_test_board_base_support_cmos_scan_interrupt(view.board)) failed |= 0x0008;
+    if (nxvm_hardware_test_board_base_support_cmos_get_interrupt(view.board) != 0x70u) failed |= 0x0010;
     if ((cmos_read(core, X86_RTC_REG_C) &
         (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_UF)) !=
         (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_UF)) failed |= 0x0020;
-    test_nxvm_machine_fixture_write_port(core, 0x00a0u, 0x20u);
-    test_nxvm_machine_fixture_write_port(core, 0x0020u, 0x20u);
-    if (test_board_cmos_scan_interrupt(view.board)) failed |= 0x0040;
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x00a0u, 0x20u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0020u, 0x20u);
+    if (nxvm_hardware_test_board_base_support_cmos_scan_interrupt(view.board)) failed |= 0x0040;
 
     cmos_write(core, X86_RTC_REG_B, X86_RTC_REG_B_24H | X86_RTC_REG_B_PIE);
-    test_board_cmos_advance(view.board, 50u);
-    if (!test_board_cmos_scan_interrupt(view.board) ||
-        test_board_cmos_get_interrupt(view.board) != 0x70u) failed |= 0x0080;
+    nxvm_hardware_test_board_base_support_cmos_advance(view.board, 50u);
+    if (!nxvm_hardware_test_board_base_support_cmos_scan_interrupt(view.board) ||
+        nxvm_hardware_test_board_base_support_cmos_get_interrupt(view.board) != 0x70u) failed |= 0x0080;
     if ((cmos_read(core, X86_RTC_REG_C) &
         (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_PF)) !=
         (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_PF)) failed |= 0x0100;
-    test_nxvm_machine_fixture_write_port(core, 0x00a0u, 0x20u);
-    test_nxvm_machine_fixture_write_port(core, 0x0020u, 0x20u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x00a0u, 0x20u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0020u, 0x20u);
 
     cmos_write(core, X86_RTC_REG_B, X86_RTC_REG_B_24H | X86_RTC_REG_B_SET);
     cmos_write(core, X86_RTC_SECOND, 0x11u);
-    test_board_cmos_advance(view.board, 100000u);
+    nxvm_hardware_test_board_base_support_cmos_advance(view.board, 100000u);
     if (cmos_read(core, X86_RTC_SECOND) != 0x11u) failed |= 0x0200;
     cmos_write(core, X86_RTC_REG_B, X86_RTC_REG_B_24H);
 
@@ -131,23 +131,23 @@ lib_i32 main(void)
     cmos_write(core, X86_RTC_MINUTE_ALARM, 0x00u);
     cmos_write(core, X86_RTC_HOUR_ALARM, 0x00u);
     cmos_write(core, X86_RTC_REG_B, X86_RTC_REG_B_24H | X86_RTC_REG_B_AIE);
-    test_board_cmos_advance(view.board, 50000u);
-    if (!test_board_cmos_scan_interrupt(view.board) ||
-        test_board_cmos_get_interrupt(view.board) != 0x70u) failed |= 0x0800;
+    nxvm_hardware_test_board_base_support_cmos_advance(view.board, 50000u);
+    if (!nxvm_hardware_test_board_base_support_cmos_scan_interrupt(view.board) ||
+        nxvm_hardware_test_board_base_support_cmos_get_interrupt(view.board) != 0x70u) failed |= 0x0800;
     if ((cmos_read(core, X86_RTC_REG_C) &
         (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_AF)) !=
         (X86_RTC_REG_C_IRQF | X86_RTC_REG_C_AF)) failed |= 0x1000;
-    test_nxvm_machine_fixture_write_port(core, 0x00a0u, 0x20u);
-    test_nxvm_machine_fixture_write_port(core, 0x0020u, 0x20u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x00a0u, 0x20u);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0020u, 0x20u);
 
     cmos_write(core, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT, 0x5au);
-    test_board_cmos_reset(view.board);
+    nxvm_hardware_test_board_base_support_cmos_reset(view.board);
     if (cmos_read(core, NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT) != 0x5au) failed |= 0x2000;
     if (cmos_read(core, X86_RTC_SECOND) != 0x59u) failed |= 0x4000;
 
     failed |= default_at_cmos_seed_is_loaded();
     if (failed) {
-        test_board_cmos_report_failure(view.board, failed);
+        nxvm_hardware_test_board_base_support_cmos_report_failure(view.board, failed);
     }
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;
