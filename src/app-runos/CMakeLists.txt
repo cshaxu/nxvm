@@ -1,6 +1,6 @@
 if(REPOSITORY_BUILD_WHP)
     # The product, backend link check and fixtures consume the same objects.
-    function(runos_objects group)
+    function(app_runos_objects group)
         set(target app-runos-${group}-objects)
         add_library(${target} OBJECT ${ARGN})
         target_link_libraries(${target} PRIVATE x86-core-base emulator-product
@@ -11,16 +11,16 @@ if(REPOSITORY_BUILD_WHP)
             target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
         endif()
     endfunction()
-    runos_objects(product product/main.c product/config.c product/controls.c
+    app_runos_objects(product product/main.c product/config.c product/controls.c
         board/media.c board/input.c machine/session.c machine/console.c)
-    runos_objects(vhd storage/vhd.c)
-    runos_objects(scanout machine/scanout.c)
-    runos_objects(probe machine/probe.c)
-    runos_objects(power board/power.c board/ports.c)
-    runos_objects(bus board/pci.c board/transfer.c board/bar.c)
-    runos_objects(display board/display.c)
-    runos_objects(control board/ide.c board/optical_pci.c board/ohci.c storage/optical.c machine/driver.c machine/heartbeat.c)
-    runos_objects(memory board/pc.c board/ata.c board/video.c)
+    app_runos_objects(vhd storage/vhd.c)
+    app_runos_objects(scanout machine/scanout.c)
+    app_runos_objects(probe machine/probe.c)
+    app_runos_objects(power board/power.c board/ports.c)
+    app_runos_objects(bus board/pci.c board/transfer.c board/bar.c)
+    app_runos_objects(display board/display.c)
+    app_runos_objects(control board/ide.c board/optical_pci.c board/ohci.c storage/optical.c machine/driver.c machine/heartbeat.c)
+    app_runos_objects(memory board/pc.c board/ata.c board/video.c)
     set(runos_all_objects $<TARGET_OBJECTS:app-runos-product-objects>
         $<TARGET_OBJECTS:app-runos-vhd-objects>
         $<TARGET_OBJECTS:app-runos-scanout-objects>
@@ -31,7 +31,7 @@ if(REPOSITORY_BUILD_WHP)
         $<TARGET_OBJECTS:app-runos-control-objects>
         $<TARGET_OBJECTS:app-runos-memory-objects>)
     set(runos_all_objects "${runos_all_objects}" PARENT_SCOPE)
-    nxvm_vbe(app-runos-vbe "${CMAKE_CURRENT_SOURCE_DIR}/firmware/display.inc")
+    nxvm_hardware_vbe(app-runos-vbe "${CMAKE_CURRENT_SOURCE_DIR}/firmware/display.inc")
     add_library(app-runos-firmware OBJECT firmware/firmware.c firmware/fwcfg.c firmware/acpi.c)
     target_include_directories(app-runos-firmware PRIVATE firmware)
     target_link_libraries(app-runos-firmware PRIVATE x86-core-base)
