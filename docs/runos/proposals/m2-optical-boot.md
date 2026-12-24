@@ -1,6 +1,6 @@
 # M2 transparent optical boot and handoff
 
-Queue after [shared storage controllers](m2-shared-storage.md) and before Vista installation.
+Queue after [shared storage controllers](../history/M2-T33-storage.md) and before Vista installation.
 Allocate the T at admission. Keep [T31 evidence](../history/M2-T31-optical.md)
 and the current [user contract](../README.md#host-optical-drives) distinct
 from the following targets.

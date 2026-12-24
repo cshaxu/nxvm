@@ -1,9 +1,9 @@
 # M2 shared optical devices and storage controllers
 
-T33 admitted after [T32](../history/M2-T32-svga.md). Preserve [T31 behavior](../history/M2-T31-optical.md)
+T33 [delivered](M2-T33-storage.md) after [T32](../history/M2-T32-svga.md). Preserve [T31 behavior](../history/M2-T31-optical.md)
 while making the guest hardware independently usable from x86-nxvm.
 Leave boot priority, firmware support and VHD-independent selection to
-[optical boot and handoff](m2-optical-boot.md).
+[optical boot and handoff](../proposals/m2-optical-boot.md).
 
 ## Ownership
 

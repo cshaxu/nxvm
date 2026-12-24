@@ -103,7 +103,7 @@ Plan separate T deliveries in dependency order, allocating IDs at admission.
 T31 brings host CD/DVD discovery, media changes and optical boot forward from M4.
 
 1. [Shared SVGA device and VBE BIOS](../history/M2-T32-svga.md) closed as T32 after T31. Preserve independent x86-nxvm device and firmware targets and preserve M1 guests before Vista Setup.
-2. [Shared optical devices and storage controllers](../proposals/m2-shared-storage.md) in x86-nxvm with host mapping in RunOS.
+2. [T33 shared optical devices and storage controllers](../history/M2-T33-storage.md) in x86-nxvm with host mapping in RunOS.
 3. [Transparent optical boot and handoff](../proposals/m2-optical-boot.md) across ATAPI, AMD PCscsi and USB OHCI before Vista Setup.
 4. Vista SP2 installation, inbox first desktop, boot and recovery.
 5. Windows 7 SP1 installation, inbox first desktop, boot and recovery.

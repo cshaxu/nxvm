@@ -205,9 +205,12 @@ ACPI slot 5 INTA maps OHCI to IRQ10. The executor owns root port
 changes, control and bulk lists and done queue DMA. USB optical devices
 and additional host discs use eight virtual full-speed ports. The shared
 MMC command engine owns per-disc sense, locking and local unload.
-The guest adapter is emulated. Storage owns read-only device handles and 2048-byte
-data blocks. Board owns the secondary IDE task file, packet commands,
-IRQ15 and DMA through the existing PRD path. The first free unit is used
+The optional x86-nxvm optical chip target owns that engine, the ATAPI
+task file, PCscsi registers, OHCI and USB bulk-only transport. Storage
+owns the read-only Windows handles and lends sector providers. Board
+binds drive identities, PCI functions, IRQs and RAM transfers, including
+IRQ15 and secondary IDE DMA through the existing PRD path. Disconnect
+a USB provider on the executor before releasing its handle. The first free unit is used
 in letter order. Without an optical device the channel stays disconnected.
 Host media changes retain the device position. The firmware uses El Torito.
 There is no ISO parser. Floppy discovery stays in M4. For host directories and volume

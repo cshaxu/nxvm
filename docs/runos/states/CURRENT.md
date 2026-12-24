@@ -99,29 +99,7 @@ verification required. Closed by this documentation change only.
 ## Status
 
 M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) closed. [T31 host optical](../history/M2-T31-optical.md) closed after 5e99b81ac6. [T32 SVGA](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review) at technical baseline 0d39a3833f.
-
-## Active packet
-
-### M2 T33 S1 Optical contract inventory
-
-| Field | Brief |
-| --- | --- |
-| Identifier Mode | New after T32 S6 at 951cce7e05. |
-| Admission And Approval | Owner approved continuous delivery and one joint acceptance after code completion. |
-| Objective | Isolate guest optical hardware and retain T31 behavior. |
-| Non-goals | No boot order, new transports, disk changes, Linux or frozen tree edits. |
-| Reference Baseline | T31 media observations and T32 S6 release. |
-| Candidate Proposal | [Shared storage](../proposals/m2-shared-storage.md#convergence-ledger). |
-| Files And ABI Surface | x86-nxvm optional chips and matching tests, RunOS adapters and contracts. No guest ABI change. |
-| Applicable Rules | RunOS guide and reading set, architecture, coding, performance, media, execution and documentation rules. |
-| Verification | Joint Windows Large on affected builds, units and publication with RunOS integrations only, standalone tests, NT5 Overlay and Vista boot. |
-| Expected Markers | No App dependencies, same registers, buses, media and firmware behavior. |
-| Asset Needs | Five disks unchanged, local host optical media, 275 GiB free minimum. |
-| Reporting Requirements | Eight areas, sizes, timings, coverage, release and remote. |
-| Stop Conditions | Unsafe ownership, lost proof, unexplained regression, missing publication or cleanup. |
-| Exit Criteria | Freeze inventory before migration, close after all rows are reconciled. |
-| Original Owner Request | Complete T33 autonomously with one combined acceptance. |
-| Similar-Issue Sweep | Trace all transports through reset, partial setup, removal, DMA, IRQ and shutdown. |
+[T33 shared optical controllers](../history/M2-T33-storage.md) closed after 9aec230184. No active T.
 
 ## Earlier deliveries
 
