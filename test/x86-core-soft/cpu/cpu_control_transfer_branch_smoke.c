@@ -9,9 +9,9 @@ typedef struct control_transfer_jcc_case {
 
 static lib_i32 control_transfer_test_short_jcc(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const control_transfer_jcc_case cases[] = {
         {0x70u,VCPU_EFLAGS_OF}, {0x71u,0u},
@@ -54,7 +54,7 @@ static lib_i32 control_transfer_test_short_jcc(void)
     return 1;
 }
 
-static lib_i32 control_transfer_test_condition_matrix(x86_core_cpu_profile profile)
+static lib_i32 control_transfer_test_condition_matrix(x86_core_base_cpu_profile profile)
 {
     for (lib_u32 context = 0u; context < 384u; ++context) {
         const lib_u8 mode = (lib_u8)(context % 6u);
@@ -128,7 +128,7 @@ static lib_i32 control_transfer_test_condition_matrix(x86_core_cpu_profile profi
     return 1;
 }
 
-static lib_i32 control_transfer_test_counter_matrix(x86_core_cpu_profile profile)
+static lib_i32 control_transfer_test_counter_matrix(x86_core_base_cpu_profile profile)
 {
     static const lib_u32 counts[] = {0u,1u,2u,0xffffu,0x10000u,0xffffffffu,
         0xabcd0002u,0x12340002u};
@@ -203,10 +203,10 @@ static lib_i32 control_transfer_test_counter_matrix(x86_core_cpu_profile profile
 
 static lib_i32 control_transfer_test_zero_displacement_timing(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386
     };
     static const lib_u8 nonzero[] = { 0x74u, 0x01u, 0x90u, 0x90u };
     static const lib_u8 zero[] = { 0x74u, 0x00u, 0x90u };
@@ -233,7 +233,7 @@ static lib_i32 control_transfer_test_zero_displacement_timing(void)
     return 1;
 }
 
-static lib_i32 control_transfer_test_jumps(x86_core_cpu_profile profile)
+static lib_i32 control_transfer_test_jumps(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code32_jumps[][6] = {
         { 0xebu,2u }, { 0xe9u,2u,0u,0u,0u },
@@ -256,9 +256,9 @@ static lib_i32 control_transfer_test_jumps(x86_core_cpu_profile profile)
 
 static lib_i32 control_transfer_test_loop_and_jcxz(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 opcodes[] = { 0xe0u, 0xe1u, 0xe2u };
 
@@ -309,7 +309,7 @@ static lib_i32 control_transfer_test_loop_and_jcxz(void)
     return 1;
 }
 
-static lib_i32 control_transfer_expect_fault(x86_core_cpu_profile profile,
+static lib_i32 control_transfer_expect_fault(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u32 flags, lib_u32 ecx)
 {
     cpu_instruction_fixture state;
@@ -327,8 +327,8 @@ static lib_i32 control_transfer_test_fault_atomicity_and_profile(void)
     static const lib_u8 jcc_fault[] = { 0x74u,0x7fu };
     static const lib_u8 loop_fault[] = { 0xe2u,0x7fu };
     static const lib_u8 near_jcc[] = { 0x0fu,0x84u,0u,0u };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
@@ -341,7 +341,7 @@ static lib_i32 control_transfer_test_fault_atomicity_and_profile(void)
     {
         cpu_instruction_fixture state;
 
-        cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80286);
+        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
         if (!cpu_instruction_expect_real_fault(&state, near_jcc, sizeof(near_jcc), 6u))
             return 0;
     }
@@ -351,15 +351,15 @@ static lib_i32 control_transfer_test_fault_atomicity_and_profile(void)
 int main(void)
 {
     if (!control_transfer_test_short_jcc()) goto fail_short_jcc;
-    if (!control_transfer_test_condition_matrix(X86_CORE_CPU_PROFILE_80386) ||
-        !control_transfer_test_condition_matrix(X86_CORE_CPU_PROFILE_80486SX))
+    if (!control_transfer_test_condition_matrix(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !control_transfer_test_condition_matrix(X86_CORE_BASE_CPU_PROFILE_80486SX))
         goto fail_near_jcc;
-    if (!control_transfer_test_counter_matrix(X86_CORE_CPU_PROFILE_80386) ||
-        !control_transfer_test_counter_matrix(X86_CORE_CPU_PROFILE_80486SX))
+    if (!control_transfer_test_counter_matrix(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !control_transfer_test_counter_matrix(X86_CORE_BASE_CPU_PROFILE_80486SX))
         goto fail_loop;
     if (!control_transfer_test_zero_displacement_timing()) goto fail_short_jcc;
-    if (!control_transfer_test_jumps(X86_CORE_CPU_PROFILE_80386) ||
-        !control_transfer_test_jumps(X86_CORE_CPU_PROFILE_80486SX))
+    if (!control_transfer_test_jumps(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !control_transfer_test_jumps(X86_CORE_BASE_CPU_PROFILE_80486SX))
         goto fail_near_jcc;
     if (!control_transfer_test_loop_and_jcxz()) goto fail_loop;
     if (!control_transfer_test_fault_atomicity_and_profile()) goto fail_fault;

@@ -19,7 +19,7 @@ static lib_i32 movx_run(cpu_instruction_fixture *state, const lib_u8 *code,
         !state->execution.stop_requested;
 }
 
-static lib_i32 movx_test_forms(x86_core_cpu_profile profile)
+static lib_i32 movx_test_forms(x86_core_base_cpu_profile profile)
 {
     static const movx_form forms[] = {
         {0xb6u, 0x00000080u, 0x00000080u, 1u},
@@ -75,7 +75,7 @@ static lib_i32 movx_test_forms(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 movx_test_address_prefix(x86_core_cpu_profile profile)
+static lib_i32 movx_test_address_prefix(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x67u,0x66u,0x0fu,0xbfu,0x0eu};
     const lib_u8 source[] = {0x01u,0x80u};
@@ -97,8 +97,8 @@ static lib_i32 movx_test_address_prefix(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)

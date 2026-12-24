@@ -2,17 +2,17 @@
 #include "lib/types/scalar_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
-static lib_bool valid_cpu_profile(x86_core_cpu_profile profile)
+static lib_bool valid_cpu_profile(x86_core_base_cpu_profile profile)
 {
-    return (profile >= X86_CORE_CPU_PROFILE_8086 &&
-        profile <= X86_CORE_CPU_PROFILE_80486SX) ||
-        profile == X86_CORE_CPU_PROFILE_AM386SXLV;
+    return (profile >= X86_CORE_BASE_CPU_PROFILE_8086 &&
+        profile <= X86_CORE_BASE_CPU_PROFILE_80486SX) ||
+        profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV;
 }
 
-static lib_bool valid_fpu_profile(x86_fpu_profile profile)
+static lib_bool valid_fpu_profile(x86_core_base_fpu_profile profile)
 {
-    return profile >= X86_FPU_PROFILE_NONE &&
-        profile <= X86_FPU_PROFILE_80387;
+    return profile >= X86_CORE_BASE_FPU_PROFILE_NONE &&
+        profile <= X86_CORE_BASE_FPU_PROFILE_80387;
 }
 
 static lib_i32 verify_metadata(x86_core_cpu_instruction_space space,
@@ -32,20 +32,20 @@ static lib_i32 verify_minimum_profiles(void)
 
     metadata = x86_core_cpu_instruction_metadata_get(
         X86_CORE_CPU_INSTRUCTION_PRIMARY, 0x60u, 0u);
-    failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_CPU_PROFILE_80186;
+    failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80186;
     metadata = x86_core_cpu_instruction_metadata_get(
         X86_CORE_CPU_INSTRUCTION_0F, 0x80u, 0u);
-    failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_CPU_PROFILE_80386;
+    failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80386;
     metadata = x86_core_cpu_instruction_metadata_get(
         X86_CORE_CPU_INSTRUCTION_FPU_ESCAPE, 0xdbu, 0xe3u);
-    failed |= !metadata.valid || metadata.minimum_fpu != X86_FPU_PROFILE_8087;
+    failed |= !metadata.valid || metadata.minimum_fpu != X86_CORE_BASE_FPU_PROFILE_8087;
     metadata = x86_core_cpu_instruction_metadata_get(
         X86_CORE_CPU_INSTRUCTION_PRIMARY, 0xa4u, 0u);
-    failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_CPU_PROFILE_8086;
+    failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_8086;
     metadata = x86_core_cpu_instruction_metadata_get(
         X86_CORE_CPU_INSTRUCTION_0F, 0xa2u, 0u);
     failed |= !metadata.valid ||
-        metadata.minimum_cpu != X86_CORE_CPU_PROFILE_80486SX;
+        metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80486SX;
 
     return failed;
 }
@@ -71,8 +71,8 @@ lib_i32 main(void)
                     X86_CORE_CPU_INSTRUCTION_FPU_ESCAPE,
                     (lib_u8)opcode, (lib_u8)modrm);
             failed |= !metadata.valid ||
-                metadata.minimum_cpu != X86_CORE_CPU_PROFILE_8086 ||
-                metadata.minimum_fpu != X86_FPU_PROFILE_8087;
+                metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_8086 ||
+                metadata.minimum_fpu != X86_CORE_BASE_FPU_PROFILE_8087;
         }
     }
     for (opcode = 0u; opcode <= 0xffu; ++opcode) {

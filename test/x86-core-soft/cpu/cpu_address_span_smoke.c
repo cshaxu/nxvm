@@ -12,11 +12,11 @@ typedef struct span_fixture {
     lib_u8 sparse[8];
     lib_u8 sparse_bytes;
     lib_u32 first_gate;
-    x86_core_cpu_memory_access_provenance tracked_read;
+    x86_core_base_cpu_memory_access_provenance tracked_read;
 } span_fixture;
 
 static lib_status span_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     span_fixture *state = opaque;
@@ -43,7 +43,7 @@ static lib_status span_read(void *opaque, lib_u32 address, void *destination,
 }
 
 static lib_status span_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     span_fixture *state = opaque;
     if (address >= state->tracked_first && address <= state->tracked_last) {
@@ -66,7 +66,7 @@ static const x86_core_cpu_bus_provider span_bus = {
     .interrupt_pending = cpu_instruction_interrupt_pending
 };
 
-static void span_prepare(span_fixture *state, x86_core_cpu_profile profile)
+static void span_prepare(span_fixture *state, x86_core_base_cpu_profile profile)
 {
     lib_memory_set(state, 0, sizeof(*state));
     cpu_instruction_prepare_with_bus(&state->chip, profile, &span_bus, state);
@@ -77,7 +77,7 @@ static void span_prepare(span_fixture *state, x86_core_cpu_profile profile)
     state->chip.cpu.data.sp = 0x700u;
     state->tracked_first = 0x10000u;
     state->tracked_last = 0x2ffffu;
-    state->tracked_read = X86_CORE_CPU_MEMORY_ACCESS_DATA;
+    state->tracked_read = X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA;
     state->first_gate = LIB_UINT32_MAX;
     /* Code-owned real handlers let GP/SS report their actual vector without
      * inventing a firmware input. Protected rejection uses a zero IDT gate. */
@@ -89,8 +89,8 @@ static lib_i32 span_xlat(void)
 {
     static span_fixture state;
     t_cpu after;
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_8086;
-        profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
+        profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         for (lib_u8 override = 0u; override < 2u; ++override) {
             const lib_u8 code[] = {override ? 0x26u : 0x3eu, 0xd7u};
             span_prepare(&state, profile);
@@ -103,7 +103,7 @@ static lib_i32 span_xlat(void)
                 LIB_STATUS_OK || after.data.eax != 0x123400a5u ||
                 state.reads != 1u || state.addresses[0] != 0x10000u) return 1;
         }
-        if (profile >= X86_CORE_CPU_PROFILE_80386) {
+        if (profile >= X86_CORE_BASE_CPU_PROFILE_80386) {
             span_prepare(&state, profile);
             state.chip.cpu.data.ds.limit = 0x1ffffu;
             state.chip.cpu.data.ebx = 0xffffu;
@@ -123,8 +123,8 @@ static lib_i32 span_real_limits(void)
     static const lib_u8 word[] = {0xa1u,0xffu,0xffu};
     static const lib_u8 store[] = {0xa3u,0xffu,0xffu};
     t_cpu after;
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_8086;
-        profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
+        profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         for (lib_u8 write = 0u; write < 2u; ++write) {
             span_prepare(&state, profile);
             state.chip.cpu.data.ax = 0x5678u;
@@ -132,23 +132,23 @@ static lib_i32 span_real_limits(void)
             state.chip.memory[0x10000u] = 0x12u;
             if (cpu_instruction_run(&state.chip, write ? store : word, 3u,
                 &after) != LIB_STATUS_OK) return 1;
-            if (profile < X86_CORE_CPU_PROFILE_80286) {
+            if (profile < X86_CORE_BASE_CPU_PROFILE_80286) {
                 if (write ? state.writes != 2u :
                     (after.data.ax != 0x1234u || state.reads != 2u ||
                     state.addresses[1] != 0x10000u)) return 1;
             } else if (state.reads || state.writes ||
                 !state.chip.delivered_exception.valid ||
-                state.chip.delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+                state.chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
                 after.data.eip != 0x200u || after.data.ax != 0x5678u) return 1;
         }
         /* An ordinary SS operand has a valid delivery stack: it is not shutdown. */
-        if (profile >= X86_CORE_CPU_PROFILE_80386) {
+        if (profile >= X86_CORE_BASE_CPU_PROFILE_80386) {
             span_prepare(&state, profile);
             state.tracked_first = 0x4fff0u; state.tracked_last = 0x50003u;
             state.chip.cpu.data.ax = 0x5678u;
             if (cpu_instruction_run(&state.chip, (const lib_u8[]){0x36u,0xa1u,0xffu,0xffu},
                 4u, &after) != LIB_STATUS_OK || state.reads || state.writes ||
-                state.chip.delivered_exception.exception_mask != VCPUINS_EXCEPT_SS ||
+                state.chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SS ||
                 after.data.eip != 0x200u || after.data.ax != 0x5678u ||
                 state.chip.execution.shutdown_requested) return 1;
         }
@@ -163,23 +163,23 @@ static lib_i32 span_expand_down(void)
     static const lib_u32 offsets[] = {0u,1u,0xfffcu,0xfffeu,0xffffu,
         0xfffffffcu,0xfffffffeu,0xffffffffu};
     t_cpu after;
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80286;
-        profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80286;
+        profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         for (lib_u8 stack = 0u; stack < 2u; ++stack) {
             for (lib_u8 big = 0u; big < 2u; ++big) {
-                if (profile == X86_CORE_CPU_PROFILE_80286 && big) continue;
+                if (profile == X86_CORE_BASE_CPU_PROFILE_80286 && big) continue;
                 for (lib_size l = 0u; l < sizeof(limits)/sizeof(limits[0]); ++l) {
-                    if (profile == X86_CORE_CPU_PROFILE_80286 && l > 2u) continue;
+                    if (profile == X86_CORE_BASE_CPU_PROFILE_80286 && l > 2u) continue;
                     for (lib_size o = 0u; o < sizeof(offsets)/sizeof(offsets[0]); ++o) {
-                        if (profile == X86_CORE_CPU_PROFILE_80286 && o > 4u) continue;
+                        if (profile == X86_CORE_BASE_CPU_PROFILE_80286 && o > 4u) continue;
                         for (lib_u8 width = 1u; width <= 4u; width *= 2u) {
-                            if (profile == X86_CORE_CPU_PROFILE_80286 && width == 4u) continue;
+                            if (profile == X86_CORE_BASE_CPU_PROFILE_80286 && width == 4u) continue;
                             lib_u8 code[9]; lib_u8 n = 0u;
                             const lib_u32 upper = big ? LIB_UINT32_MAX : 0xffffu;
                             const lib_bool valid = offsets[o] > limits[l] &&
                                 offsets[o] <= upper && width - 1u <= upper - offsets[o];
                             span_prepare(&state, profile);
-                            state.chip.cpu.data.cr0 |= VCPU_CR0_PE;
+                            state.chip.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
                             state.chip.cpu.data.cs.selector = 0x08u;
                             state.chip.cpu.data.idtr.base = 0x600u;
                             state.chip.cpu.data.idtr.limit = 0x7fu;
@@ -195,9 +195,9 @@ static lib_i32 span_expand_down(void)
                             state.tracked_last = state.sparse_address + width - 1u;
                             code[n++] = stack ? 0x36u : 0x3eu;
                             if (width == 4u) code[n++] = 0x66u;
-                            if (profile >= X86_CORE_CPU_PROFILE_80386) code[n++] = 0x67u;
+                            if (profile >= X86_CORE_BASE_CPU_PROFILE_80386) code[n++] = 0x67u;
                             code[n++] = width == 1u ? 0xa0u : 0xa1u;
-                            const lib_u8 address_bytes = profile >= X86_CORE_CPU_PROFILE_80386 ? 4u : 2u;
+                            const lib_u8 address_bytes = profile >= X86_CORE_BASE_CPU_PROFILE_80386 ? 4u : 2u;
                             lib_memory_copy(code + n, &offsets[o],address_bytes); n += address_bytes;
                             (void)cpu_instruction_run(&state.chip, code, n, &after);
                             if (valid ? (state.bytes_read != width || after.data.al != 0xa5u ||
@@ -213,7 +213,7 @@ static lib_i32 span_expand_down(void)
     return 0;
 }
 
-static lib_i32 span_bit_indices(x86_core_cpu_profile profile)
+static lib_i32 span_bit_indices(x86_core_base_cpu_profile profile)
 {
     static span_fixture state;
     static const lib_u8 opcodes[] = {0xa3u,0xabu,0xb3u,0xbbu};
@@ -259,7 +259,7 @@ static lib_i32 span_bit_indices(x86_core_cpu_profile profile)
     return 0;
 }
 
-static lib_i32 span_bit_immediates(x86_core_cpu_profile profile)
+static lib_i32 span_bit_immediates(x86_core_base_cpu_profile profile)
 {
     static span_fixture state;
     static const lib_u8 immediates[] = {0u,15u,16u,31u,32u,33u,127u,128u,255u};
@@ -297,33 +297,33 @@ static lib_i32 span_composite_phases(void)
     static span_fixture state;
     static const struct {
         lib_u8 opcode[2], count, reg, kind;
-        x86_core_cpu_profile minimum;
+        x86_core_base_cpu_profile minimum;
     } forms[] = {
-        {{0x62u,0u},1u,0u,0u,X86_CORE_CPU_PROFILE_80186},
-        {{0xc4u,0u},1u,0u,1u,X86_CORE_CPU_PROFILE_8086},
-        {{0xc5u,0u},1u,0u,1u,X86_CORE_CPU_PROFILE_8086},
-        {{0xffu,0u},1u,3u,1u,X86_CORE_CPU_PROFILE_8086},
-        {{0xffu,0u},1u,5u,1u,X86_CORE_CPU_PROFILE_8086},
-        {{0x0fu,0xb2u},2u,0u,1u,X86_CORE_CPU_PROFILE_80386},
-        {{0x0fu,0xb4u},2u,0u,1u,X86_CORE_CPU_PROFILE_80386},
-        {{0x0fu,0xb5u},2u,0u,1u,X86_CORE_CPU_PROFILE_80386},
-        {{0x0fu,0x01u},2u,2u,2u,X86_CORE_CPU_PROFILE_80286},
-        {{0x0fu,0x01u},2u,3u,2u,X86_CORE_CPU_PROFILE_80286}
+        {{0x62u,0u},1u,0u,0u,X86_CORE_BASE_CPU_PROFILE_80186},
+        {{0xc4u,0u},1u,0u,1u,X86_CORE_BASE_CPU_PROFILE_8086},
+        {{0xc5u,0u},1u,0u,1u,X86_CORE_BASE_CPU_PROFILE_8086},
+        {{0xffu,0u},1u,3u,1u,X86_CORE_BASE_CPU_PROFILE_8086},
+        {{0xffu,0u},1u,5u,1u,X86_CORE_BASE_CPU_PROFILE_8086},
+        {{0x0fu,0xb2u},2u,0u,1u,X86_CORE_BASE_CPU_PROFILE_80386},
+        {{0x0fu,0xb4u},2u,0u,1u,X86_CORE_BASE_CPU_PROFILE_80386},
+        {{0x0fu,0xb5u},2u,0u,1u,X86_CORE_BASE_CPU_PROFILE_80386},
+        {{0x0fu,0x01u},2u,2u,2u,X86_CORE_BASE_CPU_PROFILE_80286},
+        {{0x0fu,0x01u},2u,3u,2u,X86_CORE_BASE_CPU_PROFILE_80286}
     };
     t_cpu before, after;
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_8086;
-        profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
+        profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         for (lib_size f = 0u; f < sizeof(forms)/sizeof(forms[0]); ++f) {
             if (profile < forms[f].minimum) continue;
             for (lib_u8 size = 2u; size <=
-                (profile >= X86_CORE_CPU_PROFILE_80386 ? 4u : 2u); size += 2u) {
+                (profile >= X86_CORE_BASE_CPU_PROFILE_80386 ? 4u : 2u); size += 2u) {
                 const lib_u8 first = forms[f].kind == 2u ? 2u : size;
                 const lib_u8 second = forms[f].kind == 2u ? 4u :
                     forms[f].kind == 0u ? size : 2u;
                 for (lib_u8 address32 = 0u; address32 <
-                    (profile >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++address32) {
+                    (profile >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++address32) {
                     for (lib_u8 test = 0u; test < 8u; ++test) {
-                        if (test == 7u && profile < X86_CORE_CPU_PROFILE_80286) continue;
+                        if (test == 7u && profile < X86_CORE_BASE_CPU_PROFILE_80286) continue;
                         lib_u8 code[10], image[8] = {0}; lib_u8 n = 0u;
                         lib_u32 start = test < 3u || test == 7u ? 0x200u :
                             test == 3u ? 0x10000u - first - second :
@@ -334,7 +334,7 @@ static lib_i32 span_composite_phases(void)
                             forms[f].kind == 2u ? 0x300u : 0x100u;
                         span_prepare(&state, profile);
                         if (test == 7u) {
-                            state.chip.cpu.data.cr0 |= VCPU_CR0_PE;
+                            state.chip.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
                             state.chip.cpu.data.cs.selector = 0x08u;
                             state.chip.cpu.data.ds.selector = 0x10u;
                             state.chip.cpu.data.ds.limit = start + first + second - 2u;
@@ -346,7 +346,7 @@ static lib_i32 span_composite_phases(void)
                         lib_memory_copy(image + first, &high, second);
                         for (lib_u8 b = 0u; b < first + second; ++b) {
                             lib_u32 position = start + b;
-                            if (profile < X86_CORE_CPU_PROFILE_80286) position &= 0xffffu;
+                            if (profile < X86_CORE_BASE_CPU_PROFILE_80286) position &= 0xffffu;
                             state.chip.memory[0x10000u + position] = image[b];
                         }
                         state.fail_read = test == 1u ? 1u : test == 2u ? 2u : 0u;
@@ -361,7 +361,7 @@ static lib_i32 span_composite_phases(void)
                         if (state.fail_read) {
                             if (status != LIB_STATUS_INTERNAL_ERROR ||
                                 state.reads != state.fail_read || state.writes ||
-                                state.chip.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+                                state.chip.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
                                 state.chip.fault.exception_code != 0x10000u + start +
                                 (state.fail_read == 2u ? first : 0u) ||
                                 state.chip.fault.point.eip != before.data.eip ||
@@ -369,10 +369,10 @@ static lib_i32 span_composite_phases(void)
                         } else if (test == 7u) {
                             if (state.reads || state.writes || state.first_gate != 0x668u ||
                                 after.data.eax != before.data.eax) return 1;
-                        } else if (profile >= X86_CORE_CPU_PROFILE_80286 &&
+                        } else if (profile >= X86_CORE_BASE_CPU_PROFILE_80286 &&
                             (lib_u64)start + first + second > 0x10000u) {
                             if (status != LIB_STATUS_OK || state.reads || state.writes ||
-                                state.chip.delivered_exception.exception_mask != VCPUINS_EXCEPT_GP)
+                                state.chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP)
                                 return 1;
                         } else {
                             if (status != LIB_STATUS_OK || state.chip.fault.valid ||
@@ -394,7 +394,7 @@ static lib_i32 span_composite_phases(void)
     return 0;
 }
 
-static lib_i32 span_vm_and_cached_limits(x86_core_cpu_profile profile)
+static lib_i32 span_vm_and_cached_limits(x86_core_base_cpu_profile profile)
 {
     static span_fixture state;
     t_cpu after;
@@ -408,7 +408,7 @@ static lib_i32 span_vm_and_cached_limits(x86_core_cpu_profile profile)
             state.chip.cpu.data.ds.limit = wide ? 0x1ffffu : 0xffffu;
             state.chip.memory[0x20000u] = 0xa5u;
             if (vm) {
-                state.chip.cpu.data.cr0 |= VCPU_CR0_PE;
+                state.chip.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
                 state.chip.cpu.data.eflags |= VCPU_EFLAGS_VM;
                 state.chip.cpu.data.idtr.base = 0x600u;
                 state.chip.cpu.data.idtr.limit = 0x7fu;
@@ -417,7 +417,7 @@ static lib_i32 span_vm_and_cached_limits(x86_core_cpu_profile profile)
             if (wide) {
                 if (state.reads != 1u || after.data.al != 0xa5u) return 1;
             } else if (state.reads || (vm ? state.first_gate != 0x668u :
-                state.chip.delivered_exception.exception_mask != VCPUINS_EXCEPT_GP)) return 1;
+                state.chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP)) return 1;
         }
     }
     return 0;
@@ -440,7 +440,7 @@ static lib_i32 span_sxlv_word_bus(void)
         const lib_u8 count = cases[i].count;
         for (lib_u8 write = 0u; write <= 1u; ++write) {
             lib_u8 actual[sizeof(data)] = {0};
-            span_prepare(&state, X86_CORE_CPU_PROFILE_AM386SXLV);
+            span_prepare(&state, X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
             if (write) {
                 if (x86_core_cpu_write_linear(&state.chip.execution, address,
                     data, size) ||
@@ -465,8 +465,8 @@ static lib_i32 span_sxlv_word_bus(void)
         }
     }
     /* An odd prefetch near the page end takes one byte plus one word. */
-    span_prepare(&state, X86_CORE_CPU_PROFILE_AM386SXLV);
-    state.tracked_read = X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH;
+    span_prepare(&state, X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
+    state.tracked_read = X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH;
     state.tracked_first = 0xffdu;
     state.tracked_last = 0xfffu;
     state.chip.cpu.data.eip = 0xffdu;
@@ -487,8 +487,8 @@ lib_i32 main(void)
         {"expand-down",span_expand_down}, {"composite-phases",span_composite_phases},
         {"sxlv-word-bus",span_sxlv_word_bus}
     };
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     for (lib_size i = 0u; i < sizeof(cases)/sizeof(cases[0]); ++i) {
         if (cases[i].run()) {

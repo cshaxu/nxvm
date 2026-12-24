@@ -6,7 +6,7 @@
 static lib_u32 pft_target_descriptor_bytes;
 
 static lib_status pft_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     if (address >= CPU_PROTECTED_GDT_BASE + 0x18u &&
@@ -32,7 +32,7 @@ static lib_bool pft_same(const t_cpu *before, const t_cpu *after)
         lib_memory_compare(&before->data.gs, &after->data.gs, sizeof(before->data.gs)) == 0;
 }
 
-static lib_bool pft_run_forms(x86_core_cpu_profile profile)
+static lib_bool pft_run_forms(x86_core_base_cpu_profile profile)
 {
     x86_core_cpu_bus_provider bus = cpu_instruction_bus;
     bus.read_memory = pft_read;
@@ -69,7 +69,7 @@ static lib_bool pft_run_forms(x86_core_cpu_profile profile)
     return LIB_TRUE;
 }
 
-static lib_bool pft_run_extended_forms(x86_core_cpu_profile profile)
+static lib_bool pft_run_extended_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 jmp32[] = {0x66u,0xeau,0,1,0,0,0x18u,0};
     static const lib_u8 call32[] = {0x66u,0x9au,0,1,0,0,0x18u,0};
@@ -116,17 +116,17 @@ static lib_bool pft_run_extended_forms(x86_core_cpu_profile profile)
     before = state.cpu;
     if (!cpu_protected_shutdown(&state, lock_call, sizeof(lock_call), &before) ||
         !pft_same(&before, &state.cpu)) return LIB_FALSE;
-    cpu_protected_prepare_far(&state, X86_CORE_CPU_PROFILE_80286);
+    cpu_protected_prepare_far(&state, X86_CORE_BASE_CPU_PROFILE_80286);
     before = state.cpu;
     if (!cpu_protected_shutdown(&state, old_jmp, sizeof(old_jmp), &before) ||
         !pft_same(&before, &state.cpu)) return LIB_FALSE;
-    cpu_protected_prepare_far(&state, X86_CORE_CPU_PROFILE_80286);
+    cpu_protected_prepare_far(&state, X86_CORE_BASE_CPU_PROFILE_80286);
     before = state.cpu;
     return cpu_protected_shutdown(&state, old_call, sizeof(old_call), &before) &&
         pft_same(&before, &state.cpu);
 }
 
-static lib_bool pft_descriptor_and_rollback(x86_core_cpu_profile profile)
+static lib_bool pft_descriptor_and_rollback(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 rejected[][5] = {{0x9au,0,0,0x28u,0},{0xeau,0,0,0x1bu,0},
         {0x9au,0,0,0x30u,0},{0xeau,0,0,0x38u,0}};
@@ -163,7 +163,7 @@ static lib_bool pft_descriptor_and_rollback(x86_core_cpu_profile profile)
     return sentinel == 0x11223344u;
 }
 
-static lib_bool pft_fault_vectors(x86_core_cpu_profile profile)
+static lib_bool pft_fault_vectors(x86_core_base_cpu_profile profile)
 {
     static const struct {
         lib_u16 selector;
@@ -266,16 +266,16 @@ static lib_bool pft_fault_vectors(x86_core_cpu_profile profile)
 
 int main(void)
 {
-    if (!pft_run_forms(X86_CORE_CPU_PROFILE_80286) ||
-        !pft_run_forms(X86_CORE_CPU_PROFILE_80386) ||
-        !pft_run_forms(X86_CORE_CPU_PROFILE_80486SX) ||
-        !pft_run_forms(X86_CORE_CPU_PROFILE_AM386SXLV) ||
-        !pft_run_extended_forms(X86_CORE_CPU_PROFILE_80386) ||
-        !pft_run_extended_forms(X86_CORE_CPU_PROFILE_80486SX) ||
-        !pft_descriptor_and_rollback(X86_CORE_CPU_PROFILE_80386) ||
-        !pft_descriptor_and_rollback(X86_CORE_CPU_PROFILE_80486SX) ||
-        !pft_fault_vectors(X86_CORE_CPU_PROFILE_80386) ||
-        !pft_fault_vectors(X86_CORE_CPU_PROFILE_80486SX)) {
+    if (!pft_run_forms(X86_CORE_BASE_CPU_PROFILE_80286) ||
+        !pft_run_forms(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !pft_run_forms(X86_CORE_BASE_CPU_PROFILE_80486SX) ||
+        !pft_run_forms(X86_CORE_BASE_CPU_PROFILE_AM386SXLV) ||
+        !pft_run_extended_forms(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !pft_run_extended_forms(X86_CORE_BASE_CPU_PROFILE_80486SX) ||
+        !pft_descriptor_and_rollback(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !pft_descriptor_and_rollback(X86_CORE_BASE_CPU_PROFILE_80486SX) ||
+        !pft_fault_vectors(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !pft_fault_vectors(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_fprintf(lib_c_stderr, "%s", "CPU-PROTECTED-FAR:FAIL\n"); return 1;
     }
     lib_c_printf("%s\n", "PROTECTED-FAR:OK"); lib_c_printf("%s\n", "CPU-PROTECTED-FAR:OK"); return 0;

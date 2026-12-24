@@ -44,7 +44,7 @@ static lib_bool nxvm_machine_test_runtime_breakpoints(void)
     nxvm_machine_runtime_debug debug;
     nxvm_machine_runtime_debug_stop_reason reason;
     lib_u64 executed;
-    x86_core_cpu_debug_instruction_observation observation = {
+    x86_core_base_cpu_debug_instruction_observation observation = {
         .cs_base = 0x1000u, .eip = 0x20u
     };
 
@@ -78,7 +78,7 @@ lib_i32 main(void)
     nxvm_machine_runtime_debug_stop_reason reason;
     lib_u64 executed;
     x86_debug_request request = {.execution_kind = X86_DEBUG_EXECUTION_TRACE};
-    x86_core_cpu_debug_instruction_observation observation = {.watch_hit = LIB_TRUE};
+    x86_core_base_cpu_debug_instruction_observation observation = {.watch_hit = LIB_TRUE};
 
     if (!nxvm_machine_test_runtime_trace_budgets() || !nxvm_machine_test_runtime_breakpoints()) return 1;
     nxvm_machine_runtime_debug_initialize(&debug);

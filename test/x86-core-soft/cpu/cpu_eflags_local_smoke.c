@@ -33,7 +33,7 @@ lib_i32 main(void)
         cpu_bus_fixture state;
         t_cpu after;
         lib_i32 failed = 0;
-        cpu_bus_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+        cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = op ? 0x1122ff00u : 0x11220000u;
         state.cpu.data.eflags = saved;
         failed |= !eflags_run(&state, 0x9eu, &after) ||
@@ -47,7 +47,7 @@ lib_i32 main(void)
         cpu_bus_fixture state;
         t_cpu after;
         lib_i32 failed = 0;
-        cpu_bus_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+        cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = 0x11220000u;
         state.cpu.data.eflags = saved;
         failed |= !eflags_run(&state, 0x9fu, &after) ||
@@ -64,7 +64,7 @@ lib_i32 main(void)
             lib_u32 initial = saved;
             lib_u32 expected = saved;
             lib_i32 failed = 0;
-            cpu_bus_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+            cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
             if (opcodes[index] == 0xf5u)
                 initial = index == 0u ? saved & ~VCPU_EFLAGS_CF : saved;
             if (opcodes[index] == 0xf5u)
@@ -83,8 +83,8 @@ lib_i32 main(void)
     }
     {
         static const lib_u8 opcodes[] = { 0x9eu, 0x9fu, 0xf5u, 0xf8u, 0xf9u, 0xfcu, 0xfdu };
-        x86_core_cpu_profile profiles[] = { X86_CORE_CPU_PROFILE_8086,
-            X86_CORE_CPU_PROFILE_80186 };
+        x86_core_base_cpu_profile profiles[] = { X86_CORE_BASE_CPU_PROFILE_8086,
+            X86_CORE_BASE_CPU_PROFILE_80186 };
         lib_u8 profile;
         lib_u8 index;
         for (profile = 0u; profile != 2u; ++profile) {

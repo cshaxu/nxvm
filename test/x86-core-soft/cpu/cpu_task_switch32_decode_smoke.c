@@ -2,7 +2,7 @@
 #include "support/cpu_task_switch16_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_bool cpu_task32_expect_decode(x86_core_cpu_profile profile,
+static lib_bool cpu_task32_expect_decode(x86_core_base_cpu_profile profile,
     cpu_task16_case test_case, lib_u16 expected_saved_ip)
 {
     cpu_instruction_fixture fixture;
@@ -37,8 +37,8 @@ int main(void)
         {CPU_TASK16_INDIRECT_ADDRESS32, 0x000au},
         {CPU_TASK16_INDIRECT_OPERAND_ADDRESS32, 0x000bu}
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size index;
 

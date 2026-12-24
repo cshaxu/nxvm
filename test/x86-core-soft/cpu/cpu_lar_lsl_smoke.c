@@ -2,7 +2,7 @@
 #include "support/cpu_descriptor_query_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_i32 lar_lsl_run_case(x86_core_cpu_profile profile,
+static lib_i32 lar_lsl_run_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u16 selector, lib_u32 eax,
     lib_u8 expected_zf, lib_u32 expected_eax)
 {
@@ -25,9 +25,9 @@ static lib_i32 lar_lsl_test_register_forms(void)
 {
     static const lib_u8 lar[] = {0x0fu, 0x02u, 0xc1u, 0xf4u};
     static const lib_u8 lsl[] = {0x0fu, 0x03u, 0xc1u, 0xf4u};
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size profile;
 
@@ -47,7 +47,7 @@ static lib_i32 lar_lsl_test_register_forms(void)
     return 1;
 }
 
-static lib_i32 lar_lsl_test_attributes_and_memory(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_attributes_and_memory(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 lar32[] = {0x66u, 0x0fu, 0x02u, 0xc1u, 0xf4u};
     static const lib_u8 lsl32[] = {0x66u, 0x0fu, 0x03u, 0xc1u, 0xf4u};
@@ -91,7 +91,7 @@ static lib_i32 lar_lsl_test_attributes_and_memory(x86_core_cpu_profile profile)
         CPU_DESCRIPTOR_QUERY_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF);
 }
 
-static lib_i32 lar_lsl_test_bp_ss_source(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_bp_ss_source(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {
         0x0fu, 0x03u, 0x4eu, 0x00u, 0xf4u
@@ -119,7 +119,7 @@ static lib_i32 lar_lsl_test_bp_ss_source(x86_core_cpu_profile profile)
         CPU_DESCRIPTOR_QUERY_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF);
 }
 
-static lib_i32 lar_lsl_test_sib_source(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_sib_source(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {
         0x66u, 0xbcu, 0x00u, 0x01u, 0x00u, 0x00u,
@@ -145,7 +145,7 @@ static lib_i32 lar_lsl_test_sib_source(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lar_lsl_test_sib_and_overrides(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_sib_and_overrides(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 override_codes[][7] = {
         {0x26u,0x0fu,0x02u,0x0eu,0x20u,0x01u,0xf4u},
@@ -191,7 +191,7 @@ static lib_i32 lar_lsl_test_sib_and_overrides(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lar_lsl_test_visibility(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_visibility(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 lsl[] = {0x0fu, 0x03u, 0xc1u, 0xf4u};
     cpu_instruction_fixture fixture;
@@ -207,27 +207,27 @@ static lib_i32 lar_lsl_test_visibility(x86_core_cpu_profile profile)
         after.data.eax == 0xa1a10000u;
 }
 
-static lib_i32 lar_lsl_test_rejection(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_rejection(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 lar[] = {0x0fu, 0x02u, 0xc1u};
     static const lib_u8 lsl[] = {0x0fu, 0x03u, 0xc1u};
     static const lib_u8 lock_lar[] = {0xf0u, 0x0fu, 0x02u, 0xc1u};
     cpu_instruction_fixture fixture;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80186);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80186);
     if (!cpu_descriptor_query_fault(&fixture, lar, sizeof(lar),
-            VCPUINS_EXCEPT_UD)) return 0;
+            X86_CORE_BASE_VCPUINS_EXCEPT_UD)) return 0;
     cpu_instruction_prepare(&fixture, profile);
     if (!cpu_descriptor_query_fault(&fixture, lock_lar, sizeof(lock_lar),
-            VCPUINS_EXCEPT_UD)) return 0;
+            X86_CORE_BASE_VCPUINS_EXCEPT_UD)) return 0;
     cpu_instruction_prepare(&fixture, profile);
-    fixture.cpu.data.cr0 |= VCPU_CR0_PE;
+    fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     fixture.cpu.data.eflags |= VCPU_EFLAGS_VM;
     return cpu_descriptor_query_fault(&fixture, lsl, sizeof(lsl),
-        VCPUINS_EXCEPT_UD);
+        X86_CORE_BASE_VCPUINS_EXCEPT_UD);
 }
 
-static lib_i32 lar_lsl_test_source_limit(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_source_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][5] = {
         {0x0fu,0x02u,0x0eu,0x10u,0x00u},
@@ -249,7 +249,7 @@ static lib_i32 lar_lsl_test_source_limit(x86_core_cpu_profile profile)
         before = fixture.cpu;
         lib_memory_copy(fixture.memory + 0x0010u, &selector, sizeof(selector));
         if (!cpu_descriptor_query_fault(&fixture, codes[index],
-                sizeof(codes[index]), VCPUINS_EXCEPT_DF) ||
+                sizeof(codes[index]), X86_CORE_BASE_VCPUINS_EXCEPT_DF) ||
             fixture.cpu.data.eax != before.data.eax ||
             fixture.cpu.data.ecx != before.data.ecx ||
             fixture.cpu.data.eip != before.data.eip ||
@@ -258,7 +258,7 @@ static lib_i32 lar_lsl_test_source_limit(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lar_lsl_test_ldt_selector(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_ldt_selector(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 ldt_descriptor[] = {
         0xffu,0xffu,0x00u,0x70u,0x00u,0x92u,0x00u,0x00u
@@ -299,7 +299,7 @@ static lib_i32 lar_lsl_test_ldt_selector(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lar_lsl_run_system_type_case(x86_core_cpu_profile profile,
+static lib_i32 lar_lsl_run_system_type_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 type, lib_bool expected_zf)
 {
     lib_u8 descriptor[] = {0xffu,0xffu,0,0,0,0,0,0};
@@ -320,7 +320,7 @@ static lib_i32 lar_lsl_run_system_type_case(x86_core_cpu_profile profile,
     return expected_zf || after.data.eax == 0xa1a10000u;
 }
 
-static lib_i32 lar_lsl_test_system_type_generations(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_system_type_generations(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 lar[] = {0x0fu,0x02u,0xc1u,0xf4u};
     static const lib_u8 lsl[] = {0x0fu,0x03u,0xc1u,0xf4u};
@@ -332,35 +332,35 @@ static lib_i32 lar_lsl_test_system_type_generations(x86_core_cpu_profile profile
     lib_size index;
 
     for (index = 0u; index < sizeof(lar_286); ++index) {
-        if (!lar_lsl_run_system_type_case(X86_CORE_CPU_PROFILE_80286,
+        if (!lar_lsl_run_system_type_case(X86_CORE_BASE_CPU_PROFILE_80286,
                 lar, lar_286[index], LIB_TRUE) ||
             !lar_lsl_run_system_type_case(profile,
                 lar, lar_286[index], LIB_TRUE)) return 0;
     }
     for (index = 0u; index < sizeof(lar_386); ++index) {
-        if (!lar_lsl_run_system_type_case(X86_CORE_CPU_PROFILE_80286,
+        if (!lar_lsl_run_system_type_case(X86_CORE_BASE_CPU_PROFILE_80286,
                 lar, lar_386[index], LIB_FALSE) ||
             !lar_lsl_run_system_type_case(profile,
                 lar, lar_386[index], LIB_TRUE)) return 0;
     }
     for (index = 0u; index < sizeof(lsl_286); ++index) {
-        if (!lar_lsl_run_system_type_case(X86_CORE_CPU_PROFILE_80286,
+        if (!lar_lsl_run_system_type_case(X86_CORE_BASE_CPU_PROFILE_80286,
                 lsl, lsl_286[index], LIB_TRUE) ||
             !lar_lsl_run_system_type_case(profile,
                 lsl, lsl_286[index], LIB_TRUE)) return 0;
     }
     for (index = 0u; index < sizeof(lsl_386); ++index) {
-        if (!lar_lsl_run_system_type_case(X86_CORE_CPU_PROFILE_80286,
+        if (!lar_lsl_run_system_type_case(X86_CORE_BASE_CPU_PROFILE_80286,
                 lsl, lsl_386[index], LIB_FALSE) ||
             !lar_lsl_run_system_type_case(profile,
                 lsl, lsl_386[index], LIB_TRUE)) return 0;
     }
     for (index = 0u; index < sizeof(invalid); ++index) {
-        if (!lar_lsl_run_system_type_case(X86_CORE_CPU_PROFILE_80286,
+        if (!lar_lsl_run_system_type_case(X86_CORE_BASE_CPU_PROFILE_80286,
                 lar, invalid[index], LIB_FALSE) ||
             !lar_lsl_run_system_type_case(profile,
                 lar, invalid[index], LIB_FALSE) ||
-            !lar_lsl_run_system_type_case(X86_CORE_CPU_PROFILE_80286,
+            !lar_lsl_run_system_type_case(X86_CORE_BASE_CPU_PROFILE_80286,
                 lsl, invalid[index], LIB_FALSE) ||
             !lar_lsl_run_system_type_case(profile,
                 lsl, invalid[index], LIB_FALSE)) return 0;
@@ -369,7 +369,7 @@ static lib_i32 lar_lsl_test_system_type_generations(x86_core_cpu_profile profile
         lsl, 4u, LIB_FALSE);
 }
 
-static lib_i32 lar_lsl_test_type_presence_privilege(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_type_presence_privilege(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[][7] = {
         {0x0fu,0x02u,0xc1u,0xf4u},
@@ -439,9 +439,9 @@ static lib_i32 lar_lsl_test_invalid_ldtr_is_negative(void)
         {0x0fu,0x03u,0xc1u,0xf4u}
     };
     static const lib_u8 descriptor[] = {0xffu,0xffu,0,0,0,0x93u,0,0};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size profile_index;
     lib_size index;
@@ -473,7 +473,7 @@ static lib_i32 lar_lsl_test_invalid_ldtr_is_negative(void)
     return 1;
 }
 
-static lib_i32 lar_lsl_test_descriptor_bytes_unchanged(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_descriptor_bytes_unchanged(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[][4] = {
         {0x0fu,0x02u,0xc1u,0xf4u},
@@ -501,7 +501,7 @@ static lib_i32 lar_lsl_test_descriptor_bytes_unchanged(x86_core_cpu_profile prof
     return 1;
 }
 
-static lib_i32 lar_lsl_test_lar_defined_mask(x86_core_cpu_profile profile)
+static lib_i32 lar_lsl_test_lar_defined_mask(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x66u,0x0fu,0x02u,0xc1u,0xf4u};
     static const lib_u8 descriptor[] = {0xffu,0xffu,0,0,0,0x93u,0xcfu,0};
@@ -521,8 +521,8 @@ static lib_i32 lar_lsl_test_lar_defined_mask(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!lar_lsl_test_register_forms() ||

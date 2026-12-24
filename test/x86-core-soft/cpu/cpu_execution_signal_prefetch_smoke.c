@@ -17,7 +17,7 @@ static lib_i32 retirement_observation_retention_case(void)
     lib_u64 expected_ticks = 0u;
 
     for (lib_size index = 0u; index < sizeof(modes) / sizeof(modes[0]); ++index) {
-        cpu_bus_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         fixture.memory[0x100u] = 0x90u;
         x86_core_cpu_execution_context_bind_diagnostic_provider(&fixture.execution,
             modes[index], LIB_NULL);
@@ -31,10 +31,10 @@ static lib_i32 retirement_observation_retention_case(void)
     return 0;
 }
 
-static lib_i32 cpu_signal_case(x86_core_cpu_profile profile)
+static lib_i32 cpu_signal_case(x86_core_base_cpu_profile profile)
 {
     cpu_bus_fixture fixture;
-    x86_core_cpu_state state;
+    x86_core_base_cpu_state state;
 
     cpu_bus_prepare(&fixture, profile);
     fixture.memory[0x100u] = 0xf4u;
@@ -74,11 +74,11 @@ static lib_i32 cpu_signal_case(x86_core_cpu_profile profile)
     return state.eip != 0x200u;
 }
 
-static lib_i32 cpu_prefetch_case(x86_core_cpu_profile profile)
+static lib_i32 cpu_prefetch_case(x86_core_base_cpu_profile profile)
 {
     cpu_bus_fixture fixture;
-    x86_core_cpu_execution_context *cpu = &fixture.execution;
-    lib_bool byte_queue = profile == X86_CORE_CPU_PROFILE_8088;
+    x86_core_base_machine_cpu_execution_context *cpu = &fixture.execution;
+    lib_bool byte_queue = profile == X86_CORE_BASE_CPU_PROFILE_8088;
     lib_u8 count = byte_queue ? 4u : 15u;
     lib_u32 next = byte_queue ? 0x11u : 0x17u;
     lib_i32 failed = 0;
@@ -124,10 +124,10 @@ static lib_i32 run_8088_prefetch_capacity(void)
         0x90u, 0x90u
     };
     cpu_bus_fixture state;
-    x86_core_cpu_execution_context *execution;
+    x86_core_base_machine_cpu_execution_context *execution;
     lib_i32 failed = 0;
 
-    cpu_bus_prepare(&state, X86_CORE_CPU_PROFILE_8088);
+    cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8088);
     state.cpu.data.eip = 0u;
 
     lib_memory_copy(state.memory, program, sizeof(program));
@@ -155,10 +155,10 @@ static lib_i32 run_8088_prefetch_control_and_self_modify(void)
     };
     const lib_u8 replacement = 0x90u;
     cpu_bus_fixture state;
-    x86_core_cpu_execution_context *execution;
+    x86_core_base_machine_cpu_execution_context *execution;
     lib_i32 failed = 0;
 
-    cpu_bus_prepare(&state, X86_CORE_CPU_PROFILE_8088);
+    cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8088);
     state.cpu.data.eip = 0u;
 
     lib_memory_copy(state.memory, self_modifying, sizeof(self_modifying));
@@ -180,12 +180,12 @@ static lib_i32 run_8088_prefetch_control_and_self_modify(void)
 
 /* A stale byte inside the old range must not survive a control-flow mismatch
  * or a valid-but-empty queue. Exercise the guest instruction, not just flags. */
-static lib_i32 run_prefetch_refill(x86_core_cpu_profile profile)
+static lib_i32 run_prefetch_refill(x86_core_base_cpu_profile profile)
 {
     lib_i32 failed = 0;
     for (lib_u8 empty = 0u; empty < 2u; ++empty) {
         cpu_bus_fixture fixture;
-        x86_core_cpu_execution_context *execution;
+        x86_core_base_machine_cpu_execution_context *execution;
 
         cpu_bus_prepare(&fixture, profile);
         execution = &fixture.execution;
@@ -205,10 +205,10 @@ static lib_i32 run_prefetch_refill(x86_core_cpu_profile profile)
 
 static lib_bool cpu_signal_priority_matrix(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386
     };
     const lib_u16 debug_vector[] = {0x0300u,0u};
     const lib_u16 nmi_vector[] = {0x0200u,0u};
@@ -224,7 +224,7 @@ static lib_bool cpu_signal_priority_matrix(void)
         const lib_bool debug = (requests & 1u) != 0u;
         const lib_bool nmi = (requests & 2u) != 0u;
         const lib_bool irq = (requests & 4u) != 0u;
-        const lib_bool early = profiles[profile] < X86_CORE_CPU_PROFILE_80286;
+        const lib_bool early = profiles[profile] < X86_CORE_BASE_CPU_PROFILE_80286;
         const lib_bool irq_entered = irq && !nmi && (!debug || early);
         const lib_bool nested = debug && (nmi || irq_entered);
         const lib_u16 expected_ip = debug ? (nmi && !early ? 0x0200u :
@@ -285,10 +285,10 @@ static lib_bool cpu_signal_priority_matrix(void)
 
 static lib_bool cpu_signal_shadow_matrix(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const struct { lib_u8 code[5]; lib_u8 length; lib_bool stack; } forms[] = {
         {{0x8eu,0xc0u,0u,0u,0u},2u,LIB_FALSE},
@@ -308,13 +308,13 @@ static lib_bool cpu_signal_shadow_matrix(void)
     lib_u32 count = 0u, failures = 0u;
 
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (form = 0u; form < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ?
+    for (form = 0u; form < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ?
         8u : 7u); ++form)
     for (old_if = 0u; old_if < 2u; ++old_if)
     for (requests = 0u; requests < 4u; ++requests) {
         cpu_bus_fixture state;
         const lib_bool segment = form < 6u && (forms[form].stack ||
-            profiles[profile] < X86_CORE_CPU_PROFILE_80186);
+            profiles[profile] < X86_CORE_BASE_CPU_PROFILE_80186);
         const lib_bool enabled = old_if || form == 6u;
         const lib_bool nmi = (requests & 1u) && !segment;
         const lib_bool irq = (requests & 2u) && enabled && !segment &&
@@ -355,10 +355,10 @@ static lib_bool cpu_signal_shadow_matrix(void)
 
 static lib_bool cpu_signal_sti_sequences(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386
     };
     static const lib_u8 sequences[][3] = {
         {0xfbu,0x90u,0x90u}, {0xfbu,0xfbu,0x90u},
@@ -401,10 +401,10 @@ static lib_bool cpu_signal_sti_sequences(void)
 
 static lib_bool cpu_signal_rep_boundary(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     const lib_u16 irq_vector[] = {0x0400u,0u};
     const lib_u8 code[] = {0xf3u,0xa4u};
@@ -448,7 +448,7 @@ static lib_bool cpu_signal_compare_boundary(void)
         cpu_bus_fixture fixture;
         lib_u16 frame[3];
 
-        cpu_bus_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = 0x10u;
         fixture.cpu.data.ecx = 3u;
         fixture.cpu.data.esi = 0x500u;
@@ -487,10 +487,10 @@ static lib_bool cpu_signal_compare_boundary(void)
 
 static lib_bool cpu_signal_reset_lifetime(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386
     };
     lib_size profile;
 
@@ -520,12 +520,12 @@ lib_i32 main(void)
     if (!cpu_signal_reset_lifetime()) return 1;
     if (!cpu_signal_shadow_matrix()) return 1;
     if (!cpu_signal_priority_matrix()) return 1;
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386
     };
     lib_i32 result = 0;
 
@@ -537,8 +537,8 @@ lib_i32 main(void)
     result |= retirement_observation_retention_case();
     result |= run_8088_prefetch_capacity();
     result |= run_8088_prefetch_control_and_self_modify();
-    result |= run_prefetch_refill(X86_CORE_CPU_PROFILE_8088);
-    result |= run_prefetch_refill(X86_CORE_CPU_PROFILE_80486SX);
+    result |= run_prefetch_refill(X86_CORE_BASE_CPU_PROFILE_8088);
+    result |= run_prefetch_refill(X86_CORE_BASE_CPU_PROFILE_80486SX);
     if (result != 0) return 1;
 
     lib_c_printf("%s\n", "CPU-EXECUTION-SIGNAL-PREFETCH:OK");

@@ -2,26 +2,26 @@
 #include "lib/types/file_interface.h"
 #include "support/cpu_instruction_fixture.h"
 
-static lib_u16 pushf_real_flags_image(x86_core_cpu_profile profile,
+static lib_u16 pushf_real_flags_image(x86_core_base_cpu_profile profile,
     lib_u16 flags)
 {
-    if (profile < X86_CORE_CPU_PROFILE_80286)
+    if (profile < X86_CORE_BASE_CPU_PROFILE_80286)
         return (lib_u16)((flags & 0x0fd5u) | 0xf002u);
     return (lib_u16)((flags & ~VCPU_EFLAGS_RESERVED) | 0x02u);
 }
 
 static lib_u16 pushf_real_flags_known_mask(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
-    return profile < X86_CORE_CPU_PROFILE_80286 ? 0x0fd5u : 0x7fd5u;
+    return profile < X86_CORE_BASE_CPU_PROFILE_80286 ? 0x0fd5u : 0x7fd5u;
 }
 
 static lib_i32 pushf_test_defaults(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 opcodes[] = {0x9cu,0x9du};
     const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
@@ -40,7 +40,7 @@ static lib_i32 pushf_test_defaults(void)
             lib_u16 observed = 0u;
             lib_u16 mask = pushf_real_flags_known_mask(profiles[profile]);
 
-            if (form == 0u && profiles[profile] < X86_CORE_CPU_PROFILE_80286)
+            if (form == 0u && profiles[profile] < X86_CORE_BASE_CPU_PROFILE_80286)
                 mask |= 0xf000u;
 
             cpu_instruction_prepare(&state, profiles[profile]);
@@ -61,11 +61,11 @@ static lib_i32 pushf_test_defaults(void)
                 if ((observed & mask) !=
                     (pushf_real_flags_image(profiles[profile],
                         (lib_u16)flags) & mask) ||
-                    (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 &&
+                    (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 &&
                         (observed & 0x8000u) != 0u)) return 0;
             } else if ((after.data.eflags & mask) !=
                     (pushf_real_flags_image(profiles[profile],
-                        profiles[profile] == X86_CORE_CPU_PROFILE_80286 ?
+                        profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 ?
                             (lib_u16)((image & ~(VCPU_EFLAGS_IOPL |
                                 VCPU_EFLAGS_NT)) | (flags &
                                 (VCPU_EFLAGS_IOPL | VCPU_EFLAGS_NT))) : image)
@@ -77,7 +77,7 @@ static lib_i32 pushf_test_defaults(void)
     return 1;
 }
 
-static lib_i32 pushf_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 pushf_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -87,7 +87,7 @@ static lib_i32 pushf_expect_ud(x86_core_cpu_profile profile,
     return cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
 }
 
-static lib_i32 pushf_test_attributes(x86_core_cpu_profile profile)
+static lib_i32 pushf_test_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 prefixes[][2] = {
         {0x66u,0u}, {0x67u,0u}, {0x66u,0x67u}
@@ -150,9 +150,9 @@ static lib_i32 pushf_test_attribute_rejects(void)
     static const lib_u8 prefixes[][2] = {
         {0x66u,0u}, {0x67u,0u}, {0x66u,0x67u}
     };
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
 
     for (lib_size profile = 0u; profile < sizeof(legacy) /
@@ -173,7 +173,7 @@ static lib_i32 pushf_test_attribute_rejects(void)
     return 1;
 }
 
-static lib_i32 pushf_test_lock(x86_core_cpu_profile profile)
+static lib_i32 pushf_test_lock(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 prefixes[][2] = {
         {0u,0u}, {0x66u,0u}, {0x67u,0u}, {0x66u,0x67u}
@@ -200,7 +200,7 @@ static lib_i32 pushf_test_lock(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 pushf_test_legacy_forms(x86_core_cpu_profile profile)
+static lib_i32 pushf_test_legacy_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][2] = {
         {0x9cu,0u}, {0x66u,0x9cu}, {0x9du,0u}, {0x66u,0x9du}
@@ -246,10 +246,10 @@ static lib_i32 pushf_test_legacy_forms(x86_core_cpu_profile profile)
 }
 
 static void pushf_prepare_protected(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_prepare(state, profile);
-    state->cpu.data.cr0 |= VCPU_CR0_PE;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
     state->cpu.data.cs.sregtype = SREG_CODE;
@@ -278,7 +278,7 @@ static lib_status pushf_protected_run(cpu_instruction_fixture *state,
         LIB_STATUS_OK;
 }
 
-static lib_i32 pushf_test_protected_iopl(x86_core_cpu_profile profile)
+static lib_i32 pushf_test_protected_iopl(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 popfw[] = {0x9du};
 
@@ -311,7 +311,7 @@ static lib_i32 pushf_test_protected_iopl(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 pushf_test_stack_faults(x86_core_cpu_profile profile)
+static lib_i32 pushf_test_stack_faults(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][2] = {{0x9cu,0u}, {0x66u,0x9du}};
 
@@ -337,7 +337,7 @@ static lib_i32 pushf_test_stack_faults(x86_core_cpu_profile profile)
                 LIB_STATUS_OK || !x86_core_cpu_is_shutdown(&state.execution) ||
             state.execution.stop_requested || state.fault.valid ||
             !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.esp != 0x8000u ||
             after.data.eflags != before.data.eflags) return 0;
         lib_memory_copy(&observed, state.memory + 0xc000u,
@@ -348,7 +348,7 @@ static lib_i32 pushf_test_stack_faults(x86_core_cpu_profile profile)
 }
 
 static void pushf_prepare_vm86(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile, lib_u32 flags)
+    x86_core_base_cpu_profile profile, lib_u32 flags)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -366,7 +366,7 @@ static void pushf_prepare_vm86(cpu_instruction_fixture *state,
         sizeof(gate));
     lib_memory_copy(state->memory + 0x500u, tss, sizeof(tss));
     state->memory[0x2100u] = 0xf4u;
-    state->cpu.data.cr0 |= VCPU_CR0_PE;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.gdtr.flagValid = LIB_TRUE;
     state->cpu.data.gdtr.sregtype = SREG_GDTR;
     state->cpu.data.gdtr.base = 0x300u;
@@ -397,7 +397,7 @@ static void pushf_prepare_vm86(cpu_instruction_fixture *state,
     state->cpu.data.eflags = flags;
 }
 
-static lib_i32 pushf_test_vm86(x86_core_cpu_profile profile)
+static lib_i32 pushf_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][2] = {
         {0x9cu,0u}, {0x9du,0u}, {0x66u,0x9cu}, {0x66u,0x9du}
@@ -474,13 +474,13 @@ static lib_bool pushf_test_286_real_preservation(void)
         const lib_u16 popped = (lib_u16)(((lib_u32)popped_bits << 12u) | 0x0cd5u);
         lib_u32 expected;
 
-        cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80286);
+        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
         state.cpu.data.eflags = ((lib_u32)old_bits << 12u) | 0x02u;
         state.cpu.data.sp = 0x8000u;
         before = state.cpu;
         expected = (before.data.eflags & privileged) | (popped & 0x0fd5u);
         if (cpu_instruction_write(&state, 0x8000u, &popped, sizeof(popped),
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
             state.fault.valid || (after.data.eflags & 0x7fd5u) != expected ||
             after.data.sp != 0x8002u || after.data.eip != 1u ||
@@ -496,9 +496,9 @@ static lib_bool pushf_test_286_real_preservation(void)
 
 static lib_bool pushf_test_protected_privilege_matrix(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 forms[][2] = {{0x9du,0u}, {0x66u,0x9du}};
     lib_u32 failures[3] = {0u,0u,0u}, cases[3] = {0u,0u,0u};
@@ -507,7 +507,7 @@ static lib_bool pushf_test_protected_privilege_matrix(void)
 
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
     for (form = 0u; form < (profiles[profile] ==
-        X86_CORE_CPU_PROFILE_80286 ? 1u : 2u); ++form)
+        X86_CORE_BASE_CPU_PROFILE_80286 ? 1u : 2u); ++form)
     for (cpl = 0u; cpl < 4u; ++cpl)
     for (old_bits = 0u; old_bits < 8u; ++old_bits)
     for (popped_bits = 0u; popped_bits < 8u; ++popped_bits)
@@ -554,10 +554,10 @@ static lib_bool pushf_test_protected_privilege_matrix(void)
 
 static lib_bool pushf_test_starting_sp(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u16 starts[] = {0u,1u,2u,0xffffu};
     lib_size profile, start;
@@ -567,7 +567,7 @@ static lib_bool pushf_test_starting_sp(void)
         cpu_instruction_fixture state;
         t_cpu after;
         const lib_u8 opcode = 0x9cu;
-        const lib_bool shutdown = profiles[profile] >= X86_CORE_CPU_PROFILE_80286 &&
+        const lib_bool shutdown = profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80286 &&
             starts[start] == 1u;
         const lib_u16 expected_sp = (lib_u16)(starts[start] - 2u);
         lib_u16 image = 0u;
@@ -583,7 +583,7 @@ static lib_bool pushf_test_starting_sp(void)
             if (!x86_core_cpu_is_shutdown(&state.execution) ||
                 state.execution.stop_requested ||
                 !state.delivered_exception.valid ||
-                state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+                state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != 0u || after.data.sp != starts[start])
                 return LIB_FALSE;
         } else {
@@ -605,8 +605,8 @@ static lib_bool pushf_test_starting_sp(void)
 
 int main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     if (!pushf_test_starting_sp()) return 1;
     lib_bool real_ok = pushf_test_286_real_preservation();

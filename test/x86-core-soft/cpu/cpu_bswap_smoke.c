@@ -12,7 +12,7 @@ static lib_bool bswap_forms(void)
                 lib_u8 code[4], bytes = 0u;
                 x86_core_cpu_instruction_lexeme lexeme;
 
-                cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                 fixture.cpu.data.cs.seg.exec.defsize = code32;
                 fixture.cpu.data.eflags = 0x8d7u;
                 for (lib_u8 index = 0u; index != 8u; ++index)
@@ -26,7 +26,7 @@ static lib_bool bswap_forms(void)
                     ((0x78u + reg) << 24u) | 0x00563412u;
                 expected.data.eip = bytes;
                 if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
-                        X86_CORE_CPU_PROFILE_80486SX, code32, &lexeme) ||
+                        X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
                     lexeme.byte_count != bytes ||
                     cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
                     fixture.instructions.data.except != 0u ||
@@ -34,7 +34,7 @@ static lib_bool bswap_forms(void)
                     return LIB_FALSE;
                 for (lib_u8 available = 0u; available < bytes; ++available) {
                     if (x86_core_cpu_instruction_lexeme_scan(code, available,
-                            X86_CORE_CPU_PROFILE_80486SX, code32, &lexeme))
+                            X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme))
                         return LIB_FALSE;
                 }
             }
@@ -50,13 +50,13 @@ static lib_bool bswap_rejected_forms(void)
     static const lib_u8 dword[] = {0x66u, 0x0fu, 0xc8u};
     cpu_instruction_fixture fixture;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     if (!cpu_instruction_expect_real_fault(&fixture, word, sizeof(word), 6u))
         return LIB_FALSE;
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     if (!cpu_instruction_expect_real_fault(&fixture, locked, sizeof(locked), 6u))
         return LIB_FALSE;
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
     return cpu_instruction_expect_real_fault(&fixture, dword, sizeof(dword), 6u);
 }
 
@@ -67,14 +67,14 @@ typedef struct bswap_fetch_fixture {
 } bswap_fetch_fixture;
 
 static lib_status bswap_fetch(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     bswap_fetch_fixture *fixture = opaque;
 
     if (!observe_only &&
-        (provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
-         provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) &&
+        (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
+         provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) &&
         address <= fixture->fail_at && (lib_u64)address + bytes > fixture->fail_at) {
         ++fixture->failures;
         return LIB_STATUS_IO_ERROR;
@@ -97,13 +97,13 @@ static lib_bool bswap_failed_fetch(void)
         t_cpu after;
 
         cpu_instruction_prepare_with_bus(&fixture.instruction,
-            X86_CORE_CPU_PROFILE_80486SX, &bus, &fixture);
+            X86_CORE_BASE_CPU_PROFILE_80486SX, &bus, &fixture);
         fixture.fail_at = fail_at;
         fixture.failures = 0u;
         fixture.instruction.cpu.data.eax = 0x12345678u;
         (void)cpu_instruction_run(&fixture.instruction, code, sizeof(code), &after);
         if (fixture.failures == 0u || !fixture.instruction.fault.valid ||
-            fixture.instruction.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture.instruction.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             after.data.eax != 0x12345678u || after.data.eip != 0u ||
             fixture.instruction.writes != 0u) {
             lib_c_fprintf(lib_c_stderr,
@@ -127,9 +127,9 @@ static lib_bool bswap_profile_metadata(void)
         x86_core_cpu_instruction_lexeme lexeme;
 
         if (!metadata.valid || metadata.minimum_cpu !=
-                X86_CORE_CPU_PROFILE_80486SX) return LIB_FALSE;
-        for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_8086;
-            profile <= X86_CORE_CPU_PROFILE_80386; ++profile) {
+                X86_CORE_BASE_CPU_PROFILE_80486SX) return LIB_FALSE;
+        for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
+            profile <= X86_CORE_BASE_CPU_PROFILE_80386; ++profile) {
             if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code),
                     profile, LIB_FALSE, &lexeme)) return LIB_FALSE;
         }

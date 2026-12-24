@@ -5,7 +5,7 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid DTTR stops at the CPU. */
 /* DTTR instructions own descriptor interpretation; this fixture owns only CPU state. */
 static void dttr_prepare(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -16,7 +16,7 @@ static void dttr_prepare(cpu_instruction_fixture *state,
     };
 
     cpu_instruction_prepare(state, profile);
-    state->cpu.data.cr0 |= VCPU_CR0_PE;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
     state->cpu.data.cs.sregtype = SREG_CODE;
@@ -56,9 +56,9 @@ static lib_i32 dttr_test_registers(void)
     static const lib_u8 sldt[] = {0x0fu,0,0xc0u};
     static const lib_u8 ltr[] = {0xb8u,0x20u,0,0x0fu,0,0xd8u};
     static const lib_u8 str[] = {0x0fu,0,0xc8u};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 
@@ -91,7 +91,7 @@ static lib_i32 dttr_test_registers(void)
     return 1;
 }
 
-static lib_i32 dttr_test_memory_and_attributes(x86_core_cpu_profile profile)
+static lib_i32 dttr_test_memory_and_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 sldt[] = {0xb8u,0x18u,0,0x0fu,0,0xd0u,
         0x0fu,0,0x06u,0,0x40u};
@@ -131,21 +131,21 @@ static lib_i32 dttr_test_rejections(void)
     static const lib_u8 prefix66[] = {0x66u,0x0fu,0,0xc0u};
     static const lib_u8 prefix67[] = {0x67u,0x0fu,0,0xc0u};
 
-    return cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80186, form, sizeof(form)) &&
-        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80286, form, sizeof(form)) &&
-        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80386, form, sizeof(form)) &&
-        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80386, lock, sizeof(lock)) &&
-        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80486SX, form, sizeof(form)) &&
-        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80486SX, lock, sizeof(lock)) &&
-        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80286, prefix66, sizeof(prefix66)) &&
-        cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80286, prefix67, sizeof(prefix67));
+    return cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80186, form, sizeof(form)) &&
+        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, form, sizeof(form)) &&
+        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80386, form, sizeof(form)) &&
+        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80386, lock, sizeof(lock)) &&
+        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80486SX, form, sizeof(form)) &&
+        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80486SX, lock, sizeof(lock)) &&
+        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, prefix66, sizeof(prefix66)) &&
+        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, prefix67, sizeof(prefix67));
 }
 
 lib_i32 main(void)
 {
     lib_i32 registers = dttr_test_registers();
-    lib_i32 forms = dttr_test_memory_and_attributes(X86_CORE_CPU_PROFILE_80386) &&
-        dttr_test_memory_and_attributes(X86_CORE_CPU_PROFILE_80486SX);
+    lib_i32 forms = dttr_test_memory_and_attributes(X86_CORE_BASE_CPU_PROFILE_80386) &&
+        dttr_test_memory_and_attributes(X86_CORE_BASE_CPU_PROFILE_80486SX);
     lib_i32 rejections = dttr_test_rejections();
 
     if (!registers || !forms || !rejections) {

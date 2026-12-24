@@ -40,7 +40,7 @@ static lib_bool cache_test_geometry(void)
     cpu_instruction_fixture fixture;
     lib_u32 value;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     for (lib_u32 set = 0u; set < 128u; ++set)
     for (lib_u32 way = 0u; way < 4u; ++way) {
         for (lib_u32 word = 0u; word < 4u; ++word)
@@ -90,9 +90,9 @@ static lib_bool cache_test_forms(void)
         const lib_bool code32 = (mode & 1u) != 0u;
         lib_u8 code[5], bytes = 0u;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
-        if (mode >= 2u) fixture.cpu.data.cr0 |= VCPU_CR0_PE;
+        if (mode >= 2u) fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         if (prefixes & 1u) code[bytes++] = 0x66u;
         if (prefixes & 2u) code[bytes++] = 0x67u;
         code[bytes++] = 0x0fu;
@@ -100,26 +100,26 @@ static lib_bool cache_test_forms(void)
         code[bytes++] = (lib_u8)(0xc0u | (reg << 3u));
         if (!write && reg == 5u) {
             if (x86_core_cpu_instruction_lexeme_scan(code, bytes,
-                    X86_CORE_CPU_PROFILE_80486SX, code32, &lexeme))
+                    X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme))
                 return LIB_FALSE;
             continue;
         }
         const lib_u32 flags = fixture.cpu.data.eflags;
         if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
-                X86_CORE_CPU_PROFILE_80486SX, code32, &lexeme) ||
+                X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
             lexeme.byte_count != bytes || !cache_run(&fixture, code, bytes) ||
             fixture.cpu.data.eflags != flags || fixture.writes != 0u)
             return LIB_FALSE;
         for (lib_u8 available = 0u; available < bytes; ++available)
             if (x86_core_cpu_instruction_lexeme_scan(code, available,
-                    X86_CORE_CPU_PROFILE_80486SX, code32, &lexeme))
+                    X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme))
                 return LIB_FALSE;
     }
     {
         cpu_instruction_fixture fixture;
         const lib_u8 read_control[] = {0x0fu, 0x24u, 0xe8u};
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (!cpu_instruction_expect_real_fault(&fixture, read_control,
                 sizeof(read_control), 6u)) return LIB_FALSE;
     }
@@ -133,15 +133,15 @@ typedef struct cache_fetch_probe {
 
 static lib_status cache_fetch_read(void *opaque, lib_u32 address,
     void *destination, lib_u8 bytes,
-    x86_core_cpu_memory_access_provenance provenance,
+    x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     cache_fetch_probe *probe = opaque;
 
     if (!observe_only && address <= probe->fail_at &&
         (lib_u64)address + bytes > probe->fail_at &&
-        (provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
-         provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH))
+        (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
+         provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH))
         return LIB_STATUS_IO_ERROR;
     return cpu_instruction_read(&probe->instruction, address, destination,
         bytes, provenance, observe_only, reset_fetch, cache_control);
@@ -161,12 +161,12 @@ static lib_bool cache_test_observation_and_fetch(void)
         if (!write && reg == 5u) continue;
         for (lib_u32 fail_at = 0u; fail_at < sizeof(code); ++fail_at) {
             cache_fetch_probe probe;
-            x86_core_cpu_execution_context before;
+            x86_core_base_machine_cpu_execution_context before;
             x86_core_cpu_instruction_lexeme lexeme;
             t_cpu after, before_cpu;
 
             cpu_instruction_prepare_with_bus(&probe.instruction,
-                X86_CORE_CPU_PROFILE_80486SX, &bus, &probe);
+                X86_CORE_BASE_CPU_PROFILE_80486SX, &bus, &probe);
             probe.fail_at = LIB_UINT32_MAX;
             if (!cache_write_register(&probe.instruction, 3u, 0x12345678u) ||
                 !cache_write_register(&probe.instruction, 4u, 0xabc00400u) ||
@@ -186,7 +186,7 @@ static lib_bool cache_test_observation_and_fetch(void)
             probe.fail_at = fail_at;
             (void)cpu_instruction_run(&probe.instruction, code, sizeof(code), &after);
             if (!probe.instruction.fault.valid ||
-                probe.instruction.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+                probe.instruction.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
                 lib_memory_compare(&before_cpu, &after, sizeof(after)) ||
                 lib_memory_compare(before.cache, probe.instruction.execution.cache,
                     sizeof(before.cache)) ||
@@ -256,21 +256,21 @@ typedef struct cache_memory_probe {
     lib_u64 task_transfer_ticks;
     lib_u64 task_fetch_ticks;
     lib_u64 task_write_issues;
-    x86_core_cpu_cache_operation operations[2];
+    x86_core_base_cpu_cache_operation operations[2];
 } cache_memory_probe;
 
 static lib_status cache_memory_read(void *opaque, lib_u32 address,
     void *destination, lib_u8 bytes,
-    x86_core_cpu_memory_access_provenance provenance,
+    x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     cache_memory_probe *probe = opaque;
     if (!observe_only && probe->fail_fetch && address <= probe->fail_fetch_at &&
         (lib_u64)address + bytes > probe->fail_fetch_at &&
-        (provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
-         provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH))
+        (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
+         provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH))
         return LIB_STATUS_IO_ERROR;
-    if (!observe_only && provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) {
+    if (!observe_only && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) {
         probe->read_control = cache_control;
         ++probe->data_reads;
         if (address >= 0x2000u && address < 0x6000u) ++probe->target_data_reads;
@@ -281,7 +281,7 @@ static lib_status cache_memory_read(void *opaque, lib_u32 address,
                  (lib_u64)address + bytes > probe->fail_read_at)))
             return LIB_STATUS_IO_ERROR;
     }
-    if (!observe_only && provenance == X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ) {
+    if (!observe_only && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ) {
         if (address == 0x11010u && probe->fail_table_read) return LIB_STATUS_IO_ERROR;
         if (probe->lock_active) {
             probe->lock_address = address;
@@ -303,8 +303,8 @@ static lib_status cache_memory_read(void *opaque, lib_u32 address,
     const lib_status status = cpu_instruction_read(&probe->instruction, address, destination,
         bytes, provenance, observe_only, reset_fetch, cache_control);
     if (status == LIB_STATUS_OK && !observe_only &&
-        (provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
-         provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH)) {
+        (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
+         provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH)) {
         ++probe->completed_fetches;
         probe->completed_fetch_bytes += bytes;
     }
@@ -313,16 +313,16 @@ static lib_status cache_memory_read(void *opaque, lib_u32 address,
 
 static lib_status cache_memory_write(void *opaque, lib_u32 address,
     const void *source, lib_u8 bytes,
-    x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     cache_memory_probe *probe = opaque;
-    if (provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA &&
+    if (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA &&
         address >= 0x2000u && address < 0x6000u) {
         ++probe->target_data_writes;
         if (probe->lock_active) ++probe->locked_data_writes;
     }
-    if (provenance == X86_CORE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE) {
-        if (probe->instruction.execution.cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+    if (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE) {
+        if (probe->instruction.execution.cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
             (!probe->lock_active || address != probe->lock_address ||
              cache_control != probe->lock_control)) {
             probe->lock_protocol_error = LIB_TRUE;
@@ -357,7 +357,7 @@ static lib_status cache_memory_query(void *opaque, lib_u32 address,
 }
 
 static lib_status cache_memory_operation(void *opaque,
-    x86_core_cpu_cache_operation operation)
+    x86_core_base_cpu_cache_operation operation)
 {
     cache_memory_probe *probe = opaque;
     if (probe->operation_count >= 2u) return LIB_STATUS_LIMIT_EXCEEDED;
@@ -397,9 +397,9 @@ static const x86_core_cpu_bus_provider cache_memory_bus = {
 
 static lib_bool cache_debug_patch(void)
 {
-    static const x86_core_cpu_debug_register segments[] = {
-        X86_CORE_CPU_DEBUG_ES, X86_CORE_CPU_DEBUG_CS, X86_CORE_CPU_DEBUG_SS,
-        X86_CORE_CPU_DEBUG_DS, X86_CORE_CPU_DEBUG_FS, X86_CORE_CPU_DEBUG_GS};
+    static const x86_core_base_cpu_debug_register segments[] = {
+        X86_CORE_BASE_CPU_DEBUG_ES, X86_CORE_BASE_CPU_DEBUG_CS, X86_CORE_BASE_CPU_DEBUG_SS,
+        X86_CORE_BASE_CPU_DEBUG_DS, X86_CORE_BASE_CPU_DEBUG_FS, X86_CORE_BASE_CPU_DEBUG_GS};
     const lib_u8 read[] = {0xa0u, 0x15u, 0x30u};
 
     for (lib_u8 older = 0u; older < 2u; ++older)
@@ -407,17 +407,17 @@ static lib_bool cache_debug_patch(void)
     for (lib_size field = 0u; field < sizeof(segments) / sizeof(segments[0]); ++field) {
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
-        const x86_core_cpu_debug_register reg = segments[field];
-        const lib_u8 access = reg == X86_CORE_CPU_DEBUG_CS ? 0x9au : 0x92u;
+        const x86_core_base_cpu_debug_register reg = segments[field];
+        const lib_u8 access = reg == X86_CORE_BASE_CPU_DEBUG_CS ? 0x9au : 0x92u;
         const lib_u8 descriptor[] = {0xffu, 0xffu, 0u, 0u, 0u, access, 0u, 0u};
         const lib_u16 selector = local ? 0x14u : 0x10u;
-        x86_core_cpu_debug_register_patch patch = {
-            .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(reg)};
+        x86_core_base_cpu_debug_register_patch patch = {
+            .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(reg)};
         lib_u32 actual;
 
-        cpu_instruction_prepare_with_bus(fixture, older ? X86_CORE_CPU_PROFILE_80386 :
-            X86_CORE_CPU_PROFILE_80486SX, &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_ET;
+        cpu_instruction_prepare_with_bus(fixture, older ? X86_CORE_BASE_CPU_PROFILE_80386 :
+            X86_CORE_BASE_CPU_PROFILE_80486SX, &cache_memory_bus, &probe);
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_ET;
         fixture->cpu.data.cs.selector = 8u;
         fixture->cpu.data.ds.selector = 0x10u;
         fixture->cpu.data.ss.selector = 0x10u;
@@ -448,15 +448,15 @@ static lib_bool cache_debug_patch(void)
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
         const lib_u8 descriptor[] = {0xffu, 0xffu, 0u, 0u, 0u, 0x92u, 0u, 0u};
-        x86_core_cpu_debug_register_patch patch = {
-            .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-                X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS),
-            .values = {[X86_CORE_CPU_DEBUG_ES] = 0x10u,
-                [X86_CORE_CPU_DEBUG_DS] = 0x18u}};
+        x86_core_base_cpu_debug_register_patch patch = {
+            .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+                X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS),
+            .values = {[X86_CORE_BASE_CPU_DEBUG_ES] = 0x10u,
+                [X86_CORE_BASE_CPU_DEBUG_DS] = 0x18u}};
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_ET;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_ET;
         fixture->cpu.data.cs.selector = 8u;
         fixture->cpu.data.ds.selector = fixture->cpu.data.ss.selector = 0x10u;
         fixture->cpu.data.gdtr.base = 0x3000u;
@@ -466,7 +466,7 @@ static lib_bool cache_debug_patch(void)
         if (!cache_run(fixture, read, sizeof(read))) return LIB_FALSE;
         const t_cpu before_cpu = fixture->cpu;
         const t_cpuins before_instructions = fixture->instructions;
-        const x86_core_cpu_execution_context before_execution = fixture->execution;
+        const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
 
         probe.fail_write = failure != 0u;
         probe.fail_write_at = 0x301du;
@@ -503,17 +503,17 @@ static lib_bool cache_debug_paging(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         const lib_u8 descriptor[] = {0xffu, 0xffu, 0u, 0u, 0u,
             (lib_u8)(0x92u | accessed), 0u, 0u};
-        x86_core_cpu_debug_register_patch patch = {
-            .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES),
-            .values = {[X86_CORE_CPU_DEBUG_ES] = 0x10u, [X86_CORE_CPU_DEBUG_GS] = 0x18u}};
+        x86_core_base_cpu_debug_register_patch patch = {
+            .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES),
+            .values = {[X86_CORE_BASE_CPU_DEBUG_ES] = 0x10u, [X86_CORE_BASE_CPU_DEBUG_GS] = 0x18u}};
         const lib_status expected = reject || (!writable && !accessed) ?
             LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
         const lib_u32 entries[] = {0x11023u, 0x63u, writable ? 0x3023u : 0x3021u};
         lib_u32 actual;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG | VCPU_CR0_WP | VCPU_CR0_ET;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_WP | X86_CORE_BASE_VCPU_CR0_ET;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.cs.selector = 8u;
         fixture->cpu.data.ds.selector = fixture->cpu.data.ss.selector = 0x10u;
@@ -525,10 +525,10 @@ static lib_bool cache_debug_paging(void)
         lib_memory_copy(fixture->memory + 0x3010u, descriptor, sizeof(descriptor));
         if (!cache_run(fixture, read, sizeof(read))) return LIB_FALSE;
         const t_cpu before_cpu = fixture->cpu;
-        const x86_core_cpu_execution_context before_execution = fixture->execution;
+        const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 writes = fixture->writes;
 
-        if (reject) patch.mask |= X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_GS);
+        if (reject) patch.mask |= X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_GS);
         if (x86_core_cpu_debug_patch_registers(&fixture->execution, &patch) != expected)
             return LIB_FALSE;
         if (expected != LIB_STATUS_OK &&
@@ -556,14 +556,14 @@ static lib_bool cache_prepared_segment(void)
     for (lib_u8 action = 0u; action < 3u; ++action) {
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
-        x86_core_cpu_prepared_entry *entry = LIB_NULL;
-        const x86_core_cpu_entry_plan_state state = {
+        x86_core_base_machine_cpu_prepared_entry *entry = LIB_NULL;
+        const x86_core_base_cpu_entry_plan_state state = {
             .cs = 8u, .ds = 0x10u, .es = 0x10u,
             .ss = action == 2u ? 0x18u : 0x10u, .sp = 0x6000u};
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_ET;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_ET;
         fixture->cpu.data.cs.selector = 8u;
         fixture->cpu.data.ds.selector = fixture->cpu.data.ss.selector = 0x10u;
         fixture->cpu.data.gdtr.base = 0x3000u;
@@ -603,9 +603,9 @@ static lib_bool cache_replacement_matrix(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         lib_u8 victim = victims[lru];
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         fixture->execution.cache_lru[0] = lru;
         fixture->execution.cache_valid[0] = valid;
         for (lib_u8 way = 0u; way < 4u; ++way)
@@ -631,9 +631,9 @@ static lib_bool cache_replacement_matrix(void)
         const lib_u8 hit_access[] = {write ? 0xa3u : 0xa1u,
             (lib_u8)address, (lib_u8)(address >> 8u)};
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         fixture->cpu.data.ax = 0x5678u;
         fixture->execution.cache_lru[0] = lru;
         fixture->execution.cache_valid[0] = 0x0fu;
@@ -658,9 +658,9 @@ static lib_bool cache_normal_access(void)
     const lib_u8 write[] = {0xa3u, 0u, 0x20u};
     lib_u16 value = 0x1234u;
 
-    cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+    cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
         &cache_memory_bus, &probe);
-    fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+    fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
     lib_memory_copy(fixture->memory + 0x2000u, &value, sizeof(value));
     if (!cache_run(fixture, read, sizeof(read)) || fixture->cpu.data.ax != value ||
         probe.data_reads != 1u || probe.read_bytes != 16u || probe.fill_probes != 1u)
@@ -676,11 +676,11 @@ static lib_bool cache_normal_access(void)
     if (value != 0x4321u || !cache_run(fixture, read, sizeof(read)) ||
         fixture->cpu.data.ax != value || probe.data_reads != 1u || probe.fill_probes != 1u)
         return LIB_FALSE;
-    fixture->cpu.data.cr0 |= VCPU_CR0_CD;
+    fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_CD;
     if (!cache_run(fixture, read, sizeof(read)) || probe.data_reads != 1u ||
         probe.fill_probes != 1u)
         return LIB_FALSE;
-    fixture->cpu.data.cr0 |= VCPU_CR0_NW;
+    fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_NW;
     fixture->cpu.data.ax = 0xabcdu;
     if (!cache_run(fixture, write, sizeof(write)) || fixture->writes != 1u ||
         !cache_run(fixture, read, sizeof(read)) || fixture->cpu.data.ax != 0xabcdu)
@@ -719,11 +719,11 @@ static lib_bool cache_locked_operands(void)
         lib_u32 observed;
         lib_u64 decode_ticks = LIB_UINT64_MAX;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
-        if (mode) fixture->cpu.data.cr0 |= VCPU_CR0_CD;
-        if (mode == 2u) fixture->cpu.data.cr0 |= VCPU_CR0_NW;
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
+        if (mode) fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_CD;
+        if (mode == 2u) fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_NW;
         fixture->cpu.data.eax = input;
         fixture->execution.cache_valid[0] = 1u;
         fixture->execution.cache[0][0] = (cpu_cache_line){
@@ -757,13 +757,13 @@ static lib_bool cache_locked_operands(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         const lib_u8 code[] = {0x87u, 0x06u, 0u, 0x20u};
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         probe.fail_lock_begin = stage == 0u;
         probe.fail_read = stage == 1u;
         probe.fail_write = stage == 2u;
         if (cache_run(fixture, code, sizeof(code)) || !fixture->fault.valid ||
-            fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->cpu.data.eip != 0u || fixture->instructions.data.memory_lock_active ||
             probe.lock_active || probe.lock_protocol_error ||
             probe.lock_begins != (lib_u32)(stage != 0u) || probe.lock_completions != probe.lock_begins ||
@@ -785,9 +785,9 @@ static lib_bool cache_page_attributes(void)
         lib_u32 entry = 0x11003u | table_control;
         lib_u16 value = 0x1234u;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
         fixture->cpu.data.cr3 = 0x10000u | directory_control;
         fixture->cpu.data.ds.selector = 0x10u;
         lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
@@ -824,9 +824,9 @@ static lib_bool cache_page_attributes(void)
         lib_u32 entry = 0x11023u;
         const lib_u8 read[] = {0xa1u, 0xffu, 0x4fu};
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
@@ -859,9 +859,9 @@ static lib_bool cache_page_second_values(void)
         lib_u16 copied;
         lib_u32 entry = directory ? 0x11003u : 0x11023u;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         fixture->cpu.data.ax = stored;
@@ -900,9 +900,9 @@ static lib_bool cache_page_second_values(void)
         const lib_u8 read[] = {0xa1u, 0u, 0x40u};
         lib_u32 entry = 0x11023u;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
@@ -914,7 +914,7 @@ static lib_bool cache_page_second_values(void)
         probe.fail_second_read = stage == 1u;
         probe.fail_page_write = stage == 2u;
         if (cache_run(fixture, read, sizeof(read)) || !fixture->fault.valid ||
-            fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             probe.lock_active || probe.lock_protocol_error || probe.data_reads != 0u ||
             probe.lock_begins != (lib_u32)(stage != 0u) ||
             probe.lock_completions != probe.lock_begins ||
@@ -946,10 +946,10 @@ static lib_bool cache_page_second_permissions(void)
         lib_u16 copied;
         t_cpu after;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, mode);
-        fixture->cpu.data.cr0 |= VCPU_CR0_PG | VCPU_CR0_CD | (wp ? VCPU_CR0_WP : 0u);
+        fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_CD | (wp ? X86_CORE_BASE_VCPU_CR0_WP : 0u);
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = (lib_u16)(0x10u | cpl);
         fixture->cpu.data.ds.dpl = cpl;
@@ -981,7 +981,7 @@ static lib_bool cache_page_second_permissions(void)
         lib_memory_copy(fixture->memory + (directory ? 0x2000u : 0x3000u), &initial, sizeof(initial));
         if (cpu_instruction_run(fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture->fault.valid || fixture->delivered_exception.valid != fault ||
-            (fault && (fixture->delivered_exception.exception_mask != VCPUINS_EXCEPT_PF ||
+            (fault && (fixture->delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_PF ||
                 fixture->delivered_exception.exception_code != error ||
                 fixture->delivered_exception.point.eip != 0u || after.data.cr2 != (fetch_fault ? 0u : 0x4000u) ||
                 after.data.eip != 0x300u || after.data.esp != (mode == 4u ? 0xfd8u : 0x7f0u))) ||
@@ -1031,10 +1031,10 @@ static lib_bool cache_page_split_redirect(void)
         lib_u32 entry = 0x11023u;
         t_cpu after;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, 0u);
-        fixture->cpu.data.cr0 |= VCPU_CR0_PG | VCPU_CR0_WP | VCPU_CR0_CD;
+        fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_WP | X86_CORE_BASE_VCPU_CR0_CD;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         fixture->cpu.data.ax = 0x6655u;
@@ -1056,7 +1056,7 @@ static lib_bool cache_page_split_redirect(void)
         if (cpu_instruction_run(fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture->fault.valid || fixture->delivered_exception.valid != (lib_bool)fault ||
             (!fault && (after.data.eip != sizeof(code) || (!write && after.data.ax != 0x4433u))) ||
-            (fault && (fixture->delivered_exception.exception_mask != VCPUINS_EXCEPT_PF ||
+            (fault && (fixture->delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_PF ||
                 fixture->delivered_exception.exception_code != (write ? 3u : 0u) ||
                 fixture->delivered_exception.point.eip != 0u || after.data.cr2 != 0x5000u ||
                 after.data.eip != 0x300u || after.data.esp != 0x7f0u)) ||
@@ -1092,9 +1092,9 @@ static lib_bool cache_page_update_masks(void)
         const lib_u16 value = 0x1234u;
 
         cpu_instruction_prepare_with_bus(fixture, legacy ?
-            X86_CORE_CPU_PROFILE_80386 : X86_CORE_CPU_PROFILE_80486SX,
+            X86_CORE_BASE_CPU_PROFILE_80386 : X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG | VCPU_CR0_CD;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_CD;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         fixture->cpu.data.ax = value;
@@ -1120,9 +1120,9 @@ static lib_bool cache_page_update_masks(void)
         const lib_u8 code[] = {write ? 0xa3u : 0xa1u, 0u, 0x40u};
         lib_u32 entry = 0x11023u;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG | VCPU_CR0_CD;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_CD;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
@@ -1132,7 +1132,7 @@ static lib_bool cache_page_update_masks(void)
         lib_memory_copy(fixture->memory + 0x11010u, &entry, sizeof(entry));
         probe.fail_page_write = LIB_TRUE;
         if (cache_run(fixture, code, sizeof(code)) || !fixture->fault.valid ||
-            fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             probe.target_table_writes != 1u || probe.data_reads != 0u ||
             fixture->cpu.data.eip != 0u) return LIB_FALSE;
         lib_memory_copy(&entry, fixture->memory + 0x11010u, sizeof(entry));
@@ -1151,9 +1151,9 @@ static lib_bool cache_failed_publication(void)
         const lib_u8 code[] = {write ? 0xa3u : 0xa1u, 0u, 0x20u};
         cpu_cache_line before;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         if (write && !cache_run(fixture, (const lib_u8[]){0xa1u, 0u, 0x20u}, 3u))
             return LIB_FALSE;
         before = fixture->execution.cache[0][0];
@@ -1161,7 +1161,7 @@ static lib_bool cache_failed_publication(void)
         probe.fail_write = write != 0u;
         fixture->cpu.data.ax = 0x1234u;
         if (cache_run(fixture, code, sizeof(code)) || !fixture->fault.valid ||
-            fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->instructions.data.access_timing.data_misses != 0u ||
             fixture->instructions.data.access_timing.unaligned_accesses != 0u ||
             (fixture->execution.cache_valid[0] & 1u) ||
@@ -1178,14 +1178,14 @@ static lib_bool cache_snoop_write(void)
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         if (!cache_run(fixture, (const lib_u8[]){0xa1u, 0u, 0x20u}, 3u) ||
             !cache_run(fixture, (const lib_u8[]){0xa1u, 0x10u, 0x20u}, 3u) ||
             !cache_run(fixture, (const lib_u8[]){0xa1u, 0u, 0x30u}, 3u))
             return LIB_FALSE;
-        if (nw) fixture->cpu.data.cr0 |= VCPU_CR0_CD | VCPU_CR0_NW;
+        if (nw) fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW;
         x86_core_cpu_signal_cache_write(&fixture->execution, 0x200fu, 2u);
         if ((fixture->execution.cache_valid[0] & 1u) != nw ||
             (fixture->execution.cache_valid[1] & 1u) != nw ||
@@ -1204,8 +1204,8 @@ static lib_bool cache_reset_and_snoop_bounds(void)
 {
     cpu_instruction_fixture fixture;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
-    fixture.cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+    fixture.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
     fixture.execution.cache[0][0] = (cpu_cache_line){
         .tag = 0u, .data = {0x1234u}};
     fixture.execution.cache[127][0] = (cpu_cache_line){
@@ -1257,12 +1257,12 @@ static lib_bool cache_flush_privilege(void)
         lib_u32 frame[4];
         t_cpu after;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, mode);
         if (cpu_instruction_run(fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture->fault.valid || !fixture->delivered_exception.valid ||
-            fixture->delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+            fixture->delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
             fixture->delivered_exception.exception_code != 0u ||
             fixture->delivered_exception.point.eip != 0u || probe.operation_count != 0u ||
             after.data.eip != 0x300u || after.data.esp != (mode == 4u ? 0xfd8u : 0x7f0u))
@@ -1285,7 +1285,7 @@ static lib_bool cache_flush_failed_fetch(void)
         const lib_u8 code[] = {0x66u, 0x67u, 0x0fu, opcode};
         cpu_cache_line before;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         if (!cache_write_register(fixture, 3u, 0x12345678u) ||
             !cache_write_register(fixture, 4u, 0x2400u) ||
@@ -1294,7 +1294,7 @@ static lib_bool cache_flush_failed_fetch(void)
         probe.fail_fetch = LIB_TRUE;
         probe.fail_fetch_at = fail_at;
         if (cache_run(fixture, code, sizeof(code)) || !fixture->fault.valid ||
-            fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             probe.operation_count != 0u ||
             !(fixture->execution.cache_valid[0] & 1u) ||
             lib_memory_compare(&before, &fixture->execution.cache[0][0], sizeof(before)))
@@ -1314,13 +1314,13 @@ static lib_bool cache_flush_operations(void)
         lib_u8 code[4], bytes = 0u;
         x86_core_cpu_instruction_lexeme lexeme;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         if (populated && !cache_run(fixture, (const lib_u8[]){0xa1u, 0u, 0x20u}, 3u))
             return LIB_FALSE;
         fixture->cpu.data.cs.seg.exec.defsize = (mode & 1u) != 0u;
-        if (mode >= 2u) fixture->cpu.data.cr0 |= VCPU_CR0_PE;
+        if (mode >= 2u) fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         if (prefixes & 1u) code[bytes++] = 0x66u;
         if (prefixes & 2u) code[bytes++] = 0x67u;
         code[bytes++] = 0x0fu;
@@ -1330,15 +1330,15 @@ static lib_bool cache_flush_operations(void)
         lib_u64 nominal_ticks = LIB_UINT64_MAX;
 
         if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
-                X86_CORE_CPU_PROFILE_80486SX, (mode & 1u) != 0u, &lexeme) ||
+                X86_CORE_BASE_CPU_PROFILE_80486SX, (mode & 1u) != 0u, &lexeme) ||
             !cache_run(fixture, code, bytes) || fixture->cpu.data.eflags != flags ||
             !x86_core_cpu_80486_nominal_instruction_cost(&fixture->execution, &nominal_ticks,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             nominal_ticks != (writeback ? 5u : 4u) ||
             probe.operation_count != (writeback ? 2u : 1u) ||
-            probe.operations[0] != (writeback ? X86_CORE_CPU_CACHE_WRITEBACK :
-                X86_CORE_CPU_CACHE_FLUSH) ||
-            (writeback && probe.operations[1] != X86_CORE_CPU_CACHE_FLUSH) ||
+            probe.operations[0] != (writeback ? X86_CORE_BASE_CPU_CACHE_WRITEBACK :
+                X86_CORE_BASE_CPU_CACHE_FLUSH) ||
+            (writeback && probe.operations[1] != X86_CORE_BASE_CPU_CACHE_FLUSH) ||
             fixture->execution.cache_valid[0] ||
             fixture->execution.cache[0][0].tag != tag) {
             lib_c_printf("Flush form %u/%u/%u/%u: count=%u fault=%x eip=%x\n",
@@ -1352,14 +1352,14 @@ static lib_bool cache_flush_operations(void)
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         if (!cache_run(fixture, (const lib_u8[]){0xa1u, 0u, 0x20u}, 3u))
             return LIB_FALSE;
         probe.fail_operation = fail;
         if (cache_run(fixture, (const lib_u8[]){0x0fu, 9u}, 2u) ||
-            !fixture->fault.valid || fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            !fixture->fault.valid || fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->execution.cache_valid[0] || probe.operation_count != fail ||
             fixture->cpu.data.eip != 0u) {
             lib_c_printf("Flush failure %u: count=%u fault=%x eip=%x\n",
@@ -1373,15 +1373,15 @@ static lib_bool cache_flush_operations(void)
         const lib_u8 code[] = {0x0fu, opcode};
         const lib_u8 locked[] = {0xf0u, 0x0fu, opcode};
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         if (!cpu_instruction_expect_real_fault(&fixture, code, sizeof(code), 6u))
             return LIB_FALSE;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (!cpu_instruction_expect_real_fault(&fixture, locked, sizeof(locked), 6u))
             return LIB_FALSE;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (cache_run(&fixture, code, sizeof(code)) || !fixture.fault.valid ||
-            fixture.fault.exception_mask != VCPUINS_EXCEPT_CE) return LIB_FALSE;
+            fixture.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
@@ -1406,12 +1406,12 @@ static lib_bool cache_fetch_timing(void)
         const lib_bool fill = cacheable && !disabled;
         x86_core_cpu_instruction_lexeme lexeme;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         probe.cache_code = cacheable;
         fixture->cpu.data.cs.seg.exec.defsize = code32;
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
-        if (disabled) fixture->cpu.data.cr0 |= VCPU_CR0_CD;
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
+        if (disabled) fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_CD;
         lib_memory_set(fixture->memory, 0x90u, 48u);
         lib_memory_set(fixture->memory + start, 0x2eu, bytes - 1u);
         for (lib_u8 warm = 0u; warm < 2u; ++warm) {
@@ -1422,7 +1422,7 @@ static lib_bool cache_fetch_timing(void)
             fixture->cpu.data.eip = start;
             x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
             {
-                const x86_core_cpu_execution_context before = fixture->execution;
+                const x86_core_base_machine_cpu_execution_context before = fixture->execution;
                 const t_cpuins instructions = fixture->instructions;
                 const t_cpu cpu = fixture->cpu;
 
@@ -1464,9 +1464,9 @@ static lib_bool cache_fetch_timing(void)
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         fixture->cpu.data.cs.limit = start + 3u;
         fixture->cpu.data.eip = start;
         lib_memory_set(fixture->memory, 0x90u, 8u);
@@ -1484,9 +1484,9 @@ static lib_bool cache_fetch_timing(void)
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         fixture->cpu.data.eip = 15u;
         fixture->memory[15u] = 0x2eu;
         fixture->memory[16u] = 0x90u;
@@ -1494,7 +1494,7 @@ static lib_bool cache_fetch_timing(void)
         probe.fail_fetch = LIB_TRUE;
         probe.fail_fetch_at = 16u;
         x86_core_cpu_execution_refresh(&fixture->execution);
-        if (!fixture->fault.valid || fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+        if (!fixture->fault.valid || fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->instructions.data.timing_fetch_bus_ticks != (cacheable ? 5u : 2u) ||
             probe.completed_fetches != 1u || probe.completed_fetch_bytes != (cacheable ? 16u : 1u) ||
             fixture->execution.timing_result.ticks != 0u) return LIB_FALSE;
@@ -1504,9 +1504,9 @@ static lib_bool cache_fetch_timing(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         lib_u64 operand = 999u;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         probe.cache_code = LIB_TRUE;
         if (!cache_run(fixture, (const lib_u8[]){0x66u, 0xa1u, 0u, 0x20u}, 4u) ||
             fixture->instructions.data.timing_fetch_bus_ticks != 5u ||
@@ -1516,7 +1516,7 @@ static lib_bool cache_fetch_timing(void)
             return LIB_FALSE;
         x86_core_cpu_state_reset(&fixture->execution);
         if (fixture->instructions.data.timing_fetch_bus_ticks != 0u) return LIB_FALSE;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80386,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80386,
             &cache_memory_bus, &probe);
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
             fixture->instructions.data.timing_fetch_bus_ticks != 0u) return LIB_FALSE;
@@ -1544,9 +1544,9 @@ static lib_bool cache_branch_fetch_timing(void)
         const lib_u8 lines = position == 0u || (position == 2u && !long_target) ? 1u : 2u;
         lib_u32 reads;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         probe.cache_code = LIB_TRUE;
         lib_memory_set(fixture->memory, 0x90u, 0x3100u);
         lib_memory_set(fixture->memory + target, 0x2eu, long_target ? 14u : 0u);
@@ -1601,9 +1601,9 @@ static lib_bool cache_branch_fetch_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         probe.cache_code = LIB_TRUE;
         lib_memory_set(fixture->memory, 0x90u, 0x3100u);
         lib_memory_set(fixture->memory + target, 0x2eu, 14u);
@@ -1623,7 +1623,7 @@ static lib_bool cache_branch_fetch_timing(void)
             return LIB_FALSE;
         reads = probe.completed_fetches;
         x86_core_cpu_execution_refresh(&fixture->execution);
-        if (!fixture->fault.valid || fixture->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+        if (!fixture->fault.valid || fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->cpu.data.eip != target ||
             fixture->instructions.data.timing_fetch_bus_ticks != 5u * failed_line ||
             probe.completed_fetches != reads + failed_line ||
@@ -1638,9 +1638,9 @@ static lib_bool cache_branch_fetch_timing(void)
 
 static lib_u64 cache_cycle_wait(void *opaque,
     x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address,
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address,
     lib_u8 bytes, lib_u8 write,
-    x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_memory_access_provenance provenance)
 {
     cache_memory_probe *probe = opaque;
 
@@ -1669,9 +1669,9 @@ static lib_bool cache_external_wait_feedback(void)
         const lib_u8 code[] = {write ? 0xa3u : 0xa1u, 0x0fu, 0x20u};
         const lib_u32 accepted = 1u + (failure ? failure - 1u : sx ? 2u : 1u);
 
-        cpu_instruction_prepare_with_bus(fixture, sx ? X86_CORE_CPU_PROFILE_80486SX :
-            X86_CORE_CPU_PROFILE_80386, &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        cpu_instruction_prepare_with_bus(fixture, sx ? X86_CORE_BASE_CPU_PROFILE_80486SX :
+            X86_CORE_BASE_CPU_PROFILE_80386, &cache_memory_bus, &probe);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         probe.cache_code = LIB_TRUE;
         probe.fail_read = !write && failure != 0u;
         probe.fail_write = write && failure != 0u;
@@ -1716,9 +1716,9 @@ static lib_bool cache_access_timing(void)
         const lib_bool split = size != 0u && address == 2u;
 
         if (!store && form == 2u) continue;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         if (size == 2u) code[bytes++] = 0x66u;
         if (form == 3u) {
             /* UMOV is the selected-SX MOV alias model, not a new bus path. */
@@ -1761,7 +1761,7 @@ static lib_bool cache_access_timing(void)
                 const lib_u32 writes = fixture->writes;
 
                 fixture->cpu.data.eip = 0u;
-                const x86_core_cpu_execution_context before = fixture->execution;
+                const x86_core_base_machine_cpu_execution_context before = fixture->execution;
                 const t_cpu before_cpu = fixture->cpu;
                 if (!x86_core_cpu_execution_preview_lexeme(&fixture->execution, &lexeme) ||
                     lexeme.byte_count != bytes ||
@@ -1787,9 +1787,9 @@ static lib_bool cache_access_timing(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         lib_u64 ticks = 999u;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         if (!cache_run(fixture, (const lib_u8[]){0x87u, 0x06u, 0u, 0x20u}, 4u) ||
             fixture->instructions.data.access_timing.locked_reads != 1u ||
             fixture->instructions.data.access_timing.data_misses != 0u ||
@@ -1801,14 +1801,14 @@ static lib_bool cache_access_timing(void)
         cpu_instruction_fixture fixture;
         lib_u64 ticks = 999u;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (x86_core_cpu_80486_memory_penalty(LIB_NULL, &ticks, LIB_NULL, cpu_instruction_fixture_prefixes(LIB_NULL)) ||
             x86_core_cpu_80486_memory_penalty(&fixture.execution, LIB_NULL, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) ||
             x86_core_cpu_80486_memory_penalty(&fixture.execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
             return LIB_FALSE;
-        fixture.execution.cpu_profile = X86_CORE_CPU_PROFILE_80386;
+        fixture.execution.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386;
         if (!cache_run(&fixture, (const lib_u8[]){0x90u}, 1u) ||
             x86_core_cpu_80486_memory_penalty(&fixture.execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
@@ -1934,9 +1934,9 @@ static lib_bool cache_integer_timing(void)
         lib_u64 ticks = 999u;
 
         if ((cases[row].sizes & (1u << size)) == 0u) continue;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         lib_memory_copy(fixture->memory + 0x2000u, &(lib_u32){2u}, sizeof(lib_u32));
         if (warm && !cache_run(fixture, (const lib_u8[]){0xa0u, 0u, 0x20u}, 3u))
             return LIB_FALSE;
@@ -1983,7 +1983,7 @@ static lib_bool cache_integer_timing(void)
             return LIB_FALSE;
         }
         {
-            const x86_core_cpu_execution_context before = fixture->execution;
+            const x86_core_base_machine_cpu_execution_context before = fixture->execution;
             const t_cpuins before_instructions = fixture->instructions;
             const t_cpu before_cpu = fixture->cpu;
             const lib_u32 reads = probe.data_reads, writes = fixture->writes;
@@ -2003,9 +2003,9 @@ static lib_bool cache_integer_timing(void)
         lib_u8 code[5], bytes = 0u;
         lib_u64 ticks = 999u;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         probe.fail_read = !write;
         probe.fail_write = write;
         if (lock) code[bytes++] = 0xf0u;
@@ -2057,9 +2057,9 @@ static lib_bool cache_integer_alignment_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_FALSE;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         lib_memory_copy(fixture->memory + addresses[split], &(lib_u32){2u}, sizeof(lib_u32));
         if (warm) {
             const lib_u8 load[] = {0x66u, 0xa1u,
@@ -2114,9 +2114,9 @@ static lib_bool cache_split_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        if (residency != 4u) fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        if (residency != 4u) fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         for (lib_u8 line = 0u; line < 2u; ++line) {
             const lib_u16 warm_address = address + line;
             const lib_u8 load[] = {0xa0u, (lib_u8)warm_address, (lib_u8)(warm_address >> 8u)};
@@ -2227,9 +2227,9 @@ static lib_bool cache_stack_string_timing(void)
         t_cpu after;
 
         if (fail && cases[row].reads == 0u) continue;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         for (lib_u32 address = 0x2000u; address <= 0x2200u; address += 0x100u) {
             lib_memory_copy(fixture->memory + address, &value, sizeof(value));
             if (warm && !cache_run(fixture,
@@ -2284,7 +2284,7 @@ static lib_bool cache_stack_string_timing(void)
         }
         const t_cpu before_cpu = fixture->cpu;
         const t_cpuins before_instructions = fixture->instructions;
-        const x86_core_cpu_execution_context before_execution = fixture->execution;
+        const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 reads = probe.data_reads, writes = fixture->writes;
         if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||
@@ -2318,9 +2318,9 @@ static lib_bool cache_compare_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        if (!disabled) fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        if (!disabled) fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         for (lib_u8 operand = 0u; operand < 2u; ++operand) {
             const lib_u16 address = operand ? destination : source;
             lib_u8 load[4], length = 0u;
@@ -2362,9 +2362,9 @@ static lib_bool cache_compare_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         fixture->cpu.data.esi = 0x2100u;
         fixture->cpu.data.edi = 0x2200u;
         probe.fail_read = LIB_TRUE;
@@ -2405,9 +2405,9 @@ static lib_bool cache_stack_group_timing(void)
         lib_bool modeled = LIB_TRUE;
 
         if (fail && count < 2u) continue;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        if (phase < 3u) fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        if (phase < 3u) fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         for (lib_u8 line = 0u; line < lines; ++line) {
             const lib_u16 address = (first & ~15u) + 16u * line;
             const lib_u8 load[] = {0xa0u, (lib_u8)address, (lib_u8)(address >> 8u)};
@@ -2523,7 +2523,7 @@ static lib_bool cache_descriptor_timing(void)
         lib_bool modeled = LIB_TRUE;
 
         if (phase == 5u && !split) continue;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, 0u);
         fixture->cpu.data.ds = fixture->cpu.data.ss;
@@ -2586,7 +2586,7 @@ static lib_bool cache_descriptor_timing(void)
         }
         const t_cpu before_cpu = fixture->cpu;
         const t_cpuins before_instructions = fixture->instructions;
-        const x86_core_cpu_execution_context before_execution = fixture->execution;
+        const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 data_reads = probe.data_reads, writes = fixture->writes;
         if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||
@@ -2637,9 +2637,9 @@ static lib_bool cache_pair_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        if (phase != 4u) fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        if (phase != 4u) fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         lib_memory_copy(fixture->memory + address + first, &upper, second);
         for (lib_u8 part = 0u; part < 2u; ++part) {
             const lib_u16 warm_address = part ? end : address;
@@ -2715,9 +2715,9 @@ static lib_bool cache_far_timing(void)
 
         if ((outer && !returning) || (virtual_return && (form != 6u || !dword)) ||
             (phase == 4u && !operand) || (phase == 5u && descriptors == 0u)) continue;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         if (protected_mode) {
             cpu_instruction_prepare_protected_exception(fixture, 0u);
             fixture->cpu.data.ds = fixture->cpu.data.ss;
@@ -2835,7 +2835,7 @@ static lib_bool cache_call_gate_timing(void)
         t_cpu after;
 
         if (failure == 2u && count == 0u) continue;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, 3u);
         fixture->cpu.data.ds = fixture->cpu.data.ss;
@@ -2946,20 +2946,20 @@ static lib_status cache_task_interrupt_acknowledge(void *opaque, lib_u8 *vector)
 }
 
 static lib_u64 cache_task_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     cache_memory_probe *probe = opaque;
     if (phase != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT ||
-        space != X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) return 0u;
+        space != X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) return 0u;
     const lib_u64 fragments = ((address & 3u) + bytes + 3u) / 4u;
     const lib_u64 ticks = write ? 2u * fragments : 1u + fragments;
 
     probe->task_transfer_ticks += ticks;
-    if (write && (probe->instruction.cpu.data.cr0 & VCPU_CR0_CD) == 0u)
+    if (write && (probe->instruction.cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_CD) == 0u)
         probe->task_write_issues += fragments;
-    if (provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
-        provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) probe->task_fetch_ticks += ticks;
+    if (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
+        provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) probe->task_fetch_ticks += ticks;
     return 0u;
 }
 
@@ -3002,7 +3002,7 @@ static lib_bool cache_task_timing(void)
 
         bus.interrupt_pending = cache_task_interrupt_pending;
         bus.acknowledge_interrupt = cache_task_interrupt_acknowledge;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, 0u);
         fixture->cpu.data.ds = fixture->cpu.data.ss;
@@ -3052,7 +3052,7 @@ static lib_bool cache_task_timing(void)
         if (paging) {
             lib_u32 entry = 0x11027u;
 
-            fixture->cpu.data.cr0 |= VCPU_CR0_PG;
+            fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
             fixture->cpu.data.cr3 = 0x10000u;
             lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
             for (lib_u32 page = 0u; page < 16u; ++page) {
@@ -3199,7 +3199,7 @@ static lib_bool cache_task_timing(void)
         if (asynchronous) continue;
         const t_cpu before_cpu = fixture->cpu;
         const t_cpuins before_instructions = fixture->instructions;
-        const x86_core_cpu_execution_context before_execution = fixture->execution;
+        const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 data_reads = probe.data_reads, writes = fixture->writes;
         if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||
@@ -3242,9 +3242,9 @@ static lib_bool cache_repeat_timing(void)
         lib_u8 code[4], bytes = 0u;
         lib_u32 previous = 0u;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        if (phase != 4u) fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        if (phase != 4u) fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         if (prefix) lib_memory_set(fixture->memory + 0x2200u, 1, 0x90u);
         for (lib_u8 part = 0u; part < 2u; ++part)
         for (lib_u8 line = 0u; line < 9u; ++line) {
@@ -3344,10 +3344,10 @@ static lib_bool cache_translation_timing(void)
 
         /* Cached/raced differential costs are L2, not cold E.2 source rows. */
         if ((cached && updates != 0u) || (raced && (updates != 2u || store))) continue;
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         probe.cache_page_tables = cached;
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
@@ -3404,9 +3404,9 @@ static lib_bool cache_translation_failure_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
@@ -3453,7 +3453,7 @@ static lib_bool cache_translation_residency_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_FALSE;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_CPU_PROFILE_80486SX,
+        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         fixture->cpu.data.cr0 = 0u;
         fixture->cpu.data.ds.limit = LIB_UINT32_MAX;
@@ -3472,7 +3472,7 @@ static lib_bool cache_translation_residency_timing(void)
                 (const lib_u8[]){0x67u, 0xa1u, 0x10u, 0u, 1u, 0u}, 6u)) return LIB_FALSE;
         if ((mask & 2u) && !cache_run(fixture,
                 (const lib_u8[]){0x67u, 0xa1u, 0x10u, 0x10u, 1u, 0u}, 6u)) return LIB_FALSE;
-        fixture->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG;
+        fixture->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
         fixture->cpu.data.cr3 = 0x10000u;
         fixture->cpu.data.ds.selector = 0x10u;
         fixture->cpu.data.ds.base = 0x01000000u;
@@ -3495,7 +3495,7 @@ static lib_bool cache_translation_residency_timing(void)
         }
         const t_cpu before_cpu = fixture->cpu;
         const t_cpuins before_instructions = fixture->instructions;
-        const x86_core_cpu_execution_context before_execution = fixture->execution;
+        const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 reads = probe.data_reads, writes = fixture->writes;
         if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||

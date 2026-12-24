@@ -2,7 +2,7 @@
 #include "support/cpu_operand_probe_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_i32 bit_test_register_forms(x86_core_cpu_profile profile)
+static lib_i32 bit_test_register_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0xa3u, 0xabu, 0xb3u, 0xbbu};
     static const lib_u32 expected[] = {2u, 2u, 0u, 0u};
@@ -35,7 +35,7 @@ static lib_i32 bit_test_register_forms(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 bit_test_immediate_and_memory(x86_core_cpu_profile profile)
+static lib_i32 bit_test_immediate_and_memory(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 groups[] = {4u, 5u, 6u, 7u};
     lib_u8 group;
@@ -71,13 +71,13 @@ static lib_i32 bit_test_immediate_and_memory(x86_core_cpu_profile profile)
         state.cpu.data.ecx = 0xffffu;
         state.cpu.data.eflags = VCPU_EFLAGS_ZF;
         if (cpu_instruction_write(&state, 0x4000u, &first, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x4002u, &second, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, signed_code, sizeof(signed_code),
                 &after) != LIB_STATUS_OK || state.fault.valid ||
             cpu_instruction_read(&state, 0x4000u, &read, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || read != 0x8000u ||
             X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF)) return 0;
 
@@ -86,27 +86,27 @@ static lib_i32 bit_test_immediate_and_memory(x86_core_cpu_profile profile)
         if (cpu_instruction_run(&state, immediate_code, sizeof(immediate_code),
                 &after) != LIB_STATUS_OK || state.fault.valid ||
             cpu_instruction_read(&state, 0x4002u, &read, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || read != 0u ||
             cpu_instruction_read(&state, 0x4000u, &read, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || read != 0x8001u ||
             X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF)) return 0;
 
         state.cpu.data.eip = 0u;
         state.cpu.data.eflags = VCPU_EFLAGS_ZF;
         if (cpu_instruction_write(&state, 0x4008u, &third, 4u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x400cu, &fourth, 4u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, immediate32_code,
                 sizeof(immediate32_code), &after) != LIB_STATUS_OK ||
             state.fault.valid ||
             cpu_instruction_read(&state, 0x400cu, &fourth, 4u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || fourth != 0u ||
             cpu_instruction_read(&state, 0x4008u, &third, 4u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || third != 2u ||
             X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF)) return 0;
         {
@@ -119,7 +119,7 @@ static lib_i32 bit_test_immediate_and_memory(x86_core_cpu_profile profile)
             const lib_u32 zero = 0u;
 
             if (cpu_instruction_write(&state, 0x4004u, &zero, 4u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK) return 0;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK) return 0;
             for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]);
                 ++index) {
                 state.cpu.data.eip = 0u;
@@ -128,7 +128,7 @@ static lib_i32 bit_test_immediate_and_memory(x86_core_cpu_profile profile)
                         &after) != LIB_STATUS_OK || state.fault.valid ||
                     after.data.eip != sizeof(signed32_code) ||
                     cpu_instruction_read(&state, cases[index].address, &third, 4u,
-                        X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                         LIB_STATUS_OK || third != cases[index].expected ||
                     (after.data.eflags & VCPU_EFLAGS_CF) != 0u) return 0;
             }
@@ -145,11 +145,11 @@ static lib_i32 bit_test_immediate_and_memory(x86_core_cpu_profile profile)
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.ecx = 1u;
         if (cpu_instruction_write(&state, 0x4000u, &word, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, memory_bt, sizeof(memory_bt), &after) !=
                 LIB_STATUS_OK || state.fault.valid ||
             cpu_instruction_read(&state, 0x4000u, &read16, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || read16 != word ||
             !X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF)) return 0;
 
@@ -157,19 +157,19 @@ static lib_i32 bit_test_immediate_and_memory(x86_core_cpu_profile profile)
         state.cpu.data.esi = 0x4004u;
         state.cpu.data.ecx = 1u;
         if (cpu_instruction_write(&state, 0x4004u, &dword, 4u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, address32_bts,
                 sizeof(address32_bts), &after) != LIB_STATUS_OK ||
             state.fault.valid ||
             cpu_instruction_read(&state, 0x4004u, &read32, 4u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || read32 != 2u ||
             X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF)) return 0;
     }
     return 1;
 }
 
-static lib_i32 bit_test_memory_destination_forms(x86_core_cpu_profile profile)
+static lib_i32 bit_test_memory_destination_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0xa3u, 0xabu, 0xb3u, 0xbbu};
     lib_u8 form;
@@ -185,22 +185,22 @@ static lib_i32 bit_test_memory_destination_forms(x86_core_cpu_profile profile)
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.ecx = 1u;
         if (cpu_instruction_write(&state, 0x4000u, &value, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, indexed, sizeof(indexed), &after) !=
                 LIB_STATUS_OK || state.fault.valid ||
             cpu_instruction_read(&state, 0x4000u, &read, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || read != (form >= 2u ? 0u : 2u) ||
             !X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF)) return 0;
 
         state.cpu.data.eip = 0u;
         value = 2u;
         if (cpu_instruction_write(&state, 0x4000u, &value, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, immediate, sizeof(immediate), &after) !=
                 LIB_STATUS_OK || state.fault.valid ||
             cpu_instruction_read(&state, 0x4000u, &read, 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || read != (form >= 2u ? 0u : 2u) ||
             !X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF)) return 0;
     }
@@ -211,14 +211,14 @@ static lib_i32 bit_test_memory_destination_forms(x86_core_cpu_profile profile)
 static lib_i32 bit_test_rejection(void)
 {
     static const lib_u8 bt_memory[] = {0x0fu, 0xa3u, 0x0eu, 0x00u, 0x50u};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 index;
 
     for (index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        const lib_bool modern = profiles[index] >= X86_CORE_CPU_PROFILE_80386;
+        const lib_bool modern = profiles[index] >= X86_CORE_BASE_CPU_PROFILE_80386;
 
         for (lib_u8 extension = 0u; extension < (modern ? 4u : 1u); ++extension)
         for (lib_u8 form = 0u; form < (modern ? 4u : 1u); ++form) {
@@ -249,7 +249,7 @@ static lib_i32 bit_test_rejection(void)
     return 1;
 }
 
-static lib_bool bit_test_register_indices(x86_core_cpu_profile profile)
+static lib_bool bit_test_register_indices(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0xa3u, 0xabu, 0xb3u, 0xbbu};
     static const lib_u32 indices[] = {
@@ -303,7 +303,7 @@ static lib_bool bit_test_register_indices(x86_core_cpu_profile profile)
 }
 
 /* Retain one profile-admission peek and one decode, not a third handler peek. */
-static lib_bool bit_test_cold_modrm(x86_core_cpu_profile profile)
+static lib_bool bit_test_cold_modrm(x86_core_base_cpu_profile profile)
 {
     for (lib_u8 operation = 4u; operation < 8u; ++operation) {
         cpu_operand_probe_fixture state;
@@ -334,8 +334,8 @@ static lib_bool bit_test_cold_modrm(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!bit_test_rejection()) return 1;

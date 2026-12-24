@@ -38,7 +38,7 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     t_cpu *cpu;
 
     if (state == LIB_NULL) return 0;
-    cpu_instruction_prepare(state, X86_CORE_CPU_PROFILE_80386);
+    cpu_instruction_prepare(state, X86_CORE_BASE_CPU_PROFILE_80386);
     if (negative == IRET_NEGATIVE_NONPRESENT) gdt[13u] &= 0x7fu;
     if (conforming) gdt[13u] = 0x9eu;
     if (negative == IRET_NEGATIVE_CODE_TYPE) gdt[13u] = 0x92u;
@@ -53,7 +53,7 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     }
     if (!iret_write(state, IRET_GDT_BASE, gdt, sizeof(gdt))) return 0;
     cpu = &state->cpu;
-    cpu->data.cr0 = VCPU_CR0_PE;
+    cpu->data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.gdtr.flagValid = LIB_TRUE;
     cpu->data.gdtr.sregtype = SREG_GDTR;
     cpu->data.gdtr.base = IRET_GDT_BASE;
@@ -89,7 +89,7 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
 }
 
 static lib_i32 iret_run(iret_machine *state, lib_i32 expect_fault, t_cpu *after,
-    x86_core_cpu_fault_snapshot *diagnostic)
+    x86_core_base_cpu_fault_snapshot *diagnostic)
 {
     lib_u32 instructions = 16u;
     while (instructions-- != 0u && !state->execution.stop_requested && !state->cpu.data.flagHalt)
@@ -99,14 +99,14 @@ static lib_i32 iret_run(iret_machine *state, lib_i32 expect_fault, t_cpu *after,
     return expect_fault ? x86_core_cpu_is_shutdown(&state->execution) &&
         !state->execution.stop_requested && !state->fault.valid &&
         state->delivered_exception.valid &&
-        state->delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN :
+        state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN :
         !state->execution.stop_requested && state->cpu.data.flagHalt;
 }
 static lib_i32 iret_test_success(lib_u8 prefix, lib_i32 operand16,
     lib_i32 small_stack, lib_i32 conforming)
 {
     iret_machine state;
-    x86_core_cpu_fault_snapshot diagnostic;
+    x86_core_base_cpu_fault_snapshot diagnostic;
     t_cpu after;
     lib_u8 code[] = { prefix, 0xcfu, 0xf4u };
     lib_u32 frame32[] = { prefix ? 2u : 1u, 0x0008u, 0x00000203u };
@@ -133,7 +133,7 @@ static lib_i32 iret_test_failure(iret_negative negative, lib_u32 mask,
     lib_u32 code)
 {
     iret_machine state;
-    x86_core_cpu_fault_snapshot diagnostic;
+    x86_core_base_cpu_fault_snapshot diagnostic;
     t_cpu before;
     t_cpu after;
     lib_u8 program[] = {0xcfu,0xf4u};
@@ -166,7 +166,7 @@ static lib_i32 iret_test_failure(iret_negative negative, lib_u32 mask,
 
 static lib_i32 iret_test_user_flags(void)
 {
-    x86_core_cpu_fault_snapshot diagnostic;
+    x86_core_base_cpu_fault_snapshot diagnostic;
     iret_machine state;
     t_cpu after;
     lib_u8 program[] = {0xcfu,0x90u};
@@ -189,9 +189,9 @@ static lib_i32 iret_test_user_flags(void)
 
 static lib_bool iret_test_flags_matrix(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, wide, outer, cpl, old_iopl, new_iopl, bits;
     lib_u32 count = 0u, failures = 0u;
@@ -268,11 +268,11 @@ lib_i32 main(void)
         !iret_test_success(0x67u, 0, 0, 0) || !iret_test_success(0x66u, 1, 1, 0) ||
         !iret_test_success(0u, 0, 0, 1) ||
         !iret_test_user_flags() ||
-        !iret_test_failure(IRET_NEGATIVE_NONPRESENT, VCPUINS_EXCEPT_DF, 0u) ||
-        !iret_test_failure(IRET_NEGATIVE_LIMIT, VCPUINS_EXCEPT_DF, 0u) ||
-        !iret_test_failure(IRET_NEGATIVE_CODE_TYPE, VCPUINS_EXCEPT_DF, 0u) ||
-        !iret_test_failure(IRET_NEGATIVE_CODE_DPL, VCPUINS_EXCEPT_DF, 0u) ||
-        !iret_test_failure(IRET_NEGATIVE_STACK_LIMIT, VCPUINS_EXCEPT_DF, 0u)) return 1;
+        !iret_test_failure(IRET_NEGATIVE_NONPRESENT, X86_CORE_BASE_VCPUINS_EXCEPT_DF, 0u) ||
+        !iret_test_failure(IRET_NEGATIVE_LIMIT, X86_CORE_BASE_VCPUINS_EXCEPT_DF, 0u) ||
+        !iret_test_failure(IRET_NEGATIVE_CODE_TYPE, X86_CORE_BASE_VCPUINS_EXCEPT_DF, 0u) ||
+        !iret_test_failure(IRET_NEGATIVE_CODE_DPL, X86_CORE_BASE_VCPUINS_EXCEPT_DF, 0u) ||
+        !iret_test_failure(IRET_NEGATIVE_STACK_LIMIT, X86_CORE_BASE_VCPUINS_EXCEPT_DF, 0u)) return 1;
     lib_c_printf("PROTECTED-IRET-CPU-STATE:OK\n");
     lib_c_printf("PROTECTED-IRET:OK\n");
     return 0;

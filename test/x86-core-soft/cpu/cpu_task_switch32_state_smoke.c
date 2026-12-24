@@ -96,7 +96,7 @@ static void task32_set_fault_gate(lib_u8 *idt, lib_u8 vector)
 static lib_bool task32_is_post_switch_rejection(task32_case test_case);
 
 static void task32_prepare(cpu_instruction_fixture *fixture,
-    x86_core_cpu_profile profile, task32_case test_case)
+    x86_core_base_cpu_profile profile, task32_case test_case)
 {
     static const lib_u8 source_gprs[] = {
         0x66u,0xb8u,0x11u,0x11u,0x11u,0x11u,
@@ -503,21 +503,21 @@ static lib_bool task32_is_nested(task32_case test_case)
         test_case != TASK32_GATE_JMP_OPERAND32;
 }
 
-static lib_bool task32_expect(x86_core_cpu_profile profile, task32_case test_case)
+static lib_bool task32_expect(x86_core_base_cpu_profile profile, task32_case test_case)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
     task32_state outgoing = {0};
-    const x86_core_cpu_fault_snapshot *snapshot;
+    const x86_core_base_cpu_fault_snapshot *snapshot;
     const lib_bool ldt = task32_is_ldt(test_case);
     const lib_bool rejection = task32_is_rejection(test_case);
     const lib_bool nested = task32_is_nested(test_case);
     const lib_u32 expected_fault = test_case == TASK32_TARGET_BUSY ||
         test_case == TASK32_NESTED_TARGET_BUSY ?
-        VCPUINS_EXCEPT_GP : test_case == TASK32_STACK_LIMIT ||
+        X86_CORE_BASE_VCPUINS_EXCEPT_GP : test_case == TASK32_STACK_LIMIT ||
         test_case == TASK32_NESTED_STACK_LIMIT ?
-        VCPUINS_EXCEPT_SS : test_case == TASK32_LDT_NOT_PRESENT ?
-        VCPUINS_EXCEPT_NP : VCPUINS_EXCEPT_TS;
+        X86_CORE_BASE_VCPUINS_EXCEPT_SS : test_case == TASK32_LDT_NOT_PRESENT ?
+        X86_CORE_BASE_VCPUINS_EXCEPT_NP : X86_CORE_BASE_VCPUINS_EXCEPT_TS;
 
     task32_prepare(&fixture, profile, test_case);
     if (test_case == TASK32_RING3_SOURCE_GATE_PRIVILEGE) {
@@ -528,7 +528,7 @@ static lib_bool task32_expect(x86_core_cpu_profile profile, task32_case test_cas
             x86_core_cpu_execution_refresh(&fixture.execution);
         after = fixture.cpu;
         return !fixture.fault.valid && fixture.delivered_exception.valid &&
-            (fixture.delivered_exception.exception_mask & VCPUINS_EXCEPT_GP) != 0u &&
+            (fixture.delivered_exception.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_GP) != 0u &&
             after.data.tr.selector == 0x30u &&
             fixture.memory[TASK32_GDT_BASE + 0x35u] == 0x8bu &&
             fixture.memory[TASK32_GDT_BASE + 0x4du] == 0xe9u;
@@ -543,7 +543,7 @@ static lib_bool task32_expect(x86_core_cpu_profile profile, task32_case test_cas
         /* UD/GP/DF entries are absent: the failed GP pair reaches DF. */
         return x86_core_cpu_is_shutdown(&fixture.execution) &&
             !fixture.fault.valid && fixture.delivered_exception.valid &&
-            fixture.delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+            fixture.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
             fixture.delivered_exception.exception_code == 0u &&
             after.data.tr.selector == 0x28u && after.data.eax == 0x11111111u &&
             after.data.ecx == 0x22222222u && after.data.edx == 0x33333333u &&
@@ -552,7 +552,7 @@ static lib_bool task32_expect(x86_core_cpu_profile profile, task32_case test_cas
             after.data.edi == 0x88888888u;
     if (test_case == TASK32_DEBUG_TRAP)
         return !fixture.fault.valid && fixture.delivered_exception.valid &&
-            (fixture.delivered_exception.exception_mask & VCPUINS_EXCEPT_DB) != 0u &&
+            (fixture.delivered_exception.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_DB) != 0u &&
             after.data.tr.selector == 0x30u && after.data.eip == 0x182u &&
             after.data.eax == 0xa1a12223u && after.data.esp == 0x7ff4u &&
             (after.data.dr6 & 0x00008000u) != 0u &&
@@ -602,7 +602,7 @@ static lib_bool task32_expect(x86_core_cpu_profile profile, task32_case test_cas
     if (test_case == TASK32_CR3_RESERVED && !fixture.fault.valid &&
         !fixture.delivered_exception.valid && after.data.flagHalt &&
         after.data.tr.selector == 0x30u && after.data.cr3 ==
-            (profile == X86_CORE_CPU_PROFILE_80486SX ? 0x00001000u : 0x00001003u))
+            (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 0x00001000u : 0x00001003u))
         return LIB_TRUE;
     if (task32_is_post_switch_rejection(test_case))
         return !fixture.fault.valid && fixture.delivered_exception.valid &&
@@ -656,12 +656,12 @@ typedef struct task32_entry_work {
 } task32_entry_work;
 
 static lib_u64 task32_entry_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     task32_entry_work *work = opaque;
     (void)provenance;
-    if (space != X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) return 0u;
+    if (space != X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) return 0u;
     if (phase == X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN && !work->gp_started &&
         address == TASK32_IDT_BASE + 13u * 8u) {
         work->prefix_ticks = work->accepted_ticks;
@@ -674,7 +674,7 @@ static lib_u64 task32_entry_cycle(void *opaque, x86_core_cpu_external_cycle_phas
     return 0u;
 }
 
-static lib_bool task32_test_published_fault_context(x86_core_cpu_profile profile)
+static lib_bool task32_test_published_fault_context(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     task32_entry_work work = {0};
@@ -698,7 +698,7 @@ static lib_bool task32_test_published_fault_context(x86_core_cpu_profile profile
         sizeof(outgoing_ip));
     if (fixture.execution.stop_requested || fixture.fault.valid ||
         !fixture.delivered_exception.valid ||
-        fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+        fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
         fixture.delivered_exception.exception_code != 0x0bu ||
         fixture.delivered_exception.point.eip != 0x100u ||
         fixture.delivered_exception.point.byte_count != 0u ||
@@ -707,7 +707,7 @@ static lib_bool task32_test_published_fault_context(x86_core_cpu_profile profile
         fixture.cpu.data.tr.selector != 0x30u || fixture.cpu.data.eip != 0x180u ||
         fixture.cpu.data.esp != 0x7ff8u || outgoing_ip != 53u ||
         !work.gp_started || work.prefix_ticks == 0u ||
-        event_ticks != (profile == X86_CORE_CPU_PROFILE_80486SX ? 50u + work.prefix_ticks : 0u) ||
+        event_ticks != (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 50u + work.prefix_ticks : 0u) ||
         (fixture.cpu.data.dr6 & 0x00008000u) == 0u) {
         lib_c_fprintf(lib_c_stderr, "Published task fault point=%x mask=%x code=%x tr=%x ip=%x sp=%x old-ip=%x event=%llu\n",
             fixture.delivered_exception.point.eip,
@@ -759,10 +759,10 @@ static lib_bool task32_test_completion_flags(void)
     lib_u8 step;
     lib_u32 count = 0u, failures = 0u;
 
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80386;
-         profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile)
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
+         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
     for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
-    for (bits = 0u; bits < (profile == X86_CORE_CPU_PROFILE_80486SX ? 512u : 16u); ++bits) {
+    for (bits = 0u; bits < (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 512u : 16u); ++bits) {
         cpu_instruction_fixture fixture;
         const lib_bool int1_vm86 = index == 5u;
         const lib_u32 incoming = ((bits & 256u) ? 0xffc08028u : 2u) |
@@ -773,14 +773,14 @@ static lib_bool task32_test_completion_flags(void)
             ((bits & 64u) ? VCPU_EFLAGS_VIF : 0u) |
             ((bits & 128u) ? VCPU_EFLAGS_VIP : 0u);
         const lib_u32 expected =
-            (profile == X86_CORE_CPU_PROFILE_80486SX ?
+            (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                 (incoming & 0x003f7fd5u) | 2u : incoming) |
             (index == 1u || index == 2u || index >= 4u ? VCPU_EFLAGS_NT : 0u);
         const lib_u32 cr3 = 0x1000u |
-            (profile == X86_CORE_CPU_PROFILE_80486SX ?
+            (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                 7u | ((lib_u32)(bits & 3u) << 3u) : 0u);
 
-        if (int1_vm86 && profile != X86_CORE_CPU_PROFILE_80486SX) continue;
+        if (int1_vm86 && profile != X86_CORE_BASE_CPU_PROFILE_80486SX) continue;
         task32_prepare(&fixture, profile, cases[index]);
         if (index >= 4u) {
             const lib_u8 gate[] = {0u,0u,0x30u,0u,0u,0x85u,0u,0u};
@@ -795,14 +795,14 @@ static lib_bool task32_test_completion_flags(void)
             x86_core_cpu_execution_refresh(&fixture.execution);
         if (fixture.execution.stop_requested || fixture.cpu.data.eip != 48u ||
             fixture.cpu.data.tr.selector != 0x28u) return LIB_FALSE;
-        if (profile == X86_CORE_CPU_PROFILE_80486SX &&
+        if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
             !task32_seed_translation(&fixture)) return LIB_FALSE;
         fixture.cpu.data.eflags = 2u | ((bits & 1u) ? VCPU_EFLAGS_RF : 0u) |
             ((bits & 2u) ? VCPU_EFLAGS_TF : 0u) |
-            (profile == X86_CORE_CPU_PROFILE_80486SX ?
+            (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                 (VCPU_EFLAGS_AC | VCPU_EFLAGS_ID |
                     VCPU_EFLAGS_VIF | VCPU_EFLAGS_VIP) & ~incoming : 0u);
-        fixture.cpu.data.cr4 = profile == X86_CORE_CPU_PROFILE_80486SX ?
+        fixture.cpu.data.cr4 = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
             VCPU_CR4_VME : 0u;
         if (int1_vm86) {
             fixture.cpu.data.eflags = (fixture.cpu.data.eflags &
@@ -825,7 +825,7 @@ static lib_bool task32_test_completion_flags(void)
         ++count;
         if (fixture.execution.stop_requested || fixture.fault.valid ||
             (int1_vm86 ? (!fixture.delivered_exception.valid ||
-                fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB ||
+                fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB ||
                 fixture.delivered_exception.exception_code != 0u ||
                 fixture.delivered_exception.point.eip != 49u || fixture.cpu.data.dr7 != 0x400u ||
                 fixture.cpu.data.dr6 != outgoing_dr6) :
@@ -833,7 +833,7 @@ static lib_bool task32_test_completion_flags(void)
             fixture.cpu.data.tr.selector != 0x30u || fixture.cpu.data.eip != 0x100u ||
             fixture.cpu.data.cr3 != (cr3 & ~7u) ||
             fixture.cpu.data.eflags != expected || fixture.execution.debug_trap_pending ||
-            fixture.cpu.data.cr4 != (profile == X86_CORE_CPU_PROFILE_80486SX ?
+            fixture.cpu.data.cr4 != (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                 VCPU_CR4_VME : 0u)) {
             if (failures == 0u)
                 lib_c_printf("Task completion mismatch profile=%u case=%zu bits=%u tr=%x ip=%x flags=%x expected=%x event=%x/%x point=%x\n",
@@ -849,7 +849,7 @@ static lib_bool task32_test_completion_flags(void)
             sizeof(saved_flags));
         if (saved_flags != (int1_vm86 ? outgoing_flags & ~VCPU_EFLAGS_RF : outgoing_flags))
             ++failures;
-        if (profile == X86_CORE_CPU_PROFILE_80486SX && !int1_vm86) {
+        if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX && !int1_vm86) {
             lib_u64 ticks = 0u;
 
             if (!x86_core_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
@@ -866,7 +866,7 @@ static lib_bool task32_test_completion_flags(void)
             lib_memory_copy(&saved_ip, fixture.memory + TASK32_A_BASE + 0x20u, sizeof(saved_ip));
             if (saved_ip != 49u) ++failures;
         }
-        if (profile == X86_CORE_CPU_PROFILE_80486SX)
+        if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX)
             for (lib_u8 set = 0u; set < X86_CPU_TLB_SETS; ++set)
                 for (lib_u8 way = 0u; way < X86_CPU_TLB_WAYS; ++way)
                     if (fixture.execution.tlb[set][way].valid) ++failures;
@@ -884,8 +884,8 @@ static lib_bool task32_test_vm86_entry(void)
     /* E-13: incoming VM86 TS=140, including IDT task gate and IRET. */
     static const lib_u16 task_clocks[] = {182u, 177u, 178u, 183u, 177u, 172u};
 
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80386;
-         profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile)
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
+         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
     for (lib_size route = 0u; route < sizeof(cases) / sizeof(cases[0]); ++route)
     for (lib_u8 image = 0u; image < 8u; ++image)
     for (lib_u8 controls = 0u; controls < 4u; ++controls)
@@ -955,7 +955,7 @@ static lib_bool task32_test_vm86_entry(void)
                 fixture.delivered_exception.exception_mask, fixture.delivered_exception.exception_code);
             return LIB_FALSE;
         }
-        if (profile == X86_CORE_CPU_PROFILE_80486SX) {
+        if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX) {
             lib_u64 ticks = 0u;
 
             if (!x86_core_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
@@ -996,8 +996,8 @@ static lib_bool task32_test_vm86_entry(void)
 
 static lib_bool task32_test_vm86_entry_faults(void)
 {
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80386;
-         profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile)
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
+         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
     for (lib_u8 failure = 0u; failure < 2u; ++failure) {
         cpu_instruction_fixture fixture;
         task32_state target, fault_target, saved;
@@ -1023,7 +1023,7 @@ static lib_bool task32_test_vm86_entry_faults(void)
         if (fixture.execution.stop_requested || fixture.fault.valid ||
             !fixture.delivered_exception.valid ||
             fixture.delivered_exception.exception_mask !=
-                (failure ? VCPUINS_EXCEPT_TS : VCPUINS_EXCEPT_GP) ||
+                (failure ? X86_CORE_BASE_VCPUINS_EXCEPT_TS : X86_CORE_BASE_VCPUINS_EXCEPT_GP) ||
             fixture.delivered_exception.exception_code != error ||
             fixture.delivered_exception.point.cs != target.cs.selector ||
             fixture.delivered_exception.point.eip != target.eip ||
@@ -1044,7 +1044,7 @@ static lib_bool task32_test_vm86_entry_faults(void)
     return LIB_TRUE;
 }
 
-static lib_bool task32_test_translation_context(x86_core_cpu_profile profile,
+static lib_bool task32_test_translation_context(x86_core_base_cpu_profile profile,
     lib_bool different_directory)
 {
     cpu_instruction_fixture fixture;
@@ -1065,7 +1065,7 @@ static lib_bool task32_test_translation_context(x86_core_cpu_profile profile,
         }
     }
     fixture.cpu.data.cr3 = 0x10000u;
-    fixture.cpu.data.cr0 |= VCPU_CR0_PG;
+    fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
     fixture.memory[0x40000u] = 0x11u;
     fixture.memory[0x50000u] = 0x22u;
     fixture.memory[0x60000u] = 0x33u;
@@ -1097,11 +1097,11 @@ static lib_bool task32_test_translation_context(x86_core_cpu_profile profile,
 
 int main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    static const x86_core_cpu_profile paging_profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_AM386SXLV};
+    static const x86_core_base_cpu_profile paging_profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_AM386SXLV};
     for (lib_size index = 0u; index < sizeof(paging_profiles) / sizeof(paging_profiles[0]); ++index)
         for (lib_u8 different = 0u; different < 2u; ++different)
             if (!task32_test_translation_context(paging_profiles[index], different != 0u)) {

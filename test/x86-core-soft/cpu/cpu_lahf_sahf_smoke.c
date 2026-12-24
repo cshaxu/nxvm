@@ -22,10 +22,10 @@ static void lahf_sahf_seed(cpu_instruction_fixture *state)
 
 static lib_i32 lahf_sahf_test_default(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 lahf = 0x9fu;
     static const lib_u8 sahf = 0x9eu;
@@ -68,7 +68,7 @@ static lib_i32 lahf_sahf_test_default(void)
     return 1;
 }
 
-static lib_i32 lahf_sahf_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 lahf_sahf_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -84,14 +84,14 @@ static lib_i32 lahf_sahf_test_attributes(void)
         {0x66u,0x9fu,0u}, {0x67u,0x9fu,0u}, {0x66u,0x67u,0x9fu},
         {0x66u,0x9eu,0u}, {0x67u,0x9eu,0u}, {0x66u,0x67u,0x9eu}
     };
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 lock_lahf[] = {0xf0u,0x9fu};
     static const lib_u8 lock_sahf[] = {0xf0u,0x9eu};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size index = 0u; index < sizeof(legacy) / sizeof(legacy[0]);
@@ -111,7 +111,7 @@ static lib_i32 lahf_sahf_test_attributes(void)
     return 1;
 }
 
-static lib_i32 lahf_sahf_test_386_attributes(x86_core_cpu_profile profile)
+static lib_i32 lahf_sahf_test_386_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][3] = {
         {0x66u,0x9fu,0u}, {0x67u,0x9fu,0u}, {0x66u,0x67u,0x9fu},
@@ -144,7 +144,7 @@ static lib_i32 lahf_sahf_test_386_attributes(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lahf_sahf_test_vm86(x86_core_cpu_profile profile)
+static lib_i32 lahf_sahf_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0x9fu,0x9eu};
     const lib_u32 flags = VCPU_EFLAGS_VM | VCPU_EFLAGS_IF |
@@ -158,7 +158,7 @@ static lib_i32 lahf_sahf_test_vm86(x86_core_cpu_profile profile)
 
         cpu_instruction_prepare(&state, profile);
         lahf_sahf_seed(&state);
-        state.cpu.data.cr0 |= VCPU_CR0_PE;
+        state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.cpu.data.eflags = flags;
         state.cpu.data.cs.dpl = 3u;
         state.cpu.data.ss.dpl = 3u;
@@ -179,7 +179,7 @@ static lib_i32 lahf_sahf_test_vm86(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lahf_sahf_test_386_checksum_sequence(x86_core_cpu_profile profile)
+static lib_i32 lahf_sahf_test_386_checksum_sequence(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x9eu,0x66u,0xd1u,0xd3u,0x9fu};
     cpu_instruction_fixture state;
@@ -203,8 +203,8 @@ static lib_i32 lahf_sahf_test_386_checksum_sequence(x86_core_cpu_profile profile
 
 int main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_bool passed = lahf_sahf_test_default() && lahf_sahf_test_attributes();
 

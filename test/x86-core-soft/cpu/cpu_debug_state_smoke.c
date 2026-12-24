@@ -54,12 +54,12 @@ static lib_i32 debug_state_fault(cpu_instruction_fixture *fixture,
     (void)cpu_instruction_run(fixture, code, bytes, after);
     /* This protected fixture has no handlers: UD/GP entry causes GP,
      * another failed GP entry requires DF, whose entry is absent as well. */
-    if (fixture->execution.cpu_profile >= X86_CORE_CPU_PROFILE_80286 &&
-        (fixture->cpu.data.cr0 & VCPU_CR0_PE) != 0u &&
-        (exception == VCPUINS_EXCEPT_GP || exception == VCPUINS_EXCEPT_UD))
+    if (fixture->execution.cpu_profile >= X86_CORE_BASE_CPU_PROFILE_80286 &&
+        (fixture->cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u &&
+        (exception == X86_CORE_BASE_VCPUINS_EXCEPT_GP || exception == X86_CORE_BASE_VCPUINS_EXCEPT_UD))
         return x86_core_cpu_is_shutdown(&fixture->execution) &&
             fixture->delivered_exception.valid &&
-            fixture->delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+            fixture->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
             !fixture->execution.stop_requested && !fixture->fault.valid;
     return (fixture->execution.stop_requested && fixture->fault.valid &&
         (fixture->fault.exception_mask & exception) != 0u) ||
@@ -88,7 +88,7 @@ static lib_i32 debug_state_test_mov_dr(void)
         t_cpu before, after;
         const lib_u32 value = 0x10203040u + (lib_u32)indices[index];
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         fixture.cpu.data.ecx = value;
         fixture.cpu.data.eax = 0xaabbccddu;
         before = fixture.cpu;
@@ -102,7 +102,7 @@ static lib_i32 debug_state_test_mov_dr(void)
         cpu_instruction_fixture fixture;
         t_cpu before, after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         cpu_instruction_enter_protected(&fixture, 0u, LIB_FALSE);
         fixture.cpu.data.eax = 0xaabbccddu;
         fixture.cpu.data.ecx = 0x11223344u;
@@ -110,7 +110,7 @@ static lib_i32 debug_state_test_mov_dr(void)
         fixture.cpu.data.dr7 = 0x99aabbccu;
         before = fixture.cpu;
         if (!debug_state_fault(&fixture, rejected[index], sizeof(rejected[index]),
-                VCPUINS_EXCEPT_UD, &after) || !debug_state_same(&before,
+                X86_CORE_BASE_VCPUINS_EXCEPT_UD, &after) || !debug_state_same(&before,
                 &after)) return 0;
     }
     for (index = 0u; index != 3u; ++index) {
@@ -127,7 +127,7 @@ static lib_i32 debug_state_test_mov_dr(void)
         code[prefix_bytes + 3u] = 0x0fu;
         code[prefix_bytes + 4u] = 0x21u;
         code[prefix_bytes + 5u] = 0xc0u;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         fixture.cpu.data.ecx = 0x5a5aa5a5u;
         before = fixture.cpu;
         if (!debug_state_run(&fixture, code, prefix_bytes + 6u, &after) ||
@@ -139,36 +139,36 @@ static lib_i32 debug_state_test_mov_dr(void)
         static const lib_u8 mov_dr[] = {0x0fu,0x21u,0xc0u};
         t_cpu before, after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         cpu_instruction_enter_protected(&fixture, 3u, index != 0u);
         fixture.cpu.data.eax = 0xaabbccddu;
         fixture.cpu.data.dr0 = 0x55667788u;
         before = fixture.cpu;
         if (!debug_state_fault(&fixture, mov_dr, sizeof(mov_dr),
-                VCPUINS_EXCEPT_GP, &after) || !debug_state_same(&before,
+                X86_CORE_BASE_VCPUINS_EXCEPT_GP, &after) || !debug_state_same(&before,
                 &after)) return 0;
     }
     for (index = 0u; index != 2u; ++index) {
         cpu_instruction_fixture fixture;
         t_cpu before, after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         cpu_instruction_enter_protected(&fixture, 0u, LIB_FALSE);
         fixture.cpu.data.eax = 0xaabbccddu;
         fixture.cpu.data.ecx = 0x11223344u;
         fixture.cpu.data.dr0 = 0x55667788u;
         before = fixture.cpu;
         if (!debug_state_fault(&fixture, lock[index], sizeof(lock[index]),
-                VCPUINS_EXCEPT_UD, &after) || !debug_state_same(&before,
+                X86_CORE_BASE_VCPUINS_EXCEPT_UD, &after) || !debug_state_same(&before,
                 &after)) return 0;
     }
     return 1;
 }
 
-static lib_i32 debug_state_test_debug_exceptions(x86_core_cpu_profile profile)
+static lib_i32 debug_state_test_debug_exceptions(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 nop[] = {0x90u};
-    const lib_u32 initial_dr6 = profile == X86_CORE_CPU_PROFILE_80486SX ?
+    const lib_u32 initial_dr6 = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
         0xffff0ff0u : 0u;
     {
         cpu_instruction_fixture fixture;
@@ -198,7 +198,7 @@ static lib_i32 debug_state_test_debug_exceptions(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 debug_state_test_data_breakpoints(x86_core_cpu_profile profile)
+static lib_i32 debug_state_test_data_breakpoints(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 read[] = {0xa1u,0x00u,0x10u};
     static const lib_u8 write[] = {0xc6u,0x06u,0x00u,0x10u,0x5au};
@@ -234,7 +234,7 @@ static lib_i32 debug_state_test_data_breakpoints(x86_core_cpu_profile profile)
     fixture.cpu.data.dr7 = 0x00010001u;
     if (cpu_instruction_run(&fixture, enter, sizeof(enter), &after) !=
             LIB_STATUS_OK || fixture.fault.valid || !fixture.delivered_exception.valid ||
-        fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB ||
+        fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB ||
         fixture.delivered_exception.point.eip != sizeof(enter) ||
         (after.data.dr6 & 1u) == 0u) return 0;
     return 1;
@@ -243,17 +243,17 @@ static lib_i32 debug_state_test_data_breakpoints(x86_core_cpu_profile profile)
 static lib_bool debug_state_test_popf_completion(void)
 {
     static const lib_u8 forms[][2] = {{0x9du,0u}, {0x66u,0x9du}};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size profile;
     lib_u8 form, old_rf, popped_rf, old_tf, popped_tf;
     lib_u32 rf_failures = 0u, tf_failures = 0u;
 
-    for (x86_core_cpu_profile rf_profile = X86_CORE_CPU_PROFILE_80386;
-         rf_profile <= X86_CORE_CPU_PROFILE_80486SX; ++rf_profile)
+    for (x86_core_base_cpu_profile rf_profile = X86_CORE_BASE_CPU_PROFILE_80386;
+         rf_profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++rf_profile)
     for (form = 0u; form < 2u; ++form)
     for (old_rf = 0u; old_rf < 2u; ++old_rf)
     for (popped_rf = 0u; popped_rf < 2u; ++popped_rf) {
@@ -273,7 +273,7 @@ static lib_bool debug_state_test_popf_completion(void)
                 (form ? 4u : 2u)) ++rf_failures;
     }
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (form = 0u; form < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ?
+    for (form = 0u; form < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ?
         2u : 1u); ++form)
     for (old_tf = 0u; old_tf < 2u; ++old_tf)
     for (popped_tf = 0u; popped_tf < 2u; ++popped_tf) {
@@ -297,9 +297,9 @@ static lib_bool debug_state_test_popf_completion(void)
         lib_memory_copy(&return_ip, fixture.memory + after.data.sp,
             sizeof(return_ip));
         if (old_tf ? (!fixture.delivered_exception.valid ||
-                fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB ||
+                fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB ||
                 after.data.eip != 0x0100u || return_ip != form + 1u ||
-                (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 &&
+                (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 &&
                     (after.data.dr6 & 0x00004000u) == 0u)) :
             (fixture.delivered_exception.valid || after.data.eip != form + 1u ||
                 (after.data.eflags & VCPU_EFLAGS_TF) !=
@@ -310,7 +310,7 @@ static lib_bool debug_state_test_popf_completion(void)
     return rf_failures == 0u && tf_failures == 0u;
 }
 
-static lib_bool debug_state_test_rf_images(x86_core_cpu_profile profile)
+static lib_bool debug_state_test_rf_images(x86_core_base_cpu_profile profile)
 {
     static const struct {
         lib_u8 code[2];
@@ -412,7 +412,7 @@ static lib_bool debug_state_test_rf_images(x86_core_cpu_profile profile)
         if (cpu_instruction_run(&fixture, code, sizeof(code), &after) !=
                 LIB_STATUS_OK || !x86_core_cpu_is_shutdown(&fixture.execution) ||
             fixture.fault.valid || !fixture.delivered_exception.valid ||
-            fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eflags != flags || fixture.delivered_exception.eflags != flags)
             ++failures;
     }
@@ -421,7 +421,7 @@ static lib_bool debug_state_test_rf_images(x86_core_cpu_profile profile)
     return failures == 0u;
 }
 
-static lib_bool debug_state_test_ordinary_transfer_rf(x86_core_cpu_profile profile)
+static lib_bool debug_state_test_ordinary_transfer_rf(x86_core_base_cpu_profile profile)
 {
     static const struct {
         lib_u8 code[5];
@@ -455,7 +455,7 @@ static lib_bool debug_state_test_ordinary_transfer_rf(x86_core_cpu_profile profi
     return LIB_TRUE;
 }
 
-static lib_bool debug_state_test_iret_completion(x86_core_cpu_profile profile)
+static lib_bool debug_state_test_iret_completion(x86_core_base_cpu_profile profile)
 {
     lib_u8 wide, bits;
 
@@ -485,7 +485,7 @@ static lib_bool debug_state_test_iret_completion(x86_core_cpu_profile profile)
             return LIB_FALSE;
         if (bits & 1u) {
             if (!fixture.delivered_exception.valid ||
-                fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB ||
+                fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB ||
                 fixture.delivered_exception.point.eip != 0x0100u ||
                 after.data.eip != 0x0200u ||
                 (after.data.eflags & (VCPU_EFLAGS_RF | VCPU_EFLAGS_TF)) != 0u)
@@ -500,9 +500,9 @@ static lib_bool debug_state_test_iret_completion(x86_core_cpu_profile profile)
 
 static lib_bool debug_state_test_ss_shadow(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const struct {
         lib_u8 code[5];
@@ -561,7 +561,7 @@ static lib_bool debug_state_test_ss_shadow(void)
     return failures == 0u;
 }
 
-static lib_bool debug_state_test_comparator_status(x86_core_cpu_profile profile)
+static lib_bool debug_state_test_comparator_status(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][5] = {
         {0x90u,0u,0u,0u,0u}, {0xc6u,0x06u,0u,0x10u,0x5au}
@@ -604,12 +604,12 @@ static lib_bool debug_state_test_comparator_status(x86_core_cpu_profile profile)
     return failures == 0u;
 }
 
-static lib_bool debug_state_test_shadow_fault_boundary(x86_core_cpu_profile profile)
+static lib_bool debug_state_test_shadow_fault_boundary(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][2] = {{0x8eu,0xd0u},{0x17u,0u}};
     const lib_u16 handler[] = {0x0100u,0u};
     const lib_u8 write[] = {0xc6u,0x06u,0u,8u,0x5au};
-    const lib_u32 initial_dr6 = profile == X86_CORE_CPU_PROFILE_80486SX ?
+    const lib_u32 initial_dr6 = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
         0xffff0ff0u : 0u;
     lib_u8 form, mode;
 
@@ -678,12 +678,12 @@ static lib_bool debug_state_test_sx_dr_aliases(void)
         cpu_instruction_fixture fixture;
         t_cpu before, after;
         t_cpuins before_instructions;
-        x86_core_cpu_execution_context before_context;
+        x86_core_base_machine_cpu_execution_context before_context;
         x86_core_cpu_instruction_lexeme scanned, previewed;
         lib_u8 code[5], bytes = 0u;
         const lib_u32 value = alias == 4u ? 0xffff0ff1u : 0x1400u;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (protected_mode) cpu_instruction_prepare_protected_exception(&fixture, 0u);
         lib_u32 *const gprs[] = {
             &fixture.cpu.data.eax, &fixture.cpu.data.ecx,
@@ -706,7 +706,7 @@ static lib_bool debug_state_test_sx_dr_aliases(void)
         before_context = fixture.execution;
         const lib_u32 writes_before = fixture.writes;
         const lib_bool scan_ok = x86_core_cpu_instruction_lexeme_scan(code,
-            bytes, X86_CORE_CPU_PROFILE_80486SX, code32, &scanned);
+            bytes, X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &scanned);
         const lib_bool preview_ok = x86_core_cpu_execution_preview_lexeme(
             &fixture.execution, &previewed);
         const x86_core_cpu_instruction_metadata metadata =
@@ -721,11 +721,11 @@ static lib_bool debug_state_test_sx_dr_aliases(void)
         if (!scan_ok || !preview_ok || !scanned.available || !previewed.available ||
             scanned.byte_count != bytes || previewed.byte_count != bytes ||
             scanned.component_count != previewed.component_count ||
-            !metadata.valid || metadata.minimum_cpu != X86_CORE_CPU_PROFILE_80486SX ||
+            !metadata.valid || metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80486SX ||
             x86_core_cpu_instruction_lexeme_scan(code, bytes,
-                X86_CORE_CPU_PROFILE_80386, code32, &rejected) || rejected.available ||
+                X86_CORE_BASE_CPU_PROFILE_80386, code32, &rejected) || rejected.available ||
             x86_core_cpu_instruction_lexeme_scan(memory_code, sizeof(memory_code),
-                X86_CORE_CPU_PROFILE_80486SX, code32, &rejected) || rejected.available ||
+                X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &rejected) || rejected.available ||
             lib_memory_compare(&before, &fixture.cpu, sizeof(before)) ||
             lib_memory_compare(&before_instructions, &fixture.instructions,
                 sizeof(before_instructions)) ||
@@ -764,7 +764,7 @@ static lib_bool debug_state_test_general_detect(void)
         lib_u32 frame[3];
         lib_u16 real_frame[3];
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (protected_mode) {
             cpu_instruction_prepare_protected_exception(&fixture, 0u);
             lib_memory_copy(fixture.memory + 0x408u, fixture.memory + 0x468u, 8u);
@@ -801,7 +801,7 @@ static lib_bool debug_state_test_general_detect(void)
         after = fixture.cpu;
         if (fixture.execution.stop_requested ||
             fixture.fault.valid || !fixture.delivered_exception.valid ||
-            fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB ||
+            fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB ||
             fixture.delivered_exception.exception_code != 0u ||
             fixture.delivered_exception.point.eip != 0u ||
             fixture.delivered_exception.eflags != before.data.eflags ||
@@ -852,7 +852,7 @@ static lib_bool debug_state_test_general_detect_priority(void)
         const lib_u8 error_words = locked ? 0u : 1u;
 
         if (mode == 0u && !locked) continue;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_prepare_protected_exception(&fixture, mode);
         if (locked) lib_memory_copy(fixture.memory + 0x430u,
             fixture.memory + 0x468u, 8u);
@@ -897,7 +897,7 @@ static lib_bool debug_state_test_trap_clears_general_detect(void)
         const lib_u16 handler[] = {0x100u, 0u};
         const lib_u8 code[] = {0x90u};
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (protected_mode) {
             cpu_instruction_prepare_protected_exception(&fixture, 0u);
             lib_memory_copy(fixture.memory + 0x408u, fixture.memory + 0x468u, 8u);
@@ -910,7 +910,7 @@ static lib_bool debug_state_test_trap_clears_general_detect(void)
         fixture.cpu.data.dr7 = 0x2400u;
         if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.fault.valid || !fixture.delivered_exception.valid ||
-            fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB ||
+            fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB ||
             fixture.delivered_exception.point.eip != 1u ||
             after.data.dr6 != 0xffff4ff0u || after.data.dr7 != 0x400u ||
             after.data.eip != (protected_mode ? 0x300u : 0x100u) ||
@@ -950,13 +950,13 @@ static lib_bool debug_state_test_int1(void)
         if (prefixes & 2u) code[bytes++] = 0x67u;
         code[bytes++] = 0xf1u;
         if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
-                X86_CORE_CPU_PROFILE_80486SX, code32, &lexeme) ||
+                X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
             !lexeme.available || lexeme.byte_count != bytes) {
             lib_c_printf("INT1 admission: mode=%u code32=%u prefix=%u\n",
                 (lib_u32)mode, (lib_u32)code32, (lib_u32)prefixes);
             return LIB_FALSE;
         }
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (mode) {
             cpu_instruction_prepare_protected_exception(&fixture, mode == 5u ? 4u : mode - 1u);
             lib_memory_copy(fixture.memory + 0x408u, fixture.memory + 0x468u, 8u);
@@ -984,7 +984,7 @@ static lib_bool debug_state_test_int1(void)
         before = fixture.cpu;
         if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || !fixture.delivered_exception.valid ||
-            fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB ||
+            fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB ||
             fixture.delivered_exception.exception_code != 0u ||
             fixture.delivered_exception.point.eip != bytes ||
             fixture.delivered_exception.point.cs != before.data.cs.selector ||
@@ -1010,12 +1010,12 @@ static lib_bool debug_state_test_int1(void)
             frame[2] != ((before.data.eflags & ~VCPU_EFLAGS_RF) & (wide ? LIB_UINT32_MAX : 0xffffu)))
             return LIB_FALSE;
     }
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_8086;
-         profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
+         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         cpu_instruction_fixture fixture;
         x86_core_cpu_instruction_lexeme lexeme;
         const lib_u8 code[] = {0xf0u, 0xf1u};
-        const lib_u8 start = profile == X86_CORE_CPU_PROFILE_80486SX ? 0u : 1u;
+        const lib_u8 start = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 0u : 1u;
 
         cpu_instruction_prepare(&fixture, profile);
         if (x86_core_cpu_instruction_lexeme_scan(code + start, sizeof(code) - start,
@@ -1038,14 +1038,14 @@ static lib_bool debug_state_test_int1_entry_failures(void)
         lib_u8 code[3], bytes = 0u;
         lib_u32 frame[4];
         const lib_u32 error = failure == 2u ? 1u : 0x0bu;
-        const lib_u32 vector = failure == 1u ? VCPUINS_EXCEPT_NP : VCPUINS_EXCEPT_GP;
+        const lib_u32 vector = failure == 1u ? X86_CORE_BASE_VCPUINS_EXCEPT_NP : X86_CORE_BASE_VCPUINS_EXCEPT_GP;
         const lib_u32 stack = mode == 4u ? 0x1000u - 40u : 0x800u - 16u;
 
         if (mode == 4u && code32) continue;
         if (prefixes & 1u) code[bytes++] = 0x66u;
         if (prefixes & 2u) code[bytes++] = 0x67u;
         code[bytes++] = 0xf1u;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_prepare_protected_exception(&fixture, mode);
         lib_memory_copy(fixture.memory + 0x408u, fixture.memory + 0x468u, 8u);
         lib_memory_copy(fixture.memory + 0x458u, fixture.memory + 0x468u, 8u);
@@ -1099,7 +1099,7 @@ static lib_bool debug_state_test_int1_shadow(void)
         lib_u8 code[3];
         lib_u16 frame[3];
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esp = 0x800u;
         fixture.cpu.data.eax = 0u;
         fixture.cpu.data.dr0 = length;
@@ -1114,7 +1114,7 @@ static lib_bool debug_state_test_int1_shadow(void)
         before = fixture.cpu;
         x86_core_cpu_execution_refresh(&fixture.execution);
         if (fixture.fault.valid || !fixture.delivered_exception.valid ||
-            fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB ||
+            fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB ||
             fixture.delivered_exception.point.eip != point ||
             fixture.cpu.data.dr6 != (before.data.dr6 | (breakpoint ? 1u : 0u)) ||
             fixture.cpu.data.dr7 != 0x401u || fixture.cpu.data.eip != 0x100u ||
@@ -1146,8 +1146,8 @@ int main(void)
         lib_c_printf("debug-state stage=mov-dr\n");
         return 1;
     }
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80386;
-         profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
+         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         if (!debug_state_test_shadow_fault_boundary(profile) ||
             !debug_state_test_comparator_status(profile) ||
             !debug_state_test_iret_completion(profile) ||

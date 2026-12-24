@@ -34,7 +34,7 @@ static lib_bool cpu_outer_conforming_user_code(const t_cpu_data_sreg *segment,
 }
 
 static void cpu_outer_prepare_return_segments(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     state->cpu.data.ds = state->cpu.data.ss;
     state->cpu.data.ds.sregtype = SREG_DATA;
@@ -43,7 +43,7 @@ static void cpu_outer_prepare_return_segments(cpu_instruction_fixture *state,
     state->cpu.data.es.selector = 0x001bu;
     state->cpu.data.es.dpl = 0u;
     state->cpu.data.es.seg.exec.conform = LIB_TRUE;
-    if (profile >= X86_CORE_CPU_PROFILE_80386) {
+    if (profile >= X86_CORE_BASE_CPU_PROFILE_80386) {
         state->cpu.data.fs = state->cpu.data.ds;
         state->cpu.data.gs = state->cpu.data.es;
     }
@@ -51,9 +51,9 @@ static void cpu_outer_prepare_return_segments(cpu_instruction_fixture *state,
 
 static lib_bool cpu_outer_conforming_returns(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 conforming_access[] = {0x9eu,0xfeu};
     static const lib_u8 programs[][1] = {{0xcbu},{0xcfu}};
@@ -74,7 +74,7 @@ static lib_bool cpu_outer_conforming_returns(void)
         for (form = 0u; form != sizeof(programs) / sizeof(programs[0]); ++form) {
             for (dpl = 0u; dpl != sizeof(conforming_access) / sizeof(conforming_access[0]);
                     ++dpl) {
-                for (wide = 0u; wide <= (profiles[profile] >= X86_CORE_CPU_PROFILE_80386);
+                for (wide = 0u; wide <= (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386);
                         ++wide) {
                     cpu_instruction_fixture state;
                     t_cpu after;
@@ -96,7 +96,7 @@ static lib_bool cpu_outer_conforming_returns(void)
                         !cpu_outer_user_stack(&after.data.ss) ||
                         after.data.ds.flagValid || !after.data.es.flagValid ||
                         after.data.es.selector != 0x001bu ||
-                        (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 &&
+                        (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 &&
                             (after.data.fs.flagValid || !after.data.gs.flagValid ||
                                 after.data.gs.selector != 0x001bu))) return LIB_FALSE;
                 }
@@ -108,9 +108,9 @@ static lib_bool cpu_outer_conforming_returns(void)
 
 static lib_bool cpu_outer_nonconforming_dpl_rejection(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 programs[][1] = {{0xcbu},{0xcfu}};
     static const lib_u16 frames[][5] = {
@@ -136,7 +136,7 @@ static lib_bool cpu_outer_nonconforming_dpl_rejection(void)
             x86_core_cpu_execution_refresh(&state.execution);
             after = state.cpu;
             if (state.fault.valid || !state.delivered_exception.valid ||
-                state.delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+                state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
                 state.delivered_exception.exception_code != 0x0018u ||
                 after.data.cs.selector != before.data.cs.selector ||
                 after.data.ss.selector != before.data.ss.selector ||
@@ -146,7 +146,7 @@ static lib_bool cpu_outer_nonconforming_dpl_rejection(void)
     return LIB_TRUE;
 }
 
-static lib_bool cpu_outer_iret_success(x86_core_cpu_profile profile)
+static lib_bool cpu_outer_iret_success(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 programs[][3] = {
         {0xcfu,0,0}, {0x67u,0xcfu,0}, {0x66u,0xcfu,0}, {0x66u,0x67u,0xcfu}
@@ -163,11 +163,11 @@ static lib_bool cpu_outer_iret_success(x86_core_cpu_profile profile)
 
     for (form = 0u; form != sizeof(programs) / sizeof(programs[0]); ++form)
     for (lib_u8 source_cpl = 0u;
-         source_cpl < (profile == X86_CORE_CPU_PROFILE_80486SX ? 3u : 1u); ++source_cpl)
+         source_cpl < (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 3u : 1u); ++source_cpl)
     for (lib_u8 old_bits = 0u;
-         old_bits < (profile == X86_CORE_CPU_PROFILE_80486SX ? 4u : 1u); ++old_bits)
+         old_bits < (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 4u : 1u); ++old_bits)
     for (lib_u8 new_bits = 0u;
-         new_bits < (profile == X86_CORE_CPU_PROFILE_80486SX ? 4u : 1u); ++new_bits) {
+         new_bits < (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 4u : 1u); ++new_bits) {
         cpu_instruction_fixture state;
         t_cpu before;
         t_cpu after;
@@ -185,7 +185,7 @@ static lib_bool cpu_outer_iret_success(x86_core_cpu_profile profile)
         cpu_outer_return_prepare(&state, profile);
         state.cpu.data.cs.seg.exec.defsize = LIB_TRUE;
         state.cpu.data.esp = 0x12348000u;
-        if (profile == X86_CORE_CPU_PROFILE_80486SX) {
+        if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX) {
             state.cpu.data.cs.selector |= source_cpl;
             state.cpu.data.cs.dpl = source_cpl;
             state.cpu.data.ss.selector |= source_cpl;
@@ -218,7 +218,7 @@ static lib_bool cpu_outer_iret_success(x86_core_cpu_profile profile)
     return LIB_TRUE;
 }
 
-static lib_bool cpu_outer_retf_success(x86_core_cpu_profile profile)
+static lib_bool cpu_outer_retf_success(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 retf[] = {0xcbu};
     static const lib_u32 frame[] = {
@@ -250,7 +250,7 @@ static lib_bool cpu_outer_retf_success(x86_core_cpu_profile profile)
         lib_memory_compare(frame_before, frame_after, sizeof(frame)) == 0;
 }
 
-static lib_bool cpu_outer_retf_immediate(x86_core_cpu_profile profile)
+static lib_bool cpu_outer_retf_immediate(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 retf[] = {0xcau,0x04u,0x00u};
     static const lib_u32 frame[] = {
@@ -302,7 +302,7 @@ static lib_bool cpu_outer_ldt_returns(void)
             iret ? 0x1000u : cases[index].ss, cases[index].ss
         };
 
-        cpu_outer_return_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+        cpu_outer_return_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         cpu_outer_seed_ldt(&state);
         lib_memory_copy(state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u,
             frame, (iret ? 5u : 4u) * sizeof(frame[0]));
@@ -337,7 +337,7 @@ static lib_bool cpu_outer_int_ldt_target(void)
             0x10u, 0u, 0x0cu, 0u, 0u, wide ? 0xeeu : 0xe6u, 0u, 0u
         };
 
-        cpu_outer_return_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+        cpu_outer_return_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         cpu_outer_seed_ldt(&state);
         state.cpu.data.idtr.limit = (lib_u16)(vector * sizeof(gate) + sizeof(gate) - 1u);
         lib_memory_copy(state.memory + CPU_OUTER_IDT_BASE + vector * sizeof(gate),
@@ -360,7 +360,7 @@ static lib_bool cpu_outer_int_ldt_target(void)
     return LIB_TRUE;
 }
 
-static lib_bool cpu_outer_iret_nonpresent_stack(x86_core_cpu_profile profile)
+static lib_bool cpu_outer_iret_nonpresent_stack(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 iret[] = {0xcfu};
     static const lib_u32 frame[] = {
@@ -389,7 +389,7 @@ static lib_bool cpu_outer_iret_nonpresent_stack(x86_core_cpu_profile profile)
         state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u, sizeof(frame_after));
     if (!(!state.fault.valid &&
         state.delivered_exception.valid &&
-        (state.delivered_exception.exception_mask & VCPUINS_EXCEPT_SS) != 0u &&
+        (state.delivered_exception.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_SS) != 0u &&
         after.data.eip == 0x121u && after.data.esp == before.data.esp - 8u &&
         after.data.cs.selector == before.data.cs.selector &&
         after.data.ss.selector == before.data.ss.selector &&
@@ -407,12 +407,12 @@ typedef struct cpu_outer_error_case {
     lib_u16 handler_eip;
 } cpu_outer_error_case;
 
-static lib_bool cpu_outer_error_delivery(x86_core_cpu_profile profile)
+static lib_bool cpu_outer_error_delivery(x86_core_base_cpu_profile profile)
 {
     static const cpu_outer_error_case cases[] = {
-        {0x002bu,0x0023u,0x0028u,VCPUINS_EXCEPT_NP,0x0111u},
-        {0x001bu,0x0033u,0x0030u,VCPUINS_EXCEPT_SS,0x0121u},
-        {0x003bu,0x0023u,0x0038u,VCPUINS_EXCEPT_GP,0x0101u}
+        {0x002bu,0x0023u,0x0028u,X86_CORE_BASE_VCPUINS_EXCEPT_NP,0x0111u},
+        {0x001bu,0x0033u,0x0030u,X86_CORE_BASE_VCPUINS_EXCEPT_SS,0x0121u},
+        {0x003bu,0x0023u,0x0038u,X86_CORE_BASE_VCPUINS_EXCEPT_GP,0x0101u}
     };
     static const lib_u8 programs[][1] = {{0xcbu},{0xcfu}};
     lib_size form;
@@ -460,10 +460,10 @@ static lib_bool cpu_outer_error_delivery(x86_core_cpu_profile profile)
 
 static lib_bool cpu_outer_iret_rejections(void)
 {
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 attributes[][3] = {
         {0x66u,0xcfu,0u}, {0x67u,0xcfu,0u}, {0x66u,0x67u,0xcfu}
@@ -472,8 +472,8 @@ static lib_bool cpu_outer_iret_rejections(void)
         {0xf0u,0xcfu,0u,0u}, {0xf0u,0x66u,0xcfu,0u},
         {0xf0u,0x67u,0xcfu,0u}, {0xf0u,0x66u,0x67u,0xcfu}
     };
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size index;
     lib_size form;
@@ -505,7 +505,7 @@ static lib_bool cpu_outer_iret_rejections(void)
 
 static lib_bool cpu_outer_call_gate_stack(void)
 {
-    const x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80486SX;
+    const x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80486SX;
 
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
@@ -577,8 +577,8 @@ static lib_bool cpu_outer_call_gate_stack(void)
 
 int main(void)
 {
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80386;
-         profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
+         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         if (!cpu_outer_iret_success(profile)) return 1;
         if (!cpu_outer_retf_success(profile)) return 2;
         if (!cpu_outer_retf_immediate(profile)) return 3;
@@ -588,7 +588,7 @@ int main(void)
     if (!cpu_outer_call_gate_stack()) return 9;
     if (!cpu_outer_ldt_returns()) return 10;
     if (!cpu_outer_int_ldt_target()) return 11;
-    if (!cpu_outer_error_delivery(X86_CORE_CPU_PROFILE_80286)) return 5;
+    if (!cpu_outer_error_delivery(X86_CORE_BASE_CPU_PROFILE_80286)) return 5;
     if (!cpu_outer_iret_rejections()) return 6;
     if (!cpu_outer_conforming_returns()) return 7;
     if (!cpu_outer_nonconforming_dpl_rejection()) return 8;

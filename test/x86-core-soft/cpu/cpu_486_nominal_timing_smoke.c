@@ -14,7 +14,7 @@ typedef struct nominal_case {
  * their real execution receiver, not a second instruction or selector. */
 static lib_bool selected_cost(const cpu_instruction_fixture *fixture)
 {
-    const x86_core_cpu_execution_context *context = &fixture->execution;
+    const x86_core_base_machine_cpu_execution_context *context = &fixture->execution;
     const x86_core_cpu_timing_result result = x86_core_cpu_capture_timing(context);
     lib_u64 nominal, memory, decode, total;
     lib_bool memory_model, decode_model, bus_model;
@@ -31,26 +31,26 @@ static lib_bool selected_cost(const cpu_instruction_fixture *fixture)
         !x86_core_cpu_80486_bus_instruction_cost(context, nominal + memory + decode,
             &total, &bus_model)) return LIB_FALSE;
     if (result.source_timing_unallocated || result.ticks != total ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_CACHE) != 0u) !=
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_CACHE) != 0u) !=
             (fixture->instructions.data.timing_cache_used != LIB_FALSE) ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_FETCH) != 0u) !=
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_FETCH) != 0u) !=
             (fixture->instructions.data.timing_fetch_bus_ticks != 0u) ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_MEMORY) != 0u) != (memory != 0u) ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_DECODE) != 0u) != (decode != 0u) ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_TRANSLATION) != 0u) !=
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY) != 0u) != (memory != 0u) ||
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_DECODE) != 0u) != (decode != 0u) ||
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_TRANSLATION) != 0u) !=
             (fixture->instructions.data.access_timing.tlb_walks[0] != 0u ||
              fixture->instructions.data.access_timing.tlb_walks[1] != 0u ||
              fixture->instructions.data.access_timing.tlb_walks[2] != 0u ||
              fixture->instructions.data.access_timing.tlb_updates != 0u) ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_BUS) != 0u) !=
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_BUS) != 0u) !=
             (fixture->instructions.data.access_timing.bus_service_ticks != 0u ||
              fixture->instructions.data.access_timing.bus_wait_ticks != 0u ||
              fixture->instructions.data.access_timing.bus_stall_ticks != 0u ||
              fixture->instructions.data.access_timing.bus_invalidation_ticks != 0u) ||
         result.retirement_origin != (!original || memory_model || decode_model || bus_model ?
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL :
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_80486_SOURCE) ||
-        result.form_id == X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL :
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80486_SOURCE) ||
+        result.form_id == X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
         result.key_id != result.form_id) {
         lib_c_fprintf(lib_c_stderr,
             "Selected cost: opcode=%02x ticks=%llu/%llu origin=%u unallocated=%u form=%u\n",
@@ -68,7 +68,7 @@ static lib_bool selected_lifetime(void)
     const lib_u8 code[] = {0x90u,0x90u};
     t_cpu after;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     for (lib_u8 step = 0u; step < 2u; ++step) {
         if (step == 0u) {
             if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK)
@@ -77,10 +77,10 @@ static lib_bool selected_lifetime(void)
         const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&fixture.execution);
         if (!selected_cost(&fixture) || timing.ticks != (step ? 1u : 5u) ||
             timing.formula_inputs != (step ? 0u :
-                X86_CORE_CPU_TIMING_INPUT_FETCH |
-                    X86_CORE_CPU_TIMING_INPUT_BUS) ||
-            timing.retirement_origin != (step ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_80486_SOURCE :
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) ||
+                X86_CORE_BASE_CPU_TIMING_INPUT_FETCH |
+                    X86_CORE_BASE_CPU_TIMING_INPUT_BUS) ||
+            timing.retirement_origin != (step ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80486_SOURCE :
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) ||
             timing.form_id != 0x90u || fixture.execution.completed_observation.next_lexeme_components != 0u) {
             lib_c_fprintf(lib_c_stderr, "Selected lifetime: step=%u ticks=%llu inputs=%x origin=%u\n",
                 (lib_u32)step, timing.ticks, timing.formula_inputs, (lib_u32)timing.retirement_origin);
@@ -252,7 +252,7 @@ static lib_bool nominal_execution(void)
         t_cpu cpu_after;
         lib_u64 ticks = LIB_UINT64_MAX;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esp = 0x6000u;
         fixture.cpu.data.ebp = 0x5000u;
         fixture.cpu.data.ebx = 0x2000u;
@@ -322,7 +322,7 @@ static lib_bool nominal_alu_forms(void)
 
         if ((accumulator && memory) || (form == 4u && !wide) ||
             (form == 5u && wide)) continue;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.eax = 0x81u;
         fixture.cpu.data.ecx = 2u;
@@ -392,7 +392,7 @@ static lib_bool nominal_condition_forms(void)
         const lib_u64 expected = form < 2u ? (taken ? 3u : 1u) :
             form == 2u ? (taken ? 4u : 3u) : (taken ? 3u : 4u);
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.eflags |= (carry ? VCPU_EFLAGS_CF : 0u) |
             (zero ? VCPU_EFLAGS_ZF : 0u) | (sign ? VCPU_EFLAGS_SF : 0u) |
@@ -445,7 +445,7 @@ static lib_bool nominal_protection_queries(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_prepare_protected_exception(&fixture, cpl);
         fixture.cpu.data.ds = fixture.cpu.data.ss;
         fixture.cpu.data.ds.sregtype = SREG_DATA;
@@ -498,7 +498,7 @@ static lib_bool nominal_exchange_memory(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.eax = equal ? 7u : 8u;
         fixture.cpu.data.ecx = 9u;
@@ -552,7 +552,7 @@ static lib_bool nominal_system_forms(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_prepare_protected_exception(&fixture, 0u);
         fixture.cpu.data.ds = fixture.cpu.data.ss;
         fixture.cpu.data.ds.sregtype = SREG_DATA;
@@ -589,7 +589,7 @@ static lib_bool timing_prefix_penalties(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         for (lib_u8 index = 0u; index < sizeof(prefixes); ++index)
             if ((mask & (1u << index)) != 0u) code[bytes++] = prefixes[index];
@@ -615,7 +615,7 @@ static lib_bool timing_prefix_penalties(void)
             (kind != 3u || count > 1u);
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esi = 0x2000u;
         fixture.cpu.data.edi = 0x3000u;
         fixture.cpu.data.ecx = 3u;
@@ -631,7 +631,7 @@ static lib_bool timing_prefix_penalties(void)
         if (repeated) {
             x86_core_cpu_execution_refresh(&fixture.execution);
             if (!fixture.execution.source_repeat_active || fixture.cpu.data.ecx != 1u ||
-                fixture.execution.timing_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
+                fixture.execution.timing_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
                 !x86_core_cpu_80486_decode_penalty(&fixture.execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture.execution)) ||
                 ticks != 0u || modeled != expected_model) return LIB_FALSE;
@@ -663,7 +663,7 @@ static lib_bool timing_decode_penalties(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esp = 0x6000u;
         fixture.cpu.data.ebx = fixture.cpu.data.esi = 0x1000u;
         if (cpu_instruction_run(&fixture, test->code, test->bytes, &after) != LIB_STATUS_OK ||
@@ -674,7 +674,7 @@ static lib_bool timing_decode_penalties(void)
             return LIB_FALSE;
         }
         const t_cpuins before_instructions = fixture.instructions;
-        const x86_core_cpu_execution_context before_execution = fixture.execution;
+        const x86_core_base_machine_cpu_execution_context before_execution = fixture.execution;
         const t_cpu before_cpu = fixture.cpu;
         if (!x86_core_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
             cpu_instruction_fixture_prefixes(&fixture.execution)) ||
@@ -690,7 +690,7 @@ static lib_bool timing_decode_penalties(void)
         lib_bool modeled = LIB_FALSE;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_cpu_80486_decode_penalty(&fixture.execution, &ticks, &modeled,
@@ -709,14 +709,14 @@ static lib_bool nominal_rejects_unowned(void)
     lib_u64 ticks = LIB_UINT64_MAX;
     lib_bool modeled = LIB_TRUE;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
     if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
         x86_core_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
             cpu_instruction_fixture_prefixes(&fixture.execution)) ||
         x86_core_cpu_80486_decode_penalty(&fixture.execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture.execution)) ||
         ticks != LIB_UINT64_MAX || !modeled) return LIB_FALSE;
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     return !x86_core_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
         cpu_instruction_fixture_prefixes(&fixture.execution)) &&
         !x86_core_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
@@ -757,12 +757,12 @@ static lib_bool nominal_modes(void)
                     (protected_mode ? 6u : 9u) : test->ticks;
                 t_cpu after;
 
-                cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                 fixture.cpu.data.cs.seg.exec.defsize = (prefixes & 4u) != 0u;
                 fixture.cpu.data.esp = 0x6000u;
                 fixture.cpu.data.eflags = 2u | VCPU_EFLAGS_IOPL;
                 if (mode != 0u) {
-                    fixture.cpu.data.cr0 |= VCPU_CR0_PE;
+                    fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
                     fixture.cpu.data.cs.dpl = mode == 5u ? 3u : mode - 1u;
                     fixture.cpu.data.ss.dpl = fixture.cpu.data.cs.dpl;
                     if (mode == 5u) fixture.cpu.data.eflags |= VCPU_EFLAGS_VM;
@@ -801,7 +801,7 @@ static lib_bool nominal_cpuid(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = leaves[index];
         if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
@@ -842,7 +842,7 @@ static lib_bool nominal_bit_scan(void)
                     lib_u64 ticks = LIB_UINT64_MAX;
                     t_cpu after;
 
-                    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                     fixture.cpu.data.ecx = value;
                     lib_memory_copy(fixture.memory + 0x2000u, &value, sizeof(value));
                     if (dword) code[bytes++] = 0x66u;
@@ -899,7 +899,7 @@ static lib_bool nominal_unsigned_multiply(void)
                         t_cpu after;
 
                         if (cases[index].multiplier > mask) continue;
-                        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                         fixture.cpu.data.cs.seg.exec.defsize = code32;
                         fixture.cpu.data.eax = 3u;
                         fixture.cpu.data.ecx = cases[index].multiplier;
@@ -968,14 +968,14 @@ static lib_bool nominal_ports(void)
                     lib_u64 ticks = LIB_UINT64_MAX;
                     t_cpu after;
 
-                    cpu_port_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                    cpu_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                     fixture.instruction.cpu.data.esp = 0x8000u;
                     fixture.instruction.cpu.data.edx = 0x20u;
                     fixture.instruction.cpu.data.esi = 0x2000u;
                     fixture.instruction.cpu.data.edi = 0x3000u;
                     fixture.instruction.cpu.data.ecx = count;
                     if (mode != 0u) {
-                        fixture.instruction.cpu.data.cr0 |= VCPU_CR0_PE;
+                        fixture.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
                         fixture.instruction.cpu.data.cs.dpl = mode == 1u ? 0u : 3u;
                         fixture.instruction.cpu.data.ss.dpl = fixture.instruction.cpu.data.cs.dpl;
                         fixture.instruction.cpu.data.ds.selector = fixture.instruction.cpu.data.es.selector =
@@ -1057,10 +1057,10 @@ static lib_bool port_memory_timing(void)
         t_cpu after;
         x86_core_cpu_bus_provider bus = cpu_port_bus;
 
-        cpu_port_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         bus.query_cache_memory = cpu_port_cache_query;
         fixture.instruction.execution.bus = &bus;
-        fixture.instruction.cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture.instruction.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         lib_memory_copy(fixture.instruction.memory + 0x666u, &(lib_u16){0x80u}, sizeof(lib_u16));
         for (lib_u8 part = 0u; part < 3u; ++part) {
             const lib_u8 load[] = {0x66u, 0xa1u, (lib_u8)addresses[part], (lib_u8)(addresses[part] >> 8u)};
@@ -1077,7 +1077,7 @@ static lib_bool port_memory_timing(void)
         fixture.instruction.cpu.data.esi = 0x200fu;
         fixture.instruction.cpu.data.edi = 0x3000u;
         if (mode) {
-            fixture.instruction.cpu.data.cr0 |= VCPU_CR0_PE;
+            fixture.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
             fixture.instruction.cpu.data.cs.dpl = mode == 1u ? 0u : 3u;
             fixture.instruction.cpu.data.ss.dpl = fixture.instruction.cpu.data.cs.dpl;
             fixture.instruction.cpu.data.ds.selector = fixture.instruction.cpu.data.es.selector =
@@ -1145,7 +1145,7 @@ static lib_bool nominal_repeat_first(void)
                 lib_u64 ticks = LIB_UINT64_MAX;
                 t_cpu after;
 
-                cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                 fixture.cpu.data.esi = 0x2000u;
                 fixture.cpu.data.edi = 0x3000u;
                 fixture.cpu.data.ecx = count;
@@ -1191,7 +1191,7 @@ static lib_bool timing_decode_facts(void)
                         lib_u64 penalty = LIB_UINT64_MAX;
                         t_cpu after;
 
-                        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                         fixture.cpu.data.cs.seg.exec.defsize = code32;
                         fixture.cpu.data.eax = fixture.cpu.data.ecx = 0x1000u;
                         fixture.cpu.data.edx = fixture.cpu.data.ebx = 0x1000u;
@@ -1226,7 +1226,7 @@ static lib_bool timing_decode_facts(void)
     const lib_u8 immediate_then_nop[] = {0xc6u, 0x06u, 0u, 0x20u, 1u, 0x90u};
     t_cpu after;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     if (cpu_instruction_run(&fixture, immediate_then_nop, sizeof(immediate_then_nop), &after) !=
             LIB_STATUS_OK || fixture.fault.valid || fixture.delivered_exception.valid ||
         !fixture.instructions.data.timing_ea_displacement ||
@@ -1255,7 +1255,7 @@ static lib_bool port_wait_feedback(void)
         lib_u8 code[3], bytes = 0u;
         t_cpu after;
 
-        cpu_port_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cycle_wait_ticks = 9u;
         fixture.fail_status = failed ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
         x86_core_cpu_execution_context_bind_external_cycle_provider(&fixture.instruction.execution,
@@ -1295,7 +1295,7 @@ static lib_bool nominal_protected_transfers(void)
                     lib_u64 ticks = LIB_UINT64_MAX;
                     t_cpu after;
 
-                    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                     cpu_instruction_prepare_protected_exception(&fixture, cpl);
                     fixture.cpu.data.ds.selector = (lib_u16)(0x10u | cpl);
                     fixture.cpu.data.ds.dpl = cpl;
@@ -1366,12 +1366,12 @@ static lib_bool timing_dependency_writer(const dependency_case *test)
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         lib_u32 *registers[] = {&fixture.cpu.data.eax, &fixture.cpu.data.ecx,
             &fixture.cpu.data.edx, &fixture.cpu.data.ebx, &fixture.cpu.data.esp,
             &fixture.cpu.data.ebp, &fixture.cpu.data.esi, &fixture.cpu.data.edi};
         for (lib_u8 reg = 0u; reg < 8u; ++reg) *registers[reg] = 0x2000u;
-        fixture.cpu.data.cr0 = VCPU_CR0_ET;
+        fixture.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_ET;
         fixture.cpu.data.esp = 0x6000u;
         fixture.cpu.data.ebp = 0x5000u;
         for (lib_u8 slot = 0u; slot < 16u; slot += 2u) fixture.memory[0x6000u + slot] = 2u;
@@ -1534,7 +1534,7 @@ static lib_bool timing_dependency_adjacency(void)
         t_cpu after;
         lib_u64 ticks = LIB_UINT64_MAX;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = fixture.cpu.data.ebx = fixture.cpu.data.esi = 0x2000u;
         fixture.cpu.data.esp = 0x6000u;
         if (cpu_instruction_run(&fixture, cases[index].code, cases[index].bytes, &after) !=
@@ -1563,7 +1563,7 @@ static lib_bool timing_dependency_boundaries(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = 0x2000u;
         fixture.cpu.data.esp = 0x6000u;
         lib_memory_copy(fixture.memory + (nmi ? 2u : 6u) * 4u, vector, sizeof(vector));
@@ -1585,18 +1585,18 @@ static lib_bool timing_dependency_boundaries(void)
     {
         cpu_instruction_fixture fixture;
         const lib_u8 code[] = {0x89u, 0xc0u, 0x67u, 0x8au, 0x40u, 0u};
-        const x86_core_cpu_debug_register_patch patch = {
-            .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX),
-            .values = {[X86_CORE_CPU_DEBUG_EAX] = 0x2000u}};
+        const x86_core_base_cpu_debug_register_patch patch = {
+            .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX),
+            .values = {[X86_CORE_BASE_CPU_DEBUG_EAX] = 0x2000u}};
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = 0x2000u;
         if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.instructions.data.timing_gpr_writes != 1u)
             return LIB_FALSE;
-        const x86_core_cpu_debug_register_patch invalid = {0};
+        const x86_core_base_cpu_debug_register_patch invalid = {0};
         if (x86_core_cpu_debug_patch_registers(&fixture.execution, &invalid) !=
                 LIB_STATUS_INVALID_ARGUMENT || fixture.instructions.data.timing_gpr_writes != 1u ||
             x86_core_cpu_debug_patch_registers(&fixture.execution, &patch) != LIB_STATUS_OK)
@@ -1612,12 +1612,12 @@ static lib_bool timing_dependency_boundaries(void)
     for (lib_u8 commit = 0u; commit < 2u; ++commit) {
         cpu_instruction_fixture fixture;
         const lib_u8 code[] = {0x89u, 0xc0u, 0x67u, 0x8au, 0x40u, 0u};
-        const x86_core_cpu_entry_plan_state state = {.ip = 2u, .sp = 0x6000u, .eax = 0x2000u};
-        x86_core_cpu_prepared_entry *entry = LIB_NULL;
+        const x86_core_base_cpu_entry_plan_state state = {.ip = 2u, .sp = 0x6000u, .eax = 0x2000u};
+        x86_core_base_machine_cpu_prepared_entry *entry = LIB_NULL;
         lib_u64 ticks = LIB_UINT64_MAX;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = 0x2000u;
         if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.instructions.data.timing_gpr_writes != 1u ||
@@ -1634,7 +1634,7 @@ static lib_bool timing_dependency_boundaries(void)
         const lib_u8 code[] = {0x66u, 0xc8u, 0u, 0u, 2u};
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.ss.limit = LIB_UINT32_MAX;
         fixture.cpu.data.ss.seg.data.big = LIB_TRUE;
         fixture.cpu.data.esp = sizeof(fixture.memory);
@@ -1650,7 +1650,7 @@ static lib_bool timing_dependency_boundaries(void)
  * not the contradictory source tables as measurements of actual silicon. */
 static lib_bool instruction_model_expect(cpu_instruction_fixture *fixture, lib_u64 expected)
 {
-    const x86_core_cpu_execution_context before = fixture->execution;
+    const x86_core_base_machine_cpu_execution_context before = fixture->execution;
     const t_cpuins instructions = fixture->instructions;
     const t_cpu cpu = fixture->cpu;
     lib_u64 ticks = 999u, nominal = 999u;
@@ -1705,7 +1705,7 @@ static lib_bool arithmetic_model_multiply(void)
         t_cpu after;
 
         if ((form == 0u) != (size == 0u)) continue;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.eax = multiplicand;
         fixture.cpu.data.ebx = operand;
@@ -1759,7 +1759,7 @@ static lib_bool arithmetic_model_rotate(void)
         lib_u8 code[8], bytes = 0u;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.ebx = 0x80008081u;
         fixture.cpu.data.ecx = cases[row].count;
@@ -1796,7 +1796,7 @@ static lib_bool special_instruction_models(void)
         const lib_bool memory = form >= 6u && form < 10u;
         const lib_bool address32 = code32 != ((prefixes & 2u) != 0u);
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (mode != 0u) cpu_instruction_prepare_protected_exception(&fixture, mode - 1u);
         fixture.cpu.data.ds = fixture.cpu.data.ss;
         fixture.cpu.data.ds.sregtype = SREG_DATA;
@@ -1839,9 +1839,9 @@ static lib_bool special_instruction_models(void)
         lib_u64 ticks = 999u;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (form == 0u) {
-            fixture.cpu.data.cr0 |= VCPU_CR0_TS | VCPU_CR0_MP;
+            fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_TS | X86_CORE_BASE_VCPU_CR0_MP;
             if (!cpu_instruction_expect_real_fault(&fixture, wait, sizeof(wait), 7u))
                 return LIB_FALSE;
         } else if (form < 3u) {
@@ -1874,7 +1874,7 @@ static lib_bool nominal_encoding_allocation(void)
         lib_u64 nominal = 999u, model = 999u;
         t_cpu after;
 
-        cpu_port_prepare(&ports, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_port_prepare(&ports, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture->cpu.data.cs.seg.exec.defsize = code32;
         fixture->cpu.data.esp = 0x6000u;
         fixture->cpu.data.ebp = 0x5000u;
@@ -1912,7 +1912,7 @@ static lib_bool arithmetic_model_rejects_unowned(void)
     lib_u64 ticks = 999u;
     t_cpu after;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     if (x86_core_cpu_80486_l2_instruction_cost(LIB_NULL, &ticks, cpu_instruction_fixture_prefixes(LIB_NULL)) ||
         x86_core_cpu_80486_l2_instruction_cost(&fixture.execution, LIB_NULL,
             cpu_instruction_fixture_prefixes(&fixture.execution)) ||
@@ -1920,13 +1920,13 @@ static lib_bool arithmetic_model_rejects_unowned(void)
             cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
         return LIB_FALSE;
     for (lib_size row = 0u; row < sizeof(cases) / sizeof(cases[0]); ++row) {
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (cpu_instruction_run(&fixture, cases[row], row ? 2u : 1u, &after) != LIB_STATUS_OK ||
             x86_core_cpu_80486_l2_instruction_cost(&fixture.execution, &ticks,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
             return LIB_FALSE;
     }
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
     if (cpu_instruction_run(&fixture, (const lib_u8[]){0xf7u, 0xebu}, 2u, &after) != LIB_STATUS_OK ||
         x86_core_cpu_80486_l2_instruction_cost(&fixture.execution, &ticks,
             cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
@@ -1935,11 +1935,11 @@ static lib_bool arithmetic_model_rejects_unowned(void)
         const lib_u8 code[] = {0x67u, rotate ? 0xd3u : 0xf7u,
             rotate ? 0x15u : 0x2du, 0u, 0u, 8u, 0u};
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.ds.limit = LIB_UINT32_MAX;
         fixture.cpu.data.ecx = 1u;
         if (cpu_instruction_run(&fixture, code, sizeof(code), &after) == LIB_STATUS_OK ||
-            !fixture.fault.valid || fixture.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            !fixture.fault.valid || fixture.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             x86_core_cpu_80486_l2_instruction_cost(&fixture.execution, &ticks,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
             return LIB_FALSE;

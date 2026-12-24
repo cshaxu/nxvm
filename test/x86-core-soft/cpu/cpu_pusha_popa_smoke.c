@@ -9,7 +9,7 @@ static lib_i32 pusha_popa_read_image(cpu_instruction_fixture *state, lib_u32 add
 {
     *value = 0u;
     return cpu_instruction_read(state, address, &*value, width,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK;
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK;
 }
 
 static lib_i32 pusha_popa_expect_push_image(cpu_instruction_fixture *state,
@@ -33,7 +33,7 @@ static lib_i32 pusha_popa_expect_push_image(cpu_instruction_fixture *state,
     return 1;
 }
 
-static lib_i32 pusha_popa_test_pusha_success(x86_core_cpu_profile profile,
+static lib_i32 pusha_popa_test_pusha_success(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width)
 {
     cpu_instruction_fixture state;
@@ -50,7 +50,7 @@ static lib_i32 pusha_popa_test_pusha_success(x86_core_cpu_profile profile,
         cpu_instruction_seed_stack(&state);
         for (slot = 0u; slot != 8u; ++slot)
             failed |= cpu_instruction_write(&state, stack + slot * width, &sentinel, width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         failed |= cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != bytes || after.data.eax != before.data.eax ||
@@ -65,7 +65,7 @@ static lib_i32 pusha_popa_test_pusha_success(x86_core_cpu_profile profile,
     return !failed;
 }
 
-static lib_i32 pusha_popa_test_popa_success(x86_core_cpu_profile profile,
+static lib_i32 pusha_popa_test_popa_success(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width)
 {
     static const lib_u32 image[] = {0x0102a5a5u, 0x0304ddefu, 0x0506bbcdu,
@@ -82,7 +82,7 @@ static lib_i32 pusha_popa_test_popa_success(x86_core_cpu_profile profile,
         cpu_instruction_seed_stack(&state);
         for (slot = 0u; slot != 8u; ++slot)
             failed |= cpu_instruction_write(&state, 0x8000u + slot * width, &image[slot], width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         failed |= cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != bytes || after.data.eflags != before.data.eflags ||
@@ -113,9 +113,9 @@ static lib_i32 pusha_popa_test_popa_success(x86_core_cpu_profile profile,
 
 static lib_i32 pusha_popa_test_defaults(void)
 {
-    static const x86_core_cpu_profile supported[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX};
+    static const x86_core_base_cpu_profile supported[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX};
     static const lib_u8 pusha[] = {0x60u};
     static const lib_u8 popa[] = {0x61u};
     lib_u8 profile;
@@ -131,7 +131,7 @@ static lib_i32 pusha_popa_test_defaults(void)
     return 1;
 }
 
-static lib_i32 pusha_popa_test_attributes(x86_core_cpu_profile profile)
+static lib_i32 pusha_popa_test_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 pusha32[] = {0x66u, 0x60u};
     static const lib_u8 popa32[] = {0x66u, 0x61u};
@@ -151,7 +151,7 @@ static lib_i32 pusha_popa_test_attributes(x86_core_cpu_profile profile)
         profile, popa32_67, sizeof(popa32_67), 4u);
 }
 
-static lib_i32 pusha_popa_test_reject_case(x86_core_cpu_profile profile,
+static lib_i32 pusha_popa_test_reject_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -169,15 +169,15 @@ static lib_i32 pusha_popa_test_reject_case(x86_core_cpu_profile profile,
     {
         cpu_instruction_seed_stack(&state);
         failed |= cpu_instruction_write(&state, 0x7000u, image, sizeof(image),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x9000u, image, sizeof(image),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         failed |= !cpu_instruction_expect_real_fault(&state, code, bytes, 6u) ||
             cpu_instruction_read(&state, 0x7000u, &observed, sizeof(observed),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             lib_memory_compare(observed, image, sizeof(image)) != 0 ||
             cpu_instruction_read(&state, 0x9000u, &observed, sizeof(observed),
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             lib_memory_compare(observed, image, sizeof(image)) != 0;
     }
     return !failed;
@@ -199,16 +199,16 @@ static lib_i32 pusha_popa_test_rejections(void)
         {0xf0u, 0x66u, 0x67u, 0x60u}, {0xf0u, 0x66u, 0x67u, 0x61u}
     };
     static const lib_u8 lock_bytes[] = {2u, 2u, 3u, 3u, 3u, 3u, 4u, 4u};
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286};
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286};
     lib_u8 profile;
     lib_u8 form;
 
     for (form = 0u; form != sizeof(default_codes) / sizeof(default_codes[0]);
          ++form)
     {
-        if (!pusha_popa_test_reject_case(X86_CORE_CPU_PROFILE_8086,
+        if (!pusha_popa_test_reject_case(X86_CORE_BASE_CPU_PROFILE_8086,
             default_codes[form], sizeof(default_codes[form])))
             return 0;
     }
@@ -224,14 +224,14 @@ static lib_i32 pusha_popa_test_rejections(void)
     }
     for (form = 0u; form != sizeof(lock_codes) / sizeof(lock_codes[0]); ++form)
     {
-        if (!pusha_popa_test_reject_case(X86_CORE_CPU_PROFILE_80386,
+        if (!pusha_popa_test_reject_case(X86_CORE_BASE_CPU_PROFILE_80386,
             lock_codes[form], lock_bytes[form]))
             return 0;
     }
     return 1;
 }
 
-static lib_i32 pusha_popa_test_protected_pusha_limit(x86_core_cpu_profile profile)
+static lib_i32 pusha_popa_test_protected_pusha_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x60u};
     cpu_instruction_fixture state;
@@ -251,10 +251,10 @@ static lib_i32 pusha_popa_test_protected_pusha_limit(x86_core_cpu_profile profil
         state.cpu.data.ss.seg.data.expdown = LIB_TRUE;
         state.cpu.data.esp = 0x12340022u;
         failed |= cpu_instruction_write(&state, 0x4018u, expected, sizeof(expected),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
 
             cpu_instruction_write(&state, 0x2000u, code, sizeof(code),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         state.cpu.data.eip = 0u;
         x86_core_cpu_execution_refresh(&state.execution);
@@ -262,7 +262,7 @@ static lib_i32 pusha_popa_test_protected_pusha_limit(x86_core_cpu_profile profil
             state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.eax != before.data.eax ||
             after.data.ecx != before.data.ecx || after.data.edx != before.data.edx ||
             after.data.ebx != before.data.ebx || after.data.ebp != before.data.ebp ||
@@ -280,7 +280,7 @@ static lib_i32 pusha_popa_test_protected_pusha_limit(x86_core_cpu_profile profil
     return !failed;
 }
 
-static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_cpu_profile profile)
+static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x61u};
     static const lib_u16 image[] = {0x1111u, 0x2222u, 0x3333u, 0x4444u,
@@ -300,10 +300,10 @@ static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_cpu_profile profile
         state.cpu.data.ss.limit = 0x1fu;
         state.cpu.data.esp = 0x12340018u;
         failed |= cpu_instruction_write(&state, 0x4018u, image, sizeof(image),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
 
             cpu_instruction_write(&state, 0x2000u, code, sizeof(code),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         state.cpu.data.eip = 0u;
         x86_core_cpu_execution_refresh(&state.execution);
@@ -311,7 +311,7 @@ static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_cpu_profile profile
             state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.eax != before.data.eax ||
             after.data.ecx != before.data.ecx || after.data.edx != before.data.edx ||
             after.data.ebx != before.data.ebx || after.data.esp != before.data.esp ||
@@ -339,15 +339,15 @@ static lib_bool pusha_popa_test_frame_admission(void)
         .special_cycle = cpu_instruction_special_cycle,
         .cancel_special_cycle = cpu_instruction_cancel_special_cycle
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, operand32, stack32, pop, invalid;
     lib_bool passed = LIB_TRUE;
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
-    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
+    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
+    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
     for (pop = 0u; pop < 2u; ++pop)
     for (invalid = 0u; invalid < 2u; ++invalid) {
         cpu_stack_probe_fixture fixture;
@@ -361,7 +361,7 @@ static lib_bool pusha_popa_test_frame_admission(void)
         fixture.frame_base = 0xe0u;
         fixture.frame_size = 0x30u;
         fixture.reject_at = 1u;
-        state->cpu.data.cr0 |= VCPU_CR0_PE;
+        state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state->cpu.data.ss.selector = 0x10u;
         state->cpu.data.ss.seg.data.writable = LIB_TRUE;
         state->cpu.data.ss.seg.data.big = stack32;
@@ -392,15 +392,15 @@ static lib_bool pusha_popa_test_ordered_failure(void)
         .special_cycle = cpu_instruction_special_cycle,
         .cancel_special_cycle = cpu_instruction_cancel_special_cycle
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, operand32, stack32, pop, failure, slot;
     lib_bool passed = LIB_TRUE;
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
-    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
+    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
+    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
     for (pop = 0u; pop < 2u; ++pop)
     for (failure = 1u; failure <= 8u; ++failure) {
         cpu_stack_probe_fixture fixture;
@@ -428,14 +428,14 @@ static lib_bool pusha_popa_test_ordered_failure(void)
             lib_u32 value = pop ? 0x43210000u + slot : sentinel;
             lib_u32 address = pop ? 0x4080u + slot * width : 0x4080u - (slot + 1u) * width;
             cpu_instruction_write(state, address, &value, width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u);
         }
         fixture.frame_base = 0x4000u;
         fixture.frame_size = 0x100u;
         fixture.reject_at = failure;
         if (cpu_instruction_run(state, code + offset, sizeof(code) - offset,
                 &after) != LIB_STATUS_INTERNAL_ERROR ||
-            !state->fault.valid || state->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            !state->fault.valid || state->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture.frame_accesses != failure || !cpu_instruction_stack_state_same(&before, &after)) {
             lib_c_printf("ordered stack profile=%u operand32=%u stack32=%u pop=%u failure=%u count=%u\n",
                 (unsigned)profile, (unsigned)operand32, (unsigned)stack32,
@@ -449,7 +449,7 @@ static lib_bool pusha_popa_test_ordered_failure(void)
             const lib_u32 value = pop ? 0x43210000u + slot :
                 (slot + 1u < failure ? expected[slot] : sentinel);
             if (cpu_instruction_read(state, address, &observed, width,
-                    X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                    X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK || observed != (value & mask)) passed = LIB_FALSE;
         }
     }
@@ -458,9 +458,9 @@ static lib_bool pusha_popa_test_ordered_failure(void)
 
 static lib_bool pusha_popa_test_initial_sp(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     const lib_u8 code[] = {0x60u};
     const lib_u8 vector[] = {0u, 2u, 0u, 0u};
@@ -476,11 +476,11 @@ static lib_bool pusha_popa_test_initial_sp(void)
         cpu_instruction_seed_stack(&state);
         state.cpu.data.esp = stack;
         cpu_instruction_write(&state, 13u * 4u, vector, sizeof(vector),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u);
         cpu_instruction_run(&state, code, sizeof(code), &after);
         if (!state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != (shutdown ?
-                VCPUINS_EXCEPT_SHUTDOWN : VCPUINS_EXCEPT_GP) ||
+                X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN : X86_CORE_BASE_VCPUINS_EXCEPT_GP) ||
             x86_core_cpu_is_shutdown(&state.execution) != shutdown ||
             (shutdown && state.execution.stop_requested) ||
             after.data.eax != 0xa1a23344u || after.data.ecx != 0xb1b25566u ||
@@ -502,7 +502,7 @@ typedef struct pusha_vm_fixture {
 } pusha_vm_fixture;
 
 static lib_status pusha_vm_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     pusha_vm_fixture *fixture = opaque;
@@ -512,7 +512,7 @@ static lib_status pusha_vm_read(void *opaque, lib_u32 address, void *destination
         bytes, provenance, observe_only, reset_fetch, cache_control);
 }
 
-static lib_bool pusha_popa_test_vm_initial_sp(x86_core_cpu_profile profile)
+static lib_bool pusha_popa_test_vm_initial_sp(x86_core_base_cpu_profile profile)
 {
     static const x86_core_cpu_bus_provider bus = {
         .read_memory = pusha_vm_read,
@@ -533,14 +533,14 @@ static lib_bool pusha_popa_test_vm_initial_sp(x86_core_cpu_profile profile)
         lib_memory_set(&fixture, 0, sizeof(fixture));
         cpu_instruction_prepare_with_bus(state, profile,
             &bus, &fixture);
-        state->cpu.data.cr0 |= VCPU_CR0_PE;
+        state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state->cpu.data.eflags |= VCPU_EFLAGS_VM;
         state->cpu.data.esp = stack;
         state->cpu.data.idtr.base = 0x3000u;
         state->cpu.data.idtr.limit = 0x7ffu;
         cpu_instruction_run(state, code + offset, sizeof(code) - offset, &after);
         if (stack <= 5u ? (!state->execution.shutdown_requested ||
-                state->delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+                state->delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 fixture.first_idt != 0u) : fixture.first_idt != 0x3068u) {
             lib_c_printf("PUSHA VM operand32=%u sp=%u first-idt=%x shutdown=%u\n",
                 (unsigned)operand32, (unsigned)stack, (unsigned)fixture.first_idt,
@@ -553,19 +553,19 @@ static lib_bool pusha_popa_test_vm_initial_sp(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    if (!pusha_popa_test_vm_initial_sp(X86_CORE_CPU_PROFILE_80386) ||
-        !pusha_popa_test_vm_initial_sp(X86_CORE_CPU_PROFILE_80486SX)) return 1;
+    if (!pusha_popa_test_vm_initial_sp(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !pusha_popa_test_vm_initial_sp(X86_CORE_BASE_CPU_PROFILE_80486SX)) return 1;
     if (!pusha_popa_test_ordered_failure()) return 1;
     if (!pusha_popa_test_initial_sp()) return 1;
     if (!pusha_popa_test_frame_admission()) return 1;
-    if (!pusha_popa_test_protected_pusha_limit(X86_CORE_CPU_PROFILE_80386) ||
-        !pusha_popa_test_protected_pusha_limit(X86_CORE_CPU_PROFILE_80486SX))
+    if (!pusha_popa_test_protected_pusha_limit(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !pusha_popa_test_protected_pusha_limit(X86_CORE_BASE_CPU_PROFILE_80486SX))
     {
         lib_c_printf("CPU stack cache stage=test_protected_pusha_limit\n");
         return 1;
     }
-    if (!pusha_popa_test_protected_popa_limit(X86_CORE_CPU_PROFILE_80386) ||
-        !pusha_popa_test_protected_popa_limit(X86_CORE_CPU_PROFILE_80486SX))
+    if (!pusha_popa_test_protected_popa_limit(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !pusha_popa_test_protected_popa_limit(X86_CORE_BASE_CPU_PROFILE_80486SX))
     {
         lib_c_printf("CPU stack cache stage=test_protected_popa_limit\n");
         return 1;
@@ -575,8 +575,8 @@ lib_i32 main(void)
         lib_c_printf("PUSHA-POPA stage=defaults\n");
         return 1;
     }
-    if (!pusha_popa_test_attributes(X86_CORE_CPU_PROFILE_80386) ||
-        !pusha_popa_test_attributes(X86_CORE_CPU_PROFILE_80486SX))
+    if (!pusha_popa_test_attributes(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !pusha_popa_test_attributes(X86_CORE_BASE_CPU_PROFILE_80486SX))
     {
         lib_c_printf("PUSHA-POPA stage=attributes\n");
         return 1;

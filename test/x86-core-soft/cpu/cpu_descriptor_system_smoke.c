@@ -28,7 +28,7 @@ static lib_i32 descriptor_run_fault(cpu_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, lib_u32 exception,
     lib_u32 exception_code, t_cpu *after)
 {
-    if ((state->cpu.data.cr0 & VCPU_CR0_PE) == 0u) {
+    if ((state->cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u) {
         lib_u8 vector = 0u;
 
         while ((1u << vector) != exception) ++vector;
@@ -66,7 +66,7 @@ static void descriptor_enter_protected(cpu_instruction_fixture *state,
 {
     t_cpu *cpu = &state->cpu;
 
-    cpu->data.cr0 |= VCPU_CR0_PE;
+    cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.cs.selector = (lib_u16)(0x0008u | cpl);
     cpu->data.cs.dpl = cpl;
     cpu->data.cs.base = 0u;
@@ -137,7 +137,7 @@ static lib_i32 descriptor_install_selector_tables(cpu_instruction_fixture *state
     return 1;
 }
 
-static lib_i32 descriptor_test_selector_stores(x86_core_cpu_profile profile)
+static lib_i32 descriptor_test_selector_stores(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 register_code[][5] = {
         {0x66u,0x0fu,0x00u,0xc0u,0xf4u},
@@ -186,7 +186,7 @@ static lib_i32 descriptor_test_selector_stores(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 descriptor_test_selector_loads(x86_core_cpu_profile profile)
+static lib_i32 descriptor_test_selector_loads(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 lldt[] = {0x0fu,0x00u,0xd0u,0xf4u};
     static const lib_u8 ltr[] = {0x0fu,0x00u,0xd8u,0xf4u};
@@ -202,15 +202,15 @@ static lib_i32 descriptor_test_selector_loads(x86_core_cpu_profile profile)
         0x0004u, DESCRIPTOR_TSS16_SELECTOR, DESCRIPTOR_LDT_NOT_PRESENT_SELECTOR
     };
     static const lib_u32 lldt_exceptions[] = {
-        VCPUINS_EXCEPT_GP, VCPUINS_EXCEPT_GP, VCPUINS_EXCEPT_NP
+        X86_CORE_BASE_VCPUINS_EXCEPT_GP, X86_CORE_BASE_VCPUINS_EXCEPT_GP, X86_CORE_BASE_VCPUINS_EXCEPT_NP
     };
     static const lib_u16 ltr_selectors[] = {
         0x0000u, 0x0004u, DESCRIPTOR_LDT_SELECTOR,
         DESCRIPTOR_TSS16_BUSY_SELECTOR, DESCRIPTOR_TSS16_NOT_PRESENT_SELECTOR
     };
     static const lib_u32 ltr_exceptions[] = {
-        VCPUINS_EXCEPT_GP, VCPUINS_EXCEPT_GP, VCPUINS_EXCEPT_GP,
-        VCPUINS_EXCEPT_GP, VCPUINS_EXCEPT_NP
+        X86_CORE_BASE_VCPUINS_EXCEPT_GP, X86_CORE_BASE_VCPUINS_EXCEPT_GP, X86_CORE_BASE_VCPUINS_EXCEPT_GP,
+        X86_CORE_BASE_VCPUINS_EXCEPT_GP, X86_CORE_BASE_VCPUINS_EXCEPT_NP
     };
     lib_size index;
 
@@ -221,7 +221,7 @@ static lib_i32 descriptor_test_selector_loads(x86_core_cpu_profile profile)
         cpu_instruction_prepare(&state, profile);
         before = state.cpu;
         if (!descriptor_run_fault(&state, real_code[index], 3u,
-                VCPUINS_EXCEPT_UD, 0u, &after) ||
+                X86_CORE_BASE_VCPUINS_EXCEPT_UD, 0u, &after) ||
             !descriptor_sreg_equal(&before.data.ldtr, &after.data.ldtr) ||
             !descriptor_sreg_equal(&before.data.tr, &after.data.tr))
             return 0;
@@ -317,7 +317,7 @@ static lib_i32 descriptor_test_selector_loads(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 descriptor_test_store_layout(x86_core_cpu_profile profile)
+static lib_i32 descriptor_test_store_layout(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[][7] = {
         {0x0fu,0x01u,0x06u,0x00u,0x02u,0xf4u,0u},
@@ -357,7 +357,7 @@ static lib_i32 descriptor_test_store_layout(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 descriptor_test_protected_stores(x86_core_cpu_profile profile)
+static lib_i32 descriptor_test_protected_stores(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[][7] = {
         {0x66u,0x0fu,0x01u,0x06u,0x00u,0x02u,0xf4u},
@@ -411,7 +411,7 @@ static lib_i32 descriptor_test_protected_stores(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 descriptor_test_load_layout(x86_core_cpu_profile profile)
+static lib_i32 descriptor_test_load_layout(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[][7] = {
         {0x0fu,0x01u,0x16u,0x40u,0x02u,0xf4u,0u},
@@ -456,7 +456,7 @@ static lib_i32 descriptor_test_load_layout(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 descriptor_test_register_and_privilege_faults(x86_core_cpu_profile profile)
+static lib_i32 descriptor_test_register_and_privilege_faults(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 register_code[][4] = {
         {0x0fu,0x01u,0xc0u,0u}, {0x0fu,0x01u,0xc8u,0u},
@@ -480,7 +480,7 @@ static lib_i32 descriptor_test_register_and_privilege_faults(x86_core_cpu_profil
         before = state.cpu;
         after = before;
         if (!descriptor_run_fault(&state, register_code[index], 3u,
-                VCPUINS_EXCEPT_UD, 0u, &after) ||
+                X86_CORE_BASE_VCPUINS_EXCEPT_UD, 0u, &after) ||
             !descriptor_tables_equal(&before, &after)) return 0;
     }
     for (index = 0u; index < 2u; ++index) {
@@ -495,13 +495,13 @@ static lib_i32 descriptor_test_register_and_privilege_faults(x86_core_cpu_profil
         before = state.cpu;
         after = before;
         if (!descriptor_run_fault(&state, load_code[index],
-                sizeof(load_code[index]), VCPUINS_EXCEPT_GP, 0u, &after) ||
+                sizeof(load_code[index]), X86_CORE_BASE_VCPUINS_EXCEPT_GP, 0u, &after) ||
             !descriptor_tables_equal(&before, &after)) return 0;
     }
     return 1;
 }
 
-static lib_i32 descriptor_test_memory_faults_preserve_tables(x86_core_cpu_profile profile)
+static lib_i32 descriptor_test_memory_faults_preserve_tables(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 store_code[][6] = {
         {0x0fu,0x01u,0x06u,0x00u,0x02u,0xf4u},
@@ -523,7 +523,7 @@ static lib_i32 descriptor_test_memory_faults_preserve_tables(x86_core_cpu_profil
         state.cpu.data.ds.limit = 0x01ffu;
         before = state.cpu;
         if (!descriptor_run_fault(&state, store_code[index],
-                sizeof(store_code[index]), VCPUINS_EXCEPT_GP, 0u, &after) ||
+                sizeof(store_code[index]), X86_CORE_BASE_VCPUINS_EXCEPT_GP, 0u, &after) ||
             !descriptor_tables_equal(&before, &after)) return 0;
     }
     for (index = 0u; index < 2u; ++index) {
@@ -536,7 +536,7 @@ static lib_i32 descriptor_test_memory_faults_preserve_tables(x86_core_cpu_profil
         state.cpu.data.ds.limit = 0x01ffu;
         before = state.cpu;
         if (!descriptor_run_fault(&state, load_code[index],
-                sizeof(load_code[index]), VCPUINS_EXCEPT_GP, 0u, &after) ||
+                sizeof(load_code[index]), X86_CORE_BASE_VCPUINS_EXCEPT_GP, 0u, &after) ||
             !descriptor_tables_equal(&before, &after)) return 0;
     }
     return 1;
@@ -551,7 +551,7 @@ static lib_i32 descriptor_test_c7_segment_override_real_mode(void)
     t_cpu after;
     lib_u16 observed = 0u;
 
-    cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+    cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
     state.cpu.data.ebx = 0u;
     if (!descriptor_run(&state, code, sizeof(code), &after)) return 0;
     lib_memory_copy(&observed, state.memory + 2u, sizeof(observed));
@@ -569,7 +569,7 @@ static lib_i32 descriptor_test_paged_linear_gdt(void)
     cpu_instruction_fixture state;
     t_cpu after;
 
-    cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+    cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
     descriptor_enter_protected(&state, 0u);
     descriptor_set_tables(&state, 0x00008000u, (lib_u16)(sizeof(gdt) - 1u),
         0u, 0u);
@@ -583,7 +583,7 @@ static lib_i32 descriptor_test_paged_linear_gdt(void)
         sizeof(lib_u32));
     state.cpu.data.eax = 0x00000010u;
     state.cpu.data.cr3 = 0x00001000u;
-    state.cpu.data.cr0 |= VCPU_CR0_PG;
+    state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
     return descriptor_run(&state, code, sizeof(code), &after) &&
         after.data.ds.selector == 0x0010u &&
         state.memory[0x9000u + 16u + 5u] == 0x93u &&
@@ -591,7 +591,7 @@ static lib_i32 descriptor_test_paged_linear_gdt(void)
         (state.memory[0x2020u] & 0x60u) == 0x60u;
 }
 
-static lib_bool descriptor_test_selector_fault_vectors(x86_core_cpu_profile profile)
+static lib_bool descriptor_test_selector_fault_vectors(x86_core_base_cpu_profile profile)
 {
     static const struct {
         lib_u16 selector, error;
@@ -683,7 +683,7 @@ static lib_bool descriptor_test_selector_fault_vectors(x86_core_cpu_profile prof
     return LIB_TRUE;
 }
 
-static lib_bool descriptor_test_privileged_load_vectors(x86_core_cpu_profile profile)
+static lib_bool descriptor_test_privileged_load_vectors(x86_core_base_cpu_profile profile)
 {
     const lib_u8 gate[] = {0u,0x20u,8u,0u,0u,0x8eu,0u,0u};
     const lib_u8 source[] = {0x18u,0u,0x78u,0x56u,0x34u,0x12u};
@@ -792,8 +792,8 @@ static lib_bool descriptor_test_privileged_load_vectors(x86_core_cpu_profile pro
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!descriptor_test_c7_segment_override_real_mode() ||

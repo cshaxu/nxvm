@@ -10,7 +10,7 @@ typedef struct rmw_fixture {
 } rmw_fixture;
 
 static lib_status rmw_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     rmw_fixture *fixture = opaque;
@@ -23,7 +23,7 @@ static lib_status rmw_read(void *opaque, lib_u32 address, void *destination,
 }
 
 static lib_status rmw_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     rmw_fixture *fixture = opaque;
     if (address >= 0x9000u && address < 0xb000u) {
@@ -122,7 +122,7 @@ static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
     lib_u8 bytes = 0u;
     const lib_u16 address = scenario == 3u ? 0x9fffu : 0x9000u;
     const lib_bool fault = scenario == 2u || (form->modifies && scenario != 0u);
-    const lib_u32 exception = scenario == 4u ? VCPUINS_EXCEPT_GP : VCPUINS_EXCEPT_PF;
+    const lib_u32 exception = scenario == 4u ? X86_CORE_BASE_VCPUINS_EXCEPT_GP : X86_CORE_BASE_VCPUINS_EXCEPT_PF;
     const lib_u32 error = scenario == 4u ? 0u :
         (scenario == 2u ? 0u : 1u) | 4u | (form->modifies ? 2u : 0u);
     const lib_u32 accumulator = form->opcode == 0x63u ? 3u : 1u;
@@ -133,9 +133,9 @@ static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
     if (scenario == 6u && !form->modifies) return LIB_TRUE;
     lib_memory_set(&fixture, 0, sizeof(fixture));
     fixture.failure = scenario;
-    cpu_instruction_prepare_with_bus(instruction, X86_CORE_CPU_PROFILE_80486SX,
+    cpu_instruction_prepare_with_bus(instruction, X86_CORE_BASE_CPU_PROFILE_80486SX,
         &rmw_bus, &fixture);
-    instruction->cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG;
+    instruction->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
     instruction->cpu.data.cr3 = 0x1000u;
     instruction->cpu.data.cs.selector = 0x0bu;
     instruction->cpu.data.cs.dpl = 3u;
@@ -177,7 +177,7 @@ static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
     status = cpu_instruction_run(instruction, code, bytes, &after);
     if (scenario >= 5u) {
         if (status != LIB_STATUS_INTERNAL_ERROR || !instruction->fault.valid ||
-            instruction->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            instruction->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             instruction->delivered_exception.valid || after.data.eip != 0u ||
             after.data.eax != accumulator || after.data.ecx != count ||
             after.data.eflags != 0x8d7u || fixture.reads != 1u ||

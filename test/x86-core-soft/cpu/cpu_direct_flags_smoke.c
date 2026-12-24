@@ -50,10 +50,10 @@ static lib_u32 direct_flags_expected(lib_u8 opcode, lib_u32 flags)
 
 static lib_i32 direct_flags_test_default(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const direct_flags_case cases[] = {
         {0xf5u,0u}, {0xf5u,VCPU_EFLAGS_CF}, {0xf8u,VCPU_EFLAGS_CF},
@@ -85,7 +85,7 @@ static lib_i32 direct_flags_test_default(void)
     return 1;
 }
 
-static lib_i32 direct_flags_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 direct_flags_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -98,12 +98,12 @@ static lib_i32 direct_flags_expect_ud(x86_core_cpu_profile profile,
 static lib_i32 direct_flags_test_attributes(void)
 {
     static const lib_u8 opcodes[] = {0xf5u,0xf8u,0xf9u,0xfcu,0xfdu};
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size profile = 0u; profile < sizeof(legacy) / sizeof(legacy[0]);
@@ -133,7 +133,7 @@ static lib_i32 direct_flags_test_attributes(void)
     return 1;
 }
 
-static lib_i32 direct_flags_test_386_attributes(x86_core_cpu_profile profile)
+static lib_i32 direct_flags_test_386_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0xf5u,0xf8u,0xf9u,0xfcu,0xfdu};
 
@@ -163,7 +163,7 @@ static lib_i32 direct_flags_test_386_attributes(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 direct_flags_test_vm86(x86_core_cpu_profile profile)
+static lib_i32 direct_flags_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0xf5u,0xf8u,0xf9u,0xfcu,0xfdu};
     const lib_u32 flags = VCPU_EFLAGS_VM | VCPU_EFLAGS_IF |
@@ -178,7 +178,7 @@ static lib_i32 direct_flags_test_vm86(x86_core_cpu_profile profile)
 
         cpu_instruction_prepare(&state, profile);
         direct_flags_seed(&state);
-        state.cpu.data.cr0 |= VCPU_CR0_PE;
+        state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.cpu.data.eflags = flags;
         state.cpu.data.cs.dpl = 3u;
         state.cpu.data.ss.dpl = 3u;
@@ -198,16 +198,16 @@ static lib_i32 direct_flags_test_real_identity(void)
         0xb8u,0x00u,0xf0u,0x50u,0x9du,0x9cu,0x58u,0xf4u
     };
     static const struct {
-        x86_core_cpu_profile profile;
+        x86_core_base_cpu_profile profile;
         lib_u16 known_mask;
         lib_u16 expected_image;
     } cases[] = {
-        { X86_CORE_CPU_PROFILE_8086, 0x0fd7u, 0x0002u },
-        { X86_CORE_CPU_PROFILE_8088, 0x0fd7u, 0x0002u },
-        { X86_CORE_CPU_PROFILE_80186, 0x0fd7u, 0x0002u },
-        { X86_CORE_CPU_PROFILE_80286, 0x7fd7u, 0x0002u },
-        { X86_CORE_CPU_PROFILE_80386, 0xffd7u, 0x7002u },
-        { X86_CORE_CPU_PROFILE_80486SX, 0xffd7u, 0x7002u }
+        { X86_CORE_BASE_CPU_PROFILE_8086, 0x0fd7u, 0x0002u },
+        { X86_CORE_BASE_CPU_PROFILE_8088, 0x0fd7u, 0x0002u },
+        { X86_CORE_BASE_CPU_PROFILE_80186, 0x0fd7u, 0x0002u },
+        { X86_CORE_BASE_CPU_PROFILE_80286, 0x7fd7u, 0x0002u },
+        { X86_CORE_BASE_CPU_PROFILE_80386, 0xffd7u, 0x7002u },
+        { X86_CORE_BASE_CPU_PROFILE_80486SX, 0xffd7u, 0x7002u }
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]);
@@ -234,10 +234,10 @@ static lib_i32 direct_flags_test_real_identity(void)
 
 static lib_bool direct_flags_test_interrupt_privilege(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -250,7 +250,7 @@ static lib_bool direct_flags_test_interrupt_privilege(void)
     lib_u32 failures = 0u, count = 0u;
 
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (mode = 0u; mode <= (profiles[profile] >= X86_CORE_CPU_PROFILE_80286);
+    for (mode = 0u; mode <= (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80286);
         ++mode)
     for (cpl = 0u; cpl < (mode ? 4u : 1u); ++cpl)
     for (iopl = 0u; iopl < (mode ? 4u : 1u); ++iopl)
@@ -269,7 +269,7 @@ static lib_bool direct_flags_test_interrupt_privilege(void)
         fixture.cpu.data.eflags = flags;
         fixture.cpu.data.cs.base = 0x2000u;
         if (mode) {
-            fixture.cpu.data.cr0 |= VCPU_CR0_PE;
+            fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
             fixture.cpu.data.cs.dpl = cpl;
             fixture.cpu.data.cs.selector = (lib_u16)(8u | cpl);
             fixture.cpu.data.ss.dpl = cpl;
@@ -297,7 +297,7 @@ static lib_bool direct_flags_test_interrupt_privilege(void)
                 sizeof(saved_flags));
             if (fixture.execution.stop_requested || fixture.fault.valid ||
                 !fixture.delivered_exception.valid ||
-                fixture.delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+                fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
                 fixture.delivered_exception.exception_code != 0u ||
                 fixture.cpu.data.eip != 0x100u || saved_ip != 0u ||
                 saved_flags != flags || fixture.execution.interrupt_shadow !=
@@ -327,8 +327,8 @@ static lib_bool direct_flags_test_interrupt_privilege(void)
 
 int main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!direct_flags_test_interrupt_privilege()) return 1;

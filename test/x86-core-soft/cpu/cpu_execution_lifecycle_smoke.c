@@ -4,7 +4,7 @@
 #include "lib/types/file_interface.h"
 
 typedef struct cpu_lifecycle_reset_case {
-    x86_core_cpu_profile profile;
+    x86_core_base_cpu_profile profile;
     lib_u32 code_base;
     lib_u32 first_fetch;
     lib_u16 selector;
@@ -14,23 +14,23 @@ typedef struct cpu_lifecycle_reset_case {
 static lib_i32 cpu_dispatch_binding_case(void)
 {
     static cpu_instruction_fixture fixture;
-    const x86_core_cpu_instruction_timing timing = {.base_ticks = 1u};
+    const x86_core_base_cpu_instruction_timing timing = {.base_ticks = 1u};
     static const lib_u32 expected_ip[2][2] = {{2u, 1u}, {0u, 4u}};
 
     for (lib_u32 initial = 0u; initial < 2u; ++initial) {
         for (lib_u32 rebound = 0u; rebound < 2u; ++rebound) {
             for (lib_u8 prefix = 0x66u; prefix <= 0x67u; ++prefix) {
-                const x86_core_cpu_profile first = initial ? X86_CORE_CPU_PROFILE_V30 :
-                    X86_CORE_CPU_PROFILE_80386;
-                const x86_core_cpu_profile second = rebound ? X86_CORE_CPU_PROFILE_V30 :
-                    X86_CORE_CPU_PROFILE_80386;
+                const x86_core_base_cpu_profile first = initial ? X86_CORE_BASE_CPU_PROFILE_V30 :
+                    X86_CORE_BASE_CPU_PROFILE_80386;
+                const x86_core_base_cpu_profile second = rebound ? X86_CORE_BASE_CPU_PROFILE_V30 :
+                    X86_CORE_BASE_CPU_PROFILE_80386;
                 const lib_u8 code[] = {prefix, 0x90u, 0u};
                 t_cpu after;
 
                 cpu_instruction_prepare(&fixture, first);
                 x86_core_cpu_execution_context_bind_profiles(&fixture.execution,
-                    second, X86_FPU_PROFILE_NONE, LIB_FALSE,
-                    X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
+                    second, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
+                    X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
                 if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
                     after.data.eip != expected_ip[initial][rebound]) return 1;
             }
@@ -44,8 +44,8 @@ static lib_i32 cpu_dispatch_binding_case(void)
         x86_core_cpu_execution_context_initialize(&fixture.execution, &fixture.cpu,
             &fixture.instructions, &cpu_instruction_bus, &fixture);
         x86_core_cpu_execution_context_bind_profiles(&fixture.execution,
-            X86_CORE_CPU_PROFILE_80386, X86_FPU_PROFILE_NONE, LIB_FALSE,
-            X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
+            X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
+            X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
         x86_core_cpu_state_reset(&fixture.execution);
         x86_core_cpu_execution_load_segment(&fixture.execution, &fixture.cpu.data.cs, 0u);
         fixture.cpu.data.eip = 0u;
@@ -55,7 +55,7 @@ static lib_i32 cpu_dispatch_binding_case(void)
     return 0;
 }
 
-static lib_i32 cpu_timing_case(x86_core_cpu_profile profile)
+static lib_i32 cpu_timing_case(x86_core_base_cpu_profile profile)
 {
     cpu_bus_fixture first;
     cpu_bus_fixture second;
@@ -72,26 +72,26 @@ static lib_i32 cpu_timing_case(x86_core_cpu_profile profile)
     x86_core_cpu_execution_refresh(&first.execution);
     first_result = x86_core_cpu_capture_timing(&first.execution);
     if (first_result.source_timing_unallocated || first_result.ticks == 0u ||
-        first_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_FIRST)
+        first_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST)
         return 1;
     x86_core_cpu_execution_refresh(&second.execution);
     second_result = x86_core_cpu_capture_timing(&second.execution);
-    if (second_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_FIRST ||
+    if (second_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST ||
         first_result.ticks != second_result.ticks) return 1;
     x86_core_cpu_execution_refresh(&first.execution);
     first_result = x86_core_cpu_capture_timing(&first.execution);
-    if (first_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
+    if (first_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
         first.cpu.data.cx != 0u || second.cpu.data.cx != 1u) return 1;
     second_result = x86_core_cpu_capture_timing(&second.execution);
-    if (second_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_FIRST ||
+    if (second_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST ||
         second_result.form_id != first_result.form_id ||
         second_result.key_id != first_result.key_id) return 1;
     x86_core_cpu_state_reset(&second.execution);
     return second.execution.source_repeat_active ||
-        second_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_FIRST;
+        second_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST;
 }
 
-static lib_i32 cpu_interrupt_timing_case(x86_core_cpu_profile profile)
+static lib_i32 cpu_interrupt_timing_case(x86_core_base_cpu_profile profile)
 {
     for (lib_u8 kind = 0u; kind < 3u; ++kind) {
         cpu_bus_fixture state;
@@ -130,37 +130,37 @@ static lib_i32 cpu_interrupt_timing_case(x86_core_cpu_profile profile)
 }
 
 static lib_i32 cpu_execution_context_reset_case(
-    x86_core_cpu_execution_context *context, t_cpu *cpu,
+    x86_core_base_machine_cpu_execution_context *context, t_cpu *cpu,
     const cpu_lifecycle_reset_case *test_case)
 {
-    const x86_core_cpu_instruction_timing timing = { .base_ticks = 1u };
+    const x86_core_base_cpu_instruction_timing timing = { .base_ticks = 1u };
 
     if (context == LIB_NULL || cpu == LIB_NULL || test_case == LIB_NULL) return 1;
-    const lib_u32 flags_mask = test_case->profile < X86_CORE_CPU_PROFILE_80286 ?
-        0x0fffu : test_case->profile == X86_CORE_CPU_PROFILE_80286 ? 0xffffu : 0x3ffffu;
+    const lib_u32 flags_mask = test_case->profile < X86_CORE_BASE_CPU_PROFILE_80286 ?
+        0x0fffu : test_case->profile == X86_CORE_BASE_CPU_PROFILE_80286 ? 0xffffu : 0x3ffffu;
     x86_core_cpu_execution_context_bind_profiles(context, test_case->profile,
-        X86_FPU_PROFILE_NONE, LIB_FALSE, X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT,
+        X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE, X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT,
         &timing);
     x86_core_cpu_state_reset(context);
     return cpu->data.cs.selector != test_case->selector || cpu->data.eip != test_case->offset ||
         cpu->data.cs.base != test_case->code_base ||
         cpu->data.cs.limit != 0xffffu || (cpu->data.eflags & flags_mask) != 0x02u ||
-        (cpu->data.cr0 & (VCPU_CR0_PE | VCPU_CR0_MP | VCPU_CR0_EM |
-            VCPU_CR0_TS | VCPU_CR0_PG)) != 0u ||
+        (cpu->data.cr0 & (X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_MP | X86_CORE_BASE_VCPU_CR0_EM |
+            X86_CORE_BASE_VCPU_CR0_TS | X86_CORE_BASE_VCPU_CR0_PG)) != 0u ||
         cpu->data.cs.base + cpu->data.eip != test_case->first_fetch ||
-        (test_case->profile == X86_CORE_CPU_PROFILE_80386 &&
+        (test_case->profile == X86_CORE_BASE_CPU_PROFILE_80386 &&
          cpu->data.edx != 0x00000300u);
 }
 
 static lib_i32 cpu_instance_case(const cpu_lifecycle_reset_case *test_case)
 {
-    x86_core_cpu_execution_context *first = LIB_NULL;
-    x86_core_cpu_execution_context *second = LIB_NULL;
-    const x86_core_cpu_instruction_timing timing = { .base_ticks = 1u };
-    x86_core_cpu_state first_state;
-    x86_core_cpu_state second_state;
-    x86_core_cpu_prepared_entry *entry = LIB_NULL;
-    x86_core_cpu_entry_plan_state entry_state = {
+    x86_core_base_machine_cpu_execution_context *first = LIB_NULL;
+    x86_core_base_machine_cpu_execution_context *second = LIB_NULL;
+    const x86_core_base_cpu_instruction_timing timing = { .base_ticks = 1u };
+    x86_core_base_cpu_state first_state;
+    x86_core_base_cpu_state second_state;
+    x86_core_base_machine_cpu_prepared_entry *entry = LIB_NULL;
+    x86_core_base_cpu_entry_plan_state entry_state = {
         .cs = 0x1234u, .ip = 0x5678u, .sp = 0x700u, .eax = 0x12345678u
     };
     lib_i32 failed = 0;
@@ -174,10 +174,10 @@ static lib_i32 cpu_instance_case(const cpu_lifecycle_reset_case *test_case)
         return 1;
     }
     x86_core_cpu_execution_context_bind_profiles(first, test_case->profile,
-        X86_FPU_PROFILE_NONE, LIB_FALSE, X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT,
+        X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE, X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT,
         &timing);
     x86_core_cpu_execution_context_bind_profiles(second, test_case->profile,
-        X86_FPU_PROFILE_NONE, LIB_FALSE, X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT,
+        X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE, X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT,
         &timing);
     x86_core_cpu_state_initialize(first);
     x86_core_cpu_state_initialize(second);
@@ -220,15 +220,15 @@ static lib_i32 cpu_instance_case(const cpu_lifecycle_reset_case *test_case)
 
 static lib_i32 cpu_soft_reset_case(void)
 {
-    const x86_core_cpu_execution_context empty = {0};
+    const x86_core_base_machine_cpu_execution_context empty = {0};
     cpu_bus_fixture fixture;
-    x86_core_cpu_execution_context *context = &fixture.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture.execution;
     t_cpu before;
 
-    cpu_bus_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     context->smbase = 0x00180000u;
     fixture.cpu.data.eax = 0x12345678u;
-    fixture.cpu.data.cr0 = VCPU_CR0_PE | VCPU_CR0_PG | VCPU_CR0_WP;
+    fixture.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_WP;
     fixture.cpu.data.cr2 = 0x87654321u;
     fixture.cpu.data.cr3 = 0x00123000u;
     fixture.cpu.data.cr4 = VCPU_CR4_VME;
@@ -268,7 +268,7 @@ static lib_i32 cpu_soft_reset_case(void)
         fixture.cpu.data.edx != VCPU_486SX_SIGNATURE || fixture.cpu.data.eip != 0xfff0u ||
         fixture.cpu.data.cs.base != 0xffff0000u || fixture.cpu.data.cs.selector != 0xf000u ||
         fixture.cpu.data.cs.limit != 0xffffu || fixture.cpu.data.idtr.limit != 0x3ffu ||
-        fixture.cpu.data.cr0 != (VCPU_CR0_CD | VCPU_CR0_NW | VCPU_CR0_ET) ||
+        fixture.cpu.data.cr0 != (X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW | X86_CORE_BASE_VCPU_CR0_ET) ||
         fixture.cpu.data.cr2 != 0u || fixture.cpu.data.cr3 != 0u || fixture.cpu.data.cr4 != 0u ||
         fixture.cpu.data.eflags != 2u || fixture.cpu.data.dr6 != 0xffff0ff0u ||
         fixture.cpu.data.flagHalt || x86_core_cpu_is_shutdown(context) ||
@@ -299,8 +299,8 @@ static lib_i32 cpu_soft_reset_case(void)
         x86_core_cpu_execution_consume_reset_request(context) != X86_CORE_CPU_RESET_HARD)
         return 1;
 
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_8086;
-         profile < X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
+         profile < X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         context->cpu_profile = profile;
         context->smbase = 0x00200000u;
         fixture.cpu.data.eax = 0x89abcdefu;
@@ -320,8 +320,8 @@ static lib_i32 cpu_context_isolation_case(void)
     t_cpu second_cpu = {0};
     t_cpuins first_instructions = {0};
     t_cpuins second_instructions = {0};
-    x86_core_cpu_execution_context first = {0};
-    x86_core_cpu_execution_context second = {0};
+    x86_core_base_machine_cpu_execution_context first = {0};
+    x86_core_base_machine_cpu_execution_context second = {0};
     lib_i32 result = 0;
 
     x86_core_cpu_execution_context_initialize(
@@ -337,7 +337,7 @@ static lib_i32 cpu_context_isolation_case(void)
     result |= second_cpu.data.cs.selector != 0xf000u;
     result |= second_cpu.data.eip != 0x0000fff0u;
     first_cpu.data.eip = 0x12345678u;
-    first_instructions.data.except = VCPUINS_EXCEPT_UD;
+    first_instructions.data.except = X86_CORE_BASE_VCPUINS_EXCEPT_UD;
     x86_core_cpu_execution_request_stop(&first);
     x86_core_cpu_execution_request_reset(&first);
     result |= second_cpu.data.eip != 0x0000fff0u;
@@ -354,15 +354,15 @@ static lib_i32 cpu_context_isolation_case(void)
 lib_i32 main(void)
 {
     static const cpu_lifecycle_reset_case reset_cases[] = {
-        {X86_CORE_CPU_PROFILE_8086, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
-        {X86_CORE_CPU_PROFILE_8088, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
-        {X86_CORE_CPU_PROFILE_80186, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
-        {X86_CORE_CPU_PROFILE_80286, 0x00ff0000u, 0x00fffff0u, 0xf000u, 0xfff0u},
-        {X86_CORE_CPU_PROFILE_80386, 0xffff0000u, 0xfffffff0u, 0xf000u, 0xfff0u}
+        {X86_CORE_BASE_CPU_PROFILE_8086, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
+        {X86_CORE_BASE_CPU_PROFILE_8088, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
+        {X86_CORE_BASE_CPU_PROFILE_80186, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
+        {X86_CORE_BASE_CPU_PROFILE_80286, 0x00ff0000u, 0x00fffff0u, 0xf000u, 0xfff0u},
+        {X86_CORE_BASE_CPU_PROFILE_80386, 0xffff0000u, 0xfffffff0u, 0xf000u, 0xfff0u}
     };
     t_cpu cpu = {0};
     t_cpuins instructions = {0};
-    x86_core_cpu_execution_context context = {0};
+    x86_core_base_machine_cpu_execution_context context = {0};
     lib_i32 result = cpu_context_isolation_case() | cpu_soft_reset_case() |
         cpu_dispatch_binding_case();
 

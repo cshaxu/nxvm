@@ -21,33 +21,33 @@ static lib_i32 nxvm_machine_test_runtime_support_verify_ratio_compare(void)
 
 static lib_i32 nxvm_machine_test_runtime_support_verify_wait_speed(nxvm_machine_runtime_instance *session, nxvm_machine_runtime_speed speed)
 {
-    const x86_core_machine_run_result waiting = {
-        .reason = X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT
+    const x86_core_base_machine_run_result waiting = {
+        .reason = X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT
     };
     lib_u64 before;
     lib_u64 after;
-    x86_core_machine_time_observation observation;
+    x86_core_base_machine_time_observation observation;
     lib_bool advanced = LIB_FALSE;
 
     if (nxvm_machine_runtime_set_speed(session, speed) != LIB_STATUS_OK ||
-        x86_core_machine_get_elapsed_ticks(session->x86_core_machine, &before) != LIB_STATUS_OK) {
+        x86_core_base_machine_get_elapsed_ticks(session->x86_core_base_machine_context, &before) != LIB_STATUS_OK) {
         return 1;
     }
-    if (x86_core_machine_reset(session->x86_core_machine) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0043u, 0x34u) !=
+    if (x86_core_base_machine_reset(session->x86_core_base_machine_context) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(session->x86_core_base_machine_context, 0x0043u, 0x34u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0040u, 4u) !=
+        x86_core_base_machine_bus_write(session->x86_core_base_machine_context, 0x0040u, 4u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_bus_write(session->x86_core_machine, 0x0040u, 0u) !=
+        x86_core_base_machine_bus_write(session->x86_core_base_machine_context, 0x0040u, 0u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_capture_time_observation(session->x86_core_machine, &observation) !=
+        x86_core_base_machine_capture_time_observation(session->x86_core_base_machine_context, &observation) !=
             LIB_STATUS_OK || !observation.next_deadline_valid) return 1;
-    if (x86_core_machine_get_elapsed_ticks(session->x86_core_machine, &before) != LIB_STATUS_OK) {
+    if (x86_core_base_machine_get_elapsed_ticks(session->x86_core_base_machine_context, &before) != LIB_STATUS_OK) {
         return 1;
     }
     nxvm_machine_runtime_executor_state_start(&session->control.state);
     if (nxvm_machine_runtime_waiting_advance(session, &waiting, &advanced) != LIB_STATUS_OK ||
-        !advanced || x86_core_machine_get_elapsed_ticks(session->x86_core_machine, &after) !=
+        !advanced || x86_core_base_machine_get_elapsed_ticks(session->x86_core_base_machine_context, &after) !=
             LIB_STATUS_OK || after <= before) {
         nxvm_machine_runtime_executor_state_stop(&session->control.state);
         return 1;
@@ -62,7 +62,7 @@ static lib_i32 nxvm_machine_test_runtime_support_verify_wait_speed(nxvm_machine_
     before = after;
     advanced = 1;
     if (nxvm_machine_runtime_waiting_advance(session, &waiting, &advanced) != LIB_STATUS_OK ||
-        advanced || x86_core_machine_get_elapsed_ticks(session->x86_core_machine, &after) !=
+        advanced || x86_core_base_machine_get_elapsed_ticks(session->x86_core_base_machine_context, &after) !=
             LIB_STATUS_OK || after != before) {
         lib_c_printf("Stopped HLT service must succeed without advancing time\n");
         return 1;

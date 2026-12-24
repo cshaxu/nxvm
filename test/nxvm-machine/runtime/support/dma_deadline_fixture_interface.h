@@ -16,9 +16,9 @@ static inline lib_i32 nxvm_machine_test_runtime_support_dma_deadline_assert(cons
     nxvm_hardware_board_base_config configuration = {0};
     nxvm_hardware_board_base_dma_wiring wiring = {0};
     nxvm_hardware_board_base_dma_request_binding request = {0};
-    x86_core_machine_time_observation observation;
+    x86_core_base_machine_time_observation observation;
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_status status;
     lib_i32 failed = 0;
@@ -49,28 +49,28 @@ static inline lib_i32 nxvm_machine_test_runtime_support_dma_deadline_assert(cons
         }
     }
     if (!failed) {
-        status = x86_core_machine_freeze_execution_providers(machine);
+        status = x86_core_base_machine_freeze_execution_providers(machine);
         if (status != LIB_STATUS_OK) {
             lib_c_printf("%s: provider freeze status %d\n", name, status);
             failed = 1;
         }
     }
     if (!failed) {
-        status = x86_core_machine_reset(machine);
+        status = x86_core_base_machine_reset(machine);
         if (status != LIB_STATUS_OK) {
             lib_c_printf("%s: machine reset status %d\n", name, status);
             failed = 1;
         }
     }
     if (!failed)
-        failed = x86_core_machine_bus_write(machine, 0x000au, 0x02u) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_bus_write(machine, 0x000au, 0x02u) != LIB_STATUS_OK;
     if (!failed && wiring.controller_count == 2u)
-        failed = x86_core_machine_bus_write(machine, 0x00d4u, 0x00u) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_bus_write(machine, 0x00d4u, 0x00u) != LIB_STATUS_OK;
     if (!failed) {
         nxvm_hardware_test_board_base_support_dma_request_assert(board, &request);
-        status = x86_core_machine_capture_time_observation(machine, &observation);
+        status = x86_core_base_machine_capture_time_observation(machine, &observation);
         if (status != LIB_STATUS_OK || !observation.next_deadline_valid ||
-            observation.progress_disposition != X86_CORE_MACHINE_TIME_PROGRESS_DEADLINE) {
+            observation.progress_disposition != X86_CORE_BASE_MACHINE_TIME_PROGRESS_DEADLINE) {
             lib_c_printf("%s: observation status %d\n", name, status);
             if (status == LIB_STATUS_OK)
                 lib_c_printf("deadline %u disposition %d\n", observation.next_deadline_valid,
@@ -79,7 +79,7 @@ static inline lib_i32 nxvm_machine_test_runtime_support_dma_deadline_assert(cons
         }
     }
 done:
-    failed |= x86_core_machine_destroy(machine) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_destroy(machine) != LIB_STATUS_OK;
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
 }

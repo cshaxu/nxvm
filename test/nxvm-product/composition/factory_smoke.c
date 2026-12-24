@@ -77,7 +77,7 @@ lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_insta
     nxvm_machine_runtime_information *information)
 {
     (void)machine;
-    *information = (nxvm_machine_runtime_information){.cpu_profile = X86_CORE_CPU_PROFILE_80386,
+    *information = (nxvm_machine_runtime_information){.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .memory_bytes = 1024u, .floppy_image_bytes = 360u, .floppy_media_inserted = LIB_TRUE,
         .fixed_disk_present = LIB_TRUE, .fixed_disk_cylinders = 40u,
         .fixed_disk_image_bytes = 4096u, .fixed_disk_media_connected = LIB_TRUE,
@@ -85,7 +85,7 @@ lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_insta
     return LIB_STATUS_OK;
 }
 
-const char *x86_core_cpu_profile_name(x86_core_cpu_profile profile)
+const char *x86_core_base_cpu_profile_name(x86_core_base_cpu_profile profile)
 { (void)profile; return "80386"; }
 
 lib_status nxvm_machine_runtime_get_speed(const nxvm_machine_runtime_instance *machine, nxvm_machine_runtime_speed *out_speed)
@@ -97,7 +97,7 @@ lib_status nxvm_machine_runtime_set_speed(nxvm_machine_runtime_instance *machine
 
 lib_i32 main(void)
 {
-    const nxvm_product_composition_machine_binding binding = {.name = "fixture", .cpu = X86_CORE_CPU_PROFILE_80386,
+    const nxvm_product_composition_machine_binding binding = {.name = "fixture", .cpu = X86_CORE_BASE_CPU_PROFILE_80386,
         .initial_speed = NXVM_MACHINE_RUNTIME_SPEED_TURBO,
         .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K, .bios_count = 2u, .prepare = nxvm_product_test_composition_prepare,
         .context = &nxvm_product_test_composition_attachments, .attach_context = nxvm_product_test_composition_attach_context};

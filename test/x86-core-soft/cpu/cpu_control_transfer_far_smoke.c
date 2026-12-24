@@ -13,7 +13,7 @@ static lib_i32 far_step(cpu_instruction_fixture *state, const lib_u8 *code,
 }
 
 static void far_prepare_protected(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -33,7 +33,7 @@ static void far_prepare_protected(cpu_instruction_fixture *state,
     state->cpu.data.gdtr.limit = (lib_u16)(sizeof(gdt) - 1u);
     state->cpu.data.gdtr.flagValid = LIB_TRUE;
     state->cpu.data.gdtr.sregtype = SREG_GDTR;
-    state->cpu.data.cr0 |= VCPU_CR0_PE;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cs->selector = 0x0008u;
     cs->dpl = 0u;
     cs->base = 0x2000u;
@@ -75,7 +75,7 @@ static lib_i32 far_expect_protected_fault(cpu_instruction_fixture *state,
     return x86_core_cpu_is_shutdown(&state->execution) &&
         !state->execution.stop_requested && !state->fault.valid &&
         state->delivered_exception.valid &&
-        state->delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == before->data.eip && after.data.esp == before->data.esp &&
         after.data.eflags == before->data.eflags &&
         after.data.cs.selector == before->data.cs.selector &&
@@ -86,7 +86,7 @@ static lib_i32 far_expect_protected_fault(cpu_instruction_fixture *state,
         after.data.cs.seg.exec.defsize == before->data.cs.seg.exec.defsize;
 }
 
-static lib_i32 far_test_protected_forms(x86_core_cpu_profile profile)
+static lib_i32 far_test_protected_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 jmp32[] = {0xeau,7u,0u,0u,0u,8u,0u,0xf4u};
     static const lib_u8 jmp16[] = {0x66u,0xeau,6u,0u,8u,0u,0xf4u};
@@ -174,7 +174,7 @@ static lib_i32 far_test_protected_forms(x86_core_cpu_profile profile)
         (const lib_u8[]){0u,0u,0u,0u,0x20u,0u,0u,0u}, 8u);
     before = state.cpu;
     if (!far_expect_protected_fault(&state, (const lib_u8[]){0xcbu}, 1u,
-            VCPUINS_EXCEPT_DF, &before)) {
+            X86_CORE_BASE_VCPUINS_EXCEPT_DF, &before)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected dpl fault\n");
         return 0;
     }
@@ -184,7 +184,7 @@ static lib_i32 far_test_protected_forms(x86_core_cpu_profile profile)
         (const lib_u8[]){0u,0u,0u,0u,0x28u,0u,0u,0u}, 8u);
     before = state.cpu;
     if (!far_expect_protected_fault(&state, (const lib_u8[]){0xcbu}, 1u,
-            VCPUINS_EXCEPT_DF, &before)) {
+            X86_CORE_BASE_VCPUINS_EXCEPT_DF, &before)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected np fault\n");
         return 0;
     }
@@ -192,21 +192,21 @@ static lib_i32 far_test_protected_forms(x86_core_cpu_profile profile)
     far_prepare_protected(&state, profile);
     before = state.cpu;
     if (!far_expect_protected_fault(&state, (const lib_u8[]){0xffu,0xd8u}, 2u,
-            VCPUINS_EXCEPT_UD, &before)) {
+            X86_CORE_BASE_VCPUINS_EXCEPT_UD, &before)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected reserved d8\n");
         return 0;
     }
     far_prepare_protected(&state, profile);
     before = state.cpu;
     if (!far_expect_protected_fault(&state, (const lib_u8[]){0xffu,0xe8u}, 2u,
-            VCPUINS_EXCEPT_UD, &before)) {
+            X86_CORE_BASE_VCPUINS_EXCEPT_UD, &before)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected reserved e8\n");
         return 0;
     }
     return 1;
 }
 
-static lib_i32 far_test_real_near_control(x86_core_cpu_profile profile)
+static lib_i32 far_test_real_near_control(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 jump_near[] = {0xe9u,2u,0u,0xb0u,0u,0xf4u};
     static const lib_u8 jump_short[] = {0xebu,2u,0xb0u,0u,0xf4u};
@@ -274,7 +274,7 @@ static lib_i32 far_test_real_near_control(x86_core_cpu_profile profile)
         after.data.eflags == before.data.eflags;
 }
 
-static lib_i32 far_test_real_mode(x86_core_cpu_profile profile)
+static lib_i32 far_test_real_mode(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 jump[] = {0xeau,0u,0u,0u,1u};
     static const lib_u8 call[] = {0x9au,0u,0u,0u,1u};
@@ -321,7 +321,7 @@ static lib_i32 far_test_real_mode(x86_core_cpu_profile profile)
     state.cpu.data.ds.base = 0x10000u;
     lib_memory_copy(state.memory + 0x1fffeu, (const lib_u8[]){0u,0u}, 2u);
     lib_memory_copy(state.memory + 0x10000u, (const lib_u8[]){0u,2u}, 2u);
-    if (profile < X86_CORE_CPU_PROFILE_80286) {
+    if (profile < X86_CORE_BASE_CPU_PROFILE_80286) {
         if (!far_step(&state, indirect_jump_boundary, sizeof(indirect_jump_boundary), &after) ||
             after.data.cs.selector != 0x200u || after.data.cs.base != 0x2000u) return 0;
     } else {
@@ -349,13 +349,13 @@ static lib_i32 far_test_real_mode(x86_core_cpu_profile profile)
 
 int main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    if (!far_test_protected_forms(X86_CORE_CPU_PROFILE_80386) ||
-        !far_test_protected_forms(X86_CORE_CPU_PROFILE_80486SX)) {
+    if (!far_test_protected_forms(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !far_test_protected_forms(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected\n");
         return 1;
     }

@@ -3,7 +3,7 @@
 #include "x86-core-soft/cpu/cpu_timing.h"
 #include "lib/types/file_interface.h"
 
-_Static_assert(X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_COMPATIBILITY == 11,
+_Static_assert(X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_COMPATIBILITY == 11,
     "Existing timing-origin values must remain stable");
 
 typedef enum transfer_form {
@@ -31,7 +31,7 @@ typedef enum transfer_form {
 } transfer_form;
 
 static void transfer_prepare(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile, lib_bool code32)
+    x86_core_base_cpu_profile profile, lib_bool code32)
 {
     lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -64,10 +64,10 @@ static void transfer_prepare(cpu_instruction_fixture *state,
     state->cpu.data.esp = 0x3100u;
     state->cpu.data.eip = 0x1ff0u;
     state->cpu.data.cr3 = 0x7000u;
-    state->cpu.data.cr0 |= VCPU_CR0_PE | VCPU_CR0_PG;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
 }
 
-static lib_i32 transfer_unmapped_target(x86_core_cpu_profile profile)
+static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
 {
     static cpu_instruction_fixture state;
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32) {
@@ -230,17 +230,17 @@ static lib_i32 transfer_unmapped_target(x86_core_cpu_profile profile)
                     x86_core_cpu_capture_timing(&state.execution);
                 lib_memory_copy(&target_pte, state.memory + 0x8008u, sizeof(target_pte));
                 const lib_bool timing_invalid =
-                    profile == X86_CORE_CPU_PROFILE_80486SX ?
+                    profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                     (timing.source_timing_unallocated || timing.ticks == 0u || timing.retirement_origin !=
-                        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) :
+                        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) :
                     (timing.source_timing_unallocated || timing.ticks <= 1u ||
                     (!fixed_timing && !mapped && timing.retirement_origin !=
-                        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL) ||
+                        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL) ||
                     (!fixed_timing && mapped && (timing.retirement_origin ==
-                        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL ||
+                        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL ||
                         timing.ticks != estimated_ticks + 1u)) ||
                     (fixed_timing && (timing.retirement_origin !=
-                        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+                        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
                         timing.ticks != (form >= TRANSFER_TASK16_TO16 ?
                             task_clocks[form - TRANSFER_TASK16_TO16] : fixed_interrupt ? 59u :
                             form == TRANSFER_SAME_IRET ? 38u : form == TRANSFER_OUTER_IRET ? 82u : 69u))));
@@ -256,7 +256,7 @@ static lib_i32 transfer_unmapped_target(x86_core_cpu_profile profile)
                 estimated_ticks = timing.ticks;
                 x86_core_cpu_execution_refresh(&state.execution);
                 if (!state.delivered_exception.valid ||
-                    state.delivered_exception.exception_mask != VCPUINS_EXCEPT_PF ||
+                    state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_PF ||
                     state.delivered_exception.point.eip != target ||
                     state.cpu.data.cr2 != target || state.cpu.data.eip != 0x200u) {
                     lib_c_printf("TRANSFER-BOUNDARY:next-fetch:mode=%u:form=%u:eip=%x:cr2=%x:mask=%x:point=%x:failed\n",
@@ -274,7 +274,7 @@ static lib_i32 transfer_unmapped_target(x86_core_cpu_profile profile)
     return 0;
 }
 
-static lib_i32 transfer_inner_gate(x86_core_cpu_profile profile)
+static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
 {
     static cpu_instruction_fixture state;
     const lib_u32 directory = 0x8007u;
@@ -330,7 +330,7 @@ static lib_i32 transfer_inner_gate(x86_core_cpu_profile profile)
                 } else {
                     /* Retain the 386 matching-width timing recipes. SX also
                      * checks independent operand/gate widths, without those costs. */
-                    if (profile == X86_CORE_CPU_PROFILE_80386 &&
+                    if (profile == X86_CORE_BASE_CPU_PROFILE_80386 &&
                         code32 != gate32) continue;
                     gate[5] = gate32 ? 0xecu : 0xe4u;
                     lib_memory_copy(state.memory + 0x318u, gate, sizeof(gate));
@@ -342,9 +342,9 @@ static lib_i32 transfer_inner_gate(x86_core_cpu_profile profile)
                 timing = x86_core_cpu_capture_timing(&state.execution);
                 lib_memory_copy(&target_pte, state.memory + 0x8008u, sizeof(target_pte));
                 const lib_bool timing_invalid =
-                    profile == X86_CORE_CPU_PROFILE_80486SX ?
+                    profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                     (timing.source_timing_unallocated || timing.ticks == 0u || timing.retirement_origin !=
-                        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) :
+                        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) :
                     (timing.source_timing_unallocated || timing.ticks <= 1u ||
                         (interrupt && timing.ticks != 99u));
                 if (state.execution.stop_requested || state.fault.valid ||
@@ -358,7 +358,7 @@ static lib_i32 transfer_inner_gate(x86_core_cpu_profile profile)
                 }
                 x86_core_cpu_execution_refresh(&state.execution);
                 if (!state.delivered_exception.valid ||
-                    state.delivered_exception.exception_mask != VCPUINS_EXCEPT_PF ||
+                    state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_PF ||
                     state.delivered_exception.point.eip != 0x2000u ||
                     state.cpu.data.cr2 != 0x2000u || state.cpu.data.eip != 0x200u) {
                     lib_c_printf("TRANSFER-INNER:next-fetch:code32=%u:gate32=%u:int=%u:failed\n",
@@ -371,7 +371,7 @@ static lib_i32 transfer_inner_gate(x86_core_cpu_profile profile)
     return 0;
 }
 
-static lib_i32 transfer_reject_current_reference(x86_core_cpu_profile profile)
+static lib_i32 transfer_reject_current_reference(x86_core_base_cpu_profile profile)
 {
     static cpu_instruction_fixture state;
     const lib_u8 fault_gate[] = {0,2u,8u,0,0,0x8eu,0,0};
@@ -417,7 +417,7 @@ static lib_i32 transfer_reject_current_reference(x86_core_cpu_profile profile)
             x86_core_cpu_execution_refresh(&state.execution);
             lib_memory_copy(&target_pte, state.memory + 0x8008u, sizeof(target_pte));
             if (!state.delivered_exception.valid ||
-                state.delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+                state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
                 state.delivered_exception.point.eip != 0x1ff0u ||
                 state.cpu.data.cr2 || target_pte || state.cpu.data.eip != 0x200u) {
                 lib_c_printf("TRANSFER-REJECT:code32=%u:form=%u:eip=%x:mask=%x:failed\n",
@@ -431,7 +431,7 @@ static lib_i32 transfer_reject_current_reference(x86_core_cpu_profile profile)
         state.memory[0x9ff0u] = 0xcfu;
         x86_core_cpu_execution_refresh(&state.execution);
         if (!state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SS ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SS ||
             state.delivered_exception.point.eip != 0x1ff0u || state.cpu.data.cr2 ||
             state.cpu.data.eip != 0x200u) return 1;
     }
@@ -440,10 +440,10 @@ static lib_i32 transfer_reject_current_reference(x86_core_cpu_profile profile)
 
 static lib_i32 transfer_unused_endpoints(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static cpu_instruction_fixture state;
 
@@ -462,7 +462,7 @@ static lib_i32 transfer_unused_endpoints(void)
     return 0;
 }
 
-static lib_i32 transfer_restored_stack_adjustment(x86_core_cpu_profile profile)
+static lib_i32 transfer_restored_stack_adjustment(x86_core_base_cpu_profile profile)
 {
     static cpu_instruction_fixture state;
     const lib_u8 instruction[] = {0xcau,8u,0};
@@ -508,9 +508,9 @@ static lib_i32 transfer_restored_stack_adjustment(x86_core_cpu_profile profile)
 
 static lib_i32 transfer_next_term_limit(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static cpu_instruction_fixture state;
     const lib_u8 jump[] = {0xe9u, 0x1du, 0};
@@ -530,14 +530,14 @@ static lib_i32 transfer_next_term_limit(void)
             x86_core_cpu_execution_refresh(&state.execution);
             timing = x86_core_cpu_capture_timing(&state.execution);
             const lib_bool timing_invalid =
-                profiles[profile] == X86_CORE_CPU_PROFILE_80486SX ?
+                profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                 (timing.source_timing_unallocated || timing.ticks == 0u || timing.retirement_origin !=
-                    X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) :
+                    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) :
                 (timing.source_timing_unallocated ||
                 (!complete && timing.retirement_origin !=
-                    X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL) ||
+                    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL) ||
                 (complete && (timing.retirement_origin !=
-                    X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+                    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
                     timing.ticks != estimated_ticks + (profile ? 1u : 2u))));
             if (state.cpu.data.eip != 0x20u || state.cpu.data.cr2 ||
                 state.fault.valid || state.delivered_exception.valid ||
@@ -554,8 +554,8 @@ static lib_i32 transfer_next_term_limit(void)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);

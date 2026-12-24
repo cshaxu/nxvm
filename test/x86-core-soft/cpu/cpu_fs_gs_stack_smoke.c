@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: terminal-UD assertions stay CPU-owned. */
-static lib_i32 fs_gs_test_real(x86_core_cpu_profile profile)
+static lib_i32 fs_gs_test_real(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xa0u, 0xa1u, 0xa8u, 0xa9u };
     lib_u8 opcode;
@@ -36,7 +36,7 @@ static lib_i32 fs_gs_test_real(x86_core_cpu_profile profile)
             if (!pop && opcode < 2u) state.cpu.data.fs.selector = selector;
             if (!pop && opcode >= 2u) state.cpu.data.gs.selector = selector;
             if (pop)
-                failed |= cpu_instruction_write(&state, before_esp, &selector, 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                failed |= cpu_instruction_write(&state, before_esp, &selector, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             status = cpu_instruction_run(&state, code, size ? 3u : 2u, &after);
             failed |= status != LIB_STATUS_OK || state.fault.valid ||
                 after.data.eip != (size ? 3u : 2u) || after.data.eflags != (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF) ||
@@ -44,7 +44,7 @@ static lib_i32 fs_gs_test_real(x86_core_cpu_profile profile)
                 after.data.esp != (pop ? before_esp + (size ? 4u : 2u) :
                 before_esp - (size ? 4u : 2u));
             if (!pop)
-                failed |= cpu_instruction_read(&state, after.data.ss.base + after.data.esp, &image, size ? 4u : 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+                failed |= cpu_instruction_read(&state, after.data.ss.base + after.data.esp, &image, size ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                     (size ? image != (lib_u32)selector : (image & 0xffffu) != selector);
             else if (opcode < 2u) failed |= after.data.fs.selector != selector;
             else failed |= after.data.gs.selector != selector;
@@ -68,7 +68,7 @@ static lib_i32 fs_gs_test_80286_reject(void)
 
             lib_u8 code[] = { 0x0fu, opcodes[opcode], 0u };
             lib_i32 failed = 0;
-            cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80286);
+            cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
 
             if (!failed && size) {
                 code[0] = 0x66u;
@@ -91,7 +91,7 @@ static lib_i32 fs_gs_test_80286_reject(void)
 }
 
 static lib_i32 fs_gs_prepare_protected(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     static const lib_u8 pointer[] = { 0x1fu,0,0,0x03u,0,0 };
     static const lib_u8 gdt[] = {
@@ -114,7 +114,7 @@ static lib_i32 fs_gs_prepare_protected(cpu_instruction_fixture *state,
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
 }
 
-static lib_i32 fs_gs_test_protected_pop(x86_core_cpu_profile profile)
+static lib_i32 fs_gs_test_protected_pop(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xa1u, 0xa9u };
     lib_u8 opcode;
@@ -127,8 +127,8 @@ static lib_i32 fs_gs_test_protected_pop(x86_core_cpu_profile profile)
         if (!failed) {
             state.cpu.data.fs.selector = 0x1111u;
             state.cpu.data.gs.selector = 0x2222u;
-            failed |= cpu_instruction_write(&state, 0xc000u, &selector, 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-                cpu_instruction_write(&state, 0x2000u, (lib_u8[]){0x0fu,opcodes[opcode]}, 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            failed |= cpu_instruction_write(&state, 0xc000u, &selector, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                cpu_instruction_write(&state, 0x2000u, (lib_u8[]){0x0fu,opcodes[opcode]}, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             state.cpu.data.eip = 0u;
             x86_core_cpu_execution_refresh(&state.execution);
             failed |= state.execution.stop_requested;
@@ -142,7 +142,7 @@ static lib_i32 fs_gs_test_protected_pop(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 fs_gs_test_pop_stack_fault(x86_core_cpu_profile profile)
+static lib_i32 fs_gs_test_pop_stack_fault(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xa1u, 0xa9u };
     lib_u8 opcode;
@@ -161,13 +161,13 @@ static lib_i32 fs_gs_test_pop_stack_fault(x86_core_cpu_profile profile)
             before_selector = opcode == 0u ? state.cpu.data.fs.selector :
                 state.cpu.data.gs.selector;
             before_flags = state.cpu.data.eflags;
-            failed |= cpu_instruction_write(&state, 0x2000u, (lib_u8[]){0x0fu,opcodes[opcode]}, 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            failed |= cpu_instruction_write(&state, 0x2000u, (lib_u8[]){0x0fu,opcodes[opcode]}, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             state.cpu.data.eip = 0u;
             x86_core_cpu_execution_refresh(&state.execution);
             failed |= !x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
             after = state.cpu;
             failed |= state.fault.valid || !state.delivered_exception.valid ||
-                state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+                state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != 0u || after.data.esp != 0x8000u ||
                 after.data.eflags != before_flags ||
                 (opcode == 0u ? after.data.fs.selector : after.data.gs.selector) !=
@@ -181,8 +181,8 @@ static lib_i32 fs_gs_test_pop_stack_fault(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!fs_gs_test_80286_reject()) { lib_c_printf("FS-GS stage=reject\n"); return 1; }

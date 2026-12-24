@@ -2,7 +2,7 @@
 #include "support/cpu_bus_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_i32 cpu_completion_wake(x86_core_cpu_profile profile, lib_bool nmi, lib_u8 failure)
+static lib_i32 cpu_completion_wake(x86_core_base_cpu_profile profile, lib_bool nmi, lib_u8 failure)
 {
     cpu_bus_fixture fixture;
     cpu_bus_prepare(&fixture,profile);
@@ -57,7 +57,7 @@ static lib_i32 cpu_completion_access(void)
     x86_core_cpu_access_timing retired = {0};
     for (lib_u8 mode = 0u; mode < 4u; ++mode) {
         cpu_bus_fixture fixture;
-        cpu_bus_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (mode != 3u) fixture.cpu.data.flags |= VCPU_EFLAGS_IF;
         fixture.memory[0x100u] = 0xa1u;
         fixture.memory[0x101u] = 0u;
@@ -80,7 +80,7 @@ static lib_i32 cpu_completion_access(void)
     return 0;
 }
 
-static lib_i32 cpu_completion_divide(x86_core_cpu_profile profile)
+static lib_i32 cpu_completion_divide(x86_core_base_cpu_profile profile)
 {
     cpu_bus_fixture fixture;
     cpu_bus_prepare(&fixture,profile);
@@ -90,7 +90,7 @@ static lib_i32 cpu_completion_divide(x86_core_cpu_profile profile)
     fixture.memory[0u]=0u;
     fixture.memory[1u]=2u;
     x86_core_cpu_execution_refresh(&fixture.execution);
-    const lib_bool software=profile == X86_CORE_CPU_PROFILE_V30;
+    const lib_bool software=profile == X86_CORE_BASE_CPU_PROFILE_V30;
     const lib_bool delivered=x86_core_cpu_execution_consume_instruction_fault_delivery(&fixture.execution);
     if (fixture.execution.stop_requested || fixture.faults || fixture.delivered_exceptions != 1u ||
         fixture.cpu.data.eip != 0x200u || fixture.cpu.data.sp != 0x6fau ||
@@ -106,13 +106,13 @@ static lib_i32 cpu_completion_divide(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[]={
-        X86_CORE_CPU_PROFILE_8086,X86_CORE_CPU_PROFILE_8088,X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286,X86_CORE_CPU_PROFILE_80386,X86_CORE_CPU_PROFILE_80486SX,
-        X86_CORE_CPU_PROFILE_V30};
+    static const x86_core_base_cpu_profile profiles[]={
+        X86_CORE_BASE_CPU_PROFILE_8086,X86_CORE_BASE_CPU_PROFILE_8088,X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286,X86_CORE_BASE_CPU_PROFILE_80386,X86_CORE_BASE_CPU_PROFILE_80486SX,
+        X86_CORE_BASE_CPU_PROFILE_V30};
     /* DEFAULT is a construction sentinel, not a runnable chip alias. */
     cpu_bus_fixture rejected;
-    cpu_bus_prepare(&rejected,X86_CORE_CPU_PROFILE_DEFAULT);
+    cpu_bus_prepare(&rejected,X86_CORE_BASE_CPU_PROFILE_DEFAULT);
     rejected.memory[0x100u]=0xf4u;
     x86_core_cpu_execution_refresh(&rejected.execution);
     if (!rejected.execution.stop_requested || rejected.faults != 1u ||

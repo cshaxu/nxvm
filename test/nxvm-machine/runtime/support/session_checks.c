@@ -9,7 +9,7 @@
 nxvm_machine_test_runtime_support_session_view nxvm_machine_test_runtime_support_session_observe(const nxvm_machine_runtime_instance *session)
 {
     return (nxvm_machine_test_runtime_support_session_view){
-        .core = session->x86_core_machine,
+        .core = session->x86_core_base_machine_context,
         .board = session->board,
         .construction = &session->construction
     };
@@ -104,7 +104,7 @@ void nxvm_machine_test_runtime_support_session_start_executor(nxvm_machine_runti
 }
 
 lib_status nxvm_machine_test_runtime_support_session_advance_wait(nxvm_machine_runtime_instance *session,
-    const x86_core_machine_run_result *result, lib_bool *advanced)
+    const x86_core_base_machine_run_result *result, lib_bool *advanced)
 {
     return nxvm_machine_runtime_waiting_advance(session, result, advanced);
 }
@@ -151,11 +151,11 @@ lib_status nxvm_machine_test_runtime_support_session_receive_key(const nxvm_mach
 
 lib_bool nxvm_machine_test_runtime_support_session_initialize_once(nxvm_machine_runtime_instance *session)
 {
-    const x86_core_machine *core = session->x86_core_machine;
+    const x86_core_base_machine_context *core = session->x86_core_base_machine_context;
     const nxvm_machine_runtime_control_state *control = &session->control;
 
     return session->active && nxvm_machine_runtime_initialize(session) == LIB_STATUS_INVALID_STATE &&
-        session->active && session->x86_core_machine == core && &session->control == control;
+        session->active && session->x86_core_base_machine_context == core && &session->control == control;
 }
 
 lib_bool nxvm_machine_test_runtime_support_session_distinct_dma(const nxvm_machine_runtime_instance *first,

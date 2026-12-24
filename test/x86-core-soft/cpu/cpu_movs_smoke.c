@@ -35,7 +35,7 @@ static lib_bool movs_nonindexes_same(const t_cpu *before, const t_cpu *after,
         before->data.eflags == after->data.eflags;
 }
 
-static lib_i32 movs_single(x86_core_cpu_profile profile,
+static lib_i32 movs_single(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_bool address32,
     lib_bool decrement, lib_u32 source_address, lib_u32 destination_address,
     lib_u32 source)
@@ -71,10 +71,10 @@ static lib_i32 movs_single(x86_core_cpu_profile profile,
 
 static lib_i32 movs_test_single(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 movsb = 0xa4u, movsw = 0xa5u;
     static const lib_u8 dword[] = {0x66u, 0xa5u};
@@ -85,8 +85,8 @@ static lib_i32 movs_test_single(void)
     static const lib_u8 fs[] = {0x64u, 0xa4u};
     static const lib_u8 gs[] = {0x65u, 0xa4u};
     static const lib_u8 es[] = {0x26u, 0xa4u};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 
@@ -118,7 +118,7 @@ static lib_i32 movs_test_single(void)
     return 1;
 }
 
-static lib_i32 movs_rep(x86_core_cpu_profile profile, const lib_u8 *code,
+static lib_i32 movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 bytes, lib_u8 width, lib_bool address32, lib_u8 count,
     lib_bool decrement)
 {
@@ -206,18 +206,18 @@ static lib_i32 movs_rep(x86_core_cpu_profile profile, const lib_u8 *code,
 
 static lib_i32 movs_test_rep(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 rep_movsb[] = {0xf3u, 0xa4u};
     static const lib_u8 rep_movsw[] = {0xf3u, 0xa5u};
     static const lib_u8 rep_movsd[] = {0x66u, 0xf3u, 0xa5u};
     static const lib_u8 rep_addr32_movsb[] = {0xf3u, 0x67u, 0xa4u};
     static const lib_u8 rep_addr32_movsd[] = {0xf3u, 0x66u, 0x67u, 0xa5u};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 
@@ -241,7 +241,7 @@ static lib_i32 movs_test_rep(void)
     return 1;
 }
 
-static lib_i32 movs_rejection(x86_core_cpu_profile profile,
+static lib_i32 movs_rejection(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -263,9 +263,9 @@ static lib_i32 movs_rejection(x86_core_cpu_profile profile,
 
 static lib_i32 movs_test_rejections(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 prefixes[][3] = {
         {0x66u, 0xa4u}, {0x67u, 0xa5u}, {0x66u, 0x67u, 0xa5u}
@@ -275,8 +275,8 @@ static lib_i32 movs_test_rejections(void)
         {0xf0u, 0xa4u}, {0xf0u, 0xf3u, 0xa5u}
     };
     static const lib_u8 lock_bytes[] = {2u, 3u};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, form;
 
@@ -291,7 +291,7 @@ static lib_i32 movs_test_rejections(void)
     return 1;
 }
 
-static lib_i32 movs_test_protected_limits(x86_core_cpu_profile profile)
+static lib_i32 movs_test_protected_limits(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][2] = {{0xa4u, 0u}, {0x66u, 0xa5u}};
     lib_u8 form;
@@ -307,7 +307,7 @@ static lib_i32 movs_test_protected_limits(x86_core_cpu_profile profile)
 
         cpu_instruction_prepare(&state, profile);
         movs_seed(&state);
-        state.cpu.data.cr0 |= VCPU_CR0_PE;
+        state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.cpu.data.cs.flagValid = LIB_TRUE;
         state.cpu.data.cs.selector = 0x08u;
         state.cpu.data.cs.sregtype = SREG_CODE;
@@ -341,7 +341,7 @@ static lib_i32 movs_test_protected_limits(x86_core_cpu_profile profile)
         x86_core_cpu_execution_refresh(&state.execution);
         after = state.cpu;
         if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u ||
             !movs_nonindexes_same(&before, &after, LIB_FALSE) ||
             after.data.esi != before.data.esi ||
@@ -372,8 +372,8 @@ lib_i32 main(void)
         lib_c_printf("MOVS stage=rejections\n");
         return 1;
     }
-    if (!movs_test_protected_limits(X86_CORE_CPU_PROFILE_80386) ||
-        !movs_test_protected_limits(X86_CORE_CPU_PROFILE_80486SX)) {
+    if (!movs_test_protected_limits(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !movs_test_protected_limits(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_printf("MOVS stage=protected\n");
         return 1;
     }

@@ -6,11 +6,11 @@ execute_process(COMMAND "${NM}" --defined-only --extern-only "${BINARY}"
 execute_process(COMMAND "${OBJDUMP}" -p "${BINARY}"
     OUTPUT_VARIABLE imports COMMAND_ERROR_IS_FATAL ANY)
 string(TOLOWER "${imports}" imports)
-if(NOT symbols MATCHES " T _?x86_core_machine_run[\r\n]")
+if(NOT symbols MATCHES " T _?x86_core_base_machine_run[\r\n]")
     message(FATAL_ERROR "Machine entry missing from ${BINARY}")
 endif()
 if(OWNER STREQUAL "x86-core-whp")
-    if(NOT symbols MATCHES " T x86_core_executor_run[\r\n]" OR
+    if(NOT symbols MATCHES " T x86_core_base_executor_run[\r\n]" OR
        symbols MATCHES " T (x86_core_cpu_create|x86_fpu_create)[\r\n]" OR
        NOT imports MATCHES "dll name: winhvplatform[.]dll" OR
        NOT imports MATCHES "dll name: winhvemulation[.]dll")
@@ -19,7 +19,7 @@ if(OWNER STREQUAL "x86-core-whp")
 elseif(OWNER STREQUAL "x86-core-soft")
     if(NOT symbols MATCHES " T _?x86_core_cpu_create[\r\n]" OR
        NOT symbols MATCHES " T _?x86_fpu_create[\r\n]" OR
-       symbols MATCHES " T _?x86_core_executor_run[\r\n]" OR
+       symbols MATCHES " T _?x86_core_base_executor_run[\r\n]" OR
        imports MATCHES "dll name: winhv")
         message(FATAL_ERROR "Invalid software dependencies in ${BINARY}")
     endif()

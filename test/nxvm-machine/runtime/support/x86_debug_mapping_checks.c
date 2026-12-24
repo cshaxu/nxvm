@@ -116,7 +116,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_x86_debug_mapping(nxvm_machine_t
     nxvm_machine_runtime_debug_stop_reason stop_reason;
     lib_u64 executed;
     lib_size response_size;
-    x86_core_machine *saved_core_machine;
+    x86_core_base_machine_context *saved_core_machine;
 
     if (create(LIB_NULL, &machine) !=
             LIB_STATUS_OK || machine == LIB_NULL ||
@@ -138,28 +138,28 @@ lib_i32 nxvm_machine_test_runtime_support_check_x86_debug_mapping(nxvm_machine_t
     /* Force a Core-originated classification through the adapter.  The
      * paused Common lease prevents concurrent Core use; restore before any
      * normal request or teardown. */
-    saved_core_machine = machine->x86_core_machine;
-    machine->x86_core_machine = LIB_NULL;
-    if (x86_core_machine_debug_read_register(machine->x86_core_machine,
-            X86_CORE_CPU_DEBUG_EAX, &register_id) != LIB_STATUS_INVALID_ARGUMENT) {
-        machine->x86_core_machine = saved_core_machine;
+    saved_core_machine = machine->x86_core_base_machine_context;
+    machine->x86_core_base_machine_context = LIB_NULL;
+    if (x86_core_base_machine_debug_read_register(machine->x86_core_base_machine_context,
+            X86_CORE_BASE_CPU_DEBUG_EAX, &register_id) != LIB_STATUS_INVALID_ARGUMENT) {
+        machine->x86_core_base_machine_context = saved_core_machine;
         goto failed;
     }
     response_size = sizeof(result);
     if (nxvm_machine_runtime_debug_execute(machine, &(x86_debug_request) {
             .operation = X86_DEBUG_READ_REGISTER,
-            .register_id = X86_CORE_CPU_DEBUG_EAX
+            .register_id = X86_CORE_BASE_CPU_DEBUG_EAX
         }, sizeof(x86_debug_request), &result, sizeof(result), &response_size) !=
             LIB_STATUS_INVALID_ARGUMENT || response_size != 0u) {
-        machine->x86_core_machine = saved_core_machine;
+        machine->x86_core_base_machine_context = saved_core_machine;
         goto failed;
     }
-    machine->x86_core_machine = saved_core_machine;
+    machine->x86_core_base_machine_context = saved_core_machine;
     if (emulator_machine_debug_acquire(machine->executor, &lease) != LIB_STATUS_OK)
         goto failed;
     if (!nxvm_machine_test_runtime_support_check_linear_batches(machine, &lease) || !nxvm_machine_test_runtime_support_check_batch_bounds(machine, &lease)) goto failed;
-    for (register_id = X86_CORE_CPU_DEBUG_EAX;
-         register_id < X86_CORE_CPU_DEBUG_REGISTER_COUNT; ++register_id) {
+    for (register_id = X86_CORE_BASE_CPU_DEBUG_EAX;
+         register_id < X86_CORE_BASE_CPU_DEBUG_REGISTER_COUNT; ++register_id) {
         x86_debug_request read = {
             .operation = X86_DEBUG_READ_REGISTER,
             .register_id = register_id
@@ -190,15 +190,15 @@ lib_i32 nxvm_machine_test_runtime_support_check_x86_debug_mapping(nxvm_machine_t
             .operation = X86_DEBUG_SET_WATCH,
             .watch_kind = X86_DEBUG_WATCH_READ,
             .address = 0x600u
-        }, &result) || x86_core_machine_debug_get_watchpoint(machine->x86_core_machine,
-            X86_CORE_CPU_DEBUG_WATCH_READ, &watch_enabled, &watch_address) !=
+        }, &result) || x86_core_base_machine_debug_get_watchpoint(machine->x86_core_base_machine_context,
+            X86_CORE_BASE_CPU_DEBUG_WATCH_READ, &watch_enabled, &watch_address) !=
             LIB_STATUS_OK || !watch_enabled || watch_address != 0x600u)
         goto failed;
     if (!nxvm_machine_test_runtime_support_debug_execute(machine, &lease, &(x86_debug_request){
             .operation = X86_DEBUG_CLEAR_WATCH,
             .watch_kind = X86_DEBUG_WATCH_READ
-        }, &result) || x86_core_machine_debug_get_watchpoint(machine->x86_core_machine,
-            X86_CORE_CPU_DEBUG_WATCH_READ, &watch_enabled, &watch_address) !=
+        }, &result) || x86_core_base_machine_debug_get_watchpoint(machine->x86_core_base_machine_context,
+            X86_CORE_BASE_CPU_DEBUG_WATCH_READ, &watch_enabled, &watch_address) !=
             LIB_STATUS_OK || watch_enabled)
         goto failed;
     if (!nxvm_machine_test_runtime_support_debug_execute(machine, &lease, &(x86_debug_request){
@@ -251,14 +251,14 @@ lib_i32 nxvm_machine_test_runtime_support_check_x86_debug_mapping(nxvm_machine_t
     machine->debug.observation_valid = LIB_TRUE;
     machine->debug.observation.memory_access_count = 1u;
     machine->debug.observation.memory_accesses[0] =
-        (x86_core_cpu_debug_memory_access) {
+        (x86_core_base_cpu_debug_memory_access) {
             .write = LIB_TRUE,
             .linear = 0x4567u,
             .bytes = 1u,
             .data = 0x5au
         };
     machine->debug.observation.watch_hit = LIB_TRUE;
-    machine->debug.observation.watch_kind = X86_CORE_CPU_DEBUG_WATCH_WRITE;
+    machine->debug.observation.watch_kind = X86_CORE_BASE_CPU_DEBUG_WATCH_WRITE;
     machine->debug.observation.watch_address = 0x4567u;
     nxvm_machine_runtime_debug_complete_watchpoint(&machine->debug);
     if (!nxvm_machine_test_runtime_support_debug_execute(machine, &lease, &(x86_debug_request){
@@ -273,7 +273,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_x86_debug_mapping(nxvm_machine_t
     if (emulator_machine_debug_execute_with_lease(machine->executor, &lease,
             &(x86_debug_request){
                 .operation = X86_DEBUG_READ_REGISTER,
-                .register_id = X86_CORE_CPU_DEBUG_EIP
+                .register_id = X86_CORE_BASE_CPU_DEBUG_EIP
             }, sizeof(x86_debug_request), &result, sizeof(result),
             &(lib_size){0u}) != LIB_STATUS_INVALID_STATE) goto failed;
     nxvm_machine_test_runtime_support_emulator_machine_unbind(machine, &nxvm_machine_test_runtime_support_publisher);

@@ -25,7 +25,7 @@ lib_i32 main(void)
             x86_core_cpu_instruction_lexeme lexeme;
 
             if (!x86_core_cpu_instruction_lexeme_scan(bytes, sizeof(bytes),
-                    X86_CORE_CPU_PROFILE_80386, LIB_FALSE, &lexeme) ||
+                    X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE, &lexeme) ||
                 !lexeme.available || lexeme.byte_count == 0u) continue;
             ++pairs;
             primary_seen[opcode] = LIB_TRUE;
@@ -39,7 +39,7 @@ lib_i32 main(void)
             x86_core_cpu_instruction_lexeme lexeme;
 
             if (x86_core_cpu_instruction_lexeme_scan(bytes, sizeof(bytes),
-                    X86_CORE_CPU_PROFILE_80386, LIB_FALSE, &lexeme) &&
+                    X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE, &lexeme) &&
                 lexeme.available && lexeme.byte_count != 0u) {
                 escaped_masks[opcode][modrm] = LIB_TRUE;
             }

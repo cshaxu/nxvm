@@ -25,7 +25,7 @@ static void software_int_state_seed(cpu_instruction_fixture *state, lib_u32 flag
 /* REAL_UD_TERMINAL_CPU_OWNER: these negatives limit IDTR before any exception-frame
  * write. Only the CPU owner may seed that private architectural state. */
 static lib_bool software_int_state_reject(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile, const lib_u8 *code, lib_u8 bytes)
+    x86_core_base_cpu_profile profile, const lib_u8 *code, lib_u8 bytes)
 {
     t_cpu before, after;
     lib_u8 stack_before[16], stack_after[16];
@@ -34,18 +34,18 @@ static lib_bool software_int_state_reject(cpu_instruction_fixture *state,
     state->cpu.data.idtr.limit = 0x17u;
     before = state->cpu;
     lib_memory_copy(stack_before, state->memory + 0x7ff0u, sizeof(stack_before));
-    if (profile == X86_CORE_CPU_PROFILE_80186)
+    if (profile == X86_CORE_BASE_CPU_PROFILE_80186)
         return cpu_instruction_expect_real_fault(state, code, bytes, 6u);
     const lib_status status = cpu_instruction_run(state, code, bytes, &after);
     lib_memory_copy(stack_after, state->memory + 0x7ff0u, sizeof(stack_after));
-    if (profile >= X86_CORE_CPU_PROFILE_80286)
+    if (profile >= X86_CORE_BASE_CPU_PROFILE_80286)
         return status == LIB_STATUS_OK && x86_core_cpu_is_shutdown(&state->execution) &&
             !state->fault.valid && state->delivered_exception.valid &&
-            state->delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+            state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
             lib_memory_compare(&before, &after, sizeof(before)) == 0 &&
             lib_memory_compare(stack_before, stack_after, sizeof(stack_before)) == 0;
     return status == LIB_STATUS_INTERNAL_ERROR && state->fault.valid &&
-        (state->fault.exception_mask & VCPUINS_EXCEPT_UD) != 0u &&
+        (state->fault.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_UD) != 0u &&
         lib_memory_compare(&before, &after, sizeof(before)) == 0 &&
         lib_memory_compare(stack_before, stack_after, sizeof(stack_before)) == 0;
 }
@@ -62,14 +62,14 @@ static lib_i32 software_int_test_rejections(void)
         { 0x67u, 0u },
         { 0x66u, 0x67u }
     };
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 
@@ -109,7 +109,7 @@ static lib_i32 software_int_test_rejections(void)
     return 1;
 }
 
-static lib_bool software_int_state_transfer(x86_core_cpu_profile profile,
+static lib_bool software_int_state_transfer(x86_core_base_cpu_profile profile,
     const software_int_form *form, const lib_u8 *prefix, lib_u8 prefix_bytes)
 {
     cpu_instruction_fixture state;
@@ -152,7 +152,7 @@ static lib_bool software_int_state_transfer(x86_core_cpu_profile profile,
         lib_memory_compare(&after->data.gs, &before.data.gs, sizeof(before.data.gs)) == 0;
 }
 
-static lib_bool software_int_state_into_clear(x86_core_cpu_profile profile,
+static lib_bool software_int_state_into_clear(x86_core_base_cpu_profile profile,
     const lib_u8 *prefix, lib_u8 prefix_bytes)
 {
     cpu_instruction_fixture state;
@@ -173,13 +173,13 @@ static lib_bool software_int_state_into_clear(x86_core_cpu_profile profile,
 
 static lib_i32 software_int_state_real_forms(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const software_int_form forms[] = {
         { 0x03u, { 0xccu, 0u }, 1u, 0 },
@@ -207,7 +207,7 @@ static lib_i32 software_int_state_real_forms(void)
             return 0;
     }
     for (lib_size cpu = 0u; cpu < sizeof(profiles) / sizeof(profiles[0]); ++cpu) {
-        if (profiles[cpu] < X86_CORE_CPU_PROFILE_80386) continue;
+        if (profiles[cpu] < X86_CORE_BASE_CPU_PROFILE_80386) continue;
         for (profile = 0u; profile != sizeof(prefixes) / sizeof(prefixes[0]);
             ++profile) {
             lib_u8 form;

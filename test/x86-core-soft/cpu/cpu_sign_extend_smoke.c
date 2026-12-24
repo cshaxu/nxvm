@@ -30,10 +30,10 @@ static lib_i32 sign_extend_nonparticipants_equal(const t_cpu *before,
 
 static lib_i32 sign_extend_test_default(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 opcodes[] = {0x98u, 0x99u};
     lib_u8 profile, opcode, sign;
@@ -65,7 +65,7 @@ static lib_i32 sign_extend_test_default(void)
     return 1;
 }
 
-static lib_i32 sign_extend_test_operand32(x86_core_cpu_profile profile)
+static lib_i32 sign_extend_test_operand32(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0x98u, 0x99u};
     lib_u8 opcode, sign;
@@ -96,7 +96,7 @@ static lib_i32 sign_extend_test_operand32(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 sign_extend_test_address_prefix(x86_core_cpu_profile profile)
+static lib_i32 sign_extend_test_address_prefix(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0x98u, 0x99u};
     lib_u8 opcode;
@@ -126,9 +126,9 @@ static lib_i32 sign_extend_test_address_prefix(x86_core_cpu_profile profile)
 /* REAL_UD_TERMINAL_CPU_OWNER: prefix/LOCK #UD belongs to the CPU. */
 static lib_i32 sign_extend_test_prefix_reject(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 prefixes[] = {0x66u, 0x67u};
     static const lib_u8 opcodes[] = {0x98u, 0x99u};
@@ -147,7 +147,7 @@ static lib_i32 sign_extend_test_prefix_reject(void)
     return 1;
 }
 
-static lib_i32 sign_extend_test_lock_diagnostic(x86_core_cpu_profile profile)
+static lib_i32 sign_extend_test_lock_diagnostic(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0x98u, 0x99u};
     lib_u8 opcode;
@@ -170,8 +170,8 @@ static lib_i32 sign_extend_test_lock_diagnostic(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!sign_extend_test_default() || !sign_extend_test_prefix_reject()) return 1;

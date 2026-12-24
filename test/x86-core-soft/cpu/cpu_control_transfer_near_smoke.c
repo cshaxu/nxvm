@@ -2,7 +2,7 @@
 #include "lib/types/file_interface.h"
 #include "support/cpu_instruction_fixture.h"
 
-static lib_i32 near_test_call_and_return_forms(x86_core_cpu_profile profile)
+static lib_i32 near_test_call_and_return_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code32_call32[] = {0xe8u,3u,0,0,0,0xb0u,0xa5u,0xf4u,0xc3u};
     static const lib_u8 code32_call16[] = {0x66u,0xe8u,3u,0,0xb0u,0xa5u,0xf4u,0x66u,0xc3u};
@@ -30,7 +30,7 @@ static lib_i32 near_test_call_and_return_forms(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 near_test_return_immediate(x86_core_cpu_profile profile)
+static lib_i32 near_test_return_immediate(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 ret16[] = {0x66u,0xc2u,4u,0,0xf4u};
     static const lib_u8 ret32[] = {0xc2u,4u,0,0xf4u};
@@ -61,7 +61,7 @@ static lib_i32 near_test_return_immediate(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 near_test_indirect_and_fault_boundaries(x86_core_cpu_profile profile)
+static lib_i32 near_test_indirect_and_fault_boundaries(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 call32[] = {0xb8u,10u,0,0,0,0xffu,0xd0u,0xb0u,0xa5u,0xf4u,0xc3u};
     static const lib_u8 call16[] = {0xb8u,8u,0,0xffu,0xd0u,0xb0u,0xa5u,0xf4u,0xc3u};
@@ -108,12 +108,12 @@ static lib_i32 near_test_indirect_and_fault_boundaries(x86_core_cpu_profile prof
 
 int main(void)
 {
-    if (!near_test_call_and_return_forms(X86_CORE_CPU_PROFILE_80386) ||
-        !near_test_call_and_return_forms(X86_CORE_CPU_PROFILE_80486SX)) goto fail_call;
-    if (!near_test_return_immediate(X86_CORE_CPU_PROFILE_80386) ||
-        !near_test_return_immediate(X86_CORE_CPU_PROFILE_80486SX)) goto fail_return;
-    if (!near_test_indirect_and_fault_boundaries(X86_CORE_CPU_PROFILE_80386) ||
-        !near_test_indirect_and_fault_boundaries(X86_CORE_CPU_PROFILE_80486SX)) goto fail_indirect;
+    if (!near_test_call_and_return_forms(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !near_test_call_and_return_forms(X86_CORE_BASE_CPU_PROFILE_80486SX)) goto fail_call;
+    if (!near_test_return_immediate(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !near_test_return_immediate(X86_CORE_BASE_CPU_PROFILE_80486SX)) goto fail_return;
+    if (!near_test_indirect_and_fault_boundaries(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !near_test_indirect_and_fault_boundaries(X86_CORE_BASE_CPU_PROFILE_80486SX)) goto fail_indirect;
     lib_c_printf("%s\n", "NEAR-RETURN-PROFILES:OK");
     lib_c_printf("%s\n", "CPU-CONTROL-TRANSFER-NEAR:OK");
     return 0;

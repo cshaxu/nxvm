@@ -13,7 +13,7 @@
 /* CPU cache rollback and NMI latches stay here; PIC delivery and public
  * Core diagnostics stay with the board receiver. */
 static void idt_prepare(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile, lib_u8 gate_access,
+    x86_core_base_cpu_profile profile, lib_u8 gate_access,
     lib_u8 stack_access, lib_bool stack_big)
 {
     lib_u8 gdt[] = {
@@ -46,7 +46,7 @@ static void idt_prepare(cpu_instruction_fixture *state,
     lib_memory_copy(state->memory + IDT_USER_CODE_BASE, program, sizeof(program));
     lib_memory_copy(state->memory + IDT_KERNEL_CODE_BASE + IDT_HANDLER_OFFSET,
         handler, sizeof(handler));
-    cpu->data.cr0 = VCPU_CR0_PE;
+    cpu->data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.gdtr.flagValid = LIB_TRUE;
     cpu->data.gdtr.sregtype = SREG_GDTR;
     cpu->data.gdtr.base = IDT_GDT_BASE;
@@ -102,7 +102,7 @@ static lib_bool idt_fault(cpu_instruction_fixture *state, t_cpu *after)
     return x86_core_cpu_is_shutdown(&state->execution) &&
         !state->execution.stop_requested && !state->fault.valid &&
         state->delivered_exception.valid &&
-        state->delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN;
+        state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
 }
 
 static lib_bool idt_test_success(lib_u8 gate_access, lib_bool expect_if)
@@ -111,7 +111,7 @@ static lib_bool idt_test_success(lib_u8 gate_access, lib_bool expect_if)
     t_cpu after;
     lib_u32 frame[5] = {0};
 
-    idt_prepare(&state, X86_CORE_CPU_PROFILE_80386, gate_access, 0x92u, LIB_TRUE);
+    idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, gate_access, 0x92u, LIB_TRUE);
     if (!idt_run(&state, &after) || after.data.cs.selector != 0x0008u ||
         after.data.cs.dpl != 0u || after.data.eip != IDT_HANDLER_OFFSET + 1u ||
         after.data.ss.selector != 0x0010u || after.data.ss.dpl != 0u ||
@@ -126,7 +126,7 @@ static lib_bool idt_test_success(lib_u8 gate_access, lib_bool expect_if)
         state.memory[IDT_GDT_BASE + 21u] == 0x93u;
 }
 
-static lib_bool idt_test_16bit_stack(x86_core_cpu_profile profile)
+static lib_bool idt_test_16bit_stack(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture state;
     t_cpu after;
@@ -150,7 +150,7 @@ static lib_bool idt_test_atomic(lib_u8 gate_access, lib_u8 stack_access,
     lib_u8 cs_before;
     lib_u8 ss_before;
 
-    idt_prepare(&state, X86_CORE_CPU_PROFILE_80386, gate_access, stack_access, LIB_TRUE);
+    idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, gate_access, stack_access, LIB_TRUE);
     if (corrupt_code) state.memory[IDT_GDT_BASE + 13u] = 0x1au;
     before = state.cpu;
     cs_before = state.memory[IDT_GDT_BASE + 13u];
@@ -173,7 +173,7 @@ static lib_bool idt_test_nmi(lib_bool invalid_gate, lib_bool user_source)
     const lib_u32 code_base = user_source ? IDT_USER_CODE_BASE : IDT_KERNEL_CODE_BASE;
     const lib_u16 code_selector = user_source ? 0x1bu : 8u;
 
-    idt_prepare(&state, X86_CORE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
+    idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
     state.cpu.data.cs.selector = code_selector;
     state.cpu.data.cs.base = code_base;
     state.cpu.data.cs.dpl = user_source ? 3u : 0u;
@@ -195,7 +195,7 @@ static lib_bool idt_test_nmi(lib_bool invalid_gate, lib_bool user_source)
         return x86_core_cpu_is_shutdown(&state.execution) &&
             !state.execution.stop_requested && !state.fault.valid &&
             state.delivered_exception.valid &&
-            state.delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+            state.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
             state.execution.nmi_pending && state.cpu.data.eip == before.data.eip &&
             state.cpu.data.esp == before.data.esp &&
             state.cpu.data.eflags == before.data.eflags &&
@@ -225,7 +225,7 @@ static lib_bool idt_test_delivery_cache_rollback(lib_u8 failure)
     lib_u32 stack_before[4], stack_after[4];
     lib_u8 access;
 
-    idt_prepare(&state, X86_CORE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
+    idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
     if (failure == 0u) gate[5] = 0x80u;
     if (failure == 1u) gate[5] = 0x0eu;
     if (failure == 2u) state.memory[IDT_GDT_BASE + 29u] = 0x7au;
@@ -240,7 +240,7 @@ static lib_bool idt_test_delivery_cache_rollback(lib_u8 failure)
     lib_memory_copy(stack_after, state.memory + before.data.esp - 16u,
         sizeof(stack_after));
     return state.delivered_exception.valid &&
-        state.delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        state.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == before.data.eip && after.data.esp == before.data.esp &&
         after.data.eflags == before.data.eflags &&
         lib_memory_compare(&after.data.cs, &before.data.cs, sizeof(before.data.cs)) == 0 &&
@@ -257,7 +257,7 @@ static lib_bool idt_test_software_full_rollback(lib_u8 negative)
     t_cpu before, after;
     lib_u8 gate[] = {IDT_HANDLER_OFFSET & 0xffu, IDT_HANDLER_OFFSET >> 8u,
         8u,0,0,0x8eu,0,0};
-    idt_prepare(&state, X86_CORE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
+    idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
     if (negative < 3u) {
         lib_memory_copy(state.memory + IDT_IDT_BASE + vectors[negative] * 8u,
             gate, sizeof(gate));
@@ -286,10 +286,10 @@ static lib_bool idt_test_software_full_rollback(lib_u8 negative)
 
 static lib_bool idt_test_nmi_service_lifetime(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386
     };
     lib_size index;
     lib_u32 failures = 0u;
@@ -312,7 +312,7 @@ static lib_bool idt_test_nmi_service_lifetime(void)
         if (!x86_core_cpu_request_nmi(&state.execution) ||
             x86_core_cpu_nmi_is_masked(&state.execution)) return LIB_FALSE;
         x86_core_cpu_execution_refresh(&state.execution);
-        if (profiles[index] < X86_CORE_CPU_PROFILE_80286) {
+        if (profiles[index] < X86_CORE_BASE_CPU_PROFILE_80286) {
             if (state.execution.stop_requested || state.cpu.data.eip != 0x0100u ||
                 state.cpu.data.sp != 0x7ff4u || state.execution.nmi_pending) ++failures;
             continue;
@@ -339,7 +339,7 @@ typedef struct idt_nmi_edge_fixture {
 } idt_nmi_edge_fixture;
 
 static lib_status idt_nmi_edge_read(void *opaque, lib_u32 address,
-    void *destination, lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    void *destination, lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     idt_nmi_edge_fixture *fixture = (idt_nmi_edge_fixture *)opaque;
@@ -352,7 +352,7 @@ static lib_status idt_nmi_edge_read(void *opaque, lib_u32 address,
 }
 
 static lib_status idt_nmi_edge_write(void *opaque, lib_u32 address,
-    const void *source, lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    const void *source, lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     return cpu_instruction_write(&((idt_nmi_edge_fixture *)opaque)->state,
         address, source, bytes, provenance, cache_control);
@@ -364,8 +364,8 @@ static lib_bool idt_test_nmi_entry_edge(void)
         .read_memory = idt_nmi_edge_read, .write_memory = idt_nmi_edge_write,
         .interrupt_pending = cpu_instruction_interrupt_pending
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386
     };
     lib_size profile;
 
@@ -406,7 +406,7 @@ static lib_bool idt_test_rejected_ss_shadow(void)
     for (inherited = 0u; inherited < 2u; ++inherited)
     for (pending = 0u; pending < 2u; ++pending) {
         cpu_instruction_fixture state;
-        idt_prepare(&state, X86_CORE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
+        idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
         state.cpu.data.cs.selector = 8u;
         state.cpu.data.cs.base = IDT_KERNEL_CODE_BASE;
         state.cpu.data.cs.dpl = 0u;
@@ -426,7 +426,7 @@ static lib_bool idt_test_rejected_ss_shadow(void)
         x86_core_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid ||
             !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_GP ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
             state.cpu.data.eip != (pending ? 0x0400u : 0x0300u) ||
             state.cpu.data.ss.selector != 0x10u ||
             state.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
@@ -445,7 +445,7 @@ static lib_bool idt_test_faulting_iret_service_release(void)
 
     for (pending = 0u; pending < 2u; ++pending) {
         cpu_instruction_fixture state;
-        idt_prepare(&state, X86_CORE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
+        idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
         state.cpu.data.cs.selector = 8u;
         state.cpu.data.cs.base = IDT_KERNEL_CODE_BASE;
         state.cpu.data.cs.dpl = 0u;
@@ -468,7 +468,7 @@ static lib_bool idt_test_faulting_iret_service_release(void)
         x86_core_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid ||
             !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_NP ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_NP ||
             state.cpu.data.eip != (pending ? 0x0400u : 0x0300u) ||
             state.execution.nmi_in_service != (pending ? LIB_TRUE : LIB_FALSE) ||
             state.execution.nmi_pending) return LIB_FALSE;
@@ -484,8 +484,8 @@ int main(void)
     if (!idt_test_nmi_service_lifetime()) return 1;
     if (!idt_test_success(0xeeu, LIB_FALSE) ||
         !idt_test_success(0xefu, LIB_TRUE) ||
-        !idt_test_16bit_stack(X86_CORE_CPU_PROFILE_80386) ||
-        !idt_test_16bit_stack(X86_CORE_CPU_PROFILE_80486SX) ||
+        !idt_test_16bit_stack(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !idt_test_16bit_stack(X86_CORE_BASE_CPU_PROFILE_80486SX) ||
         !idt_test_atomic(0x8eu, 0x92u, LIB_FALSE) ||
         !idt_test_atomic(0xeeu, 0x12u, LIB_FALSE) ||
         !idt_test_atomic(0xeeu, 0x92u, LIB_TRUE) ||

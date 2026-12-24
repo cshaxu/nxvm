@@ -27,11 +27,11 @@ static void v30_lock_complete(void *opaque, lib_bool commit)
 }
 
 static lib_status v30_lock_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe, lib_bool reset, lib_u8 cache)
 {
     v30_lock_fixture *fixture = opaque;
-    if (!observe && provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA)
+    if (!observe && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA)
         fixture->bad |= fixture->active != (fixture->expected &&
             (!fixture->entry || fixture->memory.bus.execution.instruction_in_progress));
     return v30_memory_read(&fixture->memory,address,destination,bytes,provenance,
@@ -39,7 +39,7 @@ static lib_status v30_lock_read(void *opaque, lib_u32 address, void *destination
 }
 
 static lib_status v30_lock_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache)
 {
     v30_lock_fixture *fixture = opaque;
     fixture->bad |= fixture->active != (fixture->expected &&
@@ -48,11 +48,11 @@ static lib_status v30_lock_write(void *opaque, lib_u32 address, const void *sour
 }
 
 static lib_u64 v30_lock_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     v30_lock_fixture *fixture = opaque;
-    return space == X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY ?
+    return space == X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY ?
         v30_memory_cycle(&fixture->memory,phase,space,address,bytes,write,provenance) : 0u;
 }
 

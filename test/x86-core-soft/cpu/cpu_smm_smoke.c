@@ -27,7 +27,7 @@ typedef struct smm_fixture {
     lib_u64 image_read_wait_ticks;
     lib_u64 barrier_stall_ticks;
     lib_u8 barrier_pending_writes;
-    x86_core_cpu_special_cycle held_cycle;
+    x86_core_base_cpu_special_cycle held_cycle;
     lib_bool cycle_ready;
     lib_bool cycle_fail;
     lib_bool active;
@@ -43,7 +43,7 @@ typedef struct smm_fixture {
 } smm_fixture;
 
 static lib_status smm_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     smm_fixture *fixture = opaque;
@@ -61,7 +61,7 @@ static lib_status smm_read(void *opaque, lib_u32 address, void *destination,
 }
 
 static lib_status smm_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_u8 cache_control)
 {
     smm_fixture *fixture = opaque;
@@ -170,12 +170,12 @@ static void smm_complete_lock(void *opaque, lib_bool commit)
     if (commit) ++fixture->lock_commits;
 }
 
-static lib_status smm_special_cycle(void *opaque, x86_core_cpu_special_cycle cycle,
+static lib_status smm_special_cycle(void *opaque, x86_core_base_cpu_special_cycle cycle,
     lib_bool *acknowledged)
 {
     smm_fixture *fixture = opaque;
 
-    if (fixture->held_cycle != X86_CORE_CPU_SPECIAL_NONE && fixture->held_cycle != cycle)
+    if (fixture->held_cycle != X86_CORE_BASE_CPU_SPECIAL_NONE && fixture->held_cycle != cycle)
         ++fixture->bad_order;
     if (fixture->locked) ++fixture->bad_order;
     fixture->barrier_pending_writes = fixture->instruction.execution.bus_timing.count;
@@ -186,22 +186,22 @@ static lib_status smm_special_cycle(void *opaque, x86_core_cpu_special_cycle cyc
     if (fixture->cycle_fail) return LIB_STATUS_IO_ERROR;
     *acknowledged = fixture->cycle_ready;
     if (*acknowledged) {
-        if (cycle == X86_CORE_CPU_SPECIAL_HALT) ++fixture->halt_cycles;
-        else if (cycle == X86_CORE_CPU_SPECIAL_SHUTDOWN) ++fixture->shutdown_cycles;
-        else if (cycle == X86_CORE_CPU_SPECIAL_STOP_GRANT) ++fixture->stop_cycles;
+        if (cycle == X86_CORE_BASE_CPU_SPECIAL_HALT) ++fixture->halt_cycles;
+        else if (cycle == X86_CORE_BASE_CPU_SPECIAL_SHUTDOWN) ++fixture->shutdown_cycles;
+        else if (cycle == X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT) ++fixture->stop_cycles;
         else ++fixture->bad_order;
-        fixture->held_cycle = X86_CORE_CPU_SPECIAL_NONE;
+        fixture->held_cycle = X86_CORE_BASE_CPU_SPECIAL_NONE;
     }
     return LIB_STATUS_OK;
 }
 
-static void smm_cancel_special_cycle(void *opaque, x86_core_cpu_special_cycle cycle)
+static void smm_cancel_special_cycle(void *opaque, x86_core_base_cpu_special_cycle cycle)
 {
     smm_fixture *fixture = opaque;
 
-    if (fixture->held_cycle == X86_CORE_CPU_SPECIAL_NONE) return;
+    if (fixture->held_cycle == X86_CORE_BASE_CPU_SPECIAL_NONE) return;
     if (fixture->held_cycle != cycle) ++fixture->bad_order;
-    fixture->held_cycle = X86_CORE_CPU_SPECIAL_NONE;
+    fixture->held_cycle = X86_CORE_BASE_CPU_SPECIAL_NONE;
     ++fixture->cycle_cancels;
 }
 
@@ -220,7 +220,7 @@ static void smm_prepare(smm_fixture *fixture)
     x86_core_cpu_execution_finalize(&fixture->instruction.execution);
     lib_memory_set(fixture, 0u, sizeof(*fixture));
     cpu_instruction_prepare_with_bus(&fixture->instruction,
-        X86_CORE_CPU_PROFILE_80486SX, &smm_bus, fixture);
+        X86_CORE_BASE_CPU_PROFILE_80486SX, &smm_bus, fixture);
     fixture->image_base = fixture->next_image_base = 0x3fe00u;
     fixture->cycle_ready = LIB_TRUE;
     fixture->instruction.memory[0x38000u] = 0x0fu;
@@ -244,7 +244,7 @@ static void smm_image_put(smm_fixture *fixture, lib_u16 offset, lib_u32 value)
 
 static lib_bool smm_enter(smm_fixture *fixture)
 {
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     if (x86_core_cpu_set_smi(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);
@@ -255,15 +255,15 @@ static lib_bool smm_enter(smm_fixture *fixture)
 }
 
 static lib_u64 smm_write_wait(void *owner, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     const smm_fixture *fixture = owner;
 
     (void)bytes;
     (void)provenance;
     if (phase != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT ||
-        space != X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) return 0u;
+        space != X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) return 0u;
     if (address >= fixture->image_base && address < fixture->image_base + 512u)
         return write ? fixture->image_write_wait_ticks : fixture->image_read_wait_ticks;
     return address == 0x200u && write ? fixture->write_wait_ticks : 0u;
@@ -275,12 +275,12 @@ static lib_bool smm_pending_write_barrier(smm_fixture *fixture)
     const lib_u8 store[] = {0xa3u,0u,2u};
 
     for (lib_size index = 0u; index < sizeof(waits) / sizeof(waits[0]); ++index) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
         t_cpu after;
 
         smm_prepare(fixture);
         fixture->write_wait_ticks = waits[index];
-        fixture->instruction.cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->instruction.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         fixture->instruction.cpu.data.eax = 0x1234u;
         x86_core_cpu_execution_context_bind_external_cycle_provider(context, smm_write_wait, fixture);
         if (cpu_instruction_run(&fixture->instruction, store, sizeof(store), &after) != LIB_STATUS_OK ||
@@ -308,15 +308,15 @@ static lib_bool smm_special_write_barrier(smm_fixture *fixture)
     const lib_u8 store[] = {0xa3u,0u,2u,0xf4u};
 
     for (lib_size index = 0u; index < sizeof(waits) / sizeof(waits[0]); ++index)
-    for (x86_core_cpu_special_cycle cycle = X86_CORE_CPU_SPECIAL_HALT;
-        cycle <= X86_CORE_CPU_SPECIAL_STOP_GRANT; ++cycle)
+    for (x86_core_base_cpu_special_cycle cycle = X86_CORE_BASE_CPU_SPECIAL_HALT;
+        cycle <= X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT; ++cycle)
     for (lib_u8 outcome = 0u; outcome < 3u; ++outcome) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
         t_cpu after;
 
         smm_prepare(fixture);
         fixture->write_wait_ticks = waits[index];
-        fixture->instruction.cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->instruction.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         x86_core_cpu_execution_context_bind_external_cycle_provider(context, smm_write_wait, fixture);
         if (cpu_instruction_run(&fixture->instruction, store, sizeof(store), &after) != LIB_STATUS_OK ||
             context->bus_timing.count != 1u || fixture->instruction.writes != 1u)
@@ -324,19 +324,19 @@ static lib_bool smm_special_write_barrier(smm_fixture *fixture)
         x86_core_cpu_execution_advance_bus(context, 6u, LIB_TRUE, 0u);
         fixture->cycle_ready = outcome == 0u;
         fixture->cycle_fail = outcome == 2u;
-        if (cycle == X86_CORE_CPU_SPECIAL_STOP_GRANT) {
+        if (cycle == X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT) {
             if (x86_core_cpu_set_stop_clock(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
-        } else if (cycle == X86_CORE_CPU_SPECIAL_SHUTDOWN) {
+        } else if (cycle == X86_CORE_BASE_CPU_SPECIAL_SHUTDOWN) {
             x86_core_cpu_execution_request_shutdown(context);
         }
         x86_core_cpu_execution_refresh(context);
         if (fixture->barrier_pending_writes != 0u ||
             fixture->barrier_stall_ticks != 1u + waits[index] ||
             context->timing_result.event_ticks != 1u + waits[index] +
-                (lib_u64)(outcome == 0u && cycle != X86_CORE_CPU_SPECIAL_HALT) * 2u ||
-            context->timing_result.ticks != (cycle == X86_CORE_CPU_SPECIAL_HALT ? 4u : 0u) ||
+                (lib_u64)(outcome == 0u && cycle != X86_CORE_BASE_CPU_SPECIAL_HALT) * 2u ||
+            context->timing_result.ticks != (cycle == X86_CORE_BASE_CPU_SPECIAL_HALT ? 4u : 0u) ||
             fixture->bad_order || fixture->instruction.writes != 1u ||
-            context->stop_granted != (cycle == X86_CORE_CPU_SPECIAL_STOP_GRANT && outcome == 0u) ||
+            context->stop_granted != (cycle == X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT && outcome == 0u) ||
             fixture->cycle_polls != 1u ||
             fixture->instruction.fault.valid != (outcome == 2u)) {
             lib_c_printf("Special barrier cycle=%u outcome=%u wait=%llu pending=%u stall=%llu event=%llu ticks=%llu polls=%u fault=%u order=%u\n",
@@ -351,10 +351,10 @@ static lib_bool smm_special_write_barrier(smm_fixture *fixture)
         if (outcome == 1u) {
             fixture->cycle_ready = LIB_TRUE;
             x86_core_cpu_execution_refresh(context);
-            if (context->stop_granted != (cycle == X86_CORE_CPU_SPECIAL_STOP_GRANT) ||
+            if (context->stop_granted != (cycle == X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT) ||
                 fixture->cycle_polls != 2u || fixture->bad_order ||
                 fixture->barrier_stall_ticks != 0u || context->timing_result.event_ticks !=
-                    (lib_u64)(cycle != X86_CORE_CPU_SPECIAL_HALT) * 2u ||
+                    (lib_u64)(cycle != X86_CORE_BASE_CPU_SPECIAL_HALT) * 2u ||
                 fixture->instruction.writes != 1u)
                 return LIB_FALSE;
         }
@@ -366,16 +366,16 @@ static lib_bool smm_elapsed_timing(smm_fixture *fixture)
 {
     static const lib_u64 waits[] = {0u,9u,30u};
     static const lib_u32 failures[] = {1u,64u,128u};
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     for (lib_size index = 0u; index < sizeof(waits) / sizeof(waits[0]); ++index)
     for (lib_u8 buffered = 0u; buffered < 2u; ++buffered) {
-        x86_core_cpu_execution_context saved;
+        x86_core_base_machine_cpu_execution_context saved;
         lib_u64 ticks = LIB_UINT64_MAX, memory = LIB_UINT64_MAX;
         lib_bool modeled = LIB_FALSE;
 
         smm_prepare(fixture);
-        if (buffered) fixture->instruction.cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        if (buffered) fixture->instruction.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         fixture->image_write_wait_ticks = waits[index];
         fixture->image_read_wait_ticks = waits[index];
         x86_core_cpu_execution_context_bind_external_cycle_provider(context, smm_write_wait, fixture);
@@ -400,7 +400,7 @@ static lib_bool smm_elapsed_timing(smm_fixture *fixture)
         if (x86_core_cpu_set_smi(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
         x86_core_cpu_execution_refresh(context);
         if (!fixture->instruction.fault.valid || !context->stop_requested ||
-            fixture->instruction.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->instruction.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             context->timing_result.ticks != 0u ||
             context->timing_result.event_ticks != 42u + 2u * (failures[index] - 1u) ||
             fixture->instruction.writes != failures[index] - 1u || context->bus_timing.count != 0u)
@@ -414,7 +414,7 @@ static lib_bool smm_elapsed_timing(smm_fixture *fixture)
         x86_core_cpu_execution_context_bind_external_cycle_provider(context, smm_write_wait, fixture);
         x86_core_cpu_execution_refresh(context);
         if (!fixture->instruction.fault.valid || !context->stop_requested || !context->smm_active ||
-            fixture->instruction.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->instruction.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             context->timing_result.ticks != 0u || fixture->reads != failures[index] ||
             context->timing_result.event_ticks != 5u + 11u * (failures[index] - 1u) ||
             fixture->instruction.instructions.data.timing_external_wait_ticks != 9u * (failures[index] - 1u))
@@ -424,7 +424,7 @@ static lib_bool smm_elapsed_timing(smm_fixture *fixture)
         smm_prepare(fixture);
         if (!smm_enter(fixture)) return LIB_FALSE;
         smm_image_put(fixture, invalid == 0u ? 0x7ffcu : invalid == 1u ? 0x7f28u : 0x7ef8u,
-            invalid == 0u ? VCPU_CR0_PG : invalid == 1u ? 1u << 15u : 1u);
+            invalid == 0u ? X86_CORE_BASE_VCPU_CR0_PG : invalid == 1u ? 1u << 15u : 1u);
         x86_core_cpu_execution_refresh(context);
         if (context->smm_active || !x86_core_cpu_is_shutdown(context) ||
             fixture->instruction.fault.valid || fixture->reads != 128u || fixture->releases != 1u ||
@@ -463,7 +463,7 @@ static lib_bool smm_round_trip(smm_fixture *fixture)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
         t_cpu before;
         t_cpu *cpu;
-        x86_core_cpu_execution_context *context;
+        x86_core_base_machine_cpu_execution_context *context;
 
         smm_prepare(fixture);
         cpu = &fixture->instruction.cpu;
@@ -491,21 +491,21 @@ static lib_bool smm_round_trip(smm_fixture *fixture)
         cpu->data.idtr.base = 0x42000u;
         cpu->data.idtr.limit = 0x3456u;
         if (mode != 0u) {
-            cpu->data.cr0 |= VCPU_CR0_PE;
+            cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
             cpu->data.cs.dpl = mode == 5u ? 3u : mode - 1u;
             cpu->data.cs.selector = 0x18u | cpu->data.cs.dpl;
         }
         if (mode == 5u) cpu->data.eflags |= VCPU_EFLAGS_VM;
         /* No present page tables: state save must use physical cycles even
          * when the interrupted application cannot currently fetch a page. */
-        if (mode == 4u) cpu->data.cr0 |= VCPU_CR0_PG;
+        if (mode == 4u) cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
         before = *cpu;
         if (!smm_enter(fixture) || fixture->assertions != 1u || fixture->releases ||
             cpu->data.cs.selector != 0x3000u || cpu->data.cs.base != 0x30000u ||
             cpu->data.eip != 0x8000u || cpu->data.cs.limit != LIB_UINT32_MAX ||
             cpu->data.ds.limit != LIB_UINT32_MAX || cpu->data.ss.seg.data.big ||
             cpu->data.eflags != 2u || cpu->data.cr0 !=
-                (before.data.cr0 & ~(VCPU_CR0_PE | VCPU_CR0_EM | VCPU_CR0_TS | VCPU_CR0_PG)) ||
+                (before.data.cr0 & ~(X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_EM | X86_CORE_BASE_VCPU_CR0_TS | X86_CORE_BASE_VCPU_CR0_PG)) ||
             smm_image_get(fixture, 0x7ff0u) != before.data.eip ||
             smm_image_get(fixture, 0x7fd0u) != before.data.eax ||
             smm_image_get(fixture, 0x7fd4u) != before.data.ecx ||
@@ -548,7 +548,7 @@ static lib_bool smm_guest_changes(smm_fixture *fixture)
         0x0fu,0x23u,0xc0u,                         /* mov dr0,eax */
         0x0fu,0xaau
     };
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     smm_prepare(fixture);
     fixture->instruction.cpu.data.eip = 0x100u;
@@ -571,7 +571,7 @@ static lib_bool smm_guest_changes(smm_fixture *fixture)
 
 static lib_bool smm_relocation_and_pending(smm_fixture *fixture)
 {
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     smm_prepare(fixture);
     if (!smm_enter(fixture) || x86_core_cpu_set_smi(context, LIB_FALSE) != LIB_STATUS_OK ||
@@ -596,7 +596,7 @@ static lib_bool smm_relocation_and_pending(smm_fixture *fixture)
 static lib_bool smm_failures(smm_fixture *fixture)
 {
     for (lib_u16 failure = 1u; failure <= 128u; ++failure) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
         t_cpu before;
 
         smm_prepare(fixture);
@@ -608,7 +608,7 @@ static lib_bool smm_failures(smm_fixture *fixture)
         if (x86_core_cpu_set_smi(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
         x86_core_cpu_execution_refresh(context);
         if (!fixture->instruction.fault.valid ||
-            fixture->instruction.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->instruction.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->writes != failure || fixture->releases || !fixture->active ||
             fixture->bad_order || lib_memory_compare(&before, &fixture->instruction.cpu, sizeof(before)))
             return LIB_FALSE;
@@ -627,7 +627,7 @@ static lib_bool smm_failures(smm_fixture *fixture)
         fixture->fail_read = failure;
         x86_core_cpu_execution_refresh(context);
         if (!fixture->instruction.fault.valid ||
-            fixture->instruction.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture->instruction.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->reads != failure || fixture->releases || !fixture->active ||
             fixture->bad_order || lib_memory_compare(&before, &fixture->instruction.cpu, sizeof(before)))
             return LIB_FALSE;
@@ -640,7 +640,7 @@ static lib_bool smm_failures(smm_fixture *fixture)
 static lib_bool smm_halt_restart(smm_fixture *fixture)
 {
     for (lib_u8 restart = 0u; restart < 2u; ++restart) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
         smm_prepare(fixture);
         fixture->instruction.memory[0] = 0xf4u;
@@ -670,7 +670,7 @@ static lib_bool smm_io_restart(smm_fixture *fixture)
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
         smm_prepare(fixture);
         lib_memory_copy(fixture->instruction.memory, cases[index].bytes, cases[index].length);
@@ -695,12 +695,12 @@ static lib_bool smm_io_restart(smm_fixture *fixture)
         if (fixture->port_transfers != 2u || fixture->instruction.fault.valid || fixture->bad_order)
             return LIB_FALSE;
         if (index >= 4u &&
-            (context->timing_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_FIRST ||
+            (context->timing_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST ||
              fixture->instruction.instructions.data.timing_repeat_previous_misses != 0u))
             return LIB_FALSE;
     }
     for (lib_u8 opcode = 0x6cu; opcode <= 0x6eu; opcode += 2u) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
         smm_prepare(fixture);
         fixture->instruction.memory[0] = 0xf3u;
@@ -715,7 +715,7 @@ static lib_bool smm_io_restart(smm_fixture *fixture)
             fixture->instruction.fault.valid) return LIB_FALSE;
     }
     {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
         smm_prepare(fixture);
         fixture->instruction.memory[0] = 0xe6u;
@@ -748,12 +748,12 @@ static lib_bool smm_invalid_state(smm_fixture *fixture)
 {
     static const struct {lib_u16 offset; lib_u32 value;} cases[] = {
         {0x7ef8u,0x30001u}, {0x7f28u,2u},
-        {0x7ffcu,VCPU_CR0_ET | VCPU_CR0_PG}, {0x7ffcu,VCPU_CR0_ET | VCPU_CR0_NW}
+        {0x7ffcu,X86_CORE_BASE_VCPU_CR0_ET | X86_CORE_BASE_VCPU_CR0_PG}, {0x7ffcu,X86_CORE_BASE_VCPU_CR0_ET | X86_CORE_BASE_VCPU_CR0_NW}
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
     for (lib_u8 wake = 0u; wake < 3u; ++wake) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
         lib_u32 reads;
 
         smm_prepare(fixture);
@@ -767,7 +767,7 @@ static lib_bool smm_invalid_state(smm_fixture *fixture)
             fixture->shutdown_cycles != 1u ||
             fixture->active || fixture->instruction.fault.valid ||
             !fixture->instruction.delivered_exception.valid ||
-            fixture->instruction.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN)
+            fixture->instruction.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN)
             return LIB_FALSE;
         reads = fixture->reads;
         x86_core_cpu_execution_refresh(context);
@@ -788,11 +788,11 @@ static lib_bool smm_invalid_state(smm_fixture *fixture)
 
 static lib_bool smm_preview_and_admission(smm_fixture *fixture)
 {
-    x86_core_cpu_execution_context before;
+    x86_core_base_machine_cpu_execution_context before;
     x86_core_cpu_instruction_lexeme lexeme;
     x86_core_cpu_bus_provider bus = smm_bus;
     t_cpu cpu;
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     smm_prepare(fixture);
     fixture->instruction.memory[0] = 0x0fu;
@@ -805,13 +805,13 @@ static lib_bool smm_preview_and_admission(smm_fixture *fixture)
     if (x86_core_cpu_set_smi(context, LIB_TRUE) != LIB_STATUS_UNSUPPORTED || context->smi_pending)
         return LIB_FALSE;
     context->bus = &smm_bus;
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_DEFAULT;
-         profile < X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_DEFAULT;
+         profile < X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         context->cpu_profile = profile;
         if (x86_core_cpu_set_smi(context, LIB_TRUE) != LIB_STATUS_UNSUPPORTED ||
             context->smi_pending) return LIB_FALSE;
     }
-    context->cpu_profile = X86_CORE_CPU_PROFILE_80486SX;
+    context->cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX;
     before = *context;
     cpu = fixture->instruction.cpu;
     if (!x86_core_cpu_execution_preview_lexeme(context, &lexeme) ||
@@ -822,7 +822,7 @@ static lib_bool smm_preview_and_admission(smm_fixture *fixture)
     x86_core_cpu_execution_refresh(context);
     if (fixture->assertions || fixture->instruction.fault.valid ||
         !fixture->instruction.delivered_exception.valid ||
-        fixture->instruction.delivered_exception.exception_mask != VCPUINS_EXCEPT_UD ||
+        fixture->instruction.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_UD ||
         fixture->instruction.cpu.data.eip != 0x200u) return LIB_FALSE;
     smm_prepare(fixture);
     if (x86_core_cpu_set_smi(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
@@ -844,8 +844,8 @@ static lib_bool smm_preview_and_admission(smm_fixture *fixture)
 
 static lib_bool smm_rsm_form_failures(smm_fixture *fixture)
 {
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
-    x86_core_cpu_execution_context saved;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context saved;
     x86_core_cpu_instruction_lexeme lexeme;
     t_cpu before;
     const lib_u8 locked[] = {0xf0u,0x0fu,0xaau};
@@ -859,7 +859,7 @@ static lib_bool smm_rsm_form_failures(smm_fixture *fixture)
     x86_core_cpu_execution_refresh(context);
     if (!context->smm_active || fixture->releases || fixture->reads || fixture->instruction.fault.valid ||
         !fixture->instruction.delivered_exception.valid ||
-        fixture->instruction.delivered_exception.exception_mask != VCPUINS_EXCEPT_UD ||
+        fixture->instruction.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_UD ||
         fixture->instruction.cpu.data.eip != 0x8020u) return LIB_FALSE;
     x86_core_cpu_execution_finalize(context);
 
@@ -877,7 +877,7 @@ static lib_bool smm_rsm_form_failures(smm_fixture *fixture)
         fixture->releases) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);
     return context->smm_active && fixture->instruction.fault.valid && !fixture->reads &&
-        !fixture->releases && fixture->instruction.fault.exception_mask == VCPUINS_EXCEPT_CE &&
+        !fixture->releases && fixture->instruction.fault.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_CE &&
         fixture->instruction.fault.exception_code == 0x80000u &&
         !lib_memory_compare(&before, &fixture->instruction.cpu, sizeof(before)) && !fixture->bad_order;
 }
@@ -890,7 +890,7 @@ static lib_bool smm_loadall_rejection(smm_fixture *fixture)
     for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 locked = 0u; locked < 2u; ++locked) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
         lib_u8 code[5], bytes = 0u;
         lib_u16 frame[3];
 
@@ -909,7 +909,7 @@ static lib_bool smm_loadall_rejection(smm_fixture *fixture)
         if (!context->smm_active || !fixture->active || fixture->releases ||
             fixture->reads || fixture->instruction.fault.valid ||
             !fixture->instruction.delivered_exception.valid ||
-            fixture->instruction.delivered_exception.exception_mask != VCPUINS_EXCEPT_UD ||
+            fixture->instruction.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_UD ||
             fixture->instruction.delivered_exception.exception_code != 0u ||
             fixture->instruction.delivered_exception.point.cs != 0x3000u ||
             fixture->instruction.delivered_exception.point.eip != 0x8000u ||
@@ -928,7 +928,7 @@ static lib_bool smm_loadall_rejection(smm_fixture *fixture)
 static lib_bool smm_entry_priority(smm_fixture *fixture)
 {
     for (lib_u8 kind = 0u; kind < 3u; ++kind) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
         const lib_u8 vector = kind == 0u ? 1u : kind == 1u ? 2u : 0x30u;
 
         smm_prepare(fixture);
@@ -949,7 +949,7 @@ static lib_bool smm_entry_priority(smm_fixture *fixture)
         if (context->smm_active || fixture->instruction.cpu.data.eip != 0x200u ||
             fixture->instruction.fault.valid || context->debug_trap_pending ||
             (kind == 0u && (!fixture->instruction.delivered_exception.valid ||
-                fixture->instruction.delivered_exception.exception_mask != VCPUINS_EXCEPT_DB)) ||
+                fixture->instruction.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DB)) ||
             (kind == 1u && (context->nmi_pending || !context->nmi_in_service)) ||
             (kind == 2u && fixture->interrupt)) return LIB_FALSE;
     }
@@ -967,7 +967,7 @@ static lib_bool smm_nmi_and_cache(smm_fixture *fixture)
     const lib_u8 dummy_vector[] = {0x10u,0x80u,0u,0x30u};
     const lib_u8 handler[] = {0xcdu,0x40u,0x0fu,0xaau};
     const lib_u32 positions[] = {0x8010u,0x8020u,0x8002u,0u};
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
     cpu_cache_line cached = {.tag = 0x70000u, .data = {0x11223344u,0u,0u,0u}};
 
     smm_prepare(fixture);
@@ -1001,7 +1001,7 @@ static lib_bool smm_handler_intr(smm_fixture *fixture)
     const lib_u8 vector[] = {0x20u,0x80u,0u,0x30u};
     const lib_u8 handler[] = {0xfbu,0x90u,0x0fu,0xaau};
     const lib_u32 positions[] = {0x8001u,0x8020u,0x8002u,0u};
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     smm_prepare(fixture);
     fixture->instruction.cpu.data.esp = 0x8000u;
@@ -1031,7 +1031,7 @@ static lib_bool smm_handler_debug(smm_fixture *fixture)
     const lib_u8 vector[] = {0x20u,0x80u,0u,0x30u};
     const lib_u8 handler[] = {0x68u,2u,1u,0x9du,0x90u,0x0fu,0xaau};
     const lib_u32 positions[] = {0x8003u,0x8004u,0x8020u,0x8005u,0u};
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     smm_prepare(fixture);
     fixture->instruction.cpu.data.esp = 0x8000u;
@@ -1046,7 +1046,7 @@ static lib_bool smm_handler_debug(smm_fixture *fixture)
             return LIB_FALSE;
     }
     return fixture->instruction.delivered_exception.valid &&
-        fixture->instruction.delivered_exception.exception_mask == VCPUINS_EXCEPT_DB &&
+        fixture->instruction.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_DB &&
         !(fixture->instruction.cpu.data.eflags & VCPU_EFLAGS_TF) && !context->debug_trap_pending &&
         fixture->instruction.cpu.data.esp == 0x8000u && fixture->releases == 1u && !fixture->bad_order;
 }
@@ -1059,7 +1059,7 @@ static lib_bool smm_lock_boundary(smm_fixture *fixture)
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
         lib_u16 value;
 
         smm_prepare(fixture);
@@ -1096,8 +1096,8 @@ static lib_bool smm_lock_boundary(smm_fixture *fixture)
 
 static lib_bool smm_power_wait(smm_fixture *fixture)
 {
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
-    x86_core_cpu_execution_context saved;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context saved;
     x86_core_cpu_instruction_lexeme lexeme;
     lib_u32 polls;
 
@@ -1108,7 +1108,7 @@ static lib_bool smm_power_wait(smm_fixture *fixture)
         x86_core_cpu_set_stop_clock(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);
     if (!x86_core_cpu_is_system_waiting(context) || context->stop_granted ||
-        fixture->held_cycle != X86_CORE_CPU_SPECIAL_STOP_GRANT || fixture->stop_cycles ||
+        fixture->held_cycle != X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT || fixture->stop_cycles ||
         fixture->instruction.cpu.data.eip || fixture->instruction.fault.valid ||
         x86_core_cpu_capture_timing(context).ticks) return LIB_FALSE;
     saved = *context;
@@ -1132,7 +1132,7 @@ static lib_bool smm_power_wait(smm_fixture *fixture)
     if (fixture->cycle_polls != polls || context->nmi_pending || context->smi_pending ||
         x86_core_cpu_set_clock_running(context, LIB_TRUE) != LIB_STATUS_OK ||
         x86_core_cpu_set_flush(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
-    fixture->instruction.cpu.data.cr0 &= ~VCPU_CR0_NW;
+    fixture->instruction.cpu.data.cr0 &= ~X86_CORE_BASE_VCPU_CR0_NW;
     context->cache[0][0] = (cpu_cache_line){.tag = 0x70000u};
     context->cache_valid[0] = 1u;
     x86_core_cpu_signal_cache_write(context, 0x70000u, 1u);
@@ -1153,7 +1153,7 @@ static lib_bool smm_power_wait(smm_fixture *fixture)
 static lib_bool smm_power_wake(smm_fixture *fixture)
 {
     static const lib_u64 wake_ticks[] = {51u, 318u, 59u};
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     for (lib_u8 input = 0u; input < 3u; ++input) {
         smm_prepare(fixture);
@@ -1206,7 +1206,7 @@ static lib_bool smm_power_wake(smm_fixture *fixture)
 
 static lib_bool smm_flush_and_priority(smm_fixture *fixture)
 {
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     smm_prepare(fixture);
     fixture->instruction.memory[0] = 0x90u;
@@ -1246,8 +1246,8 @@ static lib_bool smm_flush_and_priority(smm_fixture *fixture)
         return LIB_FALSE;
     x86_core_cpu_execution_finalize(context);
     smm_prepare(fixture);
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_DEFAULT;
-        profile < X86_CORE_CPU_PROFILE_80486SX; ++profile) {
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_DEFAULT;
+        profile < X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         context->cpu_profile = profile;
         if (x86_core_cpu_set_stop_clock(context, LIB_TRUE) != LIB_STATUS_UNSUPPORTED ||
             x86_core_cpu_set_clock_running(context, LIB_FALSE) != LIB_STATUS_UNSUPPORTED ||
@@ -1256,7 +1256,7 @@ static lib_bool smm_flush_and_priority(smm_fixture *fixture)
             context->stop_clock_asserted || context->flush_pending || context->nmi_pending)
             return LIB_FALSE;
     }
-    context->cpu_profile = X86_CORE_CPU_PROFILE_80486SX;
+    context->cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX;
     {
         x86_core_cpu_bus_provider missing = smm_bus;
 
@@ -1269,13 +1269,13 @@ static lib_bool smm_flush_and_priority(smm_fixture *fixture)
         context->bus = &smm_bus;
     }
     return fixture->instruction.fault.valid &&
-        fixture->instruction.fault.exception_mask == VCPUINS_EXCEPT_CE &&
+        fixture->instruction.fault.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_CE &&
         fixture->instruction.fault.exception_code == LIB_STATUS_UNSUPPORTED && !fixture->bad_order;
 }
 
 static lib_bool smm_power_rep(smm_fixture *fixture)
 {
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     for (lib_u8 opcode = 0x6cu; opcode <= 0x6eu; opcode += 2u) {
         smm_prepare(fixture);
@@ -1307,7 +1307,7 @@ static lib_bool smm_power_rep(smm_fixture *fixture)
 
 static lib_bool smm_power_cancel(smm_fixture *fixture)
 {
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     for (lib_u8 cause = 0u; cause < 3u; ++cause) {
         smm_prepare(fixture);
@@ -1319,7 +1319,7 @@ static lib_bool smm_power_cancel(smm_fixture *fixture)
         else if (cause == 1u) {
             if (x86_core_cpu_state_soft_reset(context) != LIB_STATUS_OK) return LIB_FALSE;
         } else x86_core_cpu_execution_finalize(context);
-        if (fixture->cycle_cancels != 1u || fixture->held_cycle != X86_CORE_CPU_SPECIAL_NONE ||
+        if (fixture->cycle_cancels != 1u || fixture->held_cycle != X86_CORE_BASE_CPU_SPECIAL_NONE ||
             x86_core_cpu_is_system_waiting(context) || fixture->bad_order ||
             (cause < 2u && (!context->clock_running || context->stop_clock_asserted ||
                 context->smbase != (cause == 1u ? 0x50000u : 0x30000u)))) return LIB_FALSE;
@@ -1350,7 +1350,7 @@ static lib_bool smm_power_cancel(smm_fixture *fixture)
     if (x86_core_cpu_set_stop_clock(context, LIB_TRUE) != LIB_STATUS_OK) return LIB_FALSE;
     x86_core_cpu_execution_refresh(context);
     return fixture->instruction.fault.valid && fixture->instruction.execution.stop_requested &&
-        fixture->instruction.fault.exception_mask == VCPUINS_EXCEPT_CE &&
+        fixture->instruction.fault.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_CE &&
         fixture->instruction.fault.exception_code == LIB_STATUS_IO_ERROR &&
         !context->stop_granted && fixture->cycle_cancels == 1u && !fixture->bad_order;
 }
@@ -1359,12 +1359,12 @@ static lib_bool smm_suspend_image(smm_fixture *fixture)
 {
     lib_u8 saved[512];
     t_cpu expected;
-    x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+    x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
 
     smm_prepare(fixture);
     fixture->instruction.cpu.data.eax = 0x12345678u;
     fixture->instruction.cpu.data.eip = 0x123u;
-    fixture->instruction.cpu.data.cr0 |= VCPU_CR0_PE;
+    fixture->instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     fixture->instruction.cpu.data.cr1 = 0x98765432u;
     fixture->instruction.cpu.data.cr2 = 0x76543210u;
     fixture->instruction.cpu.data.cr3 = 0x70000u;
@@ -1400,7 +1400,7 @@ static lib_bool smm_compare_checkpoint(smm_fixture *fixture)
         const lib_bool repne = (scenario & 1u) != 0u;
         const lib_u8 code[] = {repne ? 0xf2u : 0xf3u,
             (scenario & 2u) != 0u ? 0xaeu : 0xa6u};
-        x86_core_cpu_execution_context *context = &fixture->instruction.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture->instruction.execution;
         t_cpu *cpu = &fixture->instruction.cpu;
         lib_u32 last_flags;
 

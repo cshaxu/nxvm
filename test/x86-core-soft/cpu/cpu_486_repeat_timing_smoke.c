@@ -4,17 +4,17 @@
 #include "lib/types/file_interface.h"
 
 static lib_bool repeat_expect(cpu_instruction_fixture *fixture,
-    x86_core_cpu_retirement_repeat_phase phase, lib_bool active,
+    x86_core_base_cpu_retirement_repeat_phase phase, lib_bool active,
     lib_u64 nominal, lib_u64 decode)
 {
-    const x86_core_cpu_execution_context before = fixture->execution;
+    const x86_core_base_machine_cpu_execution_context before = fixture->execution;
     const t_cpuins instructions = fixture->instructions;
     const t_cpu cpu = fixture->cpu;
     lib_u64 ticks = LIB_UINT64_MAX, penalty = LIB_UINT64_MAX, memory = LIB_UINT64_MAX;
 
     if (fixture->fault.valid || before.timing_result.repeat_phase != phase ||
         before.source_repeat_active != active ||
-        (before.timing_result.retirement_origin == X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_COMPATIBILITY &&
+        (before.timing_result.retirement_origin == X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_COMPATIBILITY &&
          !before.timing_result.source_timing_unallocated) ||
         !x86_core_cpu_80486_nominal_instruction_cost(&fixture->execution, &ticks,
             cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != nominal ||
@@ -59,7 +59,7 @@ static lib_bool repeat_memory(void)
         const lib_u64 prefixes = 1u + operand_prefix + address_prefix;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.esi = 0x2040u;
         fixture.cpu.data.edi = 0x3040u;
@@ -77,9 +77,9 @@ static lib_bool repeat_memory(void)
             return LIB_FALSE;
         for (lib_u8 step = 0u; step < (count ? count : 1u); ++step) {
             const lib_bool active = count > step + 1u;
-            const x86_core_cpu_retirement_repeat_phase phase = !count ?
-                X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT : step ?
-                X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION : X86_CORE_CPU_RETIREMENT_REPEAT_FIRST;
+            const x86_core_base_cpu_retirement_repeat_phase phase = !count ?
+                X86_CORE_BASE_CPU_RETIREMENT_REPEAT_ZERO_COUNT : step ?
+                X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION : X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST;
             const lib_u64 first = count == 1u && cases[index].opcode <= 0xa5u ? 13u : cases[index].first;
             const lib_u64 expected = !count ? 5u : step ? cases[index].iteration : first;
 
@@ -93,7 +93,7 @@ static lib_bool repeat_memory(void)
             if (active) x86_core_cpu_execution_refresh(&fixture.execution);
         }
         x86_core_cpu_execution_refresh(&fixture.execution);
-        if (!repeat_expect(&fixture, X86_CORE_CPU_RETIREMENT_REPEAT_NONE, LIB_FALSE, 1u, 0u))
+        if (!repeat_expect(&fixture, X86_CORE_BASE_CPU_RETIREMENT_REPEAT_NONE, LIB_FALSE, 1u, 0u))
             return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -115,14 +115,14 @@ static lib_bool repeat_ports(void)
         const lib_u64 iteration = opcode < 0x6eu ? 8u : 5u;
         t_cpu after;
 
-        cpu_port_prepare(&port, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_port_prepare(&port, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture->cpu.data.esp = 0x8000u;
         fixture->cpu.data.edx = 0x20u;
         fixture->cpu.data.esi = 0x2000u;
         fixture->cpu.data.edi = 0x3000u;
         fixture->cpu.data.ecx = count;
         if (mode) {
-            fixture->cpu.data.cr0 |= VCPU_CR0_PE;
+            fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
             fixture->cpu.data.cs.dpl = mode == 1u ? 0u : 3u;
             fixture->cpu.data.ss.dpl = fixture->cpu.data.cs.dpl;
             fixture->cpu.data.ds.selector = fixture->cpu.data.es.selector =
@@ -143,9 +143,9 @@ static lib_bool repeat_ports(void)
         if (cpu_instruction_run(fixture, code, bytes + 1u, &after) != LIB_STATUS_OK) return LIB_FALSE;
         for (lib_u8 step = 0u; step < (count ? count : 1u); ++step) {
             const lib_bool active = count > step + 1u;
-            const x86_core_cpu_retirement_repeat_phase phase = !count ?
-                X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT : step ?
-                X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION : X86_CORE_CPU_RETIREMENT_REPEAT_FIRST;
+            const x86_core_base_cpu_retirement_repeat_phase phase = !count ?
+                X86_CORE_BASE_CPU_RETIREMENT_REPEAT_ZERO_COUNT : step ?
+                X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION : X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST;
 
             if (port.transfer_count != (count ? step + 1u : 0u) ||
                 port.complete_count != port.transfer_count ||
@@ -181,7 +181,7 @@ static lib_bool repeat_port_failure(void)
         lib_bool modeled = LIB_TRUE;
         t_cpu after;
 
-        cpu_port_prepare(&port, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_port_prepare(&port, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture->cpu.data.esi = 0x2000u;
         fixture->cpu.data.edi = 0x3000u;
         fixture->cpu.data.ecx = 3u;
@@ -217,10 +217,10 @@ static lib_bool repeat_port_cache(void)
         lib_u32 previous = 0u;
         t_cpu after;
 
-        cpu_port_prepare(&port, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_port_prepare(&port, X86_CORE_BASE_CPU_PROFILE_80486SX);
         bus.query_cache_memory = cpu_port_cache_query;
         fixture->execution.bus = &bus;
-        fixture->cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+        fixture->cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         lib_memory_copy(fixture->memory + base + 0x66u, &(lib_u16){0x80u}, sizeof(lib_u16));
         for (lib_u8 part = 0u; part < 3u; ++part) {
             const lib_u8 load[] = {0x66u, 0xa1u, (lib_u8)addresses[part], (lib_u8)(addresses[part] >> 8u)};
@@ -231,7 +231,7 @@ static lib_bool repeat_port_cache(void)
             if (cpu_instruction_run(fixture, load, sizeof(load), &after) != LIB_STATUS_OK ||
                 fixture->fault.valid || fixture->delivered_exception.valid) return LIB_FALSE;
         }
-        fixture->cpu.data.cr0 |= VCPU_CR0_PE;
+        fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         fixture->cpu.data.cs.dpl = fixture->cpu.data.ss.dpl = 3u;
         fixture->cpu.data.ds.selector = fixture->cpu.data.es.selector = 0x13u;
         fixture->cpu.data.ds.dpl = fixture->cpu.data.es.dpl = 3u;
@@ -286,30 +286,30 @@ static lib_bool repeat_boundaries(void)
     for (lib_u8 action = 0u; action < 6u; ++action) {
         cpu_instruction_fixture fixture;
         const lib_u8 code[] = {0x3eu, 0xf3u, 0xa4u};
-        x86_core_cpu_execution_context *context = &fixture.execution;
+        x86_core_base_machine_cpu_execution_context *context = &fixture.execution;
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.ecx = 3u;
         fixture.cpu.data.esi = 0x2000u;
         fixture.cpu.data.edi = 0x3000u;
         if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
-            !repeat_expect(&fixture, X86_CORE_CPU_RETIREMENT_REPEAT_FIRST, LIB_TRUE, 15u, 1u))
+            !repeat_expect(&fixture, X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST, LIB_TRUE, 15u, 1u))
             return LIB_FALSE;
         if (action == 0u) {
             x86_core_cpu_execution_request_debug_pause(context);
             if (!x86_core_cpu_execution_consume_debug_pause_request(context)) return LIB_FALSE;
-            const x86_core_cpu_debug_register_patch invalid = {0};
+            const x86_core_base_cpu_debug_register_patch invalid = {0};
             if (x86_core_cpu_debug_patch_registers(context, &invalid) != LIB_STATUS_INVALID_ARGUMENT)
                 return LIB_FALSE;
         } else if (action == 1u) {
-            const x86_core_cpu_debug_register_patch patch = {
-                .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX)};
+            const x86_core_base_cpu_debug_register_patch patch = {
+                .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX)};
             if (x86_core_cpu_debug_patch_registers(context, &patch) != LIB_STATUS_OK) return LIB_FALSE;
         } else if (action == 2u || action == 3u) {
-            const x86_core_cpu_entry_plan_state state = {.ip = 0u, .sp = 0x6000u,
+            const x86_core_base_cpu_entry_plan_state state = {.ip = 0u, .sp = 0x6000u,
                 .ecx = 2u, .esi = 0x2001u, .edi = 0x3001u};
-            x86_core_cpu_prepared_entry *entry = LIB_NULL;
+            x86_core_base_machine_cpu_prepared_entry *entry = LIB_NULL;
             if (x86_core_cpu_prepare_entry(context, &state, &entry) != LIB_STATUS_OK) return LIB_FALSE;
             x86_core_cpu_finish_entry(entry, action == 3u);
         } else if (action == 4u) {
@@ -331,8 +331,8 @@ static lib_bool repeat_boundaries(void)
         /* Changing the bytes restarts setup, but does not erase the preceding
          * MOVS's SI/DI writes: the restarted address also has E.2's AGI. */
         const lib_u64 decode = action == 4u ? 2u : first ? 1u : 0u;
-        if (!repeat_expect(&fixture, first ? X86_CORE_CPU_RETIREMENT_REPEAT_FIRST :
-            X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION, LIB_TRUE, first ? 15u : 3u, decode)) {
+        if (!repeat_expect(&fixture, first ? X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST :
+            X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION, LIB_TRUE, first ? 15u : 3u, decode)) {
             lib_c_fprintf(lib_c_stderr, "Repeat boundary action=%u\n", action);
             return LIB_FALSE;
         }
@@ -350,7 +350,7 @@ static lib_bool repeat_interrupt_and_fault(void)
     const lib_u16 vector[] = {0x100u, 0u};
     t_cpu after;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     fixture.cpu.data.esp = 0x6000u;
     fixture.cpu.data.ecx = 3u;
     fixture.cpu.data.esi = 0x2000u;
@@ -366,7 +366,7 @@ static lib_bool repeat_interrupt_and_fault(void)
      * The uncached IVT adds 2 to real entry 26 and NMI setup 3. */
     if (fixture.cpu.data.eip != 0x100u ||
         fixture.execution.source_repeat_active ||
-        fixture.execution.timing_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
+        fixture.execution.timing_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
         fixture.execution.timing_result.ticks == 0u ||
         fixture.execution.timing_result.event_ticks != 31u) {
         lib_c_fprintf(lib_c_stderr, "Repeat NMI ip=%x active=%u phase=%u ticks=%llu event=%llu\n",
@@ -382,10 +382,10 @@ static lib_bool repeat_interrupt_and_fault(void)
         return LIB_FALSE;
     }
     x86_core_cpu_execution_refresh(&fixture.execution);
-    if (!repeat_expect(&fixture, X86_CORE_CPU_RETIREMENT_REPEAT_FIRST, LIB_FALSE, 13u, 0u))
+    if (!repeat_expect(&fixture, X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST, LIB_FALSE, 13u, 0u))
         return LIB_FALSE;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     const lib_u8 faulting[] = {0x67u, 0xf3u, 0xa4u};
     fixture.cpu.data.ecx = 3u;
     fixture.cpu.data.ds.limit = LIB_UINT32_MAX;
@@ -397,7 +397,7 @@ static lib_bool repeat_interrupt_and_fault(void)
     lib_u64 ticks = 999u;
     lib_bool modeled = LIB_TRUE;
     if (!fixture.fault.valid || fixture.execution.source_repeat_active ||
-        fixture.execution.timing_result.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_NONE ||
+        fixture.execution.timing_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_NONE ||
         x86_core_cpu_80486_memory_penalty(&fixture.execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture.execution)) ||
         ticks != 999u || !modeled) {
@@ -419,21 +419,21 @@ static lib_bool repeat_termination_and_reset(void)
             const lib_u8 code[] = {unequal ? 0xf3u : 0xf2u, opcode, 0x90u};
             t_cpu after;
 
-            cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+            cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
             fixture.cpu.data.esi = 0x2000u;
             fixture.cpu.data.edi = 0x3000u;
             fixture.cpu.data.ecx = 3u;
             fixture.memory[0x3000u] = unequal;
             if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
                 fixture.cpu.data.ecx != 2u || fixture.cpu.data.eip != 2u ||
-                !repeat_expect(&fixture, X86_CORE_CPU_RETIREMENT_REPEAT_FIRST, LIB_FALSE,
+                !repeat_expect(&fixture, X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST, LIB_FALSE,
                     opcode < 0xaeu ? 14u : 12u, 0u)) return LIB_FALSE;
             lib_u64 ticks = 999u;
             if (!x86_core_cpu_80486_memory_penalty(&fixture.execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) ||
                 ticks != (opcode < 0xaeu ? 6u : 2u)) return LIB_FALSE;
             x86_core_cpu_execution_refresh(&fixture.execution);
-            if (!repeat_expect(&fixture, X86_CORE_CPU_RETIREMENT_REPEAT_NONE,
+            if (!repeat_expect(&fixture, X86_CORE_BASE_CPU_RETIREMENT_REPEAT_NONE,
                 LIB_FALSE, 1u, 0u)) return LIB_FALSE;
         }
     }
@@ -443,14 +443,14 @@ static lib_bool repeat_termination_and_reset(void)
         const lib_u8 repeated[] = {0xf3u, 0xa4u};
         t_cpu after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esi = 0x2000u;
         fixture.cpu.data.edi = 0x3000u;
         fixture.cpu.data.ecx = 3u;
         if (cpu_instruction_run(&fixture, primitive, sizeof(primitive), &after) != LIB_STATUS_OK ||
             fixture.cpu.data.ecx != 3u || !repeat_expect(&fixture,
-                X86_CORE_CPU_RETIREMENT_REPEAT_PRIMITIVE, LIB_FALSE, 7u, 0u)) return LIB_FALSE;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                X86_CORE_BASE_CPU_RETIREMENT_REPEAT_PRIMITIVE, LIB_FALSE, 7u, 0u)) return LIB_FALSE;
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esi = 0x2000u;
         fixture.cpu.data.edi = 0x3000u;
         fixture.cpu.data.ecx = 3u;

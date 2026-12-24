@@ -25,7 +25,7 @@ static lib_bool setcc_expected(lib_u8 condition, lib_u8 image)
     return values[condition];
 }
 
-static lib_i32 setcc_test_register_conditions(x86_core_cpu_profile profile)
+static lib_i32 setcc_test_register_conditions(x86_core_base_cpu_profile profile)
 {
     for (lib_u8 context = 0u; context < 12u; ++context) {
         const lib_u8 mode = (lib_u8)(context % 6u);
@@ -78,7 +78,7 @@ static lib_i32 setcc_test_register_conditions(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 setcc_test_memory_conditions(x86_core_cpu_profile profile)
+static lib_i32 setcc_test_memory_conditions(x86_core_base_cpu_profile profile)
 {
     const lib_u16 destination = 0x1200u;
     lib_u8 condition;
@@ -99,11 +99,11 @@ static lib_i32 setcc_test_memory_conditions(x86_core_cpu_profile profile)
         state.cpu.data.eax = 0x87654321u;
         state.cpu.data.eflags = flags;
         if (cpu_instruction_write(&state, destination, &initial, sizeof(initial),
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, code, sizeof(code), &after) !=
                 LIB_STATUS_OK || state.fault.valid ||
             cpu_instruction_read(&state, destination, &value, sizeof(value),
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || value != (lib_u8)truth ||
             after.data.eax != 0x87654321u || after.data.eflags != flags ||
             after.data.eip != sizeof(code)) return 0;
@@ -111,7 +111,7 @@ static lib_i32 setcc_test_memory_conditions(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 setcc_test_prefix_forms(x86_core_cpu_profile profile)
+static lib_i32 setcc_test_prefix_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 operand_prefix[] = {0x66u, 0x0fu, 0x94u, 0xc0u};
     static const lib_u8 address_prefix[] = {0x67u, 0x0fu, 0x94u, 0x06u};
@@ -134,11 +134,11 @@ static lib_i32 setcc_test_prefix_forms(x86_core_cpu_profile profile)
     state.cpu.data.esi = address;
     state.cpu.data.eflags = flags;
     if (cpu_instruction_write(&state, address, &initial, sizeof(initial),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
         cpu_instruction_run(&state, address_prefix, sizeof(address_prefix),
             &after) != LIB_STATUS_OK || state.fault.valid ||
         cpu_instruction_read(&state, address, &value, sizeof(value),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
             LIB_STATUS_OK || value != 1u || after.data.esi != address ||
         after.data.eflags != flags ||
         after.data.eip != sizeof(address_prefix)) return 0;
@@ -152,7 +152,7 @@ static lib_i32 setcc_test_pre_fault_nonpublication(void)
     const lib_u32 flags = VCPU_EFLAGS_ZF | VCPU_EFLAGS_OF;
     cpu_instruction_fixture state;
 
-    cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80286);
+    cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
     state.cpu.data.eax = 0x556677a5u;
     state.cpu.data.eflags = flags;
     return cpu_instruction_expect_real_fault(&state, ud_code, sizeof(ud_code), 6u);
@@ -160,8 +160,8 @@ static lib_i32 setcc_test_pre_fault_nonpublication(void)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!setcc_test_pre_fault_nonpublication()) return 1;

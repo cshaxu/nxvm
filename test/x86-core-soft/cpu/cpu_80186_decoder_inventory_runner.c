@@ -25,7 +25,7 @@ lib_i32 main(void)
             x86_core_cpu_instruction_lexeme lexeme;
 
             if (!x86_core_cpu_instruction_lexeme_scan(bytes, sizeof(bytes),
-                    X86_CORE_CPU_PROFILE_80186, LIB_FALSE, &lexeme) ||
+                    X86_CORE_BASE_CPU_PROFILE_80186, LIB_FALSE, &lexeme) ||
                 !lexeme.available || lexeme.byte_count == 0u) continue;
             ++accepted_pairs;
             opcode_seen[opcode] = LIB_TRUE;

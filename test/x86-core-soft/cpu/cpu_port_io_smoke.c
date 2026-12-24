@@ -41,7 +41,7 @@ static lib_i32 port_io_other_registers_same(const t_cpu *before,
             sizeof(before->data.gs)) == 0;
 }
 
-static lib_i32 port_io_success(x86_core_cpu_profile profile,
+static lib_i32 port_io_success(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_bool input, lib_u8 width,
     lib_u16 port)
 {
@@ -81,10 +81,10 @@ static lib_i32 port_io_test_default_forms(void)
         {0xe7u,0x5au}, {0xecu,0u}, {0xedu,0u},
         {0xeeu,0u}, {0xefu,0u}
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, form;
 
@@ -98,7 +98,7 @@ static lib_i32 port_io_test_default_forms(void)
     return 1;
 }
 
-static lib_i32 port_io_test_attributes(x86_core_cpu_profile profile)
+static lib_i32 port_io_test_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {
         0xe4u,0xe5u,0xe6u,0xe7u,0xecu,0xedu,0xeeu,0xefu
@@ -128,9 +128,9 @@ static lib_i32 port_io_test_provider_failure(void)
 {
     static const lib_u8 in_code[] = {0xe4u,0x5au};
     static const lib_u8 out_code[] = {0xe7u,0x5au};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, form;
 
@@ -146,7 +146,7 @@ static lib_i32 port_io_test_provider_failure(void)
             before = state.instruction.cpu;
             (void)cpu_instruction_run(&state.instruction, code, 2u, &after);
             if (!state.instruction.fault.valid ||
-                !(state.instruction.fault.exception_mask & VCPUINS_EXCEPT_CE) ||
+                !(state.instruction.fault.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_CE) ||
                 after.data.eip != before.data.eip ||
                 after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags ||
@@ -157,7 +157,7 @@ static lib_i32 port_io_test_provider_failure(void)
     return 1;
 }
 
-static lib_i32 port_io_test_vm86(x86_core_cpu_profile profile)
+static lib_i32 port_io_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0xe4u,0x5au};
     cpu_port_instruction_fixture state;
@@ -165,7 +165,7 @@ static lib_i32 port_io_test_vm86(x86_core_cpu_profile profile)
 
     cpu_port_prepare(&state, profile);
     port_io_seed(&state.instruction.cpu);
-    state.instruction.cpu.data.cr0 |= VCPU_CR0_PE;
+    state.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state.instruction.cpu.data.eflags = VCPU_EFLAGS_VM |
         VCPU_EFLAGS_IOPL | VCPU_EFLAGS_IF;
     state.instruction.cpu.data.cs.dpl = 3u;
@@ -175,7 +175,7 @@ static lib_i32 port_io_test_vm86(x86_core_cpu_profile profile)
     return x86_core_cpu_is_shutdown(&state.instruction.execution) &&
         !state.instruction.execution.stop_requested && !state.instruction.fault.valid &&
         state.instruction.delivered_exception.valid &&
-        state.instruction.delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        state.instruction.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == before.data.eip &&
         after.data.eax == before.data.eax &&
         after.data.eflags == before.data.eflags &&
@@ -183,7 +183,7 @@ static lib_i32 port_io_test_vm86(x86_core_cpu_profile profile)
         state.transfer_count == 0u && state.complete_count == 0u;
 }
 
-static lib_i32 port_io_test_tss_iomap(x86_core_cpu_profile profile)
+static lib_i32 port_io_test_tss_iomap(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0xe4u,0xe0u};
     const lib_u16 iomap_base = 0x0080u;
@@ -196,7 +196,7 @@ static lib_i32 port_io_test_tss_iomap(x86_core_cpu_profile profile)
 
         cpu_port_prepare(&state, profile);
         port_io_seed(&state.instruction.cpu);
-        state.instruction.cpu.data.cr0 |= VCPU_CR0_PE;
+        state.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.instruction.cpu.data.eflags = denied == 2u ?
             VCPU_EFLAGS_IF | VCPU_EFLAGS_IOPL : VCPU_EFLAGS_IF;
         state.instruction.cpu.data.cs.dpl = 3u;
@@ -217,7 +217,7 @@ static lib_i32 port_io_test_tss_iomap(x86_core_cpu_profile profile)
             if (!x86_core_cpu_is_shutdown(&state.instruction.execution) ||
                 state.instruction.execution.stop_requested || state.instruction.fault.valid ||
                 !state.instruction.delivered_exception.valid ||
-                state.instruction.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+                state.instruction.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != before.data.eip ||
                 after.data.eax != before.data.eax ||
                 state.transfer_count != 0u) return 0;
@@ -246,7 +246,7 @@ static lib_bool port_io_permission_window(void)
         lib_u8 code[2], bytes = 0u;
         t_cpu after;
 
-        cpu_port_prepare(&state, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_port_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_prepare_protected_exception(fixture, 3u);
         lib_memory_copy(fixture->memory + 0x470u, fixture->memory + 0x468u, 8u);
         fixture->cpu.data.tr.flagValid = LIB_TRUE;
@@ -258,7 +258,7 @@ static lib_bool port_io_permission_window(void)
         fixture->cpu.data.eax = 0x12345678u;
         state.input_value = 0xaabbccddu;
         lib_memory_copy(fixture->memory + 0x666u, &base, sizeof(base));
-        fixture->cpu.data.cr0 |= VCPU_CR0_PG;
+        fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
         fixture->cpu.data.cr3 = 0x10000u;
         entry = 0x11007u;
         lib_memory_copy(fixture->memory + 0x10000u, &entry, sizeof(entry));
@@ -274,7 +274,7 @@ static lib_bool port_io_permission_window(void)
         if (failure != 0u) {
             if (state.transfer_count != 0u || !fixture->delivered_exception.valid ||
                 fixture->delivered_exception.exception_mask !=
-                    (failure == 3u ? VCPUINS_EXCEPT_GP : VCPUINS_EXCEPT_PF) ||
+                    (failure == 3u ? X86_CORE_BASE_VCPUINS_EXCEPT_GP : X86_CORE_BASE_VCPUINS_EXCEPT_PF) ||
                 (failure < 3u && after.data.cr2 != (failure == 1u ? 0x6fffu : 0x7000u)))
                 return LIB_FALSE;
         } else if (state.transfer_count != 1u || fixture->fault.valid ||
@@ -283,7 +283,7 @@ static lib_bool port_io_permission_window(void)
     return LIB_TRUE;
 }
 
-static lib_i32 port_io_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 port_io_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_port_instruction_fixture state;
@@ -294,14 +294,14 @@ static lib_i32 port_io_expect_ud(x86_core_cpu_profile profile,
         state.transfer_count == 0u && state.complete_count == 0u;
 }
 
-static lib_i32 port_io_test_rejections(x86_core_cpu_profile modern)
+static lib_i32 port_io_test_rejections(x86_core_base_cpu_profile modern)
 {
     static const lib_u8 opcodes[] = {
         0xe4u,0xe5u,0xe6u,0xe7u,0xecu,0xedu,0xeeu,0xefu
     };
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     lib_u8 profile, form;
 
@@ -358,7 +358,7 @@ static lib_bool port_io_sxlv_cycles(void)
                 lib_u8 offset = 0u;
                 lib_u32 read = 0u;
                 const lib_u8 accepted = fail ? fail : cases[i].count;
-                cpu_port_prepare(&state, X86_CORE_CPU_PROFILE_AM386SXLV);
+                cpu_port_prepare(&state, X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
                 state.instruction.cpu.data.dx = port;
                 state.instruction.cpu.data.eax = original;
                 state.input_value = 0xffa1b2c3u;
@@ -397,8 +397,8 @@ static lib_bool port_io_sxlv_cycles(void)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!port_io_test_default_forms() || !port_io_test_provider_failure() ||

@@ -29,12 +29,12 @@ static lib_i32 lea_test_real_forms(void)
     static const lib_u8 code6766[] = {
         0x67u, 0x66u, 0x8du, 0x46u, 0x10u
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     const lib_u8 *codes[] = { code16, code66, code67, code6766 };
     const lib_u8 code_bytes[] = { 3u, 4u, 4u, 5u };
@@ -55,25 +55,25 @@ static lib_i32 lea_test_real_forms(void)
             cpu_instruction_prepare(&state, profiles[profile]);
 
             lea_set_registers(&state);
-            if (profiles[profile] < X86_CORE_CPU_PROFILE_80386 && form != 0u)
+            if (profiles[profile] < X86_CORE_BASE_CPU_PROFILE_80386 && form != 0u)
                 state.cpu.data.idtr.limit = 0x17u;
             before = state.cpu;
-            if (profiles[profile] == X86_CORE_CPU_PROFILE_80186 && form != 0u) {
+            if (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80186 && form != 0u) {
                 if (!cpu_instruction_expect_real_fault(&state, codes[form],
                         code_bytes[form], 6u)) return 0;
                 continue;
             }
             lea_run_prepared(&state, codes[form], code_bytes[form], &after);
-            if (profiles[profile] == X86_CORE_CPU_PROFILE_80286 && form != 0u) {
+            if (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 && form != 0u) {
                 if (!x86_core_cpu_is_shutdown(&state.execution) ||
                     state.execution.stop_requested || state.fault.valid ||
                     !state.delivered_exception.valid ||
-                    state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+                    state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                     after.data.eip != before.data.eip || after.data.eax != before.data.eax ||
                     after.data.eflags != before.data.eflags) return 0;
                 continue;
             }
-            if (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 || form == 0u) {
+            if (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 || form == 0u) {
                 failed |= state.execution.stop_requested ||
                     state.fault.valid ||
                     after.data.eip != code_bytes[form] ||
@@ -85,7 +85,7 @@ static lib_i32 lea_test_real_forms(void)
             else {
                 failed |= !state.execution.stop_requested ||
                     !state.fault.valid ||
-                    !(state.fault.exception_mask & VCPUINS_EXCEPT_UD) ||
+                    !(state.fault.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
                     after.data.eip != before.data.eip ||
                     after.data.eax != before.data.eax ||
                     after.data.eflags != before.data.eflags;
@@ -99,12 +99,12 @@ static lib_i32 lea_test_real_forms(void)
 
 static lib_i32 lea_test_register_direct(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 code[] = { 0x8du, 0xc0u };
     lib_u8 profile;
@@ -120,16 +120,16 @@ static lib_i32 lea_test_register_direct(void)
         lea_set_registers(&state);
         state.cpu.data.idtr.limit = 0x17u;
         before = state.cpu;
-        if (profiles[profile] == X86_CORE_CPU_PROFILE_80186) {
+        if (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80186) {
             if (!cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u)) return 0;
             continue;
         }
         lea_run_prepared(&state, code, sizeof(code), &after);
-        if (profiles[profile] >= X86_CORE_CPU_PROFILE_80286) {
+        if (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80286) {
             if (!x86_core_cpu_is_shutdown(&state.execution) ||
                 state.execution.stop_requested || state.fault.valid ||
                 !state.delivered_exception.valid ||
-                state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+                state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != before.data.eip || after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags) {
                 return 0;
@@ -137,7 +137,7 @@ static lib_i32 lea_test_register_direct(void)
             continue;
         }
         failed |= !state.execution.stop_requested ||
-            !state.fault.valid || !(state.fault.exception_mask & VCPUINS_EXCEPT_UD) ||
+            !state.fault.valid || !(state.fault.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
             after.data.eip != before.data.eip ||
             after.data.eax != before.data.eax ||
             after.data.eflags != before.data.eflags;
@@ -147,7 +147,7 @@ static lib_i32 lea_test_register_direct(void)
     return 1;
 }
 
-static lib_i32 lea_test_lock_ud(x86_core_cpu_profile profile)
+static lib_i32 lea_test_lock_ud(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = { 0xf0u, 0x8du, 0x40u, 0x10u };
     cpu_instruction_fixture state;
@@ -164,14 +164,14 @@ static lib_i32 lea_test_lock_ud(x86_core_cpu_profile profile)
     failed |= !x86_core_cpu_is_shutdown(&state.execution) ||
         state.execution.stop_requested || state.fault.valid ||
         !state.delivered_exception.valid ||
-        state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+        state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
         after.data.eip != before.data.eip || after.data.eax != before.data.eax ||
         after.data.eflags != before.data.eflags;
     return !failed;
 }
 
 static lib_i32 lea_prepare_protected(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     static const lib_u8 pointer[] = { 0x1fu, 0, 0, 0x03u, 0, 0 };
     static const lib_u8 gdt[] = {
@@ -199,7 +199,7 @@ static lib_i32 lea_prepare_protected(cpu_instruction_fixture *state,
     return 0;
 }
 
-static lib_i32 lea_test_protected(x86_core_cpu_profile profile)
+static lib_i32 lea_test_protected(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code16[] = { 0x8du, 0x40u, 0x10u };
     static const lib_u8 code66[] = { 0x66u, 0x8du, 0x40u, 0x10u };
@@ -242,7 +242,7 @@ static lib_i32 lea_test_protected(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lea_test_null_ds_no_read(x86_core_cpu_profile profile)
+static lib_i32 lea_test_null_ds_no_read(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = { 0x8du, 0x40u, 0x10u };
     cpu_instruction_fixture state;
@@ -274,8 +274,8 @@ static lib_i32 lea_test_null_ds_no_read(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!lea_test_real_forms()) { lib_c_printf("lea real\n"); return 1; }

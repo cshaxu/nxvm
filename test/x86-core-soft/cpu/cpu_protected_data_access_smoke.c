@@ -26,7 +26,7 @@ static lib_bool pda_step(cpu_instruction_fixture *state, const lib_u8 *code,
     return cpu_instruction_protected_step(state, code, bytes, after);
 }
 
-static lib_bool pda_default_access(x86_core_cpu_profile profile)
+static lib_bool pda_default_access(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 ds_read[] = {0x8au,0x06u,0x20u,0};
     static const lib_u8 ds_write[] = {0x88u,0x06u,0x21u,0};
@@ -57,7 +57,7 @@ static lib_bool pda_default_access(x86_core_cpu_profile profile)
         pda_same(&before, &after, LIB_FALSE, LIB_TRUE);
 }
 
-static lib_bool pda_modern_attributes(x86_core_cpu_profile profile)
+static lib_bool pda_modern_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 operand32[] = {0x66u,0x8bu,0x06u,0x20u,0};
     static const lib_u8 address32_ss[] = {0x67u,0x8au,0x45u,0};
@@ -87,12 +87,12 @@ static lib_bool pda_legacy_attribute_rejection(void)
     cpu_instruction_fixture state;
     t_cpu before;
 
-    cpu_protected_prepare_data(&state, X86_CORE_CPU_PROFILE_80286); before = state.cpu;
+    cpu_protected_prepare_data(&state, X86_CORE_BASE_CPU_PROFILE_80286); before = state.cpu;
     return cpu_protected_shutdown(&state, legacy_prefix, sizeof(legacy_prefix), &before) &&
         pda_same(&before, &state.cpu, LIB_FALSE, LIB_FALSE);
 }
 
-static lib_bool pda_fault_atomicity(x86_core_cpu_profile profile)
+static lib_bool pda_fault_atomicity(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 read_ds[] = {0x8au,0x06u,0x20u,0};
     static const lib_u8 read_expand[] = {0x8au,0x06u,0x1fu,0};
@@ -129,7 +129,7 @@ static lib_bool pda_fault_atomicity(x86_core_cpu_profile profile)
         pda_same(&before, &state.cpu, LIB_FALSE, LIB_FALSE);
 }
 
-static lib_bool pda_expand_down_success(x86_core_cpu_profile profile)
+static lib_bool pda_expand_down_success(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 read_ds[] = {0x8au,0x06u,0x20u,0};
     cpu_instruction_fixture state;
@@ -145,10 +145,10 @@ static lib_bool pda_expand_down_success(x86_core_cpu_profile profile)
 
 int main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    if (!pda_default_access(X86_CORE_CPU_PROFILE_80286) ||
+    if (!pda_default_access(X86_CORE_BASE_CPU_PROFILE_80286) ||
         !pda_legacy_attribute_rejection()) return 1;
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
         if (!pda_default_access(profiles[index]) || !pda_modern_attributes(profiles[index]) ||

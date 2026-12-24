@@ -16,7 +16,7 @@ static lib_status nxvm_machine_test_runtime_prepare_at_candidate(const nxvm_mach
     construction->floppy_kind = construction->media_kind = NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K;
     if (nxvm_machine_test_runtime_at_prepare_status != LIB_STATUS_OK) return nxvm_machine_test_runtime_at_prepare_status;
     const nxvm_hardware_board_base_pc_at_descriptor descriptor = {
-        .identity = "preparation-at", .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+        .identity = "preparation-at", .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .ticks_per_instruction = 1u, .default_memory_bytes = (2u * 1024u * 1024u),
         .fdc_bounce_segment = 0x600u, .kbc_aux_absent = LIB_TRUE,
         .port_leaves = nxvm_hardware_board_at_port_leaves, .port_leaf_count = NXVM_HARDWARE_BOARD_AT_PORT_LEAF_COUNT,
@@ -26,7 +26,7 @@ static lib_status nxvm_machine_test_runtime_prepare_at_candidate(const nxvm_mach
         .fdc_cylinder_count = {80u}, .fdc_ready_mask = 1u, .validate = nxvm_machine_test_runtime_accept_at_descriptor
     };
     lib_status status = nxvm_hardware_board_base_pc_at_values_create(&descriptor,
-        X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE, &profile->values);
+        X86_CORE_BASE_CPU_PROFILE_DEFAULT, X86_CORE_BASE_FPU_PROFILE_NONE, &profile->values);
     if (status == LIB_STATUS_OK) status = nxvm_hardware_board_base_pc_at_snapshot_copy(profile, &descriptor,
         descriptor.identity, 0x40u);
     return status;

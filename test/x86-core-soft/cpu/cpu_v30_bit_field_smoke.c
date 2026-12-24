@@ -25,7 +25,7 @@ static lib_size v30_field_address(lib_u32 base, lib_u16 index, lib_u8 bit)
 
 static void v30_field_prepare(cpu_bus_fixture *fixture, lib_u16 index)
 {
-    cpu_bus_prepare(fixture, X86_CORE_CPU_PROFILE_V30);
+    cpu_bus_prepare(fixture, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture->cpu.data.ds.base = 0x100u;
     fixture->cpu.data.es.base = 0x200u;
     fixture->cpu.data.ss.base = 0x300u;
@@ -81,11 +81,11 @@ static lib_i32 v30_field_run(cpu_bus_fixture *fixture, lib_u8 opcode,
     }
     /* Source-order model for the otherwise unspecified AX/AL/AH output alias. */
     *v30_field_register(&result, offset_reg) = (offset + length) % 16u;
-    if (!x86_core_cpu_instruction_lexeme_scan(code, size, X86_CORE_CPU_PROFILE_V30,
+    if (!x86_core_cpu_instruction_lexeme_scan(code, size, X86_CORE_BASE_CPU_PROFILE_V30,
         LIB_FALSE, &lexeme) || lexeme.byte_count != size) return 1;
     for (lib_u8 available = 0u; available < size; ++available)
         if (x86_core_cpu_instruction_lexeme_scan(code, available,
-            X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
+            X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
     if (!x86_core_cpu_execution_preview_lexeme(&fixture->execution, &lexeme) ||
         lexeme.byte_count != size || fixture->writes) return 1;
     fixture->observations = 0u;
@@ -95,12 +95,12 @@ static lib_i32 v30_field_run(cpu_bus_fixture *fixture, lib_u8 opcode,
         (immediate_form ? ((index & 1u) ? 103u : 87u) : ((index & 1u) ? 113u : 117u)) :
         immediate_form ? ((index & 1u) ? 52u : 44u) : ((index & 1u) ? 59u : 55u)) + (prefix ? 2u : 0u);
     const lib_u32 key = 0x0fu | ((lib_u32)opcode << 16u);
-    const lib_u32 inputs = (prefix ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
-        X86_CORE_CPU_TIMING_INPUT_MEMORY |
-        ((index & 1u) ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u);
+    const lib_u32 inputs = (prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
+        X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY |
+        ((index & 1u) ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u);
     if (v30_timing_check(&fixture->execution,(x86_core_cpu_timing_result){
         .ticks=clocks,.formula_inputs=inputs,.form_id=key,.key_id=key,
-        .retirement_origin=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
+        .retirement_origin=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
         fixture->instructions.data.timing_fetch_bus_ticks) || fixture->observations)
         return 1;
     if (fixture->execution.stop_requested || fixture->faults || fixture->delivered_exceptions ||
@@ -176,7 +176,7 @@ static lib_i32 v30_field_forms(void)
             if (!!x86_core_cpu_instruction_metadata_get(X86_CORE_CPU_INSTRUCTION_NEC_0F,
                 opcodes[op], (lib_u8)modrm).valid != valid ||
                 !!x86_core_cpu_instruction_lexeme_scan(code, sizeof(code),
-                    X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme) != valid) return 1;
+                    X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme) != valid) return 1;
             if (valid) continue;
             v30_field_prepare(&fixture, 0x400u);
             lib_memory_copy(&fixture.memory[0x100u], code, sizeof(code));
@@ -244,18 +244,18 @@ typedef struct v30_field_failure_fixture {
 } v30_field_failure_fixture;
 
 static lib_status v30_field_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     v30_field_failure_fixture *fixture = opaque;
-    if (provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA && !observe_only &&
+    if (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA && !observe_only &&
         ++fixture->reads == fixture->fail_read) return LIB_STATUS_IO_ERROR;
     return cpu_bus_read(&fixture->bus, address, destination, bytes, provenance,
         observe_only, reset_fetch, cache_control);
 }
 
 static lib_status v30_field_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     v30_field_failure_fixture *fixture = opaque;
     if (++fixture->attempts == fixture->fail_write) return LIB_STATUS_IO_ERROR;
@@ -287,7 +287,7 @@ static lib_i32 v30_field_failures(void)
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
                 fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 fixture.bus.cpu.data.eip != 0x100u || fixture.bus.cpu.data.ax != 0xa55bu ||
                 fixture.bus.cpu.data.si != 0x400u || fixture.bus.cpu.data.di != 0x400u ||
                 fixture.bus.cpu.data.cl != 15u || fixture.bus.cpu.data.eflags != flags ||

@@ -17,7 +17,7 @@ static lib_i32 oas_write(oas_machine *state, lib_u32 address,
 {
     return byte_count <= 255u && cpu_instruction_write(&state->chip,
         address, bytes, (lib_u8)byte_count,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK;
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK;
 }
 
 static lib_status oas_execute(oas_machine *state, lib_u32 budget)
@@ -39,7 +39,7 @@ static void oas_resume(oas_machine *state, lib_u32 eip)
     state->chip.cpu.data.flagHalt = LIB_FALSE;
 }
 
-static lib_i32 oas_prepare(oas_machine *state, x86_core_cpu_profile profile,
+static lib_i32 oas_prepare(oas_machine *state, x86_core_base_cpu_profile profile,
     lib_i32 code32)
 {
     const lib_u8 gdt_pointer[] = { 0x1fu,0,0,0x03u,0,0 };
@@ -90,12 +90,12 @@ static lib_i32 oas_run_gp(oas_machine *state, const lib_u8 *code,
         !x86_core_cpu_is_shutdown(&state->chip.execution) ||
         state->chip.execution.stop_requested || state->chip.fault.valid ||
         !state->chip.delivered_exception.valid ||
-        state->chip.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN) return 0;
+        state->chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN) return 0;
     *out_cpu = state->chip.cpu;
     return 1;
 }
 
-static lib_i32 oas_test_prefix_and_ea(x86_core_cpu_profile profile)
+static lib_i32 oas_test_prefix_and_ea(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 repeat_prefix[] = {
         0x66u,0x66u,0xb8u,0x34u,0x12u,0xb9u,0x78u,0x56u,0x34u,0x12u,0xf4u
@@ -182,7 +182,7 @@ static lib_i32 oas_test_prefix_and_ea(x86_core_cpu_profile profile)
     return !failed;
 }
 
-static lib_i32 oas_test_16bit_code_and_faults(x86_core_cpu_profile profile)
+static lib_i32 oas_test_16bit_code_and_faults(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 defaults16[] = {
         0x66u,0xb8u,0x78u,0x56u,0x34u,0x12u,0xb9u,0x34u,0x12u,0xf4u
@@ -252,7 +252,7 @@ static lib_i32 oas_test_16bit_code_and_faults(x86_core_cpu_profile profile)
             !x86_core_cpu_is_shutdown(&state.chip.execution) ||
             state.chip.execution.stop_requested || state.chip.fault.valid ||
             !state.chip.delivered_exception.valid ||
-            state.chip.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             state.chip.cpu.data.eip != 0x10000u;
     }
 
@@ -266,7 +266,7 @@ static void oas_set_stack32(oas_machine *state, lib_u32 esp)
     state->chip.cpu.data.esp = esp;
 }
 
-static lib_i32 oas_test_stack_forms(x86_core_cpu_profile profile)
+static lib_i32 oas_test_stack_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 push_pop32[] = { 0x50u,0x59u,0xf4u };
     static const lib_u8 push_pop16[] = { 0x66u,0x50u,0x66u,0x5bu,0xf4u };
@@ -365,7 +365,7 @@ static lib_i32 oas_test_stack_forms(x86_core_cpu_profile profile)
     return !failed;
 }
 
-static lib_i32 oas_test_memory_strings(x86_core_cpu_profile profile)
+static lib_i32 oas_test_memory_strings(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 movs[] = { 0xbeu,0,1,0,0,0xbfu,0,2,0,0,
         0xb9u,2,0,0,0,0xf3u,0xa4u,0xf4u };
@@ -424,7 +424,7 @@ static lib_i32 oas_test_memory_strings(x86_core_cpu_profile profile)
     return !failed;
 }
 
-static lib_i32 oas_test_ea16_matrix(x86_core_cpu_profile profile)
+static lib_i32 oas_test_ea16_matrix(x86_core_base_cpu_profile profile)
 {
     static const lib_u16 offsets[] = {0x110u, 0x120u, 0x210u, 0x220u,
         0x10u, 0x20u, 0x200u, 0x100u};
@@ -473,8 +473,8 @@ static lib_i32 oas_test_ea16_matrix(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);

@@ -1,7 +1,7 @@
 #include "support/cpu_operand_probe_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_i32 imul_forms(x86_core_cpu_profile profile)
+static lib_i32 imul_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_i32 left[] = { -2, 0x7fff, -2, 0x7fffffff };
     static const lib_i32 right[] = { 3, 2, 0x40000000, 2 };
@@ -43,7 +43,7 @@ static lib_i32 imul_forms(x86_core_cpu_profile profile)
         state.cpu.data.eflags = VCPU_EFLAGS_ZF;
         if (memory)
             failed |= cpu_instruction_write(&state, 0x4000u, &rhs,
-                width ? 4u : 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+                width ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
                 LIB_STATUS_OK;
         failed |= cpu_instruction_run(&state, code, (lib_u8)bytes, &after) !=
             LIB_STATUS_OK || state.fault.valid ||
@@ -60,8 +60,8 @@ static lib_i32 imul_forms(x86_core_cpu_profile profile)
 static lib_i32 imul_profile(void)
 {
     static const lib_u8 code[] = { 0x0fu, 0xafu, 0x0eu, 0x00u, 0x50u };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286
     };
     lib_u8 index;
 
@@ -80,8 +80,8 @@ static lib_i32 imul_profile(void)
 
 lib_i32 main(void)
 {
-    if (!imul_forms(X86_CORE_CPU_PROFILE_80386) ||
-        !imul_forms(X86_CORE_CPU_PROFILE_80486SX) || !imul_profile()) return 1;
+    if (!imul_forms(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !imul_forms(X86_CORE_BASE_CPU_PROFILE_80486SX) || !imul_profile()) return 1;
     lib_c_printf("CPU-IMUL2:OK\n");
     return 0;
 }

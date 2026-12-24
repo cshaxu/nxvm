@@ -30,10 +30,10 @@ static lib_i32 moffs_nonparticipants(const t_cpu *before, const t_cpu *after,
 
 static lib_i32 moffs_test_default(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 opcodes[] = { 0xa0u, 0xa1u, 0xa2u, 0xa3u };
     lib_u8 profile;
@@ -61,7 +61,7 @@ static lib_i32 moffs_test_default(void)
             moffs_set_registers(&state);
             if (opcodes[opcode] == 0xa0u || opcodes[opcode] == 0xa1u)
                 failed |= cpu_instruction_write(&state, 0x1000u, &image, opcodes[opcode] == 0xa0u ? 1u : 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             before = state.cpu;
             expected_eax = opcodes[opcode] == 0xa0u ? 0xaabb335au :
                 opcodes[opcode] == 0xa1u ? 0xaabbbeefu : before.data.eax;
@@ -73,7 +73,7 @@ static lib_i32 moffs_test_default(void)
             {
                 image = 0u;
                 failed |= cpu_instruction_read(&state, 0x1000u, &image, opcodes[opcode] == 0xa2u ? 1u : 2u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                     image != (opcodes[opcode] == 0xa2u ? 0x44u : 0x3344u);
             }
 
@@ -88,7 +88,7 @@ static lib_i32 moffs_test_default(void)
     return 1;
 }
 
-static lib_i32 moffs_test_386_attributes(x86_core_cpu_profile profile)
+static lib_i32 moffs_test_386_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 read32[] = { 0x66u,0x67u,0xa1u,0x00u,0x00u,0x01u,0x00u };
     static const lib_u8 write32[] = { 0x66u,0x67u,0xa3u,0x00u,0x00u,0x01u,0x00u };
@@ -113,7 +113,7 @@ static lib_i32 moffs_test_386_attributes(x86_core_cpu_profile profile)
         moffs_set_registers(&state);
         if (!write[form])
             failed |= cpu_instruction_write(&state, 0x10000u, &image, widths[form],
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         failed |= cpu_instruction_run(&state, codes[form], 7u, &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != 7u;
         if (form == 0u) failed |= after.data.eax != 0x1122335au;
@@ -122,7 +122,7 @@ static lib_i32 moffs_test_386_attributes(x86_core_cpu_profile profile)
         {
             image = 0u;
             failed |= cpu_instruction_read(&state, 0x10000u, &image, widths[form],
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                 image != (form == 1u ? 0xaabb3344u : 0x44u);
         }
 
@@ -131,7 +131,7 @@ static lib_i32 moffs_test_386_attributes(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 moffs_test_386_single_attributes(x86_core_cpu_profile profile)
+static lib_i32 moffs_test_386_single_attributes(x86_core_base_cpu_profile profile)
 {
     lib_u8 attribute;
     lib_u8 opcode;
@@ -159,7 +159,7 @@ static lib_i32 moffs_test_386_single_attributes(x86_core_cpu_profile profile)
         moffs_set_registers(&state);
         if (opcode == 0xa0u || opcode == 0xa1u)
             failed |= cpu_instruction_write(&state, address, &image, width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         failed |= cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != bytes || !moffs_nonparticipants(&before,
@@ -170,7 +170,7 @@ static lib_i32 moffs_test_386_single_attributes(x86_core_cpu_profile profile)
         if (opcode == 0xa2u || opcode == 0xa3u) {
             image = 0u;
             failed |= cpu_instruction_read(&state, address, &image, width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                 image != (width == 1u ? 0x44u : width == 2u ? 0x3344u :
                 0xaabb3344u);
         }
@@ -182,9 +182,9 @@ static lib_i32 moffs_test_386_single_attributes(x86_core_cpu_profile profile)
 
 static lib_i32 moffs_test_reject(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 prefixes[] = { 0x66u, 0x67u };
     static const lib_u8 opcodes[] = { 0xa0u, 0xa1u, 0xa2u, 0xa3u };
@@ -210,7 +210,7 @@ static lib_i32 moffs_test_reject(void)
     return 1;
 }
 
-static lib_i32 moffs_test_lock(x86_core_cpu_profile profile)
+static lib_i32 moffs_test_lock(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xa0u, 0xa1u, 0xa2u, 0xa3u };
     lib_u8 opcode;
@@ -228,7 +228,7 @@ static lib_i32 moffs_test_lock(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 moffs_test_segment_overrides(x86_core_cpu_profile profile)
+static lib_i32 moffs_test_segment_overrides(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][4] = {
         { 0xa0u, 0x10u, 0x00u, 0u },
@@ -257,7 +257,7 @@ static lib_i32 moffs_test_segment_overrides(x86_core_cpu_profile profile)
             &state.execution, &state.cpu.data.gs, 0x30u) != 0;
         moffs_set_registers(&state);
         failed |= cpu_instruction_write(&state, address, &values[form], 1u,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         failed |= cpu_instruction_run(&state, codes[form], bytes[form], &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != bytes[form] || after.data.eax != (0xaabb3300u | values[form]) ||
@@ -268,7 +268,7 @@ static lib_i32 moffs_test_segment_overrides(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 moffs_test_segment_writes(x86_core_cpu_profile profile)
+static lib_i32 moffs_test_segment_writes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][4] = {
         { 0xa2u, 0x10u, 0x00u, 0u },
@@ -296,7 +296,7 @@ static lib_i32 moffs_test_segment_writes(x86_core_cpu_profile profile)
         moffs_set_registers(&state);
         before = state.cpu;
         failed |= cpu_instruction_run(&state, codes[form], bytes[form], &after) != LIB_STATUS_OK || state.fault.valid || after.data.eip != bytes[form] || !moffs_nonparticipants(&before, &after, 0xa2u) || cpu_instruction_read(&state, address, &image, widths[form],
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image != (widths[form] == 1u ? 0x44u : 0x3344u);
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image != (widths[form] == 1u ? 0x44u : 0x3344u);
 
         if (failed) return 0;
     }
@@ -305,8 +305,8 @@ static lib_i32 moffs_test_segment_writes(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!moffs_test_default() || !moffs_test_reject()) return 1;

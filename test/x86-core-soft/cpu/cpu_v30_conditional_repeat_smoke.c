@@ -13,7 +13,7 @@ static lib_bool v30_repeat_condition(lib_u8 prefix, lib_u16 left, lib_u16 right)
 
 static void v30_repeat_prepare(cpu_bus_fixture *fixture)
 {
-    cpu_bus_prepare(fixture, X86_CORE_CPU_PROFILE_V30);
+    cpu_bus_prepare(fixture, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture->cpu.data.ds.base = 0x100u;
     fixture->cpu.data.es.base = 0x200u;
     fixture->cpu.data.si = 0x300u;
@@ -167,7 +167,7 @@ static lib_i32 v30_compare_refusals(const v30_compare_case *item, lib_u8 iterati
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || fixture.bus.faults != 1u ||
                 fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 fixture.bus.delivered_exceptions || fixture.writes || fixture.invalid ||
                 lib_memory_compare(&fixture.bus.cpu,before,sizeof(*before)) ||
                 (kind == 0u && v30_memory_check_plan(&fixture,plan,LIB_TRUE))) return 1;
@@ -205,8 +205,8 @@ static lib_i32 v30_compare_check(const v30_compare_case *item, lib_bool deep)
         x86_core_cpu_execution_refresh(&fixture.bus.execution);
         if (v30_string_timing(&fixture.bus.execution,&before,item->opcode,item->repeat,
             iteration,(lib_u8)((item->source != 0u)+item->locked),
-            (item->source ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
-            (item->locked ? X86_CORE_CPU_TIMING_INPUT_LOCK : 0u),
+            (item->source ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
+            (item->locked ? X86_CORE_BASE_CPU_TIMING_INPUT_LOCK : 0u),
             fixture.bus.instructions.data.timing_fetch_bus_ticks,0u) || fixture.observations) return 1;
         if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
             fixture.bus.execution.nec_md_write_enabled || fixture.writes ||
@@ -439,11 +439,11 @@ static lib_i32 v30_repeat_prefixes(void)
         fixture.memory[0x600u] = 2u;
         lib_memory_copy(&fixture.memory[0x100u], cases[item], sizes[item]);
         if (!x86_core_cpu_instruction_lexeme_scan(cases[item], sizes[item],
-            X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme) || lexeme.byte_count != sizes[item] ||
+            X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme) || lexeme.byte_count != sizes[item] ||
             !x86_core_cpu_execution_preview_lexeme(&fixture.execution, &lexeme)) return 1;
         for (lib_u8 available = 0u; available < sizes[item]; ++available)
             if (x86_core_cpu_instruction_lexeme_scan(cases[item], available,
-                X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
+                X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
         x86_core_cpu_execution_refresh(&fixture.execution);
         const lib_bool continuing = item < 2u || item == 4u || item >= 6u;
         if (fixture.execution.stop_requested || fixture.cpu.data.cx != 1u ||
@@ -462,7 +462,7 @@ static lib_i32 v30_repeat_prefixes(void)
         if (!fixture.execution.stop_requested || fixture.writes || fixture.cpu.data.cx != 2u ||
             fixture.cpu.data.eip != 0x100u || fixture.delivered_exceptions ||
             x86_core_cpu_instruction_lexeme_scan(code, sizeof(code),
-                X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
+                X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
     }
     return 0;
 }
@@ -472,7 +472,7 @@ static lib_i32 v30_repeat_intel_isolation(void)
     for (lib_u8 prefix = 0x64u; prefix <= 0x65u; ++prefix) {
         cpu_bus_fixture fixture;
         const lib_u8 code[] = {prefix,0xa6u};
-        cpu_bus_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         fixture.cpu.data.fs.base = 0x100u;
         fixture.cpu.data.gs.base = 0x200u;
         fixture.cpu.data.si = 0x300u;
@@ -574,7 +574,7 @@ static lib_i32 v30_repeat_long_prefix_interrupts(void)
             if (!v30_repeat_long_prepare(&fixture,counts[item],pcs[position],nmi!=0u)) return 1;
             const t_cpu before=fixture.bus.cpu;
             x86_core_cpu_instruction_lexeme lexeme;
-            const lib_bool previewable=counts[item]<X86_CORE_CPU_DIAGNOSTIC_BYTES;
+            const lib_bool previewable=counts[item]<X86_CORE_BASE_CPU_DIAGNOSTIC_BYTES;
             if (!!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme)!=previewable ||
                 (previewable && lexeme.byte_count!=counts[item]+1u) || fixture.fetches ||
                 fixture.reads || fixture.writes || fixture.bus.acknowledgements ||
@@ -611,7 +611,7 @@ static lib_i32 v30_repeat_long_prefix_interrupts(void)
             lib_u32 prefix_fetches=0u;
             for (lib_u32 record=0u; record<fixture.record_count; ++record) {
                 const v30_memory_record *access=&fixture.records[record];
-                if (access->provenance==X86_CORE_CPU_MEMORY_ACCESS_DATA) break;
+                if (access->provenance==X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) break;
                 if (!access->observe && !access->write) ++prefix_fetches;
             }
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
@@ -671,22 +671,22 @@ static lib_i32 v30_repeat_nominal_prefixes(void)
                 if (iteration==1u && mutation) {
                     const t_cpu original=fixture.bus.cpu;
                     if (mutation<3u) {
-                        x86_core_cpu_debug_register_patch patch={0};
+                        x86_core_base_cpu_debug_register_patch patch={0};
                         if (mutation==2u) {
-                            patch.mask=X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX);
-                            patch.values[X86_CORE_CPU_DEBUG_EAX]=original.data.eax;
+                            patch.mask=X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX);
+                            patch.values[X86_CORE_BASE_CPU_DEBUG_EAX]=original.data.eax;
                         }
                         if (x86_core_cpu_debug_patch_registers(&fixture.bus.execution,&patch)!=
                             (mutation==1u ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK) ||
                             lib_memory_compare(&fixture.bus.cpu,&original,sizeof(original))) return 1;
                     } else {
-                        const x86_core_cpu_entry_plan_state state={.cs=original.data.cs.selector,
+                        const x86_core_base_cpu_entry_plan_state state={.cs=original.data.cs.selector,
                             .ds=original.data.ds.selector,.es=original.data.es.selector,.ss=original.data.ss.selector,
                             .ip=(lib_u16)original.data.eip,.sp=original.data.sp,.eax=original.data.eax,
                             .ebx=original.data.ebx,.ecx=original.data.ecx,.edx=original.data.edx,
                             .esi=original.data.esi,.edi=original.data.edi,.ebp=original.data.ebp,
                             .eflags=original.data.eflags & 0xfd5u};
-                        x86_core_cpu_prepared_entry *entry=LIB_NULL;
+                        x86_core_base_machine_cpu_prepared_entry *entry=LIB_NULL;
                         if (x86_core_cpu_prepare_entry(&fixture.bus.execution,&state,&entry)!=LIB_STATUS_OK)
                             return 1;
                         x86_core_cpu_finish_entry(entry,LIB_TRUE);
@@ -705,8 +705,8 @@ static lib_i32 v30_repeat_nominal_prefixes(void)
                     v30_memory_check_plan(&fixture,&plan,LIB_FALSE) || observation.lock_prefix!=(locked!=0u) ||
                     v30_string_timing(&fixture.bus.execution,&before,item.opcode,item.repeat,
                         iteration==1u && mutation>=2u ? 0u : iteration,
-                        length-1u,X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
-                            (locked ? X86_CORE_CPU_TIMING_INPUT_LOCK : 0u),
+                        length-1u,X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
+                            (locked ? X86_CORE_BASE_CPU_TIMING_INPUT_LOCK : 0u),
                         fixture.bus.instructions.data.timing_fetch_bus_ticks,0u)) {
                     lib_c_printf("V30:REPEAT-NOMINAL-PREFIX:FAIL length=%u repeat=%02x count=%u locked=%u step=%u mutation=%u\n",
                         length,item.repeat,item.count,locked,iteration,mutation);

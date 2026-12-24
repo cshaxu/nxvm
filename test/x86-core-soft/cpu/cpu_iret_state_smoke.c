@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 
 static lib_i32 iret_prepare(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_prepare(state, profile);
     return 1;
@@ -53,27 +53,27 @@ static void iret_seed(cpu_instruction_fixture *state, lib_u32 flags)
 }
 
 static lib_u32 iret_real_flags_load(
-    x86_core_cpu_profile profile, lib_u32 flags)
+    x86_core_base_cpu_profile profile, lib_u32 flags)
 {
-    const lib_u16 known_mask = profile < X86_CORE_CPU_PROFILE_80286 ?
+    const lib_u16 known_mask = profile < X86_CORE_BASE_CPU_PROFILE_80286 ?
         0x0fd5u : 0x7fd5u;
 
     return (flags & known_mask) | 0x02u;
 }
 
-static lib_i32 iret_real_case(x86_core_cpu_profile profile,
+static lib_i32 iret_real_case(x86_core_base_cpu_profile profile,
     const lib_u8 *prefix, lib_u8 prefix_bytes, lib_u8 wrap_stack)
 {
     static const lib_u8 hlt = 0xf4u;
-    const lib_u32 flags = X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_PF |
-        X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_DF | VCPU_EFLAGS_IOPL | X86_CORE_CPU_DEBUG_EFLAGS_NT |
+    const lib_u32 flags = X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_PF |
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_DF | VCPU_EFLAGS_IOPL | X86_CORE_BASE_CPU_DEBUG_EFLAGS_NT |
         0x8002u;
     const lib_u32 expected_flags = iret_real_flags_load(profile, flags);
     const lib_i32 wide = prefix_bytes != 0u && prefix[0] == 0x66u;
     const lib_u16 return_ip = wrap_stack ? 0x0200u : 0x0100u;
     const lib_u32 code_offset = wrap_stack ? 0x0100u : 0u;
     cpu_instruction_fixture state;
-    x86_core_cpu_fault_snapshot diagnostic;
+    x86_core_base_cpu_fault_snapshot diagnostic;
     t_cpu before;
     t_cpu after;
     lib_u8 code[3] = { 0u, 0u, 0u };
@@ -148,13 +148,13 @@ static lib_i32 iret_real_case(x86_core_cpu_profile profile,
 
 static lib_i32 iret_test_real(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 prefixes[][2] = {
         { 0x66u, 0u },
@@ -176,7 +176,7 @@ static lib_i32 iret_test_real(void)
     }
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
-        if (profiles[profile] < X86_CORE_CPU_PROFILE_80386) continue;
+        if (profiles[profile] < X86_CORE_BASE_CPU_PROFILE_80386) continue;
         for (lib_size prefix = 0u; prefix < sizeof(prefixes) / sizeof(prefixes[0]);
             ++prefix) {
             lib_u8 bytes = prefix == 2u ? 2u : 1u;
@@ -192,7 +192,7 @@ static lib_i32 iret_test_80286_stack_boundary(void)
 {
     static const lib_u8 code[] = { 0xcfu };
     cpu_instruction_fixture state;
-    lib_i32 failed = !iret_prepare(&state, X86_CORE_CPU_PROFILE_80286);
+    lib_i32 failed = !iret_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
 
     if (!failed) {
         failed = !iret_entry(&state, 0u);
@@ -200,7 +200,7 @@ static lib_i32 iret_test_80286_stack_boundary(void)
             sizeof(code)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        iret_seed(&state, X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF);
+        iret_seed(&state, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF);
         state.cpu.data.sp = 0xffffu;
         failed |= !cpu_instruction_expect_real_fault(&state, code,
             sizeof(code), 13u);
@@ -208,7 +208,7 @@ static lib_i32 iret_test_80286_stack_boundary(void)
     return !failed;
 }
 
-static lib_i32 iret_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 iret_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -220,7 +220,7 @@ static lib_i32 iret_expect_ud(x86_core_cpu_profile profile,
             LIB_STATUS_OK;
     }
     if (!failed) {
-        iret_seed(&state, X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_IF);
+        iret_seed(&state, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF);
         state.cpu.data.idtr.limit = 0x03ffu;
         failed |= !cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
     }
@@ -229,11 +229,11 @@ static lib_i32 iret_expect_ud(x86_core_cpu_profile profile,
 
 static lib_i32 iret_test_rejections(void)
 {
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 attributes[][3] = {
         { 0x66u, 0xcfu, 0u },
@@ -246,8 +246,8 @@ static lib_i32 iret_test_rejections(void)
         { 0xf0u, 0x67u, 0xcfu, 0u },
         { 0xf0u, 0x66u, 0x67u, 0xcfu }
     };
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 

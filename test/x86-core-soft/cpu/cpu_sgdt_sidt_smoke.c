@@ -5,7 +5,7 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid SGDT/SIDT stops at the CPU. */
 
 static void sgdt_sidt_expected(lib_u8 image[6], lib_u16 limit,
-    lib_u32 base, lib_bool operand32, x86_core_cpu_profile profile)
+    lib_u32 base, lib_bool operand32, x86_core_base_cpu_profile profile)
 {
     (void)operand32;
     image[0] = (lib_u8)limit;
@@ -13,11 +13,11 @@ static void sgdt_sidt_expected(lib_u8 image[6], lib_u16 limit,
     image[2] = (lib_u8)base;
     image[3] = (lib_u8)(base >> 8u);
     image[4] = (lib_u8)(base >> 16u);
-    image[5] = profile == X86_CORE_CPU_PROFILE_80286 ? 0xffu :
+    image[5] = profile == X86_CORE_BASE_CPU_PROFILE_80286 ? 0xffu :
         (lib_u8)(base >> 24u);
 }
 
-static lib_i32 sgdt_sidt_case(x86_core_cpu_profile profile,
+static lib_i32 sgdt_sidt_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_bool idt, lib_bool operand32)
 {
     cpu_instruction_fixture state;
@@ -47,9 +47,9 @@ static lib_i32 sgdt_sidt_case(x86_core_cpu_profile profile,
 
 static lib_i32 sgdt_sidt_test_values(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 sgdt[] = {0x0fu,0x01u,0x06u,0x00u,0x02u};
     static const lib_u8 sidt[] = {0x0fu,0x01u,0x0eu,0x00u,0x02u};
@@ -85,7 +85,7 @@ static lib_i32 sgdt_sidt_test_values(void)
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
-        const lib_size count = profiles[profile] == X86_CORE_CPU_PROFILE_80286 ?
+        const lib_size count = profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 ?
             2u : sizeof(forms) / sizeof(forms[0]);
         for (lib_size form = 0u; form < count; ++form) {
             if (!sgdt_sidt_case(profiles[profile], forms[form].code,
@@ -97,8 +97,8 @@ static lib_i32 sgdt_sidt_test_values(void)
 
 static lib_i32 sgdt_sidt_test_rejections(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 low[] = {0x0fu,0x01u,0x06u,0x00u,0x02u};
     static const lib_u8 register_form[] = {0x0fu,0x01u,0xc0u};
@@ -115,7 +115,7 @@ static lib_i32 sgdt_sidt_test_rejections(void)
         code[2] |= table << 3u;
         direct[2] |= table << 3u;
         lock[3] |= table << 3u;
-        if (!cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80186, code,
+        if (!cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80186, code,
             sizeof(code))) return 0;
         for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
@@ -131,7 +131,7 @@ static lib_i32 sgdt_sidt_test_rejections(void)
     return 1;
 }
 
-static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_cpu_profile profile)
+static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][6] = {
         {0x0fu,0x01u,0x06u,0x00u,0x02u,0u},
@@ -170,7 +170,7 @@ static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_cpu_profile profile)
         lib_u8 image[6], expected[6];
 
         cpu_instruction_prepare(&state, profile);
-        state.cpu.data.cr0 |= VCPU_CR0_PE;
+        state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.cpu.data.eflags |= VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL;
         state.cpu.data.cs.dpl = 3u;
         state.cpu.data.ds.dpl = 3u;
@@ -189,7 +189,7 @@ static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_cpu_profile profile)
 /* Firmware loads a 32-bit all-ones descriptor through ES:BP, then reads
  * it back with ordinary SGDT/SIDT and compares all six bytes. */
 static lib_i32 sgdt_sidt_test_mixed_size_round_trip(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {
         0x66u,0x26u,0x0fu,0x01u,0x5eu,0x00u,
@@ -225,11 +225,11 @@ lib_i32 main(void)
 {
     lib_i32 values = sgdt_sidt_test_values();
     lib_i32 rejections = sgdt_sidt_test_rejections();
-    lib_i32 routes = sgdt_sidt_test_segments_and_vm86(X86_CORE_CPU_PROFILE_80386) &&
-        sgdt_sidt_test_segments_and_vm86(X86_CORE_CPU_PROFILE_80486SX);
+    lib_i32 routes = sgdt_sidt_test_segments_and_vm86(X86_CORE_BASE_CPU_PROFILE_80386) &&
+        sgdt_sidt_test_segments_and_vm86(X86_CORE_BASE_CPU_PROFILE_80486SX);
     lib_i32 round_trip = sgdt_sidt_test_mixed_size_round_trip(
-        X86_CORE_CPU_PROFILE_80386) && sgdt_sidt_test_mixed_size_round_trip(
-        X86_CORE_CPU_PROFILE_80486SX);
+        X86_CORE_BASE_CPU_PROFILE_80386) && sgdt_sidt_test_mixed_size_round_trip(
+        X86_CORE_BASE_CPU_PROFILE_80486SX);
 
     if (!values || !rejections || !routes || !round_trip) {
         lib_c_fprintf(lib_c_stderr, "SGDT-SIDT CPU failed values=%d reject=%d routes=%d round-trip=%d\n",

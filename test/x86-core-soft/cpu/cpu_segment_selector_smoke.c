@@ -10,15 +10,15 @@
 
 typedef struct segment_cpu {
     cpu_instruction_fixture chip;
-    x86_core_cpu_fault_snapshot delivered;
+    x86_core_base_cpu_fault_snapshot delivered;
 } segment_cpu;
 
-static void segment_fault(void *opaque, const x86_core_cpu_fault_snapshot *fault)
+static void segment_fault(void *opaque, const x86_core_base_cpu_fault_snapshot *fault)
 {
     ((segment_cpu *)opaque)->chip.fault = *fault;
 }
 
-static void segment_delivered(void *opaque, const x86_core_cpu_fault_snapshot *fault)
+static void segment_delivered(void *opaque, const x86_core_base_cpu_fault_snapshot *fault)
 {
     ((segment_cpu *)opaque)->delivered = *fault;
 }
@@ -27,7 +27,7 @@ static const x86_core_cpu_execution_diagnostic_provider segment_diagnostics = {
     .record_fault = segment_fault, .record_delivered_exception = segment_delivered
 };
 
-static lib_i32 segment_prepare(segment_cpu *state, x86_core_cpu_profile profile)
+static lib_i32 segment_prepare(segment_cpu *state, x86_core_base_cpu_profile profile)
 {
     lib_memory_set(state, 0, sizeof(*state));
     cpu_instruction_prepare(&state->chip, profile);
@@ -50,7 +50,7 @@ static lib_i32 segment_write(segment_cpu *state, lib_u32 address,
     const void *bytes, lib_size byte_count)
 {
     return state != LIB_NULL &&
-        cpu_instruction_write(&state->chip, address, bytes, byte_count, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) ==
+        cpu_instruction_write(&state->chip, address, bytes, byte_count, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) ==
             LIB_STATUS_OK;
 }
 
@@ -87,12 +87,12 @@ static lib_i32 segment_run_exception(segment_cpu *state, const lib_u8 *code,
     state->chip.cpu.data.flagHalt = LIB_FALSE;
     state->chip.cpu.data.eip = address == 0u ? 0u : address - SEG_CODE_ADDRESS;
     lib_status status = segment_execute(state, budget);
-    if (X86_CPU_BIT_IS_SET(state->chip.cpu.data.cr0, VCPU_CR0_PE)) {
+    if (X86_CPU_BIT_IS_SET(state->chip.cpu.data.cr0, X86_CORE_BASE_VCPU_CR0_PE)) {
         if (status != LIB_STATUS_OK ||
             !x86_core_cpu_is_shutdown(&state->chip.execution) ||
             state->chip.execution.stop_requested || state->chip.fault.valid ||
             !state->delivered.valid ||
-            state->delivered.exception_mask != VCPUINS_EXCEPT_SHUTDOWN)
+            state->delivered.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN)
             return 0;
     } else {
         if (status != LIB_STATUS_OK || state->chip.execution.stop_requested ||
@@ -216,7 +216,7 @@ static lib_i32 segment_boot_protected_286(segment_cpu *state)
         state->chip.cpu.data.flagHalt;
 }
 
-static lib_i32 segment_test_real_load_forms(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_real_load_forms(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 mov_code[] = {
         0xb8u,0x34u,0x12u,0x8eu,0xe0u,0x8cu,0xe0u,0xf4u
@@ -345,7 +345,7 @@ static lib_i32 segment_test_80286_protected_legal_forms(void)
         segment_cpu state;
         t_cpu cpu = {0};
 
-        if (!segment_prepare(&state, X86_CORE_CPU_PROFILE_80286) ||
+        if (!segment_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286) ||
             !segment_boot_protected_286(&state)) return 1;
         if (index < 2u) failed |= !segment_write(&state,
             SEG_DATA_ADDRESS + 0x0400u, pointer, sizeof(pointer));
@@ -391,7 +391,7 @@ static lib_i32 segment_test_80286_protected_legal_forms(void)
             lib_u16 selector = 0u;
 
             failed |= cpu.data.esp != 0x7ffeu ||
-                cpu_instruction_read(&state.chip, SEG_DATA_ADDRESS + 0x7ffeu, &selector, sizeof(selector), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+                cpu_instruction_read(&state.chip, SEG_DATA_ADDRESS + 0x7ffeu, &selector, sizeof(selector), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                 selector != 0x0010u;
             break;
         }
@@ -413,7 +413,7 @@ static lib_i32 segment_test_80286_protected_legal_forms(void)
             lib_u16 selector = 0u;
 
             failed |= cpu.data.ldtr.selector != 0x0028u ||
-                cpu_instruction_read(&state.chip, SEG_DATA_ADDRESS + 0x0400u, &selector, sizeof(selector), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                cpu_instruction_read(&state.chip, SEG_DATA_ADDRESS + 0x0400u, &selector, sizeof(selector), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || selector != 0x0028u;
             break;
         }
@@ -426,7 +426,7 @@ static lib_i32 segment_test_80286_protected_legal_forms(void)
             lib_u16 selector = 0u;
 
             failed |= cpu.data.tr.selector != 0x0030u ||
-                cpu_instruction_read(&state.chip, SEG_DATA_ADDRESS + 0x0400u, &selector, sizeof(selector), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                cpu_instruction_read(&state.chip, SEG_DATA_ADDRESS + 0x0400u, &selector, sizeof(selector), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || selector != 0x0030u;
             break;
         }
@@ -460,7 +460,7 @@ static lib_i32 segment_test_80286_protected_cache_rejections(void)
         sizeof(null_ss)
     };
     const lib_u32 exceptions[] = {
-        VCPUINS_EXCEPT_NP, VCPUINS_EXCEPT_GP, 0u, VCPUINS_EXCEPT_GP
+        X86_CORE_BASE_VCPUINS_EXCEPT_NP, X86_CORE_BASE_VCPUINS_EXCEPT_GP, 0u, X86_CORE_BASE_VCPUINS_EXCEPT_GP
     };
     lib_u8 form;
 
@@ -468,7 +468,7 @@ static lib_i32 segment_test_80286_protected_cache_rejections(void)
         segment_cpu state;
         t_cpu before;
         t_cpu after;
-        lib_i32 failed = !segment_prepare(&state, X86_CORE_CPU_PROFILE_80286) ||
+        lib_i32 failed = !segment_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286) ||
             !segment_boot_protected_286(&state);
 
         if (!failed) {
@@ -516,7 +516,7 @@ typedef struct segment_lxs_form {
     lib_u8 target;
 } segment_lxs_form;
 
-static lib_i32 segment_test_lxs_success(x86_core_cpu_profile cpu_profile,
+static lib_i32 segment_test_lxs_success(x86_core_base_cpu_profile cpu_profile,
     const segment_lxs_form *form,
     lib_i32 protected_mode, lib_i32 pointer32)
 {
@@ -560,7 +560,7 @@ static lib_i32 segment_test_lxs_success(x86_core_cpu_profile cpu_profile,
     return failed;
 }
 
-static lib_i32 segment_test_lxs_memory_only(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_lxs_memory_only(x86_core_base_cpu_profile cpu_profile)
 {
     static const segment_lxs_form forms[] = {
         { 0xc4u,0u,1u,0u }, { 0xc5u,0u,1u,1u },
@@ -598,14 +598,14 @@ static lib_i32 segment_test_lxs_memory_only(x86_core_cpu_profile cpu_profile)
             /* The fixture deliberately has no receiver.  Its terminal
              * exception frame is not the rejected instruction's state. */
             case_failed = !segment_run_exception(&state, code, code_size,
-                address, VCPUINS_EXCEPT_UD, &after);
+                address, X86_CORE_BASE_VCPUINS_EXCEPT_UD, &after);
             failed |= case_failed;
         }
     }
     return failed;
 }
 
-static lib_i32 segment_test_lxs_fault_atomicity(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_lxs_fault_atomicity(x86_core_base_cpu_profile cpu_profile)
 {
     static const segment_lxs_form forms[] = {
         { 0xc4u,0u,1u,0u }, { 0xc5u,0u,1u,1u },
@@ -623,8 +623,8 @@ static lib_i32 segment_test_lxs_fault_atomicity(x86_core_cpu_profile cpu_profile
         segment_cpu state;
         t_cpu before;
         t_cpu after;
-        lib_u32 exception = forms[index].target == 2u ? VCPUINS_EXCEPT_SS :
-            VCPUINS_EXCEPT_NP;
+        lib_u32 exception = forms[index].target == 2u ? X86_CORE_BASE_VCPUINS_EXCEPT_SS :
+            X86_CORE_BASE_VCPUINS_EXCEPT_NP;
 
         if (!segment_prepare(&state, cpu_profile) ||
             !segment_boot_protected(&state)) return 1;
@@ -665,7 +665,7 @@ typedef struct segment_sreg_form {
     lib_u8 pop_bytes;
 } segment_sreg_form;
 
-static lib_i32 segment_test_real_sreg_loads(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_real_sreg_loads(x86_core_base_cpu_profile cpu_profile)
 {
     static const segment_sreg_form forms[] = {
         { 0u,0xc0u,0x07u,0u,1u }, { 2u,0xd0u,0x17u,0u,1u },
@@ -718,12 +718,12 @@ static lib_i32 segment_test_real_sreg_loads(x86_core_cpu_profile cpu_profile)
     return failed;
 }
 
-static lib_i32 segment_test_real_data_limit(x86_core_cpu_profile profile)
+static lib_i32 segment_test_real_data_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {
         0xb8u, 0x34u, 0x12u, 0x8eu, 0xd8u, 0x8eu, 0xc0u, 0x8eu, 0xd0u, 0xf4u
     };
-    const lib_u32 limit = profile == X86_CORE_CPU_PROFILE_AM386SXLV ?
+    const lib_u32 limit = profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV ?
         0xffffffffu : 0x0000ffffu;
     segment_cpu state;
     t_cpu cpu;
@@ -738,7 +738,7 @@ static lib_i32 segment_test_real_data_limit(x86_core_cpu_profile profile)
         cpu.data.ss.base != 0x12340u || cpu.data.ss.limit != 0x0000ffffu;
 }
 
-static lib_i32 segment_test_protected_sreg_success(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_protected_sreg_success(x86_core_base_cpu_profile cpu_profile)
 {
     static const segment_sreg_form forms[] = {
         { 0u,0xc0u,0x07u,0u,1u }, { 2u,0xd0u,0x17u,0u,1u },
@@ -804,13 +804,13 @@ typedef struct segment_sreg_failure {
     lib_u8 access_value;
 } segment_sreg_failure;
 
-static lib_i32 segment_test_protected_sreg_failures(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_protected_sreg_failures(x86_core_base_cpu_profile cpu_profile)
 {
     static const segment_sreg_failure failures[] = {
-        { 1u,0xd8u,0x0018u,VCPUINS_EXCEPT_NP,SEG_GDT_ADDRESS + 29u,0x12u },
-        { 2u,0xd0u,0x0018u,VCPUINS_EXCEPT_SS,SEG_GDT_ADDRESS + 29u,0x12u },
-        { 3u,0xe0u,0x0020u,VCPUINS_EXCEPT_GP,SEG_GDT_ADDRESS + 37u,0x98u },
-        { 4u,0xe8u,0x0013u,VCPUINS_EXCEPT_GP,SEG_GDT_ADDRESS + 21u,0x93u }
+        { 1u,0xd8u,0x0018u,X86_CORE_BASE_VCPUINS_EXCEPT_NP,SEG_GDT_ADDRESS + 29u,0x12u },
+        { 2u,0xd0u,0x0018u,X86_CORE_BASE_VCPUINS_EXCEPT_SS,SEG_GDT_ADDRESS + 29u,0x12u },
+        { 3u,0xe0u,0x0020u,X86_CORE_BASE_VCPUINS_EXCEPT_GP,SEG_GDT_ADDRESS + 37u,0x98u },
+        { 4u,0xe8u,0x0013u,X86_CORE_BASE_VCPUINS_EXCEPT_GP,SEG_GDT_ADDRESS + 21u,0x93u }
     };
     static const lib_u8 pop_fs[] = { 0x66u,0x0fu,0xa1u };
     static const lib_u8 pop_ss[] = { 0x66u,0x17u };
@@ -853,7 +853,7 @@ static lib_i32 segment_test_protected_sreg_failures(x86_core_cpu_profile cpu_pro
         const lib_u8 *code = index == 0u ? pop_fs : pop_ss;
         lib_size code_size = index == 0u ? sizeof(pop_fs) : sizeof(pop_ss);
         lib_u8 target = index == 0u ? 3u : 2u;
-        lib_u32 exception = index == 0u ? VCPUINS_EXCEPT_NP : VCPUINS_EXCEPT_SS;
+        lib_u32 exception = index == 0u ? X86_CORE_BASE_VCPUINS_EXCEPT_NP : X86_CORE_BASE_VCPUINS_EXCEPT_SS;
         segment_cpu state;
         t_cpu before;
         t_cpu after;
@@ -886,7 +886,7 @@ static lib_i32 segment_test_protected_sreg_failures(x86_core_cpu_profile cpu_pro
     return failed;
 }
 
-static lib_i32 segment_test_protected_selector_forms(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_protected_selector_forms(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 lar_code[] = {
         0xb8u,0x10u,0x00u,0x00u,0x00u,0x0fu,0x02u,0xc0u,0xf4u
@@ -941,7 +941,7 @@ static lib_i32 segment_test_protected_selector_forms(x86_core_cpu_profile cpu_pr
     return failed;
 }
 
-static lib_i32 segment_test_selector_query_edges(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_selector_query_edges(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 lsl16_code[] = {
         0xb8u,0x10u,0x00u,0xcdu,0xabu,0x66u,0x0fu,0x03u,0xc0u,0xf4u
@@ -1059,9 +1059,9 @@ static lib_i32 segment_test_rejected_forms(void)
     static const lib_u8 verr_real[] = { 0x0fu,0x00u,0xe0u };
     static const lib_u8 verw_real[] = { 0x0fu,0x00u,0xe8u };
     static const lib_u8 lar_66[] = { 0x66u,0x0fu,0x02u,0xc0u };
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     const lib_u8 *programs[] = { mov_cs, mov_from_fs, mov_to_fs, pop_fs,
         pop_gs, lss, lfs, lgs, lar_real, lsl_real, verr_real, verw_real,
@@ -1070,14 +1070,14 @@ static lib_i32 segment_test_rejected_forms(void)
         sizeof(mov_to_fs), sizeof(pop_fs), sizeof(pop_gs), sizeof(lss),
         sizeof(lfs), sizeof(lgs), sizeof(lar_real), sizeof(lsl_real),
         sizeof(verr_real), sizeof(verw_real), sizeof(lar_66) };
-    const x86_core_cpu_profile maximum_profiles[] = {
-        X86_CORE_CPU_PROFILE_80486SX, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80486SX, X86_CORE_CPU_PROFILE_80486SX,
-        X86_CORE_CPU_PROFILE_80486SX, X86_CORE_CPU_PROFILE_80486SX,
-        X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile maximum_profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80486SX, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80486SX, X86_CORE_BASE_CPU_PROFILE_80486SX,
+        X86_CORE_BASE_CPU_PROFILE_80486SX, X86_CORE_BASE_CPU_PROFILE_80486SX,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size profile_index;
     lib_size program_index;
@@ -1098,13 +1098,13 @@ static lib_i32 segment_test_rejected_forms(void)
                 !x86_core_cpu_is_shutdown(&state.chip.execution) ||
                 state.chip.execution.stop_requested || state.chip.fault.valid ||
                 !state.delivered.valid ||
-                state.delivered.exception_mask != VCPUINS_EXCEPT_SHUTDOWN;
+                state.delivered.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
         }
     }
     return failed;
 }
 
-static lib_i32 segment_test_pop_fault_atomicity(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_pop_fault_atomicity(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 pop_fs[] = { 0x66u,0x0fu,0xa1u };
     static const lib_u8 selector[] = { 0x18u,0x00u,0,0 };
@@ -1127,7 +1127,7 @@ static lib_i32 segment_test_pop_fault_atomicity(x86_core_cpu_profile cpu_profile
             !x86_core_cpu_is_shutdown(&state.chip.execution) ||
             state.chip.execution.stop_requested || state.chip.fault.valid ||
             !state.delivered.valid ||
-            state.delivered.exception_mask != VCPUINS_EXCEPT_SHUTDOWN;
+            state.delivered.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
         after = state.chip.cpu;
         failed |= after.data.esp != before.data.esp ||
             lib_memory_compare(&after.data.fs, &before.data.fs, sizeof(after.data.fs)) != 0;
@@ -1135,12 +1135,12 @@ static lib_i32 segment_test_pop_fault_atomicity(x86_core_cpu_profile cpu_profile
     return failed;
 }
 
-static lib_i32 segment_test_visible_data_cache_reload(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_visible_data_cache_reload(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 code[] = {0x1fu, 0xf4u};
     static const lib_u8 selector[] = {0x10u, 0x00u};
     static const lib_u8 empty_descriptor[8] = {0u};
-    const x86_core_cpu_instruction_timing timing = {.base_ticks = 1u};
+    const x86_core_base_cpu_instruction_timing timing = {.base_ticks = 1u};
     segment_cpu strict;
     segment_cpu compatible;
     segment_cpu real_address;
@@ -1174,8 +1174,8 @@ static lib_i32 segment_test_visible_data_cache_reload(x86_core_cpu_profile cpu_p
             code, sizeof(code));
     if (!failed) {
         x86_core_cpu_execution_context_bind_profiles(&compatible.chip.execution,
-            cpu_profile, X86_FPU_PROFILE_NONE, LIB_FALSE,
-            X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE, &timing);
+            cpu_profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
+            X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE, &timing);
         compatible.chip.cpu.data.esp = 0x8000u;
         compatible.chip.cpu.data.eip = 0u;
         compatible.chip.cpu.data.flagHalt = LIB_FALSE;
@@ -1193,8 +1193,8 @@ static lib_i32 segment_test_visible_data_cache_reload(x86_core_cpu_profile cpu_p
             code, sizeof(code));
     if (!failed) {
         x86_core_cpu_execution_context_bind_profiles(&real_address.chip.execution,
-            cpu_profile, X86_FPU_PROFILE_NONE, LIB_FALSE,
-            X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS,
+            cpu_profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
+            X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS,
             &timing);
         real_address.chip.cpu.data.es.selector = 0x0018u;
         real_address.chip.cpu.data.esp = 0x8000u;
@@ -1209,7 +1209,7 @@ static lib_i32 segment_test_visible_data_cache_reload(x86_core_cpu_profile cpu_p
     return failed;
 }
 
-static lib_i32 segment_test_vm86_pop_fs_gs_timing(x86_core_cpu_profile cpu_profile)
+static lib_i32 segment_test_vm86_pop_fs_gs_timing(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 opcodes[] = { 0xa1u, 0xa9u };
     static const lib_u16 selectors[] = { 0x1234u, 0x5678u };
@@ -1222,17 +1222,17 @@ static lib_i32 segment_test_vm86_pop_fs_gs_timing(x86_core_cpu_profile cpu_profi
         t_cpu after;
 
         cpu_instruction_prepare(&state, cpu_profile);
-        state.cpu.data.cr0 = VCPU_CR0_PE;
+        state.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
         state.cpu.data.eflags |= VCPU_EFLAGS_VM;
         state.cpu.data.esp = 0x0200u;
         if (cpu_instruction_write(&state, 0x0200u, &selectors[index],
-                sizeof(selectors[index]), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+                sizeof(selectors[index]), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
                 LIB_STATUS_OK || cpu_instruction_run(&state, code, sizeof(code),
                 &after) != LIB_STATUS_OK) return 1;
         timing = x86_core_cpu_capture_timing(&state.execution);
         if (timing.source_timing_unallocated || timing.ticks != 7u ||
-            (cpu_profile == X86_CORE_CPU_PROFILE_80486SX && timing.retirement_origin !=
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) ||
+            (cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX && timing.retirement_origin !=
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) ||
             (opcodes[index] == 0xa1u ? after.data.fs.selector :
                 after.data.gs.selector) != selectors[index]) return 1;
     }
@@ -1252,18 +1252,18 @@ static lib_i32 segment_test_metadata(void)
             0x00u, 0xf0u);
 
     return !verr.valid || !verw.valid || reserved.valid ||
-        verr.minimum_cpu != X86_CORE_CPU_PROFILE_80286 ||
-        verw.minimum_cpu != X86_CORE_CPU_PROFILE_80286;
+        verr.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80286 ||
+        verw.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80286;
 }
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const struct {
         const char *name;
-        lib_i32 (*run)(x86_core_cpu_profile);
+        lib_i32 (*run)(x86_core_base_cpu_profile);
     } cases[] = {
         {"real",segment_test_real_load_forms},
         {"lxs",segment_test_lxs_memory_only},
@@ -1281,8 +1281,8 @@ lib_i32 main(void)
     if (segment_test_80286_protected_legal_forms() ||
         segment_test_80286_protected_cache_rejections() ||
         segment_test_rejected_forms() || segment_test_metadata() ||
-        segment_test_real_data_limit(X86_CORE_CPU_PROFILE_AM386SXLV) ||
-        segment_test_real_data_limit(X86_CORE_CPU_PROFILE_80386)) return 1;
+        segment_test_real_data_limit(X86_CORE_BASE_CPU_PROFILE_AM386SXLV) ||
+        segment_test_real_data_limit(X86_CORE_BASE_CPU_PROFILE_80386)) return 1;
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
         for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {

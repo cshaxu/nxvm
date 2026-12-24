@@ -4,7 +4,7 @@
 
 /* REAL_UD_TERMINAL_CPU_OWNER: rejection and shutdown remain distinct. */
 static lib_i32 sreg_mov_prepare(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_prepare(state, profile);
     return 1;
@@ -34,11 +34,11 @@ static void sreg_mov_seed(cpu_instruction_fixture *state)
 }
 
 static lib_i32 sreg_mov_run(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_u8 bytes, t_cpu *after, x86_core_cpu_diagnostic *diagnostic,
+    lib_u8 bytes, t_cpu *after, x86_core_base_cpu_diagnostic *diagnostic,
     lib_status *status)
 {
     *status = cpu_instruction_run(state, code, bytes, after);
-    *diagnostic = (x86_core_cpu_diagnostic){ .first_fault = state->fault,
+    *diagnostic = (x86_core_base_cpu_diagnostic){ .first_fault = state->fault,
         .last_delivered_exception = state->delivered_exception };
     return 1;
 }
@@ -71,10 +71,10 @@ static lib_i32 sreg_mov_gprs_same(const t_cpu *before, const t_cpu *after,
 
 static lib_i32 sreg_mov_test_real_forms(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
     lib_u8 sreg;
@@ -94,7 +94,7 @@ static lib_i32 sreg_mov_test_real_forms(void)
             cpu_instruction_fixture state;
             t_cpu before;
             t_cpu after;
-            x86_core_cpu_diagnostic diagnostic;
+            x86_core_base_cpu_diagnostic diagnostic;
             lib_status status;
             lib_u16 image = 0xbe5au;
             const t_cpu_data_sreg *source;
@@ -114,12 +114,12 @@ static lib_i32 sreg_mov_test_real_forms(void)
             if (!sreg_mov_prepare(&state, profiles[profile])) return 0;
             sreg_mov_seed(&state);
             before = state.cpu;
-            failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_run(&state,
+            failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_run(&state,
                 store_memory, sizeof(store_memory), &after, &diagnostic, &status) ||
                 status != LIB_STATUS_OK || diagnostic.first_fault.valid ||
                 after.data.eip != sizeof(store_memory) ||
                 !sreg_mov_gprs_same(&before, &after, 8u) ||
-                cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK || image != sreg_mov_sreg(&before, sreg)->selector;
 
             if (sreg == 1u) continue;
@@ -137,7 +137,7 @@ static lib_i32 sreg_mov_test_real_forms(void)
             if (!sreg_mov_prepare(&state, profiles[profile])) return 0;
             sreg_mov_seed(&state);
             before = state.cpu;
-            failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_run(&state,
+            failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_run(&state,
                 load_memory, sizeof(load_memory), &after, &diagnostic, &status) ||
                 status != LIB_STATUS_OK || diagnostic.first_fault.valid ||
                 after.data.eip != sizeof(load_memory) ||
@@ -149,7 +149,7 @@ static lib_i32 sreg_mov_test_real_forms(void)
     return !failed;
 }
 
-static lib_i32 sreg_mov_test_386_extensions(x86_core_cpu_profile cpu_profile)
+static lib_i32 sreg_mov_test_386_extensions(x86_core_base_cpu_profile cpu_profile)
 {
     lib_u8 sreg;
     lib_i32 failed = 0;
@@ -164,7 +164,7 @@ static lib_i32 sreg_mov_test_386_extensions(x86_core_cpu_profile cpu_profile)
         cpu_instruction_fixture state;
         t_cpu before;
         t_cpu after;
-        x86_core_cpu_diagnostic diagnostic;
+        x86_core_base_cpu_diagnostic diagnostic;
         lib_status status;
         lib_u16 image = 0xbe5au;
 
@@ -181,12 +181,12 @@ static lib_i32 sreg_mov_test_386_extensions(x86_core_cpu_profile cpu_profile)
         if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
         sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
             LIB_STATUS_OK || !sreg_mov_run(&state, store_memory,
             sizeof(store_memory), &after, &diagnostic, &status) || status !=
             LIB_STATUS_OK || diagnostic.first_fault.valid || after.data.eip !=
             sizeof(store_memory) || !sreg_mov_gprs_same(&before, &after, 8u) ||
-            cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image !=
+            cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image !=
                 sreg_mov_sreg(&before, sreg)->selector;
 
         if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
@@ -204,7 +204,7 @@ static lib_i32 sreg_mov_test_386_extensions(x86_core_cpu_profile cpu_profile)
         sreg_mov_seed(&state);
         before = state.cpu;
         image = 0xbe5au;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
             LIB_STATUS_OK || !sreg_mov_run(&state, load_memory,
             sizeof(load_memory), &after, &diagnostic, &status) || status !=
             LIB_STATUS_OK || diagnostic.first_fault.valid || after.data.eip !=
@@ -215,11 +215,11 @@ static lib_i32 sreg_mov_test_386_extensions(x86_core_cpu_profile cpu_profile)
     return !failed;
 }
 
-static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_cpu_profile cpu_profile)
+static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_base_cpu_profile cpu_profile)
 {
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 rejected[][3] = {
         {0x8eu, 0xc8u},
@@ -278,8 +278,8 @@ static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_cpu_profile cpu_
             return 0;
         sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
-            LIB_STATUS_OK || !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u) || cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            LIB_STATUS_OK || !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u) || cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             image != 0xbe5au;
     }
     {
@@ -291,8 +291,8 @@ static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_cpu_profile cpu_
         if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
         sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
-            LIB_STATUS_OK || !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u) || cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            LIB_STATUS_OK || !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u) || cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             image != 0xbe5au;
     }
     {
@@ -307,7 +307,7 @@ static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_cpu_profile cpu_
         cpu_instruction_fixture state;
         t_cpu before;
         t_cpu after;
-        x86_core_cpu_diagnostic diagnostic;
+        x86_core_base_cpu_diagnostic diagnostic;
         lib_status status;
         lib_u16 image = 0xbe5au;
 
@@ -333,18 +333,18 @@ static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_cpu_profile cpu_
             return 0;
         sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
             LIB_STATUS_OK || !sreg_mov_run(&state, store67, sizeof(store67),
             &after, &diagnostic, &status) || status != LIB_STATUS_OK ||
             diagnostic.first_fault.valid || after.data.eip != sizeof(store67) ||
             !sreg_mov_gprs_same(&before, &after, 8u) ||
-            cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image != before.data.es.selector;
+            cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image != before.data.es.selector;
         if (!sreg_mov_prepare(&state, cpu_profile))
             return 0;
         sreg_mov_seed(&state);
         before = state.cpu;
         image = 0xbe5au;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
             LIB_STATUS_OK || !sreg_mov_run(&state, load6766,
             sizeof(load6766), &after, &diagnostic, &status) || status !=
             LIB_STATUS_OK || diagnostic.first_fault.valid || after.data.eip !=
@@ -388,15 +388,15 @@ static lib_i32 sreg_mov_boot_protected(cpu_instruction_fixture *state)
 
 static lib_i32 sreg_mov_protected_step(cpu_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, t_cpu *after,
-    x86_core_cpu_diagnostic *diagnostic, lib_status *status)
+    x86_core_base_cpu_diagnostic *diagnostic, lib_status *status)
 {
     if (cpu_instruction_write(state, 0x2000u, code, bytes,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK) return 0;
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK) return 0;
     state->cpu.data.eip = 0u;
     x86_core_cpu_execution_refresh(&state->execution);
     *status = state->execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
     *after = state->cpu;
-    *diagnostic = (x86_core_cpu_diagnostic){ .first_fault = state->fault,
+    *diagnostic = (x86_core_base_cpu_diagnostic){ .first_fault = state->fault,
         .last_delivered_exception = state->delivered_exception };
     return 1;
 }
@@ -406,24 +406,24 @@ static lib_i32 sreg_mov_protected_fault(cpu_instruction_fixture *state,
     lib_u32 address, lib_u16 image)
 {
     t_cpu after;
-    x86_core_cpu_diagnostic diagnostic;
+    x86_core_base_cpu_diagnostic diagnostic;
     lib_status status;
 
     return sreg_mov_protected_step(state, code, bytes, &after, &diagnostic,
         &status) && status == LIB_STATUS_OK && x86_core_cpu_is_shutdown(&state->execution) &&
         !diagnostic.first_fault.valid && diagnostic.last_delivered_exception.valid &&
-        diagnostic.last_delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        diagnostic.last_delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == 0u && sreg_mov_gprs_same(before, &after, 8u) &&
         lib_memory_compare(&before->data.es, &after.data.es, sizeof(before->data.es)) == 0 &&
         lib_memory_compare(&before->data.ss, &after.data.ss, sizeof(before->data.ss)) == 0 &&
         lib_memory_compare(&before->data.ds, &after.data.ds, sizeof(before->data.ds)) == 0 &&
         lib_memory_compare(&before->data.fs, &after.data.fs, sizeof(before->data.fs)) == 0 &&
         lib_memory_compare(&before->data.gs, &after.data.gs, sizeof(before->data.gs)) == 0 &&
-        cpu_instruction_read(state, address, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK &&
+        cpu_instruction_read(state, address, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK &&
         image == 0xbe5au;
 }
 
-static lib_i32 sreg_mov_test_protected(x86_core_cpu_profile cpu_profile)
+static lib_i32 sreg_mov_test_protected(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 load_codes[] = {0xc0u, 0xd8u, 0xd0u, 0xe0u, 0xe8u};
     static const lib_u8 null_codes[] = {0xc0u, 0xd8u, 0xe0u, 0xe8u};
@@ -435,7 +435,7 @@ static lib_i32 sreg_mov_test_protected(x86_core_cpu_profile cpu_profile)
         cpu_instruction_fixture state;
         t_cpu before;
         t_cpu after;
-        x86_core_cpu_diagnostic diagnostic;
+        x86_core_base_cpu_diagnostic diagnostic;
         lib_status status;
         t_cpu_data_sreg *target;
         lib_u8 access = 0u;
@@ -455,7 +455,7 @@ static lib_i32 sreg_mov_test_protected(x86_core_cpu_profile cpu_profile)
             failed |= target->selector != 0x30u || target->base != 0x5000u ||
                 target->limit != 0xffffu || !target->flagValid ||
                 !target->seg.data.writable ||
-                cpu_instruction_read(&state, 0x335u, (void *)((lib_uptr)&access), sizeof(access), X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                cpu_instruction_read(&state, 0x335u, (void *)((lib_uptr)&access), sizeof(access), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK || access != 0x93u;
         }
         if (failed) return 0;
@@ -464,7 +464,7 @@ static lib_i32 sreg_mov_test_protected(x86_core_cpu_profile cpu_profile)
         cpu_instruction_fixture state;
         t_cpu before;
         t_cpu after;
-        x86_core_cpu_diagnostic diagnostic;
+        x86_core_base_cpu_diagnostic diagnostic;
         lib_status status;
         const t_cpu_data_sreg *target;
         lib_u8 index = form == 0u ? 0u : form == 1u ? 3u :
@@ -499,7 +499,7 @@ static lib_i32 sreg_mov_test_protected(x86_core_cpu_profile cpu_profile)
         if (!failed) {
             state.cpu.data.eax = 0xaabb0000u | selector;
             before = state.cpu;
-            failed |= cpu_instruction_write(&state, address, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_protected_fault(
+            failed |= cpu_instruction_write(&state, address, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_protected_fault(
                 &state, (lib_u8[]){0x8eu, modrm}, 2u, &before, address, image);
         }
         if (failed) return 0;
@@ -514,10 +514,10 @@ static lib_i32 sreg_mov_test_protected(x86_core_cpu_profile cpu_profile)
         if (!failed) {
             state.cpu.data.eax = 0xaabb0038u;
             failed |= !sreg_mov_protected_step(&state, (lib_u8[]){0x8eu, 0xd8u},
-                2u, &before, &(x86_core_cpu_diagnostic){0},
+                2u, &before, &(x86_core_base_cpu_diagnostic){0},
                 &(lib_status){0});
             before = state.cpu;
-            failed |= cpu_instruction_write(&state, 0x5010u, &image, sizeof(image), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_protected_fault(
+            failed |= cpu_instruction_write(&state, 0x5010u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_protected_fault(
                 &state, form == 0u ? load_limit : store_limit, 4u, &before,
                 0x5010u, image);
         }
@@ -528,7 +528,7 @@ static lib_i32 sreg_mov_test_protected(x86_core_cpu_profile cpu_profile)
 
 
 
-static lib_bool sreg_mov_test_precise_faults(x86_core_cpu_profile profile)
+static lib_bool sreg_mov_test_precise_faults(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 targets[] = {0u, 2u, 3u, 4u, 5u};
     static const struct {
@@ -636,8 +636,8 @@ static lib_bool sreg_mov_test_precise_faults(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_bool precise = LIB_TRUE;
 

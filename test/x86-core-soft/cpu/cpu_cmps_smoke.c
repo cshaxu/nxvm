@@ -38,7 +38,7 @@ static lib_i32 cmps_memory_same(const cpu_instruction_fixture *state,
         lib_memory_compare(state->memory + destination, right, width) == 0;
 }
 
-static lib_i32 cmps_single(x86_core_cpu_profile profile,
+static lib_i32 cmps_single(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_bool address32,
     lib_bool decrement, lib_u32 source, lib_u32 destination)
 {
@@ -80,7 +80,7 @@ static lib_i32 cmps_single(x86_core_cpu_profile profile,
     return cmps_memory_same(&state, source, destination, &left, &right, width);
 }
 
-static lib_i32 cmps_flag_case(x86_core_cpu_profile profile,
+static lib_i32 cmps_flag_case(x86_core_base_cpu_profile profile,
     lib_u8 left, lib_u8 right, lib_u32 flags)
 {
     const lib_u8 code = 0xa6u;
@@ -104,7 +104,7 @@ static lib_i32 cmps_flag_case(x86_core_cpu_profile profile,
             &left, &right, 1u);
 }
 
-static lib_i32 cmps_override(x86_core_cpu_profile profile,
+static lib_i32 cmps_override(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u32 source)
 {
     cpu_instruction_fixture state;
@@ -126,7 +126,7 @@ static lib_i32 cmps_override(x86_core_cpu_profile profile,
         cmps_memory_same(&state, source, 0x30020u, &left, &right, 1u);
 }
 
-static lib_i32 cmps_rep(x86_core_cpu_profile profile,
+static lib_i32 cmps_rep(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u16 count,
     const lib_u8 left[3], const lib_u8 right[3],
     lib_u16 expected_count, lib_u16 expected_si,
@@ -166,7 +166,7 @@ static lib_i32 cmps_rep(x86_core_cpu_profile profile,
     return 1;
 }
 
-static lib_i32 cmps_rep_attributes(x86_core_cpu_profile profile,
+static lib_i32 cmps_rep_attributes(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width,
     lib_bool address32, lib_bool decrement)
 {
@@ -225,7 +225,7 @@ static lib_i32 cmps_rep_attributes(x86_core_cpu_profile profile,
     return 1;
 }
 
-static lib_i32 cmps_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 cmps_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -242,9 +242,9 @@ static lib_i32 cmps_expect_ud(x86_core_cpu_profile profile,
 
 static lib_i32 cmps_test_rejections(void)
 {
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 attr[][4] = {
         {0x66u,0xa6u}, {0x67u,0xa7u}, {0x66u,0x67u,0xa7u},
@@ -259,8 +259,8 @@ static lib_i32 cmps_test_rejections(void)
         {0xf0u,0xf3u,0x66u,0x67u,0xa7u}
     };
     static const lib_u8 lock_bytes[] = {2u, 2u, 3u, 3u, 3u, 3u, 4u, 5u};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, form;
 
@@ -275,12 +275,12 @@ static lib_i32 cmps_test_rejections(void)
     return 1;
 }
 
-static void cmps_prepare_protected(x86_core_cpu_profile profile,
+static void cmps_prepare_protected(x86_core_base_cpu_profile profile,
     cpu_instruction_fixture *state, lib_bool source_fault, lib_u32 limit)
 {
     cpu_instruction_prepare(state, profile);
     cmps_seed(state);
-    state->cpu.data.cr0 |= VCPU_CR0_PE;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
     state->cpu.data.cs.sregtype = SREG_CODE;
@@ -308,7 +308,7 @@ static void cmps_prepare_protected(x86_core_cpu_profile profile,
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
 }
 
-static lib_i32 cmps_protected_case(x86_core_cpu_profile profile,
+static lib_i32 cmps_protected_case(x86_core_base_cpu_profile profile,
     lib_bool source_fault, lib_bool repeated)
 {
     static const lib_u8 single[] = {0xa6u};
@@ -333,12 +333,12 @@ static lib_i32 cmps_protected_case(x86_core_cpu_profile profile,
     if (repeated) x86_core_cpu_execution_refresh(&state.execution);
     after = state.cpu;
     return x86_core_cpu_is_shutdown(&state.execution) && !state.execution.stop_requested && !state.fault.valid && state.delivered_exception.valid &&
-        state.delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        state.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == 0u && cmps_others_same(&before, &after) &&
         after.data.ecx == (repeated ? 0x11220002u : before.data.ecx) &&
         after.data.esi == (repeated ? 0x11u : before.data.esi) &&
         after.data.edi == (repeated ? 0x11u : before.data.edi) &&
-        after.data.eflags == (repeated && profile != X86_CORE_CPU_PROFILE_80486SX ? VCPU_EFLAGS_IF | VCPU_EFLAGS_PF |
+        after.data.eflags == (repeated && profile != X86_CORE_BASE_CPU_PROFILE_80486SX ? VCPU_EFLAGS_IF | VCPU_EFLAGS_PF |
             VCPU_EFLAGS_ZF : before.data.eflags) &&
         lib_memory_compare(&before.data.ds, &after.data.ds,
             sizeof(before.data.ds)) == 0 &&
@@ -350,10 +350,10 @@ static lib_i32 cmps_protected_case(x86_core_cpu_profile profile,
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 a6 = 0xa6u, a7 = 0xa7u;
     static const lib_u8 dword[] = {0x66u, 0xa7u};
@@ -368,8 +368,8 @@ lib_i32 main(void)
     static const lib_u8 operand32[] = {0xf3u, 0x66u, 0xa7u};
     static const lib_u8 address32[] = {0xf3u, 0x67u, 0xa6u};
     static const lib_u8 combined[] = {0xf3u, 0x66u, 0x67u, 0xa7u};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 

@@ -60,7 +60,7 @@ static lib_status task_switch_read(task_switch_fixture *fixture, lib_u32 address
 }
 
 static lib_i32 task_switch_prepare(task_switch_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_prepare(fixture, profile);
     return 1;
@@ -75,7 +75,7 @@ static lib_i32 task_switch_run(task_switch_fixture *fixture,
     for (instruction = 0u; instruction != 128u && !fixture->cpu.data.flagHalt &&
             !fixture->execution.stop_requested; ++instruction) {
         x86_core_cpu_execution_refresh(&fixture->execution);
-        if (fixture->execution.cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+        if (fixture->execution.cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
             fixture->execution.instruction_task_switched) {
             lib_u64 ticks = 0u;
 
@@ -99,7 +99,7 @@ static lib_i32 task_switch_run(task_switch_fixture *fixture,
         }
     }
     return fixture->cpu.data.flagHalt && !fixture->execution.stop_requested &&
-        (fixture->execution.cpu_profile != X86_CORE_CPU_PROFILE_80486SX ||
+        (fixture->execution.cpu_profile != X86_CORE_BASE_CPU_PROFILE_80486SX ||
             task_index == task_count);
 }
 
@@ -357,7 +357,7 @@ typedef enum task_switch_tss32_rejection {
     TASK_SWITCH_TSS32_DEBUG_TRAP_SUCCESS
 } task_switch_tss32_rejection;
 
-static lib_i32 task_switch_expect_cross_width_16_to_32(x86_core_cpu_profile profile,
+static lib_i32 task_switch_expect_cross_width_16_to_32(x86_core_base_cpu_profile profile,
     lib_u8 nested, lib_u8 task_gate, lib_u8 task_return)
 {
     /* E-13: incoming TSS32, then nested return to TSS16. */
@@ -414,7 +414,7 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(x86_core_cpu_profile prof
                 (task_return ? 0u : 0x10u) ||
             cpu.data.gs.selector != (task_return ? 0u : 0x10u) ||
             cpu.data.ldtr.flagValid ||
-            !((cpu.data.cr0 & VCPU_CR0_TS) != 0u) ||
+            !((cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_TS) != 0u) ||
             task_switch_read(&fixture, TASK_A_BASE + 0x2au,
                 &saved_ldtr, sizeof(saved_ldtr)) != LIB_STATUS_OK ||
             saved_ldtr != 0u || task_switch_read(&fixture,
@@ -423,7 +423,7 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(x86_core_cpu_profile prof
                 &busy[1], 1u) != LIB_STATUS_OK ||
             busy[0] != (task_return ? 0x83u : nested ? 0x83u : 0x81u) ||
             busy[1] != (task_return ? 0x89u : 0x8bu) ||
-            (!task_return && nested && !((cpu.data.eflags & X86_CORE_CPU_DEBUG_EFLAGS_NT) != 0u));
+            (!task_return && nested && !((cpu.data.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_NT) != 0u));
     }
     return failed;
 }
@@ -449,7 +449,7 @@ typedef struct task_switch_smoke_tss16_state {
 _Static_assert(sizeof(task_switch_smoke_tss16_state) == 0x1eu,
     "TSS16 test image must retain the complete Intel saved-state span");
 
-static lib_i32 task_switch_expect_cross_width_32_to_16(x86_core_cpu_profile profile,
+static lib_i32 task_switch_expect_cross_width_32_to_16(x86_core_base_cpu_profile profile,
     lib_u8 nested, lib_u8 task_gate, lib_u8 task_return)
 {
     /* E-13: incoming TSS16, then nested return to TSS32. */
@@ -546,8 +546,8 @@ static lib_i32 task_switch_expect_cross_width_32_to_16(x86_core_cpu_profile prof
 
 int main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_i32 failed = 0;
 

@@ -56,11 +56,11 @@ static const integer_case integer_cases[] = {
 };
 
 static lib_status integer_failed_read(void *opaque, lib_u32 address,
-    void *destination, lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    void *destination, lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     if (address == 0x5000u && !observe_only &&
-        provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) return LIB_STATUS_IO_ERROR;
+        provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) return LIB_STATUS_IO_ERROR;
     return cpu_instruction_read(opaque, address, destination, bytes, provenance,
         observe_only, reset_fetch, cache_control);
 }
@@ -72,7 +72,7 @@ static const x86_core_cpu_bus_provider integer_failed_bus = {
 };
 
 static lib_bool integer_run(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile, const integer_case *item,
+    x86_core_base_cpu_profile profile, const integer_case *item,
     lib_u8 mode, lib_bool code_32, lib_bool address_32, lib_bool memory,
     lib_bool fail_source)
 {
@@ -134,12 +134,12 @@ static lib_bool integer_run(cpu_instruction_fixture *state,
     if (fail_source) {
         valid = state->execution.stop_requested && state->fault.valid &&
             !state->delivered_exception.valid &&
-            state->fault.exception_mask == VCPUINS_EXCEPT_CE &&
+            state->fault.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_CE &&
             state->fault.exception_code == 0x5000u &&
             lib_memory_compare(&before, &state->cpu, sizeof(before)) == 0;
     } else if (item->fault) {
         valid = valid && state->delivered_exception.valid &&
-            state->delivered_exception.exception_mask == VCPUINS_EXCEPT_DE &&
+            state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_DE &&
             state->delivered_exception.exception_code == 0u &&
             state->delivered_exception.point.eip == before.data.eip &&
             state->delivered_exception.point.cs == before.data.cs.selector &&
@@ -167,8 +167,8 @@ static lib_bool integer_run(cpu_instruction_fixture *state,
 
 lib_i32 main(void)
 {
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     cpu_instruction_fixture *state = lib_allocate_zero(1u, sizeof(*state));
     lib_bool valid = state != LIB_NULL;

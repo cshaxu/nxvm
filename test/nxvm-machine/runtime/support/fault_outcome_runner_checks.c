@@ -17,19 +17,19 @@ static lib_i32 nxvm_machine_test_runtime_support_fault_outcome_prepare(nxvm_mach
        unavailable before the invalid opcode, without private CPU mutation. */
     const lib_u8 program[] = { 0x0fu, 0x01u, 0x1eu, 0x00u, 0x01u, 0xd6u };
     const lib_u8 idtr[] = { 0x17u, 0u, 0u, 0u, 0u, 0u };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
     };
 
-    if (session == LIB_NULL || session->x86_core_machine == LIB_NULL) return 0;
-    return x86_core_machine_debug_patch_registers(session->x86_core_machine, &entry) ==
-        LIB_STATUS_OK && x86_core_machine_memory_write(session->x86_core_machine, 0u,
+    if (session == LIB_NULL || session->x86_core_base_machine_context == LIB_NULL) return 0;
+    return x86_core_base_machine_debug_patch_registers(session->x86_core_base_machine_context, &entry) ==
+        LIB_STATUS_OK && x86_core_base_machine_memory_write(session->x86_core_base_machine_context, 0u,
         program, sizeof(program)) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(session->x86_core_machine, 0x0100u, idtr,
+        x86_core_base_machine_memory_write(session->x86_core_base_machine_context, 0x0100u, idtr,
             sizeof(idtr)) == LIB_STATUS_OK;
 }
 
@@ -37,26 +37,26 @@ lib_i32 nxvm_machine_test_runtime_support_check_fault_outcome_runner(nxvm_machin
 {
     nxvm_machine_runtime_instance *session = LIB_NULL;
     nxvm_machine_runtime_fault_outcome outcome;
-    x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result run;
-    x86_core_cpu_diagnostic diagnostic;
-    x86_core_machine_lifecycle lifecycle;
+    x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result run;
+    x86_core_base_cpu_diagnostic diagnostic;
+    x86_core_base_machine_lifecycle lifecycle;
 
     if (create(LIB_NULL, &session) != LIB_STATUS_OK ||
         !nxvm_machine_test_runtime_support_fault_outcome_prepare(session)) goto fail;
     nxvm_machine_runtime_control_start(&session->control);
     if (nxvm_machine_runtime_control_is_running(&session->control) ||
         nxvm_machine_runtime_fault_get(session, &outcome) != 0 || outcome.valid ||
-        x86_core_machine_get_lifecycle(session->x86_core_machine, &lifecycle) !=
-        LIB_STATUS_OK || lifecycle != X86_CORE_MACHINE_PAUSED ||
-        x86_core_machine_run(session->x86_core_machine, budget, &run) != LIB_STATUS_OK ||
-        run.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-        run.detail != VCPUINS_EXCEPT_SHUTDOWN) goto fail;
+        x86_core_base_machine_get_lifecycle(session->x86_core_base_machine_context, &lifecycle) !=
+        LIB_STATUS_OK || lifecycle != X86_CORE_BASE_MACHINE_PAUSED ||
+        x86_core_base_machine_run(session->x86_core_base_machine_context, budget, &run) != LIB_STATUS_OK ||
+        run.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+        run.detail != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN) goto fail;
     if (nxvm_machine_runtime_reset(session) != LIB_STATUS_OK ||
         nxvm_machine_runtime_fault_get(session, &outcome) != 0 || outcome.valid ||
-        x86_core_machine_get_lifecycle(session->x86_core_machine, &lifecycle) !=
-        LIB_STATUS_OK || lifecycle != X86_CORE_MACHINE_STOPPED ||
-        x86_core_machine_get_cpu_diagnostic(session->x86_core_machine, &diagnostic) !=
+        x86_core_base_machine_get_lifecycle(session->x86_core_base_machine_context, &lifecycle) !=
+        LIB_STATUS_OK || lifecycle != X86_CORE_BASE_MACHINE_STOPPED ||
+        x86_core_base_machine_get_cpu_diagnostic(session->x86_core_base_machine_context, &diagnostic) !=
         LIB_STATUS_OK || diagnostic.first_fault.valid) goto fail;
     if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
     lib_c_printf("FAULT-OUTCOME:OK\n");

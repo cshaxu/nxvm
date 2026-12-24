@@ -3,7 +3,7 @@
 #include "x86-core-soft/cpu/cpu_timing.h"
 #include "lib/types/file_interface.h"
 
-static lib_bool cpu_task16_expect_success(x86_core_cpu_profile profile,
+static lib_bool cpu_task16_expect_success(x86_core_base_cpu_profile profile,
     cpu_task16_case test_case)
 {
     cpu_instruction_fixture fixture;
@@ -13,7 +13,7 @@ static lib_bool cpu_task16_expect_success(x86_core_cpu_profile profile,
     cpu_task16_prepare(&fixture, profile, test_case);
     for (lib_u8 step = 0u; step < 8u; ++step) {
         x86_core_cpu_execution_refresh(&fixture.execution);
-        if (profile == X86_CORE_CPU_PROFILE_80486SX &&
+        if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
             fixture.execution.instruction_task_switched &&
             test_case != CPU_TASK16_INDIRECT) {
             lib_u64 ticks = 0u;
@@ -49,17 +49,17 @@ static lib_bool cpu_task16_expect_success(x86_core_cpu_profile profile,
     return LIB_FALSE;
 }
 
-static lib_bool cpu_task16_expect_fault(x86_core_cpu_profile profile,
+static lib_bool cpu_task16_expect_fault(x86_core_base_cpu_profile profile,
     cpu_task16_case test_case, lib_u32 mask, lib_u16 code)
 {
     cpu_instruction_fixture fixture;
-    const x86_core_cpu_fault_snapshot *snapshot;
+    const x86_core_base_cpu_fault_snapshot *snapshot;
 
     cpu_task16_prepare(&fixture, profile, test_case);
     cpu_task16_refresh(&fixture, 4u);
     if (test_case == CPU_TASK16_LDT_NOT_PRESENT) {
         if (!fixture.fault.valid && fixture.delivered_exception.valid &&
-            (fixture.delivered_exception.exception_mask & VCPUINS_EXCEPT_NP) != 0u &&
+            (fixture.delivered_exception.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_NP) != 0u &&
             fixture.cpu.data.tr.selector == 0x48u) return LIB_TRUE;
         lib_c_fprintf(lib_c_stderr, "task16 late LDT fault=%u/%x delivered=%u/%x tr=%04x ip=%04x\n",
             (unsigned)fixture.fault.valid, (unsigned)fixture.fault.exception_mask,
@@ -82,7 +82,7 @@ static lib_bool cpu_task16_expect_fault(x86_core_cpu_profile profile,
     return LIB_FALSE;
 }
 
-static lib_bool cpu_task16_expect_ldt(x86_core_cpu_profile profile)
+static lib_bool cpu_task16_expect_ldt(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -97,7 +97,7 @@ static lib_bool cpu_task16_expect_ldt(x86_core_cpu_profile profile)
         after.data.ds.selector == 0x14u && after.data.es.selector == 0x14u;
 }
 
-static lib_bool cpu_task16_expect_ring3(x86_core_cpu_profile profile)
+static lib_bool cpu_task16_expect_ring3(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -113,7 +113,7 @@ static lib_bool cpu_task16_expect_ring3(x86_core_cpu_profile profile)
 }
 
 static lib_bool cpu_task16_expect_ring3_source_direct(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -131,7 +131,7 @@ static lib_bool cpu_task16_expect_ring3_source_direct(
 }
 
 static lib_bool cpu_task16_expect_ring3_source_call(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -152,7 +152,7 @@ static lib_bool cpu_task16_expect_ring3_source_call(
 }
 
 static lib_bool cpu_task16_expect_ring3_source_gate_call(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -173,7 +173,7 @@ static lib_bool cpu_task16_expect_ring3_source_gate_call(
 }
 
 static lib_bool cpu_task16_expect_ring3_source_gate_jump(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -192,7 +192,7 @@ static lib_bool cpu_task16_expect_ring3_source_gate_jump(
 }
 
 static lib_bool cpu_task16_expect_ring3_source_gate_privilege(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -204,14 +204,14 @@ static lib_bool cpu_task16_expect_ring3_source_gate_privilege(
         cpu_task16_refresh(&fixture, 1u);
     after = fixture.cpu;
     return !fixture.fault.valid && fixture.delivered_exception.valid &&
-        (fixture.delivered_exception.exception_mask & VCPUINS_EXCEPT_GP) != 0u &&
+        (fixture.delivered_exception.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_GP) != 0u &&
         after.data.tr.selector == 0x30u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe1u;
 }
 
 static lib_bool cpu_task16_expect_readable_code_data(
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -224,7 +224,7 @@ static lib_bool cpu_task16_expect_readable_code_data(
         after.data.es.selector == 0x08u && after.data.ds.selector == 0x08u;
 }
 
-static lib_bool cpu_task16_expect_nested_return(x86_core_cpu_profile profile)
+static lib_bool cpu_task16_expect_nested_return(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -235,17 +235,17 @@ static lib_bool cpu_task16_expect_nested_return(x86_core_cpu_profile profile)
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         after.data.flagHalt && after.data.eip == 9u && after.data.tr.selector == 0x28u &&
         (after.data.eflags & VCPU_EFLAGS_NT) == 0u &&
-        after.data.eax == (profile >= X86_CORE_CPU_PROFILE_80386 ?
+        after.data.eax == (profile >= X86_CORE_BASE_CPU_PROFILE_80386 ?
             0xffff1111u : 0x1111u) &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x2du] == 0x83u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x81u;
 }
 
 static lib_bool cpu_task16_expect_gate_rejection(
-    x86_core_cpu_profile profile, cpu_task16_case test_case, lib_u32 mask)
+    x86_core_base_cpu_profile profile, cpu_task16_case test_case, lib_u32 mask)
 {
     cpu_instruction_fixture fixture;
-    const x86_core_cpu_fault_snapshot *snapshot;
+    const x86_core_base_cpu_fault_snapshot *snapshot;
 
     cpu_task16_prepare(&fixture, profile, test_case);
     cpu_task16_refresh(&fixture, 4u);
@@ -262,12 +262,12 @@ static lib_bool cpu_task16_expect_gate_rejection(
     return LIB_FALSE;
 }
 
-static lib_bool cpu_task16_expect_stack_limit(x86_core_cpu_profile profile)
+static lib_bool cpu_task16_expect_stack_limit(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    const x86_core_cpu_fault_snapshot *snapshot;
+    const x86_core_base_cpu_fault_snapshot *snapshot;
     /* SS entry is absent and the same invalid stack cannot enter DF. */
-    const lib_u32 expected = VCPUINS_EXCEPT_SHUTDOWN;
+    const lib_u32 expected = X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_STACK_LIMIT);
     cpu_task16_refresh(&fixture, 4u);
@@ -285,7 +285,7 @@ static lib_bool cpu_task16_expect_stack_limit(x86_core_cpu_profile profile)
     return LIB_FALSE;
 }
 
-static lib_bool cpu_task16_expect_idt_gate(x86_core_cpu_profile profile)
+static lib_bool cpu_task16_expect_idt_gate(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -305,7 +305,7 @@ static lib_bool cpu_task16_expect_idt_gate(x86_core_cpu_profile profile)
         fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u;
 }
 
-static lib_bool cpu_task16_expect_double_fault_gate(x86_core_cpu_profile profile)
+static lib_bool cpu_task16_expect_double_fault_gate(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
     t_cpu after = {0};
@@ -317,7 +317,7 @@ static lib_bool cpu_task16_expect_double_fault_gate(x86_core_cpu_profile profile
     lib_memory_copy(&marker, fixture.memory + CPU_TASK16_DATA_BASE,
         sizeof(marker));
     return !fixture.fault.valid && fixture.delivered_exception.valid &&
-        fixture.delivered_exception.exception_mask == VCPUINS_EXCEPT_DF &&
+        fixture.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_DF &&
         after.data.flagHalt && after.data.eip == 0x107u &&
         after.data.tr.selector == 0x30u && marker == 0x2222u &&
         (after.data.eflags & VCPU_EFLAGS_NT) != 0u &&
@@ -328,9 +328,9 @@ static lib_bool cpu_task16_completion_flags(void)
 {
     static const cpu_task16_case cases[] = {CPU_TASK16_DIRECT, CPU_TASK16_CALL,
         CPU_TASK16_GATE, CPU_TASK16_IDT_GATE};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size index, profile;
     lib_u8 old_tf, new_tf, old_rf;
@@ -339,12 +339,12 @@ static lib_bool cpu_task16_completion_flags(void)
     for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
     for (old_tf = 0u; old_tf < 2u; ++old_tf)
     for (new_tf = 0u; new_tf < 2u; ++new_tf)
-    for (old_rf = 0u; old_rf <= (profiles[profile] >= X86_CORE_CPU_PROFILE_80386);
+    for (old_rf = 0u; old_rf <= (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386);
          ++old_rf)
     for (lib_u8 upper = 0u; upper <
-        (profiles[profile] == X86_CORE_CPU_PROFILE_80486SX ? 16u : 1u); ++upper)
+        (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ? 16u : 1u); ++upper)
     for (lib_u8 reserved = 0u; reserved <
-        (profiles[profile] == X86_CORE_CPU_PROFILE_80486SX ? 2u : 1u); ++reserved) {
+        (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ? 2u : 1u); ++reserved) {
         cpu_instruction_fixture fixture;
         const lib_u16 incoming = (lib_u16)((reserved ? 0x8028u : 2u) |
             (new_tf ? VCPU_EFLAGS_TF : 0u));
@@ -358,7 +358,7 @@ static lib_bool cpu_task16_completion_flags(void)
         cpu_task16_refresh(&fixture, 1u);
         fixture.cpu.data.eflags = 2u | (old_tf ? VCPU_EFLAGS_TF : 0u) |
             (old_rf ? VCPU_EFLAGS_RF : 0u) | high_flags;
-        fixture.cpu.data.cr4 = profiles[profile] == X86_CORE_CPU_PROFILE_80486SX ?
+        fixture.cpu.data.cr4 = profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ?
             VCPU_CR4_VME : 0u;
         lib_memory_copy(fixture.memory + CPU_TASK16_B_BASE + 0x10u,
             &incoming, sizeof(incoming));
@@ -370,14 +370,14 @@ static lib_bool cpu_task16_completion_flags(void)
             fixture.cpu.data.tr.selector != 0x30u || fixture.cpu.data.eip != 0x100u ||
             fixture.cpu.data.eflags != (lib_u32)((incoming & 0x7fd5u) | 2u |
                 (index ? VCPU_EFLAGS_NT : 0u)) ||
-            fixture.cpu.data.cr4 != (profiles[profile] == X86_CORE_CPU_PROFILE_80486SX ?
+            fixture.cpu.data.cr4 != (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                 VCPU_CR4_VME : 0u) ||
             saved_flags != (lib_u16)(2u | (old_tf ? VCPU_EFLAGS_TF : 0u))) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool cpu_task16_debug_local_enables(x86_core_cpu_profile profile)
+static lib_bool cpu_task16_debug_local_enables(x86_core_base_cpu_profile profile)
 {
     static const struct {
         cpu_task16_case test_case;
@@ -432,9 +432,9 @@ static lib_bool cpu_task16_debug_local_enables(x86_core_cpu_profile profile)
 
 int main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const cpu_task16_case success[] = {
         CPU_TASK16_DIRECT, CPU_TASK16_INDIRECT, CPU_TASK16_CALL, CPU_TASK16_GATE
@@ -444,16 +444,16 @@ int main(void)
         lib_u32 exception;
         lib_u16 error;
     } faults[] = {
-        {CPU_TASK16_INVALID,VCPUINS_EXCEPT_GP,0x0040u},
-        {CPU_TASK16_NOT_PRESENT,VCPUINS_EXCEPT_NP,0x0030u},
-        {CPU_TASK16_BUSY,VCPUINS_EXCEPT_GP,0x0030u},
-        {CPU_TASK16_SHORT,VCPUINS_EXCEPT_TS,0x0030u},
-        {CPU_TASK16_LDT_NOT_PRESENT,VCPUINS_EXCEPT_NP,0x0040u}
+        {CPU_TASK16_INVALID,X86_CORE_BASE_VCPUINS_EXCEPT_GP,0x0040u},
+        {CPU_TASK16_NOT_PRESENT,X86_CORE_BASE_VCPUINS_EXCEPT_NP,0x0030u},
+        {CPU_TASK16_BUSY,X86_CORE_BASE_VCPUINS_EXCEPT_GP,0x0030u},
+        {CPU_TASK16_SHORT,X86_CORE_BASE_VCPUINS_EXCEPT_TS,0x0030u},
+        {CPU_TASK16_LDT_NOT_PRESENT,X86_CORE_BASE_VCPUINS_EXCEPT_NP,0x0040u}
     };
     lib_bool failed = !cpu_task16_completion_flags();
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        const x86_core_cpu_profile profile = profiles[index];
+        const x86_core_base_cpu_profile profile = profiles[index];
 
         for (lib_size form = 0u; form < sizeof(success) / sizeof(success[0]); ++form)
             failed |= !cpu_task16_expect_success(profile, success[form]);
@@ -467,19 +467,19 @@ int main(void)
         failed |= !cpu_task16_expect_readable_code_data(profile);
         failed |= !cpu_task16_expect_nested_return(profile);
         failed |= !cpu_task16_expect_gate_rejection(profile,
-            CPU_TASK16_GATE_PRIVILEGE, VCPUINS_EXCEPT_GP);
+            CPU_TASK16_GATE_PRIVILEGE, X86_CORE_BASE_VCPUINS_EXCEPT_GP);
         failed |= !cpu_task16_expect_gate_rejection(profile,
-            CPU_TASK16_GATE_NOT_PRESENT, VCPUINS_EXCEPT_DF);
+            CPU_TASK16_GATE_NOT_PRESENT, X86_CORE_BASE_VCPUINS_EXCEPT_DF);
         failed |= !cpu_task16_expect_stack_limit(profile);
         failed |= !cpu_task16_expect_idt_gate(profile);
         for (lib_size form = 0u; form < sizeof(faults) / sizeof(faults[0]); ++form)
             failed |= !cpu_task16_expect_fault(profile, faults[form].test_case,
                 faults[form].exception, faults[form].error);
-        if (profile >= X86_CORE_CPU_PROFILE_80386) {
+        if (profile >= X86_CORE_BASE_CPU_PROFILE_80386) {
             failed |= !cpu_task16_debug_local_enables(profile);
             failed |= !cpu_task16_expect_double_fault_gate(profile);
             failed |= !cpu_task16_expect_fault(profile,
-                CPU_TASK16_LOCK, VCPUINS_EXCEPT_GP, 0x0033u);
+                CPU_TASK16_LOCK, X86_CORE_BASE_VCPUINS_EXCEPT_GP, 0x0033u);
         }
     }
     if (failed) {

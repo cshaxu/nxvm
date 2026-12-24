@@ -16,7 +16,7 @@ typedef struct bus_fixture {
 } bus_fixture;
 
 static lib_status bus_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     bus_fixture *fixture = opaque;
@@ -27,7 +27,7 @@ static lib_status bus_read(void *opaque, lib_u32 address, void *destination,
 }
 
 static lib_status bus_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     bus_fixture *fixture = opaque;
 
@@ -69,17 +69,17 @@ static lib_status bus_cache(void *opaque, lib_u32 address,
 }
 
 static lib_u64 bus_wait(void *opaque, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     bus_fixture *fixture = opaque;
 
     (void)address;
     (void)bytes;
     if (phase != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT) return 0u;
-    if (space == X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT) return fixture->port_wait;
+    if (space == X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT) return fixture->port_wait;
     return write ? fixture->write_wait :
-        provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA ? fixture->read_wait : 0u;
+        provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA ? fixture->read_wait : 0u;
 }
 
 static const x86_core_cpu_bus_provider bus_provider = {
@@ -103,7 +103,7 @@ static lib_bool bus_step(bus_fixture *fixture, lib_u32 address)
 
 static lib_bool bus_cost(bus_fixture *fixture, lib_u64 baseline, lib_u64 expected)
 {
-    const x86_core_cpu_execution_context execution = fixture->instruction.execution;
+    const x86_core_base_machine_cpu_execution_context execution = fixture->instruction.execution;
     const t_cpuins instructions = fixture->instruction.instructions;
     const t_cpu cpu = fixture->instruction.cpu;
     const lib_u32 reads = fixture->reads, writes = fixture->instruction.writes;
@@ -138,9 +138,9 @@ static lib_bool bus_prepare(bus_fixture *fixture, lib_bool warm_data)
         {38u,{0xf3u,0xe6u,0x6eu},3u}
     };
     lib_memory_set(fixture, 0u, sizeof(*fixture));
-    cpu_instruction_prepare_with_bus(&fixture->instruction, X86_CORE_CPU_PROFILE_80486SX,
+    cpu_instruction_prepare_with_bus(&fixture->instruction, X86_CORE_BASE_CPU_PROFILE_80486SX,
         &bus_provider, fixture);
-    fixture->instruction.cpu.data.cr0 &= ~(VCPU_CR0_CD | VCPU_CR0_NW);
+    fixture->instruction.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
     lib_memory_set(fixture->instruction.memory, 0x90u, 64u);
     for (lib_size index = 0u; index < sizeof(code) / sizeof(code[0]); ++index)
         lib_memory_copy(fixture->instruction.memory + code[index].offset,
@@ -240,8 +240,8 @@ static lib_bool bus_controls_and_failure(void)
         if (!bus_prepare(&fixture, LIB_TRUE)) return LIB_FALSE;
         fixture.write_wait = mode == 4u ? LIB_UINT64_MAX : 9u;
         if (mode == 0u || mode == 1u) {
-            fixture.instruction.cpu.data.cr0 |= VCPU_CR0_CD;
-            if (mode == 1u) fixture.instruction.cpu.data.cr0 |= VCPU_CR0_NW;
+            fixture.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_CD;
+            if (mode == 1u) fixture.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_NW;
         }
         if (mode == 3u) fixture.failed_write = 0x2010u;
         if (bus_step(&fixture, mode == 3u ? 6u : 3u) != (mode != 3u)) return LIB_FALSE;
@@ -381,7 +381,7 @@ static lib_bool bus_invalidation_contention(void)
             fixture.instruction.execution.preview_mode = guard == 0u;
             fixture.instruction.execution.clock_running = guard != 1u;
             fixture.instruction.execution.stop_granted = guard == 2u;
-            if (guard == 3u) fixture.instruction.cpu.data.cr0 |= VCPU_CR0_NW;
+            if (guard == 3u) fixture.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_NW;
             x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 100u, LIB_FALSE, 100u);
             if (fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks !=
                     (resource == 0u ? 0u : 3u)) return LIB_FALSE;
@@ -389,7 +389,7 @@ static lib_bool bus_invalidation_contention(void)
         fixture.instruction.execution.preview_mode = LIB_FALSE;
         fixture.instruction.execution.clock_running = LIB_TRUE;
         fixture.instruction.execution.stop_granted = LIB_FALSE;
-        fixture.instruction.cpu.data.cr0 &= ~VCPU_CR0_NW;
+        fixture.instruction.cpu.data.cr0 &= ~X86_CORE_BASE_VCPU_CR0_NW;
         if (resource != 0u) {
             x86_core_cpu_execution_advance_bus(&fixture.instruction.execution,
                 LIB_UINT64_MAX, LIB_FALSE, LIB_UINT64_MAX);
@@ -448,10 +448,10 @@ static lib_bool bus_debug_and_clock(void)
     x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 10u, LIB_TRUE, 0u);
     if (fixture.instruction.execution.bus_timing.count != 0u || fixture.instruction.writes != 1u)
         return LIB_FALSE;
-    const x86_core_cpu_instruction_timing timing = {.base_ticks = 1u};
+    const x86_core_base_cpu_instruction_timing timing = {.base_ticks = 1u};
     x86_core_cpu_execution_context_bind_profiles(&fixture.instruction.execution,
-        X86_CORE_CPU_PROFILE_80386, X86_FPU_PROFILE_NONE, LIB_FALSE,
-        X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
+        X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
     return !x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
         1u, &rejected, &modeled) && rejected == 999u && modeled;
 }

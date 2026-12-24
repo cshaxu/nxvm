@@ -25,7 +25,7 @@ static lib_u32 shift_result(lib_u32 destination, lib_u32 source, lib_u8 count,
         ((destination << count) | (source >> (width - count))) & mask;
 }
 
-static lib_i32 shift_test_forms(x86_core_cpu_profile profile)
+static lib_i32 shift_test_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 immediate_opcodes[] = {0xa4u, 0xacu};
     static const lib_u8 cl_opcodes[] = {0xa5u, 0xadu};
@@ -76,13 +76,13 @@ static lib_i32 shift_test_forms(x86_core_cpu_profile profile)
         state.cpu.data.eflags = initial_flags;
         if (memory)
             failed |= cpu_instruction_write(&state, 0x4000u, &destination,
-                width ? 4u : 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+                width ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
                 LIB_STATUS_OK;
         failed |= cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
             state.fault.valid;
         if (memory)
             failed |= cpu_instruction_read(&state, 0x4000u, &observed,
-                width ? 4u : 2u, X86_CORE_CPU_MEMORY_ACCESS_DATA,
+                width ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA,
                 LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK;
         else observed = after.data.eax;
         /* The selected 486 PRM also leaves count >= operand width undefined.
@@ -103,7 +103,7 @@ static lib_i32 shift_test_forms(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 shift_test_count_zero(x86_core_cpu_profile profile)
+static lib_i32 shift_test_count_zero(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 immediate[] = {0x66u, 0x0fu, 0xa4u, 0xc8u, 0u};
     static const lib_u8 cl[] = {0x0fu, 0xadu, 0xc8u};
@@ -130,8 +130,8 @@ static lib_i32 shift_test_count_zero(x86_core_cpu_profile profile)
 static lib_i32 shift_test_profile(void)
 {
     static const lib_u8 code[] = {0x0fu, 0xa4u, 0xc8u, 1u};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286
     };
     lib_u8 index;
 
@@ -146,7 +146,7 @@ static lib_i32 shift_test_profile(void)
     return 1;
 }
 
-static lib_bool shift_test_undefined_capture(x86_core_cpu_profile profile)
+static lib_bool shift_test_undefined_capture(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 counts[] = {17u, 18u, 31u, 255u};
     lib_u8 direction, count_index, memory, cl;
@@ -173,7 +173,7 @@ static lib_bool shift_test_undefined_capture(x86_core_cpu_profile profile)
         state.cpu.data.ecx = source;
         state.cpu.data.eflags = VCPU_EFLAGS_IF;
         if (memory && cpu_instruction_write(&state, 0x4000u, &destination,
-                2u, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
+                2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return LIB_FALSE;
         if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid || after.data.eip != bytes ||
@@ -191,8 +191,8 @@ static lib_bool shift_test_undefined_capture(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)

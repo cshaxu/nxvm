@@ -28,7 +28,7 @@ static lib_i32 bound_same_state(const t_cpu *before, const t_cpu *after)
             sizeof(before->data.gs)) == 0;
 }
 
-static lib_i32 bound_check_success(x86_core_cpu_profile profile,
+static lib_i32 bound_check_success(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, const void *pair,
     lib_u8 pair_bytes, lib_u32 index)
 {
@@ -62,12 +62,12 @@ static lib_i32 bound_test_width_and_attributes(void)
     };
     const lib_i16 pair16[] = {-2,2};
     const lib_i32 pair32[] = {-4,4};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 
@@ -89,7 +89,7 @@ static lib_i32 bound_test_width_and_attributes(void)
     return 1;
 }
 
-static lib_i32 bound_test_segments(x86_core_cpu_profile profile)
+static lib_i32 bound_test_segments(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][5] = {
         {0x62u,0x06u,0x10u,0u,0u},
@@ -135,7 +135,7 @@ static lib_i32 bound_test_segments(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 bound_test_sib_ss(x86_core_cpu_profile profile)
+static lib_i32 bound_test_sib_ss(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x67u,0x62u,0x44u,0x24u,0x10u};
     const lib_i16 pair[] = {-2,2};
@@ -157,7 +157,7 @@ static lib_i32 bound_test_sib_ss(x86_core_cpu_profile profile)
         sizeof(pair)) == 0;
 }
 
-static lib_i32 bound_test_vm86(x86_core_cpu_profile profile)
+static lib_i32 bound_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x62u,0x06u,0x00u,0x04u};
     const lib_i16 pair[] = {-2,2};
@@ -165,7 +165,7 @@ static lib_i32 bound_test_vm86(x86_core_cpu_profile profile)
     t_cpu before, after;
 
     cpu_instruction_prepare(&state, profile);
-    state.cpu.data.cr0 |= VCPU_CR0_PE;
+    state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state.cpu.data.eflags = VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL |
         VCPU_EFLAGS_IF | VCPU_EFLAGS_CF;
     state.cpu.data.cs.dpl = 3u;
@@ -182,7 +182,7 @@ static lib_i32 bound_test_vm86(x86_core_cpu_profile profile)
         sizeof(pair)) == 0;
 }
 
-static lib_i32 bound_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 bound_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -205,13 +205,13 @@ static lib_i32 bound_test_rejections(void)
         {0x67u,0x62u,0x06u,0x00u,0x04u,0u},
         {0x66u,0x67u,0x62u,0x06u,0x00u,0x04u}
     };
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 bare[] = {0x62u,0x06u,0x00u,0x04u};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, form;
 
@@ -220,7 +220,7 @@ static lib_i32 bound_test_rejections(void)
             !bound_expect_ud(modern[profile], dword_register, sizeof(dword_register)) ||
             !bound_expect_ud(modern[profile], locked, sizeof(locked))) return 0;
     }
-    if (!bound_expect_ud(X86_CORE_CPU_PROFILE_8086, bare, sizeof(bare))) return 0;
+    if (!bound_expect_ud(X86_CORE_BASE_CPU_PROFILE_8086, bare, sizeof(bare))) return 0;
     for (profile = 0u; profile != 3u; ++profile)
         for (form = 0u; form != 3u; ++form)
             if (!bound_expect_ud(legacy[profile], prefix[form],
@@ -228,7 +228,7 @@ static lib_i32 bound_test_rejections(void)
     return 1;
 }
 
-static lib_bool bound_test_range(x86_core_cpu_profile profile)
+static lib_bool bound_test_range(x86_core_base_cpu_profile profile)
 {
     static const struct {
         lib_u32 lower, upper, index;
@@ -296,7 +296,7 @@ static lib_bool bound_test_range(x86_core_cpu_profile profile)
                     x86_core_cpu_is_shutdown(&state.execution) ||
                     state.delivered_exception.valid != cases[index].fault) return LIB_FALSE;
                 if (cases[index].fault) {
-                    if (state.delivered_exception.exception_mask != VCPUINS_EXCEPT_BR ||
+                    if (state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_BR ||
                         state.delivered_exception.exception_code != 0u ||
                         state.delivered_exception.point.eip != before.data.eip ||
                         state.delivered_exception.point.cs != before.data.cs.selector ||
@@ -327,14 +327,14 @@ lib_i32 main(void)
         lib_c_fprintf(lib_c_stderr, "BOUND invalid forms were not #UD\n");
         return 1;
     }
-    if (!bound_test_range(X86_CORE_CPU_PROFILE_80386) ||
-        !bound_test_range(X86_CORE_CPU_PROFILE_80486SX)) {
+    if (!bound_test_range(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !bound_test_range(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_fprintf(lib_c_stderr, "BOUND signed range or BR delivery failed\n");
         return 1;
     }
     for (lib_u8 index = 0u; index < 2u; ++index) {
-        const x86_core_cpu_profile profile = index == 0u ?
-            X86_CORE_CPU_PROFILE_80386 : X86_CORE_CPU_PROFILE_80486SX;
+        const x86_core_base_cpu_profile profile = index == 0u ?
+            X86_CORE_BASE_CPU_PROFILE_80386 : X86_CORE_BASE_CPU_PROFILE_80486SX;
 
         if (!bound_test_segments(profile) || !bound_test_sib_ss(profile) ||
             !bound_test_vm86(profile)) {

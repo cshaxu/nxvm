@@ -42,18 +42,18 @@ static lib_status v30_block_transfer(v30_block_fixture *fixture, lib_u32 address
 }
 
 static lib_status v30_block_read(void *opaque, lib_u32 address, void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe, lib_bool reset_fetch, lib_u8 cache_control)
 {
     (void)reset_fetch;
     (void)cache_control;
     if (observe) ++((v30_block_fixture *)opaque)->bus.observations;
     return v30_block_transfer(opaque, address, data, bytes, LIB_FALSE,
-        !observe && provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA);
+        !observe && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
 }
 
 static lib_status v30_block_write(void *opaque, lib_u32 address, const void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     (void)provenance;
     (void)cache_control;
@@ -73,7 +73,7 @@ static void v30_block_restart_cpu(v30_block_fixture *fixture)
     };
     lib_memory_set(&fixture->records, 0,
         sizeof(*fixture) - lib_offsetof(v30_block_fixture, records));
-    cpu_bus_prepare(&fixture->bus, X86_CORE_CPU_PROFILE_V30);
+    cpu_bus_prepare(&fixture->bus, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture->bus.execution.bus = &provider;
     fixture->bus.execution.bus_context = fixture;
     fixture->bus.cpu.data.cs.base = 0x80000u;
@@ -183,8 +183,8 @@ static lib_i32 v30_block_cases(void)
                 for (lib_u8 count = 0u; count < 7u; ++count)
                     for (lib_u8 position=0u; position<(count ? prefixes[pattern].bytes+1u : 1u); ++position) {
                         const lib_u8 segment=prefixes[pattern].segment;
-                        const lib_u32 inputs=(segment ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
-                            (prefixes[pattern].lock ? X86_CORE_CPU_TIMING_INPUT_LOCK : 0u);
+                        const lib_u32 inputs=(segment ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
+                            (prefixes[pattern].lock ? X86_CORE_BASE_CPU_TIMING_INPUT_LOCK : 0u);
                         const lib_bool repeat = count != 0u;
                         const lib_u8 repeat_opcode=count>=4u ? 0xf2u : 0xf3u;
                         const lib_u16 iterations = count == 0u ? 1u : count == 1u || count == 4u ? 0u :
@@ -299,7 +299,7 @@ static lib_i32 v30_block_failures(void)
                     x86_core_cpu_execution_refresh(&fixture.bus.execution);
                     if (!fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions || fixture.invalid ||
                         fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                        fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                        fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                         lib_memory_compare(&fixture.bus.cpu, &before, sizeof(before)) != 0 ||
                         (write ? fixture.writes : fixture.reads) != transfers + stage) return 1;
                     for (lib_u32 item = first; item < fixture.count; ++item) {
@@ -323,8 +323,8 @@ static lib_i32 v30_block_interrupts(void)
             const lib_bool same = (entry & 2u) != 0u;
             const lib_bool additional=(entry & 4u)!=0u;
             const lib_u8 bytes=additional ? 4u : 2u;
-            const lib_u32 inputs=additional ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
-                X86_CORE_CPU_TIMING_INPUT_LOCK : 0u;
+            const lib_u32 inputs=additional ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
+                X86_CORE_BASE_CPU_TIMING_INPUT_LOCK : 0u;
             const lib_u8 code[] = {0xf0u,0x3eu,0xf3u,opcodes[form]};
             v30_block_prepare(&fixture);
             fixture.bus.cpu.data.cx = 2u;
@@ -393,8 +393,8 @@ static lib_i32 v30_block_restart(void)
         const lib_u8 row=step<4u ? step : step==4u ? 3u : 4u;
         const lib_u8 additional=step<5u ? 2u : 0u, bytes=additional+2u;
         const lib_u8 opcode=step<3u ? 0xa4u : 0xaau;
-        const lib_u32 inputs=additional ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
-            X86_CORE_CPU_TIMING_INPUT_LOCK : 0u;
+        const lib_u32 inputs=additional ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
+            X86_CORE_BASE_CPU_TIMING_INPUT_LOCK : 0u;
         lib_memory_copy(fixture.memory+0x80100u,code[row],bytes);
         /* A changed lookahead byte is not part of the repeated instruction. */
         if (step==6u) fixture.memory[0x80102u]^=0xffu;

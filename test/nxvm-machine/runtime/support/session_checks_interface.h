@@ -9,7 +9,7 @@
 /* Borrow from a live test session only while stopped or paused. Do not retain across
  * reset, reconfiguration or destroy, and never share with a worker. */
 typedef struct nxvm_machine_test_runtime_support_session_view {
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     nxvm_hardware_board_base_state *board;
     const nxvm_machine_runtime_construction *construction;
 } nxvm_machine_test_runtime_support_session_view;
@@ -35,7 +35,7 @@ lib_bool nxvm_machine_test_runtime_support_session_publish_text(nxvm_machine_run
     lib_u16 rows, lib_u8 height, lib_u8 cursor_top, lib_u8 cursor_bottom);
 void nxvm_machine_test_runtime_support_session_start_executor(nxvm_machine_runtime_instance *session);
 lib_status nxvm_machine_test_runtime_support_session_advance_wait(nxvm_machine_runtime_instance *session,
-    const x86_core_machine_run_result *result, lib_bool *advanced);
+    const x86_core_base_machine_run_result *result, lib_bool *advanced);
 
 void nxvm_machine_test_runtime_support_session_end_executor(nxvm_machine_runtime_instance *session);
 lib_status nxvm_machine_test_runtime_support_session_copy_current(nxvm_machine_runtime_instance *session,

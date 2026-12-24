@@ -11,7 +11,7 @@ typedef struct alignment_fixture {
 } alignment_fixture;
 
 static lib_status alignment_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     alignment_fixture *fixture = opaque;
@@ -21,7 +21,7 @@ static lib_status alignment_read(void *opaque, lib_u32 address, void *destinatio
 }
 
 static lib_status alignment_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     alignment_fixture *fixture = opaque;
     if (address >= 0x9000u && address < 0xa000u) ++fixture->writes;
@@ -64,9 +64,9 @@ static void alignment_prepare(alignment_fixture *fixture, lib_bool vm86)
     t_cpu *cpu = &instruction->cpu;
 
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    cpu_instruction_prepare_with_bus(instruction, X86_CORE_CPU_PROFILE_80486SX,
+    cpu_instruction_prepare_with_bus(instruction, X86_CORE_BASE_CPU_PROFILE_80486SX,
         &alignment_bus, fixture);
-    cpu->data.cr0 |= VCPU_CR0_PE | VCPU_CR0_AM;
+    cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_AM;
     cpu->data.eflags = VCPU_EFLAGS_AC | VCPU_EFLAGS_IOPL | VCPU_EFLAGS_CF |
         (vm86 ? VCPU_EFLAGS_VM : 0u);
     cpu->data.cs.selector = vm86 ? 0u : 0x1bu;
@@ -167,7 +167,7 @@ static lib_bool alignment_case(lib_size form, lib_u8 residue, lib_bool vm86)
         return LIB_FALSE;
     if (!fault) return after.data.eip == definition->bytes;
     lib_memory_copy(&stacked_error, instruction->memory + after.data.esp, 4u);
-    return instruction->delivered_exception.exception_mask == VCPUINS_EXCEPT_AC &&
+    return instruction->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_AC &&
         instruction->delivered_exception.exception_code == 0u &&
         instruction->delivered_exception.point.eip == 0u &&
         after.data.eip == 0x100u && after.data.cs.selector == 8u &&
@@ -182,9 +182,9 @@ static lib_bool alignment_access_order(void)
         alignment_fixture fixture;
         cpu_instruction_fixture *instruction = &fixture.instruction;
         const lib_bool pair = scenario >= 4u && scenario < 6u;
-        const lib_u32 exception = scenario == 2u ? VCPUINS_EXCEPT_GP :
-            scenario == 1u || scenario == 3u ? VCPUINS_EXCEPT_AC : VCPUINS_EXCEPT_PF;
-        const lib_u32 error = exception == VCPUINS_EXCEPT_PF ?
+        const lib_u32 exception = scenario == 2u ? X86_CORE_BASE_VCPUINS_EXCEPT_GP :
+            scenario == 1u || scenario == 3u ? X86_CORE_BASE_VCPUINS_EXCEPT_AC : X86_CORE_BASE_VCPUINS_EXCEPT_PF;
+        const lib_u32 error = exception == X86_CORE_BASE_VCPUINS_EXCEPT_PF ?
             (scenario == 0u || scenario == 7u ? 6u : 4u) : 0u;
         lib_u8 code[5u] = {0xa5u};
         lib_u8 bytes = 1u;
@@ -192,7 +192,7 @@ static lib_bool alignment_access_order(void)
         t_cpu after;
 
         alignment_prepare(&fixture, LIB_FALSE);
-        instruction->cpu.data.cr0 |= VCPU_CR0_PG;
+        instruction->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
         instruction->cpu.data.cr3 = 0x1000u;
         instruction->cpu.data.esi = scenario == 2u ? 0x9001u : 0x9000u;
         instruction->cpu.data.edi = scenario == 1u || scenario == 3u ? 0xa001u : 0xa000u;
@@ -235,7 +235,7 @@ static lib_bool alignment_access_order(void)
         } else if (instruction->delivered_exception.exception_mask != exception ||
             instruction->delivered_exception.exception_code != error ||
             instruction->delivered_exception.point.eip != 0u ||
-            after.data.cr2 != (exception == VCPUINS_EXCEPT_PF ? 0xa000u : 0x12345678u))
+            after.data.cr2 != (exception == X86_CORE_BASE_VCPUINS_EXCEPT_PF ? 0xa000u : 0x12345678u))
             goto failed;
         continue;
 failed:
@@ -261,7 +261,7 @@ static lib_bool alignment_immediate_fetch_order(void)
         const lib_bool extended = form >= 2u;
 
         alignment_prepare(&fixture, LIB_FALSE);
-        instruction->cpu.data.cr0 |= VCPU_CR0_PG;
+        instruction->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
         instruction->cpu.data.cr3 = 0x1000u;
         if (extended) code[bytes++] = 0x0fu;
         code[bytes++] = opcodes[form];
@@ -280,7 +280,7 @@ static lib_bool alignment_immediate_fetch_order(void)
         after = instruction->cpu;
         if (instruction->execution.stop_requested || instruction->fault.valid ||
             !instruction->delivered_exception.valid ||
-            instruction->delivered_exception.exception_mask != VCPUINS_EXCEPT_PF ||
+            instruction->delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_PF ||
             instruction->delivered_exception.exception_code != 4u ||
             instruction->delivered_exception.point.eip != 0x1001u - bytes ||
             after.data.cr2 != 0x1000u || fixture.reads != 0u || fixture.writes != 0u) {
@@ -369,7 +369,7 @@ static lib_bool alignment_same_level_interrupt(void)
             fixture.acknowledgements != (source == 2u ? 1u : 0u)) return LIB_FALSE;
         if (fault) {
             if (!instruction->delivered_exception.valid ||
-                instruction->delivered_exception.exception_mask != VCPUINS_EXCEPT_AC ||
+                instruction->delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_AC ||
                 instruction->delivered_exception.exception_code != 0u ||
                 instruction->delivered_exception.point.eip != (hardware ? bytes : 0u) ||
                 instruction->cpu.data.eip != 0x100u || instruction->cpu.data.esp != 0x6fe8u ||
@@ -385,7 +385,7 @@ static lib_bool alignment_same_level_interrupt(void)
 
             if ((source != 1u ? instruction->delivered_exception.valid :
                     !instruction->delivered_exception.valid ||
-                    instruction->delivered_exception.exception_mask != VCPUINS_EXCEPT_UD ||
+                    instruction->delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_UD ||
                     instruction->delivered_exception.point.eip != 0u) ||
                 instruction->cpu.data.eip != 0x200u ||
                 instruction->cpu.data.cs.selector != 0x1bu ||

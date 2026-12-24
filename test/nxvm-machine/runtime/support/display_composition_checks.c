@@ -15,7 +15,7 @@
 static void nxvm_machine_test_runtime_support_display_composition_port_write(nxvm_machine_runtime_instance *session, lib_u16 port,
     lib_u8 value)
 {
-    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(session->x86_core_machine, port, value);
+    nxvm_hardware_test_board_base_composition_machine_fixture_write_port(session->x86_core_base_machine_context, port, value);
 }
 
 static lib_i32 nxvm_machine_test_runtime_support_display_composition_capture(nxvm_machine_runtime_instance *session,
@@ -60,7 +60,7 @@ static lib_i32 nxvm_machine_test_runtime_support_display_composition_enable_plan
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03ceu, 6u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03cfu, 0x05u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c2u, 0x03u);
-    (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
+    (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_base_machine_context, 0x03dau);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, 0x30u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, 0x01u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d4u, 0x01u);
@@ -145,12 +145,12 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
 
         nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c2u, 0x01u);
         for (lib_size color = 0u; color < sizeof(colors); ++color) {
-            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
+            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_base_machine_context, 0x03dau);
             nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, 1u);
             nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, colors[color]);
-            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
+            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_base_machine_context, 0x03dau);
             nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03c0u, 0x20u);
-            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_machine, 0x03dau);
+            (void)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(session->x86_core_base_machine_context, 0x03dau);
             failed |= !nxvm_machine_test_runtime_support_display_composition_capture(session, &frame, NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) ||
                 frame.palette_rgb[1] != rgb[color] || frame.generation <= text_generation ||
                 session->latest_snapshot.palette_rgb[1] != rgb[color];
@@ -196,9 +196,9 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
     /* Retained logical CGA compatibility uses borrowed memory, not EGA VRAM. */
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d8u, 0x0au);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d9u, 0x00u);
-    failed |= x86_core_machine_memory_write(session->x86_core_machine,
+    failed |= x86_core_base_machine_memory_write(session->x86_core_base_machine_context,
         0x000b8000u, &cga_even, sizeof(cga_even)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(session->x86_core_machine,
+        x86_core_base_machine_memory_write(session->x86_core_base_machine_context,
             0x000b8000u + 0x2000u, &cga_odd,
             sizeof(cga_odd)) != LIB_STATUS_OK;
     failed |= !nxvm_machine_test_runtime_support_display_composition_capture(session, &frame,
@@ -210,14 +210,14 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
         frame.pixels[320u] != 3u || frame.generation <= text_generation;
     cga_generation = frame.generation;
     cga_even = 0xffu;
-    failed |= x86_core_machine_memory_write(session->x86_core_machine,
+    failed |= x86_core_base_machine_memory_write(session->x86_core_base_machine_context,
         0x000b8000u, &cga_even, sizeof(cga_even)) != LIB_STATUS_OK ||
         nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame) != LIB_STATUS_OK ||
         frame.generation != cga_generation ||
         frame.pixels[0] != 0u || frame.pixels[1] != 1u || frame.pixels[2] != 2u;
 
     failed |= !nxvm_machine_test_runtime_support_display_composition_enable_planar(session) ||
-        x86_core_machine_memory_write(session->x86_core_machine,
+        x86_core_base_machine_memory_write(session->x86_core_base_machine_context,
             NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, &ega_pixel,
             sizeof(ega_pixel)) != LIB_STATUS_OK ||
         !nxvm_machine_test_runtime_support_display_composition_capture(session, &frame,
@@ -260,7 +260,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
         frame.generation <= cga_generation ||
         session->display_snapshot_generation != ega_snapshot_generation;
     ega_pixel = 0x5au;
-    failed |= x86_core_machine_memory_write(session->x86_core_machine,
+    failed |= x86_core_base_machine_memory_write(session->x86_core_base_machine_context,
         NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE, &ega_pixel,
         sizeof(ega_pixel)) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_observe_display_snapshot(session->board, LIB_TRUE,
@@ -277,9 +277,9 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
 
     /* A pitch-only change must traverse the real Machine publication path,
      * not merely a direct chip capture or a forced redraw. */
-    failed |= x86_core_machine_memory_write(session->x86_core_machine,
+    failed |= x86_core_base_machine_memory_write(session->x86_core_base_machine_context,
         NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE + 2u, &(lib_u8){0x40u}, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(session->x86_core_machine,
+        x86_core_base_machine_memory_write(session->x86_core_base_machine_context,
         NXVM_HARDWARE_BOARD_BASE_VADP_EGA_APERTURE_BASE + 40u, &(lib_u8){0x20u}, 1u) != LIB_STATUS_OK;
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d4u, 0x13u);
     nxvm_machine_test_runtime_support_display_composition_port_write(session, 0x03d5u, 1u);
@@ -300,7 +300,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
         frame.pixels[321u] != 0u || frame.pixels[322u] != 15u;
 
     nxvm_machine_runtime_reset(session);
-    failed |= x86_core_machine_get_elapsed_ticks(session->x86_core_machine,
+    failed |= x86_core_base_machine_get_elapsed_ticks(session->x86_core_base_machine_context,
         &timeline) != LIB_STATUS_OK || timeline != 0u ||
         nxvm_hardware_board_base_capture_display_snapshot(session->board, &snapshot) !=
             LIB_STATUS_UNSUPPORTED;

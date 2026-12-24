@@ -16,7 +16,7 @@ static void lods_seed(cpu_instruction_fixture *state)
     cpu->data.fs.base = 0x40000u; cpu->data.gs.base = 0x50000u;
 }
 
-static lib_i32 lods_case(x86_core_cpu_profile profile, const lib_u8 *code,
+static lib_i32 lods_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 bytes, lib_u8 width, lib_bool address32, lib_bool decrement,
     lib_u32 address, lib_u32 source)
 {
@@ -51,7 +51,7 @@ static lib_i32 lods_case(x86_core_cpu_profile profile, const lib_u8 *code,
         source_after == source);
 }
 
-static lib_i32 lods_rep_case(x86_core_cpu_profile profile,
+static lib_i32 lods_rep_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_bool address32,
     lib_bool decrement, lib_u16 count, const lib_u32 *source)
 {
@@ -108,7 +108,7 @@ static lib_i32 lods_rep_case(x86_core_cpu_profile profile,
     return !failed;
 }
 
-static lib_i32 lods_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 lods_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     static const lib_u32 source = 0x12345678u;
@@ -126,9 +126,9 @@ static lib_i32 lods_expect_ud(x86_core_cpu_profile profile,
 
 static lib_i32 lods_test_rejections(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 prefixes[][4] = {
         {0x66u, 0xacu}, {0x67u, 0xadu}, {0x66u, 0x67u, 0xadu},
@@ -145,8 +145,8 @@ static lib_i32 lods_test_rejections(void)
         {0xf0u, 0xf3u, 0x66u, 0x67u, 0xadu}
     };
     static const lib_u8 lock_bytes[] = {2u, 2u, 3u, 3u, 3u, 4u, 3u, 4u, 4u, 5u};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, form;
 
@@ -161,12 +161,12 @@ static lib_i32 lods_test_rejections(void)
     return 1;
 }
 
-static void lods_prepare_protected(x86_core_cpu_profile profile,
+static void lods_prepare_protected(x86_core_base_cpu_profile profile,
     cpu_instruction_fixture *state, lib_u32 ds_limit)
 {
     cpu_instruction_prepare(state, profile);
     lods_seed(state);
-    state->cpu.data.cr0 |= VCPU_CR0_PE;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
     state->cpu.data.cs.sregtype = SREG_CODE;
@@ -188,7 +188,7 @@ static void lods_prepare_protected(x86_core_cpu_profile profile,
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
 }
 
-static lib_i32 lods_test_protected_limits(x86_core_cpu_profile profile)
+static lib_i32 lods_test_protected_limits(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 single_codes[][2] = {{0xacu, 0u}, {0x66u, 0xadu}};
     static const lib_u8 rep_ac[] = {0xf3u, 0xacu};
@@ -208,7 +208,7 @@ static lib_i32 lods_test_protected_limits(x86_core_cpu_profile profile)
         x86_core_cpu_execution_refresh(&state.execution);
         after = state.cpu;
         if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.eax != before.data.eax ||
             after.data.ecx != before.data.ecx ||
             after.data.edx != before.data.edx ||
@@ -239,7 +239,7 @@ static lib_i32 lods_test_protected_limits(x86_core_cpu_profile profile)
         x86_core_cpu_execution_refresh(&state.execution);
         after = state.cpu;
         if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.eax != 0xaabb3351u ||
             after.data.ecx != 0x11220002u || after.data.esi != 0x11u ||
             after.data.edx != before.data.edx ||
@@ -258,10 +258,10 @@ static lib_i32 lods_test_protected_limits(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 ac = 0xacu, ad = 0xadu;
     static const lib_u8 dword[] = {0x66u, 0xadu}, addr[] = {0x67u, 0xacu};
@@ -277,8 +277,8 @@ lib_i32 main(void)
     static const lib_u32 byte_source[] = {0x51u, 0x62u, 0x73u};
     static const lib_u32 word_source[] = {0x1151u, 0x2262u, 0x3373u};
     static const lib_u32 dword_source[] = {0x10203040u, 0x50607080u, 0x90a0b0c0u};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 

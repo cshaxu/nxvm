@@ -24,7 +24,7 @@ static lib_i32 enter_leave_read(cpu_instruction_fixture *state, lib_u32 address,
 {
     *value = 0u;
     return cpu_instruction_read(state, address, value, width,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK;
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK;
 }
 
 static lib_i32 enter_leave_expect_image(cpu_instruction_fixture *state,
@@ -36,7 +36,7 @@ static lib_i32 enter_leave_expect_image(cpu_instruction_fixture *state,
         (width == 2u ? (expected & 0xffffu) : expected);
 }
 
-static lib_i32 enter_leave_test_enter(x86_core_cpu_profile profile,
+static lib_i32 enter_leave_test_enter(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_u16 allocation,
     lib_u8 level, lib_i32 stack32)
 {
@@ -72,10 +72,10 @@ static lib_i32 enter_leave_test_enter(x86_core_cpu_profile profile,
                 state.cpu.data.ebp;
 
             failed |= cpu_instruction_write(&state, source - width, &display0, width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             if (effective_level > 2u)
                 failed |= cpu_instruction_write(&state, source - 2u * width, &display1, width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         }
         before = state.cpu;
         failed |= cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK || state.fault.valid ||
@@ -118,7 +118,7 @@ static lib_i32 enter_leave_test_enter(x86_core_cpu_profile profile,
     return !failed;
 }
 
-static lib_i32 enter_leave_test_leave(x86_core_cpu_profile profile,
+static lib_i32 enter_leave_test_leave(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_i32 stack32)
 {
     cpu_instruction_fixture state;
@@ -137,7 +137,7 @@ static lib_i32 enter_leave_test_leave(x86_core_cpu_profile profile,
         state.cpu.data.ebp = width == 2u ? 0xe1e28020u :
             frame;
         failed |= cpu_instruction_write(&state, frame, &old_bp, width,
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         failed |= cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != bytes || after.data.eax != before.data.eax ||
@@ -162,9 +162,9 @@ static lib_i32 enter_leave_test_leave(x86_core_cpu_profile profile,
 
 static lib_i32 enter_leave_test_defaults(void)
 {
-    static const x86_core_cpu_profile supported[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX};
+    static const x86_core_base_cpu_profile supported[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX};
     static const lib_u8 enter0[] = {0xc8u, 0x04u, 0x00u, 0x00u};
     static const lib_u8 enter1[] = {0xc8u, 0x00u, 0x00u, 0x01u};
     static const lib_u8 enter3[] = {0xc8u, 0x04u, 0x00u, 0x03u};
@@ -186,10 +186,10 @@ static lib_i32 enter_leave_test_defaults(void)
             2u, 4u, 3u, 0))
             return 0;
         if (!enter_leave_test_enter(supported[profile], enter33, sizeof(enter33),
-            2u, 2u, supported[profile] == X86_CORE_CPU_PROFILE_80186 ?
+            2u, 2u, supported[profile] == X86_CORE_BASE_CPU_PROFILE_80186 ?
             33u : 1u, 0))
             return 0;
-        if (supported[profile] == X86_CORE_CPU_PROFILE_80186 &&
+        if (supported[profile] == X86_CORE_BASE_CPU_PROFILE_80186 &&
             !enter_leave_test_enter(supported[profile], enter255,
                 sizeof(enter255), 2u, 0u, 255u, 0))
             return 0;
@@ -200,7 +200,7 @@ static lib_i32 enter_leave_test_defaults(void)
     return 1;
 }
 
-static lib_i32 enter_leave_test_attributes(x86_core_cpu_profile profile)
+static lib_i32 enter_leave_test_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 enter32[] = {0x66u, 0xc8u, 0x08u, 0x00u, 0x02u};
     static const lib_u8 leave32[] = {0x66u, 0xc9u};
@@ -231,7 +231,7 @@ static lib_i32 enter_leave_test_attributes(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 enter_leave_test_reject_case(x86_core_cpu_profile profile,
+static lib_i32 enter_leave_test_reject_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -244,9 +244,9 @@ static lib_i32 enter_leave_test_reject_case(x86_core_cpu_profile profile,
     {
         enter_leave_seed(&state);
         failed |= cpu_instruction_write(&state, 0x7000u, &image, sizeof(image),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x9000u, &image, sizeof(image),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         failed |= !cpu_instruction_expect_real_fault(&state, code, bytes, 6u) ||
             !enter_leave_read(&state, 0x7000u, sizeof(image), &observed) ||
             observed != image || !enter_leave_read(&state, 0x9000u,
@@ -276,15 +276,15 @@ static lib_i32 enter_leave_test_rejections(void)
         {0xf0u, 0x66u, 0x67u, 0xc8u, 0x04u, 0x00u, 0x00u}
     };
     static const lib_u8 lock_bytes[] = {5u, 2u, 6u, 3u, 7u};
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286};
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286};
     lib_u8 profile;
     lib_u8 form;
 
-    if (!enter_leave_test_reject_case(X86_CORE_CPU_PROFILE_8086, enter,
+    if (!enter_leave_test_reject_case(X86_CORE_BASE_CPU_PROFILE_8086, enter,
         sizeof(enter)) || !enter_leave_test_reject_case(
-        X86_CORE_CPU_PROFILE_8086, leave, sizeof(leave)))
+        X86_CORE_BASE_CPU_PROFILE_8086, leave, sizeof(leave)))
         return 0;
     for (profile = 0u; profile != sizeof(legacy) / sizeof(legacy[0]);
          ++profile)
@@ -299,14 +299,14 @@ static lib_i32 enter_leave_test_rejections(void)
     }
     for (form = 0u; form != sizeof(lock) / sizeof(lock[0]); ++form)
     {
-        if (!enter_leave_test_reject_case(X86_CORE_CPU_PROFILE_80386,
+        if (!enter_leave_test_reject_case(X86_CORE_BASE_CPU_PROFILE_80386,
             lock[form], lock_bytes[form]))
             return 0;
     }
     return 1;
 }
 
-static lib_i32 enter_leave_test_protected_stack32(x86_core_cpu_profile profile)
+static lib_i32 enter_leave_test_protected_stack32(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 enter[] = {0x66u, 0xc8u, 0x08u, 0x00u, 0x02u};
     static const lib_u8 leave[] = {0x66u, 0xc9u};
@@ -326,9 +326,9 @@ static lib_i32 enter_leave_test_protected_stack32(x86_core_cpu_profile profile)
         state.cpu.data.esp = 0x00008000u;
         state.cpu.data.ebp = 0x00009000u;
         failed |= cpu_instruction_write(&state, 0xcffcu, &parent, sizeof(parent),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x2000u, enter, sizeof(enter),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         state.cpu.data.eip = 0u;
         before = state.cpu;
         x86_core_cpu_execution_refresh(&state.execution);
@@ -346,7 +346,7 @@ static lib_i32 enter_leave_test_protected_stack32(x86_core_cpu_profile profile)
         if (!failed)
         {
             failed |= cpu_instruction_write(&state, 0x2000u, leave, sizeof(leave),
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             before = state.cpu;
             state.cpu.data.eip = 0u;
             x86_core_cpu_execution_refresh(&state.execution);
@@ -364,7 +364,7 @@ static lib_i32 enter_leave_test_protected_stack32(x86_core_cpu_profile profile)
     return !failed;
 }
 
-static lib_i32 enter_leave_test_protected_faults(x86_core_cpu_profile profile)
+static lib_i32 enter_leave_test_protected_faults(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 enter[] = {0xc8u, 0x00u, 0x00u, 0x03u};
     static const lib_u8 leave[] = {0xc9u};
@@ -389,14 +389,14 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_cpu_profile profile)
         stack_image[0] = 0x1111u;
         stack_image[1] = 0x2222u;
         failed |= cpu_instruction_write(&state, 0xcffeu, &stack_image[0], sizeof(lib_u16),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0xcffcu, &stack_image[1], sizeof(lib_u16),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x4018u, stack_image, sizeof(stack_image),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
             LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x2000u, enter, sizeof(enter),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         state.cpu.data.eip = 0u;
         before = state.cpu;
         x86_core_cpu_execution_refresh(&state.execution);
@@ -404,10 +404,10 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_cpu_profile profile)
             state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             !cpu_instruction_stack_state_same(&before, &after) ||
             cpu_instruction_read(&state, 0x4018u, observed_frame,
-                sizeof(observed_frame), X86_CORE_CPU_MEMORY_ACCESS_DATA,
+                sizeof(observed_frame), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA,
                 LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             lib_memory_compare(observed_frame, stack_image, sizeof(stack_image)) != 0;
     }
@@ -424,9 +424,9 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_cpu_profile profile)
         state.cpu.data.ss.limit = 0x1fu;
         state.cpu.data.ebp = 0xe1e20020u;
         failed |= cpu_instruction_write(&state, 0x4020u, stack_image, sizeof(lib_u16),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x2000u, leave, sizeof(leave),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         state.cpu.data.eip = 0u;
         before = state.cpu;
         x86_core_cpu_execution_refresh(&state.execution);
@@ -434,14 +434,14 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_cpu_profile profile)
             state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             !cpu_instruction_stack_state_same(&before, &after) || !enter_leave_read(&state,
             0x4020u, 2u, &value) || value != stack_image[0];
     }
     return !failed;
 }
 
-static lib_bool enter_leave_test_chain_attributes(x86_core_cpu_profile profile)
+static lib_bool enter_leave_test_chain_attributes(x86_core_base_cpu_profile profile)
 {
     lib_u8 operand32, stack32;
     lib_bool passed = LIB_TRUE;
@@ -469,9 +469,9 @@ static lib_bool enter_leave_test_chain_attributes(x86_core_cpu_profile profile)
         state.cpu.data.ss.limit = 0x3ffffu;
         state.cpu.data.ss.seg.data.big = stack32;
         if (cpu_instruction_write(&state, chain - width, &value, width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, other_chain - width, &decoy, width,
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, code + offset, sizeof(code) - offset,
                 &after) != LIB_STATUS_OK || state.fault.valid ||
             !enter_leave_read(&state, stack - 2u * width, width, &observed) ||
@@ -496,9 +496,9 @@ static lib_bool enter_leave_test_ordered_failure(void)
         .special_cycle = cpu_instruction_special_cycle,
         .cancel_special_cycle = cpu_instruction_cancel_special_cycle
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 levels[] = {0u, 1u, 2u, 31u, 32u, 33u, 255u};
     const lib_u32 sentinel = 0xdeadc0deu;
@@ -507,10 +507,10 @@ static lib_bool enter_leave_test_ordered_failure(void)
     lib_bool passed = LIB_TRUE;
 
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
-    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
+    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
+    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
     for (level_index = 0u; level_index < sizeof(levels); ++level_index) {
-        const lib_u8 level = profiles[profile] == X86_CORE_CPU_PROFILE_80186 ? levels[level_index] :
+        const lib_u8 level = profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80186 ? levels[level_index] :
             levels[level_index] & 0x1fu;
         const lib_u8 width = operand32 ? 4u : 2u;
         const lib_u16 transfers = level ? (lib_u16)2u * level : 1u;
@@ -534,11 +534,11 @@ static lib_bool enter_leave_test_ordered_failure(void)
             for (slot = 1u; slot < level; ++slot) {
                 lib_u32 value = 0xabcd0000u + slot;
                 cpu_instruction_write(state, 0x4c00u - slot * width, &value,
-                    width, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
+                    width, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u);
             }
             for (slot = 0u; slot < pushes; ++slot)
                 cpu_instruction_write(state, 0x4800u - (slot + 1u) * width,
-                    &sentinel, width, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
+                    &sentinel, width, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u);
             fixture.frame_base = 0x4000u;
             fixture.frame_size = 0x1000u;
             fixture.reject_at = failure;
@@ -547,7 +547,7 @@ static lib_bool enter_leave_test_ordered_failure(void)
                     &after) != (failure ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) ||
                 fixture.frame_accesses != (failure ? failure : transfers) ||
                 (failure && (!state->fault.valid ||
-                    state->fault.exception_mask != VCPUINS_EXCEPT_CE ||
+                    state->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
                     !cpu_instruction_stack_state_same(&before, &after))) ||
                 (!failure && (state->fault.valid ||
                     after.data.eip != sizeof(code) - offset ||
@@ -570,7 +570,7 @@ static lib_bool enter_leave_test_ordered_failure(void)
                 lib_u32 observed = 0u;
                 const lib_u32 expected = !failure || event < failure ? value : sentinel;
                 if (cpu_instruction_read(state, 0x4800u - (slot + 1u) * width,
-                        &observed, width, X86_CORE_CPU_MEMORY_ACCESS_DATA,
+                        &observed, width, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA,
                         LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                     observed != (expected & mask)) passed = LIB_FALSE;
             }
@@ -588,17 +588,17 @@ static lib_bool enter_leave_test_allocation_admission(void)
         .special_cycle = cpu_instruction_special_cycle,
         .cancel_special_cycle = cpu_instruction_cancel_special_cycle
     };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 levels[] = {0u, 1u, 2u, 31u, 32u, 33u, 255u};
     static const lib_u16 allocations[] = {0u, 8u, 0x80u, 0xffu, 0x100u, 0xffffu};
     lib_u8 profile, operand32, stack32, down, level_index, allocation_index;
     lib_bool passed = LIB_TRUE;
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
-    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
+    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
+    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
     for (down = 0u; down < 2u; ++down)
     for (level_index = 0u; level_index < sizeof(levels); ++level_index)
     for (allocation_index = 0u; allocation_index < sizeof(allocations) / sizeof(allocations[0]); ++allocation_index) {
@@ -618,7 +618,7 @@ static lib_bool enter_leave_test_allocation_admission(void)
 
         lib_memory_set(&fixture, 0, sizeof(fixture));
         cpu_instruction_prepare_with_bus(state, profiles[profile], &bus, &fixture);
-        state->cpu.data.cr0 |= VCPU_CR0_PE;
+        state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state->cpu.data.ss.selector = 0x10u;
         state->cpu.data.ss.seg.data.writable = LIB_TRUE;
         state->cpu.data.ss.seg.data.big = stack32;
@@ -644,9 +644,9 @@ static lib_bool enter_leave_test_allocation_admission(void)
 
 static lib_bool enter_leave_test_overlapping_chain(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 levels[] = {2u, 31u, 32u, 255u};
     const lib_u32 sentinel = 0xdeadc0deu;
@@ -654,10 +654,10 @@ static lib_bool enter_leave_test_overlapping_chain(void)
     lib_u16 slot;
     lib_bool passed = LIB_TRUE;
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
-    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
+    for (operand32 = 0u; operand32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++operand32)
+    for (stack32 = 0u; stack32 < (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 ? 2u : 1u); ++stack32)
     for (level_index = 0u; level_index < sizeof(levels); ++level_index) {
-        const lib_u8 level = profiles[profile] == X86_CORE_CPU_PROFILE_80186 ? levels[level_index] : levels[level_index] & 0x1fu;
+        const lib_u8 level = profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80186 ? levels[level_index] : levels[level_index] & 0x1fu;
         const lib_u8 width = operand32 ? 4u : 2u;
         const lib_u16 pushes = (lib_u16)1u + level;
         cpu_instruction_fixture state;
@@ -670,7 +670,7 @@ static lib_bool enter_leave_test_overlapping_chain(void)
         state.cpu.data.ss.seg.data.big = stack32;
         for (slot = 0u; slot < pushes; ++slot)
             cpu_instruction_write(&state, 0x4800u - (slot + 1u) * width,
-                &sentinel, width, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u);
+                &sentinel, width, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u);
         if (cpu_instruction_run(&state, code + offset, sizeof(code) - offset,
                 &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.esp != 0x4800u - pushes * width ||
@@ -692,15 +692,15 @@ lib_i32 main(void)
     if (!enter_leave_test_overlapping_chain()) return 1;
     if (!enter_leave_test_allocation_admission()) return 1;
     if (!enter_leave_test_ordered_failure()) return 1;
-    if (!enter_leave_test_chain_attributes(X86_CORE_CPU_PROFILE_80386) ||
-        !enter_leave_test_chain_attributes(X86_CORE_CPU_PROFILE_80486SX)) return 1;
+    if (!enter_leave_test_chain_attributes(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !enter_leave_test_chain_attributes(X86_CORE_BASE_CPU_PROFILE_80486SX)) return 1;
     if (!enter_leave_test_defaults())
     {
         lib_c_printf("ENTER-LEAVE stage=defaults\n");
         return 1;
     }
-    if (!enter_leave_test_attributes(X86_CORE_CPU_PROFILE_80386) ||
-        !enter_leave_test_attributes(X86_CORE_CPU_PROFILE_80486SX))
+    if (!enter_leave_test_attributes(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !enter_leave_test_attributes(X86_CORE_BASE_CPU_PROFILE_80486SX))
     {
         lib_c_printf("ENTER-LEAVE stage=attributes\n");
         return 1;
@@ -710,14 +710,14 @@ lib_i32 main(void)
         lib_c_printf("ENTER-LEAVE stage=rejections\n");
         return 1;
     }
-    if (!enter_leave_test_protected_stack32(X86_CORE_CPU_PROFILE_80386) ||
-        !enter_leave_test_protected_stack32(X86_CORE_CPU_PROFILE_80486SX))
+    if (!enter_leave_test_protected_stack32(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !enter_leave_test_protected_stack32(X86_CORE_BASE_CPU_PROFILE_80486SX))
     {
         lib_c_printf("ENTER-LEAVE stage=protected-stack32\n");
         return 1;
     }
-    if (!enter_leave_test_protected_faults(X86_CORE_CPU_PROFILE_80386) ||
-        !enter_leave_test_protected_faults(X86_CORE_CPU_PROFILE_80486SX))
+    if (!enter_leave_test_protected_faults(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !enter_leave_test_protected_faults(X86_CORE_BASE_CPU_PROFILE_80486SX))
     {
         lib_c_printf("ENTER-LEAVE stage=protected-faults\n");
         return 1;

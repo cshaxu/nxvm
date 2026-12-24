@@ -35,7 +35,7 @@ static lib_u32 stos_written(lib_u32 initial, lib_u8 width)
     return 0xaabb3344u;
 }
 
-static lib_i32 stos_case(x86_core_cpu_profile profile, const lib_u8 *code,
+static lib_i32 stos_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 bytes, lib_u8 width, lib_bool address32, lib_bool decrement)
 {
     cpu_instruction_fixture state;
@@ -63,7 +63,7 @@ static lib_i32 stos_case(x86_core_cpu_profile profile, const lib_u8 *code,
     return !failed && image == stos_written(0xa5a5a5a5u, width);
 }
 
-static lib_i32 stos_rep_case(x86_core_cpu_profile profile,
+static lib_i32 stos_rep_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_bool address32,
     lib_u8 count, lib_bool decrement)
 {
@@ -123,7 +123,7 @@ static lib_i32 stos_rep_case(x86_core_cpu_profile profile,
     return !failed;
 }
 
-static lib_i32 stos_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 stos_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -152,12 +152,12 @@ static lib_i32 stos_test_rejections(void)
         {0xf0u,0xf3u,0x66u,0x67u,0xabu}
     };
     static const lib_u8 bytes[] = {2u,2u,3u,2u,3u,3u,3u,4u,4u,4u,5u};
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 form, profile;
 
@@ -173,11 +173,11 @@ static lib_i32 stos_test_rejections(void)
 }
 
 static void stos_prepare_protected(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile, lib_u32 es_limit)
+    x86_core_base_cpu_profile profile, lib_u32 es_limit)
 {
     cpu_instruction_prepare(state, profile);
     stos_seed(state);
-    state->cpu.data.cr0 |= VCPU_CR0_PE;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
     state->cpu.data.cs.sregtype = SREG_CODE;
@@ -199,7 +199,7 @@ static void stos_prepare_protected(cpu_instruction_fixture *state,
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
 }
 
-static lib_i32 stos_test_protected(x86_core_cpu_profile profile)
+static lib_i32 stos_test_protected(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][2] = {{0xaau, 0u}, {0x66u, 0xabu}};
     static const lib_u8 rep[] = {0xf3u, 0xaau};
@@ -220,7 +220,7 @@ static lib_i32 stos_test_protected(x86_core_cpu_profile profile)
         x86_core_cpu_execution_refresh(&state.execution);
         after = state.cpu;
         if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || !stos_others_same(&before, &after) ||
             after.data.edi != before.data.edi ||
             lib_memory_compare(&before.data.es, &after.data.es,
@@ -245,7 +245,7 @@ static lib_i32 stos_test_protected(x86_core_cpu_profile profile)
         x86_core_cpu_execution_refresh(&state.execution);
         after = state.cpu;
         if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.eax != before.data.eax ||
             after.data.ecx != 0x11220002u || after.data.edi != 0x11u ||
             after.data.edx != before.data.edx ||
@@ -264,10 +264,10 @@ static lib_i32 stos_test_protected(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 aa = 0xaau, ab = 0xabu;
     static const lib_u8 dword[] = {0x66u, 0xabu};
@@ -279,8 +279,8 @@ lib_i32 main(void)
     static const lib_u8 repd[] = {0xf3u, 0x66u, 0xabu};
     static const lib_u8 rep67[] = {0xf3u, 0x67u, 0xaau};
     static const lib_u8 rep66_67[] = {0xf3u, 0x66u, 0x67u, 0xabu};
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
 
@@ -324,8 +324,8 @@ lib_i32 main(void)
         lib_c_printf("STOS stage=rejections\n");
         return 1;
     }
-    if (!stos_test_protected(X86_CORE_CPU_PROFILE_80386) ||
-        !stos_test_protected(X86_CORE_CPU_PROFILE_80486SX)) {
+    if (!stos_test_protected(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !stos_test_protected(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_printf("STOS stage=protected\n");
         return 1;
     }

@@ -13,7 +13,7 @@ static void lgdt_lidt_image(lib_u8 image[6], lib_u16 limit, lib_u32 base)
     image[5] = (lib_u8)(base >> 24u);
 }
 
-static lib_i32 lgdt_lidt_case(x86_core_cpu_profile profile,
+static lib_i32 lgdt_lidt_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_bool idt, lib_bool operand32)
 {
     cpu_instruction_fixture state;
@@ -40,9 +40,9 @@ static lib_i32 lgdt_lidt_case(x86_core_cpu_profile profile,
 
 static lib_i32 lgdt_lidt_test_values(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 lgdt[] = {0x0fu,0x01u,0x16u,0x00u,0x02u};
     static const lib_u8 lidt[] = {0x0fu,0x01u,0x1eu,0x00u,0x02u};
@@ -78,7 +78,7 @@ static lib_i32 lgdt_lidt_test_values(void)
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
-        const lib_size count = profiles[profile] == X86_CORE_CPU_PROFILE_80286 ?
+        const lib_size count = profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 ?
             2u : sizeof(forms) / sizeof(forms[0]);
         for (lib_size form = 0u; form < count; ++form) {
             if (!lgdt_lidt_case(profiles[profile], forms[form].code,
@@ -90,8 +90,8 @@ static lib_i32 lgdt_lidt_test_values(void)
 
 static lib_i32 lgdt_lidt_test_rejections(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 low[] = {0x0fu,0x01u,0x16u,0x00u,0x02u};
     static const lib_u8 register_form[] = {0x0fu,0x01u,0xd0u};
@@ -114,10 +114,10 @@ static lib_i32 lgdt_lidt_test_rejections(void)
         locked[3] |= table << 3u;
         operand[3] |= table << 3u;
         address[3] |= table << 3u;
-        if (!cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80186, low_code,
+        if (!cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80186, low_code,
                 sizeof(low_code)) || !cpu_instruction_expect_ud(
-                X86_CORE_CPU_PROFILE_80286, operand, sizeof(operand)) ||
-            !cpu_instruction_expect_ud(X86_CORE_CPU_PROFILE_80286, address,
+                X86_CORE_BASE_CPU_PROFILE_80286, operand, sizeof(operand)) ||
+            !cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, address,
                 sizeof(address))) return 0;
         for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {

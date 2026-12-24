@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: terminal-UD assertions stay CPU-owned. */
-static lib_i32 lfg_test_real(x86_core_cpu_profile profile)
+static lib_i32 lfg_test_real(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 op[] = { 0xb2u, 0xb4u, 0xb5u };
     lib_u8 i;
@@ -32,7 +32,7 @@ static lib_i32 lfg_test_real(x86_core_cpu_profile profile)
                 s.cpu.data.eflags =
                     VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
                 f |= cpu_instruction_write(&s, 0x1000u, z ? p32 :
-                        p16, z ? 6u : 4u, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                        p16, z ? 6u : 4u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
                     (st = cpu_instruction_run(&s, c, z ? 6u : 5u, &a)) != LIB_STATUS_OK || s.fault.valid ||
                     a.data.eip != (z ? 6u : 5u) ||
                     a.data.eflags != (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF) ||
@@ -58,7 +58,7 @@ static lib_i32 lfg_test_real(x86_core_cpu_profile profile)
     }
     return 1;
 }
-static lib_i32 lfg_test_reg_direct(x86_core_cpu_profile profile)
+static lib_i32 lfg_test_reg_direct(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 op[] = { 0xb2u, 0xb4u, 0xb5u };
     lib_u8 i;
@@ -93,7 +93,7 @@ static lib_i32 lfg_test_80286_memory(void)
             cpu_instruction_fixture s;
             lib_u8 c[] = { 0x0fu, op[i], 0x06u, 0, 0x10u, 0 };
             lib_i32 f = 0;
-            cpu_instruction_prepare(&s, X86_CORE_CPU_PROFILE_80286);
+            cpu_instruction_prepare(&s, X86_CORE_BASE_CPU_PROFILE_80286);
 
             if (z) {
                 c[0] = 0x66u;
@@ -117,7 +117,7 @@ static lib_i32 lfg_test_80286_memory(void)
     return 1;
 }
 static lib_i32 lfg_prepare_protected(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     static const lib_u8 pointer[] = { 0x1fu, 0, 0, 0x03u, 0, 0 };
     static const lib_u8 gdt[] = {
@@ -142,7 +142,7 @@ static lib_i32 lfg_prepare_protected(cpu_instruction_fixture *state,
     }
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
 }
-static lib_i32 lfg_test_protected(x86_core_cpu_profile profile)
+static lib_i32 lfg_test_protected(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xb2u, 0xb4u, 0xb5u };
     static const lib_u8 pointer16[] = { 0x44u, 0x33u, 0x10u, 0x00u };
@@ -174,8 +174,8 @@ static lib_i32 lfg_test_protected(x86_core_cpu_profile profile)
                 state.cpu.data.fs.selector = 0x1111u;
                 state.cpu.data.gs.selector = 0x2222u;
                 state.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
-                failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-                    cpu_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                    cpu_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
                 state.cpu.data.eip = 0u;
                 x86_core_cpu_execution_refresh(&state.execution);
                 failed |= state.execution.stop_requested;
@@ -193,7 +193,7 @@ static lib_i32 lfg_test_protected(x86_core_cpu_profile profile)
     }
     return 1;
 }
-static lib_i32 lfg_test_source_fault_atomicity(x86_core_cpu_profile profile)
+static lib_i32 lfg_test_source_fault_atomicity(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xb2u, 0xb4u, 0xb5u };
     lib_u8 opcode;
@@ -212,14 +212,14 @@ static lib_i32 lfg_test_source_fault_atomicity(x86_core_cpu_profile profile)
             state.cpu.data.fs.selector = 0x1111u;
             state.cpu.data.gs.selector = 0x2222u;
             state.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
-            failed |= cpu_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            failed |= cpu_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             state.cpu.data.eip = 0u;
             before = state.cpu;
             x86_core_cpu_execution_refresh(&state.execution);
             failed |= !x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
             after = state.cpu;
             failed |= state.fault.valid || !state.delivered_exception.valid ||
-                state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+                state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != before.data.eip || after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags ||
                 (opcode == 0u ? after.data.ss.selector : opcode == 1u ?
@@ -241,8 +241,8 @@ static lib_i32 lfg_test_source_fault_atomicity(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!lfg_test_80286_memory()) {

@@ -20,9 +20,9 @@ static lib_i32 legacy_lock_run(cpu_instruction_fixture *state,
 
 static lib_i32 legacy_lock_test_transparent_real(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 cbw[] = { 0xf0u, 0x98u };
     static const lib_u8 add_memory[] = {
@@ -63,11 +63,11 @@ static lib_i32 legacy_lock_test_transparent_real(void)
         cpu_instruction_prepare(&state, profiles[profile]);
         state.cpu.data.eax = 0xaabb0002u;
         failed = cpu_instruction_write(&state, 0x100u, &image, sizeof(image),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             !legacy_lock_run(&state, add_memory, sizeof(add_memory),
             1u, &after) || after.data.eip != sizeof(add_memory) ||
             cpu_instruction_read(&state, 0x100u, &image, sizeof(image),
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || image != 5u;
         if (failed) {
             lib_c_fprintf(lib_c_stderr, "LOCK ADD profile=%u\n", (unsigned)profile);
@@ -79,15 +79,15 @@ static lib_i32 legacy_lock_test_transparent_real(void)
         state.cpu.data.esi = 0x0100u;
         state.cpu.data.edi = 0x0200u;
         failed = cpu_instruction_write(&state, 0x100u, source, sizeof(source),
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_write(&state, 0x200u, target, sizeof(target),
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             !legacy_lock_run(&state, rep_movs, sizeof(rep_movs), 2u,
                 &after) || after.data.eip != sizeof(rep_movs) ||
             after.data.ecx != 0x11220000u || after.data.esi != 0x0102u ||
             after.data.edi != 0x0202u ||
             cpu_instruction_read(&state, 0x200u, target, sizeof(target),
-                X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || lib_memory_compare(source, target,
                 sizeof(source)) != 0;
         if (failed) {
@@ -100,8 +100,8 @@ static lib_i32 legacy_lock_test_transparent_real(void)
 
 static lib_i32 legacy_lock_test_legacy_ud(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 code[] = { 0xf0u, 0xf1u };
 
@@ -116,7 +116,7 @@ static lib_i32 legacy_lock_test_legacy_ud(void)
     return 1;
 }
 
-static lib_i32 legacy_lock_test_register_sources(x86_core_cpu_profile profile)
+static lib_i32 legacy_lock_test_register_sources(x86_core_base_cpu_profile profile)
 {
     lib_u8 legal[6];
     static const lib_u8 opcodes[] = {0x00u, 0x08u, 0x10u, 0x18u,
@@ -146,11 +146,11 @@ static lib_i32 legacy_lock_test_register_sources(x86_core_cpu_profile profile)
                 legal[length++] = 0u;
                 legal[length++] = 1u;
                 if (cpu_instruction_write(&state, 0x100u, &image, width,
-                        X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
                     !legacy_lock_run(&state, legal, length, 1u, &after) ||
                     after.data.eip != length ||
                     cpu_instruction_read(&state, 0x100u, &image, width,
-                        X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                         LIB_STATUS_OK ||
                     image != (results[operation] & (size == 2u ? LIB_UINT32_MAX :
                         size == 1u ? 0xffffu : 0xffu))) return 0;
@@ -187,8 +187,8 @@ static lib_bool legacy_lock_test_groups(void)
         {0xa3u, LIB_TRUE, 0x00u, 0u, LIB_FALSE}
     };
 
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80386;
-         profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile)
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
+         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
     for (lib_size form = 0u; form < sizeof(forms) / sizeof(forms[0]); ++form)
     for (lib_u8 wide = 0u; wide < (forms[form].byte ? 1u : 2u); ++wide)
     for (lib_u8 reg = 0u; reg < 8u; ++reg)
@@ -255,8 +255,8 @@ int main(void)
         lib_c_fprintf(lib_c_stderr, "%s", "CPU-LEGACY-LOCK:UD:FAIL\n");
         return 1;
     }
-    if (!legacy_lock_test_register_sources(X86_CORE_CPU_PROFILE_80386) ||
-        !legacy_lock_test_register_sources(X86_CORE_CPU_PROFILE_80486SX) ||
+    if (!legacy_lock_test_register_sources(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !legacy_lock_test_register_sources(X86_CORE_BASE_CPU_PROFILE_80486SX) ||
         !legacy_lock_test_groups()) {
         lib_c_fprintf(lib_c_stderr, "%s", "CPU-LEGACY-LOCK:386-486:FAIL\n");
         return 1;

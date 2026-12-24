@@ -51,15 +51,14 @@ function declaration(head, emit) {
 
 function violations(file, source, bindings) {
     const [root, owner] = file.split('/');
-    const migrated = ['nxvm-product', 'nxvm-machine', 'nxvm-hardware'].includes(owner) ||
-        (owner === 'x86-core-base' && file.split('/')[2] === 'cpu');
+    const migrated = ['nxvm-product', 'nxvm-machine', 'nxvm-hardware', 'x86-core-base'].includes(owner);
     const path = migrated ? file.split('/').slice(2, -1) : [];
     const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
         .join('_').replaceAll('-', '_') + '_';
     const rows = [];
     const consumed = new Set();
     // Unwrap C linkage on migrated roots. Keep pending inventories stable.
-    if (path.length)
+    if (migrated)
         source = source.replace(/^\s*#ifdef\s+__cplusplus\s+(?:extern\s+"C"\s*\{|\})\s*#endif\b/gm, '');
     if (migrated) source = source.replace(/^\s*_Static_assert\s*\([^;]*;/gm, '');
     declarations(source, (kind, name) => {

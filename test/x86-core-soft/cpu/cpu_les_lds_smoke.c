@@ -6,10 +6,10 @@
 static lib_i32 lld_test_real(void)
 {
     static const lib_u8 opcodes[] = { 0xc4u, 0xc5u };
-    static const x86_core_cpu_profile legacy_profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386
+    static const x86_core_base_cpu_profile legacy_profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386
     };
     static const lib_u8 pointer16[] = { 0x44u, 0x33u, 0x34u, 0x12u };
     static const lib_u8 pointer32[] = {
@@ -47,7 +47,7 @@ static lib_i32 lld_test_real(void)
                         VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
                     state.cpu.data.es.selector = 0x1111u;
                     state.cpu.data.ds.selector = 0x2222u;
-                    failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                    failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
                         (status = cpu_instruction_run(&state, code, code_bytes, &after)) != LIB_STATUS_OK ||
                         state.fault.valid || after.data.eip != code_bytes ||
                         after.data.eflags !=
@@ -75,7 +75,7 @@ static lib_i32 lld_test_reg_direct_ud(void)
         cpu_instruction_fixture state;
         lib_u8 code[] = { opcodes[opcode], 0xc0u };
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_CPU_PROFILE_80386);
+        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
         if (!failed) {
             state.cpu.data.es.selector = 0x1111u;
@@ -92,9 +92,9 @@ static lib_i32 lld_test_reg_direct_ud(void)
 static lib_i32 lld_test_80286_operand32_ud(void)
 {
     static const lib_u8 opcodes[] = { 0xc4u, 0xc5u };
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     lib_u8 opcode;
     lib_u8 profile;
@@ -135,7 +135,7 @@ static lib_i32 lld_prepare_protected(cpu_instruction_fixture *state)
         0x00u
     };
 
-    cpu_instruction_prepare(state, X86_CORE_CPU_PROFILE_80386);
+    cpu_instruction_prepare(state, X86_CORE_BASE_CPU_PROFILE_80386);
     lib_memory_copy(state->memory + 0x100u, pointer, sizeof(pointer));
     lib_memory_copy(state->memory + 0x300u, gdt, sizeof(gdt));
     lib_memory_copy(state->memory, bootstrap, sizeof(bootstrap));
@@ -178,8 +178,8 @@ static lib_i32 lld_test_protected(void)
                 state.cpu.data.ds.selector = 0x2222u;
                 state.cpu.data.eflags =
                     VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
-                failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-                    cpu_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                    cpu_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
                 state.cpu.data.eip = 0u;
                 x86_core_cpu_execution_refresh(&state.execution);
                 failed |= state.execution.stop_requested;
@@ -218,14 +218,14 @@ static lib_i32 lld_test_source_fault_atomicity(void)
             state.cpu.data.ds.selector = 0x2222u;
             state.cpu.data.eflags =
                 VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
-            failed |= cpu_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            failed |= cpu_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             state.cpu.data.eip = 0u;
             before = state.cpu;
             x86_core_cpu_execution_refresh(&state.execution);
             failed |= !x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
             after = state.cpu;
             failed |= state.fault.valid || !state.delivered_exception.valid ||
-                state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+                state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != before.data.eip ||
                 after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags ||

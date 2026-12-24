@@ -4,10 +4,10 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: rejected ARPL stops at the CPU. */
 
 static void arpl_prepare(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_prepare(state, profile);
-    state->cpu.data.cr0 |= VCPU_CR0_PE;
+    state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
     state->cpu.data.cs.sregtype = SREG_CODE;
@@ -109,7 +109,7 @@ static lib_i32 arpl_execute(cpu_instruction_fixture *state,
     return !state->execution.stop_requested && !state->fault.valid;
 }
 
-static lib_i32 arpl_test_registers(x86_core_cpu_profile profile)
+static lib_i32 arpl_test_registers(x86_core_base_cpu_profile profile)
 {
     lib_u8 destination, source;
 
@@ -147,7 +147,7 @@ static lib_i32 arpl_test_registers(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 arpl_test_flags(x86_core_cpu_profile profile)
+static lib_i32 arpl_test_flags(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x63u,0xcau};
     lib_u8 change;
@@ -188,7 +188,7 @@ static lib_i32 arpl_test_286_forms(void)
         t_cpu after;
         lib_u16 value = 1u;
 
-        arpl_prepare(&state, X86_CORE_CPU_PROFILE_80286);
+        arpl_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
         state.cpu.data.eax = form == 1u ? 3u : 1u;
         state.cpu.data.ecx = form == 1u ? 1u : 3u;
         lib_memory_copy(state.memory + 0x4400u, &value, sizeof(value));
@@ -206,7 +206,7 @@ static lib_i32 arpl_test_286_forms(void)
     return 1;
 }
 
-static lib_i32 arpl_test_memory_case(x86_core_cpu_profile profile,
+static lib_i32 arpl_test_memory_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u32 address, lib_bool change)
 {
     cpu_instruction_fixture state;
@@ -235,7 +235,7 @@ static lib_i32 arpl_test_memory_case(x86_core_cpu_profile profile,
         arpl_same_other_registers(&before, &after, 8u);
 }
 
-static lib_i32 arpl_test_memory(x86_core_cpu_profile profile)
+static lib_i32 arpl_test_memory(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 ds[] = {0x63u,0x0eu,0x00u,0x04u};
     static const lib_u8 ss[] = {0x63u,0x4eu,0x00u};
@@ -259,7 +259,7 @@ static lib_i32 arpl_test_memory(x86_core_cpu_profile profile)
             LIB_TRUE);
 }
 
-static lib_i32 arpl_expect_ud(x86_core_cpu_profile profile,
+static lib_i32 arpl_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
@@ -277,9 +277,9 @@ static lib_i32 arpl_expect_ud(x86_core_cpu_profile profile,
 static lib_i32 arpl_test_rejections(void)
 {
     static const lib_u8 basic[] = {0x63u,0xc8u};
-    static const x86_core_cpu_profile legacy[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile legacy[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 attributes[][4] = {
         {0x66u,0x63u,0xc8u,0u}, {0x67u,0x63u,0xc8u,0u},
@@ -291,8 +291,8 @@ static lib_i32 arpl_test_rejections(void)
         {0xf0u,0x67u,0x63u,0xc8u,0u},
         {0xf0u,0x66u,0x67u,0x63u,0xc8u}
     };
-    static const x86_core_cpu_profile modern[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile modern[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile, form;
 
@@ -311,7 +311,7 @@ static lib_i32 arpl_test_rejections(void)
     return 1;
 }
 
-static lib_i32 arpl_test_protected_limit(x86_core_cpu_profile profile)
+static lib_i32 arpl_test_protected_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x63u,0x0eu,0x00u,0x04u};
     cpu_instruction_fixture state;
@@ -331,7 +331,7 @@ static lib_i32 arpl_test_protected_limit(x86_core_cpu_profile profile)
     return x86_core_cpu_is_shutdown(&state.execution) &&
         !state.execution.stop_requested && !state.fault.valid &&
         state.delivered_exception.valid &&
-        state.delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        state.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         /* No IDT gate: the original #GP reaches resident shutdown. */
         after.data.eip == before.data.eip &&
         after.data.ecx == before.data.ecx &&
@@ -348,13 +348,13 @@ static lib_i32 arpl_test_metadata(void)
             X86_CORE_CPU_INSTRUCTION_PRIMARY, 0x63u, 0xc8u);
 
     return metadata.valid && metadata.minimum_cpu ==
-        X86_CORE_CPU_PROFILE_80286;
+        X86_CORE_BASE_CPU_PROFILE_80286;
 }
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!arpl_test_286_forms() || !arpl_test_rejections() ||
