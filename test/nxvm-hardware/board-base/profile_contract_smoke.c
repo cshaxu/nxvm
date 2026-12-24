@@ -9,7 +9,7 @@ static nxvm_hardware_board_base_contract_values nxvm_hardware_test_board_base_vm
 
     values.core.id = 7u;
     values.core.configuration.memory_bytes = 1024u;
-    values.core.configuration.cpu_profile = X86_CORE_CPU_PROFILE_8086;
+    values.core.configuration.cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086;
     values.enabled_devices = 1u;
     values.port_leaves[0] = (nxvm_hardware_board_base_contract_port_leaf) {
         1u, 0x20u, LIB_TRUE, LIB_TRUE};

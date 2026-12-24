@@ -23,7 +23,7 @@ static void nxvm_hardware_test_board_base_fixture_advance(void *context, lib_u64
     if (fixture != LIB_NULL) nxvm_hardware_chips_rtc146818_advance(fixture->rtc, elapsed_ticks);
 }
 
-static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_fixture_execution_provider = {
+static const x86_core_base_machine_execution_provider nxvm_hardware_test_board_base_fixture_execution_provider = {
     nxvm_hardware_test_board_base_fixture_reset,
     nxvm_hardware_test_board_base_fixture_advance
 };
@@ -61,18 +61,18 @@ lib_i32 main(void)
     static const lib_u8 halt[] = { 0xf4u };
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
     const nxvm_hardware_chips_rtc146818_config rtc_config = {1u, 0u, 0u, LIB_FALSE};
-    const x86_core_machine_entry_plan_preload preload = { 0x0200u, halt, sizeof(halt) };
-    x86_core_machine_entry_plan plan = { 0 };
-    x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result = {0};
+    const x86_core_base_machine_entry_plan_preload preload = { 0x0200u, halt, sizeof(halt) };
+    x86_core_base_machine_entry_plan plan = { 0 };
+    x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result = {0};
     nxvm_hardware_board_base_media_info media_info;
     nxvm_hardware_board_base_media_result media_result;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_test_board_base_mantle_fixture fixture = { 0 };
     lib_i32 failed = 0;
 
@@ -82,30 +82,30 @@ lib_i32 main(void)
         nxvm_hardware_chips_rtc146818_create(&rtc_config, LIB_NULL, LIB_NULL, &fixture.rtc) !=
             LIB_STATUS_OK) failed |= 0x01;
     if (!failed) {
-        if (x86_core_machine_bind_execution_provider(machine,
+        if (x86_core_base_machine_bind_execution_provider(machine,
             &nxvm_hardware_test_board_base_fixture_execution_provider, &fixture) != LIB_STATUS_OK) failed |= 0x02;
         if (!failed && nxvm_hardware_board_base_media_registry_bind(fixture.media, 1u,
             &fixture.media_byte, &nxvm_hardware_test_board_base_fixture_media_provider) != LIB_STATUS_OK) failed |= 0x04;
         if (!failed && nxvm_hardware_board_base_media_registry_freeze(fixture.media) != LIB_STATUS_OK) failed |= 0x08;
-        if (!failed && x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK) failed |= 0x10;
-        if (!failed && x86_core_machine_reset(machine) != LIB_STATUS_OK) failed |= 0x20;
+        if (!failed && x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK) failed |= 0x10;
+        if (!failed && x86_core_base_machine_reset(machine) != LIB_STATUS_OK) failed |= 0x20;
     }
     plan.state.ip = 0x0200u;
     plan.state.sp = 0x1000u;
     plan.state.eflags = 0x0200u; /* IF: allow the halted CPU to accept interrupts. */
     plan.entry_physical = 0x0200u;
-    plan.entry_route = X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM;
+    plan.entry_route = X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM;
     plan.preloads = &preload;
     plan.preload_count = 1u;
     if (!failed) {
-        if (x86_core_machine_apply_entry_plan(machine, &plan) != LIB_STATUS_OK) failed |= 0x40;
-        if (!failed && (x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) failed |= 0x80;
+        if (x86_core_base_machine_apply_entry_plan(machine, &plan) != LIB_STATUS_OK) failed |= 0x40;
+        if (!failed && (x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) failed |= 0x80;
         if (!failed && (nxvm_hardware_board_base_media_query(fixture.media, 1u, &media_info,
             &media_result) != LIB_STATUS_OK || media_result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK ||
             !media_info.present)) failed |= 0x100;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_chips_rtc146818_destroy(fixture.rtc);
     nxvm_hardware_board_base_media_registry_destroy(fixture.media);
     if (failed) {

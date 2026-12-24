@@ -18,37 +18,37 @@ static void nxvm_hardware_test_board_base_composition_transaction_dma_read(void 
 }
 
 static void nxvm_hardware_test_board_base_composition_transaction_dma_trace(void *owner,
-    const x86_core_machine_trace_event *event)
+    const x86_core_base_machine_trace_event *event)
 {
     nxvm_hardware_test_board_base_composition_dma_transaction_probe *probe = owner;
 
-    if (event->type == X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN)
+    if (event->type == X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN)
         ++probe->begins;
-    else if (event->type == X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT)
+    else if (event->type == X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_COMMIT)
         ++probe->commits;
-    else if (event->type == X86_CORE_MACHINE_TRACE_TRANSACTION_CANCEL)
+    else if (event->type == X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_CANCEL)
         ++probe->cancels;
     else return;
     probe->wrong_transfer |= event->address != 0x11234u ||
-        (event->detail & 0xffu) != X86_CORE_MACHINE_TRANSACTION_OWNER_DMA ||
+        (event->detail & 0xffu) != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA ||
         ((event->detail >> 8u) & 0xffu) !=
-            X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;
+            X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;
 }
 
 lib_i32 main(void)
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     const nxvm_hardware_board_base_dma_channel_provider provider = {
         nxvm_hardware_test_board_base_composition_transaction_dma_read, LIB_NULL, LIB_NULL
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding binding = {0};
     nxvm_hardware_test_board_base_composition_dma_transaction_probe probe = {0};
-    const x86_core_machine_trace_provider trace = {nxvm_hardware_test_board_base_composition_transaction_dma_trace, &probe};
+    const x86_core_base_machine_trace_provider trace = {nxvm_hardware_test_board_base_composition_transaction_dma_trace, &probe};
     lib_u8 source = 0xa5u;
     lib_u8 byte = 0u;
     lib_u16 next_value = 0x66u;
@@ -56,27 +56,27 @@ lib_i32 main(void)
 
     if (nxvm_hardware_test_board_base_dma_competition_create(&config, &provider, &source,
             &machine, &dma, &binding) != LIB_STATUS_OK) return 1;
-    if (x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         nxvm_hardware_test_board_base_dma_competition_program_channel2(machine) != LIB_STATUS_OK ||
-        x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK) goto done;
+        x86_core_base_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK) goto done;
     nxvm_hardware_board_base_dma_request_assert(dma, &binding);
     /* Normal 8237A service selects the channel, then completes S1..S4.
      * This board test drives the actual controller and its public bus wiring. */
     nxvm_hardware_board_base_dma_advance_transaction(dma, machine, 5u);
     failed = probe.begins != 1u || probe.commits != 1u || probe.cancels != 0u ||
         probe.wrong_transfer ||
-        x86_core_machine_memory_read(machine, 0x11234u, &byte, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x11234u, &byte, 1u) != LIB_STATUS_OK ||
         byte != source;
     /* A following accepted cycle proves the controller released bus ownership. */
-    failed |= x86_core_machine_dma_memory_cycle(machine, 0x11234u, 1u, 2u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &next_value,
+    failed |= x86_core_base_machine_dma_memory_cycle(machine, 0x11234u, 1u, 2u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &next_value,
         LIB_NULL, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x11234u, &byte, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x11234u, &byte, 1u) != LIB_STATUS_OK ||
         byte != 0x66u || probe.begins != 2u || probe.commits != 2u ||
         probe.cancels != 0u || probe.wrong_transfer;
 done:
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     if (failed) return 1;
     lib_c_printf("DMA-TRANSACTION:OK\n");
     return 0;

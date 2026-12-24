@@ -15,31 +15,31 @@
 #define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_CALL_GATE_USER_DATA_BASE 0x5000u
 
 typedef struct nxvm_hardware_test_board_base_qualification_call_gate_machine {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
 } nxvm_hardware_test_board_base_qualification_call_gate_machine;
 
 static lib_i32 nxvm_hardware_test_board_base_qualification_call_gate_prepare(nxvm_hardware_test_board_base_qualification_call_gate_machine *state)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80286,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80286,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
 
     if (state == LIB_NULL) return 0;
     lib_memory_set(state, 0, sizeof(*state));
-    if (x86_core_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK) return 0;
-    if (x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(state->machine,
-            &(x86_core_cpu_debug_register_patch){
-                .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+    if (x86_core_base_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK) return 0;
+    if (x86_core_base_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(state->machine,
+            &(x86_core_base_cpu_debug_register_patch){
+                .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
             }) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(state->machine);
+        x86_core_base_machine_destroy(state->machine);
         state->machine = LIB_NULL;
         return 0;
     }
@@ -49,7 +49,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_call_gate_prepare(nxv
 static lib_i32 nxvm_hardware_test_board_base_qualification_call_gate_write(nxvm_hardware_test_board_base_qualification_call_gate_machine *machine, lib_u32 address,
     const lib_u8 *bytes, lib_size count)
 {
-    return x86_core_machine_memory_write(machine->machine, address, bytes, count) ==
+    return x86_core_base_machine_memory_write(machine->machine, address, bytes, count) ==
         LIB_STATUS_OK;
 }
 

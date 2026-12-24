@@ -10,7 +10,7 @@ lib_bool nxvm_hardware_test_board_base_support_video_aperture_mismatch(nxvm_hard
         0xa0000u, 1u) != expected;
 }
 
-lib_i32 nxvm_hardware_test_board_base_support_video_cga_ports(x86_core_machine *machine)
+lib_i32 nxvm_hardware_test_board_base_support_video_cga_ports(x86_core_base_machine_context *machine)
 {
     return (nxvm_hardware_test_board_base_composition_port_accepts_read(machine, 0x03d4u) << 1) |
         (nxvm_hardware_test_board_base_composition_port_accepts_read(machine, 0x03d8u) << 2) |
@@ -22,7 +22,7 @@ lib_i32 nxvm_hardware_test_board_base_support_video_cga_ports(x86_core_machine *
         (nxvm_hardware_test_board_base_composition_port_accepts_write(machine, 0x03cfu) << 8);
 }
 
-lib_i32 nxvm_hardware_test_board_base_support_video_ega_ports(x86_core_machine *machine)
+lib_i32 nxvm_hardware_test_board_base_support_video_ega_ports(x86_core_base_machine_context *machine)
 {
     return (!nxvm_hardware_test_board_base_composition_port_accepts_write(machine, 0x03c0u) << 1) |
         (!nxvm_hardware_test_board_base_composition_port_accepts_read(machine, 0x03d8u) << 2) |

@@ -7,7 +7,7 @@
  * fixture publishes only existing opaque handles, never either private layout. */
 lib_status nxvm_hardware_test_board_base_dma_competition_create(const nxvm_hardware_board_base_config *config,
     const nxvm_hardware_board_base_dma_channel_provider *provider, void *source,
-    x86_core_machine **out_machine, nxvm_hardware_board_base_dma_bus **out_dma,
+    x86_core_base_machine_context **out_machine, nxvm_hardware_board_base_dma_bus **out_dma,
     nxvm_hardware_board_base_dma_request_binding *out_binding);
-lib_status nxvm_hardware_test_board_base_dma_competition_program_channel2(x86_core_machine *machine);
+lib_status nxvm_hardware_test_board_base_dma_competition_program_channel2(x86_core_base_machine_context *machine);
 #endif

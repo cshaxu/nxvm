@@ -50,49 +50,49 @@ lib_status nxvm_hardware_test_board_base_composition_port_assembly_write(void *o
 lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_fresh_default_create(void)
 {
     nxvm_hardware_board_base_config config = {0};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
 
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
 lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_port_b_time(void)
 {
     const nxvm_hardware_board_base_config config = {.memory_bytes = 512u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086};
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086};
     const nxvm_hardware_board_at_planar_parity_config parity = {
         .port = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, .memory_bytes = 512u * 1024u,
         .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE,
         .refresh_status_toggle_ticks = 64u
     };
     const lib_u8 code[] = {0x90u, 0xe4u, 0x61u};
-    const x86_core_cpu_debug_register_patch patch = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
+    const x86_core_base_cpu_debug_register_patch patch = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
         .values = {0}
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
-    x86_core_machine_run_result result = {0};
-    x86_core_machine_time_observation time = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_machine_time_observation time = {0};
     lib_u32 eax = 0u;
     lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) failed = nxvm_hardware_board_base_configure_planar_parity(board, &parity) !=
         LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_freeze_execution_providers(machine) !=
-            LIB_STATUS_OK || x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &patch) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0u, code, sizeof(code)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_step(machine, &result) != LIB_STATUS_OK ||
-        x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
+    if (!failed) failed = x86_core_base_machine_freeze_execution_providers(machine) !=
+            LIB_STATUS_OK || x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &patch) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0u, code, sizeof(code)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_step(machine, &result) != LIB_STATUS_OK ||
+        x86_core_base_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
         time.elapsed_ticks == 0u ||
-        x86_core_machine_debug_step(machine, &result) != LIB_STATUS_OK ||
-        x86_core_machine_debug_read_register(machine, X86_CORE_CPU_DEBUG_EAX, &eax) !=
+        x86_core_base_machine_debug_step(machine, &result) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_read_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX, &eax) !=
             LIB_STATUS_OK ||
         (eax & 0x10u) != (((time.elapsed_ticks / 64u) & 1u) ? 0x10u : 0u);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -100,7 +100,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_dma_byte_lanes(v
 {
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     const lib_u8 code[] = {
         0xbau, 0x81u, 0x00u,
@@ -112,37 +112,37 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_dma_byte_lanes(v
         0x66u, 0xb8u, 0x55u, 0x66u, 0x77u, 0x88u,
         0x66u, 0xefu
     };
-    const x86_core_cpu_debug_register_patch patch = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x200u}
+    const x86_core_base_cpu_debug_register_patch patch = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x200u}
     };
-    x86_core_machine *machine = LIB_NULL;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_context *machine = LIB_NULL;
+    x86_core_base_machine_run_result result = {0};
     lib_u32 value = 0u;
     lib_i32 failed = nxvm_hardware_board_base_create(&config, &machine, LIB_NULL) != LIB_STATUS_OK;
 
     if (!failed) {
-        failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-            x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x200u, code, sizeof(code)) != LIB_STATUS_OK ||
-            x86_core_machine_debug_patch_registers(machine, &patch) != LIB_STATUS_OK;
+        failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, 0x200u, code, sizeof(code)) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_patch_registers(machine, &patch) != LIB_STATUS_OK;
         for (lib_size index = 0u; !failed && index < 3u; ++index)
-            failed |= x86_core_machine_debug_step(machine, &result) != LIB_STATUS_OK;
+            failed |= x86_core_base_machine_debug_step(machine, &result) != LIB_STATUS_OK;
         for (lib_u16 index = 0u; !failed && index < 4u; ++index)
-            failed |= x86_core_machine_bus_read(machine, (lib_u16)(0x81u + index),
+            failed |= x86_core_base_machine_bus_read(machine, (lib_u16)(0x81u + index),
                 &value) != LIB_STATUS_OK || (lib_u8)value != (lib_u8)(0x44332211u >> (8u * index));
-        if (!failed) failed |= x86_core_machine_debug_step(machine, &result) != LIB_STATUS_OK ||
-            x86_core_machine_debug_read_register(machine, X86_CORE_CPU_DEBUG_EAX, &value) !=
+        if (!failed) failed |= x86_core_base_machine_debug_step(machine, &result) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_read_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX, &value) !=
                 LIB_STATUS_OK || value != 0x44332211u;
         for (lib_size index = 0u; !failed && index < 5u; ++index)
-            failed |= x86_core_machine_debug_step(machine, &result) != LIB_STATUS_OK;
-        if (!failed) failed |= x86_core_machine_bus_read(machine, 0x8eu, &value) !=
+            failed |= x86_core_base_machine_debug_step(machine, &result) != LIB_STATUS_OK;
+        if (!failed) failed |= x86_core_base_machine_bus_read(machine, 0x8eu, &value) !=
                 LIB_STATUS_OK || (lib_u8)value != 0x55u ||
-            x86_core_machine_bus_read(machine, 0x8fu, &value) != LIB_STATUS_OK ||
+            x86_core_base_machine_bus_read(machine, 0x8fu, &value) != LIB_STATUS_OK ||
                 (lib_u8)value != 0x5au;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -160,12 +160,12 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_create_failure(v
     };
 
     for (lib_size variant = 0u; variant < sizeof(variants) / sizeof(variants[0]); ++variant) {
-        x86_core_machine *machine = LIB_NULL;
+        x86_core_base_machine_context *machine = LIB_NULL;
         nxvm_hardware_board_base_state *board = LIB_NULL;
         lib_i32 failed = nxvm_hardware_board_base_create(&variants[variant], &machine,
             &board) != LIB_STATUS_OK || machine == LIB_NULL || board == LIB_NULL;
 
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed) return 1;
         for (lib_u32 dependency = 1u; dependency <= 8u; ++dependency) {
             if ((dependency == 5u && variant == 2u) ||
@@ -179,12 +179,12 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_create_failure(v
 
 lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_pit_transaction(void)
 {
-    const x86_core_machine_executor_config config = {
-        .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_8086
+    const x86_core_base_machine_executor_config config = {
+        .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_chips_pit825x_device *pit = LIB_NULL;
-    lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+    lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         nxvm_hardware_chips_pit825x_create(NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8254, &pit) != LIB_STATUS_OK;
 
     if (!failed) {
@@ -201,25 +201,25 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_pit_transaction(
         for (lib_u16 port = 0x48u; port <= 0x4bu; ++port)
             failed |= nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, port, LIB_FALSE, port != 0x4bu) ||
                 nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, port, LIB_TRUE, LIB_TRUE);
-        failed |= x86_core_machine_remove_port_routes(machine, pit) != LIB_STATUS_OK;
+        failed |= x86_core_base_machine_remove_port_routes(machine, pit) != LIB_STATUS_OK;
         for (lib_u16 port = 0x48u; port <= 0x4bu; ++port)
             failed |= nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, port, LIB_FALSE, LIB_FALSE) ||
                 nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, port, LIB_TRUE, LIB_FALSE);
     }
     nxvm_hardware_chips_pit825x_destroy(pit);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
 lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_pic_transaction(void)
 {
-    const x86_core_machine_executor_config config = {
-        .memory_bytes = 65536u, .cpu_profile = X86_CORE_CPU_PROFILE_8086
+    const x86_core_base_machine_executor_config config = {
+        .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086
     };
     const lib_u16 addresses[] = {0x20u, 0x21u, 0xa0u, 0xa1u};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
-    lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+    lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) {
         nxvm_hardware_test_board_base_port_assembly_reject_ports(LIB_TRUE);
@@ -237,12 +237,12 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_pic_transaction(
             failed |= nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, addresses[index], LIB_FALSE, LIB_TRUE) ||
                 nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, addresses[index], LIB_TRUE, LIB_TRUE);
         if (master != LIB_NULL)
-            failed |= x86_core_machine_remove_port_routes(machine, master) != LIB_STATUS_OK;
+            failed |= x86_core_base_machine_remove_port_routes(machine, master) != LIB_STATUS_OK;
         if (slave != LIB_NULL)
-            failed |= x86_core_machine_remove_port_routes(machine, slave) != LIB_STATUS_OK;
+            failed |= x86_core_base_machine_remove_port_routes(machine, slave) != LIB_STATUS_OK;
     }
     nxvm_hardware_board_base_pic_finalize(master, slave);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -252,7 +252,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_fdc_transaction(
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding request = {0};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_test_board_base_port_assembly_board_observation observed;
     lib_i32 failed = nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
@@ -279,7 +279,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_fdc_transaction(
         observed = nxvm_hardware_test_board_base_port_assembly_board_capture(board);
         failed |= !observed.fdc_configured;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_media_registry_destroy(media);
     return failed || nxvm_hardware_test_board_base_composition_port_assembly_fresh_default_create();
 }
@@ -293,7 +293,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_rtc_transaction(
         .defaults = {{NXVM_HARDWARE_BOARD_BASE_RTC_EQUIPMENT, 0x2fu}}
     };
     nxvm_hardware_test_board_base_port_assembly_board_observation observed;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = nxvm_hardware_board_base_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
 
@@ -311,7 +311,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_rtc_transaction(
         observed = nxvm_hardware_test_board_base_port_assembly_board_capture(board);
         failed |= !observed.rtc_configured;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed || nxvm_hardware_test_board_base_composition_port_assembly_fresh_default_create();
 }
 
@@ -324,17 +324,17 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_rtc_collision(vo
         .index_port = 0x0070u, .data_port = 0x0071u, .nmi_mask_bit = 0x80u,
         .irq = 8u, .ticks_per_second = 1000u
     };
-    const x86_core_machine_port_route existing = {
+    const x86_core_base_machine_port_route existing = {
         .address = 0x0071u, .read = nxvm_hardware_test_board_base_composition_port_assembly_read,
         .write = nxvm_hardware_test_board_base_composition_port_assembly_write
     };
     nxvm_hardware_test_board_base_port_assembly_board_observation observed;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     lib_i32 failed = nxvm_hardware_board_base_create(&machine_config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) {
-        failed |= x86_core_machine_install_port_routes(machine, &existing, 1u) != LIB_STATUS_OK;
+        failed |= x86_core_base_machine_install_port_routes(machine, &existing, 1u) != LIB_STATUS_OK;
         failed |= nxvm_hardware_board_base_configure_rtc_cmos(board, &rtc_config) !=
                 LIB_STATUS_INVALID_STATE;
         observed = nxvm_hardware_test_board_base_port_assembly_board_capture(board);
@@ -343,7 +343,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_rtc_collision(vo
             nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x71u, LIB_FALSE, LIB_TRUE) ||
             nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x71u, LIB_TRUE, LIB_TRUE);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -363,10 +363,10 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_port_b_transacti
         .port = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, .memory_bytes = 512u * 1024u,
         .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1
     };
-    const x86_core_machine_memory_parity_config probe = {
+    const x86_core_base_machine_memory_parity_config probe = {
         512u * 1024u, nxvm_hardware_test_board_base_composition_port_assembly_parity_fault
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_test_board_base_port_assembly_board_observation observed;
     lib_u8 owner = 0u;
@@ -385,24 +385,24 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_port_b_transacti
             nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, LIB_TRUE, LIB_FALSE);
         /* The exclusive public claim proves failed AT construction released
          * parity storage; no outer test reads the private allocation pointer. */
-        failed |= x86_core_machine_install_memory_device_routes(machine, LIB_NULL,
+        failed |= x86_core_base_machine_install_memory_device_routes(machine, LIB_NULL,
             0u, LIB_NULL, &probe, &owner) != LIB_STATUS_OK ||
-            x86_core_machine_remove_memory_device_routes(machine, &owner) != LIB_STATUS_OK;
+            x86_core_base_machine_remove_memory_device_routes(machine, &owner) != LIB_STATUS_OK;
         failed |= (attach != LIB_NULL ? attach(board, LIB_FALSE) :
             nxvm_hardware_test_board_base_composition_at_parity_try(board, &parity, LIB_FALSE)) != LIB_STATUS_OK ||
             nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, LIB_FALSE, LIB_TRUE) ||
             nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B, LIB_TRUE, LIB_TRUE);
         if (!failed) failed |= nxvm_hardware_test_board_base_port_assembly_refresh_count(board) ||
-            x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-            x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
             nxvm_hardware_test_board_base_port_assembly_refresh_count(board) ||
-            x86_core_machine_bus_write(machine, 0x43u, 0x74u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, 0x41u, 2u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(machine, 0x41u, 0u) != LIB_STATUS_OK ||
-            x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_bus_write(machine, 0x43u, 0x74u) != LIB_STATUS_OK ||
+            x86_core_base_machine_bus_write(machine, 0x41u, 2u) != LIB_STATUS_OK ||
+            x86_core_base_machine_bus_write(machine, 0x41u, 0u) != LIB_STATUS_OK ||
+            x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
             nxvm_hardware_test_board_base_port_assembly_refresh_count(board);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -416,10 +416,10 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_hdc_transaction(
     const nxvm_hardware_board_base_dma_channel_provider blocker = {0};
     nxvm_hardware_board_base_dma_request_binding blocker_binding = {0};
     nxvm_hardware_test_board_base_composition_port_assembly_probe_state conflict = {0};
-    const x86_core_machine_port_route conflict_route = {
+    const x86_core_base_machine_port_route conflict_route = {
         .address = 0x1f3u, .read = nxvm_hardware_test_board_base_composition_port_assembly_read, .owner = &conflict
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     const lib_bool xebec = protocol == NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_XEBEC_XT;
     const lib_u16 first_port = xebec ? 0x320u : 0x1f0u;
@@ -431,7 +431,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_hdc_transaction(
         &dma) != LIB_STATUS_OK;
     if (!failed && xebec && busy_dma) failed |= nxvm_hardware_board_base_dma_bind_channel(
         dma, 3u, &blocker, &blocker_binding, &blocker_binding) != LIB_STATUS_OK;
-    if (!failed && busy_port) failed |= x86_core_machine_install_port_routes(machine,
+    if (!failed && busy_port) failed |= x86_core_base_machine_install_port_routes(machine,
         &conflict_route, 1u) != LIB_STATUS_OK;
     if (!failed) {
         const lib_bool reject_publication = !fail_chip && !busy_dma && !busy_port;
@@ -462,7 +462,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_hdc_transaction(
                 nxvm_hardware_board_base_dma_bind_channel(dma, 3u,
                     &blocker, &duplicate, &duplicate) != LIB_STATUS_INVALID_STATE;
         }
-        if (busy_port) failed |= x86_core_machine_remove_port_routes(machine,
+        if (busy_port) failed |= x86_core_base_machine_remove_port_routes(machine,
             &conflict) != LIB_STATUS_OK;
         if (!busy_dma) {
             failed |= nxvm_hardware_test_board_base_port_assembly_hdc_try(board, media, protocol,
@@ -474,7 +474,7 @@ lib_i32 nxvm_hardware_test_board_base_composition_port_assembly_hdc_transaction(
                 nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x323u, LIB_TRUE, LIB_TRUE);
         }
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_media_registry_destroy(media);
     if (failed) lib_c_fprintf(lib_c_stderr, "HDC rollback protocol=%u chip=%u\n",
         (lib_u32)protocol, (lib_u32)fail_chip);

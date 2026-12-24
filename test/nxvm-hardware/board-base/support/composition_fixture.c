@@ -119,12 +119,12 @@ lib_bool nxvm_hardware_test_board_base_support_pic_source_matches(nxvm_hardware_
 }
 
 lib_bool nxvm_hardware_test_board_base_support_kbc_command_matches(nxvm_hardware_board_base_state *board,
-    x86_core_machine *machine, lib_u8 command, lib_u8 mask, lib_u8 expected)
+    x86_core_base_machine_context *machine, lib_u8 command, lib_u8 mask, lib_u8 expected)
 {
     return nxvm_hardware_test_board_at_support_kbc_test_command_matches(board->shared_kbc, machine, command, mask, expected);
 }
 
-lib_i32 nxvm_hardware_test_board_base_support_kbc_read_reply(nxvm_hardware_board_base_state *board, x86_core_machine *machine)
+lib_i32 nxvm_hardware_test_board_base_support_kbc_read_reply(nxvm_hardware_board_base_state *board, x86_core_base_machine_context *machine)
 {
     return nxvm_hardware_test_board_at_support_kbc_test_read_reply(board->shared_kbc, machine);
 }

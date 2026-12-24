@@ -1,7 +1,7 @@
 #include "dma_competition_fixture.h"
 #include "nxvm-hardware/board-base/machine_board_state.h"
 
-lib_status nxvm_hardware_test_board_base_dma_competition_program_channel2(x86_core_machine *machine)
+lib_status nxvm_hardware_test_board_base_dma_competition_program_channel2(x86_core_base_machine_context *machine)
 {
     const struct {lib_u16 port; lib_u8 value;} program[] = {
         {0xcu, 0u}, {0x4u, 0x34u}, {0x4u, 0x12u},
@@ -10,7 +10,7 @@ lib_status nxvm_hardware_test_board_base_dma_competition_program_channel2(x86_co
     };
 
     for (lib_size index = 0u; index < sizeof(program) / sizeof(program[0]); ++index) {
-        const lib_status status = x86_core_machine_bus_write(machine,
+        const lib_status status = x86_core_base_machine_bus_write(machine,
             program[index].port, program[index].value);
         if (status != LIB_STATUS_OK) return status;
     }
@@ -19,7 +19,7 @@ lib_status nxvm_hardware_test_board_base_dma_competition_program_channel2(x86_co
 
 lib_status nxvm_hardware_test_board_base_dma_competition_create(const nxvm_hardware_board_base_config *config,
     const nxvm_hardware_board_base_dma_channel_provider *provider, void *source,
-    x86_core_machine **out_machine, nxvm_hardware_board_base_dma_bus **out_dma,
+    x86_core_base_machine_context **out_machine, nxvm_hardware_board_base_dma_bus **out_dma,
     nxvm_hardware_board_base_dma_request_binding *out_binding)
 {
     nxvm_hardware_board_base_state *board = LIB_NULL;
@@ -30,7 +30,7 @@ lib_status nxvm_hardware_test_board_base_dma_competition_create(const nxvm_hardw
     status = nxvm_hardware_board_base_dma_bind_channel(board->shared_dma, 2u,
         provider, source, out_binding);
     if (status != LIB_STATUS_OK) {
-        x86_core_machine_destroy(*out_machine);
+        x86_core_base_machine_destroy(*out_machine);
         *out_machine = LIB_NULL;
         return status;
     }

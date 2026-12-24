@@ -9,27 +9,27 @@ static lib_size nxvm_hardware_test_board_base_removed_memory;
 static const void *nxvm_hardware_test_board_base_published_owner;
 static const void *nxvm_hardware_test_board_base_removed_owner;
 
-static lib_status nxvm_hardware_test_board_base_video_test_ports(x86_core_machine *machine,
-    const x86_core_machine_port_route *routes, lib_size count)
+static lib_status nxvm_hardware_test_board_base_video_test_ports(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_port_route *routes, lib_size count)
 {
     nxvm_hardware_test_board_base_submitted_ports = count;
     if (nxvm_hardware_test_board_base_rejected_dependency == 2u) {
         nxvm_hardware_test_board_base_rejection_reached = LIB_TRUE;
         return LIB_STATUS_NO_MEMORY;
     }
-    return x86_core_machine_install_port_routes(machine, routes, count);
+    return x86_core_base_machine_install_port_routes(machine, routes, count);
 }
 
-static lib_status nxvm_hardware_test_board_base_video_test_memory(x86_core_machine *machine,
-    const x86_core_machine_memory_device_route *routes, lib_size count,
-    const x86_core_machine_memory_watch *observer,
-    const x86_core_machine_memory_parity_config *parity, void *owner)
+static lib_status nxvm_hardware_test_board_base_video_test_memory(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_memory_device_route *routes, lib_size count,
+    const x86_core_base_machine_memory_watch *observer,
+    const x86_core_base_machine_memory_parity_config *parity, void *owner)
 {
     if (nxvm_hardware_test_board_base_rejected_dependency == 1u) {
         nxvm_hardware_test_board_base_rejection_reached = LIB_TRUE;
         return LIB_STATUS_NO_MEMORY;
     }
-    const lib_status status = x86_core_machine_install_memory_device_routes(
+    const lib_status status = x86_core_base_machine_install_memory_device_routes(
         machine, routes, count, observer, parity, owner);
     if (status == LIB_STATUS_OK) {
         ++nxvm_hardware_test_board_base_published_memory;
@@ -38,10 +38,10 @@ static lib_status nxvm_hardware_test_board_base_video_test_memory(x86_core_machi
     return status;
 }
 
-static lib_status nxvm_hardware_test_board_base_video_test_remove_memory(x86_core_machine *machine,
+static lib_status nxvm_hardware_test_board_base_video_test_remove_memory(x86_core_base_machine_context *machine,
     const void *owner)
 {
-    const lib_status status = x86_core_machine_remove_memory_device_routes(machine, owner);
+    const lib_status status = x86_core_base_machine_remove_memory_device_routes(machine, owner);
 
     if (status == LIB_STATUS_OK) {
         ++nxvm_hardware_test_board_base_removed_memory;
@@ -51,16 +51,16 @@ static lib_status nxvm_hardware_test_board_base_video_test_remove_memory(x86_cor
 }
 
 /* Observe the real Board publication/rollback calls, never Machine storage. */
-#define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_video_test_ports
-#define x86_core_machine_install_memory_device_routes nxvm_hardware_test_board_base_video_test_memory
-#define x86_core_machine_remove_memory_device_routes nxvm_hardware_test_board_base_video_test_remove_memory
+#define x86_core_base_machine_install_port_routes nxvm_hardware_test_board_base_video_test_ports
+#define x86_core_base_machine_install_memory_device_routes nxvm_hardware_test_board_base_video_test_memory
+#define x86_core_base_machine_remove_memory_device_routes nxvm_hardware_test_board_base_video_test_remove_memory
 #include "nxvm-hardware/board-base/vadp.c"
-#undef x86_core_machine_remove_memory_device_routes
-#undef x86_core_machine_install_memory_device_routes
-#undef x86_core_machine_install_port_routes
+#undef x86_core_base_machine_remove_memory_device_routes
+#undef x86_core_base_machine_install_memory_device_routes
+#undef x86_core_base_machine_install_port_routes
 
 lib_i32 nxvm_hardware_test_board_base_video_registration_initial_failure(nxvm_hardware_board_base_vadp *adapter,
-    x86_core_machine *machine)
+    x86_core_base_machine_context *machine)
 {
     nxvm_hardware_test_board_base_rejected_dependency = 2u;
     nxvm_hardware_test_board_base_rejection_reached = LIB_FALSE;
@@ -91,7 +91,7 @@ lib_i32 nxvm_hardware_test_board_base_video_registration_dependency_failure(nxvm
 }
 
 lib_i32 nxvm_hardware_test_board_base_video_registration_initialize(nxvm_hardware_board_base_vadp *adapter,
-    x86_core_machine *machine, lib_status expected)
+    x86_core_base_machine_context *machine, lib_status expected)
 {
     const lib_status status = nxvm_hardware_board_base_vadp_initialize(adapter, machine);
 

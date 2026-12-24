@@ -30,7 +30,7 @@ enum {
 #endif
 
 typedef struct nxvm_hardware_test_board_base_composition_support_protected_16_machine {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_state *board;
 } nxvm_hardware_test_board_base_composition_support_protected_16_machine;
 
@@ -38,7 +38,7 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
     lib_u32 address, const void *data, lib_size bytes)
 {
     return state != LIB_NULL && state->machine != LIB_NULL &&
-        x86_core_machine_memory_write(state->machine, address, data, bytes) ==
+        x86_core_base_machine_memory_write(state->machine, address, data, bytes) ==
             LIB_STATUS_OK;
 }
 
@@ -46,16 +46,16 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
     lib_u32 address, void *data, lib_size bytes)
 {
     return state != LIB_NULL && state->machine != LIB_NULL &&
-        x86_core_machine_memory_read(state->machine, address, data, bytes) ==
+        x86_core_base_machine_memory_read(state->machine, address, data, bytes) ==
             LIB_STATUS_OK;
 }
 
 static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UNUSED nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(const nxvm_hardware_test_board_base_composition_support_protected_16_machine *state,
-    x86_core_cpu_debug_cpu_snapshot *out_snapshot)
+    x86_core_base_cpu_debug_cpu_snapshot *out_snapshot)
 {
     return state != LIB_NULL && state->machine != LIB_NULL && out_snapshot != LIB_NULL &&
-        x86_core_machine_debug_capture_cpu_snapshot(state->machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, out_snapshot) == LIB_STATUS_OK;
+        x86_core_base_machine_debug_capture_cpu_snapshot(state->machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, out_snapshot) == LIB_STATUS_OK;
 }
 
 static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UNUSED nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state,
@@ -75,7 +75,7 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
 
 /* Enter protected ring 0 through guest instructions only. */
 static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UNUSED nxvm_hardware_test_board_base_composition_support_protected_16_prepare_with_planar_parity(
-    nxvm_hardware_test_board_base_composition_support_protected_16_machine *state, x86_core_cpu_profile profile,
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine *state, x86_core_base_cpu_profile profile,
     lib_i32 planar_parity, lib_i32 default32)
 {
     static const lib_u8 reset_jump[] = {0xeau,0u,0u,0u,0u};
@@ -101,7 +101,7 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
     const nxvm_hardware_board_base_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     const nxvm_hardware_board_at_planar_parity_config parity = {
         .port = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B,
@@ -109,8 +109,8 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
         .refresh_status_source = NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1,
         .refresh_status_toggle_ticks = 0u
     };
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_u8 gdt[sizeof(source_gdt)];
 
     if (state == LIB_NULL) return 0;
@@ -122,7 +122,7 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
         gdt[30u] = 0x40u;
         gdt[38u] = 0x40u;
     }
-    if (profile == X86_CORE_CPU_PROFILE_80286) {
+    if (profile == X86_CORE_BASE_CPU_PROFILE_80286) {
         gdt[40u] = 0x2bu;
         gdt[45u] = 0x81u;
     }
@@ -130,8 +130,8 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
         state->machine == LIB_NULL ||
         (planar_parity && nxvm_hardware_board_base_configure_planar_parity(state->board,
             &parity) != LIB_STATUS_OK) ||
-        x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(state->machine) != LIB_STATUS_OK ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_RESET_PHYSICAL,
             reset_jump, sizeof(reset_jump)) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_GDT_POINTER,
@@ -140,15 +140,15 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
             idt_pointer, sizeof(idt_pointer)) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_GDT_BASE, gdt,
             sizeof(gdt)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, 0u, bootstrap,
-            sizeof(bootstrap)) || x86_core_machine_run(state->machine,
-            (x86_core_machine_run_budget){11u,0u}, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+            sizeof(bootstrap)) || x86_core_base_machine_run(state->machine,
+            (x86_core_base_machine_run_budget){11u,0u}, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(state, &snapshot) ||
-        (snapshot.cr0 & VCPU_CR0_PE) == 0u || snapshot.cs.selector != 0x0008u ||
+        (snapshot.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u || snapshot.cs.selector != 0x0008u ||
         snapshot.cs.base != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE ||
         snapshot.ss.selector != 0x0010u || snapshot.esp != NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_STACK_TOP ||
         snapshot.eip != 0u) {
-        x86_core_machine_destroy(state->machine);
+        x86_core_base_machine_destroy(state->machine);
         state->machine = LIB_NULL;
         return 0;
     }
@@ -160,12 +160,12 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
 
 #define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_32_PREPARE(state) \
     nxvm_hardware_test_board_base_composition_support_protected_16_prepare_with_planar_parity((state), \
-        X86_CORE_CPU_PROFILE_80386, LIB_FALSE, LIB_TRUE)
+        X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE, LIB_TRUE)
 
 /* The old fixtures wrote CPL 3 and TR caches directly.  This setup reaches
  * the same architectural state through LTR and IRET before exposing user code. */
 static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UNUSED nxvm_hardware_test_board_base_composition_support_protected_16_enter_user_with_tss(
-    nxvm_hardware_test_board_base_composition_support_protected_16_machine *state, x86_core_cpu_profile profile,
+    nxvm_hardware_test_board_base_composition_support_protected_16_machine *state, x86_core_base_cpu_profile profile,
     lib_i32 tss32)
 {
     static const lib_u8 tss16[] = {
@@ -183,13 +183,13 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
         0xb8u,0u,0x01u,0x50u,0xcfu
     };
     static const lib_u8 user_loop[] = {0xebu,0xfeu};
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_u8 tss_descriptor[] = {
         0x2bu,0u,0u,0x05u,0u,0x81u,0u,0u
     };
 
-    if (profile == X86_CORE_CPU_PROFILE_80286) tss32 = LIB_FALSE;
+    if (profile == X86_CORE_BASE_CPU_PROFILE_80286) tss32 = LIB_FALSE;
     if (tss32) {
         tss_descriptor[0] = 0x67u;
         tss_descriptor[5] = 0x89u;
@@ -203,9 +203,9 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
         nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE,
             kernel_to_user, sizeof(kernel_to_user)) &&
         nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + 0x0100u,
-            user_loop, sizeof(user_loop)) && x86_core_machine_run(state->machine,
-            (x86_core_machine_run_budget){13u,0u}, &result) == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_BUDGET &&
+            user_loop, sizeof(user_loop)) && x86_core_base_machine_run(state->machine,
+            (x86_core_base_machine_run_budget){13u,0u}, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET &&
         nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(state, &snapshot) &&
         snapshot.cs.selector == 0x001bu && snapshot.ss.selector == 0x0023u &&
         snapshot.cs.dpl == 3u && snapshot.ss.dpl == 3u &&
@@ -231,8 +231,8 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
     static const lib_u8 tss_descriptor[] = {
         0x67u,0u,0u,0x05u,0u,0x89u,0u,0u
     };
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
 
     return state != LIB_NULL && state->machine != LIB_NULL &&
         nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_GDT_BASE + 40u,
@@ -242,9 +242,9 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE, kernel_to_user,
             sizeof(kernel_to_user)) && nxvm_hardware_test_board_base_composition_support_protected_16_write(state,
             NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_CODE_BASE + 0x0100u, user_loop,
-            sizeof(user_loop)) && x86_core_machine_run(state->machine,
-            (x86_core_machine_run_budget){8u,0u}, &result) == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_BUDGET &&
+            sizeof(user_loop)) && x86_core_base_machine_run(state->machine,
+            (x86_core_base_machine_run_budget){8u,0u}, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET &&
         nxvm_hardware_test_board_base_composition_support_protected_16_snapshot(state, &snapshot) &&
         snapshot.cs.selector == 0x001bu && snapshot.ss.selector == 0x0023u &&
         snapshot.cs.dpl == 3u && snapshot.ss.dpl == 3u &&
@@ -254,12 +254,12 @@ static lib_i32 NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UN
 
 #define NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_ENTER_USER(state, profile) \
     nxvm_hardware_test_board_base_composition_support_protected_16_enter_user_with_tss((state), (profile), \
-        (profile) == X86_CORE_CPU_PROFILE_80386)
+        (profile) == X86_CORE_BASE_CPU_PROFILE_80386)
 
 static void NXVM_HARDWARE_TEST_BOARD_BASE_COMPOSITION_SUPPORT_PROTECTED_16_UNUSED nxvm_hardware_test_board_base_composition_support_protected_16_destroy(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state)
 {
     if (state == LIB_NULL) return;
-    x86_core_machine_destroy(state->machine);
+    x86_core_base_machine_destroy(state->machine);
     state->machine = LIB_NULL;
 }
 

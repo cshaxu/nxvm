@@ -25,10 +25,10 @@
 /* S2 owns capture and final-emission containment, not any later form family.
  * S3--S7 add recipes; this runner never treats an absent recipe as a result. */
 /* Execute a table load during preparation, retaining code, flags and source time. */
-static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(x86_core_machine *machine,
+static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(x86_core_base_machine_context *machine,
     lib_bool idt, lib_u32 base, lib_u16 limit)
 {
-    x86_core_cpu_debug_cpu_snapshot before;
+    x86_core_base_cpu_debug_cpu_snapshot before;
     lib_u32 code;
     const lib_u8 pointer[] = {(lib_u8)limit, (lib_u8)(limit >> 8u),
         (lib_u8)base, (lib_u8)(base >> 8u), (lib_u8)(base >> 16u),
@@ -36,54 +36,54 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     const lib_u8 instruction[] = {0x2eu, 0x0fu, 0x01u,
         idt ? 0x1eu : 0x16u, 0x00u, 0x17u};
     lib_u8 saved[sizeof(instruction)];
-    x86_core_machine_run_result run = {0};
+    x86_core_base_machine_run_result run = {0};
 
-    if (x86_core_machine_debug_capture_cpu_snapshot(machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK) return 0;
+    if (x86_core_base_machine_debug_capture_cpu_snapshot(machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK) return 0;
     code = before.cs.base + before.eip;
-    if (x86_core_machine_memory_read(machine, code, saved, sizeof(saved)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            before.eflags & ~(X86_CORE_CPU_DEBUG_EFLAGS_TF |
-                X86_CORE_CPU_DEBUG_EFLAGS_IF)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, before.cs.base + 0x1700u,
+    if (x86_core_base_machine_memory_read(machine, code, saved, sizeof(saved)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+            before.eflags & ~(X86_CORE_BASE_CPU_DEBUG_EFLAGS_TF |
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, before.cs.base + 0x1700u,
             pointer, sizeof(pointer)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, code, instruction,
+        x86_core_base_machine_memory_write(machine, code, instruction,
             sizeof(instruction)) != LIB_STATUS_OK ||
-        x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u},
-            &run) != LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
+            &run) != LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u ||
-        x86_core_machine_memory_write(machine, code, saved, sizeof(saved)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EIP,
+        x86_core_base_machine_memory_write(machine, code, saved, sizeof(saved)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EIP,
             before.eip) != LIB_STATUS_OK ||
-        x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EFLAGS,
+        x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
             before.eflags) != LIB_STATUS_OK) return 0;
     return 1;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state,
-    x86_core_cpu_profile profile,
+    x86_core_base_cpu_profile profile,
     lib_u8 gate_type, lib_u8 gate_dpl, lib_bool present)
 {
     const lib_u8 halt = 0xf4u;
-    const x86_core_cpu_debug_register_patch seed = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ECX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EDX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EBX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EBP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESI) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EDI) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
+    const x86_core_base_cpu_debug_register_patch seed = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ECX) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EDX) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EBX) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EBP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESI) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EDI) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS),
         .values = {
-            [X86_CORE_CPU_DEBUG_EAX] = 0xaabbccddu,
-            [X86_CORE_CPU_DEBUG_ECX] = 0x11223344u,
-            [X86_CORE_CPU_DEBUG_EDX] = 0x55667788u,
-            [X86_CORE_CPU_DEBUG_EBX] = 0x99aabbccu,
-            [X86_CORE_CPU_DEBUG_EBP] = 0x1234u,
-            [X86_CORE_CPU_DEBUG_ESI] = 0x5678u,
-            [X86_CORE_CPU_DEBUG_EDI] = 0x9abcu,
-            [X86_CORE_CPU_DEBUG_EFLAGS] = X86_CORE_CPU_DEBUG_EFLAGS_CF |
-                X86_CORE_CPU_DEBUG_EFLAGS_IF | X86_CORE_CPU_DEBUG_EFLAGS_TF
+            [X86_CORE_BASE_CPU_DEBUG_EAX] = 0xaabbccddu,
+            [X86_CORE_BASE_CPU_DEBUG_ECX] = 0x11223344u,
+            [X86_CORE_BASE_CPU_DEBUG_EDX] = 0x55667788u,
+            [X86_CORE_BASE_CPU_DEBUG_EBX] = 0x99aabbccu,
+            [X86_CORE_BASE_CPU_DEBUG_EBP] = 0x1234u,
+            [X86_CORE_BASE_CPU_DEBUG_ESI] = 0x5678u,
+            [X86_CORE_BASE_CPU_DEBUG_EDI] = 0x9abcu,
+            [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF |
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_TF
         }
     };
 
@@ -92,7 +92,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, 8u,
             gate_type, gate_dpl, present) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, &halt, sizeof(halt)) ||
-        x86_core_machine_debug_patch_registers(state->machine, &seed) != LIB_STATUS_OK) {
+        x86_core_base_machine_debug_patch_registers(state->machine, &seed) != LIB_STATUS_OK) {
         nxvm_hardware_test_board_base_composition_support_protected_16_destroy(state);
         return 0;
     }
@@ -108,7 +108,7 @@ typedef struct nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 } nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record;
 
 typedef struct nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture {
-    x86_core_machine_retirement_observation observation;
+    x86_core_base_machine_retirement_observation observation;
     lib_u32 count;
 } nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture;
 
@@ -128,7 +128,7 @@ static const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_r
 };
 static lib_i32 timing_80386_manifest_observed[
     sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) / sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0])];
-static x86_core_machine_retirement_observation timing_80386_manifest_results[
+static x86_core_base_machine_retirement_observation timing_80386_manifest_results[
     sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records) / sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0])];
 static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index = -1;
 static nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc;
@@ -169,7 +169,7 @@ static lib_status nxvm_hardware_test_board_base_qualification_timing_80386_manif
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_port_provider nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ports = {
+static const x86_core_base_machine_port_provider nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ports = {
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_read, nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_write
 };
 
@@ -178,7 +178,7 @@ static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ex
     (void)opaque;
 }
 
-static const x86_core_machine_execution_provider nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution = {
+static const x86_core_base_machine_execution_provider nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution = {
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution_reset, LIB_NULL
 };
 
@@ -347,7 +347,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 }
 
 static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement(void *opaque,
-    const x86_core_machine_retirement_observation *observation)
+    const x86_core_base_machine_retirement_observation *observation)
 {
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture *capture =
         (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture *)opaque;
@@ -543,7 +543,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
             sizeof(nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[0]); ++index) {
         const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record =
             &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_records[index];
-        const x86_core_machine_retirement_observation *observation =
+        const x86_core_base_machine_retirement_observation *observation =
             &timing_80386_manifest_results[index];
 
         if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(record) ||
@@ -559,7 +559,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
                 record->source_rule, record->context, observation->source_ticks,
                 observation->formula_inputs, observation->source_timing_form_id,
                 observation->timing_origin, observation->timing_disposition ==
-                    X86_CORE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ?
+                    X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ?
                     "true" : "false") < 0) {
             lib_c_fclose(file);
             return 1;
@@ -611,22 +611,22 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 }
 
 static lib_status nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_recipe_machine(
-    x86_core_machine *machine, const char *key_id, const lib_u8 *program,
+    x86_core_base_machine_context *machine, const char *key_id, const lib_u8 *program,
     lib_size program_bytes, lib_bool allow_repeat_continuation)
 {
     lib_status status;
 
-    status = x86_core_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL,
+    status = x86_core_base_machine_memory_write(machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL,
         program, program_bytes);
     if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-XLAT")) {
         static const lib_u8 xlat_value[] = { 0x5au };
 
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EBX, 0x1000u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EAX, 1u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1001u, xlat_value,
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_EBX, 0x1000u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_EAX, 1u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_memory_write(machine, 0x1001u, xlat_value,
             sizeof(xlat_value));
     }
     if (status == LIB_STATUS_OK && key_id[5] == 'M' &&
@@ -639,9 +639,9 @@ static lib_status nxvm_hardware_test_board_base_qualification_timing_80386_manif
                 "-MULTIPLIER-HIGH")) {
             multiplier = 0x8000u;
         }
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, multiplier);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &multiplier,
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, multiplier);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_memory_write(machine, 0x1000u, &multiplier,
             sizeof(multiplier));
     }
     if (status == LIB_STATUS_OK &&
@@ -650,28 +650,28 @@ static lib_status nxvm_hardware_test_board_base_qualification_timing_80386_manif
           key_id[8] == 'V'))) {
         static const lib_u32 divisor = 2u;
 
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EAX, 4u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EDX, 0u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, divisor);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &divisor,
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_EAX, 4u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_EDX, 0u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, divisor);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_memory_write(machine, 0x1000u, &divisor,
             sizeof(divisor));
     }
     if (status == LIB_STATUS_OK && key_id[5] == 'B' && key_id[6] == 'S' &&
         (key_id[7] == 'F' || key_id[7] == 'R')) {
         static const lib_u32 scanned_value = 2u;
 
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, scanned_value);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &scanned_value,
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, scanned_value);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_memory_write(machine, 0x1000u, &scanned_value,
             sizeof(scanned_value));
     }
     if (status == LIB_STATUS_OK && key_id[5] == 'S' && key_id[6] == 'H' &&
         key_id[7] == 'L' && (key_id[8] == 'D' || key_id[8] == 'R')) {
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, 1u);
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, 1u);
     }
     if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-IN-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
@@ -680,40 +680,40 @@ static lib_status nxvm_hardware_test_board_base_qualification_timing_80386_manif
             "I386-STRING-OUTS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-REP-INS") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-REP-OUTS"))) {
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EDX, 0x00e0u);
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_EDX, 0x00e0u);
     }
     if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-STRING-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
             "I386-REP-"))) {
         static const lib_u32 string_input = 0x11223344u;
 
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ESI, 0x1000u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EDI, 0x1100u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ECX, nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_ESI, 0x1000u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_EDI, 0x1100u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(
             key_id, "I386-REP-") ? 1u : 0u);
         if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-ZERO")) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_ECX, 0u);
+            if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+                X86_CORE_BASE_CPU_DEBUG_ECX, 0u);
         } else if (allow_repeat_continuation && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id,
                 "-REP-PHASE-CONTINUE")) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_ECX, 2u);
+            if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+                X86_CORE_BASE_CPU_DEBUG_ECX, 2u);
         }
-        if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1000u, &string_input,
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_memory_write(machine, 0x1000u, &string_input,
             sizeof(string_input));
         if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
                 "I386-REP-CMPS-REPE") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
                 "I386-REP-SCAS-"))) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine, 0x1100u, &string_input,
+            if (status == LIB_STATUS_OK) status = x86_core_base_machine_memory_write(machine, 0x1100u, &string_input,
                 sizeof(string_input));
         }
         if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-REP-SCAS-REPE")) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_EAX, string_input);
+            if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+                X86_CORE_BASE_CPU_DEBUG_EAX, string_input);
         }
     }
     return status;
@@ -775,14 +775,14 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 }
 
 static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_esc(void *context,
-    const x86_core_machine_trace_event *event)
+    const x86_core_base_machine_trace_event *event)
 {
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff *handoff = context;
 
-    if (event->type != X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT ||
+    if (event->type != X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_COMMIT ||
         (event->detail & 0xffffu) !=
-            (X86_CORE_MACHINE_TRANSACTION_OWNER_CPU |
-             (X86_CORE_MACHINE_TRANSACTION_CPU_FPU_COMMAND << 8u))) return;
+            (X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU |
+             (X86_CORE_BASE_MACHINE_TRANSACTION_CPU_FPU_COMMAND << 8u))) return;
     handoff->verified += 1;
     handoff->opcode = (lib_u8)event->address;
     handoff->modrm = (lib_u8)event->value;
@@ -791,37 +791,37 @@ static void nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ca
 static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_verify_esc_handoff(void)
 {
     static const lib_u8 fadd[] = { 0xd8u, 0xc0u };
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 1048576u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_80387
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_80387
     };
-    x86_core_machine_run_result run = { 0 };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_run_result run = { 0 };
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff handoff = {0};
-    const x86_core_machine_trace_provider trace = {
+    const x86_core_base_machine_trace_provider trace = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_esc, &handoff
     };
-    x86_core_machine_time_observation observation = {0};
+    x86_core_base_machine_time_observation observation = {0};
     lib_u64 remaining_ticks = 0u;
-    lib_status status = x86_core_machine_neutral_create(&config, &machine);
+    lib_status status = x86_core_base_machine_neutral_create(&config, &machine);
     lib_i32 failed = status != LIB_STATUS_OK || machine == LIB_NULL;
 
     if (!failed) status = nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(machine,
         NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_LINEAR, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL,
         NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_WINDOW_BYTES);
-    if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_bind_execution_provider(
+    if (!failed && status == LIB_STATUS_OK) status = x86_core_base_machine_bind_execution_provider(
         machine, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution, LIB_NULL);
-    if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
-    if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
-    if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
+    if (!failed && status == LIB_STATUS_OK) status = x86_core_base_machine_freeze_execution_providers(machine);
+    if (!failed && status == LIB_STATUS_OK) status = x86_core_base_machine_reset(machine);
+    if (!failed && status == LIB_STATUS_OK) status = x86_core_base_machine_memory_write(machine,
         NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL, fadd, sizeof(fadd));
-    if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_set_trace_provider(
+    if (!failed && status == LIB_STATUS_OK) status = x86_core_base_machine_set_trace_provider(
         machine, &trace);
-    if (!failed && status == LIB_STATUS_OK) status = x86_core_machine_run(machine,
-        (x86_core_machine_run_budget){ 1u, 0u }, &run);
+    if (!failed && status == LIB_STATUS_OK) status = x86_core_base_machine_run(machine,
+        (x86_core_base_machine_run_budget){ 1u, 0u }, &run);
     if (!failed && status == LIB_STATUS_OK) status =
-        x86_core_machine_capture_time_observation(machine, &observation);
+        x86_core_base_machine_capture_time_observation(machine, &observation);
     if (status == LIB_STATUS_OK && observation.next_deadline_valid &&
         observation.next_deadline_tick > observation.elapsed_ticks) {
         remaining_ticks = observation.next_deadline_tick - observation.elapsed_ticks;
@@ -833,7 +833,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     if (!failed) nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_esc_handoff) {
         1, fadd[0], fadd[1], remaining_ticks
     };
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -841,19 +841,19 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     const lib_u8 *program, lib_size program_bytes)
 {
     const nxvm_hardware_board_base_config config = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .ticks_per_instruction = 29u,
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
     };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, LIB_NULL
     };
-    x86_core_machine_retirement_observation_provider active_provider = provider;
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_retirement_observation_provider active_provider = provider;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state port_state = { 0u, 0u };
     lib_status status;
     lib_i32 halt_recipe;
@@ -877,12 +877,12 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
             NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_REAL_LINEAR,
             NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_REAL_BYTES);
     }
-    if (status == LIB_STATUS_OK) status = x86_core_machine_bind_execution_provider(
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_bind_execution_provider(
         machine, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution, LIB_NULL);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_install_port_provider(
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_install_port_provider(
         machine, 0x00e0u, 0x00e0u, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ports, &port_state);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_freeze_execution_providers(machine);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_reset(machine);
     if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_recipe_machine(
         machine, key_id, program, program_bytes, LIB_FALSE);
     if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
@@ -891,81 +891,81 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         lib_i32 taken = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-TAKEN");
 
         if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JO-")) {
-            flags = taken ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u;
+            flags = taken ? X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF : 0u;
         } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNO-")) {
-            flags = taken ? 0u : X86_CORE_CPU_DEBUG_EFLAGS_OF;
+            flags = taken ? 0u : X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF;
         } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JB-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JAE-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JBE-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JA-")) {
             flags = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JB-") ||
                 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JBE-")) == taken ?
-                X86_CORE_CPU_DEBUG_EFLAGS_CF : 0u;
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF : 0u;
         } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JE-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNE-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JLE-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JG-")) {
             flags = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JE-") ||
                 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JLE-")) == taken ?
-                X86_CORE_CPU_DEBUG_EFLAGS_ZF : 0u;
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF : 0u;
         } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JS-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNS-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JL-")) {
             flags = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JS-") ||
                 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JL-")) == taken ?
-                X86_CORE_CPU_DEBUG_EFLAGS_SF : 0u;
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_SF : 0u;
         } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JP-") ||
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JNP-")) {
             flags = (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JP-")) == taken ?
-                X86_CORE_CPU_DEBUG_EFLAGS_PF : 0u;
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_PF : 0u;
         }
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EFLAGS, flags);
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_EFLAGS, flags);
         if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JCXZ-")) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_ECX, taken ? 0u : 1u);
+            if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+                X86_CORE_BASE_CPU_DEBUG_ECX, taken ? 0u : 1u);
         } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-JECXZ-")) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_ECX, taken ? 0u : 1u);
+            if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+                X86_CORE_BASE_CPU_DEBUG_ECX, taken ? 0u : 1u);
         } else if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-LOOP")) {
-            if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_ECX, taken ? 2u : 1u);
+            if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(machine,
+                X86_CORE_BASE_CPU_DEBUG_ECX, taken ? 2u : 1u);
         }
         if (status == LIB_STATUS_OK && taken &&
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-JCC-LOOPE-")) {
-            status = x86_core_machine_debug_write_register(machine,
-                X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_ZF);
+            status = x86_core_base_machine_debug_write_register(machine,
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF);
         }
     }
     if (status == LIB_STATUS_OK && lib_text_compare(key_id, "I386-INTO-REAL") == 0) {
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_OF);
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF);
     }
     if (status == LIB_STATUS_OK) status =
-        x86_core_machine_set_retirement_observation_provider(machine, &active_provider);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_run(machine, budget, &run);
+        x86_core_base_machine_set_retirement_observation_provider(machine, &active_provider);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_run(machine, budget, &run);
     if (status != LIB_STATUS_OK || run.reason != (halt_recipe ?
-            X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT : X86_CORE_MACHINE_STOP_BUDGET) ||
+            X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT : X86_CORE_BASE_MACHINE_STOP_BUDGET) ||
         run.executed != 1u || capture.count != 1u ||
         capture.observation.timing_disposition ==
-            X86_CORE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ||
         capture.observation.source_timing_form_id ==
-            X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
+            X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED ||
         capture.observation.timing_origin ==
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
         (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-FIRST") &&
-         capture.observation.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_FIRST) ||
+         capture.observation.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST) ||
         (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-REP-PHASE-ZERO") &&
-         capture.observation.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_ZERO_COUNT)) {
+         capture.observation.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_ZERO_COUNT)) {
         lib_c_printf("I386-RECIPE-DETAIL:%s:status=%d:reason=%d:executed=%llu:capture=%u:disposition=%d:form=%u:origin=%d\n",
             key_id, status, run.reason, run.executed, capture.count,
             capture.observation.timing_disposition,
             capture.observation.source_timing_form_id,
             capture.observation.timing_origin);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return 0;
 }
 
@@ -977,12 +977,12 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     const char *key_id, const lib_u8 *program, lib_size program_bytes,
     const void *operand, lib_size operand_bytes, lib_u64 expected_ticks)
 {
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, LIB_NULL
     };
-    x86_core_machine_retirement_observation_provider active_provider = provider;
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_retirement_observation_provider active_provider = provider;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record;
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
@@ -992,25 +992,25 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     record = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id);
     if (record == LIB_NULL || !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_is_i386(record) ||
         program == LIB_NULL || program_bytes == 0u) return 1;
-    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE)) return 1;
-    status = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_DS, 0x0010u);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_ES, 0x0010u);
+    status = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_DS, 0x0010u);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_ES, 0x0010u);
     /* The inherited gate smoke enables TF to test interrupt delivery.  S7
      * measures the instruction itself, so suppress the unrelated #DB path. */
-    if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_EAX, 1u);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_EAX, 1u);
     if (status == LIB_STATUS_OK &&
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-MOV-CR3-R32")) {
-        status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_EAX, 0x00001000u);
+        status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_EAX, 0x00001000u);
     }
-    if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_ECX, 0x0010u);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_ECX, 0x0010u);
     if (status != LIB_STATUS_OK) goto cleanup;
     if (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-SYSTEM-LLDT")) {
         static const lib_u8 ldt_descriptor[] = {
@@ -1020,8 +1020,8 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 0x002fu)) {
             goto cleanup;
         }
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_ECX, 0x0018u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, 0x0018u);
         if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 0x18u, ldt_descriptor,
                 sizeof(ldt_descriptor))) {
             goto cleanup;
@@ -1035,8 +1035,8 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 0x002fu)) {
             goto cleanup;
         }
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_ECX, 0x0020u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, 0x0020u);
         if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 0x20u, tss_descriptor,
                 sizeof(tss_descriptor))) {
             goto cleanup;
@@ -1047,23 +1047,23 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
             0x67u,0u,0u,0x06u,0u,0x89u,0u,0u
         };
         static const lib_u8 ltr[] = { 0x0fu,0x00u,0xd9u };
-        x86_core_machine_run_result precondition = { 0 };
+        x86_core_base_machine_run_result precondition = { 0 };
 
         if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 0x002fu)) {
             goto cleanup;
         }
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_ECX, 0x0020u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, 0x0020u);
         if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 0x20u, tss_descriptor,
                 sizeof(tss_descriptor)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE,
-                ltr, sizeof(ltr)) || x86_core_machine_run(state.machine,
-                (x86_core_machine_run_budget){ 1u,0u }, &precondition) != LIB_STATUS_OK ||
-            precondition.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+                ltr, sizeof(ltr)) || x86_core_base_machine_run(state.machine,
+                (x86_core_base_machine_run_budget){ 1u,0u }, &precondition) != LIB_STATUS_OK ||
+            precondition.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
             precondition.executed != 1u) {
             goto cleanup;
         }
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_EIP, 0u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_EIP, 0u);
     }
     if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program, program_bytes)) {
         goto cleanup;
@@ -1073,13 +1073,13 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         goto cleanup;
     }
     active_provider.context = &capture;
-    status = x86_core_machine_set_retirement_observation_provider(state.machine,
+    status = x86_core_base_machine_set_retirement_observation_provider(state.machine,
         &active_provider);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_run(state.machine, budget, &run);
-    if (status != LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_run(state.machine, budget, &run);
+    if (status != LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || capture.count != 1u ||
         capture.observation.timing_disposition ==
-            X86_CORE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ||
         capture.observation.source_ticks != expected_ticks) {
         lib_c_printf("I386-PROTECTED-RECIPE-DETAIL:%s:status=%d:reason=%d:executed=%llu:capture=%u:ticks=%llu:expected=%llu\\n",
             key_id, status, run.reason, run.executed, capture.count,
@@ -1088,7 +1088,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     }
     failed = 0;
 cleanup:
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -1175,34 +1175,34 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     };
     static const lib_u16 selectors[] = { 0x0010u,0x0020u,0x0010u,0x0020u };
     static const lib_u64 expected_ticks[] = { 21u,25u,22u,26u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, LIB_NULL
     };
     lib_u8 index;
 
     for (index = 0u; index < 4u; ++index) {
-        x86_core_machine_retirement_observation_provider active_provider = provider;
+        x86_core_base_machine_retirement_observation_provider active_provider = provider;
         const lib_u8 *program = index < 2u ? lsl_register : lsl_memory;
         const lib_size program_bytes = index < 2u ? sizeof(lsl_register) :
             sizeof(lsl_memory);
-        x86_core_machine_run_result run = { 0 };
+        x86_core_base_machine_run_result run = { 0 };
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
         nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
         lib_status status = LIB_STATUS_OK;
         lib_i32 failed = 1;
 
-        if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
                 6u, 0u, LIB_TRUE)) return 1;
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_DS, 0x0010u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_ES, 0x0010u);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_EAX, selectors[index]);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_debug_write_register(state.machine,
-            X86_CORE_CPU_DEBUG_ECX, 0u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_DS, 0x0010u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_ES, 0x0010u);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_EAX, selectors[index]);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_write_register(state.machine,
+            X86_CORE_BASE_CPU_DEBUG_ECX, 0u);
         if (status != LIB_STATUS_OK || !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 0x0027u)) {
             goto cleanup;
         }
@@ -1214,11 +1214,11 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
             goto cleanup;
         }
         active_provider.context = &capture;
-        status = x86_core_machine_set_retirement_observation_provider(state.machine,
+        status = x86_core_base_machine_set_retirement_observation_provider(state.machine,
             &active_provider);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_run(state.machine,
-            (x86_core_machine_run_budget){ 1u, 0u }, &run);
-        if (status != LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_run(state.machine,
+            (x86_core_base_machine_run_budget){ 1u, 0u }, &run);
+        if (status != LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
             run.executed != 1u || run.ticks != expected_ticks[index] ||
             capture.count != 1u || capture.observation.source_ticks !=
                 expected_ticks[index]) {
@@ -1226,7 +1226,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         }
         failed = 0;
 cleanup:
-        x86_core_machine_destroy(state.machine);
+        x86_core_base_machine_destroy(state.machine);
         if (failed) return 1;
     }
     return 0;
@@ -1596,17 +1596,17 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s4_repeat_continuation(
     const char *key_id, const lib_u8 *program, lib_size program_bytes)
 {
-    const nxvm_hardware_board_base_config config = { .cpu_profile = X86_CORE_CPU_PROFILE_80386 };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const nxvm_hardware_board_base_config config = { .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, LIB_NULL
     };
-    x86_core_machine_retirement_observation_provider active_provider = provider;
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_retirement_observation_provider active_provider = provider;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_port_state port_state = { 0u, 0u };
     const nxvm_hardware_test_board_base_qualification_timing_80386_manifest_record *record;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_status status;
 
     record = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id);
@@ -1619,30 +1619,30 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_machine_fixture_register_reset_mapping(
         machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_LINEAR,
         NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_RESET_PHYSICAL, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_80386_MANIFEST_WINDOW_BYTES);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_bind_execution_provider(
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_bind_execution_provider(
         machine, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_execution, LIB_NULL);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_install_port_provider(machine,
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_install_port_provider(machine,
         0x00e0u, 0x00e0u, &nxvm_hardware_test_board_base_qualification_timing_80386_manifest_ports, &port_state);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(machine);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_reset(machine);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_freeze_execution_providers(machine);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_reset(machine);
     if (status == LIB_STATUS_OK) status = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_recipe_machine(
         machine, key_id, program, program_bytes, LIB_TRUE);
     if (status == LIB_STATUS_OK && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_is_s5_real_control(key_id)) {
         const lib_u16 return_frame[] = { 0xfff5u, 0xf000u, 0x0002u };
         const lib_u16 handler[] = { 0xfff5u, 0xf000u };
 
-        status = x86_core_machine_debug_write_register(machine,
-            X86_CORE_CPU_DEBUG_ESP, 0x00001000u);
+        status = x86_core_base_machine_debug_write_register(machine,
+            X86_CORE_BASE_CPU_DEBUG_ESP, 0x00001000u);
         if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id, "I386-RET-") ||
             lib_text_compare(key_id, "I386-IRET-REAL") == 0)) {
-            status = x86_core_machine_memory_write(machine, 0x1000u, return_frame,
+            status = x86_core_base_machine_memory_write(machine, 0x1000u, return_frame,
                 sizeof(return_frame));
         }
         if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
                 "I386-INT") || lib_text_compare(key_id, "I386-INTO-REAL") == 0)) {
-            status = x86_core_machine_memory_write(machine, 3u * 4u, handler,
+            status = x86_core_base_machine_memory_write(machine, 3u * 4u, handler,
                 sizeof(handler));
-            if (status == LIB_STATUS_OK) status = x86_core_machine_memory_write(machine,
+            if (status == LIB_STATUS_OK) status = x86_core_base_machine_memory_write(machine,
                 0x60u * 4u, handler, sizeof(handler));
         }
         if (status == LIB_STATUS_OK && (nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id,
@@ -1651,42 +1651,42 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
                 "I386-JMP-FAR-REAL-M"))) {
             const lib_u16 indirect_target[] = { 0xfff5u, 0xf000u };
 
-            status = x86_core_machine_memory_write(machine, 0x1000u, indirect_target,
+            status = x86_core_base_machine_memory_write(machine, 0x1000u, indirect_target,
                 sizeof(indirect_target));
         }
     }
-    if (status == LIB_STATUS_OK) status = x86_core_machine_set_retirement_observation_provider(
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_set_retirement_observation_provider(
         machine, &active_provider);
 
     /* The first iteration establishes the CPU-owned repeat identity.  It is
      * deliberately unrecorded: the continuation key must capture iteration two. */
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_current_index = -1;
-    if (status == LIB_STATUS_OK) status = x86_core_machine_run(machine, budget, &run);
-    if (status != LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_run(machine, budget, &run);
+    if (status != LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || capture.count != 1u ||
-        capture.observation.repeat_phase != X86_CORE_CPU_RETIREMENT_REPEAT_FIRST) {
+        capture.observation.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST) {
         lib_c_printf("I386-REPEAT-FIRST-DETAIL:%s:status=%d:executed=%llu:phase=%d\n",
             key_id, status, run.executed, capture.observation.repeat_phase);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
     capture.count = 0u;
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id);
-    status = x86_core_machine_run(machine, budget, &run);
-    if (status != LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    status = x86_core_base_machine_run(machine, budget, &run);
+    if (status != LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || capture.count != 1u ||
         capture.observation.repeat_phase !=
-            X86_CORE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
+            X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
         capture.observation.timing_disposition ==
-            X86_CORE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_SOURCE_UNALLOCATED ||
         capture.observation.source_timing_form_id ==
-            X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED) {
+            X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED) {
         lib_c_printf("I386-REPEAT-CONTINUE-DETAIL:%s:status=%d:executed=%llu:phase=%d\n",
             key_id, status, run.executed, capture.observation.repeat_phase);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return 0;
 }
 
@@ -1864,15 +1864,15 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     lib_u64 expected_ticks)
 {
     static const lib_u8 target[] = { 0x90u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     lib_status run_status = LIB_STATUS_OK;
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_u8 gate[8u] = { 0x10u,0u,0x08u,0u,0u,0u,0u,0u };
     lib_i32 call_gate = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
         "I386-CALL-GATE-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
@@ -1882,17 +1882,17 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
     if (!failed) {
         lib_u32 selector;
 
-        failed = x86_core_machine_debug_write_register(state.machine,
-                X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK ||
-            x86_core_machine_debug_read_register(state.machine,
-                X86_CORE_CPU_DEBUG_SS, &selector) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(state.machine,
-                X86_CORE_CPU_DEBUG_DS, selector) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_debug_write_register(state.machine,
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_read_register(state.machine,
+                X86_CORE_BASE_CPU_DEBUG_SS, &selector) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_write_register(state.machine,
+                X86_CORE_BASE_CPU_DEBUG_DS, selector) != LIB_STATUS_OK;
     }
     if (!failed && call_gate) {
         gate[5] = (lib_u8)(0x80u | (gate32 ?
@@ -1902,26 +1902,26 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     if (!failed) failed = (call_gate && !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 48u,
         gate, sizeof(gate))) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
         program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u, target,
-            sizeof(target)) || x86_core_machine_set_retirement_observation_provider(
+            sizeof(target)) || x86_core_base_machine_set_retirement_observation_provider(
                 state.machine, &provider) != LIB_STATUS_OK;
-    if (!failed) run_status = x86_core_machine_run(state.machine, budget, &run);
+    if (!failed) run_status = x86_core_base_machine_run(state.machine, budget, &run);
     if (!failed) failed = run_status != LIB_STATUS_OK ||
-        run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || run.ticks != expected_ticks || capture.count != 1u ||
         capture.observation.source_ticks != expected_ticks ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
         snapshot.eip != 0x0010u;
     if (failed) lib_c_printf("I386-PROTECTED-DIRECT-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
         snapshot.eip);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -1930,15 +1930,15 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     const void *pointer, lib_size pointer_bytes, lib_u64 expected_ticks)
 {
     static const lib_u8 target[] = { 0x90u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     lib_status run_status = LIB_STATUS_OK;
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_u8 gate[8u] = { 0x10u,0u,0x08u,0u,0u,0u,0u,0u };
     lib_i32 call_gate = nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
         "I386-CALL-GATE-") || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_prefix(key_id,
@@ -1949,17 +1949,17 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         pointer == LIB_NULL || pointer_bytes == 0u ||
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
     if (!failed) {
         lib_u32 selector;
 
-        failed = x86_core_machine_debug_write_register(state.machine,
-                X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK ||
-            x86_core_machine_debug_read_register(state.machine,
-                X86_CORE_CPU_DEBUG_SS, &selector) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(state.machine,
-                X86_CORE_CPU_DEBUG_DS, selector) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_debug_write_register(state.machine,
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_read_register(state.machine,
+                X86_CORE_BASE_CPU_DEBUG_SS, &selector) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_write_register(state.machine,
+                X86_CORE_BASE_CPU_DEBUG_DS, selector) != LIB_STATUS_OK;
     }
     if (!failed && call_gate) {
         gate[5] = (lib_u8)(0x80u | (gate32 ?
@@ -1970,26 +1970,26 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         gate, sizeof(gate))) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
         program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, 0x4000u, pointer, pointer_bytes) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
-        x86_core_machine_set_retirement_observation_provider(state.machine,
+        x86_core_base_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
-    if (!failed) run_status = x86_core_machine_run(state.machine, budget, &run);
+    if (!failed) run_status = x86_core_base_machine_run(state.machine, budget, &run);
     if (!failed) failed = run_status != LIB_STATUS_OK ||
-        run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || run.ticks != expected_ticks || capture.count != 1u ||
         capture.observation.source_ticks != expected_ticks ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
         snapshot.eip != 0x0010u;
     if (failed) lib_c_printf("I386-PROTECTED-MEMORY-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
         snapshot.eip);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -1998,45 +1998,45 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     lib_size frame_bytes, lib_u64 expected_ticks)
 {
     static const lib_u8 target[] = { 0x90u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         frame == LIB_NULL || frame_bytes == 0u ||
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
-    if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
+    if (!failed) failed = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
     if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
         program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, frame, frame_bytes) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
-        x86_core_machine_set_retirement_observation_provider(state.machine,
+        x86_core_base_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (!failed) failed = x86_core_base_machine_run(state.machine, budget, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || run.ticks != expected_ticks || capture.count != 1u ||
         capture.observation.source_ticks != expected_ticks ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
         snapshot.eip != 0x0010u;
     if (failed) lib_c_printf("I386-PROTECTED-RETURN-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
         snapshot.eip);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -2044,76 +2044,76 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     lib_u8 vector, const lib_u8 *program, lib_size program_bytes)
 {
     static const lib_u8 target[] = { 0x90u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
-    if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF |
-        (vector == 4u ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u)) != LIB_STATUS_OK;
+    if (!failed) failed = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF |
+        (vector == 4u ? X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF : 0u)) != LIB_STATUS_OK;
     if (!failed && vector != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_VECTOR) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(&state, vector, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER,
         0x0008u, 6u, 0u, LIB_TRUE);
     if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
         program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, target,
-            sizeof(target)) || x86_core_machine_set_retirement_observation_provider(
+            sizeof(target)) || x86_core_base_machine_set_retirement_observation_provider(
                 state.machine, &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (!failed) failed = x86_core_base_machine_run(state.machine, budget, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || run.ticks != 59u || capture.count != 1u ||
         capture.observation.source_ticks != 59u ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
         snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER;
     if (failed) lib_c_printf("I386-PROTECTED-INTERRUPT-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
         snapshot.eip);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
 /* LTR owns the busy transition; IRET owns CPL and stack-cache publication. */
 static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest_enter_user(nxvm_hardware_test_board_base_composition_support_protected_16_machine *state)
 {
-    x86_core_cpu_debug_cpu_snapshot before;
+    x86_core_base_cpu_debug_cpu_snapshot before;
     const lib_u8 bootstrap[] = {0xb8u,0x28u,0u,0x0fu,0x00u,0xd8u,0xcfu};
     const lib_u16 frame[] = {0u,0x001bu,2u,NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP,0x0023u};
-    x86_core_machine_run_result run = {0};
-    x86_core_cpu_debug_cpu_snapshot after;
+    x86_core_base_machine_run_result run = {0};
+    x86_core_base_cpu_debug_cpu_snapshot after;
 
-    if (x86_core_machine_debug_capture_cpu_snapshot(state->machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_debug_capture_cpu_snapshot(state->machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, bootstrap, sizeof(bootstrap)) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP - sizeof(frame), frame, sizeof(frame)) ||
-        x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS,
-            before.eflags & ~(X86_CORE_CPU_DEBUG_EFLAGS_TF |
-                X86_CORE_CPU_DEBUG_EFLAGS_IF)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_ESP,
+        x86_core_base_machine_debug_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+            before.eflags & ~(X86_CORE_BASE_CPU_DEBUG_EFLAGS_TF |
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_ESP,
             NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP - sizeof(frame)) != LIB_STATUS_OK ||
-        x86_core_machine_run(state->machine, (x86_core_machine_run_budget){3u,0u}, &run) !=
-            LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        x86_core_base_machine_run(state->machine, (x86_core_base_machine_run_budget){3u,0u}, &run) !=
+            LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 3u ||
-        x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_EAX,
+        x86_core_base_machine_debug_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EAX,
             before.eax) != LIB_STATUS_OK ||
-        x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS,
+        x86_core_base_machine_debug_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
             before.eflags) != LIB_STATUS_OK) return 0;
-    if (x86_core_machine_debug_capture_cpu_snapshot(state->machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK) return 0;
+    if (x86_core_base_machine_debug_capture_cpu_snapshot(state->machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK) return 0;
     return after.cs.selector == 0x001bu && after.cs.dpl == 3u &&
         after.ss.selector == 0x0023u && after.ss.dpl == 3u &&
         after.eip == 0u && after.esp == NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP &&
@@ -2130,7 +2130,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     lib_u8 tss_descriptor[8u] = { 0u };
     lib_u8 gate[8u] = { 0u };
 
-    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(state, X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 32u, user_data,
             sizeof(user_data))) return 0;
@@ -2153,7 +2153,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
             sizeof(tss_descriptor)) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 48u,
                 gate, sizeof(gate))) return 0;
     return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_enter_user(state) &&
-        x86_core_machine_debug_write_register(state->machine, X86_CORE_CPU_DEBUG_DS,
+        x86_core_base_machine_debug_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_DS,
             0x0023u) == LIB_STATUS_OK;
 }
 
@@ -2163,41 +2163,41 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 {
     static const lib_u8 target[] = { 0x90u };
     static const lib_u32 arguments[] = { 0x12345678u,0x9abcdef0u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     lib_status run_status = LIB_STATUS_OK;
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         parameters > 2u || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
         !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_outer_call_gate(&state, parameters,
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-SIZE32"));
-    if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
+    if (!failed) failed = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
     if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
         program_bytes) || (parameters != 0u && !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state,
             NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, arguments, parameters * sizeof(arguments[0]))) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state,
                 NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x100u, target, sizeof(target)) ||
-        x86_core_machine_set_retirement_observation_provider(state.machine,
+        x86_core_base_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
-    if (!failed) run_status = x86_core_machine_run(state.machine, budget, &run);
+    if (!failed) run_status = x86_core_base_machine_run(state.machine, budget, &run);
     if (!failed) failed = run_status != LIB_STATUS_OK ||
-        run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || run.ticks != expected_ticks || capture.count != 1u ||
         capture.observation.source_ticks != expected_ticks ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
         snapshot.eip != 0x0100u ||
         snapshot.ss.selector != 0x0010u;
@@ -2206,7 +2206,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         snapshot.cs.selector,
         snapshot.eip,
         snapshot.ss.selector);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -2217,14 +2217,14 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 {
     static const lib_u8 target[] = { 0x90u };
     static const lib_u32 arguments[] = { 0x12345678u,0x9abcdef0u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
@@ -2232,25 +2232,25 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
         !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_outer_call_gate(&state, parameters,
             nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-SIZE32"));
-    if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
+    if (!failed) failed = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
     if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
         program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, 0x4000u, pointer, pointer_bytes) ||
         (parameters != 0u && !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, arguments,
             parameters * sizeof(arguments[0]))) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state,
                 NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x100u, target, sizeof(target)) ||
-        x86_core_machine_set_retirement_observation_provider(state.machine,
+        x86_core_base_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (!failed) failed = x86_core_base_machine_run(state.machine, budget, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || run.ticks != expected_ticks || capture.count != 1u ||
         capture.observation.source_ticks != expected_ticks ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
         snapshot.eip != 0x0100u ||
         snapshot.ss.selector != 0x0010u;
@@ -2259,7 +2259,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         snapshot.cs.selector,
         snapshot.eip,
         snapshot.ss.selector);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -2271,7 +2271,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     lib_u8 descriptor[8u] = { 7u,0u,0u,5u,0u,
         0x80u | 1u,0u,0u };
 
-    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(state, X86_CORE_CPU_PROFILE_80386,
+    if (!nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 32u, user_data, sizeof(user_data)) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(state, vector, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, 0x0008u,
@@ -2290,40 +2290,40 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     lib_size program_bytes)
 {
     static const lib_u8 target[] = { 0x90u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
         !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_inner_interrupt(&state, vector);
 
-    if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF |
-        (vector == 4u ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u)) != LIB_STATUS_OK;
+    if (!failed) failed = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF |
+        (vector == 4u ? X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF : 0u)) != LIB_STATUS_OK;
     if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, program,
         program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER,
-            target, sizeof(target)) || x86_core_machine_set_retirement_observation_provider(
+            target, sizeof(target)) || x86_core_base_machine_set_retirement_observation_provider(
                 state.machine, &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (!failed) failed = x86_core_base_machine_run(state.machine, budget, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || run.ticks != 99u || capture.count != 1u ||
         capture.observation.source_ticks != 99u ||
-        capture.observation.timing_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
-        capture.observation.timing_disposition != X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+        capture.observation.timing_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+        capture.observation.timing_disposition != X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
         snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER;
     if (failed) lib_c_printf("I386-PROTECTED-INNER-INTERRUPT-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
         snapshot.eip);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -2332,16 +2332,16 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     lib_u8 task_gate_jump, lib_u8 task_gate_memory,
     lib_u8 memory_call, lib_u64 expected_ticks)
 {
-    const x86_core_machine_run_budget bootstrap_budget = { bootstrap_instructions, 0u };
-    const x86_core_machine_run_budget task_budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget bootstrap_budget = { bootstrap_instructions, 0u };
+    const x86_core_base_machine_run_budget task_budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result bootstrap = { 0 };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result bootstrap = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_qualification_task_switch_fixture fixture = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     static const lib_u8 jmp_far = 0xeau;
     static const lib_u8 task_gate_selector[] = { 0x38u,0u };
     static const lib_u8 call_far_memory = 0x1eu;
@@ -2352,7 +2352,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         0x66u,0xeau,0u,0u,0u,0u,0x38u,0u
     };
     lib_i32 failed = key_id == LIB_NULL || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) ==
-        LIB_NULL || !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
+        LIB_NULL || !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386) ||
         !nxvm_hardware_test_board_base_qualification_task_switch_install(&fixture, test_case);
 
     if (!failed && task_gate_jump) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine,
@@ -2371,26 +2371,26 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
             "I386-JMP-TASK-GATE-DIRECT") && nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(
                 key_id, "-SIZE32")) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine,
             NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 3u, jmp_task_gate32, sizeof(jmp_task_gate32));
-    if (!failed) failed = x86_core_machine_run(fixture.machine, bootstrap_budget,
-        &bootstrap) != LIB_STATUS_OK || bootstrap.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (!failed) failed = x86_core_base_machine_run(fixture.machine, bootstrap_budget,
+        &bootstrap) != LIB_STATUS_OK || bootstrap.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         bootstrap.executed != bootstrap_budget.instructions ||
-        x86_core_machine_set_retirement_observation_provider(fixture.machine,
+        x86_core_base_machine_set_retirement_observation_provider(fixture.machine,
             &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(fixture.machine, task_budget, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
+    if (!failed) failed = x86_core_base_machine_run(fixture.machine, task_budget, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || run.executed != 1u ||
         run.ticks != expected_ticks || capture.count != 1u ||
         capture.observation.source_ticks != expected_ticks ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(fixture.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(fixture.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.tr.selector != 0x0030u;
     if (failed) lib_c_printf("I386-TASK-DETAIL:%s:bootstrap=%llu/%llu:run=%llu:source=%llu:count=%u:tr=%04x\n",
         key_id != LIB_NULL ? key_id : "(null)", bootstrap.ticks, bootstrap.executed, run.ticks,
         capture.observation.source_ticks, capture.count, snapshot.tr.selector);
-    x86_core_machine_destroy(fixture.machine);
+    x86_core_base_machine_destroy(fixture.machine);
     return failed;
 }
 
@@ -2398,50 +2398,50 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 {
     static const lib_u8 iret16[] = { 0xcfu };
     static const lib_u8 iret32[] = { 0x66u,0xcfu };
-    const x86_core_machine_run_budget bootstrap_budget = { 12u, 0u };
-    const x86_core_machine_run_budget one_instruction = { 1u, 0u };
+    const x86_core_base_machine_run_budget bootstrap_budget = { 12u, 0u };
+    const x86_core_base_machine_run_budget one_instruction = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result bootstrap = { 0 };
-    x86_core_machine_run_result enter_task = { 0 };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result bootstrap = { 0 };
+    x86_core_base_machine_run_result enter_task = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_qualification_task_switch_fixture fixture = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     const lib_u8 *iret = key_id != LIB_NULL &&
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_key_has_suffix(key_id, "-SIZE32") ? iret32 : iret16;
     lib_size iret_bytes = iret == iret32 ? sizeof(iret32) : sizeof(iret16);
     lib_i32 failed = key_id == LIB_NULL || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) ==
         LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386) ||
         !nxvm_hardware_test_board_base_qualification_task_switch_install(&fixture, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_NESTED_RETURN);
 
-    if (!failed) failed = x86_core_machine_run(fixture.machine, bootstrap_budget,
-        &bootstrap) != LIB_STATUS_OK || bootstrap.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (!failed) failed = x86_core_base_machine_run(fixture.machine, bootstrap_budget,
+        &bootstrap) != LIB_STATUS_OK || bootstrap.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         bootstrap.executed != bootstrap_budget.instructions;
-    if (!failed) failed = x86_core_machine_run(fixture.machine, one_instruction,
-        &enter_task) != LIB_STATUS_OK || enter_task.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-        enter_task.executed != 1u || x86_core_machine_debug_capture_cpu_snapshot(fixture.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+    if (!failed) failed = x86_core_base_machine_run(fixture.machine, one_instruction,
+        &enter_task) != LIB_STATUS_OK || enter_task.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+        enter_task.executed != 1u || x86_core_base_machine_debug_capture_cpu_snapshot(fixture.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.tr.selector !=
-            0x0030u || !(((snapshot.eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_NT)) != 0u);
+            0x0030u || !(((snapshot.eflags) & (X86_CORE_BASE_CPU_DEBUG_EFLAGS_NT)) != 0u);
     if (!failed) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 0x100u,
-        iret, iret_bytes) || x86_core_machine_set_retirement_observation_provider(
+        iret, iret_bytes) || x86_core_base_machine_set_retirement_observation_provider(
             fixture.machine, &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(fixture.machine, one_instruction, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
+    if (!failed) failed = x86_core_base_machine_run(fixture.machine, one_instruction, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || run.executed != 1u ||
         run.ticks != 275u || capture.count != 1u ||
         capture.observation.source_ticks != 275u ||
-        capture.observation.timing_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
-        capture.observation.timing_disposition != X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(fixture.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+        capture.observation.timing_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+        capture.observation.timing_disposition != X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(fixture.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.tr.selector != 0x0028u;
     if (failed) lib_c_printf("I386-IRET-TASK-DETAIL:%s:bootstrap=%llu:enter=%llu:run=%llu:source=%llu:count=%u:tr=%04x\n",
         key_id != LIB_NULL ? key_id : "(null)", bootstrap.executed, enter_task.ticks, run.ticks, capture.observation.source_ticks,
         capture.count, snapshot.tr.selector);
-    x86_core_machine_destroy(fixture.machine);
+    x86_core_base_machine_destroy(fixture.machine);
     return failed;
 }
 
@@ -2452,27 +2452,27 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     static const lib_u8 task_gate[] = {
         0u,0u,0x30u,0u,0u,0x85u,0u,0u
     };
-    const x86_core_machine_run_budget bootstrap_budget = { 10u, 0u };
-    const x86_core_machine_run_budget one_instruction = { 1u, 0u };
+    const x86_core_base_machine_run_budget bootstrap_budget = { 10u, 0u };
+    const x86_core_base_machine_run_budget one_instruction = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result bootstrap = { 0 };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result bootstrap = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_qualification_task_switch_fixture fixture = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386) ||
+        !nxvm_hardware_test_board_base_qualification_task_switch_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386) ||
         !nxvm_hardware_test_board_base_qualification_task_switch_install(&fixture, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_IDT_TASK_GATE);
 
     if (!failed) failed = !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_IDT_BASE +
         (lib_u32)vector * 8u, task_gate, sizeof(task_gate)) ||
         !nxvm_hardware_test_board_base_qualification_write_bytes(fixture.machine, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE + 3u, program, program_bytes);
     if (!failed) {
-        failed = x86_core_machine_run(fixture.machine, bootstrap_budget, &bootstrap) !=
-            LIB_STATUS_OK || bootstrap.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        failed = x86_core_base_machine_run(fixture.machine, bootstrap_budget, &bootstrap) !=
+            LIB_STATUS_OK || bootstrap.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
             bootstrap.executed != bootstrap_budget.instructions;
     }
     if (!failed) failed = !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(fixture.machine,
@@ -2480,28 +2480,28 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     if (!failed && overflow) {
         lib_u32 flags;
 
-        failed = x86_core_machine_debug_read_register(fixture.machine,
-                X86_CORE_CPU_DEBUG_EFLAGS, &flags) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(fixture.machine,
-                X86_CORE_CPU_DEBUG_EFLAGS, flags | X86_CORE_CPU_DEBUG_EFLAGS_OF) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_debug_read_register(fixture.machine,
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS, &flags) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_write_register(fixture.machine,
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS, flags | X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF) != LIB_STATUS_OK;
     }
-    if (!failed) failed = x86_core_machine_set_retirement_observation_provider(
-        fixture.machine, &provider) != LIB_STATUS_OK || x86_core_machine_run(
+    if (!failed) failed = x86_core_base_machine_set_retirement_observation_provider(
+        fixture.machine, &provider) != LIB_STATUS_OK || x86_core_base_machine_run(
             fixture.machine, one_instruction, &run) != LIB_STATUS_OK ||
-        run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
+        run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || run.executed != 1u ||
         run.ticks != 309u || capture.count != 1u ||
         capture.observation.source_ticks != 309u ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(fixture.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(fixture.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.tr.selector != 0x0030u;
     if (failed) lib_c_printf("I386-TASK-INTERRUPT-DETAIL:%s:bootstrap=%llu/%llu:run=%llu:source=%llu:count=%u:tr=%04x\n",
         key_id != LIB_NULL ? key_id : "(null)", bootstrap.ticks, bootstrap.executed, run.ticks,
         capture.observation.source_ticks, capture.count, snapshot.tr.selector);
-    x86_core_machine_destroy(fixture.machine);
+    x86_core_base_machine_destroy(fixture.machine);
     return failed;
 }
 
@@ -2512,17 +2512,17 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     lib_u8 tss[16u] = { 0u };
     lib_u8 tss_descriptor[8u] = { 15u,0u,0u,5u,0u,
         0x80u | 9u,0u,0u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed = key_id == LIB_NULL || code == LIB_NULL || code_bytes == 0u ||
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
             14u, 3u, LIB_TRUE) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_install_gate(&state, vector, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, 0x0008u, 14u,
             3u, LIB_TRUE);
@@ -2534,54 +2534,54 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 40u, tss_descriptor,
             sizeof(tss_descriptor));
     if (!failed) {
-        x86_core_cpu_debug_cpu_snapshot before;
+        x86_core_base_cpu_debug_cpu_snapshot before;
         const lib_u8 ltr[] = {0xb8u,0x28u,0u,0x0fu,0x00u,0xd8u};
-        x86_core_machine_run_result preparation = {0};
+        x86_core_base_machine_run_result preparation = {0};
 
-        failed = x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
+        failed = x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK ||
             !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 47u) ||
-            x86_core_machine_debug_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-                X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
+            x86_core_base_machine_debug_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
         if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, ltr, sizeof(ltr)) ||
-            x86_core_machine_run(state.machine, (x86_core_machine_run_budget){2u,0u},
+            x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){2u,0u},
                 &preparation) != LIB_STATUS_OK ||
-            preparation.reason != X86_CORE_MACHINE_STOP_BUDGET || preparation.executed != 2u;
+            preparation.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || preparation.executed != 2u;
         if (!failed) {
-            failed = x86_core_machine_debug_write_register(state.machine,
-                    X86_CORE_CPU_DEBUG_EAX, before.eax) != LIB_STATUS_OK ||
-                x86_core_machine_debug_write_register(state.machine,
-                    X86_CORE_CPU_DEBUG_EIP, 0u) != LIB_STATUS_OK;
+            failed = x86_core_base_machine_debug_write_register(state.machine,
+                    X86_CORE_BASE_CPU_DEBUG_EAX, before.eax) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_write_register(state.machine,
+                    X86_CORE_BASE_CPU_DEBUG_EIP, 0u) != LIB_STATUS_OK;
         }
     }
     if (!failed) {
-        failed = x86_core_machine_debug_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-                X86_CORE_CPU_DEBUG_EFLAGS_CF | X86_CORE_CPU_DEBUG_EFLAGS_VM |
-                    0x3000u | (vector == 4u ? X86_CORE_CPU_DEBUG_EFLAGS_OF : 0u)) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(state.machine, X86_CORE_CPU_DEBUG_CS,
+        failed = x86_core_base_machine_debug_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM |
+                    0x3000u | (vector == 4u ? X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF : 0u)) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_CS,
                 0x0200u) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(state.machine, X86_CORE_CPU_DEBUG_SS,
+            x86_core_base_machine_debug_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_SS,
                 0u) != LIB_STATUS_OK;
     }
     if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, code, code_bytes) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER, target, sizeof(target)) ||
-        x86_core_machine_set_retirement_observation_provider(state.machine,
+        x86_core_base_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
+    if (!failed) failed = x86_core_base_machine_run(state.machine, budget, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || run.executed != 1u ||
         run.ticks != 119u || capture.count != 1u ||
         capture.observation.source_ticks != 119u ||
-        capture.observation.timing_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
-        capture.observation.timing_disposition != X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+        capture.observation.timing_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+        capture.observation.timing_disposition != X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x0008u ||
         snapshot.eip != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_HANDLER;
     if (failed) lib_c_printf("I386-VM86-INTERRUPT-DETAIL:%s:run=%llu:source=%llu:count=%u:cs=%04x:eip=%08x\n",
         key_id != LIB_NULL ? key_id : "(null)", run.ticks, capture.observation.source_ticks, capture.count,
         snapshot.cs.selector,
         snapshot.eip);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -2590,37 +2590,37 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     static const lib_u8 iret[] = { 0x66u,0xcfu };
     static const lib_u8 target[] = { 0x90u };
     static const lib_u32 frame[] = {
-        0x10u,0x0200u,X86_CORE_CPU_DEBUG_EFLAGS_VM | 0x3000u,0x8000u,0u,0u,0u,0u,0u
+        0x10u,0x0200u,X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM | 0x3000u,0x8000u,0u,0u,0u,0u,0u
     };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed = key_id == LIB_NULL || nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) ==
         LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
 
-    if (!failed) failed = x86_core_machine_debug_write_register(state.machine,
-        X86_CORE_CPU_DEBUG_EFLAGS, X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
+    if (!failed) failed = x86_core_base_machine_debug_write_register(state.machine,
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK;
     if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE, iret, sizeof(iret)) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, frame, sizeof(frame)) ||
         !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u, target, sizeof(target)) ||
-        x86_core_machine_set_retirement_observation_provider(state.machine,
+        x86_core_base_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET || run.executed != 1u ||
+    if (!failed) failed = x86_core_base_machine_run(state.machine, budget, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || run.executed != 1u ||
         run.ticks != 60u || capture.count != 1u ||
         capture.observation.source_ticks != 60u ||
-        capture.observation.timing_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
-        capture.observation.timing_disposition != X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
-        (snapshot.eflags & X86_CORE_CPU_DEBUG_EFLAGS_VM) == 0u ||
+        capture.observation.timing_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+        capture.observation.timing_disposition != X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+        (snapshot.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM) == 0u ||
         snapshot.cs.selector != 0x0200u ||
         snapshot.cs.base != NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE ||
         snapshot.eip != 0x10u;
@@ -2630,7 +2630,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         snapshot.cs.base,
         snapshot.eip,
         snapshot.eflags);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -2640,24 +2640,24 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
 {
     static const lib_u8 user_data[] = { 0xffu,0xffu,0,0,0,0xf2u,0,0 };
     static const lib_u8 target[] = { 0x90u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
     nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture capture = { { 0 }, 0u };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_capture_retirement, &capture
     };
-    x86_core_machine_run_result run = { 0 };
+    x86_core_base_machine_run_result run = { 0 };
     nxvm_hardware_test_board_base_composition_support_protected_16_machine state = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
     lib_i32 failed;
 
     failed = key_id == LIB_NULL || program == LIB_NULL || program_bytes == 0u ||
         frame == LIB_NULL || frame_bytes == 0u ||
         nxvm_hardware_test_board_base_qualification_timing_80386_manifest_find(key_id) == LIB_NULL ||
-        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_CPU_PROFILE_80386,
+        !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_prepare_gate(&state, X86_CORE_BASE_CPU_PROFILE_80386,
             6u, 0u, LIB_TRUE);
     if (!failed) {
-        failed = x86_core_machine_debug_write_register(state.machine, X86_CORE_CPU_DEBUG_EFLAGS,
-                X86_CORE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK ||
+        failed = x86_core_base_machine_debug_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+                X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF) != LIB_STATUS_OK ||
             !nxvm_hardware_test_board_base_qualification_timing_80386_manifest_load_table(state.machine, LIB_FALSE, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE, 39u);
     }
     if (!failed) failed = !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_GDT_BASE + 32u, user_data,
@@ -2665,18 +2665,18 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
             program_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_STACK_TOP, frame,
                 frame_bytes) || !nxvm_hardware_test_board_base_composition_support_protected_16_write(&state, NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_S3_CODE_BASE + 0x10u,
                     target, sizeof(target)) ||
-        x86_core_machine_set_retirement_observation_provider(state.machine,
+        x86_core_base_machine_set_retirement_observation_provider(state.machine,
             &provider) != LIB_STATUS_OK;
-    if (!failed) failed = x86_core_machine_run(state.machine, budget, &run) !=
-        LIB_STATUS_OK || run.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+    if (!failed) failed = x86_core_base_machine_run(state.machine, budget, &run) !=
+        LIB_STATUS_OK || run.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
         run.executed != 1u || run.ticks != expected_ticks || capture.count != 1u ||
         capture.observation.source_ticks != expected_ticks ||
         capture.observation.timing_origin !=
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
         capture.observation.timing_disposition !=
-            X86_CORE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
-        x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_RETIREMENT_TIMING_CLASSIFIED ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
         snapshot.cs.selector != 0x001bu ||
         snapshot.ss.selector != 0x0023u ||
         snapshot.eip != 0x0010u;
@@ -2685,7 +2685,7 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
         snapshot.cs.selector,
         snapshot.ss.selector,
         snapshot.eip);
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -2706,20 +2706,20 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_80386_manifest
     static const lib_u8 jmp_memory16[] = { 0xffu,0x2eu,0u,0x40u };
     static const lib_u8 jmp_memory32[] = { 0x66u,0xffu,0x2eu,0u,0x40u };
     static const lib_u16 ret_frame[] = { 0x0010u,0x0008u };
-    static const lib_u16 iret_frame[] = { 0x0010u,0x0008u,X86_CORE_CPU_DEBUG_EFLAGS_CF };
+    static const lib_u16 iret_frame[] = { 0x0010u,0x0008u,X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF };
     static const lib_u32 ret_frame32[] = { 0x00000010u,0x00000008u };
     static const lib_u32 iret_frame32[] = {
-        0x00000010u,0x00000008u,X86_CORE_CPU_DEBUG_EFLAGS_CF
+        0x00000010u,0x00000008u,X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF
     };
     static const lib_u16 ret_outer_frame[] = { 0x0010u,0x001bu,0x4000u,0x0023u };
     static const lib_u16 iret_outer_frame[] = {
-        0x0010u,0x001bu,X86_CORE_CPU_DEBUG_EFLAGS_CF,0x4000u,0x0023u
+        0x0010u,0x001bu,X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF,0x4000u,0x0023u
     };
     static const lib_u32 ret_outer_frame32[] = {
         0x00000010u,0x0000001bu,0x00004000u,0x00000023u
     };
     static const lib_u32 iret_outer_frame32[] = {
-        0x00000010u,0x0000001bu,X86_CORE_CPU_DEBUG_EFLAGS_CF,0x00004000u,0x00000023u
+        0x00000010u,0x0000001bu,X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF,0x00004000u,0x00000023u
     };
 
     return nxvm_hardware_test_board_base_qualification_timing_80386_manifest_run_s6_direct_recipe("I386-CALL-FAR-PM-DIRECT",

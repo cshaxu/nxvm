@@ -26,7 +26,7 @@ static inline lib_status nxvm_hardware_test_board_base_composition_exception_wri
 }
 
 static inline lib_status nxvm_hardware_test_board_base_composition_exception_query(void *owner, lib_u32 physical,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)physical;
@@ -35,18 +35,18 @@ static inline lib_status nxvm_hardware_test_board_base_composition_exception_que
     return LIB_STATUS_OK;
 }
 
-static inline lib_status nxvm_hardware_test_board_base_composition_exception_block_vector(x86_core_machine *machine,
+static inline lib_status nxvm_hardware_test_board_base_composition_exception_block_vector(x86_core_base_machine_context *machine,
     lib_u8 vector, void *owner)
 {
-    const x86_core_machine_memory_device_route route = {
+    const x86_core_base_machine_memory_device_route route = {
         .physical_start = (lib_u32)vector * 4u, .bytes = 4u,
         .callbacks = {nxvm_hardware_test_board_base_composition_exception_read, nxvm_hardware_test_board_base_composition_exception_write,
             nxvm_hardware_test_board_base_composition_exception_query},
-        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY,
+        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY,
         .failure = LIB_NULL
     };
 
-    return x86_core_machine_install_memory_device_routes(machine, &route, 1u,
+    return x86_core_base_machine_install_memory_device_routes(machine, &route, 1u,
         LIB_NULL, LIB_NULL, owner);
 }
 #endif

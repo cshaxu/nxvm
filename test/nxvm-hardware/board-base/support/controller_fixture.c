@@ -10,7 +10,7 @@ lib_bool nxvm_hardware_test_board_base_support_fdc_finish_command_wait(nxvm_hard
 }
 
 lib_bool nxvm_hardware_test_board_base_support_fdc_binding_matches(const nxvm_hardware_board_base_state *board,
-    const x86_core_machine *machine, nxvm_hardware_board_base_media_id media_id, lib_u8 dma_channel)
+    const x86_core_base_machine_context *machine, nxvm_hardware_board_base_media_id media_id, lib_u8 dma_channel)
 {
     return !(board->fdc->connect.drives.media_id[0] != media_id ||
         board->fdc->connect.drives.media_id[1] != NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID ||
@@ -43,7 +43,7 @@ void nxvm_hardware_test_board_base_support_fdc_reset(nxvm_hardware_board_base_st
     nxvm_hardware_board_base_fdc_reset(board->fdc);
 }
 
-void nxvm_hardware_test_board_base_support_dma_transfers(nxvm_hardware_board_base_state *board, x86_core_machine *machine,
+void nxvm_hardware_test_board_base_support_dma_transfers(nxvm_hardware_board_base_state *board, x86_core_base_machine_context *machine,
     lib_u64 transfers, lib_u8 controllers)
 {
     nxvm_hardware_test_board_base_dma_transfers(board->shared_dma, machine, machine, transfers, controllers);

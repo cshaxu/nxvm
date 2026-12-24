@@ -28,22 +28,22 @@ lib_size nxvm_hardware_test_board_base_port_assembly_submitted_port_count(void)
     return nxvm_hardware_test_board_base_submitted_ports + nxvm_hardware_test_board_base_submitted_port_count();
 }
 
-static lib_status nxvm_hardware_test_board_base_port_assembly_install_ports(x86_core_machine *machine,
-    const x86_core_machine_port_route *routes, lib_size count)
+static lib_status nxvm_hardware_test_board_base_port_assembly_install_ports(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_port_route *routes, lib_size count)
 {
     nxvm_hardware_test_board_base_submitted_ports = count;
     if (nxvm_hardware_test_board_base_port_rejection_pending) {
         nxvm_hardware_test_board_base_port_rejection_reached = LIB_TRUE;
         return LIB_STATUS_NO_MEMORY;
     }
-    return x86_core_machine_install_port_routes(machine, routes, count);
+    return x86_core_base_machine_install_port_routes(machine, routes, count);
 }
 
 /* Reject the owned adapter's public publication call, not private Core nodes. */
-#define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
+#define x86_core_base_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
 #include "nxvm-hardware/board-base/pit_bus.c"
 #include "nxvm-hardware/board-base/pic_bus.c"
-#undef x86_core_machine_install_port_routes
+#undef x86_core_base_machine_install_port_routes
 
 static lib_bool nxvm_hardware_test_board_base_fail_fdc_create;
 static lib_status nxvm_hardware_test_board_base_port_assembly_create_fdc(nxvm_hardware_chips_fdc8272_model model, const nxvm_hardware_chips_fdc8272_connection *connection,
@@ -58,9 +58,9 @@ static lib_status nxvm_hardware_test_board_base_port_assembly_create_fdc(nxvm_ha
 
 /* Inject a failed dependency at the adapter's existing create boundary. */
 #define nxvm_hardware_chips_fdc8272_create nxvm_hardware_test_board_base_port_assembly_create_fdc
-#define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
+#define x86_core_base_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
 #include "nxvm-hardware/board-base/fdc.c"
-#undef x86_core_machine_install_port_routes
+#undef x86_core_base_machine_install_port_routes
 #undef nxvm_hardware_chips_fdc8272_create
 
 static lib_bool nxvm_hardware_test_board_base_fail_hdc_create;
@@ -75,9 +75,9 @@ static lib_status nxvm_hardware_test_board_base_port_assembly_create_hdc(const n
 }
 
 #define nxvm_hardware_chips_hdc_create nxvm_hardware_test_board_base_port_assembly_create_hdc
-#define x86_core_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
+#define x86_core_base_machine_install_port_routes nxvm_hardware_test_board_base_port_assembly_install_ports
 #include "nxvm-hardware/board-base/hdc.c"
-#undef x86_core_machine_install_port_routes
+#undef x86_core_base_machine_install_port_routes
 #undef nxvm_hardware_chips_hdc_create
 
 nxvm_hardware_test_board_base_port_assembly_board_observation nxvm_hardware_test_board_base_port_assembly_board_capture(

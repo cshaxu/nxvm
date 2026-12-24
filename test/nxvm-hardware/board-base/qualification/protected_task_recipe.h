@@ -15,7 +15,7 @@
 #define NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_KERNEL_BASE 0x2000u
 
 typedef struct nxvm_hardware_test_board_base_qualification_task_switch_fixture {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
 } nxvm_hardware_test_board_base_qualification_task_switch_fixture;
 
 typedef enum nxvm_hardware_test_board_base_qualification_task_switch_case {
@@ -40,37 +40,37 @@ typedef enum nxvm_hardware_test_board_base_qualification_task_switch_case {
     NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TASK_SWITCH_CASE_LDT_NOT_PRESENT
 } nxvm_hardware_test_board_base_qualification_task_switch_case;
 
-static lib_i32 nxvm_hardware_test_board_base_qualification_write_bytes(x86_core_machine *machine, lib_u32 address,
+static lib_i32 nxvm_hardware_test_board_base_qualification_write_bytes(x86_core_base_machine_context *machine, lib_u32 address,
     const lib_u8 *bytes, lib_size count)
 {
-    return x86_core_machine_memory_write(machine, address, bytes, count) ==
+    return x86_core_base_machine_memory_write(machine, address, bytes, count) ==
         LIB_STATUS_OK;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_qualification_task_switch_prepare(nxvm_hardware_test_board_base_qualification_task_switch_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
 
     if (fixture == LIB_NULL) return 0;
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    if (x86_core_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
         fixture->machine == LIB_NULL ||
-        x86_core_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(fixture->machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(fixture->machine,
-            &(x86_core_cpu_debug_register_patch){
-                .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+        x86_core_base_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(fixture->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(fixture->machine,
+            &(x86_core_base_cpu_debug_register_patch){
+                .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
             }) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(fixture->machine);
+        x86_core_base_machine_destroy(fixture->machine);
         fixture->machine = LIB_NULL;
         return 0;
     }

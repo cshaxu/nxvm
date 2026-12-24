@@ -8,14 +8,14 @@
 #include "../fdc_values.h"
 
 lib_bool nxvm_hardware_test_board_base_support_fdc_binding_matches(const nxvm_hardware_board_base_state *board,
-    const x86_core_machine *machine, nxvm_hardware_board_base_media_id media_id, lib_u8 dma_channel);
+    const x86_core_base_machine_context *machine, nxvm_hardware_board_base_media_id media_id, lib_u8 dma_channel);
 nxvm_hardware_board_base_fdc_config nxvm_hardware_test_board_base_support_fdc_connection_config(
     const nxvm_hardware_board_base_state *board);
 nxvm_hardware_board_base_fdc_drive_bindings nxvm_hardware_test_board_base_support_fdc_drive_bindings(
     const nxvm_hardware_board_base_state *board);
 lib_bool nxvm_hardware_test_board_base_support_fdc_advance_ticks(nxvm_hardware_board_base_state *board, lib_u64 ticks);
 void nxvm_hardware_test_board_base_support_fdc_reset(nxvm_hardware_board_base_state *board);
-void nxvm_hardware_test_board_base_support_dma_transfers(nxvm_hardware_board_base_state *board, x86_core_machine *machine,
+void nxvm_hardware_test_board_base_support_dma_transfers(nxvm_hardware_board_base_state *board, x86_core_base_machine_context *machine,
     lib_u64 transfers, lib_u8 controllers);
 void nxvm_hardware_test_board_base_support_fdc_advance(nxvm_hardware_board_base_state *board);
 void nxvm_hardware_test_board_base_support_fdc_refresh(nxvm_hardware_board_base_state *board);

@@ -2,6 +2,6 @@
 #define NXVM_HARDWARE_TEST_BOARD_BASE_KBC_CONTROLLER_FIXTURE_H
 #include "x86-core-base/machine/machine_interface.h"
 
-void nxvm_hardware_test_board_base_kbc_initialize_pic(x86_core_machine *machine);
+void nxvm_hardware_test_board_base_kbc_initialize_pic(x86_core_base_machine_context *machine);
 lib_i32 nxvm_hardware_test_board_base_kbc_board_cpu_reset_irq1(void);
 #endif
