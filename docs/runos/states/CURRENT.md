@@ -113,7 +113,7 @@ No active S. See T35 for remaining attribution limits and throughput gap.
 
 ## Active packet
 
-### M2 T36 S3 Vista shutdown
+### M2 T36 S3 Vista shutdown, S4 startup and S5 desktop
 
 | Field | Required record |
 | --- | --- |
@@ -133,6 +133,11 @@ No active S. See T35 for remaining attribution limits and throughput gap.
 | Exit Criteria | XP parity for startup and close separately. Seek 80 ms resize, 30 ms menu and 2% idle. Report misses explicitly. |
 | Original Owner Request | 开关机性能不低于 XP，先整体完成再联合验收，不跑对照组。 |
 | Similar-Issue Sweep | Check reset, partial I/O, halt, IRQ, time, guest waits and NT5 compatibility. |
+
+P2 bbd6be47ae delivered the viewport and message changes.
+[Joint measurements](../history/M2-T36-vista.md#published-measurements)
+failed XP parity. S3 through S5 remain open. Trace guest service waits
+and device startup before repeating performance measurements.
 
 ## Earlier deliveries
 

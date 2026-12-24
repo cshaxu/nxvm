@@ -135,3 +135,116 @@ recovery and SP2 qualification. No WDDM, Aero or other edition claim.
 | Exit Criteria | Record actual compatibility and remaining display limits. |
 | Original Owner Request | 继续啊 搞定驱动 自动分辨率 这些 |
 | Similar-Issue Sweep | Check notification permissions, session login and standard VGA fallback. |
+
+## S3 through S5 Vista performance investigation
+
+Admission 8842d231f3. Owner requires both cold startup and window-close
+exit no slower than XP. Independent gates. No comparison run. Visible
+normal desktop, 1 GiB Vista Ultimate x86 RTM, installed disk Overlay,
+LSI, no guest service, HAL or timeout changes. Prior measurements on
+S2 were 19.367 s to taskbar, 17.987 s from close to exit, 2.340% idle,
+70.37 ms first menu response, 220.50 ms median resize. XP measured
+7.127 s, 3.966 s, 9.365%, 31 ms and 72.6 ms respectively.
+
+### S3 close
+
+Diagnostic builds only. At about 60 s after launch the button was
+acknowledged in the same host clock sample as injection. Two trials
+spent 19.297 and 18.437 s before S5, then about 266 and 250 ms in
+teardown. An older guest Diagnostics-Performance event 200 recorded
+18891 ms, including 6293 ms user session, 11148 ms system session
+(5218 preshutdown, 5581 services) and 1448 ms kernel. These are
+different executions. No per-service attribution. Late close after
+several minutes saw 4312 ms to S5. After a driver installation reboot
+the diagnostic saw 27641 ms. Never credit extra dwell as acceleration.
+RunGuest now admits synchronous User32 messages during event waits.
+Preserve the single bounded login retry. No attribution of guest
+service delays to the helper.
+
+### S4 startup
+
+About 260 MiB of VHD reads cost 232.5 ms in the instrumented storage
+calls in the first 23 s. Separate early 20 s trace with installer
+floppy saw 397095 port exits, at least 291539 PM timer reads at one
+kernel site. The VP intervals ending in port exits include guest
+execution. These counts do not imply equivalent recoverable time.
+An earlier guest event 100 reported 12583 ms main path, 7204 ms
+device initialization and 4208 ms prefetch. Intervals can overlap.
+
+### S5 viewport and guest evidence
+
+Old trace showed a 94 to 125 ms gap between leaving linear scanout and
+programming the next geometry. A reset reloaded 4096 font bytes through
+individual VGA MMIO exits. RunVBE 5.2 still performs a real mode 3 reset
+first. On this adapter only, it can reveal the independent VGA plane when
+BIOS still reports mode 3 with 80 columns under linear scanout. Generic
+VBE retains the full reset. Host sends the first committed viewport
+immediately and coalesces further changes for one frame.
+
+Overlay reboot diagnostic: all six reset pairs within the same coarse
+clock tick, taskbar samples 116.01, 110.25, 126.36, 109.62, 124.25,
+106.77 ms. Published Overlay after package installation and reboot:
+Viewport PASS at 824x616 (both files matched, hint retired). Menu
+21.45 ms, escape 30.36 ms. Resize 947.38, 314.49, 133.60, 115.12,
+131.21, 115.08 ms. Late close 5.981 s. Outliers retained. No cold
+boot credit for a reboot.
+
+Owner approved only the display driver for persistence. Direct guest
+PnPUtil staged and installed oem2.inf, fc /b matched RunVBE.sys
+4de42370c7be4999f65ea9229260dd6bf89e2390a52c28592edbc31f9de0db90.
+Clean power off. No backup. RunGuest candidate
+1d61e433725d0fa2919512f09d78b94985b2c8065a5ba22680fcb5aed4660021
+tested only in Overlay. The Direct helper remains S2. During installation
+a capture selected a pseudo console. Filtered by process and RunOS title,
+verified LibKvmWindow. No product window change.
+
+### Published measurements
+
+Windows RunOS qualification run-0fc639f7-fd7c-43be-a032-dc4e8c77eda2,
+38.967 s total, build 4.801 s, tests 23.464 s, 30 checks including
+21 RunOS integrations, publication run-acbf1db1-8d6c-42b5-a1c9-4eb900b85cbf.
+Preview d9b9c1a6b80c9e681450ef317b4bbbea3c1191ec3512f3b406a7e2fe67da542b.
+No control run, no other product integration or new guest media.
+
+Observe the taskbar from process creation by matching at least 145 of
+195 sampled pixels against the settled taskbar. This is NOT proof of
+interactivity at that exact instant. After 40 s measure process CPU for
+8 s, Ctrl+Esc, Esc, six 800x600 / 664x521 changes then WM_CLOSE around
+60 s. Exit code zero for both. No guest service tuning.
+
+| Installed state | Bar s | Close s | Idle one core | Menu first / settled ms | Escape ms | Resize ms |
+| --- | ---: | ---: | ---: | --- | ---: | --- |
+| S2 files | 21.621 | 19.714 | 3.515% | 99.58 / 333.11 | 35.82 | 208.99, 233.06, 229.23, 230.95, 214.70, 247.22 |
+| RunVBE 5.2 | 26.237 | 23.472 | 2.734% | 78.90 / 330.92 | 33.45 | 129.01, 125.01, 116.00, 114.42, 112.96, 115.77 |
+
+Ninja seen on the host after the second run, subsequent host utilization
+71.1%, 67.0% and later 99.4%. Keep the samples, do not infer causality.
+One performance recovery only, no other build. Before launch 9.2% host
+busy and no Ninja, CTest or cc1. Observed 32% and 22% during boot.
+Taskbar 24.161 s, X to exit 22.008 s, total 81.836 s including scheduled
+observation, exit zero. Idle 2.342%, menu 92.60 / 342.09 ms, escape
+34.32 ms. Resize 135.14, 105.95, 162.91, 105.57, 137.67, 114.86 ms
+(median 125.00). Faster resize, no XP parity or whole-system gain.
+Keep S3–S5 open. Identify the owners of session and service waits
+and separate device initialization from guest work before more tuning.
+
+### Interim review of bbd6be47ae
+
+1. Performance gate open as above, including the 80 ms resize,
+   30 ms menu and 2% idle challenges.
+2. Viewport dispatch drops a branch and replaces delayed first delivery
+   with leading notification. Additional decisions for mode eligibility,
+   message delivery and bounded retry require final cumulative review.
+3. Miniport owns reset, user session owns message dispatch, Machine owns
+   pacing. No public ABI or frozen input changes.
+4. Production C +44/-16, tests +4/-2. Preview unchanged at 832921 bytes.
+   Only PCI hint-capable hardware uses the retained plane. BIOS mode
+   report alone does not verify arbitrary external writes to VGA state.
+5. No dependencies from common code to App or guest to host implementation.
+6. Existing scanout test covers leading, burst and expired deadlines.
+   Real guest probe verifies package and dimensions separately.
+7. One impact-selected Windows run. No second suite. Two scratch slots
+   in sequence released 17259563 and 21762242 bytes. Empty slot verified,
+   O free 276.59 GiB. Persistent build caches retained.
+8. Keep ordinary VBE fallback. NT5 driver deployment and equivalence
+   after external legacy VGA register changes have not been tested.
