@@ -115,6 +115,7 @@ No active S. See T35 for remaining attribution limits and throughput gap.
 
 | Task | Disposition |
 | --- | --- |
+| T35 | [M2 optical throughput](../history/M2-T35-throughput.md) closed on S23 b2f34bbf7f after T612 S3 handback by owner direction. Historical spike not uniquely attributable, 500 MiB/s missed. |
 | M1 T29 | [Milestone acceptance](../history/M1-T29-acceptance.md) S1 closed after c4737b8659. |
 | M1 T28 | [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) closed after c90b9dde9a. [Paired NT5 performance](../history/M1-T28-performance.md#t28-disposition) S1 closed after ca966cea5b. |
 | M1 T27 | [Interactive console](../history/M1-T27-console.md) S5 closed after T612 b86b0593ff. |

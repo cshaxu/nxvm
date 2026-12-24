@@ -1142,3 +1142,7 @@ repair, installation or forced dismount. Final COPY to green read-ok:
 S23 delivered. T35 paused for the owner-directed NXVM handoff. No next S
 admitted. Retain the 500 MiB/s gap, remaining host residual and limits on
 historical attribution. No Vista installation admission.
+
+### S23 handback
+
+Owner directed Vista installation after T612 S3. Close T35 on S23 delivery b2f34bbf7f. Keep the missed throughput challenge and attribution limits above. Reuse the S23 Large and subsequent T612 S3 Windows coverage. No new performance sample.
