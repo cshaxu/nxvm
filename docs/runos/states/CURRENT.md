@@ -163,6 +163,27 @@ and device startup before repeating performance measurements.
 [S6 local evidence](../history/M2-T36-vista.md#s6-isolated-whp-continuation-evidence)
 records the tested candidate. Integration and release remain with the main worktree.
 
+### M2 T36 S7 through S11 WHP continuation efficiency
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation, isolated side worktree at 594edb69b7. S3 through S5 remain open. |
+| Admission And Approval | Owner requested local implementation and validation for later main integration. |
+| Objective | S7 reduce scalar work, S8 review PAE reuse, S9 improve transaction locality, S10 adapt WHP return decisions, S11 measure together. |
+| Non-goals | No release overwrite, guest change, control run or XP parity claim. |
+| Reference Baseline | Vista Overlay trace with 2732.238 ms in continuation and 179374 translations. |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private WHP store and matching tests. Local admission, Shared implementation by scope and joint evidence. |
+| Applicable Rules | Same reading set and safety gates as S3 through S5. |
+| Verification | After all code changes, targeted Windows WHP tests and one visible Vista Overlay diagnostic. Joint release gate remains with main. |
+| Expected Markers | Independent histories, bounded retry, real desktop and normal exit. |
+| Asset Needs | Existing Vista disk, Overlay only. Keep 275 GiB free. |
+| Reporting Requirements | Count software work, walks, failures, throughput and eight checks. |
+| Stop Conditions | Interference, unsafe writes, functional failures or unexplained regression. |
+| Exit Criteria | Preserve transfer semantics and show lower wasted work with measured evidence. |
+| Original Owner Request | Optimize the execution engine first, then make dynamic cost decisions. One combined verification. |
+| Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
