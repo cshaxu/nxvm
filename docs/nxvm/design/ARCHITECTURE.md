@@ -54,7 +54,7 @@ verification and acceptance; the task history retains the cutover sequence.
   `Machine error.`. Apps may reject an otherwise valid lifecycle request for a
   real prerequisite, but do not reinterpret lifecycle states or wording. It
   owns completed-state translation and receives a constructed driver with
-  bounded bind and destroy callbacks. App Utils owns INI syntax. Apps own field meanings,
+  bounded bind and destroy callbacks. Lib INI owns INI syntax. Apps own field meanings,
   path construction, identity, board, CPU, firmware or App extension.
 - `ibmpc-product` owns the shared x86/IBM-PC Console, Debug, hotkey and optional floppy
   implementation that supplies Emulator Product capabilities.  It is a SoftPC
@@ -336,10 +336,8 @@ from an unimplemented hook. Never maintain a shadow interpreter.
 
 Use the [four-component review](../etc/evidence/t595-s6.md) for the
 current implementation. Preserve the [pinned shared baseline](../../../tools/nxvm/shared_baseline.json) for both
-src and test under lib, kvm, emulator, x86-debug, ibmpc-product and app-utils, including
-build inputs and manifests. T613 keeps the upstream Lib, KVM and Emulator
-trees unchanged and pins the three class B pairs to the reviewed NXVM revision
-until SoftPC adopts the same changes. Neither copying these mechanisms nor
+src and test under lib, kvm, emulator, x86-debug, and ibmpc-product, including
+build inputs and manifests. All ten trees must match the pinned SoftPC commit. Neither copying these mechanisms nor
 redirecting generated code is an extension point. If a public seam
 cannot carry a demonstrated workload, record the failing operation,
 affected owners, measured impact and alternatives for separate review.

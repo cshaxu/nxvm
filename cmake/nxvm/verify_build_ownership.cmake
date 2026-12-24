@@ -20,7 +20,7 @@ if(composition_native)
     message(FATAL_ERROR "vm-machine must not propagate a host-native dependency")
 endif()
 
-string(FIND "${library_cmake}" "target_link_libraries(window PRIVATE user32 gdi32)"
+string(FIND "${library_cmake}" "target_link_libraries(lib-window PRIVATE user32 gdi32)"
     native_owner)
 if(native_owner EQUAL -1)
     message(FATAL_ERROR "requires Lib Window to own Win32 GUI libraries")

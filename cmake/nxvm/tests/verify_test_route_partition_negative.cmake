@@ -25,7 +25,7 @@ foreach(probe IN ITEMS absolute foreign mismatch missing valid)
     endif()
     file(WRITE "${WORK}/CTestTestfile.cmake"
         "add_test([=[${name}]=] ignored)\n"
-        "set_tests_properties([=[${name}]=] PROPERTIES LABELS \"unit;${owner}\" _BACKTRACE_TRIPLES \"${origin};1;shared_register_test;\")\n")
+        "set_tests_properties([=[${name}]=] PROPERTIES LABELS \"unit;${owner}\" _BACKTRACE_TRIPLES \"${origin};1;lib_test_register;\")\n")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_DIRECTORY=${WORK}"
         -P "${CMAKE_CURRENT_LIST_DIR}/verify_test_route_partition.cmake"
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)

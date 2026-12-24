@@ -9,7 +9,7 @@ Each executable identifies its build-fixed machine. Its product-specific INI bes
 EXE supplies startup memory, floppy/hard-disk paths and their independent
 readonly/direct/overlay modes, and console/window presentation. Firmware,
 CMOS seed, video ROM and font derive only from the build-fixed Profile and its
-build-provided BYOB asset root. App Utils reads section names and key/value pairs. Start comments
+build-provided BYOB asset root. Lib INI reads section names and key/value pairs. Start comments
 with a semicolon on a separate line. Hash and inline semicolon are literal.
 Double quotes around a value preserve whitespace. Drive A commands use
 the shared IBM PC help and response text. Absolute paths work; relative paths resolve from the INI directory.

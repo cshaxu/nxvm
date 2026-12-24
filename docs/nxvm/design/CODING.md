@@ -14,15 +14,14 @@ Current records the retained qualification limits.
 
 ```text
 src/
-  lib/                  shared C and platform services
+  lib/                  shared C, INI records and platform services
   kvm/{types,base,console,window,session}/
                         host interaction and presentation
-  emulator/{machine,control,session,ui,product}/
+  emulator/{machine,snapshot,control,session,product}/
                         ISA-neutral execution, control, UI and composition
   x86-debug/{xasm32,product}/
                         portable assembler/disassembler and Debug CLI
   ibmpc-product/        shared PC interaction and process entry
-  app-utils/            optional INI records and Machine snapshot files
   nxvm-hardware/{chips,board-base,board-xt,board-at,firmware,adapter}/
   nxvm-machine/{runtime,media}/
   nxvm-product/composition/
@@ -63,7 +62,7 @@ command grammar and help/startup framing live in `src/emulator/product` and
 contains the PC field schema, Machine adapter and extensions used by the five
 NXVM Apps; it is not an IBM PC Product dependency. Shared process entry consumes
 App-provided identity/banner and already composed machine/UI values; NXVM Product owns
-the INI loader and factory. App Utils owns INI syntax. The
+the INI loader and factory. Lib INI owns INI syntax. The
 former `app-nxvm/devices` implementation is removed. Shared board mechanisms
 live in the flat `nxvm-hardware/board-*` receivers. Current records delivery
 acceptance, not this layout.
@@ -137,7 +136,7 @@ preparation; it has no second runtime-media projection or factory body.
 
 ## Source Organization
 
-Repository-only shared tests follow `test/{lib,kvm,emulator,x86-debug,ibmpc-product,app-utils,nxvm-hardware,x86-core-base,x86-core-soft,x86-core-whp}`. The
+Repository-only shared tests follow `test/{lib,kvm,emulator,x86-debug,ibmpc-product,nxvm-hardware,nxvm-machine,nxvm-product,x86-core-base,x86-core-soft,x86-core-whp}`. The
 five-App NXVM-family Product component owns `test/nxvm-product/composition`; individual
 App-only tests live below their matching `test/app-*/` root.
 Shared board and family tests live in `test/nxvm-hardware/board-base`,

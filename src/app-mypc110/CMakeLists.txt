@@ -5,10 +5,10 @@ add_library(app-mypc110-board STATIC pc110_audio.c pc110_cmos.c pc110_config.c p
     pc110_ec_mailbox.c pc110_es488.c pc110_opl2.c pc110_opl2_synthesis.c
     pc110_firmware.c pc110_font.c pc110_lpt.c pc110_pcic.c pc110_plan.c pc110_uart.c)
 target_include_directories(app-mypc110-board PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(app-mypc110-board PUBLIC types x86-core-machine-api nxvm-hardware-chip-vl82c420
+target_link_libraries(app-mypc110-board PUBLIC lib-types x86-core-machine-api nxvm-hardware-chip-vl82c420
     nxvm-machine
     nxvm-hardware-board-base nxvm-hardware-chip-ct-vga nxvm-hardware-chip-rb5c396 nxvm-hardware-chip-uart16550)
-target_link_libraries(app-mypc110-board PRIVATE storage audio-pcm)
+target_link_libraries(app-mypc110-board PRIVATE lib-storage lib-audio-pcm)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_link_libraries(app-mypc110-board PRIVATE m)
     target_compile_options(app-mypc110-board PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -38,7 +38,7 @@ if(COMMAND nxvm_require_manifest)
         COMMENT "Embedding validated MyPC110 DSTN firmware"
         VERBATIM)
     add_library(app-mypc110-real-firmware-dstn STATIC "${firmware_source}")
-    target_link_libraries(app-mypc110-real-firmware-dstn PRIVATE types)
+    target_link_libraries(app-mypc110-real-firmware-dstn PRIVATE lib-types)
     target_include_directories(app-mypc110-real-firmware-dstn PRIVATE "${CMAKE_SOURCE_DIR}/src")
 
     add_library(app-mypc110-product STATIC product_binding.c product_card.c)
@@ -46,7 +46,7 @@ if(COMMAND nxvm_require_manifest)
         "${CMAKE_BINARY_DIR}/generated")
     target_compile_definitions(app-mypc110-product PRIVATE MYPC110_MACHINE_KEY="ibm-pc110")
     add_library(app-mypc110-model-cmos STATIC model_cmos.c)
-    target_link_libraries(app-mypc110-model-cmos PRIVATE types)
+    target_link_libraries(app-mypc110-model-cmos PRIVATE lib-types)
     target_link_libraries(app-mypc110-product INTERFACE
         "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:NXVM_EXECUTION_REQUEST>>>:app-mypc110-model-cmos>")
     target_link_libraries(app-mypc110-product PUBLIC app-mypc110-board nxvm-product

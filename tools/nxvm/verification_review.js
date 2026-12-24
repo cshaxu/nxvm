@@ -87,7 +87,7 @@ module.exports = function review(dir, evidence, readStep) {
             report.units.push({ ...step, count: cases.size, namesSha256: sha(JSON.stringify([...cases.keys()].sort())) });
         }
         report.release = releases(git, evidence, report.head, report.units);
-        const frozen = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'app-utils'];
+        const frozen = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product'];
         const paths = pkg => ['src/' + pkg, 'test/' + pkg];
         const baseline = require('./shared_baseline.json');
         for (const dir of frozen.flatMap(paths)) {

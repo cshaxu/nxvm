@@ -1,7 +1,7 @@
 if(WIN32)
     # Opt-in native observation only; never a product or ordinary test dependency.
     add_executable(myob300-desktop-native EXCLUDE_FROM_ALL "${CMAKE_SOURCE_DIR}/test/app-myob300/integration/desktop_native.c")
-    target_link_libraries(myob300-desktop-native PRIVATE types user32 gdi32)
+    target_link_libraries(myob300-desktop-native PRIVATE lib-types user32 gdi32)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(myob300-desktop-native PRIVATE -Wall -Wextra -Wpedantic -Werror)
     elseif(MSVC)

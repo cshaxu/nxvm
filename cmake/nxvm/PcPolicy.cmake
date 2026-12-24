@@ -13,7 +13,7 @@ endfunction()
 
 function(nxvm_select_service target policy source)
     add_library(${policy} STATIC "${source}")
-    target_link_libraries(${policy} PRIVATE types)
+    target_link_libraries(${policy} PRIVATE lib-types)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(${policy} PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()

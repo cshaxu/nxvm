@@ -11,8 +11,8 @@ function(check_source path source)
     if(NOT source MATCHES "(^|[^A-Za-z0-9_])(size|u?int[0-9a-z_]*)_t([^A-Za-z0-9_]|$)")
         return()
     endif()
-    shared_c_tokens(tokens "${source}")
-    check_fixed_scalars("${path}" "${tokens}")
+    lib_c_tokens(tokens "${source}")
+    lib_check_fixed_scalars("${path}" "${tokens}")
 endfunction()
 
 # Exercise each forbidden token independently. A first failure must not mask
