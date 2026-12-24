@@ -111,8 +111,8 @@
       "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
     ],
     "src/nxvm-hardware": [
-      2851,
-      "e4589f40ba3973bb68ac0eed135ad953b38de8e283986f25bb035652933e606c"
+      2849,
+      "fc22a5e6558ba6f74568c2d6e8e6de002f4310c27770cd1d4181bd8c26afd679"
     ],
     "src/x86-core-base": [
       650,
@@ -159,8 +159,8 @@
       "8a9a568acfb1a50994ea478ed2e32568b298f8d0267b7a04e8898ef2baf521fa"
     ],
     "test/nxvm-hardware": [
-      2402,
-      "aecf85d9983788bc8c4b179d77d69c237c13fc4781d4da00b01418553d367043"
+      2397,
+      "1a5d2b17872c4167415bbbc2b4df4b813fbbe383697f5fcaa1c3c07c31450905"
     ],
     "test/x86-core-base": [
       68,

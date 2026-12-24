@@ -3,14 +3,14 @@
 #include "nxvm-hardware/chips/svga/svga_interface.h"
 #include "nxvm-hardware/firmware/vbe/vbe_interface.h"
 
-typedef struct adapter {
+typedef struct nxvm_hardware_test_firmware_vbe_adapter {
     lib_u32 selector, identity;
     x86_svga chip;
-} adapter;
+} nxvm_hardware_test_firmware_vbe_adapter;
 
-static lib_status read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
+static lib_status nxvm_hardware_test_firmware_vbe_read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
 {
-    adapter *card = owner;
+    nxvm_hardware_test_firmware_vbe_adapter *card = owner;
     (void)tick;
     if (port == 0xcf8) *out = card->selector;
     else if (port == 0xc000) *out = x86_svga_read(&card->chip, 0);
@@ -24,23 +24,23 @@ static lib_status read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
     return LIB_STATUS_OK;
 }
 
-static lib_status write_io(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+static lib_status nxvm_hardware_test_firmware_vbe_write_io(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
-    adapter *card = owner;
+    nxvm_hardware_test_firmware_vbe_adapter *card = owner;
     if (port == 0xcf8) card->selector = value;
     if (port == 0xc000) x86_svga_write(&card->chip, 0, bytes, value);
     return LIB_STATUS_OK;
 }
 
-static void exercise(lib_u32 identity)
+static void nxvm_hardware_test_firmware_vbe_exercise(lib_u32 identity)
 {
     static lib_u32 pixels[X86_SVGA_BYTES / 4];
-    adapter card = {.identity = identity, .chip = {.pixels = pixels}};
+    nxvm_hardware_test_firmware_vbe_adapter card = {.identity = identity, .chip = {.pixels = pixels}};
     const x86_core_machine_executor_config config = {
         .memory_bytes = 0x200000u, .cpu_profile = X86_CORE_CPU_PROFILE_80386,
         .fpu_profile = X86_FPU_PROFILE_NONE
     };
-    const x86_core_machine_port_provider io = {read_io, write_io};
+    const x86_core_machine_port_provider io = {nxvm_hardware_test_firmware_vbe_read_io, nxvm_hardware_test_firmware_vbe_write_io};
     x86_core_machine *core;
     lib_test_assert(x86_core_machine_neutral_create(&config, &core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_install_port_provider(core, 0xcf8, 0xcff, &io, &card) == LIB_STATUS_OK);
@@ -59,7 +59,7 @@ static void exercise(lib_u32 identity)
     lib_u32 vector = 0;
     lib_u16 result = 0;
     lib_test_assert(x86_core_machine_memory_write(core, 0xffff0, jump, sizeof(jump)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0xc0000, x86_vbe_rom, sizeof(x86_vbe_rom)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_machine_memory_write(core, 0xc0000, nxvm_hardware_firmware_vbe_rom, sizeof(nxvm_hardware_firmware_vbe_rom)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_memory_write(core, 0x1000, program, sizeof(program)) == LIB_STATUS_OK);
     const lib_u8 halt = 0xf4;
     if (identity != 0x00101234)
@@ -79,8 +79,8 @@ static void exercise(lib_u32 identity)
 
 lib_i32 main(void)
 {
-    exercise(LIB_UINT32_MAX);
-    exercise(0x00045255);
-    exercise(0x00101234);
+    nxvm_hardware_test_firmware_vbe_exercise(LIB_UINT32_MAX);
+    nxvm_hardware_test_firmware_vbe_exercise(0x00045255);
+    nxvm_hardware_test_firmware_vbe_exercise(0x00101234);
     return 0;
 }
