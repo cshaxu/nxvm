@@ -29,7 +29,7 @@ static HANDLE open_drive(char letter, lib_u32 *id)
     return LIB_NULL;
 }
 
-void runos_optical_refresh(runos_optical *drive)
+static void runos_optical_refresh(runos_optical *drive)
 {
     if (!drive->letter) return;
     if (!drive->handle) drive->handle = open_drive(drive->letter, &drive->number);
@@ -40,11 +40,11 @@ void runos_optical_refresh(runos_optical *drive)
             &change, sizeof(change), &bytes, LIB_NULL) ||
         !DeviceIoControl(drive->handle, IOCTL_DISK_GET_LENGTH_INFO, LIB_NULL, 0,
             &size, sizeof(size), &bytes, LIB_NULL) ||
-        size.Length.QuadPart <= 0 || size.Length.QuadPart / RUNOS_CD_SECTOR > LIB_UINT32_MAX) {
+        size.Length.QuadPart <= 0 || size.Length.QuadPart / X86_CD_SECTOR > LIB_UINT32_MAX) {
         runos_optical_close(drive);
         return;
     }
-    drive->sectors = (lib_u32)(size.Length.QuadPart / RUNOS_CD_SECTOR);
+    drive->sectors = (lib_u32)(size.Length.QuadPart / X86_CD_SECTOR);
     drive->generation = change;
 }
 
@@ -113,13 +113,26 @@ lib_size runos_optical_discover(runos_optical *drives, lib_size capacity, lib_bo
     return count;
 }
 
-lib_bool runos_optical_read(runos_optical *drive, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
+static lib_bool read_blocks(void *context, lib_u32 lba, lib_u32 count, lib_u8 *bytes)
 {
-    if (lba >= drive->sectors || count > drive->sectors - lba ||
-        count > LIB_UINT32_MAX / RUNOS_CD_SECTOR) return LIB_FALSE;
+    runos_optical *drive = context;
     LARGE_INTEGER offset;
-    offset.QuadPart = (LONGLONG)lba * RUNOS_CD_SECTOR;
-    DWORD actual, length = count * RUNOS_CD_SECTOR;
+    offset.QuadPart = (LONGLONG)lba * X86_CD_SECTOR;
+    DWORD actual, length = count * X86_CD_SECTOR;
     return SetFilePointerEx(drive->handle, offset, LIB_NULL, FILE_BEGIN) &&
         ReadFile(drive->handle, bytes, length, &actual, LIB_NULL) && actual == length;
+}
+
+static lib_u32 probe(void *context, lib_bool *changed)
+{
+    runos_optical *drive = context;
+    const lib_u32 sectors = drive->sectors, generation = drive->generation;
+    runos_optical_refresh(drive);
+    *changed = sectors != drive->sectors || generation != drive->generation;
+    return drive->sectors;
+}
+
+x86_optical runos_optical_source(runos_optical *drive)
+{
+    return (x86_optical){probe, read_blocks, "RunOS   DVD-ROM         1.00", drive};
 }

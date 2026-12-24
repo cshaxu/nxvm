@@ -1,0 +1,22 @@
+#ifndef RUNOS_OPTICAL_PCI_INTERFACE_H
+#define RUNOS_OPTICAL_PCI_INTERFACE_H
+
+#include "pci_interface.h"
+#include "../storage/optical_interface.h"
+
+typedef struct runos_optical_pci {
+    runos_pci_bus *bus;
+    runos_pci_function pci;
+} runos_optical_pci;
+
+typedef struct runos_scsi {
+    runos_optical_pci endpoint;
+    x86_scsi *chip;
+    runos_optical drives[X86_SCSI_TARGETS];
+    lib_size units;
+} runos_scsi;
+
+x86_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bus *bus);
+lib_status runos_scsi_install(runos_scsi *s, runos_pci_bus *bus);
+
+#endif

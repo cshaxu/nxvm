@@ -1,20 +1,16 @@
 #ifndef RUNOS_OHCI_INTERFACE_H
 #define RUNOS_OHCI_INTERFACE_H
 
-#include "pci_interface.h"
-#include "usb_disc_interface.h"
+#include "optical_pci_interface.h"
 
-#define RUNOS_USB_PORTS 8u
 typedef struct runos_ohci {
-    runos_pci_function pci;
-    runos_pci_bus *bus;
-    lib_u32 reg[21 + RUNOS_USB_PORTS];
-    runos_usb_disc ports[RUNOS_USB_PORTS];
-    lib_u64 frame, scan;
+    runos_optical_pci endpoint;
+    x86_ohci *chip;
+    runos_optical drives[X86_USB_PORTS];
+    lib_u64 scan;
     const runos_optical *fixed[9];
     lib_size fixed_count;
     lib_u32 letters, reserved;
-    lib_u8 buffer[8192];
 } runos_ohci;
 
 lib_status runos_ohci_install(runos_pci_bus *bus, runos_ohci *hc);

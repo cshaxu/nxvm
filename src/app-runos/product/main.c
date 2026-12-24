@@ -129,14 +129,14 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, runos_pr
     };
     static runos_atapi optical;
     static runos_scsi scsi;
-    runos_optical devices[2 + RUNOS_SCSI_TARGETS];
+    runos_optical devices[2 + X86_SCSI_TARGETS];
     /* Stock firmware probes IDE, not PCscsi. Keep boot media on IDE
      * for DVD-only launch and unsigned installation targets. */
     const lib_bool native = acpi && signed_sector;
-    lib_size count = runos_optical_discover(devices, 2 + RUNOS_SCSI_TARGETS, native);
+    lib_size count = runos_optical_discover(devices, 2 + X86_SCSI_TARGETS, native);
     for (lib_size i = 0; i < count; ++i) {
         runos_optical item = devices[i];
-        if (native && item.bus == RUNOS_OPTICAL_SCSI && scsi.units < RUNOS_SCSI_TARGETS)
+        if (native && item.bus == RUNOS_OPTICAL_SCSI && scsi.units < X86_SCSI_TARGETS)
             scsi.drives[scsi.units++] = item;
         else if (optical.units < 2) optical.drives[optical.units++] = item;
         else runos_optical_close(&item);
@@ -165,6 +165,8 @@ static lib_status start(const char *path, lib_storage_medium_mode mode, runos_pr
         if (machine) return cleanup;
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }
+    x86_scsi_destroy(scsi.chip);
+    x86_atapi_destroy(optical.chip);
     for (lib_size i = 0; i < optical.units; ++i) runos_optical_close(&optical.drives[i]);
     for (lib_size i = 0; i < scsi.units; ++i) runos_optical_close(&scsi.drives[i]);
     if (media) x86_nxvm_board_media_registry_destroy(media);

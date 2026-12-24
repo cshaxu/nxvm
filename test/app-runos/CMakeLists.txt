@@ -73,7 +73,7 @@ if(TARGET runos)
     set(display_objects $<TARGET_OBJECTS:runos-display-objects>)
     runos_integration(control $<TARGET_OBJECTS:runos-control-objects> $<TARGET_OBJECTS:runos-power-objects>
         $<TARGET_OBJECTS:runos-scanout-objects> $<TARGET_OBJECTS:runos-bus-objects> ${display_objects})
-    target_link_libraries(runos-control-check PRIVATE x86-nxvm-chip-svga x86-nxvm-chip-uart16550 x86-nxvm-ata-dma emulator-machine kvm-base x86-nxvm-board-base)
+    target_link_libraries(runos-control-check PRIVATE x86-nxvm-chip-optical x86-nxvm-chip-svga x86-nxvm-chip-uart16550 x86-nxvm-ata-dma emulator-machine kvm-base x86-nxvm-board-base)
     target_link_libraries(runos-service-check PRIVATE x86-nxvm-chip-svga x86-nxvm-board-base x86-nxvm-chip-uart16550)
 
     find_program(runos_nasm nasm REQUIRED)
@@ -118,11 +118,11 @@ if(TARGET runos)
     target_include_directories(runos-monitor-check PRIVATE ../../src/app-runos)
     target_compile_options(runos-monitor-check PRIVATE "$<TARGET_PROPERTY:runos-product-objects,COMPILE_OPTIONS>")
     x86_core_select_machine(runos-monitor-check x86-core-whp)
-    target_link_libraries(runos-monitor-check PRIVATE x86-nxvm-chip-svga x86-nxvm-ata-dma x86-nxvm-chip-uart16550 storage x86-core-machine-api emulator-product x86-ibmpc-product-keyboard
+    target_link_libraries(runos-monitor-check PRIVATE x86-nxvm-chip-optical x86-nxvm-chip-svga x86-nxvm-ata-dma x86-nxvm-chip-uart16550 storage x86-core-machine-api emulator-product x86-ibmpc-product-keyboard
         x86-nxvm-board-base x86-nxvm-machine-conversion)
     add_executable(runos-soft-check ${runos_all_objects} $<TARGET_OBJECTS:runos-firmware> $<TARGET_OBJECTS:runos-vbe>)
     x86_core_select_machine(runos-soft-check x86-core-machine)
-    target_link_libraries(runos-soft-check PRIVATE x86-nxvm-chip-svga x86-nxvm-ata-dma x86-nxvm-chip-uart16550 storage bcrypt x86-core-machine-api emulator-product x86-ibmpc-product-keyboard x86-nxvm-board-base x86-nxvm-machine-conversion)
+    target_link_libraries(runos-soft-check PRIVATE x86-nxvm-chip-optical x86-nxvm-chip-svga x86-nxvm-ata-dma x86-nxvm-chip-uart16550 storage bcrypt x86-core-machine-api emulator-product x86-ibmpc-product-keyboard x86-nxvm-board-base x86-nxvm-machine-conversion)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
         target_link_options(runos-soft-check PRIVATE "$<$<CONFIG:Release>:-fno-lto>")

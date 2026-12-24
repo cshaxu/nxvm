@@ -158,54 +158,21 @@ static void observe_slice(void *context)
 static lib_u8 read_cd(runos_atapi *cd, lib_u16 port)
 {
     lib_u32 data;
-    lib_test_assert(runos_atapi_read(cd, port, 0, &data) == LIB_STATUS_OK);
+    lib_test_assert(x86_atapi_read(cd->chip, port, 0, &data) == LIB_STATUS_OK);
     return (lib_u8)data;
 }
 
 static void inquiry(runos_atapi *cd, lib_bool dma)
 {
-    runos_atapi_write(cd, 0x171, 1, dma);
-    runos_atapi_write(cd, 0x174, 1, 16);
-    runos_atapi_write(cd, 0x175, 1, 0);
-    runos_atapi_write(cd, 0x177, 1, 0xa0);
+    x86_atapi_write(cd->chip, 0x171, 1, dma);
+    x86_atapi_write(cd->chip, 0x174, 1, 16);
+    x86_atapi_write(cd->chip, 0x175, 1, 0);
+    x86_atapi_write(cd->chip, 0x177, 1, 0xa0);
     lib_test_assert(read_cd(cd, 0x172) == 1 && read_cd(cd, 0x177) == 0x48);
-    runos_atapi_write(cd, 0x170, 2, 0x12);
-    runos_atapi_write(cd, 0x170, 2, 0);
-    runos_atapi_write(cd, 0x170, 2, 36);
-    for (int i = 0; i < 3; ++i) runos_atapi_write(cd, 0x170, 2, 0);
-}
-
-static void check_usb_disc(void)
-{
-    static runos_usb_disc device;
-    lib_u8 bytes[64] = {0x80,6,0,1,0,0,18,0};
-    runos_usb_disc_reset(&device);
-    lib_test_assert(runos_usb_packet(&device, 0, 0, bytes, 8) == 8);
-    lib_test_assert(runos_usb_packet(&device, 0, 2, bytes, 64) == 18);
-    lib_test_assert(bytes[1] == 1 && bytes[7] == 64);
-    lib_u8 config[8] = {0,9,1};
-    lib_test_assert(runos_usb_packet(&device, 0, 0, config, 8) == 8);
-
-    /* Bulk INQUIRY, short data and status with the original tag. */
-    lib_u8 cbw[31] = {'U','S','B','C',9,0,0,0,64,0,0,0,0x80,0,6,0x12,0,0,0,36};
-    lib_test_assert(runos_usb_packet(&device, 2, 1, cbw, 31) == 31);
-    lib_test_assert(runos_usb_packet(&device, 1, 2, bytes, 64) == 36);
-    lib_test_assert(bytes[0] == 5 && bytes[1] == 0x80);
-    lib_test_assert(runos_usb_packet(&device, 1, 2, bytes, 13) == 13);
-    lib_test_assert(!lib_memory_compare(bytes, "USBS", 4) &&
-        bytes[4] == 9 && bytes[8] == 28 && !bytes[12]);
-
-    /* Empty drive, then REQUEST SENSE. */
-    cbw[8] = cbw[15] = 0;
-    lib_test_assert(runos_usb_packet(&device, 2, 1, cbw, 31) == 31);
-    lib_test_assert(runos_usb_packet(&device, 1, 2, bytes, 13) == 13 && bytes[12] == 1);
-    cbw[8] = cbw[19] = 18;
-    cbw[15] = 3;
-    lib_test_assert(runos_usb_packet(&device, 2, 1, cbw, 31) == 31);
-    lib_test_assert(runos_usb_packet(&device, 1, 2, bytes, 18) == 18);
-    lib_test_assert(bytes[2] == 2 && bytes[12] == 0x3a);
-    runos_usb_disc_reset(&device);
-    lib_test_assert(!device.sending && !device.configuration);
+    x86_atapi_write(cd->chip, 0x170, 2, 0x12);
+    x86_atapi_write(cd->chip, 0x170, 2, 0);
+    x86_atapi_write(cd->chip, 0x170, 2, 36);
+    for (int i = 0; i < 3; ++i) x86_atapi_write(cd->chip, 0x170, 2, 0);
 }
 
 static lib_u8 scsi_byte(runos_pci_bar *bar, lib_u16 offset)
@@ -219,33 +186,34 @@ static void check_scsi(runos_engine *engine)
 {
     static runos_scsi s = {.units = 2};
     runos_pci_bus bus = {.core = engine->core, .power = engine->power};
-    runos_scsi_install(&s, &bus);
-    s.pci.command = 5;
-    runos_pci_bar *bar = &s.pci.bars[0];
+    lib_test_assert(runos_scsi_install(&s, &bus) == LIB_STATUS_OK);
+    s.endpoint.pci.command = 5;
+    runos_pci_bar *bar = &s.endpoint.pci.bars[0];
     const lib_u8 inquiry[] = {0x80, 0x12, 0, 0, 0, 36, 0};
-    lib_test_assert(bar->ports.write(&s, 16, 1, 1) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 16, 1, 1) == LIB_STATUS_OK);
     for (unsigned i = 0; i < sizeof(inquiry); ++i)
-        lib_test_assert(bar->ports.write(&s, 8, 1, inquiry[i]) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(&s, 12, 1, 0x42) == LIB_STATUS_OK);
+        lib_test_assert(bar->ports.write(bar->owner, 8, 1, inquiry[i]) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 12, 1, 0x42) == LIB_STATUS_OK);
     lib_test_assert(scsi_byte(bar, 16) == 0x81 && scsi_byte(bar, 20) == 0x18);
-    lib_test_assert(bar->ports.write(&s, 0, 1, 36) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(&s, 12, 1, 0x90) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(&s, 0x44, 4, 36) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(&s, 0x48, 4, 0x3000) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(&s, 0x40, 4, 0x83) == LIB_STATUS_OK);
-    lib_test_assert(runos_scsi_service(&s) && !runos_scsi_service(&s));
+    lib_test_assert(bar->ports.write(bar->owner, 0, 1, 36) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 12, 1, 0x90) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 0x44, 4, 36) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 0x48, 4, 0x3000) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 0x40, 4, 0x83) == LIB_STATUS_OK);
+    lib_test_assert(x86_scsi_service(s.chip) && !x86_scsi_service(s.chip));
     lib_u8 data[36];
     lib_test_assert(x86_core_machine_memory_read(engine->core, 0x3000, data, sizeof(data)) == LIB_STATUS_OK);
     lib_test_assert(data[0] == 5 && data[16] == 'D');
     lib_test_assert(scsi_byte(bar, 16) == 0x93 && scsi_byte(bar, 20) == 0x10);
-    lib_test_assert(bar->ports.write(&s, 12, 1, 0x11) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 12, 1, 0x11) == LIB_STATUS_OK);
     lib_test_assert(scsi_byte(bar, 8) == 0 && scsi_byte(bar, 8) == 0);
-    lib_test_assert(bar->ports.write(&s, 12, 1, 0x12) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 12, 1, 0x12) == LIB_STATUS_OK);
     lib_test_assert(scsi_byte(bar, 20) == 0x20);
-    lib_test_assert(bar->ports.write(&s, 16, 1, 7) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(&s, 12, 1, 0x41) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 16, 1, 7) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(bar->owner, 12, 1, 0x41) == LIB_STATUS_OK);
     lib_test_assert(scsi_byte(bar, 20) == 0x20);
-    runos_scsi_reset(&s);
+    x86_scsi_reset(s.chip);
+    x86_scsi_destroy(s.chip);
 }
 
 static void check_optical(runos_engine *engine)
@@ -262,7 +230,7 @@ static void check_optical(runos_engine *engine)
             lib_test_assert(read_cd(cd, 0x174) == (i == 32 ? 4 : 16));
         }
         lib_u32 word;
-        lib_test_assert(runos_atapi_read(cd, 0x170, 0, &word) == LIB_STATUS_OK);
+        lib_test_assert(x86_atapi_read(cd->chip, 0x170, 0, &word) == LIB_STATUS_OK);
         pio[i] = (lib_u8)word;
         pio[i+1] = (lib_u8)(word >> 8);
     }
@@ -284,12 +252,19 @@ static void check_optical(runos_engine *engine)
     lib_test_assert(!lib_memory_compare(pio, dma, sizeof(pio)));
     lib_test_assert(engine->ide.secondary.status == 0x24 && read_cd(cd, 0x177) == 0x40);
 
-    runos_atapi_write(cd, 0x177, 1, 0xa0);
-    for (int i = 0; i < 6; ++i) runos_atapi_write(cd, 0x170, 2, 0);
-    lib_test_assert(read_cd(cd, 0x177) == 0x41 && cd->unit[0].disc.asc == 0x3a);
-    runos_atapi_write(cd, 0x376, 1, 4);
-    runos_atapi_write(cd, 0x376, 1, 0);
-    lib_test_assert(read_cd(cd, 0x175) == 0xeb && !cd->dma);
+    x86_atapi_write(cd->chip, 0x177, 1, 0xa0);
+    for (int i = 0; i < 6; ++i) x86_atapi_write(cd->chip, 0x170, 2, 0);
+    lib_test_assert(read_cd(cd, 0x177) == 0x41);
+    x86_atapi_write(cd->chip, 0x171, 1, 0);
+    x86_atapi_write(cd->chip, 0x174, 1, 18);
+    x86_atapi_write(cd->chip, 0x177, 1, 0xa0);
+    for (int i = 0; i < 6; ++i)
+        x86_atapi_write(cd->chip, 0x170, 2, i == 0 ? 3 : i == 2 ? 18 : 0);
+    for (int i = 0; i < 6; ++i) (void)read_cd(cd, 0x170);
+    lib_test_assert(read_cd(cd, 0x170) == 0x3a);
+    x86_atapi_write(cd->chip, 0x376, 1, 4);
+    x86_atapi_write(cd->chip, 0x376, 1, 0);
+    lib_test_assert(read_cd(cd, 0x175) == 0xeb && !x86_atapi_dma(cd->chip, LIB_NULL));
 }
 
 static void check_button(runos_engine *engine, const emulator_machine_driver *driver)
@@ -369,9 +344,9 @@ static void exercise(lib_bool halt, lib_bool audit)
     if (engine.power) {
         check_optical(&engine);
         check_scsi(&engine);
-        check_usb_disc();
         check_button(&engine, &driver);
         engine.power = LIB_NULL;
+        x86_atapi_destroy(engine.ide.cd->chip);
         engine.ide.cd = LIB_NULL;
         device.finalize(&power);
         x86_nxvm_board_pic_finalize(services.pic_master, services.pic_slave);

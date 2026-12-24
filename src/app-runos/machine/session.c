@@ -211,7 +211,8 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
                 usb.fixed[usb.fixed_count++] = &cd->drives[i];
         if (scsi) {
             engine.scsi = scsi;
-            runos_scsi_install(scsi, &engine.pci);
+            lib_status attached = runos_scsi_install(scsi, &engine.pci);
+            if (attached != LIB_STATUS_OK) return attached;
             for (lib_size i = 0; i < scsi->units; ++i)
                 usb.fixed[usb.fixed_count++] = &scsi->drives[i];
         }
@@ -230,10 +231,11 @@ lib_status runos_session(x86_core_machine **core, x86_nxvm_board_state *board,
         status = runos_pci_install(*core, &engine.pci);
     if (status == LIB_STATUS_OK) status = runos_firmware_install(*core, !present, power != LIB_NULL, kit);
     if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
-    if (status != LIB_STATUS_OK) return status;
-
-    status = runos_wake_create(&engine);
-    if (status != LIB_STATUS_OK) return status;
+    if (status == LIB_STATUS_OK) status = runos_wake_create(&engine);
+    if (status != LIB_STATUS_OK) {
+        runos_ohci_close(&usb);
+        return status;
+    }
     emulator_machine_driver driver = runos_driver(&engine);
     driver.deliver_input = deliver;
     driver.copy_frame = runos_capture;

@@ -5,7 +5,7 @@
 #include "../board/display_interface.h"
 #include "../board/ide_interface.h"
 #include "../board/ohci_interface.h"
-#include "../board/scsi_interface.h"
+#include "../board/optical_pci_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/base/sync_interface.h"
 #include "lib/types/win32/sync_interface.h"
