@@ -115,7 +115,7 @@ void test_x86_nxvm_session_end_executor(x86_nxvm_machine *session)
 }
 
 lib_status test_x86_nxvm_session_copy_current(x86_nxvm_machine *session,
-    const emulator_machine_driver *driver, kvm_window_frame_storage *frame,
+    const emulator_machine_driver *driver, kvm_types_window_frame_storage *frame,
     lib_bool *produced)
 {
     lib_status status = x86_nxvm_machine_publish_display(session, LIB_TRUE);

@@ -9,7 +9,7 @@
 #include "kvm/base/publisher_interface.h"
 
 typedef struct vm_test_emulator_machine_state_waiter {
-    base_sync_event *event;
+    lib_base_sync_event *event;
 } vm_test_emulator_machine_state_waiter;
 
 void vm_test_emulator_machine_state_changed(void *context,
@@ -22,16 +22,16 @@ lib_bool vm_test_emulator_machine_wait_state(const x86_nxvm_machine *machine,
     const vm_test_emulator_machine_state_waiter *waiter,
     emulator_machine_state expected, lib_u32 timeout_milliseconds);
 /* The shared capture reader observes only its own presentation fixture. */
-extern kvm_publisher vm_test_publisher;
+extern kvm_base_publisher vm_test_publisher;
 lib_status vm_test_emulator_machine_create(const emulator_machine_driver *driver,
-    kvm_publisher *publisher,
+    kvm_base_publisher *publisher,
     emulator_machine **out);
-lib_status vm_test_emulator_machine_bind(x86_nxvm_machine *machine, kvm_publisher *publisher);
-void vm_test_emulator_machine_unbind(x86_nxvm_machine *machine, kvm_publisher *publisher);
+lib_status vm_test_emulator_machine_bind(x86_nxvm_machine *machine, kvm_base_publisher *publisher);
+void vm_test_emulator_machine_unbind(x86_nxvm_machine *machine, kvm_base_publisher *publisher);
 
 /* Stop all worker access before clearing the borrowed binding. */
 static inline lib_status vm_test_emulator_machine_release(x86_nxvm_machine *machine,
-    emulator_machine *executor, kvm_publisher *publisher)
+    emulator_machine *executor, kvm_base_publisher *publisher)
 {
     if (executor == LIB_NULL) return LIB_STATUS_OK;
     lib_status status = emulator_machine_shutdown(executor);
@@ -39,7 +39,7 @@ static inline lib_status vm_test_emulator_machine_release(x86_nxvm_machine *mach
     status = x86_nxvm_machine_bind_emulator_machine(machine, LIB_NULL);
     if (status != LIB_STATUS_OK) return status;
     status = emulator_machine_destroy(executor);
-    if (status == LIB_STATUS_OK) kvm_publisher_dispose(publisher);
+    if (status == LIB_STATUS_OK) kvm_base_publisher_dispose(publisher);
     return status;
 }
 

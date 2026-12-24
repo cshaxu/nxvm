@@ -147,7 +147,7 @@ void x86_nxvm_machine_runner_run(x86_nxvm_machine *session)
                 /* Core has no source-qualified deadline to advance.  Yielding
                  * gives host input/control a turn without manufacturing guest
                  * time or restoring the old fixed-delay polling loop. */
-                base_sync_yield();
+                lib_base_sync_yield();
             }
         }
     }

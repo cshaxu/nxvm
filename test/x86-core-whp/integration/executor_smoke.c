@@ -10,8 +10,8 @@
 typedef struct fixture {
     x86_core_executor *executor;
     x86_core_port_map *ports;
-    base_sync_event *entered;
-    base_sync_event *release;
+    lib_base_sync_event *entered;
+    lib_base_sync_event *release;
     x86_core_memory_map *map;
     lib_u8 *ram;
     const lib_u8 *bank;
@@ -77,8 +77,8 @@ static lib_status write_port(void *owner, lib_u16 port, lib_u8 width, lib_u32 va
         return LIB_STATUS_OK;
     }
     if (port == 0x82u) {
-        lib_test_assert(base_sync_event_signal(test->entered) == LIB_STATUS_OK);
-        lib_test_assert(base_sync_event_wait(test->release, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+        lib_test_assert(lib_base_sync_event_signal(test->entered) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_wait(test->release, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
         return LIB_STATUS_OK;
     }
     lib_test_assert(port == 0x80u && width == 2u && value == 42u);
@@ -212,7 +212,7 @@ static lib_status acknowledge(void *owner, lib_u8 *vector)
     return LIB_STATUS_OK;
 }
 
-static void run(void *owner, const base_sync_task *task)
+static void run(void *owner, const lib_base_sync_task *task)
 {
     fixture *test = owner;
     (void)task;
@@ -719,7 +719,7 @@ int main(void)
         .ports = {transfer, complete}, .devices = {memory, pending, acknowledge},
         .ticks_per_second = 10000000u};
     lib_u32 result[2];
-    base_sync_task *worker;
+    lib_base_sync_task *worker;
     x86_core_exit reason;
 
     const x86_core_machine_port_route routes[] = {
@@ -875,25 +875,25 @@ int main(void)
 
     lib_memory_copy(ram, handoff, sizeof(handoff));
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &test.entered) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &test.release) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_create(run, &test, &worker) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_wait(test.entered, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.entered) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.release) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(run, &test, &worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_wait(test.entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(x86_core_executor_cancel(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_signal(test.release) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_destroy(worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_signal(test.release) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_destroy(worker) == LIB_STATUS_OK);
     lib_test_assert(test.status == LIB_STATUS_OK && test.result.reason == X86_CORE_EXIT_CANCELLED);
     lib_test_assert(test.completions == 3u);
 
     /* Re-enter the compute-only loop and kick a running VP. */
-    lib_test_assert(base_sync_task_create(run, &test, &worker) == LIB_STATUS_OK);
-    base_sync_sleep_milliseconds(10u);
+    lib_test_assert(lib_base_sync_task_create(run, &test, &worker) == LIB_STATUS_OK);
+    lib_base_sync_sleep_milliseconds(10u);
     lib_test_assert(x86_core_executor_cancel(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_destroy(worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_destroy(worker) == LIB_STATUS_OK);
     lib_test_assert(test.status == LIB_STATUS_OK && test.result.reason == X86_CORE_EXIT_CANCELLED);
     lib_test_assert(test.completions == 3u);
-    base_sync_event_destroy(test.release);
-    base_sync_event_destroy(test.entered);
+    lib_base_sync_event_destroy(test.release);
+    lib_base_sync_event_destroy(test.entered);
 
     lib_memory_copy(ram, string_io, sizeof(string_io));
     lib_test_assert(x86_core_executor_reset(test.executor) == LIB_STATUS_OK);

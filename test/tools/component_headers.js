@@ -21,8 +21,9 @@ function owner(file) {
     case 'kvm':
     case 'emulator':
     case 'x86-debug':
-    case 'x86-ibmpc':
         return layer + '/' + part;
+    case 'ibmpc-product':
+        return layer;
     case 'lib':
         return layer + '/' + (part === 'audio' ? sub : part);
     default:

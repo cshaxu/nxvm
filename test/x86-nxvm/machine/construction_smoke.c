@@ -119,16 +119,16 @@ static void release_profile(void *context)
     ++probe->release_count;
 }
 
-static lib_bool handle_input(void *context, const kvm_input_event *event)
+static lib_bool handle_input(void *context, const kvm_types_input_event *event)
 {
     construction_probe *probe = context;
 
     lib_test_assert(!probe->released);
-    if (event->type == KVM_EVENT_MOUSE) {
+    if (event->type == KVM_TYPES_EVENT_MOUSE) {
         ++probe->mouse_count;
         return LIB_TRUE;
     }
-    if (event->type != KVM_EVENT_KEY) return LIB_FALSE;
+    if (event->type != KVM_TYPES_EVENT_KEY) return LIB_FALSE;
     ++probe->key_count;
     probe->last_key_pressed = event->data.key.pressed;
     return event->data.key.key == LIB_KEY_F12;
@@ -214,9 +214,9 @@ static void check_floppy_lifecycle(void)
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_create(&runtime, &construction, &machine) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_describe_emulator_driver(machine, &driver) == LIB_STATUS_OK);
-    kvm_publisher publisher;
-    lib_test_assert(kvm_publisher_initialize(&publisher) == LIB_STATUS_OK);
-    lib_test_assert(emulator_machine_create(&driver, kvm_publisher_output(&publisher), &executor) == LIB_STATUS_OK);
+    kvm_base_publisher publisher;
+    lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &executor) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_bind_emulator_machine(machine, executor) == LIB_STATUS_OK);
     lib_test_assert(media->query(machine->floppy[0u], &before) == X86_NXVM_BOARD_MEDIA_RESULT_OK);
     lib_test_assert(x86_nxvm_machine_insert_fdd(machine, path) == 0);
@@ -237,7 +237,7 @@ static void check_floppy_lifecycle(void)
     lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_machine_bind_emulator_machine(machine, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
-    kvm_publisher_dispose(&publisher);
+    kvm_base_publisher_dispose(&publisher);
     lib_test_assert(x86_nxvm_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(probe.released && lib_c_remove(path) == 0);
 }
@@ -407,7 +407,7 @@ static void check_transaction(lib_status configure_status,
     lib_test_assert(probe.before_reset_count == 2u);
     lib_test_assert(probe.configure_count == 1u && probe.firmware_count == 1u);
     lib_test_assert(probe.reset_count == 2u && probe.reset_notice_count == 2u);
-    kvm_input_event key = {.type = KVM_EVENT_KEY,
+    kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY,
         .data.key = {.key = LIB_KEY_F12, .pressed = LIB_TRUE}};
     driver.deliver_input(driver.context, &key);
     lib_test_assert(probe.key_count == 1u && probe.last_key_pressed);
@@ -418,7 +418,7 @@ static void check_transaction(lib_status configure_status,
     key.data.key.pressed = LIB_TRUE;
     driver.deliver_input(driver.context, &key);
     lib_test_assert(probe.key_count == 3u && probe.last_key_pressed);
-    const kvm_input_event mouse = {.type = KVM_EVENT_MOUSE,
+    const kvm_types_input_event mouse = {.type = KVM_TYPES_EVENT_MOUSE,
         .data.mouse = {.delta_x = 2, .relative = LIB_TRUE}};
     driver.deliver_input(driver.context, &mouse);
     lib_test_assert(probe.mouse_count == 1u && probe.key_count == 3u);

@@ -25,7 +25,7 @@ typedef struct receiver {
     lib_bool pending;
     lib_bool dma;
     lib_bool copied;
-    base_sync_event *entered;
+    lib_base_sync_event *entered;
     lib_status status;
     x86_core_machine_run_result result;
 } receiver;
@@ -107,10 +107,10 @@ static lib_status output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
         test->scheduled = test->elapsed + 1u;
         x86_core_machine_signal_processor_reset(test->machine);
         /* Force one VP service interval past both device deadlines. */
-        base_sync_sleep_milliseconds(2u);
+        lib_base_sync_sleep_milliseconds(2u);
     }
     if (test->entered != LIB_NULL)
-        lib_test_assert(base_sync_event_signal(test->entered) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_event_signal(test->entered) == LIB_STATUS_OK);
     if (test->writes == 5u) test->dma = LIB_TRUE;
     return LIB_STATUS_OK;
 }
@@ -207,7 +207,7 @@ static void release(void *owner)
     ++test->released;
 }
 
-static void run_loop(void *owner, const base_sync_task *task)
+static void run_loop(void *owner, const lib_base_sync_task *task)
 {
     receiver *test = owner;
     (void)task;
@@ -447,17 +447,17 @@ static void check_reset(x86_core_machine_service_reset reset_kind, lib_u32 page)
     /* OUT announces real execution, then the guest spins without I/O.
      * Only the stop request overlaps the owner. Join before inspecting. */
     const lib_u8 loop[] = {0xfa,0xb0,0x42,0xe6,0x80,0xeb,0xfe};
-    base_sync_task *worker;
+    lib_base_sync_task *worker;
     lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, loop,
         sizeof(loop)) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &test.entered) ==
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.entered) ==
         LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_create(run_loop, &test, &worker) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_wait(test.entered, 5000u) == BASE_SYNC_WAIT_SIGNALED);
-    base_sync_sleep_milliseconds(10u);
+    lib_test_assert(lib_base_sync_task_create(run_loop, &test, &worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_wait(test.entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
+    lib_base_sync_sleep_milliseconds(10u);
     lib_test_assert(x86_core_machine_request_stop(machine) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_destroy(worker) == LIB_STATUS_OK);
-    base_sync_event_destroy(test.entered);
+    lib_test_assert(lib_base_sync_task_destroy(worker) == LIB_STATUS_OK);
+    lib_base_sync_event_destroy(test.entered);
     test.entered = LIB_NULL;
     lib_test_assert(test.status == LIB_STATUS_OK &&
         test.result.reason == X86_CORE_MACHINE_STOP_REQUESTED && test.writes == 6u);
@@ -499,13 +499,13 @@ static void check_reset(x86_core_machine_service_reset reset_kind, lib_u32 page)
     lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_machine_memory_write(machine, 0x100u, loop,
         sizeof(loop)) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &test.entered) ==
+    lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.entered) ==
         LIB_STATUS_OK);
-    lib_test_assert(base_sync_task_create(run_loop, &test, &worker) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_wait(test.entered, 5000u) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(lib_base_sync_task_create(run_loop, &test, &worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_event_wait(test.entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     x86_core_machine_yield_budget(machine);
-    lib_test_assert(base_sync_task_destroy(worker) == LIB_STATUS_OK);
-    base_sync_event_destroy(test.entered);
+    lib_test_assert(lib_base_sync_task_destroy(worker) == LIB_STATUS_OK);
+    lib_base_sync_event_destroy(test.entered);
     test.entered = LIB_NULL;
     lib_test_assert(test.status == LIB_STATUS_OK && test.writes == 11u &&
         test.result.reason == X86_CORE_MACHINE_STOP_BUDGET &&

@@ -56,8 +56,8 @@ if(NOT TARGET x86-core-machine-api)
     # The standalone fixture has only the reference provider.
     add_library(x86-core-machine-api ALIAS x86-core-machine)
 endif()
-if(NOT TARGET x86-ibmpc-product)
-    add_subdirectory("${X86_NXVM_SOURCE_ROOT}/x86-ibmpc" "${CMAKE_CURRENT_BINARY_DIR}/x86-ibmpc")
+if(NOT TARGET ibmpc-product)
+    add_subdirectory("${X86_NXVM_SOURCE_ROOT}/ibmpc-product" "${CMAKE_CURRENT_BINARY_DIR}/ibmpc-product")
 endif()
 
 add_library(x86-nxvm-board-at STATIC board-at/kbc.c board-at/parity.c board-at/wiring.c)
@@ -157,7 +157,7 @@ target_link_libraries(x86-nxvm-product-exact PRIVATE types)
 
 add_library(x86-nxvm-product STATIC product/extensions.c product/factory.c product/ini.c product/startup.c)
 target_include_directories(x86-nxvm-product PUBLIC ${X86_NXVM_SOURCE_ROOT})
-target_link_libraries(x86-nxvm-product PUBLIC x86-nxvm-machine x86-ibmpc-product emulator-product types storage base)
+target_link_libraries(x86-nxvm-product PUBLIC x86-nxvm-machine ibmpc-product emulator-product types storage base)
 
 add_custom_target(x86-nxvm-verify
     COMMAND "${CMAKE_COMMAND}" -DCORPUS_ROOT=${CMAKE_CURRENT_SOURCE_DIR}

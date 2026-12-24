@@ -172,14 +172,14 @@ static lib_bool x86_nxvm_product_standard_extension(void *context,
 }
 
 lib_status x86_nxvm_product_configure_standard_extensions(x86_nxvm_product_machine *app,
-    x86_ibmpc_product_command_extensions *out_extensions)
+    ibmpc_product_extensions *out_extensions)
 {
     if (app == LIB_NULL || out_extensions == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    *out_extensions = (x86_ibmpc_product_command_extensions){
-        .context = app,
-        .submit = x86_nxvm_product_standard_extension,
-        .help = {x86_nxvm_product_standard_help_rows,
+    *out_extensions = (ibmpc_product_extensions){
+        .command.context = app,
+        .command.submit = x86_nxvm_product_standard_extension,
+        .command.help = {x86_nxvm_product_standard_help_rows,
             sizeof(x86_nxvm_product_standard_help_rows) / sizeof(x86_nxvm_product_standard_help_rows[0])}
     };
     return LIB_STATUS_OK;

@@ -58,7 +58,7 @@ lib_status x86_nxvm_machine_publish_display(x86_nxvm_machine *machine,
     lib_u64 now;
 
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (base_clock_milliseconds(&now) == LIB_STATUS_OK) {
+    if (lib_base_clock_milliseconds(&now) == LIB_STATUS_OK) {
         if (!force && now >= machine->last_display_publish_milliseconds &&
             now - machine->last_display_publish_milliseconds <
                 X86_NXVM_MACHINE_DISPLAY_CADENCE_MILLISECONDS)

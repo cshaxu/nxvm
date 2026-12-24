@@ -15,10 +15,10 @@ typedef struct x86_nxvm_machine_keyboard_sequence {
 } x86_nxvm_machine_keyboard_sequence;
 
 lib_status x86_nxvm_machine_keyboard_map_kvm_event(
-    const kvm_input_event *event,
+    const kvm_types_input_event *event,
     x86_nxvm_machine_keyboard_sequence *out_sequence);
 lib_status x86_nxvm_machine_keyboard_map_kvm_event_for_scan_set(
-    const kvm_input_event *event, lib_u8 native_scan_set,
+    const kvm_types_input_event *event, lib_u8 native_scan_set,
     x86_nxvm_machine_keyboard_sequence *out_sequence);
 
 #endif

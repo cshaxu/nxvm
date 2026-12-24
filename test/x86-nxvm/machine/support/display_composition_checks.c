@@ -83,7 +83,7 @@ static lib_i32 vm_display_composition_enable_planar(x86_nxvm_machine *session)
 static lib_i32 vm_display_composition_delivery(x86_nxvm_machine *session)
 {
     emulator_machine_driver driver;
-    static kvm_window_frame_storage delivered;
+    static kvm_types_window_frame_storage delivered;
     lib_bool produced;
     lib_u32 sequence;
     lib_u32 width;
@@ -178,7 +178,7 @@ lib_i32 test_x86_nxvm_check_display_composition(test_x86_nxvm_session_factory *c
                 session->last_display_publish_milliseconds != publish_time;
             failed |= x86_nxvm_machine_bind_emulator_machine(session, LIB_NULL) != LIB_STATUS_OK;
             failed |= emulator_machine_destroy(executor) != LIB_STATUS_OK;
-            kvm_publisher_dispose(&vm_test_publisher);
+            kvm_base_publisher_dispose(&vm_test_publisher);
         }
     }
 

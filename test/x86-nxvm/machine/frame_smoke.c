@@ -5,9 +5,9 @@
 lib_i32 main(void)
 {
     x86_video_snapshot source = {0};
-    static kvm_window_frame_storage destination;
+    static kvm_types_window_frame_storage destination;
     static x86_nxvm_test_guest_display_frame captured;
-    static lib_u8 before[sizeof(kvm_window_frame_storage)];
+    static lib_u8 before[sizeof(kvm_types_window_frame_storage)];
     const lib_size normalized_last = 255u * X86_VIDEO_TEXT_GLYPH_ROWS + 15u;
 
     source.kind = X86_VIDEO_KIND_TEXT;
@@ -27,8 +27,8 @@ lib_i32 main(void)
     if (x86_nxvm_machine_frame_from_display(&source, 7u, &destination) != LIB_STATUS_OK ||
         destination.frame.sequence != 7u ||
         destination.frame.graphics ||
-        destination.data.text->cells[0u] != kvm_text_glyph('A', 0x1eu) ||
-        destination.data.text->cells[1999u] != kvm_text_glyph('Z', 0x4fu) ||
+        destination.data.text->cells[0u] != kvm_base_text_glyph('A', 0x1eu) ||
+        destination.data.text->cells[1999u] != kvm_base_text_glyph('Z', 0x4fu) ||
         destination.data.text->text_palette[14u] != 0x00ffff00u ||
         destination.data.text->font_height != 16u ||
         destination.data.text->cursor[0].start != 12u ||
@@ -45,17 +45,17 @@ lib_i32 main(void)
     source.secondary_text_glyphs[normalized_last] = 0xa6u;
     if (x86_nxvm_machine_frame_from_display(&source, 8u, &destination) != LIB_STATUS_OK ||
         destination.data.text->text_rows != 43u ||
-        destination.data.text->cells[3439u] != kvm_text_glyph(KVM_WINDOW_FONT_GLYPHS + 'G', 0x10u) ||
+        destination.data.text->cells[3439u] != kvm_base_text_glyph(KVM_TYPES_WINDOW_FONT_GLYPHS + 'G', 0x10u) ||
         destination.data.text->font->primary[normalized_last] != 0x5au ||
         destination.data.text->font->secondary[normalized_last] != 0xa6u) return 1;
     source.text_font_selection = LIB_FALSE;
     source.text_foreground_mask = 15u;
     if (x86_nxvm_machine_frame_from_display(&source, 8u, &destination) != LIB_STATUS_OK ||
-        destination.data.text->cells[3439u] != kvm_text_glyph('G', 0x18u)) return 1;
+        destination.data.text->cells[3439u] != kvm_base_text_glyph('G', 0x18u)) return 1;
     source.attributes[3439u] = 0x98u;
     source.text_foreground_mask = 7u;
     if (x86_nxvm_machine_frame_from_display(&source, 8u, &destination) != LIB_STATUS_OK ||
-        destination.data.text->cells[3439u] != kvm_text_glyph('G', 0x90u)) return 1;
+        destination.data.text->cells[3439u] != kvm_base_text_glyph('G', 0x90u)) return 1;
     source.text_foreground_mask = 0u;
     lib_memory_copy(before, &destination, sizeof(destination));
     source.text_foreground_mask = 8u;
@@ -98,7 +98,7 @@ lib_i32 main(void)
     source.attributes[X86_VIDEO_MAX_COLUMNS] = 0x1eu;
     if (x86_nxvm_machine_frame_from_display(&source, 8u, &destination) != LIB_STATUS_OK ||
         destination.data.text->cells[40u] != 0u ||
-        destination.data.text->cells[X86_VIDEO_MAX_COLUMNS] != kvm_text_glyph('B', 0x1eu)) return 1;
+        destination.data.text->cells[X86_VIDEO_MAX_COLUMNS] != kvm_base_text_glyph('B', 0x1eu)) return 1;
 
     source.kind = X86_VIDEO_KIND_CGA_320X200X4;
     source.pixel_width = 320u;
@@ -143,7 +143,7 @@ lib_i32 main(void)
     source.palette_rgb[16] = 0u;
     source.pixels[720u * 512u - 1u] = 3u;
     if (x86_nxvm_machine_frame_from_display(&source, 9u, &destination) != LIB_STATUS_OK ||
-        kvm_window_frame_validate(&destination.frame) != LIB_STATUS_OK ||
+        kvm_base_window_frame_validate(&destination.frame) != LIB_STATUS_OK ||
         !destination.frame.graphics || destination.data.graphics->width != 720u ||
         destination.data.graphics->height != 512u || destination.data.graphics->stride != 720u ||
         destination.data.graphics->pixels[0] != 0u ||
@@ -192,7 +192,7 @@ lib_i32 main(void)
     for (lib_u32 phase = 0u; phase < 2u; ++phase) {
         source.cursor_visible = (lib_bool)phase;
         if (x86_nxvm_machine_frame_from_display(&source, 11u + phase, &destination) != LIB_STATUS_OK ||
-            destination.data.text->cursor_mode != KVM_CURSOR_SOURCE ||
+            destination.data.text->cursor_mode != KVM_TYPES_CURSOR_SOURCE ||
             destination.data.text->cursor_phase != phase ||
             destination.data.text->cursor_column != 3 ||
             destination.data.text->cursor_row != 4) return 1;

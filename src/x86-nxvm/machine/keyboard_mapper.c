@@ -143,13 +143,13 @@ static lib_u8 x86_nxvm_machine_keyboard_set1_to_set3(
 }
 
 lib_status x86_nxvm_machine_keyboard_map_kvm_event_for_scan_set(
-    const kvm_input_event *event, lib_u8 native_scan_set,
+    const kvm_types_input_event *event, lib_u8 native_scan_set,
     x86_nxvm_machine_keyboard_sequence *out_sequence)
 {
     lib_bool known;
     lib_u8 scan_code;
 
-    if (event == LIB_NULL || event->type != KVM_EVENT_KEY || out_sequence == LIB_NULL) {
+    if (event == LIB_NULL || event->type != KVM_TYPES_EVENT_KEY || out_sequence == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     out_sequence->count = 0u;
@@ -218,7 +218,7 @@ lib_status x86_nxvm_machine_keyboard_map_kvm_event_for_scan_set(
     return LIB_STATUS_OK;
 }
 
-lib_status x86_nxvm_machine_keyboard_map_kvm_event(const kvm_input_event *event,
+lib_status x86_nxvm_machine_keyboard_map_kvm_event(const kvm_types_input_event *event,
     x86_nxvm_machine_keyboard_sequence *out_sequence)
 {
     return x86_nxvm_machine_keyboard_map_kvm_event_for_scan_set(event,

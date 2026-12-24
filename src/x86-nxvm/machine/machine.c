@@ -20,7 +20,7 @@ static lib_status x86_nxvm_machine_insert_floppy_at(x86_nxvm_machine *session, l
 static lib_status x86_nxvm_machine_remove_fdd_direct(x86_nxvm_machine *session);
 
 static lib_status x86_nxvm_machine_deliver_key(x86_nxvm_machine *session,
-    const kvm_input_event *event)
+    const kvm_types_input_event *event)
 {
     x86_nxvm_machine_keyboard_sequence sequence;
     lib_u8 native_scan_set;
@@ -47,23 +47,23 @@ static lib_status x86_nxvm_machine_deliver_mouse(x86_nxvm_machine *session,
 }
 
 lib_status x86_nxvm_machine_deliver_emulator_input(x86_nxvm_machine *session,
-    const kvm_input_event *event)
+    const kvm_types_input_event *event)
 {
     if (event == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (session == LIB_NULL || !session->active) return LIB_STATUS_INVALID_ARGUMENT;
-    if ((event->type == KVM_EVENT_KEY || event->type == KVM_EVENT_MOUSE) &&
+    if ((event->type == KVM_TYPES_EVENT_KEY || event->type == KVM_TYPES_EVENT_MOUSE) &&
         session->construction.profile.handle_input != LIB_NULL &&
         session->construction.profile.handle_input(session->construction.profile.context, event))
         return LIB_STATUS_OK;
-    if (event->type == KVM_EVENT_KEY) return x86_nxvm_machine_deliver_key(session, event);
-    if (event->type == KVM_EVENT_MOUSE) return x86_nxvm_machine_deliver_mouse(session,
+    if (event->type == KVM_TYPES_EVENT_KEY) return x86_nxvm_machine_deliver_key(session, event);
+    if (event->type == KVM_TYPES_EVENT_MOUSE) return x86_nxvm_machine_deliver_mouse(session,
         event->data.mouse.delta_x, event->data.mouse.delta_y,
         event->data.mouse.buttons);
     return LIB_STATUS_UNSUPPORTED;
 }
 
 lib_status x86_nxvm_machine_copy_emulator_frame(x86_nxvm_machine *machine,
-    kvm_window_frame_storage *frame, lib_bool *produced)
+    kvm_types_window_frame_storage *frame, lib_bool *produced)
 {
     lib_status status;
 

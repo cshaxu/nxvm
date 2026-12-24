@@ -61,9 +61,9 @@ lib_status x86_nxvm_machine_apply_cmos_seed(const x86_nxvm_machine *session,
     x86_nxvm_board_plan_topology *topology);
 lib_status x86_nxvm_machine_storage_finalize(x86_nxvm_machine *machine);
 lib_status x86_nxvm_machine_deliver_emulator_input(x86_nxvm_machine *machine,
-    const kvm_input_event *event);
+    const kvm_types_input_event *event);
 lib_status x86_nxvm_machine_copy_emulator_frame(x86_nxvm_machine *machine,
-    kvm_window_frame_storage *frame, lib_bool *produced);
+    kvm_types_window_frame_storage *frame, lib_bool *produced);
 lib_status x86_nxvm_machine_set_emulator_media(x86_nxvm_machine *machine, const char *path,
     lib_storage_medium_mode mode);
 #endif

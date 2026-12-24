@@ -19,7 +19,7 @@ static lib_i32 vm_runner_reset_failure_reports_error(test_x86_nxvm_session_facto
 {
     x86_nxvm_machine *machine = LIB_NULL;
     vm_test_emulator_machine_state_waiter waiter = {0};
-    kvm_publisher publisher;
+    kvm_base_publisher publisher;
     lib_i32 succeeded = 0;
 
     if (create(LIB_NULL, &machine) !=
@@ -56,7 +56,7 @@ lib_i32 test_x86_nxvm_check_runner_error_propagation(test_x86_nxvm_session_facto
 {
     x86_nxvm_machine *machine = LIB_NULL;
     vm_test_emulator_machine_state_waiter waiter = {0};
-    kvm_publisher publisher;
+    kvm_base_publisher publisher;
     lib_i32 succeeded = 0;
 
     if (create(LIB_NULL, &machine) !=

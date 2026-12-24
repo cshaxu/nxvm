@@ -2,8 +2,8 @@
 
 #include "x86-nxvm/machine/frame.h"
 
-_Static_assert(X86_VIDEO_TEXT_GLYPH_COUNT == KVM_WINDOW_FONT_GLYPHS &&
-    X86_VIDEO_TEXT_GLYPH_ROWS == KVM_WINDOW_FONT_HEIGHT,
+_Static_assert(X86_VIDEO_TEXT_GLYPH_COUNT == KVM_TYPES_WINDOW_FONT_GLYPHS &&
+    X86_VIDEO_TEXT_GLYPH_ROWS == KVM_TYPES_WINDOW_FONT_HEIGHT,
     "Core copied glyph slots must match Window glyph slots");
 
 lib_status x86_nxvm_machine_frame_validate_source(const x86_video_snapshot *source)
@@ -17,7 +17,7 @@ lib_status x86_nxvm_machine_frame_validate_source(const x86_video_snapshot *sour
             return LIB_STATUS_INVALID_ARGUMENT;
         if (source->columns > X86_VIDEO_MAX_COLUMNS || source->rows > X86_VIDEO_MAX_ROWS ||
             source->text_cell_height == 0u || source->text_cell_height > 32u ||
-            source->text_glyph_height > KVM_WINDOW_FONT_HEIGHT)
+            source->text_glyph_height > KVM_TYPES_WINDOW_FONT_HEIGHT)
             return LIB_STATUS_UNSUPPORTED;
         return LIB_STATUS_OK;
     case X86_VIDEO_KIND_CGA_320X200X4:
@@ -40,7 +40,7 @@ lib_status x86_nxvm_machine_frame_validate_source(const x86_video_snapshot *sour
 
 lib_status x86_nxvm_machine_frame_from_display(
     const x86_video_snapshot *source, lib_u64 sequence,
-    kvm_window_frame_storage *destination)
+    kvm_types_window_frame_storage *destination)
 {
     static const lib_u16 cp437_controls[33u] = {
         0x0020u, 0x263au, 0x263bu, 0x2665u, 0x2666u, 0x2663u, 0x2660u,
@@ -78,8 +78,8 @@ lib_status x86_nxvm_machine_frame_from_display(
     status = x86_nxvm_machine_frame_validate_source(source);
     if (status != LIB_STATUS_OK) return status;
     if (source->kind != X86_VIDEO_KIND_TEXT) {
-        kvm_window_graphics_frame *image;
-        status = kvm_window_frame_prepare_graphics(destination, source->pixel_width,
+        kvm_types_window_graphics_frame *image;
+        status = kvm_base_window_frame_prepare_graphics(destination, source->pixel_width,
             source->pixel_height, source->pixel_width);
         if (status != LIB_STATUS_OK) return status;
         image = destination->data.graphics;
@@ -88,19 +88,19 @@ lib_status x86_nxvm_machine_frame_from_display(
             image->pixels[cell] = source->palette_rgb[source->pixels[cell]];
         return LIB_STATUS_OK;
     }
-    status = kvm_window_frame_prepare_text(destination, source->columns, source->rows,
+    status = kvm_base_window_frame_prepare_text(destination, source->columns, source->rows,
         X86_VIDEO_MAX_COLUMNS, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
     destination->frame.sequence = (lib_u32)sequence;
-    kvm_text_frame *text = destination->data.text;
-    lib_memory_set(text->cells, 0, text->capacity * sizeof(kvm_text_cell));
-    text->cursor[0] = (kvm_text_cursor_span){0};
-    text->cursor[1] = (kvm_text_cursor_span){0};
-    text->cursor_mode = KVM_CURSOR_DISABLED;
+    kvm_types_text_frame *text = destination->data.text;
+    lib_memory_set(text->cells, 0, text->capacity * sizeof(kvm_types_text_cell));
+    text->cursor[0] = (kvm_types_text_cursor_span){0};
+    text->cursor[1] = (kvm_types_text_cursor_span){0};
+    text->cursor_mode = KVM_TYPES_CURSOR_DISABLED;
     text->cursor_phase = LIB_FALSE;
     /* CRTC cursor coordinates and the supplied bitmap height are distinct. */
     text->font_height = source->text_glyph_height != 0u ?
-        source->text_glyph_height : KVM_TEXT_FONT_DEFAULT_HEIGHT;
+        source->text_glyph_height : KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT;
     text->cursor_column = source->cursor_x;
     text->cursor_row = source->cursor_y;
     if (source->cursor_top < source->text_cell_height) {
@@ -112,9 +112,9 @@ lib_status x86_nxvm_machine_frame_from_display(
         if (bottom >= text->font_height)
             bottom = text->font_height - 1u;
         if (bottom >= top) text->cursor[0] =
-            (kvm_text_cursor_span){top, bottom - top + 1u};
+            (kvm_types_text_cursor_span){top, bottom - top + 1u};
         text->cursor_mode = source->cursor_enabled ?
-            KVM_CURSOR_SOURCE : KVM_CURSOR_DISABLED;
+            KVM_TYPES_CURSOR_SOURCE : KVM_TYPES_CURSOR_DISABLED;
         text->cursor_phase = source->cursor_visible;
     }
     const lib_u32 mask = source->text_foreground_mask ? source->text_foreground_mask : 15u;
@@ -123,8 +123,8 @@ lib_status x86_nxvm_machine_frame_from_display(
             cell = row * X86_VIDEO_MAX_COLUMNS + column;
             const lib_u8 attribute = source->attributes[cell];
             const lib_u32 bank = source->text_font_selection && (attribute & 8u) ?
-                KVM_WINDOW_FONT_GLYPHS : 0u;
-            text->cells[cell] = kvm_text_glyph(bank + source->characters[cell],
+                KVM_TYPES_WINDOW_FONT_GLYPHS : 0u;
+            text->cells[cell] = kvm_base_text_glyph(bank + source->characters[cell],
                 attribute & (0xf0u | mask));
         }
     }

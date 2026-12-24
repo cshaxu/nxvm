@@ -45,7 +45,7 @@ static lib_status x86_nxvm_product_destroy_composed(void *opaque)
 }
 
 static lib_status x86_nxvm_product_configure_extensions(emulator_product_machine *machine,
-    x86_ibmpc_product_command_extensions *extensions)
+    ibmpc_product_extensions *extensions)
 {
     x86_nxvm_product_machine *product;
     const x86_nxvm_product_machine_binding *binding;
@@ -71,7 +71,7 @@ lib_status x86_nxvm_product_ini_executable_path(const char *name, lib_u8 *path,
     name_length = lib_text_length(name);
     if (name_length == 0u || name_length + 2u > capacity)
         return LIB_STATUS_INVALID_ARGUMENT;
-    if (base_process_executable_directory((char *)path, capacity) != LIB_STATUS_OK)
+    if (lib_base_process_executable_directory((char *)path, capacity) != LIB_STATUS_OK)
         return LIB_STATUS_INTERNAL_ERROR;
     length = lib_text_length((const char *)path);
     if (length != 0u && path[length - 1u] != '/' && path[length - 1u] != '\\') {
@@ -101,7 +101,7 @@ lib_i32 x86_nxvm_product_run(const char *name, const char *ini_name,
     const char *build_timestamp, const x86_nxvm_product_machine_binding *binding)
 {
     x86_nxvm_product_request request = {0};
-    x86_ibmpc_product_definition definition = {0};
+    ibmpc_product_definition definition = {0};
     x86_nxvm_product_lifetime lifetime = {0};
     lib_i32 result;
     char banner[256];
@@ -126,6 +126,6 @@ lib_i32 x86_nxvm_product_run(const char *name, const char *ini_name,
     definition.banner = banner;
     definition.build_timestamp = build_timestamp;
     definition.configure_extensions = x86_nxvm_product_configure_extensions;
-    result = x86_ibmpc_product_run(&definition);
+    result = ibmpc_product_run(&definition);
     return lifetime.destroy_failed ? 1 : result;
 }

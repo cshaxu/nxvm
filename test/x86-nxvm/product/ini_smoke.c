@@ -8,7 +8,7 @@
 
 static const char *executable_directory = "C:\\apps";
 
-lib_status base_process_executable_directory(char *output, lib_size capacity)
+lib_status lib_base_process_executable_directory(char *output, lib_size capacity)
 {
     lib_size length = lib_text_length(executable_directory);
     if (length >= capacity) return LIB_STATUS_LIMIT_EXCEEDED;

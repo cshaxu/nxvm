@@ -16,14 +16,14 @@ const registrations = new Map([[id, new Map(inputs)]]);
 const requests = partition(names.map(name => ({ name, id, group: 'unit' })), registrations);
 
 function checkEquivalence() {
-    const source = 'x86-ibmpc.corpus';
-    const probe = 'x86-ibmpc.corpus-negative';
+    const source = 'ibmpc-product.corpus';
+    const probe = 'ibmpc-product.corpus-negative';
     const selected = [];
-    const graphs = new Map(['x64-default', 'x86-default', 'x64-x86-ibmpc'].map(id => {
+    const graphs = new Map(['x64-default', 'x86-default', 'x64-ibmpc-product'].map(id => {
         const cwd = root + '/' + id;
-        const properties = [{ name: 'LABELS', value: ['x86-ibmpc', 'unit'] },
+        const properties = [{ name: 'LABELS', value: ['ibmpc-product', 'unit'] },
             { name: 'WORKING_DIRECTORY', value: cwd }];
-        const input = '-DCORPUS_ROOT=' + root + (id === 'x64-x86-ibmpc' ? '/package' : '/src');
+        const input = '-DCORPUS_ROOT=' + root + (id === 'x64-ibmpc-product' ? '/package' : '/src');
         selected.push({ id, group: 'unit', name: source }, { id, group: 'unit', name: probe });
         return [id, new Map([
             [source, { name: source, properties, command: ['cmake', input, '-P', root + '/verify.cmake'] }],
@@ -32,7 +32,7 @@ function checkEquivalence() {
         ])];
     }));
     const plan = partition(selected, graphs);
-    assert.deepEqual(plan.map(t => t.id), ['x64-default', 'x64-x86-ibmpc']);
+    assert.deepEqual(plan.map(t => t.id), ['x64-default', 'x64-ibmpc-product']);
     assert.deepEqual(plan[0].covers, selected.slice(2, 4));
     assert.deepEqual(plan[1].expected, [source, probe]);
 }

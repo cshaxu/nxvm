@@ -127,11 +127,11 @@ static void x86_nxvm_machine_driver_set_executor_callback(void *context,
 }
 
 static void x86_nxvm_machine_driver_deliver_input(void *context,
-    const kvm_input_event *event)
+    const kvm_types_input_event *event)
 { (void)x86_nxvm_machine_deliver_emulator_input((x86_nxvm_machine *)context, event); }
 
 static lib_status x86_nxvm_machine_driver_copy_frame(void *context,
-    kvm_window_frame_storage *frame, lib_bool *produced)
+    kvm_types_window_frame_storage *frame, lib_bool *produced)
 {
     if (context == LIB_NULL || frame == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     /* The publisher clears readiness before this call. A Core display that

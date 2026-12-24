@@ -37,7 +37,7 @@ typedef struct x86_nxvm_machine_profile_binding {
      * True consumes the borrowed event; false retains normal delivery.
      * It must report physical-operation failures through the existing Core
      * fault path, not retain the event or create another input queue. */
-    lib_bool (*handle_input)(void *context, const kvm_input_event *event);
+    lib_bool (*handle_input)(void *context, const kvm_types_input_event *event);
     /* Optional output on the existing executor. Pump returns LIMIT_EXCEEDED
      * only when a supplied wait can make space; wait may return INVALID_STATE
      * when interrupted. Other failures end the run. Active is serialized with

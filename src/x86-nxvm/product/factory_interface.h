@@ -2,8 +2,8 @@
 #define X86_NXVM_PRODUCT_FACTORY_INTERFACE_H
 
 #include "x86-nxvm/product/request_interface.h"
-#include "x86-ibmpc/product/entry_interface.h"
-#include "x86-ibmpc/product/command_interface.h"
+#include "ibmpc-product/entry_interface.h"
+#include "ibmpc-product/command_interface.h"
 #include "x86-nxvm/product/machine_interface.h"
 #include "x86-nxvm/machine/input_interface.h"
 #include "x86-nxvm/machine/machine_interface.h"
@@ -50,7 +50,7 @@ typedef struct x86_nxvm_product_machine_binding {
     lib_status (*save_configuration)(void *context, x86_nxvm_machine *machine);
     /* Optional App-owned extensions; absent uses the standard PC commands. */
     lib_status (*configure_extensions)(void *context, x86_nxvm_product_machine *machine,
-        x86_ibmpc_product_command_extensions *out_extensions);
+        ibmpc_product_extensions *out_extensions);
 } x86_nxvm_product_machine_binding;
 
 lib_status x86_nxvm_product_configure_machine(const x86_nxvm_product_machine_binding *binding,
@@ -58,11 +58,11 @@ lib_status x86_nxvm_product_configure_machine(const x86_nxvm_product_machine_bin
 lib_status x86_nxvm_product_compose_machine(const x86_nxvm_product_machine_binding *binding,
     const x86_nxvm_product_request *request, x86_nxvm_product_machine *out_machine);
 lib_status x86_nxvm_product_configure_ui(const x86_nxvm_product_request *request,
-    x86_ibmpc_product_ui_options *out_ui);
+    ibmpc_product_ui_options *out_ui);
 
 /* NXVM-family commands are registered by each App; shared Product dispatch
  * has no INFO, SPEED or floppy cases. */
 lib_status x86_nxvm_product_configure_standard_extensions(x86_nxvm_product_machine *machine,
-    x86_ibmpc_product_command_extensions *out_extensions);
+    ibmpc_product_extensions *out_extensions);
 
 #endif

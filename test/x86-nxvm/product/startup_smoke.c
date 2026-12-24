@@ -17,7 +17,7 @@ static lib_bool valid;
 static lib_u32 custom_extensions;
 static const x86_nxvm_product_machine_binding *expected_binding;
 static lib_status configure_custom_extensions(void *context, x86_nxvm_product_machine *machine,
-    x86_ibmpc_product_command_extensions *extensions)
+    ibmpc_product_extensions *extensions)
 {
     (void)context;
     ++custom_extensions;
@@ -66,10 +66,10 @@ lib_status x86_nxvm_product_ini_load(const lib_u8 *path, x86_nxvm_product_reques
 }
 
 lib_status x86_nxvm_product_configure_ui(const x86_nxvm_product_request *request,
-    x86_ibmpc_product_ui_options *ui)
+    ibmpc_product_ui_options *ui)
 {
     valid = valid && request->console_control;
-    *ui = (x86_ibmpc_product_ui_options){.console_control = LIB_TRUE};
+    *ui = (ibmpc_product_ui_options){.console_control = LIB_TRUE};
     return LIB_STATUS_OK;
 }
 
@@ -87,17 +87,17 @@ lib_status x86_nxvm_product_compose_machine(const x86_nxvm_product_machine_bindi
 }
 
 lib_status x86_nxvm_product_configure_standard_extensions(x86_nxvm_product_machine *machine,
-    x86_ibmpc_product_command_extensions *extensions)
+    ibmpc_product_extensions *extensions)
 {
     valid = valid && machine->context == expected_binding &&
         machine->composition.machine == &candidate;
-    *extensions = (x86_ibmpc_product_command_extensions){.context = machine};
+    *extensions = (ibmpc_product_extensions){.command.context = machine};
     return LIB_STATUS_OK;
 }
 
-lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
+lib_i32 ibmpc_product_run(const ibmpc_product_definition *definition)
 {
-    x86_ibmpc_product_command_extensions extensions = {0};
+    ibmpc_product_extensions extensions = {0};
     emulator_product_machine composed = definition->machine;
     emulator_product_machine machine = definition->machine;
     lib_status status;
@@ -109,7 +109,7 @@ lib_i32 x86_ibmpc_product_run(const x86_ibmpc_product_definition *definition)
         machine.driver.context == &candidate && machine.machine != &candidate;
     valid = valid && definition->configure_extensions(
         &composed, &extensions) == LIB_STATUS_OK &&
-        extensions.context == machine.machine;
+        extensions.command.context == machine.machine;
     status = machine.bind(machine.machine, (emulator_machine *)&candidate);
     if (status == LIB_STATUS_OK)
         valid = valid && machine.bind(machine.machine, LIB_NULL) == LIB_STATUS_OK;

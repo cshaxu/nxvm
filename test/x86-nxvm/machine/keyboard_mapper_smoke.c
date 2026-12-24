@@ -8,11 +8,11 @@
 static lib_i32 vm_keyboard_native_set2_expect(lib_key key, lib_u16 scan,
     lib_u32 flags, lib_bool pressed, const lib_u8 *expected, lib_u8 count)
 {
-    kvm_input_event event = {0};
+    kvm_types_input_event event = {0};
     x86_nxvm_machine_keyboard_sequence sequence;
     lib_u8 index;
 
-    event.type = KVM_EVENT_KEY;
+    event.type = KVM_TYPES_EVENT_KEY;
     event.data.key.key = key;
     event.data.key.scan_code = scan;
     event.data.key.flags = flags;
@@ -65,7 +65,7 @@ static lib_bool vm_keyboard_native_set3_matrix(void)
         {126,0,0x62}
     };
     x86_nxvm_machine_keyboard_sequence sequence;
-    kvm_input_event event = {.type = KVM_EVENT_KEY};
+    kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY};
     lib_bool failed = LIB_FALSE;
 
     failed |= sizeof(keys) / sizeof(keys[0]) != 101u;
@@ -83,7 +83,7 @@ static lib_bool vm_keyboard_native_set3_matrix(void)
             if (!pressed) failed |= sequence.bytes[0] != 0xf0u;
         }
     }
-    event = (kvm_input_event){.type = KVM_EVENT_KEY,
+    event = (kvm_types_input_event){.type = KVM_TYPES_EVENT_KEY,
         .data.key = {.key = LIB_KEY_PAUSE, .pressed = LIB_TRUE}};
     for (lib_u16 set = 0u; set < 256u; ++set) {
         if (set >= 1u && set <= 3u) continue;
@@ -191,7 +191,7 @@ static lib_bool vm_keyboard_set3_receiving_route(void)
             failed |= mapped_keyboard_take(machine, master, slave, source, 0xfau);
         }
         for (lib_size index = 0u; index < sizeof(keys) / sizeof(keys[0]); ++index) {
-            kvm_input_event event = {.type = KVM_EVENT_KEY,
+            kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY,
                 .data.key = {.key = keys[index].key, .scan_code = keys[index].scan,
                     .flags = keys[index].flags}};
             for (lib_u8 pressed = 1u; pressed < 3u; ++pressed) {
@@ -241,7 +241,7 @@ lib_i32 main(void)
     x86_nxvm_machine_keyboard_sequence set1;
 
     {
-        kvm_input_event event = { .type = KVM_EVENT_KEY };
+        kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY };
         event.data.key.key = LIB_KEY_UP;
         event.data.key.scan_code = 0x48u;
         event.data.key.flags = LIB_KEY_FLAG_EXTENDED;
@@ -260,7 +260,7 @@ lib_i32 main(void)
     {
         const lib_u8 make[] = {0xe0u, 0x7eu};
         const lib_u8 release[] = {0xe0u, 0xf0u, 0x7eu};
-        kvm_input_event event = {.type = KVM_EVENT_KEY,
+        kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY,
             .data.key = {.key = LIB_KEY_BREAK, .scan_code = 0x46u,
                 .flags = LIB_KEY_FLAG_EXTENDED, .pressed = LIB_TRUE}};
         if (!vm_keyboard_native_set2_expect(LIB_KEY_BREAK, 0x46u,

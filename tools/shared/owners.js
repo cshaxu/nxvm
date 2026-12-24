@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { hash } = require('./publication.js');
 const { apps } = require('./layers.js');
-const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'x86-ibmpc',
+const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product',
     'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'x86-nxvm'];
 const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
 
@@ -26,7 +26,7 @@ function owner(id, name, labels) {
 // the pinned component inputs. Source checks always remain separate.
 const mutations = new Set(['lib.types-layout-selftest', 'lib.test-boundaries-selftest',
     'lib.test-types-boundary-selftest', 'emulator.verifier-negative',
-    'x86-debug.corpus-negative', 'x86-ibmpc.corpus-negative']);
+    'x86-debug.corpus-negative', 'ibmpc-product.corpus-negative']);
 
 function purpose(group, name) {
     if (group === 'checks') return 'check';
@@ -53,8 +53,8 @@ const sources = new Set([
     ...packages.flatMap(p => [p + '.manifest', p + '.test-manifest']),
     'x86-core-base.src-manifest', 'x86-core-soft.source-manifest',
     'lib.linux-build-contract', 'lib.component-dag', 'kvm.naming',
-    'emulator.test-boundaries', 'x86-debug.test-boundaries', 'x86-ibmpc.test-boundaries',
-    'emulator.corpus', 'x86-debug.corpus', 'x86-ibmpc.corpus', 'x86-nxvm.corpus', 'x86-core-soft.corpus',
+    'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
+    'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'x86-nxvm.corpus', 'x86-core-soft.corpus',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
     'x86-nxvm.test-ownership', 'x86-nxvm.app-test-support-boundary',
     'x86-core-soft.cpu/address-span-boundary', 'x86-core-soft.cpu/decode-admission-boundary',
@@ -83,7 +83,7 @@ const workDirs = new Map([
     ['x86-nxvm.dependency-dag-negative', 'dependency-dag-negative']
 ]);
 const probeDirs = new Map([
-    ['x86-ibmpc.corpus-negative', 'corpus-negative'],
+    ['ibmpc-product.corpus-negative', 'corpus-negative'],
     ['x86-core-soft.cpu/host-arithmetic-verifier-negative', 'host-arithmetic-negative'],
     ['x86-core-soft.cpu/stack-frame-verifier-negative', 'stack-frame-negative'],
     ['emulator.verifier-negative', 'verifier-probe'],

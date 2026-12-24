@@ -7,7 +7,7 @@
 
 /* The published view has RGB pixels. An unbound snapshot retains its original indices. */
 static inline lib_status test_nxvm_machine_capture_graphics(
-    const kvm_window_graphics_frame *image, const x86_video_snapshot *snapshot,
+    const kvm_types_window_graphics_frame *image, const x86_video_snapshot *snapshot,
     x86_nxvm_test_guest_display_frame *out_frame)
 {
     const lib_u64 count = (lib_u64)image->width * image->height;

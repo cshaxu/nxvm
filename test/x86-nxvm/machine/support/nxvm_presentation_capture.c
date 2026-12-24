@@ -5,14 +5,14 @@
 #include "x86-nxvm/machine/machine_private.h"
 #include "x86-nxvm/machine/display.h"
 
-static kvm_window_frame_storage frame;
+static kvm_types_window_frame_storage frame;
 
 static lib_status capture(const x86_nxvm_machine *machine)
 {
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (machine->executor != LIB_NULL) {
         /* The test reader cannot enter the bound executor's display driver. */
-        if (!kvm_publisher_copy_published_frame(&vm_test_publisher,
+        if (!kvm_base_publisher_copy_published_frame(&vm_test_publisher,
                 emulator_machine_run_generation(machine->executor), &frame))
             return LIB_STATUS_INVALID_STATE;
     } else if (x86_nxvm_machine_publish_display((x86_nxvm_machine *)machine, LIB_FALSE) !=
@@ -32,7 +32,7 @@ lib_status test_nxvm_machine_capture_dos_text(const x86_nxvm_machine *machine,
     lib_size count = frame.data.text->capacity;
     if (count > sizeof(text->characters)) count = sizeof(text->characters);
     for (lib_size i = 0u; i < count; ++i)
-        text->characters[i] = (lib_u8)kvm_text_symbol(frame.data.text->cells[i]);
+        text->characters[i] = (lib_u8)kvm_base_text_symbol(frame.data.text->cells[i]);
     if (count < sizeof(text->characters))
         lib_memory_set(text->characters + count, 0, sizeof(text->characters) - count);
     return LIB_STATUS_OK;
@@ -59,13 +59,13 @@ lib_status test_nxvm_machine_capture_presentation(const x86_nxvm_machine *machin
         frame.data.text->cursor[0].start + frame.data.text->cursor[0].height - 1u;
     out_frame->cursor_x = (lib_u16)frame.data.text->cursor_column;
     out_frame->cursor_y = (lib_u16)frame.data.text->cursor_row;
-    out_frame->cursor_visible = frame.data.text->cursor_mode != KVM_CURSOR_DISABLED &&
+    out_frame->cursor_visible = frame.data.text->cursor_mode != KVM_TYPES_CURSOR_DISABLED &&
         frame.data.text->cursor_phase;
     out_frame->text_glyphs_present = LIB_TRUE;
     for (cell = 0u; cell < frame.data.text->capacity &&
             cell < X86_NXVM_TEST_GUEST_DISPLAY_MAX_CELLS; ++cell) {
-        out_frame->characters[cell] = (lib_u8)kvm_text_symbol(frame.data.text->cells[cell]);
-        out_frame->attributes[cell] = (lib_u8)kvm_text_attribute(frame.data.text->cells[cell]);
+        out_frame->characters[cell] = (lib_u8)kvm_base_text_symbol(frame.data.text->cells[cell]);
+        out_frame->attributes[cell] = (lib_u8)kvm_base_text_attribute(frame.data.text->cells[cell]);
     }
     lib_memory_copy(out_frame->text_glyphs, frame.data.text->font->primary,
         sizeof(out_frame->text_glyphs));

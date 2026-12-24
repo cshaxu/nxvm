@@ -116,7 +116,7 @@ lib_i32 integration_ini_session_wait_for_state(const integration_ini_session *se
     if (session == LIB_NULL || session->emulator_machine == LIB_NULL) return 0;
     for (elapsed = 0u; elapsed < milliseconds; ++elapsed) {
         if (emulator_machine_state_get(session->emulator_machine) == state) return 1;
-        base_sync_sleep_milliseconds(1u);
+        lib_base_sync_sleep_milliseconds(1u);
     }
     return emulator_machine_state_get(session->emulator_machine) == state;
 }
@@ -157,7 +157,7 @@ lib_status integration_ini_session_resume_until_paused(integration_ini_session *
     for (elapsed = 0u; elapsed < milliseconds; ++elapsed) {
         if (lib_atomic_u32_load_explicit(&session->paused_count,
                 LIB_MEMORY_ORDER_SEQ_CST) != before_pause) return LIB_STATUS_OK;
-        base_sync_sleep_milliseconds(1u);
+        lib_base_sync_sleep_milliseconds(1u);
     }
     return lib_atomic_u32_load_explicit(&session->paused_count,
         LIB_MEMORY_ORDER_SEQ_CST) != before_pause ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
@@ -177,7 +177,7 @@ lib_status integration_ini_session_reset(integration_ini_session *session,
         if (emulator_machine_run_generation(session->emulator_machine) != generation &&
             emulator_machine_state_get(session->emulator_machine) == EMULATOR_MACHINE_PAUSED)
             return LIB_STATUS_OK;
-        base_sync_sleep_milliseconds(1u);
+        lib_base_sync_sleep_milliseconds(1u);
     }
     return emulator_machine_run_generation(session->emulator_machine) != generation &&
         emulator_machine_state_get(session->emulator_machine) == EMULATOR_MACHINE_PAUSED ?

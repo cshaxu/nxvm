@@ -8,7 +8,7 @@ set(PROJECT_SHARED_CORPUS_TEST_TARGETS
     shared-kvm-tests
     shared-emulator-tests
     shared-x86-debug-tests
-    shared-x86-ibmpc-tests
+    shared-ibmpc-product-tests
     shared-x86-nxvm-tests
     x86-nxvm-product-tests
     x86-nxvm-timing-tests
@@ -57,7 +57,7 @@ if(REPOSITORY_COMMON_ONLY)
 endif()
 
 # Component diagnostics use the same targets and flags as the aggregate.
-foreach(owner IN ITEMS lib kvm emulator x86-debug x86-ibmpc)
+foreach(owner IN ITEMS lib kvm emulator x86-debug ibmpc-product)
     add_custom_target(check-package-${owner} DEPENDS shared-${owner}-tests)
 endforeach()
 add_custom_target(check-package-x86-core-base DEPENDS ${base_tests})

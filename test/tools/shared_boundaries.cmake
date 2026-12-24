@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
-# The portable suites know only four layers. Exercise NXVM's extended policy
+# The portable suites know only five layers. Exercise NXVM's extended policy
 # on the same trees, including inactive CMake branches and private fixtures.
 get_filename_component(tests "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 function(check_layer TEST_LAYER)
@@ -7,7 +7,7 @@ function(check_layer TEST_LAYER)
     set(TEST_SOURCE_ROOT "${tests}/../src/${TEST_LAYER}")
     include("${tests}/verify_test_boundaries.cmake")
 endfunction()
-foreach(layer IN ITEMS lib kvm emulator x86-debug x86-ibmpc)
+foreach(layer IN ITEMS lib kvm emulator x86-debug ibmpc-product)
     check_layer("${layer}")
 endforeach()
 set(TEST_SOURCE_ROOT "${tests}/../src/lib")
