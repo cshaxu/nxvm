@@ -134,11 +134,16 @@ Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T
 
 ## M2 implementation
 
-[T32](../history/M2-T32-svga.md) closed after T31.
+[T32](../history/M2-T32-svga.md) reopened for [S6](CURRENT.md#active-packet) after S5.
 The ordered [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7)
-continues with Vista installation.
+continues with shared storage controllers, optical boot and Vista installation.
 
 [SVGA delivery](../history/M2-T32-svga.md) and [proposal](../history/M2-T32-svga-proposal.md).
+
+## M2 waiting tasks
+
+1. [Shared optical devices and storage controllers](../proposals/m2-shared-storage.md) after T32. Move reusable guest hardware into x86-nxvm and retain host discovery and mapping in RunOS.
+2. [Transparent optical boot and handoff](../proposals/m2-optical-boot.md) after shared storage. Implement `boot_sequence` and preserve ATAPI, AMD PCscsi and OHCI device identity from POST through native driver takeover, independent of VHD state. Follow the remaining roadmap in order.
 
 ## Later work
 
