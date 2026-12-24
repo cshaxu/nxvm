@@ -150,7 +150,7 @@ T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened after S
 
 ## M2 active task
 
-T36 [Vista installation](../proposals/m2-vista.md) S1 uses the available x86 DVD for install bring-up. Preserve the separate SP2 qualification requirement.
+T36 [Vista installation](../proposals/m2-vista.md) [S1](../history/M2-T36-vista.md) passed RTM installation and detached boot. Preserve SP2, recovery and default resolution qualification.
 
 ## Later work
 

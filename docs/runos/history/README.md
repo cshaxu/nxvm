@@ -77,3 +77,5 @@ documentation scope does not change or requalify the T5 executable.
 [M2 T31 optical](M2-T31-optical.md).
 
 [M2 T32 SVGA](M2-T32-svga.md) and [proposal](M2-T32-svga-proposal.md).
+
+[M2 T36 Vista installation](M2-T36-vista.md) records the RTM trial.
