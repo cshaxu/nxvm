@@ -189,7 +189,7 @@ void runos_check_bar(x86_core_machine *core)
         X86_NXVM_BOARD_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
     lib_test_assert(x86_nxvm_board_pic_irq_source_bind(&device.interrupt, master, slave,
         device.wired_irq) == LIB_STATUS_OK);
-    static _Alignas(4096) lib_u32 pixels[RUNOS_DISPLAY_BYTES / sizeof(lib_u32)];
+    static _Alignas(4096) lib_u32 pixels[X86_SVGA_BYTES / sizeof(lib_u32)];
     runos_power profile = {0};
     lib_test_assert(x86_nxvm_board_pic_irq_source_bind(&profile.display_irq,
         master, slave, RUNOS_DISPLAY_IRQ) == LIB_STATUS_OK);
@@ -213,13 +213,13 @@ void runos_check_bar(x86_core_machine *core)
     check_unmapped(core, 0xe0000000u);
     lib_test_assert(runos_display_active(&display));
     lib_test_assert(pixels[0] == 0xff123456u);
-    runos_raster raster;
+    x86_svga_raster raster;
     lib_test_assert(runos_display_raster(&display, &raster));
     lib_test_assert(raster.width == 800 && raster.height == 600 && raster.stride == 800);
     lib_test_assert(pixels[raster.width * raster.height - 1u] == 0xabcdefu);
 #ifdef __MINGW32__
     lib_test_assert(control_exits == 0u && pixel_exits == 0u);
-    lib_test_assert(revoked == 2u * RUNOS_DISPLAY_BYTES);
+    lib_test_assert(revoked == 2u * X86_SVGA_BYTES);
 #endif
     runos_pci_bar *port = &display.pci.bars[1];
     x86_nxvm_board_pic_irq_source *irq = display.pci.interrupt;

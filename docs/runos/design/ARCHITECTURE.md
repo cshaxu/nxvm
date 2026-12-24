@@ -161,18 +161,16 @@ license and hashes before adopting or distributing any image.
 
 ## VBE ownership
 
-T25 target partition. Keep the current implementation until separately
-qualified. Put reusable adapter behavior in x86-nxvm beside VGA when the
-contract is independent of the product. This includes VRAM bounds, banks,
-pitch, start address, palette, scanout timing and state transitions.
-Keep one state owner across firmware and native access. Leave historical
-boards unchanged unless they explicitly compose that capability.
+T32 places the optional SVGA device and VBE extension in x86-nxvm.
+The chip owns modes, pitch, origin, bank, restore candidates, retrace
+and pending flips. Capture borrows a raster and the existing VGA DAC
+snapshot. The shared firmware owns INT 10h chaining and both protected
+interfaces. It consumes a build profile and the chip limits. No App
+or host-window dependency enters the device or firmware.
 
-RunOS owns the PCI identity and wiring, monitor and viewport policy,
-mode selection policy, ROM composition, INT 10h chain, real and protected
-mode ABI and independent guest packages. Derive firmware data from the
-device contract. No BIOS parser, NT driver policy or App dependency in
-the shared device. Machine owns time and ordering, WHP maps ordinary
+RunOS selects PCI identity, slot and branding, binds BARs, VRAM and
+IRQ11, supplies the workspace hint and viewport policy, loads the ROM
+and packages the guest add-ons. Legacy boards do not bind this device. Machine owns time and ordering, WHP maps ordinary
 linear pixels and revokes mappings, Emulator presents completed frames.
 Keep register effects and bank changes observable. See the
 [service plan](../history/M1-T25-native-proposal.md#t25-remaining-sequence).

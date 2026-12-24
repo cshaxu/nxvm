@@ -48,7 +48,7 @@ static lib_u32 workspace(void)
 
 static lib_status interactive(runos_engine *engine, emulator_machine_driver driver)
 {
-    engine->display.chip.workspace = workspace();
+    engine->display.workspace = workspace();
     const emulator_product_definition product = {
         .build_timestamp = runos_identity.build_timestamp,
         .banner = runos_identity.banner,

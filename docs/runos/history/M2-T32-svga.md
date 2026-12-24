@@ -22,3 +22,7 @@
 | Similar-Issue Sweep | Include Soft link, observable board, reset, decode, teardown, add-ons and firmware callers. |
 
 T31 exit leaves display.c, its header, scanout.c and vbe.asm identical to 5c94fbb593. Existing x64 linked image input is 8192 bytes, SHA-256 461e322856fdda9fe1bb4583bb25fcc6d8d5fb9138abfb4cc4ad2021d5e2d43d. Freeze proposal ledger at admission, initially unverified. Sole consumer uses PCI 5255:0004 slot 3, IRQ11, 16 MiB, 1920 by 1080 maximum, indexed 8, RGB565 and XRGB. Reset preserves sequence and workspace, releases the bank, clears candidate and pending flip. Decode masks visibility only. DDC, BAR, scanout, draw, firmware guest and installed Overlay checks remain with their respective layers.
+
+## S2 through S4 implementation sequence
+
+Owner approved one combined qualification. S2 moved the device and register tests, S3 wired borrowed raster, bank and decode lifetime, S4 moved BIOS and generator. The proposal briefs apply with shared provider delivered before the RunOS switch. S5 accepts these together. The standalone Soft fixture exercised the changed slot, ID, absent and mismatched devices and VBE 4F02. The default image digest matches exactly.

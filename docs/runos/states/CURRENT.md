@@ -102,11 +102,11 @@ M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) clo
 
 ## Active packet
 
-### M2 T32 S1 SVGA contract inventory
+### M2 T32 S5 combined release qualification
 
 | Field | Brief |
 | --- | --- |
-| Identifier Mode | New after T31 closure at 7effa45d11. |
+| Identifier Mode | Continuation after S1 fb335dbed3 and the integrated S2 device, S3 aperture and S4 ROM changes. |
 | Admission And Approval | Owner approved the queue head and continuous S1 through S5, code complete before one integrated acceptance. |
 | Objective | Freeze D/M/F/G/N/B/P in the [proposal](../proposals/m2-shared-svga.md#convergence-ledger), remove App coupling from chip and firmware. |
 | Non-goals | No NT6 installation, WDDM, new GPU, historical board or guest ABI changes. |
@@ -119,7 +119,7 @@ M1 closed. M2 T30 S2 [synchronized window close](../history/M2-T30-close.md) clo
 | Asset Needs | Five disks unchanged, Overlay only, mounted Vista x86, keep 275 GiB free. |
 | Reporting Requirements | Screens, size, performance, coverage, eight areas, release and remote. |
 | Stop Conditions | Missing in-scope proof, unexplained regression, asset drift, unresolved residue. |
-| Exit Criteria | Freeze existing contracts and receipts before S2. |
+| Exit Criteria | Reconcile all ledger rows, review and push the integrated release. |
 | Original Owner Request | Shared SVGA and firmware, preserve performance, one combined delivery. |
 | Similar-Issue Sweep | Include Soft link, observable board, reset, decode, teardown, add-ons and firmware callers. |
 

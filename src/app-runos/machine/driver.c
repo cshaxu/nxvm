@@ -81,8 +81,8 @@ static lib_bool failed(runos_engine *engine, const char *stage, int status,
     (void)lib_c_snprintf(engine->failure, sizeof(engine->failure),
         "%s status %d VP %d detail %08X linear %08X BAR0 %08X/%d mode %08X armed %d IDE %02X faults %u clock %d",
         stage, status, vp ? (int)vp->reason : 0, vp ? vp->detail : 0u, vp ? vp->linear_pc : 0u,
-        display->pci.bars[0].base, display->pci.bars[0].enabled, display->chip.mode,
-        display->chip.armed, engine->ide.primary.status, engine->ide.faults, engine->clock.status);
+        display->pci.bars[0].base, display->pci.bars[0].enabled, x86_svga_read(&display->chip, 0),
+        display->armed, engine->ide.primary.status, engine->ide.faults, engine->clock.status);
     return LIB_FALSE;
 }
 
@@ -169,7 +169,7 @@ static lib_bool run(void *context)
         engine->halted = LIB_FALSE;
     }
     const lib_u32 size = lib_atomic_u32_load_explicit(&engine->viewport, LIB_MEMORY_ORDER_ACQUIRE);
-    if (runos_viewport_ready(&engine->clock, size != engine->display.chip.viewport)) {
+    if (runos_viewport_ready(&engine->clock, size != engine->display.viewport)) {
         runos_display_viewport(&engine->display, size);
         engine->halted = LIB_FALSE;
     }

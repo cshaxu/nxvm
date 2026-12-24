@@ -56,8 +56,8 @@ static lib_status frame_error(runos_engine *engine, const char *stage, lib_statu
 {
     (void)lib_c_snprintf(engine->failure, sizeof(engine->failure),
         "%s status %d mode %08X pitch %u origin %u after linear %d",
-        stage, status, engine->display.chip.mode, engine->display.chip.pitch,
-        engine->display.chip.origin, engine->linear_presented);
+        stage, status, x86_svga_read(&engine->display.chip, 0), x86_svga_read(&engine->display.chip, 4),
+        x86_svga_read(&engine->display.chip, 8), engine->linear_presented);
     return status;
 }
 
@@ -70,14 +70,14 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     *produced = LIB_FALSE;
     const lib_bool retrace = engine->clock.target_ticks >= engine->clock.next_video;
     if (!runos_frame_due(&engine->clock, engine->display.chip.period)) return LIB_STATUS_OK;
-    if (retrace) runos_display_retrace(&engine->display);
-    runos_raster raster;
+    if (retrace) x86_svga_retrace(&engine->display.chip);
+    x86_svga_raster raster;
     if (engine->host && runos_display_raster(&engine->display, &raster)) {
         engine->clock.vga_retry = 0;
         engine->indexed_frame = LIB_FALSE;
         if (raster.palette) {
             const lib_status copy = x86_nxvm_board_copy_vga_palette(engine->board,
-                engine->display.chip.palette);
+                engine->display.palette);
             if (copy != LIB_STATUS_OK) return frame_error(engine, "palette", copy);
         }
         lib_status status = runos_scanout(&engine->previous,
@@ -89,7 +89,7 @@ lib_status runos_capture(void *context, kvm_window_frame_storage *window,
     /* NT5 briefly restores VGA text between graphics modes. Keep the
      * adaptive window (and its placement) alive across that handoff. */
     const lib_bool view = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE) ||
-        engine->display.chip.armed;
+        engine->display.armed;
     const lib_bool refresh = engine->indexed_frame;
     if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_FALSE;
