@@ -109,27 +109,25 @@ WinPE command 0.703 s on release. T35 remains open for SSD throughput.
 
 ## Active packet
 
-### M2 T35 S17 Optical qualification
-
-Resumed by owner after [P1](../history/M2-T35-throughput.md#s17-p1-pause). [P2](../history/M2-T35-throughput.md#s17-p2-resume-and-probe-attribution) cac3d2e87a delivered independent reads and retains S11 RAM advice. P3 records qualification limits. Vista native read and final-reply timing remain open.
+### M2 T35 S18 Partition clock
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S16. |
-| Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
-| Objective | Qualify sequential overlap and report the loader and native read limits. |
+| Identifier Mode | Continuation after S17. |
+| Admission And Approval | Owner approved S18 through S22 after T612 S2 b1df2edfac. Joint delivery after implementation. |
+| Objective | Audit automatic VP time resume, caller pause, timer delivery and software-only service. |
 | Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
 | Reference Baseline | T33 and T34 optical traces and published T34 preview. |
 | Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
-| Files And ABI Surface | RunOS Storage and matching control tests, RunOS preview. No public API or frozen changes. |
+| Files And ABI Surface | P1 admission. Shared WHP private executor and Machine, affected previews and evidence in S22. No public API or frozen changes. |
 | Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
 | Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
 | Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
 | Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
 | Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
 | Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
-| Exit Criteria | RunOS Large once, current media evidence, eight checks, cleanup, publication and remote verification. |
-| Original Owner Request | Deliver guest throughput with the Windows optical device only. |
+| Exit Criteria | Joint Large at S22, current media evidence, eight checks, cleanup, publication and remote verification. |
+| Original Owner Request | 保留已有全部优化，争取客户机光驱读取速度达到500MiB/s。 |
 | Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
 
 ## Earlier deliveries

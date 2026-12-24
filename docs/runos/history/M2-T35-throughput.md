@@ -751,3 +751,28 @@ The paused S15 executable remains rejected. Removed 44 owned scratch
 files (15496393 bytes), verified empty slot, O: 275.59 GiB sampled.
 Retain receipts and persistent caches. No other task inputs staged.
 Keep S17 open for native Vista, final-reply timing and remaining gaps.
+
+### M2 T35 S17 Optical qualification
+
+Resumed by owner after [P1](../history/M2-T35-throughput.md#s17-p1-pause). [P2](../history/M2-T35-throughput.md#s17-p2-resume-and-probe-attribution) cac3d2e87a delivered independent reads and retains S11 RAM advice. P3 records qualification limits. Vista native read and final-reply timing remain open.
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S16. |
+| Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
+| Objective | Qualify sequential overlap and report the loader and native read limits. |
+| Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
+| Reference Baseline | T33 and T34 optical traces and published T34 preview. |
+| Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
+| Files And ABI Surface | RunOS Storage and matching control tests, RunOS preview. No public API or frozen changes. |
+| Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
+| Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
+| Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
+| Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
+| Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
+| Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
+| Exit Criteria | RunOS Large once, current media evidence, eight checks, cleanup, publication and remote verification. |
+| Original Owner Request | Deliver guest throughput with the Windows optical device only. |
+| Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
+
+S17 P3 f6e3388b41 reviewed after NXVM T612 S2 b1df2edfac. Close the prefetch repair with explicit transfer of both missing Vista timings to S22. No throughput waiver or technical credit for the missing samples. Owner directs one joint verification after S18 through S21.

@@ -146,7 +146,7 @@ continues with optical correction before Vista installation.
 
 ## M2 active task
 
-T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened at S5. S6 loader, S7 native WinPE attribution, S8 measured I/O changes and S9 joint acceptance. S10 investigates loader execution after S9. S11 applies measured WHP RAM population. Keep Vista Setup visible. Vista boot.wim read target met in S11. S12 attribution, S13 media validity, S14 Machine handoff, S15 sequential reads, S16 control register analysis, S17 resumed. P2 delivered overlapped reads. Vista native command and final-reply timing remain open. Aim for 500 MiB/s.
+T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened at S5. S6 loader, S7 native WinPE attribution, S8 measured I/O changes and S9 joint acceptance. S10 investigates loader execution after S9. S11 applies measured WHP RAM population. Keep Vista Setup visible. Vista boot.wim read target met in S11. S12 attribution, S13 media validity, S14 Machine handoff, S15 sequential reads, S16 control register analysis, S17 resumed. P2 delivered overlapped reads. S18 partition time, S19 control-register attribution, S20 internal service boundaries, S21 media identity and S22 joint Windows acceptance including Vista native command and final-reply timing. No baseline reruns. Aim for 500 MiB/s.
 
 ## Later work
 
