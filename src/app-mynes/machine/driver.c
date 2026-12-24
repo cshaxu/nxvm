@@ -525,7 +525,7 @@ void machine_driver_deliver_input(void *context, const kvm_input_event *event)
 
     if (driver == LIB_NULL || event == LIB_NULL || driver->machine == LIB_NULL) return;
     if (event->type == KVM_EVENT_SOURCE_RETIRED) {
-        source = machine_driver_find_source(driver, event->source_identity);
+        source = machine_driver_find_source(driver, event->origin.identity);
         if (source == MACHINE_DRIVER_INPUT_SOURCE_CAPACITY) return;
         driver->input_source_identities[source] = 0u;
         driver->input_source_bindings[source] = 0u;
@@ -544,7 +544,7 @@ void machine_driver_deliver_input(void *context, const kvm_input_event *event)
     }
     binding = machine_driver_binding_for_key(event);
     if (binding == 0xffu) return;
-    source = machine_driver_admit_source(driver, event->source_identity);
+    source = machine_driver_admit_source(driver, event->origin.identity);
     if (source == MACHINE_DRIVER_INPUT_SOURCE_CAPACITY) return;
     mask = (lib_u16)(1u << binding);
     if (event->data.key.pressed) {

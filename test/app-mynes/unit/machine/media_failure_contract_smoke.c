@@ -80,7 +80,7 @@ int main(void)
     lib_test_assert(accepted != LIB_NULL);
     {
         kvm_input_event input = { .type = KVM_EVENT_KEY };
-        input.source_identity = 101u;
+        input.origin.identity = 101u;
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
         test_core_latch_buttons(driver->machine);
@@ -89,7 +89,7 @@ int main(void)
         machine_driver_deliver_input(driver, &input);
         /* Both physical modifier sides and scan-less virtual/RDP keys map
          * through KVM's neutral virtual-key contract. */
-        input.source_identity = 101u;
+        input.origin.identity = 101u;
         input.data.key.key = LIB_KEY_SHIFT; input.data.key.scan_code = 0x2au;
         input.data.key.flags = 0u; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
@@ -135,15 +135,15 @@ int main(void)
         test_core_latch_buttons(driver->machine);
         lib_test_assert((test_core_live_buttons(driver->machine) & 0x01u) == 0u);
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
-        input.source_identity = 202u;
+        input.origin.identity = 202u;
         machine_driver_deliver_input(driver, &input);
-        input.source_identity = 101u;
+        input.origin.identity = 101u;
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
         test_core_latch_buttons(driver->machine);
         lib_test_assert(test_core_read_button(driver->machine) == 1u);
         input.type = KVM_EVENT_SOURCE_RETIRED;
-        input.source_identity = 202u;
+        input.origin.identity = 202u;
         machine_driver_deliver_input(driver, &input);
         test_core_latch_buttons(driver->machine);
         lib_test_assert(test_core_read_button(driver->machine) == 0u);
@@ -185,7 +185,7 @@ int main(void)
              * before testing each independent input. */
             test_core_latch_buttons(driver->machine);
             lib_test_assert(test_core_live_buttons(driver->machine) == 0u);
-            input = (kvm_input_event) { .type = KVM_EVENT_KEY, .source_identity = 404u };
+            input = (kvm_input_event) { .type = KVM_EVENT_KEY, .origin.identity = 404u };
             for (lib_u32 key_index = 0u;
                 key_index < sizeof(physical_map) / sizeof(physical_map[0]); ++key_index) {
                 input.data.key.key = physical_map[key_index].key;
@@ -203,10 +203,10 @@ int main(void)
             machine_driver_deliver_input(driver, &input);
         }
         input.type = KVM_EVENT_KEY;
-        input.source_identity = 101u;
+        input.origin.identity = 101u;
         input.data.key.key = 'W'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
-        input.source_identity = 202u;
+        input.origin.identity = 202u;
         input.data.key.key = 'S'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
         lib_test_assert(test_core_live_buttons(driver->machine) == 0x30u);
@@ -215,10 +215,10 @@ int main(void)
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
         lib_test_assert(test_core_live_buttons(driver->machine) == 0x10u);
-        input.source_identity = 101u;
+        input.origin.identity = 101u;
         input.data.key.key = 'A'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
-        input.source_identity = 202u;
+        input.origin.identity = 202u;
         input.data.key.key = 'D'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
         lib_test_assert(test_core_live_buttons(driver->machine) == 0xd0u);
@@ -227,14 +227,14 @@ int main(void)
         input.data.key.pressed = 0u;
         machine_driver_deliver_input(driver, &input);
         lib_test_assert(test_core_live_buttons(driver->machine) == 0x50u);
-        input.source_identity = 303u;
+        input.origin.identity = 303u;
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
         lib_test_assert(test_core_live_buttons(driver->machine) == 0x50u);
         /* A pause/stop sink requests this reset.  The first resumed run must
          * clear held state before guest code observes it, and queued releases
          * cannot recreate a retired held state. */
-        input.source_identity = 101u;
+        input.origin.identity = 101u;
         input.data.key.key = 'K'; input.data.key.pressed = 1u;
         machine_driver_deliver_input(driver, &input);
         lib_test_assert(test_core_live_buttons(driver->machine) != 0u);

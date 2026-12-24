@@ -103,7 +103,7 @@ static void run_and_check(emulator_machine *machine, kvm_publisher *output, lib_
     lib_test_assert(emulator_machine_resume(machine));
     wait_state(machine, EMULATOR_MACHINE_RUNNING);
     event.type = KVM_EVENT_KEY;
-    event.source_identity = 1u;
+    event.origin.identity = 1u;
     event.data.key.key = 'K';
     event.data.key.pressed = pressed;
     lib_test_assert(emulator_machine_enqueue_input(machine, &event) == LIB_STATUS_OK);

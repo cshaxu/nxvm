@@ -77,7 +77,7 @@ static void prove_window(void)
 {
     machine_driver *driver = LIB_NULL;
     static kvm_window_frame_storage frame;
-    kvm_input_event input = { .type = KVM_EVENT_KEY, .source_identity = 1u };
+    kvm_input_event input = { .type = KVM_EVENT_KEY, .origin.identity = 1u };
 
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
     lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
@@ -100,7 +100,7 @@ static void prove_console(void)
 {
     machine_driver *driver = LIB_NULL;
     static kvm_window_frame_storage frame;
-    kvm_input_event input = { .type = KVM_EVENT_KEY, .source_identity = 2u };
+    kvm_input_event input = { .type = KVM_EVENT_KEY, .origin.identity = 2u };
     kvm_text_cell idle;
 
     lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { .text_output = LIB_TRUE }) ==
