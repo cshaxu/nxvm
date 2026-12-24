@@ -109,24 +109,26 @@ WinPE command 0.703 s on release. T35 remains open for SSD throughput.
 
 ## Active packet
 
-### M2 T35 S11 WHP ordinary RAM population
+### M2 T35 S17 Optical qualification
+
+Paused by owner at S17 P1. See [pause evidence](../history/M2-T35-throughput.md#s17-p1-pause). S11 remains deployed. Next P2 after resumption.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S10. |
+| Identifier Mode | Continuation after S16. |
 | Admission And Approval | Owner rejected device-only performance evidence. Joint delivery after implementation. |
-| Objective | Reduce nested faults on large optical loads without changing guest or device semantics. |
+| Objective | Qualify sequential overlap and report the loader and native read limits. |
 | Non-goals | No image file reads, firmware or guest changes, new drivers or OS installation. |
 | Reference Baseline | T33 and T34 optical traces and published T34 preview. |
 | Candidate Proposal | [Host optical throughput](../history/M2-T35-throughput-proposal.md). |
-| Files And ABI Surface | Shared P1 x86-core-whp mapping and regression, NXVM P2 NXVM/MyPC110/MyOB300 WHP releases, runos P3 preview and P4 record. No ABI, Soft or frozen changes. |
+| Files And ABI Surface | RunOS Storage and matching control tests, RunOS preview. No public API or frozen changes. |
 | Applicable Rules | Guide reading set, shared execution, architecture, documentation, coding, media and performance rules. |
 | Verification | Windows Large for all affected consumers, mapping tests, RunOS integrations only, visible NT6 measurement, reuse unchanged NT5 optical evidence. |
 | Expected Markers | Verified counts and timings, preserved controller identity, safe change and release. |
 | Asset Needs | Owner DVDs mounted read-only, installed NT5 disks in Overlay, 275 GiB floor. |
 | Reporting Requirements | Throughput, gaps, release scope, eight gates, costs and cleanup. |
 | Stop Conditions | Stale bytes, unsafe ownership, missing evidence or functional regression. |
-| Exit Criteria | Check real loader counters, mapping rollback and release coverage. Report resource costs and remaining throughput gap. |
+| Exit Criteria | RunOS Large once, current media evidence, eight checks, cleanup, publication and remote verification. |
 | Original Owner Request | Deliver guest throughput with the Windows optical device only. |
 | Similar-Issue Sweep | Review PCscsi, MPT, ATAPI and OHCI, media replacement, reset, errors and close. |
 
