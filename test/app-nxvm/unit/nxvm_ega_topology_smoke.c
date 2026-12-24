@@ -4,7 +4,6 @@
 #include "lib/types/file_interface.h"
 
 #include "../../nxvm-hardware/board-base/composition/bus_fixture_interface.h"
-#include "../../nxvm-hardware/support/video_topology_fixture_interface.h"
 #include "../../nxvm-hardware/board-base/support/video_topology_fixture_interface.h"
 #include "../support/rom/session_assets_interface.h"
 
@@ -14,7 +13,7 @@ lib_i32 main(void)
     lib_i32 failed = vm_test_default_pc_at_session_create(LIB_NULL, &session) !=
         LIB_STATUS_OK || session == LIB_NULL;
 
-    if (!failed) failed |= test_video_ega_ports(nxvm_machine_test_runtime_support_session_observe(session).core);
+    if (!failed) failed |= nxvm_hardware_test_board_base_support_video_ega_ports(nxvm_machine_test_runtime_support_session_observe(session).core);
     if (!failed) failed |= !nxvm_machine_test_runtime_support_session_reset(session);
     if (!failed) failed |= nxvm_hardware_test_board_base_support_video_aperture_mismatch(nxvm_machine_test_runtime_support_session_observe(session).board, LIB_TRUE) << 5;
     if (!failed) {

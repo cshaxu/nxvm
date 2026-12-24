@@ -3,7 +3,6 @@
 #include "lib/types/file_interface.h"
 
 #include "../../nxvm-hardware/board-base/composition/bus_fixture_interface.h"
-#include "../../nxvm-hardware/support/video_topology_fixture_interface.h"
 #include "../../nxvm-hardware/board-base/support/video_topology_fixture_interface.h"
 #include "../support/session_assets_interface.h"
 #include "../../nxvm-machine/runtime/support/session_checks_interface.h"
@@ -17,7 +16,7 @@ lib_i32 main(void)
     lib_i32 failed = vm_test_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL;
 
-    if (!failed) failed = test_video_cga_ports(nxvm_machine_test_runtime_support_session_observe(session).core);
+    if (!failed) failed = nxvm_hardware_test_board_base_support_video_cga_ports(nxvm_machine_test_runtime_support_session_observe(session).core);
     if (!failed) failed = !nxvm_machine_test_runtime_support_session_reset(session);
     if (!failed) {
         const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);

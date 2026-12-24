@@ -103,14 +103,12 @@ add_executable(app-my5170-test-machine-video-topology
 target_link_libraries(app-my5170-test-machine-video-topology PRIVATE nxvm-test-session app-my5170-machine)
 target_sources(app-my5170-test-machine-video-topology PRIVATE
     $<TARGET_OBJECTS:board-fixture-composition>
-    $<TARGET_OBJECTS:pc-fixture-video>
     $<TARGET_OBJECTS:pc-fixture-board-video>)
 add_executable(app-nxvm-test-nxvm-ega-topology
     test/app-nxvm/unit/nxvm_ega_topology_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-ega-topology PRIVATE nxvm-test-session app-nxvm-machine)
 target_sources(app-nxvm-test-nxvm-ega-topology PRIVATE
     $<TARGET_OBJECTS:board-fixture-composition>
-    $<TARGET_OBJECTS:pc-fixture-video>
     $<TARGET_OBJECTS:pc-fixture-board-video>)
 add_executable(app-my5170-test-machine-firmware-fdc-topology
     test/app-my5170/unit/machine_firmware_fdc_topology_smoke.c)
@@ -2527,9 +2525,6 @@ test_fixture_object(pc-fixture-cmos
 test_fixture_object(pc-fixture-controller
     test/nxvm-hardware/board-base/support/controller_fixture.c
     app-nxvm-test-integration-hdd-nxvm-hdc-hdd-boot)
-test_fixture_object(pc-fixture-video
-    test/nxvm-hardware/support/video_topology_fixture.c
-    app-my5170-test-machine-video-topology)
 test_fixture_object(pc-fixture-board-video
     test/nxvm-hardware/board-base/support/video_topology_fixture.c
     app-my5170-test-machine-video-topology)
