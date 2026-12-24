@@ -27,10 +27,9 @@ The concrete component and composition map belongs to the selected product's
 
 ## Peer ownership
 
-The twelve synchronized trees share Lib, KVM and Emulator. The PC
-branch adds x86-debug and ibmpc-product. The independent app-utils
-branch provides INI records over Lib Types and optional Snapshot streams
-over Emulator Machine and Lib Storage. Neither branch imports the other.
+The ten synchronized trees pair Lib, KVM, Emulator, x86-debug and ibmpc-product with their tests.
+Lib INI depends only on Types. Emulator Snapshot uses Machine and Lib Storage.
+Apps own configuration policy and explicitly select snapshot support.
 Apps select individual leaves. Each edge requires a declared dependency.
 Keep the separate Core and Board graph in each product map.
 

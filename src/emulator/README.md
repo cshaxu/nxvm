@@ -79,12 +79,15 @@ allocation/formatting and native write failures remain explicit.
 | Component | One responsibility | Public contract |
 | --- | --- | --- |
 | `machine` | executor, lifecycle/input queues, capture requests, optional paused debug adapter | `machine_interface.h` |
+| `snapshot` | optional Machine state streams backed by Storage files | `snapshot_interface.h` |
 | `session` | one control queue, completed-fact reduction and dispatch | `session_interface.h` |
 | `control` | cooked Console and line operations | `control_interface.h` |
 | `product` | publisher, composition and teardown | `composition_interface.h` |
 
 Emulator Session coordinates Machine, Control and KVM Session. Product assembles the runtime
-owners. No other emulator component edge is permitted. Application and host code may
+owners. Link `emulator-snapshot` separately to save or load Machine state through
+Storage. Machine itself has no file adapter dependency. The driver owns the
+format and the caller chooses the path and policy. Application and host code may
 compose only the root `*_interface.h` contracts; implementation headers and
 source files remain component-local. Importing products decide whether to inject
 an adapter or expose a command. Emulator never depends on an outer component.
@@ -117,7 +120,7 @@ wait on its independent task cancellation and join before returning an error.
 Commands are never replayed. Concurrent failure of native completion and task
 cancellation, or inability to prove thread exit, is outside recoverable operation:
 retain all callback/stream contexts until successful shutdown. Debug cancellation
-clears frontend plans, not in-flight requests. Emulator builds only its four neutral components; products separately
+clears frontend plans, not in-flight requests. Emulator builds only its five neutral components; products separately
 select any architecture-specific frontend.
 
 Machine shutdown synchronously joins its worker and all callbacks without

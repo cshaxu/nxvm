@@ -1,4 +1,4 @@
-#include "app-utils/ini_interface.h"
+#include "lib/ini/ini_interface.h"
 #include "lib/storage/mode_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
@@ -97,8 +97,8 @@ static lib_bool nxvm_product_ini_medium(nxvm_product_request *request,
         if (*scan == '|') separator = scan;
     if (separator == LIB_NULL) return LIB_FALSE;
     *separator = '\0';
-    path = (const lib_u8 *)app_utils_ini_trim((char *)value);
-    mode = (const lib_u8 *)app_utils_ini_trim((char *)separator + 1);
+    path = (const lib_u8 *)lib_ini_trim((char *)value);
+    mode = (const lib_u8 *)lib_ini_trim((char *)separator + 1);
     paths = floppy ? request->floppy : request->fixed_disk;
     modes = floppy ? request->floppy_mode : request->fixed_disk_mode;
     count = floppy ? &request->floppy_count : &request->fixed_disk_count;
@@ -116,7 +116,7 @@ lib_status nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *name,
     char *cursor = (char *)document;
     const char *section = LIB_NULL;
     const char *key, *value;
-    app_utils_ini_kind kind;
+    lib_ini_kind kind;
     lib_bool memory_seen = LIB_FALSE;
     lib_bool console_control_seen = LIB_FALSE;
 
@@ -130,12 +130,12 @@ lib_status nxvm_product_ini_parse(const lib_u8 *directory, const lib_u8 *name,
     request.floppy_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.fixed_disk_mode[0u] = LIB_STORAGE_MEDIUM_OVERLAY;
     request.fixed_disk_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
-    while ((kind = app_utils_ini_next(&cursor, &key, &value)) != APP_UTILS_INI_END) {
-        if (kind == APP_UTILS_INI_SECTION) {
+    while ((kind = lib_ini_next(&cursor, &key, &value)) != LIB_INI_END) {
+        if (kind == LIB_INI_SECTION) {
             section = key;
             continue;
         }
-        if (kind != APP_UTILS_INI_PAIR || !section) return LIB_STATUS_INVALID_ARGUMENT;
+        if (kind != LIB_INI_PAIR || !section) return LIB_STATUS_INVALID_ARGUMENT;
         if (lib_text_compare(section, "machine") == 0 &&
             lib_text_compare(key, "memory_kib") == 0) {
             if (memory_seen || !nxvm_product_ini_memory((const lib_u8 *)value, &request.memory_bytes))

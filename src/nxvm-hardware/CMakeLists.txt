@@ -8,7 +8,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 endif()
-if(NOT TARGET types)
+if(NOT TARGET lib-types)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../lib" "${CMAKE_CURRENT_BINARY_DIR}/lib")
 endif()
 
@@ -19,7 +19,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/firmware/vbe/build.cmake")
 function(nxvm_add_chip target source)
     add_library(${target} STATIC ${source})
     target_include_directories(${target} PUBLIC ${NXVM_SOURCE_ROOT})
-    target_link_libraries(${target} PUBLIC types)
+    target_link_libraries(${target} PUBLIC lib-types)
 endfunction()
 
 nxvm_add_chip(nxvm-hardware-chip-pit825x chips/pit825x/pit.c)
@@ -56,12 +56,12 @@ endif()
 
 add_library(nxvm-hardware-board-at STATIC board-at/kbc.c board-at/parity.c board-at/wiring.c)
 target_include_directories(nxvm-hardware-board-at PUBLIC ${NXVM_SOURCE_ROOT})
-target_link_libraries(nxvm-hardware-board-at PUBLIC types nxvm-hardware-chip-kbc8042 nxvm-hardware-chip-keyboard
+target_link_libraries(nxvm-hardware-board-at PUBLIC lib-types nxvm-hardware-chip-kbc8042 nxvm-hardware-chip-keyboard
     nxvm-hardware-chip-ps2mouse nxvm-hardware-chip-pit825x)
 
 add_library(nxvm-hardware-board-xt STATIC board-xt/xt_ppi_keyboard.c)
 target_include_directories(nxvm-hardware-board-xt PUBLIC ${NXVM_SOURCE_ROOT})
-target_link_libraries(nxvm-hardware-board-xt PUBLIC types nxvm-hardware-chip-ppi8255)
+target_link_libraries(nxvm-hardware-board-xt PUBLIC lib-types nxvm-hardware-chip-ppi8255)
 
 set(nxvm_board_support_sources
     board-base/floppy.c board-base/rom_validation.c board-base/rom_mapping.c
@@ -74,11 +74,11 @@ set(nxvm_board_support_sources
 # Support and board state use the same ABI for both trace policies.
 add_library(nxvm-hardware-support-objects OBJECT ${nxvm_board_support_sources})
 target_include_directories(nxvm-hardware-support-objects PRIVATE ${NXVM_SOURCE_ROOT})
-target_link_libraries(nxvm-hardware-support-objects PRIVATE types x86-core-machine-api
+target_link_libraries(nxvm-hardware-support-objects PRIVATE lib-types x86-core-machine-api
     nxvm-hardware-chip-pit825x nxvm-hardware-chip-dma8237 nxvm-hardware-board-at)
 add_library(nxvm-hardware-board-support STATIC $<TARGET_OBJECTS:nxvm-hardware-support-objects>)
 target_include_directories(nxvm-hardware-board-support PUBLIC ${NXVM_SOURCE_ROOT})
-target_link_libraries(nxvm-hardware-board-support PUBLIC types x86-core-machine-api
+target_link_libraries(nxvm-hardware-board-support PUBLIC lib-types x86-core-machine-api
     nxvm-hardware-chip-pit825x nxvm-hardware-chip-dma8237 nxvm-hardware-board-at)
 target_compile_definitions(nxvm-hardware-board-support PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
@@ -122,7 +122,7 @@ add_library(nxvm-hardware-board-base-observable STATIC EXCLUDE_FROM_ALL
     board-base/board_advance.c $<TARGET_OBJECTS:nxvm-hardware-board-objects>
     $<TARGET_OBJECTS:nxvm-hardware-support-objects>)
 target_include_directories(nxvm-hardware-board-base-observable PUBLIC ${NXVM_SOURCE_ROOT})
-target_link_libraries(nxvm-hardware-board-base-observable PUBLIC types nxvm-hardware-chip-pit825x nxvm-hardware-chip-pic8259
+target_link_libraries(nxvm-hardware-board-base-observable PUBLIC lib-types nxvm-hardware-chip-pit825x nxvm-hardware-chip-pic8259
     nxvm-hardware-chip-dma8237 nxvm-hardware-chip-fdc8272 nxvm-hardware-chip-hdc nxvm-hardware-chip-video
     nxvm-hardware-chip-rtc146818 nxvm-hardware-board-at)
 target_link_libraries(nxvm-hardware-board-base-observable PUBLIC x86-core-machine-observable)
@@ -136,7 +136,7 @@ if(NXVM_HARDWARE_ADAPTER)
     add_library(nxvm-hardware-adapter STATIC adapter/frame.c adapter/keyboard_mapper.c
         adapter/mouse_mapper.c)
     target_include_directories(nxvm-hardware-adapter PUBLIC ${NXVM_SOURCE_ROOT})
-    target_link_libraries(nxvm-hardware-adapter PUBLIC types kvm-types kvm-base)
+    target_link_libraries(nxvm-hardware-adapter PUBLIC lib-types kvm-types kvm-base)
 endif()
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)

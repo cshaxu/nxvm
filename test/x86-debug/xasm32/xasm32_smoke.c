@@ -5,7 +5,7 @@
 
 /* Golden digest includes far CALL length and unsupported opcode rejection. Hash bytes and
  * lengths, never pointer values or host-width representations. */
-static lib_u32 dispatch_digest(void)
+static lib_u32 x86_debug_xasm32_test_dispatch_digest(void)
 {
     static const lib_u8 addressing[] = {0x00, 0x04, 0x05, 0x44, 0x85, 0xc0, 0xdb, 0xff};
     static const lib_u8 prefixes[] = {0, 0x66, 0x67};
@@ -65,7 +65,7 @@ int main(void)
                 return 21;
         }
     }
-    if (dispatch_digest() != 0x98a69630u) return 19;
+    if (x86_debug_xasm32_test_dispatch_digest() != 0x98a69630u) return 19;
 
     if (x86_debug_xasm32_assemble("nop", 3u, LIB_TRUE, code, sizeof(code),
         &length) != LIB_STATUS_OK || length != 1u || code[0] != 0x90u) return 11;

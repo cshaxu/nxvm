@@ -206,7 +206,7 @@ delivery or prove that unrelated changes are safe to omit.
 | Build one App | `tools\build.cmd --from runos --no-pause` |
 | Test only one App | `tools\test.cmd app mynes unit` |
 
-Use lib, kvm, emulator, x86-debug, ibmpc-product, app-utils, x86-core-base,
+Use lib, kvm, emulator, x86-debug, ibmpc-product, x86-core-base,
 x86-core-soft, x86-core-whp (x64 only), nxvm-hardware, nxvm-machine
 or nxvm-product. The last six live outside the
 SoftPC sync. Test defaults to full for component, app and --from.

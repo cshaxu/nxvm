@@ -38,7 +38,7 @@ foreach(link IN ITEMS
     expect_rejected("" "Forbidden x86-core-soft build dependency")
 endforeach()
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "include(nested.cmake)\n")
-file(WRITE "${PROBE_ROOT}/nested.cmake" "target_link_libraries(x86-core-soft-cpu PRIVATE storage)\n")
+file(WRITE "${PROBE_ROOT}/nested.cmake" "target_link_libraries(x86-core-soft-cpu PRIVATE lib-storage)\n")
 expect_rejected("" "Forbidden x86-core-soft build dependency")
 foreach(build IN ITEMS
         "LINK_LIBRARIES(storage)"

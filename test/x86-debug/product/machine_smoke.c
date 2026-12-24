@@ -10,30 +10,30 @@
 
 /* Only the driver behavior needed by Debug's paused-lease integration.
  * Emulator owns the sole executor; this fixture creates no thread or runner. */
-typedef struct machine_fake {
+typedef struct x86_debug_product_test_machine_fake {
     lib_base_sync_event *stopped, *wake, *running, *reset_completed;
     emulator_machine_executor_callback callback;
     void *callback_context;
     emulator_machine_debug_execute debug;
     void *debug_context;
     lib_atomic_i32 debug_calls;
-} machine_fake;
+} x86_debug_product_test_machine_fake;
 
-static _Thread_local machine_fake *executor_fixture;
+static _Thread_local x86_debug_product_test_machine_fake *x86_debug_product_test_executor_fixture;
 
-static lib_bool fixture_reset(void *opaque)
+static lib_bool x86_debug_product_test_fixture_reset(void *opaque)
 {
-    machine_fake *fake = opaque;
+    x86_debug_product_test_machine_fake *fake = opaque;
     lib_base_sync_event_reset(fake->stopped);
     lib_base_sync_event_reset(fake->wake);
     return LIB_TRUE;
 }
 
-static lib_bool fixture_run(void *opaque)
+static lib_bool x86_debug_product_test_fixture_run(void *opaque)
 {
-    machine_fake *fake = opaque;
+    x86_debug_product_test_machine_fake *fake = opaque;
     lib_base_sync_event *events[] = { fake->stopped, fake->wake };
-    executor_fixture = fake;
+    x86_debug_product_test_executor_fixture = fake;
     if (fake->callback != LIB_NULL) fake->callback(fake->callback_context);
     for (;;) {
         lib_u32 index;
@@ -45,22 +45,22 @@ static lib_bool fixture_run(void *opaque)
     }
 }
 
-static void fixture_stop(void *opaque)
-{ lib_base_sync_event_signal(((machine_fake *)opaque)->stopped); }
-static void fixture_wake(void *opaque)
-{ lib_base_sync_event_signal(((machine_fake *)opaque)->wake); }
-static void fixture_heartbeat(void *opaque, lib_bool enabled)
+static void x86_debug_product_test_fixture_stop(void *opaque)
+{ lib_base_sync_event_signal(((x86_debug_product_test_machine_fake *)opaque)->stopped); }
+static void x86_debug_product_test_fixture_wake(void *opaque)
+{ lib_base_sync_event_signal(((x86_debug_product_test_machine_fake *)opaque)->wake); }
+static void x86_debug_product_test_fixture_heartbeat(void *opaque, lib_bool enabled)
 { (void)opaque; (void)enabled; }
-static void fixture_callback(void *opaque,
+static void x86_debug_product_test_fixture_callback(void *opaque,
     emulator_machine_executor_callback callback, void *context)
 {
-    machine_fake *fake = opaque;
+    x86_debug_product_test_machine_fake *fake = opaque;
     fake->callback = callback;
     fake->callback_context = context;
 }
-static void fixture_input(void *opaque, const kvm_types_input_event *event)
+static void x86_debug_product_test_fixture_input(void *opaque, const kvm_types_input_event *event)
 { (void)opaque; (void)event; }
-static lib_status fixture_frame(void *opaque, kvm_types_window_frame_storage *frame,
+static lib_status x86_debug_product_test_fixture_frame(void *opaque, kvm_types_window_frame_storage *frame,
     lib_bool *produced)
 {
     (void)opaque;
@@ -68,9 +68,9 @@ static lib_status fixture_frame(void *opaque, kvm_types_window_frame_storage *fr
     *produced = LIB_FALSE;
     return LIB_STATUS_OK;
 }
-static void invalidate(void *context) { (void)context; }
+static void x86_debug_product_test_invalidate(void *context) { (void)context; }
 
-static lib_status capture(void *context, lib_u32 generation, kvm_types_frame_fill fill,
+static lib_status x86_debug_product_test_capture(void *context, lib_u32 generation, kvm_types_frame_fill fill,
     void *source, const kvm_types_window_frame **out_published)
 {
     (void)context;
@@ -80,25 +80,25 @@ static lib_status capture(void *context, lib_u32 generation, kvm_types_frame_fil
     return fill(source, LIB_NULL, &produced);
 }
 
-static lib_status fixture_debug(void *opaque, const void *request, lib_size size,
+static lib_status x86_debug_product_test_fixture_debug(void *opaque, const void *request, lib_size size,
     void *response, lib_size capacity, lib_size *response_size)
 {
-    machine_fake *fake = opaque;
-    lib_test_assert(executor_fixture == fake);
+    x86_debug_product_test_machine_fake *fake = opaque;
+    lib_test_assert(x86_debug_product_test_executor_fixture == fake);
     lib_atomic_i32_fetch_add_explicit(&fake->debug_calls, 1, LIB_MEMORY_ORDER_SEQ_CST);
     return fake->debug(fake->debug_context, request, size, response, capacity,
         response_size);
 }
-static void machine_fake_note_state(void *opaque, emulator_machine_state state,
+static void x86_debug_product_test_machine_fake_note_state(void *opaque, emulator_machine_state state,
     lib_u32 generation)
 {
-    machine_fake *fake = opaque;
+    x86_debug_product_test_machine_fake *fake = opaque;
     (void)generation;
     if (state == EMULATOR_MACHINE_RUNNING) lib_base_sync_event_signal(fake->running);
     if (state == EMULATOR_MACHINE_RESET_COMPLETED)
         lib_base_sync_event_signal(fake->reset_completed);
 }
-static void machine_fake_initialize(machine_fake *fake,
+static void x86_debug_product_test_machine_fake_initialize(x86_debug_product_test_machine_fake *fake,
     emulator_machine_driver *driver)
 {
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->stopped) == LIB_STATUS_OK);
@@ -106,13 +106,13 @@ static void machine_fake_initialize(machine_fake *fake,
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->running) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->reset_completed) == LIB_STATUS_OK);
     lib_atomic_i32_initialize(&fake->debug_calls, 0);
-    *driver = (emulator_machine_driver) { .context = fake, .reset = fixture_reset,
-        .run = fixture_run, .request_stop = fixture_stop,
-        .request_wake = fixture_wake, .set_heartbeat = fixture_heartbeat,
-        .set_executor_callback = fixture_callback, .deliver_input = fixture_input,
-        .copy_frame = fixture_frame, .execute_debug = fixture_debug };
+    *driver = (emulator_machine_driver) { .context = fake, .reset = x86_debug_product_test_fixture_reset,
+        .run = x86_debug_product_test_fixture_run, .request_stop = x86_debug_product_test_fixture_stop,
+        .request_wake = x86_debug_product_test_fixture_wake, .set_heartbeat = x86_debug_product_test_fixture_heartbeat,
+        .set_executor_callback = x86_debug_product_test_fixture_callback, .deliver_input = x86_debug_product_test_fixture_input,
+        .copy_frame = x86_debug_product_test_fixture_frame, .execute_debug = x86_debug_product_test_fixture_debug };
 }
-static void machine_fake_dispose(machine_fake *fake)
+static void x86_debug_product_test_machine_fake_dispose(x86_debug_product_test_machine_fake *fake)
 {
     lib_base_sync_event_destroy(fake->reset_completed);
     lib_base_sync_event_destroy(fake->running);
@@ -120,19 +120,19 @@ static void machine_fake_dispose(machine_fake *fake)
     lib_base_sync_event_destroy(fake->stopped);
 }
 
-typedef struct debug_fake {
+typedef struct x86_debug_product_test_debug_fake {
     lib_bool register_fixture;
     lib_u32 registers[X86_DEBUG_REGISTER_COUNT];
     lib_u32 real_reads, linear_reads, register_reads;
     lib_bool memory_fixture;
     lib_u8 memory[0x10001];
-} debug_fake;
+} x86_debug_product_test_debug_fake;
 
-static lib_status fake_execute_x86(void *opaque,
+static lib_status x86_debug_product_test_fake_execute_x86(void *opaque,
     const x86_debug_request *request,
     x86_debug_response *result)
 {
-    debug_fake *fake = (debug_fake *)opaque;
+    x86_debug_product_test_debug_fake *fake = (x86_debug_product_test_debug_fake *)opaque;
     if (request == LIB_NULL || result == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *result = (x86_debug_response) { .value = request->address };
     if (fake->memory_fixture && (request->operation == X86_DEBUG_READ_REAL ||
@@ -186,7 +186,7 @@ static lib_status fake_execute_x86(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static lib_status fake_execute_debug(void *opaque, const void *bytes, lib_size size,
+static lib_status x86_debug_product_test_fake_execute_debug(void *opaque, const void *bytes, lib_size size,
     void *response, lib_size capacity, lib_size *response_size)
 {
     x86_debug_request request;
@@ -194,7 +194,7 @@ static lib_status fake_execute_debug(void *opaque, const void *bytes, lib_size s
     lib_status status;
     lib_test_assert(size == sizeof(request) && capacity == sizeof(result));
     lib_memory_copy(&request, bytes, size);
-    status = fake_execute_x86(opaque, &request, &result);
+    status = x86_debug_product_test_fake_execute_x86(opaque, &request, &result);
     if (status == LIB_STATUS_OK) {
         lib_memory_copy(response, &result, sizeof(result));
         *response_size = sizeof(result);
@@ -202,7 +202,7 @@ static lib_status fake_execute_debug(void *opaque, const void *bytes, lib_size s
     return status;
 }
 
-static lib_status execute_x86(emulator_machine *machine,
+static lib_status x86_debug_product_test_execute_x86(emulator_machine *machine,
     const emulator_machine_debug_lease *lease, const x86_debug_request *request,
     x86_debug_response *response)
 {
@@ -213,7 +213,7 @@ static lib_status execute_x86(emulator_machine *machine,
     return status;
 }
 
-static void extended_registers(x86_debug *debug, debug_fake *fake)
+static void x86_debug_product_test_extended_registers(x86_debug *debug, x86_debug_product_test_debug_fake *fake)
 {
     x86_debug_result result;
     const char *names[] = { "eax", "ecx", "edx", "ebx", "esp", "ebp",
@@ -280,7 +280,7 @@ static void extended_registers(x86_debug *debug, debug_fake *fake)
     lib_test_assert(lib_text_find_substring(result.text, "Data, e, rw, big") != LIB_NULL);
     fake->register_fixture = LIB_FALSE;
 }
-static void transcript(x86_debug *debug, const char *line,
+static void x86_debug_product_test_transcript(x86_debug *debug, const char *line,
     const char *text, const char *prompt)
 {
     x86_debug_result result;
@@ -295,18 +295,18 @@ static void transcript(x86_debug *debug, const char *line,
     lib_test_assert(result.lifecycle_request == X86_DEBUG_LIFECYCLE_NONE);
 }
 
-static void original_cli(x86_debug *debug, debug_fake *fake)
+static void x86_debug_product_test_original_cli(x86_debug *debug, x86_debug_product_test_debug_fake *fake)
 {
     x86_debug_result result;
     const char *names[] = { "ax", "cx", "dx", "bx", "sp", "bp", "si", "di", "ip" };
     fake->register_fixture = fake->memory_fixture = LIB_TRUE;
     lib_memory_set(fake->registers, 0, sizeof(fake->registers));
     lib_memory_set(fake->memory, 0, sizeof(fake->memory));
-    transcript(debug, "h 1 2", "0003  FFFF\n", "-");
-    transcript(debug, "", "", "-");
-    transcript(debug, " \t ", "", "-");
+    x86_debug_product_test_transcript(debug, "h 1 2", "0003  FFFF\n", "-");
+    x86_debug_product_test_transcript(debug, "", "", "-");
+    x86_debug_product_test_transcript(debug, " \t ", "", "-");
     /* Names survive the real command parser and Storage read/write boundary. */
-    transcript(debug, "n \"debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin\"", "", "-");
+    x86_debug_product_test_transcript(debug, "n \"debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin\"", "", "-");
     const char *bad_names[] = { "n \"\"", "n \"unterminated", "n \"file\"tail" };
     for (lib_size i = 0; i < sizeof(bad_names) / sizeof(bad_names[0]); ++i) {
         lib_test_assert(x86_debug_submit_line(debug, bad_names[i], &result) == LIB_STATUS_OK);
@@ -314,24 +314,24 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
     }
     fake->registers[X86_DEBUG_ECX] = 3u;
     lib_memory_copy(fake->memory + 0x500u, "ABC", 3u);
-    transcript(debug, "w 0:500", "Writing 00000003 bytes\n", "-");
+    x86_debug_product_test_transcript(debug, "w 0:500", "Writing 00000003 bytes\n", "-");
     lib_c_file *file = lib_storage_test_open_binary("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin");
     lib_u8 bytes[3];
     lib_test_assert(file != LIB_NULL && lib_c_fread(bytes, 1u, 3u, file) == 3u);
     lib_test_assert(lib_memory_compare(bytes, "ABC", 3u) == 0 && lib_c_fclose(file) == 0);
-    transcript(debug, "w ffff:ffff", "File exceeds real address range.\n", "-");
-    transcript(debug, "l ffff:ffff", "File exceeds real address range.\n", "-");
-    transcript(debug, "l 0:510", "", "-");
+    x86_debug_product_test_transcript(debug, "w ffff:ffff", "File exceeds real address range.\n", "-");
+    x86_debug_product_test_transcript(debug, "l ffff:ffff", "File exceeds real address range.\n", "-");
+    x86_debug_product_test_transcript(debug, "l 0:510", "", "-");
     lib_test_assert(lib_memory_compare(fake->memory + 0x510u, "ABC", 3u) == 0);
-    transcript(debug, "l 0:fffe", "", "-");
+    x86_debug_product_test_transcript(debug, "l 0:fffe", "", "-");
     lib_test_assert(lib_memory_compare(fake->memory + 0xfffe, "ABC", 3u) == 0 && !fake->memory[0]);
     fake->memory[0x10000] = 'Z';
-    transcript(debug, "w 0:fffe", "Writing 00000003 bytes\n", "-");
-    transcript(debug, "l 0:510", "", "-");
+    x86_debug_product_test_transcript(debug, "w 0:fffe", "Writing 00000003 bytes\n", "-");
+    x86_debug_product_test_transcript(debug, "l 0:510", "", "-");
     lib_test_assert(lib_memory_compare(fake->memory + 0x510u, "ABZ", 3u) == 0);
     lib_test_assert(lib_storage_test_remove_file("debug space-\xe6\xb5\x8b-\xf0\x9f\x8e\xb5.bin"));
     fake->registers[X86_DEBUG_EBX] = 1u;
-    transcript(debug, "l", "File not found\n", "-");
+    x86_debug_product_test_transcript(debug, "l", "File not found\n", "-");
     lib_test_assert(fake->registers[X86_DEBUG_EBX] == 1u && fake->registers[X86_DEBUG_ECX] == 3u);
     lib_memory_set(fake->registers, 0, sizeof(fake->registers));
     lib_memory_set(fake->memory, 0, sizeof(fake->memory));
@@ -341,45 +341,45 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
         fake->registers[i] = 0x89abcdefu;
         lib_c_snprintf(line, sizeof(line), "r%s", names[i]);
         lib_c_snprintf(expected, sizeof(expected), "%c%c CDEF\n", names[i][0] - 32, names[i][1] - 32);
-        transcript(debug, line, expected, ":");
-        transcript(debug, "1234", "", "-");
+        x86_debug_product_test_transcript(debug, line, expected, ":");
+        x86_debug_product_test_transcript(debug, "1234", "", "-");
         lib_test_assert(fake->registers[i] == 0x89ab1234u);
         lib_c_snprintf(expected, sizeof(expected), "%c%c 1234\n", names[i][0] - 32, names[i][1] - 32);
-        transcript(debug, line, expected, ":");
-        transcript(debug, "", "", "-");
+        x86_debug_product_test_transcript(debug, line, expected, ":");
+        x86_debug_product_test_transcript(debug, "", "", "-");
         lib_test_assert(fake->registers[i] == 0x89ab1234u);
     }
-    transcript(debug, "xr eax", "EAX 89AB1234\n", ":");
-    transcript(debug, "12345678", "", "-");
+    x86_debug_product_test_transcript(debug, "xr eax", "EAX 89AB1234\n", ":");
+    x86_debug_product_test_transcript(debug, "12345678", "", "-");
     lib_test_assert(fake->registers[X86_DEBUG_EAX] == 0x12345678u);
-    transcript(debug, "rf", "", "NV UP DI PL NZ NA PO NC  -");
-    transcript(debug, "cy", "", "-");
+    x86_debug_product_test_transcript(debug, "rf", "", "NV UP DI PL NZ NA PO NC  -");
+    x86_debug_product_test_transcript(debug, "cy", "", "-");
     lib_test_assert((fake->registers[X86_DEBUG_EFLAGS] & 1u) != 0u);
-    transcript(debug, "e0:500", "", "0000:0500  00.");
-    transcript(debug, "ab", "", "-");
+    x86_debug_product_test_transcript(debug, "e0:500", "", "0000:0500  00.");
+    x86_debug_product_test_transcript(debug, "ab", "", "-");
     lib_test_assert(fake->memory[0x500] == 0xab);
-    transcript(debug, "xe 500", "", "L00000500  AB.");
-    transcript(debug, "cd", "", "-");
+    x86_debug_product_test_transcript(debug, "xe 500", "", "L00000500  AB.");
+    x86_debug_product_test_transcript(debug, "cd", "", "-");
     lib_test_assert(fake->memory[0x500] == 0xcd);
-    transcript(debug, "xe 500", "", "L00000500  CD.");
-    transcript(debug, "", "", "-");
+    x86_debug_product_test_transcript(debug, "xe 500", "", "L00000500  CD.");
+    x86_debug_product_test_transcript(debug, "", "", "-");
     lib_test_assert(fake->memory[0x500] == 0xcd);
-    transcript(debug, "v", "", ":");
-    transcript(debug, "Ab", "41 62 \n", "-");
-    transcript(debug, "a0:510", "", "0000:0510 ");
-    transcript(debug, "nop", "", "0000:0511 ");
-    transcript(debug, "; comment", "", "0000:0511 ");
-    transcript(debug, "clc", "", "0000:0512 ");
-    transcript(debug, "", "", "-");
+    x86_debug_product_test_transcript(debug, "v", "", ":");
+    x86_debug_product_test_transcript(debug, "Ab", "41 62 \n", "-");
+    x86_debug_product_test_transcript(debug, "a0:510", "", "0000:0510 ");
+    x86_debug_product_test_transcript(debug, "nop", "", "0000:0511 ");
+    x86_debug_product_test_transcript(debug, "; comment", "", "0000:0511 ");
+    x86_debug_product_test_transcript(debug, "clc", "", "0000:0512 ");
+    x86_debug_product_test_transcript(debug, "", "", "-");
     lib_test_assert(fake->memory[0x510] == 0x90 && fake->memory[0x511] == 0xf8);
-    transcript(debug, "xa 520", "", "L00000520 ");
-    transcript(debug, "nop", "", "L00000521 ");
+    x86_debug_product_test_transcript(debug, "xa 520", "", "L00000520 ");
+    x86_debug_product_test_transcript(debug, "nop", "", "L00000521 ");
     lib_test_assert(x86_debug_submit_line(debug, "not_an_instruction", &result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(result.text, "^ Error") && lib_text_compare(result.prompt, "L00000521 ") == 0);
-    transcript(debug, "clc", "", "L00000522 ");
-    transcript(debug, "", "", "-");
-    transcript(debug, "xa", "", "L00000522 ");
-    transcript(debug, "", "", "-");
+    x86_debug_product_test_transcript(debug, "clc", "", "L00000522 ");
+    x86_debug_product_test_transcript(debug, "", "", "-");
+    x86_debug_product_test_transcript(debug, "xa", "", "L00000522 ");
+    x86_debug_product_test_transcript(debug, "", "", "-");
     lib_test_assert(fake->memory[0x520] == 0x90 && fake->memory[0x521] == 0xf8);
     lib_memory_set(fake->memory + 0x540, 0x66, 14u);
     fake->memory[0x54e] = 0x90;
@@ -389,10 +389,10 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
     lib_test_assert(lib_text_compare_n(result.text, "L0000054F", 9) == 0);
     lib_test_assert(x86_debug_submit_line(debug, "u 0:540 54e", &result) == LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(result.text, "<ERROR>") == LIB_NULL);
-    transcript(debug, "r zz", "br Error\n", "-");
-    transcript(debug, "t 0", "", "-");
-    transcript(debug, "xt 0", "", "-");
-    transcript(debug, "xg 500 0", "", "-");
+    x86_debug_product_test_transcript(debug, "r zz", "br Error\n", "-");
+    x86_debug_product_test_transcript(debug, "t 0", "", "-");
+    x86_debug_product_test_transcript(debug, "xt 0", "", "-");
+    x86_debug_product_test_transcript(debug, "xg 500 0", "", "-");
     /* Original dump formatting, all 256 rows, including its backspace dash.
      * This exceeds both old copied buffers; no prefix/tail may disappear. */
     lib_memory_set(fake->memory, 'A', sizeof(fake->memory));
@@ -442,8 +442,8 @@ static void original_cli(x86_debug *debug, debug_fake *fake)
 
 int main(void)
 {
-    machine_fake fake = { 0 };
-    debug_fake protocol = { 0 };
+    x86_debug_product_test_machine_fake fake = { 0 };
+    x86_debug_product_test_debug_fake protocol = { 0 };
     emulator_machine_driver driver = { 0 };
     emulator_machine *machine = LIB_NULL;
     emulator_machine_debug_lease lease = { 0 };
@@ -451,12 +451,12 @@ int main(void)
     x86_debug *debug = LIB_NULL;
     x86_debug_result debug_command_result = { 0 };
 
-    machine_fake_initialize(&fake, &driver);
-    fake.debug = fake_execute_debug;
+    x86_debug_product_test_machine_fake_initialize(&fake, &driver);
+    fake.debug = x86_debug_product_test_fake_execute_debug;
     fake.debug_context = &protocol;
-    lib_test_assert(emulator_machine_create(&driver, (kvm_types_frame_output){ .capture = capture, .invalidate = invalidate },
+    lib_test_assert(emulator_machine_create(&driver, (kvm_types_frame_output){ .capture = x86_debug_product_test_capture, .invalidate = x86_debug_product_test_invalidate },
         &machine) == LIB_STATUS_OK);
-    emulator_machine_set_state_sink(machine, machine_fake_note_state, &fake);
+    emulator_machine_set_state_sink(machine, x86_debug_product_test_machine_fake_note_state, &fake);
     lib_test_assert(x86_debug_create(&debug) == LIB_STATUS_OK);
     lib_test_assert(x86_debug_open(debug, machine) == LIB_STATUS_OK);
     lib_test_assert(lib_atomic_i32_load_explicit(&fake.debug_calls, LIB_MEMORY_ORDER_SEQ_CST) == 0);
@@ -485,7 +485,7 @@ int main(void)
     lib_test_assert(lib_base_sync_event_wait(fake.reset_completed, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
     lib_test_assert(emulator_machine_debug_acquire(machine, &lease) == LIB_STATUS_OK);
-    lib_test_assert(execute_x86(machine, &lease,
+    lib_test_assert(x86_debug_product_test_execute_x86(machine, &lease,
         &(x86_debug_request) {
             .operation = X86_DEBUG_READ_REGISTER,
             .address = 0x1234u }, &debug_result) == LIB_STATUS_OK);
@@ -496,12 +496,12 @@ int main(void)
     lib_test_assert(x86_debug_submit_line(debug, "?", &debug_command_result) ==
         LIB_STATUS_OK);
     lib_test_assert(lib_text_find_substring(debug_command_result.text, "assemble") != LIB_NULL);
-    extended_registers(debug, &protocol);
-    original_cli(debug, &protocol);
+    x86_debug_product_test_extended_registers(debug, &protocol);
+    x86_debug_product_test_original_cli(debug, &protocol);
     x86_debug_close(debug);
     x86_debug_destroy(debug);
     /* Immediate paused destruction must not need a caller-side STOP barrier. */
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
-    machine_fake_dispose(&fake);
+    x86_debug_product_test_machine_fake_dispose(&fake);
     return 0;
 }

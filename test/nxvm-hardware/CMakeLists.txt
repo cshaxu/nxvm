@@ -17,7 +17,7 @@ endif()
 set(SHARED_NXVM_HARDWARE_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/../register.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/suite.cmake")
-shared_register_test(nxvm-hardware adapter/frame nxvm-hardware-adapter)
+lib_test_register(nxvm-hardware adapter/frame nxvm-hardware-adapter)
 nxvm_suite(pit825x LINK nxvm-hardware-chip-pit825x CASES
     chips/pit825x/pit_8253
     chips/pit825x/pit_readback
@@ -26,20 +26,20 @@ nxvm_suite(pit825x LINK nxvm-hardware-chip-pit825x CASES
 nxvm_suite(rtc146818 LINK nxvm-hardware-chip-rtc146818 CASES
     chips/rtc146818/rtc_calendar
     chips/rtc146818/rtc_contract)
-shared_register_test(nxvm-hardware chips/vl82c420/vl82c420_config nxvm-hardware-chip-vl82c420)
+lib_test_register(nxvm-hardware chips/vl82c420/vl82c420_config nxvm-hardware-chip-vl82c420)
 nxvm_suite(pic8259 LINK nxvm-hardware-chip-pic8259 CASES
     chips/pic8259/pic_contract
     chips/pic8259/pic_commands)
-shared_register_test(nxvm-hardware chips/dma8237/dma_contract nxvm-hardware-chip-dma8237)
+lib_test_register(nxvm-hardware chips/dma8237/dma_contract nxvm-hardware-chip-dma8237)
 nxvm_suite(fdc8272 LINK nxvm-hardware-chip-fdc8272 CASES
     chips/fdc8272/fdc_contract
     chips/fdc8272/fdc_records
     chips/fdc8272/fdc_causes)
-shared_register_test(nxvm-hardware chips/fdc8272/fdc_allocation nxvm-hardware-chip-fdc8272)
+lib_test_register(nxvm-hardware chips/fdc8272/fdc_allocation nxvm-hardware-chip-fdc8272)
 nxvm_suite(hdc LINK nxvm-hardware-ata-dma nxvm-hardware-xebec nxvm-hardware-wd1003 nxvm-hardware-chip-hdc CASES
     chips/hdc/hdc_contract
     chips/hdc/hdc_taskfile)
-shared_register_test(nxvm-hardware chips/hdc/hdc_allocation "nxvm-hardware-xebec;nxvm-hardware-wd1003;nxvm-hardware-chip-hdc")
+lib_test_register(nxvm-hardware chips/hdc/hdc_allocation "nxvm-hardware-xebec;nxvm-hardware-wd1003;nxvm-hardware-chip-hdc")
 nxvm_vbe(nxvm-hardware-vbe-fixture "${CMAKE_CURRENT_SOURCE_DIR}/firmware/vbe/fixture.inc")
 nxvm_suite(vbe LINK nxvm-hardware-chip-svga x86-core-machine CASES firmware/vbe/boot)
 target_sources(nxvm-hardware-suite-vbe PRIVATE $<TARGET_OBJECTS:nxvm-hardware-vbe-fixture>)
@@ -62,14 +62,14 @@ nxvm_suite(video LINK nxvm-hardware-cga nxvm-hardware-chip-video CASES
     chips/video/ega_mode10
     chips/video/vga_mode12
     chips/video/ega_planar)
-shared_register_test(nxvm-hardware chips/ct-vga/ct_vga_contract nxvm-hardware-chip-ct-vga)
-shared_register_test(nxvm-hardware chips/rb5c396/rb5c396_contract nxvm-hardware-chip-rb5c396)
-shared_register_test(nxvm-hardware chips/uart16550/uart16550_contract nxvm-hardware-chip-uart16550)
-shared_register_test(nxvm-hardware chips/ps2mouse/mouse_contract nxvm-hardware-chip-ps2mouse)
-shared_register_test(nxvm-hardware chips/keyboard/keyboard_contract nxvm-hardware-chip-keyboard)
-shared_register_test(nxvm-hardware chips/kbc8042/controller_contract "nxvm-hardware-chip-kbc8042;nxvm-hardware-chip-keyboard;nxvm-hardware-chip-ps2mouse")
-shared_register_test(nxvm-hardware chips/ppi8255/ppi_contract nxvm-hardware-chip-ppi8255)
-shared_register_test(nxvm-hardware chips/xtkeyboard/xt_keyboard_contract nxvm-hardware-chip-xtkeyboard)
+lib_test_register(nxvm-hardware chips/ct-vga/ct_vga_contract nxvm-hardware-chip-ct-vga)
+lib_test_register(nxvm-hardware chips/rb5c396/rb5c396_contract nxvm-hardware-chip-rb5c396)
+lib_test_register(nxvm-hardware chips/uart16550/uart16550_contract nxvm-hardware-chip-uart16550)
+lib_test_register(nxvm-hardware chips/ps2mouse/mouse_contract nxvm-hardware-chip-ps2mouse)
+lib_test_register(nxvm-hardware chips/keyboard/keyboard_contract nxvm-hardware-chip-keyboard)
+lib_test_register(nxvm-hardware chips/kbc8042/controller_contract "nxvm-hardware-chip-kbc8042;nxvm-hardware-chip-keyboard;nxvm-hardware-chip-ps2mouse")
+lib_test_register(nxvm-hardware chips/ppi8255/ppi_contract nxvm-hardware-chip-ppi8255)
+lib_test_register(nxvm-hardware chips/xtkeyboard/xt_keyboard_contract nxvm-hardware-chip-xtkeyboard)
 include("${CMAKE_CURRENT_LIST_DIR}/board_tests.cmake")
 add_custom_target(shared-nxvm-hardware-tests DEPENDS nxvm-hardware-board-tests)
 

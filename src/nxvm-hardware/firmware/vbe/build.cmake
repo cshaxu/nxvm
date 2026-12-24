@@ -13,5 +13,5 @@ function(nxvm_vbe target profile)
             "${x86_vbe_nasm}" VERBATIM)
     add_library(${target} OBJECT "${image}")
     target_include_directories(${target} PRIVATE "${root}/../../.."
-        "$<TARGET_PROPERTY:types,INTERFACE_INCLUDE_DIRECTORIES>")
+        "$<TARGET_PROPERTY:lib-types,INTERFACE_INCLUDE_DIRECTORIES>")
 endfunction()

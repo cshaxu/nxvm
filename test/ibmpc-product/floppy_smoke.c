@@ -1,13 +1,13 @@
 #include "ibmpc-product/floppy_interface.h"
 #include "lib/types/text_interface.h"
 
-static lib_u32 calls;
+static lib_u32 ibmpc_product_test_calls;
 
 lib_bool emulator_machine_set_removable_media(emulator_machine *machine,
     const char *path, lib_storage_medium_mode mode)
 {
     (void)machine;
-    ++calls;
+    ++ibmpc_product_test_calls;
     return path != LIB_NULL && mode == LIB_STORAGE_MEDIUM_DIRECT &&
         lib_text_compare(path, "mounted.img") == 0;
 }
@@ -24,21 +24,21 @@ lib_i32 main(void)
         lib_text_compare(ibmpc_product_floppy.help.rows[1].key, "floppy eject") != 0)
         return 1;
     if (submit(LIB_NULL, LIB_NULL, EMULATOR_SESSION_MACHINE_STOPPED,
-            "other", &arguments, &result) || calls || result.arm_prompt)
+            "other", &arguments, &result) || ibmpc_product_test_calls || result.arm_prompt)
         return 2;
     if (!submit(LIB_NULL, LIB_NULL, EMULATOR_SESSION_MACHINE_STOPPED,
-            "floppy", &arguments, &result) || calls != 1u || !result.arm_prompt ||
+            "floppy", &arguments, &result) || ibmpc_product_test_calls != 1u || !result.arm_prompt ||
         lib_text_compare(result.text, "Floppy inserted.\r\n") != 0)
         return 3;
     values[2] = "missing.img";
     if (!submit(LIB_NULL, LIB_NULL, EMULATOR_SESSION_MACHINE_PAUSED,
-            "floppy", &arguments, &result) || calls != 2u ||
+            "floppy", &arguments, &result) || ibmpc_product_test_calls != 2u ||
         lib_text_compare(result.text, "Cannot insert floppy.\r\n") != 0)
         return 4;
     values[0] = "eject";
     arguments.count = 1u;
     if (!submit(LIB_NULL, LIB_NULL, EMULATOR_SESSION_MACHINE_INIT,
-            "floppy", &arguments, &result) || calls != 3u ||
+            "floppy", &arguments, &result) || ibmpc_product_test_calls != 3u ||
         lib_text_compare(result.text, "Cannot eject floppy.\r\n") != 0)
         return 5;
     return 0;

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { hash } = require('./publication.js');
 const { apps } = require('./layers.js');
-const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'app-utils',
+const packages = ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product',
     'x86-core-base', 'x86-core-soft', 'x86-core-whp', 'nxvm-hardware', 'nxvm-machine', 'nxvm-product'];
 const profiles = { xt: 'my5160', at: 'my5170', runos: 'runos' };
 

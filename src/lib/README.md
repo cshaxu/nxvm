@@ -5,6 +5,12 @@ Standalone CMake projects are `shared-lib` (source) and `shared-test-lib` (tests
 This package selects C11 without extensions in standalone and embedded builds.
 GNU/Clang builds enable -Wall -Wextra -Wpedantic -Werror in this package only.
 
+The `lib-ini` target depends only on Types. Include `lib/ini/ini_interface.h`.
+The caller owns the mutable text and returned fields borrow it. A leading
+semicolon after whitespace starts a comment. Hash and inline semicolons are
+data. Outer double quotes preserve value whitespace. Callers interpret
+sections, keys, duplicates and errors.
+
 Unit tests and fixtures live in `test/lib`, not in the production corpus.
 Copied predicate fields use byte-sized `lib_bool` (`lib_u8`) and
 `LIB_TRUE`/`LIB_FALSE`; numeric
@@ -105,12 +111,12 @@ native binding above Console. No service depends on a presentation frontend.
   Base directory capacity counts UTF-8 bytes including NUL and must fit the
   full executable path; failure leaves caller output unchanged. Root/separator
   interpretation belongs to each native implementation, not the shared root.
-- `audio/pcm` (target `audio-pcm`) provides bounded copied PCM playback. The Windows delivery worker
+- `audio/pcm` (target `lib-audio-pcm`) provides bounded copied PCM playback. The Windows delivery worker
   owns one shared WASAPI endpoint from COM initialization through release and
   waits on its endpoint event without invoking producer code; one concurrent
   waiter may be cancelled without touching queued PCM. Linux explicitly reports
   unsupported. Producers own synthesis, pacing and guest-device semantics.
-- `audio/midi` (target `audio-midi`) sends complete short messages and copied
+- `audio/midi` (target `lib-audio-midi`) sends complete short messages and copied
   SysEx through the host default MIDI output. Four 4096-byte slots retain native
   header ownership until completion; event waits do not require a future
   submission. Ordinary short messages preserve long-message ordering; realtime

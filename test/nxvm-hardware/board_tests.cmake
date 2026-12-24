@@ -7,10 +7,10 @@ target_link_libraries(vm-profile-contract-smoke PRIVATE nxvm-hardware-board-supp
 add_test(NAME unit.vm-profile-contract-smoke COMMAND vm-profile-contract-smoke)
 set_tests_properties(unit.vm-profile-contract-smoke PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
 list(APPEND NXVM_BOARD_TEST_TARGETS vm-profile-contract-smoke)
-shared_register_test(nxvm-hardware board-base/construction_helpers nxvm-hardware-board-support)
-shared_register_test(nxvm-hardware board-base/board_neutral_controller nxvm-hardware-board-base)
-shared_register_test(nxvm-hardware board-base/at_contract nxvm-hardware-board-support)
-shared_register_test(nxvm-hardware board-base/at_assembly nxvm-hardware-board-support)
+lib_test_register(nxvm-hardware board-base/construction_helpers nxvm-hardware-board-support)
+lib_test_register(nxvm-hardware board-base/board_neutral_controller nxvm-hardware-board-base)
+lib_test_register(nxvm-hardware board-base/at_contract nxvm-hardware-board-support)
+lib_test_register(nxvm-hardware board-base/at_assembly nxvm-hardware-board-support)
 add_executable(nxvm-hardware-board-rom-mapping-test ${NXVM_TEST_ROOT}/board-base/rom_mapping_smoke.c)
 target_link_libraries(nxvm-hardware-board-rom-mapping-test PRIVATE nxvm-hardware-board-support)
 if(MSVC)
@@ -28,7 +28,7 @@ target_link_libraries(vm-keyboard-set1-mapper-smoke PRIVATE
 add_test(NAME unit.vm-keyboard-set1-mapper-smoke COMMAND vm-keyboard-set1-mapper-smoke)
 set_tests_properties(unit.vm-keyboard-set1-mapper-smoke PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
 list(APPEND NXVM_BOARD_TEST_TARGETS vm-keyboard-set1-mapper-smoke)
-shared_register_test(nxvm-hardware adapter/mouse_mapper nxvm-hardware-adapter)
+lib_test_register(nxvm-hardware adapter/mouse_mapper nxvm-hardware-adapter)
 add_executable(nxvm-hardware-board-provider-composition-smoke ${NXVM_TEST_ROOT}/board-base/machine_provider_composition_smoke.c)
 target_link_libraries(nxvm-hardware-board-provider-composition-smoke PRIVATE nxvm-hardware-board-base x86-core-machine)
 add_test(NAME unit.nxvm-hardware-board-provider-composition-smoke COMMAND nxvm-hardware-board-provider-composition-smoke)
@@ -117,13 +117,13 @@ target_link_libraries(nxvm-hardware-board-interrupt-return-composition-smoke PRI
 add_test(NAME unit.nxvm-hardware-board-interrupt-return-composition-smoke COMMAND nxvm-hardware-board-interrupt-return-composition-smoke)
 set_tests_properties(unit.nxvm-hardware-board-interrupt-return-composition-smoke PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
 list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-board-interrupt-return-composition-smoke)
-shared_register_test(nxvm-hardware board-base/display_provider nxvm-hardware-board-support)
-shared_register_test(nxvm-hardware board-base/board "nxvm-hardware-xt-binding;nxvm-hardware-board-base" x86-core-machine)
-shared_register_test(nxvm-hardware board-base/pit_ports nxvm-hardware-board-support x86-core-machine)
-shared_register_test(nxvm-hardware board-base/dma_ports nxvm-hardware-board-support x86-core-machine)
-shared_register_test(nxvm-hardware board-at/parity nxvm-hardware-board-at x86-core-machine)
-shared_register_test(nxvm-hardware board-base/board_kbc_aux_port nxvm-hardware-board-base x86-core-machine)
-target_sources(nxvm-hardware-test-board-base-board_kbc_aux_port PRIVATE
+lib_test_register(nxvm-hardware board-base/display_provider nxvm-hardware-board-support)
+lib_test_register(nxvm-hardware board-base/board "nxvm-hardware-xt-binding;nxvm-hardware-board-base" x86-core-machine)
+lib_test_register(nxvm-hardware board-base/pit_ports nxvm-hardware-board-support x86-core-machine)
+lib_test_register(nxvm-hardware board-base/dma_ports nxvm-hardware-board-support x86-core-machine)
+lib_test_register(nxvm-hardware board-at/parity nxvm-hardware-board-at x86-core-machine)
+lib_test_register(nxvm-hardware board-base/board_kbc_aux_port nxvm-hardware-board-base x86-core-machine)
+target_sources(nxvm-hardware-test-board-base-board-kbc-aux-port PRIVATE
     "$<TARGET_OBJECTS:board-fixture-at-kbc>")
 add_executable(nxvm-hardware-board-kbc-serial-cadence-smoke
     "${NXVM_TEST_ROOT}/board-at/board_kbc_serial_cadence_smoke.c")
@@ -271,8 +271,8 @@ target_link_libraries(nxvm-hardware-board-xt-ppi-keyboard-smoke PRIVATE nxvm-har
 add_test(NAME unit.nxvm-hardware-board-xt-ppi-keyboard-smoke COMMAND nxvm-hardware-board-xt-ppi-keyboard-smoke)
 set_tests_properties(unit.nxvm-hardware-board-xt-ppi-keyboard-smoke PROPERTIES LABELS "unit;nxvm-hardware" TIMEOUT 30)
 list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-board-xt-ppi-keyboard-smoke)
-shared_register_test(nxvm-hardware board-xt/controller_registration nxvm-hardware-board-xt x86-core-machine)
-target_sources(nxvm-hardware-test-board-xt-controller_registration PRIVATE
+lib_test_register(nxvm-hardware board-xt/controller_registration nxvm-hardware-board-xt x86-core-machine)
+target_sources(nxvm-hardware-test-board-xt-controller-registration PRIVATE
     $<TARGET_OBJECTS:board-fixture-xt-kbc>)
 
 add_executable(nxvm-hardware-board-cpu-pic-lifecycle-smoke
@@ -296,7 +296,7 @@ set_tests_properties(unit.nxvm-hardware-board-board-timing-qualification-smoke
 list(APPEND NXVM_BOARD_TEST_TARGETS nxvm-hardware-board-board-timing-qualification-smoke)
 
 # PC-composition cases formerly registered by the inner x86 suite.
-shared_register_test(nxvm-hardware board-base/composition/dma_route_rollback x86-core-machine nxvm-hardware-board-support)
+lib_test_register(nxvm-hardware board-base/composition/dma_route_rollback x86-core-machine nxvm-hardware-board-support)
 foreach(core_case IN ITEMS
     "nxvm-hardware-board-input-display-smoke|board-base/machine_input_display_smoke.c|nxvm-hardware-board-base-observable"
     "nxvm-hardware-board-controller-authority-smoke|board-base/board_controller_authority_smoke.c|nxvm-hardware-board-base"
@@ -416,7 +416,7 @@ add_custom_target(nxvm-hardware-board-tests DEPENDS ${NXVM_BOARD_TEST_TARGETS})
 
 test_fixture_object(board-fixture-at-kbc
     board-at/controller_fixture.c
-    nxvm-hardware-test-board-base-board_kbc_aux_port)
+    nxvm-hardware-test-board-base-board-kbc-aux-port)
 test_fixture_object(board-fixture-xt-kbc
     board-xt/controller_fixture.c
     nxvm-hardware-board-xt-ppi-keyboard-smoke)

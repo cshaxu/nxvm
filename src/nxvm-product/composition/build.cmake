@@ -16,7 +16,7 @@ function(ibmpc_embed_firmware target output BIOS_0 BIOS_1 VIDEO CMOS FONT)
         DEPENDS ${inputs} "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/embed_firmware.cmake"
         COMMENT "Embedding selected PC firmware" VERBATIM)
     add_library(${target} STATIC EXCLUDE_FROM_ALL "${output}")
-    target_link_libraries(${target} PRIVATE types)
+    target_link_libraries(${target} PRIVATE lib-types)
     target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../..")
 endfunction()
 

@@ -7,14 +7,14 @@ set(edges_console lib/types lib/base lib/console kvm/types kvm/base)
 set(edges_window lib/window lib/types lib/base kvm/types kvm/base)
 set(edges_session lib/types lib/console kvm/types kvm/base kvm/window kvm/console)
 
-function(check_edge owner dependency)
+function(kvm_check_edge owner dependency)
     if(NOT owner IN_LIST components OR
        (NOT dependency STREQUAL "kvm/${owner}" AND NOT dependency IN_LIST edges_${owner}))
-        shared_reject("Forbidden component edge: ${owner} -> ${dependency}")
+        lib_reject("Forbidden component edge: ${owner} -> ${dependency}")
     endif()
     if(owner STREQUAL "session" AND dependency STREQUAL "kvm/base" AND ARGC GREATER 2 AND
        NOT ARGV2 MATCHES "^kvm/base/(component|publisher)_interface[.]h$")
-        shared_reject("Private KVM Base support in Session: ${ARGV2}")
+        lib_reject("Private KVM Base support in Session: ${ARGV2}")
     endif()
 endfunction()
 

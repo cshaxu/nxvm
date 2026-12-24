@@ -95,9 +95,9 @@ foreach(core_case IN ITEMS
     list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS ${core_target})
 endforeach()
 
-shared_register_test(x86-core-soft machine/system_power x86-core-machine)
-shared_register_test(x86-core-soft machine/machine_v30_time x86-core-machine)
-shared_register_test(x86-core-soft machine/machine_v30_execution x86-core-machine)
+lib_test_register(x86-core-soft machine/system_power x86-core-machine)
+lib_test_register(x86-core-soft machine/machine_v30_time x86-core-machine)
+lib_test_register(x86-core-soft machine/machine_v30_execution x86-core-machine)
 add_executable(x86-core-soft-machine-fpu-interface-smoke ${CMAKE_CURRENT_LIST_DIR}/machine_fpu_interface_smoke.c)
 target_link_libraries(x86-core-soft-machine-fpu-interface-smoke PRIVATE x86-core-machine)
 add_test(NAME x86-core-soft.machine/fpu-interface-smoke COMMAND x86-core-soft-machine-fpu-interface-smoke)

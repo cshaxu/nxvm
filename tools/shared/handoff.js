@@ -62,7 +62,7 @@ async function inputs(outputs, binding) {
             if (fixed) {
                 // The frozen CMake mutation suites depend only on these
                 // sources, registration rules and the qualification harness.
-                if (/^((src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product|app-utils)\/|test\/[^/]+\.cmake$|tools\/shared\/(owners|coverage|recovery|qualification|handoff|schedule|baseline)\.js$|docs\/rules\/)/.test(name))
+                if (/^((src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/|test\/[^/]+\.cmake$|tools\/shared\/(owners|coverage|recovery|qualification|handoff|schedule|baseline)\.js$|docs\/rules\/)/.test(name))
                     probes.update(prefix).update(content);
                 if (leaf.test(name) || name === 'tools/nxvm/session-readiness-state.tsv')
                     binding.leaves[name] = createHash('sha256').update(content).digest('hex');

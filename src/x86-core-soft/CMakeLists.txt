@@ -8,7 +8,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 endif()
-if(NOT TARGET types)
+if(NOT TARGET lib-types)
     add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../lib" "${CMAKE_CURRENT_BINARY_DIR}/lib")
 endif()
 if(NOT TARGET x86-core-base)
@@ -32,14 +32,14 @@ set(x86_core_machine_sources
 get_target_property(runtime_common x86-core-base X86_CORE_RUNTIME_COMMON)
 add_library(x86-core-machine STATIC ${x86_core_machine_sources} ${runtime_common})
 target_include_directories(x86-core-machine PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(x86-core-machine PUBLIC types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)
+target_link_libraries(x86-core-machine PUBLIC lib-types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)
 target_compile_definitions(x86-core-machine PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
 
 add_library(x86-core-machine-observable STATIC EXCLUDE_FROM_ALL ${x86_core_machine_sources}
     $<TARGET_OBJECTS:x86-core-runtime-common>)
 target_include_directories(x86-core-machine-observable PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/..")
-target_link_libraries(x86-core-machine-observable PUBLIC types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)
+target_link_libraries(x86-core-machine-observable PUBLIC lib-types x86-core-base x86-core-soft-cpu x86-core-soft-fpu)
 target_compile_definitions(x86-core-machine-observable PUBLIC
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=1)
 

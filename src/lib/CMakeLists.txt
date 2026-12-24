@@ -13,7 +13,7 @@ endif()
 
 set(LIBRARY_SOURCE_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
 
-function(library_root target)
+function(lib_root target)
     get_target_property(target_type ${target} TYPE)
     if(target_type STREQUAL "INTERFACE_LIBRARY")
         target_include_directories(${target} INTERFACE "${LIBRARY_SOURCE_ROOT}")
@@ -24,8 +24,8 @@ endfunction()
 
 include("${CMAKE_CURRENT_LIST_DIR}/verify_types_pairs.cmake")
 
-add_library(types INTERFACE)
-library_root(types)
+add_library(lib-types INTERFACE)
+lib_root(lib-types)
 
 if(WIN32)
     set(lib_platform win32)
@@ -37,84 +37,88 @@ endif()
 
 # Export only the selected declarations, without a source-level dispatcher.
 set(native_root "${CMAKE_CURRENT_BINARY_DIR}/include/${lib_platform}")
-verify_native_types("${CMAKE_CURRENT_LIST_DIR}/types")
+lib_verify_native_types("${CMAKE_CURRENT_LIST_DIR}/types")
 foreach(group IN LISTS types_groups_${lib_platform})
     configure_file("types/${lib_platform}/${group}_interface.h"
         "${native_root}/lib/types/os_${group}_interface.h" COPYONLY)
 endforeach()
-target_include_directories(types INTERFACE "${native_root}")
+target_include_directories(lib-types INTERFACE "${native_root}")
 
 include("${CMAKE_CURRENT_LIST_DIR}/base_sources.cmake")
-base_sources("${CMAKE_CURRENT_LIST_DIR}/base" "${lib_platform}" platform_sources)
-add_library(base STATIC base/sync.c base/clock.c base/input.c base/process.c base/text.c ${platform_sources})
+lib_base_sources("${CMAKE_CURRENT_LIST_DIR}/base" "${lib_platform}" platform_sources)
+add_library(lib-base STATIC base/sync.c base/clock.c base/input.c base/process.c base/text.c ${platform_sources})
 if(WIN32)
-    target_link_libraries(base PRIVATE user32 bcrypt)
+    target_link_libraries(lib-base PRIVATE user32 bcrypt)
 endif()
-library_root(base)
-target_link_libraries(base PUBLIC types)
+lib_root(lib-base)
+target_link_libraries(lib-base PUBLIC lib-types)
 
-add_library(window STATIC)
-library_root(window)
-target_link_libraries(window PUBLIC types base)
+add_library(lib-window STATIC)
+lib_root(lib-window)
+target_link_libraries(lib-window PUBLIC lib-types lib-base)
 if(WIN32)
-    target_sources(window PRIVATE window/win32/component.c window/win32/geometry.c
+    target_sources(lib-window PRIVATE window/win32/component.c window/win32/geometry.c
         window/win32/input.c window/win32/mouse.c window/win32/presentation.c)
-    target_link_libraries(window PRIVATE user32 gdi32)
+    target_link_libraries(lib-window PRIVATE user32 gdi32)
 else()
-    target_sources(window PRIVATE window/linux/component.c)
+    target_sources(lib-window PRIVATE window/linux/component.c)
 endif()
 
-add_library(console STATIC console/console.c console/input.c)
-library_root(console)
-target_link_libraries(console PUBLIC types base)
+add_library(lib-console STATIC console/console.c console/input.c)
+lib_root(lib-console)
+target_link_libraries(lib-console PUBLIC lib-types lib-base)
 
-add_library(console-broker STATIC console-broker/console.c)
+add_library(lib-console-broker STATIC console-broker/console.c)
 if(WIN32)
-    target_sources(console PRIVATE console/win32/console.c
+    target_sources(lib-console PRIVATE console/win32/console.c
         console/win32/reader.c console/win32/output.c)
 else()
-    target_sources(console PRIVATE console/linux/console.c)
+    target_sources(lib-console PRIVATE console/linux/console.c)
 endif()
-library_root(console-broker)
-target_link_libraries(console-broker PUBLIC types base console)
+lib_root(lib-console-broker)
+target_link_libraries(lib-console-broker PUBLIC lib-types lib-base lib-console)
 
 if(WIN32)
-    target_link_libraries(console PRIVATE user32)
+    target_link_libraries(lib-console PRIVATE user32)
 else()
     find_package(Threads REQUIRED)
-    target_link_libraries(base PRIVATE Threads::Threads)
+    target_link_libraries(lib-base PRIVATE Threads::Threads)
 endif()
 
 if(LIB_CONSOLE_ONLY)
     return()
 endif()
 
-add_library(storage STATIC storage/mode.c storage/file.c storage/medium.c storage/${lib_platform}/file.c)
-library_root(storage)
-target_link_libraries(storage PUBLIC types base)
+add_library(lib-ini STATIC ini/ini.c)
+lib_root(lib-ini)
+target_link_libraries(lib-ini PUBLIC lib-types)
 
-add_library(audio-pcm STATIC audio/pcm/stream.c)
-target_sources(audio-pcm PRIVATE audio/pcm/${lib_platform}/stream.c)
-library_root(audio-pcm)
-target_link_libraries(audio-pcm PUBLIC types base)
+add_library(lib-storage STATIC storage/mode.c storage/file.c storage/medium.c storage/${lib_platform}/file.c)
+lib_root(lib-storage)
+target_link_libraries(lib-storage PUBLIC lib-types lib-base)
 
-add_library(audio-midi STATIC audio/midi/output.c)
-target_sources(audio-midi PRIVATE audio/midi/${lib_platform}/output.c)
-library_root(audio-midi)
-target_link_libraries(audio-midi PUBLIC types)
+add_library(lib-audio-pcm STATIC audio/pcm/stream.c)
+target_sources(lib-audio-pcm PRIVATE audio/pcm/${lib_platform}/stream.c)
+lib_root(lib-audio-pcm)
+target_link_libraries(lib-audio-pcm PUBLIC lib-types lib-base)
+
+add_library(lib-audio-midi STATIC audio/midi/output.c)
+target_sources(lib-audio-midi PRIVATE audio/midi/${lib_platform}/output.c)
+lib_root(lib-audio-midi)
+target_link_libraries(lib-audio-midi PUBLIC lib-types)
 
 if(WIN32)
-    target_link_libraries(audio-pcm PRIVATE ole32)
-    target_link_libraries(audio-midi PRIVATE winmm)
+    target_link_libraries(lib-audio-pcm PRIVATE ole32)
+    target_link_libraries(lib-audio-midi PRIVATE winmm)
 endif()
 
 # This build-only aggregate does not create a library-root dependency. Each
 # peer root remains independently compilable and names its exact dependencies.
 add_library(lib-neutral-corpus INTERFACE)
 target_link_libraries(lib-neutral-corpus INTERFACE
-    types base window console console-broker storage audio-pcm audio-midi)
+    lib-types lib-base lib-window lib-console lib-console-broker lib-ini lib-storage lib-audio-pcm lib-audio-midi)
 
-add_custom_target(lib-verify-manifest
+add_custom_target(lib-verify
     COMMAND "${CMAKE_COMMAND}" -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_LIST_DIR}
         -P "${CMAKE_CURRENT_LIST_DIR}/verify_manifest.cmake"
     VERBATIM)

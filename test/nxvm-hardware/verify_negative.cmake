@@ -34,9 +34,9 @@ function(expect_rejected suffix appended)
 endfunction()
 expect_rejected("media-board" "target_link_libraries(nxvm-machine-media PUBLIC nxvm-hardware-board-base)" nxvm-machine)
 expect_rejected("conversion-machine" "target_link_libraries(nxvm-hardware-adapter PRIVATE x86-core-machine)")
-expect_rejected("console" "target_link_libraries(nxvm-product PRIVATE console)" nxvm-product)
+expect_rejected("console" "target_link_libraries(nxvm-product PRIVATE lib-console)" nxvm-product)
 expect_rejected("machine-product" "target_link_libraries(nxvm-machine PRIVATE nxvm-product)" nxvm-machine)
-expect_rejected("foreign-target" "target_link_libraries(nxvm-machine PRIVATE types)")
+expect_rejected("foreign-target" "target_link_libraries(nxvm-machine PRIVATE lib-types)")
 expect_rejected("chip-product" "target_link_libraries(nxvm-hardware-chip-video PRIVATE nxvm-product)")
 expect_rejected("chip-peer" "target_link_libraries(nxvm-hardware-chip-pit825x PRIVATE nxvm-hardware-chip-pic8259)")
 function(expect_source_rejected suffix source expected)
@@ -76,7 +76,7 @@ file(MAKE_DIRECTORY "${ownership_probe}/board-at" "${ownership_probe}/nested")
 file(WRITE "${ownership_probe}/CMakeLists.txt" "include(\"\${CMAKE_CURRENT_LIST_DIR}/nested/tests.cmake\")\n")
 foreach(build IN ITEMS
         "TARGET_LINK_LIBRARIES(probe PRIVATE app-probe)"
-        "shared_register_test(nxvm-hardware probe app-probe)")
+        "lib_test_register(nxvm-hardware probe app-probe)")
     file(WRITE "${ownership_probe}/nested/tests.cmake" "${build}\n")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOT=${ownership_probe}" -DTEST_LAYER=nxvm-hardware
         -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake"

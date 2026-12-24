@@ -4,10 +4,9 @@
 // Test-only edges (notably the PC110 desktop probe) never propagate back
 // through the package graph.
 const consumers = {
-    lib: ['kvm', 'x86-core-base'],
+    lib: ['kvm', 'x86-core-base', 'nxvm-product', 'mynes', 'myraidenii'],
     kvm: ['emulator', 'nxvm-hardware'],
-    'app-utils': ['nxvm-product', 'mynes', 'myraidenii'],
-    emulator: ['app-utils', 'x86-debug', 'mynes', 'myraidenii'],
+    emulator: ['nxvm-machine', 'nxvm-product', 'x86-debug', 'mynes', 'myraidenii'],
     'x86-debug': ['ibmpc-product', 'nxvm-machine'],
     'ibmpc-product': ['nxvm-product', 'runos'],
     'x86-core-base': ['x86-core-soft', 'x86-core-whp'],

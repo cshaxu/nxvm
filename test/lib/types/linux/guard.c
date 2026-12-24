@@ -3,7 +3,7 @@
 #include "lib/types/test_interface.h"
 #include "lib/types/os_memory_interface.h"
 
-lib_u8 *lib_test_guard_create(lib_size *out_size)
+lib_u8 *lib_types_test_guard_create(lib_size *out_size)
 {
     lib_size page_bytes;
     lib_u8 *pages;
@@ -18,7 +18,7 @@ lib_u8 *lib_test_guard_create(lib_size *out_size)
     return pages;
 }
 
-void lib_test_guard_destroy(lib_u8 *pages, lib_size size)
+void lib_types_test_guard_destroy(lib_u8 *pages, lib_size size)
 {
     lib_test_assert(lib_linux_munmap(pages, size * 2u) == 0);
 }

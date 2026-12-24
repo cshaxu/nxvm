@@ -7,7 +7,7 @@ Copy `src/lib`, `src/kvm`, `src/emulator`, `test/lib` and `test/emulator` togeth
 The suite uses registration and verification scripts under
 `test/lib/support` from the Lib test package. Each layer selects its own tests.
 
-Unit directories mirror machine, control, session and product. Each unit tests its
+Unit directories mirror machine, snapshot, control, session and product. Each unit tests its
 owner's responsibility using legal inward production dependencies; unrelated
 inner-contract assertions belong to that inner owner. Cross-component calls
 alone do not justify integration/. No current test here requires real desktop,
@@ -33,6 +33,9 @@ Base synchronization resources. Emulator tests inject a token protocol; other
 test packages own their own minimal drivers. No architecture
 commands or registers belong to this fixture. The scripted `machine_wait` test
 separately covers failure interleavings without scheduling or desktop input.
+
+Snapshot uses a Machine stub and real Storage files. It checks lazy truncation,
+unsupported saves, close failure precedence and missing files.
 
 CLI bindings, original machine execution, cooked/raw presentation, firmware
 and media integration remain in the importing application's test suite. They

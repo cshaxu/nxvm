@@ -1,0 +1,32 @@
+# Reuse the registration fixture's configure and diagnostic capture.
+file(APPEND "${root}/CMakeLists.txt" [=[
+lib_test_verify("" lib_test_check_commands src lib "function(lib_base_sources root)")
+lib_test_verify("" lib_test_check_commands test x86-debug "macro(x86_debug_test_sample)")
+lib_test_verify("Invalid shared command" lib_test_check_commands src x86-debug "Function(legacy)")
+lib_test_verify("Invalid shared command" lib_test_check_commands test lib "macro(\nlib_types_sample)")
+function(lib_test_name_probe child tree owner declaration expected)
+    string(REPLACE "@owner@" "${owner}" expanded "${declaration}")
+    file(WRITE "${child}/CMakeLists.txt"
+        "${expanded}\nlib_test_verify(\"${expected}\" lib_test_check_names \"${CMAKE_CURRENT_SOURCE_DIR}/${child}\" ${tree} ${owner})\n")
+    add_subdirectory("${child}")
+endfunction()
+lib_test_name_probe(src-lib-good src lib "add_library(lib-neutral-corpus INTERFACE)" "")
+lib_test_name_probe(src-lib-bad src lib "set(suffix types)\nadd_library(lib_\${suffix} INTERFACE)" "Invalid shared target")
+lib_test_name_probe(src-linear-good src x86-debug "add_library(@owner@-product-linear INTERFACE)" "")
+lib_test_name_probe(src-linear-bad src x86-debug "add_library(@owner@-linear INTERFACE)" "Invalid shared target")
+lib_test_name_probe(test-lib-good test lib "add_custom_target(shared-lib-tests)" "")
+lib_test_name_probe(test-group-bad test kvm "add_custom_target(shared-lib-tests-old)" "Invalid shared target")
+lib_test_name_probe(test-registration-good test ibmpc-product "add_test(NAME ibmpc-product.debug_result COMMAND probe)" "")
+lib_test_name_probe(test-registration-bad test emulator "add_test(NAME emulator.invalid__id COMMAND probe)" "Invalid shared CTest")
+lib_test_name_probe(test-lib-object test lib [[
+file(WRITE probe.c "")
+add_library(lib-test-other OBJECT EXCLUDE_FROM_ALL probe.c)
+set_target_properties(lib-test-other PROPERTIES LINKER_LANGUAGE C)
+]] "Invalid shared target")
+lib_test_name_probe(test-smoke test x86-debug [[
+file(WRITE product/linear_smoke.c "")
+add_executable(@owner@-test-product-linear_bad EXCLUDE_FROM_ALL product/linear_smoke.c)
+set_target_properties(@owner@-test-product-linear_bad PROPERTIES LINKER_LANGUAGE C)
+add_test(NAME x86-debug.product/linear COMMAND probe)
+]] "Invalid shared target")
+]=])

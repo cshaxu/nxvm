@@ -3,7 +3,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/verify_diagnostic.cmake")
 
 # Only production providers bind their own system libraries. Test targets
 # receive the matching platform dependencies through those static libraries.
-function(check_native_link owner dependency)
+function(lib_check_native_link owner dependency)
     string(TOLOWER "${dependency}" name)
     if((name STREQUAL "user32" AND owner MATCHES "^(base|window|console)$") OR
        (name STREQUAL "gdi32" AND owner STREQUAL "window") OR
@@ -12,12 +12,12 @@ function(check_native_link owner dependency)
        (name MATCHES "^(threads::threads|bcrypt)$" AND owner STREQUAL "base"))
         return()
     endif()
-    shared_reject("Unadmitted link: ${owner} -> ${dependency}")
+    lib_reject("Unadmitted link: ${owner} -> ${dependency}")
 endfunction()
 
-function(reject_native_links owner links)
+function(lib_reject_native_links owner links)
     string(TOLOWER "${links}" text)
     if(text MATCHES "(^|[^a-z0-9_])(-l|lib)?(bcrypt|user32|gdi32|kernel32|winmm|ole32|oleaut32|advapi32|shell32|comdlg32|comctl32|ws2_32|ntdll|msimg32|opengl32|dwmapi|uxtheme|pthread|threads::threads|x11|asound|wayland-client)([^a-z0-9_]|$)")
-        shared_reject("Direct platform library in portable build: ${owner} -> ${CMAKE_MATCH_3}")
+        lib_reject("Direct platform library in portable build: ${owner} -> ${CMAKE_MATCH_3}")
     endif()
 endfunction()

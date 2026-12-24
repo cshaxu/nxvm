@@ -4,7 +4,7 @@ enable_testing()
 
 get_filename_component(root "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
 foreach(tree IN ITEMS src test)
-    foreach(layer IN ITEMS lib kvm emulator x86-debug ibmpc-product app-utils)
+    foreach(layer IN ITEMS lib kvm emulator x86-debug ibmpc-product)
         add_subdirectory("${root}/${tree}/${layer}" "${tree}/${layer}")
     endforeach()
 endforeach()

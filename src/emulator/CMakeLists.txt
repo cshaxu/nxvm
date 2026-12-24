@@ -20,6 +20,7 @@ endif()
 
 add_subdirectory(control)
 add_subdirectory(machine)
+add_subdirectory(snapshot)
 add_subdirectory(session)
 add_subdirectory(product)
 

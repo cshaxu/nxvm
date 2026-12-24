@@ -4,28 +4,28 @@
 #include "kvm/types/event_interface.h"
 #include "ibmpc-product/entry_interface.h"
 
-static lib_u32 extension_submissions;
-static lib_u32 snapshot_submissions;
-static lib_u32 hotkey_submissions;
+static lib_u32 ibmpc_product_test_extension_submissions;
+static lib_u32 ibmpc_product_test_snapshot_submissions;
+static lib_u32 ibmpc_product_test_hotkey_submissions;
 
-static lib_bool fixture_hotkey(void *context, emulator_machine *machine,
+static lib_bool ibmpc_product_test_fixture_hotkey(void *context, emulator_machine *machine,
     emulator_session_machine_state state, const char *identifier,
     emulator_session_command_result *out)
 {
     if (context != machine || state != EMULATOR_SESSION_MACHINE_RUNNING ||
         lib_text_compare(identifier, "fixture-action") != 0) return LIB_FALSE;
-    ++hotkey_submissions;
+    ++ibmpc_product_test_hotkey_submissions;
     out->request = EMULATOR_SESSION_REQUEST_PAUSE;
     return LIB_TRUE;
 }
 
-static lib_bool capture_input(void *context, const kvm_types_input_event *event)
+static lib_bool ibmpc_product_test_capture_input(void *context, const kvm_types_input_event *event)
 {
     *(kvm_types_input_event *)context = *event;
     return LIB_TRUE;
 }
 
-static lib_bool check_hotkey_order(const char *text)
+static lib_bool ibmpc_product_test_check_hotkey_order(const char *text)
 {
     for (const char *key = "IFMPDT"; *key; ++key) {
         text = lib_text_find_substring(text, "  Ctrl+Alt+");
@@ -36,7 +36,7 @@ static lib_bool check_hotkey_order(const char *text)
     return LIB_TRUE;
 }
 
-static lib_bool check_chords(const kvm_base_hotkey_registry *registry)
+static lib_bool ibmpc_product_test_check_chords(const kvm_base_hotkey_registry *registry)
 {
     kvm_base_hotkey_matcher matcher;
     kvm_types_input_event key = { .type = KVM_TYPES_EVENT_KEY,
@@ -44,22 +44,22 @@ static lib_bool check_chords(const kvm_base_hotkey_registry *registry)
             .modifiers = LIB_KEY_MODIFIER_ALT } };
     kvm_base_hotkey_matcher_initialize(&matcher, registry);
     kvm_types_input_event received = {0};
-    lib_bool ok = kvm_base_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+    lib_bool ok = kvm_base_hotkey_matcher_submit(&matcher, &key, ibmpc_product_test_capture_input, &received, LIB_TRUE) &&
         received.type == KVM_TYPES_EVENT_KEY && received.data.key.key == LIB_KEY_ENTER;
     key.data.key.key = 'F';
     key.data.key.scan_code = 0x21;
     key.data.key.modifiers |= LIB_KEY_MODIFIER_CONTROL;
-    ok = ok && kvm_base_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+    ok = ok && kvm_base_hotkey_matcher_submit(&matcher, &key, ibmpc_product_test_capture_input, &received, LIB_TRUE) &&
         received.type == KVM_TYPES_EVENT_KEY && received.data.key.key == LIB_KEY_ENTER;
     key.data.key.pressed = LIB_FALSE;
-    ok = ok && kvm_base_hotkey_matcher_submit(&matcher, &key, capture_input, &received, LIB_TRUE) &&
+    ok = ok && kvm_base_hotkey_matcher_submit(&matcher, &key, ibmpc_product_test_capture_input, &received, LIB_TRUE) &&
         received.type == KVM_TYPES_EVENT_HOTKEY &&
         lib_text_compare((const char *)received.data.hotkey.identifier, KVM_TYPES_TOGGLE_FULLSCREEN) == 0;
     kvm_base_hotkey_matcher_discard(&matcher);
     return ok;
 }
 
-static lib_bool fixture_dispatch_hotkey(void *context, const kvm_types_input_event *event)
+static lib_bool ibmpc_product_test_fixture_dispatch_hotkey(void *context, const kvm_types_input_event *event)
 {
     const emulator_session_command_provider *provider = context;
     emulator_session_command_result result = {0};
@@ -70,7 +70,7 @@ static lib_bool fixture_dispatch_hotkey(void *context, const kvm_types_input_eve
         result.request == EMULATOR_SESSION_REQUEST_PAUSE;
 }
 
-static lib_bool fixture_extension(void *context, emulator_machine *machine,
+static lib_bool ibmpc_product_test_fixture_extension(void *context, emulator_machine *machine,
     emulator_session_machine_state state, const char *name,
     const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
@@ -78,7 +78,7 @@ static lib_bool fixture_extension(void *context, emulator_machine *machine,
     (void)context;
     (void)machine;
     (void)state;
-    ++extension_submissions;
+    ++ibmpc_product_test_extension_submissions;
     if (lib_text_compare(name, "info") == 0 && arguments->count == 0u)
         (void)lib_c_snprintf((char *)out->text, sizeof(out->text),
             "Fixture information.\r\n");
@@ -93,14 +93,14 @@ static lib_bool fixture_extension(void *context, emulator_machine *machine,
     return LIB_TRUE;
 }
 
-static lib_bool fixture_snapshot(void *context, emulator_machine *machine,
+static lib_bool ibmpc_product_test_fixture_snapshot(void *context, emulator_machine *machine,
     emulator_product_monitor_command command, emulator_session_machine_state state,
     const emulator_product_monitor_arguments *arguments, emulator_session_command_result *out)
 {
     (void)context;
     (void)machine;
     (void)state;
-    ++snapshot_submissions;
+    ++ibmpc_product_test_snapshot_submissions;
     if (arguments->count != 1u || lib_text_compare(arguments->values[0], "state file.bin") != 0)
         return LIB_FALSE;
     if (command == EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE)
@@ -114,7 +114,7 @@ static lib_bool fixture_snapshot(void *context, emulator_machine *machine,
     return LIB_TRUE;
 }
 
-static lib_i32 check_optional_extensions(const ibmpc_product_extensions *extensions)
+static lib_i32 ibmpc_product_test_check_optional_extensions(const ibmpc_product_extensions *extensions)
 {
     ibmpc_product_context unsupported = {0};
     emulator_session_command_provider provider = {0};
@@ -148,7 +148,7 @@ static lib_i32 check_optional_extensions(const ibmpc_product_extensions *extensi
     return 0;
 }
 
-static lib_i32 check_registration(ibmpc_product_extensions conflicting)
+static lib_i32 ibmpc_product_test_check_registration(ibmpc_product_extensions conflicting)
 {
     ibmpc_product_context unsupported = {0};
     emulator_session_command_provider provider = {0};
@@ -172,7 +172,7 @@ static lib_i32 check_registration(ibmpc_product_extensions conflicting)
     return 0;
 }
 
-static lib_i32 check_delivery(ibmpc_product_context *command, emulator_session_command_provider provider)
+static lib_i32 ibmpc_product_test_check_delivery(ibmpc_product_context *command, emulator_session_command_provider provider)
 {
     kvm_base_hotkey_matcher matcher;
 
@@ -182,25 +182,25 @@ static lib_i32 check_delivery(ibmpc_product_context *command, emulator_session_c
     const lib_bool delivered = kvm_base_hotkey_matcher_submit(&matcher,
         &(kvm_types_input_event){.type = KVM_TYPES_EVENT_KEY, .data.key = {.key = 'W',
             .modifiers = LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, .pressed = LIB_TRUE}},
-        fixture_dispatch_hotkey, &provider, LIB_TRUE);
+        ibmpc_product_test_fixture_dispatch_hotkey, &provider, LIB_TRUE);
     kvm_base_hotkey_matcher_discard(&matcher);
-    if (!delivered || hotkey_submissions != 1u || command->hotkey.registry.count != 7u) return 20;
+    if (!delivered || ibmpc_product_test_hotkey_submissions != 1u || command->hotkey.registry.count != 7u) return 20;
     return 0;
 }
 
-static lib_i32 check_help(ibmpc_product_context *command, emulator_session_command_provider provider)
+static lib_i32 ibmpc_product_test_check_help(ibmpc_product_context *command, emulator_session_command_provider provider)
 {
     emulator_session_command_result result = {0};
 
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED, "help", &result);
-    if (!check_hotkey_order(result.text) ||
+    if (!ibmpc_product_test_check_hotkey_order(result.text) ||
         lib_text_find_substring(result.text, "fixture action") == LIB_NULL ||
         lib_text_find_substring(result.text, "fixture App input") == LIB_NULL) return 23;
-    if (!check_chords(&command->hotkey.registry)) return 26;
+    if (!ibmpc_product_test_check_chords(&command->hotkey.registry)) return 26;
     provider.open(provider.context, &result);
     if (lib_text_find_substring(result.text,
             "Control your virtual machine:") == LIB_NULL ||
-        !check_hotkey_order(result.text) ||
+        !ibmpc_product_test_check_hotkey_order(result.text) ||
         lib_text_find_substring(result.text, "fixture information") == LIB_NULL ||
         lib_text_find_substring(result.text, "fixture media command") == LIB_NULL ||
         lib_text_find_substring(result.text, "save <file>") == LIB_NULL)
@@ -215,7 +215,7 @@ static lib_i32 check_help(ibmpc_product_context *command, emulator_session_comma
     return 0;
 }
 
-static lib_i32 check_commands(ibmpc_product_context *command, emulator_session_command_provider provider)
+static lib_i32 ibmpc_product_test_check_commands(ibmpc_product_context *command, emulator_session_command_provider provider)
 {
     emulator_session_command_result result = {0};
 
@@ -228,7 +228,7 @@ static lib_i32 check_commands(ibmpc_product_context *command, emulator_session_c
 
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
         "resume", &result);
-    if (result.request != EMULATOR_SESSION_REQUEST_RESUME || extension_submissions != 0u)
+    if (result.request != EMULATOR_SESSION_REQUEST_RESUME || ibmpc_product_test_extension_submissions != 0u)
         return 6;
     if (provider.handle_hotkey(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
             LIB_NULL, &result)) return 18;
@@ -241,27 +241,27 @@ static lib_i32 check_commands(ibmpc_product_context *command, emulator_session_c
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
         "save \"state file.bin\"", &result);
     if (lib_text_find_substring(result.text, "Fixture saved snapshot.") == LIB_NULL ||
-        !result.arm_prompt || snapshot_submissions != 1u)
+        !result.arm_prompt || ibmpc_product_test_snapshot_submissions != 1u)
         return 8;
 
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
         "load \"state file.bin\"", &result);
     if (lib_text_find_substring(result.text, "Fixture loaded snapshot.") == LIB_NULL ||
-        !result.arm_prompt || snapshot_submissions != 2u)
+        !result.arm_prompt || ibmpc_product_test_snapshot_submissions != 2u)
         return 13;
 
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_ERROR,
         "save \"state file.bin\"", &result);
     if (lib_text_find_substring(result.text,
             "Machine has failed; exit and restart the program.") == LIB_NULL ||
-        !result.arm_prompt || snapshot_submissions != 2u)
+        !result.arm_prompt || ibmpc_product_test_snapshot_submissions != 2u)
         return 17;
 
     provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_PAUSED,
         "floppy insert direct \"disk image.img\"", &result);
     if (lib_text_find_substring(result.text, "Fixture floppy extension.") == LIB_NULL)
         return 9;
-    if (extension_submissions != 2u)
+    if (ibmpc_product_test_extension_submissions != 2u)
         return 10;
 
     provider.reject_line(provider.context, &result);
@@ -289,26 +289,26 @@ lib_i32 main(void)
     const ibmpc_product_extensions extensions = {
         .command = {
             .context = &command,
-            .submit = fixture_extension,
-            .submit_snapshot = fixture_snapshot,
+            .submit = ibmpc_product_test_fixture_extension,
+            .submit_snapshot = ibmpc_product_test_fixture_snapshot,
             .help = {help_rows, sizeof(help_rows) / sizeof(help_rows[0])}
         },
         .hotkey = {
             .context = &command,
             .hotkeys = hotkeys,
             .hotkey_count = sizeof(hotkeys) / sizeof(hotkeys[0]),
-            .submit_hotkey = fixture_hotkey
+            .submit_hotkey = ibmpc_product_test_fixture_hotkey
         }
     };
-    lib_i32 status = check_optional_extensions(&extensions);
+    lib_i32 status = ibmpc_product_test_check_optional_extensions(&extensions);
 
-    if (!status) status = check_registration(extensions);
+    if (!status) status = ibmpc_product_test_check_registration(extensions);
     if (status) return status;
     if (ibmpc_product_initialize(&command, (emulator_machine *)&command,
             &extensions, &provider) != LIB_STATUS_OK) return 16;
-    status = check_delivery(&command, provider);
-    if (!status) status = check_help(&command, provider);
-    if (!status) status = check_commands(&command, provider);
+    status = ibmpc_product_test_check_delivery(&command, provider);
+    if (!status) status = ibmpc_product_test_check_help(&command, provider);
+    if (!status) status = ibmpc_product_test_check_commands(&command, provider);
     ibmpc_product_dispose(&command);
     if (!status) lib_c_printf("X86 Product command policy: OK\n");
     return status;

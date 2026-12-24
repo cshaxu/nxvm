@@ -1,13 +1,13 @@
 # A nested scanner can return to another check. Match the first failure,
 # exactly as a standalone verifier would have stopped.
-function(shared_capture_diagnostic reason)
+function(lib_test_capture_diagnostic reason)
     get_property(recorded GLOBAL PROPERTY shared_diagnostic SET)
     if(NOT recorded)
         set_property(GLOBAL PROPERTY shared_diagnostic "${reason}")
     endif()
 endfunction()
 
-function(shared_verify shared_expected command)
+function(lib_test_verify shared_expected command)
     set_property(GLOBAL PROPERTY shared_diagnostic)
     cmake_language(CALL ${command} ${ARGN})
     get_property(actual GLOBAL PROPERTY shared_diagnostic)

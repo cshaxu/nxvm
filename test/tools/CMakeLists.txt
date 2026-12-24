@@ -56,7 +56,7 @@ if(WIN32)
     add_test(NAME repository.product-publication
         COMMAND "${CMAKE_COMMAND}" -DREPOSITORY_ROOT=${CMAKE_SOURCE_DIR}
             -DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
-            -DINPUT=$<TARGET_FILE:lib-test-base-win32-keyboard_decode>
+            -DINPUT=$<TARGET_FILE:lib-test-base-win32-keyboard-decode>
             -DARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}
             -P "${CMAKE_CURRENT_SOURCE_DIR}/publish_product.cmake")
     set_tests_properties(repository.product-publication PROPERTIES

@@ -1,7 +1,7 @@
 # Static consumers inherit headers and one trace ABI. Resolve the provider
 # in the final executable's context, including through intermediate archives.
 add_library(x86-core-machine-api INTERFACE)
-target_link_libraries(x86-core-machine-api INTERFACE types
+target_link_libraries(x86-core-machine-api INTERFACE lib-types
     "$<IF:$<BOOL:$<TARGET_PROPERTY:X86_MACHINE_PROVIDER>>,$<TARGET_PROPERTY:X86_MACHINE_PROVIDER>,x86-core-machine>")
 target_compile_definitions(x86-core-machine-api INTERFACE
     X86_CORE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
