@@ -52,6 +52,7 @@ static lib_status describe(const runos_pci_bus *bus, const runos_pci_function *d
     lib_u32 table, lib_u32 remaining, x86_core_base_machine_memory_access access,
     runos_prd *spans)
 {
+    runos_prd *previous = LIB_NULL;
     lib_u32 room = 0x10000u - (table & 0xffffu);
     if (table & 3u) return LIB_STATUS_INVALID_ARGUMENT;
     while (room >= 8u) {
@@ -67,7 +68,14 @@ static lib_status describe(const runos_pci_bus *bus, const runos_pci_function *d
             return LIB_STATUS_INVALID_ARGUMENT;
         status = authorize(bus, device, entry[0], bytes, access);
         if (status != LIB_STATUS_OK) return status;
-        *spans++ = (runos_prd){entry[0], bytes};
+        /* Each PRD obeys its own 64 KiB boundary. Only combine adjacent
+         * ordinary RAM after both ranges passed device authorization. */
+        if (previous && previous->address + previous->bytes == entry[0])
+            previous->bytes += bytes;
+        else {
+            previous = spans++;
+            *previous = (runos_prd){entry[0], bytes};
+        }
         remaining -= bytes;
         if (entry[1] & 0x80000000u)
             return remaining ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK;

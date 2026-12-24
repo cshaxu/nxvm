@@ -125,6 +125,14 @@ static void check_prd(runos_pci_bus *bus, runos_pci_function *device)
     lib_test_assert(runos_ide_transfer(bus, device, table, copy, sizeof(copy), read) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(copy, data, sizeof(data)));
 
+    /* Consecutive descriptors can span the hardware boundary together.
+     * A write over the table itself must use the original second PRD. */
+    lib_u32 adjacent[] = {table, 0u, table + 65536u, 0x80000200u};
+    lib_test_assert(runos_pci_transfer(bus, device, table, adjacent, sizeof(adjacent), write) == LIB_STATUS_OK);
+    lib_test_assert(runos_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_OK);
+    lib_test_assert(runos_pci_transfer(bus, device, table, copy, sizeof(copy), read) == LIB_STATUS_OK);
+    lib_test_assert(!lib_memory_compare(copy, data, sizeof(data)));
+
     /* A bad tail must leave the first span intact. */
     entries[2] = 0xa0000u;
     data[0] = 0xffu;
