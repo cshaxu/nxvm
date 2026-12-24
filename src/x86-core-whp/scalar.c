@@ -587,9 +587,7 @@ static const x86_core_base_cpu_decode_instruction *x86_core_whp_decode_layout(x8
             }
         }
     }
-    if (!x86_core_base_cpu_decode_head(d, code, available, !real, LIB_TRUE, LIB_FALSE, LIB_TRUE) ||
-        !x86_core_base_cpu_decode_body(d, code, available, LIB_FALSE, LIB_FALSE, LIB_FALSE, 0u))
-        return LIB_NULL;
+    if (!x86_core_whp_scalar_decode(d, code, available, real)) return LIB_NULL;
     if (available >= sizeof(bytes) && d->length <= sizeof(bytes)) {
         *recent ^= 1u;
         pair[*recent] = (x86_core_whp_layout){bytes, *d, real};

@@ -1172,19 +1172,33 @@ static enum x86_core_whp_operand_route x86_core_whp_route_memory(x86_core_whp_st
     return ok ? X86_CORE_WHP_LOCAL_OPERAND : X86_CORE_WHP_STOP_GRANT;
 }
 
-static lib_bool x86_core_whp_decode_next(x86_core_whp_store *s, WHV_PARTITION_HANDLE partition,
+/* No device dispatch or RAM commit occurs inside this speculative
+ * segment. Discard the fetch cursor before returning to Machine. */
+typedef struct x86_core_whp_fetch_cursor {
+    lib_u32 frame;
+    const lib_u8 *page;
+} x86_core_whp_fetch_cursor;
+
+static lib_bool x86_core_whp_decode_next(x86_core_whp_store *s, x86_core_whp_fetch_cursor *fetch, WHV_PARTITION_HANDLE partition,
     x86_core_base_machine_memory_map *map, x86_core_whp_operand *op, const x86_core_whp_pending_update *updates, lib_u8 count)
 {
     const lib_u32 ip = s->registers[X86_CORE_WHP_IP].Reg32;
     if (s->real && ip > 65520u) return LIB_FALSE;
     const lib_u32 linear = s->code_base + ip;
-    const lib_u8 *page = x86_core_whp_instruction_page(s, partition, map, linear, updates, count);
-    if (!page) return LIB_FALSE;
+    const lib_u32 frame = linear & ~4095u;
+    if (frame != fetch->frame) {
+        fetch->page = x86_core_whp_instruction_page(s, partition, map, linear, updates, count);
+        if (!fetch->page) return LIB_FALSE;
+        fetch->frame = frame;
+    }
     const lib_u32 offset = x86_core_base_cpu_address_offset(linear);
-    const lib_u8 *code = page + offset;
+    const lib_u8 *code = fetch->page + offset;
     lib_u8 joined[15];
     lib_u32 available = 4096u - offset;
     if (available < sizeof(joined) && linear <= LIB_UINT32_MAX - 14u) {
+        x86_core_base_cpu_decode_instruction local;
+        if (x86_core_whp_scalar_decode(&local, code, available, s->real))
+            return x86_core_whp_scalar_step(s, code, available, op);
         const lib_u8 *tail = x86_core_whp_instruction_page(s, partition, map, linear + available, updates, count);
         if (!tail) return LIB_FALSE;
         lib_memory_copy(joined, code, available);
@@ -1210,11 +1224,12 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
     /* Give the firmware DX path room to reach REP INSW. Keep the
      * ordinary MMIO bound and the journal size independent of this limit. */
     const lib_u8 limit = s->real ? (s->real_dx ? 64u : 48u) : (s->scalar_port ? 144u : 96u);
+    x86_core_whp_fetch_cursor fetch = {s->instruction & ~4095u, s->first_code};
     lib_u8 attempts = 0u;
     while (attempts < limit) {
         ++attempts;
         x86_core_whp_operand op = {0};
-        if (!x86_core_whp_decode_next(s, partition, map, &op, updates, count)) break;
+        if (!x86_core_whp_decode_next(s, &fetch, partition, map, &op, updates, count)) break;
         if (!op.bytes) continue;
         lib_u8 *destination = LIB_NULL;
         if (op.port) {

@@ -31,6 +31,14 @@ lib_bool x86_core_whp_string_prepare(x86_core_whp_store *store, WHV_PARTITION_HA
 lib_bool x86_core_whp_store_move(x86_core_whp_store *s, WHV_PARTITION_HANDLE partition,
     const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_whp_operand *op);
 
+/* Probe only the encoding at a page boundary, before touching registers. */
+static inline lib_bool x86_core_whp_scalar_decode(x86_core_base_cpu_decode_instruction *d, const lib_u8 *code,
+    lib_u32 available, lib_bool real)
+{
+    return x86_core_base_cpu_decode_head(d, code, available, !real, LIB_TRUE, LIB_FALSE, LIB_TRUE) &&
+        x86_core_base_cpu_decode_body(d, code, available, LIB_FALSE, LIB_FALSE, LIB_FALSE, 0u);
+}
+
 /* Decode one instruction against uncommitted VP register values.
  * A nonzero width requests a transfer before any further decoding. */
 lib_bool x86_core_whp_scalar_step(x86_core_whp_store *s, const lib_u8 *code,

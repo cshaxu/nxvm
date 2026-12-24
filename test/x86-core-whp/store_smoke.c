@@ -1215,6 +1215,17 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     }
     lib_test_assert(x86_core_whp_test_transfers == 26u && x86_core_whp_test_completions == 26u);
     lib_memory_set(ram + 0x7040u, 0, 64u);
+
+    /* The final byte is a complete IN. The next PAE page is absent. */
+    s = (x86_core_whp_store){.bus = &bus};
+    event.VpContext.Rip = 0xffeu;
+    ram[0xffeu] = ram[0xfffu] = 0xecu;
+    x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0xfffu;
+    x86_core_whp_store_observe(&s, &event);
+    lib_test_assert(x86_core_whp_test_next(&s, map) && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x1000u);
+    lib_test_assert(s.walks == 1u && !s.code_count && x86_core_whp_test_transfers == 27u);
+    lib_test_assert(!x86_core_whp_test_next(&s, map) && x86_core_whp_test_transfers == 27u && x86_core_whp_test_completions == 27u);
+    ram[0xffeu] = ram[0xfffu] = 0u;
 }
 
 static void x86_core_whp_test_pae(x86_core_base_machine_memory_map *map, lib_u32 *ram)
