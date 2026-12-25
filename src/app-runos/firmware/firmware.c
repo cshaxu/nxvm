@@ -4,9 +4,10 @@
 #include "nxvm-hardware/chips/optical/optical_interface.h"
 #include "../board/resources_interface.h"
 #include "lib/types/file_interface.h"
-#include "lib/types/win32/process_interface.h"
+#include "lib/base/process_interface.h"
+#include "lib/base/sha256_interface.h"
+#include "lib/storage/file_interface.h"
 #include "x86-core-base/machine/firmware_interface.h"
-#include <bcrypt.h>
 #include "nxvm-hardware/firmware/vbe/vbe_interface.h"
 
 /* One immutable pair per process, retained across every cold reset. */
@@ -47,33 +48,23 @@ static const lib_u8 app_runos_firmware_vga_hash[] = {
     0x8e, 0x26, 0x79, 0x69, 0xcb, 0x51, 0x2e, 0x47
 };
 
-static lib_bool app_runos_firmware_load(const WCHAR *name, lib_u8 *bytes, lib_u32 size, const lib_u8 *expected)
+static lib_bool app_runos_firmware_load(const char *name, lib_u8 *bytes, lib_u32 size, const lib_u8 *expected)
 {
-    WCHAR path[1024];
-    const DWORD n = lib_win32_get_module_file_name_w(NULL, path, 1024);
-    if (!n || n >= 1024) return LIB_FALSE;
-    WCHAR *leaf = wcsrchr(path, L'\\');
-    if (!leaf || leaf - path + wcslen(name) + 2u > 1024u) return LIB_FALSE;
-    wcscpy(leaf + 1, name);
-    lib_c_file *file = _wfopen(path, L"rb");
-    if (!file) return LIB_FALSE;
-    lib_u8 extra;
-    const lib_bool exact = lib_c_fread(bytes, 1, size, file) == size &&
-        !lib_c_fread(&extra, 1, 1, file) && !lib_c_ferror(file);
-    if (lib_c_fclose(file) || !exact) return LIB_FALSE;
+    char path[4096];
+    void *data;
+    lib_size count;
+    if (lib_base_process_adjacent(path, sizeof(path), name) != LIB_STATUS_OK ||
+        lib_storage_file_read_owned(path, size, &data, &count) != LIB_STATUS_OK) return LIB_FALSE;
+    if (count == size) lib_memory_copy(bytes, data, size);
+    lib_release(data);
+    if (count != size) return LIB_FALSE;
 
-    BCRYPT_ALG_HANDLE sha;
-    if (BCryptOpenAlgorithmProvider(&sha, BCRYPT_SHA256_ALGORITHM, NULL, 0)) return LIB_FALSE;
-    lib_u8 hash[32];
-    BCRYPT_HASH_HANDLE handle;
-    NTSTATUS status = BCryptCreateHash(sha, &handle, NULL, 0, NULL, 0, 0);
-    if (!status) {
-        status = BCryptHashData(handle, bytes, size, 0);
-        if (!status) status = BCryptFinishHash(handle, hash, sizeof(hash), 0);
-        BCryptDestroyHash(handle);
-    }
-    BCryptCloseAlgorithmProvider(sha, 0);
-    return !status && lib_memory_compare(hash, expected, sizeof(hash)) == 0;
+    lib_base_sha256 *hash;
+    lib_u8 digest[LIB_BASE_SHA256_BYTES];
+    if (lib_base_sha256_create(&hash) != LIB_STATUS_OK) return LIB_FALSE;
+    const lib_status status = lib_base_sha256_update(hash, bytes, size);
+    return lib_base_sha256_finish(hash, status == LIB_STATUS_OK ? digest : LIB_NULL) == LIB_STATUS_OK &&
+        status == LIB_STATUS_OK && !lib_memory_compare(digest, expected, sizeof(digest));
 }
 
 static lib_status app_runos_firmware_configure(void *context, x86_core_base_machine_firmware_context *firmware)
@@ -142,8 +133,8 @@ static lib_status app_runos_firmware_install_boot_order(const app_runos_board_bo
 
 lib_status app_runos_firmware_prepare(const lib_u8 **font)
 {
-    if (!app_runos_firmware_load(L"bios.bin", app_runos_firmware_bios, sizeof(app_runos_firmware_bios), app_runos_firmware_bios_hash) ||
-        !app_runos_firmware_load(L"vgabios-isavga.bin", app_runos_firmware_vga, sizeof(app_runos_firmware_vga), app_runos_firmware_vga_hash)) {
+    if (!app_runos_firmware_load("bios.bin", app_runos_firmware_bios, sizeof(app_runos_firmware_bios), app_runos_firmware_bios_hash) ||
+        !app_runos_firmware_load("vgabios-isavga.bin", app_runos_firmware_vga, sizeof(app_runos_firmware_vga), app_runos_firmware_vga_hash)) {
         lib_c_fprintf(lib_c_stderr, "RunOS: expected verified SeaBIOS 1.16.3-2 files beside runos.exe.\n");
         return LIB_STATUS_IO_ERROR;
     }

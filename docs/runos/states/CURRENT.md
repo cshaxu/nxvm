@@ -113,6 +113,27 @@ No active S. See T35 for remaining attribution limits and throughput gap.
 
 ## Active packet
 
+### M2 T36 S22 Reuse shared services
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T36 after S21. Preserve earlier holds. |
+| Admission And Approval | Owner approved implementation and joint delivery at 21c25011eb. |
+| Objective | Remove duplicate RunOS services while preserving product behavior. |
+| Non-goals | No shared component edits, guest writes or Linux builds. |
+| Reference Baseline | S21 and the pinned ten source and test directories. |
+| Candidate Proposal | [Reuse](../proposals/m2-reuse.md). |
+| Files And ABI Surface | RunOS product, firmware, machine, fixtures, shared header checks and affected Windows releases. |
+| Applicable Rules | RunOS guide reading set, shared rules, UI, performance and local disk policy. |
+| Verification | Static checks then one joint Windows full delivery after code completion. |
+| Expected Markers | Configuration rejection and startup, ROM validation, machine control and native integration pass. |
+| Asset Needs | Existing authorized media only, Overlay and 275 GiB free floor. |
+| Reporting Requirements | Eight quality checks, frozen diff, publication and remote evidence. |
+| Stop Conditions | Lost product semantics, unsafe writes or insufficient space. |
+| Exit Criteria | Verified Windows release and regression, reviewed commits, push and clean tree. |
+| Original Owner Request | Freeze ten directories and remove RunOS duplication while preserving product policies. |
+| Similar-Issue Sweep | Audit optional files, paths, hashes, clock, driver binding and presentation. |
+
 ### M2 T36 S3 Vista shutdown, S4 startup and S5 desktop
 
 | Field | Required record |

@@ -288,6 +288,16 @@ static void app_runos_test_integration_machine_check_button(app_runos_machine_en
     lib_test_assert(driver->reset(engine) && !app_runos_machine_request_power_button(engine));
 }
 
+/* The control fixture binds only CPU clocks, without a VGA board. */
+static lib_status app_runos_test_integration_machine_no_video(void *context,
+    kvm_types_window_frame_storage *frame, lib_bool *produced)
+{
+    (void)context;
+    (void)frame;
+    *produced = LIB_FALSE;
+    return LIB_STATUS_OK;
+}
+
 static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool audit)
 {
     app_runos_machine_engine engine = {0};
@@ -331,7 +341,9 @@ static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
         lib_test_assert(app_runos_test_integration_machine_beats == 1u && !engine.halted && engine.clock.wait_us == 100u);
         app_runos_machine_heartbeat_set(&engine.clock, LIB_FALSE);
     }
-    const emulator_machine_driver driver = app_runos_machine_driver(&engine);
+    emulator_machine_driver driver = app_runos_machine_driver(&engine);
+    lib_test_assert(driver.copy_frame == app_runos_machine_capture);
+    driver.copy_frame = app_runos_test_integration_machine_no_video;
     if (halt && !audit) {
         /* A terminal settlement error must survive delivery to the monitor,
          * but the following boot owns a fresh diagnostic. */

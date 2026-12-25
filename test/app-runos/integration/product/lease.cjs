@@ -27,6 +27,20 @@ async function exercise() {
     reject(/runos.ini/)
     fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n[display]\ninitial_full_screen=2\n')
     reject(/runos.ini/)
+    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n')
+    const rom = path.join(dir, 'vgabios-isavga.bin')
+    const original = fs.readFileSync(rom)
+    const corrupt = Buffer.from(original)
+    corrupt[0] ^= 1
+    for (const bad of [original.subarray(1), Buffer.concat([original, Buffer.alloc(1)]), corrupt]) {
+        fs.writeFileSync(rom, bad)
+        reject(/verified SeaBIOS/)
+    }
+    fs.writeFileSync(rom, original)
+    for (const value of ['"unfinished', 'C:relative', '/root', '\\root', '\n[media]', '\n#comment', '\0']) {
+        fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=' + value + '\n')
+        reject(/runos.ini/)
+    }
     fs.writeFileSync(ini, '\ufeff[machine]\nscsi_controller=pcscsi\n[media]\r\nfixed_disk0 = ' + path.relative(dir, disk) + '\r\n')
     const legacyIni = fs.readFileSync(ini)
     fs.appendFileSync(ini, 'fixed_disk0_mode=readonly\n')
@@ -42,7 +56,9 @@ async function exercise() {
         fs.writeFileSync(ini, '[media]\nfixed_disk0=\n[machine]\n' + value + '\n')
         reject(/runos.ini/)
     }
-    fs.writeFileSync(ini, legacyIni.toString().replace('[machine]', '[machine]\nboot_sequence=hdd, fdd, cdrom, usb'))
+    fs.writeFileSync(ini, legacyIni.toString()
+        .replace('[machine]', '; startup\n[ machine ]\nboot_sequence="hdd, fdd, cdrom, usb"')
+        .replace(/fixed_disk0 = (.*)/, 'fixed_disk0 = "$1"'))
     const end = footer(payload.length)
     for (const change of [
         f => f[64] ^= 1,

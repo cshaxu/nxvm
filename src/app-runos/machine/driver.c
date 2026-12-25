@@ -1,3 +1,4 @@
+#include "../board/input_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "x86-core-base/machine/yield_interface.h"
 #include "../board/power_interface.h"
@@ -249,20 +250,16 @@ static lib_bool app_runos_machine_run(void *context)
     return LIB_TRUE;
 }
 
-/* Emulator requires both hooks even before the board exposes input or video. */
-static void app_runos_machine_deliver_input(void *context, const kvm_types_input_event *event)
+static void app_runos_machine_deliver(void *context, const kvm_types_input_event *event)
 {
-    (void)context;
-    (void)event;
-}
-
-static lib_status app_runos_machine_copy_frame(void *context, kvm_types_window_frame_storage *frame,
-    lib_bool *produced)
-{
-    (void)context;
-    (void)frame;
-    *produced = LIB_FALSE;
-    return LIB_STATUS_OK;
+    app_runos_machine_engine *engine = context;
+    if (engine->clock.status == LIB_STATUS_OK)
+        engine->clock.status = app_runos_board_input(engine->board, event);
+    if (event->type == KVM_TYPES_EVENT_KEY && app_runos_board_display_active(&engine->display))
+        app_runos_machine_key_activity(&engine->clock);
+    /* The first capture may precede the guest processing IRQ12. */
+    if (event->type == KVM_TYPES_EVENT_MOUSE && event->data.mouse.relative)
+        engine->clock.motion_frames = 2u;
 }
 
 emulator_machine_driver app_runos_machine_driver(app_runos_machine_engine *engine)
@@ -278,7 +275,7 @@ emulator_machine_driver app_runos_machine_driver(app_runos_machine_engine *engin
         .request_wake = app_runos_machine_request_wake,
         .set_heartbeat = app_runos_machine_set_heartbeat,
         .set_executor_callback = app_runos_machine_set_callback,
-        .deliver_input = app_runos_machine_deliver_input,
-        .copy_frame = app_runos_machine_copy_frame
+        .deliver_input = app_runos_machine_deliver,
+        .copy_frame = app_runos_machine_capture
     };
 }

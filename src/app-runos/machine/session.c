@@ -4,7 +4,6 @@
 #include "session_interface.h"
 #include "driver_interface.h"
 #include "../firmware/firmware_interface.h"
-#include "../board/input_interface.h"
 #include "lib/types/file_interface.h"
 
 static void app_runos_machine_notify_transition(void *context, emulator_machine_state state, lib_u32 generation)
@@ -89,18 +88,6 @@ static lib_i32 app_runos_machine_read_command(char line[APP_RUNOS_MACHINE_LINE_L
         else command = 0;
     line[length] = 0;
     return command;
-}
-
-static void app_runos_machine_deliver(void *context, const kvm_types_input_event *event)
-{
-    app_runos_machine_engine *engine = context;
-    if (engine->clock.status == LIB_STATUS_OK)
-        engine->clock.status = app_runos_board_input(engine->board, event);
-    if (event->type == KVM_TYPES_EVENT_KEY && app_runos_board_display_active(&engine->display))
-        app_runos_machine_key_activity(&engine->clock);
-    /* The first capture may precede the guest processing IRQ12. */
-    if (event->type == KVM_TYPES_EVENT_MOUSE && event->data.mouse.relative)
-        engine->clock.motion_frames = 2u;
 }
 
 static lib_status app_runos_machine_key_event(emulator_machine *host, lib_key key, lib_bool down)
@@ -250,8 +237,6 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
         return status;
     }
     emulator_machine_driver driver = app_runos_machine_driver(&engine);
-    driver.deliver_input = app_runos_machine_deliver;
-    driver.copy_frame = app_runos_machine_capture;
     if (present) {
         status = present(&engine, driver);
         if (engine.host) *core = LIB_NULL;

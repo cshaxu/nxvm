@@ -4,7 +4,8 @@
 #include "lib/types/file_interface.h"
 #include "lib/types/text_interface.h"
 #include <windows.h>
-#include <bcrypt.h>
+#include "lib/base/clock_interface.h"
+#include "lib/base/sha256_interface.h"
 #include <wchar.h>
 
 /* Exercise the deployed preview in its own console with a disposable DOS 5 disk. */
@@ -232,10 +233,9 @@ static DWORD app_runos_test_integration_product_prepare_capture(void)
  * control loop. GetTickCount64 is too coarse for a single character. */
 static double app_runos_test_integration_product_paint_time_ms(void)
 {
-    LARGE_INTEGER ticks, frequency;
-    QueryPerformanceCounter(&ticks);
-    QueryPerformanceFrequency(&frequency);
-    return ticks.QuadPart * 1000.0 / frequency.QuadPart;
+    lib_u64 ticks, frequency;
+    if (lib_base_clock_monotonic_counter(&ticks, &frequency) != LIB_STATUS_OK) ExitProcess(1);
+    return ticks * 1000.0 / frequency;
 }
 
 static DWORD app_runos_test_integration_product_window_ver(HDC dc, RECT area, COORD start)
@@ -539,18 +539,16 @@ static BOOL app_runos_test_integration_product_desktop_visible(HDC dc)
     BOOL matched = FALSE;
     if (image && copy) {
         HGDIOBJ old = SelectObject(copy, image);
-        BCRYPT_ALG_HANDLE algorithm = NULL;
-        BCRYPT_HASH_HANDLE hash = NULL;
-        BYTE digest[32];
+        lib_base_sha256 *hash;
+        lib_u8 digest[LIB_BASE_SHA256_BYTES];
         if (app_runos_test_integration_product_capture_strip(dc, copy, strip, height) &&
-            !BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, NULL, 0) &&
-            !BCryptCreateHash(algorithm, &hash, NULL, 0, NULL, 0, 0) &&
-            !BCryptHashData(hash, (BYTE *)size, sizeof(size), 0) &&
-            !BCryptHashData(hash, pixels, strip * height * 4, 0) &&
-            !BCryptFinishHash(hash, digest, sizeof(digest), 0))
-            matched = !memcmp(digest, reference, sizeof(digest));
-        if (hash) BCryptDestroyHash(hash);
-        if (algorithm) BCryptCloseAlgorithmProvider(algorithm, 0);
+            lib_base_sha256_create(&hash) == LIB_STATUS_OK) {
+            const lib_bool updated =
+                lib_base_sha256_update(hash, (const lib_u8 *)size, sizeof(size)) == LIB_STATUS_OK &&
+                lib_base_sha256_update(hash, pixels, strip * height * 4) == LIB_STATUS_OK;
+            matched = lib_base_sha256_finish(hash, updated ? digest : LIB_NULL) == LIB_STATUS_OK &&
+                updated && !memcmp(digest, reference, sizeof(digest));
+        }
         SelectObject(copy, old);
     }
     if (copy) DeleteDC(copy);

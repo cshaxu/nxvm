@@ -76,7 +76,7 @@ if(TARGET app-runos)
     set(display_objects $<TARGET_OBJECTS:app-runos-display-objects>)
     app_runos_test_integration(control storage/optical.c $<TARGET_OBJECTS:app-runos-control-objects> $<TARGET_OBJECTS:app-runos-power-objects>
         $<TARGET_OBJECTS:app-runos-scanout-objects> $<TARGET_OBJECTS:app-runos-bus-objects> ${display_objects})
-    target_link_libraries(app-runos-test-control-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-chip-uart16550 nxvm-hardware-ata-dma emulator-machine kvm-base nxvm-hardware-board-base)
+    target_link_libraries(app-runos-test-control-check PRIVATE nxvm-hardware-adapter nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-chip-uart16550 nxvm-hardware-ata-dma emulator-machine kvm-base nxvm-hardware-board-base)
     target_link_libraries(app-runos-test-service-check PRIVATE nxvm-hardware-chip-svga nxvm-hardware-board-base nxvm-hardware-chip-uart16550)
 
     find_program(runos_nasm nasm REQUIRED)
@@ -111,7 +111,7 @@ if(TARGET app-runos)
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
     x86_core_select_machine(app-runos-test-memory-check x86-core-whp)
     target_link_libraries(app-runos-test-memory-check PRIVATE x86-core-machine-api nxvm-hardware-board-base
-        nxvm-hardware-chip-uart16550 bcrypt)
+        nxvm-hardware-chip-uart16550 lib-storage)
     add_test(NAME runos.memory COMMAND app-runos-test-memory-check)
     add_test(NAME runos.acpi COMMAND app-runos-test-memory-check acpi)
     set_tests_properties(runos.memory runos.acpi PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
@@ -121,11 +121,11 @@ if(TARGET app-runos)
     target_include_directories(app-runos-test-monitor-check PRIVATE ../../src/app-runos)
     target_compile_options(app-runos-test-monitor-check PRIVATE "$<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>")
     x86_core_select_machine(app-runos-test-monitor-check x86-core-whp)
-    target_link_libraries(app-runos-test-monitor-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage x86-core-machine-api emulator-product ibmpc-product-hotkey
+    target_link_libraries(app-runos-test-monitor-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey
         nxvm-hardware-board-base nxvm-hardware-adapter)
     add_executable(app-runos-test-soft-check ${runos_all_objects} $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
     x86_core_select_machine(app-runos-test-soft-check x86-core-soft)
-    target_link_libraries(app-runos-test-soft-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage bcrypt x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
+    target_link_libraries(app-runos-test-soft-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
         target_link_options(app-runos-test-soft-check PRIVATE "$<$<CONFIG:Release>:-fno-lto>")
@@ -136,7 +136,7 @@ if(TARGET app-runos)
     find_program(runos_node node REQUIRED)
     # Manual offline qualification requires owner media and Windows attach rights.
     add_executable(app-runos-test-native-check EXCLUDE_FROM_ALL integration/product/native.c)
-    target_link_libraries(app-runos-test-native-check PRIVATE lib-types user32 gdi32 bcrypt)
+    target_link_libraries(app-runos-test-native-check PRIVATE lib-base user32 gdi32)
     if(REPOSITORY_QUALIFICATION_DIR)
         foreach(kind IN ITEMS dos graphics qualify pci linear native sp2)
             add_test(NAME runos.guest-${kind}
@@ -200,7 +200,7 @@ if(TARGET app-runos)
         x86_core_select_machine(app-runos-test-post-check x86-core-whp)
         target_link_libraries(app-runos-test-post-check PRIVATE nxvm-hardware-chip-optical
             nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550
-            lib-storage bcrypt x86-core-machine-api emulator-product ibmpc-product-hotkey
+            lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey
             nxvm-hardware-board-base nxvm-hardware-adapter)
         set(post_program app-runos-test-post-check)
         set_target_properties(${post_program} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:app-runos>")

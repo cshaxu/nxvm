@@ -5,6 +5,10 @@ for the C: disk. The adjacent fixed_disk0_mode key selects direct (default)
 or overlay (discard changes on exit). Never select a ROM or accept a command-line path. Report host errors separately from
 guest output. No CPU speed control or host drive discovery in the first machine.
 
+Use UTF-8 with an optional BOM and Lib INI syntax. Semicolons start
+whole-line comments. Quotes may enclose values. Hash and semicolon
+characters inside disk names are literal. Resolve relative paths beside the INI.
+
 The optional [display] initial_full_screen setting accepts 0 (default)
 or 1. At 1 select Window and seed the KVM fullscreen preference. A normal window may briefly appear before
 the existing asynchronous transition. Never reapply the INI on a frame,
