@@ -19,7 +19,7 @@ static lib_i32 cpu_80186_lgdt_gate(void)
     lib_memory_copy(fixture.memory, program, sizeof(program));
     lib_memory_copy(fixture.memory + 0x0100u, gdtr, sizeof(gdtr));
     lib_memory_copy(fixture.memory + 0x0300u, gdt, sizeof(gdt));
-    x86_core_cpu_execution_refresh(&fixture.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.execution);
     return fixture.faults != 0u || fixture.execution.stop_requested ||
         fixture.delivered_exceptions != 1u ||
         !fixture.delivered_exception.valid ||
@@ -31,15 +31,15 @@ static lib_i32 cpu_paging_prepare(cpu_bus_fixture *fixture,
     x86_core_base_cpu_profile profile, const lib_u8 *code, lib_size bytes)
 {
     cpu_bus_prepare(fixture, profile);
-    x86_core_cpu_state_reset(&fixture->execution);
+    x86_core_soft_cpu_state_reset(&fixture->execution);
     if (bytes > sizeof(fixture->memory) ||
-        x86_core_cpu_execution_load_segment(&fixture->execution,
+        x86_core_soft_cpu_execution_load_segment(&fixture->execution,
             &fixture->cpu.data.cs, 0u) ||
-        x86_core_cpu_execution_load_segment(&fixture->execution,
+        x86_core_soft_cpu_execution_load_segment(&fixture->execution,
             &fixture->cpu.data.ds, 0u) ||
-        x86_core_cpu_execution_load_segment(&fixture->execution,
+        x86_core_soft_cpu_execution_load_segment(&fixture->execution,
             &fixture->cpu.data.es, 0u) ||
-        x86_core_cpu_execution_load_segment(&fixture->execution,
+        x86_core_soft_cpu_execution_load_segment(&fixture->execution,
             &fixture->cpu.data.ss, 0u)) return 0;
     fixture->cpu.data.eip = 0u;
     fixture->cpu.data.idtr.limit = 0x03ffu;
@@ -55,7 +55,7 @@ static lib_i32 cpu_paging_control_gate(x86_core_base_cpu_profile profile,
     if (!cpu_paging_prepare(&fixture, profile, code, bytes)) return 1;
     for (lib_u32 step = 0u; step < 128u &&
             fixture.delivered_exceptions == 0u; ++step)
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
     return fixture.faults != 0u || fixture.execution.stop_requested ||
         fixture.delivered_exceptions != 1u ||
         !fixture.delivered_exception.valid ||
@@ -93,7 +93,7 @@ static lib_i32 cpu_paging_invlpg_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_size bytes)
 {
     cpu_bus_fixture fixture;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
 
     if (!cpu_paging_prepare(&fixture, profile, code, bytes)) return 1;
     fixture.cpu.data.eax = 0x11223344u;
@@ -102,9 +102,9 @@ static lib_i32 cpu_paging_invlpg_case(x86_core_base_cpu_profile profile,
     fixture.cpu.data.ebx = 0xddeeff00u;
     fixture.cpu.data.esi = 0x13579bdfu;
     fixture.cpu.data.edi = 0x2468ace0u;
-    fixture.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_IF;
+    fixture.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     before = fixture.cpu;
-    x86_core_cpu_execution_refresh(&fixture.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.execution);
     return fixture.faults != 0u || fixture.execution.stop_requested ||
         fixture.delivered_exceptions != 1u ||
         !fixture.delivered_exception.valid ||
@@ -145,15 +145,15 @@ static lib_i32 cpu_paging_cr0_mutable_controls(void)
     };
     const lib_u32 mutable = X86_CORE_BASE_VCPU_CR0_MP | X86_CORE_BASE_VCPU_CR0_EM | X86_CORE_BASE_VCPU_CR0_TS | X86_CORE_BASE_VCPU_CR0_ET;
     cpu_bus_fixture fixture;
-    t_cpu before;
-    t_cpu cpu;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers cpu;
     lib_i32 failed = !cpu_paging_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386,
         write_mutable, sizeof(write_mutable));
 
     if (!failed) {
         before = fixture.cpu;
         for (lib_u32 step = 0u; step < 4u && fixture.faults == 0u; ++step)
-            x86_core_cpu_execution_refresh(&fixture.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.execution);
         cpu = fixture.cpu;
         failed |= fixture.faults != 0u || !cpu.data.flagHalt || cpu.data.cr0 != mutable ||
             cpu.data.eax != mutable || cpu.data.ecx != mutable ||
@@ -167,7 +167,7 @@ static lib_i32 cpu_paging_cr0_mutable_controls(void)
             lib_memory_compare(&cpu.data.fs, &before.data.fs, sizeof(cpu.data.fs)) != 0 ||
             lib_memory_compare(&cpu.data.gs, &before.data.gs, sizeof(cpu.data.gs)) != 0;
     }
-    x86_core_cpu_execution_finalize(&fixture.execution);
+    x86_core_soft_cpu_execution_finalize(&fixture.execution);
     return failed;
 }
 

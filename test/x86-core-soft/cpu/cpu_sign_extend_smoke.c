@@ -1,7 +1,7 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-static void sign_extend_set_registers(t_cpu *cpu)
+static void sign_extend_set_registers(x86_core_soft_cpu_registers *cpu)
 {
     cpu->data.eax = 0xaabb0000u;
     cpu->data.ecx = 0x11223344u;
@@ -11,11 +11,11 @@ static void sign_extend_set_registers(t_cpu *cpu)
     cpu->data.ebp = 0xccccddddu;
     cpu->data.esi = 0xeeeeffffu;
     cpu->data.edi = 0x10203040u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
 }
 
-static lib_i32 sign_extend_nonparticipants_equal(const t_cpu *before,
-    const t_cpu *after, lib_u8 opcode)
+static lib_i32 sign_extend_nonparticipants_equal(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after, lib_u8 opcode)
 {
     return before->data.ecx == after->data.ecx &&
         before->data.ebx == after->data.ebx &&
@@ -42,7 +42,7 @@ static lib_i32 sign_extend_test_default(void)
     for (opcode = 0u; opcode < sizeof(opcodes); ++opcode)
     for (sign = 0u; sign < 2u; ++sign) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         const lib_u8 code[] = {opcodes[opcode]};
         lib_u32 expected_eax, expected_edx;
 
@@ -73,7 +73,7 @@ static lib_i32 sign_extend_test_operand32(x86_core_base_cpu_profile profile)
     for (opcode = 0u; opcode < sizeof(opcodes); ++opcode)
     for (sign = 0u; sign < 2u; ++sign) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         const lib_u8 code[] = {0x66u, opcodes[opcode]};
         lib_u32 expected_eax, expected_edx;
 
@@ -103,7 +103,7 @@ static lib_i32 sign_extend_test_address_prefix(x86_core_base_cpu_profile profile
 
     for (opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         const lib_u8 code[] = {0x67u, opcodes[opcode]};
 
         cpu_instruction_prepare(&state, profile);

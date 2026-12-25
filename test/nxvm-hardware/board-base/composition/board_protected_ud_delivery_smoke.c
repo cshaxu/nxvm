@@ -193,18 +193,18 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_metadata_and_lexeme(
         { 0x0fu, 0x22u, 0xc0u }, { 0x0fu, 0x23u, 0xc0u },
         { 0x0fu, 0x24u, 0xf0u }, { 0x0fu, 0x26u, 0xf0u }
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_size index;
 
-    if (x86_core_cpu_instruction_metadata_get(
-            X86_CORE_CPU_INSTRUCTION_0F, 0x25u, 0xc0u).valid ||
-        x86_core_cpu_instruction_lexeme_scan(reserved, sizeof(reserved),
+    if (x86_core_soft_cpu_instruction_metadata_get(
+            X86_CORE_SOFT_CPU_INSTRUCTION_0F, 0x25u, 0xc0u).valid ||
+        x86_core_soft_cpu_instruction_lexeme_scan(reserved, sizeof(reserved),
             X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, &lexeme)) return 0;
     for (index = 0u; index != sizeof(adjacent) / sizeof(adjacent[0]); ++index) {
-        if (!x86_core_cpu_instruction_metadata_get(
-                X86_CORE_CPU_INSTRUCTION_0F, adjacent[index][1],
+        if (!x86_core_soft_cpu_instruction_metadata_get(
+                X86_CORE_SOFT_CPU_INSTRUCTION_0F, adjacent[index][1],
                 adjacent[index][2]).valid ||
-            !x86_core_cpu_instruction_lexeme_scan(adjacent[index],
+            !x86_core_soft_cpu_instruction_lexeme_scan(adjacent[index],
                 sizeof(adjacent[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme) || !lexeme.available) return 0;
     }
@@ -226,16 +226,16 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_lexeme_memory_form_r
         { 0x0fu, 0x01u, 0x00u }, { 0x0fu, 0xb2u, 0x00u },
         { 0x0fu, 0xb4u, 0x00u }, { 0x0fu, 0xb5u, 0x00u }
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_size index;
 
     for (index = 0u; index != sizeof(invalid) / sizeof(invalid[0]); ++index) {
-        if (x86_core_cpu_instruction_lexeme_scan(invalid[index],
+        if (x86_core_soft_cpu_instruction_lexeme_scan(invalid[index],
                 sizeof(invalid[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme)) return 0;
     }
     for (index = 0u; index != sizeof(valid) / sizeof(valid[0]); ++index) {
-        if (!x86_core_cpu_instruction_lexeme_scan(valid[index],
+        if (!x86_core_soft_cpu_instruction_lexeme_scan(valid[index],
                 sizeof(valid[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme) || !lexeme.available) return 0;
     }
@@ -252,23 +252,23 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_lexeme_primary_group
         { 0x8fu, 0xc0u }, { 0xf6u, 0xd0u }, { 0xf7u, 0xd0u },
         { 0xfeu, 0xc0u }, { 0xffu, 0xf0u }
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_size index;
 
     for (index = 0u; index != sizeof(invalid) / sizeof(invalid[0]); ++index) {
-        if (x86_core_cpu_instruction_lexeme_scan(invalid[index],
+        if (x86_core_soft_cpu_instruction_lexeme_scan(invalid[index],
                 sizeof(invalid[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme)) return 0;
     }
     for (index = 0u; index != sizeof(valid) / sizeof(valid[0]); ++index) {
-        if (!x86_core_cpu_instruction_lexeme_scan(valid[index],
+        if (!x86_core_soft_cpu_instruction_lexeme_scan(valid[index],
                 sizeof(valid[index]), X86_CORE_BASE_CPU_PROFILE_80386,
                 LIB_TRUE, &lexeme) || !lexeme.available) return 0;
     }
-    if (!x86_core_cpu_instruction_lexeme_scan(
+    if (!x86_core_soft_cpu_instruction_lexeme_scan(
             (const lib_u8[]){ 0xc6u, 0xc0u, 0x12u }, 3u,
             X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, &lexeme) ||
-        !x86_core_cpu_instruction_lexeme_scan(
+        !x86_core_soft_cpu_instruction_lexeme_scan(
             (const lib_u8[]){ 0xc7u, 0xc0u, 0x78u, 0x56u, 0x34u, 0x12u },
             6u, X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, &lexeme)) return 0;
     return 1;
@@ -276,24 +276,24 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_lexeme_primary_group
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_lexeme_8086_pop_cs(void)
 {
     static const lib_u8 pop_cs[] = { 0x0fu };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
-    return x86_core_cpu_instruction_lexeme_scan(pop_cs, sizeof(pop_cs),
+    return x86_core_soft_cpu_instruction_lexeme_scan(pop_cs, sizeof(pop_cs),
         X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) && lexeme.available &&
         lexeme.byte_count == 1u && lexeme.component_count == 1u &&
-        !x86_core_cpu_instruction_lexeme_scan(pop_cs, sizeof(pop_cs),
+        !x86_core_soft_cpu_instruction_lexeme_scan(pop_cs, sizeof(pop_cs),
             X86_CORE_BASE_CPU_PROFILE_80186, LIB_FALSE, &lexeme);
 }
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_primary_metadata_and_lexeme(void)
 {
     static const lib_u8 later[] = { 0xf1u };
-    x86_core_cpu_instruction_lexeme lexeme;
-    x86_core_cpu_instruction_metadata metadata =
-        x86_core_cpu_instruction_metadata_get(
-            X86_CORE_CPU_INSTRUCTION_PRIMARY, 0xf1u, 0u);
+    x86_core_soft_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_metadata metadata =
+        x86_core_soft_cpu_instruction_metadata_get(
+            X86_CORE_SOFT_CPU_INSTRUCTION_PRIMARY, 0xf1u, 0u);
 
     return metadata.valid && metadata.minimum_cpu == X86_CORE_BASE_CPU_PROFILE_80486SX &&
-        !x86_core_cpu_instruction_lexeme_scan(
+        !x86_core_soft_cpu_instruction_lexeme_scan(
         later, sizeof(later), X86_CORE_BASE_CPU_PROFILE_80386,
         LIB_TRUE, &lexeme);
 }
@@ -317,9 +317,9 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_primary_metadata_mat
 
     for (value = 0u; value != 0x100u; ++value) {
         lib_u8 opcode = (lib_u8)value;
-        x86_core_cpu_instruction_metadata metadata =
-            x86_core_cpu_instruction_metadata_get(
-                X86_CORE_CPU_INSTRUCTION_PRIMARY, opcode, 0u);
+        x86_core_soft_cpu_instruction_metadata metadata =
+            x86_core_soft_cpu_instruction_metadata_get(
+                X86_CORE_SOFT_CPU_INSTRUCTION_PRIMARY, opcode, 0u);
         if (!metadata.valid ||
             metadata.minimum_cpu != nxvm_hardware_test_board_base_composition_ud_primary_expected_minimum(opcode)) return 0;
     }
@@ -354,9 +354,9 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_0f_metadata_matrix(v
 
     for (value = 0u; value != 0x100u; ++value) {
         lib_u8 opcode = (lib_u8)value;
-        x86_core_cpu_instruction_metadata metadata =
-            x86_core_cpu_instruction_metadata_get(
-                X86_CORE_CPU_INSTRUCTION_0F, opcode, 0xc0u);
+        x86_core_soft_cpu_instruction_metadata metadata =
+            x86_core_soft_cpu_instruction_metadata_get(
+                X86_CORE_SOFT_CPU_INSTRUCTION_0F, opcode, 0xc0u);
         x86_core_base_cpu_profile expected = nxvm_hardware_test_board_base_composition_ud_0f_expected_minimum(opcode);
 
         if ((expected == (x86_core_base_cpu_profile)0xffu) != (!metadata.valid) ||
@@ -367,10 +367,10 @@ static lib_i32 nxvm_hardware_test_board_base_composition_ud_0f_metadata_matrix(v
             return 0;
         }
     }
-    if (x86_core_cpu_instruction_metadata_get(
-            X86_CORE_CPU_INSTRUCTION_0F, 0xbau, 0xc0u).valid ||
-        !x86_core_cpu_instruction_metadata_get(
-            X86_CORE_CPU_INSTRUCTION_0F, 0xbau, 0xe0u).valid) return 0;
+    if (x86_core_soft_cpu_instruction_metadata_get(
+            X86_CORE_SOFT_CPU_INSTRUCTION_0F, 0xbau, 0xc0u).valid ||
+        !x86_core_soft_cpu_instruction_metadata_get(
+            X86_CORE_SOFT_CPU_INSTRUCTION_0F, 0xbau, 0xe0u).valid) return 0;
     return 1;
 }
 static lib_i32 nxvm_hardware_test_board_base_composition_ud_protected_invalid_gate(void)

@@ -3,12 +3,12 @@
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: SCAS prefix rejection is CPU-owned. */
 
-#define SCAS_CMP_FLAGS (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF | \
-    VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF)
+#define SCAS_CMP_FLAGS (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | \
+    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)
 
 static void scas_seed(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     state->instructions.data.opr1 = 0xa5a5a5a5a5a5a5a5ull;
     state->instructions.data.opr2 = 0x5a5a5a5a5a5a5a5aull;
@@ -16,12 +16,12 @@ static void scas_seed(cpu_instruction_fixture *state)
     cpu->data.edx = 0x778899aau; cpu->data.ebx = 0xbbccdEeu;
     cpu->data.esp = 0x8000u; cpu->data.ebp = 0x120u;
     cpu->data.esi = 0x10u; cpu->data.edi = 0x20u;
-    cpu->data.eflags = VCPU_EFLAGS_IF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     cpu->data.cs.base = 0u; cpu->data.es.base = 0x20000u;
     cpu->data.fs.base = 0x40000u;
 }
 
-static lib_i32 scas_others_same(const t_cpu *before, const t_cpu *after)
+static lib_i32 scas_others_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return after->data.eax == before->data.eax &&
         after->data.edx == before->data.edx &&
@@ -37,7 +37,7 @@ static lib_u32 scas_known_flags(x86_core_base_cpu_profile profile)
 }
 
 static lib_i32 scas_flags_match(x86_core_base_cpu_profile profile,
-    const t_cpu *before, const t_cpu *after, lib_u32 expected)
+    const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after, lib_u32 expected)
 {
     lib_u32 unchanged = scas_known_flags(profile) & ~SCAS_CMP_FLAGS;
 
@@ -51,7 +51,7 @@ static lib_i32 scas_single(x86_core_base_cpu_profile profile,
     lib_bool decrement)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 image = width == 4u ? 0xaabb0001u : 1u;
     lib_u32 observed = 0u;
     lib_u32 index = address32 ? 0x1020u : 0x20u;
@@ -61,7 +61,7 @@ static lib_i32 scas_single(x86_core_base_cpu_profile profile,
     scas_seed(&state);
     state.cpu.data.edi = address32 ? index :
         (state.cpu.data.edi & 0xffff0000u) | index;
-    if (decrement) state.cpu.data.eflags |= VCPU_EFLAGS_DF;
+    if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     lib_memory_copy(state.memory + physical, &image, width);
     before = state.cpu;
     if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
@@ -72,7 +72,7 @@ static lib_i32 scas_single(x86_core_base_cpu_profile profile,
         -(lib_i32)width : width) : (before.data.edi & 0xffff0000u) |
         (lib_u16)(index + (decrement ? -(lib_i32)width : width))) ||
         !scas_flags_match(profile, &before, &after,
-        VCPU_EFLAGS_PF | VCPU_EFLAGS_AF)) {
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF)) {
         lib_c_printf("SCAS single code=%02x profile=%u width=%u\n",
             code[0], profile, width);
         return 0;
@@ -86,7 +86,7 @@ static lib_i32 scas_flag_case(x86_core_base_cpu_profile profile,
 {
     const lib_u8 code = 0xaeu;
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_instruction_prepare(&state, profile);
     scas_seed(&state);
@@ -109,7 +109,7 @@ static lib_i32 scas_rep(x86_core_base_cpu_profile profile,
     lib_u32 expected_flags)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 step;
     lib_u8 steps = count == 0u ? 1u : (lib_u8)(count - expected_count);
 
@@ -120,7 +120,7 @@ static lib_i32 scas_rep(x86_core_base_cpu_profile profile,
     lib_memory_copy(state.memory, code, bytes);
     before = state.cpu;
     for (step = 0u; step != steps; ++step) {
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested) return 0;
     }
     after = state.cpu;
@@ -194,20 +194,20 @@ static void scas_prepare_protected(x86_core_base_cpu_profile profile,
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
-    state->cpu.data.cs.sregtype = SREG_CODE;
+    state->cpu.data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     state->cpu.data.cs.base = 0x2000u;
     state->cpu.data.cs.limit = 0xffffu;
     state->cpu.data.cs.seg.executable = LIB_TRUE;
     state->cpu.data.cs.seg.exec.readable = LIB_TRUE;
     state->cpu.data.es.flagValid = LIB_TRUE;
     state->cpu.data.es.selector = 0x10u;
-    state->cpu.data.es.sregtype = SREG_DATA;
+    state->cpu.data.es.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     state->cpu.data.es.base = 0x3000u;
     state->cpu.data.es.limit = es_limit;
     state->cpu.data.es.seg.data.writable = LIB_TRUE;
     state->cpu.data.ss.flagValid = LIB_TRUE;
     state->cpu.data.ss.selector = 0x18u;
-    state->cpu.data.ss.sregtype = SREG_STACK;
+    state->cpu.data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     state->cpu.data.ss.base = 0x4000u;
     state->cpu.data.ss.limit = 0xffffu;
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
@@ -218,16 +218,16 @@ static lib_i32 scas_test_protected(x86_core_base_cpu_profile profile)
     static const lib_u8 single[] = {0xaeu};
     static const lib_u8 rep[] = {0xf3u, 0xaeu};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     scas_prepare_protected(profile, &state, 0x0fu);
     state.cpu.data.edi = 0x10u;
     state.memory[0x3010u] = 1u;
     state.memory[0x2000u] = single[0];
     before = state.cpu;
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     after = state.cpu;
-    if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
+    if (!x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
         state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
         after.data.eip != 0u || after.data.eax != before.data.eax ||
         after.data.ecx != before.data.ecx ||
@@ -245,17 +245,17 @@ static lib_i32 scas_test_protected(x86_core_base_cpu_profile profile)
     state.memory[0x3011u] = 1u;
     lib_memory_copy(state.memory + 0x2000u, rep, sizeof(rep));
     before = state.cpu;
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     if (state.execution.stop_requested) return 0;
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     after = state.cpu;
-    return x86_core_cpu_is_shutdown(&state.execution) && !state.execution.stop_requested && !state.fault.valid && state.delivered_exception.valid &&
+    return x86_core_soft_cpu_is_shutdown(&state.execution) && !state.execution.stop_requested && !state.fault.valid && state.delivered_exception.valid &&
         state.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == 0u && after.data.eax == before.data.eax &&
         after.data.ecx == 0x11220002u && after.data.edi == 0x11u &&
         scas_others_same(&before, &after) &&
         after.data.eflags == (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
-            before.data.eflags : VCPU_EFLAGS_IF | VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF) &&
+            before.data.eflags : X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) &&
         lib_memory_compare(&before.data.es, &after.data.es,
             sizeof(before.data.es)) == 0 &&
         state.memory[0x3010u] == 0x10u && state.memory[0x3011u] == 1u;
@@ -292,15 +292,15 @@ lib_i32 main(void)
             !scas_rep(profiles[profile], repe, 2u, 0u, zero,
                 0u, 0x20u, 0u) ||
             !scas_rep(profiles[profile], repe, 2u, 1u, one,
-                0u, 0x21u, VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF) ||
+                0u, 0x21u, X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
             !scas_rep(profiles[profile], repne, 2u, 0u, zero,
                 0u, 0x20u, 0u) ||
             !scas_rep(profiles[profile], repne, 2u, 1u, unequal,
-                0u, 0x21u, VCPU_EFLAGS_PF | VCPU_EFLAGS_AF) ||
+                0u, 0x21u, X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF) ||
             !scas_rep(profiles[profile], repe, 2u, 3u, equals,
-                1u, 0x22u, VCPU_EFLAGS_PF | VCPU_EFLAGS_AF) ||
+                1u, 0x22u, X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF) ||
             !scas_rep(profiles[profile], repne, 2u, 3u, unequal,
-                1u, 0x22u, VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF)) {
+                1u, 0x22u, X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF)) {
             lib_c_printf("SCAS stage=profile %u\n", profile);
             return 1;
         }
@@ -325,13 +325,13 @@ lib_i32 main(void)
             return 1;
         }
         if (!scas_flag_case(modern[profile], 0x10u, 0x01u,
-                VCPU_EFLAGS_PF | VCPU_EFLAGS_AF) ||
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF) ||
             !scas_flag_case(modern[profile], 0x10u, 0x10u,
-                VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF) ||
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
             !scas_flag_case(modern[profile], 0x00u, 0x01u,
-                VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF | VCPU_EFLAGS_SF) ||
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF) ||
             !scas_flag_case(modern[profile], 0x80u, 0x01u,
-                VCPU_EFLAGS_AF | VCPU_EFLAGS_OF) ||
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) ||
             !scas_test_protected(modern[profile])) {
             lib_c_printf("SCAS stage=flags/rejections/protected\n");
             return 1;

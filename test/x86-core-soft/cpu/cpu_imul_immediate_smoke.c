@@ -2,7 +2,7 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: unsupported IMUL encodings are CPU-owned. */
 #include "lib/types/file_interface.h"
 
-static void imul_seed(t_cpu *cpu)
+static void imul_seed(x86_core_soft_cpu_registers *cpu)
 {
     cpu->data.eax = 0xa1a10000u;
     cpu->data.ecx = 0xb2b2fffeu;
@@ -12,11 +12,11 @@ static void imul_seed(t_cpu *cpu)
     cpu->data.ebp = 0xe5e50000u;
     cpu->data.esi = 0x00004000u;
     cpu->data.edi = 0xf6f60000u;
-    cpu->data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF | VCPU_EFLAGS_CF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
 }
 
-static lib_i32 imul_nonparticipants_same(const t_cpu *before,
-    const t_cpu *after)
+static lib_i32 imul_nonparticipants_same(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
     return before->data.ecx == after->data.ecx &&
         before->data.edx == after->data.edx &&
@@ -27,11 +27,11 @@ static lib_i32 imul_nonparticipants_same(const t_cpu *before,
         before->data.edi == after->data.edi;
 }
 
-static lib_i32 imul_nonarithmetic_flags_same(const t_cpu *before,
-    const t_cpu *after)
+static lib_i32 imul_nonarithmetic_flags_same(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
-    const lib_u32 arithmetic = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF |
-        VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF;
+    const lib_u32 arithmetic = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
     return (before->data.eflags & ~arithmetic) ==
         (after->data.eflags & ~arithmetic);
 }
@@ -41,7 +41,7 @@ static lib_i32 imul_run(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_i32 dword)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_instruction_prepare(&state, profile);
     imul_seed(&state.cpu);
@@ -61,8 +61,8 @@ static lib_i32 imul_run(x86_core_base_cpu_profile profile, const lib_u8 *code,
         (dword ? after.data.eax != expected :
             after.data.eax != ((before.data.eax & 0xffff0000u) |
                 (expected & 0xffffu))) ||
-        !!X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF) != overflow ||
-        !!X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_OF) != overflow ||
+        !!X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != overflow ||
+        !!X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) != overflow ||
         !imul_nonarithmetic_flags_same(&before, &after)) return 0;
     return 1;
 }
@@ -193,7 +193,7 @@ static lib_i32 imul_test_memory_forms(void)
         for (profile_index = 0u; profile_index < profile_count;
                 ++profile_index) {
             cpu_instruction_fixture state;
-            t_cpu before, after;
+            x86_core_soft_cpu_registers before, after;
             lib_u32 source_after = 0u;
             const lib_i32 dword = form >= 2u;
 
@@ -214,8 +214,8 @@ static lib_i32 imul_test_memory_forms(void)
                     after.data.eax != ((before.data.eax & 0xffff0000u) | 4u)) ||
                 !imul_nonparticipants_same(&before, &after) ||
                 !cpu_instruction_segments_same(&before, &after) ||
-                X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF) ||
-                X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_OF) ||
+                X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) ||
+                X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) ||
                 !imul_nonarithmetic_flags_same(&before, &after) ||
                 cpu_instruction_read(&state, 0x4000u, &source_after,
                     dword ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA,
@@ -242,8 +242,8 @@ static lib_i32 imul_test_segments(x86_core_base_cpu_profile profile)
 
     for (form = 0u; form < sizeof(bytes); ++form) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
-        t_cpu_data_sreg *segment;
+        x86_core_soft_cpu_registers before, after;
+        x86_core_soft_cpu_data_sreg *segment;
         const lib_u16 selector = (lib_u16)(0x1000u + form * 0x1000u);
         const lib_u32 address = ((lib_u32)selector << 4u) + 0x10u;
         lib_u32 code_address = 0u;
@@ -268,7 +268,7 @@ static lib_i32 imul_test_segments(x86_core_base_cpu_profile profile)
             cpu_instruction_write(&state, address, &source, sizeof(source),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return 0;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
         if (state.execution.stop_requested || state.fault.valid ||
             after.data.eip != bytes[form] ||
@@ -287,7 +287,7 @@ static lib_i32 imul_test_67_sib_ss(x86_core_base_cpu_profile profile)
     };
     const lib_u16 source = 0xfffeu;
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_instruction_prepare(&state, profile);
     imul_seed(&state.cpu);
@@ -308,12 +308,12 @@ static lib_i32 imul_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x69u, 0xc1u, 0xfeu, 0xffu};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_instruction_prepare(&state, profile);
     imul_seed(&state.cpu);
     state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
-    state.cpu.data.eflags = VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL | VCPU_EFLAGS_IF;
+    state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     state.cpu.data.cs.selector = 0u;
     state.cpu.data.cs.base = 0u;
     state.cpu.data.cs.limit = 0xffffu;
@@ -349,7 +349,7 @@ static lib_i32 imul_test_synthetic_ss_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x69u, 0x46u, 0u, 0xfeu, 0xffu};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_instruction_prepare(&state, profile);
     imul_seed(&state.cpu);
@@ -358,7 +358,7 @@ static lib_i32 imul_test_synthetic_ss_limit(x86_core_base_cpu_profile profile)
     state.cpu.data.ss.limit = 0x0fu;
     before = state.cpu;
     return cpu_instruction_run(&state, code, sizeof(code), &after) == LIB_STATUS_OK &&
-        x86_core_cpu_is_shutdown(&state.execution) && !state.execution.stop_requested &&
+        x86_core_soft_cpu_is_shutdown(&state.execution) && !state.execution.stop_requested &&
         !state.fault.valid && state.delivered_exception.valid &&
         state.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == 0u && after.data.eax == before.data.eax &&
@@ -389,7 +389,7 @@ static lib_bool imul_test_dword_byte_extremes(x86_core_base_cpu_profile profile)
         lib_u8 code[8] = {0x66u, 0x6bu};
         lib_u8 bytes = 2u;
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_u32 source_after = 0u;
 
         code[bytes++] = memory ? 0x06u : alias ? 0xc0u : 0xc1u;
@@ -406,8 +406,8 @@ static lib_bool imul_test_dword_byte_extremes(x86_core_base_cpu_profile profile)
         if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid || after.data.eip != bytes ||
                 after.data.eax != expected ||
-                !!(after.data.eflags & VCPU_EFLAGS_CF) != overflow ||
-                !!(after.data.eflags & VCPU_EFLAGS_OF) != overflow ||
+                !!(after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != overflow ||
+                !!(after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) != overflow ||
                 !imul_nonparticipants_same(&before, &after) ||
                 !imul_nonarithmetic_flags_same(&before, &after) ||
                 !cpu_instruction_segments_same(&before, &after)) return LIB_FALSE;

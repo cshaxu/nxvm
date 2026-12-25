@@ -15,11 +15,11 @@ static lib_bool valid_fpu_profile(x86_core_base_fpu_profile profile)
         profile <= X86_CORE_BASE_FPU_PROFILE_80387;
 }
 
-static lib_i32 verify_metadata(x86_core_cpu_instruction_space space,
+static lib_i32 verify_metadata(x86_core_soft_cpu_instruction_space space,
     lib_u8 opcode, lib_u8 modrm)
 {
-    x86_core_cpu_instruction_metadata metadata =
-        x86_core_cpu_instruction_metadata_get(space, opcode, modrm);
+    x86_core_soft_cpu_instruction_metadata metadata =
+        x86_core_soft_cpu_instruction_metadata_get(space, opcode, modrm);
 
     return !valid_cpu_profile(metadata.minimum_cpu) ||
         !valid_fpu_profile(metadata.minimum_fpu);
@@ -27,23 +27,23 @@ static lib_i32 verify_metadata(x86_core_cpu_instruction_space space,
 
 static lib_i32 verify_minimum_profiles(void)
 {
-    x86_core_cpu_instruction_metadata metadata;
+    x86_core_soft_cpu_instruction_metadata metadata;
     lib_i32 failed = 0;
 
-    metadata = x86_core_cpu_instruction_metadata_get(
-        X86_CORE_CPU_INSTRUCTION_PRIMARY, 0x60u, 0u);
+    metadata = x86_core_soft_cpu_instruction_metadata_get(
+        X86_CORE_SOFT_CPU_INSTRUCTION_PRIMARY, 0x60u, 0u);
     failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80186;
-    metadata = x86_core_cpu_instruction_metadata_get(
-        X86_CORE_CPU_INSTRUCTION_0F, 0x80u, 0u);
+    metadata = x86_core_soft_cpu_instruction_metadata_get(
+        X86_CORE_SOFT_CPU_INSTRUCTION_0F, 0x80u, 0u);
     failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80386;
-    metadata = x86_core_cpu_instruction_metadata_get(
-        X86_CORE_CPU_INSTRUCTION_FPU_ESCAPE, 0xdbu, 0xe3u);
+    metadata = x86_core_soft_cpu_instruction_metadata_get(
+        X86_CORE_SOFT_CPU_INSTRUCTION_FPU_ESCAPE, 0xdbu, 0xe3u);
     failed |= !metadata.valid || metadata.minimum_fpu != X86_CORE_BASE_FPU_PROFILE_8087;
-    metadata = x86_core_cpu_instruction_metadata_get(
-        X86_CORE_CPU_INSTRUCTION_PRIMARY, 0xa4u, 0u);
+    metadata = x86_core_soft_cpu_instruction_metadata_get(
+        X86_CORE_SOFT_CPU_INSTRUCTION_PRIMARY, 0xa4u, 0u);
     failed |= !metadata.valid || metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_8086;
-    metadata = x86_core_cpu_instruction_metadata_get(
-        X86_CORE_CPU_INSTRUCTION_0F, 0xa2u, 0u);
+    metadata = x86_core_soft_cpu_instruction_metadata_get(
+        X86_CORE_SOFT_CPU_INSTRUCTION_0F, 0xa2u, 0u);
     failed |= !metadata.valid ||
         metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80486SX;
 
@@ -57,18 +57,18 @@ lib_i32 main(void)
     lib_i32 failed = 0;
 
     for (opcode = 0u; opcode <= 0xffu; ++opcode) {
-        failed |= verify_metadata(X86_CORE_CPU_INSTRUCTION_PRIMARY,
+        failed |= verify_metadata(X86_CORE_SOFT_CPU_INSTRUCTION_PRIMARY,
             (lib_u8)opcode, 0u);
         for (modrm = 0u; modrm <= 0xffu; ++modrm) {
-            failed |= verify_metadata(X86_CORE_CPU_INSTRUCTION_0F,
+            failed |= verify_metadata(X86_CORE_SOFT_CPU_INSTRUCTION_0F,
                 (lib_u8)opcode, (lib_u8)modrm);
         }
     }
     for (opcode = 0xd8u; opcode <= 0xdfu; ++opcode) {
         for (modrm = 0u; modrm <= 0xffu; ++modrm) {
-            x86_core_cpu_instruction_metadata metadata =
-                x86_core_cpu_instruction_metadata_get(
-                    X86_CORE_CPU_INSTRUCTION_FPU_ESCAPE,
+            x86_core_soft_cpu_instruction_metadata metadata =
+                x86_core_soft_cpu_instruction_metadata_get(
+                    X86_CORE_SOFT_CPU_INSTRUCTION_FPU_ESCAPE,
                     (lib_u8)opcode, (lib_u8)modrm);
             failed |= !metadata.valid ||
                 metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_8086 ||
@@ -76,9 +76,9 @@ lib_i32 main(void)
         }
     }
     for (opcode = 0u; opcode <= 0xffu; ++opcode) {
-        x86_core_cpu_instruction_metadata metadata =
-            x86_core_cpu_instruction_metadata_get(
-                X86_CORE_CPU_INSTRUCTION_FPU_ESCAPE, (lib_u8)opcode, 0u);
+        x86_core_soft_cpu_instruction_metadata metadata =
+            x86_core_soft_cpu_instruction_metadata_get(
+                X86_CORE_SOFT_CPU_INSTRUCTION_FPU_ESCAPE, (lib_u8)opcode, 0u);
         if (opcode < 0xd8u || opcode > 0xdfu) failed |= metadata.valid;
     }
     failed |= verify_minimum_profiles();

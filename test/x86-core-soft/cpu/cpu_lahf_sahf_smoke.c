@@ -2,12 +2,12 @@
 #include "lib/types/file_interface.h"
 #include "support/cpu_instruction_fixture.h"
 
-#define LAHF_SAHF_MASK (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF | \
-    VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF)
+#define LAHF_SAHF_MASK (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | \
+    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF)
 
 static void lahf_sahf_seed(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     cpu->data.eax = 0xaabbccddU;
     cpu->data.ecx = 0x11223344u;
@@ -17,7 +17,7 @@ static void lahf_sahf_seed(cpu_instruction_fixture *state)
     cpu->data.ebp = 0x120u;
     cpu->data.esi = 0x10u;
     cpu->data.edi = 0x20u;
-    cpu->data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
 }
 
 static lib_i32 lahf_sahf_test_default(void)
@@ -34,11 +34,11 @@ static lib_i32 lahf_sahf_test_default(void)
         ++profile) {
         for (lib_u32 image = 0u; image < 256u; ++image) {
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after = {0};
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after = {0};
             const lib_u32 transfer = image & LAHF_SAHF_MASK;
-            lib_u32 flags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF |
-                VCPU_EFLAGS_OF | transfer;
+            lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | transfer;
 
             cpu_instruction_prepare(&state, profiles[profile]);
             lahf_sahf_seed(&state);
@@ -121,8 +121,8 @@ static lib_i32 lahf_sahf_test_386_attributes(x86_core_base_cpu_profile profile)
     for (lib_size form = 0u; form < sizeof(codes) / sizeof(codes[0]);
         ++form) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after = {0};
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after = {0};
         lib_u8 bytes = form == 2u || form == 5u ? 3u : 2u;
 
         cpu_instruction_prepare(&state, profile);
@@ -147,14 +147,14 @@ static lib_i32 lahf_sahf_test_386_attributes(x86_core_base_cpu_profile profile)
 static lib_i32 lahf_sahf_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0x9fu,0x9eu};
-    const lib_u32 flags = VCPU_EFLAGS_VM | VCPU_EFLAGS_IF |
-        VCPU_EFLAGS_DF | VCPU_EFLAGS_OF | VCPU_EFLAGS_IOPL |
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL |
         LAHF_SAHF_MASK;
 
     for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after = {0};
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after = {0};
 
         cpu_instruction_prepare(&state, profile);
         lahf_sahf_seed(&state);
@@ -188,17 +188,17 @@ static lib_i32 lahf_sahf_test_386_checksum_sequence(x86_core_base_cpu_profile pr
     lahf_sahf_seed(&state);
     state.cpu.data.eax = 0x00000300u;
     state.cpu.data.ebx = 0x80000000u;
-    state.cpu.data.eflags = VCPU_EFLAGS_IF;
+    state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     lib_memory_copy(state.memory, code, sizeof(code));
     for (lib_u8 step = 0u; step != 3u; ++step) {
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid) return 0;
     }
     return state.cpu.data.eip == sizeof(code) &&
         state.cpu.data.eax == 0x00000300u &&
         state.cpu.data.ebx == 1u &&
         state.cpu.data.eflags ==
-            (VCPU_EFLAGS_IF | VCPU_EFLAGS_CF | VCPU_EFLAGS_OF);
+            (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF);
 }
 
 int main(void)

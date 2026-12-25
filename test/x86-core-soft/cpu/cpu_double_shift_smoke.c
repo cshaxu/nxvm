@@ -9,10 +9,10 @@ static lib_u32 shift_flags(lib_u32 result, lib_u32 destination, lib_u8 count,
     lib_u32 flags = cpu_instruction_parity_flag(result);
     lib_u32 cf = right ? (destination >> (count - 1u)) :
         (destination >> (width - count));
-    if (cf & 1u) flags |= VCPU_EFLAGS_CF;
-    if ((result & mask) == 0u) flags |= VCPU_EFLAGS_ZF;
-    if (result & sign) flags |= VCPU_EFLAGS_SF;
-    if (count == 1u && ((destination ^ result) & sign)) flags |= VCPU_EFLAGS_OF;
+    if (cf & 1u) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+    if ((result & mask) == 0u) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
+    if (result & sign) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
+    if (count == 1u && ((destination ^ result) & sign)) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     return flags;
 }
 
@@ -29,7 +29,7 @@ static lib_i32 shift_test_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 immediate_opcodes[] = {0xa4u, 0xacu};
     static const lib_u8 cl_opcodes[] = {0xa5u, 0xadu};
-    const lib_u32 initial_flags = VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF;
+    const lib_u32 initial_flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
     lib_u8 direction, width, memory, count_index, cl;
 
     for (direction = 0u; direction < 2u; ++direction)
@@ -46,13 +46,13 @@ static lib_i32 shift_test_forms(x86_core_base_cpu_profile profile)
             width ? 32u : 16u, direction);
         const lib_u32 expected_flags = shift_flags(expected, destination, count,
             width ? 32u : 16u, direction);
-        const lib_u32 flag_mask = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-            VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF |
-            (count == 1u ? VCPU_EFLAGS_OF : 0u);
+        const lib_u32 flag_mask = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
+            (count == 1u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u);
         lib_u8 code[8] = {0};
         lib_u8 bytes = 0u;
         cpu_instruction_fixture state;
-        t_cpu after = {0};
+        x86_core_soft_cpu_registers after = {0};
         lib_u32 observed = 0u;
         lib_i32 failed = 0;
 
@@ -92,10 +92,10 @@ static lib_i32 shift_test_forms(x86_core_base_cpu_profile profile)
                 (after.data.eflags & flag_mask) != (expected_flags & flag_mask);
         else
             failed |= (state.instructions.data.udf &
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-                    VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF)) !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-                    VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF);
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)) !=
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF);
         failed |= after.data.eip != bytes || after.data.ecx != source ||
             (memory && after.data.eax != destination);
         if (failed) return 0;
@@ -107,13 +107,13 @@ static lib_i32 shift_test_count_zero(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 immediate[] = {0x66u, 0x0fu, 0xa4u, 0xc8u, 0u};
     static const lib_u8 cl[] = {0x0fu, 0xadu, 0xc8u};
-    const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_AF |
-        VCPU_EFLAGS_ZF | VCPU_EFLAGS_OF;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     lib_u8 index;
 
     for (index = 0u; index < 2u; ++index) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.eax = 0xaabbccddu;
         state.cpu.data.ecx = 0u;
@@ -140,7 +140,7 @@ static lib_i32 shift_test_profile(void)
         cpu_instruction_prepare(&state, profiles[index]);
         state.cpu.data.eax = 0xaabbccddu;
         state.cpu.data.ecx = 0x11223344u;
-        state.cpu.data.eflags = VCPU_EFLAGS_ZF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         if (!cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u)) return 0;
     }
     return 1;
@@ -159,10 +159,10 @@ static lib_bool shift_test_undefined_capture(x86_core_base_cpu_profile profile)
         lib_u8 bytes = 1u;
         const lib_u32 destination = 0xaabb8123u;
         const lib_u32 source = 0xccdd7600u | counts[count_index];
-        const lib_u32 arithmetic = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-            VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF;
+        const lib_u32 arithmetic = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         code[bytes++] = direction ? (cl ? 0xadu : 0xacu) : (cl ? 0xa5u : 0xa4u);
         code[bytes++] = memory ? 0x0eu : 0xc8u;
@@ -171,7 +171,7 @@ static lib_bool shift_test_undefined_capture(x86_core_base_cpu_profile profile)
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.eax = destination;
         state.cpu.data.ecx = source;
-        state.cpu.data.eflags = VCPU_EFLAGS_IF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         if (memory && cpu_instruction_write(&state, 0x4000u, &destination,
                 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return LIB_FALSE;
@@ -183,7 +183,7 @@ static lib_bool shift_test_undefined_capture(x86_core_base_cpu_profile profile)
                 state.instructions.data.opr1 != (destination & 0xffffu) ||
                 state.instructions.data.opr2 != (source & 0xffffu) ||
                 (state.instructions.data.udf & arithmetic) != arithmetic ||
-                !(after.data.eflags & VCPU_EFLAGS_IF)) return LIB_FALSE;
+                !(after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) return LIB_FALSE;
         /* No exact destination or arithmetic FLAGS assertion is permitted. */
     }
     return LIB_TRUE;

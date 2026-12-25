@@ -5,7 +5,7 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: terminal-UD assertions stay CPU-owned. */
 static void enter_leave_seed(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     cpu->data.eax = 0xa1a23344u;
     cpu->data.ecx = 0xb1b25566u;
@@ -15,8 +15,8 @@ static void enter_leave_seed(cpu_instruction_fixture *state)
     cpu->data.ebp = 0xe1e29000u;
     cpu->data.esi = 0xf1f2ddefu;
     cpu->data.edi = 0x1122a5a5u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF |
-        VCPU_EFLAGS_IF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
 }
 
 static lib_i32 enter_leave_read(cpu_instruction_fixture *state, lib_u32 address,
@@ -41,8 +41,8 @@ static lib_i32 enter_leave_test_enter(x86_core_base_cpu_profile profile,
     lib_u8 level, lib_i32 stack32)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u32 old_stack;
     lib_u32 frame;
     lib_u32 frame_pointer;
@@ -122,8 +122,8 @@ static lib_i32 enter_leave_test_leave(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_i32 stack32)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u32 old_bp = width == 2u ? 0xface4321u : 0xface4321u;
     lib_u32 frame = stack32 ? 0x00008020u : 0x00008020u;
     lib_i32 failed = 0;
@@ -311,8 +311,8 @@ static lib_i32 enter_leave_test_protected_stack32(x86_core_base_cpu_profile prof
     static const lib_u8 enter[] = {0x66u, 0xc8u, 0x08u, 0x00u, 0x02u};
     static const lib_u8 leave[] = {0x66u, 0xc9u};
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u32 parent = 0x11112222u;
     lib_i32 failed = 0;
     cpu_instruction_prepare(&state, profile);
@@ -331,7 +331,7 @@ static lib_i32 enter_leave_test_protected_stack32(x86_core_base_cpu_profile prof
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         state.cpu.data.eip = 0u;
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         failed |= state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || after.data.eip != sizeof(enter) ||
@@ -349,7 +349,7 @@ static lib_i32 enter_leave_test_protected_stack32(x86_core_base_cpu_profile prof
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             before = state.cpu;
             state.cpu.data.eip = 0u;
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             failed |= state.execution.stop_requested;
             after = state.cpu;
             failed |= state.fault.valid || after.data.eip != sizeof(leave) ||
@@ -369,8 +369,8 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_base_cpu_profile profi
     static const lib_u8 enter[] = {0xc8u, 0x00u, 0x00u, 0x03u};
     static const lib_u8 leave[] = {0xc9u};
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u16 stack_image[] = {0xaaaau, 0xbbbbu, 0xccccu, 0xddddu,
         0xeeeeu};
     lib_u16 observed_frame[5];
@@ -399,8 +399,8 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_base_cpu_profile profi
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         state.cpu.data.eip = 0u;
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
-        failed |= !x86_core_cpu_is_shutdown(&state.execution) ||
+        x86_core_soft_cpu_execution_refresh(&state.execution);
+        failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) ||
             state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
@@ -429,8 +429,8 @@ static lib_i32 enter_leave_test_protected_faults(x86_core_base_cpu_profile profi
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         state.cpu.data.eip = 0u;
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
-        failed |= !x86_core_cpu_is_shutdown(&state.execution) ||
+        x86_core_soft_cpu_execution_refresh(&state.execution);
+        failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) ||
             state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
@@ -457,7 +457,7 @@ static lib_bool enter_leave_test_chain_attributes(x86_core_base_cpu_profile prof
         lib_u8 code[] = {0x66u, 0xc8u, 0u, 0u, 2u};
         const lib_u8 offset = operand32 ? 0u : 1u;
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u32 observed = 0u;
 
         cpu_instruction_prepare(&state, profile);
@@ -476,8 +476,8 @@ static lib_bool enter_leave_test_chain_attributes(x86_core_base_cpu_profile prof
                 &after) != LIB_STATUS_OK || state.fault.valid ||
             !enter_leave_read(&state, stack - 2u * width, width, &observed) ||
             observed != value || after.data.eip != sizeof(code) - offset ||
-            after.data.eflags != (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-                VCPU_EFLAGS_ZF | VCPU_EFLAGS_IF)) {
+            after.data.eflags != (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) {
             lib_c_printf("ENTER chain operand32=%u stack32=%u observed=%x expected=%x\n",
                 (unsigned)operand32, (unsigned)stack32,
                 (unsigned)observed, (unsigned)value);
@@ -489,7 +489,7 @@ static lib_bool enter_leave_test_chain_attributes(x86_core_base_cpu_profile prof
 
 static lib_bool enter_leave_test_ordered_failure(void)
 {
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = cpu_stack_probe_read,
         .write_memory = cpu_stack_probe_write,
         .interrupt_pending = cpu_instruction_interrupt_pending,
@@ -523,7 +523,7 @@ static lib_bool enter_leave_test_ordered_failure(void)
             const lib_u8 offset = operand32 ? 0u : 1u;
             const lib_u32 initial_sp = stack32 ? 0x4800u : 0x12344800u;
             const lib_u32 frame = initial_sp - width;
-            t_cpu before, after;
+            x86_core_soft_cpu_registers before, after;
 
             lib_memory_set(&fixture, 0, sizeof(fixture));
             cpu_instruction_prepare_with_bus(state, profiles[profile], &bus, &fixture);
@@ -581,7 +581,7 @@ static lib_bool enter_leave_test_ordered_failure(void)
 
 static lib_bool enter_leave_test_allocation_admission(void)
 {
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = cpu_stack_probe_read,
         .write_memory = cpu_stack_probe_write,
         .interrupt_pending = cpu_instruction_interrupt_pending,
@@ -614,7 +614,7 @@ static lib_bool enter_leave_test_allocation_admission(void)
         lib_u8 code[] = {0x66u, 0xc8u, (lib_u8)allocation,
             (lib_u8)(allocation >> 8u), levels[level_index]};
         const lib_u8 offset = operand32 ? 0u : 1u;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_memory_set(&fixture, 0, sizeof(fixture));
         cpu_instruction_prepare_with_bus(state, profiles[profile], &bus, &fixture);
@@ -661,7 +661,7 @@ static lib_bool enter_leave_test_overlapping_chain(void)
         const lib_u8 width = operand32 ? 4u : 2u;
         const lib_u16 pushes = (lib_u16)1u + level;
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 code[] = {0x66u, 0xc8u, 0u, 0u, levels[level_index]};
         const lib_u8 offset = operand32 ? 0u : 1u;
         cpu_instruction_prepare(&state, profiles[profile]);

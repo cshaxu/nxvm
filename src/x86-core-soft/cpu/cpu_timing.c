@@ -3,8 +3,8 @@
 #include "x86-core-soft/cpu/cpu_instructions.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
 
-static lib_i32 x86_core_cpu_timing_string_odd_word(
-    const t_cpuins_data *data, lib_u32 opcode_index)
+static lib_i32 x86_core_soft_cpu_timing_string_odd_word(
+    const x86_core_soft_cpu_instruction_data *data, lib_u32 opcode_index)
 {
     lib_u8 opcode;
     lib_i32 source_transfer;
@@ -23,10 +23,10 @@ static lib_i32 x86_core_cpu_timing_string_odd_word(
         (destination_transfer && (data->oldcpu.data.di & 1u) != 0u);
 }
 
-static lib_u32 x86_core_cpu_timing_capture_formula_inputs(
+static lib_u32 x86_core_soft_cpu_timing_capture_formula_inputs(
     x86_core_base_machine_cpu_execution_context *context, lib_u32 prefixes)
 {
-    const t_cpuins_data *data;
+    const x86_core_soft_cpu_instruction_data *data;
     lib_u32 opcode_index;
     lib_u32 inputs = 0u;
 
@@ -51,7 +51,7 @@ static lib_u32 x86_core_cpu_timing_capture_formula_inputs(
         }
     }
     if (data->flagLock) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_LOCK;
-    if (data->prefix_rep != PREFIX_REP_NONE) {
+    if (data->prefix_rep != X86_CORE_SOFT_CPU_PREFIX_REP_NONE) {
         inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_REPEAT;
         if (context->timing_result.repeat_phase !=
             X86_CORE_BASE_CPU_RETIREMENT_REPEAT_NONE) {
@@ -59,7 +59,7 @@ static lib_u32 x86_core_cpu_timing_capture_formula_inputs(
         }
     }
     if ((data->oldcpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u ||
-        (data->oldcpu.data.eflags & VCPU_EFLAGS_VM) != 0u) {
+        (data->oldcpu.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM) != 0u) {
         inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_MODE;
     }
     if (data->prefix_oprsize || data->prefix_addrsize) {
@@ -74,14 +74,14 @@ static lib_u32 x86_core_cpu_timing_capture_formula_inputs(
     if ((context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086 ||
          context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80186 ||
          context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286) &&
-        x86_core_cpu_timing_string_odd_word(data, opcode_index)) {
+        x86_core_soft_cpu_timing_string_odd_word(data, opcode_index)) {
         inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD;
     }
     {
         lib_bool taken;
 
-        if (x86_core_cpu_timing_branch_taken(context, opcode_index, &taken)) {
-            x86_core_cpu_instruction_lexeme lexeme;
+        if (x86_core_soft_cpu_timing_branch_taken(context, opcode_index, &taken)) {
+            x86_core_soft_cpu_instruction_lexeme lexeme;
 
             inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_CONTROL | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH;
             if (taken) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH_TAKEN;
@@ -89,14 +89,14 @@ static lib_u32 x86_core_cpu_timing_capture_formula_inputs(
              * Its L2 fallback already proved the target unavailable. */
             if (taken && context->completed_observation.next_lexeme_components == 0u &&
                 context->timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL &&
-                x86_core_cpu_execution_preview_lexeme(context, &lexeme) && lexeme.available)
+                x86_core_soft_cpu_execution_preview_lexeme(context, &lexeme) && lexeme.available)
                 context->completed_observation.next_lexeme_components = lexeme.component_count;
         }
     }
     return inputs;
 }
 
-static lib_i32 x86_core_cpu_timing_try(x86_core_base_machine_cpu_execution_context *context,
+static lib_i32 x86_core_soft_cpu_timing_try(x86_core_base_machine_cpu_execution_context *context,
     lib_u64 *ticks, x86_core_base_cpu_retirement_timing_origin origin,
     lib_i32 (*evaluate)(x86_core_base_machine_cpu_execution_context *, lib_u64 *, lib_u32),
     lib_u32 prefixes)
@@ -114,16 +114,16 @@ static lib_i32 x86_core_cpu_timing_try(x86_core_base_machine_cpu_execution_conte
  * applicability is a decoder/semantic question; once a valid instruction
  * has retired and one source row owns its base cost, this sole selector owns
  * the additive clock term. */
-static lib_i32 x86_core_cpu_timing_apply_8086_lock(x86_core_base_machine_cpu_execution_context *context, lib_u64 *ticks, lib_u32 prefixes)
+static lib_i32 x86_core_soft_cpu_timing_apply_8086_lock(x86_core_base_machine_cpu_execution_context *context, lib_u64 *ticks, lib_u32 prefixes)
 {
-    const t_cpuins_data *data;
+    const x86_core_soft_cpu_instruction_data *data;
 
     if (context == LIB_NULL) return 0;
     if (context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 &&
         context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8088 &&
         context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80186) return 1;
     data = &context->instructions->data;
-    if (!x86_core_cpu_instruction_has_lock_prefix(data, prefixes)) return 1;
+    if (!x86_core_soft_cpu_instruction_has_lock_prefix(data, prefixes)) return 1;
     if (*ticks > LIB_UINT64_MAX - 2u) return 0;
     *ticks += 2u;
     return 1;
@@ -131,48 +131,48 @@ static lib_i32 x86_core_cpu_timing_apply_8086_lock(x86_core_base_machine_cpu_exe
 
 /* Owner-approved8080AF compatibility aggregate, not V30 physical timing.
  * The instruction decoder owns forms/conditions; this is their sole clock row. */
-static void x86_core_cpu_timing_emulation_l2(const t_cpuins_data *data,
-    x86_core_cpu_timing_result *result)
+static void x86_core_soft_cpu_timing_emulation_l2(const x86_core_soft_cpu_instruction_data *data,
+    x86_core_soft_cpu_timing_result *result)
 {
     const lib_u8 opcode=data->opcodes[0];
-    const nec_emulation_form form=x86_core_cpu_emulation_form(opcode);
+    const x86_core_soft_cpu_nec_emulation_form form=x86_core_soft_cpu_emulation_form(opcode);
     const lib_u8 destination=(opcode >> 3u) & 7u, source=opcode & 7u;
-    const lib_bool condition=x86_core_cpu_emulation_condition(data->oldcpu.data.eflags,destination);
+    const lib_bool condition=x86_core_soft_cpu_emulation_condition(data->oldcpu.data.eflags,destination);
     lib_bool memory=LIB_FALSE, control=LIB_FALSE, taken=LIB_FALSE;
     lib_u64 clocks;
 
     switch (form) {
-    case NEC_EMULATION_MOV:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_MOV:
         memory=destination==6u || source==6u; clocks=memory ? 7u : 5u; break;
-    case NEC_EMULATION_MVI: memory=destination==6u; clocks=memory ? 10u : 7u; break;
-    case NEC_EMULATION_INR: case NEC_EMULATION_DCR:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_MVI: memory=destination==6u; clocks=memory ? 10u : 7u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_INR: case X86_CORE_SOFT_CPU_NEC_EMULATION_DCR:
         memory=destination==6u; clocks=memory ? 10u : 5u; break;
-    case NEC_EMULATION_ALU: memory=source==6u; clocks=memory ? 7u : 4u; break;
-    case NEC_EMULATION_ALUI: clocks=7u; break;
-    case NEC_EMULATION_LXI: case NEC_EMULATION_DAD: clocks=10u; break;
-    case NEC_EMULATION_INX: case NEC_EMULATION_DCX: case NEC_EMULATION_SPHL:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_ALU: memory=source==6u; clocks=memory ? 7u : 4u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_ALUI: clocks=7u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_LXI: case X86_CORE_SOFT_CPU_NEC_EMULATION_DAD: clocks=10u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_INX: case X86_CORE_SOFT_CPU_NEC_EMULATION_DCX: case X86_CORE_SOFT_CPU_NEC_EMULATION_SPHL:
         clocks=5u; break;
-    case NEC_EMULATION_LDAX: case NEC_EMULATION_STAX: memory=LIB_TRUE; clocks=7u; break;
-    case NEC_EMULATION_LHLD: case NEC_EMULATION_SHLD: memory=LIB_TRUE; clocks=16u; break;
-    case NEC_EMULATION_LDA: case NEC_EMULATION_STA: memory=LIB_TRUE; clocks=13u; break;
-    case NEC_EMULATION_POP: memory=LIB_TRUE; clocks=10u; break;
-    case NEC_EMULATION_PUSH: memory=LIB_TRUE; clocks=11u; break;
-    case NEC_EMULATION_XTHL: memory=LIB_TRUE; clocks=18u; break;
-    case NEC_EMULATION_CALL:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_LDAX: case X86_CORE_SOFT_CPU_NEC_EMULATION_STAX: memory=LIB_TRUE; clocks=7u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_LHLD: case X86_CORE_SOFT_CPU_NEC_EMULATION_SHLD: memory=LIB_TRUE; clocks=16u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_LDA: case X86_CORE_SOFT_CPU_NEC_EMULATION_STA: memory=LIB_TRUE; clocks=13u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_POP: memory=LIB_TRUE; clocks=10u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_PUSH: memory=LIB_TRUE; clocks=11u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_XTHL: memory=LIB_TRUE; clocks=18u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_CALL:
         control=LIB_TRUE; taken=opcode==0xcdu || condition; memory=taken;
         clocks=taken ? 17u : 11u; break;
-    case NEC_EMULATION_RETURN:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_RETURN:
         control=LIB_TRUE; taken=opcode==0xc9u || condition; memory=taken;
         clocks=opcode==0xc9u ? 10u : taken ? 11u : 5u; break;
-    case NEC_EMULATION_JUMP:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_JUMP:
         control=LIB_TRUE; taken=opcode==0xc3u || condition; clocks=10u; break;
-    case NEC_EMULATION_PCHL: control=taken=LIB_TRUE; clocks=5u; break;
-    case NEC_EMULATION_RST: memory=control=taken=LIB_TRUE; clocks=11u; break;
-    case NEC_EMULATION_PORT: clocks=10u; break;
-    case NEC_EMULATION_HLT: clocks=7u; break;
-    case NEC_EMULATION_NOP: case NEC_EMULATION_ROTATE: case NEC_EMULATION_DAA:
-    case NEC_EMULATION_CMA: case NEC_EMULATION_STC: case NEC_EMULATION_CMC:
-    case NEC_EMULATION_XCHG: case NEC_EMULATION_EI: case NEC_EMULATION_DI:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_PCHL: control=taken=LIB_TRUE; clocks=5u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_RST: memory=control=taken=LIB_TRUE; clocks=11u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_PORT: clocks=10u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_HLT: clocks=7u; break;
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_NOP: case X86_CORE_SOFT_CPU_NEC_EMULATION_ROTATE: case X86_CORE_SOFT_CPU_NEC_EMULATION_DAA:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_CMA: case X86_CORE_SOFT_CPU_NEC_EMULATION_STC: case X86_CORE_SOFT_CPU_NEC_EMULATION_CMC:
+    case X86_CORE_SOFT_CPU_NEC_EMULATION_XCHG: case X86_CORE_SOFT_CPU_NEC_EMULATION_EI: case X86_CORE_SOFT_CPU_NEC_EMULATION_DI:
         clocks=4u; break;
     default: return;
     }
@@ -189,11 +189,11 @@ static void x86_core_cpu_timing_emulation_l2(const t_cpuins_data *data,
 /* NEC October 1986 section 12 nominal rows. Operand/EA work is already included;
  * do not add the Intel EA recipe or count each byte callback as another cost.
  * The sole selector adds accepted fetch service; Core owns configured waits. */
-static void x86_core_cpu_timing_select_v30(
-    x86_core_base_machine_cpu_execution_context *context, x86_core_cpu_timing_result *result)
+static void x86_core_soft_cpu_timing_select_v30(
+    x86_core_base_machine_cpu_execution_context *context, x86_core_soft_cpu_timing_result *result)
 {
-    const t_cpuins_data *data = &context->instructions->data;
-    const lib_bool native = (data->oldcpu.data.eflags & X86_CPU_NEC_PSW_MD) != 0u;
+    const x86_core_soft_cpu_instruction_data *data = &context->instructions->data;
+    const lib_bool native = (data->oldcpu.data.eflags & X86_CORE_SOFT_CPU_NEC_PSW_MD) != 0u;
     const lib_u32 prefixes = native ? data->nec_prefix_bytes : 0u;
     const lib_u8 *code = data->opcodes;
     const lib_u8 opcode = native ? data->nec_opcode : code[0];
@@ -217,7 +217,7 @@ static void x86_core_cpu_timing_select_v30(
     lib_bool odd_word = LIB_FALSE;
     lib_bool control = LIB_FALSE, taken = LIB_TRUE;
 
-    *result = (x86_core_cpu_timing_result){
+    *result = (x86_core_soft_cpu_timing_result){
         .source_timing_unallocated = LIB_TRUE,
         .key_id = X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED,
         .form_id = X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED
@@ -229,7 +229,7 @@ static void x86_core_cpu_timing_select_v30(
     }
     if (!native && opcode!=0xedu) {
         context->source_repeat_active=LIB_FALSE;
-        x86_core_cpu_timing_emulation_l2(data,result);
+        x86_core_soft_cpu_timing_emulation_l2(data,result);
         return;
     }
     if (!string) {
@@ -245,7 +245,7 @@ static void x86_core_cpu_timing_select_v30(
         stack_penalty = call ? 20u : 12u;
         control = LIB_TRUE;
     } else if (string) {
-        const lib_bool repeat = data->prefix_rep != PREFIX_REP_NONE;
+        const lib_bool repeat = data->prefix_rep != X86_CORE_SOFT_CPU_PREFIX_REP_NONE;
         const lib_bool comparison = (opcode & 0xfeu) == 0xa6u || (opcode & 0xfeu) == 0xaeu;
         form_extension = data->nec_repeat_opcode;
         lib_u64 setup = 7u, iteration;
@@ -265,7 +265,7 @@ static void x86_core_cpu_timing_select_v30(
             (lib_u8)((source && (data->oldcpu.data.si & 1u)) +
             (destination && (data->oldcpu.data.di & 1u)) +
             (opcode < 0x70u && (data->oldcpu.data.dx & 1u)));
-        x86_core_cpu_source_timing_record_repeat(context, data, prefixes);
+        x86_core_soft_cpu_source_timing_record_repeat(context, data, prefixes);
         result->repeat_phase = context->timing_result.repeat_phase;
         if (repeat) {
             const lib_bool zero = result->repeat_phase == X86_CORE_BASE_CPU_RETIREMENT_REPEAT_ZERO_COUNT;
@@ -330,7 +330,7 @@ static void x86_core_cpu_timing_select_v30(
     else if (opcode >= 0x40u && opcode <= 0x4fu) ticks = 2u;
     else if (opcode >= 0x50u && opcode <= 0x5fu) { ticks = 8u; stack_penalty = 4u; }
     else if ((opcode >= 0x70u && opcode <= 0x7fu) || (opcode >= 0xe0u && opcode <= 0xe3u)) {
-        if (!x86_core_cpu_timing_branch_taken(context, prefixes, &taken)) return;
+        if (!x86_core_soft_cpu_timing_branch_taken(context, prefixes, &taken)) return;
         control = LIB_TRUE;
         ticks = taken ? (opcode >= 0xe2u ? 13u : 14u) : opcode < 0xe0u ? 4u : 5u;
     } else if (opcode >= 0xb0u && opcode <= 0xbfu) ticks = 4u;
@@ -564,7 +564,7 @@ static void x86_core_cpu_timing_select_v30(
         X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH | (taken ? X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH_TAKEN : 0u);
     if (prefixes) {
         /* Segment/BUSLOCK rows and approved extra/ignored REP decode costs. */
-        const lib_u32 additional = prefixes - (string && data->prefix_rep != PREFIX_REP_NONE ? 1u : 0u);
+        const lib_u32 additional = prefixes - (string && data->prefix_rep != X86_CORE_SOFT_CPU_PREFIX_REP_NONE ? 1u : 0u);
         /* Combined repeat-prefix phase placement is an explicit L2 policy. */
         if (!string || result->repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION)
             ticks += 2u * additional;
@@ -573,7 +573,7 @@ static void x86_core_cpu_timing_select_v30(
         /* An override selects one segment for both default-segment routes. */
         if (data->roverds == data->roverss)
             result->formula_inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE;
-        if (!string && data->prefix_rep != PREFIX_REP_NONE)
+        if (!string && data->prefix_rep != X86_CORE_SOFT_CPU_PREFIX_REP_NONE)
             origin = X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
     }
     result->ticks = ticks;
@@ -585,10 +585,10 @@ static void x86_core_cpu_timing_select_v30(
 
 /* Dispatch the specialized 386 forms before the common source ledgers.
  * An escape retains the original priority when more than one evaluator applies. */
-static lib_i32 x86_core_cpu_timing_select_386_specialized(
+static lib_i32 x86_core_soft_cpu_timing_select_386_specialized(
     x86_core_base_machine_cpu_execution_context *context, lib_u64 *ticks, lib_u32 prefixes)
 {
-    const t_cpuins_data *data = &context->instructions->data;
+    const x86_core_soft_cpu_instruction_data *data = &context->instructions->data;
 
     if (prefixes >= data->oplen) return 0;
     const lib_u8 opcode = data->opcodes[prefixes];
@@ -596,20 +596,20 @@ static lib_i32 x86_core_cpu_timing_select_386_specialized(
     if (opcode == 0x0fu) {
         if (prefixes + 1u >= data->oplen) return 0;
         return (data->opcodes[prefixes + 1u] == 0xafu &&
-            x86_core_cpu_timing_try(context, ticks,
+            x86_core_soft_cpu_timing_try(context, ticks,
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80386_DYNAMIC_MULTIPLY,
-                x86_core_cpu_80386_dynamic_multiply_cost, prefixes)) ||
-            x86_core_cpu_timing_try(context, ticks,
+                x86_core_soft_cpu_80386_dynamic_multiply_cost, prefixes)) ||
+            x86_core_soft_cpu_timing_try(context, ticks,
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80386_SECONDARY,
-                x86_core_cpu_80386_secondary_source_instruction_cost, prefixes) ||
-            x86_core_cpu_timing_try(context, ticks,
+                x86_core_soft_cpu_80386_secondary_source_instruction_cost, prefixes) ||
+            x86_core_soft_cpu_timing_try(context, ticks,
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80386_PRIVILEGED,
-                x86_core_cpu_80386_privileged_source_instruction_cost, prefixes);
+                x86_core_soft_cpu_80386_privileged_source_instruction_cost, prefixes);
     }
     if (opcode == 0x63u) {
-        return x86_core_cpu_timing_try(context, ticks,
+        return x86_core_soft_cpu_timing_try(context, ticks,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80386_PRIVILEGED,
-            x86_core_cpu_80386_privileged_source_instruction_cost, prefixes);
+            x86_core_soft_cpu_80386_privileged_source_instruction_cost, prefixes);
     }
     if (opcode != 0x69u && opcode != 0x6bu) {
         if ((opcode != 0xf6u && opcode != 0xf7u) || prefixes + 1u >= data->oplen)
@@ -618,61 +618,61 @@ static lib_i32 x86_core_cpu_timing_select_386_specialized(
 
         if (extension != 4u && extension != 5u) return 0;
     }
-    return x86_core_cpu_timing_try(context, ticks,
+    return x86_core_soft_cpu_timing_try(context, ticks,
         X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80386_DYNAMIC_MULTIPLY,
-        x86_core_cpu_80386_dynamic_multiply_cost, prefixes);
+        x86_core_soft_cpu_80386_dynamic_multiply_cost, prefixes);
 }
 
 /* Shared ledgers keep their priority. The 80186 and 80286 terminate at
  * their own fallback ledger, without admitting compatibility estimates. */
-static lib_i32 x86_core_cpu_timing_select_integer(
+static lib_i32 x86_core_soft_cpu_timing_select_integer(
     x86_core_base_machine_cpu_execution_context *context, lib_u64 *ticks, lib_u32 prefixes)
 {
     const x86_core_base_cpu_profile profile = context->cpu_profile;
-    const lib_bool uses_386_ledger = cpu_profile_has_386_semantics(profile);
+    const lib_bool uses_386_ledger = x86_core_soft_cpu_profile_has_386_semantics(profile);
 
-    if (x86_core_cpu_timing_try(context, ticks,
+    if (x86_core_soft_cpu_timing_try(context, ticks,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO,
-            x86_core_cpu_string_io_source_instruction_cost, prefixes)) return 1;
+            x86_core_soft_cpu_string_io_source_instruction_cost, prefixes)) return 1;
     if (uses_386_ledger &&
-        x86_core_cpu_timing_select_386_specialized(context, ticks, prefixes)) return 1;
+        x86_core_soft_cpu_timing_select_386_specialized(context, ticks, prefixes)) return 1;
 
-    if (x86_core_cpu_timing_try(context, ticks,
+    if (x86_core_soft_cpu_timing_try(context, ticks,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
-            x86_core_cpu_primary_source_instruction_cost, prefixes) ||
-        x86_core_cpu_timing_try(context, ticks,
+            x86_core_soft_cpu_primary_source_instruction_cost, prefixes) ||
+        x86_core_soft_cpu_timing_try(context, ticks,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK,
-            x86_core_cpu_control_stack_source_instruction_cost, prefixes)) return 1;
+            x86_core_soft_cpu_control_stack_source_instruction_cost, prefixes)) return 1;
     if (profile == X86_CORE_BASE_CPU_PROFILE_80186) {
-        return x86_core_cpu_timing_try(context, ticks,
+        return x86_core_soft_cpu_timing_try(context, ticks,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80186_FALLBACK,
-            x86_core_cpu_80186_source_instruction_cost, prefixes);
+            x86_core_soft_cpu_80186_source_instruction_cost, prefixes);
     }
     if (profile == X86_CORE_BASE_CPU_PROFILE_80286) {
-        return x86_core_cpu_timing_try(context, ticks,
+        return x86_core_soft_cpu_timing_try(context, ticks,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80286_FALLBACK,
-            x86_core_cpu_80286_source_instruction_cost, prefixes);
+            x86_core_soft_cpu_80286_source_instruction_cost, prefixes);
     }
     return (profile == X86_CORE_BASE_CPU_PROFILE_8086 &&
-            x86_core_cpu_timing_try(context, ticks,
+            x86_core_soft_cpu_timing_try(context, ticks,
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY,
-                x86_core_cpu_8086_source_instruction_cost, prefixes)) ||
-        (uses_386_ledger && x86_core_cpu_timing_try(context, ticks,
+                x86_core_soft_cpu_8086_source_instruction_cost, prefixes)) ||
+        (uses_386_ledger && x86_core_soft_cpu_timing_try(context, ticks,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80386_FALLBACK,
-            x86_core_cpu_80386_source_instruction_cost, prefixes)) ||
-        x86_core_cpu_timing_try(context, ticks,
+            x86_core_soft_cpu_80386_source_instruction_cost, prefixes)) ||
+        x86_core_soft_cpu_timing_try(context, ticks,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_COMPATIBILITY,
-            x86_core_cpu_compatibility_instruction_cost, prefixes);
+            x86_core_soft_cpu_compatibility_instruction_cost, prefixes);
 }
 
-lib_i32 x86_core_cpu_timing_select(x86_core_base_machine_cpu_execution_context *context)
+lib_i32 x86_core_soft_cpu_timing_select(x86_core_base_machine_cpu_execution_context *context)
 {
     if (context == LIB_NULL) return 0;
     if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_V30) {
-        x86_core_cpu_timing_result result;
+        x86_core_soft_cpu_timing_result result;
         const lib_u32 fetch = context->instructions->data.timing_fetch_bus_ticks;
-        x86_core_cpu_timing_select_v30(context, &result);
-        if (result.ticks == 0u || !x86_core_cpu_timing_add_ticks(&result.ticks, fetch)) return 0;
+        x86_core_soft_cpu_timing_select_v30(context, &result);
+        if (result.ticks == 0u || !x86_core_soft_cpu_timing_add_ticks(&result.ticks, fetch)) return 0;
         /* Explicit atomic L2: actual queue-fill service is serialized beside
          * the nominal row. Operand baseline and Core waits are not added here. */
         if (fetch != 0u) {
@@ -684,19 +684,19 @@ lib_i32 x86_core_cpu_timing_select(x86_core_base_machine_cpu_execution_context *
         return 1;
     }
     lib_u64 ticks;
-    const lib_u32 prefixes = x86_core_cpu_instruction_prefix_count(
+    const lib_u32 prefixes = x86_core_soft_cpu_instruction_prefix_count(
         context, &context->instructions->data);
     context->timing_result.form_id = X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
 
     if (context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX) {
-        if (!x86_core_cpu_timing_try(context, &ticks,
+        if (!x86_core_soft_cpu_timing_try(context, &ticks,
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80486_SOURCE,
-                x86_core_cpu_80486_source_instruction_cost, prefixes)) return 0;
-    } else if (!x86_core_cpu_timing_select_integer(context, &ticks, prefixes)) return 0;
-    if (!x86_core_cpu_timing_apply_8086_lock(context, &ticks, prefixes)) return 0;
+                x86_core_soft_cpu_80486_source_instruction_cost, prefixes)) return 0;
+    } else if (!x86_core_soft_cpu_timing_select_integer(context, &ticks, prefixes)) return 0;
+    if (!x86_core_soft_cpu_timing_apply_8086_lock(context, &ticks, prefixes)) return 0;
     if (context->diagnostic_provider == LIB_NULL ||
         !context->diagnostic_provider->omit_retirement_formula_details) {
-        context->timing_result.formula_inputs |= x86_core_cpu_timing_capture_formula_inputs(context, prefixes);
+        context->timing_result.formula_inputs |= x86_core_soft_cpu_timing_capture_formula_inputs(context, prefixes);
     }
     if (context->timing_result.retirement_origin ==
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
@@ -715,7 +715,7 @@ lib_i32 x86_core_cpu_timing_select(x86_core_base_machine_cpu_execution_context *
     return 1;
 }
 
-x86_core_cpu_timing_result x86_core_cpu_capture_timing(
+x86_core_soft_cpu_timing_result x86_core_soft_cpu_capture_timing(
     const x86_core_base_machine_cpu_execution_context *context)
 {
     return context->timing_result;

@@ -1,43 +1,43 @@
 #include "x86-core-soft/machine/machine.h"
 
-static void observe_retirement(x86_core_base_machine_context *machine, lib_bool enabled)
+static void x86_core_soft_machine_observe_retirement(x86_core_base_machine_context *machine, lib_bool enabled)
 {
-    x86_core_cpu_execution_context_bind_diagnostic_provider(
+    x86_core_soft_cpu_execution_context_bind_diagnostic_provider(
         machine->executor_cpu_execution,
         (enabled || machine->retirement_time_contract ==
             X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL) ?
-            &x86_core_machine_cpu_diagnostic_provider :
-            &x86_core_machine_cpu_fault_diagnostic_provider,
+            &x86_core_soft_machine_cpu_diagnostic_provider :
+            &x86_core_soft_machine_cpu_fault_diagnostic_provider,
         machine);
 }
 
 const x86_core_base_machine_processor_operations x86_core_base_machine_processor = {
-    .fpu_profile = x86_fpu_get_profile,
-    .fpu_state = x86_fpu_get_state,
-    .diagnostic = x86_core_machine_cpu_diagnostic_capture,
-    .observe_retirement = observe_retirement,
-    .capture_snapshot = x86_core_cpu_debug_capture_snapshot,
-    .capture_instruction = x86_core_cpu_debug_capture_instruction,
-    .read_register = x86_core_cpu_debug_read_register,
-    .patch_registers = x86_core_cpu_debug_patch_registers,
-    .get_code_default_size = x86_core_cpu_get_code_default_size,
-    .get_code_base = x86_core_cpu_get_code_base,
-    .read_linear = x86_core_cpu_read_linear,
-    .write_linear = x86_core_cpu_write_linear,
-    .set_watchpoint = x86_core_cpu_set_watchpoint,
-    .clear_watchpoint = x86_core_cpu_clear_watchpoint,
-    .get_watchpoint = x86_core_cpu_get_watchpoint,
-    .prepare_entry = x86_core_cpu_prepare_entry,
-    .finish_entry = x86_core_cpu_finish_entry,
-    .execution_request_soft_reset = x86_core_cpu_execution_request_soft_reset,
-    .set_smi = x86_core_cpu_set_smi,
-    .set_stop_clock = x86_core_cpu_set_stop_clock,
-    .set_clock_running = x86_core_cpu_set_clock_running,
-    .set_flush = x86_core_cpu_set_flush,
+    .fpu_profile = x86_core_soft_fpu_get_profile,
+    .fpu_state = x86_core_soft_fpu_get_state,
+    .diagnostic = x86_core_soft_machine_cpu_diagnostic_capture,
+    .observe_retirement = x86_core_soft_machine_observe_retirement,
+    .capture_snapshot = x86_core_soft_cpu_debug_capture_snapshot,
+    .capture_instruction = x86_core_soft_cpu_debug_capture_instruction,
+    .read_register = x86_core_soft_cpu_debug_read_register,
+    .patch_registers = x86_core_soft_cpu_debug_patch_registers,
+    .get_code_default_size = x86_core_soft_cpu_get_code_default_size,
+    .get_code_base = x86_core_soft_cpu_get_code_base,
+    .read_linear = x86_core_soft_cpu_read_linear,
+    .write_linear = x86_core_soft_cpu_write_linear,
+    .set_watchpoint = x86_core_soft_cpu_set_watchpoint,
+    .clear_watchpoint = x86_core_soft_cpu_clear_watchpoint,
+    .get_watchpoint = x86_core_soft_cpu_get_watchpoint,
+    .prepare_entry = x86_core_soft_cpu_prepare_entry,
+    .finish_entry = x86_core_soft_cpu_finish_entry,
+    .execution_request_soft_reset = x86_core_soft_cpu_execution_request_soft_reset,
+    .set_smi = x86_core_soft_cpu_set_smi,
+    .set_stop_clock = x86_core_soft_cpu_set_stop_clock,
+    .set_clock_running = x86_core_soft_cpu_set_clock_running,
+    .set_flush = x86_core_soft_cpu_set_flush,
 };
 
-static void x86_core_machine_cpu_diagnostic_record_instruction(void *opaque,
-    const x86_core_cpu_instruction_observation *observation)
+static void x86_core_soft_machine_cpu_diagnostic_record_instruction(void *opaque,
+    const x86_core_soft_cpu_instruction_observation *observation)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
 #if X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED
@@ -62,11 +62,11 @@ static void x86_core_machine_cpu_diagnostic_record_instruction(void *opaque,
      * keep the zero-overhead path. */
     if (machine->retirement_observation.provider.callback != LIB_NULL ||
         machine->retirement_time_contract == X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL) {
-        x86_core_machine_retirement_observation_capture_instruction(machine, observation);
+        x86_core_soft_machine_retirement_observation_capture_instruction(machine, observation);
     }
 }
 
-static void x86_core_machine_cpu_diagnostic_record_fault(void *opaque,
+static void x86_core_soft_machine_cpu_diagnostic_record_fault(void *opaque,
     const x86_core_base_cpu_fault_snapshot *snapshot)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
@@ -81,7 +81,7 @@ static void x86_core_machine_cpu_diagnostic_record_fault(void *opaque,
     *fault = *snapshot;
 }
 
-static void x86_core_machine_cpu_diagnostic_record_delivered_exception(
+static void x86_core_soft_machine_cpu_diagnostic_record_delivered_exception(
     void *opaque, const x86_core_base_cpu_fault_snapshot *snapshot)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
@@ -97,22 +97,22 @@ static void x86_core_machine_cpu_diagnostic_record_delivered_exception(
     machine->cpu_diagnostic.snapshot.delivered_exception_count++;
 }
 
-const x86_core_cpu_execution_diagnostic_provider
-    x86_core_machine_cpu_diagnostic_provider = {
-        .record_instruction = x86_core_machine_cpu_diagnostic_record_instruction,
-        .record_delivered_exception = x86_core_machine_cpu_diagnostic_record_delivered_exception,
-        .record_fault = x86_core_machine_cpu_diagnostic_record_fault
+const x86_core_soft_cpu_execution_diagnostic_provider
+    x86_core_soft_machine_cpu_diagnostic_provider = {
+        .record_instruction = x86_core_soft_machine_cpu_diagnostic_record_instruction,
+        .record_delivered_exception = x86_core_soft_machine_cpu_diagnostic_record_delivered_exception,
+        .record_fault = x86_core_soft_machine_cpu_diagnostic_record_fault
     };
 
-const x86_core_cpu_execution_diagnostic_provider
-    x86_core_machine_cpu_fault_diagnostic_provider = {
-        .record_delivered_exception = x86_core_machine_cpu_diagnostic_record_delivered_exception,
-        .record_fault = x86_core_machine_cpu_diagnostic_record_fault,
+const x86_core_soft_cpu_execution_diagnostic_provider
+    x86_core_soft_machine_cpu_fault_diagnostic_provider = {
+        .record_delivered_exception = x86_core_soft_machine_cpu_diagnostic_record_delivered_exception,
+        .record_fault = x86_core_soft_machine_cpu_diagnostic_record_fault,
         .omit_retirement_formula_details = LIB_TRUE,
         .omit_completed_observation = LIB_TRUE
     };
 
-static void x86_core_machine_cpu_diagnostic_ordered_copy(
+static void x86_core_soft_machine_cpu_diagnostic_ordered_copy(
     const x86_core_base_machine_cpu_diagnostic_state *state,
     x86_core_base_cpu_diagnostic *out_diagnostic)
 {
@@ -129,11 +129,11 @@ static void x86_core_machine_cpu_diagnostic_ordered_copy(
     }
 }
 
-void x86_core_machine_cpu_diagnostic_capture(const x86_core_base_machine_context *machine,
+void x86_core_soft_machine_cpu_diagnostic_capture(const x86_core_base_machine_context *machine,
     x86_core_base_cpu_diagnostic *out_diagnostic)
 {
     if (machine != LIB_NULL && out_diagnostic != LIB_NULL) {
-        x86_core_machine_cpu_diagnostic_ordered_copy(&machine->cpu_diagnostic,
+        x86_core_soft_machine_cpu_diagnostic_ordered_copy(&machine->cpu_diagnostic,
             out_diagnostic);
     }
 }

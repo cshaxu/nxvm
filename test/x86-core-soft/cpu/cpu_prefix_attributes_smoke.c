@@ -3,8 +3,8 @@
 #include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid prefixes stop at the CPU owner. */
-#define PREFIX_ATTRIBUTES_CMP_FLAGS (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | \
-    VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF)
+#define PREFIX_ATTRIBUTES_CMP_FLAGS (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | \
+    X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)
 
 typedef struct prefix_attributes_machine {
     cpu_instruction_fixture chip;
@@ -34,7 +34,7 @@ static lib_i32 prefix_attributes_preflight_ud(prefix_attributes_machine *state)
 
 static lib_i32 prefix_attributes_run(prefix_attributes_machine *state,
     const lib_u8 *code, lib_size code_size, lib_u32 instructions,
-    t_cpu *out_cpu, x86_core_base_cpu_fault_snapshot *out_diagnostic,
+    x86_core_soft_cpu_registers *out_cpu, x86_core_base_cpu_fault_snapshot *out_diagnostic,
     lib_status *out_status)
 {
     lib_u32 step;
@@ -49,7 +49,7 @@ static lib_i32 prefix_attributes_run(prefix_attributes_machine *state,
     for (step = 0u; step != instructions; ++step) {
         if (state->chip.cpu.data.flagHalt || state->chip.execution.stop_requested)
             break;
-        x86_core_cpu_execution_refresh(&state->chip.execution);
+        x86_core_soft_cpu_execution_refresh(&state->chip.execution);
     }
     *out_cpu = state->chip.cpu;
     *out_diagnostic = state->chip.fault;
@@ -58,8 +58,8 @@ static lib_i32 prefix_attributes_run(prefix_attributes_machine *state,
     return 1;
 }
 
-static lib_i32 prefix_attributes_cpu_same(const t_cpu *before,
-    const t_cpu *after)
+static lib_i32 prefix_attributes_cpu_same(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ebx == after->data.ebx &&
@@ -74,8 +74,8 @@ static lib_i32 prefix_attributes_cpu_same(const t_cpu *before,
         cpu_instruction_segments_same(before, after);
 }
 
-static lib_i32 prefix_attributes_gprs_same_except_eax(const t_cpu *before,
-    const t_cpu *after)
+static lib_i32 prefix_attributes_gprs_same_except_eax(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
     return before->data.ebx == after->data.ebx &&
         before->data.ecx == after->data.ecx &&
@@ -86,8 +86,8 @@ static lib_i32 prefix_attributes_gprs_same_except_eax(const t_cpu *before,
         before->data.edi == after->data.edi;
 }
 
-static lib_i32 prefix_attributes_gprs_same(const t_cpu *before,
-    const t_cpu *after)
+static lib_i32 prefix_attributes_gprs_same(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ebx == after->data.ebx &&
@@ -100,7 +100,7 @@ static lib_i32 prefix_attributes_gprs_same(const t_cpu *before,
 }
 
 static lib_i32 prefix_attributes_gprs_same_except_ecx_edi(
-    const t_cpu *before, const t_cpu *after)
+    const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ebx == after->data.ebx &&
@@ -123,8 +123,8 @@ static lib_i32 prefix_attributes_test_segments(x86_core_base_cpu_profile cpu_pro
     for (form = 0u; form != sizeof(prefixes); ++form) {
         prefix_attributes_machine state;
         x86_core_base_cpu_fault_snapshot diagnostic;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_status status;
         lib_u8 source = (lib_u8)(0x40u + form);
         const lib_u8 code[] = {
@@ -167,7 +167,7 @@ static lib_i32 prefix_attributes_test_last_wins(x86_core_base_cpu_profile cpu_pr
     static const lib_u8 code[] = { 0x2eu, 0x36u, 0x8au, 0x06u, 0x00u, 0x01u };
     prefix_attributes_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_status status;
     lib_u8 cs_source = 0x11u;
     lib_u8 ss_source = 0x22u;
@@ -206,8 +206,8 @@ static lib_i32 prefix_attributes_test_attributes_and_lock(x86_core_base_cpu_prof
     static const lib_u8 lock_read[] = { 0xf0u, 0x8bu, 0x06u, 0x00u, 0x01u };
     prefix_attributes_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_status status;
     lib_u32 image = 0x11223344u;
     lib_u32 other_image = 0u;
@@ -394,7 +394,7 @@ static lib_i32 prefix_attributes_test_attributes_and_lock(x86_core_base_cpu_prof
         failed |= !prefix_attributes_preflight_ud(&state) || !prefix_attributes_run(&state, lock_read,
             sizeof(lock_read), 1u, &after, &diagnostic, &status) ||
             status != LIB_STATUS_OK || diagnostic.valid ||
-            !x86_core_cpu_is_shutdown(&state.chip.execution) ||
+            !x86_core_soft_cpu_is_shutdown(&state.chip.execution) ||
             state.chip.execution.stop_requested ||
             !state.chip.delivered_exception.valid ||
             state.chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
@@ -411,7 +411,7 @@ static lib_i32 prefix_attributes_test_legacy_attributes(void)
 {
     prefix_attributes_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_status status;
     lib_i32 failed = 0;
 
@@ -446,13 +446,13 @@ static lib_i32 prefix_attributes_test_legacy_attributes(void)
                     lengths[form], 1u, &after, &diagnostic, &status) ||
                     (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 ?
                         (status != LIB_STATUS_OK || diagnostic.valid ||
-                            !x86_core_cpu_is_shutdown(&state.chip.execution) ||
+                            !x86_core_soft_cpu_is_shutdown(&state.chip.execution) ||
                             state.chip.execution.stop_requested ||
                             !state.chip.delivered_exception.valid ||
                             state.chip.delivered_exception.exception_mask !=
                                 X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN) :
                         (status != LIB_STATUS_INTERNAL_ERROR || !diagnostic.valid ||
-                            !X86_CPU_BIT_IS_SET(diagnostic.exception_mask,
+                            !X86_CORE_SOFT_CPU_BIT_IS_SET(diagnostic.exception_mask,
                                 X86_CORE_BASE_VCPUINS_EXCEPT_UD))) ||
                     !prefix_attributes_cpu_same(&before, &after);
             }
@@ -481,8 +481,8 @@ static lib_i32 prefix_attributes_test_lock_group_legality(x86_core_base_cpu_prof
     for (form = 0u; form != sizeof(forms) / sizeof(forms[0]); ++form) {
         prefix_attributes_machine state;
         x86_core_base_cpu_fault_snapshot diagnostic;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_status status;
         lib_u16 image = 0x1234u;
         lib_i32 failed = !prefix_attributes_prepare(
@@ -495,7 +495,7 @@ static lib_i32 prefix_attributes_test_lock_group_legality(x86_core_base_cpu_prof
                 !prefix_attributes_preflight_ud(&state) || !prefix_attributes_run(&state,
                     forms[form], lengths[form], 1u, &after, &diagnostic,
                     &status) || status != LIB_STATUS_OK || diagnostic.valid ||
-                !x86_core_cpu_is_shutdown(&state.chip.execution) ||
+                !x86_core_soft_cpu_is_shutdown(&state.chip.execution) ||
                 state.chip.execution.stop_requested ||
                 !state.chip.delivered_exception.valid ||
                 state.chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
@@ -526,8 +526,8 @@ static lib_i32 prefix_attributes_test_lock_group_writes(x86_core_base_cpu_profil
     for (form = 0u; form != sizeof(forms) / sizeof(forms[0]); ++form) {
         prefix_attributes_machine state;
         x86_core_base_cpu_fault_snapshot diagnostic;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_status status;
         lib_u16 image = 0x1234u;
         lib_i32 failed = !prefix_attributes_prepare(
@@ -564,8 +564,8 @@ static lib_i32 prefix_attributes_test_repeated_width_prefixes(x86_core_base_cpu_
     };
     prefix_attributes_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_status status;
     lib_u8 selected = 0x5au;
     lib_u8 unselected = 0x3cu;
@@ -620,8 +620,8 @@ static lib_i32 prefix_attributes_test_fixed_segment_and_register(x86_core_base_c
     };
     prefix_attributes_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_status status;
     lib_u8 source = 0x4du;
     lib_u8 target = 0u;
@@ -675,7 +675,7 @@ static lib_i32 prefix_attributes_test_rep_movs(x86_core_base_cpu_profile cpu_pro
     static const lib_u8 code[] = { 0xf3u, 0xa4u, 0xf4u };
     prefix_attributes_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_status status;
     lib_u8 source[] = { 0x31u, 0x42u, 0x53u };
     lib_u8 target[] = { 0u, 0u, 0u };
@@ -712,7 +712,7 @@ static lib_i32 prefix_attributes_test_rep_edges(x86_core_base_cpu_profile cpu_pr
     for (form = 0u; form != sizeof(counts) / sizeof(counts[0]); ++form) {
         prefix_attributes_machine state;
         x86_core_base_cpu_fault_snapshot diagnostic;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_status status;
         lib_u8 source = 0x5au;
         lib_u8 target = 0xc3u;
@@ -751,7 +751,7 @@ static lib_i32 prefix_attributes_test_repne_movs(x86_core_base_cpu_profile cpu_p
     static const lib_u8 code[] = { 0xf2u, 0xa4u };
     prefix_attributes_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_status status;
     lib_u8 source = 0x7eu;
     lib_u8 target = 0u;
@@ -790,8 +790,8 @@ static lib_i32 prefix_attributes_test_mixed_repeat_last_wins(x86_core_base_cpu_p
     for (form = 0u; form != sizeof(forms) / sizeof(forms[0]); ++form) {
         prefix_attributes_machine state;
         x86_core_base_cpu_fault_snapshot diagnostic;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_status status;
         lib_u8 image[] = { 0x3cu, 0x3cu };
         lib_u8 observed[] = { 0u, 0u };
@@ -817,7 +817,7 @@ static lib_i32 prefix_attributes_test_mixed_repeat_last_wins(x86_core_base_cpu_p
                 (after.data.eflags & ~PREFIX_ATTRIBUTES_CMP_FLAGS) !=
                     (before.data.eflags & ~PREFIX_ATTRIBUTES_CMP_FLAGS) ||
                 (after.data.eflags & PREFIX_ATTRIBUTES_CMP_FLAGS) !=
-                    (VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF) ||
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
                 !cpu_instruction_segments_same(&before, &after) ||
                 cpu_instruction_read_data(&state.chip, 0x0200u, observed,
                     sizeof(observed)) != LIB_STATUS_OK ||
@@ -852,7 +852,7 @@ static lib_bool prefix_attributes_test_classifier(void)
             if (opcode == 0x64u || opcode == 0x65u)
                 expected = wide || profiles[p] == X86_CORE_BASE_CPU_PROFILE_V30;
             if (opcode == 0x66u || opcode == 0x67u) expected = wide;
-            if (x86_core_cpu_instruction_is_prefix((lib_u8)opcode, profiles[p]) != expected) {
+            if (x86_core_soft_cpu_instruction_is_prefix((lib_u8)opcode, profiles[p]) != expected) {
                 lib_c_fprintf(lib_c_stderr, "prefix classifier CPU=%u opcode=%02x failed\n",
                     (lib_u32)profiles[p], opcode);
                 return LIB_FALSE;
@@ -881,11 +881,11 @@ static lib_bool prefix_attributes_formula_inputs(void)
     for (lib_size p = 0u; p < sizeof(profiles) / sizeof(profiles[0]); ++p) {
         for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
             cpu_instruction_fixture fixture;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
             cpu_instruction_prepare(&fixture, profiles[p]);
             if (cpu_instruction_run(&fixture, cases[i].code, cases[i].length,
                     &after) != LIB_STATUS_OK) return LIB_FALSE;
-            const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&fixture.execution);
+            const x86_core_soft_cpu_timing_result timing = x86_core_soft_cpu_capture_timing(&fixture.execution);
             if ((timing.formula_inputs & (X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
                     X86_CORE_BASE_CPU_TIMING_INPUT_LOCK)) != cases[i].inputs) return LIB_FALSE;
         }

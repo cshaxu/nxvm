@@ -30,7 +30,7 @@ static void idt_prepare(cpu_instruction_fixture *state,
     const lib_u8 handler[] = {0xf4u};
     const lib_u32 esp0 = 0x00009000u;
     const lib_u16 ss0 = 0x0010u;
-    t_cpu *const cpu = &state->cpu;
+    x86_core_soft_cpu_registers *const cpu = &state->cpu;
 
     cpu_instruction_prepare(state, profile);
     gdt[21u] = stack_access;
@@ -48,16 +48,16 @@ static void idt_prepare(cpu_instruction_fixture *state,
         handler, sizeof(handler));
     cpu->data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.gdtr.flagValid = LIB_TRUE;
-    cpu->data.gdtr.sregtype = SREG_GDTR;
+    cpu->data.gdtr.sregtype = X86_CORE_SOFT_CPU_SREG_GDTR;
     cpu->data.gdtr.base = IDT_GDT_BASE;
     cpu->data.gdtr.limit = (lib_u16)(sizeof(gdt) - 1u);
     cpu->data.idtr.flagValid = LIB_TRUE;
-    cpu->data.idtr.sregtype = SREG_IDTR;
+    cpu->data.idtr.sregtype = X86_CORE_SOFT_CPU_SREG_IDTR;
     cpu->data.idtr.base = IDT_IDT_BASE;
     cpu->data.idtr.limit = (lib_u16)(sizeof(idt) - 1u);
     cpu->data.cs.flagValid = LIB_TRUE;
     cpu->data.cs.selector = 0x001bu;
-    cpu->data.cs.sregtype = SREG_CODE;
+    cpu->data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     cpu->data.cs.base = IDT_USER_CODE_BASE;
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.dpl = 3u;
@@ -67,7 +67,7 @@ static void idt_prepare(cpu_instruction_fixture *state,
     cpu->data.cs.seg.exec.readable = LIB_TRUE;
     cpu->data.ss.flagValid = LIB_TRUE;
     cpu->data.ss.selector = 0x0023u;
-    cpu->data.ss.sregtype = SREG_STACK;
+    cpu->data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     cpu->data.ss.base = 0u;
     cpu->data.ss.limit = 0xffffffffu;
     cpu->data.ss.dpl = 3u;
@@ -76,30 +76,30 @@ static void idt_prepare(cpu_instruction_fixture *state,
     cpu->data.ss.seg.data.writable = LIB_TRUE;
     cpu->data.tr.flagValid = LIB_TRUE;
     cpu->data.tr.selector = 0x0028u;
-    cpu->data.tr.sregtype = SREG_TR;
+    cpu->data.tr.sregtype = X86_CORE_SOFT_CPU_SREG_TR;
     cpu->data.tr.base = IDT_TSS_BASE;
     cpu->data.tr.limit = 0x67u;
     cpu->data.tr.dpl = 0u;
-    cpu->data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
+    cpu->data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
     cpu->data.eip = 0u;
     cpu->data.esp = 0x00008800u;
     cpu->data.eflags = 0x00000302u;
     cpu->data.flagHalt = LIB_FALSE;
 }
 
-static lib_bool idt_run(cpu_instruction_fixture *state, t_cpu *after)
+static lib_bool idt_run(cpu_instruction_fixture *state, x86_core_soft_cpu_registers *after)
 {
-    x86_core_cpu_execution_refresh(&state->execution);
-    x86_core_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
     *after = state->cpu;
     return !state->execution.stop_requested && !state->fault.valid;
 }
 
-static lib_bool idt_fault(cpu_instruction_fixture *state, t_cpu *after)
+static lib_bool idt_fault(cpu_instruction_fixture *state, x86_core_soft_cpu_registers *after)
 {
-    x86_core_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
     *after = state->cpu;
-    return x86_core_cpu_is_shutdown(&state->execution) &&
+    return x86_core_soft_cpu_is_shutdown(&state->execution) &&
         !state->execution.stop_requested && !state->fault.valid &&
         state->delivered_exception.valid &&
         state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
@@ -108,7 +108,7 @@ static lib_bool idt_fault(cpu_instruction_fixture *state, t_cpu *after)
 static lib_bool idt_test_success(lib_u8 gate_access, lib_bool expect_if)
 {
     cpu_instruction_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_u32 frame[5] = {0};
 
     idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, gate_access, 0x92u, LIB_TRUE);
@@ -116,8 +116,8 @@ static lib_bool idt_test_success(lib_u8 gate_access, lib_bool expect_if)
         after.data.cs.dpl != 0u || after.data.eip != IDT_HANDLER_OFFSET + 1u ||
         after.data.ss.selector != 0x0010u || after.data.ss.dpl != 0u ||
         after.data.esp != 0x00008fecu ||
-        (after.data.eflags & VCPU_EFLAGS_TF) != 0u ||
-        ((after.data.eflags & VCPU_EFLAGS_IF) != 0u) != expect_if)
+        (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF) != 0u ||
+        ((after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) != 0u) != expect_if)
         return LIB_FALSE;
     lib_memory_copy(frame, state.memory + 0x00008fecu, sizeof(frame));
     return frame[0] == 2u && frame[1] == 0x0000001bu &&
@@ -129,7 +129,7 @@ static lib_bool idt_test_success(lib_u8 gate_access, lib_bool expect_if)
 static lib_bool idt_test_16bit_stack(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_u32 frame[5] = {0};
 
     idt_prepare(&state, profile, 0xeeu, 0x92u, LIB_FALSE);
@@ -146,7 +146,7 @@ static lib_bool idt_test_atomic(lib_u8 gate_access, lib_u8 stack_access,
     lib_bool corrupt_code)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 cs_before;
     lib_u8 ss_before;
 
@@ -166,7 +166,7 @@ static lib_bool idt_test_atomic(lib_u8 gate_access, lib_u8 stack_access,
 static lib_bool idt_test_nmi(lib_bool invalid_gate, lib_bool user_source)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
     lib_u8 gate[] = {IDT_HANDLER_OFFSET & 0xffu, IDT_HANDLER_OFFSET >> 8u,
         8u,0,0,0x8eu,0,0};
     const lib_u8 loop[] = {0xebu,0xfeu};
@@ -190,9 +190,9 @@ static lib_bool idt_test_nmi(lib_bool invalid_gate, lib_bool user_source)
         user_source ? loop : (const lib_u8[]){0xf4u},
         user_source ? sizeof(loop) : 1u);
     before = state.cpu;
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     if (invalid_gate)
-        return x86_core_cpu_is_shutdown(&state.execution) &&
+        return x86_core_soft_cpu_is_shutdown(&state.execution) &&
             !state.execution.stop_requested && !state.fault.valid &&
             state.delivered_exception.valid &&
             state.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
@@ -208,7 +208,7 @@ static lib_bool idt_test_nmi(lib_bool invalid_gate, lib_bool user_source)
         state.cpu.data.cs.selector != code_selector ||
         state.cpu.data.cs.dpl != (user_source ? 3u : 0u) ||
         state.cpu.data.eip != IDT_HANDLER_OFFSET) return LIB_FALSE;
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     return !state.execution.stop_requested && !state.execution.nmi_pending &&
         state.cpu.data.esp == 0x7ff4u &&
         (user_source ? !state.cpu.data.flagHalt &&
@@ -218,7 +218,7 @@ static lib_bool idt_test_nmi(lib_bool invalid_gate, lib_bool user_source)
 static lib_bool idt_test_delivery_cache_rollback(lib_u8 failure)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 gate[] = {IDT_HANDLER_OFFSET & 0xffu, IDT_HANDLER_OFFSET >> 8u,
         0x1bu,0,0,0x8eu,0,0};
     const lib_u8 code[] = {0x0fu,0x01u,0xf0u};
@@ -254,7 +254,7 @@ static lib_bool idt_test_software_full_rollback(lib_u8 negative)
     static const lib_u8 forms[][2] = {{0xccu,0}, {0xcdu,IDT_VECTOR}, {0xceu,0}};
     static const lib_u8 vectors[] = {3u,IDT_VECTOR,4u};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 gate[] = {IDT_HANDLER_OFFSET & 0xffu, IDT_HANDLER_OFFSET >> 8u,
         8u,0,0,0x8eu,0,0};
     idt_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386, 0xeeu, 0x92u, LIB_TRUE);
@@ -262,7 +262,7 @@ static lib_bool idt_test_software_full_rollback(lib_u8 negative)
         lib_memory_copy(state.memory + IDT_IDT_BASE + vectors[negative] * 8u,
             gate, sizeof(gate));
         lib_memory_copy(state.memory + IDT_USER_CODE_BASE, forms[negative], 2u);
-        state.cpu.data.eflags |= VCPU_EFLAGS_OF;
+        state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     } else {
         state.cpu.data.cs.selector = 8u;
         state.cpu.data.cs.base = IDT_KERNEL_CODE_BASE;
@@ -273,9 +273,9 @@ static lib_bool idt_test_software_full_rollback(lib_u8 negative)
         if (negative == 3u) state.cpu.data.idtr.limit = 7u;
         if (negative == 4u) state.memory[IDT_GDT_BASE + 13u] = 0x92u;
         if (negative == 5u) {
-            state.cpu.data.eflags = VCPU_EFLAGS_VM | VCPU_EFLAGS_CF | 2u;
-            x86_core_cpu_execution_load_segment(&state.execution, &state.cpu.data.cs, 0u);
-            x86_core_cpu_execution_load_segment(&state.execution, &state.cpu.data.ss, 0u);
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | 2u;
+            x86_core_soft_cpu_execution_load_segment(&state.execution, &state.cpu.data.cs, 0u);
+            x86_core_soft_cpu_execution_load_segment(&state.execution, &state.cpu.data.ss, 0u);
             lib_memory_copy(state.memory, forms[1], 2u);
         }
     }
@@ -298,20 +298,20 @@ static lib_bool idt_test_nmi_service_lifetime(void)
         cpu_instruction_fixture state;
         const lib_u16 vector[] = {0x0100u,0u};
         const lib_u8 nop = 0x90u;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare(&state, profiles[index]);
         state.cpu.data.sp = 0x8000u;
         lib_memory_copy(state.memory + 8u, vector, sizeof(vector));
         state.memory[0x0100u] = 0x90u;
         state.memory[0x0101u] = 0xcfu;
-        if (!x86_core_cpu_request_nmi(&state.execution) ||
+        if (!x86_core_soft_cpu_request_nmi(&state.execution) ||
             cpu_instruction_run(&state, &nop, 1u, &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != 0x0100u ||
             after.data.sp != 0x7ffau) return LIB_FALSE;
-        if (!x86_core_cpu_request_nmi(&state.execution) ||
-            x86_core_cpu_nmi_is_masked(&state.execution)) return LIB_FALSE;
-        x86_core_cpu_execution_refresh(&state.execution);
+        if (!x86_core_soft_cpu_request_nmi(&state.execution) ||
+            x86_core_soft_cpu_nmi_is_masked(&state.execution)) return LIB_FALSE;
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (profiles[index] < X86_CORE_BASE_CPU_PROFILE_80286) {
             if (state.execution.stop_requested || state.cpu.data.eip != 0x0100u ||
                 state.cpu.data.sp != 0x7ff4u || state.execution.nmi_pending) ++failures;
@@ -325,7 +325,7 @@ static lib_bool idt_test_nmi_service_lifetime(void)
             ++failures;
             continue;
         }
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.cpu.data.eip != 0x0100u ||
             state.cpu.data.sp != 0x7ffau || state.execution.nmi_pending) ++failures;
     }
@@ -345,7 +345,7 @@ static lib_status idt_nmi_edge_read(void *opaque, lib_u32 address,
     idt_nmi_edge_fixture *fixture = (idt_nmi_edge_fixture *)opaque;
     if (address == 8u && !observe_only && !fixture->injected) {
         fixture->injected = LIB_TRUE;
-        x86_core_cpu_request_nmi(&fixture->state.execution);
+        x86_core_soft_cpu_request_nmi(&fixture->state.execution);
     }
     return cpu_instruction_read(&fixture->state, address, destination, bytes,
         provenance, observe_only, reset_fetch, cache_control);
@@ -360,7 +360,7 @@ static lib_status idt_nmi_edge_write(void *opaque, lib_u32 address,
 
 static lib_bool idt_test_nmi_entry_edge(void)
 {
-    const x86_core_cpu_bus_provider bus = {
+    const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = idt_nmi_edge_read, .write_memory = idt_nmi_edge_write,
         .interrupt_pending = cpu_instruction_interrupt_pending
     };
@@ -379,15 +379,15 @@ static lib_bool idt_test_nmi_entry_edge(void)
         fixture.state.memory[0x0100u] = 0x90u;
         fixture.state.memory[0x0101u] = 0xcfu;
         lib_memory_copy(fixture.state.memory + 8u, vector, sizeof(vector));
-        x86_core_cpu_request_nmi(&fixture.state.execution);
-        x86_core_cpu_execution_refresh(&fixture.state.execution);
+        x86_core_soft_cpu_request_nmi(&fixture.state.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.state.execution);
         if (fixture.state.execution.stop_requested || !fixture.injected ||
             !fixture.state.execution.nmi_pending || !fixture.state.execution.nmi_in_service ||
             fixture.state.cpu.data.eip != 0x0100u) return LIB_FALSE;
-        x86_core_cpu_execution_refresh(&fixture.state.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.state.execution);
         if (fixture.state.execution.stop_requested || !fixture.state.execution.nmi_pending ||
             fixture.state.cpu.data.eip != 0x0101u) return LIB_FALSE;
-        x86_core_cpu_execution_refresh(&fixture.state.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.state.execution);
         if (fixture.state.execution.stop_requested || fixture.state.execution.nmi_pending ||
             fixture.state.cpu.data.eip != 0x0100u || fixture.state.cpu.data.sp != 0x7ffau)
             return LIB_FALSE;
@@ -421,15 +421,15 @@ static lib_bool idt_test_rejected_ss_shadow(void)
         lib_memory_copy(state.memory + IDT_IDT_BASE + 2u * 8u,
             nmi_gate, sizeof(nmi_gate));
         state.execution.interrupt_shadow = inherited ?
-            CPU_INTERRUPT_SHADOW_SEGMENT : CPU_INTERRUPT_SHADOW_NONE;
-        if (pending) x86_core_cpu_request_nmi(&state.execution);
-        x86_core_cpu_execution_refresh(&state.execution);
+            X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_SEGMENT : X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE;
+        if (pending) x86_core_soft_cpu_request_nmi(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid ||
             !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
             state.cpu.data.eip != (pending ? 0x0400u : 0x0300u) ||
             state.cpu.data.ss.selector != 0x10u ||
-            state.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
+            state.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
             state.execution.nmi_pending) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -464,8 +464,8 @@ static lib_bool idt_test_faulting_iret_service_release(void)
             nmi_gate, sizeof(nmi_gate));
         lib_memory_copy(state.memory + 0x8000u, frame, sizeof(frame));
         state.execution.nmi_in_service = LIB_TRUE;
-        if (pending) x86_core_cpu_request_nmi(&state.execution);
-        x86_core_cpu_execution_refresh(&state.execution);
+        if (pending) x86_core_soft_cpu_request_nmi(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid ||
             !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_NP ||

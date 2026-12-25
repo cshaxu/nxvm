@@ -3,30 +3,30 @@
 #include "lib/types/file_interface.h"
 #include "x86-core-soft/cpu/cpu_timing.h"
 
-static lib_bool cpu_outer_user_code(const t_cpu_data_sreg *segment)
+static lib_bool cpu_outer_user_code(const x86_core_soft_cpu_data_sreg *segment)
 {
     return segment->flagValid && segment->selector == 0x001bu &&
-        segment->sregtype == SREG_CODE && segment->base == CPU_OUTER_USER_CODE_BASE &&
+        segment->sregtype == X86_CORE_SOFT_CPU_SREG_CODE && segment->base == CPU_OUTER_USER_CODE_BASE &&
         segment->limit == 0xffffu && segment->dpl == 3u &&
         segment->accessed && segment->seg.executable &&
         !segment->seg.exec.defsize && !segment->seg.exec.conform &&
         segment->seg.exec.readable;
 }
 
-static lib_bool cpu_outer_user_stack(const t_cpu_data_sreg *segment)
+static lib_bool cpu_outer_user_stack(const x86_core_soft_cpu_data_sreg *segment)
 {
     return segment->flagValid && segment->selector == 0x0023u &&
-        segment->sregtype == SREG_STACK && segment->base == CPU_OUTER_USER_STACK_BASE &&
+        segment->sregtype == X86_CORE_SOFT_CPU_SREG_STACK && segment->base == CPU_OUTER_USER_STACK_BASE &&
         segment->limit == 0xffffu && segment->dpl == 3u &&
         segment->accessed && !segment->seg.executable &&
         segment->seg.data.writable && !segment->seg.data.expdown;
 }
 
-static lib_bool cpu_outer_conforming_user_code(const t_cpu_data_sreg *segment,
+static lib_bool cpu_outer_conforming_user_code(const x86_core_soft_cpu_data_sreg *segment,
     lib_u8 dpl)
 {
     return segment->flagValid && segment->selector == 0x001bu &&
-        segment->sregtype == SREG_CODE && segment->base == CPU_OUTER_USER_CODE_BASE &&
+        segment->sregtype == X86_CORE_SOFT_CPU_SREG_CODE && segment->base == CPU_OUTER_USER_CODE_BASE &&
         segment->limit == 0xffffu && segment->dpl == dpl &&
         segment->accessed && segment->seg.executable &&
         !segment->seg.exec.defsize && segment->seg.exec.conform &&
@@ -37,9 +37,9 @@ static void cpu_outer_prepare_return_segments(cpu_instruction_fixture *state,
     x86_core_base_cpu_profile profile)
 {
     state->cpu.data.ds = state->cpu.data.ss;
-    state->cpu.data.ds.sregtype = SREG_DATA;
+    state->cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     state->cpu.data.es = state->cpu.data.cs;
-    state->cpu.data.es.sregtype = SREG_DATA;
+    state->cpu.data.es.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     state->cpu.data.es.selector = 0x001bu;
     state->cpu.data.es.dpl = 0u;
     state->cpu.data.es.seg.exec.conform = LIB_TRUE;
@@ -77,7 +77,7 @@ static lib_bool cpu_outer_conforming_returns(void)
                 for (wide = 0u; wide <= (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386);
                         ++wide) {
                     cpu_instruction_fixture state;
-                    t_cpu after;
+                    x86_core_soft_cpu_registers after;
                     const lib_size words = form ? 5u : 4u;
                     const lib_size frame_bytes = words * (wide ? 4u : 2u);
 
@@ -123,8 +123,8 @@ static lib_bool cpu_outer_nonconforming_dpl_rejection(void)
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile) {
         for (form = 0u; form != sizeof(programs) / sizeof(programs[0]); ++form) {
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
             const lib_size words = form ? 5u : 4u;
 
             cpu_outer_return_prepare(&state, profiles[profile]);
@@ -133,7 +133,7 @@ static lib_bool cpu_outer_nonconforming_dpl_rejection(void)
                 frames[form], words * sizeof(frames[form][0]));
             before = state.cpu;
             if (!cpu_instruction_protected_step(&state, programs[form], 1u, &after)) return LIB_FALSE;
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             after = state.cpu;
             if (state.fault.valid || !state.delivered_exception.valid ||
                 state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
@@ -169,14 +169,14 @@ static lib_bool cpu_outer_iret_success(x86_core_base_cpu_profile profile)
     for (lib_u8 new_bits = 0u;
          new_bits < (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 4u : 1u); ++new_bits) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_u32 return_frame[5];
-        const lib_u32 old_virtual = ((old_bits & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((old_bits & 2u) ? VCPU_EFLAGS_VIP : 0u);
-        const lib_u32 new_virtual = ((new_bits & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((new_bits & 2u) ? VCPU_EFLAGS_VIP : 0u);
-        const lib_u32 expected_flags = 0x203u | (source_cpl ? VCPU_EFLAGS_IOPL : 0u) |
+        const lib_u32 old_virtual = ((old_bits & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((old_bits & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
+        const lib_u32 new_virtual = ((new_bits & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((new_bits & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
+        const lib_u32 expected_flags = 0x203u | (source_cpl ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : 0u) |
             (operand16[form] || source_cpl ? old_virtual : new_virtual);
         const lib_size frame_bytes = operand16[form] ? sizeof(frame16) : sizeof(frame32);
         lib_u8 frame_before[sizeof(frame32)] = {0};
@@ -191,7 +191,7 @@ static lib_bool cpu_outer_iret_success(x86_core_base_cpu_profile profile)
             state.cpu.data.ss.selector |= source_cpl;
             state.cpu.data.ss.dpl = source_cpl;
             state.cpu.data.eflags = 0x3202u | old_virtual;
-            state.cpu.data.cr4 = VCPU_CR4_VME;
+            state.cpu.data.cr4 = X86_CORE_SOFT_CPU_VCPU_CR4_VME;
         }
         lib_memory_copy(return_frame, frame32, sizeof(return_frame));
         return_frame[2] |= new_virtual;
@@ -225,8 +225,8 @@ static lib_bool cpu_outer_retf_success(x86_core_base_cpu_profile profile)
         0x00000010u, 0x0000001bu, 0x00001000u, 0x00000023u
     };
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u8 frame_before[sizeof(frame)] = {0};
     lib_u8 frame_after[sizeof(frame)] = {0};
 
@@ -257,7 +257,7 @@ static lib_bool cpu_outer_retf_immediate(x86_core_base_cpu_profile profile)
         0x00000010u,0x0000001bu,0u,0x00001000u,0x00000023u
     };
     cpu_instruction_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
 
     cpu_outer_return_prepare(&state, profile);
     state.cpu.data.cs.seg.exec.defsize = LIB_TRUE;
@@ -273,11 +273,11 @@ static void cpu_outer_seed_ldt(cpu_instruction_fixture *state)
 {
     const lib_u16 ldt_base = 0x500u;
 
-    state->cpu.data.ldtr = (t_cpu_data_sreg){
-        .flagValid = LIB_TRUE, .sregtype = SREG_LDTR, .selector = 0x50u,
+    state->cpu.data.ldtr = (x86_core_soft_cpu_data_sreg){
+        .flagValid = LIB_TRUE, .sregtype = X86_CORE_SOFT_CPU_SREG_LDTR, .selector = 0x50u,
         .base = ldt_base, .limit = 39u
     };
-    state->cpu.data.ldtr.sys.type = VCPU_DESC_SYS_TYPE_LDT;
+    state->cpu.data.ldtr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_LDT;
     lib_memory_copy(state->memory + ldt_base + 8u,
         state->memory + CPU_OUTER_GDT_BASE + 8u, 32u);
 }
@@ -295,7 +295,7 @@ static lib_bool cpu_outer_ldt_returns(void)
     };
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_bool iret = cases[index].opcode == 0xcfu;
         const lib_u16 frame[] = {
             0x10u, cases[index].cs, iret ? 0x203u : 0x1000u,
@@ -332,7 +332,7 @@ static lib_bool cpu_outer_int_ldt_target(void)
 
     for (lib_u8 wide = 0u; wide <= 1u; ++wide) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_u8 gate[] = {
             0x10u, 0u, 0x0cu, 0u, 0u, wide ? 0xeeu : 0xe6u, 0u, 0u
         };
@@ -367,8 +367,8 @@ static lib_bool cpu_outer_iret_nonpresent_stack(x86_core_base_cpu_profile profil
         0x00000010u, 0x0000001bu, 0x00000203u, 0x00001000u, 0x00000033u
     };
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u8 frame_before[sizeof(frame)] = {0};
     lib_u8 frame_after[sizeof(frame)] = {0};
 
@@ -382,7 +382,7 @@ static lib_bool cpu_outer_iret_nonpresent_stack(x86_core_base_cpu_profile profil
     before = state.cpu;
     const lib_bool completed = cpu_instruction_protected_step(&state, iret, sizeof(iret), &after);
     if (completed) {
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
     }
     lib_memory_copy(frame_after,
@@ -422,8 +422,8 @@ static lib_bool cpu_outer_error_delivery(x86_core_base_cpu_profile profile)
         for (index = 0u; index != sizeof(cases) / sizeof(cases[0]); ++index) {
             const cpu_outer_error_case *const test = &cases[index];
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
             lib_u16 retf_frame[] = {0x0010u,test->cs,0x1000u,test->ss};
             lib_u16 iret_frame[] = {0x0010u,test->cs,0x0202u,0x1000u,test->ss};
             const lib_size frame_bytes = form == 0u ? sizeof(retf_frame) :
@@ -441,7 +441,7 @@ static lib_bool cpu_outer_error_delivery(x86_core_base_cpu_profile profile)
             before = state.cpu;
             if (!cpu_instruction_protected_step(&state, programs[form], sizeof(programs[form]),
                     &after)) return LIB_FALSE;
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             after = state.cpu;
             lib_memory_copy(frame_after,
                 state.memory + CPU_OUTER_KERNEL_STACK_BASE + 0x8000u, frame_bytes);
@@ -512,7 +512,7 @@ static lib_bool cpu_outer_call_gate_stack(void)
     for (lib_u8 stack_big = 0u; stack_big < 2u; ++stack_big)
     for (lib_u8 parameters = 0u; parameters < 2u; ++parameters) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_u8 gate[] = {0u,1u,8u,0u,(lib_u8)(parameters * 2u),0xecu,0u,0u};
         const lib_u32 arguments[] = {0x12345678u,0x87654321u};
         const lib_u32 frame_bytes = 16u + parameters * 8u;
@@ -557,10 +557,10 @@ static lib_bool cpu_outer_call_gate_stack(void)
         lib_memory_copy(frame, state.memory + CPU_OUTER_KERNEL_STACK_BASE +
             (0x9000u - frame_bytes), frame_bytes);
         lib_u64 nominal_ticks = 0u;
-        if (!x86_core_cpu_80486_nominal_instruction_cost(&state.execution, &nominal_ticks,
+        if (!x86_core_soft_cpu_80486_nominal_instruction_cost(&state.execution, &nominal_ticks,
             cpu_instruction_fixture_prefixes(&state.execution)) ||
             nominal_ticks != (parameters ? 85u : 69u) ||
-            state.instructions.data.timing_transfer_type != VCPU_DESC_SYS_TYPE_CALLGATE_32 ||
+            state.instructions.data.timing_transfer_type != X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_CALLGATE_32 ||
             state.instructions.data.timing_transfer_parameters != parameters * 2u)
             return LIB_FALSE;
         if (frame[0] != bytes || frame[1] != 0x1bu ||

@@ -21,7 +21,7 @@ static lib_i32 sgdt_sidt_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_bool idt, lib_bool operand32)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 image[6] = {0}, expected[6];
     const lib_u16 limit = idt ? 0x1357u : 0x2468u;
     const lib_u32 base = idt ? 0x89abcdefu : 0x12345678u;
@@ -33,7 +33,7 @@ static lib_i32 sgdt_sidt_case(x86_core_base_cpu_profile profile,
     state.cpu.data.idtr.base = 0x89abcdefu;
     state.cpu.data.eax = 0x11223344u;
     state.cpu.data.ecx = 0x55667788u;
-    state.cpu.data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_CF;
+    state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
     lib_memory_set(state.memory + 0x0200u, 0xa5, sizeof(image));
     before = state.cpu;
     if (!cpu_instruction_run_to_end(&state, code, bytes, &after)) return 0;
@@ -144,7 +144,7 @@ static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_base_cpu_profile profil
 
     for (form = 0u; form != 3u; ++form) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 image[6], expected[6];
 
         cpu_instruction_prepare(&state, profile);
@@ -166,12 +166,12 @@ static lib_i32 sgdt_sidt_test_segments_and_vm86(x86_core_base_cpu_profile profil
     {
         static const lib_u8 sgdt[] = {0x0fu,0x01u,0x06u,0x00u,0x02u};
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 image[6], expected[6];
 
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
-        state.cpu.data.eflags |= VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL;
+        state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
         state.cpu.data.cs.dpl = 3u;
         state.cpu.data.ds.dpl = 3u;
         state.cpu.data.ss.dpl = 3u;
@@ -203,7 +203,7 @@ static lib_i32 sgdt_sidt_test_mixed_size_round_trip(
     lib_u8 source[6], idt[6], gdt[6];
 
     cpu_instruction_prepare(&state, profile);
-    x86_core_cpu_execution_load_segment(&state.execution, &state.cpu.data.es,
+    x86_core_soft_cpu_execution_load_segment(&state.execution, &state.cpu.data.es,
         0x0040u);
     state.cpu.data.ebp = 0xd0a0u;
     lib_memory_set(source, 0xaau, sizeof(source));
@@ -211,7 +211,7 @@ static lib_i32 sgdt_sidt_test_mixed_size_round_trip(
     lib_memory_set(state.memory + 0xdca0u, 0u, sizeof(idt) + sizeof(gdt));
     lib_memory_copy(state.memory, code, sizeof(code));
     for (lib_u8 instruction = 0u; instruction != 6u; ++instruction) {
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid) return 0;
     }
     lib_memory_copy(idt, state.memory + 0xdca0u, sizeof(idt));

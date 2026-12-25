@@ -7,12 +7,12 @@ static lib_bool cpu_task16_expect_success(x86_core_base_cpu_profile profile,
     cpu_task16_case test_case)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
     lib_u16 marker = 0u;
 
     cpu_task16_prepare(&fixture, profile, test_case);
     for (lib_u8 step = 0u; step < 8u; ++step) {
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
             fixture.execution.instruction_task_switched &&
             test_case != CPU_TASK16_INDIRECT) {
@@ -20,7 +20,7 @@ static lib_bool cpu_task16_expect_success(x86_core_base_cpu_profile profile,
             lib_bool modeled = LIB_FALSE;
 
             /* E-8/E-9 transfer penalty 3 plus E-13 incoming TSS16 penalty 31. */
-            if (!x86_core_cpu_80486_memory_penalty(&fixture.execution,
+            if (!x86_core_soft_cpu_80486_memory_penalty(&fixture.execution,
                     &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture.execution)) ||
                 ticks != 34u || !modeled) return LIB_FALSE;
@@ -39,7 +39,7 @@ static lib_bool cpu_task16_expect_success(x86_core_base_cpu_profile profile,
         ((test_case != CPU_TASK16_CALL && test_case != CPU_TASK16_GATE) ||
             (fixture.memory[CPU_TASK16_B_BASE] == 0x28u &&
                 fixture.memory[CPU_TASK16_B_BASE + 1u] == 0u &&
-                (after.data.eflags & VCPU_EFLAGS_NT) != 0u))) return LIB_TRUE;
+                (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u))) return LIB_TRUE;
     lib_c_fprintf(lib_c_stderr, "task16 success profile=%u case=%u halt=%u tr=%04x ax=%04x marker=%04x fault=%u delivered=%u busy=%02x/%02x\n",
         (unsigned)profile, (unsigned)test_case, (unsigned)after.data.flagHalt,
         after.data.tr.selector, after.data.ax, marker, (unsigned)fixture.fault.valid,
@@ -85,7 +85,7 @@ static lib_bool cpu_task16_expect_fault(x86_core_base_cpu_profile profile,
 static lib_bool cpu_task16_expect_ldt(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_LDT);
     cpu_task16_refresh(&fixture, 8u);
@@ -100,7 +100,7 @@ static lib_bool cpu_task16_expect_ldt(x86_core_base_cpu_profile profile)
 static lib_bool cpu_task16_expect_ring3(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3);
     cpu_task16_refresh(&fixture, 8u);
@@ -116,7 +116,7 @@ static lib_bool cpu_task16_expect_ring3_source_direct(
     x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3_SOURCE_DIRECT);
     cpu_task16_refresh(&fixture, 10u);
@@ -134,7 +134,7 @@ static lib_bool cpu_task16_expect_ring3_source_call(
     x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
     lib_u16 backlink = 0u;
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3_SOURCE_CALL);
@@ -146,7 +146,7 @@ static lib_bool cpu_task16_expect_ring3_source_call(
         after.data.cs.selector == 0x53u && after.data.cs.dpl == 3u &&
         after.data.ss.selector == 0x5bu && after.data.ds.selector == 0x5bu &&
         after.data.es.selector == 0x5bu && after.data.eip == 0x1a0u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) != 0u && backlink == 0x30u &&
+        (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u && backlink == 0x30u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe3u;
 }
@@ -155,7 +155,7 @@ static lib_bool cpu_task16_expect_ring3_source_gate_call(
     x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
     lib_u16 backlink = 0u;
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3_SOURCE_GATE_CALL);
@@ -167,7 +167,7 @@ static lib_bool cpu_task16_expect_ring3_source_gate_call(
         after.data.cs.selector == 0x53u && after.data.cs.dpl == 3u &&
         after.data.ss.selector == 0x5bu && after.data.ds.selector == 0x5bu &&
         after.data.es.selector == 0x5bu && after.data.eip == 0x1a0u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) != 0u && backlink == 0x30u &&
+        (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u && backlink == 0x30u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe3u;
 }
@@ -176,7 +176,7 @@ static lib_bool cpu_task16_expect_ring3_source_gate_jump(
     x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3_SOURCE_GATE_JUMP);
     cpu_task16_refresh(&fixture, 10u);
@@ -186,7 +186,7 @@ static lib_bool cpu_task16_expect_ring3_source_gate_jump(
         after.data.cs.selector == 0x53u && after.data.cs.dpl == 3u &&
         after.data.ss.selector == 0x5bu && after.data.ds.selector == 0x5bu &&
         after.data.es.selector == 0x5bu && after.data.eip == 0x1a0u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) == 0u &&
+        (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) == 0u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x81u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe3u;
 }
@@ -195,7 +195,7 @@ static lib_bool cpu_task16_expect_ring3_source_gate_privilege(
     x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
     lib_u8 step;
 
     cpu_task16_prepare(&fixture, profile,
@@ -214,7 +214,7 @@ static lib_bool cpu_task16_expect_readable_code_data(
     x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_READABLE_CODE_DATA);
     cpu_task16_refresh(&fixture, 8u);
@@ -227,14 +227,14 @@ static lib_bool cpu_task16_expect_readable_code_data(
 static lib_bool cpu_task16_expect_nested_return(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_NESTED_RETURN);
     cpu_task16_refresh(&fixture, 8u);
     after = fixture.cpu;
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         after.data.flagHalt && after.data.eip == 9u && after.data.tr.selector == 0x28u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) == 0u &&
+        (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) == 0u &&
         after.data.eax == (profile >= X86_CORE_BASE_CPU_PROFILE_80386 ?
             0xffff1111u : 0x1111u) &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x2du] == 0x83u &&
@@ -272,7 +272,7 @@ static lib_bool cpu_task16_expect_stack_limit(x86_core_base_cpu_profile profile)
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_STACK_LIMIT);
     cpu_task16_refresh(&fixture, 4u);
     snapshot = fixture.fault.valid ? &fixture.fault : &fixture.delivered_exception;
-    if (x86_core_cpu_is_shutdown(&fixture.execution) && !fixture.fault.valid &&
+    if (x86_core_soft_cpu_is_shutdown(&fixture.execution) && !fixture.fault.valid &&
         snapshot->valid && (snapshot->exception_mask & expected) != 0u &&
         snapshot->exception_code == 0u && fixture.cpu.data.tr.selector == 0x30u &&
         fixture.cpu.data.sp == 0u) return LIB_TRUE;
@@ -288,7 +288,7 @@ static lib_bool cpu_task16_expect_stack_limit(x86_core_base_cpu_profile profile)
 static lib_bool cpu_task16_expect_idt_gate(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
     lib_u16 marker = 0u;
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_IDT_GATE);
@@ -299,7 +299,7 @@ static lib_bool cpu_task16_expect_idt_gate(x86_core_base_cpu_profile profile)
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         after.data.flagHalt && after.data.eip == 0x107u &&
         after.data.tr.selector == 0x30u && marker == 0x2222u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) != 0u &&
+        (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u &&
         fixture.memory[CPU_TASK16_B_BASE] == 0x28u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x2du] == 0x83u &&
         fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u;
@@ -308,7 +308,7 @@ static lib_bool cpu_task16_expect_idt_gate(x86_core_base_cpu_profile profile)
 static lib_bool cpu_task16_expect_double_fault_gate(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
     lib_u16 marker = 0u;
 
     cpu_task16_prepare(&fixture, profile, CPU_TASK16_DOUBLE_FAULT_GATE);
@@ -320,7 +320,7 @@ static lib_bool cpu_task16_expect_double_fault_gate(x86_core_base_cpu_profile pr
         fixture.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_DF &&
         after.data.flagHalt && after.data.eip == 0x107u &&
         after.data.tr.selector == 0x30u && marker == 0x2222u &&
-        (after.data.eflags & VCPU_EFLAGS_NT) != 0u &&
+        (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u &&
         fixture.memory[CPU_TASK16_B_BASE] == 0x28u;
 }
 
@@ -347,19 +347,19 @@ static lib_bool cpu_task16_completion_flags(void)
         (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ? 2u : 1u); ++reserved) {
         cpu_instruction_fixture fixture;
         const lib_u16 incoming = (lib_u16)((reserved ? 0x8028u : 2u) |
-            (new_tf ? VCPU_EFLAGS_TF : 0u));
-        const lib_u32 high_flags = ((upper & 1u) ? VCPU_EFLAGS_AC : 0u) |
-            ((upper & 2u) ? VCPU_EFLAGS_ID : 0u) |
-            ((upper & 4u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((upper & 8u) ? VCPU_EFLAGS_VIP : 0u);
+            (new_tf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u));
+        const lib_u32 high_flags = ((upper & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC : 0u) |
+            ((upper & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ID : 0u) |
+            ((upper & 4u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((upper & 8u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
         lib_u16 saved_flags;
 
         cpu_task16_prepare(&fixture, profiles[profile], cases[index]);
         cpu_task16_refresh(&fixture, 1u);
-        fixture.cpu.data.eflags = 2u | (old_tf ? VCPU_EFLAGS_TF : 0u) |
-            (old_rf ? VCPU_EFLAGS_RF : 0u) | high_flags;
+        fixture.cpu.data.eflags = 2u | (old_tf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u) |
+            (old_rf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF : 0u) | high_flags;
         fixture.cpu.data.cr4 = profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ?
-            VCPU_CR4_VME : 0u;
+            X86_CORE_SOFT_CPU_VCPU_CR4_VME : 0u;
         lib_memory_copy(fixture.memory + CPU_TASK16_B_BASE + 0x10u,
             &incoming, sizeof(incoming));
         cpu_task16_refresh(&fixture, 1u);
@@ -369,10 +369,10 @@ static lib_bool cpu_task16_completion_flags(void)
             fixture.delivered_exception.valid || fixture.execution.debug_trap_pending ||
             fixture.cpu.data.tr.selector != 0x30u || fixture.cpu.data.eip != 0x100u ||
             fixture.cpu.data.eflags != (lib_u32)((incoming & 0x7fd5u) | 2u |
-                (index ? VCPU_EFLAGS_NT : 0u)) ||
+                (index ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT : 0u)) ||
             fixture.cpu.data.cr4 != (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ?
-                VCPU_CR4_VME : 0u) ||
-            saved_flags != (lib_u16)(2u | (old_tf ? VCPU_EFLAGS_TF : 0u))) return LIB_FALSE;
+                X86_CORE_SOFT_CPU_VCPU_CR4_VME : 0u) ||
+            saved_flags != (lib_u16)(2u | (old_tf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u))) return LIB_FALSE;
     }
     return LIB_TRUE;
 }

@@ -6,7 +6,7 @@ static lib_bool cpu_task32_expect_decode(x86_core_base_cpu_profile profile,
     cpu_task16_case test_case, lib_u16 expected_saved_ip)
 {
     cpu_instruction_fixture fixture;
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
     lib_u16 saved_ip = 0u;
 
     cpu_task16_prepare(&fixture, profile, test_case);

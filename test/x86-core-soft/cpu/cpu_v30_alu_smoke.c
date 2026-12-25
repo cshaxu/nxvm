@@ -2,8 +2,8 @@
 #include "support/cpu_v30_memory_fixture.h"
 #include "lib/types/file_interface.h"
 
-#define V30_ALU_FLAGS (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF | \
-    VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF)
+#define V30_ALU_FLAGS (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | \
+    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)
 
 typedef enum v30_alu_operation {
     V30_ALU_ADD, V30_ALU_OR, V30_ALU_ADC, V30_ALU_SBB,
@@ -26,13 +26,13 @@ typedef struct v30_alu_case {
     lib_bool carry, seed_accumulator;
 } v30_alu_case;
 
-static lib_u16 v30_alu_get(t_cpu *cpu, lib_u8 reg, lib_u8 width)
+static lib_u16 v30_alu_get(x86_core_soft_cpu_registers *cpu, lib_u8 reg, lib_u8 width)
 {
     const lib_u32 value = *v30_memory_gpr(cpu, width == 2u ? reg : reg & 3u);
     return width == 2u ? (lib_u16)value : (lib_u8)(value >> (reg < 4u ? 0u : 8u));
 }
 
-static void v30_alu_set(t_cpu *cpu, lib_u8 reg, lib_u8 width, lib_u16 value)
+static void v30_alu_set(x86_core_soft_cpu_registers *cpu, lib_u8 reg, lib_u8 width, lib_u16 value)
 {
     const lib_u8 shift = width == 1u && reg >= 4u ? 8u : 0u;
     const lib_u32 mask = (width == 2u ? 0xffffu : 0xffu) << shift;
@@ -50,7 +50,7 @@ static lib_u16 v30_alu_oracle(v30_alu_operation operation, lib_u8 width,
     const lib_i32 sign = (lib_i32)(mask / 2u + 1u);
     const lib_i32 a = left >= sign ? (lib_i32)left - (lib_i32)mask - 1 : left;
     const lib_i32 b = right >= sign ? (lib_i32)right - (lib_i32)mask - 1 : right;
-    const lib_u32 carry = (*flags & VCPU_EFLAGS_CF) != 0u;
+    const lib_u32 carry = (*flags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != 0u;
     const lib_bool subtract = operation == V30_ALU_SUB || operation == V30_ALU_SBB ||
         operation == V30_ALU_CMP || operation == V30_ALU_DEC || operation == V30_ALU_NEG;
     const lib_bool logical = operation == V30_ALU_OR || operation == V30_ALU_AND ||
@@ -65,7 +65,7 @@ static lib_u16 v30_alu_oracle(v30_alu_operation operation, lib_u8 width,
     if (logical) {
         result = operation == V30_ALU_OR ? left | right :
             operation == V30_ALU_XOR ? left ^ right : left & right;
-        *defined &= ~VCPU_EFLAGS_AF; /* NEC marks AC undefined for logical results. */
+        *defined &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF; /* NEC marks AC undefined for logical results. */
     } else {
         const lib_u32 x = operation == V30_ALU_NEG ? 0u : left;
         const lib_u32 y = operation == V30_ALU_INC || operation == V30_ALU_DEC ? 1u :
@@ -81,17 +81,17 @@ static lib_u16 v30_alu_oracle(v30_alu_operation operation, lib_u8 width,
     result &= mask;
     lib_u8 parity = 0u;
     for (lib_u8 bit = 0u; bit < 8u; ++bit) parity += (result >> bit) & 1u;
-    *flags = (*flags & ~V30_ALU_FLAGS) | (cf ? VCPU_EFLAGS_CF : 0u) |
-        (af ? VCPU_EFLAGS_AF : 0u) | (result == 0u ? VCPU_EFLAGS_ZF : 0u) |
-        (result >= (lib_u32)sign ? VCPU_EFLAGS_SF : 0u) |
-        (!(parity & 1u) ? VCPU_EFLAGS_PF : 0u) |
-        (!logical && (signed_result < -sign || signed_result >= sign) ? VCPU_EFLAGS_OF : 0u);
+    *flags = (*flags & ~V30_ALU_FLAGS) | (cf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) |
+        (af ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : 0u) | (result == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+        (result >= (lib_u32)sign ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
+        (!(parity & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u) |
+        (!logical && (signed_result < -sign || signed_result >= sign) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u);
     if (operation == V30_ALU_INC || operation == V30_ALU_DEC)
-        *flags = (*flags & ~VCPU_EFLAGS_CF) | (carry ? VCPU_EFLAGS_CF : 0u);
+        *flags = (*flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) | (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u);
     return (lib_u16)result;
 }
 
-static lib_u32 v30_alu_address(t_cpu *cpu, const v30_alu_case *item)
+static lib_u32 v30_alu_address(x86_core_soft_cpu_registers *cpu, const v30_alu_case *item)
 {
     const lib_u8 mod = item->modrm >> 6u, rm = item->modrm & 7u;
     const lib_u16 offsets[] = {cpu->data.bx + cpu->data.si, cpu->data.bx + cpu->data.di,
@@ -108,10 +108,10 @@ static void v30_alu_prepare(v30_memory_fixture *fixture, const v30_alu_case *ite
     v30_memory_restart(fixture);
     for (lib_u8 reg = 0u; reg < 8u; ++reg)
         *v30_memory_gpr(&fixture->bus.cpu,reg) = 0x12340000u + reg * 0x1111u + 0x1987u;
-    fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_IF | VCPU_EFLAGS_DF |
-        VCPU_EFLAGS_OF | VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_PF;
-    if (item->carry) fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF;
-    else fixture->bus.cpu.data.eflags &= ~VCPU_EFLAGS_CF;
+    fixture->bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
+    if (item->carry) fixture->bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+    else fixture->bus.cpu.data.eflags &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
     if (item->operation >= V30_ALU_INC && item->operation <= V30_ALU_NOT &&
         (item->modrm >> 6u) == 3u)
         v30_alu_set(&fixture->bus.cpu,item->modrm & 7u,item->width,item->left);
@@ -143,9 +143,9 @@ static lib_i32 v30_alu_records(const v30_memory_fixture *fixture, lib_u32 addres
         if (!memory || refused || offset >= width || (output && !write) ||
             record->write != output || record->address != address+offset ||
             record->bytes != count || record->accepted != accepted ||
-            fixture->phases[2u*parts] != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
-            fixture->phases[2u*parts+1u] != (accepted ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
-                X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
+            fixture->phases[2u*parts] != X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
+            fixture->phases[2u*parts+1u] != (accepted ? X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
+                X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
         if (output && accepted) {
             const lib_u32 mask = (count == 2u ? 0xffffu : 0xffu) << (offset*8u);
             expected = (lib_u16)((expected & ~mask) | (value & mask));
@@ -196,8 +196,8 @@ static lib_i32 v30_alu_timing(const v30_memory_fixture *fixture,
         if (item->form == V30_ALU_GROUP_IMMEDIATE || item->form == V30_ALU_GROUP_SIGNED ||
             item->form == V30_ALU_UNARY_GROUP) form |= ((lib_u32)(item->modrm >> 3u) & 7u) << 9u;
     }
-    const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&fixture->bus.execution);
-    if (v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){
+    const x86_core_soft_cpu_timing_result timing = x86_core_soft_cpu_capture_timing(&fixture->bus.execution);
+    if (v30_timing_check(&fixture->bus.execution,(x86_core_soft_cpu_timing_result){
         .ticks=clocks,.form_id=form,.key_id=form,
         .retirement_origin=clocks ? origin : X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED,
         .formula_inputs=(clocks && item->prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
@@ -215,8 +215,8 @@ static lib_i32 v30_alu_check(const v30_alu_case *item, lib_bool deep)
 {
     static v30_memory_fixture fixture;
     v30_alu_prepare(&fixture,item);
-    const t_cpu before = fixture.bus.cpu;
-    t_cpu expected = before;
+    const x86_core_soft_cpu_registers before = fixture.bus.cpu;
+    x86_core_soft_cpu_registers expected = before;
     const lib_bool memory = item->form != V30_ALU_ACC_IMMEDIATE && item->form < V30_ALU_EXTEND && (item->modrm >> 6u) != 3u;
     const lib_u32 address = memory ? v30_alu_address(&expected,item) : 0u;
     const lib_u16 initial = memory ? fixture.memory[address] + 256u*fixture.memory[address+1u] : 0u;
@@ -238,8 +238,8 @@ static lib_i32 v30_alu_check(const v30_alu_case *item, lib_bool deep)
         item->operation >= V30_ALU_CBW ? 2u : item->width,value);
     expected.data.eip += item->length;
     if (deep) {
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
             lexeme.byte_count != item->length || fixture.fetches || fixture.reads || fixture.writes || fixture.phase_count ||
             lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) return 1;
         for (lib_u32 index = 0u; index < fixture.record_count; ++index)
@@ -247,13 +247,13 @@ static lib_i32 v30_alu_check(const v30_alu_case *item, lib_bool deep)
                 fixture.records[index].provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) return 1;
         fixture.record_count = fixture.observations = 0u;
     }
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
-    t_cpu actual = fixture.bus.cpu;
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_registers actual = fixture.bus.cpu;
     actual.data.eflags &= defined;
     expected.data.eflags &= defined;
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         fixture.bus.instruction_count != 1u ||
-        fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
+        fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
         v30_alu_timing(&fixture,item,memory,address) ||
         lib_memory_compare(&actual,&expected,sizeof(actual)) ||
         v30_alu_records(&fixture,address,item->width,memory,write,initial,value,LIB_FALSE)) {
@@ -280,9 +280,9 @@ static lib_i32 v30_alu_check(const v30_alu_case *item, lib_bool deep)
             if (kind == 0u) fixture.fail_read = part;
             else if (kind == 1u) fixture.fail_write = part;
             else fixture.fail_fetch = part;
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.bus.delivered_exceptions ||
-                fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
+                fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before)) ||
                 fixture.bus.execution.completed_observation_valid ||
                 fixture.bus.execution.timing_result.ticks ||
@@ -345,7 +345,7 @@ lib_i32 main(void)
         {0xffu,0xd8u}, {0xf0u,0x01u,0x07u}, {0xf3u,0x04u,0x01u}, {0x2eu,0x98u}, {0x2eu,0x99u},
         {0xd4u,9u}, {0xd5u,9u}, {0x27u}, {0x2fu}
     };
-    static const x86_core_cpu_timing_result allocated[19] = {
+    static const x86_core_soft_cpu_timing_result allocated[19] = {
         [0] = {.ticks=4u,.form_id=0x82u,.retirement_origin=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
         [12] = {.ticks=6u,.form_id=0x04u,.retirement_origin=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL},
         [3] = {.ticks=24u,.form_id=0x8f6u,.formula_inputs=X86_CORE_BASE_CPU_TIMING_INPUT_SIZE | X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE,.retirement_origin=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
@@ -366,19 +366,19 @@ lib_i32 main(void)
         boundary.bus.cpu.data.ax = 5u;
         boundary.bus.cpu.data.bx = 3u;
         lib_memory_copy(boundary.memory+0x80100u,boundaries[index],sizeof(boundaries[index]));
-        x86_core_cpu_execution_refresh(&boundary.bus.execution);
-        const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&boundary.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&boundary.bus.execution);
+        const x86_core_soft_cpu_timing_result timing = x86_core_soft_cpu_capture_timing(&boundary.bus.execution);
         /* Reserved groups, far register CALL and non-0A NEC conversions stop. */
         const lib_bool rejected = index == 1u || index == 2u || index == 7u ||
             index == 8u || index == 10u || index == 15u || index == 16u;
-        const x86_core_cpu_timing_result expected=allocated[index];
+        const x86_core_soft_cpu_timing_result expected=allocated[index];
         const lib_u32 key=rejected ? 0u : expected.ticks ? expected.form_id :
             X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
         if (boundary.bus.execution.stop_requested != rejected || boundary.bus.faults != (lib_u32)rejected ||
             (rejected && (boundary.bus.execution.completed_observation_valid || timing.ticks ||
                 timing.key_id || timing.form_id || timing.formula_inputs ||
                 timing.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED)) ||
-            (!rejected && v30_timing_check(&boundary.bus.execution,(x86_core_cpu_timing_result){
+            (!rejected && v30_timing_check(&boundary.bus.execution,(x86_core_soft_cpu_timing_result){
                 .ticks=expected.ticks,.key_id=key,.form_id=key,
                 .formula_inputs=expected.formula_inputs,.retirement_origin=expected.retirement_origin},
                 boundary.bus.instructions.data.timing_fetch_bus_ticks))) {

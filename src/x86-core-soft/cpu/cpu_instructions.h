@@ -2,8 +2,8 @@
 
 /* VCPUINS implements 8086+ CPU instruction set. */
 
-#ifndef X86_CORE_CPU_INSTRUCTIONS_H
-#define X86_CORE_CPU_INSTRUCTIONS_H
+#ifndef X86_CORE_SOFT_CPU_INSTRUCTIONS_H
+#define X86_CORE_SOFT_CPU_INSTRUCTIONS_H
 
 #ifdef __cplusplus
 extern "C" {
@@ -12,81 +12,81 @@ extern "C" {
 #include "x86-core-base/cpu/decode_interface.h"
 
 
-#define X86_CORE_CPU_INSTRUCTION_MEMORY_ACCESS_CAPACITY 512u
+#define X86_CORE_SOFT_CPU_INSTRUCTION_MEMORY_ACCESS_CAPACITY 512u
 
 #include "x86-core-soft/cpu/cpu.h"
 #include "x86-core-soft/fpu/fpu_interface.h"
 
 typedef enum {
-    ARITHTYPE_NULL,
-    ADD8,ADD16,ADD32,
-    OR8,OR16,OR32,
-    ADC8,ADC16,ADC32,
-    SBB8,SBB16,SBB32,
-    AND8,AND16,AND32,
-    SUB8,SUB16,SUB32,
-    XOR8,XOR16,XOR32,
-    CMP8,CMP16,CMP32,
-    TEST8,TEST16,TEST32
-} t_cpuins_data_arithtype;
+    X86_CORE_SOFT_CPU_ARITHTYPE_NULL,
+    X86_CORE_SOFT_CPU_ADD8,X86_CORE_SOFT_CPU_ADD16,X86_CORE_SOFT_CPU_ADD32,
+    X86_CORE_SOFT_CPU_OR8,X86_CORE_SOFT_CPU_OR16,X86_CORE_SOFT_CPU_OR32,
+    X86_CORE_SOFT_CPU_ADC8,X86_CORE_SOFT_CPU_ADC16,X86_CORE_SOFT_CPU_ADC32,
+    X86_CORE_SOFT_CPU_SBB8,X86_CORE_SOFT_CPU_SBB16,X86_CORE_SOFT_CPU_SBB32,
+    X86_CORE_SOFT_CPU_AND8,X86_CORE_SOFT_CPU_AND16,X86_CORE_SOFT_CPU_AND32,
+    X86_CORE_SOFT_CPU_SUB8,X86_CORE_SOFT_CPU_SUB16,X86_CORE_SOFT_CPU_SUB32,
+    X86_CORE_SOFT_CPU_XOR8,X86_CORE_SOFT_CPU_XOR16,X86_CORE_SOFT_CPU_XOR32,
+    X86_CORE_SOFT_CPU_CMP8,X86_CORE_SOFT_CPU_CMP16,X86_CORE_SOFT_CPU_CMP32,
+    X86_CORE_SOFT_CPU_TEST8,X86_CORE_SOFT_CPU_TEST16,X86_CORE_SOFT_CPU_TEST32
+} x86_core_soft_cpu_instruction_data_arithtype;
 
 typedef enum {
-    PREFIX_REP_NONE,
-    PREFIX_REP_REPZ,
-    PREFIX_REP_REPZNZ,
-    PREFIX_REP_REPC,
-    PREFIX_REP_REPNC
-} t_cpuins_data_prefix_rep;
+    X86_CORE_SOFT_CPU_PREFIX_REP_NONE,
+    X86_CORE_SOFT_CPU_PREFIX_REP_REPZ,
+    X86_CORE_SOFT_CPU_PREFIX_REP_REPZNZ,
+    X86_CORE_SOFT_CPU_PREFIX_REP_REPC,
+    X86_CORE_SOFT_CPU_PREFIX_REP_REPNC
+} x86_core_soft_cpu_instruction_data_prefix_rep;
 
 typedef enum {
-    PREFIX_SREG_NONE,
-    PREFIX_SREG_CS, PREFIX_SREG_SS,
-    PREFIX_SREG_DS, PREFIX_SREG_ES,
-    PREFIX_SREG_FS, PREFIX_SREG_GS
-} t_cpuins_data_prefix_sreg;
+    X86_CORE_SOFT_CPU_PREFIX_SREG_NONE,
+    X86_CORE_SOFT_CPU_PREFIX_SREG_CS, X86_CORE_SOFT_CPU_PREFIX_SREG_SS,
+    X86_CORE_SOFT_CPU_PREFIX_SREG_DS, X86_CORE_SOFT_CPU_PREFIX_SREG_ES,
+    X86_CORE_SOFT_CPU_PREFIX_SREG_FS, X86_CORE_SOFT_CPU_PREFIX_SREG_GS
+} x86_core_soft_cpu_instruction_data_prefix_sreg;
 
-typedef lib_u8 t_cpuins_data_prefix;
+typedef lib_u8 x86_core_soft_cpu_instruction_data_prefix;
 
 typedef enum {
-    CPU_INTERRUPT_SHADOW_NONE,
-    CPU_INTERRUPT_SHADOW_INTR,
-    CPU_INTERRUPT_SHADOW_SEGMENT
-} cpu_interrupt_shadow;
+    X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE,
+    X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_INTR,
+    X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_SEGMENT
+} x86_core_soft_cpu_interrupt_shadow;
 
-typedef enum cpu_wait_state {
-    CPU_WAIT_STATE_NONE,
-    CPU_WAIT_STATE_TEST,
-    CPU_WAIT_STATE_ESC_RESTART
-} cpu_wait_state;
+typedef enum x86_core_soft_cpu_wait_state {
+    X86_CORE_SOFT_CPU_WAIT_STATE_NONE,
+    X86_CORE_SOFT_CPU_WAIT_STATE_TEST,
+    X86_CORE_SOFT_CPU_WAIT_STATE_ESC_RESTART
+} x86_core_soft_cpu_wait_state;
 
-typedef enum nec_emulation_form {
-    NEC_EMULATION_RESERVED, NEC_EMULATION_NOP, NEC_EMULATION_MOV,
-    NEC_EMULATION_MVI, NEC_EMULATION_LXI, NEC_EMULATION_STAX,
-    NEC_EMULATION_LDAX, NEC_EMULATION_INX, NEC_EMULATION_DCX,
-    NEC_EMULATION_DAD, NEC_EMULATION_INR, NEC_EMULATION_DCR,
-    NEC_EMULATION_ALU, NEC_EMULATION_ALUI, NEC_EMULATION_ROTATE,
-    NEC_EMULATION_DAA, NEC_EMULATION_CMA, NEC_EMULATION_STC,
-    NEC_EMULATION_CMC, NEC_EMULATION_SHLD, NEC_EMULATION_LHLD,
-    NEC_EMULATION_STA, NEC_EMULATION_LDA, NEC_EMULATION_JUMP,
-    NEC_EMULATION_CALL, NEC_EMULATION_RETURN, NEC_EMULATION_RST,
-    NEC_EMULATION_PUSH, NEC_EMULATION_POP, NEC_EMULATION_XTHL,
-    NEC_EMULATION_PCHL, NEC_EMULATION_XCHG, NEC_EMULATION_SPHL,
-    NEC_EMULATION_HLT, NEC_EMULATION_EI, NEC_EMULATION_DI,
-    NEC_EMULATION_PORT, NEC_EMULATION_ESCAPE
-} nec_emulation_form;
+typedef enum x86_core_soft_cpu_nec_emulation_form {
+    X86_CORE_SOFT_CPU_NEC_EMULATION_RESERVED, X86_CORE_SOFT_CPU_NEC_EMULATION_NOP, X86_CORE_SOFT_CPU_NEC_EMULATION_MOV,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_MVI, X86_CORE_SOFT_CPU_NEC_EMULATION_LXI, X86_CORE_SOFT_CPU_NEC_EMULATION_STAX,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_LDAX, X86_CORE_SOFT_CPU_NEC_EMULATION_INX, X86_CORE_SOFT_CPU_NEC_EMULATION_DCX,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_DAD, X86_CORE_SOFT_CPU_NEC_EMULATION_INR, X86_CORE_SOFT_CPU_NEC_EMULATION_DCR,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_ALU, X86_CORE_SOFT_CPU_NEC_EMULATION_ALUI, X86_CORE_SOFT_CPU_NEC_EMULATION_ROTATE,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_DAA, X86_CORE_SOFT_CPU_NEC_EMULATION_CMA, X86_CORE_SOFT_CPU_NEC_EMULATION_STC,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_CMC, X86_CORE_SOFT_CPU_NEC_EMULATION_SHLD, X86_CORE_SOFT_CPU_NEC_EMULATION_LHLD,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_STA, X86_CORE_SOFT_CPU_NEC_EMULATION_LDA, X86_CORE_SOFT_CPU_NEC_EMULATION_JUMP,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_CALL, X86_CORE_SOFT_CPU_NEC_EMULATION_RETURN, X86_CORE_SOFT_CPU_NEC_EMULATION_RST,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_PUSH, X86_CORE_SOFT_CPU_NEC_EMULATION_POP, X86_CORE_SOFT_CPU_NEC_EMULATION_XTHL,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_PCHL, X86_CORE_SOFT_CPU_NEC_EMULATION_XCHG, X86_CORE_SOFT_CPU_NEC_EMULATION_SPHL,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_HLT, X86_CORE_SOFT_CPU_NEC_EMULATION_EI, X86_CORE_SOFT_CPU_NEC_EMULATION_DI,
+    X86_CORE_SOFT_CPU_NEC_EMULATION_PORT, X86_CORE_SOFT_CPU_NEC_EMULATION_ESCAPE
+} x86_core_soft_cpu_nec_emulation_form;
 
-nec_emulation_form x86_core_cpu_emulation_form(lib_u8 opcode);
-lib_bool x86_core_cpu_emulation_condition(lib_u32 flags, lib_u8 condition);
+x86_core_soft_cpu_nec_emulation_form x86_core_soft_cpu_emulation_form(lib_u8 opcode);
+lib_bool x86_core_soft_cpu_emulation_condition(lib_u32 flags, lib_u8 condition);
 
 /* Architectural masks only: provider/internal failures are not fault pairs. */
-static inline lib_bool cpu_exception_requires_double_fault(
+static inline lib_bool x86_core_soft_cpu_exception_requires_double_fault(
     x86_core_base_cpu_profile profile, lib_u32 first, lib_u32 second)
 {
     const lib_u32 contributory = X86_CORE_BASE_VCPUINS_EXCEPT_DE | X86_CORE_BASE_VCPUINS_EXCEPT_TS |
         X86_CORE_BASE_VCPUINS_EXCEPT_NP | X86_CORE_BASE_VCPUINS_EXCEPT_SS | X86_CORE_BASE_VCPUINS_EXCEPT_GP;
     const lib_u32 later_contributory = contributory | X86_CORE_BASE_VCPUINS_EXCEPT_09;
 
-    if (!cpu_profile_has_protected_architecture(profile)) return LIB_FALSE;
+    if (!x86_core_soft_cpu_profile_has_protected_architecture(profile)) return LIB_FALSE;
     if (profile == X86_CORE_BASE_CPU_PROFILE_80286)
         return (first & contributory) != 0u;
     return ((first & later_contributory) != 0u &&
@@ -96,18 +96,18 @@ static inline lib_bool cpu_exception_requires_double_fault(
 }
 
 typedef struct {
-    t_cpu_data_sreg *rsreg;
+    x86_core_soft_cpu_data_sreg *rsreg;
     lib_u32 offset;
-} t_cpuins_data_logical;
+} x86_core_soft_cpu_instruction_data_logical;
 
 typedef struct {
     lib_bool flagWrite;
     lib_u8 byte;
     lib_u32 linear;
-} t_cpuins_data_memory;
+} x86_core_soft_cpu_instruction_data_memory;
 
 /* Per-instruction access observations saved across nested entries. */
-typedef struct x86_core_cpu_access_timing {
+typedef struct x86_core_soft_cpu_access_timing {
     lib_u32 data_misses;
     lib_u32 missed_reads; /* Completed DATA reads with a physical miss. */
     lib_u32 descriptor_misses;
@@ -125,24 +125,24 @@ typedef struct x86_core_cpu_access_timing {
     lib_u32 tlb_walks[3];
     lib_u8 unaccessed_descriptors, task_gate_miss_mask;
     lib_u64 bus_wait_ticks, bus_stall_ticks, bus_service_ticks, bus_invalidation_ticks;
-} x86_core_cpu_access_timing;
+} x86_core_soft_cpu_access_timing;
 
 typedef struct {
     /* prefixes */
-    t_cpuins_data_prefix_rep  prefix_rep;
-    t_cpuins_data_prefix      prefix_oprsize;
-    t_cpuins_data_prefix      prefix_addrsize;
+    x86_core_soft_cpu_instruction_data_prefix_rep  prefix_rep;
+    x86_core_soft_cpu_instruction_data_prefix      prefix_oprsize;
+    x86_core_soft_cpu_instruction_data_prefix      prefix_addrsize;
     /* Actual NEC prefix bytes may exceed the bounded diagnostic capture. */
     lib_u32 nec_prefix_bytes;
     lib_u8 nec_opcode, nec_suffix, nec_modrm, nec_repeat_opcode;
     lib_bool nec_lock_prefix;
-    t_cpu_data_sreg *roverds, *roverss, *rmovsreg;
+    x86_core_soft_cpu_data_sreg *roverds, *roverss, *rmovsreg;
 
     /* execution control */
     lib_u8 flagInsLoop;
 
     /* memory management */
-    t_cpuins_data_logical mrm;
+    x86_core_soft_cpu_instruction_data_logical mrm;
     lib_uptr rrm, rr;
     lib_u64 crm, cr, cimm;
     lib_u8 flagMem; /* if rm is in memory */
@@ -172,7 +172,7 @@ typedef struct {
     lib_u64 timing_entry_transfer_ticks;
     lib_bool timing_cache_used;
     lib_u32 timing_repeat_previous_misses;
-    x86_core_cpu_access_timing access_timing;
+    x86_core_soft_cpu_access_timing access_timing;
     lib_bool memory_lock_active; /* Actual LOCK signal, not lexical prefix. */
     lib_u8 source_lsl_granularity_valid;
     lib_u8 source_lsl_page_granular;
@@ -180,7 +180,7 @@ typedef struct {
     /* arithmetic operands */
     lib_u64 opr1, opr2, result;
     lib_u32 bit;
-    t_cpuins_data_arithtype type;
+    x86_core_soft_cpu_instruction_data_arithtype type;
     lib_u32 udf; /* undefined eflags bits */
 
     /* exception handler */
@@ -201,64 +201,64 @@ typedef struct {
     lib_u8 opcodes[15];
     lib_u16 reccs;
     lib_u32 receip;
-    t_cpu oldcpu;
+    x86_core_soft_cpu_registers oldcpu;
     /* ENTER accepts an 80186 lexical level up to 255 and performs at most 510
      * recorded stack accesses. This is executor bookkeeping for CPU debug
      * breakpoints, not the copied debugger-observation limit. */
-    t_cpuins_data_memory mem[X86_CORE_CPU_INSTRUCTION_MEMORY_ACCESS_CAPACITY];
+    x86_core_soft_cpu_instruction_data_memory mem[X86_CORE_SOFT_CPU_INSTRUCTION_MEMORY_ACCESS_CAPACITY];
     lib_u64 memory_values[X86_CORE_BASE_CPU_DEBUG_MEMORY_ACCESS_CAPACITY];
-} t_cpuins_data;
+} x86_core_soft_cpu_instruction_data;
 
-typedef struct t_cpuins t_cpuins;
+typedef struct x86_core_soft_cpu_instruction x86_core_soft_cpu_instruction;
 
-struct t_cpuins {
-    t_cpuins_data data;
+struct x86_core_soft_cpu_instruction {
+    x86_core_soft_cpu_instruction_data data;
     lib_bool dispatch_initialized;
     lib_bool dispatch_v30;
 };
 
-#define X86_CPU_TLB_SETS 8u
-#define X86_CPU_TLB_WAYS 4u
-#define X86_CPU_CACHE_SETS 128u
-#define X86_CPU_CACHE_WAYS 4u
-#define X86_CPU_CACHE_LINE_DWORDS 4u
-#define X86_CPU_WRITE_BUFFER_CAPACITY 4u
+#define X86_CORE_SOFT_CPU_TLB_SETS 8u
+#define X86_CORE_SOFT_CPU_TLB_WAYS 4u
+#define X86_CORE_SOFT_CPU_CACHE_SETS 128u
+#define X86_CORE_SOFT_CPU_CACHE_WAYS 4u
+#define X86_CORE_SOFT_CPU_CACHE_LINE_DWORDS 4u
+#define X86_CORE_SOFT_CPU_WRITE_BUFFER_CAPACITY 4u
 
-typedef struct cpu_write_buffer {
+typedef struct x86_core_soft_cpu_write_buffer {
     lib_u64 ticks;
     lib_bool cache_hit;
-} cpu_write_buffer;
+} x86_core_soft_cpu_write_buffer;
 
-typedef struct cpu_bus_timing {
-    cpu_write_buffer writes[X86_CPU_WRITE_BUFFER_CAPACITY];
+typedef struct x86_core_soft_cpu_bus_timing {
+    x86_core_soft_cpu_write_buffer writes[X86_CORE_SOFT_CPU_WRITE_BUFFER_CAPACITY];
     /* Predicted service already consumed by the atomic execution owner. */
     lib_u64 service_credit;
     lib_u8 head;
     lib_u8 count;
     lib_bool write_active;
     lib_bool invalid;
-} cpu_bus_timing;
+} x86_core_soft_cpu_bus_timing;
 
-typedef struct cpu_cache_line {
+typedef struct x86_core_soft_cpu_cache_line {
     lib_u32 tag;
-    lib_u32 data[X86_CPU_CACHE_LINE_DWORDS];
-} cpu_cache_line;
+    lib_u32 data[X86_CORE_SOFT_CPU_CACHE_LINE_DWORDS];
+} x86_core_soft_cpu_cache_line;
 
-typedef struct cpu_tlb_entry {
+typedef struct x86_core_soft_cpu_tlb_entry {
     lib_u32 linear;
     lib_u32 physical;
     lib_u32 attributes;
     lib_bool valid;
-} cpu_tlb_entry;
+} x86_core_soft_cpu_tlb_entry;
 
 /* One composition-owned executor context names the existing CPU and decoder. */
 struct x86_core_base_machine_cpu_execution_context {
-    t_cpu *cpu;
-    t_cpuins *instructions;
+    x86_core_soft_cpu_registers *cpu;
+    x86_core_soft_cpu_instruction *instructions;
     x86_core_base_cpu_instruction_timing instruction_timing;
-    x86_core_cpu_timing_result timing_result;
+    x86_core_soft_cpu_timing_result timing_result;
     /* Completed facts survive asynchronous decoder reuse until the next round. */
-    x86_core_cpu_instruction_observation completed_observation;
+    x86_core_soft_cpu_instruction_observation completed_observation;
     lib_bool completed_observation_valid;
     lib_bool source_repeat_active;
     lib_u16 source_repeat_cs;
@@ -273,20 +273,20 @@ struct x86_core_base_machine_cpu_execution_context {
     lib_u8 source_repeat_bytes[15];
     /* V30 continuation uses effective decode facts, not a bounded byte dump. */
     lib_u32 source_repeat_nec_prefix_bytes;
-    t_cpu_data_sreg *source_repeat_nec_segment;
+    x86_core_soft_cpu_data_sreg *source_repeat_nec_segment;
     lib_bool source_repeat_nec_lock_prefix;
     lib_u32 source_repeat_data_misses;
-    cpu_bus_timing bus_timing;
+    x86_core_soft_cpu_bus_timing bus_timing;
     lib_bool timing_bus_active;
-    const x86_core_cpu_bus_provider *bus;
+    const x86_core_soft_cpu_bus_provider *bus;
     void *bus_context;
-    const x86_core_cpu_execution_diagnostic_provider *diagnostic_provider;
+    const x86_core_soft_cpu_execution_diagnostic_provider *diagnostic_provider;
     void *diagnostic_context;
-    x86_core_cpu_external_cycle_provider external_cycle_provider;
+    x86_core_soft_cpu_external_cycle_provider external_cycle_provider;
     void *external_cycle_context;
     lib_u8 stop_requested;
     lib_u8 debug_pause_requested;
-    x86_core_cpu_reset_kind reset_requested;
+    x86_core_soft_cpu_reset_kind reset_requested;
     lib_u32 smbase;
     lib_bool smm_active;
     lib_bool smi_asserted;
@@ -320,10 +320,10 @@ struct x86_core_base_machine_cpu_execution_context {
      * TEST/BUSY releases. This is distinct from an already retired WAIT or
      * HLT instruction. */
     lib_bool instruction_wait_stall;
-    cpu_wait_state wait_state;
+    x86_core_soft_cpu_wait_state wait_state;
     lib_u64 wait_poll_remaining_ticks;
     lib_bool instruction_task_switched;
-    cpu_interrupt_shadow interrupt_shadow;
+    x86_core_soft_cpu_interrupt_shadow interrupt_shadow;
     lib_bool debug_segment_shadow_before;
     lib_bool nmi_in_service;
     lib_bool nmi_masked;
@@ -340,17 +340,17 @@ struct x86_core_base_machine_cpu_execution_context {
     const x86_core_base_machine_cpu_execution_context *preview_memory_source;
     /* NEC hardware permits MD restoration only between BRKEM and RETEM. */
     lib_bool nec_md_write_enabled;
-    t_cpu instruction_task_checkpoint;
+    x86_core_soft_cpu_registers instruction_task_checkpoint;
     x86_core_base_cpu_profile primary_opcode_profile;
     lib_bool primary_opcode_traits_valid;
     lib_u8 primary_opcode_traits[256];
-    cpu_tlb_entry tlb[X86_CPU_TLB_SETS][X86_CPU_TLB_WAYS];
-    lib_u8 tlb_lru[X86_CPU_TLB_SETS];
-    cpu_cache_line cache[X86_CPU_CACHE_SETS][X86_CPU_CACHE_WAYS];
-    lib_u8 cache_valid[X86_CPU_CACHE_SETS]; /* Bit per way, in TR4 order. */
-    lib_u8 cache_lru[X86_CPU_CACHE_SETS];
-    lib_u32 cache_fill[X86_CPU_CACHE_LINE_DWORDS];
-    lib_u32 cache_read[X86_CPU_CACHE_LINE_DWORDS];
+    x86_core_soft_cpu_tlb_entry tlb[X86_CORE_SOFT_CPU_TLB_SETS][X86_CORE_SOFT_CPU_TLB_WAYS];
+    lib_u8 tlb_lru[X86_CORE_SOFT_CPU_TLB_SETS];
+    x86_core_soft_cpu_cache_line cache[X86_CORE_SOFT_CPU_CACHE_SETS][X86_CORE_SOFT_CPU_CACHE_WAYS];
+    lib_u8 cache_valid[X86_CORE_SOFT_CPU_CACHE_SETS]; /* Bit per way, in TR4 order. */
+    lib_u8 cache_lru[X86_CORE_SOFT_CPU_CACHE_SETS];
+    lib_u32 cache_fill[X86_CORE_SOFT_CPU_CACHE_LINE_DWORDS];
+    lib_u32 cache_read[X86_CORE_SOFT_CPU_CACHE_LINE_DWORDS];
     x86_core_base_cpu_memory_access_provenance memory_access_provenance;
     lib_u32 prefetch_linear;
     lib_u32 prefetch_expected_linear;
@@ -371,50 +371,50 @@ struct x86_core_base_machine_cpu_execution_context {
 
 /* An explicit UMOV operand selects the ordinary bus while instruction
  * bytes and other accesses in the same handler use management space. */
-#define AMD_SMM_NORMAL_DATA ((x86_core_base_cpu_memory_access_provenance)0x40u)
+#define X86_CORE_SOFT_CPU_AMD_SMM_NORMAL_DATA ((x86_core_base_cpu_memory_access_provenance)0x40u)
 
-static inline x86_core_base_cpu_memory_access_provenance x86_core_cpu_effective_memory_provenance(
+static inline x86_core_base_cpu_memory_access_provenance x86_core_soft_cpu_effective_memory_provenance(
     const x86_core_base_machine_cpu_execution_context *context,
     x86_core_base_cpu_memory_access_provenance provenance)
 {
     if (!context->smm_active || context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_AM386SXLV)
         return provenance;
-    return provenance == AMD_SMM_NORMAL_DATA ? X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA :
+    return provenance == X86_CORE_SOFT_CPU_AMD_SMM_NORMAL_DATA ? X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA :
         provenance | X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM;
 }
 
-void x86_core_cpu_execution_context_initialize(
-    x86_core_base_machine_cpu_execution_context *context, t_cpu *cpu,
-    t_cpuins *instructions, const x86_core_cpu_bus_provider *bus,
+void x86_core_soft_cpu_execution_context_initialize(
+    x86_core_base_machine_cpu_execution_context *context, x86_core_soft_cpu_registers *cpu,
+    x86_core_soft_cpu_instruction *instructions, const x86_core_soft_cpu_bus_provider *bus,
     void *bus_context);
-lib_u8 x86_core_cpu_execution_load_segment(
-    x86_core_base_machine_cpu_execution_context *context, t_cpu_data_sreg *rsreg,
+lib_u8 x86_core_soft_cpu_execution_load_segment(
+    x86_core_base_machine_cpu_execution_context *context, x86_core_soft_cpu_data_sreg *rsreg,
     lib_u16 selector);
-lib_u8 x86_core_cpu_execution_read_linear(
+lib_u8 x86_core_soft_cpu_execution_read_linear(
     x86_core_base_machine_cpu_execution_context *context, lib_u32 linear,
     lib_uptr rdata, lib_u8 byte);
-lib_u8 x86_core_cpu_execution_write_linear(
+lib_u8 x86_core_soft_cpu_execution_write_linear(
     x86_core_base_machine_cpu_execution_context *context, lib_u32 linear,
     lib_uptr rdata, lib_u8 byte);
-void x86_core_cpu_execution_reset(
+void x86_core_soft_cpu_execution_reset(
     x86_core_base_machine_cpu_execution_context *context);
-void x86_core_cpu_execution_invalidate_tlb(
+void x86_core_soft_cpu_execution_invalidate_tlb(
     x86_core_base_machine_cpu_execution_context *context);
-static inline lib_bool x86_core_cpu_instruction_is_prefix(lib_u8 opcode, x86_core_base_cpu_profile profile)
+static inline lib_bool x86_core_soft_cpu_instruction_is_prefix(lib_u8 opcode, x86_core_base_cpu_profile profile)
 {
-    return x86_core_base_cpu_decode_prefix(opcode, cpu_profile_has_32bit_architecture(profile),
+    return x86_core_base_cpu_decode_prefix(opcode, x86_core_soft_cpu_profile_has_32bit_architecture(profile),
         profile == X86_CORE_BASE_CPU_PROFILE_V30);
 }
-lib_u32 x86_core_cpu_instruction_prefix_count(
-    const x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data);
-lib_bool x86_core_cpu_instruction_has_lock_prefix(const t_cpuins_data *data,
+lib_u32 x86_core_soft_cpu_instruction_prefix_count(
+    const x86_core_base_machine_cpu_execution_context *context, const x86_core_soft_cpu_instruction_data *data);
+lib_bool x86_core_soft_cpu_instruction_has_lock_prefix(const x86_core_soft_cpu_instruction_data *data,
     lib_u32 prefixes);
-void x86_core_cpu_bus_complete_memory_lock(x86_core_base_machine_cpu_execution_context *context,
+void x86_core_soft_cpu_bus_complete_memory_lock(x86_core_base_machine_cpu_execution_context *context,
     lib_bool commit);
 /* One repeat identity/phase owner for CPU-local nominal evaluators. Intel
  * callers pass the decoded prefix count; V30 keeps its NEC prefix identity. */
-void x86_core_cpu_source_timing_record_repeat(
-    x86_core_base_machine_cpu_execution_context *context, const t_cpuins_data *data,
+void x86_core_soft_cpu_source_timing_record_repeat(
+    x86_core_base_machine_cpu_execution_context *context, const x86_core_soft_cpu_instruction_data *data,
     lib_u32 prefixes);
 
 

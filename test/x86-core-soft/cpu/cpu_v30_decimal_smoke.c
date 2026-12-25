@@ -13,13 +13,13 @@ static lib_u16 v30_decimal_result(lib_u8 operation, lib_u16 input,
 {
     const lib_u8 low = (lib_u8)input, high = (lib_u8)(input >> 8u);
     if (operation < 2u) {
-        const lib_bool adjust = low % 16u > 9u || (*flags & VCPU_EFLAGS_AF);
+        const lib_bool adjust = low % 16u > 9u || (*flags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF);
         const lib_i32 direction = operation == 0u ? 1 : -1;
         const lib_u8 upper = (lib_u8)(high + (adjust ? direction : 0));
         const lib_u8 lower = (lib_u8)(low + (adjust ? direction * 6 : 0)) % 16u;
-        *defined = ~(VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF);
-        *flags = (*flags & ~(VCPU_EFLAGS_CF | VCPU_EFLAGS_AF)) |
-            (adjust ? VCPU_EFLAGS_CF | VCPU_EFLAGS_AF : 0u);
+        *defined = ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
+        *flags = (*flags & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF)) |
+            (adjust ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : 0u);
         return (lib_u16)(256u * upper + lower);
     }
     const lib_u16 result = operation < 4u ? (operation == 2u ?
@@ -28,23 +28,23 @@ static lib_u16 v30_decimal_result(lib_u8 operation, lib_u16 input,
     const lib_u8 byte = (lib_u8)result;
     lib_u8 ones = 0u;
     for (lib_u8 bit = 0u; bit < 8u; ++bit) ones += (byte >> bit) & 1u;
-    *defined = operation < 4u ? ~(VCPU_EFLAGS_OF | VCPU_EFLAGS_AF | VCPU_EFLAGS_CF) :
-        ~VCPU_EFLAGS_OF;
+    *defined = operation < 4u ? ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) :
+        ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     if (operation >= 4u)
-        *flags = (*flags & ~(VCPU_EFLAGS_CF | VCPU_EFLAGS_AF)) |
-            (packed->carry ? VCPU_EFLAGS_CF : 0u) |
-            (packed->auxiliary ? VCPU_EFLAGS_AF : 0u);
-    *flags = (*flags & ~(VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF)) |
-        (byte >= 128u ? VCPU_EFLAGS_SF : 0u) | (byte == 0u ? VCPU_EFLAGS_ZF : 0u) |
-        (ones % 2u == 0u ? VCPU_EFLAGS_PF : 0u);
+        *flags = (*flags & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF)) |
+            (packed->carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) |
+            (packed->auxiliary ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : 0u);
+    *flags = (*flags & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF)) |
+        (byte >= 128u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) | (byte == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+        (ones % 2u == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u);
     return result;
 }
 
 static lib_u32 v30_decimal_flags(lib_u8 seed)
 {
-    static const lib_u32 bits[] = {VCPU_EFLAGS_CF, VCPU_EFLAGS_PF, VCPU_EFLAGS_AF,
-        VCPU_EFLAGS_ZF, VCPU_EFLAGS_SF, VCPU_EFLAGS_OF};
-    lib_u32 flags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+    static const lib_u32 bits[] = {X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF,
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF};
+    lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     for (lib_u8 bit = 0u; bit < sizeof(bits)/sizeof(bits[0]); ++bit)
         if (seed & (1u << bit)) flags |= bits[bit];
     return flags;
@@ -82,16 +82,16 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
     static v30_memory_fixture fixture;
     const lib_u8 length = 1u + (operation == 2u || operation == 3u) + (prefix != 0u);
     v30_decimal_prepare(&fixture,operation,input,seed,prefix,wrap);
-    const t_cpu before = fixture.bus.cpu;
-    t_cpu expected = before;
+    const x86_core_soft_cpu_registers before = fixture.bus.cpu;
+    x86_core_soft_cpu_registers expected = before;
     lib_u32 defined;
     expected.data.ax = v30_decimal_result(operation,input,&expected.data.eflags,&defined,
         packed);
     expected.data.eip = (lib_u16)(expected.data.eip + length);
     lib_u32 observations = 0u;
     if (deep) {
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
             lexeme.byte_count != length || !v30_decimal_no_data(&fixture,LIB_TRUE) ||
             fixture.fetches || lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) {
             lib_c_printf("V30:DECIMAL:PREVIEW op=%u prefix=%u wrap=%u bytes=%u/%u\n",
@@ -101,15 +101,15 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
         observations = fixture.observations;
         fixture.record_count = fixture.observations = 0u;
     }
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
-    t_cpu actual = fixture.bus.cpu;
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_registers actual = fixture.bus.cpu;
     actual.data.eflags &= defined;
     expected.data.eflags &= defined;
     static const lib_u8 nominal[] = {3u,7u,15u,7u,3u,7u};
     const lib_u64 clocks = nominal[operation] ? nominal[operation] + (prefix ? 2u : 0u) : 0u;
     const lib_u32 form = clocks ? fixture.memory[0x80000u+(lib_u16)(before.data.eip+(prefix != 0u))] :
         X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
-    if (v30_timing_check(&fixture.bus.execution,(x86_core_cpu_timing_result){
+    if (v30_timing_check(&fixture.bus.execution,(x86_core_soft_cpu_timing_result){
         .ticks=clocks,.form_id=form,.key_id=form,
         .formula_inputs=clocks && prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u,
         .retirement_origin=clocks ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
@@ -117,7 +117,7 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
         fixture.bus.instructions.data.timing_fetch_bus_ticks) || fixture.observations) return 1;
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         fixture.bus.instruction_count != 1u ||
-        fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
+        fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
         !v30_decimal_no_data(&fixture,LIB_FALSE) || lib_memory_compare(&actual,&expected,sizeof(actual))) {
         lib_c_printf("V30:DECIMAL:FAIL op=%u ax=%04x seed=%u prefix=%u wrap=%u result=%08x/%08x flags=%08x/%08x\n",
             operation,input,seed,prefix,wrap,actual.data.eax,expected.data.eax,
@@ -129,9 +129,9 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
         for (lib_u32 part = 1u; part <= (preview ? observations : fetches); ++part) {
             v30_decimal_prepare(&fixture,operation,input,seed,prefix,wrap);
             if (preview) {
-                x86_core_cpu_instruction_lexeme lexeme;
+                x86_core_soft_cpu_instruction_lexeme lexeme;
                 fixture.fail_observe = part;
-                if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+                if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
                     fixture.bus.execution.stop_requested || fixture.bus.faults) {
                     lib_c_printf("V30:DECIMAL:OBSERVE op=%u prefix=%u wrap=%u part=%u\n",
                         operation,prefix,wrap,part);
@@ -139,7 +139,7 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
                 }
             } else {
                 fixture.fail_fetch = part;
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 /* Entry diagnostics also observe a failed fetch; they are not retirement. */
                 if (!fixture.bus.execution.stop_requested || !fixture.bus.faults ||
                     fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
@@ -151,7 +151,7 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
                 }
             }
             if (!v30_decimal_no_data(&fixture,preview != 0u) || fixture.bus.delivered_exceptions ||
-                fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
+                fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) {
                 lib_c_printf("V30:DECIMAL:ROLLBACK op=%u prefix=%u wrap=%u preview=%u part=%u ip=%x/%x\n",
                     operation,prefix,wrap,preview,part,fixture.bus.cpu.data.eip,before.data.eip);

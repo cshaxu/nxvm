@@ -40,7 +40,7 @@ foreach(path IN LISTS sources)
     string(REGEX REPLACE "/\\*([^*]|\\*+[^*/])*\\*+/" "" tokens "${tokens}")
     string(REGEX REPLACE "//[^\n]*" "" tokens "${tokens}")
     if(path MATCHES "^cpu/" AND tokens MATCHES
-       "if[ \t\r\n]*\\([^)]*cpu_profile[^)]*\\)[ \t\r\n]*\\{[ \t\r\n]*_adv;[ \t\r\n]*\\}[ \t\r\n]*else[ \t\r\n]*\\{[ \t\r\n]*_adv;[ \t\r\n]*\\}")
+       "if[ \t\r\n]*\\([^)]*cpu_profile[^)]*\\)[ \t\r\n]*\\{[ \t\r\n]*X86_CORE_SOFT_CPU_ADV;[ \t\r\n]*\\}[ \t\r\n]*else[ \t\r\n]*\\{[ \t\r\n]*X86_CORE_SOFT_CPU_ADV;[ \t\r\n]*\\}")
         message(FATAL_ERROR "Redundant CPU advancement branch: ${path}")
     endif()
     if(tokens MATCHES

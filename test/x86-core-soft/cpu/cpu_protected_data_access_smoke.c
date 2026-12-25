@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 
 /* Segment access rules and atomicity live with CPU cached descriptors. */
-static lib_bool pda_same(const t_cpu *before, const t_cpu *after,
+static lib_bool pda_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after,
     lib_bool eax_changes, lib_bool edi_changes)
 {
     return (eax_changes || before->data.eax == after->data.eax) &&
@@ -21,7 +21,7 @@ static lib_bool pda_same(const t_cpu *before, const t_cpu *after,
 }
 
 static lib_bool pda_step(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_u8 bytes, t_cpu *after)
+    lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     return cpu_instruction_protected_step(state, code, bytes, after);
 }
@@ -33,7 +33,7 @@ static lib_bool pda_default_access(x86_core_base_cpu_profile profile)
     static const lib_u8 ss_read[] = {0x8au,0x46u,0};
     static const lib_u8 stos[] = {0xaau};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 value;
 
     cpu_protected_prepare_data(&state, profile); state.cpu.data.eax = 0xaabbcc44u;
@@ -63,7 +63,7 @@ static lib_bool pda_modern_attributes(x86_core_base_cpu_profile profile)
     static const lib_u8 address32_ss[] = {0x67u,0x8au,0x45u,0};
     static const lib_u8 lock_read[] = {0xf0u,0x8au,0x06u,0x20u,0};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 value = 0x12345678u;
 
     cpu_protected_prepare_data(&state, profile);
@@ -85,7 +85,7 @@ static lib_bool pda_legacy_attribute_rejection(void)
 {
     static const lib_u8 legacy_prefix[] = {0x66u,0x8au,0x06u,0x20u,0};
     cpu_instruction_fixture state;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
 
     cpu_protected_prepare_data(&state, X86_CORE_BASE_CPU_PROFILE_80286); before = state.cpu;
     return cpu_protected_shutdown(&state, legacy_prefix, sizeof(legacy_prefix), &before) &&
@@ -100,7 +100,7 @@ static lib_bool pda_fault_atomicity(x86_core_base_cpu_profile profile)
     static const lib_u8 read_ss[] = {0x8au,0x46u,0};
     static const lib_u8 stos[] = {0xaau};
     cpu_instruction_fixture state;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
     lib_u8 sentinel = 0x5au;
 
     cpu_protected_prepare_data(&state, profile);
@@ -133,7 +133,7 @@ static lib_bool pda_expand_down_success(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 read_ds[] = {0x8au,0x06u,0x20u,0};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_protected_prepare_data(&state, profile);
     state.cpu.data.ds.limit = 0x1fu; state.cpu.data.ds.seg.data.expdown = LIB_TRUE;

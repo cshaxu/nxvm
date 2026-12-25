@@ -6,7 +6,7 @@
 static lib_i32 scan_test_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xbcu, 0xbdu };
-    const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     lib_u8 opcode, width, memory, zero;
 
     for (opcode = 0u; opcode < 2u; ++opcode)
@@ -14,7 +14,7 @@ static lib_i32 scan_test_forms(x86_core_base_cpu_profile profile)
     for (memory = 0u; memory < 2u; ++memory)
     for (zero = 0u; zero < 2u; ++zero) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 code[6] = {0};
         lib_size bytes = 0u;
         lib_u32 read = 0u;
@@ -47,15 +47,15 @@ static lib_i32 scan_test_forms(x86_core_base_cpu_profile profile)
             LIB_STATUS_OK || state.fault.valid;
         if (!zero)
             failed |= (width ? after.data.ecx : (after.data.ecx & 0xffffu)) !=
-                expected || X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF);
-        else failed |= !X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF) ||
+                expected || X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
+        else failed |= !X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
             after.data.ecx != 0xaabbccddu;
         if (profile != X86_CORE_BASE_CPU_PROFILE_80486SX) {
             lib_u64 ticks = 0u;
             const lib_u32 scanned = zero ? (width ? 32u : 16u) :
                 opcode ? 0u : 5u;
 
-            failed |= !x86_core_cpu_80386_secondary_source_instruction_cost(
+            failed |= !x86_core_soft_cpu_80386_secondary_source_instruction_cost(
                 &state.execution, &ticks,
                 cpu_instruction_fixture_prefixes(&state.execution)) ||
                 ticks != (opcode ? 9u : 11u) + 3u * scanned;
@@ -89,7 +89,7 @@ static lib_i32 scan_test_profile(void)
 
         cpu_operand_probe_prepare(&fixture, profiles[index]);
         state->cpu.data.eax = 0xaabbccddu;
-        state->cpu.data.eflags = VCPU_EFLAGS_CF;
+        state->cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
         if (!cpu_instruction_expect_real_fault(state, code, sizeof(code), 6u) ||
             fixture.operand_reads != 0u || fixture.operand_writes != 0u)
         {
@@ -121,7 +121,7 @@ static lib_bool scan_test_single_bits(x86_core_base_cpu_profile profile)
         lib_u8 bytes = 0u;
         lib_u32 observed = 0u;
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         if (width) code[bytes++] = 0x66u;
         code[bytes++] = 0x0fu;
@@ -131,7 +131,7 @@ static lib_bool scan_test_single_bits(x86_core_base_cpu_profile profile)
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.eax = initial_eax;
         state.cpu.data.ecx = initial_ecx;
-        state.cpu.data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_ZF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         if (memory && cpu_instruction_write(&state, 0x4000u, &source,
                 width ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return LIB_FALSE;
@@ -139,8 +139,8 @@ static lib_bool scan_test_single_bits(x86_core_base_cpu_profile profile)
                 state.fault.valid || after.data.eip != bytes ||
                 (alias ? after.data.eax : after.data.ecx) != expected ||
                 (alias ? after.data.ecx != initial_ecx : after.data.eax != initial_eax) ||
-                (after.data.eflags & VCPU_EFLAGS_ZF) ||
-                !(after.data.eflags & VCPU_EFLAGS_IF)) {
+                (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
+                !(after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) {
             lib_c_fprintf(lib_c_stderr,
                 "single bit width=%u bit=%u reverse=%u memory=%u alias=%u\n",
                 (unsigned)(width ? 32u : 16u), (unsigned)bit,

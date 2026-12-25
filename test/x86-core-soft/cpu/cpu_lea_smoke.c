@@ -5,10 +5,10 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: CPU-local IDTR excludes vector 6,
  * preserving the original no-handler terminal-fault cases. */
 static void lea_run_prepared(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_u8 bytes, t_cpu *after)
+    lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(state->memory, code, bytes);
-    x86_core_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
     *after = state->cpu;
 }
 
@@ -18,7 +18,7 @@ static void lea_set_registers(cpu_instruction_fixture *state)
     state->cpu.data.ebx = 0x11112000u;
     state->cpu.data.esi = 0x12345000u;
     state->cpu.data.ebp = 0x56780000u;
-    state->cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+    state->cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
 }
 
 static lib_i32 lea_test_real_forms(void)
@@ -48,8 +48,8 @@ static lib_i32 lea_test_real_forms(void)
             ++profile) {
         for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form) {
             cpu_instruction_fixture state;
-            t_cpu before = {0};
-            t_cpu after = {0};
+            x86_core_soft_cpu_registers before = {0};
+            x86_core_soft_cpu_registers after = {0};
             lib_i32 failed = 0;
 
             cpu_instruction_prepare(&state, profiles[profile]);
@@ -65,7 +65,7 @@ static lib_i32 lea_test_real_forms(void)
             }
             lea_run_prepared(&state, codes[form], code_bytes[form], &after);
             if (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 && form != 0u) {
-                if (!x86_core_cpu_is_shutdown(&state.execution) ||
+                if (!x86_core_soft_cpu_is_shutdown(&state.execution) ||
                     state.execution.stop_requested || state.fault.valid ||
                     !state.delivered_exception.valid ||
                     state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
@@ -112,8 +112,8 @@ static lib_i32 lea_test_register_direct(void)
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_i32 failed = 0;
 
         cpu_instruction_prepare(&state, profiles[profile]);
@@ -126,7 +126,7 @@ static lib_i32 lea_test_register_direct(void)
         }
         lea_run_prepared(&state, code, sizeof(code), &after);
         if (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80286) {
-            if (!x86_core_cpu_is_shutdown(&state.execution) ||
+            if (!x86_core_soft_cpu_is_shutdown(&state.execution) ||
                 state.execution.stop_requested || state.fault.valid ||
                 !state.delivered_exception.valid ||
                 state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
@@ -151,8 +151,8 @@ static lib_i32 lea_test_lock_ud(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = { 0xf0u, 0x8du, 0x40u, 0x10u };
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_i32 failed = 0;
 
     cpu_instruction_prepare(&state, profile);
@@ -161,7 +161,7 @@ static lib_i32 lea_test_lock_ud(x86_core_base_cpu_profile profile)
     state.cpu.data.idtr.limit = 0x17u;
     before = state.cpu;
     lea_run_prepared(&state, code, sizeof(code), &after);
-    failed |= !x86_core_cpu_is_shutdown(&state.execution) ||
+    failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) ||
         state.execution.stop_requested || state.fault.valid ||
         !state.delivered_exception.valid ||
         state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
@@ -192,7 +192,7 @@ static lib_i32 lea_prepare_protected(cpu_instruction_fixture *state,
     lib_memory_copy(state->memory, bootstrap, sizeof(bootstrap));
     lib_memory_copy(state->memory + 0x2000u, hlt, sizeof(hlt));
     for (lib_u32 step = 0u; step < 96u; ++step) {
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
         if (state->execution.stop_requested) return 0;
         if (state->cpu.data.flagHalt) return 1;
     }
@@ -216,8 +216,8 @@ static lib_i32 lea_test_protected(x86_core_base_cpu_profile profile)
 
     for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_i32 failed = !lea_prepare_protected(&state, profile);
 
         if (!failed) {
@@ -225,9 +225,9 @@ static lib_i32 lea_test_protected(x86_core_base_cpu_profile profile)
             lib_memory_copy(state.memory + 0x2000u, codes[form], code_bytes[form]);
             state.cpu.data.eip = 0u;
             state.cpu.data.flagHalt = LIB_FALSE;
-            x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
             before = state.cpu;
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             failed |= state.execution.stop_requested || state.instructions.data.except != 0u;
             after = state.cpu;
             failed |= after.data.eip != code_bytes[form] ||
@@ -246,8 +246,8 @@ static lib_i32 lea_test_null_ds_no_read(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = { 0x8du, 0x40u, 0x10u };
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_i32 failed = !lea_prepare_protected(&state, profile);
 
     if (!failed) {
@@ -257,9 +257,9 @@ static lib_i32 lea_test_null_ds_no_read(x86_core_base_cpu_profile profile)
         lib_memory_copy(state.memory + 0x2000u, code, sizeof(code));
         state.cpu.data.eip = 0u;
         state.cpu.data.flagHalt = LIB_FALSE;
-        x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+        x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         failed |= state.execution.stop_requested || state.instructions.data.except != 0u;
         after = state.cpu;
         failed |= after.data.eip != sizeof(code) ||

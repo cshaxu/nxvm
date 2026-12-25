@@ -5,7 +5,7 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: rejection and shutdown remain distinct. */
 static void les_lds_seed(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     cpu->data.eax = 0xaabbccddU;
     cpu->data.ecx = 0x11223344u;
@@ -15,9 +15,9 @@ static void les_lds_seed(cpu_instruction_fixture *state)
     cpu->data.ebp = 0x120u;
     cpu->data.esi = 0x10u;
     cpu->data.edi = 0x20u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF |
-        VCPU_EFLAGS_OF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
 }
 
 static lib_i32 les_lds_read(cpu_instruction_fixture *state, lib_u32 physical,
@@ -33,8 +33,8 @@ static lib_i32 les_lds_real_case(x86_core_base_cpu_profile profile,
     static const lib_u8 pointer16[] = {0x44u,0x33u,0x34u,0x12u};
     static const lib_u8 pointer32[] = {0x44u,0x33u,0x22u,0x11u,0x34u,0x12u};
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_status status;
     lib_u8 code[9] = {0};
     lib_u8 source[6] = {0};
@@ -105,7 +105,7 @@ static lib_i32 les_lds_real_case(x86_core_base_cpu_profile profile,
             lib_memory_compare(&before.data.ss, &after.data.ss, sizeof(before.data.ss)) != 0 ||
             lib_memory_compare(opcode == 0xc4u ? &before.data.ds : &before.data.es,
             opcode == 0xc4u ? &after.data.ds : &after.data.es,
-            sizeof(t_cpu_data_sreg)) != 0 || !les_lds_read(&state, physical, observed,
+            sizeof(x86_core_soft_cpu_data_sreg)) != 0 || !les_lds_read(&state, physical, observed,
             operand32 ? sizeof(pointer32) : sizeof(pointer16)) ||
             lib_memory_compare(source, observed, operand32 ? sizeof(pointer32) :
             sizeof(pointer16)) != 0;
@@ -236,7 +236,7 @@ static lib_i32 les_lds_boot_protected(cpu_instruction_fixture *state)
     lib_memory_copy(state->memory + 0x300u, gdt, sizeof(gdt));
     lib_memory_copy(state->memory, boot, sizeof(boot));
     for (lib_u8 step = 0u; step != 11u; ++step) {
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
         if (state->execution.stop_requested || state->fault.valid) return 0;
     }
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
@@ -247,8 +247,8 @@ static lib_i32 les_lds_protected_case(x86_core_base_cpu_profile profile,
     lib_i32 expect_fault, lib_i32 null_selector)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u8 pointer[] = {0x44u,0x33u,0,0};
     lib_u8 source[4] = {0x44u,0x33u,0,0};
     lib_u8 observed[4] = {0};
@@ -264,7 +264,7 @@ static lib_i32 les_lds_protected_case(x86_core_base_cpu_profile profile,
     if (!failed)
         failed |= !les_lds_boot_protected(&state);
     if (!failed) {
-        const t_cpu_data_sreg original = opcode == 0xc4u ?
+        const x86_core_soft_cpu_data_sreg original = opcode == 0xc4u ?
             state.cpu.data.es : state.cpu.data.ds;
 
         les_lds_seed(&state);
@@ -276,14 +276,14 @@ static lib_i32 les_lds_protected_case(x86_core_base_cpu_profile profile,
         failed |= cpu_instruction_write(&state, 0x3010u, pointer, sizeof(pointer), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || cpu_instruction_write(&state, 0x2000u, program, sizeof(program), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         state.cpu.data.eip = 0u;
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         failed |= state.execution.stop_requested;
         after = state.cpu;
         failed |= !les_lds_read(&state, 0x3010u, observed,
             sizeof(observed)) || lib_memory_compare(source, observed,
             sizeof(source)) != 0;
         if (expect_fault) {
-            failed |= !x86_core_cpu_is_shutdown(&state.execution) || state.fault.valid ||
+            failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) || state.fault.valid ||
                 !state.delivered_exception.valid ||
                 state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 after.data.eip != before.data.eip ||
@@ -292,12 +292,12 @@ static lib_i32 les_lds_protected_case(x86_core_base_cpu_profile profile,
                 after.data.eflags != before.data.eflags ||
                 lib_memory_compare(opcode == 0xc4u ? &before.data.es : &before.data.ds,
                 opcode == 0xc4u ? &after.data.es : &after.data.ds,
-                sizeof(t_cpu_data_sreg)) != 0 || lib_memory_compare(&before.data.cs,
+                sizeof(x86_core_soft_cpu_data_sreg)) != 0 || lib_memory_compare(&before.data.cs,
                 &after.data.cs, sizeof(before.data.cs)) != 0 ||
                 lib_memory_compare(&before.data.ss, &after.data.ss, sizeof(before.data.ss)) != 0 ||
                 lib_memory_compare(opcode == 0xc4u ? &before.data.ds : &before.data.es,
                 opcode == 0xc4u ? &after.data.ds : &after.data.es,
-                sizeof(t_cpu_data_sreg)) != 0;
+                sizeof(x86_core_soft_cpu_data_sreg)) != 0;
         } else if (null_selector) {
             failed |= state.execution.stop_requested ||
                 state.fault.valid || after.data.eip != 4u ||
@@ -311,7 +311,7 @@ static lib_i32 les_lds_protected_case(x86_core_base_cpu_profile profile,
                 lib_memory_compare(&before.data.ss, &after.data.ss, sizeof(before.data.ss)) != 0 ||
                 lib_memory_compare(opcode == 0xc4u ? &before.data.ds : &before.data.es,
                 opcode == 0xc4u ? &after.data.ds : &after.data.es,
-                sizeof(t_cpu_data_sreg)) != 0;
+                sizeof(x86_core_soft_cpu_data_sreg)) != 0;
         } else {
             failed |= state.execution.stop_requested ||
                 state.fault.valid || after.data.eip != 4u ||
@@ -331,7 +331,7 @@ static lib_i32 les_lds_protected_case(x86_core_base_cpu_profile profile,
                 lib_memory_compare(&before.data.ss, &after.data.ss, sizeof(before.data.ss)) != 0 ||
                 lib_memory_compare(opcode == 0xc4u ? &before.data.ds : &before.data.es,
                 opcode == 0xc4u ? &after.data.ds : &after.data.es,
-                sizeof(t_cpu_data_sreg)) != 0 || !les_lds_read(&state, 0x31du,
+                sizeof(x86_core_soft_cpu_data_sreg)) != 0 || !les_lds_read(&state, 0x31du,
                 &access, sizeof(access)) || access != 0x93u;
         }
     }
@@ -362,8 +362,8 @@ static lib_i32 les_lds_test_limit(x86_core_base_cpu_profile profile)
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_u8 code[] = {opcodes[opcode],0x06u,0x10u,0u};
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profile);
@@ -378,8 +378,8 @@ static lib_i32 les_lds_test_limit(x86_core_base_cpu_profile profile)
             failed |= cpu_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             state.cpu.data.eip = 0u;
             before = state.cpu;
-            x86_core_cpu_execution_refresh(&state.execution);
-            failed |= !x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
+            x86_core_soft_cpu_execution_refresh(&state.execution);
+            failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
             after = state.cpu;
             failed |= state.fault.valid || !state.delivered_exception.valid ||
                 state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
@@ -389,7 +389,7 @@ static lib_i32 les_lds_test_limit(x86_core_base_cpu_profile profile)
                 after.data.eflags != before.data.eflags ||
                 lib_memory_compare(opcodes[opcode] == 0xc4u ? &before.data.es :
                 &before.data.ds, opcodes[opcode] == 0xc4u ? &after.data.es :
-                &after.data.ds, sizeof(t_cpu_data_sreg)) != 0;
+                &after.data.ds, sizeof(x86_core_soft_cpu_data_sreg)) != 0;
         }
 
         if (failed)

@@ -6,6 +6,9 @@
     "src/nxvm-hardware/board-base/vadp.h type x86_core_base_machine_context",
     "src/x86-core-base/machine/trace_interface.h macro x86_core_base_machine_trace_record",
     "src/x86-core-soft/cpu/cpu.c tag x86_core_base_machine_cpu_prepared_entry",
+    "src/x86-core-soft/cpu/cpu_instructions.h tag x86_core_base_machine_cpu_execution_context",
+    "src/x86-core-soft/cpu/cpu_interface.h type x86_core_base_machine_cpu_execution_context",
+    "src/x86-core-soft/cpu/cpu_interface.h type x86_core_base_machine_cpu_prepared_entry",
     "src/x86-core-soft/fpu/fpu.h tag x86_core_base_machine_fpu",
     "src/x86-core-soft/fpu/fpu_interface.h type x86_core_base_machine_fpu",
     "src/x86-core-soft/machine/debug.c object x86_core_base_machine_processor",
@@ -204,10 +207,6 @@
     "src/app-runos": [
       594,
       "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
-    ],
-    "src/x86-core-soft": [
-      1455,
-      "5971bd476d6e424a691dfa031f0903f47b44a3f892d0bb6175a2cb8791123af0"
     ],
     "src/x86-core-whp": [
       245,

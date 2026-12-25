@@ -13,7 +13,7 @@ static lib_i32 pusha_popa_read_image(cpu_instruction_fixture *state, lib_u32 add
 }
 
 static lib_i32 pusha_popa_expect_push_image(cpu_instruction_fixture *state,
-    const t_cpu *before, lib_u32 stack, lib_u8 width)
+    const x86_core_soft_cpu_registers *before, lib_u32 stack, lib_u8 width)
 {
     const lib_u32 expected[] = {
         before->data.edi, before->data.esi, before->data.ebp,
@@ -37,8 +37,8 @@ static lib_i32 pusha_popa_test_pusha_success(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u32 stack = 0x8000u - 8u * width;
     lib_u32 sentinel = 0xdeadbeefu;
     lib_u8 slot;
@@ -71,8 +71,8 @@ static lib_i32 pusha_popa_test_popa_success(x86_core_base_cpu_profile profile,
     static const lib_u32 image[] = {0x0102a5a5u, 0x0304ddefu, 0x0506bbcdu,
         0xdeadbeefu, 0x070899aau, 0x090a7788u, 0x0b0c5566u, 0x0d0e3344u};
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u8 slot;
     lib_i32 failed = 0;
     cpu_instruction_prepare(&state, profile);
@@ -235,8 +235,8 @@ static lib_i32 pusha_popa_test_protected_pusha_limit(x86_core_base_cpu_profile p
 {
     static const lib_u8 code[] = {0x60u};
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u16 expected[] = {0xa001u, 0xa002u, 0xa003u, 0xa004u, 0xa005u};
     lib_u8 slot;
     lib_i32 failed = 0;
@@ -257,8 +257,8 @@ static lib_i32 pusha_popa_test_protected_pusha_limit(x86_core_base_cpu_profile p
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         state.cpu.data.eip = 0u;
-        x86_core_cpu_execution_refresh(&state.execution);
-        failed |= !x86_core_cpu_is_shutdown(&state.execution) ||
+        x86_core_soft_cpu_execution_refresh(&state.execution);
+        failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) ||
             state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
@@ -286,8 +286,8 @@ static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_base_cpu_profile pr
     static const lib_u16 image[] = {0x1111u, 0x2222u, 0x3333u, 0x4444u,
         0x5555u, 0x6666u, 0x7777u, 0x8888u};
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u8 slot;
     lib_i32 failed = 0;
     cpu_instruction_prepare(&state, profile);
@@ -306,8 +306,8 @@ static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_base_cpu_profile pr
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         before = state.cpu;
         state.cpu.data.eip = 0u;
-        x86_core_cpu_execution_refresh(&state.execution);
-        failed |= !x86_core_cpu_is_shutdown(&state.execution) ||
+        x86_core_soft_cpu_execution_refresh(&state.execution);
+        failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) ||
             state.execution.stop_requested;
         after = state.cpu;
         failed |= state.fault.valid || !state.delivered_exception.valid ||
@@ -332,7 +332,7 @@ static lib_i32 pusha_popa_test_protected_popa_limit(x86_core_base_cpu_profile pr
 
 static lib_bool pusha_popa_test_frame_admission(void)
 {
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = cpu_stack_probe_read,
         .write_memory = cpu_stack_probe_write,
         .interrupt_pending = cpu_instruction_interrupt_pending,
@@ -354,7 +354,7 @@ static lib_bool pusha_popa_test_frame_admission(void)
         cpu_instruction_fixture *state = &fixture.instruction;
         lib_u8 code[] = {0x66u, pop ? 0x61u : 0x60u};
         const lib_u8 offset = operand32 ? 0u : 1u;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_memory_set(&fixture, 0, sizeof(fixture));
         cpu_instruction_prepare_with_bus(state, profiles[profile], &bus, &fixture);
@@ -385,7 +385,7 @@ static lib_bool pusha_popa_test_frame_admission(void)
 
 static lib_bool pusha_popa_test_ordered_failure(void)
 {
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = cpu_stack_probe_read,
         .write_memory = cpu_stack_probe_write,
         .interrupt_pending = cpu_instruction_interrupt_pending,
@@ -405,7 +405,7 @@ static lib_bool pusha_popa_test_ordered_failure(void)
     for (failure = 1u; failure <= 8u; ++failure) {
         cpu_stack_probe_fixture fixture;
         cpu_instruction_fixture *state = &fixture.instruction;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         const lib_u8 width = operand32 ? 4u : 2u;
         const lib_u32 mask = operand32 ? 0xffffffffu : 0xffffu;
         const lib_u32 sentinel = 0xdeadc0deu;
@@ -470,7 +470,7 @@ static lib_bool pusha_popa_test_initial_sp(void)
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
     for (stack = 1u; stack < 16u; stack += 2u) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_bool shutdown = stack <= 5u;
         cpu_instruction_prepare(&state, profiles[profile]);
         cpu_instruction_seed_stack(&state);
@@ -481,7 +481,7 @@ static lib_bool pusha_popa_test_initial_sp(void)
         if (!state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != (shutdown ?
                 X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN : X86_CORE_BASE_VCPUINS_EXCEPT_GP) ||
-            x86_core_cpu_is_shutdown(&state.execution) != shutdown ||
+            x86_core_soft_cpu_is_shutdown(&state.execution) != shutdown ||
             (shutdown && state.execution.stop_requested) ||
             after.data.eax != 0xa1a23344u || after.data.ecx != 0xb1b25566u ||
             (!shutdown && after.data.eip != 0x200u)) {
@@ -514,7 +514,7 @@ static lib_status pusha_vm_read(void *opaque, lib_u32 address, void *destination
 
 static lib_bool pusha_popa_test_vm_initial_sp(x86_core_base_cpu_profile profile)
 {
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = pusha_vm_read,
         .write_memory = cpu_instruction_write,
         .interrupt_pending = cpu_instruction_interrupt_pending,
@@ -529,12 +529,12 @@ static lib_bool pusha_popa_test_vm_initial_sp(x86_core_base_cpu_profile profile)
         cpu_instruction_fixture *state = &fixture.instruction;
         lib_u8 code[] = {0x66u, 0x60u};
         const lib_u8 offset = operand32 ? 0u : 1u;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_memory_set(&fixture, 0, sizeof(fixture));
         cpu_instruction_prepare_with_bus(state, profile,
             &bus, &fixture);
         state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
-        state->cpu.data.eflags |= VCPU_EFLAGS_VM;
+        state->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
         state->cpu.data.esp = stack;
         state->cpu.data.idtr.base = 0x3000u;
         state->cpu.data.idtr.limit = 0x7ffu;

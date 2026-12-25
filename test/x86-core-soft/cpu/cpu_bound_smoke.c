@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid BOUND stops at the CPU. */
 
-static lib_i32 bound_same_state(const t_cpu *before, const t_cpu *after)
+static lib_i32 bound_same_state(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ecx == after->data.ecx &&
@@ -33,14 +33,14 @@ static lib_i32 bound_check_success(x86_core_base_cpu_profile profile,
     lib_u8 pair_bytes, lib_u32 index)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 pair_after[8] = {0};
 
     cpu_instruction_prepare(&state, profile);
     state.cpu.data.eax = index;
-    state.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF |
-        VCPU_EFLAGS_IF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
+    state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     lib_memory_copy(state.memory + 0x0400u, pair, pair_bytes);
     before = state.cpu;
     if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
@@ -105,8 +105,8 @@ static lib_i32 bound_test_segments(x86_core_base_cpu_profile profile)
 
     for (form = 0u; form != 6u; ++form) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
-        t_cpu_data_sreg *segment;
+        x86_core_soft_cpu_registers before, after;
+        x86_core_soft_cpu_data_sreg *segment;
         const lib_u16 selector = (lib_u16)(0x1000u + form * 0x1000u);
         const lib_u32 base = (lib_u32)selector << 4u;
 
@@ -116,7 +116,7 @@ static lib_i32 bound_test_segments(x86_core_base_cpu_profile profile)
             form == 3u ? &state.cpu.data.es :
             form == 4u ? &state.cpu.data.fs :
             form == 5u ? &state.cpu.data.gs : &state.cpu.data.ds;
-        if (x86_core_cpu_execution_load_segment(&state.execution,
+        if (x86_core_soft_cpu_execution_load_segment(&state.execution,
                 segment, selector) != 0) return 0;
         state.cpu.data.eax = 1u;
         if (form == 1u) state.cpu.data.ebp = 0x10u;
@@ -124,7 +124,7 @@ static lib_i32 bound_test_segments(x86_core_base_cpu_profile profile)
         lib_memory_copy(state.memory + state.cpu.data.cs.base,
             forms[form], bytes[form]);
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
         if (state.execution.stop_requested || state.fault.valid ||
             after.data.eip != bytes[form] ||
@@ -140,10 +140,10 @@ static lib_i32 bound_test_sib_ss(x86_core_base_cpu_profile profile)
     static const lib_u8 code[] = {0x67u,0x62u,0x44u,0x24u,0x10u};
     const lib_i16 pair[] = {-2,2};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_instruction_prepare(&state, profile);
-    if (x86_core_cpu_execution_load_segment(&state.execution,
+    if (x86_core_soft_cpu_execution_load_segment(&state.execution,
             &state.cpu.data.ss, 0x1800u) != 0) return 0;
     state.cpu.data.eax = 1u;
     state.cpu.data.esp = 0x8000u;
@@ -162,12 +162,12 @@ static lib_i32 bound_test_vm86(x86_core_base_cpu_profile profile)
     static const lib_u8 code[] = {0x62u,0x06u,0x00u,0x04u};
     const lib_i16 pair[] = {-2,2};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_instruction_prepare(&state, profile);
     state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
-    state.cpu.data.eflags = VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL |
-        VCPU_EFLAGS_IF | VCPU_EFLAGS_CF;
+    state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
     state.cpu.data.cs.dpl = 3u;
     state.cpu.data.ds.dpl = 3u;
     state.cpu.data.ss.dpl = 3u;
@@ -252,7 +252,7 @@ static lib_bool bound_test_range(x86_core_base_cpu_profile profile)
         for (lib_u8 address32 = 0u; address32 < 2u; ++address32) {
             for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
                 cpu_instruction_fixture state;
-                t_cpu before, after;
+                x86_core_soft_cpu_registers before, after;
                 lib_u8 code[8] = {0};
                 lib_u8 bytes = 0u;
 
@@ -272,8 +272,8 @@ static lib_bool bound_test_range(x86_core_base_cpu_profile profile)
                 state.cpu.data.cs.seg.exec.defsize = code32;
                 state.cpu.data.eax = cases[index].index;
                 state.cpu.data.eip = 0x1000u;
-                state.cpu.data.eflags |= VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF |
-                    VCPU_EFLAGS_OF | VCPU_EFLAGS_DF | VCPU_EFLAGS_IF;
+                state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
                 if (code32 != (cases[index].width == 4u)) code[bytes++] = 0x66u;
                 if (code32 != address32) code[bytes++] = 0x67u;
                 code[bytes++] = 0x62u;
@@ -290,10 +290,10 @@ static lib_bool bound_test_range(x86_core_base_cpu_profile profile)
                     &cases[index].upper, cases[index].width);
                 lib_memory_copy(state.memory + 0x1000u, code, bytes);
                 before = state.cpu;
-                x86_core_cpu_execution_refresh(&state.execution);
+                x86_core_soft_cpu_execution_refresh(&state.execution);
                 after = state.cpu;
                 if (state.execution.stop_requested || state.fault.valid ||
-                    x86_core_cpu_is_shutdown(&state.execution) ||
+                    x86_core_soft_cpu_is_shutdown(&state.execution) ||
                     state.delivered_exception.valid != cases[index].fault) return LIB_FALSE;
                 if (cases[index].fault) {
                     if (state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_BR ||

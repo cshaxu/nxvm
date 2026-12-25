@@ -114,7 +114,7 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
                     state.cpu.data.tr.limit = old32 ? 0x67u : 0x2bu;
                     state.cpu.data.tr.flagValid = LIB_TRUE;
                     state.cpu.data.tr.sys.type = old32 ?
-                        VCPU_DESC_SYS_TYPE_TSS_32_BUSY : VCPU_DESC_SYS_TYPE_TSS_16_BUSY;
+                        X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY : X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_16_BUSY;
                     if (new32) {
                         lib_memory_copy(state.memory + 0xc1cu, &directory, 4u);
                         lib_memory_copy(state.memory + 0xc20u, &target, 4u);
@@ -170,12 +170,12 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
                     ++bytes;
                     operand = target - (0x1ff0u + bytes);
                     lib_memory_copy(code + 2u, &operand, code32 ? 4u : 2u);
-                    state.cpu.data.eflags |= VCPU_EFLAGS_ZF;
+                    state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
                 } else if (form == TRANSFER_SHORT_JCC) {
                     code[0] = 0x74u;
                     code[1] = 0x0eu;
                     bytes = 2u;
-                    state.cpu.data.eflags |= VCPU_EFLAGS_ZF;
+                    state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
                 } else if (form < TRANSFER_SAME_IRET) {
                     lib_u8 gate[] = {0,0x20u,8u,0,0,0,0,0};
 
@@ -191,7 +191,7 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
                         lib_memory_copy(state.memory + (into ? 0x420u : 0x418u),
                             gate, sizeof(gate));
                         code[0] = into ? 0xceu : 0xccu;
-                        if (into) state.cpu.data.eflags |= VCPU_EFLAGS_OF;
+                        if (into) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
                         bytes = 1u;
                     }
                 } else if (form < TRANSFER_TASK16_TO16) {
@@ -216,7 +216,7 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
                     bytes += 2u;
                 }
                 lib_memory_copy(state.memory + 0x9ff0u, code, bytes);
-                x86_core_cpu_execution_refresh(&state.execution);
+                x86_core_soft_cpu_execution_refresh(&state.execution);
                 lib_memory_copy(&target_pte, state.memory + 0x8008u, sizeof(target_pte));
                 if (state.execution.stop_requested || state.fault.valid ||
                     state.delivered_exception.valid || state.cpu.data.eip != target ||
@@ -226,8 +226,8 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
                         code32, form, state.cpu.data.eip, state.cpu.data.cr2);
                     return 1;
                 }
-                const x86_core_cpu_timing_result timing =
-                    x86_core_cpu_capture_timing(&state.execution);
+                const x86_core_soft_cpu_timing_result timing =
+                    x86_core_soft_cpu_capture_timing(&state.execution);
                 lib_memory_copy(&target_pte, state.memory + 0x8008u, sizeof(target_pte));
                 const lib_bool timing_invalid =
                     profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
@@ -254,7 +254,7 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
                 }
                 if (mapped) continue;
                 estimated_ticks = timing.ticks;
-                x86_core_cpu_execution_refresh(&state.execution);
+                x86_core_soft_cpu_execution_refresh(&state.execution);
                 if (!state.delivered_exception.valid ||
                     state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_PF ||
                     state.delivered_exception.point.eip != target ||
@@ -289,7 +289,7 @@ static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
                 lib_u8 code[] = {0x9au,0,0,0,0,0,0};
                 lib_u8 gate[] = {0,0x20u,8u,0,0,0,0,0};
                 lib_u32 target_pte;
-                x86_core_cpu_timing_result timing;
+                x86_core_soft_cpu_timing_result timing;
                 lib_u8 bytes = 7u;
 
                 transfer_prepare(&state, profile, code32 != 0u);
@@ -305,7 +305,7 @@ static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
                 state.cpu.data.tr.base = 0x600u;
                 state.cpu.data.tr.limit = 0x67u;
                 state.cpu.data.tr.flagValid = LIB_TRUE;
-                state.cpu.data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
+                state.cpu.data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
                 state.cpu.data.cs.selector = 35u;
                 state.cpu.data.cs.dpl = 3u;
                 state.cpu.data.ss.selector = 43u;
@@ -324,7 +324,7 @@ static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
                         lib_memory_copy(state.memory + (into ? 0x420u : 0x418u),
                             gate, sizeof(gate));
                         code[0] = into ? 0xceu : 0xccu;
-                        if (into) state.cpu.data.eflags |= VCPU_EFLAGS_OF;
+                        if (into) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
                         bytes = 1u;
                     }
                 } else {
@@ -338,8 +338,8 @@ static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
                     code[bytes - 2u] = 24u;
                 }
                 lib_memory_copy(state.memory + 0x9ff0u, code, bytes);
-                x86_core_cpu_execution_refresh(&state.execution);
-                timing = x86_core_cpu_capture_timing(&state.execution);
+                x86_core_soft_cpu_execution_refresh(&state.execution);
+                timing = x86_core_soft_cpu_capture_timing(&state.execution);
                 lib_memory_copy(&target_pte, state.memory + 0x8008u, sizeof(target_pte));
                 const lib_bool timing_invalid =
                     profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
@@ -356,7 +356,7 @@ static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
                         code32, gate32, interrupt, state.cpu.data.eip, state.cpu.data.cr2);
                     return 1;
                 }
-                x86_core_cpu_execution_refresh(&state.execution);
+                x86_core_soft_cpu_execution_refresh(&state.execution);
                 if (!state.delivered_exception.valid ||
                     state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_PF ||
                     state.delivered_exception.point.eip != 0x2000u ||
@@ -414,7 +414,7 @@ static lib_i32 transfer_reject_current_reference(x86_core_base_cpu_profile profi
                 }
             }
             lib_memory_copy(state.memory + 0x9ff0u, code, bytes);
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             lib_memory_copy(&target_pte, state.memory + 0x8008u, sizeof(target_pte));
             if (!state.delivered_exception.valid ||
                 state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
@@ -429,7 +429,7 @@ static lib_i32 transfer_reject_current_reference(x86_core_base_cpu_profile profi
         lib_memory_copy(state.memory + 0x460u, fault_gate, sizeof(fault_gate));
         state.cpu.data.ss.limit = 0x3100u;
         state.memory[0x9ff0u] = 0xcfu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (!state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SS ||
             state.delivered_exception.point.eip != 0x1ff0u || state.cpu.data.cr2 ||
@@ -454,7 +454,7 @@ static lib_i32 transfer_unused_endpoints(void)
         state.cpu.data.ss.limit = 0u;
         state.cpu.data.esp = 0xfffeu;
         state.memory[0] = 0x90u;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid ||
             state.delivered_exception.valid || state.cpu.data.eip != 1u ||
             state.cpu.data.esp != 0xfffeu) return 1;
@@ -492,13 +492,13 @@ static lib_i32 transfer_restored_stack_adjustment(x86_core_base_cpu_profile prof
             lib_memory_copy(state.memory + 0xa100u + (slot + 2u) * slot_bytes + 8u,
                 &stack[slot], slot_bytes);
         }
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid ||
             state.delivered_exception.valid || state.cpu.data.eip != 0x2000u ||
             state.cpu.data.cs.selector != 35u || state.cpu.data.ss.selector != 43u ||
             state.cpu.data.esp != 0x3108u || state.cpu.data.ss.limit != 0x3100u)
             return 1;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.fault.valid ||
             state.delivered_exception.valid || state.cpu.data.eip != 0x2001u ||
             state.cpu.data.esp != 0x3108u) return 1;
@@ -521,14 +521,14 @@ static lib_i32 transfer_next_term_limit(void)
         lib_u64 estimated_ticks = 0u;
 
         for (lib_u8 complete = 0u; complete < 2u; ++complete) {
-            x86_core_cpu_timing_result timing;
+            x86_core_soft_cpu_timing_result timing;
 
             cpu_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.cs.limit = complete ? 0x22u : 0x20u;
             lib_memory_copy(state.memory, jump, sizeof(jump));
             lib_memory_copy(state.memory + 0x20u, next, sizeof(next));
-            x86_core_cpu_execution_refresh(&state.execution);
-            timing = x86_core_cpu_capture_timing(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
+            timing = x86_core_soft_cpu_capture_timing(&state.execution);
             const lib_bool timing_invalid =
                 profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ?
                 (timing.source_timing_unallocated || timing.ticks == 0u || timing.retirement_origin !=

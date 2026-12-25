@@ -5,12 +5,12 @@
 
 static void lods_seed(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
     cpu->data.eax = 0xaabb3344u; cpu->data.ecx = 0x11225566u;
     cpu->data.edx = 0x778899aau; cpu->data.ebx = 0xbbccdEeu;
     cpu->data.esp = 0x8000u; cpu->data.ebp = 0x120u;
     cpu->data.esi = 0x10u; cpu->data.edi = 0x20u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
     cpu->data.ds.base = 0x10000u; cpu->data.cs.base = 0u;
     cpu->data.ss.base = 0x30000u; cpu->data.es.base = 0x20000u;
     cpu->data.fs.base = 0x40000u; cpu->data.gs.base = 0x50000u;
@@ -21,7 +21,7 @@ static lib_i32 lods_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u32 address, lib_u32 source)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 source_after = 0u;
     lib_u32 expected = width == 1u ? 0xaabb3300u | (source & 0xffu) :
         width == 2u ? 0xaabb0000u | (source & 0xffffu) : source;
@@ -30,7 +30,7 @@ static lib_i32 lods_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
     cpu_instruction_prepare(&state, profile);
     lods_seed(&state);
     if (address32) state.cpu.data.esi = 0x1010u;
-    if (decrement) state.cpu.data.eflags |= VCPU_EFLAGS_DF;
+    if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     lib_memory_copy(state.memory + address, &source, width);
     before = state.cpu;
     failed = cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
@@ -56,7 +56,7 @@ static lib_i32 lods_rep_case(x86_core_base_cpu_profile profile,
     lib_bool decrement, lib_u16 count, const lib_u32 *source)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 address, expected_eax, expected_esi, expected_ecx, source_after;
     lib_u16 index;
     lib_i32 failed = 0;
@@ -65,7 +65,7 @@ static lib_i32 lods_rep_case(x86_core_base_cpu_profile profile,
     lods_seed(&state);
     state.cpu.data.ecx = address32 ? count : 0x11220000u | count;
     state.cpu.data.esi = address32 ? 0x1010u : 0x10u;
-    if (decrement) state.cpu.data.eflags |= VCPU_EFLAGS_DF;
+    if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     for (index = 0u; index != count; ++index) {
         address = 0x10000u + (address32 ? 0x1010u : 0x10u) +
             (decrement ? -(lib_i32)(index * width) : index * width);
@@ -74,7 +74,7 @@ static lib_i32 lods_rep_case(x86_core_base_cpu_profile profile,
     lib_memory_copy(state.memory, code, bytes);
     before = state.cpu;
     for (index = 0u; index != (count == 0u ? 1u : count); ++index) {
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested) return 0;
     }
     after = state.cpu;
@@ -169,20 +169,20 @@ static void lods_prepare_protected(x86_core_base_cpu_profile profile,
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
-    state->cpu.data.cs.sregtype = SREG_CODE;
+    state->cpu.data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     state->cpu.data.cs.base = 0x2000u;
     state->cpu.data.cs.limit = 0xffffu;
     state->cpu.data.cs.seg.executable = LIB_TRUE;
     state->cpu.data.cs.seg.exec.readable = LIB_TRUE;
     state->cpu.data.ds.flagValid = LIB_TRUE;
     state->cpu.data.ds.selector = 0x10u;
-    state->cpu.data.ds.sregtype = SREG_DATA;
+    state->cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     state->cpu.data.ds.base = 0x3000u;
     state->cpu.data.ds.limit = ds_limit;
     state->cpu.data.ds.seg.data.writable = LIB_TRUE;
     state->cpu.data.ss.flagValid = LIB_TRUE;
     state->cpu.data.ss.selector = 0x18u;
-    state->cpu.data.ss.sregtype = SREG_STACK;
+    state->cpu.data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     state->cpu.data.ss.base = 0x4000u;
     state->cpu.data.ss.limit = 0xffffu;
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
@@ -196,7 +196,7 @@ static lib_i32 lods_test_protected_limits(x86_core_base_cpu_profile profile)
 
     for (form = 0u; form != 2u; ++form) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_u32 source = 0x11223344u;
         lib_u8 width = form == 0u ? 1u : 4u;
 
@@ -205,9 +205,9 @@ static lib_i32 lods_test_protected_limits(x86_core_base_cpu_profile profile)
         lib_memory_copy(state.memory + 0x2000u, single_codes[form],
             form == 0u ? 1u : 2u);
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
-        if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
+        if (!x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.eax != before.data.eax ||
             after.data.ecx != before.data.ecx ||
@@ -225,7 +225,7 @@ static lib_i32 lods_test_protected_limits(x86_core_base_cpu_profile profile)
     }
     {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         const lib_u8 first = 0x51u, second = 0x62u;
 
         lods_prepare_protected(profile, &state, 0x10u);
@@ -234,11 +234,11 @@ static lib_i32 lods_test_protected_limits(x86_core_base_cpu_profile profile)
         state.memory[0x3011u] = second;
         lib_memory_copy(state.memory + 0x2000u, rep_ac, sizeof(rep_ac));
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested) return 0;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
-        if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
+        if (!x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.eax != 0xaabb3351u ||
             after.data.ecx != 0x11220002u || after.data.esi != 0x11u ||

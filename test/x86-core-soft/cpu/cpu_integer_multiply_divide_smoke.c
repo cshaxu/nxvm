@@ -65,7 +65,7 @@ static lib_status integer_failed_read(void *opaque, lib_u32 address,
         observe_only, reset_fetch, cache_control);
 }
 
-static const x86_core_cpu_bus_provider integer_failed_bus = {
+static const x86_core_soft_cpu_bus_provider integer_failed_bus = {
     .read_memory = integer_failed_read,
     .write_memory = cpu_instruction_write,
     .interrupt_pending = cpu_instruction_interrupt_pending
@@ -79,13 +79,13 @@ static lib_bool integer_run(cpu_instruction_fixture *state,
     const lib_u32 mask = item->width == 32u ? LIB_UINT32_MAX : 0xffffu;
     const lib_u32 operand_mask = item->width == 8u ? 0xffu : mask;
     const lib_u8 source_bytes = item->width / 8u;
-    const lib_u32 control_flags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF | VCPU_EFLAGS_VM;
+    const lib_u32 control_flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
     lib_u8 code[8] = {0};
     lib_u8 bytes = 0u;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
     lib_bool valid;
 
-    x86_core_cpu_execution_finalize(&state->execution);
+    x86_core_soft_cpu_execution_finalize(&state->execution);
     cpu_instruction_prepare_with_bus(state, profile,
         fail_source ? &integer_failed_bus : &cpu_instruction_bus, state);
     if (mode != 0u) {
@@ -122,12 +122,12 @@ static lib_bool integer_run(cpu_instruction_fixture *state,
     state->cpu.data.ecx = (0x55667700u & ~operand_mask) | item->source;
     state->cpu.data.ebx = 0x12345678u;
     state->cpu.data.eip = 0x1000u;
-    state->cpu.data.eflags |= VCPU_EFLAGS_IF | VCPU_EFLAGS_DF |
-        VCPU_EFLAGS_CF | VCPU_EFLAGS_OF;
+    state->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     lib_memory_copy(state->memory + 0x5000u, &item->source, source_bytes);
     lib_memory_copy(state->memory + 0x1000u, code, bytes);
     before = state->cpu;
-    x86_core_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
     valid = !state->execution.stop_requested && !state->fault.valid &&
         state->cpu.data.ecx == before.data.ecx && state->cpu.data.ebx == before.data.ebx &&
         lib_memory_compare(state->memory + 0x5000u, &item->source, source_bytes) == 0;
@@ -153,8 +153,8 @@ static lib_bool integer_run(cpu_instruction_fixture *state,
                 (before.data.edx & ~mask) | item->remainder) &&
             (state->cpu.data.eflags & control_flags) == (before.data.eflags & control_flags);
         if (item->extension < 6u)
-            valid = valid && (state->cpu.data.eflags & (VCPU_EFLAGS_CF | VCPU_EFLAGS_OF)) ==
-                (item->carry ? VCPU_EFLAGS_CF | VCPU_EFLAGS_OF : 0u);
+            valid = valid && (state->cpu.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)) ==
+                (item->carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u);
     }
     if (!valid)
         lib_c_fprintf(lib_c_stderr,
@@ -185,7 +185,7 @@ lib_i32 main(void)
             valid = integer_run(state, profiles[profile], &integer_cases[item], mode,
                 code_32, address_32, memory, LIB_TRUE);
     }
-    if (state != LIB_NULL) x86_core_cpu_execution_finalize(&state->execution);
+    if (state != LIB_NULL) x86_core_soft_cpu_execution_finalize(&state->execution);
     lib_release(state);
     if (!valid) return 1;
     lib_c_printf("CPU-INTEGER-MULTIPLY-DIVIDE:OK\n");

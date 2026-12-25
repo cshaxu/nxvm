@@ -6,10 +6,10 @@
 static lib_bool cache_run(cpu_instruction_fixture *fixture,
     const lib_u8 *code, lib_u8 bytes)
 {
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
 
     fixture->cpu.data.eip = 0u;
-    x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
+    x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
     return cpu_instruction_run(fixture, code, bytes, &after) == LIB_STATUS_OK &&
         !fixture->delivered_exception.valid && !fixture->fault.valid &&
         after.data.eip == bytes;
@@ -86,7 +86,7 @@ static lib_bool cache_test_forms(void)
     for (lib_u8 reg = 3u; reg < 6u; ++reg)
     for (lib_u8 write = 0u; write < 2u; ++write) {
         cpu_instruction_fixture fixture;
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         const lib_bool code32 = (mode & 1u) != 0u;
         lib_u8 code[5], bytes = 0u;
 
@@ -99,19 +99,19 @@ static lib_bool cache_test_forms(void)
         code[bytes++] = write ? 0x26u : 0x24u;
         code[bytes++] = (lib_u8)(0xc0u | (reg << 3u));
         if (!write && reg == 5u) {
-            if (x86_core_cpu_instruction_lexeme_scan(code, bytes,
+            if (x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                     X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme))
                 return LIB_FALSE;
             continue;
         }
         const lib_u32 flags = fixture.cpu.data.eflags;
-        if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
+        if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                 X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
             lexeme.byte_count != bytes || !cache_run(&fixture, code, bytes) ||
             fixture.cpu.data.eflags != flags || fixture.writes != 0u)
             return LIB_FALSE;
         for (lib_u8 available = 0u; available < bytes; ++available)
-            if (x86_core_cpu_instruction_lexeme_scan(code, available,
+            if (x86_core_soft_cpu_instruction_lexeme_scan(code, available,
                     X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme))
                 return LIB_FALSE;
     }
@@ -149,7 +149,7 @@ static lib_status cache_fetch_read(void *opaque, lib_u32 address,
 
 static lib_bool cache_test_observation_and_fetch(void)
 {
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = cache_fetch_read, .write_memory = cpu_instruction_write,
         .interrupt_pending = cpu_instruction_interrupt_pending};
 
@@ -162,8 +162,8 @@ static lib_bool cache_test_observation_and_fetch(void)
         for (lib_u32 fail_at = 0u; fail_at < sizeof(code); ++fail_at) {
             cache_fetch_probe probe;
             x86_core_base_machine_cpu_execution_context before;
-            x86_core_cpu_instruction_lexeme lexeme;
-            t_cpu after, before_cpu;
+            x86_core_soft_cpu_instruction_lexeme lexeme;
+            x86_core_soft_cpu_registers after, before_cpu;
 
             cpu_instruction_prepare_with_bus(&probe.instruction,
                 X86_CORE_BASE_CPU_PROFILE_80486SX, &bus, &probe);
@@ -174,11 +174,11 @@ static lib_bool cache_test_observation_and_fetch(void)
                 return LIB_FALSE;
             probe.instruction.cpu.data.eip = 0u;
             probe.instruction.cpu.data.eax = 3u;
-            x86_core_cpu_execution_invalidate_prefetch(&probe.instruction.execution);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&probe.instruction.execution);
             lib_memory_copy(probe.instruction.memory, code, sizeof(code));
             before = probe.instruction.execution;
             before_cpu = probe.instruction.cpu;
-            if (!x86_core_cpu_execution_preview_lexeme(&probe.instruction.execution,
+            if (!x86_core_soft_cpu_execution_preview_lexeme(&probe.instruction.execution,
                     &lexeme) || lexeme.byte_count != sizeof(code) ||
                 lib_memory_compare(&before, &probe.instruction.execution, sizeof(before)) ||
                 lib_memory_compare(&before_cpu, &probe.instruction.cpu, sizeof(before_cpu)))
@@ -343,13 +343,13 @@ static lib_status cache_memory_write(void *opaque, lib_u32 address,
 }
 
 static lib_status cache_memory_query(void *opaque, lib_u32 address,
-    x86_core_cpu_cache_query query, x86_core_cpu_cache_memory *out_memory)
+    x86_core_soft_cpu_cache_query query, x86_core_soft_cpu_cache_memory *out_memory)
 {
     cache_memory_probe *probe = opaque;
-    if (query == X86_CORE_CPU_CACHE_FILL_PROBE &&
+    if (query == X86_CORE_SOFT_CPU_CACHE_FILL_PROBE &&
         address >= 0x2000u && address < 0x4000u) ++probe->fill_probes;
-    *out_memory = (x86_core_cpu_cache_memory){.address = address,
-        .fill_enabled = query == X86_CORE_CPU_CACHE_FILL_PROBE &&
+    *out_memory = (x86_core_soft_cpu_cache_memory){.address = address,
+        .fill_enabled = query == X86_CORE_SOFT_CPU_CACHE_FILL_PROBE &&
             ((address >= 0x2000u && address < 0x4000u) ||
              (probe->cache_code && address < 0x1000u) ||
              (probe->cache_page_tables && address >= 0x10000u && address < 0x12000u))};
@@ -388,7 +388,7 @@ static void cache_memory_complete_memory_lock(void *opaque, lib_bool commit)
     if (!commit) ++probe->lock_cancellations;
 }
 
-static const x86_core_cpu_bus_provider cache_memory_bus = {
+static const x86_core_soft_cpu_bus_provider cache_memory_bus = {
     .read_memory = cache_memory_read, .write_memory = cache_memory_write,
     .interrupt_pending = cpu_instruction_interrupt_pending,
     .query_cache_memory = cache_memory_query, .cache_operation = cache_memory_operation,
@@ -432,8 +432,8 @@ static lib_bool cache_debug_patch(void)
             return LIB_FALSE;
         }
         patch.values[reg] = selector;
-        if (x86_core_cpu_debug_patch_registers(&fixture->execution, &patch) != LIB_STATUS_OK ||
-            x86_core_cpu_debug_read_register(&fixture->execution, reg, &actual) != LIB_STATUS_OK ||
+        if (x86_core_soft_cpu_debug_patch_registers(&fixture->execution, &patch) != LIB_STATUS_OK ||
+            x86_core_soft_cpu_debug_read_register(&fixture->execution, reg, &actual) != LIB_STATUS_OK ||
             actual != selector || fixture->memory[0x3015u] != (access | 1u) ||
             fixture->writes != 1u || !cache_run(fixture, read, sizeof(read)) ||
             fixture->cpu.data.al != (access | 1u)) {
@@ -442,7 +442,7 @@ static lib_bool cache_debug_patch(void)
                 (lib_u32)fixture->memory[0x3015u], fixture->writes);
             return LIB_FALSE;
         }
-        x86_core_cpu_execution_finalize(&fixture->execution);
+        x86_core_soft_cpu_execution_finalize(&fixture->execution);
     }
     for (lib_u8 failure = 0u; failure < 2u; ++failure) {
         cache_memory_probe probe = {0};
@@ -464,13 +464,13 @@ static lib_bool cache_debug_patch(void)
         lib_memory_copy(fixture->memory + 0x3010u, descriptor, sizeof(descriptor));
         lib_memory_copy(fixture->memory + 0x3018u, descriptor, sizeof(descriptor));
         if (!cache_run(fixture, read, sizeof(read))) return LIB_FALSE;
-        const t_cpu before_cpu = fixture->cpu;
-        const t_cpuins before_instructions = fixture->instructions;
+        const x86_core_soft_cpu_registers before_cpu = fixture->cpu;
+        const x86_core_soft_cpu_instruction before_instructions = fixture->instructions;
         const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
 
         probe.fail_write = failure != 0u;
         probe.fail_write_at = 0x301du;
-        if (x86_core_cpu_debug_patch_registers(&fixture->execution, &patch) != LIB_STATUS_INVALID_STATE ||
+        if (x86_core_soft_cpu_debug_patch_registers(&fixture->execution, &patch) != LIB_STATUS_INVALID_STATE ||
             lib_memory_compare(&before_cpu, &fixture->cpu, sizeof(before_cpu)) ||
             fixture->memory[0x3015u] != (failure ? 0x93u : 0x92u) ||
             fixture->memory[0x301du] != 0x92u || fixture->writes != failure ||
@@ -487,7 +487,7 @@ static lib_bool cache_debug_patch(void)
         if (!cache_run(fixture, read, sizeof(read)) ||
             fixture->cpu.data.al != (failure ? 0x93u : 0x92u) || fixture->writes != failure)
             return LIB_FALSE;
-        x86_core_cpu_execution_finalize(&fixture->execution);
+        x86_core_soft_cpu_execution_finalize(&fixture->execution);
     }
     return LIB_TRUE;
 }
@@ -524,12 +524,12 @@ static lib_bool cache_debug_paging(void)
         lib_memory_copy(fixture->memory + 0x1100cu, entries + 2u, sizeof(lib_u32));
         lib_memory_copy(fixture->memory + 0x3010u, descriptor, sizeof(descriptor));
         if (!cache_run(fixture, read, sizeof(read))) return LIB_FALSE;
-        const t_cpu before_cpu = fixture->cpu;
+        const x86_core_soft_cpu_registers before_cpu = fixture->cpu;
         const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 writes = fixture->writes;
 
         if (reject) patch.mask |= X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_GS);
-        if (x86_core_cpu_debug_patch_registers(&fixture->execution, &patch) != expected)
+        if (x86_core_soft_cpu_debug_patch_registers(&fixture->execution, &patch) != expected)
             return LIB_FALSE;
         if (expected != LIB_STATUS_OK &&
             (fixture->writes != writes ||
@@ -541,7 +541,7 @@ static lib_bool cache_debug_paging(void)
             !cache_run(fixture, read, sizeof(read)) ||
             fixture->cpu.data.al != (expected == LIB_STATUS_OK ? 0x93u : descriptor[5]))
             return LIB_FALSE;
-        x86_core_cpu_execution_finalize(&fixture->execution);
+        x86_core_soft_cpu_execution_finalize(&fixture->execution);
     }
     return LIB_TRUE;
 }
@@ -570,19 +570,19 @@ static lib_bool cache_prepared_segment(void)
         fixture->cpu.data.gdtr.limit = 23u;
         lib_memory_copy(fixture->memory + 0x3008u, descriptors, sizeof(descriptors));
         if (!cache_run(fixture, read, sizeof(read))) return LIB_FALSE;
-        const t_cpu before = fixture->cpu;
-        const lib_status status = x86_core_cpu_prepare_entry(&fixture->execution, &state, &entry);
+        const x86_core_soft_cpu_registers before = fixture->cpu;
+        const lib_status status = x86_core_soft_cpu_prepare_entry(&fixture->execution, &state, &entry);
 
         if (status != (action == 2u ? LIB_STATUS_INVALID_ARGUMENT : LIB_STATUS_OK) ||
             (entry == LIB_NULL) != (action == 2u) ||
             lib_memory_compare(&before, &fixture->cpu, sizeof(before))) return LIB_FALSE;
-        x86_core_cpu_finish_entry(entry, action == 1u);
+        x86_core_soft_cpu_finish_entry(entry, action == 1u);
         if ((action != 1u && lib_memory_compare(&before, &fixture->cpu, sizeof(before))) ||
             fixture->writes != (action == 2u ? 0u : 1u) ||
             !cache_run(fixture, read, sizeof(read)) ||
             fixture->cpu.data.al != (action == 2u ? 0x92u : 0x93u))
             return LIB_FALSE;
-        x86_core_cpu_execution_finalize(&fixture->execution);
+        x86_core_soft_cpu_execution_finalize(&fixture->execution);
     }
     return LIB_TRUE;
 }
@@ -726,7 +726,7 @@ static lib_bool cache_locked_operands(void)
         if (mode == 2u) fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_NW;
         fixture->cpu.data.eax = input;
         fixture->execution.cache_valid[0] = 1u;
-        fixture->execution.cache[0][0] = (cpu_cache_line){
+        fixture->execution.cache[0][0] = (x86_core_soft_cpu_cache_line){
             .tag = 0x2000u, .data = {cached}};
         lib_memory_copy(fixture->memory + 0x2000u, &ram, sizeof(ram));
         if (prefix) code[bytes++] = 0xf0u;
@@ -744,7 +744,7 @@ static lib_bool cache_locked_operands(void)
             probe.lock_cancellations != 0u || probe.lock_active || probe.lock_protocol_error ||
             fixture->instructions.data.memory_lock_active ||
             fixture->instructions.data.flagLock != prefix || probe.fill_probes != 0u ||
-            !x86_core_cpu_80486_decode_penalty(&fixture->execution, &decode_ticks, LIB_NULL,
+            !x86_core_soft_cpu_80486_decode_penalty(&fixture->execution, &decode_ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             decode_ticks != (lib_u64)prefix + (size == 2u))
             return LIB_FALSE;
@@ -888,7 +888,7 @@ static lib_bool cache_page_second_values(void)
         if (copied != old_value) return LIB_FALSE;
         lib_memory_copy(&copied, fixture->memory + 0x3000u, sizeof(copied));
         if (copied != (write ? stored : new_value) ||
-            (!write && probe.read_control != X86_CORE_CPU_MEMORY_CACHE_PCD))
+            (!write && probe.read_control != X86_CORE_SOFT_CPU_MEMORY_CACHE_PCD))
             return LIB_FALSE;
         lib_memory_copy(&entry, fixture->memory + (directory ? 0x10000u : 0x11010u), sizeof(entry));
         if (entry != (directory ? 0x1203bu : (write ? 0x3073u : 0x3033u)))
@@ -944,7 +944,7 @@ static lib_bool cache_page_second_permissions(void)
         const lib_u8 code[] = {write ? 0xa3u : 0xa1u, 0u, 0x40u};
         lib_u32 entry = directory ? 0x11007u : 0x11027u, frame[4];
         lib_u16 copied;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
@@ -1029,7 +1029,7 @@ static lib_bool cache_page_split_redirect(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         const lib_u8 code[] = {write ? 0xa3u : 0xa1u, 0xffu, 0x4fu};
         lib_u32 entry = 0x11023u;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
@@ -1137,7 +1137,7 @@ static lib_bool cache_page_update_masks(void)
             fixture->cpu.data.eip != 0u) return LIB_FALSE;
         lib_memory_copy(&entry, fixture->memory + 0x11010u, sizeof(entry));
         if (entry != 0x2003u) return LIB_FALSE;
-        for (lib_u8 way = 0u; way < X86_CPU_TLB_WAYS; ++way)
+        for (lib_u8 way = 0u; way < X86_CORE_SOFT_CPU_TLB_WAYS; ++way)
             if (fixture->execution.tlb[4][way].valid) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -1149,7 +1149,7 @@ static lib_bool cache_failed_publication(void)
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
         const lib_u8 code[] = {write ? 0xa3u : 0xa1u, 0u, 0x20u};
-        cpu_cache_line before;
+        x86_core_soft_cpu_cache_line before;
 
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
@@ -1186,13 +1186,13 @@ static lib_bool cache_snoop_write(void)
             !cache_run(fixture, (const lib_u8[]){0xa1u, 0u, 0x30u}, 3u))
             return LIB_FALSE;
         if (nw) fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW;
-        x86_core_cpu_signal_cache_write(&fixture->execution, 0x200fu, 2u);
+        x86_core_soft_cpu_signal_cache_write(&fixture->execution, 0x200fu, 2u);
         if ((fixture->execution.cache_valid[0] & 1u) != nw ||
             (fixture->execution.cache_valid[1] & 1u) != nw ||
             !(fixture->execution.cache_valid[0] & 2u)) return LIB_FALSE;
-        x86_core_cpu_signal_cache_write(&fixture->execution, 0u, 0x4000u);
+        x86_core_soft_cpu_signal_cache_write(&fixture->execution, 0u, 0x4000u);
         if (((fixture->execution.cache_valid[0] >> 1u) & 1u) != nw) return LIB_FALSE;
-        x86_core_cpu_execution_invalidate_memory_view(&fixture->execution, 0x3000u, 16u);
+        x86_core_soft_cpu_execution_invalidate_memory_view(&fixture->execution, 0x3000u, 16u);
         if ((fixture->execution.cache_valid[0] & 2u) ||
             (fixture->execution.cache_valid[0] & 1u) != nw ||
             (fixture->execution.cache_valid[1] & 1u) != nw) return LIB_FALSE;
@@ -1206,23 +1206,23 @@ static lib_bool cache_reset_and_snoop_bounds(void)
 
     cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     fixture.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
-    fixture.execution.cache[0][0] = (cpu_cache_line){
+    fixture.execution.cache[0][0] = (x86_core_soft_cpu_cache_line){
         .tag = 0u, .data = {0x1234u}};
-    fixture.execution.cache[127][0] = (cpu_cache_line){
+    fixture.execution.cache[127][0] = (x86_core_soft_cpu_cache_line){
         .tag = 0xfffff800u, .data = {0x5678u}};
     fixture.execution.cache_valid[0] = 1u;
     fixture.execution.cache_valid[127] = 1u;
     fixture.execution.cache_lru[127] = 7u;
-    x86_core_cpu_signal_cache_write(&fixture.execution, 0xfffffff8u, 0u);
+    x86_core_soft_cpu_signal_cache_write(&fixture.execution, 0xfffffff8u, 0u);
     if (!fixture.execution.cache_valid[127]) return LIB_FALSE;
-    x86_core_cpu_signal_cache_write(&fixture.execution, 0xfffffff8u,
+    x86_core_soft_cpu_signal_cache_write(&fixture.execution, 0xfffffff8u,
         (lib_size)LIB_UINT64_MAX);
     if (fixture.execution.cache_valid[127] ||
         !fixture.execution.cache_valid[0] ||
         fixture.execution.cache[127][0].tag != 0xfffff800u ||
         fixture.execution.cache[127][0].data[0] != 0x5678u ||
         fixture.execution.cache_lru[127] != 7u) return LIB_FALSE;
-    x86_core_cpu_signal_cache_write(&fixture.execution, 0u,
+    x86_core_soft_cpu_signal_cache_write(&fixture.execution, 0u,
         (lib_size)LIB_UINT64_MAX);
     if (fixture.execution.cache_valid[0]) return LIB_FALSE;
 
@@ -1231,11 +1231,11 @@ static lib_bool cache_reset_and_snoop_bounds(void)
     lib_memory_set(fixture.execution.cache_lru, 0xffu, sizeof(fixture.execution.cache_lru));
     lib_memory_set(fixture.execution.cache_fill, 0xffu, sizeof(fixture.execution.cache_fill));
     lib_memory_set(fixture.execution.cache_read, 0xffu, sizeof(fixture.execution.cache_read));
-    x86_core_cpu_state_reset(&fixture.execution);
+    x86_core_soft_cpu_state_reset(&fixture.execution);
     for (lib_u32 set = 0u; set < 128u; ++set) {
         if (fixture.execution.cache_valid[set] || fixture.execution.cache_lru[set] != 0u) return LIB_FALSE;
         for (lib_u32 way = 0u; way < 4u; ++way) {
-            const cpu_cache_line *line = &fixture.execution.cache[set][way];
+            const x86_core_soft_cpu_cache_line *line = &fixture.execution.cache[set][way];
             if (line->tag != 0u) return LIB_FALSE;
             for (lib_u32 word = 0u; word < 4u; ++word)
                 if (line->data[word] != 0u) return LIB_FALSE;
@@ -1255,7 +1255,7 @@ static lib_bool cache_flush_privilege(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         const lib_u8 code[] = {0x0fu, opcode};
         lib_u32 frame[4];
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
@@ -1270,7 +1270,7 @@ static lib_bool cache_flush_privilege(void)
         lib_memory_copy(frame, fixture->memory + after.data.esp, sizeof(frame));
         if (frame[0] != 0u || frame[1] != 0u ||
             frame[2] != (8u | (mode == 4u ? 3u : mode)) ||
-            frame[3] != (2u | VCPU_EFLAGS_RF | (mode == 4u ? VCPU_EFLAGS_VM : 0u)))
+            frame[3] != (2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF | (mode == 4u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u)))
             return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -1283,7 +1283,7 @@ static lib_bool cache_flush_failed_fetch(void)
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
         const lib_u8 code[] = {0x66u, 0x67u, 0x0fu, opcode};
-        cpu_cache_line before;
+        x86_core_soft_cpu_cache_line before;
 
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
@@ -1312,7 +1312,7 @@ static lib_bool cache_flush_operations(void)
         cache_memory_probe probe = {0};
         cpu_instruction_fixture *fixture = &probe.instruction;
         lib_u8 code[4], bytes = 0u;
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
 
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
@@ -1329,10 +1329,10 @@ static lib_bool cache_flush_operations(void)
         const lib_u32 tag = fixture->execution.cache[0][0].tag;
         lib_u64 nominal_ticks = LIB_UINT64_MAX;
 
-        if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
+        if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                 X86_CORE_BASE_CPU_PROFILE_80486SX, (mode & 1u) != 0u, &lexeme) ||
             !cache_run(fixture, code, bytes) || fixture->cpu.data.eflags != flags ||
-            !x86_core_cpu_80486_nominal_instruction_cost(&fixture->execution, &nominal_ticks,
+            !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture->execution, &nominal_ticks,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             nominal_ticks != (writeback ? 5u : 4u) ||
             probe.operation_count != (writeback ? 2u : 1u) ||
@@ -1404,7 +1404,7 @@ static lib_bool cache_fetch_timing(void)
         cpu_instruction_fixture *fixture = &probe.instruction;
         const lib_u8 start = positions[position].start, bytes = lengths[length];
         const lib_bool fill = cacheable && !disabled;
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
 
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
@@ -1420,13 +1420,13 @@ static lib_bool cache_fetch_timing(void)
                 positions[position].raw_ticks;
 
             fixture->cpu.data.eip = start;
-            x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
             {
                 const x86_core_base_machine_cpu_execution_context before = fixture->execution;
-                const t_cpuins instructions = fixture->instructions;
-                const t_cpu cpu = fixture->cpu;
+                const x86_core_soft_cpu_instruction instructions = fixture->instructions;
+                const x86_core_soft_cpu_registers cpu = fixture->cpu;
 
-                if (!x86_core_cpu_execution_preview_lexeme(&fixture->execution, &lexeme) ||
+                if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture->execution, &lexeme) ||
                     lexeme.byte_count != bytes ||
                     lib_memory_compare(&before, &fixture->execution, sizeof(before)) ||
                     lib_memory_compare(&instructions, &fixture->instructions, sizeof(instructions)) ||
@@ -1434,7 +1434,7 @@ static lib_bool cache_fetch_timing(void)
                     probe.completed_fetches != reads || probe.completed_fetch_bytes != fetched)
                     return LIB_FALSE;
             }
-            x86_core_cpu_execution_refresh(&fixture->execution);
+            x86_core_soft_cpu_execution_refresh(&fixture->execution);
             if (fixture->fault.valid || fixture->cpu.data.eip != start + bytes ||
                 fixture->instructions.data.timing_fetch_bus_ticks != expected ||
                 probe.completed_fetches - reads !=
@@ -1451,7 +1451,7 @@ static lib_bool cache_fetch_timing(void)
             if (bytes < 15u) {
                 const lib_u32 completed = probe.completed_fetches;
 
-                x86_core_cpu_execution_refresh(&fixture->execution);
+                x86_core_soft_cpu_execution_refresh(&fixture->execution);
                 if (fixture->fault.valid || fixture->cpu.data.eip != start + bytes + 1u ||
                     fixture->instructions.data.timing_fetch_bus_ticks != 0u ||
                     probe.completed_fetches != completed) return LIB_FALSE;
@@ -1470,7 +1470,7 @@ static lib_bool cache_fetch_timing(void)
         fixture->cpu.data.cs.limit = start + 3u;
         fixture->cpu.data.eip = start;
         lib_memory_set(fixture->memory, 0x90u, 8u);
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
         if (fixture->fault.valid || fixture->cpu.data.eip != start + 1u ||
             probe.completed_fetches != 1u || probe.completed_fetch_bytes != 4u ||
             fixture->instructions.data.timing_fetch_bus_ticks != (start ? 3u : 2u)) {
@@ -1493,7 +1493,7 @@ static lib_bool cache_fetch_timing(void)
         probe.cache_code = cacheable;
         probe.fail_fetch = LIB_TRUE;
         probe.fail_fetch_at = 16u;
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
         if (!fixture->fault.valid || fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->instructions.data.timing_fetch_bus_ticks != (cacheable ? 5u : 2u) ||
             probe.completed_fetches != 1u || probe.completed_fetch_bytes != (cacheable ? 16u : 1u) ||
@@ -1511,10 +1511,10 @@ static lib_bool cache_fetch_timing(void)
         if (!cache_run(fixture, (const lib_u8[]){0x66u, 0xa1u, 0u, 0x20u}, 4u) ||
             fixture->instructions.data.timing_fetch_bus_ticks != 5u ||
             fixture->instructions.data.access_timing.data_misses != 1u ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &operand, LIB_NULL,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &operand, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || operand != 2u)
             return LIB_FALSE;
-        x86_core_cpu_state_reset(&fixture->execution);
+        x86_core_soft_cpu_state_reset(&fixture->execution);
         if (fixture->instructions.data.timing_fetch_bus_ticks != 0u) return LIB_FALSE;
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80386,
             &cache_memory_bus, &probe);
@@ -1557,24 +1557,24 @@ static lib_bool cache_branch_fetch_timing(void)
         lib_memory_copy(fixture->memory + 0x2300u, &target, sizeof(target));
         if (warm) {
             fixture->cpu.data.eip = target;
-            x86_core_cpu_execution_refresh(&fixture->execution);
+            x86_core_soft_cpu_execution_refresh(&fixture->execution);
             if (fixture->fault.valid || fixture->cpu.data.eip != target + (long_target ? 15u : 1u))
                 return LIB_FALSE;
         }
         fixture->cpu.data.esp = 0x2300u;
         fixture->cpu.data.eip = 0u;
-        if (taken) fixture->cpu.data.eflags |= VCPU_EFLAGS_ZF;
-        else fixture->cpu.data.eflags &= ~VCPU_EFLAGS_ZF;
-        x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
+        if (taken) fixture->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
+        else fixture->cpu.data.eflags &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
+        x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
         reads = probe.completed_fetches;
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
         if (fixture->fault.valid || fixture->cpu.data.eip != (taken ? target : length) ||
             fixture->instructions.data.timing_fetch_bus_ticks != 5u ||
             probe.completed_fetches != reads + 1u ||
             fixture->instructions.data.access_timing.data_misses != (lib_u32)(form == 2u))
             return LIB_FALSE;
         reads = probe.completed_fetches;
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
         const lib_u32 expected = taken && !warm ? 5u * lines : 0u;
         if (fixture->fault.valid ||
             fixture->cpu.data.eip != (taken ? target + (long_target ? 15u : 1u) : length + 1u) ||
@@ -1613,22 +1613,22 @@ static lib_bool cache_branch_fetch_timing(void)
             lib_memory_copy(fixture->memory + length - 2u, &displacement, sizeof(displacement));
         lib_memory_copy(fixture->memory + 0x2300u, &target, sizeof(target));
         fixture->cpu.data.esp = 0x2300u;
-        fixture->cpu.data.eflags |= VCPU_EFLAGS_ZF;
+        fixture->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         probe.fail_fetch = LIB_TRUE;
         probe.fail_fetch_at = failed_address;
         /* A target failure is not a failure of the already completed branch. */
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
         if (fixture->fault.valid || fixture->cpu.data.eip != target ||
             fixture->instructions.data.timing_fetch_bus_ticks != 5u)
             return LIB_FALSE;
         reads = probe.completed_fetches;
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
         if (!fixture->fault.valid || fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             fixture->cpu.data.eip != target ||
             fixture->instructions.data.timing_fetch_bus_ticks != 5u * failed_line ||
             probe.completed_fetches != reads + failed_line ||
             fixture->execution.timing_result.ticks != 0u ||
-            x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 999u || !modeled)
             return LIB_FALSE;
@@ -1637,7 +1637,7 @@ static lib_bool cache_branch_fetch_timing(void)
 }
 
 static lib_u64 cache_cycle_wait(void *opaque,
-    x86_core_cpu_external_cycle_phase phase,
+    x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address,
     lib_u8 bytes, lib_u8 write,
     x86_core_base_cpu_memory_access_provenance provenance)
@@ -1649,11 +1649,11 @@ static lib_u64 cache_cycle_wait(void *opaque,
     (void)bytes;
     (void)write;
     (void)provenance;
-    if (phase == X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT) {
+    if (phase == X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT) {
         ++probe->cycle_commits;
         return probe->cycle_wait_ticks;
     }
-    if (phase == X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL) ++probe->cycle_cancels;
+    if (phase == X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL) ++probe->cycle_cancels;
     /* Only a completed transfer may contribute a returned wait. */
     return LIB_UINT64_MAX;
 }
@@ -1677,7 +1677,7 @@ static lib_bool cache_external_wait_feedback(void)
         probe.fail_write = write && failure != 0u;
         probe.fail_read_at = probe.fail_write_at = failure == 2u ? 0x2010u : 0x200fu;
         probe.cycle_wait_ticks = overflow ? LIB_UINT64_MAX : 7u;
-        x86_core_cpu_execution_context_bind_external_cycle_provider(&fixture->execution,
+        x86_core_soft_cpu_execution_context_bind_external_cycle_provider(&fixture->execution,
             cache_cycle_wait, &probe);
         if (cache_run(fixture, code, sizeof(code)) != (failure == 0u) ||
             fixture->fault.valid != (failure != 0u) ||
@@ -1693,7 +1693,7 @@ static lib_bool cache_external_wait_feedback(void)
                 fixture->instructions.data.timing_external_wait_ticks);
             return LIB_FALSE;
         }
-        x86_core_cpu_state_reset(&fixture->execution);
+        x86_core_soft_cpu_state_reset(&fixture->execution);
         if (fixture->instructions.data.timing_external_wait_ticks != 0u ||
             fixture->instructions.data.timing_external_wait_overflow) return LIB_FALSE;
     }
@@ -1743,7 +1743,7 @@ static lib_bool cache_access_timing(void)
                 fixture->instructions.data.access_timing.missed_reads != (lib_u32)(misses != 0u) ||
                 fixture->instructions.data.access_timing.unaligned_accesses != (lib_u32)unaligned ||
                 fixture->instructions.data.access_timing.locked_reads != 0u ||
-                !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 modeled != (form == 3u || misses > 1u) ||
                 ticks != (misses ? 2u + 5u * (misses - 1u) : 0u) + 3u * unaligned) {
@@ -1755,15 +1755,15 @@ static lib_bool cache_access_timing(void)
                 return LIB_FALSE;
             }
             {
-                x86_core_cpu_instruction_lexeme lexeme;
-                const t_cpuins before_instructions = fixture->instructions;
+                x86_core_soft_cpu_instruction_lexeme lexeme;
+                const x86_core_soft_cpu_instruction before_instructions = fixture->instructions;
                 const lib_u32 reads = probe.data_reads;
                 const lib_u32 writes = fixture->writes;
 
                 fixture->cpu.data.eip = 0u;
                 const x86_core_base_machine_cpu_execution_context before = fixture->execution;
-                const t_cpu before_cpu = fixture->cpu;
-                if (!x86_core_cpu_execution_preview_lexeme(&fixture->execution, &lexeme) ||
+                const x86_core_soft_cpu_registers before_cpu = fixture->cpu;
+                if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture->execution, &lexeme) ||
                     lexeme.byte_count != bytes ||
                     lib_memory_compare(&before, &fixture->execution, sizeof(before)) ||
                     lib_memory_compare(&before_cpu, &fixture->cpu, sizeof(before_cpu)) ||
@@ -1777,7 +1777,7 @@ static lib_bool cache_access_timing(void)
             lib_u64 ticks = 999u;
 
             if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
-                !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+                !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != 0u)
                 return LIB_FALSE;
         }
@@ -1793,7 +1793,7 @@ static lib_bool cache_access_timing(void)
         if (!cache_run(fixture, (const lib_u8[]){0x87u, 0x06u, 0u, 0x20u}, 4u) ||
             fixture->instructions.data.access_timing.locked_reads != 1u ||
             fixture->instructions.data.access_timing.data_misses != 0u ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != 0u)
             return LIB_FALSE;
     }
@@ -1802,15 +1802,15 @@ static lib_bool cache_access_timing(void)
         lib_u64 ticks = 999u;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        if (x86_core_cpu_80486_memory_penalty(LIB_NULL, &ticks, LIB_NULL, cpu_instruction_fixture_prefixes(LIB_NULL)) ||
-            x86_core_cpu_80486_memory_penalty(&fixture.execution, LIB_NULL, LIB_NULL,
+        if (x86_core_soft_cpu_80486_memory_penalty(LIB_NULL, &ticks, LIB_NULL, cpu_instruction_fixture_prefixes(LIB_NULL)) ||
+            x86_core_soft_cpu_80486_memory_penalty(&fixture.execution, LIB_NULL, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) ||
-            x86_core_cpu_80486_memory_penalty(&fixture.execution, &ticks, LIB_NULL,
+            x86_core_soft_cpu_80486_memory_penalty(&fixture.execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
             return LIB_FALSE;
         fixture.execution.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386;
         if (!cache_run(&fixture, (const lib_u8[]){0x90u}, 1u) ||
-            x86_core_cpu_80486_memory_penalty(&fixture.execution, &ticks, LIB_NULL,
+            x86_core_soft_cpu_80486_memory_penalty(&fixture.execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
             return LIB_FALSE;
     }
@@ -1970,11 +1970,11 @@ static lib_bool cache_integer_timing(void)
         if (!cache_run(fixture, code, bytes) ||
             fixture->instructions.data.access_timing.data_misses != misses ||
             fixture->instructions.data.access_timing.locked_reads != (lib_u32)locked ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != expected ||
             probe.lock_protocol_error || probe.lock_active ||
             (cases[row].secondary == 0xb0u &&
-             ((fixture->cpu.data.eflags & VCPU_EFLAGS_ZF) != 0u) != equal)) {
+             ((fixture->cpu.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) != 0u) != equal)) {
             lib_c_printf("Integer miss row=%u size=%u memory=%u warm=%u lock=%u equal=%u: miss=%u locked=%u ticks=%llu/%llu fault=%x\n",
                 (lib_u32)row, (lib_u32)size, (lib_u32)memory, (lib_u32)warm,
                 (lib_u32)lock, (lib_u32)equal, fixture->instructions.data.access_timing.data_misses,
@@ -1984,11 +1984,11 @@ static lib_bool cache_integer_timing(void)
         }
         {
             const x86_core_base_machine_cpu_execution_context before = fixture->execution;
-            const t_cpuins before_instructions = fixture->instructions;
-            const t_cpu before_cpu = fixture->cpu;
+            const x86_core_soft_cpu_instruction before_instructions = fixture->instructions;
+            const x86_core_soft_cpu_registers before_cpu = fixture->cpu;
             const lib_u32 reads = probe.data_reads, writes = fixture->writes;
 
-            if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+            if (!x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != expected ||
                 lib_memory_compare(&before, &fixture->execution, sizeof(before)) ||
                 lib_memory_compare(&before_instructions, &fixture->instructions, sizeof(before_instructions)) ||
@@ -2014,7 +2014,7 @@ static lib_bool cache_integer_timing(void)
         code[bytes++] = 0u;
         code[bytes++] = 0x20u;
         if (cache_run(fixture, code, bytes) || !fixture->fault.valid ||
-            x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+            x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != 999u ||
             fixture->instructions.data.access_timing.data_misses != (lib_u32)(!lock && write) ||
             fixture->instructions.data.access_timing.locked_reads != (lib_u32)(lock && write))
@@ -2081,7 +2081,7 @@ static lib_bool cache_integer_alignment_timing(void)
             fixture->instructions.data.access_timing.unaligned_accesses != cases[row].accesses ||
             fixture->instructions.data.access_timing.data_misses != misses ||
             fixture->instructions.data.access_timing.locked_reads != locked_reads ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             modeled != (misses > 1u || locked_reads > 1u) || ticks != expected) {
             lib_c_printf("Integer alignment row=%u dword=%u split=%u warm=%u lock=%u: align=%u miss=%u locked=%u ticks=%llu/%llu\n",
@@ -2138,18 +2138,18 @@ static lib_bool cache_split_timing(void)
         if (fail) {
             if (!fixture->fault.valid || fixture->instructions.data.access_timing.unaligned_accesses != 0u ||
                 fixture->instructions.data.access_timing.missed_reads != 0u ||
-                x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
             continue;
         }
         const lib_u64 expected = locked ? 8u :
             3u + (misses == 0u ? 0u : misses == 1u ? 2u : 7u);
-        if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+        if (!x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (locked || misses == 2u)) return LIB_FALSE;
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
     }
@@ -2224,7 +2224,7 @@ static lib_bool cache_stack_string_timing(void)
                 cases[row].code[1] == 0xa9u)) ? 0u : 0x100u;
         lib_u8 code[10], bytes = 0u;
         lib_u64 ticks = 999u;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         if (fail && cases[row].reads == 0u) continue;
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
@@ -2251,7 +2251,7 @@ static lib_bool cache_stack_string_timing(void)
             code[bytes++] = 0u;
         }
         fixture->cpu.data.eip = 0u;
-        x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
+        x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
         probe.fail_read = fail;
         const lib_u32 misses = warm ? 0u : cases[row].reads;
         const lib_u32 unaligned = cases[row].code[0] == 0x0fu &&
@@ -2262,7 +2262,7 @@ static lib_bool cache_stack_string_timing(void)
         if (fail) {
             if ((status == LIB_STATUS_OK && !fixture->fault.valid &&
                     !fixture->delivered_exception.valid) ||
-                x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+                x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != 999u)
                 return LIB_FALSE;
             continue;
@@ -2273,7 +2273,7 @@ static lib_bool cache_stack_string_timing(void)
             fixture->instructions.data.access_timing.data_misses != misses ||
             fixture->instructions.data.access_timing.locked_reads != 0u ||
             fixture->instructions.data.access_timing.unaligned_accesses != unaligned ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != (warm ? 0u : cases[row].miss) + 3u * unaligned) {
             lib_c_printf("Stack/string timing row=%u code32=%u operand32=%u warm=%u: miss=%u ticks=%llu eip=%x fault=%x\n",
@@ -2282,11 +2282,11 @@ static lib_bool cache_stack_string_timing(void)
                 fixture->fault.exception_mask);
             return LIB_FALSE;
         }
-        const t_cpu before_cpu = fixture->cpu;
-        const t_cpuins before_instructions = fixture->instructions;
+        const x86_core_soft_cpu_registers before_cpu = fixture->cpu;
+        const x86_core_soft_cpu_instruction before_instructions = fixture->instructions;
         const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 reads = probe.data_reads, writes = fixture->writes;
-        if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+        if (!x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             lib_memory_compare(&before_cpu, &fixture->cpu, sizeof(before_cpu)) ||
             lib_memory_compare(&before_instructions, &fixture->instructions, sizeof(before_instructions)) ||
@@ -2340,7 +2340,7 @@ static lib_bool cache_compare_timing(void)
             fixture->instructions.data.access_timing.missed_reads != reads ||
             fixture->instructions.data.access_timing.data_misses != misses ||
             fixture->instructions.data.access_timing.unaligned_accesses != unaligned ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 3u * reads + 5u * (misses - reads) + 3u * unaligned ||
             modeled != (reads == 1u || misses > reads)) {
@@ -2352,7 +2352,7 @@ static lib_bool cache_compare_timing(void)
         }
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
             fixture->instructions.data.access_timing.missed_reads != 0u ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
     }
@@ -2372,7 +2372,7 @@ static lib_bool cache_compare_timing(void)
         if (cache_run(fixture, (const lib_u8[]){0xa6u}, 1u) || !fixture->fault.valid ||
             fixture->instructions.data.access_timing.missed_reads != 1u ||
             fixture->instructions.data.access_timing.data_misses != 1u ||
-            x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 999u || !modeled) return LIB_FALSE;
     }
@@ -2440,7 +2440,7 @@ static lib_bool cache_stack_group_timing(void)
         if (cache_run(fixture, code, bytes) == fail) return LIB_FALSE;
         if (fail) {
             if (!fixture->fault.valid || fixture->instructions.data.access_timing.missed_reads != 1u ||
-                x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
             continue;
@@ -2452,7 +2452,7 @@ static lib_bool cache_stack_group_timing(void)
         const lib_bool expected_model = misses != 0u && (offset || misses != nominal_lines);
         if (fixture->instructions.data.access_timing.data_misses != misses ||
             fixture->instructions.data.access_timing.unaligned_accesses != unaligned ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected + 3u * unaligned || modeled != expected_model) {
             lib_c_printf("Stack group enter=%u level=%u dword=%u offset=%u phase=%u: misses=%u/%u align=%u/%u ticks=%llu expected=%llu model=%u/%u\n",
@@ -2463,7 +2463,7 @@ static lib_bool cache_stack_group_timing(void)
             return LIB_FALSE;
         }
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
     }
@@ -2527,7 +2527,7 @@ static lib_bool cache_descriptor_timing(void)
             &cache_memory_bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, 0u);
         fixture->cpu.data.ds = fixture->cpu.data.ss;
-        fixture->cpu.data.ds.sregtype = SREG_DATA;
+        fixture->cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         fixture->cpu.data.gdtr.base = directory;
         fixture->cpu.data.gdtr.limit = 31u;
         lib_memory_copy(fixture->memory + descriptor, (const lib_u8[]){0xffu, 0xffu, 0u, 0u, 0u,
@@ -2558,10 +2558,10 @@ static lib_bool cache_descriptor_timing(void)
         if (fail) {
             if (!fixture->fault.valid || fixture->instructions.data.access_timing.missed_descriptors != 0u ||
                 fixture->instructions.data.access_timing.descriptor_misses != (lib_u32)(phase == 5u) ||
-                x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
-            x86_core_cpu_state_reset(&fixture->execution);
+            x86_core_soft_cpu_state_reset(&fixture->execution);
             if (fixture->instructions.data.access_timing.descriptor_misses != 0u ||
                 fixture->instructions.data.access_timing.missed_descriptors != 0u ||
                 fixture->instructions.data.access_timing.missed_reads != 0u) return LIB_FALSE;
@@ -2574,7 +2574,7 @@ static lib_bool cache_descriptor_timing(void)
             fixture->instructions.data.access_timing.missed_descriptors != reads ||
             fixture->instructions.data.access_timing.data_misses != descriptor_misses + operand_misses ||
             fixture->instructions.data.access_timing.unaccessed_descriptors != unaccessed ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (split && reads != 0u)) {
             lib_c_printf("Descriptor timing row=%u dword=%u split=%u phase=%u: desc=%u/%u data=%u/%u ticks=%llu/%llu model=%u\n",
@@ -2584,11 +2584,11 @@ static lib_bool cache_descriptor_timing(void)
                 ticks, expected, (lib_u32)modeled);
             return LIB_FALSE;
         }
-        const t_cpu before_cpu = fixture->cpu;
-        const t_cpuins before_instructions = fixture->instructions;
+        const x86_core_soft_cpu_registers before_cpu = fixture->cpu;
+        const x86_core_soft_cpu_instruction before_instructions = fixture->instructions;
         const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 data_reads = probe.data_reads, writes = fixture->writes;
-        if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+        if (!x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             lib_memory_compare(&before_cpu, &fixture->cpu, sizeof(before_cpu)) ||
             lib_memory_compare(&before_instructions, &fixture->instructions, sizeof(before_instructions)) ||
@@ -2597,7 +2597,7 @@ static lib_bool cache_descriptor_timing(void)
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
             fixture->instructions.data.access_timing.descriptor_misses != 0u ||
             fixture->instructions.data.access_timing.missed_descriptors != 0u ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
     }
@@ -2664,7 +2664,7 @@ static lib_bool cache_pair_timing(void)
         if (cache_run(fixture, code, bytes) == fail) return LIB_FALSE;
         if (fail) {
             if (!fixture->fault.valid ||
-                x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
             continue;
@@ -2673,7 +2673,7 @@ static lib_bool cache_pair_timing(void)
             3u * (lib_u64)unaligned;
         if (fixture->instructions.data.access_timing.data_misses != misses ||
             fixture->instructions.data.access_timing.unaligned_accesses != unaligned ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (misses > 1u)) {
             lib_c_printf("Pair timing row=%u code32=%u dword=%u position=%u phase=%u: misses=%u/%u align=%u/%u ticks=%llu/%llu\n",
@@ -2711,7 +2711,7 @@ static lib_bool cache_far_timing(void)
         lib_u8 code[10], bytes = 0u;
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         if ((outer && !returning) || (virtual_return && (form != 6u || !dword)) ||
             (phase == 4u && !operand) || (phase == 5u && descriptors == 0u)) continue;
@@ -2721,7 +2721,7 @@ static lib_bool cache_far_timing(void)
         if (protected_mode) {
             cpu_instruction_prepare_protected_exception(fixture, 0u);
             fixture->cpu.data.ds = fixture->cpu.data.ss;
-            fixture->cpu.data.ds.sregtype = SREG_DATA;
+            fixture->cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
             fixture->cpu.data.gdtr.base = 0x3000u;
             lib_memory_copy(fixture->memory + 0x3008u, (const lib_u8[]){0xffu, 0xffu, 0u, 0u, 0u,
                 (lib_u8)((outer ? 0xfau : 0x9au) | !unaccessed), 0u, 0u}, 8u);
@@ -2732,7 +2732,7 @@ static lib_bool cache_far_timing(void)
         lib_memory_copy(fixture->memory + address + width, &selector, sizeof(selector));
         if (returning) {
             lib_u8 slot = 2u;
-            const lib_u32 flags = virtual_return ? 2u | VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL : 2u;
+            const lib_u32 flags = virtual_return ? 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : 2u;
             const lib_u16 stack_selector = virtual_return ? 0u : 0x13u;
 
             if (form == 6u) {
@@ -2777,11 +2777,11 @@ static lib_bool cache_far_timing(void)
         probe.fail_read = fail;
         probe.fail_read_at = phase == 5u ? 0x3008u : address;
         fixture->cpu.data.eip = 0u;
-        x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
+        x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
         const lib_status status = cpu_instruction_run(fixture, code, bytes, &after);
         if (fail) {
             if (!fixture->fault.valid ||
-                x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
             continue;
@@ -2793,7 +2793,7 @@ static lib_bool cache_far_timing(void)
         if (status != LIB_STATUS_OK || fixture->fault.valid || fixture->delivered_exception.valid ||
             after.data.eip != target ||
             fixture->instructions.data.access_timing.data_misses != misses + descriptor_misses ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (virtual_return && misses != 0u)) {
             lib_c_printf("Far timing mode=%u form=%u dword=%u phase=%u: miss=%u/%u desc=%u ticks=%llu/%llu model=%u fault=%x\n",
@@ -2832,14 +2832,14 @@ static lib_bool cache_call_gate_timing(void)
         lib_u8 code[8], bytes = 0u;
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         if (failure == 2u && count == 0u) continue;
         cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
             &cache_memory_bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, 3u);
         fixture->cpu.data.ds = fixture->cpu.data.ss;
-        fixture->cpu.data.ds.sregtype = SREG_DATA;
+        fixture->cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         fixture->cpu.data.gdtr.base = 0x3000u;
         fixture->cpu.data.gdtr.limit = 0x37u;
         lib_memory_copy(fixture->memory + 0x3010u, (const lib_u8[]){0xffu, 0xffu, 0u, 0u, 0u,
@@ -2848,9 +2848,9 @@ static lib_bool cache_call_gate_timing(void)
             (const lib_u8[]){0xffu, 0xffu, 0u, 0u, 0u, 0x93u, 0u, 0u}, 8u);
         lib_memory_copy(fixture->memory + 0x3030u, (const lib_u8[]){0u, 1u, 0x10u, 0u,
             counts[row], dword ? 0xecu : 0xe4u, 0u, 0u}, 8u);
-        fixture->cpu.data.tr = (t_cpu_data_sreg){.flagValid = LIB_TRUE,
-            .sregtype = SREG_TR, .selector = 0x38u, .base = 0x2500u, .limit = 0x67u,
-            .sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY};
+        fixture->cpu.data.tr = (x86_core_soft_cpu_data_sreg){.flagValid = LIB_TRUE,
+            .sregtype = X86_CORE_SOFT_CPU_SREG_TR, .selector = 0x38u, .base = 0x2500u, .limit = 0x67u,
+            .sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY};
         lib_memory_copy(fixture->memory + 0x2504u, &(lib_u32){0x2800u}, sizeof(lib_u32));
         lib_memory_copy(fixture->memory + 0x2508u, &(lib_u16){0x20u}, sizeof(lib_u16));
         lib_memory_copy(fixture->memory + 0x2000u + width, &(lib_u16){0x33u}, sizeof(lib_u16));
@@ -2883,14 +2883,14 @@ static lib_bool cache_call_gate_timing(void)
             code[bytes++] = 0u;
         }
         fixture->cpu.data.eip = 0u;
-        x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
+        x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
         probe.fail_read = failure == 1u || failure == 2u;
         probe.fail_read_at = failure == 1u ? 0x2504u : 0x2300u;
         probe.fail_write = failure == 3u;
         const lib_status status = cpu_instruction_run(fixture, code, bytes, &after);
         if (failure) {
             if (!fixture->fault.valid ||
-                x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled || probe.lock_active || probe.lock_protocol_error)
                 return LIB_FALSE;
@@ -2903,7 +2903,7 @@ static lib_bool cache_call_gate_timing(void)
             fixture->instructions.data.access_timing.pair_misses != pointer ||
             fixture->instructions.data.access_timing.tss_field_misses != tss ||
             fixture->instructions.data.access_timing.descriptor_misses != descriptors ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected || modeled != (offset && parameters != 0u)) {
             lib_c_printf("Call gate dword=%u inner=%u indirect=%u count=%u warm=%u: miss=%u/%u pair=%u tss=%u desc=%u ticks=%llu/%llu fault=%x eip=%x\n",
@@ -2923,7 +2923,7 @@ static lib_bool cache_call_gate_timing(void)
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
             fixture->instructions.data.access_timing.pair_misses != 0u ||
             fixture->instructions.data.access_timing.tss_field_misses != 0u ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
     }
@@ -2945,12 +2945,12 @@ static lib_status cache_task_interrupt_acknowledge(void *opaque, lib_u8 *vector)
     return LIB_STATUS_OK;
 }
 
-static lib_u64 cache_task_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
+static lib_u64 cache_task_cycle(void *opaque, x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
     lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     cache_memory_probe *probe = opaque;
-    if (phase != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT ||
+    if (phase != X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT ||
         space != X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) return 0u;
     const lib_u64 fragments = ((address & 3u) + bytes + 3u) / 4u;
     const lib_u64 ticks = write ? 2u * fragments : 1u + fragments;
@@ -2997,8 +2997,8 @@ static lib_bool cache_task_timing(void)
         lib_u8 code[5], bytes = 0u;
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
-        t_cpu after;
-        x86_core_cpu_bus_provider bus = cache_memory_bus;
+        x86_core_soft_cpu_registers after;
+        x86_core_soft_cpu_bus_provider bus = cache_memory_bus;
 
         bus.interrupt_pending = cache_task_interrupt_pending;
         bus.acknowledge_interrupt = cache_task_interrupt_acknowledge;
@@ -3006,7 +3006,7 @@ static lib_bool cache_task_timing(void)
             &bus, &probe);
         cpu_instruction_prepare_protected_exception(fixture, 0u);
         fixture->cpu.data.ds = fixture->cpu.data.ss;
-        fixture->cpu.data.ds.sregtype = SREG_DATA;
+        fixture->cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         fixture->cpu.data.gdtr.base = 0x3000u;
         fixture->cpu.data.gdtr.limit = gated ? 0xa7u : ldt ? 0x97u : 0x87u;
         if (idt) {
@@ -3028,14 +3028,14 @@ static lib_bool cache_task_timing(void)
             (const lib_u8[]){0x67u, 0u, 0u, 0x24u, 0u, 0x8bu, 0u, 0u}, 8u);
         lib_memory_copy(fixture->memory + 0x3080u, (const lib_u8[]){task32 ? 0x67u : 0x2bu,
             0u, 0u, 0x26u, 0u, (lib_u8)((task32 ? 0x89u : 0x81u) | (returning ? 2u : 0u)), 0u, 0u}, 8u);
-        fixture->cpu.data.tr = (t_cpu_data_sreg){.flagValid = LIB_TRUE,
-            .sregtype = SREG_TR, .selector = 0x70u, .base = 0x2400u, .limit = 0x67u,
-            .sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY};
+        fixture->cpu.data.tr = (x86_core_soft_cpu_data_sreg){.flagValid = LIB_TRUE,
+            .sregtype = X86_CORE_SOFT_CPU_SREG_TR, .selector = 0x70u, .base = 0x2400u, .limit = 0x67u,
+            .sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY};
         lib_memory_copy(fixture->memory + 0x2400u, &(lib_u16){0x80u}, sizeof(lib_u16));
         lib_memory_copy(fixture->memory + 0x2002u, &(lib_u16){gated ? 0xa0u : 0x80u}, sizeof(lib_u16));
         if (task32) {
             const lib_u32 image[] = {paging ? 0x10000u : 0u,
-                0x100u, vm86 ? 2u | VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL : 2u,
+                0x100u, vm86 ? 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : 2u,
                 0u, 0u, 0u, 0u, 0x2800u, 0u, 0u, 0u,
                 vm86 ? 0u : 0x40u | (ldt ? 4u : 0u), vm86 ? 0u : 0x10u | (ldt ? 4u : 0u),
                 vm86 ? 0u : 0x20u | (ldt ? 4u : 0u), vm86 ? 0u : 0x30u | (ldt ? 4u : 0u),
@@ -3087,11 +3087,11 @@ static lib_bool cache_task_timing(void)
         if (idt) {
             code[bytes++] = asynchronous ? 0x90u : 0xcdu;
             if (!asynchronous) code[bytes++] = 0x30u;
-            fixture->cpu.data.eflags |= VCPU_EFLAGS_IF;
+            fixture->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
             probe.task_interrupt = form == 10u;
-            if (form == 11u && !x86_core_cpu_request_nmi(&fixture->execution)) return LIB_FALSE;
+            if (form == 11u && !x86_core_soft_cpu_request_nmi(&fixture->execution)) return LIB_FALSE;
         } else if (returning) {
-            fixture->cpu.data.eflags |= VCPU_EFLAGS_NT;
+            fixture->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT;
             code[bytes++] = 0xcfu;
         } else if (indirect) {
             code[bytes++] = 0xffu;
@@ -3106,9 +3106,9 @@ static lib_bool cache_task_timing(void)
             code[bytes++] = 0u;
         }
         fixture->cpu.data.eip = 0u;
-        x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
+        x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
         if (idt)
-            x86_core_cpu_execution_context_bind_external_cycle_provider(&fixture->execution,
+            x86_core_soft_cpu_execution_context_bind_external_cycle_provider(&fixture->execution,
                 cache_task_cycle, &probe);
         probe.fail_read = failure != 0u && failure != 5u;
         probe.fail_read_at = failure == 6u ? gate_address : failure == 1u ? 0x3080u : failure == 2u ? 0x3070u :
@@ -3133,7 +3133,7 @@ static lib_bool cache_task_timing(void)
                     fixture->execution.timing_result.ticks != (asynchronous ? 5u : 0u))) ||
                 (!asynchronous && fixture->instructions.data.access_timing.data_misses != pointer + backlink +
                     accepted_descriptors + accepted_state + (idt && failure != 6u ? gate : 0u)) ||
-                x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != 999u || !modeled || probe.lock_active || probe.lock_protocol_error) {
                 lib_c_printf("Task failure page=%u mode=%u form=%u warm=%u failure=%u misses=%u expected=%u fault=%x ticks=%llu event=%llu/%llu\n",
@@ -3150,7 +3150,7 @@ static lib_bool cache_task_timing(void)
         if (asynchronous) {
             const lib_u64 nominal = 37u + (vm86 ? 140u : task32 ? 162u : 143u);
             const lib_u64 setup = form == 10u ? 11u : 3u;
-            const x86_core_cpu_timing_result result = x86_core_cpu_capture_timing(&fixture->execution);
+            const x86_core_soft_cpu_timing_result result = x86_core_soft_cpu_capture_timing(&fixture->execution);
             /* Global service survives entry-scope restoration. Committed
              * transfer observations independently remove reads/write issues,
              * leaving the actual FIFO stall term for this real task route. */
@@ -3175,14 +3175,14 @@ static lib_bool cache_task_timing(void)
         }
         if (status != LIB_STATUS_OK || fixture->fault.valid || fixture->delivered_exception.valid ||
             !fixture->execution.instruction_task_switched || after.data.eip != 0x100u ||
-            after.data.tr.selector != 0x80u || ((after.data.eflags & VCPU_EFLAGS_VM) != 0u) != vm86 ||
+            after.data.tr.selector != 0x80u || ((after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM) != 0u) != vm86 ||
             (!asynchronous && (fixture->instructions.data.access_timing.data_misses != pointer + descriptors +
                 state + backlink + (idt ? gate : 0u) ||
                 fixture->instructions.data.access_timing.descriptor_misses != descriptors ||
                 fixture->instructions.data.access_timing.pair_misses != pointer ||
                 fixture->instructions.data.access_timing.tss_field_misses != backlink ||
                 fixture->instructions.data.access_timing.idt_misses != (idt ? gate : 0u) ||
-                !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)))) ||
             (!asynchronous && ticks != expected) || (!asynchronous && modeled !=
                 (pointer + descriptors + state + backlink + (idt ? gate : 0u) != 0u))) {
@@ -3197,11 +3197,11 @@ static lib_bool cache_task_timing(void)
         /* Async entry has reused the decoder; its published event was checked
          * above. Instruction-query purity belongs to the retained forms. */
         if (asynchronous) continue;
-        const t_cpu before_cpu = fixture->cpu;
-        const t_cpuins before_instructions = fixture->instructions;
+        const x86_core_soft_cpu_registers before_cpu = fixture->cpu;
+        const x86_core_soft_cpu_instruction before_instructions = fixture->instructions;
         const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 data_reads = probe.data_reads, writes = fixture->writes;
-        if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+        if (!x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != expected ||
             lib_memory_compare(&before_cpu, &fixture->cpu, sizeof(before_cpu)) ||
@@ -3258,13 +3258,13 @@ static lib_bool cache_repeat_timing(void)
         fixture->cpu.data.edi = starts[1];
         fixture->cpu.data.ecx = count;
         fixture->cpu.data.eax = 0u;
-        if (backward) fixture->cpu.data.eflags |= VCPU_EFLAGS_DF;
+        if (backward) fixture->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         if (size == 2u) code[bytes++] = 0x66u;
         code[bytes++] = prefix ? 0xf2u : 0xf3u;
         code[bytes++] = opcodes[form] | (size != 0u);
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         fixture->cpu.data.eip = 0u;
-        x86_core_cpu_execution_invalidate_prefetch(&fixture->execution);
+        x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
         if (cpu_instruction_run(fixture, code, bytes, &after) != LIB_STATUS_OK)
             return LIB_FALSE;
         for (lib_u8 step = 0u; step < (count ? count : 1u); ++step) {
@@ -3301,7 +3301,7 @@ static lib_bool cache_repeat_timing(void)
                 fixture->instructions.data.access_timing.data_misses != misses ||
                 fixture->instructions.data.access_timing.missed_reads != reads ||
                 fixture->instructions.data.timing_repeat_previous_misses != previous ||
-                !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != expected || modeled != expected_model) {
                 lib_c_printf("Repeat cache form=%u size=%u prefix=%u df=%u offset=%u phase=%u count=%u step=%u: miss=%u/%u previous=%u/%u ticks=%llu/%llu model=%u/%u\n",
@@ -3313,13 +3313,13 @@ static lib_bool cache_repeat_timing(void)
                 return LIB_FALSE;
             }
             previous = misses;
-            if (count > step + 1u) x86_core_cpu_execution_refresh(&fixture->execution);
+            if (count > step + 1u) x86_core_soft_cpu_execution_refresh(&fixture->execution);
         }
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
         if (!cache_run(fixture, (const lib_u8[]){0x90u}, 1u) ||
             fixture->instructions.data.timing_repeat_previous_misses != 0u ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
     }
@@ -3366,7 +3366,7 @@ static lib_bool cache_translation_timing(void)
         }
         if (!cache_run(fixture, store ? write : read, store ? sizeof(write) : sizeof(read)))
             return LIB_FALSE;
-        const t_cpuins_data *data = &fixture->instructions.data;
+        const x86_core_soft_cpu_instruction_data *data = &fixture->instructions.data;
         const lib_u8 actual_updates = raced ? 1u : updates;
         lib_bool modeled = LIB_FALSE;
         if (data->access_timing.tlb_walks[updates] != 1u ||
@@ -3375,7 +3375,7 @@ static lib_bool cache_translation_timing(void)
             data->access_timing.table_misses != (cached ? 0u : 2u) ||
             data->access_timing.tlb_updates != actual_updates ||
             data->access_timing.data_misses != (lib_u32)!store ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             modeled != (cached || raced) ||
             ticks != walk_ticks[updates] + (store ? 0u : 2u) - (cached ? 4u : raced ? 2u : 0u)) {
@@ -3388,7 +3388,7 @@ static lib_bool cache_translation_timing(void)
         }
         ticks = 999u;
         if (!cache_run(fixture, store ? write : read, store ? sizeof(write) : sizeof(read)) ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, LIB_NULL,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != 0u)
             return LIB_FALSE;
     }
@@ -3429,7 +3429,7 @@ static lib_bool cache_translation_failure_timing(void)
             fixture->instructions.data.access_timing.tlb_walks[1] != 0u ||
             fixture->instructions.data.access_timing.tlb_walks[2] != (lib_u32)(failure == 3u) ||
             probe.lock_active || probe.lock_protocol_error ||
-            x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 999u || !modeled)
             return LIB_FALSE;
@@ -3481,10 +3481,10 @@ static lib_bool cache_translation_residency_timing(void)
         const lib_u8 write[] = {0xc6u, 0x06u, 0u, 0x40u, 0x5au};
         if (!cache_run(fixture, store ? write : read, store ? sizeof(write) : sizeof(read)))
             return LIB_FALSE;
-        const t_cpuins_data *data = &fixture->instructions.data;
+        const x86_core_soft_cpu_instruction_data *data = &fixture->instructions.data;
         if (data->access_timing.table_misses != (lib_u32)(2u - hits) ||
             data->access_timing.tlb_walks[updates] != 1u || data->access_timing.tlb_updates != updates ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != cold_ticks[updates] - 2u * hits + (store ? 0u : 2u) ||
             modeled != (hits != 0u) || probe.lock_active || probe.lock_protocol_error) {
@@ -3493,11 +3493,11 @@ static lib_bool cache_translation_residency_timing(void)
                 data->access_timing.table_misses, ticks, (lib_u32)modeled);
             return LIB_FALSE;
         }
-        const t_cpu before_cpu = fixture->cpu;
-        const t_cpuins before_instructions = fixture->instructions;
+        const x86_core_soft_cpu_registers before_cpu = fixture->cpu;
+        const x86_core_soft_cpu_instruction before_instructions = fixture->instructions;
         const x86_core_base_machine_cpu_execution_context before_execution = fixture->execution;
         const lib_u32 reads = probe.data_reads, writes = fixture->writes;
-        if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+        if (!x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
             cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             lib_memory_compare(&before_cpu, &fixture->cpu, sizeof(before_cpu)) ||
             lib_memory_compare(&before_instructions, &fixture->instructions, sizeof(before_instructions)) ||
@@ -3506,7 +3506,7 @@ static lib_bool cache_translation_residency_timing(void)
             return LIB_FALSE;
         modeled = LIB_TRUE;
         if (!cache_run(fixture, store ? write : read, store ? sizeof(write) : sizeof(read)) ||
-            !x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+            !x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                 cpu_instruction_fixture_prefixes(&fixture->execution)) ||
             ticks != 0u || modeled) return LIB_FALSE;
     }

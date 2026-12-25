@@ -1,21 +1,21 @@
 #include "lib/types/scalar_interface.h"
-#ifndef X86_FPU_H
-#define X86_FPU_H
+#ifndef X86_CORE_SOFT_FPU_H
+#define X86_CORE_SOFT_FPU_H
 
 #include "x86-core-soft/fpu/fpu_interface.h"
 
-typedef enum x86_fpu_value_kind {
-    X86_FPU_VALUE_ZERO,
-    X86_FPU_VALUE_FINITE,
-    X86_FPU_VALUE_INFINITY
-} x86_fpu_value_kind;
+typedef enum x86_core_soft_fpu_value_kind {
+    X86_CORE_SOFT_FPU_VALUE_ZERO,
+    X86_CORE_SOFT_FPU_VALUE_FINITE,
+    X86_CORE_SOFT_FPU_VALUE_INFINITY
+} x86_core_soft_fpu_value_kind;
 
-typedef struct x86_fpu_value {
-    x86_fpu_value_kind kind;
+typedef struct x86_core_soft_fpu_value {
+    x86_core_soft_fpu_value_kind kind;
     lib_u8 negative;
     lib_i16 exponent;
     lib_u32 significand;
-} x86_fpu_value;
+} x86_core_soft_fpu_value;
 
 struct x86_core_base_machine_fpu {
     x86_core_base_fpu_profile profile;
@@ -23,7 +23,7 @@ struct x86_core_base_machine_fpu {
     lib_u16 status_word;
     lib_u8 top;
     x86_core_base_fpu_tag tags[8];
-    x86_fpu_value registers[8];
+    x86_core_soft_fpu_value registers[8];
     lib_u8 pending_unmasked_exception;
     lib_u8 last_escape_opcode;
     lib_u8 last_escape_modrm;

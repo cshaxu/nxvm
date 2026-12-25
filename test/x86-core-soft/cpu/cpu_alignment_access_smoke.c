@@ -42,7 +42,7 @@ static lib_status alignment_acknowledge(void *opaque, lib_u8 *vector)
     return LIB_STATUS_OK;
 }
 
-static const x86_core_cpu_bus_provider alignment_bus = {
+static const x86_core_soft_cpu_bus_provider alignment_bus = {
     .read_memory = alignment_read,
     .write_memory = alignment_write,
     .interrupt_pending = alignment_pending,
@@ -61,14 +61,14 @@ static void alignment_prepare(alignment_fixture *fixture, lib_bool vm86)
     const lib_u32 esp0 = 0x7000u;
     const lib_u16 ss0 = 0x10u;
     cpu_instruction_fixture *instruction = &fixture->instruction;
-    t_cpu *cpu = &instruction->cpu;
+    x86_core_soft_cpu_registers *cpu = &instruction->cpu;
 
     lib_memory_set(fixture, 0, sizeof(*fixture));
     cpu_instruction_prepare_with_bus(instruction, X86_CORE_BASE_CPU_PROFILE_80486SX,
         &alignment_bus, fixture);
     cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_AM;
-    cpu->data.eflags = VCPU_EFLAGS_AC | VCPU_EFLAGS_IOPL | VCPU_EFLAGS_CF |
-        (vm86 ? VCPU_EFLAGS_VM : 0u);
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+        (vm86 ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u);
     cpu->data.cs.selector = vm86 ? 0u : 0x1bu;
     cpu->data.ds.selector = vm86 ? 0u : 0x23u;
     cpu->data.es.selector = vm86 ? 0u : 0x23u;
@@ -85,7 +85,7 @@ static void alignment_prepare(alignment_fixture *fixture, lib_bool vm86)
     cpu->data.tr.base = 0x6001u;
     cpu->data.tr.limit = 0x67u;
     cpu->data.tr.flagValid = LIB_TRUE;
-    cpu->data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
+    cpu->data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
     cpu->data.esp = 0x8000u;
     cpu->data.cr2 = 0x12345678u;
     lib_memory_copy(instruction->memory + 0x4009u, descriptors, sizeof(descriptors));
@@ -143,7 +143,7 @@ static lib_bool alignment_case(lib_size form, lib_u8 residue, lib_bool vm86)
     cpu_instruction_fixture *instruction = &fixture.instruction;
     lib_u8 code[7u];
     lib_u8 before[8u];
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     const lib_u16 address = 0x9000u + residue;
     const lib_u16 selector = 0x23u;
     const lib_u8 opcode = definition->code[definition->code[0] == 0x66u ? 1u : 0u];
@@ -162,7 +162,7 @@ static lib_bool alignment_case(lib_size form, lib_u8 residue, lib_bool vm86)
         lib_memory_copy(instruction->memory + address + definition->width, &selector, 2u);
     lib_memory_copy(before, instruction->memory + address, sizeof(before));
     if (cpu_instruction_run(instruction, code, definition->bytes, &after) != LIB_STATUS_OK ||
-        instruction->fault.valid || x86_core_cpu_is_shutdown(&instruction->execution) ||
+        instruction->fault.valid || x86_core_soft_cpu_is_shutdown(&instruction->execution) ||
         instruction->delivered_exception.valid != fault)
         return LIB_FALSE;
     if (!fault) return after.data.eip == definition->bytes;
@@ -189,7 +189,7 @@ static lib_bool alignment_access_order(void)
         lib_u8 code[5u] = {0xa5u};
         lib_u8 bytes = 1u;
         lib_u32 entry = 0x2007u;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         alignment_prepare(&fixture, LIB_FALSE);
         instruction->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
@@ -257,7 +257,7 @@ static lib_bool alignment_immediate_fetch_order(void)
         lib_u8 code[6u] = {0u};
         lib_u8 bytes = 0u;
         lib_u32 entry = 0x2007u;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_bool extended = form >= 2u;
 
         alignment_prepare(&fixture, LIB_FALSE);
@@ -276,7 +276,7 @@ static lib_bool alignment_immediate_fetch_order(void)
             entry = (page << 12u) | (page == 1u ? 0u : page == 9u ? 5u : 7u);
             lib_memory_copy(instruction->memory + 0x2000u + page * 4u, &entry, 4u);
         }
-        x86_core_cpu_execution_refresh(&instruction->execution);
+        x86_core_soft_cpu_execution_refresh(&instruction->execution);
         after = instruction->cpu;
         if (instruction->execution.stop_requested || instruction->fault.valid ||
             !instruction->delivered_exception.valid ||
@@ -315,7 +315,7 @@ static lib_bool alignment_system_references(void)
             lib_memory_copy(instruction->memory + 0x9001u, table, sizeof(table));
         }
         lib_memory_copy(instruction->memory + 1u, code[scenario], lengths[scenario]);
-        x86_core_cpu_execution_refresh(&instruction->execution);
+        x86_core_soft_cpu_execution_refresh(&instruction->execution);
         if (instruction->execution.stop_requested || instruction->fault.valid ||
             instruction->delivered_exception.valid ||
             instruction->cpu.data.eip != 1u + lengths[scenario] ||
@@ -348,8 +348,8 @@ static lib_bool alignment_same_level_interrupt(void)
 
         alignment_prepare(&fixture, LIB_FALSE);
         instruction->cpu.data.eflags |= 2u;
-        if (hardware) instruction->cpu.data.eflags |= VCPU_EFLAGS_IF;
-        if (!enabled) instruction->cpu.data.eflags &= ~VCPU_EFLAGS_AC;
+        if (hardware) instruction->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
+        if (!enabled) instruction->cpu.data.eflags &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC;
         instruction->cpu.data.esp = old_sp;
         flags = instruction->cpu.data.eflags;
         lib_memory_copy(instruction->memory + (source == 1u ? 0x5031u :
@@ -361,10 +361,10 @@ static lib_bool alignment_same_level_interrupt(void)
         code[bytes++] = hardware ? 0x90u : source == 0u ? 0xcdu : 0x0fu;
         if (!hardware) code[bytes++] = source == 0u ? 0x20u : 0x0bu;
         fixture.interrupt = source == 2u;
-        if (source == 3u && !x86_core_cpu_request_nmi(&instruction->execution))
+        if (source == 3u && !x86_core_soft_cpu_request_nmi(&instruction->execution))
             return LIB_FALSE;
         lib_memory_copy(instruction->memory, code, bytes);
-        x86_core_cpu_execution_refresh(&instruction->execution);
+        x86_core_soft_cpu_execution_refresh(&instruction->execution);
         if (instruction->execution.stop_requested || instruction->fault.valid ||
             fixture.acknowledgements != (source == 2u ? 1u : 0u)) return LIB_FALSE;
         if (fault) {
@@ -378,7 +378,7 @@ static lib_bool alignment_same_level_interrupt(void)
                 if (instruction->memory[0x9000u + index] != 0xa5u) return LIB_FALSE;
             lib_memory_copy(frame, instruction->memory + 0x6fe8u, sizeof(frame));
             if (frame[0] != 0u || frame[1] != (hardware ? bytes : 0u) || frame[2] != 0x1bu ||
-                frame[3] != (flags | VCPU_EFLAGS_RF) || frame[4] != old_sp ||
+                frame[3] != (flags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF) || frame[4] != old_sp ||
                 frame[5] != 0x23u) return LIB_FALSE;
         } else {
             lib_u16 word_frame[3];
@@ -397,7 +397,7 @@ static lib_bool alignment_same_level_interrupt(void)
             if (gate32) {
                 lib_memory_copy(frame, instruction->memory + old_sp - 12u, 12u);
                 if (frame[0] != (source != 1u ? bytes : 0u) || frame[1] != 0x1bu ||
-                    frame[2] != (flags | (source == 1u ? VCPU_EFLAGS_RF : 0u)))
+                    frame[2] != (flags | (source == 1u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF : 0u)))
                     return LIB_FALSE;
             } else {
                 lib_memory_copy(word_frame, instruction->memory + old_sp - 6u, sizeof(word_frame));

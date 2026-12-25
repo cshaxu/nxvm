@@ -4,10 +4,10 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: original invalid forms stay CPU-owned. */
 
 #define INC_DEC_MEMORY 0x5000u
-#define TEST_DEFINED_FLAGS (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | \
-    VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF | VCPU_EFLAGS_CF)
-#define ADD_DEFINED_FLAGS (VCPU_EFLAGS_CF | VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | \
-    VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF)
+#define TEST_DEFINED_FLAGS (X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | \
+    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF)
+#define ADD_DEFINED_FLAGS (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | \
+    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF)
 
 typedef cpu_instruction_fixture inc_dec_machine;
 
@@ -40,13 +40,13 @@ static lib_i32 inc_dec_test_test_rm_reg_forms(void)
             const lib_u32 destination = mask;
             const lib_u32 source = pass ? 0u : (bytes == 1u ? 0x80u :
                 (bytes == 2u ? 0x8000u : 0x80000000u));
-            const lib_u32 initial_flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF |
-                VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF;
+            const lib_u32 initial_flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
             const lib_u32 expected_flags = pass ?
-                (VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF) :
-                (VCPU_EFLAGS_SF | (bytes == 1u ? 0u : VCPU_EFLAGS_PF));
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF) :
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | (bytes == 1u ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF));
             inc_dec_machine state;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
             x86_core_base_cpu_diagnostic diagnostic;
             lib_u32 observed = 0u;
             lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -76,10 +76,10 @@ static lib_i32 inc_dec_test_test_rm_reg_attribute_and_profile(void)
     static const lib_u8 address_code[] = { 0x67u,0x66u,0x85u,0x16u };
     static const lib_u8 rejected_prefix[] = { 0x66u,0x85u,0xd1u };
     static const lib_u8 accepted_legacy[] = { 0x85u,0xd1u };
-    const lib_u32 initial_flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF;
+    const lib_u32 initial_flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
     inc_dec_machine state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     x86_core_base_cpu_diagnostic diagnostic;
     lib_u32 destination = 0xffffffffu;
     lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -94,7 +94,7 @@ static lib_i32 inc_dec_test_test_rm_reg_attribute_and_profile(void)
                 &diagnostic) || diagnostic.first_fault.valid ||
             after.data.edx != 0x80000000u ||
             (after.data.eflags & TEST_DEFINED_FLAGS) !=
-                (VCPU_EFLAGS_SF | VCPU_EFLAGS_PF) ||
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF) ||
             cpu_instruction_read(&state, INC_DEC_MEMORY, &destination,
                 sizeof(destination), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || destination != 0xffffffffu;
     }
@@ -119,7 +119,7 @@ static lib_i32 inc_dec_test_test_rm_reg_attribute_and_profile(void)
             &after, &diagnostic) || diagnostic.first_fault.valid ||
             after.data.ecx != 0xaabbffffu || after.data.edx != 0x11228000u ||
             (after.data.eflags & TEST_DEFINED_FLAGS) !=
-                (VCPU_EFLAGS_SF | VCPU_EFLAGS_PF);
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
     }
         return !failed;
 }
@@ -149,7 +149,7 @@ static lib_i32 inc_dec_test_add_rm_reg_forms(void)
         const lib_u32 expected = destination & ~mask;
         const lib_u32 source = 1u;
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_u32 observed = 0u;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -164,7 +164,7 @@ static lib_i32 inc_dec_test_add_rm_reg_forms(void)
             failed |= !cpu_instruction_inc_dec_run(&state, forms[form], lengths[form], LIB_FALSE, &after,
                 &diagnostic) || diagnostic.first_fault.valid ||
                 (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                    (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
             if (memory) {
                 failed |= cpu_instruction_read(&state, INC_DEC_MEMORY, &observed,
                     bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || observed != (memory_source ? source : 0u);
@@ -205,10 +205,10 @@ static lib_i32 inc_dec_test_add_immediate_forms(void)
         const lib_u32 destination = signed_immediate ? 0u : mask;
         const lib_u32 expected = signed_immediate ? mask : 0u;
         const lib_u32 flags = signed_immediate ?
-            (VCPU_EFLAGS_SF | VCPU_EFLAGS_PF) :
-            (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
+            (X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF) :
+            (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_u32 observed = 0u;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -246,7 +246,7 @@ static lib_i32 inc_dec_test_add_signed_overflow(void)
         const lib_u32 expected = bytes == 1u ? 0x11223380u :
             (bytes == 2u ? 0x11228000u : 0x80000000u);
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
 
@@ -256,8 +256,8 @@ static lib_i32 inc_dec_test_add_signed_overflow(void)
             failed |= !cpu_instruction_inc_dec_run(&state, forms[form], lengths[form], LIB_FALSE, &after,
                 &diagnostic) || diagnostic.first_fault.valid || after.data.eax != expected ||
                 (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                    (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_AF |
-                        (bytes == 1u ? 0u : VCPU_EFLAGS_PF));
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+                        (bytes == 1u ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF));
         }
                 if (failed) return 0;
     }
@@ -270,7 +270,7 @@ static lib_i32 inc_dec_test_add_attribute_and_profile(void)
     static const lib_u8 rejected_prefix[] = { 0x66u,0x01u,0xd1u };
     static const lib_u8 accepted_legacy[] = { 0x01u,0xd1u };
     inc_dec_machine state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     x86_core_base_cpu_diagnostic diagnostic;
     lib_u32 destination = 0xffffffffu;
     lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -283,7 +283,7 @@ static lib_i32 inc_dec_test_add_attribute_and_profile(void)
                 sizeof(address_code), LIB_FALSE, &after, &diagnostic) ||
             diagnostic.first_fault.valid || after.data.edx != 1u ||
             (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF) ||
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF) ||
             cpu_instruction_read(&state, INC_DEC_MEMORY, &destination,
                 sizeof(destination), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || destination != 0u;
     }
@@ -293,7 +293,7 @@ static lib_i32 inc_dec_test_add_attribute_and_profile(void)
     if (!failed) {
         state.cpu.data.ecx = 0x1122ffffu;
         state.cpu.data.edx = 1u;
-        state.cpu.data.eflags = VCPU_EFLAGS_OF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
         failed |= !cpu_instruction_expect_real_fault(&state, rejected_prefix,
             sizeof(rejected_prefix), 6u);
     }
@@ -307,7 +307,7 @@ static lib_i32 inc_dec_test_add_attribute_and_profile(void)
             &after, &diagnostic) || diagnostic.first_fault.valid ||
             after.data.ecx != 0xaabb0000u || after.data.edx != 1u ||
             (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
     }
         return !failed;
 }
@@ -349,7 +349,7 @@ static lib_i32 inc_dec_test_adc_forms(void)
         const lib_u32 destination = bytes == 1u ? 0x112233ffu :
             (bytes == 2u ? 0x1122ffffu : mask);
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_u32 observed = 0u;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -359,7 +359,7 @@ static lib_i32 inc_dec_test_adc_forms(void)
             state.cpu.data.ecx = register_destination ? 0u : destination;
             state.cpu.data.edx = (register_destination || memory_source) ?
                 destination : 0u;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
             if (memory) {
                 const lib_u32 memory_value = memory_source ? 0u : destination;
                 failed |= cpu_instruction_write(&state, INC_DEC_MEMORY,
@@ -368,7 +368,7 @@ static lib_i32 inc_dec_test_adc_forms(void)
             failed |= !cpu_instruction_inc_dec_run(&state, forms[form], lengths[form], LIB_FALSE, &after,
                 &diagnostic) || diagnostic.first_fault.valid ||
                 (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                    (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
             if (memory) failed |= cpu_instruction_read(&state, INC_DEC_MEMORY,
                 &observed, bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || observed != (memory_source ? 0u : 0u);
             else if (accumulator) failed |= (after.data.eax & mask) != 0u;
@@ -395,18 +395,18 @@ static lib_i32 inc_dec_test_adc_signed_overflow(void)
         const lib_u32 expected = bytes == 1u ? 0x11223380u :
             (bytes == 2u ? 0x11228000u : 0x80000000u);
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
 
         if (!failed) {
             state.cpu.data.eax = initial;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
             failed |= !cpu_instruction_inc_dec_run(&state, forms[form], lengths[form], LIB_FALSE, &after,
                 &diagnostic) || diagnostic.first_fault.valid || after.data.eax != expected ||
                 (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                    (VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_AF |
-                        (bytes == 1u ? 0u : VCPU_EFLAGS_PF));
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+                        (bytes == 1u ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF));
         }
                 if (failed) return 0;
     }
@@ -419,7 +419,7 @@ static lib_i32 inc_dec_test_adc_attribute_profile_fault(void)
     static const lib_u8 rejected[] = { 0x66u,0x11u,0xd1u };
     static const lib_u8 legacy[] = { 0x11u,0xd1u };
     inc_dec_machine state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     x86_core_base_cpu_diagnostic diagnostic;
     lib_u32 value = 0xffffffffu;
     lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -427,12 +427,12 @@ static lib_i32 inc_dec_test_adc_attribute_profile_fault(void)
     if (!failed) {
         state.cpu.data.esi = INC_DEC_MEMORY;
         state.cpu.data.edx = 0u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
         failed |= cpu_instruction_write(&state, INC_DEC_MEMORY, &value,
             sizeof(value), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !cpu_instruction_inc_dec_run(&state, address_code,
                 sizeof(address_code), LIB_FALSE, &after, &diagnostic) || diagnostic.first_fault.valid ||
             after.data.edx != 0u || (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF) ||
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF) ||
             cpu_instruction_read(&state, INC_DEC_MEMORY, &value,
                 sizeof(value), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || value != 0u;
     }
@@ -441,7 +441,7 @@ static lib_i32 inc_dec_test_adc_attribute_profile_fault(void)
     if (!failed) {
         state.cpu.data.ecx = 0x1122ffffu;
         state.cpu.data.edx = 0u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
         failed |= !cpu_instruction_expect_real_fault(&state, rejected,
             sizeof(rejected), 6u);
     }
@@ -450,7 +450,7 @@ static lib_i32 inc_dec_test_adc_attribute_profile_fault(void)
     if (!failed) {
         state.cpu.data.ecx = 0xaabbffffu;
         state.cpu.data.edx = 0u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
         failed |= !cpu_instruction_inc_dec_run(&state, legacy, sizeof(legacy), LIB_FALSE, &after, &diagnostic) ||
             diagnostic.first_fault.valid || after.data.ecx != 0xaabb0000u;
     }
@@ -508,7 +508,7 @@ static lib_i32 inc_dec_test_sbb_forms(void)
         const lib_u32 mask = bytes == 1u ? 0xffu :
             (bytes == 2u ? 0xffffu : 0xffffffffu);
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_u32 observed = 0u;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -516,7 +516,7 @@ static lib_i32 inc_dec_test_sbb_forms(void)
             state.cpu.data.eax = 0u;
             state.cpu.data.ecx = 0u;
             state.cpu.data.edx = 0u;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
             if (memory) {
                 const lib_u32 value = 0u;
                 failed |= cpu_instruction_write(&state, INC_DEC_MEMORY,
@@ -525,7 +525,7 @@ static lib_i32 inc_dec_test_sbb_forms(void)
             failed |= !cpu_instruction_inc_dec_run(&state, forms[form], lengths[form], LIB_FALSE, &after,
                 &diagnostic) || diagnostic.first_fault.valid ||
                 (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                    (VCPU_EFLAGS_CF | VCPU_EFLAGS_SF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
             if (memory) {
                 failed |= cpu_instruction_read(&state, INC_DEC_MEMORY,
                     &observed, bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
@@ -578,18 +578,18 @@ static lib_i32 inc_dec_test_sbb_boundaries(void)
         const lib_u32 expected = bytes == 1u ? 0x1122337fu :
             (bytes == 2u ? 0x11227fffu : 0x7fffffffu);
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
 
         if (!failed) {
             state.cpu.data.eax = initial;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
             failed |= !cpu_instruction_inc_dec_run(&state, overflow[form], overflow_lengths[form], LIB_FALSE,
                 &after, &diagnostic) || diagnostic.first_fault.valid ||
                 after.data.eax != expected || (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                    (VCPU_EFLAGS_OF | VCPU_EFLAGS_AF |
-                        (bytes == 1u ? 0u : VCPU_EFLAGS_PF));
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+                        (bytes == 1u ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF));
         }
                 if (failed) return 0;
     }
@@ -597,7 +597,7 @@ static lib_i32 inc_dec_test_sbb_boundaries(void)
         const lib_u32 initial = form == 2u ? 0u : 0xaabb0000u;
         const lib_u32 expected = form == 2u ? 1u : 0xaabb0001u;
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
 
@@ -610,13 +610,13 @@ static lib_i32 inc_dec_test_sbb_boundaries(void)
                 diagnostic.first_fault.valid || after.data.ecx != expected ||
                 after.data.edx != 0x55667788u ||
                 (after.data.eflags & ADD_DEFINED_FLAGS) !=
-                    (VCPU_EFLAGS_CF | VCPU_EFLAGS_AF);
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF);
         }
                 if (failed) return 0;
     }
     {
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_u32 value = 0u;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &state);
@@ -624,7 +624,7 @@ static lib_i32 inc_dec_test_sbb_boundaries(void)
         if (!failed) {
             state.cpu.data.esi = INC_DEC_MEMORY;
             state.cpu.data.edx = 0u;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
             failed |= cpu_instruction_write(&state, INC_DEC_MEMORY, &value,
                 sizeof(value), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !cpu_instruction_inc_dec_run(&state, address_code,
                     sizeof(address_code), LIB_FALSE, &after, &diagnostic) ||
@@ -641,7 +641,7 @@ static lib_i32 inc_dec_test_sbb_boundaries(void)
         if (!failed) {
             state.cpu.data.ecx = 0x11220000u;
             state.cpu.data.edx = 0u;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
             failed |= !cpu_instruction_expect_real_fault(&state, rejected,
                 sizeof(rejected), 6u);
         }
@@ -649,14 +649,14 @@ static lib_i32 inc_dec_test_sbb_boundaries(void)
     }
     {
         inc_dec_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_i32 failed = !inc_dec_prepare(X86_CORE_BASE_CPU_PROFILE_80186, &state);
 
         if (!failed) {
             state.cpu.data.ecx = 0xaabb0000u;
             state.cpu.data.edx = 0u;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
             failed |= !cpu_instruction_inc_dec_run(&state, legacy, sizeof(legacy), LIB_FALSE, &after,
                 &diagnostic) || diagnostic.first_fault.valid ||
                 after.data.ecx != 0xaabbffffu || after.data.edx != 0u;

@@ -27,7 +27,7 @@ static lib_status oas_execute(oas_machine *state, lib_u32 budget)
     for (step = 0u; step != budget; ++step) {
         if (state->chip.cpu.data.flagHalt || state->chip.execution.stop_requested)
             break;
-        x86_core_cpu_execution_refresh(&state->chip.execution);
+        x86_core_soft_cpu_execution_refresh(&state->chip.execution);
     }
     return state->chip.execution.stop_requested ?
         LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
@@ -71,7 +71,7 @@ static lib_i32 oas_prepare(oas_machine *state, x86_core_base_cpu_profile profile
 }
 
 static lib_i32 oas_run_halt(oas_machine *state, const lib_u8 *code,
-    lib_size code_size, t_cpu *out_cpu)
+    lib_size code_size, x86_core_soft_cpu_registers *out_cpu)
 {
     if (!oas_write(state, OAS_CODE_ADDRESS, code, code_size)) return 0;
     oas_resume(state, 0u);
@@ -82,12 +82,12 @@ static lib_i32 oas_run_halt(oas_machine *state, const lib_u8 *code,
 }
 
 static lib_i32 oas_run_gp(oas_machine *state, const lib_u8 *code,
-    lib_size code_size, t_cpu *out_cpu)
+    lib_size code_size, x86_core_soft_cpu_registers *out_cpu)
 {
     if (!oas_write(state, OAS_CODE_ADDRESS, code, code_size)) return 0;
     oas_resume(state, 0u);
     if (oas_execute(state, 16u) != LIB_STATUS_OK ||
-        !x86_core_cpu_is_shutdown(&state->chip.execution) ||
+        !x86_core_soft_cpu_is_shutdown(&state->chip.execution) ||
         state->chip.execution.stop_requested || state->chip.fault.valid ||
         !state->chip.delivered_exception.valid ||
         state->chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN) return 0;
@@ -115,7 +115,7 @@ static lib_i32 oas_test_prefix_and_ea(x86_core_base_cpu_profile profile)
     const lib_u32 ds_source = 0x13579bdfu;
     const lib_u32 ss_source = 0x2468ace0u;
     oas_machine state;
-    t_cpu cpu;
+    x86_core_soft_cpu_registers cpu;
     lib_i32 failed = !oas_prepare(&state, profile, 1);
 
     if (!failed) failed |= !oas_run_halt(&state, repeat_prefix,
@@ -197,8 +197,8 @@ static lib_i32 oas_test_16bit_code_and_faults(x86_core_base_cpu_profile profile)
     static const lib_u8 nop[] = { 0x90u };
     static const lib_u8 halt[] = { 0xf4u };
     oas_machine state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     const lib_u32 source = 0xcafebabeu;
     lib_i32 failed = !oas_prepare(&state, profile, 0);
 
@@ -249,7 +249,7 @@ static lib_i32 oas_test_16bit_code_and_faults(x86_core_base_cpu_profile profile)
         failed |= oas_execute(&state, 1u) != LIB_STATUS_OK ||
             state.chip.cpu.data.flagHalt || state.chip.cpu.data.eip != 0x10000u;
         if (!failed) failed |= oas_execute(&state, 1u) != LIB_STATUS_OK ||
-            !x86_core_cpu_is_shutdown(&state.chip.execution) ||
+            !x86_core_soft_cpu_is_shutdown(&state.chip.execution) ||
             state.chip.execution.stop_requested || state.chip.fault.valid ||
             !state.chip.delivered_exception.valid ||
             state.chip.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
@@ -281,10 +281,10 @@ static lib_i32 oas_test_stack_forms(x86_core_base_cpu_profile profile)
         0x66u,0xc8u,0x08u,0x00u,0x01u,0x66u,0xc9u,0xf4u
     };
     const lib_u32 ignored_slot = 0xfeedfaceu;
-    const lib_u32 flags = VCPU_EFLAGS_IF | 0x00000002u;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | 0x00000002u;
     oas_machine state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_i32 failed = !oas_prepare(&state, profile, 1);
 
     if (!failed) {
@@ -340,7 +340,7 @@ static lib_i32 oas_test_stack_forms(x86_core_base_cpu_profile profile)
             !oas_write(&state, OAS_STACK_ADDRESS + after.data.esp, &flags,
                 sizeof(flags)) || !oas_run_halt(&state, popf, sizeof(popf),
                 &after) || after.data.esp != 0x00000100u ||
-            (after.data.eflags & VCPU_EFLAGS_IF) == 0u;
+            (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) == 0u;
     }
 
     if (!failed) failed = !oas_prepare(&state, profile, 1);
@@ -380,7 +380,7 @@ static lib_i32 oas_test_memory_strings(x86_core_base_cpu_profile profile)
     static const lib_u8 source[] = { 0x31u,0x42u };
     lib_u8 destination[2] = {0};
     oas_machine state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_i32 failed = !oas_prepare(&state, profile, 1);
 
     if (!failed) failed |= !oas_write(&state, OAS_DATA_ADDRESS + 0x0100u,
@@ -429,7 +429,7 @@ static lib_i32 oas_test_ea16_matrix(x86_core_base_cpu_profile profile)
     static const lib_u16 offsets[] = {0x110u, 0x120u, 0x210u, 0x220u,
         0x10u, 0x20u, 0x200u, 0x100u};
     oas_machine state = {0};
-    t_cpu after = {0};
+    x86_core_soft_cpu_registers after = {0};
 
     if (!oas_prepare(&state, profile, 0)) return 0;
     for (lib_u8 mod = 0u; mod < 3u; ++mod) {

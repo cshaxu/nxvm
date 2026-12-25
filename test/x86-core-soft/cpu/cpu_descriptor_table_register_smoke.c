@@ -19,17 +19,17 @@ static void dttr_prepare(cpu_instruction_fixture *state,
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
-    state->cpu.data.cs.sregtype = SREG_CODE;
+    state->cpu.data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     state->cpu.data.cs.seg.executable = LIB_TRUE;
     state->cpu.data.cs.seg.exec.readable = LIB_TRUE;
     state->cpu.data.cs.limit = 0xffffu;
     state->cpu.data.ds.flagValid = LIB_TRUE;
     state->cpu.data.ds.selector = 0x10u;
-    state->cpu.data.ds.sregtype = SREG_DATA;
+    state->cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     state->cpu.data.ds.seg.data.writable = LIB_TRUE;
     state->cpu.data.ds.limit = 0xffffu;
     state->cpu.data.ss = state->cpu.data.ds;
-    state->cpu.data.ss.sregtype = SREG_STACK;
+    state->cpu.data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     state->cpu.data.gdtr.base = 0x0300u;
     state->cpu.data.gdtr.limit = sizeof(gdt) - 1u;
     lib_memory_copy(state->memory + state->cpu.data.gdtr.base, gdt,
@@ -37,14 +37,14 @@ static void dttr_prepare(cpu_instruction_fixture *state,
 }
 
 static lib_i32 dttr_run(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_u8 bytes, t_cpu *after)
+    lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_u8 steps;
 
     lib_memory_copy(state->memory, code, bytes);
     for (steps = 0u; steps != 16u && state->cpu.data.eip < bytes &&
         !state->execution.stop_requested; ++steps)
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
     *after = state->cpu;
     return state->cpu.data.eip == bytes && !state->execution.stop_requested &&
         !state->fault.valid;
@@ -64,7 +64,7 @@ static lib_i32 dttr_test_registers(void)
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 access = 0u;
 
         dttr_prepare(&state, profiles[profile]);
@@ -74,7 +74,7 @@ static lib_i32 dttr_test_registers(void)
         dttr_prepare(&state, profiles[profile]);
         if (!dttr_run(&state, ltr, sizeof(ltr), &after) ||
             after.data.tr.selector != 0x20u ||
-            after.data.tr.sys.type != VCPU_DESC_SYS_TYPE_TSS_32_BUSY)
+            after.data.tr.sys.type != X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY)
             return 0;
         access = state.memory[0x0300u + 4u * 8u + 5u];
         if (access != 0x8bu) return 0;
@@ -102,7 +102,7 @@ static lib_i32 dttr_test_memory_and_attributes(x86_core_base_cpu_profile profile
     };
     static const lib_u8 attribute_bytes[] = {4u,4u,5u};
     cpu_instruction_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_u16 selector = 0x20u;
     lib_u8 form;
 

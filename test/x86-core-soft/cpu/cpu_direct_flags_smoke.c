@@ -9,7 +9,7 @@ typedef struct direct_flags_case {
 
 static void direct_flags_seed(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     cpu->data.eax = 0xaabbccddU;
     cpu->data.ecx = 0x11223344u;
@@ -19,12 +19,12 @@ static void direct_flags_seed(cpu_instruction_fixture *state)
     cpu->data.ebp = 0x120u;
     cpu->data.esi = 0x10u;
     cpu->data.edi = 0x20u;
-    cpu->data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF |
-        VCPU_EFLAGS_OF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
 }
 
-static lib_i32 direct_flags_gprs_same(const t_cpu *before, const t_cpu *after)
+static lib_i32 direct_flags_gprs_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return after->data.eax == before->data.eax &&
         after->data.ecx == before->data.ecx &&
@@ -39,11 +39,11 @@ static lib_i32 direct_flags_gprs_same(const t_cpu *before, const t_cpu *after)
 static lib_u32 direct_flags_expected(lib_u8 opcode, lib_u32 flags)
 {
     switch (opcode) {
-    case 0xf5u: return flags ^ VCPU_EFLAGS_CF;
-    case 0xf8u: return flags & ~VCPU_EFLAGS_CF;
-    case 0xf9u: return flags | VCPU_EFLAGS_CF;
-    case 0xfcu: return flags & ~VCPU_EFLAGS_DF;
-    case 0xfdu: return flags | VCPU_EFLAGS_DF;
+    case 0xf5u: return flags ^ X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+    case 0xf8u: return flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+    case 0xf9u: return flags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+    case 0xfcu: return flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
+    case 0xfdu: return flags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     default: return flags;
     }
 }
@@ -56,8 +56,8 @@ static lib_i32 direct_flags_test_default(void)
         X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const direct_flags_case cases[] = {
-        {0xf5u,0u}, {0xf5u,VCPU_EFLAGS_CF}, {0xf8u,VCPU_EFLAGS_CF},
-        {0xf9u,0u}, {0xfcu,VCPU_EFLAGS_DF}, {0xfdu,0u}
+        {0xf5u,0u}, {0xf5u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF}, {0xf8u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF},
+        {0xf9u,0u}, {0xfcu,X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF}, {0xfdu,0u}
     };
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
@@ -65,11 +65,11 @@ static lib_i32 direct_flags_test_default(void)
         for (lib_size form = 0u; form < sizeof(cases) / sizeof(cases[0]);
             ++form) {
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after = {0};
-            lib_u32 flags = VCPU_EFLAGS_IF | VCPU_EFLAGS_PF |
-                VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF |
-                VCPU_EFLAGS_OF | cases[form].initial_bits;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after = {0};
+            lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | cases[form].initial_bits;
 
             cpu_instruction_prepare(&state, profiles[profile]);
             direct_flags_seed(&state);
@@ -140,8 +140,8 @@ static lib_i32 direct_flags_test_386_attributes(x86_core_base_cpu_profile profil
     for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
         for (lib_u8 prefix = 0u; prefix != 3u; ++prefix) {
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after = {0};
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after = {0};
             lib_u8 code[] = {0x66u,opcodes[opcode],0u};
             lib_u8 bytes = prefix == 2u ? 3u : 2u;
 
@@ -166,15 +166,15 @@ static lib_i32 direct_flags_test_386_attributes(x86_core_base_cpu_profile profil
 static lib_i32 direct_flags_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {0xf5u,0xf8u,0xf9u,0xfcu,0xfdu};
-    const lib_u32 flags = VCPU_EFLAGS_VM | VCPU_EFLAGS_IF |
-        VCPU_EFLAGS_CF | VCPU_EFLAGS_DF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF |
-        VCPU_EFLAGS_OF | VCPU_EFLAGS_IOPL;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
 
     for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after = {0};
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after = {0};
 
         cpu_instruction_prepare(&state, profile);
         direct_flags_seed(&state);
@@ -220,7 +220,7 @@ static lib_i32 direct_flags_test_real_identity(void)
         lib_memory_copy(state.memory, code, sizeof(code));
         for (lib_u8 step = 0u; step != 7u && !state.cpu.data.flagHalt;
             ++step) {
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             failed |= state.execution.stop_requested;
         }
         if (failed || !state.cpu.data.flagHalt ||
@@ -260,7 +260,7 @@ static lib_bool direct_flags_test_interrupt_privilege(void)
         const lib_u16 tss[] = {0u,0x9000u,0x10u};
         const lib_u8 opcode = set ? 0xfbu : 0xfau;
         const lib_u32 flags = 0x43u | ((lib_u32)iopl << 12u) |
-            (initial_if ? VCPU_EFLAGS_IF : 0u);
+            (initial_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         const lib_bool rejected = mode && cpl > iopl;
         lib_u16 saved_ip = 0xffffu, saved_flags = 0u;
 
@@ -279,16 +279,16 @@ static lib_bool direct_flags_test_interrupt_privilege(void)
             fixture.cpu.data.idtr.limit = 0x6fu;
             fixture.cpu.data.tr.flagValid = LIB_TRUE;
             fixture.cpu.data.tr.selector = 0x28u;
-            fixture.cpu.data.tr.sregtype = SREG_TR;
+            fixture.cpu.data.tr.sregtype = X86_CORE_SOFT_CPU_SREG_TR;
             fixture.cpu.data.tr.base = 0x500u;
             fixture.cpu.data.tr.limit = 0x2bu;
-            fixture.cpu.data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_16_BUSY;
+            fixture.cpu.data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_16_BUSY;
             lib_memory_copy(fixture.memory + 0x300u, gdt, sizeof(gdt));
             lib_memory_copy(fixture.memory + 0x468u, gate, sizeof(gate));
             lib_memory_copy(fixture.memory + 0x500u, tss, sizeof(tss));
         }
         fixture.memory[0x2000u] = opcode;
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         ++count;
         if (rejected) {
             lib_memory_copy(&saved_ip, fixture.memory + fixture.cpu.data.sp + 2u,
@@ -301,7 +301,7 @@ static lib_bool direct_flags_test_interrupt_privilege(void)
                 fixture.delivered_exception.exception_code != 0u ||
                 fixture.cpu.data.eip != 0x100u || saved_ip != 0u ||
                 saved_flags != flags || fixture.execution.interrupt_shadow !=
-                    CPU_INTERRUPT_SHADOW_NONE) {
+                    X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE) {
                 if (failures < 4u) lib_c_printf("CLI/STI reject profile=%u cpl=%u iopl=%u stop=%u terminal=%x delivered=%u/%x/%x ip=%x sp=%x saved=%x/%x shadow=%u\n",
                     (unsigned)profiles[profile], cpl, iopl,
                     fixture.execution.stop_requested, fixture.fault.exception_mask,
@@ -315,9 +315,9 @@ static lib_bool direct_flags_test_interrupt_privilege(void)
         } else if (fixture.execution.stop_requested || fixture.fault.valid ||
             fixture.delivered_exception.valid || fixture.cpu.data.eip != 1u ||
             fixture.cpu.data.sp != 0x8000u || fixture.cpu.data.eflags !=
-                (set ? flags | VCPU_EFLAGS_IF : flags & ~VCPU_EFLAGS_IF) ||
-            fixture.execution.interrupt_shadow != (set ? CPU_INTERRUPT_SHADOW_INTR :
-                CPU_INTERRUPT_SHADOW_NONE))
+                (set ? flags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) ||
+            fixture.execution.interrupt_shadow != (set ? X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_INTR :
+                X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE))
             ++failures;
     }
     lib_c_printf("CLI/STI privilege cases=%u failures=%u\n",

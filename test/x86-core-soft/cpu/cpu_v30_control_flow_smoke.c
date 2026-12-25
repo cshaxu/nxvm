@@ -20,7 +20,7 @@ typedef struct v30_control_case {
     lib_bool overlap;
 } v30_control_case;
 
-static lib_u32 v30_control_address(const t_cpu *cpu, const v30_control_case *item)
+static lib_u32 v30_control_address(const x86_core_soft_cpu_registers *cpu, const v30_control_case *item)
 {
     const lib_u8 mod = item->modrm >> 6u, rm = item->modrm & 7u;
     const lib_u16 offsets[] = {cpu->data.bx+cpu->data.si,cpu->data.bx+cpu->data.di,
@@ -34,9 +34,9 @@ static lib_u32 v30_control_address(const t_cpu *cpu, const v30_control_case *ite
 
 static lib_u32 v30_control_flags(lib_u8 bits)
 {
-    static const lib_u32 flags[] = {VCPU_EFLAGS_CF,VCPU_EFLAGS_PF,VCPU_EFLAGS_ZF,
-        VCPU_EFLAGS_SF,VCPU_EFLAGS_OF};
-    lib_u32 result = VCPU_EFLAGS_AF | VCPU_EFLAGS_DF | VCPU_EFLAGS_IF;
+    static const lib_u32 flags[] = {X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF,
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF};
+    lib_u32 result = X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     for (lib_u8 bit = 0u; bit < sizeof(flags)/sizeof(flags[0]); ++bit)
         if (bits & (1u << bit)) result |= flags[bit];
     return result;
@@ -44,11 +44,11 @@ static lib_u32 v30_control_flags(lib_u8 bits)
 
 static lib_bool v30_control_condition(lib_u8 condition, lib_u32 flags)
 {
-    const lib_bool carry = (flags & VCPU_EFLAGS_CF) != 0u;
-    const lib_bool zero = (flags & VCPU_EFLAGS_ZF) != 0u;
-    const lib_bool sign = (flags & VCPU_EFLAGS_SF) != 0u;
-    const lib_bool overflow = (flags & VCPU_EFLAGS_OF) != 0u;
-    const lib_bool parity = (flags & VCPU_EFLAGS_PF) != 0u;
+    const lib_bool carry = (flags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != 0u;
+    const lib_bool zero = (flags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) != 0u;
+    const lib_bool sign = (flags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF) != 0u;
+    const lib_bool overflow = (flags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) != 0u;
+    const lib_bool parity = (flags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF) != 0u;
     const lib_bool predicates[] = {overflow,carry,zero,carry || zero,sign,parity,
         sign != overflow,zero || sign != overflow};
     return predicates[condition/2u] != (lib_bool)(condition & 1u);
@@ -123,7 +123,7 @@ static lib_u8 v30_control_prepare(v30_memory_fixture *fixture, const v30_control
 
 /* NEC 12-142..146,154..166, selected by semantic form rather than opcode. */
 static lib_i32 v30_control_timing(const v30_memory_fixture *fixture,
-    const v30_control_case *item, const t_cpu *before, lib_u8 opcode, lib_bool taken)
+    const v30_control_case *item, const x86_core_soft_cpu_registers *before, lib_u8 opcode, lib_bool taken)
 {
     const lib_bool indirect=item->form>=V30_CONTROL_INDIRECT_JUMP && item->form<=V30_CONTROL_INDIRECT_FAR_CALL;
     const lib_bool memory=indirect && (item->modrm>>6u)!=3u;
@@ -166,8 +166,8 @@ static lib_i32 v30_control_timing(const v30_memory_fixture *fixture,
             (memory ? X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS : 0u) |
             (odd ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u);
     }
-    const x86_core_cpu_timing_result timing=x86_core_cpu_capture_timing(&fixture->bus.execution);
-    if (v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){
+    const x86_core_soft_cpu_timing_result timing=x86_core_soft_cpu_capture_timing(&fixture->bus.execution);
+    if (v30_timing_check(&fixture->bus.execution,(x86_core_soft_cpu_timing_result){
         .ticks=clocks,.form_id=form,.key_id=form,.formula_inputs=inputs,
         .retirement_origin=clocks ? (mixed ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE) :
@@ -184,7 +184,7 @@ static lib_i32 v30_control_check(const v30_control_case *item, lib_bool deep)
 {
     static v30_memory_fixture fixture;
     const lib_u8 length = v30_control_prepare(&fixture,item);
-    const t_cpu before = fixture.bus.cpu;
+    const x86_core_soft_cpu_registers before = fixture.bus.cpu;
     const lib_u8 opcode=fixture.memory[0x80000u+(lib_u16)(item->pc+(item->prefix != 0u))];
     const lib_u16 next = item->pc+length;
     const lib_bool call = item->form == V30_CONTROL_CALL_WORD || item->form == V30_CONTROL_FAR_CALL ||
@@ -193,7 +193,7 @@ static lib_i32 v30_control_check(const v30_control_case *item, lib_bool deep)
         item->form == V30_CONTROL_INDIRECT_FAR_CALL || item->form == V30_CONTROL_INDIRECT_FAR_JUMP ||
         item->form == V30_CONTROL_FAR_RETURN || item->form == V30_CONTROL_FAR_RETURN_CLEANUP;
     const lib_bool returning = item->form >= V30_CONTROL_RETURN;
-    t_cpu expected = before;
+    x86_core_soft_cpu_registers expected = before;
     v30_memory_plan plan = {0};
     lib_u16 target = item->target, segment = item->segment;
     if (item->form <= V30_CONTROL_JUMP_BYTE) target = next+(lib_i8)item->target;
@@ -205,7 +205,7 @@ static lib_i32 v30_control_check(const v30_control_case *item, lib_bool deep)
     }
     if (item->form == V30_CONTROL_LOOP) {
         if (item->condition < 3u) --expected.data.cx;
-        const lib_bool zero = (before.data.eflags & VCPU_EFLAGS_ZF) != 0u;
+        const lib_bool zero = (before.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) != 0u;
         taken = item->condition == 3u ? before.data.cx == 0u :
             expected.data.cx != 0u && (item->condition == 2u || zero == (item->condition == 1u));
         if (!taken) target = next;
@@ -243,8 +243,8 @@ static lib_i32 v30_control_check(const v30_control_case *item, lib_bool deep)
     if (far) { expected.data.cs.selector = segment; expected.data.cs.base = 16u*segment; }
     lib_u32 observations = 0u;
     if (deep) {
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
             lexeme.byte_count != length || fixture.reads || fixture.writes || fixture.fetches || fixture.phase_count ||
             lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) return 1;
         for (lib_u32 index = 0u; index < fixture.record_count; ++index)
@@ -253,10 +253,10 @@ static lib_i32 v30_control_check(const v30_control_case *item, lib_bool deep)
         observations = fixture.observations;
         fixture.record_count = fixture.observations = 0u;
     }
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         fixture.observations || v30_control_timing(&fixture,item,&before,opcode,taken) ||
-        fixture.bus.instruction_count != 1u || fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
+        fixture.bus.instruction_count != 1u || fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
         lib_memory_compare(&fixture.bus.cpu,&expected,sizeof(expected)) ||
         v30_memory_check_plan(&fixture,&plan,LIB_FALSE)) {
         lib_c_printf("V30:CONTROL-FLOW:FAIL form=%u condition=%u modrm=%02x prefix=%u pc=%04x sp=%04x result=%04x:%04x/%04x:%04x stack=%04x/%04x plan=%u\n",
@@ -269,11 +269,11 @@ static lib_i32 v30_control_check(const v30_control_case *item, lib_bool deep)
     const lib_u32 reads = fixture.reads, writes = fixture.writes, fetches = fixture.fetches;
     if (deep && call) {
         fixture.memory[(expected.data.cs.base+target) & 0xfffffu] = far ? 0xcbu : 0xc3u;
-        x86_core_cpu_execution_invalidate_prefetch(&fixture.bus.execution);
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_invalidate_prefetch(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         const v30_control_case returning_item={.form=far ? V30_CONTROL_FAR_RETURN : V30_CONTROL_RETURN};
         if (v30_control_timing(&fixture,&returning_item,&expected,far ? 0xcbu : 0xc3u,LIB_TRUE)) return 1;
-        t_cpu returned = before;
+        x86_core_soft_cpu_registers returned = before;
         returned.data.eip = next;
         if (fixture.bus.execution.stop_requested || lib_memory_compare(&fixture.bus.cpu,&returned,sizeof(returned))) return 1;
     }
@@ -285,19 +285,19 @@ static lib_i32 v30_control_check(const v30_control_case *item, lib_bool deep)
             if (kind == 1u) fixture.fail_write = part;
             if (kind == 2u) fixture.fail_fetch = part;
             if (kind == 3u) {
-                x86_core_cpu_instruction_lexeme lexeme;
+                x86_core_soft_cpu_instruction_lexeme lexeme;
                 fixture.fail_observe = part;
-                if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+                if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
                     fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.fetches) return 1;
             } else {
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 if (!fixture.bus.execution.stop_requested || !fixture.bus.faults ||
                     fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
                     fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED)
                     return 1;
             }
             if (fixture.bus.delivered_exceptions ||
-                fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
+                fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before)) ||
                 (kind < 2u ? v30_memory_check_plan(&fixture,&plan,LIB_TRUE) :
                     fixture.reads || fixture.writes || fixture.phase_count)) {

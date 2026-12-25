@@ -22,23 +22,23 @@ static lib_i32 cpu_debug_case(x86_core_base_cpu_profile profile)
         X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS);
     patch.values[X86_CORE_BASE_CPU_DEBUG_EAX] = 0x12345678u;
     patch.values[X86_CORE_BASE_CPU_DEBUG_DS] = 0x1234u;
-    if (x86_core_cpu_debug_patch_registers(&fixture.execution, &patch) !=
+    if (x86_core_soft_cpu_debug_patch_registers(&fixture.execution, &patch) !=
             LIB_STATUS_OK ||
-        x86_core_cpu_debug_read_register(&fixture.execution,
+        x86_core_soft_cpu_debug_read_register(&fixture.execution,
             X86_CORE_BASE_CPU_DEBUG_EAX, &value) != LIB_STATUS_OK ||
         value != 0x12345678u ||
-        x86_core_cpu_debug_capture_snapshot(&fixture.execution,
+        x86_core_soft_cpu_debug_capture_snapshot(&fixture.execution,
             X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) !=
             LIB_STATUS_OK || snapshot.ds.selector != 0x1234u ||
         snapshot.ds.base != 0x12340u || snapshot.eax != value ||
         snapshot.eip != 0x100u ||
-        x86_core_cpu_debug_capture_instruction(&fixture.execution, &instruction) !=
+        x86_core_soft_cpu_debug_capture_instruction(&fixture.execution, &instruction) !=
             LIB_STATUS_OK || instruction.eax != value || instruction.ds != 0x1234u)
         return 1;
     patch.mask = 0u;
-    if (x86_core_cpu_debug_patch_registers(&fixture.execution, &patch) !=
+    if (x86_core_soft_cpu_debug_patch_registers(&fixture.execution, &patch) !=
             LIB_STATUS_INVALID_ARGUMENT || fixture.cpu.data.eax != value ||
-        x86_core_cpu_debug_read_register(&fixture.execution,
+        x86_core_soft_cpu_debug_read_register(&fixture.execution,
             X86_CORE_BASE_CPU_DEBUG_REGISTER_COUNT, &value) != LIB_STATUS_INVALID_ARGUMENT)
         return 1;
     {
@@ -47,17 +47,17 @@ static lib_i32 cpu_debug_case(x86_core_base_cpu_profile profile)
         fixture.memory[0x100u] = 0xb8u;
         fixture.memory[0x101u] = 0x34u;
         fixture.memory[0x102u] = 0x12u;
-        x86_core_cpu_execution_refresh(&fixture.execution);
-        if (x86_core_cpu_debug_capture_snapshot(&fixture.execution,
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
+        if (x86_core_soft_cpu_debug_capture_snapshot(&fixture.execution,
                 X86_CORE_BASE_CPU_SNAPSHOT_INSTRUCTION_ENTRY, &entry) != LIB_STATUS_OK ||
-            x86_core_cpu_debug_capture_snapshot(&fixture.execution,
+            x86_core_soft_cpu_debug_capture_snapshot(&fixture.execution,
                 X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &current) != LIB_STATUS_OK ||
             entry.eax != 0x12345678u || entry.eip != 0x100u ||
             current.eax != 0x12341234u || current.eip != 0x103u ||
             entry.ds.selector != snapshot.ds.selector ||
             current.ds.base != snapshot.ds.base ||
             snapshot.eax != 0x12345678u || snapshot.eip != 0x100u ||
-            x86_core_cpu_debug_capture_snapshot(&fixture.execution,
+            x86_core_soft_cpu_debug_capture_snapshot(&fixture.execution,
                 (x86_core_base_cpu_snapshot_point)2, &snapshot) != LIB_STATUS_INVALID_ARGUMENT ||
             snapshot.eax != 0x12345678u) return 1;
     }

@@ -23,7 +23,7 @@ static void segment_delivered(void *opaque, const x86_core_base_cpu_fault_snapsh
     ((segment_cpu *)opaque)->delivered = *fault;
 }
 
-static const x86_core_cpu_execution_diagnostic_provider segment_diagnostics = {
+static const x86_core_soft_cpu_execution_diagnostic_provider segment_diagnostics = {
     .record_fault = segment_fault, .record_delivered_exception = segment_delivered
 };
 
@@ -31,7 +31,7 @@ static lib_i32 segment_prepare(segment_cpu *state, x86_core_base_cpu_profile pro
 {
     lib_memory_set(state, 0, sizeof(*state));
     cpu_instruction_prepare(&state->chip, profile);
-    x86_core_cpu_execution_context_bind_diagnostic_provider(
+    x86_core_soft_cpu_execution_context_bind_diagnostic_provider(
         &state->chip.execution, &segment_diagnostics, state);
     return 1;
 }
@@ -41,7 +41,7 @@ static lib_status segment_execute(segment_cpu *state, lib_u32 instructions)
 {
     for (lib_u32 step = 0u; step != instructions; ++step) {
         if (state->chip.cpu.data.flagHalt || state->chip.execution.stop_requested) break;
-        x86_core_cpu_execution_refresh(&state->chip.execution);
+        x86_core_soft_cpu_execution_refresh(&state->chip.execution);
     }
     return state->chip.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
 }
@@ -55,7 +55,7 @@ static lib_i32 segment_write(segment_cpu *state, lib_u32 address,
 }
 
 static lib_i32 segment_run_halt(segment_cpu *state, const lib_u8 *code,
-    lib_size code_size, lib_u32 address, t_cpu *out_cpu)
+    lib_size code_size, lib_u32 address, x86_core_soft_cpu_registers *out_cpu)
 {
     const lib_u32 budget = 96u;
 
@@ -77,7 +77,7 @@ static lib_i32 segment_run_halt(segment_cpu *state, const lib_u8 *code,
 
 static lib_i32 segment_run_exception(segment_cpu *state, const lib_u8 *code,
     lib_size code_size, lib_u32 address, lib_u32 exception,
-    t_cpu *out_cpu)
+    x86_core_soft_cpu_registers *out_cpu)
 {
     const lib_u32 budget = 16u;
 
@@ -87,9 +87,9 @@ static lib_i32 segment_run_exception(segment_cpu *state, const lib_u8 *code,
     state->chip.cpu.data.flagHalt = LIB_FALSE;
     state->chip.cpu.data.eip = address == 0u ? 0u : address - SEG_CODE_ADDRESS;
     lib_status status = segment_execute(state, budget);
-    if (X86_CPU_BIT_IS_SET(state->chip.cpu.data.cr0, X86_CORE_BASE_VCPU_CR0_PE)) {
+    if (X86_CORE_SOFT_CPU_BIT_IS_SET(state->chip.cpu.data.cr0, X86_CORE_BASE_VCPU_CR0_PE)) {
         if (status != LIB_STATUS_OK ||
-            !x86_core_cpu_is_shutdown(&state->chip.execution) ||
+            !x86_core_soft_cpu_is_shutdown(&state->chip.execution) ||
             state->chip.execution.stop_requested || state->chip.fault.valid ||
             !state->delivered.valid ||
             state->delivered.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN)
@@ -104,7 +104,7 @@ static lib_i32 segment_run_exception(segment_cpu *state, const lib_u8 *code,
     return 1;
 }
 
-static const t_cpu_data_sreg *segment_sreg(const t_cpu *cpu, lib_u8 target)
+static const x86_core_soft_cpu_data_sreg *segment_sreg(const x86_core_soft_cpu_registers *cpu, lib_u8 target)
 {
     if (cpu == LIB_NULL) return LIB_NULL;
     switch (target) {
@@ -234,7 +234,7 @@ static lib_i32 segment_test_real_load_forms(x86_core_base_cpu_profile cpu_profil
     };
     static const lib_u8 pop_value[] = { 0x56u,0x34u,0xefu,0xbeu };
     segment_cpu state;
-    t_cpu cpu;
+    x86_core_soft_cpu_registers cpu;
     lib_i32 failed = !segment_prepare(&state, cpu_profile);
 
     if (!failed) {
@@ -343,7 +343,7 @@ static lib_i32 segment_test_80286_protected_legal_forms(void)
 
     for (index = 0u; index < sizeof(codes) / sizeof(codes[0]); ++index) {
         segment_cpu state;
-        t_cpu cpu = {0};
+        x86_core_soft_cpu_registers cpu = {0};
 
         if (!segment_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286) ||
             !segment_boot_protected_286(&state)) return 1;
@@ -370,11 +370,11 @@ static lib_i32 segment_test_80286_protected_legal_forms(void)
             break;
         case 2u:
             failed |= (cpu.data.eax & 0xffffu) != 0x9300u ||
-                !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+                !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
             break;
         case 3u:
             failed |= (cpu.data.eax & 0xffffu) != 0xffffu ||
-                !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+                !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
             break;
         case 6u:
             failed |= cpu.data.ds.selector != 0x0010u;
@@ -398,12 +398,12 @@ static lib_i32 segment_test_80286_protected_legal_forms(void)
         case 10u:
             failed |= cpu.data.ldtr.selector != 0x0028u ||
                 (cpu.data.ecx & 0xffffu) != 0x9200u ||
-                !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+                !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
             break;
         case 11u:
             failed |= cpu.data.ldtr.selector != 0x0028u ||
                 (cpu.data.ecx & 0xffffu) != 0xffffu ||
-                !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+                !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
             break;
         case 14u:
             failed |= cpu.data.ldtr.selector != 0x0028u;
@@ -431,7 +431,7 @@ static lib_i32 segment_test_80286_protected_legal_forms(void)
             break;
         }
         default:
-            failed |= !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+            failed |= !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
             break;
         }
     }
@@ -466,8 +466,8 @@ static lib_i32 segment_test_80286_protected_cache_rejections(void)
 
     for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form) {
         segment_cpu state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_i32 failed = !segment_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286) ||
             !segment_boot_protected_286(&state);
 
@@ -488,15 +488,15 @@ static lib_i32 segment_test_80286_protected_cache_rejections(void)
                     lib_memory_compare(&after.data.ss, &before.data.ss,
                     sizeof(after.data.ss)) != 0;
             } else {
-                const t_cpu_data_sreg *target = form == 3u ? &after.data.ss :
+                const x86_core_soft_cpu_data_sreg *target = form == 3u ? &after.data.ss :
                     &after.data.ds;
-                const t_cpu_data_sreg *before_target = form == 3u ?
+                const x86_core_soft_cpu_data_sreg *before_target = form == 3u ?
                     &before.data.ss : &before.data.ds;
 
                 failed |= (state.chip.cpu.data.flagHalt || state.chip.execution.stop_requested) ||
                     state.chip.fault.valid ||
                     !state.delivered.valid ||
-                    !X86_CPU_BIT_IS_SET(state.delivered.exception_mask,
+                    !X86_CORE_SOFT_CPU_BIT_IS_SET(state.delivered.exception_mask,
                     exceptions[form]) || after.data.eip != 0x100u ||
                     lib_memory_compare(target, before_target, sizeof(*target)) != 0 ||
                     after.data.eax != (lib_u32)(codes[form][1] | (codes[form][2] << 8u)) ||
@@ -532,8 +532,8 @@ static lib_i32 segment_test_lxs_success(x86_core_base_cpu_profile cpu_profile,
         0x0400u;
     lib_u32 expected_offset = pointer32 ? 0x12345678u : 0x00005678u;
     segment_cpu state;
-    t_cpu cpu;
-    const t_cpu_data_sreg *sreg;
+    x86_core_soft_cpu_registers cpu;
+    const x86_core_soft_cpu_data_sreg *sreg;
     lib_i32 failed = !segment_prepare(&state, cpu_profile);
 
     if (!failed && protected_mode) failed = !segment_boot_protected(&state);
@@ -585,7 +585,7 @@ static lib_i32 segment_test_lxs_memory_only(x86_core_base_cpu_profile cpu_profil
             lib_u8 code_size = 0u;
             lib_u32 address = protected_mode ? SEG_CODE_ADDRESS : 0u;
             segment_cpu state;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
             lib_i32 case_failed;
 
             if (!segment_prepare(&state, cpu_profile)) return 1;
@@ -621,8 +621,8 @@ static lib_i32 segment_test_lxs_fault_atomicity(x86_core_base_cpu_profile cpu_pr
         lib_u8 code_size = 0u;
         lib_u8 access = 0u;
         segment_cpu state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_u32 exception = forms[index].target == 2u ? X86_CORE_BASE_VCPUINS_EXCEPT_SS :
             X86_CORE_BASE_VCPUINS_EXCEPT_NP;
 
@@ -652,7 +652,7 @@ static lib_i32 segment_test_lxs_fault_atomicity(x86_core_base_cpu_profile cpu_pr
                 sizeof(before.data.fs)) != 0 ||
             lib_memory_compare(&before.data.gs, &after.data.gs,
                 sizeof(before.data.gs)) != 0 ||
-            !(x86_core_cpu_execution_read_linear(&state.chip.execution, SEG_GDT_ADDRESS + 29u, (lib_uptr)&access, sizeof(access)) == 0) || access != 0x12u;
+            !(x86_core_soft_cpu_execution_read_linear(&state.chip.execution, SEG_GDT_ADDRESS + 29u, (lib_uptr)&access, sizeof(access)) == 0) || access != 0x12u;
     }
     return failed;
 }
@@ -681,8 +681,8 @@ static lib_i32 segment_test_real_sreg_loads(x86_core_base_cpu_profile cpu_profil
     for (index = 0u; index < sizeof(forms) / sizeof(forms[0]); ++index) {
         lib_u8 code[] = { 0xb8u,0x34u,0x12u,0x8eu,forms[index].mov_modrm,0xf4u };
         segment_cpu state;
-        t_cpu cpu;
-        const t_cpu_data_sreg *sreg;
+        x86_core_soft_cpu_registers cpu;
+        const x86_core_soft_cpu_data_sreg *sreg;
 
         if (!segment_prepare(&state, cpu_profile)) return 1;
         failed |= !segment_run_halt(&state, code, sizeof(code), 0u, &cpu);
@@ -695,8 +695,8 @@ static lib_i32 segment_test_real_sreg_loads(x86_core_base_cpu_profile cpu_profil
             lib_u8 code[5u] = {0};
             lib_u8 code_size = 0u;
             segment_cpu state;
-            t_cpu cpu;
-            const t_cpu_data_sreg *sreg;
+            x86_core_soft_cpu_registers cpu;
+            const x86_core_soft_cpu_data_sreg *sreg;
 
             if (!segment_prepare(&state, cpu_profile)) return 1;
             state.chip.cpu.data.esp = 0x0100u;
@@ -726,7 +726,7 @@ static lib_i32 segment_test_real_data_limit(x86_core_base_cpu_profile profile)
     const lib_u32 limit = profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV ?
         0xffffffffu : 0x0000ffffu;
     segment_cpu state;
-    t_cpu cpu;
+    x86_core_soft_cpu_registers cpu;
 
     if (!segment_prepare(&state, profile)) return 1;
     state.chip.cpu.data.ds.limit = 0xffffffffu;
@@ -754,8 +754,8 @@ static lib_i32 segment_test_protected_sreg_success(x86_core_base_cpu_profile cpu
     for (index = 0u; index < sizeof(forms) / sizeof(forms[0]); ++index) {
         lib_u8 code[] = { 0xb8u,0x10u,0,0,0,0x8eu,forms[index].mov_modrm,0xf4u };
         segment_cpu state;
-        t_cpu cpu;
-        const t_cpu_data_sreg *sreg;
+        x86_core_soft_cpu_registers cpu;
+        const x86_core_soft_cpu_data_sreg *sreg;
 
         if (!segment_prepare(&state, cpu_profile) ||
             !segment_boot_protected(&state)) return 1;
@@ -770,8 +770,8 @@ static lib_i32 segment_test_protected_sreg_success(x86_core_base_cpu_profile cpu
             lib_u8 code[5u] = {0};
             lib_u8 code_size = 0u;
             segment_cpu state;
-            t_cpu cpu;
-            const t_cpu_data_sreg *sreg;
+            x86_core_soft_cpu_registers cpu;
+            const x86_core_soft_cpu_data_sreg *sreg;
 
             if (!segment_prepare(&state, cpu_profile) ||
                 !segment_boot_protected(&state)) return 1;
@@ -821,10 +821,10 @@ static lib_i32 segment_test_protected_sreg_failures(x86_core_base_cpu_profile cp
     for (index = 0u; index < sizeof(failures) / sizeof(failures[0]); ++index) {
         lib_u8 code[] = { 0xb8u,0,0,0,0,0x8eu,failures[index].mov_modrm };
         segment_cpu state;
-        t_cpu before;
-        t_cpu after;
-        const t_cpu_data_sreg *before_sreg;
-        const t_cpu_data_sreg *after_sreg;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
+        const x86_core_soft_cpu_data_sreg *before_sreg;
+        const x86_core_soft_cpu_data_sreg *after_sreg;
         lib_u8 access = 0u;
         lib_i32 case_failed;
 
@@ -841,7 +841,7 @@ static lib_i32 segment_test_protected_sreg_failures(x86_core_base_cpu_profile cp
             lib_memory_compare(before_sreg, after_sreg, sizeof(*before_sreg)) != 0 ||
             before.data.esp != after.data.esp ||
             before.data.eflags != after.data.eflags ||
-            !(x86_core_cpu_execution_read_linear(&state.chip.execution, failures[index].access_address, (lib_uptr)&access, sizeof(access)) == 0) ||
+            !(x86_core_soft_cpu_execution_read_linear(&state.chip.execution, failures[index].access_address, (lib_uptr)&access, sizeof(access)) == 0) ||
             access != failures[index].access_value;
         if (case_failed) lib_c_fprintf(lib_c_stderr,
             "M5::SEGMENT-SELECTOR mov-fail index=%u selector=%04x access=%02x esp=%08x/%08x flags=%08x/%08x\n",
@@ -855,10 +855,10 @@ static lib_i32 segment_test_protected_sreg_failures(x86_core_base_cpu_profile cp
         lib_u8 target = index == 0u ? 3u : 2u;
         lib_u32 exception = index == 0u ? X86_CORE_BASE_VCPUINS_EXCEPT_NP : X86_CORE_BASE_VCPUINS_EXCEPT_SS;
         segment_cpu state;
-        t_cpu before;
-        t_cpu after;
-        const t_cpu_data_sreg *before_sreg;
-        const t_cpu_data_sreg *after_sreg;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
+        const x86_core_soft_cpu_data_sreg *before_sreg;
+        const x86_core_soft_cpu_data_sreg *after_sreg;
         lib_u8 access = 0u;
         lib_i32 case_failed;
 
@@ -876,7 +876,7 @@ static lib_i32 segment_test_protected_sreg_failures(x86_core_base_cpu_profile cp
             lib_memory_compare(before_sreg, after_sreg, sizeof(*before_sreg)) != 0 ||
             before.data.esp != after.data.esp ||
             before.data.eflags != after.data.eflags ||
-            !(x86_core_cpu_execution_read_linear(&state.chip.execution, SEG_GDT_ADDRESS + 29u, (lib_uptr)&access, sizeof(access)) == 0) || access != 0x12u;
+            !(x86_core_soft_cpu_execution_read_linear(&state.chip.execution, SEG_GDT_ADDRESS + 29u, (lib_uptr)&access, sizeof(access)) == 0) || access != 0x12u;
         if (case_failed) lib_c_fprintf(lib_c_stderr,
             "M5::SEGMENT-SELECTOR pop-fail index=%u access=%02x esp=%08x/%08x flags=%08x/%08x\n",
             (unsigned)index, access, before.data.esp, after.data.esp,
@@ -908,36 +908,36 @@ static lib_i32 segment_test_protected_selector_forms(x86_core_base_cpu_profile c
         0xb8u,0x10u,0x00u,0x00u,0x00u,0x0fu,0x00u,0xe8u,0xf4u
     };
     segment_cpu state;
-    t_cpu cpu;
+    x86_core_soft_cpu_registers cpu;
     lib_i32 failed = !segment_prepare(&state, cpu_profile);
 
     if (!failed) failed |= !segment_boot_protected(&state) ||
         !segment_run_halt(&state, lar_code, sizeof(lar_code), SEG_CODE_ADDRESS,
             &cpu) || cpu.data.eax != 0x00409300u ||
-        !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+        !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
     if (!failed) failed = !segment_prepare(&state, cpu_profile);
     if (!failed) failed |= !segment_boot_protected(&state) ||
         !segment_run_halt(&state, lsl_code, sizeof(lsl_code), SEG_CODE_ADDRESS,
             &cpu) || cpu.data.eax != 0x0000ffffu ||
-        !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+        !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
     if (!failed) failed = !segment_prepare(&state, cpu_profile);
     if (!failed) failed |= !segment_boot_protected(&state) ||
         !segment_run_halt(&state, lar16_code, sizeof(lar16_code), SEG_CODE_ADDRESS,
             &cpu) || cpu.data.eax != 0xabcd9300u ||
-        !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+        !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
     if (!failed) failed = !segment_prepare(&state, cpu_profile);
     if (!failed) failed |= !segment_boot_protected(&state) ||
         !segment_run_halt(&state, arpl_code, sizeof(arpl_code), SEG_CODE_ADDRESS,
             &cpu) || (cpu.data.eax & 0xffffu) != 0x0003u ||
-        !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+        !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
     if (!failed) failed = !segment_prepare(&state, cpu_profile);
     if (!failed) failed |= !segment_boot_protected(&state) ||
         !segment_run_halt(&state, verr_code, sizeof(verr_code), SEG_CODE_ADDRESS,
-            &cpu) || !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+            &cpu) || !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
     if (!failed) failed = !segment_prepare(&state, cpu_profile);
     if (!failed) failed |= !segment_boot_protected(&state) ||
         !segment_run_halt(&state, verw_code, sizeof(verw_code), SEG_CODE_ADDRESS,
-            &cpu) || !X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF);
+            &cpu) || !X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
     return failed;
 }
 
@@ -1009,8 +1009,8 @@ static lib_i32 segment_test_selector_query_edges(x86_core_base_cpu_profile cpu_p
 
     for (index = 0u; index < sizeof(codes) / sizeof(codes[0]); ++index) {
         segment_cpu state;
-        t_cpu before;
-        t_cpu cpu;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers cpu;
         lib_u8 system_access = 0u;
         lib_u8 nonpresent_access = 0u;
         lib_i32 case_failed;
@@ -1023,21 +1023,21 @@ static lib_i32 segment_test_selector_query_edges(x86_core_base_cpu_profile cpu_p
                 data_selector, sizeof(data_selector));
         case_failed = !segment_run_halt(&state, codes[index], sizes[index],
             SEG_CODE_ADDRESS, &cpu) || cpu.data.eax != expected_eax[index] ||
-            !!X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF) != expected_zf[index];
+            !!X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) != expected_zf[index];
         case_failed |= cpu.data.esp != before.data.esp ||
-            (cpu.data.eflags & ~VCPU_EFLAGS_ZF) !=
-                (before.data.eflags & ~VCPU_EFLAGS_ZF) ||
+            (cpu.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) !=
+                (before.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
             lib_memory_compare(&cpu.data.es, &before.data.es, sizeof(cpu.data.es)) != 0 ||
             lib_memory_compare(&cpu.data.ds, &before.data.ds, sizeof(cpu.data.ds)) != 0 ||
             lib_memory_compare(&cpu.data.ss, &before.data.ss, sizeof(cpu.data.ss)) != 0 ||
             lib_memory_compare(&cpu.data.fs, &before.data.fs, sizeof(cpu.data.fs)) != 0 ||
             lib_memory_compare(&cpu.data.gs, &before.data.gs, sizeof(cpu.data.gs)) != 0;
-        case_failed |= !(x86_core_cpu_execution_read_linear(&state.chip.execution, SEG_GDT_ADDRESS + 45u, (lib_uptr)&system_access, sizeof(system_access)) == 0) || system_access != 0x80u ||
-            !(x86_core_cpu_execution_read_linear(&state.chip.execution, SEG_GDT_ADDRESS + 29u, (lib_uptr)&nonpresent_access, sizeof(nonpresent_access)) == 0) || nonpresent_access != 0x12u;
+        case_failed |= !(x86_core_soft_cpu_execution_read_linear(&state.chip.execution, SEG_GDT_ADDRESS + 45u, (lib_uptr)&system_access, sizeof(system_access)) == 0) || system_access != 0x80u ||
+            !(x86_core_soft_cpu_execution_read_linear(&state.chip.execution, SEG_GDT_ADDRESS + 29u, (lib_uptr)&nonpresent_access, sizeof(nonpresent_access)) == 0) || nonpresent_access != 0x12u;
         if (case_failed) lib_c_fprintf(lib_c_stderr,
             "M5::SEGMENT-SELECTOR query-edge index=%u eax=%08x zf=%d/%d sys=%02x np=%02x\n",
             (unsigned)index, cpu.data.eax,
-            !!X86_CPU_BIT_IS_SET(cpu.data.eflags, VCPU_EFLAGS_ZF), expected_zf[index],
+            !!X86_CORE_SOFT_CPU_BIT_IS_SET(cpu.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF), expected_zf[index],
             system_access, nonpresent_access);
         failed |= case_failed;
     }
@@ -1095,7 +1095,7 @@ static lib_i32 segment_test_rejected_forms(void)
             failed |= !segment_write(&state, 0u, programs[program_index],
                 sizes[program_index]);
             failed |= segment_execute(&state, 8u) != LIB_STATUS_OK ||
-                !x86_core_cpu_is_shutdown(&state.chip.execution) ||
+                !x86_core_soft_cpu_is_shutdown(&state.chip.execution) ||
                 state.chip.execution.stop_requested || state.chip.fault.valid ||
                 !state.delivered.valid ||
                 state.delivered.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
@@ -1110,8 +1110,8 @@ static lib_i32 segment_test_pop_fault_atomicity(x86_core_base_cpu_profile cpu_pr
     static const lib_u8 selector[] = { 0x18u,0x00u,0,0 };
     const lib_u32 budget = 8u;
     segment_cpu state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_i32 failed = !segment_prepare(&state, cpu_profile);
 
     if (!failed) failed |= !segment_boot_protected(&state);
@@ -1124,7 +1124,7 @@ static lib_i32 segment_test_pop_fault_atomicity(x86_core_base_cpu_profile cpu_pr
         state.chip.cpu.data.flagHalt = LIB_FALSE;
         state.chip.cpu.data.eip = 0u;
         failed |= segment_execute(&state, budget) != LIB_STATUS_OK ||
-            !x86_core_cpu_is_shutdown(&state.chip.execution) ||
+            !x86_core_soft_cpu_is_shutdown(&state.chip.execution) ||
             state.chip.execution.stop_requested || state.chip.fault.valid ||
             !state.delivered.valid ||
             state.delivered.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
@@ -1144,8 +1144,8 @@ static lib_i32 segment_test_visible_data_cache_reload(x86_core_base_cpu_profile 
     segment_cpu strict;
     segment_cpu compatible;
     segment_cpu real_address;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_i32 failed = !segment_prepare(&strict, cpu_profile);
 
     if (!failed) failed |= !segment_boot_protected(&strict) ||
@@ -1160,7 +1160,7 @@ static lib_i32 segment_test_visible_data_cache_reload(x86_core_base_cpu_profile 
         strict.chip.cpu.data.flagHalt = LIB_FALSE;
         before = strict.chip.cpu;
         failed |= segment_execute(&strict, 8u) != LIB_STATUS_OK ||
-            !x86_core_cpu_is_shutdown(&strict.chip.execution) ||
+            !x86_core_soft_cpu_is_shutdown(&strict.chip.execution) ||
             strict.chip.cpu.data.esp != before.data.esp ||
             lib_memory_compare(&strict.chip.cpu.data.ds, &before.data.ds,
                 sizeof(before.data.ds)) != 0;
@@ -1173,7 +1173,7 @@ static lib_i32 segment_test_visible_data_cache_reload(x86_core_base_cpu_profile 
             sizeof(selector)) || !segment_write(&compatible, SEG_CODE_ADDRESS,
             code, sizeof(code));
     if (!failed) {
-        x86_core_cpu_execution_context_bind_profiles(&compatible.chip.execution,
+        x86_core_soft_cpu_execution_context_bind_profiles(&compatible.chip.execution,
             cpu_profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
             X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE, &timing);
         compatible.chip.cpu.data.esp = 0x8000u;
@@ -1192,7 +1192,7 @@ static lib_i32 segment_test_visible_data_cache_reload(x86_core_base_cpu_profile 
             sizeof(selector)) || !segment_write(&real_address, SEG_CODE_ADDRESS,
             code, sizeof(code));
     if (!failed) {
-        x86_core_cpu_execution_context_bind_profiles(&real_address.chip.execution,
+        x86_core_soft_cpu_execution_context_bind_profiles(&real_address.chip.execution,
             cpu_profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
             X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS,
             &timing);
@@ -1217,19 +1217,19 @@ static lib_i32 segment_test_vm86_pop_fs_gs_timing(x86_core_base_cpu_profile cpu_
     for (lib_size index = 0u; index < sizeof(opcodes) / sizeof(opcodes[0]);
         ++index) {
         const lib_u8 code[] = { 0x0fu, opcodes[index] };
-        x86_core_cpu_timing_result timing;
+        x86_core_soft_cpu_timing_result timing;
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare(&state, cpu_profile);
         state.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
-        state.cpu.data.eflags |= VCPU_EFLAGS_VM;
+        state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
         state.cpu.data.esp = 0x0200u;
         if (cpu_instruction_write(&state, 0x0200u, &selectors[index],
                 sizeof(selectors[index]), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
                 LIB_STATUS_OK || cpu_instruction_run(&state, code, sizeof(code),
                 &after) != LIB_STATUS_OK) return 1;
-        timing = x86_core_cpu_capture_timing(&state.execution);
+        timing = x86_core_soft_cpu_capture_timing(&state.execution);
         if (timing.source_timing_unallocated || timing.ticks != 7u ||
             (cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX && timing.retirement_origin !=
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL) ||
@@ -1241,14 +1241,14 @@ static lib_i32 segment_test_vm86_pop_fs_gs_timing(x86_core_base_cpu_profile cpu_
 
 static lib_i32 segment_test_metadata(void)
 {
-    x86_core_cpu_instruction_metadata verr =
-        x86_core_cpu_instruction_metadata_get(X86_CORE_CPU_INSTRUCTION_0F,
+    x86_core_soft_cpu_instruction_metadata verr =
+        x86_core_soft_cpu_instruction_metadata_get(X86_CORE_SOFT_CPU_INSTRUCTION_0F,
             0x00u, 0xe0u);
-    x86_core_cpu_instruction_metadata verw =
-        x86_core_cpu_instruction_metadata_get(X86_CORE_CPU_INSTRUCTION_0F,
+    x86_core_soft_cpu_instruction_metadata verw =
+        x86_core_soft_cpu_instruction_metadata_get(X86_CORE_SOFT_CPU_INSTRUCTION_0F,
             0x00u, 0xe8u);
-    x86_core_cpu_instruction_metadata reserved =
-        x86_core_cpu_instruction_metadata_get(X86_CORE_CPU_INSTRUCTION_0F,
+    x86_core_soft_cpu_instruction_metadata reserved =
+        x86_core_soft_cpu_instruction_metadata_get(X86_CORE_SOFT_CPU_INSTRUCTION_0F,
             0x00u, 0xf0u);
 
     return !verr.valid || !verw.valid || reserved.valid ||

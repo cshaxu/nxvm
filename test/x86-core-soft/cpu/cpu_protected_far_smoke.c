@@ -16,7 +16,7 @@ static lib_status pft_read(void *opaque, lib_u32 address, void *destination,
         observe_only, reset_fetch, cache_control);
 }
 
-static lib_bool pft_same(const t_cpu *before, const t_cpu *after)
+static lib_bool pft_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ecx == after->data.ecx && before->data.edx == after->data.edx &&
@@ -34,7 +34,7 @@ static lib_bool pft_same(const t_cpu *before, const t_cpu *after)
 
 static lib_bool pft_run_forms(x86_core_base_cpu_profile profile)
 {
-    x86_core_cpu_bus_provider bus = cpu_instruction_bus;
+    x86_core_soft_cpu_bus_provider bus = cpu_instruction_bus;
     bus.read_memory = pft_read;
     static const lib_u8 jmp[] = {0xeau,0,0,0x18u,0};
     static const lib_u8 call[] = {0x9au,0,0,0x18u,0};
@@ -44,7 +44,7 @@ static lib_bool pft_run_forms(x86_core_base_cpu_profile profile)
     const lib_u8 *const forms[] = {jmp, call, indirect_jmp, indirect_call};
     const lib_u8 sizes[] = {sizeof(jmp), sizeof(call), sizeof(indirect_jmp), sizeof(indirect_call)};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u16 frame[2];
 
     for (lib_size index = 0u; index != 4u; ++index) {
@@ -83,7 +83,7 @@ static lib_bool pft_run_extended_forms(x86_core_base_cpu_profile profile)
     static const lib_u8 old_jmp[] = {0x66u,0xeau,0,0,0,0,0x18u,0};
     static const lib_u8 old_call[] = {0x66u,0x9au,0,0,0,0,0x18u,0};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_protected_prepare_far(&state, profile);
     state.memory[0x4100u] = 0xf4u;
@@ -135,7 +135,7 @@ static lib_bool pft_descriptor_and_rollback(x86_core_base_cpu_profile profile)
     static const lib_u8 jmp_limit[] = {0xeau,1,0,0x18u,0};
     static const lib_u8 call_stack[] = {0x9au,0,0,0x18u,0};
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 sentinel = 0x11223344u;
 
     for (lib_size index = 0u; index < 4u; ++index) {
@@ -184,22 +184,22 @@ static lib_bool pft_fault_vectors(x86_core_base_cpu_profile profile)
         for (lib_u8 operand32 = 0u; operand32 < 2u; ++operand32) {
             for (lib_u8 form = 0u; form < 4u; ++form) {
                 cpu_instruction_fixture state;
-                t_cpu before, after;
+                x86_core_soft_cpu_registers before, after;
                 lib_u8 code[8] = {0};
                 lib_u8 bytes = 0u;
                 const lib_u8 width = operand32 ? 4u : 2u;
                 lib_u32 frame[4] = {0};
 
                 cpu_protected_prepare_far(&state, profile);
-                state.cpu.data.idtr = (t_cpu_data_sreg){.flagValid = LIB_TRUE,
-                    .sregtype = SREG_IDTR, .base = 0x1000u, .limit = 0x7fu};
+                state.cpu.data.idtr = (x86_core_soft_cpu_data_sreg){.flagValid = LIB_TRUE,
+                    .sregtype = X86_CORE_SOFT_CPU_SREG_IDTR, .base = 0x1000u, .limit = 0x7fu};
                 lib_memory_copy(state.memory + 0x1000u + cases[index].vector * 8u,
                     gate, sizeof(gate));
                 if (cases[index].selector == 0x33u)
                     state.memory[CPU_PROTECTED_GDT_BASE + 0x35u] = 0x1eu;
                 if (cases[index].selector & 4u) {
-                    state.cpu.data.ldtr = (t_cpu_data_sreg){.flagValid = LIB_TRUE,
-                        .sregtype = SREG_LDTR, .selector = 0x48u,
+                    state.cpu.data.ldtr = (x86_core_soft_cpu_data_sreg){.flagValid = LIB_TRUE,
+                        .sregtype = X86_CORE_SOFT_CPU_SREG_LDTR, .selector = 0x48u,
                         .base = 0x1800u, .limit = 0x3fu};
                     state.cpu.data.ldtr.sys.type = 2u;
                     lib_memory_copy(state.memory + 0x1800u,
@@ -228,7 +228,7 @@ static lib_bool pft_fault_vectors(x86_core_base_cpu_profile profile)
                 }
                 before = state.cpu;
                 if (!cpu_instruction_protected_step(&state, code, bytes, &after) ||
-                    x86_core_cpu_is_shutdown(&state.execution) ||
+                    x86_core_soft_cpu_is_shutdown(&state.execution) ||
                     !state.delivered_exception.valid ||
                     state.delivered_exception.exception_mask != (1u << cases[index].vector) ||
                     state.delivered_exception.exception_code != cases[index].error ||
@@ -250,7 +250,7 @@ static lib_bool pft_fault_vectors(x86_core_base_cpu_profile profile)
                 before.data.esp = after.data.esp;
                 before.data.cs.accessed = LIB_TRUE;
                 if (frame[0] != cases[index].error || frame[1] != 0u || frame[2] != 8u ||
-                    (frame[3] & ~VCPU_EFLAGS_RF) != (before.data.eflags | 2u) ||
+                    (frame[3] & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF) != (before.data.eflags | 2u) ||
                     !pft_same(&before, &after)) {
                     lib_c_fprintf(lib_c_stderr,
                         "far frame cpu=%u case=%u width=%u form=%u frame=%08x/%08x/%08x/%08x\n",

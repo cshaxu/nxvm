@@ -7,8 +7,8 @@ static lib_i32 push_immediate_test_success(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_u32 expected)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u32 observed = 0u;
     lib_u32 stack = 0x8000u - width;
     lib_i32 failed = 0;
@@ -35,7 +35,7 @@ static lib_i32 push_immediate_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
     lib_u32 sentinel = 0xdeadbeefu;
     lib_u32 observed = 0u;
     lib_i32 failed = 0;
@@ -144,8 +144,8 @@ static lib_i32 push_immediate_test_protected(x86_core_base_cpu_profile profile)
     for (form = 0u; form != 2u; ++form)
     {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_u32 sentinel = 0xdeadbeefu;
         lib_u32 observed = 0u;
         lib_i32 failed = 0;
@@ -168,8 +168,8 @@ static lib_i32 push_immediate_test_protected(x86_core_base_cpu_profile profile)
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             before = state.cpu;
             state.cpu.data.eip = 0u;
-            x86_core_cpu_execution_refresh(&state.execution);
-            failed |= !x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
+            x86_core_soft_cpu_execution_refresh(&state.execution);
+            failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
             after = state.cpu;
             failed |= state.fault.valid || !state.delivered_exception.valid ||
                 state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||

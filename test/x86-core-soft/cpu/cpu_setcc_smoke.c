@@ -4,12 +4,12 @@
 
 static lib_u32 setcc_flags(lib_u8 image)
 {
-    return VCPU_EFLAGS_AF | VCPU_EFLAGS_DF | VCPU_EFLAGS_IF |
-        ((image & 1u) != 0u ? VCPU_EFLAGS_CF : 0u) |
-        ((image & 2u) != 0u ? VCPU_EFLAGS_PF : 0u) |
-        ((image & 4u) != 0u ? VCPU_EFLAGS_ZF : 0u) |
-        ((image & 8u) != 0u ? VCPU_EFLAGS_SF : 0u) |
-        ((image & 16u) != 0u ? VCPU_EFLAGS_OF : 0u);
+    return X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+        ((image & 1u) != 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) |
+        ((image & 2u) != 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u) |
+        ((image & 4u) != 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+        ((image & 8u) != 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
+        ((image & 16u) != 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u);
 }
 
 static lib_bool setcc_expected(lib_u8 condition, lib_u8 image)
@@ -31,7 +31,7 @@ static lib_i32 setcc_test_register_conditions(x86_core_base_cpu_profile profile)
         const lib_u8 mode = (lib_u8)(context % 6u);
         const lib_bool code32 = context >= 6u;
         cpu_instruction_fixture state;
-        t_cpu initial;
+        x86_core_soft_cpu_registers initial;
 
         if (code32 && (mode == 0u || mode == 5u)) continue;
         cpu_instruction_prepare(&state, profile);
@@ -50,8 +50,8 @@ static lib_i32 setcc_test_register_conditions(x86_core_base_cpu_profile profile)
             const lib_u8 code[] = {0x0fu, (lib_u8)(0x90u | condition),
                 (lib_u8)(0xc0u | reg)};
             const lib_u32 shift = reg < 4u ? 0u : 8u;
-            t_cpu expected;
-            t_cpu after;
+            x86_core_soft_cpu_registers expected;
+            x86_core_soft_cpu_registers after;
             lib_u32 *destinations[] = {&expected.data.eax, &expected.data.ecx,
                 &expected.data.edx, &expected.data.ebx};
             lib_u32 *destination = destinations[reg & 3u];
@@ -62,11 +62,11 @@ static lib_i32 setcc_test_register_conditions(x86_core_base_cpu_profile profile)
             *destination = (*destination & ~(0xffu << shift)) |
                 ((lib_u32)setcc_expected(condition, image) << shift);
             expected.data.eip = sizeof(code);
-            x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
             if (cpu_instruction_run(&state, code, sizeof(code), &after) !=
                     LIB_STATUS_OK || state.fault.valid ||
                 state.delivered_exception.valid || state.writes != 0u ||
-                x86_core_cpu_is_shutdown(&state.execution) ||
+                x86_core_soft_cpu_is_shutdown(&state.execution) ||
                 lib_memory_compare(&expected, &after, sizeof(after)) != 0) {
                 lib_c_fprintf(lib_c_stderr,
                     "SETCC:MATRIX profile=%u context=%u case=%u\n",
@@ -93,7 +93,7 @@ static lib_i32 setcc_test_memory_conditions(x86_core_base_cpu_profile profile)
         const lib_u8 initial = 0xa5u;
         lib_u8 value = 0u;
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.eax = 0x87654321u;
@@ -115,12 +115,12 @@ static lib_i32 setcc_test_prefix_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 operand_prefix[] = {0x66u, 0x0fu, 0x94u, 0xc0u};
     static const lib_u8 address_prefix[] = {0x67u, 0x0fu, 0x94u, 0x06u};
-    const lib_u32 flags = VCPU_EFLAGS_ZF | VCPU_EFLAGS_CF;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
     const lib_u32 address = 0x00002345u;
     const lib_u8 initial = 0xa5u;
     lib_u8 value = 0u;
     cpu_instruction_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
 
     cpu_instruction_prepare(&state, profile);
     state.cpu.data.eax = 0x112233a5u;
@@ -149,7 +149,7 @@ static lib_i32 setcc_test_prefix_forms(x86_core_base_cpu_profile profile)
 static lib_i32 setcc_test_pre_fault_nonpublication(void)
 {
     static const lib_u8 ud_code[] = {0x0fu, 0x94u, 0xc0u};
-    const lib_u32 flags = VCPU_EFLAGS_ZF | VCPU_EFLAGS_OF;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     cpu_instruction_fixture state;
 
     cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);

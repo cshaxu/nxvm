@@ -4,8 +4,8 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: legacy invalid opcodes are CPU-owned. */
 
 #define LEGACY_ALU_MEMORY 0x5000u
-#define LEGACY_ALU_FLAGS (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF | \
-    VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF)
+#define LEGACY_ALU_FLAGS (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | \
+    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)
 
 typedef cpu_instruction_fixture legacy_alu_machine;
 
@@ -20,7 +20,7 @@ typedef enum legacy_alu_operation {
     LEGACY_ALU_CMP
 } legacy_alu_operation;
 
-static lib_u32 *legacy_alu_register(t_cpu *cpu, lib_u8 index)
+static lib_u32 *legacy_alu_register(x86_core_soft_cpu_registers *cpu, lib_u8 index)
 {
     switch (index) {
     case 0u: return &cpu->data.eax;
@@ -36,7 +36,7 @@ static lib_u32 *legacy_alu_register(t_cpu *cpu, lib_u8 index)
 }
 
 static lib_i32 legacy_alu_run(legacy_alu_machine *state,
-    const lib_u8 *code, lib_size bytes, lib_i32 fault, t_cpu *after)
+    const lib_u8 *code, lib_size bytes, lib_i32 fault, x86_core_soft_cpu_registers *after)
 {
     lib_status status;
 
@@ -57,7 +57,7 @@ static lib_u32 legacy_alu_mask(lib_u8 width)
 
 static lib_u32 legacy_alu_parity(lib_u32 value)
 {
-    lib_u8 byte = X86_CPU_MASK_U8(value);
+    lib_u8 byte = X86_CORE_SOFT_CPU_MASK_U8(value);
     lib_u8 bit;
     lib_u32 parity = 1u;
 
@@ -98,13 +98,13 @@ static lib_u32 legacy_alu_flags(legacy_alu_operation operation,
     if (operation == LEGACY_ALU_ADD || operation == LEGACY_ALU_ADC ||
         operation == LEGACY_ALU_SUB || operation == LEGACY_ALU_SBB ||
         operation == LEGACY_ALU_CMP) {
-        if (cf) flags |= VCPU_EFLAGS_CF;
-        if (of) flags |= VCPU_EFLAGS_OF;
-        if (af) flags |= VCPU_EFLAGS_AF;
+        if (cf) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+        if (of) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
+        if (af) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF;
     }
-    if (result == 0u) flags |= VCPU_EFLAGS_ZF;
-    if (result & sign) flags |= VCPU_EFLAGS_SF;
-    if (legacy_alu_parity(result)) flags |= VCPU_EFLAGS_PF;
+    if (result == 0u) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
+    if (result & sign) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
+    if (legacy_alu_parity(result)) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
     return flags;
 }
 
@@ -131,8 +131,8 @@ static lib_i32 legacy_alu_binary_case(x86_core_base_cpu_profile profile,
     lib_u8 code[6] = { 0u };
     lib_size bytes = 0u;
     legacy_alu_machine state;
-    t_cpu after;
-    t_cpu before;
+    x86_core_soft_cpu_registers after;
+    x86_core_soft_cpu_registers before;
 
     lib_i32 failed = 0;
     cpu_instruction_prepare(&state, profile);
@@ -154,14 +154,14 @@ static lib_i32 legacy_alu_binary_case(x86_core_base_cpu_profile profile,
         (width == 8u ? 2u : 3u)));
     if (memory) {
         code[bytes++] = encoding == 0u ? 0x0eu : 0x06u;
-        code[bytes++] = X86_CPU_MASK_U8(LEGACY_ALU_MEMORY);
-        code[bytes++] = X86_CPU_MASK_U8(LEGACY_ALU_MEMORY >> 8u);
+        code[bytes++] = X86_CORE_SOFT_CPU_MASK_U8(LEGACY_ALU_MEMORY);
+        code[bytes++] = X86_CORE_SOFT_CPU_MASK_U8(LEGACY_ALU_MEMORY >> 8u);
     } else
         code[bytes++] = encoding == 0u ? 0xc8u : 0xc1u;
     state.cpu.data.eax = left;
     state.cpu.data.ecx = right;
-    state.cpu.data.eflags = (carry_in ? VCPU_EFLAGS_CF : 0u) |
-        VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+    state.cpu.data.eflags = (carry_in ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     if (memory)
         failed |= cpu_instruction_write(&state, LEGACY_ALU_MEMORY,
             encoding == 0u ? &left : &right,
@@ -263,8 +263,8 @@ static lib_i32 legacy_alu_test_accumulator_immediate_forms(void)
         lib_u8 code[6] = { 0u };
         lib_size bytes = 0u;
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed;
 
@@ -285,8 +285,8 @@ static lib_i32 legacy_alu_test_accumulator_immediate_forms(void)
         failed = 0;
         state.cpu.data.eax = width == 32u ? left :
             (0xaabb0000u | left);
-        state.cpu.data.eflags = VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         before = state.cpu;
         failed |= !legacy_alu_run(&state, code, bytes, 0, &after) || state.fault.valid || after.data.eip != bytes ||
             after.data.eflags != legacy_alu_flags((legacy_alu_operation)operation,
@@ -315,8 +315,8 @@ static lib_i32 legacy_alu_group1_case(x86_core_base_cpu_profile profile,
     lib_u8 code[9] = { 0u };
     lib_size bytes = 0u;
     legacy_alu_machine state;
-    t_cpu after;
-    t_cpu before;
+    x86_core_soft_cpu_registers after;
+    x86_core_soft_cpu_registers before;
 
     lib_i32 failed = 0;
     cpu_instruction_prepare(&state, profile);
@@ -337,8 +337,8 @@ static lib_i32 legacy_alu_group1_case(x86_core_base_cpu_profile profile,
         (sign_extended ? 0x83u : 0x81u);
     code[bytes++] = (lib_u8)(operation << 3u) | (memory ? 0x06u : 0xc0u);
     if (memory) {
-        code[bytes++] = X86_CPU_MASK_U8(LEGACY_ALU_MEMORY);
-        code[bytes++] = X86_CPU_MASK_U8(LEGACY_ALU_MEMORY >> 8u);
+        code[bytes++] = X86_CORE_SOFT_CPU_MASK_U8(LEGACY_ALU_MEMORY);
+        code[bytes++] = X86_CORE_SOFT_CPU_MASK_U8(LEGACY_ALU_MEMORY >> 8u);
     }
     if (width == 8u || sign_extended)
         code[bytes++] = sign_extended ? 0xffu : 0x01u;
@@ -347,8 +347,8 @@ static lib_i32 legacy_alu_group1_case(x86_core_base_cpu_profile profile,
         for (lib_u8 byte = 1u; byte < width / 8u; ++byte) code[bytes++] = 0u;
     }
     state.cpu.data.eax = left;
-    state.cpu.data.eflags = (input_carry ? VCPU_EFLAGS_CF : 0u) |
-        VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+    state.cpu.data.eflags = (input_carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     if (memory)
         failed |= cpu_instruction_write(&state, LEGACY_ALU_MEMORY, &left, width / 8u,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
@@ -407,25 +407,25 @@ static lib_u32 legacy_alu_jcc_flags(lib_u8 condition,
     lib_u32 flags = 0u;
 
     switch (condition) {
-    case 0u: flags = taken ? VCPU_EFLAGS_OF : 0u; break;
-    case 1u: flags = taken ? 0u : VCPU_EFLAGS_OF; break;
-    case 2u: flags = taken ? VCPU_EFLAGS_CF : 0u; break;
-    case 3u: flags = taken ? 0u : VCPU_EFLAGS_CF; break;
-    case 4u: flags = taken ? VCPU_EFLAGS_ZF : 0u; break;
-    case 5u: flags = taken ? 0u : VCPU_EFLAGS_ZF; break;
-    case 6u: flags = taken ? VCPU_EFLAGS_CF : 0u; break;
-    case 7u: flags = taken ? 0u : VCPU_EFLAGS_CF; break;
-    case 8u: flags = taken ? VCPU_EFLAGS_SF : 0u; break;
-    case 9u: flags = taken ? 0u : VCPU_EFLAGS_SF; break;
-    case 10u: flags = taken ? VCPU_EFLAGS_PF : 0u; break;
-    case 11u: flags = taken ? 0u : VCPU_EFLAGS_PF; break;
-    case 12u: flags = taken ? VCPU_EFLAGS_SF : 0u; break;
-    case 13u: flags = taken ? 0u : VCPU_EFLAGS_SF; break;
-    case 14u: flags = taken ? VCPU_EFLAGS_ZF : 0u; break;
-    case 15u: flags = taken ? 0u : VCPU_EFLAGS_ZF; break;
+    case 0u: flags = taken ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u; break;
+    case 1u: flags = taken ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF; break;
+    case 2u: flags = taken ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u; break;
+    case 3u: flags = taken ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF; break;
+    case 4u: flags = taken ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u; break;
+    case 5u: flags = taken ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF; break;
+    case 6u: flags = taken ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u; break;
+    case 7u: flags = taken ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF; break;
+    case 8u: flags = taken ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u; break;
+    case 9u: flags = taken ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF; break;
+    case 10u: flags = taken ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u; break;
+    case 11u: flags = taken ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF; break;
+    case 12u: flags = taken ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u; break;
+    case 13u: flags = taken ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF; break;
+    case 14u: flags = taken ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u; break;
+    case 15u: flags = taken ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF; break;
     default: break;
     }
-    return flags | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+    return flags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
 }
 
 static lib_i32 legacy_alu_test_condition_forms(void)
@@ -444,8 +444,8 @@ static lib_i32 legacy_alu_test_condition_forms(void)
         const lib_u8 code[] = { (lib_u8)(0x70u + condition),
             0x02u, 0x90u, 0x90u };
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
@@ -483,21 +483,21 @@ static lib_i32 legacy_alu_test_loop_forms(void)
         const lib_u8 code[] = { (lib_u8)(0xe0u + operation),
             0x02u, 0x90u, 0x90u };
         const lib_u32 flags = (operation == 0u && !taken) ||
-            (operation == 1u && taken) ? VCPU_EFLAGS_ZF : 0u;
+            (operation == 1u && taken) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u;
         const lib_u32 ecx = operation == 3u ? (taken ? 0u : 1u) :
             (taken ? 2u : 1u);
         const lib_u32 expected_ecx = operation == 3u ? ecx : ecx - 1u;
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
 
         state.cpu.data.eax = 0x11223344u;
         state.cpu.data.ecx = 0xaabb0000u | ecx;
-        state.cpu.data.eflags = flags | VCPU_EFLAGS_IF |
-            VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = flags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         before = state.cpu;
         failed |= !legacy_alu_run(&state, code, sizeof(code), 0, &after) || state.fault.valid ||
             after.data.eip != (taken ? 4u : 2u) || after.data.eax !=
@@ -520,21 +520,21 @@ static lib_i32 legacy_alu_test_parity_bytes(void)
     };
     static const lib_u8 code[] = {0x84u, 0xc0u}; /* TEST AL, AL */
     legacy_alu_machine state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
 
     for (lib_size i = 0u; i < sizeof(profiles) / sizeof(profiles[0]); ++i) {
         cpu_instruction_prepare(&state, profiles[i]);
         for (lib_u32 value = 0u; value < 256u; ++value) {
-            const lib_u32 expected = legacy_alu_parity(value) ? VCPU_EFLAGS_PF : 0u;
+            const lib_u32 expected = legacy_alu_parity(value) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u;
             state.cpu.data.eip = 0u;
             state.cpu.data.eax = value;
-            state.cpu.data.eflags = (state.cpu.data.eflags & X86_CPU_NEC_PSW_MD) |
-                VCPU_EFLAGS_IF | (expected ? 0u : VCPU_EFLAGS_PF);
-            x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+            state.cpu.data.eflags = (state.cpu.data.eflags & X86_CORE_SOFT_CPU_NEC_PSW_MD) |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | (expected ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
             if (!legacy_alu_run(&state, code, sizeof(code), 0, &after) ||
                 after.data.eip != sizeof(code) || after.data.eax != value ||
-                (after.data.eflags & VCPU_EFLAGS_PF) != expected ||
-                (after.data.eflags & VCPU_EFLAGS_IF) == 0u) return 0;
+                (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF) != expected ||
+                (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) == 0u) return 0;
         }
     }
     return 1;
@@ -561,26 +561,26 @@ static lib_i32 legacy_alu_test_test_forms(void)
             8u : 16u;
         const lib_u32 result = width == 8u ? 0x08u : 0x0008u;
         const lib_u32 expected_flags = (legacy_alu_parity(result) ?
-            VCPU_EFLAGS_PF : 0u) | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u) | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
 
         state.cpu.data.eax = 0xaabbcc08u;
         state.cpu.data.ecx = 0x1122330fu;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_OF | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         before = state.cpu;
         failed |= !legacy_alu_run(&state, forms[form], lengths[form], 0,
             &after) || state.fault.valid ||
             after.data.eip != lengths[form] || after.data.eax != before.data.eax ||
             after.data.ecx != before.data.ecx ||
-            (after.data.eflags & (VCPU_EFLAGS_CF | VCPU_EFLAGS_OF |
-            VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF)) != expected_flags;
+            (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF)) != expected_flags;
 
         if (failed)
             return 0;
@@ -616,8 +616,8 @@ static lib_i32 legacy_alu_test_adjust_and_xlat_forms(void)
             (form == 3u ? 0x11220004u : (form == 4u ? 0x11220402u :
             (form == 5u ? 0x1122002au : 0x112200a5u)))));
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_u8 table_value = 0xa5u;
         lib_i32 failed = 0;
@@ -625,8 +625,8 @@ static lib_i32 legacy_alu_test_adjust_and_xlat_forms(void)
 
         state.cpu.data.eax = initial_eax;
         state.cpu.data.ebx = LEGACY_ALU_MEMORY;
-        state.cpu.data.eflags = VCPU_EFLAGS_AF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         if (form == 6u)
             failed |= cpu_instruction_write(&state,
                 LEGACY_ALU_MEMORY + 2u, &table_value,
@@ -637,18 +637,18 @@ static lib_i32 legacy_alu_test_adjust_and_xlat_forms(void)
             &after) || state.fault.valid ||
             after.data.eip != lengths[form] || after.data.eax != expected_eax ||
             after.data.ebx != before.data.ebx ||
-            (after.data.eflags & (VCPU_EFLAGS_IF | VCPU_EFLAGS_DF)) !=
-            (before.data.eflags & (VCPU_EFLAGS_IF | VCPU_EFLAGS_DF));
+            (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF)) !=
+            (before.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF));
         if (form == 0u)
-            failed |= (after.data.eflags & (VCPU_EFLAGS_CF | VCPU_EFLAGS_AF |
-                VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF | VCPU_EFLAGS_SF)) !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF |
-                VCPU_EFLAGS_PF);
+            failed |= (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF)) !=
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
         if (form == 1u)
-            failed |= (after.data.eflags & (VCPU_EFLAGS_CF | VCPU_EFLAGS_AF |
-                VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF | VCPU_EFLAGS_SF)) !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF |
-                VCPU_EFLAGS_SF);
+            failed |= (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF)) !=
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF);
 
         if (failed)
             return 0;
@@ -658,9 +658,9 @@ static lib_i32 legacy_alu_test_adjust_and_xlat_forms(void)
 
 static lib_i32 legacy_alu_test_decimal_arithmetic(void)
 {
-    const lib_u32 kept_flags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
-    const lib_u32 defined_flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_AF |
-        VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF | kept_flags;
+    const lib_u32 kept_flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
+    const lib_u32 defined_flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | kept_flags;
     lib_u8 subtract;
 
     for (subtract = 0u; subtract != 2u; ++subtract) {
@@ -691,20 +691,20 @@ static lib_i32 legacy_alu_test_decimal_arithmetic(void)
                 left % 10u < right % 10u + carry :
                 left % 10u + right % 10u + carry >= 10u;
             const lib_u32 expected_flags = kept_flags |
-                (decimal_carry ? VCPU_EFLAGS_CF : 0u) |
-                (digit_carry ? VCPU_EFLAGS_AF : 0u) |
-                (packed == 0u ? VCPU_EFLAGS_ZF : 0u) |
-                ((packed & 0x80u) ? VCPU_EFLAGS_SF : 0u) |
-                (legacy_alu_parity(packed) ? VCPU_EFLAGS_PF : 0u);
+                (decimal_carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) |
+                (digit_carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : 0u) |
+                (packed == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+                ((packed & 0x80u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
+                (legacy_alu_parity(packed) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u);
             const lib_u32 pc = state.cpu.data.eip;
 
             state.cpu.data.eax = 0x11220000u |
                 ((lib_u32)(left / 10u) << 4u) | (left % 10u);
             state.cpu.data.ecx = 0x55660000u |
                 ((lib_u32)(right / 10u) << 4u) | (right % 10u);
-            state.cpu.data.eflags = kept_flags | (carry ? VCPU_EFLAGS_CF : 0u);
-            x86_core_cpu_execution_refresh(&state.execution);
-            x86_core_cpu_execution_refresh(&state.execution);
+            state.cpu.data.eflags = kept_flags | (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             if (state.execution.stop_requested || state.fault.valid ||
                 state.delivered_exception.valid || state.cpu.data.eip != pc + 3u ||
                 state.cpu.data.eax != (0x11220000u | packed) ||
@@ -725,8 +725,8 @@ static lib_i32 legacy_alu_test_decimal_arithmetic(void)
 static lib_bool legacy_alu_test_ascii_arithmetic(void)
 {
     static const lib_u8 high_bytes[] = {0u, 1u, 0x7fu, 0xffu};
-    const lib_u32 kept = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
-    const lib_u32 checked = kept | VCPU_EFLAGS_CF | VCPU_EFLAGS_AF;
+    const lib_u32 kept = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
+    const lib_u32 checked = kept | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF;
 
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
          profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
@@ -748,14 +748,14 @@ static lib_bool legacy_alu_test_ascii_arithmetic(void)
             const lib_u8 upper = (lib_u8)(high_bytes[high] +
                 (carry ? (subtract ? -1 : 1) : 0));
             const lib_u32 expected = 0x11220000u | ((lib_u32)upper << 8u) | digit;
-            const lib_u32 flags = kept | (carry ? VCPU_EFLAGS_CF | VCPU_EFLAGS_AF : 0u);
+            const lib_u32 flags = kept | (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : 0u);
             const lib_u32 pc = state.cpu.data.eip;
 
             state.cpu.data.eax = 0x11220000u | ((lib_u32)high_bytes[high] << 8u) | left;
             state.cpu.data.ecx = 0x55660000u | right;
             state.cpu.data.eflags = kept;
-            x86_core_cpu_execution_refresh(&state.execution);
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             if (state.execution.stop_requested || state.fault.valid ||
                 state.delivered_exception.valid || state.cpu.data.eip != pc + 3u ||
                 state.cpu.data.eax != expected ||
@@ -777,7 +777,7 @@ static lib_bool legacy_alu_test_adjust_inputs(void)
     static const lib_u8 lows[] = {0u, 5u, 6u, 9u, 10u, 0x99u,
         0x9au, 0x9fu, 0xa0u, 0xf9u, 0xfau, 0xffu};
     static const lib_u8 highs[] = {0u, 1u, 0x7fu, 0xffu};
-    const lib_u32 kept = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+    const lib_u32 kept = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
 
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
          profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
@@ -792,8 +792,8 @@ static lib_bool legacy_alu_test_adjust_inputs(void)
         const lib_bool exhaustive = mode == 0u && !code32;
         const lib_u32 images = exhaustive ? (packed ? 256u : 65536u) :
             sizeof(lows) * sizeof(highs);
-        const lib_u32 checked = kept | VCPU_EFLAGS_CF | VCPU_EFLAGS_AF | VCPU_EFLAGS_VM |
-            (packed ? VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF : 0u);
+        const lib_u32 checked = kept | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM |
+            (packed ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u);
         lib_u8 code[3], bytes = 0u;
 
         if (mode == 5u && code32) continue;
@@ -818,8 +818,8 @@ static lib_bool legacy_alu_test_adjust_inputs(void)
             lib_u8 result_low = (lib_u8)(adjust ?
                 (subtract ? low - 6 : low + 6) : low) & 0x0fu;
             lib_u8 result_high = (lib_u8)(high + (subtract ? -(lib_i32)delta : delta));
-            lib_u32 flags = kept | (mode == 5u ? VCPU_EFLAGS_VM : 0u) |
-                (adjust ? VCPU_EFLAGS_CF | VCPU_EFLAGS_AF : 0u);
+            lib_u32 flags = kept | (mode == 5u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u) |
+                (adjust ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : 0u);
             const lib_u32 pc = 0x1000u + (image & 0xffu) * bytes;
 
             if (packed) {
@@ -829,22 +829,22 @@ static lib_bool legacy_alu_test_adjust_inputs(void)
 
                 result_low = (lib_u8)(low + (subtract ? -correction : correction));
                 result_high = high;
-                flags = kept | (mode == 5u ? VCPU_EFLAGS_VM : 0u) |
-                    (adjust ? VCPU_EFLAGS_AF : 0u) | (carry ? VCPU_EFLAGS_CF : 0u) |
-                    (result_low == 0u ? VCPU_EFLAGS_ZF : 0u) |
-                    ((result_low & 0x80u) ? VCPU_EFLAGS_SF : 0u) |
-                    (legacy_alu_parity(result_low) ? VCPU_EFLAGS_PF : 0u);
+                flags = kept | (mode == 5u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u) |
+                    (adjust ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : 0u) | (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) |
+                    (result_low == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+                    ((result_low & 0x80u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
+                    (legacy_alu_parity(result_low) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u);
             }
             const lib_u32 expected = 0x11220000u | ((lib_u32)result_high << 8u) | result_low;
             if ((image & 0xffu) == 0u) {
                 fixture.cpu.data.eip = pc;
-                x86_core_cpu_execution_invalidate_prefetch(&fixture.execution);
+                x86_core_soft_cpu_execution_invalidate_prefetch(&fixture.execution);
             }
             fixture.cpu.data.eax = 0x11220000u | ((lib_u32)high << 8u) | low;
-            fixture.cpu.data.eflags = kept | (mode == 5u ? VCPU_EFLAGS_VM : 0u) |
-                ((controls & 1u) ? VCPU_EFLAGS_AF : 0u) |
-                ((controls & 2u) ? VCPU_EFLAGS_CF : 0u);
-            x86_core_cpu_execution_refresh(&fixture.execution);
+            fixture.cpu.data.eflags = kept | (mode == 5u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u) |
+                ((controls & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : 0u) |
+                ((controls & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u);
+            x86_core_soft_cpu_execution_refresh(&fixture.execution);
             if (fixture.execution.stop_requested || fixture.fault.valid ||
                 fixture.delivered_exception.valid || fixture.cpu.data.eip != pc + bytes ||
                 fixture.cpu.data.eax != expected || fixture.cpu.data.ecx != 0x55667788u ||
@@ -862,8 +862,8 @@ static lib_bool legacy_alu_test_adjust_inputs(void)
 
 static lib_bool legacy_alu_test_aam_aad_results(void)
 {
-    const lib_u32 kept = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
-    const lib_u32 checked = kept | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF;
+    const lib_u32 kept = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
+    const lib_u32 checked = kept | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
 
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
          profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
@@ -879,7 +879,7 @@ static lib_bool legacy_alu_test_aam_aad_results(void)
         }
         for (lib_u16 high = 0u; high < (multiply ? 2u : radix == 10u ? 256u : 3u); ++high) {
             state.cpu.data.eip = 0u;
-            x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
             for (lib_u16 low = 0u; low < 256u; ++low) {
                 const lib_u8 upper = multiply ? (high ? 0xffu : 0u) :
                     (radix != 10u && high == 2u ? 0xffu : (lib_u8)high);
@@ -887,15 +887,15 @@ static lib_bool legacy_alu_test_aam_aad_results(void)
                     (lib_u16)(((low / radix) << 8u) | (low % radix)) :
                     (lib_u8)(upper * radix + low);
                 const lib_u8 byte = (lib_u8)result;
-                const lib_u32 flags = kept | (byte == 0u ? VCPU_EFLAGS_ZF : 0u) |
-                    ((byte & 0x80u) ? VCPU_EFLAGS_SF : 0u) |
-                    (legacy_alu_parity(byte) ? VCPU_EFLAGS_PF : 0u);
+                const lib_u32 flags = kept | (byte == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+                    ((byte & 0x80u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
+                    (legacy_alu_parity(byte) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u);
                 const lib_u32 pc = state.cpu.data.eip;
 
                 state.cpu.data.eax = 0x11220000u | ((lib_u32)upper << 8u) | low;
                 state.cpu.data.ecx = 0x55667788u;
                 state.cpu.data.eflags = kept | LEGACY_ALU_FLAGS;
-                x86_core_cpu_execution_refresh(&state.execution);
+                x86_core_soft_cpu_execution_refresh(&state.execution);
                 if (state.execution.stop_requested || state.fault.valid ||
                     state.delivered_exception.valid || state.cpu.data.eip != pc + 2u ||
                     state.cpu.data.eax != (0x11220000u | result) ||
@@ -916,7 +916,7 @@ static lib_bool legacy_alu_test_aam_aad_results(void)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 locked = 0u; locked < 2u; ++locked) {
         cpu_instruction_fixture fixture;
-        t_cpu before;
+        x86_core_soft_cpu_registers before;
         lib_u8 code[5], bytes = 0u;
         const lib_u8 vector = locked ? 6u : 0u;
         const lib_u32 stack = mode == 5u ? 0x1000u - 36u :
@@ -947,7 +947,7 @@ static lib_bool legacy_alu_test_aam_aad_results(void)
         code[bytes++] = 0xd4u;
         code[bytes++] = 0u;
         lib_memory_copy(fixture.memory + before.data.eip, code, bytes);
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.execution.stop_requested || fixture.fault.valid ||
             !fixture.delivered_exception.valid ||
             fixture.delivered_exception.exception_mask !=
@@ -974,15 +974,15 @@ static lib_bool legacy_alu_test_aam_aad_results(void)
 static lib_bool legacy_alu_test_salc(void)
 {
     static const lib_u32 values[] = {0u, 0xffffffffu, 0x12345678u, 0x80000080u};
-    static const lib_u32 arithmetic_flags[] = {VCPU_EFLAGS_CF, VCPU_EFLAGS_PF,
-        VCPU_EFLAGS_AF, VCPU_EFLAGS_ZF, VCPU_EFLAGS_SF, VCPU_EFLAGS_OF};
+    static const lib_u32 arithmetic_flags[] = {X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF,
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF};
 
     for (lib_u8 mode = 0u; mode < 6u; ++mode)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 repeat = 0u; repeat < 3u; ++repeat) {
         legacy_alu_machine state;
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         lib_u8 code[4], bytes = 0u;
 
         if (mode == 5u && code32) continue;
@@ -990,7 +990,7 @@ static lib_bool legacy_alu_test_salc(void)
         if (prefixes & 2u) code[bytes++] = 0x67u;
         if (repeat) code[bytes++] = repeat == 1u ? 0xf2u : 0xf3u;
         code[bytes++] = 0xd6u;
-        if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
+        if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                 X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
             !lexeme.available || lexeme.byte_count != bytes) {
             lib_c_printf("SALC admission: mode=%u code32=%u prefixes=%u repeat=%u\n",
@@ -1010,8 +1010,8 @@ static lib_bool legacy_alu_test_salc(void)
             lib_memory_copy(state.memory + offset, code, bytes);
         for (lib_u8 flags_index = 0u; flags_index < 64u; ++flags_index)
         for (lib_size value = 0u; value < sizeof(values) / sizeof(values[0]); ++value) {
-            lib_u32 flags = 2u | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF |
-                (mode == 5u ? VCPU_EFLAGS_VM : 0u);
+            lib_u32 flags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
+                (mode == 5u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u);
             const lib_u32 expected = (values[value] & 0xffffff00u) |
                 ((flags_index & 1u) ? 0xffu : 0u);
             const lib_u32 pc = state.cpu.data.eip;
@@ -1021,7 +1021,7 @@ static lib_bool legacy_alu_test_salc(void)
             state.cpu.data.eax = values[value];
             state.cpu.data.ecx = 0x55667788u;
             state.cpu.data.eflags = flags;
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             if (state.execution.stop_requested || state.fault.valid ||
                 state.delivered_exception.valid || state.cpu.data.eip != pc + bytes ||
                 state.cpu.data.eax != expected || state.cpu.data.eflags != flags ||
@@ -1036,11 +1036,11 @@ static lib_bool legacy_alu_test_salc(void)
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
          profile < X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         legacy_alu_machine state;
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         const lib_u8 code[] = {0xd6u};
 
         cpu_instruction_prepare(&state, profile);
-        if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code), profile,
+        if (x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code), profile,
                 LIB_FALSE, &lexeme) ||
             !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u))
             return LIB_FALSE;
@@ -1068,18 +1068,18 @@ static lib_bool legacy_alu_test_sx_test_aliases(void)
     for (lib_size left = 0u; left < sizeof(values) / sizeof(values[0]); ++left)
     for (lib_size right = 0u; right < sizeof(values) / sizeof(values[0]); ++right) {
         legacy_alu_machine state;
-        t_cpu canonical;
+        x86_core_soft_cpu_registers canonical;
         lib_u8 code[12], bytes = 0u, modrm_index;
         const lib_bool address32 = code32 != ((prefixes & 2u) != 0u);
         const lib_u8 width = wide ?
             ((code32 != ((prefixes & 1u) != 0u)) ? 32u : 16u) : 8u;
         const lib_u32 result = values[left] & values[right] & legacy_alu_mask(width);
-        const lib_u32 checked = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF | VCPU_EFLAGS_SF |
-            VCPU_EFLAGS_ZF | VCPU_EFLAGS_PF | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
-        const lib_u32 flags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF |
-            (result == 0u ? VCPU_EFLAGS_ZF : 0u) |
-            ((result & (1u << (width - 1u))) ? VCPU_EFLAGS_SF : 0u) |
-            (legacy_alu_parity(result) ? VCPU_EFLAGS_PF : 0u);
+        const lib_u32 checked = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
+        const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
+            (result == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+            ((result & (1u << (width - 1u))) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
+            (legacy_alu_parity(result) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u);
 
         if (mode == 5u && code32) continue;
         if (prefixes & 1u) code[bytes++] = 0x66u;
@@ -1095,8 +1095,8 @@ static lib_bool legacy_alu_test_sx_test_aliases(void)
         for (lib_u8 byte = 0u; byte < width / 8u; ++byte)
             code[bytes++] = (lib_u8)(values[right] >> (byte * 8u));
         for (lib_u8 alias = 0u; alias < 2u; ++alias) {
-            x86_core_cpu_instruction_lexeme lexeme;
-            t_cpu after;
+            x86_core_soft_cpu_instruction_lexeme lexeme;
+            x86_core_soft_cpu_registers after;
             lib_u32 observed = 0u;
 
             code[modrm_index] = (lib_u8)((code[modrm_index] & 0xc7u) | (alias ? 8u : 0u));
@@ -1110,10 +1110,10 @@ static lib_bool legacy_alu_test_sx_test_aliases(void)
             }
             state.cpu.data.cs.seg.exec.defsize = code32;
             state.cpu.data.eax = values[left];
-            state.cpu.data.eflags |= LEGACY_ALU_FLAGS | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+            state.cpu.data.eflags |= LEGACY_ALU_FLAGS | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
             if (memory && cpu_instruction_write(&state, 0x4000u, &values[left], width / 8u,
                     X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK) return LIB_FALSE;
-            if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
+            if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                     X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
                 lexeme.byte_count != bytes ||
                 cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
@@ -1136,13 +1136,13 @@ static lib_bool legacy_alu_test_sx_test_aliases(void)
          profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
     for (lib_u8 wide = 0u; wide < 2u; ++wide) {
         legacy_alu_machine state;
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         const lib_u8 code[] = {0xf0u, wide ? 0xf7u : 0xf6u, 0xc8u, 1u, 0u};
         const lib_u8 start = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 0u : 1u;
         const lib_u8 bytes = (lib_u8)(sizeof(code) - start - (wide ? 0u : 1u));
 
         cpu_instruction_prepare(&state, profile);
-        if (x86_core_cpu_instruction_lexeme_scan(code + start, bytes, profile,
+        if (x86_core_soft_cpu_instruction_lexeme_scan(code + start, bytes, profile,
                 LIB_FALSE, &lexeme) || lexeme.available ||
             !cpu_instruction_expect_real_fault(&state, code + start, bytes, 6u))
             return LIB_FALSE;
@@ -1169,8 +1169,8 @@ static lib_i32 legacy_alu_test_group3_forms(void)
         const lib_u8 code[] = { width == 8u ? 0xf6u : 0xf7u,
             (lib_u8)(0xc1u | (extension << 3u)) };
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
@@ -1181,10 +1181,10 @@ static lib_i32 legacy_alu_test_group3_forms(void)
             (width == 8u ? 0x5566fffdu : 0x5566fffdu) : 0x55660003u;
         state.cpu.data.edx = extension >= 6u ?
             (extension == 7u ? 0x7788ffffu : 0x77880000u) : 0x77880000u;
-        state.cpu.data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         before = state.cpu;
         failed |= !legacy_alu_run(&state, code, sizeof(code), 0, &after) || state.fault.valid || after.data.eip !=
-            sizeof(code) || (after.data.eflags & (VCPU_EFLAGS_IF | VCPU_EFLAGS_DF))
+            sizeof(code) || (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF))
             != before.data.eflags;
         if (extension == 2u)
             failed |= (after.data.ecx & (width == 8u ? 0xffu : 0xffffu)) !=
@@ -1192,10 +1192,10 @@ static lib_i32 legacy_alu_test_group3_forms(void)
         else if (extension == 3u)
             failed |= (after.data.ecx & (width == 8u ? 0xffu : 0xffffu)) !=
                 (width == 8u ? 0xfdu : 0xfffdu) ||
-                (after.data.eflags & VCPU_EFLAGS_CF) == 0u;
+                (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) == 0u;
         else if (extension == 4u || extension == 5u)
             failed |= (after.data.eax & 0xffffu) != 9u ||
-                (after.data.eflags & (VCPU_EFLAGS_CF | VCPU_EFLAGS_OF)) != 0u;
+                (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)) != 0u;
         else
             failed |= (after.data.eax & (width == 8u ? 0xffffu : 0xffffu)) !=
                 3u || (width == 16u && (after.data.edx & 0xffffu) != 0u);
@@ -1235,7 +1235,7 @@ static lib_bool legacy_alu_test_unary_boundaries(void)
         lib_u8 bytes = 0u;
         lib_u32 observed = 0u;
         legacy_alu_machine state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_bool passed;
 
         cpu_instruction_prepare(&state, profiles[profile]);
@@ -1249,7 +1249,7 @@ static lib_bool legacy_alu_test_unary_boundaries(void)
         state.cpu.data.ecx = source;
         state.cpu.data.eax = 0x12345678u;
         state.cpu.data.edx = 0x87654321u;
-        state.cpu.data.eflags |= 2u | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF |
+        state.cpu.data.eflags |= 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
             (flags ? LEGACY_ALU_FLAGS : 0u);
         if (width != 8u && (width == 32u) != code32) code[bytes++] = 0x66u;
         if (address32 != code32) code[bytes++] = 0x67u;
@@ -1257,8 +1257,8 @@ static lib_bool legacy_alu_test_unary_boundaries(void)
         code[bytes++] = (lib_u8)((negate ? 3u : 2u) << 3u) |
             (memory ? (address32 ? 5u : 6u) : 0xc1u);
         if (memory) {
-            code[bytes++] = X86_CPU_MASK_U8(LEGACY_ALU_MEMORY);
-            code[bytes++] = X86_CPU_MASK_U8(LEGACY_ALU_MEMORY >> 8u);
+            code[bytes++] = X86_CORE_SOFT_CPU_MASK_U8(LEGACY_ALU_MEMORY);
+            code[bytes++] = X86_CORE_SOFT_CPU_MASK_U8(LEGACY_ALU_MEMORY >> 8u);
             if (address32) { code[bytes++] = 0u; code[bytes++] = 0u; }
         }
         lib_memory_copy(state.memory + LEGACY_ALU_MEMORY, &source, sizeof(source));
@@ -1276,7 +1276,7 @@ static lib_bool legacy_alu_test_unary_boundaries(void)
         passed = passed && observed == (memory ? expected : source) &&
             state.memory[LEGACY_ALU_MEMORY - 1u] == 0x96u &&
             state.memory[LEGACY_ALU_MEMORY + 4u] == 0x69u;
-        x86_core_cpu_execution_finalize(&state.execution);
+        x86_core_soft_cpu_execution_finalize(&state.execution);
         if (!passed) {
             lib_c_printf("unary profile=%u mode=%u code32=%u address32=%u width=%u "
                 "vector=%u flags=%u negate=%u memory=%u\n", profiles[profile], mode,
@@ -1305,8 +1305,8 @@ static lib_i32 legacy_alu_test_inc_dec_and_shift_extensions(void)
         const lib_u32 value = decrement ? 0x55668000u : 0x55667fffu;
         const lib_u32 expected = decrement ? 0x55667fffu : 0x55668000u;
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_u32 *reg;
         lib_i32 failed = 0;
@@ -1314,18 +1314,18 @@ static lib_i32 legacy_alu_test_inc_dec_and_shift_extensions(void)
 
         reg = legacy_alu_register(&state.cpu, register_index);
         *reg = value;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         before = state.cpu;
         failed |= !legacy_alu_run(&state, code, sizeof(code), 0, &after) || state.fault.valid || after.data.eip != 1u ||
             *legacy_alu_register(&after, register_index) != expected ||
-            (after.data.eflags & VCPU_EFLAGS_CF) != VCPU_EFLAGS_CF ||
-            (after.data.eflags & (VCPU_EFLAGS_OF | VCPU_EFLAGS_AF |
-            VCPU_EFLAGS_PF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF)) !=
-            (VCPU_EFLAGS_OF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF |
-            (decrement ? 0u : VCPU_EFLAGS_SF)) ||
-            (after.data.eflags & (VCPU_EFLAGS_IF | VCPU_EFLAGS_DF)) !=
-            (before.data.eflags & (VCPU_EFLAGS_IF | VCPU_EFLAGS_DF));
+            (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF ||
+            (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF)) !=
+            (X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+            (decrement ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF)) ||
+            (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF)) !=
+            (before.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF));
 
         if (failed)
             return 0;
@@ -1334,18 +1334,18 @@ static lib_i32 legacy_alu_test_inc_dec_and_shift_extensions(void)
         ++profile_index)
     for (decrement = 0u; decrement != 2u; ++decrement) {
         const lib_u8 code[] = { 0xfeu, decrement ? 0x0eu : 0x06u,
-            X86_CPU_MASK_U8(LEGACY_ALU_MEMORY),
-            X86_CPU_MASK_U8(LEGACY_ALU_MEMORY >> 8u) };
+            X86_CORE_SOFT_CPU_MASK_U8(LEGACY_ALU_MEMORY),
+            X86_CORE_SOFT_CPU_MASK_U8(LEGACY_ALU_MEMORY >> 8u) };
         lib_u8 value = decrement ? 0x80u : 0x7fu;
         lib_u8 observed = 0u;
         legacy_alu_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
 
-        state.cpu.data.eflags = VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         failed |= cpu_instruction_write(&state, LEGACY_ALU_MEMORY,
             &value, sizeof(value),
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !legacy_alu_run(&state,
@@ -1354,8 +1354,8 @@ static lib_i32 legacy_alu_test_inc_dec_and_shift_extensions(void)
             cpu_instruction_read(&state, LEGACY_ALU_MEMORY, &observed,
             sizeof(observed), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA,
             LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || observed != (decrement ?
-            0x7fu : 0x80u) || (after.data.eflags & VCPU_EFLAGS_CF) !=
-            VCPU_EFLAGS_CF;
+            0x7fu : 0x80u) || (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) !=
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
 
         if (failed)
             return 0;
@@ -1364,7 +1364,7 @@ static lib_i32 legacy_alu_test_inc_dec_and_shift_extensions(void)
         const lib_u8 code[] = { decrement ? 0xc1u : 0xc0u,
             decrement ? 0xe0u : 0xc0u, 1u };
         legacy_alu_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80186);
@@ -1392,15 +1392,15 @@ static lib_i32 legacy_alu_test_flags_and_sign_forms(void)
     for (profile_index = 0u; profile_index != sizeof(profiles) / sizeof(profiles[0]);
         ++profile_index)
     for (form = 0u; form != sizeof(flag_codes); ++form) {
-        const lib_u32 initial_flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        const lib_u32 initial_flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         const lib_u32 expected_flags = form == 0u || form == 1u ?
-            (initial_flags & ~VCPU_EFLAGS_CF) : (form == 2u ?
-            initial_flags : (form == 3u ? (initial_flags & ~VCPU_EFLAGS_DF) :
-            initial_flags | VCPU_EFLAGS_DF));
+            (initial_flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) : (form == 2u ?
+            initial_flags : (form == 3u ? (initial_flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF) :
+            initial_flags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF));
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
@@ -1420,8 +1420,8 @@ static lib_i32 legacy_alu_test_flags_and_sign_forms(void)
         const lib_u8 code = form < 2u ?
             (form == 0u ? 0x98u : 0x99u) : (form == 2u ? 0x9fu : 0x9eu);
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
@@ -1431,10 +1431,10 @@ static lib_i32 legacy_alu_test_flags_and_sign_forms(void)
             0x1122d744u));
         state.cpu.data.edx = 0x55660000u;
         state.cpu.data.eflags = form == 3u ?
-            (VCPU_EFLAGS_OF | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF) :
-            (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-            VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_IF |
-            VCPU_EFLAGS_DF);
+            (X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF) :
+            (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF);
         before = state.cpu;
         failed |= !legacy_alu_run(&state, &code, 1u, 0, &after) || state.fault.valid || after.data.eip != 1u;
         if (form == 0u)
@@ -1449,9 +1449,9 @@ static lib_i32 legacy_alu_test_flags_and_sign_forms(void)
         else
             failed |= after.data.eax != before.data.eax || after.data.edx !=
                 before.data.edx || after.data.eflags !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-                VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF |
-                VCPU_EFLAGS_IF | VCPU_EFLAGS_DF);
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF);
 
         if (failed)
             return 0;
@@ -1520,21 +1520,21 @@ static lib_i32 legacy_alu_test_group2_forms(void)
             (width == 8u ? 0x23u : 0x8123u) : legacy_alu_shift_result(extension,
             width == 8u ? 0x23u : 0x8123u, count, width, &carry);
         legacy_alu_machine state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
 
         state.cpu.data.eax = 0x11228123u;
         state.cpu.data.ecx = 0x55660002u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         before = state.cpu;
         if (extension == 6u) {
             if (profiles[profile_index] == X86_CORE_BASE_CPU_PROFILE_8086)
                 failed |= !legacy_alu_run(&state, code, sizeof(code), 1, &after) ||
-                    !state.fault.valid || !X86_CPU_BIT_IS_SET(
+                    !state.fault.valid || !X86_CORE_SOFT_CPU_BIT_IS_SET(
                     state.fault.exception_mask, X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
                     after.data.eip != 0u || after.data.eax != before.data.eax ||
                     after.data.ecx != before.data.ecx || after.data.eflags !=
@@ -1546,10 +1546,10 @@ static lib_i32 legacy_alu_test_group2_forms(void)
             failed |= !legacy_alu_run(&state, code, sizeof(code), 0, &after);
             failed |= state.fault.valid || after.data.eip != sizeof(code) ||
                 (after.data.eax & (width == 8u ? 0xffu : 0xffffu)) != expected ||
-                (after.data.eflags & VCPU_EFLAGS_CF) != (carry ?
-                VCPU_EFLAGS_CF : 0u) || (after.data.eflags &
-                (VCPU_EFLAGS_IF | VCPU_EFLAGS_DF)) != (before.data.eflags &
-                (VCPU_EFLAGS_IF | VCPU_EFLAGS_DF));
+                (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != (carry ?
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) || (after.data.eflags &
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF)) != (before.data.eflags &
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF));
         }
 
         if (failed)
@@ -1559,13 +1559,13 @@ static lib_i32 legacy_alu_test_group2_forms(void)
         const lib_u8 code[] = { variant == 0u ? 0xc0u : 0xc1u,
             0xc0u, 1u };
         legacy_alu_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8086);
 
         state.cpu.data.eax = 0x11228123u;
-        failed |= !legacy_alu_run(&state, code, sizeof(code), 1, &after) || !state.fault.valid || !X86_CPU_BIT_IS_SET(
+        failed |= !legacy_alu_run(&state, code, sizeof(code), 1, &after) || !state.fault.valid || !X86_CORE_SOFT_CPU_BIT_IS_SET(
             state.fault.exception_mask, X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
             after.data.eip != 0u || after.data.eax != 0x11228123u;
 
@@ -1590,14 +1590,14 @@ static lib_i32 legacy_alu_test_group2_immediate_extensions(void)
             (width == 8u ? 0x23u : 0x8123u) : legacy_alu_shift_result(extension,
             width == 8u ? 0x23u : 0x8123u, 2u, width, &carry);
         legacy_alu_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80186);
 
         state.cpu.data.eax = 0x11228123u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         if (extension == 6u)
             failed |= !cpu_instruction_expect_real_fault(&state, code,
                 sizeof(code), 6u);
@@ -1605,8 +1605,8 @@ static lib_i32 legacy_alu_test_group2_immediate_extensions(void)
             failed |= !legacy_alu_run(&state, code, sizeof(code), 0, &after);
             failed |= state.fault.valid || after.data.eip != sizeof(code) ||
                 (after.data.eax & (width == 8u ? 0xffu : 0xffffu)) != expected ||
-                (after.data.eflags & VCPU_EFLAGS_CF) != (carry ?
-                VCPU_EFLAGS_CF : 0u);
+                (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != (carry ?
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u);
         }
 
         if (failed)
@@ -1616,13 +1616,13 @@ static lib_i32 legacy_alu_test_group2_immediate_extensions(void)
         const lib_u8 code[] = { width_index == 0u ? 0xc0u : 0xc1u,
             0xc0u, 1u };
         legacy_alu_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8086);
 
         state.cpu.data.eax = 0x11228123u;
-        failed |= !legacy_alu_run(&state, code, sizeof(code), 1, &after) || !state.fault.valid || !X86_CPU_BIT_IS_SET(
+        failed |= !legacy_alu_run(&state, code, sizeof(code), 1, &after) || !state.fault.valid || !X86_CORE_SOFT_CPU_BIT_IS_SET(
             state.fault.exception_mask, X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
             after.data.eip != 0u || after.data.eax != 0x11228123u;
 
@@ -1653,22 +1653,22 @@ static lib_i32 legacy_alu_test_reserved_and_attribute_rejections(void)
         ++profile_index)
     for (form = 0u; form != sizeof(lengths); ++form) {
         legacy_alu_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
 
         state.cpu.data.eax = 0x11223344u;
         state.cpu.data.ecx = 0x55667788u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         if (profiles[profile_index] == X86_CORE_BASE_CPU_PROFILE_8086)
             failed |= !legacy_alu_run(&state, reserved[form], lengths[form], 1,
                 &after) || !state.fault.valid ||
-                !X86_CPU_BIT_IS_SET(state.fault.exception_mask, X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
+                !X86_CORE_SOFT_CPU_BIT_IS_SET(state.fault.exception_mask, X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
                 after.data.eip != 0u || after.data.eax != 0x11223344u ||
                 after.data.ecx != 0x55667788u || after.data.eflags !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF);
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF);
         else
             failed |= !cpu_instruction_expect_real_fault(&state, reserved[form],
                 lengths[form], 6u);
@@ -1680,22 +1680,22 @@ static lib_i32 legacy_alu_test_reserved_and_attribute_rejections(void)
         ++profile_index)
     for (form = 0u; form != sizeof(attribute_lengths); ++form) {
         legacy_alu_machine state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile_index]);
 
         state.cpu.data.eax = 0x11223344u;
         state.cpu.data.ecx = 0x55667788u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         if (profiles[profile_index] == X86_CORE_BASE_CPU_PROFILE_8086)
             failed |= !legacy_alu_run(&state, attributes[form],
                 attribute_lengths[form], 1, &after) || !state.fault.valid ||
-                !X86_CPU_BIT_IS_SET(state.fault.exception_mask, X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
+                !X86_CORE_SOFT_CPU_BIT_IS_SET(state.fault.exception_mask, X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
                 after.data.eip != 0u || after.data.eax != 0x11223344u ||
                 after.data.ecx != 0x55667788u || after.data.eflags !=
-                (VCPU_EFLAGS_CF | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF);
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF);
         else
             failed |= !cpu_instruction_expect_real_fault(&state, attributes[form],
                 attribute_lengths[form], 6u);
@@ -1713,23 +1713,23 @@ static lib_i32 legacy_alu_test_profile_rebind(void)
     const lib_u8 nop[] = {0x90u};
     const lib_u8 mov[] = {0x66u, 0xb8u, 0x78u, 0x56u, 0x34u, 0x12u};
     legacy_alu_machine state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
 
     cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
     if (!legacy_alu_run(&state, nop, sizeof(nop), 0, &after)) return 0;
-    x86_core_cpu_execution_context_bind_profiles(&state.execution,
+    x86_core_soft_cpu_execution_context_bind_profiles(&state.execution,
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
         X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
     state.cpu.data.eip = 0u;
-    x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+    x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
     if (!legacy_alu_run(&state, mov, sizeof(mov), 0, &after) ||
         after.data.eax != 0x12345678u || after.data.eip != sizeof(mov)) return 0;
 
-    x86_core_cpu_execution_context_bind_profiles(&state.execution,
+    x86_core_soft_cpu_execution_context_bind_profiles(&state.execution,
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
         X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
     state.cpu.data.eip = 0u;
-    x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+    x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
     return cpu_instruction_expect_real_fault(&state, mov, sizeof(mov), 6u);
 }
 

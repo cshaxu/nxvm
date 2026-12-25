@@ -16,8 +16,8 @@ static lib_i32 near_test_call_and_return_forms(x86_core_base_cpu_profile profile
     for (lib_size index = 0u; index < sizeof(programs) / sizeof(programs[0]);
         ++index) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.cs.seg.data.big = index < 2u;
@@ -44,8 +44,8 @@ static lib_i32 near_test_return_immediate(x86_core_base_cpu_profile profile)
 
     for (lib_size index = 0u; index != 2u; ++index) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.cs.seg.data.big = LIB_TRUE;
@@ -72,8 +72,8 @@ static lib_i32 near_test_indirect_and_fault_boundaries(x86_core_base_cpu_profile
     static const lib_u8 call_fault[] = {0xe8u,0x7bu,0,0,0};
     static const lib_u8 jmp_fault[] = {0xffu,0xe0u};
     cpu_instruction_fixture state;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
 
     cpu_instruction_prepare(&state, profile);
     state.cpu.data.cs.seg.data.big = LIB_TRUE;

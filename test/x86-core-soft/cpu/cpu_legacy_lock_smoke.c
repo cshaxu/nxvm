@@ -5,13 +5,13 @@
 
 static lib_i32 legacy_lock_run(cpu_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, lib_u8 steps,
-    t_cpu *after)
+    x86_core_soft_cpu_registers *after)
 {
     lib_status status;
 
     status = cpu_instruction_run(state, code, bytes, after);
     for (lib_u8 step = 1u; step < steps && status == LIB_STATUS_OK; ++step) {
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
         *after = state->cpu;
         if (state->execution.stop_requested) status = LIB_STATUS_INTERNAL_ERROR;
     }
@@ -33,8 +33,8 @@ static lib_i32 legacy_lock_test_transparent_real(void)
     for (lib_size profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_u16 image = 3u;
         lib_u8 source[] = { 0x31u, 0x42u };
         lib_u8 target[] = { 0u, 0u };
@@ -125,7 +125,7 @@ static lib_i32 legacy_lock_test_register_sources(x86_core_base_cpu_profile profi
         0u, LIB_UINT32_MAX, 3u, 2u};
     static const lib_u8 invalid[] = { 0xf0u, 0x01u, 0xc0u };
     cpu_instruction_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
 
     for (lib_u8 operation = 0u; operation != sizeof(opcodes); ++operation) {
         for (lib_u8 size = 0u; size != 3u; ++size) {
@@ -194,7 +194,7 @@ static lib_bool legacy_lock_test_groups(void)
     for (lib_u8 reg = 0u; reg < 8u; ++reg)
     for (lib_u8 direct = 0u; direct < 2u; ++direct) {
         cpu_instruction_fixture state;
-        t_cpu locked, ordinary;
+        x86_core_soft_cpu_registers locked, ordinary;
         lib_u8 code[10] = {0xf0u}, length = 1u;
         const lib_bool legal = !direct && (forms[form].legal & (1u << reg));
         const lib_u8 width = forms[form].byte ? 1u : wide ? 4u : 2u;

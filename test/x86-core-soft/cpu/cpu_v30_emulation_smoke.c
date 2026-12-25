@@ -67,7 +67,7 @@ static void emulation_complete(void *opaque, lib_u16 port, lib_u8 bytes, lib_boo
     ++fixture->port_completions;
 }
 
-static lib_u64 emulation_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
+static lib_u64 emulation_cycle(void *opaque, x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
     lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
@@ -75,9 +75,9 @@ static lib_u64 emulation_cycle(void *opaque, x86_core_cpu_external_cycle_phase p
     if (space == X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT) {
         fixture->ram.invalid |= address != fixture->port || bytes != 1u ||
             write != fixture->port_write || provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA ||
-            phase != (fixture->port_phases == 0u ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN :
-                fixture->port_failed ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL :
-                    X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT);
+            phase != (fixture->port_phases == 0u ? X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN :
+                fixture->port_failed ? X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL :
+                    X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT);
         ++fixture->port_phases;
         return 0u;
     }
@@ -106,7 +106,7 @@ static void emulation_code(emulation_fixture *fixture, lib_u16 pc,
 static void emulation_prepare(emulation_fixture *fixture, lib_u8 opcode,
     lib_u16 pc, lib_u16 immediate, lib_u16 stack, lib_u16 hl, lib_u32 flags, lib_u8 alias)
 {
-    static const x86_core_cpu_bus_provider provider = {
+    static const x86_core_soft_cpu_bus_provider provider = {
         .read_memory=v30_memory_read,.write_memory=v30_memory_write,
         .ports = {emulation_port, emulation_complete},
         .interrupt_pending=cpu_bus_pending,.acknowledge_interrupt=cpu_bus_acknowledge
@@ -115,9 +115,9 @@ static void emulation_prepare(emulation_fixture *fixture, lib_u8 opcode,
     lib_memory_set(&fixture->port,0,sizeof(*fixture)-lib_offsetof(emulation_fixture,port));
     fixture->ram.bus.execution.bus = &provider;
     fixture->ram.bus.execution.bus_context = fixture;
-    x86_core_cpu_execution_context_bind_external_cycle_provider(&fixture->ram.bus.execution,
+    x86_core_soft_cpu_execution_context_bind_external_cycle_provider(&fixture->ram.bus.execution,
         emulation_cycle,fixture);
-    t_cpu *cpu = &fixture->ram.bus.cpu;
+    x86_core_soft_cpu_registers *cpu = &fixture->ram.bus.cpu;
     cpu->data.eax = 0xa5679b83u;
     cpu->data.ebx = 0xb6780000u | hl;
     cpu->data.ecx = 0xc7892315u;
@@ -140,14 +140,14 @@ static void emulation_prepare(emulation_fixture *fixture, lib_u8 opcode,
     fixture->port_data = 0x96u;
 }
 
-static lib_u8 *emulation_register(t_cpu *cpu, lib_u8 reg)
+static lib_u8 *emulation_register(x86_core_soft_cpu_registers *cpu, lib_u8 reg)
 {
     lib_u8 *const registers[] = {&cpu->data.ch,&cpu->data.cl,&cpu->data.dh,
         &cpu->data.dl,&cpu->data.bh,&cpu->data.bl,LIB_NULL,&cpu->data.al};
     return registers[reg];
 }
 
-static lib_u16 *emulation_pair(t_cpu *cpu, lib_u8 pair)
+static lib_u16 *emulation_pair(x86_core_soft_cpu_registers *cpu, lib_u8 pair)
 {
     lib_u16 *const pairs[] = {&cpu->data.cx,&cpu->data.dx,&cpu->data.bx,&cpu->data.bp};
     return pairs[pair];
@@ -233,7 +233,7 @@ static lib_bool emulation_condition(lib_u32 flags, lib_u8 condition)
 }
 
 static void emulation_expected(emulation_fixture *fixture, lib_u8 opcode,
-    lib_u16 immediate, t_cpu *expected, v30_memory_plan *plan)
+    lib_u16 immediate, x86_core_soft_cpu_registers *expected, v30_memory_plan *plan)
 {
     const emulation_operation op = operations[opcode];
     const lib_u8 reg = (opcode/8u) % 8u, source = opcode % 8u, pair = (opcode/16u) % 4u;
@@ -370,7 +370,7 @@ static void emulation_expected(emulation_fixture *fixture, lib_u8 opcode,
     }
 }
 
-static lib_i32 emulation_nominal(const emulation_fixture *fixture, const t_cpu *before,
+static lib_i32 emulation_nominal(const emulation_fixture *fixture, const x86_core_soft_cpu_registers *before,
     lib_u8 opcode, const v30_memory_plan *plan)
 {
     /* NEC8080AF printed194: independent operation table, not CPU dispatch. */
@@ -410,14 +410,14 @@ static lib_i32 emulation_nominal(const emulation_fixture *fixture, const t_cpu *
 static lib_i32 emulation_check(emulation_fixture *fixture, lib_u8 opcode,
     lib_u16 immediate, lib_bool deep)
 {
-    const t_cpu before=fixture->ram.bus.cpu;
-    t_cpu expected=before;
+    const x86_core_soft_cpu_registers before=fixture->ram.bus.cpu;
+    x86_core_soft_cpu_registers expected=before;
     v30_memory_plan plan={0};
     emulation_expected(fixture,opcode,immediate,&expected,&plan);
     const lib_bool unsupported=operations[opcode] == BAD || operations[opcode] == ESC;
     if (deep) {
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (!!x86_core_cpu_execution_preview_lexeme(&fixture->ram.bus.execution,&lexeme) == unsupported ||
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (!!x86_core_soft_cpu_execution_preview_lexeme(&fixture->ram.bus.execution,&lexeme) == unsupported ||
             (!unsupported && (lexeme.byte_count != emulation_length(opcode) ||
                 lexeme.component_count != (emulation_length(opcode) == 3u ? 2u : emulation_length(opcode)))) ||
             lib_memory_compare(&fixture->ram.bus.cpu,&before,sizeof(before)) ||
@@ -425,9 +425,9 @@ static lib_i32 emulation_check(emulation_fixture *fixture, lib_u8 opcode,
             fixture->port_calls || fixture->ram.phase_count) return 1;
         fixture->ram.record_count=fixture->ram.observations=0u;
     }
-    x86_core_cpu_execution_refresh(&fixture->ram.bus.execution);
-    x86_core_cpu_instruction_observation observation;
-    x86_core_cpu_execution_copy_observation(&fixture->ram.bus.execution,&observation);
+    x86_core_soft_cpu_execution_refresh(&fixture->ram.bus.execution);
+    x86_core_soft_cpu_instruction_observation observation;
+    x86_core_soft_cpu_execution_copy_observation(&fixture->ram.bus.execution,&observation);
     if (!unsupported && !observation.nec_emulation_mode) return 1;
     if (fixture->ram.bus.execution.stop_requested != unsupported ||
         fixture->ram.bus.faults != (lib_u32)unsupported || fixture->ram.bus.delivered_exceptions ||
@@ -460,9 +460,9 @@ static lib_i32 emulation_check(emulation_fixture *fixture, lib_u8 opcode,
             else if (kind == 1u) retry->ram.fail_write=ordinal;
             else if (kind == 2u) retry->ram.fail_fetch=ordinal;
             else retry->port_failed=LIB_TRUE;
-            x86_core_cpu_execution_refresh(&retry->ram.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&retry->ram.bus.execution);
             if (!retry->ram.bus.execution.stop_requested || retry->ram.bus.faults != 1u ||
-                x86_core_cpu_capture_timing(&retry->ram.bus.execution).ticks ||
+                x86_core_soft_cpu_capture_timing(&retry->ram.bus.execution).ticks ||
                 retry->ram.bus.execution.completed_observation_valid ||
                 retry->ram.bus.delivered_exceptions || retry->ram.invalid ||
                 lib_memory_compare(&retry->ram.bus.cpu,&before,sizeof(before)) ||
@@ -491,14 +491,14 @@ static lib_i32 emulation_enter(emulation_fixture *fixture)
     emulation_store_word(fixture,0x200u,pc);
     emulation_store_word(fixture,0x202u,0x8000u);
     fixture->ram.bus.cpu.data.eip=0x500u;
-    fixture->ram.bus.cpu.data.eflags |= X86_CPU_NEC_PSW_MD;
-    x86_core_cpu_execution_refresh(&fixture->ram.bus.execution);
-    x86_core_cpu_instruction_observation observation;
-    x86_core_cpu_execution_copy_observation(&fixture->ram.bus.execution,&observation);
+    fixture->ram.bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_NEC_PSW_MD;
+    x86_core_soft_cpu_execution_refresh(&fixture->ram.bus.execution);
+    x86_core_soft_cpu_instruction_observation observation;
+    x86_core_soft_cpu_execution_copy_observation(&fixture->ram.bus.execution,&observation);
     return fixture->ram.bus.execution.stop_requested ||
         observation.nec_emulation_mode ||
         !fixture->ram.bus.execution.nec_md_write_enabled ||
-        (fixture->ram.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD) ||
+        (fixture->ram.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD) ||
         fixture->ram.bus.cpu.data.eip != pc;
 }
 
@@ -536,16 +536,16 @@ static lib_i32 emulation_program(void)
             fixture.port_write=LIB_FALSE;
             fixture.port_phases=0u;
         }
-        const lib_bool emulation=(fixture.ram.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD)==0u;
-        x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
-        x86_core_cpu_instruction_observation observation;
-        x86_core_cpu_execution_copy_observation(&fixture.ram.bus.execution,&observation);
+        const lib_bool emulation=(fixture.ram.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD)==0u;
+        x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
+        x86_core_soft_cpu_instruction_observation observation;
+        x86_core_soft_cpu_execution_copy_observation(&fixture.ram.bus.execution,&observation);
         if (observation.nec_emulation_mode!=emulation) return 1;
         if (fixture.ram.bus.execution.stop_requested || fixture.ram.invalid) return 1;
         if (++retired > 32u) return 1;
-    } while (!(fixture.ram.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD) ||
+    } while (!(fixture.ram.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD) ||
         fixture.ram.bus.cpu.data.cs.base != 0x80000u || fixture.ram.bus.cpu.data.eip != 0x103u);
-    const t_cpu *cpu=&fixture.ram.bus.cpu;
+    const x86_core_soft_cpu_registers *cpu=&fixture.ram.bus.cpu;
     return retired != 19u || cpu->data.al != 0x96u || cpu->data.ah != 0x9bu ||
         cpu->data.flags != 0x8c03u || cpu->data.bx != 0xffffu || cpu->data.bp != 0x701u ||
         cpu->data.esp != native_sp || cpu->data.esi != native_si+1u ||
@@ -566,20 +566,20 @@ static lib_i32 emulation_interrupts(void)
     emulation_store_word(&fixture,0xc0u,0x200u);
     emulation_store_word(&fixture,0xc2u,0x9000u);
     fixture.ram.bus.interrupt=LIB_TRUE;
-    x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
     if (fixture.ram.bus.cpu.data.eip != 0x101u || fixture.ram.bus.acknowledgements ||
         !(fixture.ram.bus.cpu.data.flags & 0x200u) ||
-        fixture.ram.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_INTR) return 1;
-    x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
+        fixture.ram.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_INTR) return 1;
+    x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
     if (fixture.ram.bus.cpu.data.cs.base != 0x90000u || fixture.ram.bus.cpu.data.eip != 0x200u ||
         fixture.ram.bus.acknowledgements != 1u ||
-        !(fixture.ram.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD)) return 1;
-    x86_core_cpu_instruction_observation observation;
-    x86_core_cpu_execution_copy_observation(&fixture.ram.bus.execution,&observation);
+        !(fixture.ram.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD)) return 1;
+    x86_core_soft_cpu_instruction_observation observation;
+    x86_core_soft_cpu_execution_copy_observation(&fixture.ram.bus.execution,&observation);
     if (!observation.nec_emulation_mode) return 1;
-    x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
     if (fixture.ram.bus.cpu.data.cs.base != 0x80000u || fixture.ram.bus.cpu.data.eip != 0x102u ||
-        (fixture.ram.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD) ||
+        (fixture.ram.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD) ||
         fixture.ram.bus.execution.stop_requested) return 1;
     /* DI suppresses acknowledgement, but a held INT still wakes V30 HALT,
      * without a vector or mode change. Intel's existing IF-qualified wake stays. */
@@ -587,36 +587,36 @@ static lib_i32 emulation_interrupts(void)
         for (lib_u8 enabled=0u; enabled < 2u; ++enabled)
             for (lib_u8 nmi=0u; nmi < 2u; ++nmi) {
                 emulation_prepare(&fixture,native ? 0xf4u : 0x76u,0x100u,0u,0x702u,0x1234u,
-                    2u | (native ? X86_CPU_NEC_PSW_MD : 0u) | (enabled ? 0x200u : 0u),0u);
+                    2u | (native ? X86_CORE_SOFT_CPU_NEC_PSW_MD : 0u) | (enabled ? 0x200u : 0u),0u);
                 if (!native && emulation_enter(&fixture)) return 1;
-                const t_cpu before=fixture.ram.bus.cpu;
+                const x86_core_soft_cpu_registers before=fixture.ram.bus.cpu;
                 const lib_u8 vector=nmi ? 2u : 0x30u;
                 emulation_store_word(&fixture,4u*vector,0x200u);
                 emulation_store_word(&fixture,4u*vector+2u,0x9000u);
                 fixture.ram.memory[0x90200u]=0xcfu;
-                x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
                 if (!fixture.ram.bus.cpu.data.flagHalt || fixture.ram.bus.cpu.data.eip != 0x101u) return 1;
-                x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
                 if (!fixture.ram.bus.cpu.data.flagHalt || fixture.ram.bus.cpu.data.eip != 0x101u) return 1;
                 if (nmi) {
-                    if (!x86_core_cpu_request_nmi(&fixture.ram.bus.execution)) return 1;
+                    if (!x86_core_soft_cpu_request_nmi(&fixture.ram.bus.execution)) return 1;
                 } else fixture.ram.bus.interrupt=LIB_TRUE;
-                x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
                 if (fixture.ram.bus.cpu.data.flagHalt || fixture.ram.bus.execution.stop_requested ||
                     fixture.ram.bus.acknowledgements != (lib_u32)(enabled && !nmi)) return 1;
                 if (nmi || enabled) {
                     if (fixture.ram.bus.cpu.data.cs.base != 0x90000u ||
                         fixture.ram.bus.cpu.data.eip != 0x200u ||
-                        !(fixture.ram.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD)) return 1;
-                    x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
+                        !(fixture.ram.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD)) return 1;
+                    x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
                 }
-                t_cpu expected=before;
+                x86_core_soft_cpu_registers expected=before;
                 expected.data.eip=0x101u;
                 if (lib_memory_compare(&fixture.ram.bus.cpu,&expected,sizeof(expected))) return 1;
             }
     emulation_prepare(&fixture,0xf3u,0x100u,0u,0x702u,0x1234u,0x202u,0u);
     fixture.ram.bus.interrupt=LIB_TRUE;
-    x86_core_cpu_execution_refresh(&fixture.ram.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.ram.bus.execution);
     return fixture.ram.bus.execution.stop_requested || fixture.ram.bus.acknowledgements ||
         fixture.ram.bus.cpu.data.eip != 0x101u || (fixture.ram.bus.cpu.data.flags & 0x200u);
 }

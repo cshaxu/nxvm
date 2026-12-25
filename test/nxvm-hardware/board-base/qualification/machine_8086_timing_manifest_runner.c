@@ -955,9 +955,9 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe
             const lib_u8 bytes[15] = {
                 (lib_u8)opcode, (lib_u8)modrm
             };
-            x86_core_cpu_instruction_lexeme lexeme;
+            x86_core_soft_cpu_instruction_lexeme lexeme;
 
-            if (!x86_core_cpu_instruction_lexeme_scan(bytes, sizeof(bytes),
+            if (!x86_core_soft_cpu_instruction_lexeme_scan(bytes, sizeof(bytes),
                     X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) ||
                 !lexeme.available || lexeme.byte_count == 0u) continue;
             ++accepted;
@@ -1008,17 +1008,17 @@ static lib_i32 nxvm_hardware_test_board_base_qualification_timing_manifest_probe
     static const lib_u8 valid_forms[][2] = {
         { 0xd0u, 0xd0u }, { 0x8cu, 0xd8u }, { 0x8eu, 0xd0u }
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_size index;
 
     for (index = 0u; index < sizeof(invalid_forms) / sizeof(invalid_forms[0]);
         ++index) {
-        if (x86_core_cpu_instruction_lexeme_scan(invalid_forms[index], 2u,
+        if (x86_core_soft_cpu_instruction_lexeme_scan(invalid_forms[index], 2u,
                 X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme)) return 1;
     }
     for (index = 0u; index < sizeof(valid_forms) / sizeof(valid_forms[0]);
         ++index) {
-        if (!x86_core_cpu_instruction_lexeme_scan(valid_forms[index], 2u,
+        if (!x86_core_soft_cpu_instruction_lexeme_scan(valid_forms[index], 2u,
                 X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) ||
             !lexeme.available) return 1;
     }

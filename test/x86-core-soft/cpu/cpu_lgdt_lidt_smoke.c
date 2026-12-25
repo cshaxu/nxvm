@@ -17,7 +17,7 @@ static lib_i32 lgdt_lidt_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_bool idt, lib_bool operand32)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 image[6];
     const lib_u16 limit = idt ? 0x1357u : 0x2468u;
     const lib_u32 base = idt ? 0x89abcdefu : 0x12345678u;
@@ -27,7 +27,7 @@ static lib_i32 lgdt_lidt_case(x86_core_base_cpu_profile profile,
     lib_memory_copy(state.memory + 0x0200u, image, sizeof(image));
     state.cpu.data.eax = 0x11223344u;
     state.cpu.data.ecx = 0x55667788u;
-    state.cpu.data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_CF;
+    state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
     before = state.cpu;
     if (!cpu_instruction_run_to_end(&state, code, bytes, &after)) return 0;
     return (idt ? after.data.idtr.limit == limit &&

@@ -3,8 +3,8 @@
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
-static lib_u8 x86_core_machine_retirement_observation_prefix_count(
-    const x86_core_cpu_instruction_observation *data, x86_core_base_cpu_profile profile)
+static lib_u8 x86_core_soft_machine_retirement_observation_prefix_count(
+    const x86_core_soft_cpu_instruction_observation *data, x86_core_base_cpu_profile profile)
 {
     lib_u8 count = 0u;
 
@@ -25,8 +25,8 @@ static lib_u8 x86_core_machine_retirement_observation_prefix_count(
     return count;
 }
 
-static lib_i32 x86_core_machine_retirement_observation_modrm_index(
-    const x86_core_cpu_instruction_observation *data, lib_u8 opcode_index,
+static lib_i32 x86_core_soft_machine_retirement_observation_modrm_index(
+    const x86_core_soft_cpu_instruction_observation *data, lib_u8 opcode_index,
     lib_u8 *out_index, x86_core_base_cpu_profile profile)
 {
     lib_u8 opcode;
@@ -73,8 +73,8 @@ static lib_i32 x86_core_machine_retirement_observation_modrm_index(
     return 0;
 }
 
-static void x86_core_machine_retirement_observation_capture_context(
-    x86_core_base_machine_context *machine, const x86_core_cpu_instruction_observation *data,
+static void x86_core_soft_machine_retirement_observation_capture_context(
+    x86_core_base_machine_context *machine, const x86_core_soft_cpu_instruction_observation *data,
     x86_core_base_machine_retirement_observation *observation, lib_u32 formula_inputs)
 {
     lib_u8 opcode_index;
@@ -86,9 +86,9 @@ static void x86_core_machine_retirement_observation_capture_context(
     observation->control_outcome = X86_CORE_BASE_MACHINE_RETIREMENT_CONTROL_NONE;
     observation->next_lexeme_components = X86_CORE_BASE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE;
     observation->repeat_phase = X86_CORE_BASE_CPU_RETIREMENT_REPEAT_NONE;
-    opcode_index = x86_core_machine_retirement_observation_prefix_count(data, machine->cpu_profile);
+    opcode_index = x86_core_soft_machine_retirement_observation_prefix_count(data, machine->cpu_profile);
     if (opcode_index >= data->point.byte_count) return;
-    if (x86_core_machine_retirement_observation_modrm_index(data, opcode_index,
+    if (x86_core_soft_machine_retirement_observation_modrm_index(data, opcode_index,
             &modrm_index, machine->cpu_profile)) {
         observation->modrm_form = (data->point.bytes[modrm_index] & 0xc0u) == 0xc0u ?
             X86_CORE_BASE_MACHINE_RETIREMENT_MODRM_REGISTER :
@@ -105,9 +105,9 @@ static void x86_core_machine_retirement_observation_capture_context(
         observation->next_lexeme_components = data->next_lexeme_components;
 }
 
-static void x86_core_machine_retirement_observation_capture_io(
+static void x86_core_soft_machine_retirement_observation_capture_io(
     x86_core_base_machine_retirement_observation *observation,
-    const x86_core_cpu_instruction_observation *data, x86_core_base_cpu_profile profile)
+    const x86_core_soft_cpu_instruction_observation *data, x86_core_base_cpu_profile profile)
 {
     lib_u8 opcode_index;
     lib_u8 opcode;
@@ -117,7 +117,7 @@ static void x86_core_machine_retirement_observation_capture_io(
     observation->io_port = 0u;
     observation->io_bytes = 0u;
     observation->io_value = 0u;
-    opcode_index = x86_core_machine_retirement_observation_prefix_count(data, profile);
+    opcode_index = x86_core_soft_machine_retirement_observation_prefix_count(data, profile);
     if (opcode_index >= data->point.byte_count) return;
     opcode = data->point.bytes[opcode_index];
     if (data->nec_emulation_mode) {
@@ -152,8 +152,8 @@ static void x86_core_machine_retirement_observation_capture_io(
     }
 }
 
-void x86_core_machine_retirement_observation_capture_instruction(x86_core_base_machine_context *machine,
-    const x86_core_cpu_instruction_observation *data)
+void x86_core_soft_machine_retirement_observation_capture_instruction(x86_core_base_machine_context *machine,
+    const x86_core_soft_cpu_instruction_observation *data)
 {
     x86_core_base_machine_retirement_observation *observation;
 
@@ -172,39 +172,39 @@ void x86_core_machine_retirement_observation_capture_instruction(x86_core_base_m
     observation->address_size_32 = data->address_size_32;
     observation->lock_prefix = data->lock_prefix;
     observation->repeat_prefix = data->repeat_prefix;
-    x86_core_machine_retirement_observation_capture_context(machine, data, observation,
-        x86_core_cpu_capture_timing(machine->executor_cpu_execution).formula_inputs);
-    x86_core_machine_retirement_observation_capture_io(observation, data, machine->cpu_profile);
+    x86_core_soft_machine_retirement_observation_capture_context(machine, data, observation,
+        x86_core_soft_cpu_capture_timing(machine->executor_cpu_execution).formula_inputs);
+    x86_core_soft_machine_retirement_observation_capture_io(observation, data, machine->cpu_profile);
     machine->retirement_observation.pending =
         machine->retirement_observation.provider.callback != LIB_NULL;
     if (machine->retirement_observation.pending)
-        (void)x86_core_cpu_debug_capture_snapshot(machine->executor_cpu_execution,
+        (void)x86_core_soft_cpu_debug_capture_snapshot(machine->executor_cpu_execution,
             X86_CORE_BASE_CPU_SNAPSHOT_INSTRUCTION_ENTRY, &observation->instruction_entry_cpu);
 }
 
-void x86_core_machine_retirement_observation_capture_eligibility_key(
+void x86_core_soft_machine_retirement_observation_capture_eligibility_key(
     x86_core_base_machine_context *machine)
 {
     x86_core_base_machine_retirement_observation *observation;
-    x86_core_cpu_instruction_observation data;
-    x86_core_cpu_timing_result timing;
+    x86_core_soft_cpu_instruction_observation data;
+    x86_core_soft_cpu_timing_result timing;
     lib_u8 opcode_index;
     lib_u8 opcode = 0xffu;
     lib_u8 escape_opcode = 0xffu;
 
     if (machine == LIB_NULL) return;
-    timing = x86_core_cpu_capture_timing(machine->executor_cpu_execution);
+    timing = x86_core_soft_cpu_capture_timing(machine->executor_cpu_execution);
     observation = &machine->retirement_observation.pending_observation;
-    x86_core_cpu_execution_copy_observation(machine->executor_cpu_execution, &data);
+    x86_core_soft_cpu_execution_copy_observation(machine->executor_cpu_execution, &data);
     if (observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ) {
         observation->io_value = observation->io_bytes == 1u ?
             (data.eax & 0xffu) : observation->io_bytes == 2u ?
             (data.eax & 0xffffu) : data.eax;
     }
-    x86_core_machine_retirement_observation_capture_context(machine,
+    x86_core_soft_machine_retirement_observation_capture_context(machine,
         &data, observation, timing.formula_inputs);
     observation->repeat_phase = timing.repeat_phase;
-    opcode_index = x86_core_machine_retirement_observation_prefix_count(
+    opcode_index = x86_core_soft_machine_retirement_observation_prefix_count(
         &data, machine->cpu_profile);
     if (opcode_index < data.point.byte_count) {
         opcode = data.point.bytes[opcode_index];
@@ -226,16 +226,16 @@ void x86_core_machine_retirement_observation_capture_eligibility_key(
     machine->retirement_eligibility_key = observation->eligibility_key;
     machine->retirement_eligibility_key_valid = LIB_TRUE;
 }
-void x86_core_machine_retirement_observation_publish(x86_core_base_machine_context *machine,
+void x86_core_soft_machine_retirement_observation_publish(x86_core_base_machine_context *machine,
     lib_u64 source_ticks)
 {
     x86_core_base_machine_retirement_observation_state *state;
-    x86_core_cpu_instruction_observation data;
-    x86_core_cpu_timing_result timing;
+    x86_core_soft_cpu_instruction_observation data;
+    x86_core_soft_cpu_timing_result timing;
     x86_core_base_machine_retirement_observation *observation;
 
     if (machine == LIB_NULL) return;
-    timing = x86_core_cpu_capture_timing(machine->executor_cpu_execution);
+    timing = x86_core_soft_cpu_capture_timing(machine->executor_cpu_execution);
     state = &machine->retirement_observation;
     if (state->provider.callback == LIB_NULL || !state->pending) return;
     observation = &state->pending_observation;
@@ -249,10 +249,10 @@ void x86_core_machine_retirement_observation_publish(x86_core_base_machine_conte
     observation->source_timing_form_id = timing.form_id;
     observation->timing_key_id = timing.key_id;
     observation->formula_inputs = timing.formula_inputs;
-    x86_core_cpu_execution_copy_observation(machine->executor_cpu_execution, &data);
-    x86_core_machine_retirement_observation_capture_context(machine, &data, observation, timing.formula_inputs);
+    x86_core_soft_cpu_execution_copy_observation(machine->executor_cpu_execution, &data);
+    x86_core_soft_machine_retirement_observation_capture_context(machine, &data, observation, timing.formula_inputs);
     observation->repeat_phase = timing.repeat_phase;
-    (void)x86_core_cpu_debug_capture_snapshot(machine->executor_cpu_execution,
+    (void)x86_core_soft_cpu_debug_capture_snapshot(machine->executor_cpu_execution,
         X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &observation->current_cpu);
     state->provider.callback(state->provider.context, observation);
     state->pending = LIB_FALSE;

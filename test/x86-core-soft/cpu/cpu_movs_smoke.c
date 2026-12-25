@@ -5,7 +5,7 @@
 
 static void movs_seed(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     cpu->data.eax = 0xaabb3344u;
     cpu->data.ecx = 0x11225566u;
@@ -15,7 +15,7 @@ static void movs_seed(cpu_instruction_fixture *state)
     cpu->data.ebp = 0x120u;
     cpu->data.esi = 0x10u;
     cpu->data.edi = 0x20u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
     cpu->data.ds.base = 0x10000u;
     cpu->data.es.base = 0x20000u;
     cpu->data.ss.base = 0x30000u;
@@ -23,7 +23,7 @@ static void movs_seed(cpu_instruction_fixture *state)
     cpu->data.gs.base = 0x50000u;
 }
 
-static lib_bool movs_nonindexes_same(const t_cpu *before, const t_cpu *after,
+static lib_bool movs_nonindexes_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after,
     lib_bool count_changes)
 {
     return before->data.eax == after->data.eax &&
@@ -41,7 +41,7 @@ static lib_i32 movs_single(x86_core_base_cpu_profile profile,
     lib_u32 source)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 source_after = 0u;
     lib_u32 destination = 0xa5a5a5a5u, destination_after = 0u;
     lib_u32 offset = address32 ? 0x1000u : 0u;
@@ -50,7 +50,7 @@ static lib_i32 movs_single(x86_core_base_cpu_profile profile,
     movs_seed(&state);
     state.cpu.data.esi += offset;
     state.cpu.data.edi += offset;
-    if (decrement) state.cpu.data.eflags |= VCPU_EFLAGS_DF;
+    if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     lib_memory_copy(state.memory + source_address, &source, width);
     lib_memory_copy(state.memory + destination_address, &destination, width);
     before = state.cpu;
@@ -123,7 +123,7 @@ static lib_i32 movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_bool decrement)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     static const lib_u32 source[] = {0x11223344u, 0x55667788u, 0x99aabbccu};
     lib_u32 source_index = address32 ? 0x1010u : 0x10u;
     lib_u32 destination_index = address32 ? 0x1020u : 0x20u;
@@ -136,7 +136,7 @@ static lib_i32 movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
     if (decrement) {
         source_index += (count - 1u) * width;
         destination_index += (count - 1u) * width;
-        state.cpu.data.eflags |= VCPU_EFLAGS_DF;
+        state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     }
     state.cpu.data.esi = source_index;
     state.cpu.data.edi = destination_index;
@@ -153,7 +153,7 @@ static lib_i32 movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_memory_copy(state.memory, code, bytes);
     before = state.cpu;
     for (index = 0u; index != slots; ++index) {
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested) {
             lib_c_printf("MOVS rep stop profile=%u code=%02x count=%u step=%u fault=%u\n",
                 profile, code[0], count, index, state.fault.valid);
@@ -298,7 +298,7 @@ static lib_i32 movs_test_protected_limits(x86_core_base_cpu_profile profile)
 
     for (form = 0u; form != 2u; ++form) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_u32 source = 0x11223344u;
         lib_u32 destination = 0xa5a5a5a5u;
         lib_u32 source_address = form == 0u ? 0x3010u : 0x4010u;
@@ -310,26 +310,26 @@ static lib_i32 movs_test_protected_limits(x86_core_base_cpu_profile profile)
         state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.cpu.data.cs.flagValid = LIB_TRUE;
         state.cpu.data.cs.selector = 0x08u;
-        state.cpu.data.cs.sregtype = SREG_CODE;
+        state.cpu.data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
         state.cpu.data.cs.base = 0x2000u;
         state.cpu.data.cs.limit = 0xffffu;
         state.cpu.data.cs.seg.executable = LIB_TRUE;
         state.cpu.data.cs.seg.exec.readable = LIB_TRUE;
         state.cpu.data.ds.flagValid = LIB_TRUE;
         state.cpu.data.ds.selector = form == 0u ? 0x10u : 0x18u;
-        state.cpu.data.ds.sregtype = SREG_DATA;
+        state.cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         state.cpu.data.ds.base = form == 0u ? 0x3000u : 0x4000u;
         state.cpu.data.ds.limit = form == 0u ? 0x0fu : 0xffffu;
         state.cpu.data.ds.seg.data.writable = LIB_TRUE;
         state.cpu.data.es.flagValid = LIB_TRUE;
         state.cpu.data.es.selector = 0x10u;
-        state.cpu.data.es.sregtype = SREG_DATA;
+        state.cpu.data.es.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         state.cpu.data.es.base = 0x3000u;
         state.cpu.data.es.limit = 0x0fu;
         state.cpu.data.es.seg.data.writable = LIB_TRUE;
         state.cpu.data.ss.flagValid = LIB_TRUE;
         state.cpu.data.ss.selector = 0x18u;
-        state.cpu.data.ss.sregtype = SREG_STACK;
+        state.cpu.data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
         state.cpu.data.ss.base = 0x4000u;
         state.cpu.data.ss.limit = 0xffffu;
         state.cpu.data.ss.seg.data.writable = LIB_TRUE;
@@ -338,9 +338,9 @@ static lib_i32 movs_test_protected_limits(x86_core_base_cpu_profile profile)
         lib_memory_copy(state.memory + 0x2000u, codes[form],
             form == 0u ? 1u : 2u);
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
-        if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
+        if (!x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u ||
             !movs_nonindexes_same(&before, &after, LIB_FALSE) ||

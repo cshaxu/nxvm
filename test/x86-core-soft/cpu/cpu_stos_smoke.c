@@ -5,18 +5,18 @@
 
 static void stos_seed(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     cpu->data.eax = 0xaabb3344u; cpu->data.ecx = 0x11225566u;
     cpu->data.edx = 0x778899aau; cpu->data.ebx = 0xbbccdEeu;
     cpu->data.esp = 0x8000u; cpu->data.ebp = 0x120u;
     cpu->data.esi = 0x10u; cpu->data.edi = 0x20u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
     cpu->data.cs.base = 0u; cpu->data.es.base = 0x20000u;
     cpu->data.fs.base = 0x40000u;
 }
 
-static lib_i32 stos_others_same(const t_cpu *before, const t_cpu *after)
+static lib_i32 stos_others_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ecx == after->data.ecx &&
@@ -39,7 +39,7 @@ static lib_i32 stos_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 bytes, lib_u8 width, lib_bool address32, lib_bool decrement)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 image = 0xa5a5a5a5u;
     lib_u32 index = address32 ? 0x1020u : 0x20u;
     lib_u32 destination = 0x20000u + index;
@@ -48,7 +48,7 @@ static lib_i32 stos_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
     cpu_instruction_prepare(&state, profile);
     stos_seed(&state);
     if (address32) state.cpu.data.edi = index;
-    if (decrement) state.cpu.data.eflags |= VCPU_EFLAGS_DF;
+    if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     lib_memory_copy(state.memory + destination, &image, width);
     before = state.cpu;
     failed = cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
@@ -68,7 +68,7 @@ static lib_i32 stos_rep_case(x86_core_base_cpu_profile profile,
     lib_u8 count, lib_bool decrement)
 {
     cpu_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 index = address32 ? 0x1020u : 0x20u;
     lib_u32 image, location;
     lib_u8 item, slots = count == 0u ? 1u : count;
@@ -78,7 +78,7 @@ static lib_i32 stos_rep_case(x86_core_base_cpu_profile profile,
     stos_seed(&state);
     if (decrement) {
         index += (count - 1u) * width;
-        state.cpu.data.eflags |= VCPU_EFLAGS_DF;
+        state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     }
     state.cpu.data.edi = address32 ? index :
         (state.cpu.data.edi & 0xffff0000u) | index;
@@ -93,7 +93,7 @@ static lib_i32 stos_rep_case(x86_core_base_cpu_profile profile,
     lib_memory_copy(state.memory, code, bytes);
     before = state.cpu;
     for (item = 0u; item != (count == 0u ? 1u : count); ++item) {
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested) return 0;
     }
     after = state.cpu;
@@ -180,20 +180,20 @@ static void stos_prepare_protected(cpu_instruction_fixture *state,
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
-    state->cpu.data.cs.sregtype = SREG_CODE;
+    state->cpu.data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     state->cpu.data.cs.base = 0x2000u;
     state->cpu.data.cs.limit = 0xffffu;
     state->cpu.data.cs.seg.executable = LIB_TRUE;
     state->cpu.data.cs.seg.exec.readable = LIB_TRUE;
     state->cpu.data.es.flagValid = LIB_TRUE;
     state->cpu.data.es.selector = 0x10u;
-    state->cpu.data.es.sregtype = SREG_DATA;
+    state->cpu.data.es.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     state->cpu.data.es.base = 0x3000u;
     state->cpu.data.es.limit = es_limit;
     state->cpu.data.es.seg.data.writable = LIB_TRUE;
     state->cpu.data.ss.flagValid = LIB_TRUE;
     state->cpu.data.ss.selector = 0x18u;
-    state->cpu.data.ss.sregtype = SREG_STACK;
+    state->cpu.data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     state->cpu.data.ss.base = 0x4000u;
     state->cpu.data.ss.limit = 0xffffu;
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
@@ -207,7 +207,7 @@ static lib_i32 stos_test_protected(x86_core_base_cpu_profile profile)
 
     for (form = 0u; form != 2u; ++form) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_u32 image = 0xa5a5a5a5u;
         lib_u8 width = form == 0u ? 1u : 4u;
 
@@ -217,9 +217,9 @@ static lib_i32 stos_test_protected(x86_core_base_cpu_profile profile)
         lib_memory_copy(state.memory + 0x2000u, codes[form],
             form == 0u ? 1u : 2u);
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
-        if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
+        if (!x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || !stos_others_same(&before, &after) ||
             after.data.edi != before.data.edi ||
@@ -230,7 +230,7 @@ static lib_i32 stos_test_protected(x86_core_base_cpu_profile profile)
     }
     {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         static const lib_u8 first = 0xa5u, second = 0xa5u;
 
         stos_prepare_protected(&state, profile, 0x10u);
@@ -240,11 +240,11 @@ static lib_i32 stos_test_protected(x86_core_base_cpu_profile profile)
         state.memory[0x3011u] = second;
         lib_memory_copy(state.memory + 0x2000u, rep, sizeof(rep));
         before = state.cpu;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested) return 0;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
-        if (!x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
+        if (!x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u || after.data.eax != before.data.eax ||
             after.data.ecx != 0x11220002u || after.data.edi != 0x11u ||

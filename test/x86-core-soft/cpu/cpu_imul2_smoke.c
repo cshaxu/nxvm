@@ -11,7 +11,7 @@ static lib_i32 imul_forms(x86_core_base_cpu_profile profile)
     for (memory = 0u; memory < 2u; ++memory)
     for (overflow = 0u; overflow < 2u; ++overflow) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 code[6] = {0};
         lib_size bytes = 0u;
         const lib_i32 lhs = left[width * 2u + overflow];
@@ -40,7 +40,7 @@ static lib_i32 imul_forms(x86_core_base_cpu_profile profile)
         state.cpu.data.ecx = width ? (lib_u32)lhs :
             0xaabb0000u | ((lib_u32)lhs & 0xffffu);
         state.cpu.data.esi = 0x4000u;
-        state.cpu.data.eflags = VCPU_EFLAGS_ZF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         if (memory)
             failed |= cpu_instruction_write(&state, 0x4000u, &rhs,
                 width ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
@@ -49,8 +49,8 @@ static lib_i32 imul_forms(x86_core_base_cpu_profile profile)
             LIB_STATUS_OK || state.fault.valid ||
             (width ? after.data.ecx : (after.data.ecx & 0xffffu)) !=
                 (width ? expected : (expected & 0xffffu)) ||
-            !!X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_CF) != overflows ||
-            !!X86_CPU_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_OF) != overflows;
+            !!X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != overflows ||
+            !!X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) != overflows;
         if (failed) return 0;
     }
     return 1;
@@ -71,7 +71,7 @@ static lib_i32 imul_profile(void)
 
         cpu_operand_probe_prepare(&fixture, profiles[index]);
         state->cpu.data.ecx = 0xaabbccddu;
-        state->cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF;
+        state->cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
         if (!cpu_instruction_expect_real_fault(state, code, sizeof(code), 6u) ||
             fixture.operand_reads != 0u || fixture.operand_writes != 0u) return 0;
     }

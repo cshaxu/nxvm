@@ -1,7 +1,7 @@
 #include "lib/types/scalar_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
-static lib_bool x86_core_machine_cpu_bus_read_prefetch_span(void *opaque,
+static lib_bool x86_core_soft_machine_cpu_bus_read_prefetch_span(void *opaque,
     lib_u32 address, void *destination, lib_u8 bytes, lib_bool observe_only)
 {
     x86_core_base_machine_context *machine = opaque;
@@ -28,7 +28,7 @@ static lib_bool x86_core_machine_cpu_bus_read_prefetch_span(void *opaque,
     return LIB_TRUE;
 }
 
-static lib_status x86_core_machine_cpu_bus_read_memory(void *opaque,
+static lib_status x86_core_soft_machine_cpu_bus_read_memory(void *opaque,
     lib_u32 address, void *destination, lib_u8 bytes,
     x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
@@ -41,7 +41,7 @@ static lib_status x86_core_machine_cpu_bus_read_memory(void *opaque,
         machine->transaction.kind == X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK;
 
     if (machine == LIB_NULL ||
-        (cache_control & ~(X86_CORE_CPU_MEMORY_CACHE_PWT | X86_CORE_CPU_MEMORY_CACHE_PCD)))
+        (cache_control & ~(X86_CORE_SOFT_CPU_MEMORY_CACHE_PWT | X86_CORE_SOFT_CPU_MEMORY_CACHE_PCD)))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (!locked && !observe_only) {
         status = x86_core_base_machine_transaction_begin(&machine->transaction,
@@ -88,7 +88,7 @@ static lib_status x86_core_machine_cpu_bus_read_memory(void *opaque,
     return x86_core_base_machine_transaction_finish(&machine->transaction, status);
 }
 
-static lib_status x86_core_machine_cpu_bus_write_memory(void *opaque,
+static lib_status x86_core_soft_machine_cpu_bus_write_memory(void *opaque,
     lib_u32 address, const void *source, lib_u8 bytes,
     x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
@@ -100,7 +100,7 @@ static lib_status x86_core_machine_cpu_bus_write_memory(void *opaque,
         machine->transaction.kind == X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK;
 
     if (machine == LIB_NULL ||
-        (cache_control & ~(X86_CORE_CPU_MEMORY_CACHE_PWT | X86_CORE_CPU_MEMORY_CACHE_PCD)))
+        (cache_control & ~(X86_CORE_SOFT_CPU_MEMORY_CACHE_PWT | X86_CORE_SOFT_CPU_MEMORY_CACHE_PCD)))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (!locked) {
         status = x86_core_base_machine_transaction_begin(&machine->transaction,
@@ -140,7 +140,7 @@ static lib_status x86_core_machine_cpu_bus_write_memory(void *opaque,
     return x86_core_base_machine_transaction_finish(&machine->transaction, status);
 }
 
-void x86_core_machine_cpu_bus_snoop_write(void *opaque, lib_u32 physical,
+void x86_core_soft_machine_cpu_bus_snoop_write(void *opaque, lib_u32 physical,
     lib_size bytes)
 {
     x86_core_base_machine_context *machine = opaque;
@@ -159,11 +159,11 @@ void x86_core_machine_cpu_bus_snoop_write(void *opaque, lib_u32 physical,
         (lib_u64)physical + bytes <= (lib_u64)machine->transaction.address +
             machine->transaction.value)
         return;
-    x86_core_cpu_signal_cache_write(machine->executor_cpu_execution,
+    x86_core_soft_cpu_signal_cache_write(machine->executor_cpu_execution,
         physical, bytes);
 }
 
-static lib_status x86_core_machine_cpu_bus_transfer_port(void *opaque,
+static lib_status x86_core_soft_machine_cpu_bus_transfer_port(void *opaque,
     lib_u16 port, lib_u8 bytes, lib_bool write, lib_u32 *value)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
@@ -204,7 +204,7 @@ static lib_status x86_core_machine_cpu_bus_transfer_port(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static void x86_core_machine_cpu_bus_complete_port(void *opaque,
+static void x86_core_soft_machine_cpu_bus_complete_port(void *opaque,
     lib_u16 port, lib_u8 bytes, lib_bool write)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
@@ -216,18 +216,18 @@ static void x86_core_machine_cpu_bus_complete_port(void *opaque,
     (void)write;
 }
 
-static lib_bool x86_core_machine_cpu_bus_wait_test_asserted(void *opaque)
+static lib_bool x86_core_soft_machine_cpu_bus_wait_test_asserted(void *opaque)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
 
     if (machine == LIB_NULL) return LIB_FALSE;
     if (machine->attachment.wait_test_asserted != LIB_NULL)
         return machine->attachment.wait_test_asserted(machine->attachment.context);
-    return x86_fpu_ticks_until_completion(machine->fpu, &(lib_u64){0u}) ==
+    return x86_core_soft_fpu_ticks_until_completion(machine->fpu, &(lib_u64){0u}) ==
         LIB_STATUS_OK;
 }
 
-static lib_bool x86_core_machine_cpu_bus_escape_trap_enabled(void *opaque)
+static lib_bool x86_core_soft_machine_cpu_bus_escape_trap_enabled(void *opaque)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
 
@@ -235,7 +235,7 @@ static lib_bool x86_core_machine_cpu_bus_escape_trap_enabled(void *opaque)
         machine->attachment.escape_trap_enabled(machine->attachment.context);
 }
 
-static lib_status x86_core_machine_cpu_bus_acknowledge_interrupt(void *opaque,
+static lib_status x86_core_soft_machine_cpu_bus_acknowledge_interrupt(void *opaque,
     lib_u8 *vector)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
@@ -252,36 +252,36 @@ static lib_status x86_core_machine_cpu_bus_acknowledge_interrupt(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static void x86_core_machine_cpu_bus_extension_command(void *opaque,
+static void x86_core_soft_machine_cpu_bus_extension_command(void *opaque,
     lib_u8 opcode, lib_u8 modrm)
 {
     x86_core_base_machine_context *machine = (x86_core_base_machine_context *)opaque;
 
     if (x86_core_base_machine_transaction_begin(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU, X86_CORE_BASE_MACHINE_TRANSACTION_CPU_FPU_COMMAND,
-            opcode, modrm, (lib_u32)x86_fpu_get_profile(machine->fpu)) == LIB_STATUS_OK) {
+            opcode, modrm, (lib_u32)x86_core_soft_fpu_get_profile(machine->fpu)) == LIB_STATUS_OK) {
         x86_core_base_machine_transaction_commit(&machine->transaction);
     }
 }
 
-static lib_status x86_core_machine_cpu_bus_query_cache_memory(void *opaque,
-    lib_u32 address, x86_core_cpu_cache_query query,
-    x86_core_cpu_cache_memory *out_memory)
+static lib_status x86_core_soft_machine_cpu_bus_query_cache_memory(void *opaque,
+    lib_u32 address, x86_core_soft_cpu_cache_query query,
+    x86_core_soft_cpu_cache_memory *out_memory)
 {
     x86_core_base_machine_context *machine = opaque;
 
     if (machine == LIB_NULL || out_memory == LIB_NULL ||
-        (query != X86_CORE_CPU_CACHE_LOOKUP &&
-         query != X86_CORE_CPU_CACHE_RESET_LOOKUP &&
-         query != X86_CORE_CPU_CACHE_FILL_PROBE))
+        (query != X86_CORE_SOFT_CPU_CACHE_LOOKUP &&
+         query != X86_CORE_SOFT_CPU_CACHE_RESET_LOOKUP &&
+         query != X86_CORE_SOFT_CPU_CACHE_FILL_PROBE))
         return LIB_STATUS_INVALID_ARGUMENT;
     return x86_core_base_machine_memory_query_cpu_cache(machine->executor_memory,
-        address, query == X86_CORE_CPU_CACHE_RESET_LOOKUP,
-        query == X86_CORE_CPU_CACHE_FILL_PROBE,
+        address, query == X86_CORE_SOFT_CPU_CACHE_RESET_LOOKUP,
+        query == X86_CORE_SOFT_CPU_CACHE_FILL_PROBE,
         &out_memory->address, &out_memory->fill_enabled);
 }
 
-static lib_status x86_core_machine_cpu_bus_cache_operation(void *opaque,
+static lib_status x86_core_soft_machine_cpu_bus_cache_operation(void *opaque,
     x86_core_base_cpu_cache_operation operation)
 {
     x86_core_base_machine_context *machine = opaque;
@@ -301,7 +301,7 @@ static lib_status x86_core_machine_cpu_bus_cache_operation(void *opaque,
     return x86_core_base_machine_transaction_finish(&machine->transaction, status);
 }
 
-static lib_status x86_core_machine_cpu_bus_begin_memory_lock(void *opaque)
+static lib_status x86_core_soft_machine_cpu_bus_begin_memory_lock(void *opaque)
 {
     x86_core_base_machine_context *machine = opaque;
 
@@ -311,7 +311,7 @@ static lib_status x86_core_machine_cpu_bus_begin_memory_lock(void *opaque)
         0u, 0u, 0u);
 }
 
-static void x86_core_machine_cpu_bus_complete_memory_lock(void *opaque, lib_bool commit)
+static void x86_core_soft_machine_cpu_bus_complete_memory_lock(void *opaque, lib_bool commit)
 {
     x86_core_base_machine_context *machine = opaque;
 
@@ -321,7 +321,7 @@ static void x86_core_machine_cpu_bus_complete_memory_lock(void *opaque, lib_bool
     else x86_core_base_machine_transaction_cancel(&machine->transaction);
 }
 
-static void x86_core_machine_cpu_bus_system_management_active(void *opaque,
+static void x86_core_soft_machine_cpu_bus_system_management_active(void *opaque,
     lib_bool active)
 {
     x86_core_base_machine_context *machine = opaque;
@@ -330,26 +330,26 @@ static void x86_core_machine_cpu_bus_system_management_active(void *opaque,
         machine->attachment.system_management_active(machine->attachment.context, active);
 }
 
-const x86_core_cpu_bus_provider x86_core_machine_cpu_bus = {
-    .read_memory = x86_core_machine_cpu_bus_read_memory,
-    .write_memory = x86_core_machine_cpu_bus_write_memory,
-    .ports = {x86_core_machine_cpu_bus_transfer_port, x86_core_machine_cpu_bus_complete_port},
-    .wait_test_asserted = x86_core_machine_cpu_bus_wait_test_asserted,
-    .escape_trap_enabled = x86_core_machine_cpu_bus_escape_trap_enabled,
+const x86_core_soft_cpu_bus_provider x86_core_soft_machine_cpu_bus = {
+    .read_memory = x86_core_soft_machine_cpu_bus_read_memory,
+    .write_memory = x86_core_soft_machine_cpu_bus_write_memory,
+    .ports = {x86_core_soft_machine_cpu_bus_transfer_port, x86_core_soft_machine_cpu_bus_complete_port},
+    .wait_test_asserted = x86_core_soft_machine_cpu_bus_wait_test_asserted,
+    .escape_trap_enabled = x86_core_soft_machine_cpu_bus_escape_trap_enabled,
     .interrupt_pending = x86_core_base_machine_cpu_bus_interrupt_pending,
-    .acknowledge_interrupt = x86_core_machine_cpu_bus_acknowledge_interrupt,
-    .extension_command = x86_core_machine_cpu_bus_extension_command,
-    .query_cache_memory = x86_core_machine_cpu_bus_query_cache_memory,
-    .cache_operation = x86_core_machine_cpu_bus_cache_operation,
-    .begin_memory_lock = x86_core_machine_cpu_bus_begin_memory_lock,
-    .complete_memory_lock = x86_core_machine_cpu_bus_complete_memory_lock,
-    .system_management_active = x86_core_machine_cpu_bus_system_management_active,
+    .acknowledge_interrupt = x86_core_soft_machine_cpu_bus_acknowledge_interrupt,
+    .extension_command = x86_core_soft_machine_cpu_bus_extension_command,
+    .query_cache_memory = x86_core_soft_machine_cpu_bus_query_cache_memory,
+    .cache_operation = x86_core_soft_machine_cpu_bus_cache_operation,
+    .begin_memory_lock = x86_core_soft_machine_cpu_bus_begin_memory_lock,
+    .complete_memory_lock = x86_core_soft_machine_cpu_bus_complete_memory_lock,
+    .system_management_active = x86_core_soft_machine_cpu_bus_system_management_active,
     .special_cycle = x86_core_base_machine_cpu_bus_special_cycle,
     .cancel_special_cycle = x86_core_base_machine_cpu_bus_cancel_special_cycle,
-    .read_prefetch_span = x86_core_machine_cpu_bus_read_prefetch_span
+    .read_prefetch_span = x86_core_soft_machine_cpu_bus_read_prefetch_span
 };
 
-static lib_i32 x86_core_machine_external_cycle_access_is_chargeable(lib_u8 write,
+static lib_i32 x86_core_soft_machine_external_cycle_access_is_chargeable(lib_u8 write,
     x86_core_base_cpu_memory_access_provenance provenance)
 {
     return (!write && (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH ||
@@ -359,7 +359,7 @@ static lib_i32 x86_core_machine_external_cycle_access_is_chargeable(lib_u8 write
         provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE));
 }
 
-static lib_i32 x86_core_machine_external_cycle_pending_matches(
+static lib_i32 x86_core_soft_machine_external_cycle_pending_matches(
     const x86_core_base_machine_external_cycle_state *cycle,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address,
     lib_u8 bytes, lib_u8 write,
@@ -373,7 +373,7 @@ static lib_i32 x86_core_machine_external_cycle_pending_matches(
         cycle->pending_provenance == provenance;
 }
 
-static lib_u32 x86_core_machine_external_access_wait_ticks(
+static lib_u32 x86_core_soft_machine_external_access_wait_ticks(
     const x86_core_base_machine_context *machine, x86_core_base_cpu_external_cycle_space space,
     lib_u32 address)
 {
@@ -394,8 +394,8 @@ static lib_u32 x86_core_machine_external_access_wait_ticks(
     return 0u;
 }
 
-lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
-    x86_core_cpu_external_cycle_phase phase,
+lib_u64 x86_core_soft_machine_cpu_external_cycle_trace(void *opaque,
+    x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address,
     lib_u8 bytes, lib_u8 write,
     x86_core_base_cpu_memory_access_provenance provenance)
@@ -416,7 +416,7 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
          (address >= machine->transaction_contract.external_cycle_timing.first_eligible_address &&
           address <= machine->transaction_contract.external_cycle_timing.last_eligible_address));
     switch (phase) {
-    case X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN:
+    case X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN:
         if (cycle->pending_valid) {
             x86_core_base_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
         } else if (page_timing_enabled && cycle->overlap_valid &&
@@ -431,7 +431,7 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
         cycle->pending_provenance = provenance;
         type = X86_CORE_BASE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN;
         break;
-    case X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_OVERLAP_DECLARE:
+    case X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_OVERLAP_DECLARE:
         if (page_timing_enabled && machine->transaction_contract.external_cycle_timing.overlap_policy ==
                 X86_CORE_BASE_MACHINE_EXTERNAL_CYCLE_OVERLAP_EXPLICIT_SEQUENTIAL &&
             cycle->pending_valid &&
@@ -450,11 +450,11 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
         }
         type = X86_CORE_BASE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_OVERLAP_DECLARE;
         break;
-    case X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT:
-        pending_matches = x86_core_machine_external_cycle_pending_matches(cycle,
+    case X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT:
+        pending_matches = x86_core_soft_machine_external_cycle_pending_matches(cycle,
             space, address, bytes, write, provenance);
         if (pending_matches && page_timing_enabled &&
-            x86_core_machine_external_cycle_access_is_chargeable(write, provenance)) {
+            x86_core_soft_machine_external_cycle_access_is_chargeable(write, provenance)) {
             /* Validated power-of-two pages need only an equality tag. */
             const lib_u32 page_tag = address &
                 ~(machine->transaction_contract.external_cycle_timing.page_bytes - 1u);
@@ -474,7 +474,7 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
         }
         if (pending_matches) {
             if (!smm)
-                cycle_ticks += x86_core_machine_external_access_wait_ticks(machine,
+                cycle_ticks += x86_core_soft_machine_external_access_wait_ticks(machine,
                     space, address);
             cycle->pending_valid = LIB_FALSE;
         }
@@ -489,8 +489,8 @@ lib_u64 x86_core_machine_cpu_external_cycle_trace(void *opaque,
         }
         type = X86_CORE_BASE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_COMMIT;
         break;
-    case X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL:
-        if (x86_core_machine_external_cycle_pending_matches(cycle, space, address,
+    case X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL:
+        if (x86_core_soft_machine_external_cycle_pending_matches(cycle, space, address,
                 bytes, write, provenance)) {
             x86_core_base_machine_external_cycle_invalidate(&machine->transaction.external_cycle);
         }

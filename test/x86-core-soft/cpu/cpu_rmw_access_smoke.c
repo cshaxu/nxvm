@@ -34,7 +34,7 @@ static lib_status rmw_write(void *opaque, lib_u32 address, const void *source,
         provenance, cache_control);
 }
 
-static const x86_core_cpu_bus_provider rmw_bus = {
+static const x86_core_soft_cpu_bus_provider rmw_bus = {
     .read_memory = rmw_read,
     .write_memory = rmw_write,
     .interrupt_pending = cpu_instruction_interrupt_pending
@@ -117,7 +117,7 @@ static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
     static const lib_u8 gate[] = {0u,1u,0x0bu,0u,0u,0x8eu,0u,0u};
     rmw_fixture fixture;
     cpu_instruction_fixture *instruction = &fixture.instruction;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_u8 code[10u] = {0u};
     lib_u8 bytes = 0u;
     const lib_u16 address = scenario == 3u ? 0x9fffu : 0x9000u;
@@ -188,7 +188,7 @@ static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
         return LIB_TRUE;
     }
     if (status != LIB_STATUS_OK ||
-        instruction->fault.valid || x86_core_cpu_is_shutdown(&instruction->execution) ||
+        instruction->fault.valid || x86_core_soft_cpu_is_shutdown(&instruction->execution) ||
         instruction->delivered_exception.valid != fault)
         return LIB_FALSE;
     if (!fault && (count & 31u) == 0u) {

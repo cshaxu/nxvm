@@ -5,7 +5,7 @@
 
 static void port_strings_seed(cpu_port_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->instruction.cpu;
+    x86_core_soft_cpu_registers *cpu = &state->instruction.cpu;
 
     cpu->data.eax = 0xaabbccddu;
     cpu->data.ecx = 0x11220003u;
@@ -15,7 +15,7 @@ static void port_strings_seed(cpu_port_instruction_fixture *state)
     cpu->data.ebp = 0x120u;
     cpu->data.esi = 0x10u;
     cpu->data.edi = 0x20u;
-    cpu->data.eflags = VCPU_EFLAGS_IF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     cpu->data.ds.base = 0x20000u;
     cpu->data.es.base = 0x30000u;
     cpu->data.fs.base = 0x40000u;
@@ -27,7 +27,7 @@ static lib_i32 port_strings_case(x86_core_base_cpu_profile profile,
     lib_u32 source_base)
 {
     cpu_port_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u32 index, address, value;
     lib_u8 item;
     lib_bool repeat = code[0] == 0xf3u;
@@ -41,7 +41,7 @@ static lib_i32 port_strings_case(x86_core_base_cpu_profile profile,
         state.instruction.cpu.data.edi = 0x1020u;
     }
     if (direction)
-        state.instruction.cpu.data.eflags |= VCPU_EFLAGS_DF;
+        state.instruction.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     index = input ? (address32 ? 0x1020u : 0x20u) :
         (address32 ? 0x1010u : 0x10u);
     address = (input ? 0x30000u : source_base) + index;
@@ -62,7 +62,7 @@ static lib_i32 port_strings_case(x86_core_base_cpu_profile profile,
     before = state.instruction.cpu;
     lib_memory_copy(state.instruction.memory, code, bytes);
     for (item = 0u; item != (repeat ? (count == 0u ? 1u : count) : 1u); ++item)
-        x86_core_cpu_execution_refresh(&state.instruction.execution);
+        x86_core_soft_cpu_execution_refresh(&state.instruction.execution);
     after = state.instruction.cpu;
     if (state.instruction.execution.stop_requested ||
         state.instruction.fault.valid || after.data.eip != bytes ||
@@ -226,7 +226,7 @@ static lib_i32 port_strings_test_rejections(void)
 static void port_strings_prepare_protected(cpu_port_instruction_fixture *state,
     x86_core_base_cpu_profile profile, lib_bool input, lib_bool repeated)
 {
-    t_cpu *cpu;
+    x86_core_soft_cpu_registers *cpu;
 
     cpu_port_prepare(state, profile);
     port_strings_seed(state);
@@ -234,26 +234,26 @@ static void port_strings_prepare_protected(cpu_port_instruction_fixture *state,
     cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.cs.flagValid = LIB_TRUE;
     cpu->data.cs.selector = 0x08u;
-    cpu->data.cs.sregtype = SREG_CODE;
+    cpu->data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     cpu->data.cs.base = 0x2000u;
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.seg.executable = LIB_TRUE;
     cpu->data.cs.seg.exec.readable = LIB_TRUE;
     cpu->data.ds.flagValid = LIB_TRUE;
     cpu->data.ds.selector = 0x10u;
-    cpu->data.ds.sregtype = SREG_DATA;
+    cpu->data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     cpu->data.ds.base = 0x3000u;
     cpu->data.ds.limit = input ? 0xffffu : (repeated ? 0x10u : 0x0fu);
     cpu->data.ds.seg.data.writable = LIB_TRUE;
     cpu->data.es.flagValid = LIB_TRUE;
     cpu->data.es.selector = 0x18u;
-    cpu->data.es.sregtype = SREG_DATA;
+    cpu->data.es.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     cpu->data.es.base = 0x4000u;
     cpu->data.es.limit = input ? (repeated ? 0x10u : 0x0fu) : 0xffffu;
     cpu->data.es.seg.data.writable = LIB_TRUE;
     cpu->data.ss.flagValid = LIB_TRUE;
     cpu->data.ss.selector = 0x20u;
-    cpu->data.ss.sregtype = SREG_STACK;
+    cpu->data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     cpu->data.ss.base = 0x5000u;
     cpu->data.ss.limit = 0xffffu;
     cpu->data.ss.seg.data.writable = LIB_TRUE;
@@ -274,7 +274,7 @@ static lib_i32 port_strings_protected_case(x86_core_base_cpu_profile profile,
         (input ? ins : outs);
     lib_u8 bytes = repeated ? 2u : 1u;
     cpu_port_instruction_fixture state;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     const lib_u8 source[] = {0x5au,0x6bu};
     const lib_u8 destination[] = {0xa5u,0xb6u};
 
@@ -284,12 +284,12 @@ static lib_i32 port_strings_protected_case(x86_core_base_cpu_profile profile,
         sizeof(destination));
     lib_memory_copy(state.instruction.memory + 0x2000u, code, bytes);
     before = state.instruction.cpu;
-    x86_core_cpu_execution_refresh(&state.instruction.execution);
+    x86_core_soft_cpu_execution_refresh(&state.instruction.execution);
     if (repeated && state.instruction.execution.stop_requested) return 0;
     if (repeated)
-        x86_core_cpu_execution_refresh(&state.instruction.execution);
+        x86_core_soft_cpu_execution_refresh(&state.instruction.execution);
     after = state.instruction.cpu;
-    return x86_core_cpu_is_shutdown(&state.instruction.execution) &&
+    return x86_core_soft_cpu_is_shutdown(&state.instruction.execution) &&
         !state.instruction.execution.stop_requested && !state.instruction.fault.valid &&
         state.instruction.delivered_exception.valid &&
         state.instruction.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
@@ -321,7 +321,7 @@ static lib_bool port_strings_provider_failure(x86_core_base_cpu_profile profile)
         for (lib_u8 input = 0u; input < 2u; ++input) {
             for (lib_u8 address32 = 0u; address32 < 2u; ++address32) {
                 cpu_port_instruction_fixture state;
-                t_cpu before;
+                x86_core_soft_cpu_registers before;
                 lib_u8 code[4] = {0xf3u};
                 lib_u8 bytes = 1u;
                 lib_u8 destination[12];
@@ -338,7 +338,7 @@ static lib_bool port_strings_provider_failure(x86_core_base_cpu_profile profile)
                 lib_memory_copy(state.instruction.memory + 0x20010u, source, sizeof(source));
                 lib_memory_set(state.instruction.memory + 0x30020u, 0xa5u, sizeof(destination));
                 lib_memory_copy(state.instruction.memory, code, bytes);
-                x86_core_cpu_execution_refresh(&state.instruction.execution);
+                x86_core_soft_cpu_execution_refresh(&state.instruction.execution);
                 before = state.instruction.cpu;
                 if (state.instruction.execution.stop_requested || state.instruction.fault.valid ||
                     before.data.eip != 0u || before.data.ecx != (address32 ? 2u : 0x11220002u) ||
@@ -348,7 +348,7 @@ static lib_bool port_strings_provider_failure(x86_core_base_cpu_profile profile)
                 lib_memory_copy(destination, state.instruction.memory + 0x30020u,
                     sizeof(destination));
                 state.fail_status = LIB_STATUS_IO_ERROR;
-                x86_core_cpu_execution_refresh(&state.instruction.execution);
+                x86_core_soft_cpu_execution_refresh(&state.instruction.execution);
                 if (!state.instruction.execution.stop_requested || !state.instruction.fault.valid ||
                     state.instruction.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
                     state.instruction.fault.exception_code != 0x00e0u ||

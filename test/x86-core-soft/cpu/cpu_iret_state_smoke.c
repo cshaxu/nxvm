@@ -17,11 +17,11 @@ static lib_status iret_run(cpu_instruction_fixture *state, lib_u32 instructions)
 {
     while (instructions-- != 0u && !state->execution.stop_requested &&
             !state->cpu.data.flagHalt)
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
     return state->execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
 }
 
-static lib_i32 iret_sregs_same(const t_cpu *before, const t_cpu *after)
+static lib_i32 iret_sregs_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return lib_memory_compare(&before->data.cs, &after->data.cs,
             sizeof(before->data.cs)) == 0 &&
@@ -39,7 +39,7 @@ static lib_i32 iret_sregs_same(const t_cpu *before, const t_cpu *after)
 
 static void iret_seed(cpu_instruction_fixture *state, lib_u32 flags)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     cpu->data.eax = 0xaabbccddu;
     cpu->data.ecx = 0x11223344u;
@@ -66,7 +66,7 @@ static lib_i32 iret_real_case(x86_core_base_cpu_profile profile,
 {
     static const lib_u8 hlt = 0xf4u;
     const lib_u32 flags = X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_PF |
-        X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_DF | VCPU_EFLAGS_IOPL | X86_CORE_BASE_CPU_DEBUG_EFLAGS_NT |
+        X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_BASE_CPU_DEBUG_EFLAGS_NT |
         0x8002u;
     const lib_u32 expected_flags = iret_real_flags_load(profile, flags);
     const lib_i32 wide = prefix_bytes != 0u && prefix[0] == 0x66u;
@@ -74,8 +74,8 @@ static lib_i32 iret_real_case(x86_core_base_cpu_profile profile,
     const lib_u32 code_offset = wrap_stack ? 0x0100u : 0u;
     cpu_instruction_fixture state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u8 code[3] = { 0u, 0u, 0u };
     lib_u16 frame16[] = { return_ip, 0x0000u, (lib_u16)flags };
     lib_u32 frame32[] = { return_ip, 0x00000000u, flags };

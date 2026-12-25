@@ -2,20 +2,20 @@
 #include "lib/types/file_interface.h"
 #include "support/cpu_bus_fixture.h"
 
-static lib_i32 eflags_run(cpu_bus_fixture *state, lib_u8 opcode, t_cpu *after)
+static lib_i32 eflags_run(cpu_bus_fixture *state, lib_u8 opcode, x86_core_soft_cpu_registers *after)
 {
-    if (x86_core_cpu_execution_load_segment(&state->execution,
+    if (x86_core_soft_cpu_execution_load_segment(&state->execution,
             &state->cpu.data.cs, 0u) ||
-        x86_core_cpu_execution_load_segment(&state->execution,
+        x86_core_soft_cpu_execution_load_segment(&state->execution,
             &state->cpu.data.ds, 0u) ||
-        x86_core_cpu_execution_load_segment(&state->execution,
+        x86_core_soft_cpu_execution_load_segment(&state->execution,
             &state->cpu.data.es, 0u) ||
-        x86_core_cpu_execution_load_segment(&state->execution,
+        x86_core_soft_cpu_execution_load_segment(&state->execution,
             &state->cpu.data.ss, 0u)) return 0;
     state->cpu.data.eip = 0u;
     state->cpu.data.flagHalt = LIB_FALSE;
     state->memory[0] = opcode;
-    x86_core_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
     *after = state->cpu;
     return state->instruction_count == 1u && !state->faults &&
         !state->instructions.data.except && !state->cpu.data.flagHalt;
@@ -23,15 +23,15 @@ static lib_i32 eflags_run(cpu_bus_fixture *state, lib_u8 opcode, t_cpu *after)
 
 lib_i32 main(void)
 {
-    const lib_u32 saved = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-        VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_IF |
-        VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
-    const lib_u32 sahf_mask = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-        VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF;
+    const lib_u32 saved = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
+    const lib_u32 sahf_mask = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
     lib_u8 op;
     for (op = 0u; op != 2u; ++op) {
         cpu_bus_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_i32 failed = 0;
         cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = op ? 0x1122ff00u : 0x11220000u;
@@ -45,7 +45,7 @@ lib_i32 main(void)
     }
     {
         cpu_bus_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_i32 failed = 0;
         cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = 0x11220000u;
@@ -60,19 +60,19 @@ lib_i32 main(void)
         lib_u8 index;
         for (index = 0u; index != sizeof(opcodes); ++index) {
             cpu_bus_fixture state;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
             lib_u32 initial = saved;
             lib_u32 expected = saved;
             lib_i32 failed = 0;
             cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
             if (opcodes[index] == 0xf5u)
-                initial = index == 0u ? saved & ~VCPU_EFLAGS_CF : saved;
+                initial = index == 0u ? saved & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : saved;
             if (opcodes[index] == 0xf5u)
-                expected = initial ^ VCPU_EFLAGS_CF;
-            if (opcodes[index] == 0xf8u) expected &= ~VCPU_EFLAGS_CF;
-            if (opcodes[index] == 0xf9u) expected |= VCPU_EFLAGS_CF;
-            if (opcodes[index] == 0xfcu) expected &= ~VCPU_EFLAGS_DF;
-            if (opcodes[index] == 0xfdu) expected |= VCPU_EFLAGS_DF;
+                expected = initial ^ X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+            if (opcodes[index] == 0xf8u) expected &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+            if (opcodes[index] == 0xf9u) expected |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
+            if (opcodes[index] == 0xfcu) expected &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
+            if (opcodes[index] == 0xfdu) expected |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
             state.cpu.data.eax = 0x11223344u;
             state.cpu.data.eflags = initial;
             failed |= !eflags_run(&state, opcodes[index], &after) ||
@@ -90,7 +90,7 @@ lib_i32 main(void)
         for (profile = 0u; profile != 2u; ++profile) {
         for (index = 0u; index != sizeof(opcodes); ++index) {
             cpu_bus_fixture state;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
             lib_i32 failed = 0;
             cpu_bus_prepare(&state, profiles[profile]);
             state.cpu.data.eax = 0x1122ff00u;

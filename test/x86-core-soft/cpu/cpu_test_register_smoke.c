@@ -11,9 +11,9 @@ static lib_bool test_register_transfers(void)
             for (lib_u8 reg = 6u; reg != 8u; ++reg) {
                 for (lib_u8 write = 0u; write != 2u; ++write) {
                     cpu_instruction_fixture fixture;
-                    x86_core_cpu_instruction_lexeme lexeme;
+                    x86_core_soft_cpu_instruction_lexeme lexeme;
                     lib_u8 code[5], bytes = 0u;
-                    t_cpu expected, after;
+                    x86_core_soft_cpu_registers expected, after;
 
                     cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
                     fixture.cpu.data.cs.seg.exec.defsize = code32;
@@ -36,7 +36,7 @@ static lib_bool test_register_transfers(void)
                         expected.data.eax = reg == 6u ?
                             expected.data.tr6 : expected.data.tr7;
                     }
-                    if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
+                    if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                             X86_CORE_BASE_CPU_PROFILE_80386, code32, &lexeme) ||
                         lexeme.byte_count != bytes ||
                         cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
@@ -44,7 +44,7 @@ static lib_bool test_register_transfers(void)
                         lib_memory_compare(&expected, &after, sizeof(after)) != 0)
                         return LIB_FALSE;
                     for (lib_u8 available = 0u; available < bytes; ++available) {
-                        if (x86_core_cpu_instruction_lexeme_scan(code, available,
+                        if (x86_core_soft_cpu_instruction_lexeme_scan(code, available,
                                 X86_CORE_BASE_CPU_PROFILE_80386, code32, &lexeme))
                             return LIB_FALSE;
                     }
@@ -62,7 +62,7 @@ static lib_bool test_register_invalid_forms(void)
         for (lib_u8 write = 0u; write != 2u; ++write) {
             for (lib_u8 reg = 0u; reg != 8u; ++reg) {
                 cpu_instruction_fixture fixture;
-                x86_core_cpu_instruction_lexeme lexeme;
+                x86_core_soft_cpu_instruction_lexeme lexeme;
                 lib_u8 code[] = {0x0fu, write ? 0x26u : 0x24u,
                     (lib_u8)(0xc0u | (reg << 3u))};
 
@@ -70,14 +70,14 @@ static lib_bool test_register_invalid_forms(void)
                  * for their legal register forms merely because it is absent. */
                 if (reg < (profile == X86_CORE_BASE_CPU_PROFILE_80386 ? 6u : 3u)) {
                     cpu_instruction_prepare(&fixture, profile);
-                    if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code),
+                    if (x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code),
                             profile, LIB_FALSE, &lexeme) ||
                         !cpu_instruction_expect_real_fault(&fixture, code, sizeof(code), 6u))
                         return LIB_FALSE;
                 }
                 code[2] = (lib_u8)(reg << 3u);
                 cpu_instruction_prepare(&fixture, profile);
-                if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code),
+                if (x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code),
                         profile, LIB_FALSE, &lexeme) ||
                     !cpu_instruction_expect_real_fault(&fixture, code, sizeof(code), 6u))
                     return LIB_FALSE;
@@ -106,7 +106,7 @@ static lib_bool test_register_privilege(void)
                 for (lib_u8 reg = profile == X86_CORE_BASE_CPU_PROFILE_80386 ? 6u : 3u;
                      reg != 8u; ++reg) {
                     cpu_instruction_fixture fixture;
-                    t_cpu after;
+                    x86_core_soft_cpu_registers after;
                     lib_u32 frame[4];
                     const lib_u8 code[] = {0x0fu, write ? 0x26u : 0x24u,
                         (lib_u8)(0xc0u | (reg << 3u))};
@@ -131,7 +131,7 @@ static lib_bool test_register_privilege(void)
                     }
                     lib_memory_copy(frame, fixture.memory + after.data.esp, sizeof(frame));
                     if (frame[0] != 0u || frame[1] != 0u || frame[2] != (8u | cpl) ||
-                        frame[3] != (2u | VCPU_EFLAGS_RF | (vm86 ? VCPU_EFLAGS_VM : 0u)))
+                        frame[3] != (2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF | (vm86 ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u)))
                         return LIB_FALSE;
                 }
             }
@@ -165,7 +165,7 @@ static lib_status test_register_read(void *opaque, lib_u32 address, void *destin
 
 static lib_bool test_register_failed_fetch(void)
 {
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = test_register_read, .write_memory = cpu_instruction_write,
         .interrupt_pending = cpu_instruction_interrupt_pending};
 
@@ -177,7 +177,7 @@ static lib_bool test_register_failed_fetch(void)
                 (lib_u8)(0xc0u | (reg << 3u))};
             for (lib_u32 fail_at = 0u; fail_at != sizeof(code); ++fail_at) {
                 test_register_fetch_fixture fixture;
-                t_cpu before, after;
+                x86_core_soft_cpu_registers before, after;
 
                 cpu_instruction_prepare_with_bus(&fixture.instruction,
                     profile, &bus, &fixture);

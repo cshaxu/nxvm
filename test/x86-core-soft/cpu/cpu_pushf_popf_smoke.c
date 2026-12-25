@@ -7,7 +7,7 @@ static lib_u16 pushf_real_flags_image(x86_core_base_cpu_profile profile,
 {
     if (profile < X86_CORE_BASE_CPU_PROFILE_80286)
         return (lib_u16)((flags & 0x0fd5u) | 0xf002u);
-    return (lib_u16)((flags & ~VCPU_EFLAGS_RESERVED) | 0x02u);
+    return (lib_u16)((flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED) | 0x02u);
 }
 
 static lib_u16 pushf_real_flags_known_mask(
@@ -24,18 +24,18 @@ static lib_i32 pushf_test_defaults(void)
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 opcodes[] = {0x9cu,0x9du};
-    const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-        VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF |
-        VCPU_EFLAGS_OF | 0x8002u;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | 0x8002u;
 
     for (lib_size profile = 0u; profile < sizeof(profiles) /
         sizeof(profiles[0]); ++profile) {
         for (lib_size form = 0u; form < sizeof(opcodes); ++form) {
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after = {0};
-            lib_u16 image = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF |
-                VCPU_EFLAGS_IF | VCPU_EFLAGS_IOPL | VCPU_EFLAGS_NT |
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after = {0};
+            lib_u16 image = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT |
                 0x8000u;
             lib_u16 observed = 0u;
             lib_u16 mask = pushf_real_flags_known_mask(profiles[profile]);
@@ -66,9 +66,9 @@ static lib_i32 pushf_test_defaults(void)
             } else if ((after.data.eflags & mask) !=
                     (pushf_real_flags_image(profiles[profile],
                         profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 ?
-                            (lib_u16)((image & ~(VCPU_EFLAGS_IOPL |
-                                VCPU_EFLAGS_NT)) | (flags &
-                                (VCPU_EFLAGS_IOPL | VCPU_EFLAGS_NT))) : image)
+                            (lib_u16)((image & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL |
+                                X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT)) | (flags &
+                                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT))) : image)
                         & mask) ||
                 (after.data.eflags & 0xffff0000u) !=
                     (flags & 0xffff0000u)) return 0;
@@ -95,13 +95,13 @@ static lib_i32 pushf_test_attributes(x86_core_base_cpu_profile profile)
     for (lib_u8 attribute = 0u; attribute != 3u; ++attribute) {
         for (lib_u8 opcode = 0x9cu; opcode <= 0x9du; ++opcode) {
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after = {0};
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after = {0};
             lib_u8 code[] = {prefixes[attribute][0],opcode,0u};
             lib_u8 bytes = attribute == 2u ? 3u : 2u;
             lib_u8 width = attribute == 0u || attribute == 2u ? 4u : 2u;
-            lib_u32 image = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF |
-                VCPU_EFLAGS_IF;
+            lib_u32 image = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
             lib_u32 observed = 0u;
 
             if (attribute == 2u) {
@@ -110,8 +110,8 @@ static lib_i32 pushf_test_attributes(x86_core_base_cpu_profile profile)
             }
             cpu_instruction_prepare(&state, profile);
             state.cpu.data.esp = 0x12348000u;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_IF |
-                VCPU_EFLAGS_RF | VCPU_EFLAGS_VM | 0x02u;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | 0x02u;
             if (opcode == 0x9du)
                 lib_memory_copy(state.memory + 0x8000u, &image, width);
             before = state.cpu;
@@ -125,20 +125,20 @@ static lib_i32 pushf_test_attributes(x86_core_base_cpu_profile profile)
                 lib_memory_copy(&observed, state.memory +
                     ((0x12348000u - width) & 0xffffu), width);
                 if ((width == 4u ? observed !=
-                        ((before.data.eflags & ~(VCPU_EFLAGS_RESERVED |
-                            VCPU_EFLAGS_VM | VCPU_EFLAGS_RF)) | 0x02u) :
+                        ((before.data.eflags & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED |
+                            X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF)) | 0x02u) :
                         (observed & 0xffffu) !=
-                            (((before.data.eflags & ~VCPU_EFLAGS_RESERVED) |
+                            (((before.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED) |
                                 0x02u) & 0xffffu)) ||
                     after.data.eflags !=
-                        (before.data.eflags & ~VCPU_EFLAGS_RF)) return 0;
+                        (before.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF)) return 0;
             } else if (after.data.eflags != (width == 4u ?
-                ((image & ~(VCPU_EFLAGS_RESERVED | VCPU_EFLAGS_RF |
-                    VCPU_EFLAGS_VM)) | (before.data.eflags &
-                    (VCPU_EFLAGS_RESERVED | VCPU_EFLAGS_VM |
-                        VCPU_EFLAGS_RF)) | 0x02u) :
-                ((image & ~(VCPU_EFLAGS_RESERVED | 0xffff0000u)) |
-                    (before.data.eflags & (VCPU_EFLAGS_RESERVED |
+                ((image & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF |
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM)) | (before.data.eflags &
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM |
+                        X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF)) | 0x02u) :
+                ((image & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED | 0xffff0000u)) |
+                    (before.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED |
                     0xffff0000u)) | 0x02u))) return 0;
         }
     }
@@ -205,14 +205,14 @@ static lib_i32 pushf_test_legacy_forms(x86_core_base_cpu_profile profile)
     static const lib_u8 forms[][2] = {
         {0x9cu,0u}, {0x66u,0x9cu}, {0x9du,0u}, {0x66u,0x9du}
     };
-    const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_IF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
 
     for (lib_u8 form = 0u; form != 4u; ++form) {
         cpu_instruction_fixture state;
-        t_cpu after = {0};
+        x86_core_soft_cpu_registers after = {0};
         lib_u32 image = form < 2u ? 0u :
-            VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_IF;
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         lib_u8 bytes = form == 1u || form == 3u ? 2u : 1u;
         lib_u8 width = form == 1u || form == 3u ? 4u : 2u;
 
@@ -229,18 +229,18 @@ static lib_i32 pushf_test_legacy_forms(x86_core_base_cpu_profile profile)
             lib_memory_copy(&image, state.memory + (lib_u16)after.data.esp,
                 width);
             if (image != (form == 0u ?
-                (((flags & ~VCPU_EFLAGS_RESERVED) | 0x02u) & 0xffffu) :
-                ((flags & ~(VCPU_EFLAGS_RESERVED | VCPU_EFLAGS_VM |
-                    VCPU_EFLAGS_RF)) | 0x02u))) return 0;
+                (((flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED) | 0x02u) & 0xffffu) :
+                ((flags & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM |
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF)) | 0x02u))) return 0;
         } else if ((after.data.eflags &
-            (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_IF)) != image ||
+            (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) != image ||
             (form == 2u && (after.data.eflags & 0xffff0000u) !=
                 (flags & 0xffff0000u)) ||
             (form == 3u && (after.data.eflags &
-                (VCPU_EFLAGS_VM | VCPU_EFLAGS_RF |
-                    (VCPU_EFLAGS_RESERVED & ~0x02u))) !=
-                (flags & (VCPU_EFLAGS_VM | VCPU_EFLAGS_RF |
-                    (VCPU_EFLAGS_RESERVED & ~0x02u))))) return 0;
+                (X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF |
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED & ~0x02u))) !=
+                (flags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF |
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED & ~0x02u))))) return 0;
     }
     return 1;
 }
@@ -252,7 +252,7 @@ static void pushf_prepare_protected(cpu_instruction_fixture *state,
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
-    state->cpu.data.cs.sregtype = SREG_CODE;
+    state->cpu.data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     state->cpu.data.cs.base = 0x2000u;
     state->cpu.data.cs.limit = 0xffffu;
     state->cpu.data.cs.seg.executable = LIB_TRUE;
@@ -260,7 +260,7 @@ static void pushf_prepare_protected(cpu_instruction_fixture *state,
     state->cpu.data.cs.seg.exec.defsize = LIB_FALSE;
     state->cpu.data.ss.flagValid = LIB_TRUE;
     state->cpu.data.ss.selector = 0x18u;
-    state->cpu.data.ss.sregtype = SREG_STACK;
+    state->cpu.data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     state->cpu.data.ss.base = 0x4000u;
     state->cpu.data.ss.limit = 0xffffu;
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
@@ -269,10 +269,10 @@ static void pushf_prepare_protected(cpu_instruction_fixture *state,
 }
 
 static lib_status pushf_protected_run(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+    const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(state->memory + state->cpu.data.cs.base, code, bytes);
-    x86_core_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
     *after = state->cpu;
     return state->execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR :
         LIB_STATUS_OK;
@@ -284,23 +284,23 @@ static lib_i32 pushf_test_protected_iopl(x86_core_base_cpu_profile profile)
 
     for (lib_u8 pass = 0u; pass != 3u; ++pass) {
         cpu_instruction_fixture state;
-        t_cpu after = {0};
-        const lib_u32 iopl = pass == 2u ? VCPU_EFLAGS_IOPL : 0u;
-        const lib_u32 image = VCPU_EFLAGS_IF | VCPU_EFLAGS_ZF |
-            VCPU_EFLAGS_IOPL;
-        const lib_u32 expected_if = pass == 1u ? 0u : VCPU_EFLAGS_IF;
-        const lib_u32 expected_iopl = pass == 0u ? VCPU_EFLAGS_IOPL : iopl;
+        x86_core_soft_cpu_registers after = {0};
+        const lib_u32 iopl = pass == 2u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : 0u;
+        const lib_u32 image = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
+        const lib_u32 expected_if = pass == 1u ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
+        const lib_u32 expected_iopl = pass == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : iopl;
 
         pushf_prepare_protected(&state, profile);
         state.cpu.data.cs.dpl = pass == 0u ? 0u : 3u;
         state.cpu.data.ss.dpl = state.cpu.data.cs.dpl;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF | iopl;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | iopl;
         lib_memory_copy(state.memory + 0xc000u, &image, 2u);
         if (pushf_protected_run(&state, popfw, sizeof(popfw), &after) !=
                 LIB_STATUS_OK || state.fault.valid ||
-            (after.data.eflags & VCPU_EFLAGS_IF) != expected_if ||
-            (after.data.eflags & VCPU_EFLAGS_IOPL) != expected_iopl ||
-            (after.data.eflags & VCPU_EFLAGS_ZF) != VCPU_EFLAGS_ZF ||
+            (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) != expected_if ||
+            (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL) != expected_iopl ||
+            (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) != X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF ||
             after.data.eip != 1u) {
             lib_c_fprintf(lib_c_stderr, "iopl pass=%u flags=%08x eip=%08x fault=%u\n",
                 pass, after.data.eflags, after.data.eip,
@@ -317,13 +317,13 @@ static lib_i32 pushf_test_stack_faults(x86_core_base_cpu_profile profile)
 
     for (lib_u8 pass = 0u; pass != 2u; ++pass) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after = {0};
-        lib_u32 image = VCPU_EFLAGS_ZF | VCPU_EFLAGS_IF;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after = {0};
+        lib_u32 image = X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         lib_u32 observed = 0u;
 
         pushf_prepare_protected(&state, profile);
-        state.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_IF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         if (pass) state.cpu.data.ss.limit = 0x7fffu;
         else state.cpu.data.ss.seg.data.writable = LIB_FALSE;
         lib_memory_copy(state.memory + 0xc000u, &image, sizeof(image));
@@ -334,7 +334,7 @@ static lib_i32 pushf_test_stack_faults(x86_core_base_cpu_profile profile)
                 after.data.eip != 0u || after.data.esp != 0x8000u ||
                 after.data.eflags != before.data.eflags) return 0;
         } else if (pushf_protected_run(&state, forms[pass], 2u, &after) !=
-                LIB_STATUS_OK || !x86_core_cpu_is_shutdown(&state.execution) ||
+                LIB_STATUS_OK || !x86_core_soft_cpu_is_shutdown(&state.execution) ||
             state.execution.stop_requested || state.fault.valid ||
             !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
@@ -368,11 +368,11 @@ static void pushf_prepare_vm86(cpu_instruction_fixture *state,
     state->memory[0x2100u] = 0xf4u;
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.gdtr.flagValid = LIB_TRUE;
-    state->cpu.data.gdtr.sregtype = SREG_GDTR;
+    state->cpu.data.gdtr.sregtype = X86_CORE_SOFT_CPU_SREG_GDTR;
     state->cpu.data.gdtr.base = 0x300u;
     state->cpu.data.gdtr.limit = 31u;
     state->cpu.data.idtr.flagValid = LIB_TRUE;
-    state->cpu.data.idtr.sregtype = SREG_IDTR;
+    state->cpu.data.idtr.sregtype = X86_CORE_SOFT_CPU_SREG_IDTR;
     state->cpu.data.idtr.base = 0x400u;
     state->cpu.data.idtr.limit = 0x6fu;
     state->cpu.data.cs.flagValid = LIB_TRUE;
@@ -389,10 +389,10 @@ static void pushf_prepare_vm86(cpu_instruction_fixture *state,
     state->cpu.data.ss.seg.data.big = LIB_FALSE;
     state->cpu.data.tr.flagValid = LIB_TRUE;
     state->cpu.data.tr.selector = 0x28u;
-    state->cpu.data.tr.sregtype = SREG_TR;
+    state->cpu.data.tr.sregtype = X86_CORE_SOFT_CPU_SREG_TR;
     state->cpu.data.tr.base = 0x500u;
     state->cpu.data.tr.limit = 0x67u;
-    state->cpu.data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
+    state->cpu.data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
     state->cpu.data.esp = 0x8000u;
     state->cpu.data.eflags = flags;
 }
@@ -407,13 +407,13 @@ static lib_i32 pushf_test_vm86(x86_core_base_cpu_profile profile)
         for (lib_u8 pass = 0u; pass != (form == 2u ? 1u : 4u);
             ++pass) {
             cpu_instruction_fixture state;
-            t_cpu after = {0};
-            lib_u32 flags = VCPU_EFLAGS_VM | VCPU_EFLAGS_CF |
-                (pass == 0u ? VCPU_EFLAGS_IOPL :
+            x86_core_soft_cpu_registers after = {0};
+            lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+                (pass == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL :
                     ((lib_u32)(pass - 1u) << 12u)) |
-                (form == 2u ? VCPU_EFLAGS_RF : 0u);
-            const lib_u32 image = VCPU_EFLAGS_ZF | VCPU_EFLAGS_IF |
-                (form == 3u ? VCPU_EFLAGS_RF | VCPU_EFLAGS_VM : 0u);
+                (form == 2u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF : 0u);
+            const lib_u32 image = X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+                (form == 3u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u);
             lib_u32 observed = 0u;
             lib_status status;
 
@@ -428,28 +428,28 @@ static lib_i32 pushf_test_vm86(x86_core_base_cpu_profile profile)
                 if (after.data.cs.selector != 0x08u ||
                     after.data.ss.selector != 0x10u ||
                     after.data.eip != 0x100u ||
-                    (after.data.eflags & VCPU_EFLAGS_VM) != 0u) return 0;
+                    (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM) != 0u) return 0;
             } else if (form == 0u &&
                 (after.data.esp != 0x7ffeu || after.data.eip != 1u))
                 return 0;
             else if (form == 1u &&
                 (after.data.esp != 0x8002u || after.data.eip != 1u ||
-                (after.data.eflags & (VCPU_EFLAGS_ZF | VCPU_EFLAGS_IF)) !=
+                (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) !=
                     image)) return 0;
             else if (form == 2u) {
                 lib_memory_copy(&observed, state.memory + 0x7ffcu,
                     sizeof(observed));
                 if (after.data.eip != 2u || after.data.esp != 0x7ffcu ||
-                    observed != ((flags & ~(VCPU_EFLAGS_VM |
-                        VCPU_EFLAGS_RF | VCPU_EFLAGS_RESERVED)) | 0x02u))
+                    observed != ((flags & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM |
+                        X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED)) | 0x02u))
                     return 0;
             }
             else if (form == 3u &&
                 (after.data.eip != 2u || after.data.esp != 0x8004u ||
-                (after.data.eflags & (VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL |
-                    VCPU_EFLAGS_RF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_IF)) !=
-                    (VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL | VCPU_EFLAGS_ZF |
-                        VCPU_EFLAGS_IF))) {
+                (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL |
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) !=
+                    (X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+                        X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF))) {
                 lib_c_printf("VM86 POPFD flags=%x ip=%x sp=%x\n",
                     (unsigned)after.data.eflags, (unsigned)after.data.eip,
                     (unsigned)after.data.esp);
@@ -463,14 +463,14 @@ static lib_i32 pushf_test_vm86(x86_core_base_cpu_profile profile)
 static lib_bool pushf_test_286_real_preservation(void)
 {
     const lib_u8 code[] = {0x9du};
-    const lib_u32 privileged = VCPU_EFLAGS_NT | VCPU_EFLAGS_IOPL;
+    const lib_u32 privileged = X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
     lib_u8 old_bits, popped_bits;
     lib_bool passed = LIB_TRUE;
 
     for (old_bits = 0u; old_bits < 8u; ++old_bits)
     for (popped_bits = 0u; popped_bits < 8u; ++popped_bits) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         const lib_u16 popped = (lib_u16)(((lib_u32)popped_bits << 12u) | 0x0cd5u);
         lib_u32 expected;
 
@@ -513,10 +513,10 @@ static lib_bool pushf_test_protected_privilege_matrix(void)
     for (popped_bits = 0u; popped_bits < 8u; ++popped_bits)
     for (if_bits = 0u; if_bits < 4u; ++if_bits) {
         cpu_instruction_fixture state;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         const lib_u8 width = form == 0u ? 2u : 4u;
         const lib_u32 popped = ((lib_u32)popped_bits << 12u) | 0x0cd5u |
-            ((if_bits & 2u) != 0u ? VCPU_EFLAGS_IF : 0u);
+            ((if_bits & 2u) != 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         lib_u32 expected;
 
         pushf_prepare_protected(&state, profiles[profile]);
@@ -525,15 +525,15 @@ static lib_bool pushf_test_protected_privilege_matrix(void)
         state.cpu.data.ss.dpl = cpl;
         state.cpu.data.ss.selector |= cpl;
         state.cpu.data.eflags = ((lib_u32)old_bits << 12u) | 0x02u |
-            ((if_bits & 1u) != 0u ? VCPU_EFLAGS_IF : 0u);
+            ((if_bits & 1u) != 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         before = state.cpu;
         expected = popped;
         if (cpl != 0u)
-            expected = (expected & ~VCPU_EFLAGS_IOPL) |
-                (before.data.eflags & VCPU_EFLAGS_IOPL);
+            expected = (expected & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL) |
+                (before.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL);
         if (cpl > (old_bits & 3u))
-            expected = (expected & ~VCPU_EFLAGS_IF) |
-                (before.data.eflags & VCPU_EFLAGS_IF);
+            expected = (expected & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) |
+                (before.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF);
         lib_memory_copy(state.memory + 0xc000u, &popped, width);
         ++cases[profile];
         if (pushf_protected_run(&state, forms[form], form + 1u, &after) !=
@@ -565,7 +565,7 @@ static lib_bool pushf_test_starting_sp(void)
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
     for (start = 0u; start < sizeof(starts) / sizeof(starts[0]); ++start) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_u8 opcode = 0x9cu;
         const lib_bool shutdown = profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80286 &&
             starts[start] == 1u;
@@ -577,10 +577,10 @@ static lib_bool pushf_test_starting_sp(void)
         state.cpu.data.eflags = 0x43u;
         state.cpu.data.cs.base = 0x2000u;
         state.memory[0x2000u] = opcode;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         after = state.cpu;
         if (shutdown) {
-            if (!x86_core_cpu_is_shutdown(&state.execution) ||
+            if (!x86_core_soft_cpu_is_shutdown(&state.execution) ||
                 state.execution.stop_requested ||
                 !state.delivered_exception.valid ||
                 state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||

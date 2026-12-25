@@ -38,14 +38,14 @@ static lib_i32 legacy_sreg_stack_test_lock(x86_core_base_cpu_profile cpu_profile
 static lib_i32 legacy_sreg_stack_shutdown(
     const cpu_instruction_fixture *state)
 {
-    return x86_core_cpu_is_shutdown(&state->execution) &&
+    return x86_core_soft_cpu_is_shutdown(&state->execution) &&
         !state->execution.stop_requested && !state->fault.valid &&
         state->delivered_exception.valid &&
         state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         state->delivered_exception.exception_code == 0u;
 }
 
-static const t_cpu_data_sreg *legacy_sreg_stack_target(const t_cpu *cpu,
+static const x86_core_soft_cpu_data_sreg *legacy_sreg_stack_target(const x86_core_soft_cpu_registers *cpu,
     lib_u8 target)
 {
     if (target == 0u)
@@ -55,8 +55,8 @@ static const t_cpu_data_sreg *legacy_sreg_stack_target(const t_cpu *cpu,
     return &cpu->data.ds;
 }
 
-static lib_i32 legacy_sreg_stack_non_target_sregs_same(const t_cpu *before,
-    const t_cpu *after, lib_u8 target)
+static lib_i32 legacy_sreg_stack_non_target_sregs_same(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after, lib_u8 target)
 {
     return (target == 0u || lib_memory_compare(&before->data.es, &after->data.es,
         sizeof(before->data.es)) == 0) &&
@@ -72,22 +72,22 @@ static lib_i32 legacy_sreg_stack_non_target_sregs_same(const t_cpu *before,
         sizeof(before->data.gs)) == 0;
 }
 
-static lib_i32 legacy_sreg_stack_real_cache(const t_cpu_data_sreg *sreg,
+static lib_i32 legacy_sreg_stack_real_cache(const x86_core_soft_cpu_data_sreg *sreg,
     lib_u16 selector, lib_u8 target)
 {
     return sreg->selector == selector && sreg->flagValid &&
         sreg->base == (lib_u32)selector << 4u && sreg->limit == 0xffffu &&
-        sreg->sregtype == (target == 1u ? SREG_STACK : SREG_DATA) &&
+        sreg->sregtype == (target == 1u ? X86_CORE_SOFT_CPU_SREG_STACK : X86_CORE_SOFT_CPU_SREG_DATA) &&
         !sreg->seg.executable && sreg->seg.data.writable &&
         !sreg->seg.data.big && !sreg->seg.data.expdown;
 }
 
-static lib_i32 legacy_sreg_stack_protected_cache(const t_cpu_data_sreg *sreg,
+static lib_i32 legacy_sreg_stack_protected_cache(const x86_core_soft_cpu_data_sreg *sreg,
     lib_u16 selector, lib_u8 target)
 {
     return sreg->selector == selector && sreg->flagValid &&
         sreg->base == 0x5000u && sreg->limit == 0xffffu &&
-        sreg->sregtype == (target == 1u ? SREG_STACK : SREG_DATA) &&
+        sreg->sregtype == (target == 1u ? X86_CORE_SOFT_CPU_SREG_STACK : X86_CORE_SOFT_CPU_SREG_DATA) &&
         !sreg->seg.executable && sreg->seg.data.writable &&
         !sreg->seg.data.big && !sreg->seg.data.expdown;
 }
@@ -111,8 +111,8 @@ static lib_i32 legacy_sreg_stack_test_defaults(void)
         {
             cpu_instruction_fixture state;
 
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
             lib_status status;
             lib_u32 image = 0u;
             lib_i32 failed = 0;
@@ -127,7 +127,7 @@ static lib_i32 legacy_sreg_stack_test_defaults(void)
                 state.cpu.data.ds.selector = 0x4444u;
                 before = state.cpu;
                 failed |= cpu_instruction_write(&state, 0u, &push_ops[form], 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
-                status = (x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+                status = (x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
                 after = state.cpu;
                 failed |= status != LIB_STATUS_OK || state.fault.valid || after.data.eip != 1u ||
                     after.data.esp != 0x00007ffeu || after.data.eflags != before.data.eflags ||
@@ -144,8 +144,8 @@ static lib_i32 legacy_sreg_stack_test_defaults(void)
         {
             cpu_instruction_fixture state;
 
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
             lib_status status;
             lib_u16 selector = (lib_u16)(0x5555u + form);
             lib_i32 failed = 0;
@@ -157,7 +157,7 @@ static lib_i32 legacy_sreg_stack_test_defaults(void)
                 failed |= cpu_instruction_write(&state, 0x8000u, &selector, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
                     cpu_instruction_write(&state, 0u, &pop_ops[form], 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
                 before = state.cpu;
-                status = (x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+                status = (x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
                 after = state.cpu;
                 failed |= status != LIB_STATUS_OK || state.fault.valid || after.data.eip != 1u ||
                     after.data.esp != 0x00008002u || after.data.eflags != before.data.eflags ||
@@ -197,8 +197,8 @@ static lib_i32 legacy_sreg_stack_test_attributes(x86_core_base_cpu_profile cpu_p
         {
             cpu_instruction_fixture state;
 
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
             lib_status status;
             lib_u8 code[] = {prefixes[attribute][0], push_ops[form], 0u};
             lib_u8 bytes = attribute == 2u ? 3u : 2u;
@@ -223,7 +223,7 @@ static lib_i32 legacy_sreg_stack_test_attributes(x86_core_base_cpu_profile cpu_p
                 state.cpu.data.ds.selector = 0x0044u;
                 before = state.cpu;
                 failed |= cpu_instruction_write(&state, 0u, code, bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
-                status = (x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+                status = (x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
                 after = state.cpu;
                 failed |= status != LIB_STATUS_OK ||
                     state.fault.valid || after.data.eip != bytes ||
@@ -242,8 +242,8 @@ static lib_i32 legacy_sreg_stack_test_attributes(x86_core_base_cpu_profile cpu_p
         {
             cpu_instruction_fixture state;
 
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
             lib_status status;
             lib_u8 code[] = {prefixes[attribute][0], pop_ops[form], 0u};
             lib_u8 bytes = attribute == 2u ? 3u : 2u;
@@ -262,7 +262,7 @@ static lib_i32 legacy_sreg_stack_test_attributes(x86_core_base_cpu_profile cpu_p
                 state.cpu.data.esp = 0x12348000u;
                 failed |= cpu_instruction_write(&state, 0x8000u, &selector, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || cpu_instruction_write(&state, 0u, code, bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
                 before = state.cpu;
-                status = (x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+                status = (x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
                 after = state.cpu;
                 failed |= status != LIB_STATUS_OK ||
                     state.fault.valid || after.data.eip != bytes ||
@@ -330,7 +330,7 @@ static lib_i32 legacy_sreg_stack_boot_protected(cpu_instruction_fixture *state)
     lib_memory_copy(state->memory + 0x300u, gdt, sizeof(gdt));
     lib_memory_copy(state->memory, boot, sizeof(boot));
     for (lib_u8 step = 0u; step != 10u; ++step) {
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
         if (state->execution.stop_requested || state->fault.valid) return 0;
     }
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
@@ -345,8 +345,8 @@ static lib_i32 legacy_sreg_stack_test_protected_pop(x86_core_base_cpu_profile cp
     {
         cpu_instruction_fixture state;
 
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_status status;
         lib_u16 selector = 0x20u;
         lib_u8 access = 0u;
@@ -360,7 +360,7 @@ static lib_i32 legacy_sreg_stack_test_protected_pop(x86_core_base_cpu_profile cp
             failed |= cpu_instruction_write(&state, 0xc000u, &selector, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || cpu_instruction_write(&state, 0x2000u, &opcodes[form], 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             before = state.cpu;
             state.cpu.data.eip = 0u;
-            status = (x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+            status = (x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
             after = state.cpu;
             failed |= status != LIB_STATUS_OK || state.fault.valid ||
                 after.data.eip != 1u || after.data.esp != 0x00008002u ||
@@ -388,8 +388,8 @@ static lib_i32 legacy_sreg_stack_test_protected_null(x86_core_base_cpu_profile c
     {
         cpu_instruction_fixture state;
 
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_status status;
         lib_u16 selector = 0u;
         lib_i32 failed = 0;
@@ -402,7 +402,7 @@ static lib_i32 legacy_sreg_stack_test_protected_null(x86_core_base_cpu_profile c
             failed |= cpu_instruction_write(&state, 0xc000u, &selector, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || cpu_instruction_write(&state, 0x2000u, &opcodes[form], 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             before = state.cpu;
             state.cpu.data.eip = 0u;
-            status = (x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+            status = (x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
             after = state.cpu;
             failed |= status != LIB_STATUS_OK || state.fault.valid ||
                 after.data.eip != 1u || after.data.esp != 0x8002u ||
@@ -423,7 +423,7 @@ static lib_i32 legacy_sreg_stack_test_protected_null(x86_core_base_cpu_profile c
 static lib_i32 legacy_sreg_stack_test_protected_ss_null(x86_core_base_cpu_profile cpu_profile)
 {
     cpu_instruction_fixture state;
-    t_cpu before,after; lib_status status;
+    x86_core_soft_cpu_registers before,after; lib_status status;
     lib_u16 selector=0u; lib_i32 failed = 0;
     cpu_instruction_prepare(&state, cpu_profile);
     if(!failed) failed|=!legacy_sreg_stack_boot_protected(&state);
@@ -432,7 +432,7 @@ static lib_i32 legacy_sreg_stack_test_protected_ss_null(x86_core_base_cpu_profil
             cpu_instruction_write(&state, 0x2000u, (lib_u8[]){0x17u}, 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u)!=LIB_STATUS_OK;
         before=state.cpu;
         state.cpu.data.eip = 0u;
-        status=(x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+        status=(x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
         after=state.cpu;
         failed|=status!=LIB_STATUS_OK || !legacy_sreg_stack_shutdown(&state) || after.data.eip!=0u ||
             after.data.esp!=before.data.esp || after.data.eflags!=before.data.eflags ||
@@ -449,7 +449,7 @@ static lib_i32 legacy_sreg_stack_test_protected_rejects(x86_core_base_cpu_profil
     lib_u8 target,kind;
     for(target=0u;target!=3u;++target) for(kind=0u;kind!=3u;++kind) {
         cpu_instruction_fixture state;
-        t_cpu before,after; lib_status status;
+        x86_core_soft_cpu_registers before,after; lib_status status;
         lib_u16 selector=selectors[kind], observed=0u;
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, cpu_profile);
@@ -459,7 +459,7 @@ static lib_i32 legacy_sreg_stack_test_protected_rejects(x86_core_base_cpu_profil
                 cpu_instruction_write(&state, 0x2000u, &opcodes[target], 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u)!=LIB_STATUS_OK;
             before=state.cpu;
             state.cpu.data.eip = 0u;
-            status=(x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+            status=(x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
             after=state.cpu;
             failed|=status!=LIB_STATUS_OK || !legacy_sreg_stack_shutdown(&state) || after.data.eip!=0u ||
                 after.data.esp!=before.data.esp || after.data.eax!=before.data.eax || after.data.ecx!=before.data.ecx ||
@@ -478,7 +478,7 @@ static lib_i32 legacy_sreg_stack_test_protected_stack_limits(x86_core_base_cpu_p
     lib_u8 form;
     for(form=0u;form!=2u;++form) {
         cpu_instruction_fixture state;
-        t_cpu before,after; lib_status status;
+        x86_core_soft_cpu_registers before,after; lib_status status;
         lib_u16 image=0xbe5au; lib_u32 candidate=form==0u?0xbffeu:0xc000u;
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, cpu_profile);
@@ -490,7 +490,7 @@ static lib_i32 legacy_sreg_stack_test_protected_stack_limits(x86_core_base_cpu_p
                 cpu_instruction_write(&state, 0x2000u, &opcodes[form], 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u)!=LIB_STATUS_OK;
             before=state.cpu;
             state.cpu.data.eip = 0u;
-            status=(x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
+            status=(x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
             after=state.cpu;
             failed|=status!=LIB_STATUS_OK || !legacy_sreg_stack_shutdown(&state) ||
                 after.data.eip!=0u || after.data.esp!=before.data.esp ||
@@ -509,9 +509,9 @@ static lib_i32 legacy_sreg_stack_test_fs_gs(x86_core_base_cpu_profile cpu_profil
     static const lib_u8 opcodes[] = {0xa0u,0xa1u,0xa8u,0xa9u};
     lib_u8 form;
     for (form = 0u; form != sizeof(opcodes); ++form) {
-        cpu_instruction_fixture state;   t_cpu before, after; lib_u16 image = (lib_u16)(0x5500u + form); lib_i32 failed = 0;
+        cpu_instruction_fixture state;   x86_core_soft_cpu_registers before, after; lib_u16 image = (lib_u16)(0x5500u + form); lib_i32 failed = 0;
         cpu_instruction_prepare(&state, cpu_profile);
-        if (!failed) { state.cpu.data.esp=0x8000u; state.cpu.data.fs.selector=0x1111u; state.cpu.data.gs.selector=0x2222u; if (form & 1u) failed |= cpu_instruction_write(&state, 0x8000u, &image, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u)!=LIB_STATUS_OK; failed |= cpu_instruction_write(&state, 0u, (lib_u8[]){0x0fu,opcodes[form]}, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u)!=LIB_STATUS_OK; before=state.cpu; failed |= (x86_core_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK)!=LIB_STATUS_OK || state.execution.stop_requested; after=state.cpu; failed |= state.fault.valid || after.data.eip!=2u || after.data.eflags!=before.data.eflags || !cpu_instruction_gprs_except_esp_same(&before,&after); if (!(form&1u)) { lib_u16 observed=0u; failed |= after.data.esp!=0x7ffeu || cpu_instruction_read(&state, 0x7ffeu, &observed, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u)!=LIB_STATUS_OK || observed!=(form==0u?0x1111u:0x2222u); } else failed |= after.data.esp!=0x8002u || (form==1u ? after.data.fs.selector : after.data.gs.selector)!=image; }  if (failed) return 0;
+        if (!failed) { state.cpu.data.esp=0x8000u; state.cpu.data.fs.selector=0x1111u; state.cpu.data.gs.selector=0x2222u; if (form & 1u) failed |= cpu_instruction_write(&state, 0x8000u, &image, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u)!=LIB_STATUS_OK; failed |= cpu_instruction_write(&state, 0u, (lib_u8[]){0x0fu,opcodes[form]}, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u)!=LIB_STATUS_OK; before=state.cpu; failed |= (x86_core_soft_cpu_execution_refresh(&state.execution), state.execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK)!=LIB_STATUS_OK || state.execution.stop_requested; after=state.cpu; failed |= state.fault.valid || after.data.eip!=2u || after.data.eflags!=before.data.eflags || !cpu_instruction_gprs_except_esp_same(&before,&after); if (!(form&1u)) { lib_u16 observed=0u; failed |= after.data.esp!=0x7ffeu || cpu_instruction_read(&state, 0x7ffeu, &observed, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u)!=LIB_STATUS_OK || observed!=(form==0u?0x1111u:0x2222u); } else failed |= after.data.esp!=0x8002u || (form==1u ? after.data.fs.selector : after.data.gs.selector)!=image; }  if (failed) return 0;
     } return 1;
 }
 
@@ -558,7 +558,7 @@ static lib_i32 legacy_sreg_stack_test_irq(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 codes[][3]={{0x17u,0x90u},{0x07u,0x90u},{0x1fu,0x90u},{0x06u,0x90u}};
     static const lib_u8 frame[] = {2u,1u,1u,1u};
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = legacy_sreg_irq_read,
         .write_memory = legacy_sreg_irq_write,
         .interrupt_pending = legacy_sreg_irq_pending,
@@ -570,7 +570,7 @@ static lib_i32 legacy_sreg_stack_test_irq(x86_core_base_cpu_profile cpu_profile)
     for (form = 0u; form != 4u; ++form) {
         legacy_sreg_irq_fixture fixture;
         cpu_instruction_fixture *state = &fixture.instruction;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_u16 ip = 0u, image = 0u;
         lib_i32 failed;
         cpu_instruction_prepare(state, cpu_profile);
@@ -579,13 +579,13 @@ static lib_i32 legacy_sreg_stack_test_irq(x86_core_base_cpu_profile cpu_profile)
         state->execution.bus = &bus;
         state->execution.bus_context = &fixture;
         state->cpu.data.esp = 0x8000u;
-        state->cpu.data.eflags |= VCPU_EFLAGS_IF;
+        state->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         lib_memory_copy(state->memory, codes[form], 2u);
         state->memory[0x81u] = 1u;
         state->memory[0x100u] = 0xf4u;
         before = state->cpu;
         for (lib_u8 step = 0u; step != 3u && !state->cpu.data.flagHalt; ++step)
-            x86_core_cpu_execution_refresh(&state->execution);
+            x86_core_soft_cpu_execution_refresh(&state->execution);
         after = state->cpu;
         failed = cpu_instruction_read(state, after.data.ss.base + (lib_u16)after.data.esp,
             &ip, 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||

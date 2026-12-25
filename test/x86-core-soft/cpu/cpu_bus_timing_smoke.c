@@ -61,14 +61,14 @@ static void bus_port_complete(void *opaque, lib_u16 port, lib_u8 bytes, lib_bool
 }
 
 static lib_status bus_cache(void *opaque, lib_u32 address,
-    x86_core_cpu_cache_query query, x86_core_cpu_cache_memory *memory)
+    x86_core_soft_cpu_cache_query query, x86_core_soft_cpu_cache_memory *memory)
 {
     (void)opaque;
-    *memory = (x86_core_cpu_cache_memory){address, query == X86_CORE_CPU_CACHE_FILL_PROBE};
+    *memory = (x86_core_soft_cpu_cache_memory){address, query == X86_CORE_SOFT_CPU_CACHE_FILL_PROBE};
     return LIB_STATUS_OK;
 }
 
-static lib_u64 bus_wait(void *opaque, x86_core_cpu_external_cycle_phase phase,
+static lib_u64 bus_wait(void *opaque, x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
     lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
@@ -76,13 +76,13 @@ static lib_u64 bus_wait(void *opaque, x86_core_cpu_external_cycle_phase phase,
 
     (void)address;
     (void)bytes;
-    if (phase != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT) return 0u;
+    if (phase != X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT) return 0u;
     if (space == X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT) return fixture->port_wait;
     return write ? fixture->write_wait :
         provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA ? fixture->read_wait : 0u;
 }
 
-static const x86_core_cpu_bus_provider bus_provider = {
+static const x86_core_soft_cpu_bus_provider bus_provider = {
     .read_memory = bus_read, .write_memory = bus_write,
     .ports = {bus_port, bus_port_complete},
     .query_cache_memory = bus_cache,
@@ -94,8 +94,8 @@ static const x86_core_cpu_bus_provider bus_provider = {
 static lib_bool bus_step(bus_fixture *fixture, lib_u32 address)
 {
     fixture->instruction.cpu.data.eip = address;
-    x86_core_cpu_execution_invalidate_prefetch(&fixture->instruction.execution);
-    x86_core_cpu_execution_refresh(&fixture->instruction.execution);
+    x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->instruction.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture->instruction.execution);
     return !fixture->instruction.fault.valid && !fixture->instruction.delivered_exception.valid &&
         !fixture->instruction.execution.stop_requested &&
         !fixture->instruction.execution.timing_bus_active;
@@ -104,13 +104,13 @@ static lib_bool bus_step(bus_fixture *fixture, lib_u32 address)
 static lib_bool bus_cost(bus_fixture *fixture, lib_u64 baseline, lib_u64 expected)
 {
     const x86_core_base_machine_cpu_execution_context execution = fixture->instruction.execution;
-    const t_cpuins instructions = fixture->instruction.instructions;
-    const t_cpu cpu = fixture->instruction.cpu;
+    const x86_core_soft_cpu_instruction instructions = fixture->instruction.instructions;
+    const x86_core_soft_cpu_registers cpu = fixture->instruction.cpu;
     const lib_u32 reads = fixture->reads, writes = fixture->instruction.writes;
     lib_u64 ticks = 999u;
     lib_bool modeled = LIB_FALSE;
 
-    if (!x86_core_cpu_80486_bus_instruction_cost(&fixture->instruction.execution,
+    if (!x86_core_soft_cpu_80486_bus_instruction_cost(&fixture->instruction.execution,
             baseline, &ticks, &modeled) || ticks != expected ||
         modeled != (instructions.data.access_timing.bus_service_ticks != 0u ||
             instructions.data.access_timing.bus_invalidation_ticks != 0u) ||
@@ -145,16 +145,16 @@ static lib_bool bus_prepare(bus_fixture *fixture, lib_bool warm_data)
     for (lib_size index = 0u; index < sizeof(code) / sizeof(code[0]); ++index)
         lib_memory_copy(fixture->instruction.memory + code[index].offset,
             code[index].code, code[index].bytes);
-    x86_core_cpu_execution_context_bind_external_cycle_provider(&fixture->instruction.execution,
+    x86_core_soft_cpu_execution_context_bind_external_cycle_provider(&fixture->instruction.execution,
         bus_wait, fixture);
     /* Real jumps fill the three code lines before any buffered write. */
     for (lib_u8 address = 0u; address < 48u; address += 16u) {
         if (!bus_step(fixture, address) || !bus_cost(fixture, 1u, 5u)) return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture->instruction.execution, 5u, LIB_TRUE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture->instruction.execution, 5u, LIB_TRUE, 0u);
     }
     if (warm_data) {
         if (!bus_step(fixture, 35u) || !bus_cost(fixture, 1u, 10u)) return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture->instruction.execution, 10u, LIB_TRUE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture->instruction.execution, 10u, LIB_TRUE, 0u);
     }
     fixture->instruction.cpu.data.eax = 0x12345678u;
     fixture->instruction.cpu.data.dx = 0x80u;
@@ -184,15 +184,15 @@ static lib_bool bus_write_fifo(void)
                 fixture.instruction.writes != count ||
                 fixture.instruction.execution.bus_timing.count != count - elapsed / duration)
                 return LIB_FALSE;
-            x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, step, LIB_TRUE, 0u);
+            x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, step, LIB_TRUE, 0u);
             if (fixture.instruction.execution.bus_timing.service_credit != 0u) return LIB_FALSE;
             previous = elapsed;
         }
-        const cpu_bus_timing pending = fixture.instruction.execution.bus_timing;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 1000u, LIB_FALSE, 0u);
+        const x86_core_soft_cpu_bus_timing pending = fixture.instruction.execution.bus_timing;
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 1000u, LIB_FALSE, 0u);
         if (lib_memory_compare(&pending, &fixture.instruction.execution.bus_timing, sizeof(pending)))
             return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution,
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution,
             10u * duration - previous, LIB_TRUE, 0u);
         if (fixture.instruction.execution.bus_timing.count != 0u || fixture.instruction.writes != 10u)
             return LIB_FALSE;
@@ -211,17 +211,17 @@ static lib_bool bus_read_barriers(void)
             const lib_u64 cost = count <= 4u ? 1u : count == 5u ? 8u : 11u;
 
             if (!bus_step(&fixture, 3u) || !bus_cost(&fixture, 1u, cost)) return LIB_FALSE;
-            x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, cost, LIB_TRUE, 0u);
+            x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, cost, LIB_TRUE, 0u);
         }
         if (action == 2u)
-            x86_core_cpu_signal_cache_write(&fixture.instruction.execution, 0x5000u, 1u);
+            x86_core_soft_cpu_signal_cache_write(&fixture.instruction.execution, 0x5000u, 1u);
         const lib_u8 address = action == 3u ? 13u : action == 4u ? 14u : action == 5u ? 21u : 10u;
         const lib_u64 expected = action == 0u ? 15u : action == 3u || action == 4u ? 45u :
             action == 5u ? 56u : 48u;
         if (!bus_step(&fixture, address) || !bus_cost(&fixture, 1u, expected) ||
             fixture.instruction.execution.bus_timing.count != (action == 0u ? 3u : 0u))
             return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, expected, LIB_TRUE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, expected, LIB_TRUE, 0u);
         if (action == 0u) {
             if (!bus_step(&fixture, 25u) || !bus_cost(&fixture, 1u, 38u) ||
                 fixture.instruction.execution.bus_timing.count != 0u) return LIB_FALSE;
@@ -246,7 +246,7 @@ static lib_bool bus_controls_and_failure(void)
         if (mode == 3u) fixture.failed_write = 0x2010u;
         if (bus_step(&fixture, mode == 3u ? 6u : 3u) != (mode != 3u)) return LIB_FALSE;
         if (mode == 3u || mode == 4u) {
-            if (x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
+            if (x86_core_soft_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
                     1u, &ticks, &modeled) || ticks != 999u || !modeled ||
                 fixture.instruction.writes != 1u ||
                 fixture.instruction.execution.bus_timing.count != (mode == 3u ? 1u : 0u))
@@ -254,7 +254,7 @@ static lib_bool bus_controls_and_failure(void)
         } else if (!bus_cost(&fixture, 1u, mode == 0u ? 11u : 1u) ||
             fixture.instruction.execution.bus_timing.count != (mode == 2u ? 1u : 0u))
             return LIB_FALSE;
-        x86_core_cpu_state_reset(&fixture.instruction.execution);
+        x86_core_soft_cpu_state_reset(&fixture.instruction.execution);
         if (fixture.instruction.execution.bus_timing.count != 0u ||
             fixture.instruction.execution.bus_timing.service_credit != 0u ||
             fixture.instruction.execution.bus_timing.invalid || fixture.instruction.execution.timing_bus_active)
@@ -278,7 +278,7 @@ static lib_bool bus_ports_and_order(void)
             fixture.instruction.cpu.data.ecx != 6u - count ||
             fixture.instruction.cpu.data.esi != 0x2000u + count)
             return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, cost, LIB_TRUE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, cost, LIB_TRUE, 0u);
     }
     if (fixture.instruction.execution.bus_timing.count != 4u) return LIB_FALSE;
 
@@ -286,7 +286,7 @@ static lib_bool bus_ports_and_order(void)
     fixture.write_wait = 9u;
     fixture.port_wait = 3u;
     if (!bus_step(&fixture, 3u) || !bus_cost(&fixture, 1u, 1u)) return LIB_FALSE;
-    x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 1u, LIB_TRUE, 0u);
+    x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 1u, LIB_TRUE, 0u);
     /* An ignored REP and an immediate port numbered 6Eh are not OUTS. */
     if (!bus_step(&fixture, 38u) || !bus_cost(&fixture, 1u, 15u) ||
         fixture.instruction.execution.bus_timing.count != 0u ||
@@ -300,14 +300,14 @@ static lib_bool bus_ports_and_order(void)
         if (!bus_prepare(&fixture, LIB_TRUE)) return LIB_FALSE;
         fixture.write_wait = 9u;
         if (!bus_step(&fixture, 3u)) return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 1u, LIB_TRUE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 1u, LIB_TRUE, 0u);
         fixture.fail_port = LIB_TRUE;
         fixture.instruction.cpu.data.ecx = 2u;
         if (bus_step(&fixture, kind == 0u ? 19u : kind == 1u ? 13u : 14u) ||
             fixture.instruction.execution.bus_timing.count != (kind == 0u ? 1u : 0u) ||
             fixture.port_transfers != 0u || fixture.port_completions != 0u ||
             fixture.instruction.cpu.data.ecx != 2u ||
-            x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
+            x86_core_soft_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
                 1u, &ticks, &modeled) || ticks != 999u || !modeled)
             return LIB_FALSE;
     }
@@ -326,14 +326,14 @@ static lib_bool bus_mixed_slots_and_split(void)
 
         fixture.write_wait = waits[index];
         if (!bus_step(&fixture, 3u) || !bus_cost(&fixture, 1u, cost)) return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, cost, LIB_TRUE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, cost, LIB_TRUE, 0u);
     }
     for (lib_size index = 0u; index < sizeof(drains) / sizeof(drains[0]); ++index) {
-        const cpu_bus_timing *bus = &fixture.instruction.execution.bus_timing;
+        const x86_core_soft_cpu_bus_timing *bus = &fixture.instruction.execution.bus_timing;
 
         if (bus->count != 4u - index || bus->writes[bus->head].ticks != drains[index])
             return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, drains[index], LIB_TRUE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, drains[index], LIB_TRUE, 0u);
     }
     if (fixture.instruction.execution.bus_timing.count != 0u || fixture.instruction.writes != 5u)
         return LIB_FALSE;
@@ -354,26 +354,26 @@ static lib_bool bus_invalidation_contention(void)
         lib_u64 initial = 999u;
 
         if (!bus_prepare(&fixture, LIB_TRUE) || !bus_step(&fixture, 48u)) return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 5u, LIB_TRUE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 5u, LIB_TRUE, 0u);
         /* The following NOP uses the real prefetched bytes, not the cache. */
-        x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
         if (fixture.instruction.instructions.data.timing_cache_used ||
             fixture.instruction.instructions.data.access_timing.bus_service_ticks != 0u)
             return LIB_FALSE;
         if (resource != 0u && !bus_step(&fixture,
                 resource == 1u ? 48u : resource == 2u ? 3u : 10u)) return LIB_FALSE;
-        if (!x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
+        if (!x86_core_soft_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
                 1u, &initial, LIB_NULL)) return LIB_FALSE;
-        const cpu_bus_timing pending = fixture.instruction.execution.bus_timing;
+        const x86_core_soft_cpu_bus_timing pending = fixture.instruction.execution.bus_timing;
 
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 0u, LIB_FALSE, 99u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 0u, LIB_FALSE, 99u);
         if (fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks != 0u)
             return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 3u, LIB_FALSE, 99u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 3u, LIB_FALSE, 99u);
         if (!bus_cost(&fixture, 1u, initial + (resource == 0u ? 0u : 3u)) ||
             lib_memory_compare(&pending, &fixture.instruction.execution.bus_timing, sizeof(pending)))
             return LIB_FALSE;
-        x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 7u, LIB_FALSE, 0u);
+        x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 7u, LIB_FALSE, 0u);
         if (fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks !=
                 (resource == 0u ? 0u : 3u)) return LIB_FALSE;
 
@@ -382,7 +382,7 @@ static lib_bool bus_invalidation_contention(void)
             fixture.instruction.execution.clock_running = guard != 1u;
             fixture.instruction.execution.stop_granted = guard == 2u;
             if (guard == 3u) fixture.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_NW;
-            x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 100u, LIB_FALSE, 100u);
+            x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 100u, LIB_FALSE, 100u);
             if (fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks !=
                     (resource == 0u ? 0u : 3u)) return LIB_FALSE;
         }
@@ -391,17 +391,17 @@ static lib_bool bus_invalidation_contention(void)
         fixture.instruction.execution.stop_granted = LIB_FALSE;
         fixture.instruction.cpu.data.cr0 &= ~X86_CORE_BASE_VCPU_CR0_NW;
         if (resource != 0u) {
-            x86_core_cpu_execution_advance_bus(&fixture.instruction.execution,
+            x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution,
                 LIB_UINT64_MAX, LIB_FALSE, LIB_UINT64_MAX);
             lib_bool modeled = LIB_FALSE;
             lib_u64 rejected = 999u;
 
             if (!fixture.instruction.execution.bus_timing.invalid ||
-                x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
+                x86_core_soft_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
                     1u, &rejected, &modeled) || rejected != 999u || modeled)
                 return LIB_FALSE;
         }
-        x86_core_cpu_execution_reset(&fixture.instruction.execution);
+        x86_core_soft_cpu_execution_reset(&fixture.instruction.execution);
         if (fixture.instruction.execution.bus_timing.invalid ||
             fixture.instruction.instructions.data.access_timing.bus_invalidation_ticks != 0u ||
             fixture.instruction.instructions.data.timing_cache_used) return LIB_FALSE;
@@ -413,46 +413,46 @@ static lib_bool bus_debug_and_clock(void)
 {
     bus_fixture fixture;
     lib_u8 value;
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
     if (!bus_prepare(&fixture, LIB_TRUE)) return LIB_FALSE;
     fixture.write_wait = 9u;
     if (!bus_step(&fixture, 3u) || !bus_cost(&fixture, 1u, 1u)) return LIB_FALSE;
     lib_u64 rejected = 999u;
     lib_bool modeled = LIB_TRUE;
-    if (x86_core_cpu_80486_bus_instruction_cost(LIB_NULL, 1u, &rejected, &modeled) ||
-        x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution, 0u, &rejected, &modeled) ||
-        x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution, 1u, LIB_NULL, &modeled) ||
+    if (x86_core_soft_cpu_80486_bus_instruction_cost(LIB_NULL, 1u, &rejected, &modeled) ||
+        x86_core_soft_cpu_80486_bus_instruction_cost(&fixture.instruction.execution, 0u, &rejected, &modeled) ||
+        x86_core_soft_cpu_80486_bus_instruction_cost(&fixture.instruction.execution, 1u, LIB_NULL, &modeled) ||
         rejected != 999u || !modeled) return LIB_FALSE;
     fixture.instruction.execution.instruction_wait_stall = LIB_TRUE;
-    if (x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
+    if (x86_core_soft_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
             1u, &rejected, &modeled) || rejected != 999u || !modeled) return LIB_FALSE;
     fixture.instruction.execution.instruction_wait_stall = LIB_FALSE;
-    const cpu_bus_timing pending = fixture.instruction.execution.bus_timing;
+    const x86_core_soft_cpu_bus_timing pending = fixture.instruction.execution.bus_timing;
     const lib_u64 wait = fixture.instruction.instructions.data.timing_external_wait_ticks;
     fixture.read_wait = 7u;
-    if (x86_core_cpu_read_linear(&fixture.instruction.execution, 0x5000u, &value, 1u) ||
-        !x86_core_cpu_execution_preview_lexeme(&fixture.instruction.execution, &lexeme) ||
+    if (x86_core_soft_cpu_read_linear(&fixture.instruction.execution, 0x5000u, &value, 1u) ||
+        !x86_core_soft_cpu_execution_preview_lexeme(&fixture.instruction.execution, &lexeme) ||
         lib_memory_compare(&pending, &fixture.instruction.execution.bus_timing, sizeof(pending)) ||
         fixture.instruction.instructions.data.timing_external_wait_ticks != wait)
         return LIB_FALSE;
     fixture.instruction.execution.clock_running = LIB_FALSE;
-    x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 100u, LIB_TRUE, 0u);
+    x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 100u, LIB_TRUE, 0u);
     if (lib_memory_compare(&pending, &fixture.instruction.execution.bus_timing, sizeof(pending)))
         return LIB_FALSE;
     fixture.instruction.execution.clock_running = LIB_TRUE;
-    x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 1u, LIB_TRUE, 0u);
+    x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 1u, LIB_TRUE, 0u);
     if (fixture.instruction.execution.bus_timing.service_credit != 0u ||
         fixture.instruction.execution.bus_timing.writes[pending.head].ticks != pending.writes[pending.head].ticks)
         return LIB_FALSE;
-    x86_core_cpu_execution_advance_bus(&fixture.instruction.execution, 10u, LIB_TRUE, 0u);
+    x86_core_soft_cpu_execution_advance_bus(&fixture.instruction.execution, 10u, LIB_TRUE, 0u);
     if (fixture.instruction.execution.bus_timing.count != 0u || fixture.instruction.writes != 1u)
         return LIB_FALSE;
     const x86_core_base_cpu_instruction_timing timing = {.base_ticks = 1u};
-    x86_core_cpu_execution_context_bind_profiles(&fixture.instruction.execution,
+    x86_core_soft_cpu_execution_context_bind_profiles(&fixture.instruction.execution,
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
         X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
-    return !x86_core_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
+    return !x86_core_soft_cpu_80486_bus_instruction_cost(&fixture.instruction.execution,
         1u, &rejected, &modeled) && rejected == 999u && modeled;
 }
 

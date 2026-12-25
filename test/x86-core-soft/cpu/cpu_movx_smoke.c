@@ -10,10 +10,10 @@ typedef struct movx_form {
 } movx_form;
 
 static lib_i32 movx_run(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_size bytes, t_cpu *after)
+    lib_size bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(state->memory, code, bytes);
-    x86_core_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
     *after = state->cpu;
     return !state->fault.valid && state->instructions.data.except == 0u &&
         !state->execution.stop_requested;
@@ -39,14 +39,14 @@ static lib_i32 movx_test_forms(x86_core_base_cpu_profile profile)
                     (lib_u8)forms[form_index].source,
                     (lib_u8)(forms[form_index].source >> 8u)
                 };
-                const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF |
-                    VCPU_EFLAGS_SF;
+                const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
                 const lib_u32 expected = operand32 ? forms[form_index].result :
                     (0xaabb0000u | (forms[form_index].result & 0xffffu));
                 const lib_size code_size = (operand32 ? 1u : 0u) +
                     (memory ? 5u : 3u);
                 cpu_instruction_fixture state;
-                t_cpu after;
+                x86_core_soft_cpu_registers after;
                 lib_i32 failed = 0;
                 lib_size index = 0u;
 
@@ -79,9 +79,9 @@ static lib_i32 movx_test_address_prefix(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x67u,0x66u,0x0fu,0xbfu,0x0eu};
     const lib_u8 source[] = {0x01u,0x80u};
-    const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_OF;
+    const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     cpu_instruction_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_i32 failed = 0;
 
     cpu_instruction_prepare(&state, profile);

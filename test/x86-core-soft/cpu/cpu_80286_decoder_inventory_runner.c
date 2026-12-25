@@ -23,9 +23,9 @@ lib_i32 main(void)
             const lib_u8 bytes[15] = {
                 (lib_u8)opcode, (lib_u8)modrm
             };
-            x86_core_cpu_instruction_lexeme lexeme;
+            x86_core_soft_cpu_instruction_lexeme lexeme;
 
-            if (!x86_core_cpu_instruction_lexeme_scan(bytes, sizeof(bytes),
+            if (!x86_core_soft_cpu_instruction_lexeme_scan(bytes, sizeof(bytes),
                     X86_CORE_BASE_CPU_PROFILE_80286, LIB_FALSE, &lexeme) ||
                 !lexeme.available || lexeme.byte_count == 0u) continue;
             ++accepted_pairs;
@@ -37,9 +37,9 @@ lib_i32 main(void)
         for (modrm = 0u; modrm <= 0xffu; ++modrm) {
             const lib_u8 bytes[15] = { 0x0fu,
                 escaped_opcodes[opcode], (lib_u8)modrm };
-            x86_core_cpu_instruction_lexeme lexeme;
+            x86_core_soft_cpu_instruction_lexeme lexeme;
 
-            if (x86_core_cpu_instruction_lexeme_scan(bytes,
+            if (x86_core_soft_cpu_instruction_lexeme_scan(bytes,
                     sizeof(bytes), X86_CORE_BASE_CPU_PROFILE_80286,
                     LIB_FALSE, &lexeme) && lexeme.available &&
                 lexeme.byte_count != 0u) {

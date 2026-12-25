@@ -35,7 +35,7 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
         0xffu,0xffu,0,0x20u,0,0x9au,0x40u,0,
         0xffu,0xffu,0,0,0,0x92u,0xcfu,0
     };
-    t_cpu *cpu;
+    x86_core_soft_cpu_registers *cpu;
 
     if (state == LIB_NULL) return 0;
     cpu_instruction_prepare(state, X86_CORE_BASE_CPU_PROFILE_80386);
@@ -55,12 +55,12 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     cpu = &state->cpu;
     cpu->data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.gdtr.flagValid = LIB_TRUE;
-    cpu->data.gdtr.sregtype = SREG_GDTR;
+    cpu->data.gdtr.sregtype = X86_CORE_SOFT_CPU_SREG_GDTR;
     cpu->data.gdtr.base = IRET_GDT_BASE;
     cpu->data.gdtr.limit = sizeof(gdt) - 1u;
     cpu->data.cs.flagValid = LIB_TRUE;
     cpu->data.cs.selector = user_cpl ? 0x000bu : 0x0008u;
-    cpu->data.cs.sregtype = SREG_CODE;
+    cpu->data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     cpu->data.cs.base = IRET_CODE_BASE;
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.dpl = user_cpl ? 3u : 0u;
@@ -71,7 +71,7 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     cpu->data.cs.seg.exec.readable = LIB_TRUE;
     cpu->data.ss.flagValid = LIB_TRUE;
     cpu->data.ss.selector = user_cpl ? 0x0013u : 0x0010u;
-    cpu->data.ss.sregtype = SREG_STACK;
+    cpu->data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     cpu->data.ss.base = 0u;
     cpu->data.ss.limit = negative == IRET_NEGATIVE_STACK_LIMIT ? 1u :
         0xffffffffu;
@@ -88,15 +88,15 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     return 1;
 }
 
-static lib_i32 iret_run(iret_machine *state, lib_i32 expect_fault, t_cpu *after,
+static lib_i32 iret_run(iret_machine *state, lib_i32 expect_fault, x86_core_soft_cpu_registers *after,
     x86_core_base_cpu_fault_snapshot *diagnostic)
 {
     lib_u32 instructions = 16u;
     while (instructions-- != 0u && !state->execution.stop_requested && !state->cpu.data.flagHalt)
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
     *after = state->cpu;
     *diagnostic = state->fault;
-    return expect_fault ? x86_core_cpu_is_shutdown(&state->execution) &&
+    return expect_fault ? x86_core_soft_cpu_is_shutdown(&state->execution) &&
         !state->execution.stop_requested && !state->fault.valid &&
         state->delivered_exception.valid &&
         state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN :
@@ -107,7 +107,7 @@ static lib_i32 iret_test_success(lib_u8 prefix, lib_i32 operand16,
 {
     iret_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_u8 code[] = { prefix, 0xcfu, 0xf4u };
     lib_u32 frame32[] = { prefix ? 2u : 1u, 0x0008u, 0x00000203u };
     lib_u16 frame16[] = { 2u, 0x0008u, 0x0203u };
@@ -134,8 +134,8 @@ static lib_i32 iret_test_failure(iret_negative negative, lib_u32 mask,
 {
     iret_machine state;
     x86_core_base_cpu_fault_snapshot diagnostic;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
     lib_u8 program[] = {0xcfu,0xf4u};
     lib_u32 frame[] = { negative == IRET_NEGATIVE_LIMIT ? 1u : 1u,
         0x0008u, 0x00000203u };
@@ -168,7 +168,7 @@ static lib_i32 iret_test_user_flags(void)
 {
     x86_core_base_cpu_fault_snapshot diagnostic;
     iret_machine state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_u8 program[] = {0xcfu,0x90u};
     lib_u32 frame[] = {1u,0x000bu,0x00013203u};
     lib_i32 failed = !iret_prepare(&state, IRET_NEGATIVE_NONE, 0, 0, 1);
@@ -176,7 +176,7 @@ static lib_i32 iret_test_user_flags(void)
     if (!failed) {
         failed |= !iret_write(&state, IRET_CODE_BASE, program, sizeof(program)) ||
             !iret_write(&state, IRET_STACK, frame, sizeof(frame));
-        if (!failed) x86_core_cpu_execution_refresh(&state.execution);
+        if (!failed) x86_core_soft_cpu_execution_refresh(&state.execution);
         failed |= state.execution.stop_requested;
         diagnostic = state.fault;
         after = state.cpu;
@@ -208,15 +208,15 @@ static lib_bool iret_test_flags_matrix(void)
         const lib_u8 code[] = {0x66u,0xcfu};
         const lib_u8 length = profile && !wide ? 2u : 1u;
         const lib_u32 oldflags = 2u | ((lib_u32)old_iopl << 12u) |
-            ((bits & 1u) ? VCPU_EFLAGS_IF : 0u) |
-            ((bits & 4u) ? VCPU_EFLAGS_RF : 0u) |
-            (profile == 2u && !(bits & 16u) ? VCPU_EFLAGS_AC : 0u) |
-            (profile == 2u && !(bits & 32u) ? VCPU_EFLAGS_ID : 0u);
+            ((bits & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u) |
+            ((bits & 4u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF : 0u) |
+            (profile == 2u && !(bits & 16u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC : 0u) |
+            (profile == 2u && !(bits & 32u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ID : 0u);
         const lib_u32 newflags = 3u | ((lib_u32)new_iopl << 12u) |
-            ((bits & 2u) ? VCPU_EFLAGS_IF : 0u) |
-            ((bits & 8u) ? VCPU_EFLAGS_RF : 0u) |
-            ((bits & 16u) ? VCPU_EFLAGS_AC : 0u) |
-            ((bits & 32u) ? VCPU_EFLAGS_ID : 0u);
+            ((bits & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u) |
+            ((bits & 8u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF : 0u) |
+            ((bits & 16u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC : 0u) |
+            ((bits & 32u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ID : 0u);
         lib_u32 frame32[] = {length,8u | target_cpl,newflags,0x9000u,
             0x10u | target_cpl};
         lib_u16 frame16[] = {length,(lib_u16)(8u | target_cpl),
@@ -224,8 +224,8 @@ static lib_bool iret_test_flags_matrix(void)
         lib_u32 preserve = wide ? 0u : 0xffff0000u;
         lib_u32 expected;
 
-        if (cpl) preserve |= VCPU_EFLAGS_IOPL;
-        if (cpl > old_iopl) preserve |= VCPU_EFLAGS_IF;
+        if (cpl) preserve |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
+        if (cpl > old_iopl) preserve |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         expected = (oldflags & preserve) | (newflags & ~preserve);
         if (!profile) expected &= 0x7fd5u;
         expected |= 2u;
@@ -242,7 +242,7 @@ static lib_bool iret_test_flags_matrix(void)
                 length) || !iret_write(&state, IRET_STACK,
                 wide ? (const void *)frame32 : (const void *)frame16,
                 (wide ? 4u : 2u) * (outer ? 5u : 3u))) return LIB_FALSE;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         ++count;
         if (state.execution.stop_requested || state.fault.valid ||
             state.delivered_exception.valid || state.cpu.data.eip != length ||

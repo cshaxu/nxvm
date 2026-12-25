@@ -4,14 +4,14 @@
 
 static lib_i32 retirement_observation_retention_case(void)
 {
-    const x86_core_cpu_execution_diagnostic_provider formulas_only = {
+    const x86_core_soft_cpu_execution_diagnostic_provider formulas_only = {
         .omit_retirement_formula_details = LIB_TRUE
     };
-    const x86_core_cpu_execution_diagnostic_provider quiet = {
+    const x86_core_soft_cpu_execution_diagnostic_provider quiet = {
         .omit_completed_observation = LIB_TRUE
     };
     cpu_bus_fixture fixture;
-    const x86_core_cpu_execution_diagnostic_provider *const modes[] = {
+    const x86_core_soft_cpu_execution_diagnostic_provider *const modes[] = {
         LIB_NULL, &formulas_only, &quiet
     };
     lib_u64 expected_ticks = 0u;
@@ -19,10 +19,10 @@ static lib_i32 retirement_observation_retention_case(void)
     for (lib_size index = 0u; index < sizeof(modes) / sizeof(modes[0]); ++index) {
         cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         fixture.memory[0x100u] = 0x90u;
-        x86_core_cpu_execution_context_bind_diagnostic_provider(&fixture.execution,
+        x86_core_soft_cpu_execution_context_bind_diagnostic_provider(&fixture.execution,
             modes[index], LIB_NULL);
-        x86_core_cpu_execution_refresh(&fixture.execution);
-        const lib_u64 ticks = x86_core_cpu_capture_timing(&fixture.execution).ticks;
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
+        const lib_u64 ticks = x86_core_soft_cpu_capture_timing(&fixture.execution).ticks;
         if (index == 0u) expected_ticks = ticks;
         if (ticks == 0u || ticks != expected_ticks || fixture.cpu.data.eip != 0x101u ||
             fixture.execution.completed_observation_valid != (modes[index] != &quiet))
@@ -39,36 +39,36 @@ static lib_i32 cpu_signal_case(x86_core_base_cpu_profile profile)
     cpu_bus_prepare(&fixture, profile);
     fixture.memory[0x100u] = 0xf4u;
     fixture.memory[0x09u] = 0x02u;
-    x86_core_cpu_capture_state(&fixture.execution, &state);
+    x86_core_soft_cpu_capture_state(&fixture.execution, &state);
     if (state.cs != 0u || state.cs_base != 0u || state.eip != 0x100u ||
         state.eflags != fixture.cpu.data.eflags || state.halted ||
-        x86_core_cpu_linear_pc(&fixture.execution) != 0x100u) return 1;
+        x86_core_soft_cpu_linear_pc(&fixture.execution) != 0x100u) return 1;
 
-    x86_core_cpu_set_nmi_mask(&fixture.execution, LIB_TRUE);
-    if (!x86_core_cpu_nmi_is_masked(&fixture.execution) ||
-        x86_core_cpu_request_nmi(&fixture.execution) ||
+    x86_core_soft_cpu_set_nmi_mask(&fixture.execution, LIB_TRUE);
+    if (!x86_core_soft_cpu_nmi_is_masked(&fixture.execution) ||
+        x86_core_soft_cpu_request_nmi(&fixture.execution) ||
         fixture.execution.nmi_pending) return 1;
-    x86_core_cpu_execution_refresh(&fixture.execution);
-    if (!x86_core_cpu_is_halted(&fixture.execution)) return 1;
-    x86_core_cpu_set_nmi_mask(&fixture.execution, LIB_FALSE);
-    if (x86_core_cpu_nmi_is_masked(&fixture.execution) ||
+    x86_core_soft_cpu_execution_refresh(&fixture.execution);
+    if (!x86_core_soft_cpu_is_halted(&fixture.execution)) return 1;
+    x86_core_soft_cpu_set_nmi_mask(&fixture.execution, LIB_FALSE);
+    if (x86_core_soft_cpu_nmi_is_masked(&fixture.execution) ||
         fixture.execution.nmi_pending) return 1;
-    if (!x86_core_cpu_request_nmi(&fixture.execution) ||
-        !x86_core_cpu_request_nmi(&fixture.execution)) return 1;
+    if (!x86_core_soft_cpu_request_nmi(&fixture.execution) ||
+        !x86_core_soft_cpu_request_nmi(&fixture.execution)) return 1;
 
     /* Masking after admission retains the single pending edge until delivery. */
-    x86_core_cpu_set_nmi_mask(&fixture.execution, LIB_TRUE);
-    x86_core_cpu_execution_refresh(&fixture.execution);
-    if (!x86_core_cpu_is_halted(&fixture.execution) ||
+    x86_core_soft_cpu_set_nmi_mask(&fixture.execution, LIB_TRUE);
+    x86_core_soft_cpu_execution_refresh(&fixture.execution);
+    if (!x86_core_soft_cpu_is_halted(&fixture.execution) ||
         !fixture.execution.nmi_pending) return 1;
-    x86_core_cpu_set_nmi_mask(&fixture.execution, LIB_FALSE);
-    x86_core_cpu_execution_refresh(&fixture.execution);
-    x86_core_cpu_capture_state(&fixture.execution, &state);
+    x86_core_soft_cpu_set_nmi_mask(&fixture.execution, LIB_FALSE);
+    x86_core_soft_cpu_execution_refresh(&fixture.execution);
+    x86_core_soft_cpu_capture_state(&fixture.execution, &state);
     if (state.halted || state.eip != 0x200u || fixture.execution.nmi_pending ||
         fixture.cpu.data.sp != 0x6fau || fixture.acknowledgements != 0u ||
         fixture.instructions.data.except != 0u ||
-        x86_core_cpu_capture_timing(&fixture.execution).ticks != 0u ||
-        !x86_core_cpu_execution_consume_instruction_fault_delivery(
+        x86_core_soft_cpu_capture_timing(&fixture.execution).ticks != 0u ||
+        !x86_core_soft_cpu_execution_consume_instruction_fault_delivery(
             &fixture.execution)) return 1;
     fixture.cpu.data.eip = 0x345u;
     return state.eip != 0x200u;
@@ -89,18 +89,18 @@ static lib_i32 cpu_prefetch_case(x86_core_base_cpu_profile profile)
     cpu->prefetch_valid = LIB_TRUE;
     cpu->prefetch_expected_linear = next;
     cpu->prefetch_expected_valid = LIB_TRUE;
-    x86_core_cpu_execution_reserve_prefetch(cpu);
+    x86_core_soft_cpu_execution_reserve_prefetch(cpu);
     failed |= !cpu->prefetch_reservation_valid ||
         cpu->prefetch_reservation_linear != (byte_queue ? 0x14u : next) ||
         cpu->prefetch_reservation_count != (byte_queue ? 1u : count);
-    x86_core_cpu_execution_advance_prefetch_reservation(cpu);
+    x86_core_soft_cpu_execution_advance_prefetch_reservation(cpu);
     failed |= cpu->prefetch_reservation_valid || !cpu->prefetch_valid ||
         cpu->prefetch_linear != (byte_queue ? next : 0x10u) ||
         cpu->prefetch_count != count;
     if (byte_queue) cpu->prefetch_expected_linear = 0x12u;
-    x86_core_cpu_execution_reserve_prefetch(cpu);
+    x86_core_soft_cpu_execution_reserve_prefetch(cpu);
     failed |= !cpu->prefetch_reservation_valid;
-    x86_core_cpu_execution_invalidate_prefetch(cpu);
+    x86_core_soft_cpu_execution_invalidate_prefetch(cpu);
     failed |= cpu->prefetch_reservation_valid || cpu->prefetch_valid ||
         cpu->prefetch_expected_valid;
     cpu->prefetch_linear = 0x10u;
@@ -108,9 +108,9 @@ static lib_i32 cpu_prefetch_case(x86_core_base_cpu_profile profile)
     cpu->prefetch_valid = LIB_TRUE;
     cpu->prefetch_expected_linear = next;
     cpu->prefetch_expected_valid = LIB_TRUE;
-    x86_core_cpu_execution_reserve_prefetch(cpu);
+    x86_core_soft_cpu_execution_reserve_prefetch(cpu);
     failed |= !cpu->prefetch_reservation_valid;
-    x86_core_cpu_state_reset(cpu);
+    x86_core_soft_cpu_state_reset(cpu);
     failed |= cpu->prefetch_reservation_valid || cpu->prefetch_valid ||
         cpu->prefetch_expected_valid;
     return failed;
@@ -131,17 +131,17 @@ static lib_i32 run_8088_prefetch_capacity(void)
     state.cpu.data.eip = 0u;
 
     lib_memory_copy(state.memory, program, sizeof(program));
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     failed |= state.faults != 0u || state.instructions.data.except != 0u;
     execution = &state.execution;
     failed |= execution->prefetch_capacity != 4u ||
         execution->prefetch_count != 4u;
-    x86_core_cpu_execution_reserve_prefetch(execution);
+    x86_core_soft_cpu_execution_reserve_prefetch(execution);
     failed |= !execution->prefetch_reservation_valid;
-    x86_core_cpu_execution_advance_prefetch_reservation(execution);
+    x86_core_soft_cpu_execution_advance_prefetch_reservation(execution);
     failed |= execution->prefetch_reservation_valid ||
         execution->prefetch_count != 2u || execution->prefetch_bytes[1] != 0x07u;
-    x86_core_cpu_execution_invalidate_prefetch(execution);
+    x86_core_soft_cpu_execution_invalidate_prefetch(execution);
     failed |= execution->prefetch_valid || execution->prefetch_count != 0u;
     return failed;
 }
@@ -162,7 +162,7 @@ static lib_i32 run_8088_prefetch_control_and_self_modify(void)
     state.cpu.data.eip = 0u;
 
     lib_memory_copy(state.memory, self_modifying, sizeof(self_modifying));
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     failed |= state.faults != 0u || state.instructions.data.except != 0u;
     execution = &state.execution;
     failed |= execution->prefetch_count != 4u || execution->prefetch_bytes[3] !=
@@ -173,7 +173,7 @@ static lib_i32 run_8088_prefetch_control_and_self_modify(void)
     failed |= execution->prefetch_bytes[3] != 0xc6u;
     /* The same CPU-owned flush called by control transfers drops the old
      * queue before the target may be fetched. */
-    x86_core_cpu_execution_invalidate_prefetch(execution);
+    x86_core_soft_cpu_execution_invalidate_prefetch(execution);
     failed |= execution->prefetch_valid || execution->prefetch_count != 0u;
     return failed;
 }
@@ -196,7 +196,7 @@ static lib_i32 run_prefetch_refill(x86_core_base_cpu_profile profile)
         execution->prefetch_bytes[0] = 0xf4u;
         execution->prefetch_expected_valid = !empty;
         execution->prefetch_expected_linear = 0x101u;
-        x86_core_cpu_execution_refresh(execution);
+        x86_core_soft_cpu_execution_refresh(execution);
         failed |= fixture.faults != 0u || fixture.instructions.data.except != 0u ||
             fixture.cpu.data.eip != 0x101u || fixture.cpu.data.flagHalt;
     }
@@ -234,28 +234,28 @@ static lib_bool cpu_signal_priority_matrix(void)
         lib_u16 saved_ip = 0u;
 
         cpu_bus_prepare(&state, profiles[profile]);
-        state.cpu.data.eflags = 2u | VCPU_EFLAGS_IF | (debug ? VCPU_EFLAGS_TF : 0u);
+        state.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | (debug ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u);
         state.memory[0x0100u] = halted ? 0xf4u : 0x90u;
         lib_memory_copy(state.memory + 4u, debug_vector, sizeof(debug_vector));
         lib_memory_copy(state.memory + 8u, nmi_vector, sizeof(nmi_vector));
         lib_memory_copy(state.memory + 0xc0u, irq_vector, sizeof(irq_vector));
         state.interrupt = irq;
-        if (nmi) x86_core_cpu_request_nmi(&state.execution);
-        x86_core_cpu_execution_refresh(&state.execution);
+        if (nmi) x86_core_soft_cpu_request_nmi(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (halted && debug && !nmi && !irq) {
             if (state.execution.stop_requested || state.faults ||
                 !state.cpu.data.flagHalt || !state.execution.debug_trap_pending ||
                 state.cpu.data.eip != 0x0101u || state.cpu.data.sp != 0x0700u ||
                 state.acknowledgements != 0u) ++failures;
-            state.cpu.data.eflags &= ~VCPU_EFLAGS_IF;
+            state.cpu.data.eflags &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
             state.interrupt = LIB_TRUE;
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             if (state.execution.stop_requested || !state.cpu.data.flagHalt ||
                 !state.execution.debug_trap_pending || !state.interrupt ||
                 state.acknowledgements != 0u || state.cpu.data.eip != 0x0101u)
                 ++failures;
-            state.cpu.data.eflags |= VCPU_EFLAGS_IF;
-            x86_core_cpu_execution_refresh(&state.execution);
+            state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             lib_memory_copy(&saved_ip, state.memory + state.cpu.data.sp, sizeof(saved_ip));
             if (state.execution.stop_requested || state.faults || state.cpu.data.flagHalt ||
                 state.execution.debug_trap_pending || state.cpu.data.eip != 0x0300u ||
@@ -323,15 +323,15 @@ static lib_bool cpu_signal_shadow_matrix(void)
 
         cpu_bus_prepare(&state, profiles[profile]);
         state.cpu.data.ax = 0u;
-        state.cpu.data.eflags = 2u | (old_if ? VCPU_EFLAGS_IF : 0u);
+        state.cpu.data.eflags = 2u | (old_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         lib_memory_copy(state.memory + 8u, nmi_vector, sizeof(nmi_vector));
         lib_memory_copy(state.memory + 0xc0u, irq_vector, sizeof(irq_vector));
         lib_memory_copy(state.memory + 0x84u, pointer, sizeof(pointer));
         lib_memory_copy(state.memory + 0x0100u, forms[form].code, forms[form].length);
         state.memory[next_ip] = 0x90u;
         state.interrupt = (requests & 2u) != 0u;
-        if (requests & 1u) x86_core_cpu_request_nmi(&state.execution);
-        x86_core_cpu_execution_refresh(&state.execution);
+        if (requests & 1u) x86_core_soft_cpu_request_nmi(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         ++count;
         if (state.execution.stop_requested || state.faults ||
             state.cpu.data.eip != (nmi ? 0x0200u : (irq ? 0x0400u : next_ip)) ||
@@ -341,7 +341,7 @@ static lib_bool cpu_signal_shadow_matrix(void)
             continue;
         }
         if (!nmi && !irq) {
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
             if (state.execution.stop_requested || state.faults ||
                 state.cpu.data.eip != ((requests & 1u) ? 0x0200u :
                     (((requests & 2u) && enabled) ? 0x0400u : next_ip + 1u)))
@@ -374,19 +374,19 @@ static lib_bool cpu_signal_sti_sequences(void)
         cpu_bus_fixture state;
         lib_u16 saved_ip = 0u;
         cpu_bus_prepare(&state, profiles[profile]);
-        state.cpu.data.eflags = 2u | (old_if ? VCPU_EFLAGS_IF : 0u);
+        state.cpu.data.eflags = 2u | (old_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         lib_memory_copy(state.memory + 0x100u, sequences[sequence], 3u);
         lib_memory_copy(state.memory + 0xc0u, irq_vector, sizeof(irq_vector));
         state.interrupt = LIB_TRUE;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (state.execution.stop_requested || state.faults ||
             state.cpu.data.eip != 0x101u || state.acknowledgements != 0u ||
             !state.interrupt) return LIB_FALSE;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         if (sequence == 1u || sequence == 2u) {
             if (state.cpu.data.eip != 0x102u || state.acknowledgements != 0u ||
                 !state.interrupt) return LIB_FALSE;
-            x86_core_cpu_execution_refresh(&state.execution);
+            x86_core_soft_cpu_execution_refresh(&state.execution);
         }
         lib_memory_copy(&saved_ip, state.memory + state.cpu.data.sp, sizeof(saved_ip));
         if (state.execution.stop_requested || state.faults || state.cpu.data.flagHalt ||
@@ -414,7 +414,7 @@ static lib_bool cpu_signal_rep_boundary(void)
         cpu_bus_fixture state;
         lib_u16 saved_ip = 0u;
         cpu_bus_prepare(&state, profiles[profile]);
-        state.cpu.data.eflags = 2u | VCPU_EFLAGS_IF;
+        state.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         state.cpu.data.cx = 3u;
         state.cpu.data.si = 0x500u;
         state.cpu.data.di = 0x600u;
@@ -422,7 +422,7 @@ static lib_bool cpu_signal_rep_boundary(void)
         lib_memory_copy(state.memory + 0x100u, code, sizeof(code));
         lib_memory_copy(state.memory + 0xc0u, irq_vector, sizeof(irq_vector));
         state.interrupt = LIB_TRUE;
-        x86_core_cpu_execution_refresh(&state.execution);
+        x86_core_soft_cpu_execution_refresh(&state.execution);
         lib_memory_copy(&saved_ip, state.memory + state.cpu.data.sp, sizeof(saved_ip));
         if (state.execution.stop_requested || state.faults ||
             state.acknowledgements != 1u || state.interrupt ||
@@ -443,8 +443,8 @@ static lib_bool cpu_signal_compare_boundary(void)
         const lib_bool repne = (scenario & 2u) != 0u;
         const lib_bool step = (scenario & 4u) != 0u;
         const lib_u8 code[] = {repne ? 0xf2u : 0xf3u,scan ? 0xaeu : 0xa6u};
-        const lib_u32 last_flags = 2u | VCPU_EFLAGS_IF | (step ? VCPU_EFLAGS_TF : 0u) |
-            (repne ? VCPU_EFLAGS_AF : VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF);
+        const lib_u32 last_flags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | (step ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u) |
+            (repne ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
         cpu_bus_fixture fixture;
         lib_u16 frame[3];
 
@@ -453,15 +453,15 @@ static lib_bool cpu_signal_compare_boundary(void)
         fixture.cpu.data.ecx = 3u;
         fixture.cpu.data.esi = 0x500u;
         fixture.cpu.data.edi = 0x600u;
-        fixture.cpu.data.eflags = 2u | VCPU_EFLAGS_IF | VCPU_EFLAGS_CF |
-            VCPU_EFLAGS_AF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF | (step ? VCPU_EFLAGS_TF : 0u);
+        fixture.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | (step ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u);
         lib_memory_set(fixture.memory + 0x500u, 0x10u, 3u);
         lib_memory_set(fixture.memory + 0x600u, repne ? 0x0fu : 0x10u, 3u);
         lib_memory_copy(fixture.memory + 0x100u, code, sizeof(code));
         lib_memory_copy(fixture.memory + (step ? 4u : 8u), vector, sizeof(vector));
         fixture.memory[0x400u] = 0xcfu;
-        if (!step && !x86_core_cpu_request_nmi(&fixture.execution)) return LIB_FALSE;
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        if (!step && !x86_core_soft_cpu_request_nmi(&fixture.execution)) return LIB_FALSE;
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         lib_memory_copy(frame, fixture.memory + fixture.cpu.data.sp, sizeof(frame));
         if (fixture.execution.stop_requested || fixture.faults ||
             fixture.cpu.data.eip != 0x400u || fixture.cpu.data.ecx != 2u ||
@@ -472,13 +472,13 @@ static lib_bool cpu_signal_compare_boundary(void)
             return LIB_FALSE;
         }
         if (step) continue;
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.cpu.data.eip != 0x100u || fixture.execution.repeat_compare_flags_valid)
             return LIB_FALSE;
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.cpu.data.ecx != 1u || !fixture.execution.repeat_compare_flags_valid ||
             fixture.execution.repeat_compare_flags != last_flags) return LIB_FALSE;
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.cpu.data.ecx != 0u || fixture.cpu.data.eip != 0x102u ||
             fixture.execution.repeat_compare_flags_valid || fixture.faults) return LIB_FALSE;
     }
@@ -500,14 +500,14 @@ static lib_bool cpu_signal_reset_lifetime(void)
         state.execution.nmi_pending = LIB_TRUE;
         state.execution.nmi_masked = LIB_TRUE;
         state.execution.nmi_in_service = LIB_TRUE;
-        state.execution.interrupt_shadow = CPU_INTERRUPT_SHADOW_SEGMENT;
+        state.execution.interrupt_shadow = X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_SEGMENT;
         state.execution.debug_segment_shadow_before = LIB_TRUE;
         state.execution.debug_trap_pending = LIB_TRUE;
-        x86_core_cpu_state_reset(&state.execution);
+        x86_core_soft_cpu_state_reset(&state.execution);
         if (state.execution.nmi_pending || state.execution.nmi_masked ||
             state.execution.nmi_in_service || state.execution.debug_trap_pending ||
             state.execution.debug_segment_shadow_before ||
-            state.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE)
+            state.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE)
             return LIB_FALSE;
     }
     return LIB_TRUE;

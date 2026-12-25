@@ -61,7 +61,7 @@ static lib_status span_write(void *opaque, lib_u32 address, const void *source,
     return cpu_instruction_write(&state->chip, address, source, bytes, provenance, cache_control);
 }
 
-static const x86_core_cpu_bus_provider span_bus = {
+static const x86_core_soft_cpu_bus_provider span_bus = {
     .read_memory = span_read, .write_memory = span_write,
     .interrupt_pending = cpu_instruction_interrupt_pending
 };
@@ -88,7 +88,7 @@ static void span_prepare(span_fixture *state, x86_core_base_cpu_profile profile)
 static lib_i32 span_xlat(void)
 {
     static span_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         for (lib_u8 override = 0u; override < 2u; ++override) {
@@ -122,7 +122,7 @@ static lib_i32 span_real_limits(void)
     static span_fixture state;
     static const lib_u8 word[] = {0xa1u,0xffu,0xffu};
     static const lib_u8 store[] = {0xa3u,0xffu,0xffu};
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         for (lib_u8 write = 0u; write < 2u; ++write) {
@@ -162,7 +162,7 @@ static lib_i32 span_expand_down(void)
     static const lib_u32 limits[] = {0u,0xfffeu,0xffffu,0xfffffffeu,0xffffffffu};
     static const lib_u32 offsets[] = {0u,1u,0xfffcu,0xfffeu,0xffffu,
         0xfffffffcu,0xfffffffeu,0xffffffffu};
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80286;
         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         for (lib_u8 stack = 0u; stack < 2u; ++stack) {
@@ -183,7 +183,7 @@ static lib_i32 span_expand_down(void)
                             state.chip.cpu.data.cs.selector = 0x08u;
                             state.chip.cpu.data.idtr.base = 0x600u;
                             state.chip.cpu.data.idtr.limit = 0x7fu;
-                            t_cpu_data_sreg *segment = stack ? &state.chip.cpu.data.ss : &state.chip.cpu.data.ds;
+                            x86_core_soft_cpu_data_sreg *segment = stack ? &state.chip.cpu.data.ss : &state.chip.cpu.data.ds;
                             segment->selector = stack ? 0x18u : 0x10u;
                             segment->seg.data.expdown = LIB_TRUE;
                             segment->seg.data.big = big ? LIB_TRUE : LIB_FALSE;
@@ -218,7 +218,7 @@ static lib_i32 span_bit_indices(x86_core_base_cpu_profile profile)
     static span_fixture state;
     static const lib_u8 opcodes[] = {0xa3u,0xabu,0xb3u,0xbbu};
     static const lib_i32 indices[] = {-1,-16,-32,0,15,16,31,32,(-2147483647 - 1)};
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     for (lib_u8 size = 2u; size <= 4u; size += 2u) {
         for (lib_u8 address32 = 0u; address32 < 2u; ++address32) {
             for (lib_u8 form = 0u; form < 4u; ++form) {
@@ -249,7 +249,7 @@ static lib_i32 span_bit_indices(x86_core_base_cpu_profile profile)
                     lib_u32 observed = 0u;
                     if (cpu_instruction_run(&state.chip, code, n, &after) != LIB_STATUS_OK ||
                         state.reads != 1u || state.addresses[0] != state.sparse_address ||
-                        !X86_CPU_BIT_IS_SET(after.data.eflags,VCPU_EFLAGS_CF)) return 1;
+                        !X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags,X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF)) return 1;
                     lib_memory_copy(&observed, state.sparse, size);
                     if (observed != expected) return 1;
                 }
@@ -263,7 +263,7 @@ static lib_i32 span_bit_immediates(x86_core_base_cpu_profile profile)
 {
     static span_fixture state;
     static const lib_u8 immediates[] = {0u,15u,16u,31u,32u,33u,127u,128u,255u};
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     for (lib_u8 size = 2u; size <= 4u; size += 2u) {
         for (lib_u8 form = 0u; form < 4u; ++form) {
             for (lib_size i = 0u; i < sizeof(immediates)/sizeof(immediates[0]); ++i) {
@@ -280,7 +280,7 @@ static lib_i32 span_bit_immediates(x86_core_base_cpu_profile profile)
                 code[n++] = 0u; code[n++] = 2u; code[n++] = immediates[i];
                 if (cpu_instruction_run(&state.chip,code,n,&after) != LIB_STATUS_OK ||
                     state.reads != 1u || state.addresses[0] != 0x10200u ||
-                    !X86_CPU_BIT_IS_SET(after.data.eflags,VCPU_EFLAGS_CF)) return 1;
+                    !X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags,X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF)) return 1;
                 lib_memory_copy(&observed,state.chip.memory + 0x10200u,size);
                 if (observed != expected) return 1;
             }
@@ -310,7 +310,7 @@ static lib_i32 span_composite_phases(void)
         {{0x0fu,0x01u},2u,2u,2u,X86_CORE_BASE_CPU_PROFILE_80286},
         {{0x0fu,0x01u},2u,3u,2u,X86_CORE_BASE_CPU_PROFILE_80286}
     };
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
         for (lib_size f = 0u; f < sizeof(forms)/sizeof(forms[0]); ++f) {
@@ -397,7 +397,7 @@ static lib_i32 span_composite_phases(void)
 static lib_i32 span_vm_and_cached_limits(x86_core_base_cpu_profile profile)
 {
     static span_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     for (lib_u8 vm = 0u; vm < 2u; ++vm) {
         for (lib_u8 wide = 0u; wide < 2u; ++wide) {
             /* VM86 entry creates 64K caches; an invented wider VM cache is
@@ -409,7 +409,7 @@ static lib_i32 span_vm_and_cached_limits(x86_core_base_cpu_profile profile)
             state.chip.memory[0x20000u] = 0xa5u;
             if (vm) {
                 state.chip.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
-                state.chip.cpu.data.eflags |= VCPU_EFLAGS_VM;
+                state.chip.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
                 state.chip.cpu.data.idtr.base = 0x600u;
                 state.chip.cpu.data.idtr.limit = 0x7fu;
             }
@@ -442,14 +442,14 @@ static lib_i32 span_sxlv_word_bus(void)
             lib_u8 actual[sizeof(data)] = {0};
             span_prepare(&state, X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
             if (write) {
-                if (x86_core_cpu_write_linear(&state.chip.execution, address,
+                if (x86_core_soft_cpu_write_linear(&state.chip.execution, address,
                     data, size) ||
                     lib_memory_compare(state.chip.memory + address, data, size) != 0 ||
                     state.writes != count)
                     return 1;
             } else {
                 lib_memory_copy(state.chip.memory + address, data, size);
-                if (x86_core_cpu_read_linear(&state.chip.execution, address,
+                if (x86_core_soft_cpu_read_linear(&state.chip.execution, address,
                     actual, size) ||
                     lib_memory_compare(actual, data, size) != 0 ||
                     state.reads != count)
@@ -471,7 +471,7 @@ static lib_i32 span_sxlv_word_bus(void)
     state.tracked_last = 0xfffu;
     state.chip.cpu.data.eip = 0xffdu;
     state.chip.memory[0xffdu] = 0x90u;
-    x86_core_cpu_execution_refresh(&state.chip.execution);
+    x86_core_soft_cpu_execution_refresh(&state.chip.execution);
     if (state.chip.execution.stop_requested || state.chip.cpu.data.eip != 0xffeu ||
         state.chip.execution.prefetch_count != 3u || state.reads != 2u ||
         state.addresses[0] != 0xffdu || state.widths[0] != 1u ||

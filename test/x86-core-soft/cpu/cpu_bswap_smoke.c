@@ -8,9 +8,9 @@ static lib_bool bswap_forms(void)
         for (lib_u8 address_prefix = 0u; address_prefix != 2u; ++address_prefix) {
             for (lib_u8 reg = 0u; reg != 8u; ++reg) {
                 cpu_instruction_fixture fixture;
-                t_cpu expected, after;
+                x86_core_soft_cpu_registers expected, after;
                 lib_u8 code[4], bytes = 0u;
-                x86_core_cpu_instruction_lexeme lexeme;
+                x86_core_soft_cpu_instruction_lexeme lexeme;
 
                 cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                 fixture.cpu.data.cs.seg.exec.defsize = code32;
@@ -25,7 +25,7 @@ static lib_bool bswap_forms(void)
                 *cpu_instruction_gpr(&expected, reg) =
                     ((0x78u + reg) << 24u) | 0x00563412u;
                 expected.data.eip = bytes;
-                if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
+                if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                         X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
                     lexeme.byte_count != bytes ||
                     cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
@@ -33,7 +33,7 @@ static lib_bool bswap_forms(void)
                     lib_memory_compare(&expected, &after, sizeof(after)) != 0)
                     return LIB_FALSE;
                 for (lib_u8 available = 0u; available < bytes; ++available) {
-                    if (x86_core_cpu_instruction_lexeme_scan(code, available,
+                    if (x86_core_soft_cpu_instruction_lexeme_scan(code, available,
                             X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme))
                         return LIB_FALSE;
                 }
@@ -85,7 +85,7 @@ static lib_status bswap_fetch(void *opaque, lib_u32 address, void *destination,
 
 static lib_bool bswap_failed_fetch(void)
 {
-    static const x86_core_cpu_bus_provider bus = {
+    static const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = bswap_fetch,
         .write_memory = cpu_instruction_write,
         .interrupt_pending = cpu_instruction_interrupt_pending
@@ -94,7 +94,7 @@ static lib_bool bswap_failed_fetch(void)
 
     for (lib_u32 fail_at = 0u; fail_at != sizeof(code); ++fail_at) {
         bswap_fetch_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare_with_bus(&fixture.instruction,
             X86_CORE_BASE_CPU_PROFILE_80486SX, &bus, &fixture);
@@ -120,17 +120,17 @@ static lib_bool bswap_failed_fetch(void)
 static lib_bool bswap_profile_metadata(void)
 {
     for (lib_u8 opcode = 0xc8u; opcode != 0xd0u; ++opcode) {
-        const x86_core_cpu_instruction_metadata metadata =
-            x86_core_cpu_instruction_metadata_get(
-                X86_CORE_CPU_INSTRUCTION_0F, opcode, 0u);
+        const x86_core_soft_cpu_instruction_metadata metadata =
+            x86_core_soft_cpu_instruction_metadata_get(
+                X86_CORE_SOFT_CPU_INSTRUCTION_0F, opcode, 0u);
         const lib_u8 code[] = {0x66u, 0x0fu, opcode};
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
 
         if (!metadata.valid || metadata.minimum_cpu !=
                 X86_CORE_BASE_CPU_PROFILE_80486SX) return LIB_FALSE;
         for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
             profile <= X86_CORE_BASE_CPU_PROFILE_80386; ++profile) {
-            if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code),
+            if (x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code),
                     profile, LIB_FALSE, &lexeme)) return LIB_FALSE;
         }
     }

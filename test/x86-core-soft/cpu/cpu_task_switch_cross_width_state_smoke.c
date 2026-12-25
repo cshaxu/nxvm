@@ -74,13 +74,13 @@ static lib_i32 task_switch_run(task_switch_fixture *fixture,
 
     for (instruction = 0u; instruction != 128u && !fixture->cpu.data.flagHalt &&
             !fixture->execution.stop_requested; ++instruction) {
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
         if (fixture->execution.cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
             fixture->execution.instruction_task_switched) {
             lib_u64 ticks = 0u;
 
             if (task_index >= task_count ||
-                !x86_core_cpu_80486_nominal_instruction_cost(&fixture->execution, &ticks,
+                !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture->execution, &ticks,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                 ticks != task_clocks[task_index]) {
                 lib_c_printf("Task timing: transition=%u expected=%u actual=%llu\n",
@@ -91,7 +91,7 @@ static lib_i32 task_switch_run(task_switch_fixture *fixture,
             if (!fixture->execution.instruction_fault_delivered && fixture->instructions.data.except == 0u) {
                 lib_bool modeled = LIB_FALSE;
 
-                if (!x86_core_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
+                if (!x86_core_soft_cpu_80486_memory_penalty(&fixture->execution, &ticks, &modeled,
                     cpu_instruction_fixture_prefixes(&fixture->execution)) ||
                     ticks == 0u || !modeled) return 0;
             }
@@ -375,7 +375,7 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(x86_core_base_cpu_profile
     static const lib_u8 iret[] = { 0xcfu, 0xf4u };
     lib_u16 saved_ldtr = 0xffffu;
     lib_u8 busy[2] = {0u, 0u};
-    t_cpu cpu;
+    x86_core_soft_cpu_registers cpu;
     lib_i32 failed = !task_switch_prepare(&fixture, profile);
 
     if (!failed) {
@@ -400,8 +400,8 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(x86_core_base_cpu_profile
             cpu.data.dr7 != 0x4aau || cpu.data.dr0 != 0xfffffff0u ||
             cpu.data.dr1 != 0xfffffff4u || cpu.data.dr2 != 0xfffffff8u ||
             cpu.data.dr3 != 0xfffffffcu ||
-            cpu.data.tr.sys.type != (task_return ? VCPU_DESC_SYS_TYPE_TSS_16_BUSY :
-                VCPU_DESC_SYS_TYPE_TSS_32_BUSY) || cpu.data.eax !=
+            cpu.data.tr.sys.type != (task_return ? X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_16_BUSY :
+                X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY) || cpu.data.eax !=
                 (task_return ? 0xffff1111u : target.eax) ||
             (!task_return && (cpu.data.ecx != target.ecx ||
                 cpu.data.edx != target.edx || cpu.data.ebx != target.ebx ||
@@ -491,7 +491,7 @@ static lib_i32 task_switch_expect_cross_width_32_to_16(x86_core_base_cpu_profile
         0xeau,0u,0u,0x30u,0u, 0xf4u
     };
     lib_u8 busy[2] = {0u, 0u};
-    t_cpu cpu;
+    x86_core_soft_cpu_registers cpu;
     lib_i32 failed = !task_switch_prepare(&fixture, profile);
 
     if (nested) source[48] = 0x9au;

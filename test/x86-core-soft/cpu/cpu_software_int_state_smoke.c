@@ -27,10 +27,10 @@ static void software_int_state_seed(cpu_instruction_fixture *state, lib_u32 flag
 static lib_bool software_int_state_reject(cpu_instruction_fixture *state,
     x86_core_base_cpu_profile profile, const lib_u8 *code, lib_u8 bytes)
 {
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 stack_before[16], stack_after[16];
     cpu_instruction_prepare(state, profile);
-    software_int_state_seed(state, VCPU_EFLAGS_OF | VCPU_EFLAGS_IF | VCPU_EFLAGS_CF);
+    software_int_state_seed(state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF);
     state->cpu.data.idtr.limit = 0x17u;
     before = state->cpu;
     lib_memory_copy(stack_before, state->memory + 0x7ff0u, sizeof(stack_before));
@@ -39,7 +39,7 @@ static lib_bool software_int_state_reject(cpu_instruction_fixture *state,
     const lib_status status = cpu_instruction_run(state, code, bytes, &after);
     lib_memory_copy(stack_after, state->memory + 0x7ff0u, sizeof(stack_after));
     if (profile >= X86_CORE_BASE_CPU_PROFILE_80286)
-        return status == LIB_STATUS_OK && x86_core_cpu_is_shutdown(&state->execution) &&
+        return status == LIB_STATUS_OK && x86_core_soft_cpu_is_shutdown(&state->execution) &&
             !state->fault.valid && state->delivered_exception.valid &&
             state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
             lib_memory_compare(&before, &after, sizeof(before)) == 0 &&
@@ -113,22 +113,22 @@ static lib_bool software_int_state_transfer(x86_core_base_cpu_profile profile,
     const software_int_form *form, const lib_u8 *prefix, lib_u8 prefix_bytes)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
     const lib_u8 width = prefix_bytes != 0u && prefix[0] == 0x66u ? 4u : 2u;
     const lib_u16 offset = 0x100u, segment = 0u;
     lib_u32 frame[3] = {0u,0u,0u};
     cpu_instruction_prepare(&state, profile);
-    software_int_state_seed(&state, VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_IF |
-        VCPU_EFLAGS_TF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF | 0x8000u);
+    software_int_state_seed(&state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | 0x8000u);
     lib_memory_copy(state.memory, prefix, prefix_bytes);
     lib_memory_copy(state.memory + prefix_bytes, form->opcode, form->bytes);
     lib_memory_copy(state.memory + form->vector * 4u, &offset, sizeof(offset));
     lib_memory_copy(state.memory + form->vector * 4u + 2u, &segment, sizeof(segment));
     state.memory[offset] = 0xf4u;
     before = state.cpu;
-    x86_core_cpu_execution_refresh(&state.execution);
-    x86_core_cpu_execution_refresh(&state.execution);
-    const t_cpu *after = &state.cpu;
+    x86_core_soft_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
+    const x86_core_soft_cpu_registers *after = &state.cpu;
     if (state.execution.stop_requested || state.fault.valid || !after->data.flagHalt ||
         after->data.eip != 0x101u || after->data.esp != before.data.esp - 3u * width)
         return LIB_FALSE;
@@ -156,15 +156,15 @@ static lib_bool software_int_state_into_clear(x86_core_base_cpu_profile profile,
     const lib_u8 *prefix, lib_u8 prefix_bytes)
 {
     cpu_instruction_fixture state;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
     cpu_instruction_prepare(&state, profile);
-    software_int_state_seed(&state, VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_IF | VCPU_EFLAGS_DF);
+    software_int_state_seed(&state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF);
     lib_memory_copy(state.memory, prefix, prefix_bytes);
     state.memory[prefix_bytes] = 0xceu;
     state.memory[prefix_bytes + 1u] = 0xf4u;
     before = state.cpu;
-    x86_core_cpu_execution_refresh(&state.execution);
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     before.data.eip = prefix_bytes + 2u;
     before.data.flagHalt = LIB_TRUE;
     return !state.execution.stop_requested && !state.fault.valid &&

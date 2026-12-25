@@ -26,7 +26,7 @@ static lib_i32 lld_test_real(void)
                 if (operand32 && profile != 2u)
                     continue;
                 cpu_instruction_fixture state;
-                t_cpu after;
+                x86_core_soft_cpu_registers after;
                 lib_status status;
                 lib_u8 code[] = { opcodes[opcode], 0x06u, 0x00u, 0x10u, 0u };
                 const lib_u8 *pointer = operand32 ? pointer32 : pointer16;
@@ -44,14 +44,14 @@ static lib_i32 lld_test_real(void)
                 }
                 if (!failed) {
                     state.cpu.data.eflags =
-                        VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+                        X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
                     state.cpu.data.es.selector = 0x1111u;
                     state.cpu.data.ds.selector = 0x2222u;
                     failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
                         (status = cpu_instruction_run(&state, code, code_bytes, &after)) != LIB_STATUS_OK ||
                         state.fault.valid || after.data.eip != code_bytes ||
                         after.data.eflags !=
-                            (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF) ||
+                            (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
                         (operand32 ? after.data.eax : after.data.ax) !=
                             (operand32 ? 0x11223344u : 0x3344u) ||
                         (opcode == 0u ? after.data.es.selector :
@@ -140,7 +140,7 @@ static lib_i32 lld_prepare_protected(cpu_instruction_fixture *state)
     lib_memory_copy(state->memory + 0x300u, gdt, sizeof(gdt));
     lib_memory_copy(state->memory, bootstrap, sizeof(bootstrap));
     for (lib_u8 step = 0u; step != 10u; ++step) {
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
         if (state->execution.stop_requested || state->fault.valid) return 0;
     }
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
@@ -159,7 +159,7 @@ static lib_i32 lld_test_protected(void)
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
         for (operand32 = 0u; operand32 != 2u; ++operand32) {
             cpu_instruction_fixture state;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
             lib_u8 code[] = { opcodes[opcode], 0x06u, 0x00u, 0x10u, 0u };
             const lib_u8 *pointer = operand32 ? pointer32 : pointer16;
             lib_u8 code_bytes = operand32 ? 5u : 4u;
@@ -177,17 +177,17 @@ static lib_i32 lld_test_protected(void)
                 state.cpu.data.es.selector = 0x1111u;
                 state.cpu.data.ds.selector = 0x2222u;
                 state.cpu.data.eflags =
-                    VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
                 failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
                     cpu_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
                 state.cpu.data.eip = 0u;
-                x86_core_cpu_execution_refresh(&state.execution);
+                x86_core_soft_cpu_execution_refresh(&state.execution);
                 failed |= state.execution.stop_requested;
                 after = state.cpu;
                 failed |= after.data.eip != code_bytes ||
                     (operand32 ? after.data.eax : after.data.ax) !=
                         (operand32 ? 0x11223344u : 0x3344u) ||
-                    after.data.eflags != (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF) ||
+                    after.data.eflags != (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
                     (opcode == 0u ? after.data.es.selector :
                         after.data.ds.selector) != 0x0010u;
             }
@@ -206,8 +206,8 @@ static lib_i32 lld_test_source_fault_atomicity(void)
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_u8 code[] = { opcodes[opcode], 0x06u, 0x00u, 0x10u };
         lib_i32 failed = !lld_prepare_protected(&state);
 
@@ -217,12 +217,12 @@ static lib_i32 lld_test_source_fault_atomicity(void)
             state.cpu.data.es.selector = 0x1111u;
             state.cpu.data.ds.selector = 0x2222u;
             state.cpu.data.eflags =
-                VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
             failed |= cpu_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             state.cpu.data.eip = 0u;
             before = state.cpu;
-            x86_core_cpu_execution_refresh(&state.execution);
-            failed |= !x86_core_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
+            x86_core_soft_cpu_execution_refresh(&state.execution);
+            failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested;
             after = state.cpu;
             failed |= state.fault.valid || !state.delivered_exception.valid ||
                 state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||

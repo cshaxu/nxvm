@@ -3,23 +3,23 @@
 #include "lib/types/file_interface.h"
 
 static lib_i32 control_run(cpu_instruction_fixture *fixture,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+    const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(fixture->memory, code, bytes);
-    x86_core_cpu_execution_refresh(&fixture->execution);
+    x86_core_soft_cpu_execution_refresh(&fixture->execution);
     *after = fixture->cpu;
     return !fixture->execution.stop_requested && !fixture->fault.valid;
 }
 
 static lib_i32 control_fault(cpu_instruction_fixture *fixture,
-    const lib_u8 *code, lib_u8 bytes, lib_u32 exception, t_cpu *after)
+    const lib_u8 *code, lib_u8 bytes, lib_u32 exception, x86_core_soft_cpu_registers *after)
 {
     const lib_status status = cpu_instruction_run(fixture, code, bytes, after);
 
     if (fixture->execution.cpu_profile >= X86_CORE_BASE_CPU_PROFILE_80386 &&
         (fixture->cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) != 0u) {
         return status == LIB_STATUS_OK &&
-            x86_core_cpu_is_shutdown(&fixture->execution) &&
+            x86_core_soft_cpu_is_shutdown(&fixture->execution) &&
             !fixture->fault.valid && fixture->delivered_exception.valid &&
             fixture->delivered_exception.exception_mask ==
                 X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
@@ -30,7 +30,7 @@ static lib_i32 control_fault(cpu_instruction_fixture *fixture,
 
 static void control_seed(cpu_instruction_fixture *fixture)
 {
-    t_cpu *cpu = &fixture->cpu;
+    x86_core_soft_cpu_registers *cpu = &fixture->cpu;
 
     cpu->data.eax = 0xdeadbeefu;
     cpu->data.ecx = 0x11223344u;
@@ -40,8 +40,8 @@ static void control_seed(cpu_instruction_fixture *fixture)
     cpu->data.ebp = 0x0120u;
     cpu->data.esi = 0x0010u;
     cpu->data.edi = 0x0020u;
-    cpu->data.eflags = VCPU_EFLAGS_IF | VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
 }
 
 static lib_i32 control_test_clts(void)
@@ -59,7 +59,7 @@ static lib_i32 control_test_clts(void)
     for (profile = 0u; profile != 2u; ++profile)
         for (form = 0u; form != (profile == 0u ? 1u : 4u); ++form) {
             cpu_instruction_fixture fixture;
-            t_cpu before, after;
+            x86_core_soft_cpu_registers before, after;
 
             cpu_instruction_prepare(&fixture, profiles[profile]);
             control_seed(&fixture);
@@ -72,7 +72,7 @@ static lib_i32 control_test_clts(void)
         }
     for (profile = 0u; profile != 2u; ++profile) {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         control_seed(&fixture);
@@ -99,7 +99,7 @@ static lib_i32 control_test_msw(void)
 
     for (profile = 0u; profile != 2u; ++profile) {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_u32 image = 0x11223344u;
 
         cpu_instruction_prepare(&fixture, profiles[profile]);
@@ -162,7 +162,7 @@ static lib_i32 control_test_msw_attributes(void)
 
     for (index = 0u; index != 6u; ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         control_seed(&fixture);
@@ -192,7 +192,7 @@ static lib_i32 control_test_protected_state(void)
 
     for (index = 0u; index != 2u; ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
 
         cpu_instruction_prepare(&fixture, profiles[index]);
         control_seed(&fixture);
@@ -226,7 +226,7 @@ static lib_i32 control_test_privilege_and_rollback(void)
 
     for (index = 0u; index != 2u; ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         control_seed(&fixture);
@@ -239,7 +239,7 @@ static lib_i32 control_test_privilege_and_rollback(void)
     }
     {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         control_seed(&fixture);
@@ -294,7 +294,7 @@ static lib_i32 control_test_mov_cr(void)
 
     for (index = 0u; index != 6u; ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_size control = index % 3u;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
@@ -314,7 +314,7 @@ static lib_i32 control_test_mov_cr(void)
     }
     for (index = 0u; index != 3u; ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         control_seed(&fixture);
@@ -332,7 +332,7 @@ static lib_i32 control_test_mov_cr(void)
     {
         static const lib_u8 protected_read[] = {0x0fu,0x20u,0xc0u};
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         control_seed(&fixture);
@@ -348,8 +348,8 @@ static lib_i32 control_test_mov_cr(void)
     return 1;
 }
 
-static lib_i32 control_real_data_cache(const t_cpu_data_sreg *sreg,
-    lib_u16 selector, t_cpu_data_sreg_type type)
+static lib_i32 control_real_data_cache(const x86_core_soft_cpu_data_sreg *sreg,
+    lib_u16 selector, x86_core_soft_cpu_data_sreg_type type)
 {
     return sreg->flagValid && sreg->selector == selector &&
         sreg->base == (lib_u32)selector << 4u &&
@@ -373,8 +373,8 @@ static lib_bool control_test_reserved_cr_forms(void)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
         cpu_instruction_fixture fixture;
-        x86_core_cpu_instruction_lexeme lexeme;
-        x86_core_cpu_instruction_metadata metadata;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_metadata metadata;
         lib_u8 code[5], bytes = 0u;
         const lib_u8 opcode = write ? 0x22u : 0x20u;
         const lib_u8 modrm = (lib_u8)(0xc0u | (reserved[index] << 3u) | reg);
@@ -384,10 +384,10 @@ static lib_bool control_test_reserved_cr_forms(void)
         code[bytes++] = 0x0fu;
         code[bytes++] = opcode;
         code[bytes++] = modrm;
-        metadata = x86_core_cpu_instruction_metadata_get(
-            X86_CORE_CPU_INSTRUCTION_0F, opcode, modrm);
+        metadata = x86_core_soft_cpu_instruction_metadata_get(
+            X86_CORE_SOFT_CPU_INSTRUCTION_0F, opcode, modrm);
         if (metadata.valid ||
-            x86_core_cpu_instruction_lexeme_scan(code, bytes, profile,
+            x86_core_soft_cpu_instruction_lexeme_scan(code, bytes, profile,
                 code32, &lexeme) || lexeme.available) {
             lib_c_printf("reserved CR admission: profile=%u CR=%u write=%u reg=%u code32=%u prefix=%u\n",
                 (lib_u32)profile, (lib_u32)reserved[index], (lib_u32)write,
@@ -411,7 +411,7 @@ static lib_i32 control_test_leave_protected_mode(void)
         0xd3u, 0x8eu, 0xdbu, 0xf4u
     };
     cpu_instruction_fixture fixture;
-    t_cpu *cpu = &fixture.cpu;
+    x86_core_soft_cpu_registers *cpu = &fixture.cpu;
 
     cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
     cpu_instruction_enter_protected(&fixture, 0u, LIB_FALSE);
@@ -419,7 +419,7 @@ static lib_i32 control_test_leave_protected_mode(void)
     cpu->data.ds.limit = 0xffffu;
     cpu->data.ds.selector = 0x0010u;
     cpu->data.ds.flagValid = LIB_TRUE;
-    cpu->data.ds.sregtype = SREG_DATA;
+    cpu->data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     cpu->data.ds.seg.executable = LIB_FALSE;
     cpu->data.ds.seg.data.writable = LIB_TRUE;
     cpu->data.ds.dpl = 0u;
@@ -431,7 +431,7 @@ static lib_i32 control_test_leave_protected_mode(void)
     lib_memory_copy(fixture.memory, code, sizeof(code));
     for (lib_u32 index = 0u; index != 32u && !cpu->data.flagHalt &&
             !fixture.execution.stop_requested; ++index)
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
     return !fixture.execution.stop_requested && !fixture.fault.valid &&
         !fixture.delivered_exception.valid && cpu->data.flagHalt &&
         cpu->data.cr0 == 0u && cpu->data.cs.selector == 0u &&
@@ -440,9 +440,9 @@ static lib_i32 control_test_leave_protected_mode(void)
         cpu->data.cs.seg.executable && !cpu->data.cs.seg.exec.defsize &&
         !cpu->data.cs.seg.exec.conform && cpu->data.cs.seg.exec.readable &&
         cpu->data.ebx == 0x00000048u &&
-        control_real_data_cache(&cpu->data.es, 0x0048u, SREG_DATA) &&
-        control_real_data_cache(&cpu->data.ss, 0x0048u, SREG_STACK) &&
-        control_real_data_cache(&cpu->data.ds, 0x0048u, SREG_DATA);
+        control_real_data_cache(&cpu->data.es, 0x0048u, X86_CORE_SOFT_CPU_SREG_DATA) &&
+        control_real_data_cache(&cpu->data.ss, 0x0048u, X86_CORE_SOFT_CPU_SREG_STACK) &&
+        control_real_data_cache(&cpu->data.ds, 0x0048u, X86_CORE_SOFT_CPU_SREG_DATA);
 }
 
 /* Full private storage preservation belongs to the CPU, not a PC board
@@ -458,8 +458,8 @@ static lib_status control_cli_sti_read(void *opaque, lib_u32 address,
         provenance, observe_only, reset_fetch, cache_control);
 }
 
-static lib_i32 control_cli_sti_storage_preserved(const t_cpu *before,
-    const t_cpu *after)
+static lib_i32 control_cli_sti_storage_preserved(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ecx == after->data.ecx &&
@@ -493,7 +493,7 @@ static lib_i32 control_test_interrupt_control_storage(void)
         {0u,0u}, {0x66u,0u}, {0x67u,0u}, {0x66u,0x67u}
     };
     static const lib_u8 opcodes[] = {0xfau, 0xfbu, 0xf4u};
-    const x86_core_cpu_bus_provider bus = {
+    const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = control_cli_sti_read,
         .write_memory = cpu_instruction_write,
         .interrupt_pending = cpu_instruction_interrupt_pending
@@ -508,7 +508,7 @@ static lib_i32 control_test_interrupt_control_storage(void)
                     lib_u8 code[4u] = {0u};
                     lib_u8 bytes = 0u;
                     lib_bool rejected = lock || (form != 0u && profile != 3u);
-                    t_cpu before, after;
+                    x86_core_soft_cpu_registers before, after;
                     lib_status status;
                     lib_u32 expected;
 
@@ -520,13 +520,13 @@ static lib_i32 control_test_interrupt_control_storage(void)
                     cpu_instruction_prepare_with_bus(&fixture, profiles[profile],
                         &bus, &fixture);
                     control_seed(&fixture);
-                    fixture.cpu.data.eflags |= VCPU_EFLAGS_DF;
-                    if (opcode != 0xfau) fixture.cpu.data.eflags &= ~VCPU_EFLAGS_IF;
+                    fixture.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
+                    if (opcode != 0xfau) fixture.cpu.data.eflags &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
                     if (opcode == 0xf4u) fixture.cpu.data.eax = 0xaabbccddu;
                     before = fixture.cpu;
                     expected = opcode == 0xf4u ? before.data.eflags :
-                        (before.data.eflags & ~VCPU_EFLAGS_IF) |
-                        (opcode == 0xfbu ? VCPU_EFLAGS_IF : 0u);
+                        (before.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) |
+                        (opcode == 0xfbu ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
                     if (rejected) {
                         status = cpu_instruction_run(&fixture, code, bytes, &after);
                         if (status != LIB_STATUS_INTERNAL_ERROR || !fixture.fault.valid ||
@@ -553,7 +553,7 @@ static lib_i32 control_test_hlt_privilege_storage(void)
 {
     static const lib_u8 code[] = {0xf4u};
     cpu_instruction_fixture fixture;
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
 
     cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
     control_seed(&fixture);
@@ -584,7 +584,7 @@ static lib_bool control_test_486_paged_tables(void)
     };
     static const lib_u8 gate[] = {0u, 1u, 8u, 0u, 0u, 0x8eu, 0u, 0u};
     cpu_instruction_fixture fixture;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_u32 entry = 0x2003u;
     lib_u32 page;
 
@@ -631,7 +631,7 @@ static lib_bool control_test_486_paged_tables(void)
         return LIB_FALSE;
     fixture.cpu.data.eip = 0u;
     if (!control_run(&fixture, interrupt, sizeof(interrupt), &after) ||
-        x86_core_cpu_is_shutdown(&fixture.execution) ||
+        x86_core_soft_cpu_is_shutdown(&fixture.execution) ||
         after.data.eip != 0x100u || after.data.cs.selector != 8u)
         return LIB_FALSE;
     /* Clearing Accessed now requires a real supervisor write and PF(3).
@@ -659,7 +659,7 @@ static lib_bool control_test_486_split_descriptor(void)
 
     for (local = 0u; local < 2u; ++local) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u32 entry = 0x2003u;
         lib_u32 page;
 
@@ -726,7 +726,7 @@ static lib_bool control_test_486_page_permissions(void)
             0u, 1u, (lib_u8)(8u | cpl), 0u, 0u, 0x8eu, 0u, 0u
         };
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u32 entry = 0x2007u;
         lib_u32 page;
 
@@ -768,7 +768,7 @@ static lib_bool control_test_486_page_permissions(void)
             if (!control_run(&fixture, populate, sizeof(populate), &after) ||
                 fixture.delivered_exception.valid || after.data.al != 0xa5u)
                 goto failed;
-            for (lib_u8 way = 0u; way < X86_CPU_TLB_WAYS; ++way)
+            for (lib_u8 way = 0u; way < X86_CORE_SOFT_CPU_TLB_WAYS; ++way)
                 if (fixture.execution.tlb[0][way].valid &&
                     fixture.execution.tlb[0][way].linear == 0x00400000u)
                     cached = LIB_TRUE;
@@ -776,10 +776,10 @@ static lib_bool control_test_486_page_permissions(void)
             fixture.cpu.data.cs.dpl = cpl;
             fixture.cpu.data.eip = 0u;
             fixture.cpu.data.eax = 0x5au;
-            x86_core_cpu_execution_invalidate_prefetch(&fixture.execution);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&fixture.execution);
         }
         if (!control_run(&fixture, code, sizeof(code), &after) ||
-            x86_core_cpu_is_shutdown(&fixture.execution) ||
+            x86_core_soft_cpu_is_shutdown(&fixture.execution) ||
             fixture.delivered_exception.valid != fault ||
             after.data.eip != (fault ? 0x100u : sizeof(code)) ||
             fixture.memory[0x9000u] != (write && !fault ? 0x5au : 0xa5u) ||
@@ -823,7 +823,7 @@ static lib_bool control_test_486_split_pages(void)
         const lib_bool fault = flags == 0u || (write && flags == 1u);
         const lib_u8 code[] = {0x66u, write ? 0xa3u : 0xa1u, 0xffu, 0x0fu};
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u32 entry = 0x2003u;
         lib_u32 page;
         lib_u32 first, second;
@@ -906,7 +906,7 @@ static lib_bool control_test_486_vm86_pages(void)
         const lib_bool fault = control || !(flags & 4u) || (write && !(flags & 2u));
         const lib_u8 code[] = {write ? 0xa2u : 0xa0u, 0u, 0x90u};
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u32 entry = 0x2007u;
         const lib_u32 esp0 = 0x7000u;
         const lib_u16 ss0 = 0x10u;
@@ -915,7 +915,7 @@ static lib_bool control_test_486_vm86_pages(void)
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_TS |
             ((combination & 8u) ? X86_CORE_BASE_VCPU_CR0_WP : 0u);
-        fixture.cpu.data.eflags |= VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL;
+        fixture.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
         fixture.cpu.data.cr3 = 0x1000u;
         fixture.cpu.data.gdtr.base = 0x4000u;
         fixture.cpu.data.gdtr.limit = 0x17u;
@@ -925,7 +925,7 @@ static lib_bool control_test_486_vm86_pages(void)
         fixture.cpu.data.tr.base = 0x6000u;
         fixture.cpu.data.tr.limit = 0x67u;
         fixture.cpu.data.tr.flagValid = LIB_TRUE;
-        fixture.cpu.data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
+        fixture.cpu.data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
         fixture.cpu.data.esp = 0x8000u;
         fixture.cpu.data.eax = 0x5au;
         lib_memory_copy(fixture.memory + 0x1000u, &entry, sizeof(entry));
@@ -943,7 +943,7 @@ static lib_bool control_test_486_vm86_pages(void)
         fixture.memory[0xa000u] = 0xa5u;
         if (!control_run(&fixture, control ? privileged[combination - 16u] : code,
                 sizeof(code), &after) ||
-            x86_core_cpu_is_shutdown(&fixture.execution) ||
+            x86_core_soft_cpu_is_shutdown(&fixture.execution) ||
             fixture.delivered_exception.valid != fault ||
             after.data.eip != (fault ? 0x100u : sizeof(code)) ||
             fixture.memory[0xa000u] != (write && !fault ? 0x5au : 0xa5u) ||
@@ -954,13 +954,13 @@ static lib_bool control_test_486_vm86_pages(void)
                  (control ? X86_CORE_BASE_VCPUINS_EXCEPT_GP : X86_CORE_BASE_VCPUINS_EXCEPT_PF) ||
              fixture.delivered_exception.exception_code != (control ? 0u : write ? 7u : 5u) ||
              after.data.cr2 != (control ? 0u : 0x9000u) || after.data.ss.selector != ss0 ||
-             after.data.cs.selector != 8u || (after.data.eflags & VCPU_EFLAGS_VM)))
+             after.data.cs.selector != 8u || (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM)))
             return LIB_FALSE;
         if (after.data.cr0 != (0x60000010u | X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG |
                 X86_CORE_BASE_VCPU_CR0_TS | ((combination & 8u) ? X86_CORE_BASE_VCPU_CR0_WP : 0u)) ||
             after.data.cr3 != 0x1000u)
             return LIB_FALSE;
-        if (!fault && !(after.data.eflags & VCPU_EFLAGS_VM)) return LIB_FALSE;
+        if (!fault && !(after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM)) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
@@ -988,7 +988,7 @@ static lib_bool control_test_486_registers(void)
 
     for (index = 0u; index < sizeof(controls) / sizeof(controls[0]); ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = controls[index];
@@ -1009,7 +1009,7 @@ static lib_bool control_test_486_registers(void)
     }
     for (index = 0u; index < 4u; ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_u32 directory = 0x12000u | ((lib_u32)index << 3u);
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
@@ -1025,7 +1025,7 @@ static lib_bool control_test_486_registers(void)
     }
     {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_u32 upper = X86_CORE_BASE_VCPU_CR0_ET | X86_CORE_BASE_VCPU_CR0_NE | X86_CORE_BASE_VCPU_CR0_WP |
             X86_CORE_BASE_VCPU_CR0_AM | X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW;
 
@@ -1072,7 +1072,7 @@ static lib_bool control_test_486_alignment(void)
         };
         lib_u8 code[] = {0x66u, write ? 0xa3u : 0xa1u, offset, 0x90u};
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u32 stacked_error = 1u;
         lib_u32 value = 0u;
 
@@ -1080,7 +1080,7 @@ static lib_bool control_test_486_alignment(void)
             X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_enter_protected(&fixture, cpl, LIB_FALSE);
         if (am) fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_AM;
-        if (ac) fixture.cpu.data.eflags |= VCPU_EFLAGS_AC;
+        if (ac) fixture.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC;
         fixture.cpu.data.gdtr.base = 0x4000u;
         fixture.cpu.data.gdtr.limit = 0x0fu;
         fixture.cpu.data.idtr.base = 0x5000u;
@@ -1113,7 +1113,7 @@ static lib_bool control_test_486_alignment(void)
         lib_memory_set(fixture.memory + 0x9000u, 0x55, 8u);
         if (!control_run(&fixture, code + (dword ? 0u : 1u),
                 dword ? 4u : 3u, &after) ||
-            x86_core_cpu_is_shutdown(&fixture.execution) ||
+            x86_core_soft_cpu_is_shutdown(&fixture.execution) ||
             fixture.delivered_exception.valid != fault ||
             after.data.eip != (fault ? 0x100u : dword ? 4u : 3u) ||
             after.data.cr2 != (exception == X86_CORE_BASE_VCPUINS_EXCEPT_PF ?
@@ -1153,8 +1153,8 @@ static lib_bool control_test_historical_encoding_rejection(void)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 locked = 0u; locked < 2u; ++locked) {
         cpu_instruction_fixture fixture;
-        x86_core_cpu_instruction_lexeme lexeme;
-        t_cpu before, after;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_registers before, after;
         lib_u8 code[5], bytes = 0u;
         const lib_u32 stack = mode == 5u ? 0x1000u - 36u :
             0x800u - (mode ? 12u : 6u);
@@ -1183,7 +1183,7 @@ static lib_bool control_test_historical_encoding_rejection(void)
         if (prefixes & 2u) code[bytes++] = 0x67u;
         code[bytes++] = 0x0fu;
         code[bytes++] = opcodes[opcode];
-        if (x86_core_cpu_instruction_lexeme_scan(code, bytes,
+        if (x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                 X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) || lexeme.available ||
             cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || !fixture.delivered_exception.valid ||

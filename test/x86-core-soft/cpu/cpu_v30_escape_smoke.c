@@ -19,7 +19,7 @@ static lib_u8 v30_escape_prepare(v30_memory_fixture *fixture,
     fixture->bus.cpu.data.si=0x40u;
     fixture->bus.cpu.data.di=0x80u;
     fixture->bus.cpu.data.eip=item->wrap ? 0xfffdu : 0x100u;
-    fixture->bus.cpu.data.eflags &= ~(VCPU_EFLAGS_IF|VCPU_EFLAGS_TF);
+    fixture->bus.cpu.data.eflags &= ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF|X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF);
     if (item->prefix) code[size++]=item->prefix;
     code[size++]=item->opcode;
     code[size++]=item->modrm;
@@ -54,28 +54,28 @@ static lib_i32 v30_escape_execute(const v30_escape_case *item, lib_bool deep)
     static v30_memory_fixture fixture;
     v30_memory_plan plan;
     const lib_u8 size=v30_escape_prepare(&fixture,item,&plan);
-    const t_cpu before=fixture.bus.cpu;
-    t_cpu expected=before;
+    const x86_core_soft_cpu_registers before=fixture.bus.cpu;
+    x86_core_soft_cpu_registers expected=before;
     expected.data.eip=(lib_u16)(expected.data.eip+size);
     lib_u8 code[6];
     for (lib_u8 byte=0u; byte<size; ++byte)
         code[byte]=fixture.memory[0x80000u+(lib_u16)(before.data.eip+byte)];
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     const lib_bool available=item->prefix!=0xf0u;
-    if (x86_core_cpu_instruction_lexeme_scan(code,size,X86_CORE_BASE_CPU_PROFILE_V30,
+    if (x86_core_soft_cpu_instruction_lexeme_scan(code,size,X86_CORE_BASE_CPU_PROFILE_V30,
             LIB_FALSE,&lexeme)!=available ||
         (available && lexeme.byte_count!=size)) return 1;
     for (lib_u8 length=0u; length<size; ++length)
-        if (x86_core_cpu_instruction_lexeme_scan(code,length,X86_CORE_BASE_CPU_PROFILE_V30,
+        if (x86_core_soft_cpu_instruction_lexeme_scan(code,length,X86_CORE_BASE_CPU_PROFILE_V30,
                 LIB_FALSE,&lexeme)) return 1;
-    if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme)!=available ||
+    if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme)!=available ||
         (available && lexeme.byte_count!=size) || fixture.reads || fixture.writes ||
         fixture.fetches || lib_memory_compare(&before,&fixture.bus.cpu,sizeof(before))) return 1;
     const lib_u32 observations=fixture.observations;
     fixture.record_count=fixture.observations=0u;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
-    x86_core_cpu_instruction_observation observation;
-    x86_core_cpu_execution_copy_observation(&fixture.bus.execution,&observation);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_instruction_observation observation;
+    x86_core_soft_cpu_execution_copy_observation(&fixture.bus.execution,&observation);
     if (observation.nec_emulation_mode) return 1;
     const lib_bool memory=item->modrm<0xc0u;
     const lib_bool odd=memory && (plan.transfers[0].address&1u);
@@ -102,14 +102,14 @@ static lib_i32 v30_escape_execute(const v30_escape_case *item, lib_bool deep)
             v30_escape_prepare(&fixture,item,&plan);
             if (kind==0u) {
                 fixture.fail_observe=part;
-                if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+                if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
                     fixture.bus.execution.stop_requested || fixture.bus.faults ||
                     fixture.reads || fixture.writes || fixture.fetches ||
                     lib_memory_compare(&before,&fixture.bus.cpu,sizeof(before))) return 1;
             } else {
                 if (kind==1u) fixture.fail_fetch=part;
                 else fixture.fail_read=part;
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 if (!fixture.bus.execution.stop_requested || !fixture.bus.faults ||
                     fixture.bus.execution.completed_observation_valid ||
                     fixture.bus.execution.timing_result.ticks || fixture.writes ||
@@ -150,13 +150,13 @@ static lib_i32 v30_escape_profile_contrast(void)
     for (lib_size profile=0u; profile<sizeof(profiles)/sizeof(profiles[0]); ++profile)
     for (lib_u8 opcode=0x66u; opcode<=0x67u; ++opcode) {
         const lib_u8 code[]={opcode,0x90u,0u,0u};
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         const lib_bool intel_size=profile>=4u;
-        if (x86_core_cpu_instruction_lexeme_scan(code,2u,profiles[profile],LIB_FALSE,&lexeme)!=intel_size ||
+        if (x86_core_soft_cpu_instruction_lexeme_scan(code,2u,profiles[profile],LIB_FALSE,&lexeme)!=intel_size ||
             (intel_size && lexeme.byte_count!=2u) ||
-            x86_core_cpu_instruction_lexeme_scan(code,3u,X86_CORE_BASE_CPU_PROFILE_V30,
+            x86_core_soft_cpu_instruction_lexeme_scan(code,3u,X86_CORE_BASE_CPU_PROFILE_V30,
                 LIB_FALSE,&lexeme) ||
-            !x86_core_cpu_instruction_lexeme_scan(code,4u,X86_CORE_BASE_CPU_PROFILE_V30,
+            !x86_core_soft_cpu_instruction_lexeme_scan(code,4u,X86_CORE_BASE_CPU_PROFILE_V30,
                 LIB_FALSE,&lexeme) || lexeme.byte_count!=4u) return 1;
     }
     /* A native HALT has a known initial cost, not an emulation or idle clock. */
@@ -164,13 +164,13 @@ static lib_i32 v30_escape_profile_contrast(void)
         static v30_memory_fixture fixture;
         const lib_u8 code[]={prefix==1u ? 0x26u : 0xf0u,0xf4u};
         v30_memory_restart(&fixture);
-        fixture.bus.cpu.data.eflags &= ~(VCPU_EFLAGS_IF|VCPU_EFLAGS_TF);
+        fixture.bus.cpu.data.eflags &= ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF|X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF);
         lib_memory_copy(fixture.memory+0x80100u,code+(prefix ? 0u : 1u),prefix ? 2u : 1u);
-        const t_cpu before=fixture.bus.cpu;
-        t_cpu expected=before;
+        const x86_core_soft_cpu_registers before=fixture.bus.cpu;
+        x86_core_soft_cpu_registers expected=before;
         expected.data.eip+=prefix ? 2u : 1u;
         expected.data.flagHalt=LIB_TRUE;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || !fixture.bus.execution.completed_observation_valid ||
             lib_memory_compare(&expected,&fixture.bus.cpu,sizeof(expected)) || fixture.reads || fixture.writes ||
             v30_memory_check_nominal(&fixture,prefix ? 4u : 2u,0xf4u,prefix==1u ?

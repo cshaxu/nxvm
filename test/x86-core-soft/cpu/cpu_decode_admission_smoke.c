@@ -42,7 +42,7 @@ static lib_status decode_read(void *opaque, lib_u32 address, void *destination,
         observe_only, reset_fetch, cache_control);
 }
 
-static const x86_core_cpu_bus_provider decode_provider = {
+static const x86_core_soft_cpu_bus_provider decode_provider = {
     .read_memory = decode_read,
     .write_memory = cpu_bus_write,
     .ports = {cpu_bus_port, cpu_bus_complete},
@@ -68,7 +68,7 @@ static void decode_prepare(decode_fixture *fixture,
  * observable terminal result is resident shutdown, not a host fault. */
 static lib_bool decode_expect_shutdown(const decode_fixture *fixture, lib_u32 eip)
 {
-    return x86_core_cpu_is_shutdown(&fixture->bus.execution) &&
+    return x86_core_soft_cpu_is_shutdown(&fixture->bus.execution) &&
         !fixture->bus.execution.stop_requested && fixture->bus.faults == 0u &&
         fixture->bus.instructions.data.except == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         fixture->bus.cpu.data.eip == eip;
@@ -120,7 +120,7 @@ static lib_i32 decode_failed_suffixes(void)
                 profile < X86_CORE_BASE_CPU_PROFILE_80386) continue;
             for (lib_u8 fail_byte = 1u; fail_byte < cases[index].bytes; ++fail_byte) {
                 decode_fixture fixture;
-                t_cpu before;
+                x86_core_soft_cpu_registers before;
 
                 decode_prepare(&fixture, profile);
                 fixture.bus.execution.prefetch_capacity = 1u;
@@ -129,7 +129,7 @@ static lib_i32 decode_failed_suffixes(void)
                 lib_memory_copy(fixture.bus.memory + fixture.bus.cpu.data.eip,
                     cases[index].code, cases[index].bytes);
                 before = fixture.bus.cpu;
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 if (fixture.injected != 1u || fixture.data_reads != 0u ||
                     fixture.bus.writes != 0u || fixture.bus.completions != 0u ||
                     fixture.bus.faults != 1u ||
@@ -166,7 +166,7 @@ static lib_i32 decode_family_lengths(void)
                 if (!cached) fixture.bus.execution.prefetch_capacity = 1u;
                 lib_memory_set(fixture.bus.memory + start, 0x26u, bytes - 1u);
                 fixture.bus.memory[start + bytes - 1u] = 0x90u;
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 if ((rejected && !decode_expect_shutdown(&fixture, start)) ||
                     (!rejected && (fixture.bus.instructions.data.except != 0u ||
                         fixture.bus.faults != 0u || fixture.bus.cpu.data.eip != start + bytes))) {
@@ -193,10 +193,10 @@ static lib_i32 decode_endpoint_publication(void)
         fixture.bus.memory[0x7ffu] = 0x90u;
         /* NOP must not validate a pointer that it never dereferences. */
         fixture.bus.cpu.data.ss.limit = 0u;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.faults || fixture.bus.cpu.data.eip != next) return 1;
         if (profile >= X86_CORE_BASE_CPU_PROFILE_80286) {
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             if (!decode_expect_shutdown(&fixture, next)) return 1;
         }
     }
@@ -235,7 +235,7 @@ static lib_i32 decode_component_lengths(void)
                 lib_memory_set(fixture.bus.memory + start, 0x26u, prefixes);
                 lib_memory_copy(fixture.bus.memory + start + prefixes,
                     cases[index].code, cases[index].bytes);
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 if ((rejected && (!decode_expect_shutdown(&fixture, start) ||
                     fixture.data_reads || fixture.bus.writes)) ||
                     (!rejected && (fixture.bus.instructions.data.except != 0u ||
@@ -257,7 +257,7 @@ static lib_i32 decode_wrapped_immediate(void)
         fixture.bus.memory[0x7ffu] = 0xb8u;
         fixture.bus.memory[0u] = 0x34u;
         fixture.bus.memory[1u] = 0x12u;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (profile < X86_CORE_BASE_CPU_PROFILE_80286) {
             if (fixture.bus.faults || fixture.bus.cpu.data.eip != 2u ||
                 fixture.bus.cpu.data.ax != 0x1234u ||
@@ -308,7 +308,7 @@ static lib_status decode_paging_write(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_cpu_bus_provider decode_paging_provider = {
+static const x86_core_soft_cpu_bus_provider decode_paging_provider = {
     .read_memory = decode_paging_read,
     .write_memory = decode_paging_write,
     .ports = {cpu_bus_port, cpu_bus_complete},
@@ -324,10 +324,10 @@ static lib_i32 decode_page_boundary(void)
     for (lib_u8 immediate = 0u; immediate != 2u; ++immediate) {
         for (lib_u8 mapped = 0u; mapped != 2u; ++mapped) {
             decode_paging_fixture fixture;
-            x86_core_cpu_instruction_lexeme lexeme;
+            x86_core_soft_cpu_instruction_lexeme lexeme;
             lib_u32 pde = 0x2007u;
             lib_u32 ptes[] = {0x3007u, mapped ? 0x4007u : 0u};
-            t_cpu before;
+            x86_core_soft_cpu_registers before;
             lib_u8 before_tables[0x1008];
 
             lib_memory_set(&fixture, 0, sizeof(fixture));
@@ -344,12 +344,12 @@ static lib_i32 decode_page_boundary(void)
             fixture.memory[0x4001u] = 0x12u;
             before = fixture.decode.bus.cpu;
             lib_memory_copy(before_tables, fixture.memory + 0x1000u, sizeof(before_tables));
-            if (x86_core_cpu_execution_preview_lexeme(&fixture.decode.bus.execution,
+            if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.decode.bus.execution,
                     &lexeme) != (!immediate || mapped) ||
                 lib_memory_compare(&before, &fixture.decode.bus.cpu, sizeof(before)) ||
                 lib_memory_compare(before_tables, fixture.memory + 0x1000u,
                     sizeof(before_tables))) return 1;
-            x86_core_cpu_execution_refresh(&fixture.decode.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.decode.bus.execution);
             if (immediate && !mapped) {
                 if (!decode_expect_shutdown(&fixture.decode, 0xfffu) ||
                     fixture.decode.bus.cpu.data.cr2 != 0x1000u ||
@@ -384,7 +384,7 @@ static lib_i32 decode_privileged_operands(void)
                 decode_prepare(&fixture, profile);
                 entry = fixture.bus.cpu.data.eip;
                 fixture.bus.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
-                if (mode == 2u) fixture.bus.cpu.data.eflags |= VCPU_EFLAGS_VM;
+                if (mode == 2u) fixture.bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
                 else {
                     fixture.bus.cpu.data.cs.selector = 0x0bu;
                     fixture.bus.cpu.data.cs.dpl = 3u;
@@ -398,7 +398,7 @@ static lib_i32 decode_privileged_operands(void)
                 }
                 lib_memory_copy(fixture.bus.memory + start,
                     forms[index], sizeof(forms[index]));
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 /* The deliberately invalid IDT rejects delivery. Operand reads
                     * must be absent before CPU-owned resident shutdown. */
                 if ((mode != 2u && fixture.data_reads != 0u) || fixture.operand_reads != 0u ||
@@ -477,7 +477,7 @@ static lib_i32 decode_sx_feature_fetch_failures(void)
         }
         for (lib_u8 fail_byte = 0u; fail_byte < bytes; ++fail_byte) {
             decode_fixture fixture;
-            t_cpu before;
+            x86_core_soft_cpu_registers before;
 
             decode_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
             fixture.bus.execution.prefetch_capacity = 1u;
@@ -486,10 +486,10 @@ static lib_i32 decode_sx_feature_fetch_failures(void)
                 fixture.bus.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
                 fixture.bus.cpu.data.cs.selector = (lib_u16)(8u | cpl);
                 fixture.bus.cpu.data.cs.dpl = cpl;
-                if (mode == 5u) fixture.bus.cpu.data.eflags |= VCPU_EFLAGS_VM;
+                if (mode == 5u) fixture.bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
             }
             fixture.bus.cpu.data.cs.seg.exec.defsize = code32;
-            fixture.bus.cpu.data.cr4 = VCPU_CR4_VME;
+            fixture.bus.cpu.data.cr4 = X86_CORE_SOFT_CPU_VCPU_CR4_VME;
             fixture.bus.cpu.data.dr7 = 0x2400u;
             fixture.bus.cpu.data.cr0 |= ((controls & 1u) ? X86_CORE_BASE_VCPU_CR0_EM : 0u) |
                 ((controls & 2u) ? X86_CORE_BASE_VCPU_CR0_TS : 0u) |
@@ -500,7 +500,7 @@ static lib_i32 decode_sx_feature_fetch_failures(void)
             fixture.fail_prefetch = LIB_TRUE;
             lib_memory_copy(fixture.bus.memory + fixture.bus.cpu.data.eip, code, bytes);
             before = fixture.bus.cpu;
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             /* MOV CR/DR rejects nonzero CPL at its known opcode, before
              * requesting ModRM. That suffix is not a required fetch. */
             if (mode >= 2u && forms[form].code[0] == 0x0fu &&
@@ -538,14 +538,14 @@ static lib_i32 decode_sx_feature_fetch_failures(void)
 static lib_i32 decode_initial_fetch_failure(void)
 {
     decode_fixture fixture;
-    t_cpu before;
+    x86_core_soft_cpu_registers before;
 
     decode_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
     fixture.bus.fail_transfer = LIB_TRUE;
     fixture.bus.cpu.data.dr0 = fixture.bus.cpu.data.eip;
     fixture.bus.cpu.data.dr7 = 1u;
     before = fixture.bus.cpu;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     return fixture.bus.faults != 1u ||
         fixture.bus.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
         fixture.required_reads != 0u || fixture.data_reads != 0u ||

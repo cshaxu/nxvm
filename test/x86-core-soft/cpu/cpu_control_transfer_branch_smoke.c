@@ -14,14 +14,14 @@ static lib_i32 control_transfer_test_short_jcc(void)
         X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const control_transfer_jcc_case cases[] = {
-        {0x70u,VCPU_EFLAGS_OF}, {0x71u,0u},
-        {0x72u,VCPU_EFLAGS_CF}, {0x73u,0u},
-        {0x74u,VCPU_EFLAGS_ZF}, {0x75u,0u},
-        {0x76u,VCPU_EFLAGS_CF}, {0x77u,0u},
-        {0x78u,VCPU_EFLAGS_SF}, {0x79u,0u},
-        {0x7au,VCPU_EFLAGS_PF}, {0x7bu,0u},
-        {0x7cu,VCPU_EFLAGS_SF}, {0x7du,0u},
-        {0x7eu,VCPU_EFLAGS_ZF}, {0x7fu,0u}
+        {0x70u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF}, {0x71u,0u},
+        {0x72u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF}, {0x73u,0u},
+        {0x74u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF}, {0x75u,0u},
+        {0x76u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF}, {0x77u,0u},
+        {0x78u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF}, {0x79u,0u},
+        {0x7au,X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF}, {0x7bu,0u},
+        {0x7cu,X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF}, {0x7du,0u},
+        {0x7eu,X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF}, {0x7fu,0u}
     };
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
@@ -30,8 +30,8 @@ static lib_i32 control_transfer_test_short_jcc(void)
             ++form) {
             const lib_u8 code[] = { cases[form].opcode, 2u };
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
 
             cpu_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.eax = 0x123456a5u;
@@ -90,8 +90,8 @@ static lib_i32 control_transfer_test_condition_matrix(x86_core_base_cpu_profile 
                 (operand32 ? 4u : 2u) : 1u;
             lib_u8 code[8] = {0u};
             lib_u8 bytes = 0u;
-            t_cpu expected;
-            t_cpu after;
+            x86_core_soft_cpu_registers expected;
+            x86_core_soft_cpu_registers after;
 
             if ((prefixes & 1u) != 0u) code[bytes++] = 0x66u;
             if ((prefixes & 2u) != 0u) code[bytes++] = 0x67u;
@@ -100,11 +100,11 @@ static lib_i32 control_transfer_test_condition_matrix(x86_core_base_cpu_profile 
             for (lib_u8 byte = 0u; byte < displacement_bytes; ++byte)
                 code[bytes++] = backward ? 0xffu : (byte == 0u ? 17u : 0u);
             state.cpu.data.eip = origin;
-            state.cpu.data.eflags = 2u | VCPU_EFLAGS_AF | VCPU_EFLAGS_DF |
-                VCPU_EFLAGS_IF | (mode == 5u ? VCPU_EFLAGS_VM : 0u) |
-                (cf ? VCPU_EFLAGS_CF : 0u) | (pf ? VCPU_EFLAGS_PF : 0u) |
-                (zf ? VCPU_EFLAGS_ZF : 0u) | (sf ? VCPU_EFLAGS_SF : 0u) |
-                (of ? VCPU_EFLAGS_OF : 0u);
+            state.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | (mode == 5u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u) |
+                (cf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) | (pf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u) |
+                (zf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) | (sf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
+                (of ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u);
             expected = state.cpu;
             expected.data.eip = origin + bytes;
             if (taken[condition]) {
@@ -112,11 +112,11 @@ static lib_i32 control_transfer_test_condition_matrix(x86_core_base_cpu_profile 
                 if (!operand32) expected.data.eip &= 0xffffu;
             }
             lib_memory_copy(state.memory + origin, code, bytes);
-            x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
             if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid ||
                 state.delivered_exception.valid || state.writes != 0u ||
-                x86_core_cpu_is_shutdown(&state.execution) ||
+                x86_core_soft_cpu_is_shutdown(&state.execution) ||
                 lib_memory_compare(&expected, &after, sizeof(after)) != 0) {
                 lib_c_fprintf(lib_c_stderr,
                     "JCC:MATRIX profile=%u context=%u case=%u eip=%x/%x\n",
@@ -163,8 +163,8 @@ static lib_i32 control_transfer_test_counter_matrix(x86_core_base_cpu_profile pr
                     (operation == 1u ? zf : !zf));
             lib_u8 code[4];
             lib_u8 bytes = 0u;
-            t_cpu expected;
-            t_cpu after;
+            x86_core_soft_cpu_registers expected;
+            x86_core_soft_cpu_registers after;
 
             if ((prefixes & 1u) != 0u) code[bytes++] = 0x66u;
             if ((prefixes & 2u) != 0u) code[bytes++] = 0x67u;
@@ -172,9 +172,9 @@ static lib_i32 control_transfer_test_counter_matrix(x86_core_base_cpu_profile pr
             code[bytes++] = backward ? 0xffu : 17u;
             state.cpu.data.eip = origin;
             state.cpu.data.ecx = count;
-            state.cpu.data.eflags = 2u | VCPU_EFLAGS_CF | VCPU_EFLAGS_OF |
-                VCPU_EFLAGS_AF | VCPU_EFLAGS_DF | VCPU_EFLAGS_IF |
-                (zf ? VCPU_EFLAGS_ZF : 0u) | (mode == 5u ? VCPU_EFLAGS_VM : 0u);
+            state.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+                (zf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) | (mode == 5u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u);
             expected = state.cpu;
             if (operation != 3u) expected.data.ecx = address32 ? remaining :
                 (count & 0xffff0000u) | remaining;
@@ -184,11 +184,11 @@ static lib_i32 control_transfer_test_counter_matrix(x86_core_base_cpu_profile pr
                 if (!operand32) expected.data.eip &= 0xffffu;
             }
             lib_memory_copy(state.memory + origin, code, bytes);
-            x86_core_cpu_execution_invalidate_prefetch(&state.execution);
+            x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
             if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid ||
                 state.delivered_exception.valid || state.writes != 0u ||
-                x86_core_cpu_is_shutdown(&state.execution) ||
+                x86_core_soft_cpu_is_shutdown(&state.execution) ||
                 lib_memory_compare(&expected, &after, sizeof(after)) != 0) {
                 lib_c_fprintf(lib_c_stderr,
                     "LOOP-JCXZ:MATRIX profile=%u context=%u case=%u ecx=%x/%x eip=%x/%x\n",
@@ -214,19 +214,19 @@ static lib_i32 control_transfer_test_zero_displacement_timing(void)
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
         cpu_instruction_fixture state;
-        x86_core_cpu_timing_result nonzero_timing;
-        x86_core_cpu_timing_result zero_timing;
-        t_cpu after;
+        x86_core_soft_cpu_timing_result nonzero_timing;
+        x86_core_soft_cpu_timing_result zero_timing;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare(&state, profiles[index]);
-        state.cpu.data.eflags |= VCPU_EFLAGS_ZF;
+        state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         if (!cpu_instruction_run_from_zero(&state, nonzero, sizeof(nonzero), &after)) return 0;
-        nonzero_timing = x86_core_cpu_capture_timing(&state.execution);
+        nonzero_timing = x86_core_soft_cpu_capture_timing(&state.execution);
         if (nonzero_timing.source_timing_unallocated || !nonzero_timing.ticks) return 0;
         cpu_instruction_prepare(&state, profiles[index]);
-        state.cpu.data.eflags |= VCPU_EFLAGS_ZF;
+        state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         if (!cpu_instruction_run_from_zero(&state, zero, sizeof(zero), &after)) return 0;
-        zero_timing = x86_core_cpu_capture_timing(&state.execution);
+        zero_timing = x86_core_soft_cpu_capture_timing(&state.execution);
         if (zero_timing.source_timing_unallocated ||
             zero_timing.ticks != nonzero_timing.ticks) return 0;
     }
@@ -244,7 +244,7 @@ static lib_i32 control_transfer_test_jumps(x86_core_base_cpu_profile profile)
     for (lib_size form = 0u; form < sizeof(code32_jumps) / sizeof(code32_jumps[0]);
         ++form) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.cs.seg.data.big = LIB_TRUE;
@@ -267,10 +267,10 @@ static lib_i32 control_transfer_test_loop_and_jcxz(void)
         for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
             const lib_u8 code[] = { opcodes[opcode], 2u };
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
             const lib_u32 flags = 0x00000002u |
-                (opcodes[opcode] == 0xe1u ? VCPU_EFLAGS_ZF : 0u);
+                (opcodes[opcode] == 0xe1u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u);
 
             cpu_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.ecx = 2u;
@@ -285,19 +285,19 @@ static lib_i32 control_transfer_test_loop_and_jcxz(void)
         for (lib_size condition = 0u; condition != 2u; ++condition) {
             const lib_u8 code[] = { condition == 0u ? 0xe0u : 0xe1u, 2u };
             cpu_instruction_fixture state;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
 
             cpu_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.ecx = 2u;
             state.cpu.data.eflags = 0x00000002u |
-                (condition == 0u ? VCPU_EFLAGS_ZF : 0u);
+                (condition == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u);
             if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 2u || after.data.ecx != 1u) return 0;
         }
         for (lib_u8 count = 0u; count != 2u; ++count) {
             const lib_u8 code[] = { 0xe3u,2u };
             cpu_instruction_fixture state;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
 
             cpu_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.ecx = count;
@@ -334,7 +334,7 @@ static lib_i32 control_transfer_test_fault_atomicity_and_profile(void)
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
         if (!control_transfer_expect_fault(profiles[index], jcc_fault,
-                sizeof(jcc_fault), VCPU_EFLAGS_ZF | 0x00000002u, 0u) ||
+                sizeof(jcc_fault), X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | 0x00000002u, 0u) ||
             !control_transfer_expect_fault(profiles[index], loop_fault,
                 sizeof(loop_fault), 0x00000002u, 2u)) return 0;
     }

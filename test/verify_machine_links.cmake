@@ -11,14 +11,14 @@ if(NOT symbols MATCHES " T _?x86_core_base_machine_run[\r\n]")
 endif()
 if(OWNER STREQUAL "x86-core-whp")
     if(NOT symbols MATCHES " T x86_core_base_executor_run[\r\n]" OR
-       symbols MATCHES " T (x86_core_cpu_create|x86_fpu_create)[\r\n]" OR
+       symbols MATCHES " T (x86_core_soft_cpu_create|x86_core_soft_fpu_create)[\r\n]" OR
        NOT imports MATCHES "dll name: winhvplatform[.]dll" OR
        NOT imports MATCHES "dll name: winhvemulation[.]dll")
         message(FATAL_ERROR "Invalid WHP dependencies in ${BINARY}")
     endif()
 elseif(OWNER STREQUAL "x86-core-soft")
-    if(NOT symbols MATCHES " T _?x86_core_cpu_create[\r\n]" OR
-       NOT symbols MATCHES " T _?x86_fpu_create[\r\n]" OR
+    if(NOT symbols MATCHES " T _?x86_core_soft_cpu_create[\r\n]" OR
+       NOT symbols MATCHES " T _?x86_core_soft_fpu_create[\r\n]" OR
        symbols MATCHES " T _?x86_core_base_executor_run[\r\n]" OR
        imports MATCHES "dll name: winhv")
         message(FATAL_ERROR "Invalid software dependencies in ${BINARY}")
