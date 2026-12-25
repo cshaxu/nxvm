@@ -177,13 +177,13 @@ Keep register effects and bank changes observable. See the
 
 ## Isolated Ethernet
 
-The ACPI board wires PCI 00:08.0 (10EC:8139, INTA, IRQ3) to the PIC
-and describes the same route in _PRT. Port and memory BARs share one
-register bank. A transmit descriptor yields to Machine before DMA. The
-board uses PCI bus-master checks, updates the receive ring and raises
-the interrupt before guest re-entry. Both reset paths discard pending
-work. No host adapter, socket, forwarding, worker or guest service hook.
-The private peer answers DHCP, ARP and IPv4 echo on one isolated link.
+ACPI routes PCI slots 8 and 9 to shared IRQ3 via separate PIC sources.
+The 82557C uses a 4 KiB memory BAR and 64-byte I/O BAR over one SCB.
+Machine services CU and RU work after yielding. Transfers use PCI RAM
+authorization. Reset clears controller state and recreates routed links.
+The optional Windows transport owns sockets. It borrows frames only during
+synchronous calls at Machine boundaries. Winsock can wake the existing halt
+wait. No worker mutates guest memory. The private peer answers DHCP, ARP and IPv4 echo on one isolated link.
 Only this peer offers the MS-DHCPE 2.2.2.1 disable-NetBIOS suboption
 when the vendor class is MSFT 5.0 and the parameter list requests 43.
 Keep that choice out of the NIC, forwarding and future bridged networks.

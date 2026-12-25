@@ -195,7 +195,37 @@ static void app_runos_test_integration_machine_check_transfer(app_runos_board_pc
     nxvm_hardware_board_base_pic_irq_source_assert(device->interrupt);
 }
 
-/* Follow ARP in the same RX ring. Exercise both OFFER and ACK via real DMA. */
+static void app_runos_test_integration_machine_exchange(app_runos_board_pci_bus *bus,
+    app_runos_board_net *net, lib_u32 bytes, lib_u8 *reply, lib_u16 length)
+{
+    app_runos_board_pci_bar *bar = &net->pci.bars[1];
+    lib_u32 rx[] = {0x80000000u, 0, LIB_UINT32_MAX, 1536u << 16};
+    lib_u32 tx[] = {0xa00c0000u, 0, 0x32000, 0x02000000u};
+    const lib_u32 buffers[] = {0x30000, 14, 0x3000e, bytes - 14};
+    lib_test_assert(x86_core_base_machine_memory_write(bus->core, 0x40000, rx, sizeof(rx)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(bus->core, 0x31000, tx, sizeof(tx)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(bus->core, 0x32000, buffers, sizeof(buffers)) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(net, 4, 4, 0x40000) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(net, 2, 1, 1) == LIB_STATUS_OK);
+    app_runos_board_net_service(net);
+    lib_test_assert(bar->ports.write(net, 4, 4, 0x31000) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(net, 2, 1, 0x10) == LIB_STATUS_OK && net->pending);
+    app_runos_board_net_service(net);
+    lib_test_assert(x86_core_base_machine_memory_read(bus->core, 0x31000, tx, sizeof(tx)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_read(bus->core, 0x40000, rx, sizeof(rx)) == LIB_STATUS_OK);
+    if (!(net->pci.command & 4)) {
+        lib_test_assert(tx[0] == 0xa00c0000u && rx[0] == 0x80000000u);
+    } else {
+        lib_test_assert(tx[0] == 0xa00ca000u && rx[0] == 0x8000a000u);
+        lib_test_assert((rx[3] & 0xffffu) == (0xc000u | length));
+        lib_test_assert(x86_core_base_machine_memory_read(bus->core, 0x40010, reply, length) == LIB_STATUS_OK);
+    }
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
+    lib_test_assert(bar->ports.write(net, 1, 1, 0xff) == LIB_STATUS_OK);
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
+}
+
+/* Exercise both OFFER and ACK with posted receive descriptors. */
 static void app_runos_test_integration_machine_lease(app_runos_board_pci_bus *bus, app_runos_board_net *net)
 {
     lib_u8 packet[302] = {
@@ -205,8 +235,6 @@ static void app_runos_test_integration_machine_lease(app_runos_board_pci_bus *bu
         [278] = 99,130,83,99, 53,1,1,
         60,8,'M','S','F','T',' ','5','.','0', 55,3,1,43,15,0,255
     };
-    app_runos_board_pci_bar *bar = &net->pci.bars[0];
-    lib_u32 address = 0x40000u + 68u;
     static const lib_u8 policy[] = {43,6,1,4,0,0,0,2,255};
     for (unsigned i = 0; i < 4; ++i) {
         const lib_u8 kind = (i & 1u) ? 3 : 1;
@@ -214,16 +242,13 @@ static void app_runos_test_integration_machine_lease(app_runos_board_pci_bus *bu
         packet[287] = i == 0 ? 'X' : 'M';
         packet[298] = i == 1 ? 6 : 43;
         lib_test_assert(x86_core_base_machine_memory_write(bus->core, 0x30000, packet, sizeof(packet)) == LIB_STATUS_OK);
-        lib_test_assert(bar->ports.write(net, 0x10, 4, sizeof(packet)) == LIB_STATUS_OK);
-        app_runos_board_net_service(net);
-        lib_u8 reply[350];
-        lib_test_assert(x86_core_base_machine_memory_read(bus->core, address, reply, sizeof(reply)) == LIB_STATUS_OK);
-        lib_test_assert(reply[2] == 90 && reply[3] == 1 && reply[288] == (kind == 1 ? 2 : 5));
-        lib_test_assert(reply[307] == 15 && reply[308] == 10);
-        if (i < 2) lib_test_assert(reply[319] == 255);
-        else lib_test_assert(!lib_memory_compare(reply + 319, policy, sizeof(policy)));
-        lib_test_assert(!lib_memory_compare(reply + 309, "runos.test", 10));
-        address += 352;
+        lib_u8 reply[342];
+        app_runos_test_integration_machine_exchange(bus, net, sizeof(packet), reply, sizeof(reply));
+        lib_test_assert(reply[284] == (kind == 1 ? 2 : 5));
+        lib_test_assert(reply[303] == 15 && reply[304] == 10);
+        if (i < 2) lib_test_assert(reply[315] == 255);
+        else lib_test_assert(!lib_memory_compare(reply + 315, policy, sizeof(policy)));
+        lib_test_assert(!lib_memory_compare(reply + 305, "runos.test", 10));
     }
 }
 
@@ -234,36 +259,15 @@ static void app_runos_test_integration_machine_net(app_runos_board_pci_bus *bus,
         0,1,8,0,6,4,0,1, 2,0x52,0x55,0x4e,0x4f,0x53, 10,0,2,15,
         0,0,0,0,0,0, 10,0,2,2
     };
-    app_runos_board_pci_bar *bar = &net->pci.bars[0];
-    lib_u8 rx[68];
-    lib_u32 value;
-    lib_test_assert(bar->ports.write(net, 0x50, 1, 0x40) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.read(net, 0x50, 0, &value) == LIB_STATUS_OK && !(value & 0xc0));
+    lib_u8 rx[60];
     lib_test_assert(bus->slots[8] == &net->pci && net->pci.interrupt);
     lib_test_assert(x86_core_base_machine_memory_write(bus->core, 0x30000, arp, sizeof(arp)) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(net, 0x37, 1, 12) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(net, 0x3c, 2, 5) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(net, 0x30, 4, 0x40000) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(net, 0x20, 4, 0x30000) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(net, 0x10, 4, sizeof(arp)) == LIB_STATUS_OK);
-    lib_test_assert(net->pending == 0x10);
-    app_runos_board_net_service(net);
-    lib_test_assert(bar->ports.read(net, 0x3e, 0, &value) == LIB_STATUS_OK && (value & 15) == 8);
+    net->pci.command = 1;
+    app_runos_test_integration_machine_exchange(bus, net, sizeof(arp), rx, sizeof(rx));
     net->pci.command = 5;
-    lib_test_assert(bar->ports.write(net, 0x3e, 2, 8) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.write(net, 0x10, 4, sizeof(arp)) == LIB_STATUS_OK);
-    lib_test_assert(net->pending == 0x10);
-    app_runos_board_net_service(net);
-    lib_test_assert(bar->ports.read(net, 0x60, 0, &value) == LIB_STATUS_OK && value == 0x100f);
-    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
-    lib_test_assert(bar->ports.read(net, 0x3e, 0, &value) == LIB_STATUS_OK && (value & 15) == 5);
-    lib_test_assert(x86_core_base_machine_memory_read(bus->core, 0x40000, rx, sizeof(rx)) == LIB_STATUS_OK);
-    lib_test_assert(rx[2] == 64 && !lib_memory_compare(rx + 4, arp + 6, 6));
-    lib_test_assert(rx[25] == 2 && !lib_memory_compare(rx + 32, arp + 38, 4));
-    lib_test_assert(bar->ports.write(net, 0x38, 2, 52) == LIB_STATUS_OK);
-    lib_test_assert(bar->ports.read(net, 0x37, 0, &value) == LIB_STATUS_OK && (value & 1));
-    lib_test_assert(bar->ports.write(net, 0x3e, 2, 5) == LIB_STATUS_OK);
-    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
+    app_runos_test_integration_machine_exchange(bus, net, sizeof(arp), rx, sizeof(rx));
+    lib_test_assert(!lib_memory_compare(rx, arp + 6, 6));
+    lib_test_assert(rx[21] == 2 && !lib_memory_compare(rx + 28, arp + 38, 4));
     app_runos_test_integration_machine_lease(bus, net);
     app_runos_board_net_reset(net);
 }
@@ -300,7 +304,7 @@ void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context 
     bus.power = &profile;
     app_runos_board_net net = {0};
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&profile.net_irq, master, slave, APP_RUNOS_BOARD_NET_IRQ) == LIB_STATUS_OK);
-    lib_test_assert(app_runos_board_net_install(&net, &bus) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_net_install(&net, &bus, 0) == LIB_STATUS_OK);
     app_runos_board_display display = {0};
     lib_test_assert(app_runos_board_display_install(core, &bus, &display, pixels) == LIB_STATUS_OK);
     bus.power = LIB_NULL; /* Keep the test endpoint in slot four. */

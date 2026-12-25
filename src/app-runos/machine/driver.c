@@ -93,7 +93,11 @@ static lib_status app_runos_machine_reset_devices(app_runos_machine_engine *engi
 {
     app_runos_board_display_reset(&engine->display);
     if (engine->scsi) app_runos_board_scsi_reset(engine->scsi);
-    if (engine->net.bus) app_runos_board_net_reset(&engine->net);
+    for (unsigned i = 0; i < engine->adapters; ++i) {
+        app_runos_board_net *net = &engine->net[i];
+        if (net->link.reset && !net->link.reset(net->link.context)) return LIB_STATUS_IO_ERROR;
+        app_runos_board_net_reset(net);
+    }
     if (engine->usb) app_runos_board_ohci_reset(engine->usb);
     app_runos_board_ide_reset(&engine->ide);
     return app_runos_board_pci_reset(&engine->pci);
@@ -243,9 +247,17 @@ static lib_bool app_runos_machine_run(void *context)
     }
     const lib_status settled = app_runos_machine_settle(engine);
     if (settled != LIB_STATUS_OK) return app_runos_machine_failed(engine, "settle", settled, LIB_NULL);
-    if (engine->net.pending) {
-        app_runos_board_net_service(&engine->net);
-        engine->halted = LIB_FALSE;
+    for (unsigned i = 0; i < engine->adapters; ++i) {
+        app_runos_board_net *net = &engine->net[i];
+        if (net->pending) {
+            app_runos_board_net_service(net);
+            engine->halted = LIB_FALSE;
+        }
+        if (net->link.service) {
+            const int received = net->link.service(net->link.context);
+            if (received < 0) return app_runos_machine_failed(engine, "network", received, LIB_NULL);
+            if (received) engine->halted = LIB_FALSE;
+        }
     }
     if (app_runos_board_ide_service(&engine->ide, engine->board)) engine->halted = LIB_FALSE;
     app_runos_board_scsi *scsi = engine->scsi;

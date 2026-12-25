@@ -27,6 +27,7 @@ typedef struct app_runos_board_power {
     nxvm_hardware_board_base_pic_irq_source *usb_irq;
     nxvm_hardware_board_base_pic_irq_source *scsi_irq;
     nxvm_hardware_board_base_pic_irq_source *net_irq;
+    nxvm_hardware_board_base_pic_irq_source *second_net_irq;
     lib_u64 rollover;
     lib_u16 status;
     lib_u16 enabled;

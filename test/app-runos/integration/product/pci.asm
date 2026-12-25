@@ -58,8 +58,9 @@ secondary:
     check 0x80003008, 0x01000010
 no_scsi:
     check 0x80003800, -1
-    check 0x80004000, 0x813910ec
-    check 0x80004008, 0x02000010
+    check 0x80004000, 0x12298086
+    check 0x80004008, 0x02000003
+    check 0x8000402c, 0x005c1014
     check 0x80000900, -1
     check 0x80010000, -1
     check 0x00000800, -1

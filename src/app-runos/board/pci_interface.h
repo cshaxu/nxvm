@@ -23,6 +23,7 @@ typedef struct app_runos_board_pci_bar {
 typedef struct app_runos_board_pci_function {
     lib_u32 identity;
     lib_u32 class_revision;
+    lib_u32 subsystem;
     lib_u8 command;
     lib_u8 cache_line;
     lib_u8 line;

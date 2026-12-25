@@ -50,6 +50,7 @@ static lib_u32 app_runos_board_configuration(const app_runos_board_pci_bus *bus,
     case 0x04u: return device->command;
     case 0x08u: return device->class_revision;
     case 0x0cu: return device->cache_line;
+    case 0x2cu: return device->subsystem;
     case 0x3cu: return device->line | (device->interrupt ? 0x100u : 0u);
     default: return 0u;
     }

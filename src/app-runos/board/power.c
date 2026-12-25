@@ -190,6 +190,9 @@ lib_status app_runos_board_power_bind(const nxvm_hardware_board_base_profile_ser
     status = nxvm_hardware_board_base_pic_irq_source_bind(&power->net_irq,
         services->pic_master, services->pic_slave, APP_RUNOS_BOARD_NET_IRQ);
     if (status != LIB_STATUS_OK) return status;
+    status = nxvm_hardware_board_base_pic_irq_source_bind(&power->second_net_irq,
+        services->pic_master, services->pic_slave, APP_RUNOS_BOARD_NET_IRQ);
+    if (status != LIB_STATUS_OK) return status;
     status = nxvm_hardware_board_base_pic_irq_source_bind(&power->scsi_irq,
         services->pic_master, services->pic_slave, APP_RUNOS_BOARD_SCSI_IRQ);
     if (status != LIB_STATUS_OK) return status;

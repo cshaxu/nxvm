@@ -32,11 +32,36 @@ static lib_bool app_runos_product_boot_order(char *value, app_runos_board_boot_o
     return LIB_TRUE;
 }
 
+static lib_bool app_runos_product_network(app_runos_product_config *config, const char *network)
+{
+    app_runos_network_options *options = &config->network;
+    if (network && !lib_text_compare(network, "none")) return LIB_TRUE;
+    options->count = config->acpi ? 1u : 0u;
+    if (!network) return LIB_TRUE;
+    if (!config->acpi) return LIB_FALSE;
+    if (!lib_text_compare(network, "isolated")) return LIB_TRUE;
+    options->routed = 1;
+    if (!lib_text_compare(network, "nat")) return LIB_TRUE;
+    if (lib_text_compare_n(network, "nat:", 4)) return LIB_FALSE;
+    network += 4;
+    for (unsigned i = 0; i < 2; ++i) {
+        lib_size n = 0;
+        while (network[n] && network[n] != ',') ++n;
+        if (!n || n >= sizeof(options->source[i])) return LIB_FALSE;
+        lib_memory_copy(options->source[i], network, n);
+        options->count = i + 1;
+        if (!network[n]) return !i || lib_text_compare(options->source[0], options->source[1]);
+        network += n + 1;
+    }
+    return LIB_FALSE;
+}
+
 static const char *app_runos_product_disk_value(char *document, app_runos_product_config *config)
 {
     if (lib_text_compare_n(document, "\xef\xbb\xbf", 3u) == 0) document += 3;
     enum { MEDIA = 1, MACHINE = 2, DISPLAY = 4 };
     lib_u32 section = 0, seen = 0;
+    const char *network = LIB_NULL;
     const char *sequence = LIB_NULL, *bus = LIB_NULL;
     const char *power = LIB_NULL, *full = LIB_NULL;
     const char *disk = LIB_NULL, *access = LIB_NULL;
@@ -54,7 +79,8 @@ static const char *app_runos_product_disk_value(char *document, app_runos_produc
             seen |= section;
             continue;
         }
-        if (section == MACHINE && !power && !lib_text_compare(key, "acpi")) power = value;
+        if (section == MACHINE && !network && !lib_text_compare(key, "network")) network = value;
+        else if (section == MACHINE && !power && !lib_text_compare(key, "acpi")) power = value;
         else if (section == MACHINE && !sequence && !lib_text_compare(key, "boot_sequence")) sequence = value;
         else if (section == MACHINE && !bus && !lib_text_compare(key, "scsi_controller")) bus = value;
         else if (section == DISPLAY && !full && !lib_text_compare(key, "initial_full_screen")) full = value;
@@ -70,6 +96,7 @@ static const char *app_runos_product_disk_value(char *document, app_runos_produc
     else return LIB_NULL;
     if (power && !lib_text_compare(power, "off")) config->acpi = LIB_FALSE;
     else if (power && lib_text_compare(power, "on")) return LIB_NULL;
+    if (!app_runos_product_network(config, network)) return LIB_NULL;
     if (full && !lib_text_compare(full, "1")) config->initial_full_screen = LIB_TRUE;
     else if (full && lib_text_compare(full, "0")) return LIB_NULL;
     if (access && (!lib_storage_mode_parse(access, LIB_FALSE, &config->mode) ||

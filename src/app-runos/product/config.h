@@ -2,11 +2,13 @@
 #define APP_RUNOS_PRODUCT_CONFIG_H
 
 #include "../board/boot_order_interface.h"
+#include "../network/link_interface.h"
 #include "lib/storage/medium_interface.h"
 
 typedef struct app_runos_product_config {
     lib_storage_medium_mode mode;
     app_runos_board_boot_order order;
+    app_runos_network_options network;
     lib_bool acpi, initial_full_screen;
     enum { APP_RUNOS_PRODUCT_SCSI_UNSET, APP_RUNOS_PRODUCT_SCSI_PCSCSI, APP_RUNOS_PRODUCT_SCSI_LSI } controller;
 } app_runos_product_config;

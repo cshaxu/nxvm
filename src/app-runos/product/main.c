@@ -155,7 +155,7 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
                     disk.sectors);
             status = app_runos_machine_session(&machine, board, media != LIB_NULL,
                 optical.units ? &optical : LIB_NULL, scsi.units ? &scsi : LIB_NULL,
-                kit != LIB_NULL, power, &config->order, present);
+                kit != LIB_NULL, power, &config->order, &config->network, present);
         }
         if (!machine) return status;
         const lib_status cleanup = app_runos_machine_finish_machine(&machine);

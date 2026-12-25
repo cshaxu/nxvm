@@ -42,7 +42,8 @@ is separate from the 17 formal artifacts. Keep the task audit at T closure.
 
 ## Isolated Ethernet
 
-The ACPI profile exposes an RTL8139-compatible PCI adapter. Allow
+The ACPI profile defaults to one Intel 82557C compatible PCI adapter
+(IBM 10/100 EtherJet PCI Adapter). Allow
 Windows to finish device installation. In a guest command prompt use
 `ipconfig` and `ping 10.0.2.2`. Expect 10.0.2.15/24 and echo replies.
 There is no default gateway, DNS, LAN bridge or Internet access.
@@ -51,6 +52,30 @@ requesting option 43 to disable NetBIOS over TCP/IP on this link.
 There are no other hosts to register names with. This setting affects
 legacy name discovery on the isolated interface only.
 An Overlay discards first-time driver installation at exit.
+
+## Optional outbound IPv4
+
+In [machine] select network=none to omit the adapter, network=isolated
+(the ACPI default) or network=nat to use the Windows host route. Without
+ACPI only omission is supported. NAT requires a local x64 host module.
+Use a trusted MSYS2 mingw64 libslirp 4.9.3 installation and x64 GCC.
+From repository root, with SLIRP_ROOT pointing at the mingw64 prefix, run
+
+```cmd
+cmake -DSLIRP_ROOT=%SLIRP_ROOT% -P tools/runos/network.cmake
+```
+
+This stages the optional DLL and local dependencies in assets/runos/network.
+Keep those files together beside the preview. A missing module fails startup.
+No guest driver package or inbound forwarding rule is installed. Outbound
+traffic can reach LAN destinations. Keep untrusted guests isolated.
+
+For explicit IPv4 source binding use network=nat:A or network=nat:A,B
+where A and B are distinct local IPv4 addresses. Choose at startup.
+Guest addresses use 10.0.2.0/24 and 10.0.3.0/24, gateway .2, DNS .3.
+The guest chooses its default route. Address binding does not replicate
+host radios, private tunnels or Ethernet broadcasts. Restart after a host
+address change. Keep Windows 2000 offline outside controlled tests.
 
 ## Host optical drives
 

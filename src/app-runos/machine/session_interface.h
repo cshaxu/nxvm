@@ -15,6 +15,7 @@ lib_status app_runos_machine_create(x86_core_base_machine_context **core, nxvm_h
 /* The caller destroys *core unless a failed worker join clears the handle. */
 lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_hardware_board_base_state *board,
     lib_bool has_disk, app_runos_board_atapi *cd, app_runos_board_scsi *scsi,
-    lib_bool kit, app_runos_board_power *power, const app_runos_board_boot_order *order, app_runos_machine_presenter present);
+    lib_bool kit, app_runos_board_power *power, const app_runos_board_boot_order *order,
+    const app_runos_network_options *network, app_runos_machine_presenter present);
 
 #endif

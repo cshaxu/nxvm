@@ -1,4 +1,5 @@
 #include "kvm/base/publisher_interface.h"
+#include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "session_interface.h"
@@ -187,9 +188,43 @@ lib_status app_runos_machine_create(x86_core_base_machine_context **core, nxvm_h
     return app_runos_board_pc_create(core, board, media, sectors, local, font, power, optical_irq);
 }
 
+static void app_runos_machine_disconnect(app_runos_machine_engine *engine, HMODULE module, unsigned count)
+{
+    for (unsigned i = 0; i < count; ++i)
+        engine->net[i].link.close(engine->net[i].link.context);
+    FreeLibrary(module);
+}
+
+static HMODULE app_runos_machine_transport(app_runos_machine_engine *engine,
+    const app_runos_network_options *options)
+{
+    WCHAR path[MAX_PATH];
+    static const WCHAR suffix[] = L"network\\runos-nat.dll";
+    const DWORD size = GetModuleFileNameW(NULL, path, MAX_PATH);
+    if (!size || size >= MAX_PATH) return NULL;
+    WCHAR *name = wcsrchr(path, L'\\') + 1;
+    if (name - path + sizeof(suffix) / sizeof(WCHAR) > MAX_PATH) return NULL;
+    lib_memory_copy(name, suffix, sizeof(suffix));
+    HMODULE module = LoadLibraryExW(path, NULL,
+        LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+    if (!module) return NULL;
+    FARPROC entry = GetProcAddress(module, "app_runos_network_open_v1");
+    app_runos_network_open open_link;
+    lib_memory_copy(&open_link, &entry, sizeof(open_link));
+    for (unsigned i = 0; i < engine->adapters; ++i) {
+        if (!open_link || !open_link(&engine->net[i].link, i, options->source[i], engine->wake,
+                app_runos_board_receive_frame, &engine->net[i])) {
+            app_runos_machine_disconnect(engine, module, i);
+            return NULL;
+        }
+    }
+    return module;
+}
+
 lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_hardware_board_base_state *board,
     lib_bool has_disk, app_runos_board_atapi *cd, app_runos_board_scsi *scsi,
-    lib_bool kit, app_runos_board_power *power, const app_runos_board_boot_order *order, app_runos_machine_presenter present)
+    lib_bool kit, app_runos_board_power *power, const app_runos_board_boot_order *order,
+    const app_runos_network_options *network, app_runos_machine_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static app_runos_machine_engine engine;
@@ -203,8 +238,12 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
     engine.pci.power = power;
     engine.pci.core = *core;
     if (power) {
-        lib_status attached = app_runos_board_net_install(&engine.net, &engine.pci);
-        if (attached != LIB_STATUS_OK) return attached;
+        lib_status attached;
+        engine.adapters = network->count;
+        for (lib_u8 i = 0; i < engine.adapters; ++i) {
+            attached = app_runos_board_net_install(&engine.net[i], &engine.pci, i);
+            if (attached != LIB_STATUS_OK) return attached;
+        }
         engine.usb = &usb;
         if (cd)
             for (lib_size i = 0; i < cd->units; ++i)
@@ -239,8 +278,13 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
         return status;
     }
     emulator_machine_driver driver = app_runos_machine_driver(&engine);
-    if (present) {
-        status = present(&engine, driver);
+    HMODULE module = network->routed ? app_runos_machine_transport(&engine, network) : NULL;
+    if (present || (network->routed && !module)) {
+        if (network->routed && !module) {
+            lib_c_fprintf(lib_c_stderr, "RunOS: unable to open network/runos-nat.dll or selected source address\n");
+            status = LIB_STATUS_IO_ERROR;
+        } else status = present(&engine, driver);
+        if (module && !engine.host) app_runos_machine_disconnect(&engine, module, engine.adapters);
         if (engine.host) *core = LIB_NULL;
         else {
             app_runos_board_ohci_close(&usb);
@@ -270,6 +314,7 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
         if (engine.failure[0]) lib_c_fprintf(lib_c_stderr, "RunOS: %s\n", engine.failure);
         kvm_base_publisher_dispose(&publisher);
     }
+    if (module) app_runos_machine_disconnect(&engine, module, engine.adapters);
     lib_base_sync_event_destroy(engine.transition);
     app_runos_board_ohci_close(&usb);
     app_runos_machine_wake_destroy(&engine);

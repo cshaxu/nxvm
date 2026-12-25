@@ -60,7 +60,8 @@ typedef struct app_runos_machine_engine {
     lib_atomic_i32 button;
     lib_atomic_u32 viewport;
     app_runos_board_pci_bus pci;
-    app_runos_board_net net;
+    app_runos_board_net net[2];
+    unsigned adapters;
     app_runos_board_ide ide;
     app_runos_board_ohci *usb;
     app_runos_board_scsi *scsi;
