@@ -788,6 +788,13 @@ boundary becomes necessary.
 
 ## Verification tiers
 
+Ordinary builds, Small, Medium, Large and formal publication use the
+same non-PGO compiler policy. Retain supported Release IPO/LTO. Never
+train, import counters, reuse profiled candidates or publish experiment
+outputs on those paths. Run profile-guided comparisons only with the
+standalone workload in a separate experiment tree. Treat old product
+profile caches as stale and regenerate affected outputs before delivery.
+
 ### Delivery cadence
 
 - **P implements.** Follow the coding and architecture standards throughout.
@@ -875,7 +882,7 @@ each link one output owner and each test one registration and execution per
 distinct obligation. Share discovery across consumers. Never count a cache
 hit as eliminating a scheduled action. Report per-source actions, links,
 owner inventories, case origins, execution and recovery counts. Identify
-real ABI, PGO, instrumentation, backend, fixture, lifecycle and release
+real ABI, instrumentation, backend, fixture, lifecycle and release
 proof distinctions. Neither a second directory nor a second inventory
 alone creates a second obligation.
 
