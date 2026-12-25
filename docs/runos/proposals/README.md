@@ -18,4 +18,6 @@
 
 [M2 Vista installation](../history/M2-T36-vista-proposal.md) closed as [T36](../history/M2-T36-vista.md#t36-closure).
 
+[Network startup](m2-network-startup.md) admitted as T38.
+
 [Network adapter productization](m2-network.md) closed on [T37 S9](../history/M2-T37-network.md#t37-closure).

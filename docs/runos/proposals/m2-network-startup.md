@@ -1,0 +1,21 @@
+# M2 T38 network startup
+
+Owner selects [installed Windows cold boot](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown).
+Use one Intel NIC, outbound NAT, no host DVD, current installed Overlay
+guests, normal animation, Start and X. Windows 7 follows this work.
+Challenge 10/7/10 s for 2000/XP/Vista. Preserve networking and exit.
+Mounted media penalties are accepted outside the baseline.
+
+1. S1 attribute device initialization, register activity, service cost,
+   wire events and Start using private diagnostics and existing timings.
+2. S2 check DHCP, ARP, NetBIOS, DNS and route readiness against traces.
+3. S3 isolate NT5 driver and login waits. Change only proved host costs.
+4. S4 isolate Vista service dependencies and preserve fast shutdown.
+5. S5 review remaining execution costs and qualify cumulative changes.
+
+Attribute intervals separately from CPU time. No summing overlapping
+intervals, driver swaps, time distortion, deferred enumeration, disabling
+services or removal of the NIC for a score. Keep the selected guest and
+host configuration. Reject claims based on a single timing difference.
+Use Windows RunOS delivery for implementation and preserve Shared scope
+rules. No changes to unrelated Apps or frozen trees.

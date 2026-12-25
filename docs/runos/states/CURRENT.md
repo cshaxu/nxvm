@@ -135,6 +135,29 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
+## Active packet
+
+### M2 T38 S1 network startup attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after T37 S10 and M2 Td S3, verified at 697cf2809b. |
+| Admission And Approval | Owner approved T38 before Windows 7 and requested timing attribution and actions. |
+| Objective | Separate NIC initialization, wire waits and guest desktop progress. |
+| Non-goals | No product changes, driver or service changes, optical optimization, or historical reruns. |
+| Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
+| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
+| Files And ABI Surface | P1 admission and plan, P2 evidence. Local diagnostics only. No ABI change. |
+| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
+| Verification | Three installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
+| Expected Markers | First access, initialization, packets, taskbar and menu. |
+| Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
+| Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
+| Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
+| Exit Criteria | Explain covered intervals without assigning unknown time to a device. Leave T open. |
+| Original Owner Request | 仔细调研，给出时间拆解、归因和后续行动。 |
+| Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
