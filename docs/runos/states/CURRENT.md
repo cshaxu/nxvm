@@ -268,6 +268,27 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
+### M2 T36 S46 Vista login waits and VP residual
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S45 2675c15dc2. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Test the LogonUI, SLsvc and Explorer wait relationships and account for the S45 808 ms VP wall residual difference. Optimize proven host costs while preserving shutdown gains. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista RTM in installed Overlay with release objects and compare XP and Vista milestones and shutdown. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 彻底查清 LogonUI、SLsvc 和 Explorer 等待依赖及 VP 内差额，保留已有收益，实测归因并优化。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
