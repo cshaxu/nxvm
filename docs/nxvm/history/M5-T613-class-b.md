@@ -556,3 +556,29 @@ Windows Small run-2b1f63f8-e536-46c8-97b1-d47bb479caec passed in
 641.966 s including build 478.578 and tests 147.320. Verified 18 candidate
 and installed SHA-256 pairs against the receipt. No Linux products.
 S14 complete. S15 covers MyNES.
+
+## S15 MyNES audit
+
+From d1d384fb23. Windows Small passed after two corrections.
+
+1. Kept deterministic Core dispatch, frame conversion, audio ownership
+   and Machine callbacks. No new copies or measured speed claim.
+2. Static branch estimate unchanged across 239 production functions
+   (1999 total, 410 peak in machine step) and 246 test functions
+   (1226 total, 112 peak in expected flags). Preserve opcode cases.
+3. Mirrored 51 test files under Core, Machine and Product. Updated
+   integration and diagnostic fixture references and CMake directories.
+4. Production remained 6438 C/header lines. Separating two fixture
+   counters added one test line. Kept path and battery failure checks.
+5. Restored exact composition substitutions and text comparison macro
+   after build failure run-85ff9bec-c5ce-4307-858c-bf8bed0af987.
+   Registered the three name bindings without production aliases.
+6. Both widths failed config parse in run-e91a3eee-145c-4fed-ad27-ea2d18499f78.
+   Restored the two Lib process and storage bindings. Focused tests
+   and all 44 MyNES units passed on both widths.
+7. Small run-43e3dc9d-fb81-46b3-8efe-260dcf9772e8 took 105.165 s.
+   Same 1619 names in 38 lists. Verified 18 installed digests.
+8. Retired 547 production and 283 test inventory entries. Preserved
+   the diagnostic ABI. No Linux build or gameplay qualification.
+
+S15 complete. S16 covers MyRaidenII.
