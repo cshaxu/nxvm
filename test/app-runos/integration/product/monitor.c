@@ -28,8 +28,8 @@ lib_status app_runos_firmware_report(x86_core_base_machine_context *core, lib_u6
     return LIB_STATUS_OK;
 }
 
-/* The diskless IRQ probe has no VGA option ROM or display frames. */
-const lib_u8 *app_runos_firmware_vga_font16(void)
+lib_status app_runos_firmware_prepare(const lib_u8 **font)
 {
-    return LIB_NULL;
+    *font = LIB_NULL;
+    return LIB_STATUS_OK;
 }

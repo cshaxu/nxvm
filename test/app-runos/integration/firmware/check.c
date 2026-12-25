@@ -130,7 +130,9 @@ int main(int argc, char **argv)
     nxvm_hardware_board_base_state *board;
     const app_runos_board_calendar leap_day = {2024u, 2u, 29u, 5u, 17u, 36u, 48u};
     nxvm_hardware_board_base_pic_irq_source *optical_irq = LIB_NULL;
-    lib_test_assert(app_runos_board_pc_create(&core, &board, LIB_NULL, 0u, &leap_day,
+    const lib_u8 *font;
+    lib_test_assert(app_runos_firmware_prepare(&font) == LIB_STATUS_OK && font);
+    lib_test_assert(app_runos_board_pc_create(&core, &board, LIB_NULL, 0u, &leap_day, font,
         acpi ? &power : LIB_NULL, &optical_irq) == LIB_STATUS_OK);
     lib_test_assert(optical_irq && !nxvm_hardware_board_base_pic_irq_source_is_asserted(optical_irq));
     lib_u8 rtc[14], cmos[114];

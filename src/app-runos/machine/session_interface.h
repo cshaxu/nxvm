@@ -8,6 +8,10 @@
 
 typedef lib_status (*app_runos_machine_presenter)(app_runos_machine_engine *engine, emulator_machine_driver driver);
 
+lib_status app_runos_machine_create(x86_core_base_machine_context **core, nxvm_hardware_board_base_state **board,
+    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const app_runos_board_calendar *local,
+    app_runos_board_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq);
+
 /* The caller destroys *core unless a failed worker join clears the handle. */
 lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_hardware_board_base_state *board,
     lib_bool has_disk, app_runos_board_atapi *cd, app_runos_board_scsi *scsi,

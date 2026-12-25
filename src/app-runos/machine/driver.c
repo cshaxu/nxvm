@@ -269,7 +269,6 @@ emulator_machine_driver app_runos_machine_driver(app_runos_machine_engine *engin
 {
     lib_atomic_i32_initialize(&engine->button, APP_RUNOS_MACHINE_BUTTON_OFF);
     lib_atomic_u32_initialize(&engine->viewport, 0);
-    lib_atomic_i32_initialize(&engine->window, 0);
     lib_atomic_i32_initialize(&engine->started, 0);
     return (emulator_machine_driver){
         .context = engine,

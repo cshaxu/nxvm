@@ -6,24 +6,26 @@ or overlay (discard changes on exit). Never select a ROM or accept a command-lin
 guest output. No CPU speed control or host drive discovery in the first machine.
 
 The optional [display] initial_full_screen setting accepts 0 (default)
-or 1. At 1 present VGA text as pixels from startup and seed the Emulator
-Window fullscreen preference. A normal window may briefly appear before
+or 1. At 1 select Window and seed the KVM fullscreen preference. A normal window may briefly appear before
 the existing asynchronous transition. Never reapply the INI on a frame,
 reset or hotkey. Redirected output remains independent of this preference.
 
 Use the same machine and input path across Console and Window. In VGA text
-mode publish both character cells with attributes and a rendered window frame.
-When Window presents the running guest, show only RunOS, the build
-timestamp and hotkeys in Console. Keep the cursor hidden and the command
-reader inactive. Pause returns Console to the monitor.
+mode publish the same cells, attributes, firmware font and cursor to KVM.
+Mode 3 uses 80 by 25 cells at 8 by 16 pixels. Window selection returns
+Console to the Monitor. With Console selected, graphics require a Window
+and show the status page in Console. A valid text frame restores Console.
+KVM retains fullscreen preference across Window recreation. Ordinary
+window placement can change.
 Closing the KVM window requests an enabled ACPI power button on the
 machine thread. Keep showing the guest until it powers off. Without
 button support retain pause. Console close is outside this contract.
 After guest APM or ACPI S5 power off, a confirmed machine stop exits
 the interactive session through normal cleanup. Reset and errors do not request exit. Redirected diagnostics retain their own protocol.
 Use the RunOS
-Ctrl+Alt bindings for P (pause/resume), I (switch Console / Window), F (toggle fullscreen), D (guest
-Ctrl+Alt+Delete) and M (release Window capture). With no captured pointer
+standard PC Ctrl+Alt bindings for I (interface), F (fullscreen), M
+(release capture), P (pause/resume), D (guest Ctrl+Alt+Delete) and T
+(guest Alt+Tab). With no captured pointer
 M has no effect. Losing focus clears pressed keys, buttons and motion
 state while keeping valid mouse capture. Pause or Ctrl+Alt+M releases it.
 If Windows transfers capture, RunOS does not reclaim it. Use the monitor to resume when it owns Console input.

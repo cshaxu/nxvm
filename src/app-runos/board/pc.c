@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "pc_interface.h"
 #include "nxvm-hardware/board-base/plan_topology_interface.h"
 #include "x86-core-base/machine/port_interface.h"
@@ -46,7 +47,7 @@ static lib_status app_runos_board_seed_clock(nxvm_hardware_board_base_state *boa
 }
 
 lib_status app_runos_board_pc_create(x86_core_base_machine_context **out, nxvm_hardware_board_base_state **board,
-    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const app_runos_board_calendar *local,
+    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const app_runos_board_calendar *local, const lib_u8 *font,
     app_runos_board_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq)
 {
     /* CMOS advertises 640 KiB conventional RAM, the
@@ -94,6 +95,10 @@ lib_status app_runos_board_pc_create(x86_core_base_machine_context **out, nxvm_h
             .derive_configuration_checksum = LIB_TRUE
         }
     };
+    if (font) {
+        topology.display.text_glyphs.present = LIB_TRUE;
+        lib_memory_copy(topology.display.text_glyphs.bytes, font, sizeof(topology.display.text_glyphs.bytes));
+    }
     if (media) {
         app_runos_board_ata_configure(&topology, sectors);
         app_runos_board_configure_kit(&topology, media);

@@ -33,7 +33,7 @@ typedef struct app_runos_machine_heartbeat {
     lib_status status;
 } app_runos_machine_heartbeat;
 
-/* Private driver state. Stop, boot status, display preference and wake cross executor ownership. */
+/* Private driver state. Stop, boot status and wake cross executor ownership. */
 typedef struct app_runos_machine_engine {
     x86_core_base_machine_context *core;
     emulator_machine *host;
@@ -47,10 +47,8 @@ typedef struct app_runos_machine_engine {
     lib_atomic_i32 started;
     emulator_machine_executor_callback callback;
     void *callback_context;
-    lib_atomic_i32 window;
     lib_atomic_i32 button;
     lib_atomic_u32 viewport;
-    lib_bool window_presented;
     app_runos_board_pci_bus pci;
     app_runos_board_ide ide;
     app_runos_board_ohci *usb;
@@ -60,7 +58,6 @@ typedef struct app_runos_machine_engine {
     lib_bool indexed_frame;
     kvm_types_window_frame_storage previous;
     lib_u64 indexed_generation;
-    lib_bool indexed_window;
     lib_bool halted;
     app_runos_machine_heartbeat clock;
     /* Executor writes only on terminal failure. Read after the state transition. */

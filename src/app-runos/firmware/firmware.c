@@ -140,14 +140,21 @@ static lib_status app_runos_firmware_install_boot_order(const app_runos_board_bo
                 : LIB_STATUS_OK;
 }
 
-lib_status app_runos_firmware_install(x86_core_base_machine_context *core, lib_bool trace, lib_bool acpi, lib_bool kit,
-    const app_runos_board_boot_targets *targets)
+lib_status app_runos_firmware_prepare(const lib_u8 **font)
 {
     if (!app_runos_firmware_load(L"bios.bin", app_runos_firmware_bios, sizeof(app_runos_firmware_bios), app_runos_firmware_bios_hash) ||
         !app_runos_firmware_load(L"vgabios-isavga.bin", app_runos_firmware_vga, sizeof(app_runos_firmware_vga), app_runos_firmware_vga_hash)) {
         lib_c_fprintf(lib_c_stderr, "RunOS: expected verified SeaBIOS 1.16.3-2 files beside runos.exe.\n");
         return LIB_STATUS_IO_ERROR;
     }
+    /* The verified ISA VGA ROM supplies 256 packed 8 by 16 glyphs. */
+    *font = app_runos_firmware_vga + 0x7080u;
+    return LIB_STATUS_OK;
+}
+
+lib_status app_runos_firmware_install(x86_core_base_machine_context *core, lib_bool trace, lib_bool acpi, lib_bool kit,
+    const app_runos_board_boot_targets *targets)
+{
     static const x86_core_base_machine_firmware_provider provider = {app_runos_firmware_configure, app_runos_firmware_reset, LIB_NULL};
     static const x86_core_base_machine_port_provider debug = {app_runos_firmware_debug_read, app_runos_firmware_debug_write};
     lib_status status = x86_core_base_machine_bind_firmware_provider(core, &provider, app_runos_firmware_bios);
@@ -182,10 +189,4 @@ lib_status app_runos_firmware_report(x86_core_base_machine_context *core, lib_u6
     lib_c_printf("\n");
     lib_c_printf("VGA ROM bytes delivered: %u\n", app_runos_firmware_fwcfg_vga_bytes());
     return LIB_STATUS_OK;
-}
-
-/* The pinned ISA VGA ROM contains 256 packed 8x16 glyphs at 0x7080. */
-const lib_u8 *app_runos_firmware_vga_font16(void)
-{
-    return app_runos_firmware_vga + 0x7080u;
 }

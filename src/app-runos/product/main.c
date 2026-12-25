@@ -2,7 +2,6 @@
 #define _WIN32_WINNT 0x0a00
 #endif
 #include "lib/types/memory_interface.h"
-#include "lib/types/atomic_interface.h"
 #include "lib/types/file_interface.h"
 #include "config.h"
 #include "controls.h"
@@ -46,23 +45,32 @@ static lib_u32 app_runos_product_workspace(void)
     return (lib_u32)width | ((lib_u32)height << 16);
 }
 
-static lib_status app_runos_product_interactive(app_runos_machine_engine *engine, emulator_machine_driver driver)
+static lib_status app_runos_product_present(app_runos_machine_engine *engine,
+    emulator_machine_driver driver, lib_bool initial_full_screen)
 {
+    app_runos_product_controls controls = {
+        .monitor.context = engine,
+        .initial_full_screen = initial_full_screen
+    };
     engine->display.workspace = app_runos_product_workspace();
     const emulator_product_definition product = {
         .build_timestamp = app_runos_product_info.build_timestamp,
         .banner = app_runos_product_info.banner,
         .machine = {.machine = engine, .driver = driver, .bind = app_runos_product_bind_host, .destroy = app_runos_product_release_host},
-        .context = engine,
+        .context = &controls,
         .configure = app_runos_product_configure
     };
     return emulator_product_run(&product) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
+static lib_status app_runos_product_interactive(app_runos_machine_engine *engine, emulator_machine_driver driver)
+{
+    return app_runos_product_present(engine, driver, LIB_FALSE);
+}
+
 static lib_status app_runos_product_fullscreen(app_runos_machine_engine *engine, emulator_machine_driver driver)
 {
-    lib_atomic_i32_store_explicit(&engine->window, LIB_TRUE, LIB_MEMORY_ORDER_RELEASE);
-    return app_runos_product_interactive(engine, driver);
+    return app_runos_product_present(engine, driver, LIB_TRUE);
 }
 
 static lib_bool app_runos_product_native_console(void)
@@ -130,7 +138,7 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
         for (lib_size i = 0; i < scsi.units; ++i) app_runos_storage_optical_close(&scsi.drives[i]);
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    status = app_runos_board_pc_create(&machine, &board, media, planned, &local, power,
+    status = app_runos_machine_create(&machine, &board, media, planned, &local, power,
         optical.units ? &optical.irq : LIB_NULL);
     if (machine) {
         if (status == LIB_STATUS_OK && media) {

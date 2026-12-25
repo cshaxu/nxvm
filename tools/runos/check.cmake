@@ -9,3 +9,12 @@ foreach(path IN ITEMS src/app-runos/CMakeLists.txt docs/runos/README.md
         message(FATAL_ERROR "Missing runos file: ${path}")
     endif()
 endforeach()
+
+if(DEFINED RUNOS_MAP)
+    file(STRINGS "${RUNOS_MAP}" product REGEX "ibmpc-product|x86-debug")
+    if(NOT product MATCHES "libibmpc-product-hotkey[.]a[(]hotkey[.]c[.]obj[)]" OR
+       NOT product MATCHES "libibmpc-product-hotkey[.]a[(]hotkey_policy[.]c[.]obj[)]" OR
+       product MATCHES "libibmpc-product-(entry|command|floppy)|libx86-debug")
+        message(FATAL_ERROR "Unexpected RunOS PC product dependency in ${RUNOS_MAP}")
+    endif()
+endif()

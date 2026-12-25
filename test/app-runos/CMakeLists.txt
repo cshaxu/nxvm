@@ -22,8 +22,11 @@ function(app_runos_test_check name target option expected marker)
     set_tests_properties(runos.${name} PROPERTIES LABELS "runos;integration" TIMEOUT 60)
 endfunction()
 
+if(TARGET app-runos AND MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+    set(runos_link_check "-DRUNOS_MAP=$<TARGET_FILE:app-runos>.map")
+endif()
 add_test(NAME runos.governance
-    COMMAND "${CMAKE_COMMAND}" -P "${PROJECT_SOURCE_DIR}/tools/runos/check.cmake")
+    COMMAND "${CMAKE_COMMAND}" ${runos_link_check} -P "${PROJECT_SOURCE_DIR}/tools/runos/check.cmake")
 set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEOUT 60)
 
 if(TARGET app-runos)

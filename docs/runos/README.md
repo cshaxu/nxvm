@@ -141,15 +141,13 @@ initial_full_screen=1
 Omit the setting or use 0 for Console startup. The ordinary window may
 appear briefly before fullscreen. Ctrl+Alt+F still toggles fullscreen.
 
-Console shows guest text and its cursor. While Window displays the running
-guest, Console shows only RunOS, the build timestamp and hotkeys. The
-monitor is available after pause. Guest APM or ACPI S5 power off closes RunOS automatically.
+Console shows guest text and its cursor. With Window selected, Console returns to the monitor. With Console selected, graphics open Window and show status in Console. Guest APM or ACPI S5 power off closes RunOS automatically.
 Click Window **X** to press the virtual ACPI power button. Windows can
 ask to save work or ignore the button. Without an enabled button
 (for example DOS), X pauses. Use Ctrl+Alt+P for manual control.
-Use **Ctrl+Alt+I** to switch between Console and Window in 80x25 text mode and **Ctrl+Alt+D** to send
+Use **Ctrl+Alt+I** to switch between Console and Window in text mode and **Ctrl+Alt+D** to send
 Ctrl+Alt+Delete to the guest (this may restart DOS). **Ctrl+Alt+M** releases
-Window mouse capture and has no effect in Console.
+Window mouse capture. **Ctrl+Alt+T** sends Alt+Tab to the guest.
 Press **Ctrl+Alt+P** to pause and return to the monitor. Enter **r** to resume,
 **b** to reset or **q** to quit. Guest seconds per active host second and
 process CPU usage (one logical processor as 100%) do not measure instructions
