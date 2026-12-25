@@ -24,13 +24,13 @@ function(physical_timing_require text token)
     endif()
 endfunction()
 foreach(symbol_pair IN ITEMS
-    "x86_core_cpu_source_timing_lookup|core_machine_source_timing_lookup"
-    "x86_core_cpu_legacy_source_instruction_cost|core_machine_legacy_source_instruction_cost"
-    "x86_core_cpu_string_io_source_instruction_cost|core_machine_string_io_source_instruction_cost"
-    "x86_core_cpu_80286_source_instruction_cost|core_machine_80286_source_instruction_cost"
-    "x86_core_cpu_80386_source_instruction_cost|core_machine_80386_source_instruction_cost"
-    "x86_core_cpu_execution_preview_lexeme|core_machine_cpu_execution_preview_lexeme"
-    "X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS|CORE_MACHINE_SOURCE_UNALLOCATED_TICKS")
+    "x86_core_soft_cpu_source_timing_lookup|core_machine_source_timing_lookup"
+    "x86_core_soft_cpu_legacy_source_instruction_cost|core_machine_legacy_source_instruction_cost"
+    "x86_core_soft_cpu_string_io_source_instruction_cost|core_machine_string_io_source_instruction_cost"
+    "x86_core_soft_cpu_80286_source_instruction_cost|core_machine_80286_source_instruction_cost"
+    "x86_core_soft_cpu_80386_source_instruction_cost|core_machine_80386_source_instruction_cost"
+    "x86_core_soft_cpu_execution_preview_lexeme|core_machine_cpu_execution_preview_lexeme"
+    "X86_CORE_SOFT_CPU_SOURCE_UNALLOCATED_TICKS|CORE_MACHINE_SOURCE_UNALLOCATED_TICKS")
     string(REPLACE "|" ";" symbol_names "${symbol_pair}")
     list(GET symbol_names 0 token)
     list(GET symbol_names 1 historical_token)

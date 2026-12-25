@@ -22,21 +22,21 @@ function(physical_timing_require text token)
     endif()
 endfunction()
 foreach(token IN ITEMS
-    "X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS"
-    "x86_core_cpu_timing_select"
+    "X86_CORE_SOFT_CPU_SOURCE_UNALLOCATED_TICKS"
+    "x86_core_soft_cpu_timing_select"
     "x86_core_base_machine_publish_elapsed_ticks"
-    "x86_core_cpu_source_timing_lookup"
-    "x86_core_cpu_instruction_prefix_count(context, data)"
-    "x86_core_cpu_string_io_source_instruction_cost"
-    "x86_core_cpu_80286_source_instruction_cost"
+    "x86_core_soft_cpu_source_timing_lookup"
+    "x86_core_soft_cpu_instruction_prefix_count(context, data)"
+    "x86_core_soft_cpu_string_io_source_instruction_cost"
+    "x86_core_soft_cpu_80286_source_instruction_cost"
     "case 0x0fu:"
     "case 0x62u:"
     "case 0x63u:"
     "case 0x8cu:"
     "case 0x8eu:"
     "case 0xc4u: case 0xc5u:"
-    "x86_core_cpu_80386_source_instruction_cost"
-    "x86_core_cpu_execution_preview_lexeme")
+    "x86_core_soft_cpu_80386_source_instruction_cost"
+    "x86_core_soft_cpu_execution_preview_lexeme")
     physical_timing_require("${machine_text}${timing_text}" "${token}")
 endforeach()
 physical_timing_require("${evidence_text}" "core_machine_instruction_cost")

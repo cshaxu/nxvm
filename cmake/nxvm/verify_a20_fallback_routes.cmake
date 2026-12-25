@@ -65,7 +65,7 @@ string(FIND "${configuration}" "config->address_decode.first <= config->address_
 if(position LESS 0)
     message(FATAL_ERROR "Base configuration must validate the neutral decode range")
 endif()
-foreach(required "config->address_decode, x86_core_machine_cpu_bus_snoop_write"
+foreach(required "config->address_decode, x86_core_soft_machine_cpu_bus_snoop_write"
     "ram->data.address_clear_mask = decode.reset_clear_mask")
     string(FIND "${machine}${memory}" "${required}" position)
     if(position LESS 0)

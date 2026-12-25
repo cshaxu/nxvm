@@ -45,13 +45,13 @@ try {
     check(inventory.semantic_only_prefixes.length === 1 && inventory.semantic_only_prefixes[0].toLowerCase() === 'f0',
         '8086 decoder LOCK-prefix inventory differs from the reconciliation contract');
     const sourceChecks = [
-        [/case 0xd7:\s*XLAT\(context\);\s*break;/i, decoder],
-        [/X86_CORE_CPU_SOURCE_TIMING_8086_XLAT/i, model], [/\*out_ticks = 11u/i, model],
+        [/case 0xd7:\s*x86_core_soft_cpu_xlat\(context\);\s*break;/i, decoder],
+        [/X86_CORE_SOFT_CPU_SOURCE_TIMING_8086_XLAT/i, model], [/\*out_ticks = 11u/i, model],
         [/\| `XLAT source-table` \| 11 \| exact/i, ledger],
-        [/case 0x0f:\s*INS_0F\(context\);\s*break;/i, decoder],
-        [/(context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086|x86_core_cpu_profile_has_8086_semantics\(context->cpu_profile\))\)\s*\r?\n\s*POP_CS\(context\);/i, decoder],
+        [/case 0x0f:\s*x86_core_soft_cpu_ins_0f\(context\);\s*break;/i, decoder],
+        [/(context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086|x86_core_soft_cpu_profile_has_8086_semantics\(context->cpu_profile\))\)\s*\r?\n\s*x86_core_soft_cpu_pop_cs\(context\);/i, decoder],
         [/case 0x0fu:/i, model], [/context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086\) break;/i, model],
-        [/X86_CORE_CPU_SOURCE_TIMING_POP_REGISTER/i, model], [/8086-only `POP CS` \(`0F`\)/i, ledger]
+        [/X86_CORE_SOFT_CPU_SOURCE_TIMING_POP_REGISTER/i, model], [/8086-only `POP CS` \(`0F`\)/i, ledger]
     ];
     check(sourceChecks.every(([pattern, text]) => pattern.test(text)),
         'XLAT and 8086 POP CS decoder, L3 source rules, and timing selectors are not jointly present');

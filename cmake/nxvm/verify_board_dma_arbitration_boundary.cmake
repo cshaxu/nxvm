@@ -23,7 +23,7 @@ foreach(required "attachment.dma_ticks(machine->attachment.context, source_ticks
     "attachment.dma_advance(machine->attachment.context, dma_ticks)"
     "x86_core_base_machine_transaction_hold_request(" "x86_core_base_machine_transaction_hold_acknowledge("
     "x86_core_base_machine_transaction_hold_release("
-    "x86_core_cpu_execution_advance_prefetch_reservation(")
+    "x86_core_soft_cpu_execution_advance_prefetch_reservation(")
     string(FIND "${core}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core DMA arbitration lacks ${required}")

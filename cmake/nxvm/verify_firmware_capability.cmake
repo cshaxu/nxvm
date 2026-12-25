@@ -24,7 +24,7 @@ foreach(required "x86_core_base_machine_firmware_memory_read"
         message(FATAL_ERROR "Firmware capability whitelist is missing ${required}")
     endif()
 endforeach()
-foreach(forbidden "t_cpu" "t_ram" "execution_context" "set_cr" "set_mode")
+foreach(forbidden "t_cpu" "x86_core_soft_cpu_registers" "t_ram" "execution_context" "set_cr" "set_mode")
     string(FIND "${contract}" "${forbidden}" found)
     if(NOT found EQUAL -1)
         message(FATAL_ERROR "Firmware capability exposes forbidden ${forbidden}")

@@ -22,18 +22,18 @@ function(timing_source_require text pattern description)
 endfunction()
 
 foreach(timing_source_consumer IN ITEMS
-    "x86_core_cpu_8086_source_instruction_cost"
-    "x86_core_cpu_80186_source_instruction_cost"
-    "x86_core_cpu_80286_source_instruction_cost"
-    "x86_core_cpu_80386_source_instruction_cost"
-    "x86_core_cpu_primary_source_instruction_cost"
-    "x86_core_cpu_control_stack_source_instruction_cost"
-    "x86_core_cpu_string_io_source_instruction_cost"
-    "x86_core_cpu_80386_dynamic_multiply_cost"
-    "x86_core_cpu_80386_secondary_source_instruction_cost"
-    "x86_core_cpu_80386_privileged_source_instruction_cost"
-    "x86_core_cpu_timing_select"
-    "X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS")
+    "x86_core_soft_cpu_8086_source_instruction_cost"
+    "x86_core_soft_cpu_80186_source_instruction_cost"
+    "x86_core_soft_cpu_80286_source_instruction_cost"
+    "x86_core_soft_cpu_80386_source_instruction_cost"
+    "x86_core_soft_cpu_primary_source_instruction_cost"
+    "x86_core_soft_cpu_control_stack_source_instruction_cost"
+    "x86_core_soft_cpu_string_io_source_instruction_cost"
+    "x86_core_soft_cpu_80386_dynamic_multiply_cost"
+    "x86_core_soft_cpu_80386_secondary_source_instruction_cost"
+    "x86_core_soft_cpu_80386_privileged_source_instruction_cost"
+    "x86_core_soft_cpu_timing_select"
+    "X86_CORE_SOFT_CPU_SOURCE_UNALLOCATED_TICKS")
     timing_source_require("${timing_source_machine_text}${timing_source_timing_text}" "${timing_source_consumer}"
         "missing timing consumer ${timing_source_consumer}")
 endforeach()

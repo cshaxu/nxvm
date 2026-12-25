@@ -21,7 +21,7 @@ foreach(forbidden "machine->pit_clock" "machine->auxiliary_pit_clock"
 endforeach()
 foreach(required "attachment.before_internal_advance(machine->attachment.context,"
     "attachment.after_internal_advance(machine->attachment.context,"
-    "x86_core_cpu_execution_advance_prefetch_reservation(")
+    "x86_core_soft_cpu_execution_advance_prefetch_reservation(")
     string(FIND "${core}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core PIT/PIC phase lacks ${required}")

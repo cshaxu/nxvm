@@ -21,7 +21,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-whp/machine.c" whp_source)
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/board_advance.c"
     board_source)
 string(FIND "${core_source}"
-    "x86_core_cpu_create(&x86_core_machine_cpu_bus," core_cpu_bus_bind)
+    "x86_core_soft_cpu_create(&x86_core_soft_machine_cpu_bus," core_cpu_bus_bind)
 if(core_cpu_bus_bind EQUAL -1)
     message(FATAL_ERROR "Core board does not bind the CPU bus provider")
 endif()
@@ -31,7 +31,7 @@ if(NOT runtime_source MATCHES "attachment[.]interrupt_pending[(]machine->attachm
 endif()
 foreach(token IN ITEMS
     ".interrupt_pending = x86_core_base_machine_cpu_bus_interrupt_pending"
-    ".acknowledge_interrupt = x86_core_machine_cpu_bus_acknowledge_interrupt"
+    ".acknowledge_interrupt = x86_core_soft_machine_cpu_bus_acknowledge_interrupt"
     "attachment.interrupt_acknowledge(machine->attachment.context)"
     "X86_CORE_BASE_MACHINE_TRANSACTION_CPU_INTERRUPT_ACKNOWLEDGE")
     string(FIND "${bus_source}" "${token}" position)

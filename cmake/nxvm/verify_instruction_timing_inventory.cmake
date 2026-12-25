@@ -48,23 +48,23 @@ endfunction()
 
 # The current implementation inventory has one dispatch owner in each space,
 # one metadata classifier, and exactly one source-cost publisher.
-instruction_timing_require("${instruction_timing_source_text}" "x86_core_cpu_instruction_metadata_get" "metadata classifier is missing")
-instruction_timing_require("${instruction_timing_timing_text}" "x86_core_cpu_timing_select" "B0 timing selector is missing")
-instruction_timing_require("${instruction_timing_source_text}" "x86_core_cpu_timing_select" "CPU retirement selection seam is missing")
-instruction_timing_require("${instruction_timing_machine_text}" "x86_core_cpu_capture_timing" "machine retirement result seam is missing")
-instruction_timing_require("${instruction_timing_machine_text}" "X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS" "visible unallocated transfer is missing")
-instruction_timing_require("${instruction_timing_machine_text}" "x86_core_cpu_8086_source_instruction_cost" "8086 source owner is missing")
-instruction_timing_require("${instruction_timing_machine_text}" "x86_core_cpu_80186_source_instruction_cost" "80186 source owner is missing")
-instruction_timing_require("${instruction_timing_machine_text}" "x86_core_cpu_80286_source_instruction_cost" "80286 source owner is missing")
-instruction_timing_require("${instruction_timing_machine_text}" "x86_core_cpu_80386_source_instruction_cost" "80386 source owner is missing")
-instruction_timing_require("${instruction_timing_machine_text}" "x86_core_cpu_primary_source_instruction_cost" "S2 primary source owner is missing")
-instruction_timing_require("${instruction_timing_machine_text}" "x86_core_cpu_80386_dynamic_multiply_cost" "S2 dynamic multiplier owner is missing")
+instruction_timing_require("${instruction_timing_source_text}" "x86_core_soft_cpu_instruction_metadata_get" "metadata classifier is missing")
+instruction_timing_require("${instruction_timing_timing_text}" "x86_core_soft_cpu_timing_select" "B0 timing selector is missing")
+instruction_timing_require("${instruction_timing_source_text}" "x86_core_soft_cpu_timing_select" "CPU retirement selection seam is missing")
+instruction_timing_require("${instruction_timing_machine_text}" "x86_core_soft_cpu_capture_timing" "machine retirement result seam is missing")
+instruction_timing_require("${instruction_timing_machine_text}" "X86_CORE_SOFT_CPU_SOURCE_UNALLOCATED_TICKS" "visible unallocated transfer is missing")
+instruction_timing_require("${instruction_timing_machine_text}" "x86_core_soft_cpu_8086_source_instruction_cost" "8086 source owner is missing")
+instruction_timing_require("${instruction_timing_machine_text}" "x86_core_soft_cpu_80186_source_instruction_cost" "80186 source owner is missing")
+instruction_timing_require("${instruction_timing_machine_text}" "x86_core_soft_cpu_80286_source_instruction_cost" "80286 source owner is missing")
+instruction_timing_require("${instruction_timing_machine_text}" "x86_core_soft_cpu_80386_source_instruction_cost" "80386 source owner is missing")
+instruction_timing_require("${instruction_timing_machine_text}" "x86_core_soft_cpu_primary_source_instruction_cost" "S2 primary source owner is missing")
+instruction_timing_require("${instruction_timing_machine_text}" "x86_core_soft_cpu_80386_dynamic_multiply_cost" "S2 dynamic multiplier owner is missing")
 function(instruction_timing_verify_dispatch space expected_cases)
     string(REGEX MATCH
-        "static void x86_core_cpu_dispatch_${space}\\([^;\r\n]*\\)[ \t\r\n]*[{][^}]*[}]"
+        "static void x86_core_soft_cpu_dispatch_${space}\\([^;\r\n]*\\)[ \t\r\n]*[{][^}]*[}]"
         switch_body "${instruction_timing_source_text}")
     instruction_timing_require("${switch_body}" "switch \\(opcode\\)" "${space} dispatch is missing")
-    instruction_timing_require("${switch_body}" "default: UndefinedOpcode\\(context\\)"
+    instruction_timing_require("${switch_body}" "default: x86_core_soft_cpu_undefined_opcode\\(context\\)"
         "${space} dispatch lacks an undefined-opcode default")
     string(REGEX MATCHALL "case 0x[0-9a-f][0-9a-f]:" cases "${switch_body}")
     list(REMOVE_DUPLICATES cases)
@@ -112,18 +112,18 @@ endforeach()
 # shapes rather than handlers, so a later handler-local edit cannot silently
 # return an admitted successful form to the unallocated one-tick receiver.
 foreach(instruction_timing_s2_anchor IN ITEMS
-    "X86_CORE_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER"
-    "X86_CORE_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE"
-    "X86_CORE_CPU_SOURCE_TIMING_TEST_RM_IMMEDIATE"
-    "X86_CORE_CPU_SOURCE_TIMING_XCHG_RM_REGISTER"
-    "X86_CORE_CPU_SOURCE_TIMING_INC_DEC_RM"
-    "X86_CORE_CPU_SOURCE_TIMING_GROUP3_IDIV"
-    "X86_CORE_CPU_SOURCE_TIMING_IMUL_IMMEDIATE"
-    "X86_CORE_CPU_SOURCE_TIMING_MOV_MOFFS_READ"
-    "X86_CORE_CPU_SOURCE_TIMING_SETCC"
-    "x86_core_cpu_source_timing_primary_word_transfers"
-    "x86_core_cpu_primary_source_instruction_cost"
-    "x86_core_cpu_80386_dynamic_multiply_cost")
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_IMMEDIATE"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_RM_REGISTER"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_RM"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_IDIV"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_IMUL_IMMEDIATE"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_MOFFS_READ"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_SETCC"
+    "x86_core_soft_cpu_source_timing_primary_word_transfers"
+    "x86_core_soft_cpu_primary_source_instruction_cost"
+    "x86_core_soft_cpu_80386_dynamic_multiply_cost")
     instruction_timing_require("${instruction_timing_machine_text}" "${instruction_timing_s2_anchor}"
         "missing S2 classifier anchor ${instruction_timing_s2_anchor}")
 endforeach()
@@ -132,7 +132,7 @@ string(FIND "${instruction_timing_timing_text}"
     "X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY"
     instruction_timing_s2_primary_publisher)
 string(FIND "${instruction_timing_timing_text}"
-    "x86_core_cpu_8086_source_instruction_cost"
+    "x86_core_soft_cpu_8086_source_instruction_cost"
     instruction_timing_s2_legacy_publisher)
 if(instruction_timing_s2_primary_publisher LESS 0 OR instruction_timing_s2_legacy_publisher LESS 0 OR
     instruction_timing_s2_primary_publisher GREATER instruction_timing_s2_legacy_publisher)
@@ -150,14 +150,14 @@ instruction_timing_require("${instruction_timing_s2_ledger_text}" "T360"
 # These encoding-shape anchors prevent a later handler-local clock from
 # returning an admitted control form to the generic one-tick receiver.
 foreach(instruction_timing_s3_anchor IN ITEMS
-    "X86_CORE_CPU_SOURCE_TIMING_CALL_NEAR_DIRECT"
-    "X86_CORE_CPU_SOURCE_TIMING_CALL_FAR_MEMORY"
-    "X86_CORE_CPU_SOURCE_TIMING_JMP_FAR_MEMORY"
-    "X86_CORE_CPU_SOURCE_TIMING_PUSH_MEMORY"
-    "X86_CORE_CPU_SOURCE_TIMING_ENTER_LEVEL_ZERO"
-    "X86_CORE_CPU_SOURCE_TIMING_INT_IMMEDIATE"
-    "x86_core_cpu_control_stack_source_instruction_cost"
-    "x86_core_cpu_control_stack_memory_additions")
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_CALL_NEAR_DIRECT"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_CALL_FAR_MEMORY"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_JMP_FAR_MEMORY"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_PUSH_MEMORY"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_ENTER_LEVEL_ZERO"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_INT_IMMEDIATE"
+    "x86_core_soft_cpu_control_stack_source_instruction_cost"
+    "x86_core_soft_cpu_control_stack_memory_additions")
     instruction_timing_require("${instruction_timing_machine_text}" "${instruction_timing_s3_anchor}"
         "missing S3 classifier anchor ${instruction_timing_s3_anchor}")
 endforeach()
@@ -182,16 +182,16 @@ endforeach()
 # These anchors reject a return to the old MOVSB-only special case or to a
 # handler-local port clock.
 foreach(instruction_timing_s4_anchor IN ITEMS
-    "X86_CORE_CPU_SOURCE_TIMING_STRING_MOVS"
-    "X86_CORE_CPU_SOURCE_TIMING_STRING_CMPS"
-    "X86_CORE_CPU_SOURCE_TIMING_STRING_STOS"
-    "X86_CORE_CPU_SOURCE_TIMING_STRING_LODS"
-    "X86_CORE_CPU_SOURCE_TIMING_STRING_SCAS"
-    "X86_CORE_CPU_SOURCE_TIMING_STRING_INS"
-    "X86_CORE_CPU_SOURCE_TIMING_STRING_OUTS"
-    "x86_core_cpu_string_io_source_instruction_cost"
-    "x86_core_cpu_source_timing_repeat_string"
-    "x86_core_cpu_80386_source_string_port_entry")
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_STRING_MOVS"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_STRING_CMPS"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_STRING_STOS"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_STRING_LODS"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_STRING_SCAS"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_STRING_INS"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_STRING_OUTS"
+    "x86_core_soft_cpu_string_io_source_instruction_cost"
+    "x86_core_soft_cpu_source_timing_repeat_string"
+    "x86_core_soft_cpu_80386_source_string_port_entry")
     instruction_timing_require("${instruction_timing_machine_text}" "${instruction_timing_s4_anchor}"
         "missing S4 classifier anchor ${instruction_timing_s4_anchor}")
 endforeach()
@@ -216,11 +216,11 @@ endforeach()
 # S2's dynamic IMUL peer.  These anchors make the secondary encoding outcome
 # classifier and its maximum/preflight boundary mechanically visible.
 foreach(instruction_timing_s5_anchor IN ITEMS
-    "x86_core_cpu_80386_secondary_source_instruction_cost"
-    "X86_CORE_CPU_SOURCE_TIMING_DYNAMIC_BSF"
-    "X86_CORE_CPU_SOURCE_TIMING_DYNAMIC_BSR"
+    "x86_core_soft_cpu_80386_secondary_source_instruction_cost"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_DYNAMIC_BSF"
+    "X86_CORE_SOFT_CPU_SOURCE_TIMING_DYNAMIC_BSR"
     "data->result : operand_bytes \\* 8u - 1u - data->result"
-    "X86_CORE_CPU_80386_SOURCE_MAXIMUM_TICKS 106u"
+    "X86_CORE_SOFT_CPU_80386_SOURCE_MAXIMUM_TICKS 106u"
     "0xafu")
     instruction_timing_require("${instruction_timing_machine_text}" "${instruction_timing_s5_anchor}"
         "missing S5 secondary timing anchor ${instruction_timing_s5_anchor}")
@@ -248,7 +248,7 @@ endforeach()
 # names the 80286, descriptor-granularity, and delivery transfers explicitly,
 # so a future change cannot turn them into an undocumented one-tick fallback.
 foreach(instruction_timing_s6_anchor IN ITEMS
-    "x86_core_cpu_80386_privileged_source_instruction_cost"
+    "x86_core_soft_cpu_80386_privileged_source_instruction_cost"
     "case 0x00u"
     "case 0x01u"
     "case 0x20u"
@@ -257,7 +257,7 @@ foreach(instruction_timing_s6_anchor IN ITEMS
     instruction_timing_require("${instruction_timing_machine_text}" "${instruction_timing_s6_anchor}"
         "missing S6 privileged timing anchor ${instruction_timing_s6_anchor}")
 endforeach()
-string(FIND "${instruction_timing_timing_text}" "x86_core_cpu_80386_privileged_source_instruction_cost"
+string(FIND "${instruction_timing_timing_text}" "x86_core_soft_cpu_80386_privileged_source_instruction_cost"
     instruction_timing_s6_publisher)
 if(instruction_timing_s6_publisher LESS 0)
     message(FATAL_ERROR "Privileged classifier is missing")

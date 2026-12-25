@@ -21,7 +21,7 @@ foreach(source IN LISTS source_files)
     file(READ "${source}" contents)
     string(TOLOWER "${contents}" contents)
     file(RELATIVE_PATH relative "${PROJECT_SOURCE_DIR}" "${source}")
-    if(contents MATCHES "x86_core_cpu_execution_refresh[ \t\r\n]*\\("
+    if(contents MATCHES "x86_core_soft_cpu_execution_refresh[ \t\r\n]*\\("
        AND NOT relative STREQUAL "src/x86-core-soft/machine/machine.c"
        AND NOT relative STREQUAL "src/x86-core-soft/cpu/cpu_instructions.c")
         message(FATAL_ERROR "${relative}: unexpected execution refresh")

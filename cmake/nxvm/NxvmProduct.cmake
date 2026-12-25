@@ -1004,7 +1004,7 @@ foreach(undefined_opcode_target IN LISTS PROJECT_UNDEFINED_OPCODE_UNIT_TEST_TARG
             set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${undefined_opcode_source_path}")
             file(READ "${undefined_opcode_source_path}" undefined_opcode_source_text)
             if(undefined_opcode_source_text MATCHES
-                "X86_CORE_BASE_VCPUINS_EXCEPT_UD|_SetExcept_UD|UndefinedOpcode")
+                "X86_CORE_BASE_VCPUINS_EXCEPT_UD|X86_CORE_SOFT_CPU_SET_EXCEPT_UD|x86_core_soft_cpu_undefined_opcode")
                 set(undefined_opcode_found TRUE)
             endif()
             if(undefined_opcode_source_text MATCHES
@@ -1061,7 +1061,7 @@ foreach(undefined_opcode_candidate_target IN LISTS PROJECT_UNIT_TEST_TARGETS)
             set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${undefined_opcode_candidate_source_path}")
             file(READ "${undefined_opcode_candidate_source_path}" undefined_opcode_candidate_source_text)
             if(undefined_opcode_candidate_source_text MATCHES
-                "X86_CORE_BASE_VCPUINS_EXCEPT_UD|_SetExcept_UD|UndefinedOpcode")
+                "X86_CORE_BASE_VCPUINS_EXCEPT_UD|X86_CORE_SOFT_CPU_SET_EXCEPT_UD|x86_core_soft_cpu_undefined_opcode")
                 list(APPEND PROJECT_UNDEFINED_OPCODE_UNIT_TEST_TARGETS
                     ${undefined_opcode_candidate_target})
                 break()

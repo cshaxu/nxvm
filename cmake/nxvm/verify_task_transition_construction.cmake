@@ -23,10 +23,10 @@ foreach(project_task_transition_legacy_symbol IN ITEMS
 endforeach()
 
 foreach(project_task_transition_required_fragment IN ITEMS
-        "static void _ser_task_transition_tss_plan("
-        "static void _ser_task_transition_tss("
-        "_ser_task_transition_tss(context, newcs, nested,"
-        "_ser_task_transition_tss(context, backlink,")
+        "static void x86_core_soft_cpu_ser_task_transition_tss_plan("
+        "static void x86_core_soft_cpu_ser_task_transition_tss("
+        "x86_core_soft_cpu_ser_task_transition_tss(context, newcs, nested,"
+        "x86_core_soft_cpu_ser_task_transition_tss(context, backlink,")
     string(FIND "${project_task_transition_cpu_text}" "${project_task_transition_required_fragment}"
         project_task_transition_required_position)
     if(project_task_transition_required_position EQUAL -1)

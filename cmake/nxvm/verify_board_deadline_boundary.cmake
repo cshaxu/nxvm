@@ -29,7 +29,7 @@ foreach(query "nxvm_hardware_chips_pit825x_ticks_until_next_output(" "nxvm_hardw
     endif()
 endforeach()
 foreach(required "x86_core_base_machine_publish_elapsed_ticks(" "machine->attachment.deadline("
-    "x86_core_base_machine_select_deadline(" "x86_fpu_ticks_until_completion(")
+    "x86_core_base_machine_select_deadline(" "x86_core_soft_fpu_ticks_until_completion(")
     string(FIND "${core}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core deadline composition lacks ${required}")

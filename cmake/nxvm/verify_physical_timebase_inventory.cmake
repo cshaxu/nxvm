@@ -34,12 +34,12 @@ function(physical_timing_require text token)
     endif()
 endfunction()
 foreach(token IN ITEMS
-    "x86_core_cpu_timing_select" "x86_core_base_machine_publish_elapsed_ticks"
-    "X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS"
-    "x86_core_cpu_8086_source_instruction_cost"
-    "x86_core_cpu_80186_source_instruction_cost"
-    "x86_core_cpu_80286_source_instruction_cost"
-    "x86_core_cpu_80386_source_instruction_cost"
+    "x86_core_soft_cpu_timing_select" "x86_core_base_machine_publish_elapsed_ticks"
+    "X86_CORE_SOFT_CPU_SOURCE_UNALLOCATED_TICKS"
+    "x86_core_soft_cpu_8086_source_instruction_cost"
+    "x86_core_soft_cpu_80186_source_instruction_cost"
+    "x86_core_soft_cpu_80286_source_instruction_cost"
+    "x86_core_soft_cpu_80386_source_instruction_cost"
     "x86_core_base_machine_clock_domain_advance" "dma_clock" "pit_clock" "rtc_clock"
     "kbc_clock" "vadp_clock" "provider_clock")
     physical_timing_require("${machine_text}${timing_text}" "${token}")

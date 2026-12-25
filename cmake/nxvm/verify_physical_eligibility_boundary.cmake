@@ -28,7 +28,7 @@ physical_timing_require("${fixture_text}" "test_x86_core_machine_advance_time")
 physical_timing_require("${fixture_text}" "X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL")
 physical_timing_require("${evidence_text}" "core_machine_advance_time")
 foreach(symbol_pair IN ITEMS
-    "x86_core_cpu_source_timing_mark_unallocated|core_machine_source_timing_mark_unallocated"
+    "x86_core_soft_cpu_source_timing_mark_unallocated|core_machine_source_timing_mark_unallocated"
     "source_timing_unallocated|source_timing_unallocated"
     "X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL|CORE_MACHINE_RETIREMENT_TIME_PHYSICAL"
     "x86_core_base_machine_publish_elapsed_ticks|core_machine_publish_elapsed_ticks")
