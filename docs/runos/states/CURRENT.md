@@ -137,13 +137,13 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T38 S4 Vista service and desktop attribution
+### M2 T38 S5 Installed release and joint qualification
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after T38 S3. |
+| Identifier Mode | Continuation after T38 S4. |
 | Admission And Approval | Owner approved S2 through closure, per-stage measurement, one final Windows delivery. |
-| Objective | Relate Vista device and network milestones to Start and X. Count IRQ work. |
+| Objective | Qualify the cumulative IRQ change, measure installed Start and X, review actual costs and document remaining gaps. |
 | Non-goals | No driver or service changes, optical optimization, or historical reruns. |
 | Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
 | Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
@@ -162,7 +162,7 @@ queue. Closed with this documentation delivery.
 
 | Task | Disposition |
 | --- | --- |
-| T38 S3 | [S3 evidence](../history/M2-T38-startup.md#s3-results). S4 active. |
+| T38 S4 | [S4 evidence](../history/M2-T38-startup.md#s4-results). S5 active. |
 | T37 | [Closed after S10 P2 1ba947df50](../history/M2-T37-network.md#s10-closure). Intel and opt-in NAT. No active S. |
 | T36 | [Closed on S49 P5](../history/M2-T36-vista.md#t36-closure). S3–S5 and S49 accepted with debt. |
 | T36 S49 | [XP Welcome and published measurements](../history/M2-T36-vista.md#s49-release-and-outstanding-startup-budget) through 0dee73d9b2. |

@@ -206,3 +206,45 @@ writes and test pending IRQ preservation in the joint S5 technical delivery.
 | Exit Criteria | Measure the declared scope. Preserve guest semantics. Disclose residuals. |
 | Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
 | Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
+
+## S4 results
+
+P1 433e2df676. Vista RTM installed Overlay, no DVD, one Intel NAT.
+Instrumented candidate observed window 1.136, first register 4.44880,
+last EEPROM write 4.70951, first IPv6 TX 4.93855, DHCP 8.39157 to
+8.39161, three ARP probes 8.56011 / 9.56028 / 10.57687,
+gateway reply 13.08742, three DNS exchanges 13.18030 to 13.39788
+(37.19 / 12.14 / 12.71 ms), another client DHCP packet 14.72531,
+NTP reply 14.80629, bar 15.6285 and verified Start 15.8917 s.
+X 35.6386 to normal exit 40.7001. The 3.69 s between the last EEPROM
+write and first DHCP and 7.24 s from reply to bar include OS work.
+No evidence that removing address probes would advance Explorer.
+Prior T36 shell traces cannot assign current service wait time.
+
+6791 register accesses cost 0.812 ms inclusive of instrumentation.
+Of 4905 writes, 4614 EEPROM and 69 polled MDI did not need a PIC
+update. Only 296 line evaluations across **all** producers before Start.
+66 pending commands took 17.618 ms including 13.923 ms around first
+DNS transmission. This bounds the opportunity here. No multi-second
+host network bottleneck established. Retain the simpler IRQ ownership.
+
+#### M2 T38 S4 Vista service and desktop attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T38 S3. |
+| Admission And Approval | Owner approved S2 through closure, per-stage measurement, one final Windows delivery. |
+| Objective | Relate Vista device and network milestones to Start and X. Count IRQ work. |
+| Non-goals | No driver or service changes, optical optimization, or historical reruns. |
+| Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
+| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
+| Files And ABI Surface | P1 admission, evidence by stage, implementation by owner where justified. RunOS and affected Core only. No ABI change. |
+| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
+| Verification | Affected installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
+| Expected Markers | First access, initialization, packets, taskbar and menu. |
+| Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
+| Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
+| Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
+| Exit Criteria | Measure the declared scope. Preserve guest semantics. Disclose residuals. |
+| Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
+| Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
