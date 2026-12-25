@@ -108,74 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T613 S4–S18 ownership and symmetry
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Numeric continuation after S3 P8 980f942fd0. S4–S17 delivered. S18 active. |
-| Admission And Approval | Owner approved the series with Windows Small per round and unrestricted Large at S18. Carry S1–S3 Large forward. |
-| Objective | Enforce local owner names and test symmetry, remove proven duplication and review the eight gates per surface. |
-| Non-goals | No changes to the five upstream source/test pairs, Linux builds, guest installation or interference with RunOS. |
-| Reference Baseline | NXVM 980f942fd0 and read-only SoftPC 6bfbb8dd App review. |
-| Candidate Proposal | [T613 extension](../proposals/m5-class-b.md#local-ownership). |
-| Files And ABI Surface | S4 rules and repository checks. Later local C/D, App, CMake, fixtures, manifest and verifier changes by owner. Preserve external bindings and product behavior. |
-| Applicable Rules | Product guides, architecture, coding, execution, documentation and source policies. Review each owner before changes. |
-| Verification | Windows delivery.cmd small each round, frozen tree comparison, focused positive and negative probes, documentation, diff and actual remote. S18 delivery.cmd full after RunOS coordination. |
-| Expected Markers | No unclassified owner drift, no lost selectors or variants, all selected receipts and hashes verified. |
-| Asset Needs | Local approved Windows fixtures and release destinations. Full requires available hardware, desktop and media. |
-| Reporting Requirements | Record eight findings, changes, exceptions, elapsed time, coverage, failures, pending checks and remote. |
-| Stop Conditions | Conflicting writers, frozen drift, unverified bindings, failed qualification or unavailable full window block affected delivery. |
-| Exit Criteria | Each round reviewed and pushed. Close series only after unrestricted Windows coverage and clean remote reconciliation. |
-| Original Owner Request | 准入 T613 S4–S18，冻结公共十目录，每轮小五件套，最终大五件套，不影响 RunOS，不构建 Linux。 |
-| Similar-Issue Sweep | All six local packages and eight Apps, private declarations, test doubles, helpers, generated targets, selectors and slot reuse. |
-
-[S4 Small](../history/M5-T613-class-b.md#s4-local-declaration-ownership) passed through P6. [S5 audit](../history/M5-T613-class-b.md#s5-app-targets-and-final-audit) closed at P23. [S6 Product](../history/M5-T613-class-b.md#s6-product-audit) passed Small. [S7 Machine](../history/M5-T613-class-b.md#s7-machine-audit) passed Small. [S8 Adapter](../history/M5-T613-class-b.md#s8-adapter-audit) passed Small. [S9 boards](../history/M5-T613-class-b.md#s9-board-and-firmware-audit) passed Small. [S10 chips](../history/M5-T613-class-b.md#s10-chip-audit) passed Small. [S11 Base](../history/M5-T613-class-b.md#s11-base-audit) passed Small. [S12 Software CPU](../history/M5-T613-class-b.md#s12-software-cpu-audit) passed Small. [S13 WHP](../history/M5-T613-class-b.md#s13-whp-audit) passed Small. [S14 PC Apps](../history/M5-T613-class-b.md#s14-traditional-pc-app-audit) passed Small. [Compiler policy](../history/M5-T613-class-b.md#s14-compiler-policy-delivery) passed Small. [S15 MyNES](../history/M5-T613-class-b.md#s15-mynes-audit) passed Small. [S16 MyRaidenII](../history/M5-T613-class-b.md#s16-myraidenii-audit) passed Small. [S17 RunOS](../history/M5-T613-class-b.md#s17-runos-review) passed Small. S18 covers all Windows integrations with the approved temporary packet hold.
-
-### M5 T613 S3 SoftPC ten-tree refresh
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Numeric continuation after S2 P8 533dd65f0c. |
-| Admission And Approval | Owner requests main-tree import and complete consumer cutover. Suspend S2 Large pending joint acceptance. |
-| Objective | Import five SoftPC source and test pairs unchanged. Retire the separate utility pair. |
-| Non-goals | No upstream edits, guest trials, Linux artifacts or release replacement. |
-| Reference Baseline | SoftPC b482d1c2 supersedes 52dc86bd. NXVM 533dd65f0c. |
-| Candidate Proposal | [T613](../proposals/m5-class-b.md) extended to follow upstream consolidation. |
-| Files And ABI Surface | Shared trees, D manifests and gates, PC, NES and Raiden bindings, build and test selection, pins and docs. |
-| Applicable Rules | Product guides, source policy, architecture, coding, execution and documentation rules. |
-| Verification | Ten Git trees, header and DAG probes, Windows x86 and x64 unit plans, documentation and remote review. |
-| Expected Markers | Lib INI and Emulator Snapshot targets, no stale utility links or copied code. |
-| Asset Needs | Local Windows test fixtures only. |
-| Reporting Requirements | Record baseline, changes, negative results, checks and exclusions. |
-| Stop Conditions | Conflicting edits, tree drift or failed checks block acceptance. |
-| Exit Criteria | Verified receivers and coordinated Large acceptance. |
-| Original Owner Request | Import latest ten shared directories on master and switch all consumers. |
-| Similar-Issue Sweep | Source, tests, build targets, dependencies, ownership, checkers, manifests and pins. |
-
-[S3 import verified](../history/M5-T613-class-b.md#s3-ten-tree-import) through P7 2931d0e650. Large acceptance pending.
-
-### M5 T613 S2 Class D split
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Numeric T613 S2 after S1 branch work through P7. |
-| Admission And Approval | Owner directs S2 in the existing branch at 28cb82cafb. Suspend S1 pending integrated acceptance. |
-| Objective | Split x86-nxvm into nxvm-hardware, nxvm-machine and nxvm-product. |
-| Non-goals | No A/B/C changes, master edits, sibling writes, live guest trials or Linux builds. |
-| Reference Baseline | nxvm-b-components at 28cb82cafb. |
-| Candidate Proposal | [T613](../proposals/m5-class-b.md) extended by the owner to four classes. |
-| Files And ABI Surface | Shared packages and gates, NXVM five Apps, cmake and docs, runos mechanical includes and links in this branch only. Include MyNES and MyRaidenII build references. Match every top-level target to its directory. Preserve product behavior. |
-| Applicable Rules | [Guide](../README.md), execution, coding, architecture, UI, documentation and RunOS guide. Pin all eighteen frozen trees. |
-| Verification | Windows dual width component tests and affected units, standalone graphs, header, negative and documentation gates. Large delivery requires coordinated integration. |
-| Expected Markers | Three manifests per side, no legacy package, no reverse edges, RunOS hardware only. |
-| Asset Needs | Local firmware and private unit fixture only. |
-| Reporting Requirements | Record ownership, failures, receipts, exclusions and verified branch head. |
-| Stop Conditions | Freeze drift, conflicting writers, unsafe media or failed checks block integration. |
-| Exit Criteria | Verified split, independent gates and coordinated Large acceptance. |
-| Original Owner Request | Implement the four-class twelve-component plan on this branch without interfering with RunOS. |
-| Similar-Issue Sweep | Source, tests, fixtures, configuration, tools, target naming, impact selection, pins and documentation. |
-
-[S2 branch verification](../history/M5-T613-class-b.md#s2-branch-verification) passed through P6 9147a55683. Await coordinated Large acceptance.
+No active NXVM product task. See the [T613 closure](../history/M5-T613-class-b.md#s18-windows-large).
 
 ## Status
 
@@ -206,7 +139,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T602 | [Variant delivery](../history/M5-T602-variant-delivery.md#s1-acceptance-and-t-closure) closed. RunOS handoff. |
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
-| T613 S1 | [Branch verified, Large suspended](../history/M5-T613-class-b.md#s1-branch-verification). |
+| T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
 | T612 | [S1 frames and exit](../history/M5-T612-frames.md#s1-verification-and-closure), [S2 ten-tree import](../history/M5-T612-frames.md#s2-verification-and-closure) and [S3 twelve-tree import](../history/M5-T612-frames.md#s3-verification-and-closure) closed. |
 | T611 | [Hardware isolation closed](../history/M5-T611-hardware.md#s1-verification-and-closure). |
 | T610 | [Session synchronization closed](../history/M5-T610-session.md#s1-verification-and-closure). |
