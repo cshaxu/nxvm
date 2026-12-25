@@ -268,6 +268,27 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
+### M2 T36 S29 Vista timer and IDE performance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S28 59ae13fb0c. |
+| Admission And Approval | Owner approves performance work through T36, per-stage installed measurements and one joint gate. |
+| Objective | Identify PM timer return patterns and IDE grant costs, remove demonstrated overhead. |
+| Non-goals | No old control, guest clock distortion, service edits, host networking or guest-specific execution. |
+| Reference Baseline | [S28](../history/M2-T36-vista.md#s28-vista-startup-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | RunOS machine, WHP execution and matched tests as supported by evidence. No public ABI. P1 admission, implementation by owner, joint publication and evidence. |
+| Applicable Rules | S3 to S5 authorities, coding, execution, source and performance rules. |
+| Verification | Visible installed Vista Overlay per S, then one affected Windows gate, RunOS integrations only and installed regression. |
+| Expected Markers | Timer intervals, costs per grant, real Start, normal X to exit. |
+| Asset Needs | Installed disks, O floor 275 GiB. |
+| Reporting Requirements | Speed, attribution, eight checks, size and gate cost. |
+| Stop Conditions | Unsafe speculation, clock changes, media risk, failed checkpoints. |
+| Exit Criteria | Account for timer hot sites and IDE service cost, retain only supported optimizations. Preserve S3 through S5 gates. |
+| Original Owner Request | 每个S实测性能归因，不跑对照组，统一验收。 |
+| Similar-Issue Sweep | Read and write, halted and active, timer rollover, interrupt boundaries, NT5. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
