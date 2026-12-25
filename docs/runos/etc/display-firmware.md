@@ -84,7 +84,10 @@ RunVBE queues a DPC and a passive worker. The worker sends the latest
 size to the local RunGuest mailslot. Before login or with an older
 helper it records the size in the registry. After the first successful
 delivery it clears that startup hint. RunGuest waits for messages,
-registry changes and exit without polling.
+registry changes and exit without polling. If Windows rejects the login
+mode, a desktop switch wakes the single retry early. The two-second
+limit remains for systems without that event. Stop and newer sizes
+take priority. The helper does not change the saved desktop mode.
 
 Build the verification kit with `-DRUNOS_VERIFY_ADDON=ON` before
 `-P tools/runos/runvbe.cmake`. Cold boot with the kit attached,

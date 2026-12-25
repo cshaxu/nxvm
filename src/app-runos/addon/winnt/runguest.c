@@ -1,4 +1,4 @@
-#define _WIN32_WINNT 0x0500
+#define _WIN32_WINNT 0x0600
 #include <windows.h>
 #include "../common/vbe.h"
 
@@ -66,6 +66,16 @@ static DWORD app_runos_addon_winnt_bootstrap(HKEY key, HANDLE changed, DWORD *si
     return ERROR_SUCCESS;
 }
 
+/* Out-of-context events are dispatched on the installing thread.
+ * Only the initial failed mode change needs a desktop notification. */
+static BOOL app_runos_addon_winnt_switched;
+
+static void CALLBACK app_runos_addon_winnt_desktop(HWINEVENTHOOK hook, DWORD event,
+    HWND window, LONG object, LONG child, DWORD thread, DWORD time)
+{
+    app_runos_addon_winnt_switched = TRUE;
+}
+
 /* A thread using User32 must remain dispatchable during display changes
  * and logoff. Sent messages must not extend the single login retry. */
 static DWORD app_runos_addon_winnt_wait_update(const HANDLE events[3], BOOL retry)
@@ -73,13 +83,13 @@ static DWORD app_runos_addon_winnt_wait_update(const HANDLE events[3], BOOL retr
     DWORD start = retry ? GetTickCount() : 0;
     DWORD timeout = retry ? 2000 : INFINITE;
     for (;;) {
-        DWORD event = MsgWaitForMultipleObjectsEx(3, events, timeout, QS_SENDMESSAGE, MWMO_INPUTAVAILABLE);
+        DWORD event = MsgWaitForMultipleObjectsEx(3, events, timeout, retry ? QS_ALLINPUT : QS_SENDMESSAGE, MWMO_INPUTAVAILABLE);
         if (event != WAIT_OBJECT_0 + 3) return event;
         MSG msg;
-        PeekMessageW(&msg, NULL, 0, 0, PM_NOREMOVE);
+        PeekMessageW(&msg, NULL, 0, 0, retry ? PM_REMOVE : PM_NOREMOVE);
         if (retry) {
             DWORD elapsed = GetTickCount() - start;
-            if (elapsed >= 2000) return WaitForMultipleObjects(3, events, FALSE, 0);
+            if (app_runos_addon_winnt_switched || elapsed >= 2000) return WaitForMultipleObjects(3, events, FALSE, 0);
             timeout = 2000 - elapsed;
         }
     }
@@ -104,13 +114,19 @@ static DWORD app_runos_addon_winnt_follow(HKEY key, HANDLE slot, HANDLE stop)
         rc = GetLastError();
         if (rc != ERROR_IO_PENDING) return rc;
         for (;;) {
-            /* Vista can reject the initial mode while the desktop starts.
-             * Give that hint one retry. Stop and newer sizes preempt it. */
+            /* Vista can reject the login mode before Winlogon switches
+             * desktops. Arm before the request. Stop and newer sizes
+             * still win over the one retry, even on notification. */
+            HWINEVENTHOOK hook = login ? SetWinEventHook(EVENT_SYSTEM_DESKTOPSWITCH,
+                EVENT_SYSTEM_DESKTOPSWITCH, NULL, app_runos_addon_winnt_desktop,
+                0, 0, WINEVENT_OUTOFCONTEXT) : NULL;
             LONG result = size ? app_runos_addon_winnt_resize(size) : DISP_CHANGE_SUCCESSFUL;
             BOOL retry = login && result == DISP_CHANGE_FAILED;
+            if (hook && !retry) UnhookWinEvent(hook);
             login = FALSE;
             if (result && !retry) OutputDebugStringW(L"RunGuest: mode change failed\n");
             DWORD event = app_runos_addon_winnt_wait_update(events, retry);
+            if (hook && retry) UnhookWinEvent(hook);
             if (event == WAIT_TIMEOUT) continue;
             if (event == WAIT_OBJECT_0 + 2) break;
             if (event == WAIT_OBJECT_0 + 1) {
