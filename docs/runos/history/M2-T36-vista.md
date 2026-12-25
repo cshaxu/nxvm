@@ -782,3 +782,139 @@ cross-build differences to the new policy.
    authoritative. Replay never substitutes for an operand. Other modes
    retain existing policies. Future work must distinguish wait inside a
    VP from cost that a continuation can avoid.
+
+## S21 Standard PC hotkeys and display
+
+Owner approved a single frozen KVM implementation and accepted ordinary
+Window placement changes. S21 closes independently of earlier T36 holds.
+Base 4fb82e505b. All 426 files in ten shared trees match SoftPC ab197a78
+and 810fb1c7, including 1714b9d1. No import or upstream edit required.
+
+### Display decision
+
+ca10773a1a qualified the SeaVGABIOS nine-dot raster. 72101a1530 retained
+a Window during graphics handoff. e26e6b037c separated interface and
+fullscreen controls. The old switch-display event changed an atomic
+Machine preference and forced an 80 by 25 raster. It could not select
+the KVM surface for other text modes. The new path is as follows.
+
+- Console or Window → KVM Base → Emulator Session → KVM Session for
+  interface, fullscreen and release. Remaining PC actions → Product
+  callback → IBM PC Hotkey dispatch → Machine or Monitor.
+- Verified VGA ROM → Machine assembly → Board glyph configuration.
+  VGA snapshot → Hardware Adapter or linear scanout → Emulator Session
+  → KVM Session → Console or Window. No reverse selection query.
+- A adopted. Real text returns to Console when selected. Graphics force
+  Window. With Window selected the Monitor is live in Console. CAF
+  requires a Window event. KVM alone remembers fullscreen.
+- B rejected. BAR1+12 armed enables viewport interrupts. Neither that
+  flag nor RunVBE reset guarantees another graphics frame. An isolated
+  retrace experiment timed out after six text frames. No attribution
+  to the algorithm from that timeout alone. No hold or timer shipped.
+- C retains the existing unsupported-register retry and frame exchange.
+  No suppression of valid text. D unnecessary under the revised goal.
+  The shared text frame has 8-dot cells. 80 by 25 is 640 by 400.
+  The old ninth column, including C0–DF line extension, is gone. A
+  future exact VGA contract would need cell width and ninth-dot data.
+  Palette, character mapping, glyph banks, height, cursor spans and
+  phase follow Hardware Adapter input. There is no new guest font or
+  blink emulation. Dirty comparison stays in KVM Window.
+
+### Isolated Windows 2000 SP2 comparison
+
+Used the installed disk in Overlay, private desktop and identical
+instrumentation at capture return. No early CAI in the default launch.
+The counts cover produced frames through the probe, including desktop
+qualification. They do not count host paints. Window events below stop
+at the 25 second natural observation before test resizing. Final probe
+preceded the layering correction. The formal guest-sp2 check separately
+checks the delivered composition.
+
+| Observation | Old | Direct text with firmware | Initial fullscreen routing probe |
+| --- | --- | --- | --- |
+| Frames produced | 196 | 188 | 252 |
+| Create / destroy | 2 / 1 | 3 / 2 | 1 / 0 |
+| Last HWND | 01200b96 | 028a08b8 | 006c0b3e |
+| Client | 664 by 521 | 664 by 521 | 1280 by 720 |
+| Bounds | 300,56–980,616 | 300,56–980,616 | 0,0–1280,720 |
+| Focus / capture at sample | Window / none | Window / none | Window / Window |
+| Final guest raster | 800 by 600 | 800 by 600 | 1280 by 720 |
+
+Both default runs lost early maximization. At the later handoff old
+frames 186–188 were VGA graphics, 720 by 400 graphics, then linear.
+New frames 178–180 were VGA graphics, text, then linear. Window 028908b8
+was replaced by 028a08b8. Both default paths passed the workspace image
+check. Initial fullscreen retained one window through text frame 244.
+No Console focus in samples. No assertion of flicker absence between
+samples. SP2 SHA-256 before and after matched the fixture pin. No XP
+or Vista trial, persistent disk writes or Linux product builds.
+
+### Eight gates
+
+1. Performance. Removed the per-frame 720 by 400 expansion and all
+   interface atomics. x64 engine size 3792 → 3784 bytes. Static snapshot
+   storage stays allocated. ROM glyphs use existing board storage.
+   Product now borrows a stack context. No RSS or speedup claim.
+2. Complexity. Changed C/H files only. Physical lines, function
+   definitions and lexical complexity (one per function plus if, for,
+   while, case, conditional, logical AND and OR after stripping literals
+   and comments) were 1570/70/416 → 1528/71/399 production and
+   851/37/350 → 896/38/370 tests. Capture 31 → 24. Production peak 44
+   unchanged. Native switch probe 31 → 37 for expanded transitions.
+3. Ownership. Kept the independent Monitor, power and close callbacks.
+   Product seeds launch options once. Machine composes firmware and Board.
+4. Simplification. Removed the local registry, help definitions,
+   pause routing, software raster, indexed selection key and Window cache.
+   Retained linear retirement and generation tracking.
+5. Dependencies. Actual compilation graph and GNU map include
+   hotkey_policy.c.obj and hotkey.c.obj without PC Entry, Command,
+   Floppy or x86-debug. The RunOS governance check enforces extraction.
+6. Tests. IFMPDT order, extension conflict, pause and both injection
+   sequences use shared tests. Native DOS covers IFIFIF, static text
+   restoration, fullscreen capture, CAM, focus loss, painted Ver, pause
+   and resume, CAD and initial fullscreen. No independent physical
+   keyboard or exhaustive custom font matrix claimed.
+7. Execution. First native probe found an empty font. Applied the ROM
+   as board input. Formal run-3103b1aa-5b4a-460b-8be0-275f00b9ba33
+   rejected a direct Product to Firmware edge. Corrected in Machine.
+   Run-74f88a78-4a51-4e6d-a962-7e3b80f32998 failed the native probe
+   after resume. Restored and detached test keyboard state before
+   posting the release event. Three focused repetitions passed.
+   Final delivery.cmd full under the active RunOS scope passed in
+   115.206 s (11.865 build, 90.486 tests), CMake 4.4.1.
+   Run run-b165ac14-4997-4e94-bada-f94f1d64b605 reconciled 1415 unit,
+   38 check and 21 RunOS integration registrations to 1387 XML cases
+   plus 87 non-integration equivalents. No errors, failures or skips.
+   Excluded 145 foreign integrations by rule. No unrestricted claim.
+8. Symmetry. Exact diskless binding follows firmware preparation.
+   Shared fixture impact expanded publication to 18 Windows artifacts.
+   Verified installed SHA-256 against candidates for publication
+   run-b88b6491-132f-4a11-96cc-e4817bf075c9. RunOS digest
+   ab20e95d65fb135173a0f3ea29e5ab5210e64f0d8df337422f4d49a3ecc3c2e2.
+   P1 83d13e4426, P2 5a9d36eb11, P3 22628604e7, P4 b736bc9832,
+   P5 2834b46536 pushed and verified. Removed 505 scratch files
+   (23882510 bytes). Managed standalone slots empty. Six authorized
+   disks remain. 280.90 GiB free after cleanup.
+
+### Admission snapshot
+
+### M2 T36 S21 Standard PC controls and display
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T36 after S20. Prior performance holds remain open. |
+| Admission And Approval | Owner requested investigation and correction at 4fb82e505b. Owner prioritized frozen shared behavior and waived normal Window maximization. |
+| Objective | Replace local controls with IFMPDT and give KVM Session exclusive display selection. |
+| Non-goals | No upstream forks, guest writes, Linux builds or altered shutdown policy. |
+| Reference Baseline | RunOS 4fb82e505b and read-only SoftPC ab197a78 including 1714b9d1. |
+| Candidate Proposal | [Display](../proposals/m2-display.md). |
+| Files And ABI Surface | runos product, machine, native and link checks. Keep shared interfaces unchanged. |
+| Applicable Rules | RunOS guide reading set, shared rules, UI, performance and local disk policy. |
+| Verification | Isolated native DOS and NT5 Overlay comparisons before merge. Windows delivery full once complete. |
+| Expected Markers | IFMPDT registry and help, 640 by 400 text and cursor, retained fullscreen preference and valid text return. |
+| Asset Needs | Authorized local disks, Overlay only, 275 GiB free floor. |
+| Reporting Requirements | History, dependencies, eight gates, before and after counts, capture and window evidence. |
+| Stop Conditions | Missing shared capability, guest regression, unexpected writes or insufficient space block integration. |
+| Exit Criteria | Real guest and native parity, tested publication, reviewed commit and remote. |
+| Original Owner Request | RunOS 显示架构整改及完整复用公共 IBM PC Hotkey。 |
+| Similar-Issue Sweep | Both backends, redirected output, display caches, scanout, pause, close and power. |

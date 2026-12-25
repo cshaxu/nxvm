@@ -113,27 +113,6 @@ No active S. See T35 for remaining attribution limits and throughput gap.
 
 ## Active packet
 
-### M2 T36 S21 Standard PC controls and display
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue T36 after S20. Prior performance holds remain open. |
-| Admission And Approval | Owner requested investigation and correction at 4fb82e505b. Owner prioritized frozen shared behavior and waived normal Window maximization. |
-| Objective | Replace local controls with IFMPDT and give KVM Session exclusive display selection. |
-| Non-goals | No upstream forks, guest writes, Linux builds or altered shutdown policy. |
-| Reference Baseline | RunOS 4fb82e505b and read-only SoftPC ab197a78 including 1714b9d1. |
-| Candidate Proposal | [Display](../proposals/m2-display.md). |
-| Files And ABI Surface | runos product, machine, native and link checks. Keep shared interfaces unchanged. |
-| Applicable Rules | RunOS guide reading set, shared rules, UI, performance and local disk policy. |
-| Verification | Isolated native DOS and NT5 Overlay comparisons before merge. Windows delivery full once complete. |
-| Expected Markers | IFMPDT registry and help, 640 by 400 text and cursor, retained fullscreen preference and valid text return. |
-| Asset Needs | Authorized local disks, Overlay only, 275 GiB free floor. |
-| Reporting Requirements | History, dependencies, eight gates, before and after counts, capture and window evidence. |
-| Stop Conditions | Missing shared capability, guest regression, unexpected writes or insufficient space block integration. |
-| Exit Criteria | Real guest and native parity, tested publication, reviewed commit and remote. |
-| Original Owner Request | RunOS 显示架构整改及完整复用公共 IBM PC Hotkey。 |
-| Similar-Issue Sweep | Both backends, redirected output, display caches, scanout, pause, close and power. |
-
 ### M2 T36 S3 Vista shutdown, S4 startup and S5 desktop
 
 | Field | Required record |
@@ -278,13 +257,13 @@ complete local attribution for both new samples. XP variance moves to
 
 [S20 branch results](../history/M2-T36-vista.md#s16-through-s20-execution-balance)
 record local implementation and functional acceptance. Hold performance
-signoff and main integration. S3 through S5 remain open. No successor
-admitted.
+signoff and main integration. S3 through S5 remain open.
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S21 | [S21 display and controls](../history/M2-T36-vista.md#s21-standard-pc-hotkeys-and-display) passed Windows RunOS acceptance. Prior T36 holds remain open. |
 | T36 S2 | [Vista adaptive display](../history/M2-T36-vista.md#s2-vista-rtm-runvbe-and-runguest) delivered through c8a6730c38. T36 open, no active S. |
 | T36 S1 | [Vista Ultimate RTM](../history/M2-T36-vista.md) installed and booted from disk alone. SP2 and default resolution gates remain open. |
 | T35 | [M2 optical throughput](../history/M2-T35-throughput.md) closed on S23 b2f34bbf7f after T612 S3 handback by owner direction. Historical spike not uniquely attributable, 500 MiB/s missed. |
