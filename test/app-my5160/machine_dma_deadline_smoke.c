@@ -3,9 +3,9 @@
 
 static lib_i32 configure(nxvm_hardware_board_base_config *out_configuration)
 {
-    vm_profile_xt_5160_268_plan_snapshot profile;
+    app_my5160_plan_snapshot profile;
 
-    if (vm_profile_xt_5160_268_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK) return 1;
+    if (app_my5160_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK) return 1;
     *out_configuration = profile.values.core.configuration;
     return 0;
 }

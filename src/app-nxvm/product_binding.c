@@ -8,6 +8,6 @@ const nxvm_product_composition_machine_binding vm_app_machine = {
     .fpu = X86_CORE_BASE_FPU_PROFILE_NONE,
     .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K,
     .bios_count = 1u,
-    .firmware = &vm_app_firmware,
-    .prepare = vm_profile_machine_plan_create_default
+    .firmware = &app_nxvm_firmware_assets,
+    .prepare = app_nxvm_machine_plan_create_default
 };

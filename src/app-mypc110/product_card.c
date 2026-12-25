@@ -3,21 +3,21 @@
 #include "app-mypc110/product_card.h"
 #include "lib/types/file_interface.h"
 
-void mypc110_product_cards_initialize(mypc110_product_cards *cards)
+void app_mypc110_product_cards_initialize(app_mypc110_product_cards *cards)
 {
     if (cards == LIB_NULL) return;
-    *cards = (mypc110_product_cards){0};
-    for (lib_u8 slot = 0u; slot < MYPC110_CARD_SLOT_COUNT; ++slot)
+    *cards = (app_mypc110_product_cards){0};
+    for (lib_u8 slot = 0u; slot < APP_MYPC110_CARD_SLOT_COUNT; ++slot)
         lib_atomic_i32_initialize(&cards->slot[slot].pending, 0);
 }
 
-lib_status mypc110_product_cards_close_pending(mypc110_product_cards *cards)
+lib_status app_mypc110_product_cards_close_pending(app_mypc110_product_cards *cards)
 {
     lib_status first = LIB_STATUS_OK;
     if (cards == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    for (lib_u8 slot = 0u; slot < MYPC110_CARD_SLOT_COUNT; ++slot) {
-        mypc110_card_slot *entry = &cards->slot[slot];
-        const lib_status status = mypc110_product_card_close_pair(&entry->pending_common,
+    for (lib_u8 slot = 0u; slot < APP_MYPC110_CARD_SLOT_COUNT; ++slot) {
+        app_mypc110_card_slot *entry = &cards->slot[slot];
+        const lib_status status = app_mypc110_product_card_close_pair(&entry->pending_common,
             &entry->pending_attribute);
         lib_atomic_i32_store_explicit(&entry->pending, 0, LIB_MEMORY_ORDER_SEQ_CST);
         if (first == LIB_STATUS_OK) first = status;
@@ -25,7 +25,7 @@ lib_status mypc110_product_cards_close_pending(mypc110_product_cards *cards)
     return first;
 }
 
-lib_bool mypc110_product_card_submit(mypc110_product_cards *cards,
+lib_bool app_mypc110_product_card_submit(app_mypc110_product_cards *cards,
     emulator_machine *machine, emulator_session_machine_state state,
     const char *name, const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
@@ -67,19 +67,19 @@ lib_bool mypc110_product_card_submit(mypc110_product_cards *cards,
                 mode == LIB_STORAGE_MEDIUM_READONLY ? LIB_STORAGE_MEDIUM_READONLY :
                     LIB_STORAGE_MEDIUM_OVERLAY, &attribute);
         if (status != LIB_STATUS_OK) {
-            (void)mypc110_product_card_close_pair(&common, &attribute);
+            (void)app_mypc110_product_card_close_pair(&common, &attribute);
             (void)lib_c_snprintf(out->text, sizeof(out->text), "Cannot open PC card images.\r\n");
             return LIB_TRUE;
         }
     } else if (lib_text_compare(operation, "eject") != 0 ||
         arguments->count != 2u) goto usage;
 
-    mypc110_card_slot *entry = &cards->slot[slot];
+    app_mypc110_card_slot *entry = &cards->slot[slot];
     if (lib_atomic_i32_load_explicit(&entry->pending, LIB_MEMORY_ORDER_SEQ_CST) != 0) {
-        status = mypc110_product_card_close_pair(&entry->pending_common, &entry->pending_attribute);
+        status = app_mypc110_product_card_close_pair(&entry->pending_common, &entry->pending_attribute);
         lib_atomic_i32_store_explicit(&entry->pending, 0, LIB_MEMORY_ORDER_SEQ_CST);
         if (status != LIB_STATUS_OK) {
-            (void)mypc110_product_card_close_pair(&common, &attribute);
+            (void)app_mypc110_product_card_close_pair(&common, &attribute);
             (void)lib_c_snprintf(out->text, sizeof(out->text), "Cannot replace pending PC card.\r\n");
             return LIB_TRUE;
         }

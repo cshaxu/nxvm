@@ -101,15 +101,15 @@ static lib_bool mypc110_test_es488_dma(void)
     x86_core_base_machine_context *core = LIB_NULL;
     nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
     nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
-    mypc110_es488 device = {0};
+    app_mypc110_es488 device = {0};
     lib_bool result = LIB_FALSE;
     lib_u32 value = 0u;
     if (x86_core_base_machine_neutral_create(&config, &core) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_dma_initialize(&dma, core, 2u, LIB_TRUE) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_initialize(&master, &slave, core,
             NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
-        mypc110_es488_initialize(&device, core, dma, master, slave) != LIB_STATUS_OK ||
-        mypc110_es488_install_routes(core, &device) != LIB_STATUS_OK ||
+        app_mypc110_es488_initialize(&device, core, dma, master, slave) != LIB_STATUS_OK ||
+        app_mypc110_es488_install_routes(core, &device) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(core) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(core) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_write(core, 0x11000u, bytes, sizeof(bytes)) != LIB_STATUS_OK)
@@ -117,17 +117,17 @@ static lib_bool mypc110_test_es488_dma(void)
     for (lib_size i = 0u; i < sizeof(program) / sizeof(program[0]); ++i)
         if (x86_core_base_machine_bus_write(core, program[i][0], program[i][1]) != LIB_STATUS_OK)
             goto done;
-    mypc110_es488_advance(&device, device.next_tick);
+    app_mypc110_es488_advance(&device, device.next_tick);
     nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
     if (x86_core_base_machine_bus_write(core, 0x22cu, 0xd0u) != LIB_STATUS_OK)
         goto done;
-    mypc110_es488_advance(&device, device.next_tick);
+    app_mypc110_es488_advance(&device, device.next_tick);
     if (nxvm_hardware_board_base_dma_has_pending_request(dma) || device.sample_count != 1u ||
         x86_core_base_machine_bus_write(core, 0x22cu, 0xd3u) != LIB_STATUS_OK) goto done;
     device.next_tick = 1u; /* A paused deadline is not a resume-time backlog. */
     if (x86_core_base_machine_bus_write(core, 0x22cu, 0xd4u) != LIB_STATUS_OK) goto done;
     if (device.next_tick != device.period_ticks) goto done;
-    mypc110_es488_advance(&device, device.next_tick);
+    app_mypc110_es488_advance(&device, device.next_tick);
     nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
     if (device.sample_count != 2u || device.samples[0] != bytes[0] ||
         device.samples[1] != 0x80u || device.playing ||
@@ -142,12 +142,12 @@ static lib_bool mypc110_test_es488_dma(void)
             {0x22cu, 0xd1u}, {0x22cu, 0x40u}, {0x22cu, 156u},
             {0x22cu, 0x48u}, {0x22cu, 1u}, {0x22cu, 0u}, {0x22cu, 0x1cu}};
         nxvm_hardware_board_base_dma_reset(dma);
-        mypc110_es488_reset(&device);
+        app_mypc110_es488_reset(&device);
         for (lib_size i = 0u; i < sizeof(automatic) / sizeof(automatic[0]); ++i)
             if (x86_core_base_machine_bus_write(core, automatic[i][0], automatic[i][1]) !=
                 LIB_STATUS_OK) goto done;
         for (lib_u8 i = 0u; i < 6u; ++i) {
-            mypc110_es488_advance(&device, device.next_tick);
+            app_mypc110_es488_advance(&device, device.next_tick);
             nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
             if (device.sample_count != i + 1u || device.samples[i] != bytes[i % 2u])
                 goto done;
@@ -177,11 +177,11 @@ static lib_bool mypc110_test_opl2(void)
     const lib_u8 loop[] = {0xebu, 0xfeu};
     x86_core_base_machine_context *core = LIB_NULL;
     x86_core_base_machine_run_result run;
-    mypc110_opl2 device = {0};
+    app_mypc110_opl2 device = {0};
     lib_u32 status = 0u;
     lib_bool ok = LIB_FALSE;
     if (x86_core_base_machine_neutral_create(&config, &core) != LIB_STATUS_OK ||
-        mypc110_opl2_install_routes(core, &device) != LIB_STATUS_OK ||
+        app_mypc110_opl2_install_routes(core, &device) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(core) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(core) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_write(core, 0xffff0u, loop, sizeof(loop)) != LIB_STATUS_OK ||
@@ -218,19 +218,19 @@ static lib_bool mypc110_test_opl2(void)
             if (x86_core_base_machine_bus_write(core, 0x388u, patch[i][0]) != LIB_STATUS_OK ||
                 x86_core_base_machine_bus_write(core, 0x389u, patch[i][1]) != LIB_STATUS_OK)
                 goto done;
-        mypc110_opl2_render(&device, samples, 512u);
+        app_mypc110_opl2_render(&device, samples, 512u);
         for (lib_size i = 0u; i < 512u; ++i)
             if (samples[i] != 0) nonzero = LIB_TRUE;
         {
-            mypc110_opl2 low = device, high = device;
+            app_mypc110_opl2 low = device, high = device;
             lib_i16 low_samples[4096], high_samples[4096];
             lib_u32 low_crossings = 0u, high_crossings = 0u;
             low.registers[0xa0u] = 0xccu;
             low.registers[0xb0u] &= 0xfcu;
             low.registers[0xc0u] = high.registers[0xc0u] = 1u;
             low.registers[0x40u] = high.registers[0x40u] = 63u;
-            mypc110_opl2_render(&low, low_samples, 4096u);
-            mypc110_opl2_render(&high, high_samples, 4096u);
+            app_mypc110_opl2_render(&low, low_samples, 4096u);
+            app_mypc110_opl2_render(&high, high_samples, 4096u);
             for (lib_size i = 1u; i < 4096u; ++i) {
                 if (low_samples[i - 1u] < 0 && low_samples[i] >= 0) ++low_crossings;
                 if (high_samples[i - 1u] < 0 && high_samples[i] >= 0) ++high_crossings;
@@ -244,13 +244,13 @@ static lib_bool mypc110_test_opl2(void)
             x86_core_base_machine_bus_write(core, 0x389u, 0x32u) != LIB_STATUS_OK ||
             device.phase[0][1] != phase || device.level[0][0] == 0.0 ||
             x86_core_base_machine_bus_write(core, 0x389u, 0x11u) != LIB_STATUS_OK ||
-            device.envelope[0][0] != MYPC110_OPL2_RELEASE ||
-            device.envelope[0][1] != MYPC110_OPL2_RELEASE)
+            device.envelope[0][0] != APP_MYPC110_OPL2_RELEASE ||
+            device.envelope[0][1] != APP_MYPC110_OPL2_RELEASE)
             goto done;
-        for (lib_u8 i = 0u; i < 20u; ++i) mypc110_opl2_render(&device, samples, 512u);
-        if (mypc110_opl2_channel_active(&device, 0u)) goto done;
+        for (lib_u8 i = 0u; i < 20u; ++i) app_mypc110_opl2_render(&device, samples, 512u);
+        if (app_mypc110_opl2_channel_active(&device, 0u)) goto done;
     }
-    mypc110_opl2_reset(&device);
+    app_mypc110_opl2_reset(&device);
     ok = device.control == 0u && device.overflow == 0u;
 done:
     x86_core_base_machine_destroy(core);
@@ -374,12 +374,12 @@ static lib_bool mypc110_test_product_routes(emulator_machine_driver *driver,
         if (!mypc110_test_port(driver, LIB_FALSE, port, &value) || value != 0u) return LIB_FALSE;
     }
     value = 0u;
-    if (!mypc110_test_memory(driver, LIB_FALSE, MYPC110_FONT_PHYSICAL_START, &value) || value != 0x55u)
+    if (!mypc110_test_memory(driver, LIB_FALSE, APP_MYPC110_FONT_PHYSICAL_START, &value) || value != 0x55u)
         return LIB_FALSE;
     value = 0x81u;
-    if (!mypc110_test_port(driver, LIB_TRUE, MYPC110_FONT_BANK_PORT, &value)) return LIB_FALSE;
+    if (!mypc110_test_port(driver, LIB_TRUE, APP_MYPC110_FONT_BANK_PORT, &value)) return LIB_FALSE;
     value = 0u;
-    if (!mypc110_test_memory(driver, LIB_FALSE, MYPC110_FONT_PHYSICAL_START, &value) || value != 0xaau)
+    if (!mypc110_test_memory(driver, LIB_FALSE, APP_MYPC110_FONT_PHYSICAL_START, &value) || value != 0xaau)
         return LIB_FALSE;
 
     value = 0u;
@@ -446,7 +446,7 @@ static int mypc110_check_master_geometry(const nxvm_machine_runtime_assets *asse
 
     if (mypc110_write_zero_image(exact_path, exact_bytes) != LIB_STATUS_OK ||
         mypc110_write_zero_image(short_path, 512u) != LIB_STATUS_OK) failed = 1;
-    if (!failed && mypc110_machine_construction_create(&exact, assets,
+    if (!failed && app_mypc110_machine_construction_create(&exact, assets,
             &construction) != LIB_STATUS_OK) failed = 2;
     if (!failed && nxvm_machine_runtime_create(&exact, &construction, &machine) !=
             LIB_STATUS_OK) failed = 3;
@@ -454,7 +454,7 @@ static int mypc110_check_master_geometry(const nxvm_machine_runtime_assets *asse
             LIB_STATUS_OK || information.fixed_disk_cylinders != 123u)) failed = 4;
     if (nxvm_machine_runtime_destroy(machine) != LIB_STATUS_OK && !failed) failed = 8;
     machine = LIB_NULL;
-    if (!failed && mypc110_machine_construction_create(&short_image, assets,
+    if (!failed && app_mypc110_machine_construction_create(&short_image, assets,
             &construction) != LIB_STATUS_OK) failed = 5;
     if (!failed && nxvm_machine_runtime_create(&short_image, &construction, &machine) !=
             LIB_STATUS_INVALID_ARGUMENT) failed = 6;
@@ -466,8 +466,8 @@ static int mypc110_check_master_geometry(const nxvm_machine_runtime_assets *asse
 
 int main(int argc, char **argv)
 {
-    static lib_u8 bios[MYPC110_FIRMWARE_BYTES];
-    static lib_u8 font[MYPC110_FONT_ROM_BYTES];
+    static lib_u8 bios[APP_MYPC110_FIRMWARE_BYTES];
+    static lib_u8 font[APP_MYPC110_FONT_ROM_BYTES];
     static lib_u8 cmos[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
     static lib_u8 captured[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
     static lib_u8 loaded[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
@@ -526,7 +526,7 @@ int main(int argc, char **argv)
     if (argc != 1 && !save_for_restart && !check_restart && !check_bios) return 1;
     if (check_bios) {
         lib_u16 sum = 0u;
-        if (mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_OK ||
+        if (app_mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_OK ||
             !cmos_present) return 1;
         for (lib_size index = 0x10u; index < 0x2eu; ++index)
             sum = (lib_u16)(sum + loaded[index]);
@@ -536,12 +536,12 @@ int main(int argc, char **argv)
     }
     if (check_restart) {
         nxvm_machine_runtime_assets recovered = assets;
-        if (mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_OK ||
+        if (app_mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_OK ||
             !cmos_present || loaded[0x0eu] != 0xe1u || loaded[0x3bu] != 0x55u ||
             loaded[0x7bu] != 0xaau || loaded[0x7fu] != 0x7eu || loaded[0x0du] != 0x80u)
             return 1;
         recovered.cmos_seed.data = loaded;
-        if (mypc110_machine_construction_create(&config, &recovered, &construction) != LIB_STATUS_OK)
+        if (app_mypc110_machine_construction_create(&config, &recovered, &construction) != LIB_STATUS_OK)
             return 1;
         lib_memory_copy(construction.rtc_seed, loaded, sizeof(construction.rtc_seed));
         construction.rtc_seed_present = LIB_TRUE;
@@ -563,7 +563,7 @@ int main(int argc, char **argv)
         return nxvm_machine_runtime_destroy(machine) == LIB_STATUS_OK ? 0 : 1;
     }
     font[0] = 0x55u;
-    font[MYPC110_FONT_BANK_BYTES] = 0xaau;
+    font[APP_MYPC110_FONT_BANK_BYTES] = 0xaau;
     cmos[0x0eu] = 0xe1u;
     cmos[0x3fu] = 0xf3u;
     cmos[0x40u] = 0x44u;
@@ -571,16 +571,16 @@ int main(int argc, char **argv)
     {
         nxvm_machine_runtime_config invalid_memory = config;
         invalid_memory.memory_bytes = 4u * 1024u * 1024u;
-        if (mypc110_machine_construction_create(&invalid_memory, &assets, &construction) !=
+        if (app_mypc110_machine_construction_create(&invalid_memory, &assets, &construction) !=
                 LIB_STATUS_INVALID_ARGUMENT || construction.profile.context != LIB_NULL)
             return 1;
     }
-    if (mypc110_machine_construction_create(&config, &assets, &construction) != LIB_STATUS_OK)
+    if (app_mypc110_machine_construction_create(&config, &assets, &construction) != LIB_STATUS_OK)
         failed = 1;
     else if (construction.topology.planar_parity.refresh_status_source !=
             NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_ELAPSED_TICK_TOGGLE ||
         construction.topology.planar_parity.memory_bytes != 0u ||
-        construction.core_config.kbc_command_response_ticks != MYPC110_KBC_COMMAND_RESPONSE_TICKS ||
+        construction.core_config.kbc_command_response_ticks != APP_MYPC110_KBC_COMMAND_RESPONSE_TICKS ||
         construction.core_config.kbc_command_response_status_polls != 0u ||
         !construction.core_config.system_control_port_present)
         failed = 2;
@@ -699,9 +699,9 @@ int main(int argc, char **argv)
         captured[0x7fu] != 0x7eu)) failed = 60;
     if (!failed && nxvm_machine_runtime_capture_rtc(machine, rtc_snapshot,
             sizeof(rtc_snapshot)) != LIB_STATUS_OK) failed = 76;
-    if (!failed && (mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_OK ||
-        cmos_present || mypc110_cmos_save(cmos_path, machine) != LIB_STATUS_OK ||
-        mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_OK ||
+    if (!failed && (app_mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_OK ||
+        cmos_present || app_mypc110_cmos_save(cmos_path, machine) != LIB_STATUS_OK ||
+        app_mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_OK ||
         !cmos_present || loaded[0x0du] != 0x80u || loaded[9u] != 0x24u ||
         lib_memory_compare(captured + 0x0eu, loaded + 0x0eu,
             sizeof(captured) - 0x0eu) != 0))
@@ -714,10 +714,10 @@ int main(int argc, char **argv)
         if (writer != LIB_NULL && lib_storage_file_writer_close(&writer) != LIB_STATUS_OK)
             status = LIB_STATUS_IO_ERROR;
         if (status != LIB_STATUS_OK ||
-            mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_INVALID_ARGUMENT ||
-            mypc110_cmos_load("missing-pc110-test-dir/state.cmos", loaded, &cmos_present) !=
+            app_mypc110_cmos_load(cmos_path, loaded, &cmos_present) != LIB_STATUS_INVALID_ARGUMENT ||
+            app_mypc110_cmos_load("missing-pc110-test-dir/state.cmos", loaded, &cmos_present) !=
                 LIB_STATUS_IO_ERROR ||
-            mypc110_cmos_save("missing-pc110-test-dir/state.cmos", machine) !=
+            app_mypc110_cmos_save("missing-pc110-test-dir/state.cmos", machine) !=
                 LIB_STATUS_IO_ERROR ||
             nxvm_machine_runtime_capture_cmos(machine, loaded, sizeof(loaded)) !=
                 LIB_STATUS_OK) failed = 64;
@@ -773,7 +773,7 @@ int main(int argc, char **argv)
         lib_u8 recaptured[sizeof(captured)];
 
         recovered.cmos_seed.data = captured;
-        if (mypc110_machine_construction_create(&config, &recovered, &construction) !=
+        if (app_mypc110_machine_construction_create(&config, &recovered, &construction) !=
                 LIB_STATUS_OK) failed = 61;
         if (!failed) {
             lib_memory_copy(construction.rtc_seed, rtc_snapshot, sizeof(rtc_snapshot));

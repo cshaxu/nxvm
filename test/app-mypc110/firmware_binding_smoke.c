@@ -106,13 +106,13 @@ static lib_bool firmware_cache_case(x86_core_base_machine_context *machine, lib_
 
 lib_i32 main(void)
 {
-    static lib_u8 bios[MYPC110_FIRMWARE_BYTES];
+    static lib_u8 bios[APP_MYPC110_FIRMWARE_BYTES];
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     const lib_u32 banks[] = {0x000c0000u, 0x000e0000u, 0x000f0000u};
-    mypc110_firmware firmware = {0};
-    mypc110_firmware unmatched = {0};
+    app_mypc110_firmware firmware = {0};
+    app_mypc110_firmware unmatched = {0};
     x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_chips_vl82c420_device *chip = LIB_NULL;
     lib_u32 value = 0u;
@@ -120,29 +120,29 @@ lib_i32 main(void)
 
     for (lib_size bank = 0u; bank < 4u; ++bank)
         for (lib_size block = 0u; block < 4u; ++block)
-            bios[bank * MYPC110_FIRMWARE_BANK_BYTES + block * 0x4000u] =
+            bios[bank * APP_MYPC110_FIRMWARE_BANK_BYTES + block * 0x4000u] =
                 (lib_u8)(0x80u + bank * 4u + block);
     bios[0x33ff8u] = 0xa8u;
     bios[0x33ff9u] = 0x08u;
     bios[0x33ffau] = 0x74u;
     bios[0x33ffbu] = 0x25u;
-    failed |= mypc110_firmware_create(bios, sizeof(bios), &unmatched) != LIB_STATUS_OK;
+    failed |= app_mypc110_firmware_create(bios, sizeof(bios), &unmatched) != LIB_STATUS_OK;
     if (unmatched.bios != LIB_NULL)
         failed |= unmatched.bios[0x33ffau] != 0x74u || unmatched.bios[0x33ffbu] != 0x25u;
-    mypc110_firmware_destroy(&unmatched);
+    app_mypc110_firmware_destroy(&unmatched);
     bios[0x33ffbu] = 0x24u;
-    failed |= mypc110_firmware_create(LIB_NULL, sizeof(bios), &firmware) !=
+    failed |= app_mypc110_firmware_create(LIB_NULL, sizeof(bios), &firmware) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        mypc110_firmware_create(bios, sizeof(bios) - 1u, &firmware) !=
+        app_mypc110_firmware_create(bios, sizeof(bios) - 1u, &firmware) !=
             LIB_STATUS_INVALID_ARGUMENT ||
-        mypc110_firmware_create(bios, sizeof(bios), &firmware) != LIB_STATUS_OK ||
+        app_mypc110_firmware_create(bios, sizeof(bios), &firmware) != LIB_STATUS_OK ||
         nxvm_hardware_chips_vl82c420_create(&chip) != LIB_STATUS_OK ||
-        mypc110_config_initialize_cold_image(chip) != LIB_STATUS_OK ||
+        app_mypc110_config_initialize_cold_image(chip) != LIB_STATUS_OK ||
         x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_base_machine_bind_firmware_provider(machine,
-            mypc110_firmware_provider(), &firmware) != LIB_STATUS_OK ||
-        mypc110_firmware_install_routes(machine, &firmware) != LIB_STATUS_OK ||
-        mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_OK ||
+            app_mypc110_firmware_provider(), &firmware) != LIB_STATUS_OK ||
+        app_mypc110_firmware_install_routes(machine, &firmware) != LIB_STATUS_OK ||
+        app_mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_read(machine, 0x000c0000u, &value, 1u) !=
@@ -250,7 +250,7 @@ lib_i32 main(void)
                 LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x00edu, &value) != LIB_STATUS_OK ||
             value != 0xccu ||
-            !firmware_register(machine, 0x0cu, MYPC110_RESET_ROMSET) ||
+            !firmware_register(machine, 0x0cu, APP_MYPC110_RESET_ROMSET) ||
             !firmware_register(machine, 0x11u, 0u) ||
             x86_core_base_machine_memory_read(machine, 0xe0000u, &value, 1u) !=
                 LIB_STATUS_OK || value != 0xffu ||
@@ -271,7 +271,7 @@ lib_i32 main(void)
                 LIB_STATUS_OK || value != 0u;
     }
     x86_core_base_machine_destroy(machine);
-    mypc110_firmware_destroy(&firmware);
+    app_mypc110_firmware_destroy(&firmware);
     nxvm_hardware_chips_vl82c420_destroy(chip);
     return failed ? 1 : 0;
 }

@@ -2,7 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "app-mypc110/pc110_pcic_interface.h"
 
-static lib_status mypc110_pcic_memory_refresh(mypc110_pcic *pcic)
+static lib_status app_mypc110_pcic_memory_refresh(app_mypc110_pcic *pcic)
 {
     lib_u32 first = 0u, last = 0u;
     lib_bool found = LIB_FALSE;
@@ -36,7 +36,7 @@ static lib_status mypc110_pcic_memory_refresh(mypc110_pcic *pcic)
     return LIB_STATUS_OK;
 }
 
-static lib_status mypc110_pcic_memory_find(mypc110_pcic *pcic, lib_u32 physical,
+static lib_status app_mypc110_pcic_memory_find(app_mypc110_pcic *pcic, lib_u32 physical,
     lib_uptr bytes, nxvm_hardware_chips_rb5c396_memory_mapping *mapping, lib_u8 *selected)
 {
     for (lib_u8 slot = 0u; slot < NXVM_HARDWARE_CHIPS_RB5C396_SLOT_COUNT; ++slot) {
@@ -57,23 +57,23 @@ static lib_status mypc110_pcic_memory_find(mypc110_pcic *pcic, lib_u32 physical,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status mypc110_pcic_memory_query(void *owner, lib_u32 physical,
+static lib_status app_mypc110_pcic_memory_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     nxvm_hardware_chips_rb5c396_memory_mapping mapping;
     lib_u8 slot;
     (void)access;
-    return mypc110_pcic_memory_find(owner, physical, bytes, &mapping, &slot);
+    return app_mypc110_pcic_memory_find(owner, physical, bytes, &mapping, &slot);
 }
 
-static lib_status mypc110_pcic_memory_access(mypc110_pcic *pcic, lib_u32 physical,
+static lib_status app_mypc110_pcic_memory_access(app_mypc110_pcic *pcic, lib_u32 physical,
     lib_uptr buffer, lib_uptr bytes, lib_bool write)
 {
     nxvm_hardware_chips_rb5c396_memory_mapping mapping;
     lib_storage_medium *medium;
     lib_u8 slot;
     lib_size available;
-    lib_status status = mypc110_pcic_memory_find(pcic, physical, bytes, &mapping, &slot);
+    lib_status status = app_mypc110_pcic_memory_find(pcic, physical, bytes, &mapping, &slot);
     if (status != LIB_STATUS_OK) return status;
     medium = mapping.attribute ? pcic->attribute[slot] : pcic->common[slot];
     available = medium == LIB_NULL ? 0u : lib_storage_medium_byte_count(medium);
@@ -90,20 +90,20 @@ static lib_status mypc110_pcic_memory_access(mypc110_pcic *pcic, lib_u32 physica
         (const void *)buffer, available);
 }
 
-static lib_status mypc110_pcic_memory_read(void *owner, lib_u32 physical,
+static lib_status app_mypc110_pcic_memory_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     (void)observe_only;
-    return mypc110_pcic_memory_access(owner, physical, destination, bytes, LIB_FALSE);
+    return app_mypc110_pcic_memory_access(owner, physical, destination, bytes, LIB_FALSE);
 }
 
-static lib_status mypc110_pcic_memory_write(void *owner, lib_u32 physical,
+static lib_status app_mypc110_pcic_memory_write(void *owner, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
-    return mypc110_pcic_memory_access(owner, physical, source, bytes, LIB_TRUE);
+    return app_mypc110_pcic_memory_access(owner, physical, source, bytes, LIB_TRUE);
 }
 
-static lib_status mypc110_pcic_drive_irq(mypc110_pcic *pcic,
+static lib_status app_mypc110_pcic_drive_irq(app_mypc110_pcic *pcic,
     nxvm_hardware_board_base_pic_irq_source **source, lib_u8 *current, lib_u8 selected)
 {
     lib_status status;
@@ -119,18 +119,18 @@ static lib_status mypc110_pcic_drive_irq(mypc110_pcic *pcic,
     return LIB_STATUS_OK;
 }
 
-static lib_status mypc110_pcic_refresh(mypc110_pcic *pcic)
+static lib_status app_mypc110_pcic_refresh(app_mypc110_pcic *pcic)
 {
     lib_u8 selected;
     lib_status status;
     lib_bool resume;
     for (lib_u8 slot = 0u; slot < NXVM_HARDWARE_CHIPS_RB5C396_SLOT_COUNT; ++slot) {
         status = nxvm_hardware_chips_rb5c396_status_irq(pcic->controller, slot, &selected);
-        if (status == LIB_STATUS_OK) status = mypc110_pcic_drive_irq(pcic,
+        if (status == LIB_STATUS_OK) status = app_mypc110_pcic_drive_irq(pcic,
             &pcic->irq[slot], &pcic->selected_irq[slot], selected);
         if (status == LIB_STATUS_OK)
             status = nxvm_hardware_chips_rb5c396_io_irq(pcic->controller, slot, &selected);
-        if (status == LIB_STATUS_OK) status = mypc110_pcic_drive_irq(pcic,
+        if (status == LIB_STATUS_OK) status = app_mypc110_pcic_drive_irq(pcic,
             &pcic->io_irq[slot], &pcic->selected_io_irq[slot], selected);
         if (status != LIB_STATUS_OK) return status;
     }
@@ -138,13 +138,13 @@ static lib_status mypc110_pcic_refresh(mypc110_pcic *pcic)
     resume = nxvm_hardware_chips_rb5c396_resume_output(pcic->controller);
     if (pcic->firmware != LIB_NULL && resume && !pcic->resume_signal) {
         if (pcic->resume_button) {
-            status = mypc110_firmware_set_resume_button(pcic->firmware, LIB_FALSE);
+            status = app_mypc110_firmware_set_resume_button(pcic->firmware, LIB_FALSE);
             if (status != LIB_STATUS_OK) return status;
         }
-        status = mypc110_firmware_set_resume_button(pcic->firmware, LIB_TRUE);
+        status = app_mypc110_firmware_set_resume_button(pcic->firmware, LIB_TRUE);
         if (status != LIB_STATUS_OK) return status;
         if (!pcic->resume_button) {
-            status = mypc110_firmware_set_resume_button(pcic->firmware, LIB_FALSE);
+            status = app_mypc110_firmware_set_resume_button(pcic->firmware, LIB_FALSE);
             if (status != LIB_STATUS_OK) return status;
         }
     }
@@ -152,42 +152,42 @@ static lib_status mypc110_pcic_refresh(mypc110_pcic *pcic)
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_pcic_set_resume_button(mypc110_pcic *pcic, lib_bool asserted)
+lib_status app_mypc110_pcic_set_resume_button(app_mypc110_pcic *pcic, lib_bool asserted)
 {
     if (pcic == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     pcic->resume_button = asserted;
     return pcic->firmware == LIB_NULL ? LIB_STATUS_OK :
-        mypc110_firmware_set_resume_button(pcic->firmware, asserted);
+        app_mypc110_firmware_set_resume_button(pcic->firmware, asserted);
 }
 
-lib_status mypc110_pcic_initialize(mypc110_pcic *pcic, nxvm_hardware_chips_rb5c396_device *controller,
+lib_status app_mypc110_pcic_initialize(app_mypc110_pcic *pcic, nxvm_hardware_chips_rb5c396_device *controller,
     nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave)
 {
     lib_status status;
     if (pcic == LIB_NULL || controller == LIB_NULL || master == LIB_NULL || slave == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    *pcic = (mypc110_pcic){.controller = controller, .master = master, .slave = slave};
+    *pcic = (app_mypc110_pcic){.controller = controller, .master = master, .slave = slave};
     for (lib_u8 slot = 0u; slot < NXVM_HARDWARE_CHIPS_RB5C396_SLOT_COUNT; ++slot) {
         status = nxvm_hardware_board_base_pic_irq_source_bind(&pcic->irq[slot], master, slave, 3u);
         if (status != LIB_STATUS_OK) return status;
         status = nxvm_hardware_board_base_pic_irq_source_bind(&pcic->io_irq[slot], master, slave, 3u);
         if (status != LIB_STATUS_OK) return status;
     }
-    return mypc110_pcic_refresh(pcic);
+    return app_mypc110_pcic_refresh(pcic);
 }
 
-lib_status mypc110_pcic_set_slot_inputs(mypc110_pcic *pcic, lib_u8 slot,
+lib_status app_mypc110_pcic_set_slot_inputs(app_mypc110_pcic *pcic, lib_u8 slot,
     const nxvm_hardware_chips_rb5c396_slot_inputs *inputs)
 {
     lib_status status;
     if (pcic == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     status = nxvm_hardware_chips_rb5c396_set_slot_inputs(pcic->controller, slot, inputs);
-    if (status == LIB_STATUS_OK) status = mypc110_pcic_refresh(pcic);
-    if (status == LIB_STATUS_OK) status = mypc110_pcic_memory_refresh(pcic);
+    if (status == LIB_STATUS_OK) status = app_mypc110_pcic_refresh(pcic);
+    if (status == LIB_STATUS_OK) status = app_mypc110_pcic_memory_refresh(pcic);
     return status;
 }
 
-lib_status mypc110_pcic_set_memory_card(mypc110_pcic *pcic, lib_u8 slot,
+lib_status app_mypc110_pcic_set_memory_card(app_mypc110_pcic *pcic, lib_u8 slot,
     lib_storage_medium *common, lib_storage_medium *attribute, lib_bool readonly)
 {
     const nxvm_hardware_chips_rb5c396_slot_inputs inputs = {
@@ -201,11 +201,11 @@ lib_status mypc110_pcic_set_memory_card(mypc110_pcic *pcic, lib_u8 slot,
     pcic->common[slot] = common;
     pcic->attribute[slot] = attribute;
     pcic->readonly[slot] = readonly;
-    status = mypc110_pcic_set_slot_inputs(pcic, slot, &inputs);
+    status = app_mypc110_pcic_set_slot_inputs(pcic, slot, &inputs);
     return status;
 }
 
-void mypc110_pcic_reset(mypc110_pcic *pcic)
+void app_mypc110_pcic_reset(app_mypc110_pcic *pcic)
 {
     lib_status status;
     if (pcic == LIB_NULL) return;
@@ -216,13 +216,13 @@ void mypc110_pcic_reset(mypc110_pcic *pcic)
         pcic->selected_io_irq[slot] = 0u;
     }
     nxvm_hardware_chips_rb5c396_reset(pcic->controller);
-    status = mypc110_pcic_refresh(pcic);
-    if (status == LIB_STATUS_OK) status = mypc110_pcic_memory_refresh(pcic);
+    status = app_mypc110_pcic_refresh(pcic);
+    if (status == LIB_STATUS_OK) status = app_mypc110_pcic_memory_refresh(pcic);
     if (status != LIB_STATUS_OK && pcic->machine != LIB_NULL)
         (void)x86_core_base_machine_report_fault(pcic->machine, 0x50434943u);
 }
 
-static lib_status mypc110_pcic_port_read(void *owner, lib_u16 port,
+static lib_status app_mypc110_pcic_port_read(void *owner, lib_u16 port,
     lib_u64 tick, lib_u32 *out_value)
 {
     lib_u8 value;
@@ -230,18 +230,18 @@ static lib_status mypc110_pcic_port_read(void *owner, lib_u16 port,
 
     (void)tick;
     if (out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    mypc110_pcic *pcic = owner;
+    app_mypc110_pcic *pcic = owner;
     status = nxvm_hardware_chips_rb5c396_read(pcic->controller, port, &value);
-    if (status == LIB_STATUS_OK) status = mypc110_pcic_refresh(pcic);
+    if (status == LIB_STATUS_OK) status = app_mypc110_pcic_refresh(pcic);
     if (status == LIB_STATUS_OK) *out_value = value;
     return status;
 }
 
-static lib_status mypc110_pcic_port_write(void *owner, lib_u16 port,
+static lib_status app_mypc110_pcic_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
     if (access_bytes != 1u || value > 0xffu) return LIB_STATUS_INVALID_ARGUMENT;
-    mypc110_pcic *pcic = owner;
+    app_mypc110_pcic *pcic = owner;
     lib_u8 index = 0u;
     lib_status status;
     if (port == NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT) {
@@ -254,23 +254,23 @@ static lib_status mypc110_pcic_port_write(void *owner, lib_u16 port,
         const lib_u8 reg = index & 0x3fu;
         if (reg == 0x06u || (reg >= 0x10u && reg < 0x38u &&
             ((reg - 0x10u) & 7u) < 6u))
-            status = mypc110_pcic_memory_refresh(pcic);
+            status = app_mypc110_pcic_memory_refresh(pcic);
     }
-    return status == LIB_STATUS_OK ? mypc110_pcic_refresh(pcic) : status;
+    return status == LIB_STATUS_OK ? app_mypc110_pcic_refresh(pcic) : status;
 }
 
-lib_status mypc110_pcic_install_routes(x86_core_base_machine_context *machine,
-    mypc110_pcic *pcic)
+lib_status app_mypc110_pcic_install_routes(x86_core_base_machine_context *machine,
+    app_mypc110_pcic *pcic)
 {
     const x86_core_base_machine_memory_device_route memory = {
-        0u, 1u, {mypc110_pcic_memory_read, mypc110_pcic_memory_write,
-            mypc110_pcic_memory_query}, X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
+        0u, 1u, {app_mypc110_pcic_memory_read, app_mypc110_pcic_memory_write,
+            app_mypc110_pcic_memory_query}, X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
         LIB_NULL};
     const x86_core_base_machine_port_route routes[] = {
-        {NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, mypc110_pcic_port_read,
-            mypc110_pcic_port_write, pcic, LIB_FALSE, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT},
-        {NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, mypc110_pcic_port_read,
-            mypc110_pcic_port_write, pcic, LIB_FALSE, 0u}
+        {NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, app_mypc110_pcic_port_read,
+            app_mypc110_pcic_port_write, pcic, LIB_FALSE, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT},
+        {NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, app_mypc110_pcic_port_read,
+            app_mypc110_pcic_port_write, pcic, LIB_FALSE, 0u}
     };
 
     if (machine == LIB_NULL || pcic == LIB_NULL || pcic->controller == LIB_NULL)
@@ -279,7 +279,7 @@ lib_status mypc110_pcic_install_routes(x86_core_base_machine_context *machine,
         &memory, 1u, LIB_NULL, LIB_NULL, pcic);
     if (status != LIB_STATUS_OK) return status;
     pcic->machine = machine;
-    status = mypc110_pcic_memory_refresh(pcic);
+    status = app_mypc110_pcic_memory_refresh(pcic);
     if (status == LIB_STATUS_OK)
         status = x86_core_base_machine_install_port_routes(machine, routes,
             sizeof(routes) / sizeof(routes[0]));

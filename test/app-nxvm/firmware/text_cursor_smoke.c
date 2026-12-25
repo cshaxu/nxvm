@@ -224,7 +224,7 @@ lib_i32 main(void)
     nxvm_machine_runtime_instance *machine = LIB_NULL;
     lib_bool passed;
 
-    if (vm_test_machine_create_from_assets(&config, &vm_app_firmware, &machine) != LIB_STATUS_OK ||
+    if (vm_test_machine_create_from_assets(&config, &app_nxvm_firmware_assets, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL) {
         nxvm_machine_runtime_destroy(machine);
         return 1;

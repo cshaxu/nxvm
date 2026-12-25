@@ -4,7 +4,7 @@
 
 /* L1 continuous approximation: not the chip's quantized envelope/phase ROMs.
  * Register layout and two-operator routing follow Yamaha LSI-2138123. */
-static inline lib_bool mypc110_opl2_advance_envelope(lib_u8 *stage, double *level,
+static inline lib_bool app_mypc110_opl2_advance_envelope(lib_u8 *stage, double *level,
     const lib_u8 *slot)
 {
     static const double sustain_levels[16] = {
@@ -14,34 +14,34 @@ static inline lib_bool mypc110_opl2_advance_envelope(lib_u8 *stage, double *leve
         0.0158489319, 0.0112201845, 0.0079432823, 0.0056234133};
 
     switch (*stage) {
-    case MYPC110_OPL2_OFF:
+    case APP_MYPC110_OPL2_OFF:
         return LIB_FALSE;
-    case MYPC110_OPL2_ATTACK: {
+    case APP_MYPC110_OPL2_ATTACK: {
         const lib_u8 attack = slot[0x60u] >> 4u;
         if (attack == 0u) return LIB_TRUE;
         *level += (double)(attack * attack) / 400000.0;
         if (*level >= 1.0) {
             *level = 1.0;
-            *stage = MYPC110_OPL2_DECAY;
+            *stage = APP_MYPC110_OPL2_DECAY;
         }
         return LIB_TRUE;
     }
-    case MYPC110_OPL2_DECAY: {
+    case APP_MYPC110_OPL2_DECAY: {
         const lib_u8 decay = slot[0x60u] & 15u;
         const double sustain = sustain_levels[slot[0x80u] >> 4u];
         if (decay == 0u) break;
         *level -= (double)(decay * decay) / 4000000.0;
         if (*level <= sustain) {
             *level = sustain;
-            *stage = MYPC110_OPL2_SUSTAIN;
+            *stage = APP_MYPC110_OPL2_SUSTAIN;
         }
         return LIB_TRUE;
     }
-    case MYPC110_OPL2_SUSTAIN:
+    case APP_MYPC110_OPL2_SUSTAIN:
         if ((slot[0x20u] & 0x20u) != 0u) break;
         /* Percussive voices decay even while the key is held. */
         /* Fall through */
-    case MYPC110_OPL2_RELEASE: {
+    case APP_MYPC110_OPL2_RELEASE: {
         const lib_u8 release = slot[0x80u] & 15u;
         *level -= (double)(release * release) / 1000000.0;
         break;
@@ -49,11 +49,11 @@ static inline lib_bool mypc110_opl2_advance_envelope(lib_u8 *stage, double *leve
     }
     if (*level > 0.0) return LIB_TRUE;
     *level = 0.0;
-    *stage = MYPC110_OPL2_OFF;
+    *stage = APP_MYPC110_OPL2_OFF;
     return LIB_FALSE;
 }
 
-static double mypc110_opl2_operator(mypc110_opl2 *device, lib_u8 channel,
+static double app_mypc110_opl2_operator(app_mypc110_opl2 *device, lib_u8 channel,
     lib_u8 op, double frequency, double modulation)
 {
     static const lib_u8 offsets[9] = {0u, 1u, 2u, 8u, 9u, 10u, 16u, 17u, 18u};
@@ -62,7 +62,7 @@ static double mypc110_opl2_operator(mypc110_opl2 *device, lib_u8 channel,
         8.0, 9.0, 10.0, 10.0, 12.0, 12.0, 15.0, 15.0};
     const lib_u8 *slot = device->registers + offsets[channel] + op * 3u;
     double *level = &device->level[channel][op];
-    if (!mypc110_opl2_advance_envelope(&device->envelope[channel][op], level, slot))
+    if (!app_mypc110_opl2_advance_envelope(&device->envelope[channel][op], level, slot))
         return 0.0;
     const lib_u8 properties = slot[0x20u];
     /* Six-bit attenuation. Preserve the original binary exponentiation
@@ -86,7 +86,7 @@ static double mypc110_opl2_operator(mypc110_opl2 *device, lib_u8 channel,
         0.0056234132519035057, 0.0051582216507230702, 0.0047315125896148173, 0.0043401026364474496};
     const double gain = gains[slot[0x40u] & 0x3fu];
     double wave;
-    double step = frequency * multiples[properties & 15u] / MYPC110_AUDIO_SAMPLE_RATE;
+    double step = frequency * multiples[properties & 15u] / APP_MYPC110_AUDIO_SAMPLE_RATE;
     while (step >= 1.0) step -= 1.0;
     device->phase[channel][op] += (lib_u32)(step * 4294967296.0);
     wave = sin((double)device->phase[channel][op] *
@@ -105,13 +105,13 @@ static double mypc110_opl2_operator(mypc110_opl2 *device, lib_u8 channel,
     return wave * *level * gain;
 }
 
-void mypc110_opl2_render(mypc110_opl2 *device, lib_i16 *samples, lib_u32 count)
+void app_mypc110_opl2_render(app_mypc110_opl2 *device, lib_i16 *samples, lib_u32 count)
 {
     if (device == LIB_NULL || samples == LIB_NULL) return;
     for (lib_u32 sample = 0u; sample < count; ++sample) {
         double mixed = 0.0;
         for (lib_u8 channel = 0u; channel < 9u; ++channel) {
-            if (!mypc110_opl2_channel_active(device, channel)) {
+            if (!app_mypc110_opl2_channel_active(device, channel)) {
                 device->feedback[channel] = 0.0;
                 continue;
             }
@@ -123,9 +123,9 @@ void mypc110_opl2_render(mypc110_opl2 *device, lib_i16 *samples, lib_u32 count)
             const lib_u8 feedback = (mode >> 1u) & 7u;
             const double frequency = (double)f_number * (double)(1u << block) *
                 49716.0 / 1048576.0;
-            const double modulator = mypc110_opl2_operator(device, channel, 0u,
+            const double modulator = app_mypc110_opl2_operator(device, channel, 0u,
                 frequency, feedback == 0u ? 0.0 : device->feedback[channel] * feedback);
-            const double carrier = mypc110_opl2_operator(device, channel, 1u,
+            const double carrier = app_mypc110_opl2_operator(device, channel, 1u,
                 frequency, (mode & 1u) != 0u ? 0.0 : modulator * 4.0);
             device->feedback[channel] = modulator;
             mixed += carrier + ((mode & 1u) != 0u ? modulator : 0.0);

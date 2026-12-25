@@ -26,7 +26,7 @@ if(COMMAND nxvm_require_manifest)
     add_custom_command(OUTPUT "${firmware_source}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/generated/app-mypc110"
         COMMAND "${CMAKE_COMMAND}"
-            "-DINPUT_BIOS_0=${NXVM_PROFILE_ASSETS_ROOT}/${bios_path}"
+            -DAPP_OWNER=app_mypc110 "-DINPUT_BIOS_0=${NXVM_PROFILE_ASSETS_ROOT}/${bios_path}"
             -DINPUT_BIOS_1=LIB_NULL -DINPUT_VIDEO=LIB_NULL -DINPUT_CMOS=LIB_NULL
             "-DINPUT_FONT=${NXVM_PROFILE_ASSETS_ROOT}/${font_path}"
             "-DOUTPUT=${firmware_source}"
@@ -44,7 +44,7 @@ if(COMMAND nxvm_require_manifest)
     add_library(app-mypc110-product STATIC product_binding.c product_card.c)
     target_include_directories(app-mypc110-product PUBLIC "${CMAKE_SOURCE_DIR}/src"
         "${CMAKE_BINARY_DIR}/generated")
-    target_compile_definitions(app-mypc110-product PRIVATE MYPC110_MACHINE_KEY="ibm-pc110")
+    target_compile_definitions(app-mypc110-product PRIVATE APP_MYPC110_MACHINE_KEY="ibm-pc110")
     add_library(app-mypc110-model-cmos STATIC model_cmos.c)
     target_link_libraries(app-mypc110-model-cmos PRIVATE lib-types)
     target_link_libraries(app-mypc110-product INTERFACE
@@ -59,7 +59,7 @@ if(COMMAND nxvm_require_manifest)
     nxvm_product_request(app-mypc110-product)
     add_library(app-mypc110-entry OBJECT main.c)
     target_link_libraries(app-mypc110-entry PRIVATE app-mypc110-product)
-    target_compile_definitions(app-mypc110-entry PRIVATE MYPC110_PRODUCT_NAME="MyPC110")
+    target_compile_definitions(app-mypc110-entry PRIVATE APP_MYPC110_PRODUCT_NAME="MyPC110")
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(app-mypc110-entry PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()

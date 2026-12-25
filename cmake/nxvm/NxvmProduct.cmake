@@ -28,7 +28,7 @@ file(CONFIGURE OUTPUT "${nxvm_test_firmware_font}"
 set(nxvm_test_firmware_source "${CMAKE_BINARY_DIR}/generated/firmware-test.c")
 add_custom_command(OUTPUT "${nxvm_test_firmware_source}"
     COMMAND "${CMAKE_COMMAND}"
-        "-DINPUT_BIOS_0=${nxvm_test_firmware_rom}"
+        -DAPP_OWNER=app_nxvm "-DINPUT_BIOS_0=${nxvm_test_firmware_rom}"
         -DINPUT_BIOS_1=LIB_NULL -DINPUT_VIDEO=LIB_NULL
         -DINPUT_CMOS=LIB_NULL -DINPUT_FONT=LIB_NULL
         "-DOUTPUT=${nxvm_test_firmware_source}"
@@ -1504,8 +1504,9 @@ function(add_current_vm_artifact target version)
     set(PROJECT_CURRENT_VM_RUNTIME_PATH "${directory}/${task_artifact_filename}" PARENT_SCOPE)
     add_library(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry OBJECT EXCLUDE_FROM_ALL "${NXVM_PRODUCT_ENTRY}")
     target_link_libraries(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry PRIVATE app-${NXVM_PRODUCT_ARTIFACT_NAME}-binding)
+    string(TOUPPER "${NXVM_PRODUCT_ARTIFACT_NAME}" app_id)
     target_compile_definitions(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry PRIVATE
-        APP_PRODUCT_INI_NAME="${NXVM_PRODUCT_INI_NAME}")
+        APP_${app_id}_PRODUCT_INI_NAME="${NXVM_PRODUCT_INI_NAME}")
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
         target_compile_options(app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()

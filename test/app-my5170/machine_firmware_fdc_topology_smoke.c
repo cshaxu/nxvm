@@ -12,7 +12,7 @@ lib_i32 main(void)
 {
     const nxvm_machine_runtime_config config = {0};
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
-        vm_profile_ibm_5170_model_339_descriptor_get();
+        app_my5170_model_339_descriptor_get();
     const nxvm_hardware_board_at_route *route;
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_i32 failed = 1;

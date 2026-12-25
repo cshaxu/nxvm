@@ -2,9 +2,9 @@
 #include "app-myob300/ob300_card_identity.h"
 #include "app-myob300/ob300_card_image.h"
 
-enum { MYOB300_CARD_SHA256_BYTES = 32u };
+enum { APP_MYOB300_CARD_SHA256_BYTES = 32u };
 
-static const lib_u32 myob300_card_identity_sha256_constants[64] = {
+static const lib_u32 app_myob300_card_identity_sha256_constants[64] = {
     0x428a2f98u,0x71374491u,0xb5c0fbcfu,0xe9b5dba5u,0x3956c25bu,0x59f111f1u,0x923f82a4u,0xab1c5ed5u,
     0xd807aa98u,0x12835b01u,0x243185beu,0x550c7dc3u,0x72be5d74u,0x80deb1feu,0x9bdc06a7u,0xc19bf174u,
     0xe49b69c1u,0xefbe4786u,0x0fc19dc6u,0x240ca1ccu,0x2de92c6fu,0x4a7484aau,0x5cb0a9dcu,0x76f988dau,
@@ -14,12 +14,12 @@ static const lib_u32 myob300_card_identity_sha256_constants[64] = {
     0x19a4c116u,0x1e376c08u,0x2748774cu,0x34b0bcb5u,0x391c0cb3u,0x4ed8aa4au,0x5b9cca4fu,0x682e6ff3u,
     0x748f82eeu,0x78a5636fu,0x84c87814u,0x8cc70208u,0x90befffau,0xa4506cebu,0xbef9a3f7u,0xc67178f2u};
 
-static lib_u32 myob300_card_identity_rotr(lib_u32 value, lib_u8 bits)
+static lib_u32 app_myob300_card_identity_rotr(lib_u32 value, lib_u8 bits)
 {
     return (value >> bits) | (value << (32u - bits));
 }
 
-static void myob300_card_identity_sha256_block(lib_u32 state[8], const lib_u8 block[64])
+static void app_myob300_card_identity_sha256_block(lib_u32 state[8], const lib_u8 block[64])
 {
     lib_u32 words[64];
     lib_u32 a = state[0];
@@ -35,19 +35,19 @@ static void myob300_card_identity_sha256_block(lib_u32 state[8], const lib_u8 bl
             ((lib_u32)block[index * 4u + 1u] << 16u) |
             ((lib_u32)block[index * 4u + 2u] << 8u) | block[index * 4u + 3u];
     for (lib_size index = 16u; index < 64u; ++index) {
-        lib_u32 s0 = myob300_card_identity_rotr(words[index - 15u], 7u) ^
-            myob300_card_identity_rotr(words[index - 15u], 18u) ^ (words[index - 15u] >> 3u);
-        lib_u32 s1 = myob300_card_identity_rotr(words[index - 2u], 17u) ^
-            myob300_card_identity_rotr(words[index - 2u], 19u) ^ (words[index - 2u] >> 10u);
+        lib_u32 s0 = app_myob300_card_identity_rotr(words[index - 15u], 7u) ^
+            app_myob300_card_identity_rotr(words[index - 15u], 18u) ^ (words[index - 15u] >> 3u);
+        lib_u32 s1 = app_myob300_card_identity_rotr(words[index - 2u], 17u) ^
+            app_myob300_card_identity_rotr(words[index - 2u], 19u) ^ (words[index - 2u] >> 10u);
         words[index] = words[index - 16u] + s0 + words[index - 7u] + s1;
     }
     for (lib_size index = 0u; index < 64u; ++index) {
-        lib_u32 s1 = myob300_card_identity_rotr(e, 6u) ^
-            myob300_card_identity_rotr(e, 11u) ^ myob300_card_identity_rotr(e, 25u);
+        lib_u32 s1 = app_myob300_card_identity_rotr(e, 6u) ^
+            app_myob300_card_identity_rotr(e, 11u) ^ app_myob300_card_identity_rotr(e, 25u);
         lib_u32 choice = (e & f) ^ ((~e) & g);
-        lib_u32 temporary_1 = h + s1 + choice + myob300_card_identity_sha256_constants[index] + words[index];
-        lib_u32 s0 = myob300_card_identity_rotr(a, 2u) ^
-            myob300_card_identity_rotr(a, 13u) ^ myob300_card_identity_rotr(a, 22u);
+        lib_u32 temporary_1 = h + s1 + choice + app_myob300_card_identity_sha256_constants[index] + words[index];
+        lib_u32 s0 = app_myob300_card_identity_rotr(a, 2u) ^
+            app_myob300_card_identity_rotr(a, 13u) ^ app_myob300_card_identity_rotr(a, 22u);
         lib_u32 majority = (a & b) ^ (a & c) ^ (b & c);
         lib_u32 temporary_2 = s0 + majority;
         h = g;
@@ -69,8 +69,8 @@ static void myob300_card_identity_sha256_block(lib_u32 state[8], const lib_u8 bl
     state[7] += h;
 }
 
-static void myob300_card_identity_sha256(const lib_u8 *bytes, lib_size byte_count,
-    lib_u8 out_digest[MYOB300_CARD_SHA256_BYTES])
+static void app_myob300_card_identity_sha256(const lib_u8 *bytes, lib_size byte_count,
+    lib_u8 out_digest[APP_MYOB300_CARD_SHA256_BYTES])
 {
     lib_u32 state[8] = {
         0x6a09e667u, 0xbb67ae85u, 0x3c6ef372u, 0xa54ff53au,
@@ -81,19 +81,19 @@ static void myob300_card_identity_sha256(const lib_u8 *bytes, lib_size byte_coun
     lib_u64 bit_count = (lib_u64)byte_count * 8u;
 
     while (byte_count - offset >= sizeof(block)) {
-        myob300_card_identity_sha256_block(state, bytes + offset);
+        app_myob300_card_identity_sha256_block(state, bytes + offset);
         offset += sizeof(block);
     }
     lib_size remainder = byte_count - offset;
     if (remainder != 0u) lib_memory_copy(block, bytes + offset, remainder);
     block[remainder++] = 0x80u;
     if (remainder > 56u) {
-        myob300_card_identity_sha256_block(state, block);
+        app_myob300_card_identity_sha256_block(state, block);
         lib_memory_set(block, 0, sizeof(block));
     }
     for (lib_size index = 0u; index < 8u; ++index)
         block[56u + index] = (lib_u8)(bit_count >> (56u - index * 8u));
-    myob300_card_identity_sha256_block(state, block);
+    app_myob300_card_identity_sha256_block(state, block);
     for (lib_size index = 0u; index < 8u; ++index) {
         out_digest[index * 4u] = (lib_u8)(state[index] >> 24u);
         out_digest[index * 4u + 1u] = (lib_u8)(state[index] >> 16u);
@@ -102,17 +102,17 @@ static void myob300_card_identity_sha256(const lib_u8 *bytes, lib_size byte_coun
     }
 }
 
-lib_bool myob300_card_identity_matches(const lib_u8 *bytes, lib_size byte_count)
+lib_bool app_myob300_card_identity_matches(const lib_u8 *bytes, lib_size byte_count)
 {
-    static const lib_u8 system10_aba[MYOB300_CARD_SHA256_BYTES] = {
+    static const lib_u8 system10_aba[APP_MYOB300_CARD_SHA256_BYTES] = {
         0xb9u, 0x80u, 0x01u, 0xa3u, 0x0bu, 0x79u, 0xf1u, 0x26u,
         0x48u, 0x3fu, 0x82u, 0x3fu, 0xd4u, 0xd7u, 0xa5u, 0xceu,
         0x91u, 0xa9u, 0x73u, 0xa5u, 0xabu, 0x8fu, 0xb3u, 0x5eu,
         0x3du, 0x76u, 0x04u, 0x3bu, 0x74u, 0xa8u, 0xe0u, 0x99u
     };
-    lib_u8 digest[MYOB300_CARD_SHA256_BYTES];
+    lib_u8 digest[APP_MYOB300_CARD_SHA256_BYTES];
 
-    if (bytes == LIB_NULL || byte_count != MYOB300_SYSTEM_CARD_BYTES) return LIB_FALSE;
-    myob300_card_identity_sha256(bytes, byte_count, digest);
+    if (bytes == LIB_NULL || byte_count != APP_MYOB300_SYSTEM_CARD_BYTES) return LIB_FALSE;
+    app_myob300_card_identity_sha256(bytes, byte_count, digest);
     return lib_memory_compare(digest, system10_aba, sizeof(digest)) == 0;
 }

@@ -124,7 +124,7 @@ static lib_i32 pcat_topology_rejects_before_registration(
 lib_i32 main(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
-        vm_profile_default_pc_at_descriptor_get();
+        app_nxvm_default_pc_at_descriptor_get();
 
     if (profile == LIB_NULL || !nxvm_hardware_board_base_pc_at_descriptor_is_valid(profile) ||
         pcat_topology_registry_matches_profile(profile) != 0 ||

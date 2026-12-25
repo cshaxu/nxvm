@@ -8,7 +8,7 @@
 lib_i32 main(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
-        vm_profile_default_pc_at_descriptor_get();
+        app_nxvm_default_pc_at_descriptor_get();
     const nxvm_hardware_board_at_port_leaf *cmos_index;
     const nxvm_hardware_board_at_port_leaf *cmos_data;
     const nxvm_hardware_board_at_port_leaf *fdc_data;

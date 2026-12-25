@@ -180,7 +180,7 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     media->bytes[offset++] = 0xfau; media->bytes[offset++] = 0xf4u;
     if (offset > 510u) goto done;
     media->bytes[510u] = 0x55u; media->bytes[511u] = 0xaau;
-    if (vm_profile_machine_plan_create_default(&config, &vm_app_firmware, &profile) != LIB_STATUS_OK ||
+    if (app_nxvm_machine_plan_create_default(&config, &app_nxvm_firmware_assets, &profile) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_plan_create(&profile.core_config, &plan) != LIB_STATUS_OK ||
         plan == LIB_NULL ||
         nxvm_hardware_board_base_plan_set_controller_timing_rules(plan,

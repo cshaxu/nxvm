@@ -34,7 +34,7 @@ static void expect_port(x86_core_base_machine_context *core, lib_u16 port, lib_u
     lib_test_assert((lib_u8)value == expected);
 }
 
-static void test_chipset(x86_core_base_machine_context *core, myob300_board *profile)
+static void test_chipset(x86_core_base_machine_context *core, app_myob300_board *profile)
 {
     lib_u32 value;
 
@@ -97,13 +97,13 @@ static void test_chipset(x86_core_base_machine_context *core, myob300_board *pro
     write_port(core, 0xecu, 0x3bu);
     expect_port(core, 0xedu, 0xffu);
 
-    lib_test_assert(myob300_board_set_matrix_key(profile, 0u, 4u, LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(app_myob300_board_set_matrix_key(profile, 0u, 4u, LIB_TRUE) == LIB_STATUS_OK);
     expect_port(core, 0xedu, 0xefu);
     write_port(core, 0xedu, 0u);
     expect_port(core, 0xedu, 0xefu);
     write_indexed(core, 0xecu, 0xedu, 0x3cu, 0u);
     expect_port(core, 0xedu, 0xffu);
-    lib_test_assert(myob300_board_set_matrix_key(profile, 0u, 4u, LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(app_myob300_board_set_matrix_key(profile, 0u, 4u, LIB_FALSE) == LIB_STATUS_OK);
     write_port(core, 0xecu, 0x3bu);
     expect_port(core, 0xedu, 0xffu);
 
@@ -314,7 +314,7 @@ static void expect_input(x86_core_base_machine_context *core, lib_u32 address, l
 }
 
 static void test_input(x86_core_base_machine_context *core, nxvm_hardware_board_base_state *board,
-    myob300_board *profile)
+    app_myob300_board *profile)
 {
     const lib_u8 keyboard_vector[] = {0x00u, 0x03u, 0u, 0u};
     const lib_u8 mouse_vector[] = {0x10u, 0x03u, 0u, 0u};
@@ -392,24 +392,24 @@ static void test_input(x86_core_base_machine_context *core, nxvm_hardware_board_
         oem_mouse_irq, sizeof(oem_mouse_irq)) == LIB_STATUS_OK);
     write_port(core, 0x238u, 0x08u);
     write_port(core, 0x23bu, 0x30u);
-    myob300_board_receive_mouse(profile, 5, 3, LIB_MOUSE_BUTTON_LEFT);
+    app_myob300_board_receive_mouse(profile, 5, 3, LIB_MOUSE_BUTTON_LEFT);
     expect_input(core, 0x502u, 0xecu);
     expect_port(core, 0x239u, 0x0fu);
     expect_port(core, 0x23au, 0x07u);
     expect_port(core, 0x23bu, 0x40u);
-    myob300_board_receive_mouse(profile, 0, 0, 0u);
+    app_myob300_board_receive_mouse(profile, 0, 0, 0u);
     expect_port(core, 0x23bu, 0xc0u);
 
     /* Vertical travel also changes arm extension. */
-    myob300_board_receive_mouse(profile, -5, 57, 0u);
+    app_myob300_board_receive_mouse(profile, -5, 57, 0u);
     expect_port(core, 0x238u, 0xfdu);
     expect_port(core, 0x23au, 144u);
-    myob300_board_receive_mouse(profile, 0, -60, 0u);
+    app_myob300_board_receive_mouse(profile, 0, -60, 0u);
     expect_port(core, 0x238u, 0u);
     expect_port(core, 0x23au, 0u);
 
     /* A merged 400-count stroke must finish without another host event. */
-    myob300_board_receive_mouse(profile, 100, 0, 0u);
+    app_myob300_board_receive_mouse(profile, 100, 0, 0u);
     expect_input(core, 0x502u, 0x38u);
     expect_port(core, 0x23bu, 0xc0u);
     expect_input(core, 0x502u, 0x70u);
@@ -435,10 +435,10 @@ static const struct {
     {0x3c8u, 1u}, {0x3c9u, 63u}, {0x3c9u, 63u}, {0x3c9u, 63u}
 };
 
-static void test_display(x86_core_base_machine_context *core, myob300_board_setup *setup)
+static void test_display(x86_core_base_machine_context *core, app_myob300_board_setup *setup)
 {
     static nxvm_hardware_chips_video_snapshot snapshot;
-    myob300_board_setup unbound = {0};
+    app_myob300_board_setup unbound = {0};
     /* Exercise the firmware's word access to the extension index/data pair. */
     const lib_u8 program[] = {
         0xbau, 0xd6u, 0x03u, 0xb8u, 0x10u, 0x20u, 0xefu, 0xedu, 0xf4u
@@ -467,8 +467,8 @@ static void test_display(x86_core_base_machine_context *core, myob300_board_setu
 
     write_port(core, 0x3d6u, 0u);
     expect_port(core, 0x3d7u, 0x90u);
-    lib_test_assert(myob300_board_capture_display(&unbound, &snapshot) == LIB_STATUS_INVALID_STATE);
-    lib_test_assert(myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(app_myob300_board_capture_display(&unbound, &snapshot) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(app_myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_UNSUPPORTED);
 
     /* Enable 640x480 planar scanout and write a pixel via the guest aperture. */
     for (lib_size i = 0u; i < sizeof(planar_mode_writes) / sizeof(planar_mode_writes[0]); ++i)
@@ -478,7 +478,7 @@ static void test_display(x86_core_base_machine_context *core, myob300_board_setu
         route == X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0000u, &pixel,
         sizeof(pixel)) == LIB_STATUS_OK);
-    lib_test_assert(myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
+    lib_test_assert(app_myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
         snapshot.pixel_width == 640u && snapshot.pixel_height == 480u &&
         snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u);
     write_indexed(core, 0x3d6u, 0x3d7u, 0x0bu, 0x10u);
@@ -488,7 +488,7 @@ static void test_display(x86_core_base_machine_context *core, myob300_board_setu
     lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0000u, &hidden_write,
         sizeof(hidden_write)) == LIB_STATUS_OK);
     write_port(core, 0x3d7u, 0u);
-    lib_test_assert(myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
+    lib_test_assert(app_myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
         snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u);
 }
 
@@ -592,7 +592,7 @@ static void test_card_install_rollback(void)
     };
     lib_u8 owners[128] = {0};
     x86_core_base_machine_context *core = LIB_NULL;
-    myob300_card card = {0};
+    app_myob300_card card = {0};
     lib_size installed = 0u;
     lib_status status;
 
@@ -609,18 +609,18 @@ static void test_card_install_rollback(void)
         if (status != LIB_STATUS_OK) break;
     }
     lib_test_assert(installed < sizeof(owners) && status == LIB_STATUS_NO_MEMORY);
-    const lib_size card_routes = MYOB300_CARD_LEGACY_ROUTE_COUNT + 1u;
+    const lib_size card_routes = APP_MYOB300_CARD_LEGACY_ROUTE_COUNT + 1u;
     lib_test_assert(installed >= card_routes);
     for (lib_size i = 0u; i < card_routes; ++i) {
-        lib_test_assert(myob300_card_install(&card, core) == LIB_STATUS_NO_MEMORY);
+        lib_test_assert(app_myob300_card_install(&card, core) == LIB_STATUS_NO_MEMORY);
         lib_test_assert(x86_core_base_machine_remove_memory_device_routes(core,
             &owners[--installed]) == LIB_STATUS_OK);
     }
-    lib_test_assert(myob300_card_install(&card, core) == LIB_STATUS_OK);
+    lib_test_assert(app_myob300_card_install(&card, core) == LIB_STATUS_OK);
     x86_core_base_machine_destroy(core);
 }
 
-static void test_management_memory(x86_core_base_machine_context *core, myob300_board *profile,
+static void test_management_memory(x86_core_base_machine_context *core, app_myob300_board *profile,
     lib_u8 control)
 {
     const lib_u8 ordinary = 0xa5u;
@@ -634,22 +634,22 @@ static void test_management_memory(x86_core_base_machine_context *core, myob300_
     lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){32u, 0u},
         &result) == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     expect_port(core, 0xecu, 0x18u);
-    myob300_board_set_power_key(profile, LIB_TRUE);
+    app_myob300_board_set_power_key(profile, LIB_TRUE);
     lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
         &result) == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
-    myob300_board_set_power_key(profile, LIB_FALSE);
+    app_myob300_board_set_power_key(profile, LIB_FALSE);
     if (control == 0xa7u) {
         write_indexed(core, 0xecu, 0xedu, 0x0eu, 0x03u);
         lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0210u,
             &ordinary, sizeof(ordinary)) == LIB_STATUS_OK);
     }
     write_indexed(core, 0xecu, 0xedu, 0x18u, control);
-    myob300_board_set_power_key(profile, LIB_TRUE);
+    app_myob300_board_set_power_key(profile, LIB_TRUE);
     lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
         &result) == LIB_STATUS_OK && result.linear_pc == 0x00fffff0u);
     expect_port(core, 0xedu, (lib_u8)(control | 0x08u));
-    myob300_board_set_power_key(profile, LIB_FALSE);
-    myob300_board_set_power_key(profile, LIB_TRUE);
+    app_myob300_board_set_power_key(profile, LIB_FALSE);
+    app_myob300_board_set_power_key(profile, LIB_TRUE);
     status = x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){64u, 0u}, &result);
     if (status != LIB_STATUS_OK || result.linear_pc != 0x000f800fu)
         lib_c_fprintf(lib_c_stderr, "SMM: status=%u stop=%u pc=%08x detail=%08x\n",
@@ -664,10 +664,10 @@ static void test_management_memory(x86_core_base_machine_context *core, myob300_
     if (control == 0xa7u)
         lib_test_assert(x86_core_base_machine_memory_read(core, 0xa0210u,
             &value, sizeof(value)) == LIB_STATUS_OK && value == 0x5au);
-    myob300_board_set_power_key(profile, LIB_TRUE);
+    app_myob300_board_set_power_key(profile, LIB_TRUE);
     lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
         &result) == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
-    myob300_board_set_power_key(profile, LIB_FALSE);
+    app_myob300_board_set_power_key(profile, LIB_FALSE);
 }
 
 static x86_debug_response machine_debug(const emulator_machine_driver *driver,
@@ -764,14 +764,14 @@ static void test_machine(const lib_u8 *card)
     lib_test_assert(file != LIB_NULL);
     lib_test_assert(lib_c_fwrite(card, 1u, 1u, file) == 1u);
     lib_test_assert(lib_c_fclose(file) == 0);
-    lib_test_assert(myob300_machine_prepare(&config, path, &construction) ==
+    lib_test_assert(app_myob300_machine_prepare(&config, path, &construction) ==
         LIB_STATUS_INVALID_ARGUMENT && construction.profile.context == LIB_NULL);
     file = lib_c_fopen(path, "wb");
     lib_test_assert(file != LIB_NULL);
-    lib_test_assert(lib_c_fwrite(card, 1u, MYOB300_SYSTEM_CARD_BYTES, file) ==
-        MYOB300_SYSTEM_CARD_BYTES);
+    lib_test_assert(lib_c_fwrite(card, 1u, APP_MYOB300_SYSTEM_CARD_BYTES, file) ==
+        APP_MYOB300_SYSTEM_CARD_BYTES);
     lib_test_assert(lib_c_fclose(file) == 0);
-    lib_test_assert(myob300_machine_prepare(&config, path, &construction) == LIB_STATUS_OK);
+    lib_test_assert(app_myob300_machine_prepare(&config, path, &construction) == LIB_STATUS_OK);
     lib_test_assert(lib_c_remove(path) == 0);
     file = lib_c_fopen(disk_path, "wb");
     lib_test_assert(file != LIB_NULL);
@@ -852,7 +852,7 @@ static void test_machine(const lib_u8 *card)
 
 int main(void)
 {
-    static lib_u8 image[MYOB300_SYSTEM_CARD_BYTES];
+    static lib_u8 image[APP_MYOB300_SYSTEM_CARD_BYTES];
     static const lib_u8 attribute[] = {0x61u, 0x62u};
     static const lib_u8 reset_vector[] = {0xeau, 0x00u, 0x80u, 0x00u, 0xf0u};
     static const lib_u8 reset_program[] = {
@@ -869,15 +869,15 @@ int main(void)
     nxvm_hardware_board_base_state *board = LIB_NULL;
     x86_core_base_machine_context *core = LIB_NULL;
     x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_DEFAULT;
-    myob300_board_setup setup = {
+    app_myob300_board_setup setup = {
         .common = {image, sizeof(image)},
         .attribute = {attribute, sizeof(attribute)}
     };
     lib_size memory = 0u;
 
-    lib_memory_copy(image + MYOB300_CARD_BOOT_BYTES - 0x8000u,
+    lib_memory_copy(image + APP_MYOB300_CARD_BOOT_BYTES - 0x8000u,
         reset_program, sizeof(reset_program));
-    lib_memory_copy(image + MYOB300_CARD_BOOT_BYTES - 16u, reset_vector, sizeof(reset_vector));
+    lib_memory_copy(image + APP_MYOB300_CARD_BOOT_BYTES - 16u, reset_vector, sizeof(reset_vector));
     image[0x7f7ff0u] = 0xa1u;
     image[0x7e0000u] = 0x55u;
     image[0x7e0001u] = 0xaau;
@@ -899,16 +899,16 @@ int main(void)
     image[0x800100u] = 0xb8u;
     image[0x800101u] = 0x34u;
     image[0x800102u] = 0x12u;
-    lib_test_assert(nxvm_hardware_board_base_plan_create(&myob300_board_configuration, &plan) == LIB_STATUS_OK);
-    lib_test_assert(nxvm_hardware_board_base_plan_set_topology(plan, &myob300_board_topology) == LIB_STATUS_OK);
-    lib_test_assert(myob300_board_configure(&setup, plan) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_plan_create(&app_myob300_board_configuration, &plan) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_plan_set_topology(plan, &app_myob300_board_topology) == LIB_STATUS_OK);
+    lib_test_assert(app_myob300_board_configure(&setup, plan) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_board_base_create_from_plan(plan, &core, &board) == LIB_STATUS_OK);
     nxvm_hardware_board_base_plan_destroy(plan);
     lib_test_assert(x86_core_base_machine_get_cpu_profile(core, &profile) == LIB_STATUS_OK &&
         profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
     lib_test_assert(x86_core_base_machine_get_memory_bytes(core, &memory) == LIB_STATUS_OK &&
         memory == 2u * 1024u * 1024u);
-    lib_test_assert(x86_core_base_machine_bind_firmware_provider(core, &myob300_board_firmware,
+    lib_test_assert(x86_core_base_machine_bind_firmware_provider(core, &app_myob300_board_firmware,
         &setup) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
@@ -924,7 +924,7 @@ int main(void)
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     expect_port(core, 0xecu, 0u);
     expect_port(core, 0x378u, 0u);
-    myob300_board *profile_owner = setup.profile;
+    app_myob300_board *profile_owner = setup.profile;
     x86_core_base_machine_lifecycle lifecycle;
     setup.profile = LIB_NULL;
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_INVALID_STATE);

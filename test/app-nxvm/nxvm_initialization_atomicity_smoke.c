@@ -37,9 +37,9 @@ static lib_i32 verify_default_constructor_output_contract(void)
     {
         nxvm_machine_runtime_construction construction = {.profile.context = (void *)(lib_uptr)1u};
 
-        if (vm_profile_machine_plan_create_default(LIB_NULL, &assets, &construction) != LIB_STATUS_INVALID_ARGUMENT ||
+        if (app_nxvm_machine_plan_create_default(LIB_NULL, &assets, &construction) != LIB_STATUS_INVALID_ARGUMENT ||
             construction.profile.context != LIB_NULL) return 1;
-        if (vm_profile_machine_plan_create_default(&config, LIB_NULL, &construction) != LIB_STATUS_INVALID_ARGUMENT ||
+        if (app_nxvm_machine_plan_create_default(&config, LIB_NULL, &construction) != LIB_STATUS_INVALID_ARGUMENT ||
             construction.profile.context != LIB_NULL) return 1;
     }
     return 0;
@@ -165,7 +165,7 @@ static lib_i32 verify_recovery(void)
 lib_i32 main(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
-        vm_profile_default_pc_at_descriptor_get();
+        app_nxvm_default_pc_at_descriptor_get();
     if (profile == LIB_NULL || verify_create_materialization(profile) != 0 ||
         verify_invalid_media_slot(profile) != 0 ||
         verify_recovery() != 0 || verify_missing_firmware_rejection() != 0 ||

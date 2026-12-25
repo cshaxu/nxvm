@@ -2,7 +2,7 @@
 #include "app-mypc110/pc110_cmos_interface.h"
 #include "lib/storage/file_interface.h"
 
-lib_status mypc110_cmos_load(const char *path, lib_u8 *image, lib_bool *present)
+lib_status app_mypc110_cmos_load(const char *path, lib_u8 *image, lib_bool *present)
 {
     lib_storage_file_writer *writer = LIB_NULL;
     void *bytes = LIB_NULL;
@@ -30,7 +30,7 @@ lib_status mypc110_cmos_load(const char *path, lib_u8 *image, lib_bool *present)
     return status;
 }
 
-lib_status mypc110_cmos_save(const char *path, nxvm_machine_runtime_instance *machine)
+lib_status app_mypc110_cmos_save(const char *path, nxvm_machine_runtime_instance *machine)
 {
     lib_u8 image[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
     lib_status status;
@@ -40,10 +40,10 @@ lib_status mypc110_cmos_save(const char *path, nxvm_machine_runtime_instance *ma
     if (status == LIB_STATUS_OK)
         status = nxvm_machine_runtime_capture_rtc(machine, image,
             NXVM_MACHINE_RUNTIME_RTC_SEED_BYTES);
-    return status == LIB_STATUS_OK ? mypc110_cmos_save_image(path, image) : status;
+    return status == LIB_STATUS_OK ? app_mypc110_cmos_save_image(path, image) : status;
 }
 
-lib_status mypc110_cmos_save_image(const char *path, const lib_u8 *image)
+lib_status app_mypc110_cmos_save_image(const char *path, const lib_u8 *image)
 {
     if (path == LIB_NULL || image == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return lib_storage_file_write_all(path, image, NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES);

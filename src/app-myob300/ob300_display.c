@@ -1,50 +1,50 @@
 #include "app-myob300/ob300_display.h"
 #include "x86-core-base/machine/memory_interface.h"
 
-static lib_u16 myob300_display_vga_port(lib_u16 port)
+static lib_u16 app_myob300_display_vga_port(lib_u16 port)
 {
     return port < 0x03c0u ? port + 0x20u : port;
 }
 
-static lib_status myob300_display_port_read(void *owner, lib_u16 port,
+static lib_status app_myob300_display_port_read(void *owner, lib_u16 port,
     lib_u64 tick, lib_u32 *out_value)
 {
     lib_u8 value;
     lib_status status;
 
     (void)tick;
-    status = nxvm_hardware_chips_ct_vga_vga_read(owner, myob300_display_vga_port(port), &value);
+    status = nxvm_hardware_chips_ct_vga_vga_read(owner, app_myob300_display_vga_port(port), &value);
     if (status == LIB_STATUS_OK) *out_value = value;
     return status;
 }
 
-static lib_status myob300_display_port_write(void *owner, lib_u16 port,
+static lib_status app_myob300_display_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
     if (access_bytes != 1u) return LIB_STATUS_UNSUPPORTED;
-    return nxvm_hardware_chips_ct_vga_vga_write(owner, myob300_display_vga_port(port), (lib_u8)value);
+    return nxvm_hardware_chips_ct_vga_vga_write(owner, app_myob300_display_vga_port(port), (lib_u8)value);
 }
 
-static lib_status myob300_display_memory_query(void *owner, lib_u32 physical,
+static lib_status app_myob300_display_memory_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     return nxvm_hardware_chips_ct_vga_memory_query(owner, physical, bytes,
         access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
-static lib_status myob300_display_memory_read(void *owner, lib_u32 physical,
+static lib_status app_myob300_display_memory_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     return nxvm_hardware_chips_ct_vga_memory_read(owner, physical, (void *)destination, bytes, observe_only);
 }
 
-static lib_status myob300_display_memory_write(void *owner, lib_u32 physical,
+static lib_status app_myob300_display_memory_write(void *owner, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
     return nxvm_hardware_chips_ct_vga_memory_write(owner, physical, (const void *)source, bytes);
 }
 
-lib_status myob300_display_install(x86_core_base_machine_context *core, nxvm_hardware_chips_ct_vga_device *chip)
+lib_status app_myob300_display_install(x86_core_base_machine_context *core, nxvm_hardware_chips_ct_vga_device *chip)
 {
     static const struct {
         lib_u16 port;
@@ -62,15 +62,15 @@ lib_status myob300_display_install(x86_core_base_machine_context *core, nxvm_har
     x86_core_base_machine_port_route ports[sizeof(decode) / sizeof(decode[0])];
     const x86_core_base_machine_memory_device_route memory = {
         0x000a0000u, 0x00020000u,
-        {myob300_display_memory_read, myob300_display_memory_write,
-            myob300_display_memory_query},
+        {app_myob300_display_memory_read, app_myob300_display_memory_write,
+            app_myob300_display_memory_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL
     };
     lib_status status;
 
     for (lib_size i = 0u; i < sizeof(decode) / sizeof(decode[0]); ++i) {
         ports[i] = (x86_core_base_machine_port_route){decode[i].port,
-            myob300_display_port_read, myob300_display_port_write, chip,
+            app_myob300_display_port_read, app_myob300_display_port_write, chip,
             LIB_FALSE, decode[i].byte_lane_end};
     }
     status = x86_core_base_machine_install_port_routes(core, ports,

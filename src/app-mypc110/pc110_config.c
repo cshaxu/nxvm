@@ -3,30 +3,30 @@
 #include "app-mypc110/pc110_inking_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
-#define MYPC110_CPU_POWER_MODE_PORT 0x0022u
-#define MYPC110_CPU_CONFIG_PORT 0x0023u
-#define MYPC110_BLOCK2_UNLOCK_FC23_PORT 0xfc23u
-#define MYPC110_BLOCK2_UNLOCK_F023_PORT 0xf023u
-#define MYPC110_BLOCK2_UNLOCK_C023_PORT 0xc023u
-#define MYPC110_BLOCK2_INDEX_PORT 0x0024u
-#define MYPC110_BLOCK2_DATA_PORT 0x0025u
-#define MYPC110_SCAMP_INDEX_PORT 0x0074u
-#define MYPC110_SCAMP_DATA_PORT 0x0076u
-#define MYPC110_ECED_INDEX_PORT 0x00ecu
-#define MYPC110_ECED_DATA_PORT 0x00edu
-#define MYPC110_ECED_CONFIG_CLOSE_PORT 0x00f9u
-#define MYPC110_ECED_CONFIG_OPEN_PORT 0x00fbu
-#define MYPC110_MEMORY_CONTROL_PORT 0x0302u
-#define MYPC110_MEMORY_REFRESH_STATUS_PORT 0x0704u
-#define MYPC110_ASMI_PORT 0x15eeu
-#define MYPC110_PLANAR_CONTROL_PORT 0x0098u
+#define APP_MYPC110_CPU_POWER_MODE_PORT 0x0022u
+#define APP_MYPC110_CPU_CONFIG_PORT 0x0023u
+#define APP_MYPC110_BLOCK2_UNLOCK_FC23_PORT 0xfc23u
+#define APP_MYPC110_BLOCK2_UNLOCK_F023_PORT 0xf023u
+#define APP_MYPC110_BLOCK2_UNLOCK_C023_PORT 0xc023u
+#define APP_MYPC110_BLOCK2_INDEX_PORT 0x0024u
+#define APP_MYPC110_BLOCK2_DATA_PORT 0x0025u
+#define APP_MYPC110_SCAMP_INDEX_PORT 0x0074u
+#define APP_MYPC110_SCAMP_DATA_PORT 0x0076u
+#define APP_MYPC110_ECED_INDEX_PORT 0x00ecu
+#define APP_MYPC110_ECED_DATA_PORT 0x00edu
+#define APP_MYPC110_ECED_CONFIG_CLOSE_PORT 0x00f9u
+#define APP_MYPC110_ECED_CONFIG_OPEN_PORT 0x00fbu
+#define APP_MYPC110_MEMORY_CONTROL_PORT 0x0302u
+#define APP_MYPC110_MEMORY_REFRESH_STATUS_PORT 0x0704u
+#define APP_MYPC110_ASMI_PORT 0x15eeu
+#define APP_MYPC110_PLANAR_CONTROL_PORT 0x0098u
 
 /* L2 cold image: Open-Source-PC110 live VL82C420 captures, not imported
  * implementation code.  The source files' SHA-256 values are recorded in
  * T580 S19 evidence.  The source's no-module EC/ED[03] is replaced by the
  * documented 16 MiB module value because this App constructs 20 MiB.
  * Shadow access fields start external; guest firmware prepares internal RAM. */
-static const lib_u8 mypc110_cold_scamp[] = {
+static const lib_u8 app_mypc110_cold_scamp[] = {
     0x00u, 0xbbu, 0x80u, 0x00u, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0x6fu, 0x7eu, 0x50u,
     0x80u, 0x00u, 0x00u, 0x90u, 0xf0u, 0xe4u, 0xa1u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u,
     0x8eu, 0x02u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x98u, 0x8au,
@@ -37,7 +37,7 @@ static const lib_u8 mypc110_cold_scamp[] = {
     0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x10u, 0x4fu, 0x0fu, 0x10u, 0x53u, 0x4cu, 0x00u, 0x10u, 0x15u, 0xeeu
 };
 
-static const lib_u8 mypc110_cold_block2[] = {
+static const lib_u8 app_mypc110_cold_block2[] = {
     0xaau, 0xaau, 0xaau, 0xaau, 0xaau, 0xaau, 0xaau, 0xaau, 0x40u, 0x41u, 0x42u, 0x43u, 0xffu, 0xffu, 0x00u, 0x0fu,
     0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu,
     0xffu, 0xffu, 0x11u, 0x08u, 0x04u, 0x01u, 0x00u, 0x20u, 0x0bu, 0x0cu, 0x00u, 0x08u, 0xffu, 0xffu, 0x80u, 0xffu,
@@ -56,14 +56,14 @@ static const lib_u8 mypc110_cold_block2[] = {
     0x80u, 0x00u, 0x00u, 0x00u, 0x10u, 0x20u, 0x08u, 0x07u, 0x0eu, 0xffu, 0xffu, 0x18u, 0xe0u, 0xffu, 0x3fu, 0x00u
 };
 
-static const lib_u8 mypc110_cold_eced[] = {
-    0x42u, 0xd5u, 0x0bu, 0xccu, 0x06u, 0xa8u, 0x1au, 0xecu, 0x38u, 0x00u, 0x03u, 0x00u, MYPC110_RESET_ROMSET, 0x00u, 0x00u, 0x00u,
+static const lib_u8 app_mypc110_cold_eced[] = {
+    0x42u, 0xd5u, 0x0bu, 0xccu, 0x06u, 0xa8u, 0x1au, 0xecu, 0x38u, 0x00u, 0x03u, 0x00u, APP_MYPC110_RESET_ROMSET, 0x00u, 0x00u, 0x00u,
     0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x1au, 0x04u, 0x08u, 0x74u, 0x00u, 0x00u, 0x00u,
     0x00u, 0x00u, 0x00u, 0x00u, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0xffu, 0x00u, 0x00u, 0x00u, 0x00u,
     0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x10u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u, 0x00u
 };
 
-static lib_status mypc110_config_write_cold_bank(nxvm_hardware_chips_vl82c420_device *chip,
+static lib_status app_mypc110_config_write_cold_bank(nxvm_hardware_chips_vl82c420_device *chip,
     nxvm_hardware_chips_vl82c420_bank bank, const lib_u8 *bytes, lib_size count)
 {
     lib_status status = LIB_STATUS_OK;
@@ -80,33 +80,33 @@ static lib_status mypc110_config_write_cold_bank(nxvm_hardware_chips_vl82c420_de
     return status;
 }
 
-lib_status mypc110_config_initialize_cold_image(nxvm_hardware_chips_vl82c420_device *chip)
+lib_status app_mypc110_config_initialize_cold_image(nxvm_hardware_chips_vl82c420_device *chip)
 {
     lib_status status;
 
     if (chip == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = mypc110_config_write_cold_bank(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP,
-        mypc110_cold_scamp, sizeof(mypc110_cold_scamp));
+    status = app_mypc110_config_write_cold_bank(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP,
+        app_mypc110_cold_scamp, sizeof(app_mypc110_cold_scamp));
     if (status == LIB_STATUS_OK) {
-        status = mypc110_config_write_cold_bank(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED,
-            mypc110_cold_eced, sizeof(mypc110_cold_eced));
+        status = app_mypc110_config_write_cold_bank(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED,
+            app_mypc110_cold_eced, sizeof(app_mypc110_cold_eced));
     }
     if (status == LIB_STATUS_OK) {
         nxvm_hardware_chips_vl82c420_observe_unlock_read(chip, NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_FC23);
         nxvm_hardware_chips_vl82c420_observe_unlock_read(chip, NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_F023);
         nxvm_hardware_chips_vl82c420_observe_unlock_read(chip, NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_C023);
         nxvm_hardware_chips_vl82c420_observe_unlock_read(chip, NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_0023);
-        status = mypc110_config_write_cold_bank(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_BLOCK2,
-            mypc110_cold_block2, sizeof(mypc110_cold_block2));
+        status = app_mypc110_config_write_cold_bank(chip, NXVM_HARDWARE_CHIPS_VL82C420_BANK_BLOCK2,
+            app_mypc110_cold_block2, sizeof(app_mypc110_cold_block2));
         nxvm_hardware_chips_vl82c420_relock(chip);
     }
     return status;
 }
 
-static lib_status mypc110_config_read(void *owner, lib_u16 port,
+static lib_status app_mypc110_config_read(void *owner, lib_u16 port,
     lib_u64 tick, lib_u32 *out_value)
 {
-    mypc110_firmware *firmware = owner;
+    app_mypc110_firmware *firmware = owner;
     nxvm_hardware_chips_vl82c420_device *chip;
     nxvm_hardware_chips_vl82c420_bank bank;
     lib_u8 value;
@@ -119,37 +119,37 @@ static lib_status mypc110_config_read(void *owner, lib_u16 port,
     }
     chip = firmware->configuration_chip;
     switch (port) {
-    case MYPC110_MEMORY_REFRESH_STATUS_PORT:
+    case APP_MYPC110_MEMORY_REFRESH_STATUS_PORT:
         /* L2 functional REFNORM: resume firmware waits for normal refresh
          * after clearing suspend refresh. No host delay or read-count rule. */
         *out_value = nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip) ? 0u : 1u;
         return LIB_STATUS_OK;
-    case MYPC110_PLANAR_CONTROL_PORT:
+    case APP_MYPC110_PLANAR_CONTROL_PORT:
         *out_value = firmware->planar_control;
         return LIB_STATUS_OK;
-    case MYPC110_CPU_POWER_MODE_PORT:
+    case APP_MYPC110_CPU_POWER_MODE_PORT:
         *out_value = firmware->cpu_power_mode;
         return LIB_STATUS_OK;
-    case MYPC110_MEMORY_CONTROL_PORT:
+    case APP_MYPC110_MEMORY_CONTROL_PORT:
         *out_value = (firmware->cpu_power_mode & 0x0eu) == 0x0au ?
             firmware->memory_control : 0xffffu;
         return LIB_STATUS_OK;
-    case MYPC110_BLOCK2_UNLOCK_FC23_PORT:
+    case APP_MYPC110_BLOCK2_UNLOCK_FC23_PORT:
         nxvm_hardware_chips_vl82c420_observe_unlock_read(chip,
             NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_FC23);
         *out_value = 0xffu;
         return LIB_STATUS_OK;
-    case MYPC110_BLOCK2_UNLOCK_F023_PORT:
+    case APP_MYPC110_BLOCK2_UNLOCK_F023_PORT:
         nxvm_hardware_chips_vl82c420_observe_unlock_read(chip,
             NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_F023);
         *out_value = 0xffu;
         return LIB_STATUS_OK;
-    case MYPC110_BLOCK2_UNLOCK_C023_PORT:
+    case APP_MYPC110_BLOCK2_UNLOCK_C023_PORT:
         nxvm_hardware_chips_vl82c420_observe_unlock_read(chip,
             NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_C023);
         *out_value = 0xffu;
         return LIB_STATUS_OK;
-    case MYPC110_CPU_CONFIG_PORT:
+    case APP_MYPC110_CPU_CONFIG_PORT:
         nxvm_hardware_chips_vl82c420_observe_unlock_read(chip,
             NXVM_HARDWARE_CHIPS_VL82C420_UNLOCK_READ_0023);
         status = nxvm_hardware_chips_vl82c420_read_selected(chip,
@@ -158,13 +158,13 @@ static lib_status mypc110_config_read(void *owner, lib_u16 port,
             return status;
         *out_value = status == LIB_STATUS_OK ? 0x7fu : 0xffu;
         return LIB_STATUS_OK;
-    case MYPC110_BLOCK2_DATA_PORT:
+    case APP_MYPC110_BLOCK2_DATA_PORT:
         bank = NXVM_HARDWARE_CHIPS_VL82C420_BANK_BLOCK2;
         break;
-    case MYPC110_SCAMP_DATA_PORT:
+    case APP_MYPC110_SCAMP_DATA_PORT:
         bank = NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP;
         break;
-    case MYPC110_ECED_DATA_PORT:
+    case APP_MYPC110_ECED_DATA_PORT:
         bank = NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED;
         break;
     default: return LIB_STATUS_UNSUPPORTED;
@@ -179,7 +179,7 @@ static lib_status mypc110_config_read(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static void mypc110_write_cpu_power_mode(mypc110_firmware *firmware,
+static void app_mypc110_write_cpu_power_mode(app_mypc110_firmware *firmware,
     lib_u8 access_bytes, lib_u16 value)
 {
     if ((firmware->cpu_power_mode & 1u) == 0u) {
@@ -205,22 +205,22 @@ static void mypc110_write_cpu_power_mode(mypc110_firmware *firmware,
     }
 }
 
-static void mypc110_eced_decode_change(mypc110_firmware *firmware,
+static void app_mypc110_eced_decode_change(app_mypc110_firmware *firmware,
     lib_u8 index, lib_u8 changed)
 {
     lib_u32 start = 0u;
     lib_size bytes = 0u;
 
     if (index == 0x07u && (changed & 0x08u) != 0u) {
-        start = MYPC110_VIDEO_PHYSICAL_START;
-        bytes = MYPC110_FIRMWARE_BYTES;
+        start = APP_MYPC110_VIDEO_PHYSICAL_START;
+        bytes = APP_MYPC110_FIRMWARE_BYTES;
     } else if (index == 0x0cu && (changed & 0x30u) != 0u) {
         start = 0xe0000u;
         bytes = 0x20000u;
     } else if ((index >= 0x0fu && index <= 0x12u) ||
         (index >= 0x15u && index <= 0x18u &&
             (changed & 0xaau) != 0u)) {
-        start = MYPC110_VIDEO_PHYSICAL_START +
+        start = APP_MYPC110_VIDEO_PHYSICAL_START +
             ((index - (index <= 0x12u ? 0x0fu : 0x15u)) << 16u);
         bytes = 0x10000u;
     }
@@ -229,7 +229,7 @@ static void mypc110_eced_decode_change(mypc110_firmware *firmware,
 }
 
 /* SCAMP and EC/ED replace the selected byte. Block 2 has lock and SMI side effects. */
-static lib_status mypc110_write_configuration_data(mypc110_firmware *firmware,
+static lib_status app_mypc110_write_configuration_data(app_mypc110_firmware *firmware,
     nxvm_hardware_chips_vl82c420_bank bank, lib_u8 value)
 {
     nxvm_hardware_chips_vl82c420_device *chip = firmware->configuration_chip;
@@ -256,16 +256,16 @@ static lib_status mypc110_write_configuration_data(mypc110_firmware *firmware,
     status = nxvm_hardware_chips_vl82c420_write_selected(chip, bank, value);
     if (status != LIB_STATUS_OK) return status;
     if (bank == NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED)
-        mypc110_eced_decode_change(firmware, index, before ^ value);
+        app_mypc110_eced_decode_change(firmware, index, before ^ value);
     else
-        mypc110_inking_reset(firmware->inking);
+        app_mypc110_inking_reset(firmware->inking);
     return LIB_STATUS_OK;
 }
 
-static lib_status mypc110_config_write(void *owner, lib_u16 port,
+static lib_status app_mypc110_config_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    mypc110_firmware *firmware = owner;
+    app_mypc110_firmware *firmware = owner;
     nxvm_hardware_chips_vl82c420_device *chip;
     nxvm_hardware_chips_vl82c420_bank bank;
 
@@ -274,20 +274,20 @@ static lib_status mypc110_config_write(void *owner, lib_u16 port,
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     chip = firmware->configuration_chip;
-    if (port == MYPC110_PLANAR_CONTROL_PORT) {
+    if (port == APP_MYPC110_PLANAR_CONTROL_PORT) {
         if (access_bytes != 1u || value > 0xffu) return LIB_STATUS_INVALID_ARGUMENT;
         const lib_u8 previous = firmware->planar_control;
         firmware->planar_control = (lib_u8)value;
         if (((previous ^ value) & 4u) != 0u)
             x86_core_base_machine_signal_memory_decode_change(firmware->machine,
-                0x000e0000u, 2u * MYPC110_FIRMWARE_BANK_BYTES);
+                0x000e0000u, 2u * APP_MYPC110_FIRMWARE_BANK_BYTES);
         return LIB_STATUS_OK;
     }
-    if (port == MYPC110_ASMI_PORT) {
+    if (port == APP_MYPC110_ASMI_PORT) {
         nxvm_hardware_chips_vl82c420_write_asmi(chip, port);
         return x86_core_base_machine_set_smi(firmware->machine, nxvm_hardware_chips_vl82c420_smi_asserted(chip));
     }
-    if (port == MYPC110_MEMORY_CONTROL_PORT) {
+    if (port == APP_MYPC110_MEMORY_CONTROL_PORT) {
         if ((firmware->cpu_power_mode & 0x0eu) != 0x0au) return LIB_STATUS_OK;
         if (access_bytes != 1u && access_bytes != 2u) return LIB_STATUS_UNSUPPORTED;
         lib_u16 control = access_bytes == 1u ?
@@ -295,13 +295,13 @@ static lib_status mypc110_config_write(void *owner, lib_u16 port,
         if (control != firmware->memory_control) {
             firmware->memory_control = control;
             x86_core_base_machine_signal_memory_decode_change(firmware->machine,
-                MYPC110_SMRAM_PHYSICAL_START, MYPC110_SMRAM_BYTES);
+                APP_MYPC110_SMRAM_PHYSICAL_START, APP_MYPC110_SMRAM_BYTES);
         }
         return LIB_STATUS_OK;
     }
     /* L2 SL-compatible configuration protocol, distinct from Block 2's
      * indexed-register unlock. The final write must be a word access. */
-    if (port == MYPC110_CPU_CONFIG_PORT) {
+    if (port == APP_MYPC110_CPU_CONFIG_PORT) {
         if (access_bytes == 1u && (value & 1u) != 0u) {
             firmware->cpu_power_mode &= (lib_u16)~1u;
             firmware->cpu_unlock_step = 0u;
@@ -311,37 +311,37 @@ static lib_status mypc110_config_write(void *owner, lib_u16 port,
         }
         return LIB_STATUS_OK;
     }
-    if (port == MYPC110_CPU_POWER_MODE_PORT) {
-        mypc110_write_cpu_power_mode(firmware, access_bytes, (lib_u16)value);
+    if (port == APP_MYPC110_CPU_POWER_MODE_PORT) {
+        app_mypc110_write_cpu_power_mode(firmware, access_bytes, (lib_u16)value);
         return LIB_STATUS_OK;
     }
     /* L2 compatibility strobes. The unchanged BIOS accesses EC/ED after F9;
      * reference models keep the bank accessible. Do not invent a hard gate. */
-    if (port == MYPC110_ECED_CONFIG_OPEN_PORT ||
-        port == MYPC110_ECED_CONFIG_CLOSE_PORT) return LIB_STATUS_OK;
+    if (port == APP_MYPC110_ECED_CONFIG_OPEN_PORT ||
+        port == APP_MYPC110_ECED_CONFIG_CLOSE_PORT) return LIB_STATUS_OK;
     if (value > 0xffu) return LIB_STATUS_INVALID_ARGUMENT;
-    if (port == MYPC110_BLOCK2_INDEX_PORT) {
+    if (port == APP_MYPC110_BLOCK2_INDEX_PORT) {
         lib_status status = nxvm_hardware_chips_vl82c420_select(chip,
             NXVM_HARDWARE_CHIPS_VL82C420_BANK_BLOCK2, (lib_u8)value);
         return status == LIB_STATUS_INVALID_STATE ? LIB_STATUS_OK : status;
     }
-    if (port == MYPC110_SCAMP_INDEX_PORT) {
+    if (port == APP_MYPC110_SCAMP_INDEX_PORT) {
         return nxvm_hardware_chips_vl82c420_select(chip,
             NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP, (lib_u8)value);
     }
-    if (port == MYPC110_ECED_INDEX_PORT) {
+    if (port == APP_MYPC110_ECED_INDEX_PORT) {
         return nxvm_hardware_chips_vl82c420_select(chip,
             NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED, (lib_u8)value);
     }
-    if (port == MYPC110_BLOCK2_DATA_PORT) {
+    if (port == APP_MYPC110_BLOCK2_DATA_PORT) {
         bank = NXVM_HARDWARE_CHIPS_VL82C420_BANK_BLOCK2;
-    } else if (port == MYPC110_SCAMP_DATA_PORT) bank = NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP;
-    else if (port == MYPC110_ECED_DATA_PORT) bank = NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED;
+    } else if (port == APP_MYPC110_SCAMP_DATA_PORT) bank = NXVM_HARDWARE_CHIPS_VL82C420_BANK_SCAMP;
+    else if (port == APP_MYPC110_ECED_DATA_PORT) bank = NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED;
     else return LIB_STATUS_UNSUPPORTED;
-    return mypc110_write_configuration_data(firmware, bank, (lib_u8)value);
+    return app_mypc110_write_configuration_data(firmware, bank, (lib_u8)value);
 }
 
-lib_status mypc110_firmware_set_resume_button(mypc110_firmware *firmware,
+lib_status app_mypc110_firmware_set_resume_button(app_mypc110_firmware *firmware,
     lib_bool asserted)
 {
     if (firmware == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -355,28 +355,28 @@ lib_status mypc110_firmware_set_resume_button(mypc110_firmware *firmware,
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_config_install_routes(x86_core_base_machine_context *machine,
-    mypc110_firmware *firmware, nxvm_hardware_chips_vl82c420_device *chip)
+lib_status app_mypc110_config_install_routes(x86_core_base_machine_context *machine,
+    app_mypc110_firmware *firmware, nxvm_hardware_chips_vl82c420_device *chip)
 {
     lib_status status;
     const x86_core_base_machine_port_route port_routes[] = {
-        {MYPC110_PLANAR_CONTROL_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_MEMORY_CONTROL_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_MEMORY_REFRESH_STATUS_PORT, mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
-        {MYPC110_ASMI_PORT, LIB_NULL, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_CPU_POWER_MODE_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_BLOCK2_INDEX_PORT, LIB_NULL, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_BLOCK2_DATA_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_SCAMP_INDEX_PORT, LIB_NULL, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_SCAMP_DATA_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_ECED_INDEX_PORT, LIB_NULL, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_ECED_DATA_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_ECED_CONFIG_CLOSE_PORT, LIB_NULL, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_ECED_CONFIG_OPEN_PORT, LIB_NULL, mypc110_config_write, firmware, LIB_FALSE, 0u},
-        {MYPC110_BLOCK2_UNLOCK_FC23_PORT, mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
-        {MYPC110_BLOCK2_UNLOCK_F023_PORT, mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
-        {MYPC110_BLOCK2_UNLOCK_C023_PORT, mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
-        {MYPC110_CPU_CONFIG_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u}
+        {APP_MYPC110_PLANAR_CONTROL_PORT, app_mypc110_config_read, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_MEMORY_CONTROL_PORT, app_mypc110_config_read, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_MEMORY_REFRESH_STATUS_PORT, app_mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_ASMI_PORT, LIB_NULL, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_CPU_POWER_MODE_PORT, app_mypc110_config_read, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_BLOCK2_INDEX_PORT, LIB_NULL, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_BLOCK2_DATA_PORT, app_mypc110_config_read, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_SCAMP_INDEX_PORT, LIB_NULL, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_SCAMP_DATA_PORT, app_mypc110_config_read, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_ECED_INDEX_PORT, LIB_NULL, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_ECED_DATA_PORT, app_mypc110_config_read, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_ECED_CONFIG_CLOSE_PORT, LIB_NULL, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_ECED_CONFIG_OPEN_PORT, LIB_NULL, app_mypc110_config_write, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_BLOCK2_UNLOCK_FC23_PORT, app_mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_BLOCK2_UNLOCK_F023_PORT, app_mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_BLOCK2_UNLOCK_C023_PORT, app_mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
+        {APP_MYPC110_CPU_CONFIG_PORT, app_mypc110_config_read, app_mypc110_config_write, firmware, LIB_FALSE, 0u}
     };
 
     if (machine == LIB_NULL || firmware == LIB_NULL || chip == LIB_NULL) {

@@ -67,10 +67,11 @@ endif()
 set(session_documents)
 foreach(app IN ITEMS my5160 my5170 nxvm)
     file(READ "${PROJECT_SOURCE_DIR}/src/app-${app}/CMakeLists.txt" app_build)
+    string(TOUPPER "${app}" app_id)
     file(READ "${PROJECT_SOURCE_DIR}/src/app-${app}/main.c" app_entry)
     if(NOT app_build MATCHES "set\\(NXVM_PRODUCT_ARTIFACT_NAME ${app}\\)" OR
        NOT app_build MATCHES "set\\(NXVM_PRODUCT_INI_NAME ${app}\\.ini\\)" OR
-       NOT app_entry MATCHES "nxvm_product_composition_run\\(APP_PRODUCT_NAME, APP_PRODUCT_INI_NAME,")
+       NOT app_entry MATCHES "nxvm_product_composition_run\\(APP_${app_id}_PRODUCT_NAME, APP_${app_id}_PRODUCT_INI_NAME,")
         message(FATAL_ERROR "App must explicitly provide its publication/INI identity: ${app}")
     endif()
     file(GLOB app_ini_names RELATIVE "${PROJECT_SOURCE_DIR}/assets/${app}"

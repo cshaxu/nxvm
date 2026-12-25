@@ -334,8 +334,8 @@ int main(void)
     nxvm_product_composition_request request = {0};
     nxvm_product_composition_machine machine = {0};
     nxvm_product_composition_information information = {0};
-    nxvm_product_composition_machine_binding binding = vm_app_machine;
-    mypc110_product_context *product = test_product_initialize();
+    nxvm_product_composition_machine_binding binding = app_mypc110_machine;
+    app_mypc110_product_context *product = test_product_initialize();
     static const lib_u8 zeroes[4096u];
     lib_storage_file_writer *writer = LIB_NULL;
     lib_storage_medium *second = LIB_NULL;
@@ -352,7 +352,7 @@ int main(void)
 
     /* This integration owns no executable-adjacent user state. The process
      * Product integration tests exercise the actual file-backed binding. */
-    binding.prepare = mypc110_machine_construction_create;
+    binding.prepare = app_mypc110_machine_construction_create;
     binding.save_configuration = LIB_NULL;
     if (nxvm_product_composition_ini_parse((const lib_u8 *)".",
             (const lib_u8 *)"mypc110.ini", document, &request) != LIB_STATUS_OK ||
@@ -370,9 +370,9 @@ int main(void)
         !binding.allow_strict_data_reload || binding.execution == LIB_NULL ||
         binding.execution->strict_data_reload ||
         information.memory_bytes != 20u * 1024u * 1024u ||
-        vm_app_machine.firmware == LIB_NULL || vm_app_machine.firmware->bios[0].data == LIB_NULL ||
-        vm_app_machine.firmware->bios[0].bytes != 256u * 1024u ||
-        vm_app_machine.firmware->bios[0].data[0x20af6u] != 0x15u) {
+        app_mypc110_machine.firmware == LIB_NULL || app_mypc110_machine.firmware->bios[0].data == LIB_NULL ||
+        app_mypc110_machine.firmware->bios[0].bytes != 256u * 1024u ||
+        app_mypc110_machine.firmware->bios[0].data[0x20af6u] != 0x15u) {
         failed = 2;
     }
     for (lib_size index = 0u; index < 4u; ++index) {
@@ -503,7 +503,7 @@ int main(void)
         lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
         ibmpc_product_dispose(&command);
         lib_test_assert(machine.composition.bind(machine.composition.machine, LIB_NULL) == LIB_STATUS_OK);
-        lib_test_assert(mypc110_machine_release_cards(product) == LIB_STATUS_OK);
+        lib_test_assert(app_mypc110_machine_release_cards(product) == LIB_STATUS_OK);
         lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);
         kvm_base_publisher_dispose(&publisher);
         lib_base_sync_event_destroy(paused);
@@ -519,7 +519,7 @@ int main(void)
         lib_test_assert(lib_c_remove("pc110 card attribute.img") == 0);
         lib_test_assert(lib_c_remove("pc110-card-direct.img") == 0);
     }
-    lib_test_assert(mypc110_machine_release_cards(product) == LIB_STATUS_OK);
+    lib_test_assert(app_mypc110_machine_release_cards(product) == LIB_STATUS_OK);
     test_close_pending();
     if (machine.composition.destroy(machine.composition.machine) != LIB_STATUS_OK)
         failed = 3;

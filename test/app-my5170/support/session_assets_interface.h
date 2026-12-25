@@ -26,7 +26,7 @@ static inline lib_status vm_test_create_5170_from_assets(const nxvm_machine_runt
     lib_status status;
 
     *out_session = LIB_NULL;
-    status = vm_profile_machine_plan_create_5170(config, assets, &construction);
+    status = app_my5170_machine_plan_create_5170(config, assets, &construction);
     if (status != LIB_STATUS_OK) return status;
     return nxvm_machine_runtime_create(config, &construction, out_session);
 }

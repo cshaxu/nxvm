@@ -13,7 +13,7 @@ foreach(case IN ITEMS present absent empty missing)
         set(input "${WORK}/does-not-exist.rom")
     endif()
     execute_process(COMMAND "${CMAKE_COMMAND}"
-        "-DINPUT_BIOS_0=${input}" -DINPUT_BIOS_1=LIB_NULL
+        -DAPP_OWNER=app_nxvm "-DINPUT_BIOS_0=${input}" -DINPUT_BIOS_1=LIB_NULL
         -DINPUT_VIDEO=LIB_NULL -DINPUT_CMOS=LIB_NULL -DINPUT_FONT=LIB_NULL
         "-DOUTPUT=${WORK}/${case}.c" -P "${EMBED_SCRIPT}"
         RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE error)
@@ -33,7 +33,7 @@ foreach(case IN ITEMS present absent empty missing)
     endif()
     if(case STREQUAL "present")
         string(FIND "${generated}" "0x01,0x7f,0xff," bytes_index)
-        string(FIND "${generated}" "{firmware_BIOS_0, sizeof(firmware_BIOS_0)}" view_index)
+        string(FIND "${generated}" "{app_nxvm_firmware_bios_0, sizeof(app_nxvm_firmware_bios_0)}" view_index)
         if(bytes_index EQUAL -1 OR view_index EQUAL -1)
             message(FATAL_ERROR "Embedding changed bytes or extent")
         endif()

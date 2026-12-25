@@ -4,7 +4,7 @@
 static lib_i32 configure(nxvm_hardware_board_base_config *out_configuration)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
-        vm_profile_default_pc_at_descriptor_get();
+        app_nxvm_default_pc_at_descriptor_get();
     nxvm_hardware_board_base_pc_at_cpu_contract contract;
     nxvm_hardware_board_base_controller_timing_rules rules;
 

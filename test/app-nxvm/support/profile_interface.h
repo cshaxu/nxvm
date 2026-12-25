@@ -13,7 +13,7 @@ static inline lib_status vm_test_machine_create_from_assets(
     if (out_machine == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_machine = LIB_NULL;
-    status = vm_profile_machine_plan_create_default(config, assets, &construction);
+    status = app_nxvm_machine_plan_create_default(config, assets, &construction);
     if (status != LIB_STATUS_OK) return status;
     return nxvm_machine_runtime_create(config, &construction, out_machine);
 }

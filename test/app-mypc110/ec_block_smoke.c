@@ -5,12 +5,12 @@ int main(void)
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX};
     x86_core_base_machine_context *machine = LIB_NULL;
-    mypc110_ec_block block = {0};
+    app_mypc110_ec_block block = {0};
     lib_u32 value = 0u;
     lib_bool failed = LIB_FALSE;
 
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        mypc110_ec_block_install_routes(machine, &block) != LIB_STATUS_OK ||
+        app_mypc110_ec_block_install_routes(machine, &block) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     if (!failed) {

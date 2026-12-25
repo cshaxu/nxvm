@@ -34,7 +34,7 @@ static lib_status vm_test_create_5170(const nxvm_machine_runtime_config *config,
 static lib_i32 vm_model_339_selected_contract(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
-        vm_profile_ibm_5170_model_339_descriptor_get();
+        app_my5170_model_339_descriptor_get();
     const nxvm_machine_runtime_config config = {
         .bios_count = 2u
     };

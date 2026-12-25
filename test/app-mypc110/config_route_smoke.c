@@ -34,7 +34,7 @@ static lib_bool config_route_execute(x86_core_base_machine_context *machine,
 
 int main(void)
 {
-    static lib_u8 bios[MYPC110_FIRMWARE_BYTES];
+    static lib_u8 bios[APP_MYPC110_FIRMWARE_BYTES];
     const lib_u8 unlock[] = {0xb8u, 0x00u, 0x80u, 0xe6u, 0x23u,
         0x86u, 0xe0u, 0xe6u, 0x22u, 0xe7u, 0x22u};
     const lib_u8 byte_only[] = {0xb0u, 0x00u, 0xe6u, 0x23u,
@@ -50,8 +50,8 @@ int main(void)
     x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_chips_vl82c420_device *chip = LIB_NULL;
     nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
-    mypc110_firmware firmware = {0};
-    mypc110_inking inking = {0};
+    app_mypc110_firmware firmware = {0};
+    app_mypc110_inking inking = {0};
     lib_u32 value = 0u;
     lib_u8 byte = 0u;
     const lib_u8 patch = 0x5au;
@@ -68,25 +68,25 @@ int main(void)
 
     bios[0u] = 0x55u;
     bios[48u * 1024u] = 0x33u;
-    bios[2u * MYPC110_FIRMWARE_BANK_BYTES] = 0xf4u;
+    bios[2u * APP_MYPC110_FIRMWARE_BANK_BYTES] = 0xf4u;
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_initialize(&master, &slave, machine,
             NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_irq_source_bind(&inking.irq, master, slave, 10u) != LIB_STATUS_OK ||
-        mypc110_firmware_create(bios, sizeof(bios), &firmware) != LIB_STATUS_OK ||
+        app_mypc110_firmware_create(bios, sizeof(bios), &firmware) != LIB_STATUS_OK ||
         nxvm_hardware_chips_vl82c420_create(&chip) != LIB_STATUS_OK ||
-        mypc110_config_initialize_cold_image(chip) != LIB_STATUS_OK ||
-        mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_INVALID_STATE ||
+        app_mypc110_config_initialize_cold_image(chip) != LIB_STATUS_OK ||
+        app_mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_INVALID_STATE ||
         firmware.configuration_chip != LIB_NULL ||
         x86_core_base_machine_bind_firmware_provider(machine,
-            mypc110_firmware_provider(), &firmware) != LIB_STATUS_OK ||
-        mypc110_firmware_install_routes(machine, &firmware) != LIB_STATUS_OK ||
-        mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_OK ||
-        mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_INVALID_STATE ||
+            app_mypc110_firmware_provider(), &firmware) != LIB_STATUS_OK ||
+        app_mypc110_firmware_install_routes(machine, &firmware) != LIB_STATUS_OK ||
+        app_mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_OK ||
+        app_mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_INVALID_STATE ||
         x86_core_base_machine_bind_attachment(machine, &(x86_core_base_machine_attachment){
             .context = &firmware,
             .finalize_devices = config_route_finalize,
-            .system_management_active = mypc110_firmware_system_management_active}) != LIB_STATUS_OK ||
+            .system_management_active = app_mypc110_firmware_system_management_active}) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     if (!failed) {
@@ -115,7 +115,7 @@ int main(void)
             !config_route_execute(machine, flash_toggle, sizeof(flash_toggle), 4u) ||
             x86_core_base_machine_bus_read(machine, 0x98u, &value) != LIB_STATUS_OK || value != 0u ||
             x86_core_base_machine_bus_write(machine, 0xecu, 0x0cu) != LIB_STATUS_OK ||
-            x86_core_base_machine_bus_write(machine, 0xedu, MYPC110_RESET_ROMSET) != LIB_STATUS_OK;
+            x86_core_base_machine_bus_write(machine, 0xedu, APP_MYPC110_RESET_ROMSET) != LIB_STATUS_OK;
     }
     if (!failed) {
         failed |= x86_core_base_machine_bus_read(machine, 0x0022u, &value) != LIB_STATUS_OK ||
@@ -198,7 +198,7 @@ int main(void)
             value != 0x7fu ||
             x86_core_base_machine_bus_read(machine, 0x0025u, &value) != LIB_STATUS_OK ||
             value != 0x6cu ||
-            x86_core_base_machine_memory_read(machine, MYPC110_VIDEO_PHYSICAL_START,
+            x86_core_base_machine_memory_read(machine, APP_MYPC110_VIDEO_PHYSICAL_START,
                 &byte, 1u) != LIB_STATUS_OK || byte != 0xffu ||
             x86_core_base_machine_bus_write(machine, 0x00ecu, 0x0cu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x00edu, 0x09u) != LIB_STATUS_OK ||
@@ -206,24 +206,24 @@ int main(void)
                 &byte, 1u) != LIB_STATUS_OK || byte != 0xf4u ||
             x86_core_base_machine_bus_write(machine, 0x00ecu, 0x0fu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x00edu, 0xffu) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(machine, MYPC110_VIDEO_PHYSICAL_START,
+            x86_core_base_machine_memory_write(machine, APP_MYPC110_VIDEO_PHYSICAL_START,
                 &patch, 1u) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_read(machine, MYPC110_VIDEO_PHYSICAL_START,
+            x86_core_base_machine_memory_read(machine, APP_MYPC110_VIDEO_PHYSICAL_START,
                 &byte, 1u) != LIB_STATUS_OK || byte != patch ||
             x86_core_base_machine_bus_write(machine, 0x00ecu, 0x0fu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x00edu, 0x2au) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(machine, MYPC110_VIDEO_PHYSICAL_START,
+            x86_core_base_machine_memory_write(machine, APP_MYPC110_VIDEO_PHYSICAL_START,
                 &locked_patch, 1u) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_read(machine, MYPC110_VIDEO_PHYSICAL_START,
+            x86_core_base_machine_memory_read(machine, APP_MYPC110_VIDEO_PHYSICAL_START,
                 &byte, 1u) != LIB_STATUS_OK || byte != patch ||
             x86_core_base_machine_memory_read(machine,
-                MYPC110_VIDEO_PHYSICAL_START + 48u * 1024u,
+                APP_MYPC110_VIDEO_PHYSICAL_START + 48u * 1024u,
                 &byte, 1u) != LIB_STATUS_OK || byte != 0xffu ||
             x86_core_base_machine_bus_write(machine, 0x00ecu, 0x0fu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x00edu, 0xffu) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(machine, MYPC110_VIDEO_PHYSICAL_START,
+            x86_core_base_machine_memory_write(machine, APP_MYPC110_VIDEO_PHYSICAL_START,
                 &instruction_patch, 1u) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_read(machine, MYPC110_VIDEO_PHYSICAL_START,
+            x86_core_base_machine_memory_read(machine, APP_MYPC110_VIDEO_PHYSICAL_START,
                 &byte, 1u) != LIB_STATUS_OK || byte != instruction_patch ||
             x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
             x86_core_base_machine_debug_step(machine, &result) != LIB_STATUS_OK ||
@@ -248,7 +248,7 @@ int main(void)
             x86_core_base_machine_bus_write(machine, 0x00ecu, 0x03u) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x00edu, &value) != LIB_STATUS_OK ||
             value != 0xccu ||
-            x86_core_base_machine_memory_read(machine, MYPC110_VIDEO_PHYSICAL_START,
+            x86_core_base_machine_memory_read(machine, APP_MYPC110_VIDEO_PHYSICAL_START,
                 &byte, 1u) != LIB_STATUS_OK || byte != 0xffu;
     }
     if (!failed) {
@@ -329,11 +329,11 @@ int main(void)
             x86_core_base_machine_bus_write(machine, 0x24u, 0xfbu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x25u, 0u) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x704u, &value) != LIB_STATUS_OK || value != 1u ||
-            mypc110_firmware_set_resume_button(&firmware, LIB_TRUE) != LIB_STATUS_OK ||
+            app_mypc110_firmware_set_resume_button(&firmware, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x24u, 0xffu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x25u, 0x82u) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x704u, &value) != LIB_STATUS_OK || value != 0u ||
-            mypc110_firmware_set_resume_button(&firmware, LIB_TRUE) != LIB_STATUS_OK ||
+            app_mypc110_firmware_set_resume_button(&firmware, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u}, &result) !=
                 LIB_STATUS_OK || result.executed != 0u ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -344,8 +344,8 @@ int main(void)
             x86_core_base_machine_bus_write(machine, 0x25u, 0u) != LIB_STATUS_INVALID_STATE ||
             x86_core_base_machine_set_clock_running(machine, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x25u, 0x82u) != LIB_STATUS_OK ||
-            mypc110_firmware_set_resume_button(&firmware, LIB_FALSE) != LIB_STATUS_OK ||
-            mypc110_firmware_set_resume_button(&firmware, LIB_TRUE) != LIB_STATUS_OK ||
+            app_mypc110_firmware_set_resume_button(&firmware, LIB_FALSE) != LIB_STATUS_OK ||
+            app_mypc110_firmware_set_resume_button(&firmware, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x704u, &value) != LIB_STATUS_OK || value != 1u ||
             x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u}, &result) !=
                 LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED ||
@@ -366,7 +366,7 @@ int main(void)
     }
     nxvm_hardware_board_base_pic_finalize(master, slave);
     x86_core_base_machine_destroy(machine);
-    mypc110_firmware_destroy(&firmware);
+    app_mypc110_firmware_destroy(&firmware);
     nxvm_hardware_chips_vl82c420_destroy(chip);
     return failed ? 1 : 0;
 }

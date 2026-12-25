@@ -65,7 +65,7 @@ static lib_i32 vm_pcat_composition_reset_rearms_selected_machine(
 lib_i32 main(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
-        vm_profile_default_pc_at_descriptor_get();
+        app_nxvm_default_pc_at_descriptor_get();
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_i32 failed;
 

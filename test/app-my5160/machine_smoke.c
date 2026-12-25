@@ -15,7 +15,7 @@ static lib_status vm_xt_test_create(const nxvm_machine_runtime_config *config,
     const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_instance **out_machine)
 {
     nxvm_machine_runtime_construction construction;
-    lib_status status = vm_profile_machine_plan_create_xt(config, assets, &construction);
+    lib_status status = app_my5160_machine_plan_create_xt(config, assets, &construction);
 
     *out_machine = LIB_NULL;
     return status == LIB_STATUS_OK ?
@@ -43,9 +43,9 @@ static const nxvm_hardware_board_base_media_provider vm_xt_5160_268_fdd_provider
 
 static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
 {
-    vm_profile_xt_5160_268_plan_snapshot profile;
+    app_my5160_plan_snapshot profile;
 
-    if (vm_profile_xt_5160_268_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK ||
+    if (app_my5160_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK ||
         profile.values.core.configuration.memory_bytes != 256u * 1024u ||
         profile.values.core.configuration.cpu_profile !=
             X86_CORE_BASE_CPU_PROFILE_8088 ||
@@ -92,7 +92,7 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         !profile.topology.fdc_present ||
         profile.topology.dma.fdc_channel != 2u ||
         profile.topology.rtc_cmos_present || !profile.topology.hdc_present ||
-        profile.topology.hdc_media_id != VM_PROFILE_XT_5160_268_HDD_MEDIA_ID ||
+        profile.topology.hdc_media_id != APP_MY5160_HDD_MEDIA_ID ||
         profile.topology.hdc_slave_media_id != NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID ||
         profile.topology.hdc.protocol != NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_XEBEC_XT ||
         profile.topology.hdc.irq != 5u ||
@@ -116,7 +116,7 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         profile.topology.hdc.bus.xebec.expected_media_geometry.sectors_per_track !=
             NXVM_HARDWARE_BOARD_BASE_XEBEC_TYPE_2_SECTORS_PER_TRACK) return 1;
     if (profile.topology.fdc_drives.media_id[0] !=
-            VM_PROFILE_XT_5160_268_FDD_MEDIA_ID ||
+            APP_MY5160_FDD_MEDIA_ID ||
         profile.topology.fdc_drives.media_id[1] != NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID ||
         profile.topology.fdc.dor_port != 0x03f2u ||
         profile.topology.fdc.status_port != 0x03f4u ||
@@ -130,7 +130,7 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
 
 static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
 {
-    vm_profile_xt_5160_268_plan_snapshot profile;
+    app_my5160_plan_snapshot profile;
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
     x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
@@ -142,11 +142,11 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
     lib_u8 open_bus_byte = 0u;
     lib_i32 failed = 1;
 
-    if (vm_profile_xt_5160_268_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK ||
+    if (app_my5160_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_plan_create(&profile.values.core.configuration, &plan) != LIB_STATUS_OK ||
         plan == LIB_NULL || nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
         media == LIB_NULL || nxvm_hardware_board_base_media_registry_bind(media,
-        VM_PROFILE_XT_5160_268_FDD_MEDIA_ID, LIB_NULL,
+        APP_MY5160_FDD_MEDIA_ID, LIB_NULL,
         &vm_xt_5160_268_fdd_provider) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_media_registry_freeze(media) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_plan_bind_media_registry(plan, media) != LIB_STATUS_OK ||
@@ -218,8 +218,8 @@ static lib_i32 vm_xt_check_rom(nxvm_machine_runtime_instance *session, lib_u32 a
 
 static lib_i32 vm_xt_5160_268_byob_session_uses_one_xt_route(void)
 {
-    static lib_u8 system[VM_PROFILE_XT_5160_268_SYSTEM_ROM_BYTES];
-    static lib_u8 xebec[VM_PROFILE_XT_5160_268_XEBEC_ROM_BYTES] = {0x5au, 0xa5u};
+    static lib_u8 system[APP_MY5160_SYSTEM_ROM_BYTES];
+    static lib_u8 xebec[APP_MY5160_XEBEC_ROM_BYTES] = {0x5au, 0xa5u};
     static lib_u8 video[512] = {0x55u, 0xaau, 1u};
     nxvm_machine_runtime_config config = {
         .bios_count = 1u
@@ -246,7 +246,7 @@ static lib_i32 vm_xt_5160_268_byob_session_uses_one_xt_route(void)
     if (vm_xt_test_create(
         &config, &assets, &session) != LIB_STATUS_OK ||
         session == LIB_NULL || vm_xt_check_rom(session,
-            VM_PROFILE_XT_5160_268_XEBEC_ROM_PHYSICAL_START, xebec)) goto done;
+            APP_MY5160_XEBEC_ROM_PHYSICAL_START, xebec)) goto done;
     if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
     session = LIB_NULL;
     config.cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086;

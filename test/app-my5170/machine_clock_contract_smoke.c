@@ -12,7 +12,7 @@
 static lib_i32 vm_model_339_clock_contract_is_selected(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *model_339 =
-        vm_profile_ibm_5170_model_339_descriptor_get();
+        app_my5170_model_339_descriptor_get();
     const nxvm_machine_runtime_config config = {0};
     nxvm_machine_runtime_instance *session = LIB_NULL;
     x86_core_base_machine_time_observation time_observation;

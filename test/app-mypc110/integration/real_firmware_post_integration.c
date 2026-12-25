@@ -692,7 +692,7 @@ int main(int argc, char **argv)
     const char *setup_frame_path = setup_media_checkpoint ? argv[4] :
         setup_checkpoint && argc >= 4 ? argv[3] : LIB_NULL;
     nxvm_machine_runtime_construction construction = {0};
-    nxvm_machine_runtime_assets selected_firmware = vm_app_firmware;
+    nxvm_machine_runtime_assets selected_firmware = app_mypc110_firmware_assets;
     lib_u8 restored_cmos[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
     nxvm_machine_runtime_instance *machine = LIB_NULL;
     nxvm_machine_test_runtime_support_session_view view = {0};
@@ -762,7 +762,7 @@ int main(int argc, char **argv)
     lib_u8 suspended_cpu_image[512u] = {0};
     lib_u8 restored_cpu_image[512u] = {0};
     lib_bool retained_cpu_image = LIB_FALSE;
-    mypc110_firmware *power_firmware = LIB_NULL;
+    app_mypc110_firmware *power_firmware = LIB_NULL;
     emulator_machine_driver power_driver = {0};
     lib_bool timer_checkpoint = power_checkpoint || fdc_checkpoint || (argc == 2 &&
         lib_text_compare(argv[1], "--timer") == 0);
@@ -795,7 +795,7 @@ int main(int argc, char **argv)
     status = LIB_STATUS_OK;
     if (cmos_restore_checkpoint) {
         lib_bool present = LIB_FALSE;
-        status = mypc110_cmos_load(argv[2], restored_cmos, &present);
+        status = app_mypc110_cmos_load(argv[2], restored_cmos, &present);
         if (status == LIB_STATUS_OK && !present) status = LIB_STATUS_INVALID_STATE;
         if (status == LIB_STATUS_OK) {
             selected_firmware.cmos_seed = (nxvm_machine_runtime_asset_bytes){
@@ -883,7 +883,7 @@ int main(int argc, char **argv)
         if (status == LIB_STATUS_OK) status = closed;
     }
     if (status == LIB_STATUS_OK)
-        status = mypc110_machine_construction_create(&config, &selected_firmware, &construction);
+        status = app_mypc110_machine_construction_create(&config, &selected_firmware, &construction);
     if (status == LIB_STATUS_OK) power_firmware = construction.firmware_context;
     if (status == LIB_STATUS_OK && power_checkpoint && !cold_boot_checkpoint) {
         /* This existing receiver tests the original firmware's suspend and
@@ -1813,7 +1813,7 @@ int main(int argc, char **argv)
     }
     if (setup_resume_checkpoint && !setup_media_checkpoint && argc == 5 && status == LIB_STATUS_OK &&
         setup_postreset_handoff) {
-        status = mypc110_cmos_save(argv[4], machine);
+        status = app_mypc110_cmos_save(argv[4], machine);
         lib_c_printf("PC110:SETUP:cmos-save=%d\n", status);
     }
     if (nxvm_machine_runtime_destroy(machine) != LIB_STATUS_OK) return 1;

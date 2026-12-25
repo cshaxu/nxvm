@@ -1,9 +1,9 @@
-#ifndef MY5160_PRODUCT_BINDING_INTERFACE_H
-#define MY5160_PRODUCT_BINDING_INTERFACE_H
+#ifndef APP_MY5160_PRODUCT_BINDING_INTERFACE_H
+#define APP_MY5160_PRODUCT_BINDING_INTERFACE_H
 
 #include "nxvm-product/composition/factory_interface.h"
 
-extern const nxvm_machine_runtime_assets vm_app_firmware;
+extern const nxvm_machine_runtime_assets app_my5160_firmware_assets;
 extern const nxvm_product_composition_machine_binding vm_app_machine;
 
 #endif

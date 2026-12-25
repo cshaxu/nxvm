@@ -6,22 +6,22 @@
 #include "nxvm-hardware/board-base/floppy_interface.h"
 
 /* Select the Core contract independently of board device wiring. */
-#define VM_PROFILE_XT_5160_268_CORE_DEVICE 0x00000001u
-#define VM_PROFILE_XT_5160_268_CONTRACT_ID 2u
+#define APP_MY5160_CORE_DEVICE 0x00000001u
+#define APP_MY5160_CONTRACT_ID 2u
 
-static const lib_u32 vm_profile_xt_5160_268_contract_ids[] = {
-    VM_PROFILE_XT_5160_268_CONTRACT_ID
+static const lib_u32 app_my5160_contract_ids[] = {
+    APP_MY5160_CONTRACT_ID
 };
 
-static lib_status vm_profile_xt_5160_268_values_create(
+static lib_status app_my5160_values_create(
     nxvm_hardware_board_base_contract_values *out_values)
 {
     nxvm_hardware_board_base_contract_values values = {0};
-    const nxvm_hardware_board_base_contract_catalog catalog = { vm_profile_xt_5160_268_contract_ids,
-        sizeof(vm_profile_xt_5160_268_contract_ids) /
-            sizeof(vm_profile_xt_5160_268_contract_ids[0]) };
+    const nxvm_hardware_board_base_contract_catalog catalog = { app_my5160_contract_ids,
+        sizeof(app_my5160_contract_ids) /
+            sizeof(app_my5160_contract_ids[0]) };
 
-    values.core.id = VM_PROFILE_XT_5160_268_CONTRACT_ID;
+    values.core.id = APP_MY5160_CONTRACT_ID;
     values.core.configuration.memory_bytes = 256u * 1024u;
     values.core.configuration.cpu_profile = X86_CORE_BASE_CPU_PROFILE_8088;
     values.core.configuration.fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE;
@@ -57,7 +57,7 @@ static lib_status vm_profile_xt_5160_268_values_create(
             NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK,
             NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK};
     values.core.configuration.ticks_per_instruction = 1u;
-    values.enabled_devices = VM_PROFILE_XT_5160_268_CORE_DEVICE;
+    values.enabled_devices = APP_MY5160_CORE_DEVICE;
     values.firmware_policy = NXVM_HARDWARE_BOARD_BASE_CONTRACT_FIRMWARE_POLICY_BYOB;
     values.media_policy = NXVM_HARDWARE_BOARD_BASE_CONTRACT_MEDIA_POLICY_NONE;
     values.allowed_session_options = 0u;
@@ -68,14 +68,14 @@ static lib_status vm_profile_xt_5160_268_values_create(
     return LIB_STATUS_OK;
 }
 
-lib_status vm_profile_xt_5160_268_plan_create(
-    vm_profile_xt_5160_268_plan_snapshot *out_profile,
+lib_status app_my5160_plan_create(
+    app_my5160_plan_snapshot *out_profile,
     lib_bool xebec_rom_present)
 {
     if (out_profile == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (vm_profile_xt_5160_268_values_create(&out_profile->values) != LIB_STATUS_OK) {
+    if (app_my5160_values_create(&out_profile->values) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     out_profile->topology = (nxvm_hardware_board_base_plan_topology) {0};
@@ -109,7 +109,7 @@ lib_status vm_profile_xt_5160_268_plan_create(
         .cascade_channel = 0u};
     out_profile->topology.fdc_present = LIB_TRUE;
     out_profile->topology.fdc_drives = (nxvm_hardware_board_base_fdc_drive_bindings) {{
-        VM_PROFILE_XT_5160_268_FDD_MEDIA_ID, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID,
+        APP_MY5160_FDD_MEDIA_ID, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID,
         NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID, NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID}, 0x01u, 0x01u,
         {40u, 0u, 0u, 0u}, 0u, {0}};
     out_profile->topology.fdc_drives.channel =
@@ -118,7 +118,7 @@ lib_status vm_profile_xt_5160_268_plan_create(
         0x03f5u, 0u, 0u, 6u, 2u, 0x0fu,
         4772727u, 0u, 0u, LIB_FALSE, 0u, LIB_FALSE, NXVM_HARDWARE_CHIPS_FDC8272_MODEL_8272A};
     out_profile->topology.hdc_present = LIB_TRUE;
-    out_profile->topology.hdc_media_id = VM_PROFILE_XT_5160_268_HDD_MEDIA_ID;
+    out_profile->topology.hdc_media_id = APP_MY5160_HDD_MEDIA_ID;
     out_profile->topology.hdc_slave_media_id = NXVM_HARDWARE_BOARD_BASE_MEDIA_ID_INVALID;
     out_profile->topology.hdc = (nxvm_hardware_board_base_hdc_config) {
         .protocol = NXVM_HARDWARE_BOARD_BASE_HDC_PROTOCOL_XEBEC_XT, .model = &nxvm_hardware_board_base_xebec, .irq = 5u,

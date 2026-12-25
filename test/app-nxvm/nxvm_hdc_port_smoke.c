@@ -91,7 +91,7 @@ static lib_i32 vm_hdc_fill_data(x86_core_base_machine_context *machine,
 static lib_i32 vm_hdc_profile_contract_is_valid(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
-        vm_profile_default_pc_at_descriptor_get();
+        app_nxvm_default_pc_at_descriptor_get();
     const nxvm_hardware_board_base_hdc_config *hdc;
 
     if (profile == LIB_NULL) return 0;

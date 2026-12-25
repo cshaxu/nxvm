@@ -1,13 +1,13 @@
-#ifndef MYPC110_ES488_H
-#define MYPC110_ES488_H
+#ifndef APP_MYPC110_ES488_H
+#define APP_MYPC110_ES488_H
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "nxvm-hardware/board-base/dma_bus_interface.h"
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 
-#define MYPC110_ES488_SAMPLE_CAPACITY 4096u
+#define APP_MYPC110_ES488_SAMPLE_CAPACITY 4096u
 
-typedef struct mypc110_es488 {
+typedef struct app_mypc110_es488 {
     lib_bool reset_asserted;
     lib_u8 response[2];
     lib_u8 response_count;
@@ -23,9 +23,9 @@ typedef struct mypc110_es488 {
     lib_u32 automatic_block_samples;
     lib_u16 sample_read;
     lib_u16 sample_count;
-    lib_u8 samples[MYPC110_ES488_SAMPLE_CAPACITY];
-    lib_u64 sample_ticks[MYPC110_ES488_SAMPLE_CAPACITY];
-    lib_u16 sample_periods[MYPC110_ES488_SAMPLE_CAPACITY];
+    lib_u8 samples[APP_MYPC110_ES488_SAMPLE_CAPACITY];
+    lib_u64 sample_ticks[APP_MYPC110_ES488_SAMPLE_CAPACITY];
+    lib_u16 sample_periods[APP_MYPC110_ES488_SAMPLE_CAPACITY];
     lib_u8 command;
     lib_u8 parameter_count;
     lib_u8 parameters[2];
@@ -34,15 +34,15 @@ typedef struct mypc110_es488 {
     lib_bool requested;
     lib_bool paused;
     lib_bool speaker;
-} mypc110_es488;
+} app_mypc110_es488;
 
-lib_status mypc110_es488_initialize(mypc110_es488 *device,
+lib_status app_mypc110_es488_initialize(app_mypc110_es488 *device,
     x86_core_base_machine_context *core, nxvm_hardware_board_base_dma_bus *dma,
     nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave);
-void mypc110_es488_reset(mypc110_es488 *device);
-lib_bool mypc110_es488_next_deadline(mypc110_es488 *device, lib_u64 *out_tick);
-void mypc110_es488_advance(mypc110_es488 *device, lib_u64 tick);
-lib_status mypc110_es488_install_routes(x86_core_base_machine_context *machine,
-    mypc110_es488 *device);
+void app_mypc110_es488_reset(app_mypc110_es488 *device);
+lib_bool app_mypc110_es488_next_deadline(app_mypc110_es488 *device, lib_u64 *out_tick);
+void app_mypc110_es488_advance(app_mypc110_es488 *device, lib_u64 tick);
+lib_status app_mypc110_es488_install_routes(x86_core_base_machine_context *machine,
+    app_mypc110_es488 *device);
 
 #endif

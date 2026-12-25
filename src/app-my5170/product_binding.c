@@ -7,6 +7,6 @@ const nxvm_product_composition_machine_binding vm_app_machine = {
     .fpu = X86_CORE_BASE_FPU_PROFILE_NONE,
     .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K,
     .bios_count = 2u,
-    .firmware = &vm_app_firmware,
-    .prepare = vm_profile_machine_plan_create_5170
+    .firmware = &app_my5170_firmware_assets,
+    .prepare = app_my5170_machine_plan_create_5170
 };

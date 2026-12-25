@@ -1,10 +1,10 @@
 #include "lib/types/memory_interface.h"
 #include "app-nxvm/machine_config_interface.h"
 
-static lib_i32 vm_profile_default_descriptor_validate(
+static lib_i32 app_nxvm_default_descriptor_validate(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor);
 
-static const nxvm_hardware_board_base_pc_at_descriptor default_pc_at_descriptor = {
+static const nxvm_hardware_board_base_pc_at_descriptor app_nxvm_default_pc_at_descriptor = {
     "default-pc-at",
     1u,
     X86_CORE_BASE_CPU_PROFILE_80386,
@@ -70,27 +70,27 @@ static const nxvm_hardware_board_base_pc_at_descriptor default_pc_at_descriptor 
     nxvm_hardware_board_base_pc_at_firmware_services,
     sizeof(nxvm_hardware_board_base_pc_at_firmware_services) /
         sizeof(nxvm_hardware_board_base_pc_at_firmware_services[0]),
-    0x01u, 0x01u, {80u, 0u, 0u, 0u}, 0u, 0u, 0u, LIB_FALSE, vm_profile_default_descriptor_validate,
+    0x01u, 0x01u, {80u, 0u, 0u, 0u}, 0u, 0u, 0u, LIB_FALSE, app_nxvm_default_descriptor_validate,
     0u /* Uncalibrated service axis: pulse ordering only. */
 };
 
-static const lib_u32 default_pc_at_contract_ids[] = {1u};
+static const lib_u32 app_nxvm_default_pc_at_contract_ids[] = {1u};
 
 const nxvm_hardware_board_base_pc_at_descriptor *
-vm_profile_default_pc_at_descriptor_get(void)
+app_nxvm_default_pc_at_descriptor_get(void)
 {
-    return &default_pc_at_descriptor;
+    return &app_nxvm_default_pc_at_descriptor;
 }
 
-lib_status vm_profile_default_at_plan_create(
-    const vm_profile_default_at_request *request,
+lib_status app_nxvm_default_at_plan_create(
+    const app_nxvm_default_at_request *request,
     nxvm_hardware_board_base_pc_at_plan_snapshot *out_profile)
 {
-    const nxvm_hardware_board_base_pc_at_descriptor *descriptor = vm_profile_default_pc_at_descriptor_get();
-    const lib_u32 allowed = VM_PROFILE_DEFAULT_AT_SESSION_OPTION_CPU_FPU |
-        VM_PROFILE_DEFAULT_AT_SESSION_OPTION_MEMORY | VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY;
-    const nxvm_hardware_board_base_contract_catalog catalog = { default_pc_at_contract_ids,
-        sizeof(default_pc_at_contract_ids) / sizeof(default_pc_at_contract_ids[0]) };
+    const nxvm_hardware_board_base_pc_at_descriptor *descriptor = app_nxvm_default_pc_at_descriptor_get();
+    const lib_u32 allowed = APP_NXVM_DEFAULT_AT_SESSION_OPTION_CPU_FPU |
+        APP_NXVM_DEFAULT_AT_SESSION_OPTION_MEMORY | APP_NXVM_DEFAULT_AT_SESSION_OPTION_FLOPPY;
+    const nxvm_hardware_board_base_contract_catalog catalog = { app_nxvm_default_pc_at_contract_ids,
+        sizeof(app_nxvm_default_pc_at_contract_ids) / sizeof(app_nxvm_default_pc_at_contract_ids[0]) };
     x86_core_base_cpu_profile cpu = descriptor->cpu_profile;
     x86_core_base_fpu_profile fpu = descriptor->fpu_profile;
     lib_u8 floppy = descriptor->cmos.floppy_type;
@@ -100,15 +100,15 @@ lib_status vm_profile_default_at_plan_create(
     if (request == LIB_NULL || out_profile == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     lib_memory_set(out_profile, 0, sizeof(*out_profile));
     if ((request->requested_options & ~allowed) != 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_CPU_FPU) != 0u) {
+    if ((request->requested_options & APP_NXVM_DEFAULT_AT_SESSION_OPTION_CPU_FPU) != 0u) {
         cpu = request->cpu_profile;
         fpu = request->fpu_profile;
     }
-    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_MEMORY) != 0u) {
+    if ((request->requested_options & APP_NXVM_DEFAULT_AT_SESSION_OPTION_MEMORY) != 0u) {
         bytes = request->memory_bytes;
         if (bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if ((request->requested_options & VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY) != 0u) {
+    if ((request->requested_options & APP_NXVM_DEFAULT_AT_SESSION_OPTION_FLOPPY) != 0u) {
         floppy = request->floppy_cmos_type;
         if (floppy != 0x10u && floppy != 0x20u && floppy != 0x30u && floppy != 0x40u)
             return LIB_STATUS_INVALID_ARGUMENT;
@@ -125,7 +125,7 @@ lib_status vm_profile_default_at_plan_create(
     return nxvm_hardware_board_base_pc_at_snapshot_copy(out_profile, descriptor, "default-at", floppy);
 }
 
-static lib_i32 vm_profile_default_descriptor_validate(
+static lib_i32 app_nxvm_default_descriptor_validate(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor)
 {
     return !descriptor->kbc_aux_absent &&

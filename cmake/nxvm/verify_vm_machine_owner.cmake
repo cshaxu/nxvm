@@ -112,8 +112,8 @@ foreach(source IN LISTS profile_plans)
 endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/src/app-nxvm/product_binding.c" factory_text)
 set(binding_apps app-nxvm app-my5160 app-my5170)
-set(binding_constructors vm_profile_machine_plan_create_default
-    vm_profile_machine_plan_create_xt vm_profile_machine_plan_create_5170)
+set(binding_constructors app_nxvm_machine_plan_create_default
+    app_my5160_machine_plan_create_xt app_my5170_machine_plan_create_5170)
 foreach(app constructor IN ZIP_LISTS binding_apps binding_constructors)
     file(READ "${PROJECT_SOURCE_DIR}/src/${app}/product_binding.c" binding)
     if(NOT binding MATCHES "\\.prepare = ${constructor}([ \t\r\n]|$)" OR

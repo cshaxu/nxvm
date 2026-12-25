@@ -1,10 +1,10 @@
 #include "lib/types/memory_interface.h"
 #include "app-my5170/machine_config_interface.h"
 
-static lib_i32 vm_profile_ibm_5170_descriptor_validate(
+static lib_i32 app_my5170_descriptor_validate(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor);
 
-static const nxvm_hardware_board_base_pc_at_descriptor ibm_5170_model_339_descriptor = {
+static const nxvm_hardware_board_base_pc_at_descriptor app_my5170_model_339_descriptor = {
     "ibm-5170-model-339",
     1u,
     X86_CORE_BASE_CPU_PROFILE_80286,
@@ -95,26 +95,26 @@ static const nxvm_hardware_board_base_pc_at_descriptor ibm_5170_model_339_descri
     /* PCjs corroborates that the Rev-3 ROM reads this D/S/P-board endpoint
      * before enabling its 360 KB-in-1.2 MB compatibility path. It is an
      * explicit Other-L2 board capability, never a firmware exception. */
-    0x01u, 0x01u, {80u, 0u, 0u, 0u}, 0u, 0x03f1u, 0x50u, LIB_TRUE, vm_profile_ibm_5170_descriptor_validate,
+    0x01u, 0x01u, {80u, 0u, 0u, 0u}, 0u, 0x03f1u, 0x50u, LIB_TRUE, app_my5170_descriptor_validate,
     /* IBM's nominal 6 us pulse mapped to the selected 8 MHz L2 macro axis. */
     48u
 };
 
-static const lib_u32 ibm_5170_contract_ids[] = {1u};
+static const lib_u32 app_my5170_contract_ids[] = {1u};
 
 const nxvm_hardware_board_base_pc_at_descriptor *
-vm_profile_ibm_5170_model_339_descriptor_get(void)
+app_my5170_model_339_descriptor_get(void)
 {
-    return &ibm_5170_model_339_descriptor;
+    return &app_my5170_model_339_descriptor;
 }
 
-lib_status vm_profile_ibm_5170_plan_create_memory(lib_size memory_bytes,
+lib_status app_my5170_plan_create_memory(lib_size memory_bytes,
     nxvm_hardware_board_base_pc_at_plan_snapshot *out_profile)
 {
-    nxvm_hardware_board_base_pc_at_descriptor descriptor = ibm_5170_model_339_descriptor;
+    nxvm_hardware_board_base_pc_at_descriptor descriptor = app_my5170_model_339_descriptor;
     nxvm_hardware_board_base_contract_values values = {0};
-    const nxvm_hardware_board_base_contract_catalog catalog = { ibm_5170_contract_ids,
-        sizeof(ibm_5170_contract_ids) / sizeof(ibm_5170_contract_ids[0]) };
+    const nxvm_hardware_board_base_contract_catalog catalog = { app_my5170_contract_ids,
+        sizeof(app_my5170_contract_ids) / sizeof(app_my5170_contract_ids[0]) };
     lib_status status;
 
     if (out_profile == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
@@ -126,11 +126,11 @@ lib_status vm_profile_ibm_5170_plan_create_memory(lib_size memory_bytes,
     status = nxvm_hardware_board_base_pc_at_values_create(&descriptor, descriptor.cpu_profile,
         descriptor.fpu_profile, &values);
     if (status != LIB_STATUS_OK) return status;
-    if (memory_bytes != 0u) values.allowed_session_options = VM_PROFILE_5170_SESSION_OPTION_MEMORY;
+    if (memory_bytes != 0u) values.allowed_session_options = APP_MY5170_SESSION_OPTION_MEMORY;
     values.firmware_policy = NXVM_HARDWARE_BOARD_BASE_CONTRACT_FIRMWARE_POLICY_BUILTIN;
     values.media_policy = NXVM_HARDWARE_BOARD_BASE_CONTRACT_MEDIA_POLICY_SESSION;
     status = nxvm_hardware_board_base_contract_validate(&values, &catalog,
-        memory_bytes != 0u ? VM_PROFILE_5170_SESSION_OPTION_MEMORY : 0u);
+        memory_bytes != 0u ? APP_MY5170_SESSION_OPTION_MEMORY : 0u);
     if (status != LIB_STATUS_OK) return status;
     lib_memory_set(out_profile, 0, sizeof(*out_profile));
     out_profile->values = values;
@@ -138,21 +138,21 @@ lib_status vm_profile_ibm_5170_plan_create_memory(lib_size memory_bytes,
         descriptor.cmos.floppy_type);
 }
 
-static lib_bool vm_profile_ibm_5170_memory_is_valid(lib_size bytes)
+static lib_bool app_my5170_memory_is_valid(lib_size bytes)
 {
     return bytes == 512u * 1024u || bytes == 640u * 1024u ||
         (bytes >= 1536u * 1024u && bytes <= 3u * 1024u * 1024u &&
             bytes % (512u * 1024u) == 0u);
 }
 
-static lib_i32 vm_profile_ibm_5170_descriptor_validate(
+static lib_i32 app_my5170_descriptor_validate(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor)
 {
     if (descriptor->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80286 ||
         !descriptor->kbc_aux_absent) return 0;
     return descriptor->time_axis.kind == X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL &&
         descriptor->time_axis.ticks_per_second == 8000000u &&
-        vm_profile_ibm_5170_memory_is_valid(descriptor->default_memory_bytes) &&
+        app_my5170_memory_is_valid(descriptor->default_memory_bytes) &&
         descriptor->unpopulated_extended_memory == (descriptor->default_memory_bytes <= 640u * 1024u) &&
         descriptor->cmos.base_memory_kib ==
             (descriptor->default_memory_bytes == 512u * 1024u ? 512u : 640u) &&
