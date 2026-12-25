@@ -1,6 +1,7 @@
 #ifndef APP_MYPC110_PRODUCT_CONTEXT_H
 #define APP_MYPC110_PRODUCT_CONTEXT_H
 
+#include "ibmpc-product/extensions_interface.h"
 #include "nxvm-machine/runtime/construction_interface.h"
 #include "app-mypc110/product_card.h"
 

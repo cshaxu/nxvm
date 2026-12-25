@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. See the [T613 closure](../history/M5-T613-class-b.md#s18-windows-large).
+### M5 T614 S1 SoftPC shared refresh
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New T614 S1 after T613 at a110b261dc. |
+| Admission And Approval | Owner requested the latest ten directories at this baseline. |
+| Objective | Import the exact five SoftPC source/test pairs and update the local pin. |
+| Non-goals | No sibling edits, Linux products, local forks or guest installation. |
+| Reference Baseline | NXVM a110b261dc and SoftPC ab197a78b9a3684f0c15fea9aa2bd7c3e08c32d7. |
+| Candidate Proposal | [Shared refresh](../proposals/m5-softpc-refresh.md). |
+| Files And ABI Surface | Shared Lib, KVM, Emulator, x86-debug and ibmpc-product. NXVM baseline and necessary consumer bindings. NXVM five PCs, MyNES, MyRaidenII and runos releases by owner. |
+| Applicable Rules | Product guides and source policies, Execution, Document, Architecture, Coding and local designs. |
+| Verification | Compare ten trees, Windows delivery.cmd full under the active RunOS boundary, installed hashes, documentation, actual diff and remote. |
+| Expected Markers | Exact upstream tree IDs, no weakened gates or failed selected tests. |
+| Asset Needs | Existing Windows caches, registered fixtures, hardware and release destinations. |
+| Reporting Requirements | Eight gates, path totals, exclusions, timings, publication and remote. |
+| Stop Conditions | Conflicting writers, tree mismatch, failed gates or unavailable assets. |
+| Exit Criteria | Verified scoped acceptance and owner pushes with clean checkout. |
+| Original Owner Request | 准入t614 s1再次导入最新softpc公共10组件 |
+| Similar-Issue Sweep | Check all ten roots and all local consumers of Hotkey, Command, Monitor and Linear. |
 
 ## Status
 
