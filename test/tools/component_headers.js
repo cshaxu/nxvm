@@ -84,7 +84,7 @@ function verify(file, target) {
     if (!target.endsWith('_interface.h')) throw Error('private import');
     if (to === 'lib/ini' || to === 'emulator/snapshot') {
         if (target === 'src/lib/ini/ini_interface.h' &&
-            ['nxvm-product/composition', 'app-mynes/product', 'app-myraidenii/product'].includes(from)) return;
+            ['nxvm-product/composition', 'app-mynes/product', 'app-myraidenii/product', 'app-runos/product'].includes(from)) return;
         if (target === 'src/emulator/snapshot/snapshot_interface.h' && from === 'app-mynes/product') return;
         throw Error('unauthorized INI or snapshot');
     }
@@ -160,6 +160,10 @@ assert.throws(() => verify('src/nxvm-machine/runtime/fake.c',
 assert.throws(() => verify('src/x86-core-soft/machine/machine.h',
     'src/x86-core-base/machine/transaction_interface.h'), /outside backend/);
 
+verify('src/app-runos/product/config.c', 'src/lib/ini/ini_interface.h');
+for (const layer of ['machine', 'board', 'firmware', 'storage'])
+    assert.throws(() => verify('src/app-runos/' + layer + '/bad.c',
+        'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
 verify('src/nxvm-product/composition/ini.c', 'src/lib/ini/ini_interface.h');
 assert.throws(() => verify('src/nxvm-machine/runtime/machine.c',
     'src/lib/ini/ini_interface.h'), /unauthorized INI or snapshot/);
