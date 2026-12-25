@@ -129,7 +129,7 @@ static void finalize(void *owner)
     runos_power *power = owner;
     nxvm_hardware_board_base_pic_irq_source_deassert(power->sci);
     if (power->ports) runos_ports_destroy(power->ports, power->core);
-    x86_core_machine_remove_port_routes(power->core, power);
+    x86_core_base_machine_remove_port_routes(power->core, power);
 }
 
 /* The Board requires refresh callbacks even with refresh disconnected. */
@@ -175,7 +175,7 @@ lib_status runos_profile_bind(const nxvm_hardware_board_base_profile_services *s
 lib_status runos_power_bind(const nxvm_hardware_board_base_profile_services *services,
     void *context, nxvm_hardware_board_base_profile_binding *binding)
 {
-    static const x86_core_machine_port_provider ports = {read_port, write_port};
+    static const x86_core_base_machine_port_provider ports = {read_port, write_port};
     runos_power *power = context;
     power->core = services->core;
     lib_status status = nxvm_hardware_board_base_pic_irq_source_bind(&power->sci,
@@ -190,13 +190,13 @@ lib_status runos_power_bind(const nxvm_hardware_board_base_profile_services *ser
     status = nxvm_hardware_board_base_pic_irq_source_bind(&power->scsi_irq,
         services->pic_master, services->pic_slave, RUNOS_SCSI_IRQ);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_install_port_provider(power->core,
+    status = x86_core_base_machine_install_port_provider(power->core,
         RUNOS_PM_BASE, RUNOS_PM_BASE + 11u, &ports, power);
     if (status != LIB_STATUS_OK) return status;
     if (power->ports) {
         status = runos_ports_bind(power->ports, services);
         if (status != LIB_STATUS_OK) {
-            x86_core_machine_remove_port_routes(power->core, power);
+            x86_core_base_machine_remove_port_routes(power->core, power);
             return status;
         }
     }

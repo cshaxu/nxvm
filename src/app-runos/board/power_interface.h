@@ -19,7 +19,7 @@ typedef enum runos_shutdown {
 /* The engine retains this state through board teardown. Only the
  * Machine thread updates events. The monitor reads the power latch after stop. */
 typedef struct runos_power {
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     runos_ports *ports;
     nxvm_hardware_board_base_pic_irq_source *sci;
     nxvm_hardware_board_base_pic_irq_source *display_irq;

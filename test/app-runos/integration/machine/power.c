@@ -2,30 +2,30 @@
 #include "board/resources_interface.h"
 #include "lib/types/test_interface.h"
 
-static void check_ports(x86_core_machine *core, runos_power *power,
+static void check_ports(x86_core_base_machine_context *core, runos_power *power,
     const nxvm_hardware_board_base_profile_binding *device)
 {
     lib_u32 value;
     lib_u64 due;
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_LPT1, 0xa5u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_bus_read(core, RUNOS_LPT1, &value) == LIB_STATUS_OK && value == 0xa5u);
-    lib_test_assert(x86_core_machine_bus_read(core, RUNOS_LPT1 + 1u, &value) == LIB_STATUS_OK && value == 0x7fu);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_LPT1, 0xa5u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_read(core, RUNOS_LPT1, &value) == LIB_STATUS_OK && value == 0xa5u);
+    lib_test_assert(x86_core_base_machine_bus_read(core, RUNOS_LPT1 + 1u, &value) == LIB_STATUS_OK && value == 0x7fu);
     /* 8N1 internal loopback, receive IRQ masked at OUT2 until data is ready. */
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1 + 3u, 3u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1 + 4u, 0x10u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1 + 1u, 1u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1, 0x5au) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_COM1 + 3u, 3u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_COM1 + 4u, 0x10u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_COM1 + 1u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_COM1, 0x5au) == LIB_STATUS_OK);
     lib_test_assert(device->next_deadline(power, 0u, &due) && due > 0u);
     device->advance(power, due, due);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(power->ports->irq));
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_COM1 + 4u, 0x18u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_COM1 + 4u, 0x18u) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(power->ports->irq));
-    lib_test_assert(x86_core_machine_bus_read(core, RUNOS_COM1, &value) == LIB_STATUS_OK && value == 0x5au);
+    lib_test_assert(x86_core_base_machine_bus_read(core, RUNOS_COM1, &value) == LIB_STATUS_OK && value == 0x5au);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(power->ports->irq));
     device->reset(power, NXVM_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES);
 }
 
-void runos_check_power(x86_core_machine *core)
+void runos_check_power(x86_core_base_machine_context *core)
 {
     nxvm_hardware_board_base_profile_services services = {.core = core};
     lib_test_assert(nxvm_hardware_board_base_pic_initialize(&services.pic_master,
@@ -35,14 +35,14 @@ void runos_check_power(x86_core_machine *core)
     runos_power power = {.decode = LIB_TRUE, .ports = &ports};
     nxvm_hardware_board_base_profile_binding device = {0};
     lib_test_assert(runos_power_bind(&services, &power, &device) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     device.reset(&power, NXVM_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES);
     check_ports(core, &power, &device);
     lib_u64 due;
     lib_u32 value;
     lib_test_assert(!device.next_deadline(&power, 0u, &due));
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_PM_BASE + 2u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_PM_BASE + 2u, 1u) == LIB_STATUS_OK);
     lib_test_assert(device.next_deadline(&power, 0u, &due) && due == 2343484438u);
     device.advance(&power, due - 1u, due - 1u);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(power.sci));
@@ -52,24 +52,24 @@ void runos_check_power(x86_core_machine *core)
     lib_test_assert(!runos_power_button_enabled(&power));
     runos_power_button(&power);
     lib_test_assert(runos_power_button_pending(&power));
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_PM_BASE, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_PM_BASE, 1u) == LIB_STATUS_OK);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(power.sci));
-    lib_test_assert(x86_core_machine_bus_read(core, RUNOS_PM_BASE + 1u, &value) == LIB_STATUS_OK &&
+    lib_test_assert(x86_core_base_machine_bus_read(core, RUNOS_PM_BASE + 1u, &value) == LIB_STATUS_OK &&
         (value & 255u) == 1u);
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_PM_BASE + 3u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_PM_BASE + 3u, 1u) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(power.sci));
     lib_test_assert(runos_power_button_enabled(&power));
     lib_test_assert(device.next_deadline(&power, due, &due) && due == 4686968875ull);
     device.advance(&power, 2343484437ull, due);
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_PM_BASE + 1u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_PM_BASE + 1u, 1u) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(power.sci));
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_PM_BASE + 5u, 0x34u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_PM_BASE + 5u, 0x34u) == LIB_STATUS_OK);
     lib_test_assert(!runos_power_button_pending(&power));
     lib_test_assert(power.shutdown == RUNOS_POWER_S5 && power.control == 0x1401u);
     device.reset(&power, NXVM_HARDWARE_BOARD_BASE_RESET_BEFORE_DEVICES);
     lib_test_assert(!power.shutdown && power.control == 1u && !power.enabled && !power.status);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(power.sci));
-    lib_test_assert(x86_core_machine_bus_write(core, RUNOS_PM_BASE + 5u, 0x20u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, RUNOS_PM_BASE + 5u, 0x20u) == LIB_STATUS_OK);
     lib_test_assert(power.shutdown == RUNOS_POWER_APM);
     device.finalize(&power);
     nxvm_hardware_board_base_pic_finalize(services.pic_master, services.pic_slave);

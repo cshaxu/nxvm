@@ -103,7 +103,7 @@ static lib_status start(const char *path, const runos_config *config, runos_pres
             return status;
         }
     }
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     nxvm_hardware_board_base_state *board;
     const lib_u32 planned = disk.sectors;
     SYSTEMTIME now;
@@ -170,7 +170,7 @@ static lib_status start(const char *path, const runos_config *config, runos_pres
 
 static lib_i32 launch(lib_bool native)
 {
-    if (!(x86_core_machine_execution_capabilities() & X86_CORE_MACHINE_CAP_HOST_SERVICE)) {
+    if (!(x86_core_base_machine_execution_capabilities() & X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE)) {
         lib_c_fprintf(lib_c_stderr, "runos: host service unsupported\n");
         return 2;
     }

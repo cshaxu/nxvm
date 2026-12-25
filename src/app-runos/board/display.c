@@ -35,7 +35,7 @@ static lib_status extended_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u3
 
 /* BAR0 is direct pixel memory. Firmware programs scanout through BAR1. */
 static lib_status pixels_query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)access;
@@ -50,7 +50,7 @@ static lib_u8 *pixel_address(runos_display *display, lib_u32 address)
 
 static const lib_u8 *pixel_span(void *owner, lib_u32 address, lib_size bytes)
 {
-    if (pixels_query(owner, address, bytes, X86_CORE_MACHINE_MEMORY_ACCESS_READ)
+    if (pixels_query(owner, address, bytes, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ)
         != LIB_STATUS_OK) return LIB_NULL;
     return pixel_address(owner, address);
 }
@@ -104,7 +104,7 @@ static lib_status port_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 va
     return LIB_STATUS_OK;
 }
 
-lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
+lib_status runos_display_install(x86_core_base_machine_context *core, runos_pci_bus *bus,
     runos_display *display, lib_u32 *pixels)
 {
     display->chip.pixels = pixels;
@@ -123,17 +123,17 @@ lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
         }
     };
     runos_display_reset(display);
-    const x86_core_machine_memory_device_route route = {
+    const x86_core_base_machine_memory_device_route route = {
         .physical_start = RUNOS_PCI_FIRST, .bytes = NXVM_HARDWARE_CHIPS_SVGA_BYTES,
         .callbacks = {pixels_read, pixels_write, pixels_query},
-        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY
+        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY
     };
-    lib_status status = x86_core_machine_install_memory_device_routes(core,
+    lib_status status = x86_core_base_machine_install_memory_device_routes(core,
         &route, 1u, LIB_NULL, LIB_NULL, display);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_set_memory_device_range(core, display, 0u, 0u);
+    status = x86_core_base_machine_set_memory_device_range(core, display, 0u, 0u);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_set_memory_read_span(core, display, pixel_span);
+    status = x86_core_base_machine_set_memory_read_span(core, display, pixel_span);
     if (status == LIB_STATUS_OK) bus->slots[3] = &display->pci;
     return status;
 }

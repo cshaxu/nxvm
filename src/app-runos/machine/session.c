@@ -37,11 +37,11 @@ static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulato
 
 static lib_status report(runos_engine *engine, const char *label)
 {
-    x86_core_machine *core = engine->core;
-    x86_core_cpu_state cpu;
+    x86_core_base_machine_context *core = engine->core;
+    x86_core_base_cpu_state cpu;
     lib_u64 ticks;
-    lib_status status = x86_core_machine_get_cpu_state(core, &cpu);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_get_elapsed_ticks(core, &ticks);
+    lib_status status = x86_core_base_machine_get_cpu_state(core, &cpu);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_get_elapsed_ticks(core, &ticks);
     if (status != LIB_STATUS_OK) return status;
     lib_c_printf("%s EIP=%08X CS=%04X halted=%u ticks=%llu\n", label,
         (unsigned)cpu.eip, (unsigned)cpu.cs, (unsigned)cpu.halted, ticks);
@@ -59,7 +59,7 @@ lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity
     text[0] = 0;
     if (active < 100000000u) return LIB_STATUS_OK;
     lib_u64 ticks;
-    lib_status status = x86_core_machine_get_elapsed_ticks(engine->core, &ticks);
+    lib_status status = x86_core_base_machine_get_elapsed_ticks(engine->core, &ticks);
     if (status != LIB_STATUS_OK) return status;
     const int used = lib_c_snprintf(text, capacity,
         "Guest %.3f s | Active host %.3f s | Speed %.3fx\n",
@@ -189,7 +189,7 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
     }
 }
 
-lib_status runos_session(x86_core_machine **core, nxvm_hardware_board_base_state *board,
+lib_status runos_session(x86_core_base_machine_context **core, nxvm_hardware_board_base_state *board,
     lib_bool has_disk, runos_atapi *cd, runos_scsi *scsi,
     lib_bool kit, runos_power *power, const runos_boot_order *order, runos_presenter present)
 {
@@ -232,7 +232,7 @@ lib_status runos_session(x86_core_machine **core, nxvm_hardware_board_base_state
     };
     if (status == LIB_STATUS_OK)
         status = runos_firmware_install(*core, !present, power != LIB_NULL, kit, &targets);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_freeze_execution_providers(*core);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_freeze_execution_providers(*core);
     if (status == LIB_STATUS_OK) status = runos_wake_create(&engine);
     if (status != LIB_STATUS_OK) {
         runos_ohci_close(&usb);

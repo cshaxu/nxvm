@@ -55,7 +55,7 @@ static lib_status write_io(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 valu
 }
 
 static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)access;
@@ -80,17 +80,17 @@ static lib_status write_memory(void *owner, lib_u32 address, lib_uptr source, li
     return LIB_STATUS_OK;
 }
 
-static void check_unmapped(x86_core_machine *core, lib_u32 address)
+static void check_unmapped(x86_core_base_machine_context *core, lib_u32 address)
 {
     lib_u8 byte = 0;
-    const lib_status status = x86_core_machine_memory_read(core, address, &byte, 1u);
+    const lib_status status = x86_core_base_machine_memory_read(core, address, &byte, 1u);
     lib_test_assert(status != LIB_STATUS_OK || byte != 0x63u);
 }
 
 static void check_queue_ram(runos_pci_bus *bus, runos_pci_function *other)
 {
-    const x86_core_machine_memory_access read = X86_CORE_MACHINE_MEMORY_ACCESS_READ;
-    const x86_core_machine_memory_access write = X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
+    const x86_core_base_machine_memory_access read = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ;
+    const x86_core_base_machine_memory_access write = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE;
     runos_pci_function usb = {.command = 4};
     bus->slots[5] = &usb;
     lib_u32 value = 0x12345678u;
@@ -111,8 +111,8 @@ static void check_queue_ram(runos_pci_bus *bus, runos_pci_function *other)
 
 static void check_prd(runos_pci_bus *bus, runos_pci_function *device)
 {
-    const x86_core_machine_memory_access read = X86_CORE_MACHINE_MEMORY_ACCESS_READ;
-    const x86_core_machine_memory_access write = X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
+    const x86_core_base_machine_memory_access read = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ;
+    const x86_core_base_machine_memory_access write = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE;
     const lib_u32 table = 0x20000u;
     static lib_u8 data[65536u + 512u], copy[sizeof(data)];
     for (lib_size i = 0; i < sizeof(data); ++i) data[i] = (lib_u8)(i ^ (i >> 8));
@@ -153,8 +153,8 @@ static void check_prd(runos_pci_bus *bus, runos_pci_function *device)
 static void check_transfer(runos_pci_bus *bus, runos_pci_function *device,
     nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave)
 {
-    const x86_core_machine_memory_access write = X86_CORE_MACHINE_MEMORY_ACCESS_WRITE;
-    const x86_core_machine_memory_access read = X86_CORE_MACHINE_MEMORY_ACCESS_READ;
+    const x86_core_base_machine_memory_access write = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE;
+    const x86_core_base_machine_memory_access read = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ;
     lib_u32 source = 0x11223344u, copy = 0u;
     lib_test_assert(!nxvm_hardware_board_base_pic_scan_interrupt(master, slave));
     lib_test_assert(runos_pci_transfer(bus, device, 0x1ffffeu, &source, 4u, write) == LIB_STATUS_OK);
@@ -175,18 +175,18 @@ static void check_transfer(runos_pci_bus *bus, runos_pci_function *device,
     lib_u16 edge;
     lib_test_assert(runos_pci_transfer(bus, device, 0x9fffeu, &edge, 2u, read) == LIB_STATUS_OK);
     lib_test_assert(edge == 0u);
-    lib_test_assert(x86_core_machine_set_address_clear_mask(bus->core, 0x100000u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_set_address_clear_mask(bus->core, 0x100000u) == LIB_STATUS_OK);
     lib_test_assert(runos_pci_transfer(bus, device, 0x100000u, &source, 4u, write)
         == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(x86_core_machine_set_address_clear_mask(bus->core, 0u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_set_address_clear_mask(bus->core, 0u) == LIB_STATUS_OK);
     /* Guest left the command register selected. Preserve both decodes. */
-    lib_test_assert(x86_core_machine_bus_write(bus->core, 0xcfcu, 3u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(bus->core, 0xcfcu, 3u) == LIB_STATUS_OK);
     lib_test_assert(runos_pci_transfer(bus, device, 0x1000u, &copy, 4u, read)
         == LIB_STATUS_INVALID_STATE);
     nxvm_hardware_board_base_pic_irq_source_assert(device->interrupt);
 }
 
-void runos_check_bar(x86_core_machine *core)
+void runos_check_bar(x86_core_base_machine_context *core)
 {
     lib_u8 latch = 0, other = 0;
     runos_pci_function device = {
@@ -198,14 +198,14 @@ void runos_check_bar(x86_core_machine *core)
         }
     };
     runos_pci_bus bus = {.slots = {[4] = &device}};
-    const x86_core_machine_memory_device_route memory = {
+    const x86_core_base_machine_memory_device_route memory = {
         .physical_start = RUNOS_PCI_FIRST, .bytes = 4096u,
         .callbacks = {read_memory, write_memory, query},
-        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY
+        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY
     };
-    lib_test_assert(x86_core_machine_install_memory_device_routes(core, &memory, 1u,
+    lib_test_assert(x86_core_base_machine_install_memory_device_routes(core, &memory, 1u,
         LIB_NULL, LIB_NULL, &latch) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_set_memory_device_range(core, &latch, 0, 0) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_set_memory_device_range(core, &latch, 0, 0) == LIB_STATUS_OK);
     nxvm_hardware_board_base_pic_bus *master, *slave;
     lib_test_assert(nxvm_hardware_board_base_pic_initialize(&master, &slave, core,
         NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
@@ -221,15 +221,15 @@ void runos_check_bar(x86_core_machine *core)
     bus.power = LIB_NULL; /* Keep the test endpoint in slot four. */
     lib_test_assert(!runos_display_active(&display));
     lib_test_assert(runos_pci_install(core, &bus) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x1000u, bar_code, bar_code_bytes) == LIB_STATUS_OK);
-    const x86_core_machine_run_budget limit = {.ticks = 1000000000u};
-    x86_core_machine_run_result result;
-    lib_test_assert(x86_core_machine_run(core, limit, &result) == LIB_STATUS_OK);
-    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+    lib_test_assert(x86_core_base_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x1000u, bar_code, bar_code_bytes) == LIB_STATUS_OK);
+    const x86_core_base_machine_run_budget limit = {.ticks = 1000000000u};
+    x86_core_base_machine_run_result result;
+    lib_test_assert(x86_core_base_machine_run(core, limit, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     lib_u8 marker;
-    lib_test_assert(x86_core_machine_memory_read(core, 0x500u, &marker, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0x500u, &marker, 1u) == LIB_STATUS_OK);
     lib_test_assert(marker == 1u && latch == 0x63u);
     lib_test_assert(!device.bars[2].enabled);
     check_unmapped(core, 0xe0000000u);

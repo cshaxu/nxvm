@@ -3,7 +3,7 @@
 #include "board/boot_interface.h"
 #include "firmware/firmware_interface.h"
 
-lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bool acpi, lib_bool kit,
+lib_status runos_firmware_install(x86_core_base_machine_context *core, lib_bool trace, lib_bool acpi, lib_bool kit,
     const runos_boot_targets *targets)
 {
     (void)trace;
@@ -13,10 +13,10 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bo
     return runos_map_probe(core, runos_boot);
 }
 
-lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks)
+lib_status runos_firmware_report(x86_core_base_machine_context *core, lib_u64 ticks)
 {
     lib_u32 counters[9];
-    lib_status status = x86_core_machine_memory_read(core, RUNOS_BOOT_IRQ0, counters, sizeof(counters));
+    lib_status status = x86_core_base_machine_memory_read(core, RUNOS_BOOT_IRQ0, counters, sizeof(counters));
     if (status != LIB_STATUS_OK) return status;
     lib_c_printf("IRQ0=%u IRQ8=%u CMOS=%04X\n",
         counters[0], counters[2], counters[1] & 0xffffu);

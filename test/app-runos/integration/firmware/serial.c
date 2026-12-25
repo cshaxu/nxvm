@@ -41,7 +41,7 @@ static lib_status serial_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *
 static lib_status serial_write(void *owner, lib_u16 port, lib_u8 width, lib_u32 value)
 {
     lib_u64 tick;
-    lib_status status = x86_core_machine_get_callback_ticks(owner, &tick);
+    lib_status status = x86_core_base_machine_get_callback_ticks(owner, &tick);
     if (status != LIB_STATUS_OK) return status;
     if (width != 1u) return LIB_STATUS_UNSUPPORTED;
     advance_serial(tick);
@@ -56,13 +56,13 @@ static lib_status serial_write(void *owner, lib_u16 port, lib_u8 width, lib_u32 
     return LIB_STATUS_OK;
 }
 
-lib_status runos_serial_install(x86_core_machine *core)
+lib_status runos_serial_install(x86_core_base_machine_context *core)
 {
-    static const x86_core_machine_port_provider ports = {serial_read, serial_write};
+    static const x86_core_base_machine_port_provider ports = {serial_read, serial_write};
     lib_status status = nxvm_hardware_chips_uart16550_create(
         (lib_u32)runos_profile.time_axis.ticks_per_second, 1843200u, &uart);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_install_port_provider(core, COM1, COM1 + 7u, &ports, core);
+    status = x86_core_base_machine_install_port_provider(core, COM1, COM1 + 7u, &ports, core);
     if (status != LIB_STATUS_OK) runos_serial_destroy();
     return status;
 }

@@ -45,7 +45,7 @@ static lib_status seed_clock(nxvm_hardware_board_base_state *board, const runos_
     return nxvm_hardware_board_base_restore_rtc(board, rtc, sizeof(rtc));
 }
 
-lib_status runos_pc_create(x86_core_machine **out, nxvm_hardware_board_base_state **board,
+lib_status runos_pc_create(x86_core_base_machine_context **out, nxvm_hardware_board_base_state **board,
     nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const runos_calendar *local,
     runos_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq)
 {
@@ -103,7 +103,7 @@ lib_status runos_pc_create(x86_core_machine **out, nxvm_hardware_board_base_stat
         .memory_bytes = runos_profile.memory_bytes,
         .retirement_time_contract = runos_profile.retirement_time_contract,
         .required_capabilities = runos_profile.required_capabilities |
-            X86_CORE_MACHINE_CAP_LOCAL_APIC,
+            X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC,
         .service_reset = runos_profile.service_reset,
         .protected_data_reload_policy = runos_profile.protected_data_reload_policy,
         .time_axis = runos_profile.time_axis,
@@ -146,16 +146,16 @@ static lib_status reset_control(void *owner, lib_u16 port, lib_u8 bytes, lib_u32
     (void)port;
     if (bytes != 1u || !(value & 4u)) return LIB_STATUS_OK;
     if (!(value & 2u)) {
-        x86_core_machine_signal_processor_reset(owner);
+        x86_core_base_machine_signal_processor_reset(owner);
         return LIB_STATUS_OK;
     }
-    return x86_core_machine_request_stop(owner);
+    return x86_core_base_machine_request_stop(owner);
 }
 
-lib_status runos_pc_install_reset_control(x86_core_machine *core)
+lib_status runos_pc_install_reset_control(x86_core_base_machine_context *core)
 {
-    const x86_core_machine_port_route route = {
+    const x86_core_base_machine_port_route route = {
         .address = 0xcf9u, .write = reset_control, .owner = core
     };
-    return x86_core_machine_install_port_routes(core, &route, 1u);
+    return x86_core_base_machine_install_port_routes(core, &route, 1u);
 }

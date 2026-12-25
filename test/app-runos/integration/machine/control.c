@@ -21,7 +21,7 @@ static void reset_clock(void *context)
 }
 
 static void runos_deadline(void *context, lib_u64 now,
-    x86_core_machine_attachment_deadline_observation *out)
+    x86_core_base_machine_attachment_deadline_observation *out)
 {
     (void)context;
     out->source_ticks = HEARTBEAT_TICKS - now % HEARTBEAT_TICKS;
@@ -53,7 +53,7 @@ static void wait_for(emulator_machine *host, emulator_machine_state state)
 static lib_u64 guest_ticks(runos_engine *engine)
 {
     lib_u64 ticks;
-    lib_test_assert(x86_core_machine_get_elapsed_ticks(engine->core, &ticks) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_get_elapsed_ticks(engine->core, &ticks) == LIB_STATUS_OK);
     return ticks;
 }
 
@@ -115,8 +115,8 @@ static void controls(emulator_machine *host, runos_engine *engine, lib_bool halt
     const lib_u64 elapsed = check_time(engine);
     lib_test_assert(elapsed > frozen);
     /* Observe the recreated VP after the final timed transition. */
-    x86_core_cpu_state state;
-    lib_test_assert(x86_core_machine_get_cpu_state(engine->core, &state) == LIB_STATUS_OK);
+    x86_core_base_cpu_state state;
+    lib_test_assert(x86_core_base_machine_get_cpu_state(engine->core, &state) == LIB_STATUS_OK);
     lib_test_assert(state.halted == halt);
     lib_test_assert(state.eip == (halt ? 0xfff2u : 0xfff1u));
     if (audit) {
@@ -202,7 +202,7 @@ static void check_scsi(runos_engine *engine)
     lib_test_assert(bar->ports.write(bar->owner, 0x40, 4, 0x83) == LIB_STATUS_OK);
     lib_test_assert(runos_scsi_service(&s) && !runos_scsi_service(&s));
     lib_u8 data[36];
-    lib_test_assert(x86_core_machine_memory_read(engine->core, 0x3000, data, sizeof(data)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_read(engine->core, 0x3000, data, sizeof(data)) == LIB_STATUS_OK);
     lib_test_assert(data[0] == 5 && data[16] == 'D');
     lib_test_assert(scsi_byte(bar, 16) == 0x93 && scsi_byte(bar, 20) == 0x10);
     lib_test_assert(bar->ports.write(bar->owner, 12, 1, 0x11) == LIB_STATUS_OK);
@@ -219,7 +219,7 @@ static void check_scsi(runos_engine *engine)
 static void check_optical(runos_engine *engine)
 {
     runos_atapi *cd = engine->ide.cd;
-    lib_test_assert(x86_core_machine_reset(engine->core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(engine->core) == LIB_STATUS_OK);
     lib_test_assert(read_cd(cd, 0x174) == 0x14 && read_cd(cd, 0x175) == 0xeb);
     inquiry(cd, LIB_FALSE);
     lib_u8 pio[36];
@@ -242,13 +242,13 @@ static void check_optical(runos_engine *engine)
     controller->command = 5;
     bar->enabled = LIB_TRUE;
     lib_u32 entry[] = {0x3000, 0x80000024};
-    lib_test_assert(x86_core_machine_memory_write(engine->core, 0x2000, entry, sizeof(entry)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(engine->core, 0x2000, entry, sizeof(entry)) == LIB_STATUS_OK);
     inquiry(cd, LIB_TRUE);
     lib_test_assert(bar->ports.write(bar->owner, 12, 4, 0x2000) == LIB_STATUS_OK);
     lib_test_assert(bar->ports.write(bar->owner, 8, 1, 9) == LIB_STATUS_OK);
     lib_test_assert(runos_ide_service(&engine->ide, engine->board));
     lib_u8 dma[36];
-    lib_test_assert(x86_core_machine_memory_read(engine->core, 0x3000, dma, sizeof(dma)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_read(engine->core, 0x3000, dma, sizeof(dma)) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(pio, dma, sizeof(pio)));
     lib_test_assert(engine->ide.secondary.status == 0x24 && read_cd(cd, 0x177) == 0x40);
 
@@ -272,7 +272,7 @@ static void check_button(runos_engine *engine, const emulator_machine_driver *dr
     lib_test_assert(driver->reset(engine));
     driver->set_executor_callback(engine, observe_slice, LIB_NULL);
     lib_test_assert(!runos_request_power_button(engine));
-    lib_test_assert(x86_core_machine_bus_write(engine->core, RUNOS_PM_BASE + 3u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(engine->core, RUNOS_PM_BASE + 3u, 1u) == LIB_STATUS_OK);
     lib_test_assert(driver->run(engine));
     lib_test_assert(runos_request_power_button(engine));
     lib_test_assert(runos_request_power_button(engine));
@@ -281,7 +281,7 @@ static void check_button(runos_engine *engine, const emulator_machine_driver *dr
     lib_test_assert(runos_request_power_button(engine));
 
     /* The guest clears PWRBTN_STS but cancels shutdown. No queued second press. */
-    lib_test_assert(x86_core_machine_bus_write(engine->core, RUNOS_PM_BASE + 1u, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(engine->core, RUNOS_PM_BASE + 1u, 1u) == LIB_STATUS_OK);
     lib_test_assert(driver->run(engine) && !runos_power_button_pending(engine->power));
     lib_test_assert(!engine->power->shutdown && runos_request_power_button(engine));
     lib_test_assert(driver->run(engine) && runos_power_button_pending(engine->power));
@@ -293,12 +293,12 @@ static void exercise(lib_bool halt, lib_bool audit)
     runos_engine engine = {0};
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_test_assert(runos_wake_create(&engine) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_neutral_create(&runos_profile, &engine.core) == LIB_STATUS_OK);
-    const x86_core_machine_attachment attachment = {
+    lib_test_assert(x86_core_base_machine_neutral_create(&runos_profile, &engine.core) == LIB_STATUS_OK);
+    const x86_core_base_machine_attachment attachment = {
         .context = &engine.clock, .reset_clocks = reset_clock, .finalize_devices = finish,
         .deadline = runos_deadline, .after_internal_advance = runos_advance
     };
-    lib_test_assert(x86_core_machine_bind_attachment(engine.core, &attachment) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bind_attachment(engine.core, &attachment) == LIB_STATUS_OK);
     if (halt && !audit) check_write_turn(&engine);
     nxvm_hardware_board_base_profile_services services = {.core = engine.core};
     runos_power power = {.decode = LIB_TRUE};
@@ -318,11 +318,11 @@ static void exercise(lib_bool halt, lib_bool audit)
     /* CLI then HLT, or CLI then JMP to itself. */
     const lib_u8 boot[4096] = {[0xff0] = 0xfa, halt ? 0xf4 : 0xeb, 0xfe};
     lib_test_assert(runos_map_probe(engine.core, boot) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_freeze_execution_providers(engine.core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_freeze_execution_providers(engine.core) == LIB_STATUS_OK);
     if (halt && !audit) {
         /* Several elapsed periods must leave an IRQ service opportunity
          * between edges and a short wake for the outstanding one. */
-        lib_test_assert(x86_core_machine_reset(engine.core) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_reset(engine.core) == LIB_STATUS_OK);
         runos_heartbeat_set(&engine.clock, LIB_TRUE);
         engine.clock.active_counts = engine.clock.frequency / 20u;
         lib_test_assert(!beats);
@@ -358,7 +358,7 @@ static void exercise(lib_bool halt, lib_bool audit)
     controls(host, &engine, halt, audit);
     lib_test_assert(emulator_machine_destroy(host) == LIB_STATUS_OK);
     kvm_base_publisher_dispose(&publisher);
-    lib_test_assert(x86_core_machine_destroy(engine.core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_destroy(engine.core) == LIB_STATUS_OK);
     runos_wake_destroy(&engine);
 }
 

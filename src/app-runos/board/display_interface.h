@@ -15,7 +15,7 @@ typedef struct runos_display {
     lib_u32 palette[256];
 } runos_display;
 
-lib_status runos_display_install(x86_core_machine *core, runos_pci_bus *bus,
+lib_status runos_display_install(x86_core_base_machine_context *core, runos_pci_bus *bus,
     runos_display *display, lib_u32 *pixels);
 void runos_display_viewport(runos_display *display, lib_u32 size);
 void runos_display_reset(runos_display *display);

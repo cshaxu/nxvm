@@ -64,17 +64,17 @@ lib_status runos_settle(runos_engine *engine)
     clock->status = sample_host(clock);
     if (clock->status != LIB_STATUS_OK) return clock->status;
 
-    x86_core_machine_time_observation time;
-    lib_status status = x86_core_machine_capture_time_observation(engine->core, &time);
+    x86_core_base_machine_time_observation time;
+    lib_status status = x86_core_base_machine_capture_time_observation(engine->core, &time);
     if (status != LIB_STATUS_OK) return status;
     if (time.next_deadline_valid && time.next_deadline_tick <= clock->target_ticks) {
         lib_u8 advanced;
-        status = x86_core_machine_advance_to_next_deadline(engine->core, &advanced);
+        status = x86_core_base_machine_advance_to_next_deadline(engine->core, &advanced);
         if (status != LIB_STATUS_OK) return status;
         if (advanced) engine->halted = LIB_FALSE;
 
         /* The serviced edge may have armed a much closer successor. */
-        status = x86_core_machine_capture_time_observation(engine->core, &time);
+        status = x86_core_base_machine_capture_time_observation(engine->core, &time);
         if (status != LIB_STATUS_OK) return status;
     }
 

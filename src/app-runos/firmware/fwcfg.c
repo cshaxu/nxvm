@@ -100,12 +100,12 @@ static lib_status read_item(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *ou
     return LIB_STATUS_OK;
 }
 
-lib_status runos_fwcfg_install(x86_core_machine *machine)
+lib_status runos_fwcfg_install(x86_core_base_machine_context *machine)
 {
-    const x86_core_machine_port_route routes[] = {
+    const x86_core_base_machine_port_route routes[] = {
         {.address = 0x510u, .write = select_item, .owner = &config},
         {.address = 0x511u, .read = read_item, .owner = &config}
     };
     runos_fwcfg_reset();
-    return x86_core_machine_install_port_routes(machine, routes, 2u);
+    return x86_core_base_machine_install_port_routes(machine, routes, 2u);
 }

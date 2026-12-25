@@ -76,19 +76,19 @@ static lib_bool load(const WCHAR *name, lib_u8 *bytes, lib_u32 size, const lib_u
     return !status && lib_memory_compare(hash, expected, sizeof(hash)) == 0;
 }
 
-static lib_status configure(void *context, x86_core_machine_firmware_context *firmware)
+static lib_status configure(void *context, x86_core_base_machine_firmware_context *firmware)
 {
-    return x86_core_machine_firmware_register_immutable_rom(firmware,
+    return x86_core_base_machine_firmware_register_immutable_rom(firmware,
         RUNOS_RESET_ALIAS, context, sizeof(bios));
 }
 
-static lib_status reset(void *context, x86_core_machine_firmware_context *firmware)
+static lib_status reset(void *context, x86_core_base_machine_firmware_context *firmware)
 {
     finish_trace();
     runos_fwcfg_reset();
     /* The full SeaBIOS image executes 32-bit POST code in the low
      * shadow before relocating and loading the VGA option ROM. */
-    return x86_core_machine_firmware_memory_write(firmware,
+    return x86_core_base_machine_firmware_memory_write(firmware,
         0x100000u - RUNOS_BIOS_BYTES, context, sizeof(bios));
 }
 
@@ -140,7 +140,7 @@ static lib_status install_boot_order(const runos_boot_targets *targets)
                 : LIB_STATUS_OK;
 }
 
-lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bool acpi, lib_bool kit,
+lib_status runos_firmware_install(x86_core_base_machine_context *core, lib_bool trace, lib_bool acpi, lib_bool kit,
     const runos_boot_targets *targets)
 {
     if (!load(L"bios.bin", bios, sizeof(bios), bios_hash) ||
@@ -148,15 +148,15 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bo
         lib_c_fprintf(lib_c_stderr, "RunOS: expected verified SeaBIOS 1.16.3-2 files beside runos.exe.\n");
         return LIB_STATUS_IO_ERROR;
     }
-    static const x86_core_machine_firmware_provider provider = {configure, reset, LIB_NULL};
-    static const x86_core_machine_port_provider debug = {debug_read, debug_write};
-    lib_status status = x86_core_machine_bind_firmware_provider(core, &provider, bios);
+    static const x86_core_base_machine_firmware_provider provider = {configure, reset, LIB_NULL};
+    static const x86_core_base_machine_port_provider debug = {debug_read, debug_write};
+    lib_status status = x86_core_base_machine_bind_firmware_provider(core, &provider, bios);
     /* Publish the same high ROM to the raw pre-A20 reset fetch route. */
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_register_immutable_rom_mapping_reset_alias(core,
+        status = x86_core_base_machine_register_immutable_rom_mapping_reset_alias(core,
             RUNOS_RESET_ALIAS, RUNOS_RESET_ALIAS, sizeof(bios));
     if (status == LIB_STATUS_OK && trace)
-        status = x86_core_machine_install_port_provider(core, 0x402u, 0x402u, &debug, bios);
+        status = x86_core_base_machine_install_port_provider(core, 0x402u, 0x402u, &debug, bios);
     if (status == LIB_STATUS_OK)
         status = runos_fwcfg_add_file("vgaroms/isavga.bin", vga, sizeof(vga));
     if (status == LIB_STATUS_OK)
@@ -167,13 +167,13 @@ lib_status runos_firmware_install(x86_core_machine *core, lib_bool trace, lib_bo
     return status;
 }
 
-lib_status runos_firmware_report(x86_core_machine *core, lib_u64 ticks)
+lib_status runos_firmware_report(x86_core_base_machine_context *core, lib_u64 ticks)
 {
     (void)ticks;
     finish_trace();
     /* Observe the BIOS Data Area after the worker has parked. */
     lib_u16 keyboard[18];
-    lib_status status = x86_core_machine_memory_read(core, 0x41au, keyboard, sizeof(keyboard));
+    lib_status status = x86_core_base_machine_memory_read(core, 0x41au, keyboard, sizeof(keyboard));
     if (status != LIB_STATUS_OK) return status;
     const lib_u16 head = keyboard[0], tail = keyboard[1];
     lib_c_printf("BIOS keyboard head=%04X tail=%04X", head, tail);

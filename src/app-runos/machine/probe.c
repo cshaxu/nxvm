@@ -12,46 +12,46 @@ static const lib_u8 probe_rom[4096] = {
     [0xff0] = 0xea, 0x00, 0x00, 0x00, 0xff
 };
 
-static lib_status run_reset_pass(x86_core_machine *machine)
+static lib_status run_reset_pass(x86_core_base_machine_context *machine)
 {
-    lib_status status = x86_core_machine_reset(machine);
+    lib_status status = x86_core_base_machine_reset(machine);
     if (status != LIB_STATUS_OK) return status;
 
     lib_u32 marker = 0u;
-    status = x86_core_machine_memory_write(machine, PROBE_MARKER_ADDRESS, &marker, sizeof(marker));
+    status = x86_core_base_machine_memory_write(machine, PROBE_MARKER_ADDRESS, &marker, sizeof(marker));
     if (status != LIB_STATUS_OK) return status;
 
-    const x86_core_machine_run_budget budget = {.ticks = 1000000000u};
-    x86_core_machine_run_result result;
-    status = x86_core_machine_run(machine, budget, &result);
+    const x86_core_base_machine_run_budget budget = {.ticks = 1000000000u};
+    x86_core_base_machine_run_result result;
+    status = x86_core_base_machine_run(machine, budget, &result);
     if (status != LIB_STATUS_OK) return status;
-    if (result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+    if (result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
         return LIB_STATUS_LIMIT_EXCEEDED;
 
-    status = x86_core_machine_memory_read(machine, PROBE_MARKER_ADDRESS, &marker, sizeof(marker));
+    status = x86_core_base_machine_memory_read(machine, PROBE_MARKER_ADDRESS, &marker, sizeof(marker));
     if (status != LIB_STATUS_OK) return status;
     return marker == 0x534f524eu ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-lib_status runos_map_probe(x86_core_machine *machine, const lib_u8 image[4096])
+lib_status runos_map_probe(x86_core_base_machine_context *machine, const lib_u8 image[4096])
 {
-    lib_status status = x86_core_machine_register_immutable_rom_mapping(machine,
+    lib_status status = x86_core_base_machine_register_immutable_rom_mapping(machine,
         PROBE_ROM_ADDRESS, image, sizeof(probe_rom));
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_register_immutable_rom_mapping_reset_alias(machine,
+    return x86_core_base_machine_register_immutable_rom_mapping_reset_alias(machine,
         PROBE_ROM_ADDRESS, 0xfffff000u, sizeof(probe_rom));
 }
 
-lib_status runos_map_boot(x86_core_machine *machine)
+lib_status runos_map_boot(x86_core_base_machine_context *machine)
 {
     return runos_map_probe(machine, probe_rom);
 }
 
-lib_status runos_probe(x86_core_machine *machine)
+lib_status runos_probe(x86_core_base_machine_context *machine)
 {
     lib_status status = runos_map_boot(machine);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_freeze_execution_providers(machine);
+    status = x86_core_base_machine_freeze_execution_providers(machine);
     if (status != LIB_STATUS_OK) return status;
     status = run_reset_pass(machine);
     if (status != LIB_STATUS_OK) return status;
@@ -60,15 +60,15 @@ lib_status runos_probe(x86_core_machine *machine)
 
 /* Failed teardown keeps the Machine and backing alive. Retry once while
  * the process still owns both and report even a recovered failure. */
-lib_status runos_finish_machine(x86_core_machine **machine)
+lib_status runos_finish_machine(x86_core_base_machine_context **machine)
 {
-    const lib_status first = x86_core_machine_destroy(*machine);
+    const lib_status first = x86_core_base_machine_destroy(*machine);
     if (first == LIB_STATUS_OK) {
         *machine = LIB_NULL;
         return first;
     }
 
-    const lib_status retry = x86_core_machine_destroy(*machine);
+    const lib_status retry = x86_core_base_machine_destroy(*machine);
     if (retry == LIB_STATUS_OK) *machine = LIB_NULL;
     lib_c_fprintf(lib_c_stderr, "runos: teardown failed (%d), retry status %d\n",
         (lib_i32)first, (lib_i32)retry);

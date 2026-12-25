@@ -29,7 +29,7 @@ static void set_command(runos_ide *ide, runos_ide_channel *channel, lib_u8 value
         channel->status |= IDE_ACTIVE;
         if (channel == &ide->primary && !(value & IDE_TO_MEMORY)) ide->write_phase = RUNOS_WRITE_START;
         /* Service DMA outside the VP before the guest can sleep awaiting its IRQ. */
-        x86_core_machine_yield_budget(ide->bus->core);
+        x86_core_base_machine_yield_budget(ide->bus->core);
     }
     if (!start && (channel->status & IDE_ACTIVE)) {
         channel->status &= ~IDE_ACTIVE;
@@ -82,7 +82,7 @@ static void packet_irq(void *context, lib_bool asserted)
     else nxvm_hardware_board_base_pic_irq_source_deassert(context);
 }
 
-lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_ide *ide)
+lib_status runos_ide_attach(x86_core_base_machine_context *core, runos_pci_bus *bus, runos_ide *ide)
 {
     if (ide->cd) {
         runos_atapi *cd = ide->cd;
@@ -93,15 +93,15 @@ lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_id
             "RunOS DVD-ROM                           ", packet_irq, cd->irq);
         if (!cd->chip) return LIB_STATUS_NO_MEMORY;
     }
-    x86_core_machine_port_route secondary[9];
+    x86_core_base_machine_port_route secondary[9];
     for (lib_u16 i = 0; i < 9u; ++i)
-        secondary[i] = (x86_core_machine_port_route){
+        secondary[i] = (x86_core_base_machine_port_route){
             .address = i == 8u ? 0x376u : (lib_u16)(0x170u + i),
             .owner = ide->cd ? (void *)ide->cd->chip : (void *)ide,
             .read = ide->cd ? nxvm_hardware_chips_optical_atapi_read : floating_bus,
             .write = ide->cd ? nxvm_hardware_chips_optical_atapi_write : LIB_NULL
         };
-    lib_status status = x86_core_machine_install_port_routes(core, secondary, 9u);
+    lib_status status = x86_core_base_machine_install_port_routes(core, secondary, 9u);
     if (status != LIB_STATUS_OK) return status;
 
     ide->bus = bus;
@@ -136,8 +136,8 @@ static lib_status transfer(void *context, lib_bool to_memory, lib_u8 *data, lib_
         to_memory != ((ide->primary.command & IDE_TO_MEMORY) != 0u))
         return LIB_STATUS_INVALID_STATE;
     const lib_status status = runos_ide_transfer(ide->bus, controller, ide->primary.table,
-        data, bytes, to_memory ? X86_CORE_MACHINE_MEMORY_ACCESS_WRITE :
-        X86_CORE_MACHINE_MEMORY_ACCESS_READ);
+        data, bytes, to_memory ? X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE :
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ);
     if (status == LIB_STATUS_OK) {
         if (to_memory) ide->read_bytes += bytes;
         else ide->written_bytes += bytes;
@@ -154,7 +154,7 @@ lib_bool runos_ide_service(runos_ide *ide, nxvm_hardware_board_base_state *board
         const runos_pci_function *controller = &ide->bus->fixed[1];
         lib_bool ok = (ide->secondary.command & IDE_TO_MEMORY) && controller->bars[4].enabled &&
             runos_ide_transfer(ide->bus, controller, ide->secondary.table, data, length,
-                X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_OK;
+                X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) == LIB_STATUS_OK;
         ide->secondary.status = (ide->secondary.status & ~IDE_ACTIVE) | IDE_INTERRUPT | (ok ? 0 : IDE_ERROR);
         nxvm_hardware_chips_optical_atapi_complete(ide->cd->chip, ok);
         return LIB_TRUE;

@@ -121,7 +121,7 @@ static void collect_resources(runos_pci_bus *bus)
     }
 }
 
-lib_status runos_pci_install(x86_core_machine *core, runos_pci_bus *bus)
+lib_status runos_pci_install(x86_core_base_machine_context *core, runos_pci_bus *bus)
 {
     bus->core = core;
     bus->fixed[0].identity = 0x00015255u;
@@ -143,19 +143,19 @@ lib_status runos_pci_install(x86_core_machine *core, runos_pci_bus *bus)
     if (status != LIB_STATUS_OK) return status;
 
     /* Split reads only. CF8 dword writes must not reach the CF9 reset port. */
-    x86_core_machine_port_route routes[13] = {0};
+    x86_core_base_machine_port_route routes[13] = {0};
     for (lib_u16 i = 0; i < 8u; ++i) {
         routes[i].address = (lib_u16)(PCI_ADDRESS + i);
         routes[i].owner = bus;
         routes[i].read = read_lane;
         routes[i].byte_lane_end = i < 4u ? PCI_DATA : PCI_DATA + 4u;
     }
-    routes[8] = (x86_core_machine_port_route){
+    routes[8] = (x86_core_base_machine_port_route){
         .address = PCI_ADDRESS, .owner = bus, .write = select_address
     };
     for (lib_u16 i = 0; i < 4u; ++i)
-        routes[9u + i] = (x86_core_machine_port_route){
+        routes[9u + i] = (x86_core_base_machine_port_route){
             .address = (lib_u16)(PCI_DATA + i), .owner = bus, .write = write_data
         };
-    return x86_core_machine_install_port_routes(core, routes, 13u);
+    return x86_core_base_machine_install_port_routes(core, routes, 13u);
 }

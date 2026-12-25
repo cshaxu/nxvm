@@ -16,15 +16,15 @@ static lib_bool dma(void *context, lib_u32 address, void *data, lib_size bytes,
 {
     runos_optical_pci *endpoint = context;
     return runos_pci_transfer(endpoint->bus, &endpoint->pci, address, data, bytes,
-        to_memory ? X86_CORE_MACHINE_MEMORY_ACCESS_WRITE :
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ) == LIB_STATUS_OK;
+        to_memory ? X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE :
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) == LIB_STATUS_OK;
 }
 
 static void yield(void *context)
 {
     runos_optical_pci *endpoint = context;
     if (endpoint->single_target) runos_optical_begin_probe(endpoint->single_target);
-    x86_core_machine_yield_budget(endpoint->bus->core);
+    x86_core_base_machine_yield_budget(endpoint->bus->core);
 }
 
 nxvm_hardware_chips_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bus *bus)
@@ -63,7 +63,7 @@ static lib_status out32(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 }
 
 static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)access;
@@ -102,15 +102,15 @@ static lib_status install_mpt(runos_scsi *s, runos_pci_bus *bus, const nxvm_hard
         }
     };
     bus->slots[6] = &s->endpoint.pci;
-    const x86_core_machine_memory_device_route route = {
+    const x86_core_base_machine_memory_device_route route = {
         .physical_start = RUNOS_PCI_FIRST, .bytes = 65536,
         .callbacks = {read32, write32, query},
-        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY
+        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY
     };
-    lib_status status = x86_core_machine_install_memory_device_routes(bus->core,
+    lib_status status = x86_core_base_machine_install_memory_device_routes(bus->core,
         &route, 1, LIB_NULL, LIB_NULL, s->mpt);
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_set_memory_device_range(bus->core, s->mpt, 0, 0);
+    return x86_core_base_machine_set_memory_device_range(bus->core, s->mpt, 0, 0);
 }
 
 lib_status runos_scsi_install(runos_scsi *s, runos_pci_bus *bus)

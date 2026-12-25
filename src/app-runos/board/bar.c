@@ -30,10 +30,10 @@ static lib_status io_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 valu
 
 lib_status runos_pci_ports(runos_pci_bus *bus)
 {
-    const x86_core_machine_port_provider provider = {.read = io_read, .write = io_write};
+    const x86_core_base_machine_port_provider provider = {.read = io_read, .write = io_write};
     for (runos_pci_bar *entry = bus->resources; entry; entry = entry->next) {
         if (entry->io)
-            return x86_core_machine_install_port_provider(bus->core,
+            return x86_core_base_machine_install_port_provider(bus->core,
                 RUNOS_PCI_IO_FIRST, RUNOS_PCI_IO_LAST, &provider, bus);
     }
     return LIB_STATUS_OK;
@@ -65,7 +65,7 @@ lib_status runos_pci_move(runos_pci_bus *bus, runos_pci_bar *bar, lib_u32 value,
     const lib_u32 base = value & ~(bar->bytes - 1u);
     const lib_bool enabled = (command & (bar->io ? 1u : 2u)) && available(bus, bar, base);
     if (!bar->io && (enabled || bar->enabled)) {
-        const lib_status status = x86_core_machine_set_memory_device_range(bus->core,
+        const lib_status status = x86_core_base_machine_set_memory_device_range(bus->core,
             bar->owner, enabled ? base : 0u, enabled ? bar->bytes : 0u);
         if (status != LIB_STATUS_OK) return status;
     }

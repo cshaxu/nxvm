@@ -6,8 +6,8 @@
 lib_i32 main(lib_i32 argc, char **argv)
 {
     const lib_bool probe = argc == 2 && lib_text_compare(argv[1], "--check-rom") == 0;
-    x86_core_machine *machine;
-    lib_status status = x86_core_machine_neutral_create(&runos_profile, &machine);
+    x86_core_base_machine_context *machine;
+    lib_status status = x86_core_base_machine_neutral_create(&runos_profile, &machine);
     if (status == LIB_STATUS_UNSUPPORTED) {
         lib_c_fprintf(lib_c_stderr, "runos: host service unsupported\n");
         return 2;

@@ -74,7 +74,7 @@ lib_bool runos_ohci_service(runos_ohci *hc, lib_u64 ticks)
 }
 
 static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)access;
@@ -113,13 +113,13 @@ lib_status runos_ohci_install(runos_pci_bus *bus, runos_ohci *hc)
     if (!hc->chip) return LIB_STATUS_NO_MEMORY;
     scan(hc);
     bus->slots[5] = &hc->endpoint.pci;
-    const x86_core_machine_memory_device_route route = {
+    const x86_core_base_machine_memory_device_route route = {
         .physical_start = RUNOS_PCI_FIRST, .bytes = 4096,
         .callbacks = {read_mmio, write_mmio, query},
-        .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY
+        .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY
     };
-    lib_status status = x86_core_machine_install_memory_device_routes(bus->core,
+    lib_status status = x86_core_base_machine_install_memory_device_routes(bus->core,
         &route, 1, LIB_NULL, LIB_NULL, hc);
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_set_memory_device_range(bus->core, hc, 0, 0);
+    return x86_core_base_machine_set_memory_device_range(bus->core, hc, 0, 0);
 }

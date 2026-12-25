@@ -14,7 +14,7 @@ static void CALLBACK on_deadline(PTP_CALLBACK_INSTANCE instance, void *context,
     (void)listener;
     (void)result;
     runos_engine *engine = context;
-    x86_core_machine_yield_budget(engine->core);
+    x86_core_base_machine_yield_budget(engine->core);
 }
 
 void runos_wake_destroy(runos_engine *engine)
@@ -75,7 +75,7 @@ static lib_bool wait_halted(runos_engine *engine)
 }
 
 static lib_bool failed(runos_engine *engine, const char *stage, int status,
-    const x86_core_machine_run_result *vp)
+    const x86_core_base_machine_run_result *vp)
 {
     const runos_display *display = &engine->display;
     (void)lib_c_snprintf(engine->failure, sizeof(engine->failure),
@@ -104,7 +104,7 @@ static lib_bool reset(void *context)
     lib_status status = runos_pci_reset(&engine->pci);
     if (status != LIB_STATUS_OK) return failed(engine, "PCI reset", status, LIB_NULL);
     engine->halted = LIB_FALSE;
-    status = x86_core_machine_reset(engine->core);
+    status = x86_core_base_machine_reset(engine->core);
     if (status != LIB_STATUS_OK) return failed(engine, "reset", status, LIB_NULL);
     return LIB_TRUE;
 }
@@ -114,7 +114,7 @@ static void request_wake(void *context)
     runos_engine *engine = context;
     /* The finite wait also polls control if this notification is lost. */
     (void)lib_win32_set_event(engine->wake);
-    x86_core_machine_yield_budget(engine->core);
+    x86_core_base_machine_yield_budget(engine->core);
 }
 
 lib_bool runos_request_power_button(runos_engine *engine)
@@ -177,7 +177,7 @@ static lib_bool run(void *context)
         if (!wait_halted(engine)) return failed(engine, "halt wait", (int)GetLastError(), LIB_NULL);
         engine->halted = LIB_FALSE;
     } else {
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_run_result result = {0};
         /* A busy VP may outlive the next device edge on a coarse host
          * timer. Use the same deadline as HLT, capped for pending input. */
         lib_u32 delay = runos_frame_wait_us(&engine->clock);
@@ -191,7 +191,7 @@ static lib_bool run(void *context)
         const lib_bool writing = engine->ide.write_phase == RUNOS_WRITE_SLICE;
         const lib_u32 budget_us = writing ? 100u : span;
         const lib_u32 wake_us = writing ? budget_us : delay;
-        const x86_core_machine_run_budget slice = {
+        const x86_core_base_machine_run_budget slice = {
             .ticks = budget_us * (RUNOS_TICKS_PER_SECOND / 1000000u)
         };
         if (engine->timer && wake_us) {
@@ -199,13 +199,13 @@ static lib_bool run(void *context)
                 return failed(engine, "timer", (int)GetLastError(), LIB_NULL);
             SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
         }
-        const lib_status status = x86_core_machine_run(engine->core, slice, &result);
+        const lib_status status = x86_core_base_machine_run(engine->core, slice, &result);
         if (engine->timer && wake_us) drain_deadline(engine);
         if (status == LIB_STATUS_OK && engine->power && engine->power->shutdown)
             return emulator_machine_stop(engine->host);
         /* CF9 is the only Machine stop producer here. Core has already
          * cold-reset the board. Start the new clock without resetting twice. */
-        if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_REQUESTED) {
+        if (status == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_REQUESTED) {
             lib_atomic_i32_store_explicit(&engine->button, BUTTON_OFF, LIB_MEMORY_ORDER_RELEASE);
             runos_display_reset(&engine->display);
             if (engine->scsi) runos_scsi_reset(engine->scsi);
@@ -221,11 +221,11 @@ static lib_bool run(void *context)
                 return failed(engine, "CF9 clock", engine->clock.status, &result);
             return LIB_TRUE;
         }
-        if (status != LIB_STATUS_OK || (result.reason != X86_CORE_MACHINE_STOP_BUDGET &&
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) {
+        if (status != LIB_STATUS_OK || (result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET &&
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) {
             return failed(engine, "execution", status, &result);
         }
-        engine->halted = result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        engine->halted = result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
             result.ticks == 0u;
         /* Re-arm after guest acknowledgement so cancelling shutdown permits another press. */
         const lib_i32 button = lib_atomic_i32_load_explicit(&engine->button, LIB_MEMORY_ORDER_RELAXED);

@@ -19,7 +19,7 @@ typedef struct runos_ide {
     lib_u32 faults;
 } runos_ide;
 
-lib_status runos_ide_attach(x86_core_machine *core, runos_pci_bus *bus, runos_ide *ide);
+lib_status runos_ide_attach(x86_core_base_machine_context *core, runos_pci_bus *bus, runos_ide *ide);
 void runos_ide_reset(runos_ide *ide);
 lib_bool runos_ide_service(runos_ide *ide, nxvm_hardware_board_base_state *board);
 

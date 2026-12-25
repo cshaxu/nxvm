@@ -17,7 +17,7 @@ typedef struct runos_pci_bar {
     lib_bool prefetch;
     void *owner;
     void (*decode_changed)(void *owner, lib_bool enabled);
-    x86_core_machine_port_provider ports;
+    x86_core_base_machine_port_provider ports;
 } runos_pci_bar;
 
 typedef struct runos_pci_function {
@@ -34,7 +34,7 @@ typedef struct runos_pci_function {
 
 /* Bus zero, one function per slot. Endpoints live through Core teardown. */
 typedef struct runos_pci_bus {
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     lib_u32 address;
     runos_pci_bar *resources;
     struct runos_power *power;
@@ -45,16 +45,16 @@ typedef struct runos_pci_bus {
 /* Executor boundary only. The endpoint owns the buffer and publishes
  * completion and INTx only after the synchronous transfer has returned. */
 lib_status runos_pci_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
-    lib_u32 address, void *buffer, lib_size bytes, x86_core_machine_memory_access access);
+    lib_u32 address, void *buffer, lib_size bytes, x86_core_base_machine_memory_access access);
 
 /* Access is relative to guest memory. The table must describe exactly bytes. */
 lib_status runos_ide_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
-    lib_u32 table, lib_u8 *buffer, lib_u32 bytes, x86_core_machine_memory_access access);
+    lib_u32 table, lib_u8 *buffer, lib_u32 bytes, x86_core_base_machine_memory_access access);
 
 lib_status runos_pci_ports(runos_pci_bus *bus);
 lib_status runos_pci_move(runos_pci_bus *bus, runos_pci_bar *bar, lib_u32 value,
     lib_u8 command);
 lib_status runos_pci_reset(runos_pci_bus *bus);
-lib_status runos_pci_install(x86_core_machine *core, runos_pci_bus *bus);
+lib_status runos_pci_install(x86_core_base_machine_context *core, runos_pci_bus *bus);
 
 #endif

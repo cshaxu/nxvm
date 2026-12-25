@@ -18,6 +18,6 @@ typedef struct runos_ports {
 lib_status runos_ports_bind(runos_ports *ports, const nxvm_hardware_board_base_profile_services *services);
 void runos_ports_reset(runos_ports *ports);
 void runos_ports_advance(runos_ports *ports, lib_u64 ticks);
-void runos_ports_destroy(runos_ports *ports, x86_core_machine *core);
+void runos_ports_destroy(runos_ports *ports, x86_core_base_machine_context *core);
 
 #endif
