@@ -111,7 +111,7 @@ WinPE command 0.703 s on release. T35 closed at S22 after acd0fd32aa. Vista load
 T35 reopened at S23. Delivered after 49edbd5cbf and paused for NXVM handoff.
 See T35 for remaining attribution limits and throughput gap.
 
-T36 [Vista RTM](../history/M2-T36-vista.md#t36-closure) closed after 0dee73d9b2 by owner acceptance. No active RunOS task. See [Queue](QUEUE.md).
+T36 [Vista RTM](../history/M2-T36-vista.md#t36-closure) closed after 0dee73d9b2 by owner acceptance. T37 network selection active. See [Queue](QUEUE.md).
 
 ## M2 Td S2 network queue
 
@@ -121,6 +121,29 @@ after T36, then Windows 7. P1 reviews queue, index, proposal and roadmap.
 No technical admission, product change or external connectivity. Require
 document checks, diff and verified push. Resume T36 performance.
 Closed on this planning delivery. No technical number reserved.
+
+## Active packet
+
+### M2 T37 S1 to S3 Network selection
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New S1 after T36 closure 9c076e0c04. Continuations S2 and S3 approved together, in order. |
+| Admission And Approval | Owner authorizes research and architecture only through S3. Report before implementation. |
+| Objective | S1 assess no NIC and Vista service timing. S2 inventory native driver matches by edition and bus. S3 choose a compatible fast path and define ownership. |
+| Non-goals | No production changes, driver installation, forwarding, raw host disks, fallback by OS or VHD, or external connectivity. |
+| Reference Baseline | [T36 closure](../history/M2-T36-vista.md#t36-closure), a33fc0641b technical release. |
+| Candidate Proposal | [Network](../proposals/m2-network.md). |
+| Files And ABI Surface | RunOS documents and temporary private observation only. No ABI or release inputs. P1 admit, evidence and selection by stage. |
+| Applicable Rules | RunOS guide reading set, source and media policy, execution, documentation, architecture, coding, hardware, components and performance. |
+| Verification | Reuse S27 and S49, visible Vista RTM Overlay without NIC if useful, inspect local media metadata read-only and compare data paths. Check docs, links, diff and remote. |
+| Expected Markers | Separate driver match, installation and traffic. Distinguish no PCI device, link down, isolated and routed networks. |
+| Asset Needs | Owner media. Existing 15 GiB Vista exception continues for read-only Overlay. No guest disk writes. O floor 275 GiB. |
+| Reporting Requirements | Per-stage observations, time, uncertainty, decision, unresolved cells. No synthetic throughput claims. |
+| Stop Conditions | Unsafe media, low space, unknown ownership, or implementation beyond design. |
+| Exit Criteria | Findings for S1, reproducible family matrix for S2, ranked architecture and acceptance plan for S3. Keep T open. |
+| Original Owner Request | 深入调研无网卡方案和各版本 Windows 原生网卡驱动覆盖，兼顾免驱、兼容性和性能，完成选型和架构设计后汇报。 |
+| Similar-Issue Sweep | Legacy bus, disconnected adapters, multi-NIC routing, reset, service and shutdown effects. |
 
 ## Earlier deliveries
 

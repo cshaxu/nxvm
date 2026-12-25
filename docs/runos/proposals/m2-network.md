@@ -1,7 +1,6 @@
 # Network adapter productization
 
-First independent M2 candidate after [Vista](../history/M2-T36-vista-proposal.md). Allocate its
-T identifier at admission. Keep [S27](../history/M2-T36-vista.md#s27-isolated-ethernet)
+M2 T37 after [Vista](../history/M2-T36-vista-proposal.md). Keep [S27](../history/M2-T36-vista.md#s27-isolated-ethernet)
 as the isolated baseline. No forwarding work in T36.
 
 ## Product boundary
@@ -12,7 +11,13 @@ routing table. Preserve isolation without host access until enabled.
 Do not expose the host adapter, copy its MAC, create a host bridge,
 or accept unsolicited inbound traffic. Assess bridge demand separately.
 
-## Candidate sequence
+## Selection ledger
+
+S1 no-device behavior and wait attribution. S2 native driver matrix by edition.
+S3 performance model, selection and product boundary. No implementation
+until owner review. Retain zero, one and multiple interfaces as design cases.
+
+## Candidate sequence after selection
 
 1. Audit register, reset, filtering, DMA and IRQ behavior, including
    receive wrap, link change, suspend, cancellation and recovery.
