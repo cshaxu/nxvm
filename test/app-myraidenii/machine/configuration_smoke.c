@@ -1,0 +1,41 @@
+#include "lib/types/memory_interface.h"
+#include "lib/types/text_interface.h"
+#include "lib/types/test_interface.h"
+
+#include "lib/storage/file_interface.h"
+#include "app-myraidenii/machine/configuration_interface.h"
+
+static lib_size app_myraidenii_test_machine_bytes;
+static lib_u8 app_myraidenii_test_machine_value;
+
+lib_status lib_storage_file_read_owned(const char *path, lib_size maximum,
+    void **out_bytes, lib_size *out_byte_count)
+{
+    lib_test_assert(lib_text_compare(path, "C:\\images\\first.bin") == 0);
+    lib_test_assert(maximum == 524288u);
+    *out_bytes = lib_allocate(app_myraidenii_test_machine_bytes == 0u ? 1u : app_myraidenii_test_machine_bytes);
+    lib_test_assert(*out_bytes != LIB_NULL);
+    lib_memory_set(*out_bytes, app_myraidenii_test_machine_value, app_myraidenii_test_machine_bytes);
+    *out_byte_count = app_myraidenii_test_machine_bytes;
+    return LIB_STATUS_OK;
+}
+
+int main(void)
+{
+    const char *paths[APP_MYRAIDENII_MACHINE_IMAGE_COUNT] = {"first.bin"};
+    app_myraidenii_machine_images *images = (app_myraidenii_machine_images *)(lib_uptr)1u;
+
+    app_myraidenii_test_machine_bytes = 1u;
+    lib_test_assert(app_myraidenii_machine_images_load("C:\\images", paths, &images) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(images == LIB_NULL);
+    images = (app_myraidenii_machine_images *)(lib_uptr)1u;
+    app_myraidenii_test_machine_bytes = 524288u;
+    app_myraidenii_test_machine_value = 0u;
+    lib_test_assert(app_myraidenii_machine_images_load("C:\\images", paths, &images) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(images == LIB_NULL);
+    lib_test_assert(app_myraidenii_machine_images_load(LIB_NULL, paths, &images) ==
+        LIB_STATUS_INVALID_ARGUMENT);
+    return 0;
+}

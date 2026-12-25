@@ -13,7 +13,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 endif()
 find_program(MYRAIDENII_NODE NAMES node REQUIRED)
 add_test(NAME myraidenii.unit.tools.rom-inventory
-    COMMAND "${MYRAIDENII_NODE}" "${CMAKE_CURRENT_LIST_DIR}/unit/tools/rom_inventory_smoke.js"
+    COMMAND "${MYRAIDENII_NODE}" "${CMAKE_CURRENT_LIST_DIR}/tools/rom_inventory_smoke.js"
         "${CMAKE_CURRENT_BINARY_DIR}/rom-inventory")
 set_tests_properties(myraidenii.unit.tools.rom-inventory PROPERTIES
     LABELS "unit;myraidenii" TIMEOUT 60)
@@ -33,7 +33,7 @@ function(app_myraidenii_test_register_unit target source owner name)
     set_tests_properties(${name} PROPERTIES LABELS "unit;myraidenii" TIMEOUT 30)
 endfunction()
 
-add_subdirectory(unit/core)
-add_subdirectory(unit/machine)
-add_subdirectory(unit/product)
+add_subdirectory(core)
+add_subdirectory(machine)
+add_subdirectory(product)
 add_subdirectory(integration)

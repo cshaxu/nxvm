@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "app-myraidenii/core/sound.h"
 
-typedef struct sound_fixture {
+typedef struct app_myraidenii_test_core_sound_fixture {
     lib_u8 command[2];
     lib_u8 response[2];
     lib_bool pending;
@@ -9,27 +9,27 @@ typedef struct sound_fixture {
     lib_bool interrupt;
     lib_u8 coin;
     lib_u8 acknowledgements;
-} sound_fixture;
+} app_myraidenii_test_core_sound_fixture;
 
-static lib_status sound_command_get(void *context, lib_u8 index, lib_u8 *out_value)
+static lib_status app_myraidenii_test_core_sound_command_get(void *context, lib_u8 index, lib_u8 *out_value)
 {
-    sound_fixture *fixture = context;
+    app_myraidenii_test_core_sound_fixture *fixture = context;
 
     if (index >= 2u || out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_value = fixture->command[index];
     return LIB_STATUS_OK;
 }
 
-static lib_status sound_response_is_pending(void *context, lib_bool *out_pending)
+static lib_status app_myraidenii_test_core_sound_response_is_pending(void *context, lib_bool *out_pending)
 {
     if (out_pending == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_pending = ((sound_fixture *)context)->response_pending;
+    *out_pending = ((app_myraidenii_test_core_sound_fixture *)context)->response_pending;
     return LIB_STATUS_OK;
 }
 
-static lib_status sound_command_acknowledge(void *context)
+static lib_status app_myraidenii_test_core_sound_command_acknowledge(void *context)
 {
-    sound_fixture *fixture = context;
+    app_myraidenii_test_core_sound_fixture *fixture = context;
 
     fixture->pending = LIB_FALSE;
     fixture->response_pending = LIB_TRUE;
@@ -37,76 +37,76 @@ static lib_status sound_command_acknowledge(void *context)
     return LIB_STATUS_OK;
 }
 
-static lib_status sound_interrupt_is_pending(void *context, lib_bool *out_pending)
+static lib_status app_myraidenii_test_core_sound_interrupt_is_pending(void *context, lib_bool *out_pending)
 {
     if (out_pending == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_pending = ((sound_fixture *)context)->interrupt;
+    *out_pending = ((app_myraidenii_test_core_sound_fixture *)context)->interrupt;
     return LIB_STATUS_OK;
 }
 
-static lib_status sound_interrupt_accept(void *context)
+static lib_status app_myraidenii_test_core_sound_interrupt_accept(void *context)
 {
-    ((sound_fixture *)context)->interrupt = LIB_FALSE;
+    ((app_myraidenii_test_core_sound_fixture *)context)->interrupt = LIB_FALSE;
     return LIB_STATUS_OK;
 }
 
-static lib_status sound_response_set(void *context, lib_u8 index, lib_u8 value)
+static lib_status app_myraidenii_test_core_sound_response_set(void *context, lib_u8 index, lib_u8 value)
 {
-    sound_fixture *fixture = context;
+    app_myraidenii_test_core_sound_fixture *fixture = context;
 
     if (index >= 2u) return LIB_STATUS_INVALID_ARGUMENT;
     fixture->response[index] = value;
     return LIB_STATUS_OK;
 }
 
-static lib_status sound_coin_get(void *context, lib_u8 *out_value)
+static lib_status app_myraidenii_test_core_sound_coin_get(void *context, lib_u8 *out_value)
 {
     if (out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_value = ((sound_fixture *)context)->coin;
+    *out_value = ((app_myraidenii_test_core_sound_fixture *)context)->coin;
     return LIB_STATUS_OK;
 }
 
-static lib_status sound_create_with_samples(const lib_u8 *program,
-    const lib_u8 *samples_1, const lib_u8 *samples_2, sound_fixture *fixture,
-    myraidenii_core_sound **out_sound)
+static lib_status app_myraidenii_test_core_sound_create_with_samples(const lib_u8 *program,
+    const lib_u8 *samples_1, const lib_u8 *samples_2, app_myraidenii_test_core_sound_fixture *fixture,
+    app_myraidenii_core_sound **out_sound)
 {
-    const myraidenii_core_sound_config config = {
+    const app_myraidenii_core_sound_config config = {
         .program = program,
         .program_bytes = 0x2000u,
         .samples_1 = samples_1,
         .samples_1_bytes = samples_1 == LIB_NULL ? 0u :
-            MYRAIDENII_CORE_SOUND_SAMPLE_BYTES,
+            APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES,
         .samples_2 = samples_2,
         .samples_2_bytes = samples_2 == LIB_NULL ? 0u :
-            MYRAIDENII_CORE_SOUND_SAMPLE_BYTES,
+            APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES,
         .transport = {
             .context = fixture,
-            .command_get = sound_command_get,
-            .response_is_pending = sound_response_is_pending,
-            .command_acknowledge = sound_command_acknowledge,
-            .interrupt_is_pending = sound_interrupt_is_pending,
-            .interrupt_accept = sound_interrupt_accept,
-            .response_set = sound_response_set,
-            .coin_get = sound_coin_get
+            .command_get = app_myraidenii_test_core_sound_command_get,
+            .response_is_pending = app_myraidenii_test_core_sound_response_is_pending,
+            .command_acknowledge = app_myraidenii_test_core_sound_command_acknowledge,
+            .interrupt_is_pending = app_myraidenii_test_core_sound_interrupt_is_pending,
+            .interrupt_accept = app_myraidenii_test_core_sound_interrupt_accept,
+            .response_set = app_myraidenii_test_core_sound_response_set,
+            .coin_get = app_myraidenii_test_core_sound_coin_get
         }
     };
 
-    return myraidenii_core_sound_create(&config, out_sound);
+    return app_myraidenii_core_sound_create(&config, out_sound);
 }
 
-static lib_status sound_create(const lib_u8 *program, sound_fixture *fixture,
-    myraidenii_core_sound **out_sound)
+static lib_status app_myraidenii_test_core_sound_create(const lib_u8 *program, app_myraidenii_test_core_sound_fixture *fixture,
+    app_myraidenii_core_sound **out_sound)
 {
-    return sound_create_with_samples(program, LIB_NULL, LIB_NULL, fixture, out_sound);
+    return app_myraidenii_test_core_sound_create_with_samples(program, LIB_NULL, LIB_NULL, fixture, out_sound);
 }
 
-static void sound_program_write_oki(lib_u8 *program, lib_size *at, lib_u8 value)
+static void app_myraidenii_test_core_sound_program_write_oki(lib_u8 *program, lib_size *at, lib_u8 value)
 {
     program[(*at)++] = 0x3eu; program[(*at)++] = value;
     program[(*at)++] = 0x32u; program[(*at)++] = 0x00u; program[(*at)++] = 0x60u;
 }
 
-static void sound_program_write_ym(lib_u8 *program, lib_size *at,
+static void app_myraidenii_test_core_sound_program_write_ym(lib_u8 *program, lib_size *at,
     lib_u8 address, lib_u8 value)
 {
     program[(*at)++] = 0x3eu; program[(*at)++] = address;
@@ -115,26 +115,26 @@ static void sound_program_write_ym(lib_u8 *program, lib_size *at,
     program[(*at)++] = 0x32u; program[(*at)++] = 0x09u; program[(*at)++] = 0x40u;
 }
 
-static void sound_program_read_oki_response(lib_u8 *program, lib_size *at,
+static void app_myraidenii_test_core_sound_program_read_oki_response(lib_u8 *program, lib_size *at,
     lib_u8 response)
 {
     program[(*at)++] = 0x3au; program[(*at)++] = 0x00u; program[(*at)++] = 0x60u;
     program[(*at)++] = 0x32u; program[(*at)++] = response; program[(*at)++] = 0x40u;
 }
 
-static void sound_program_expect_zero(lib_u8 *program, lib_size *at)
+static void app_myraidenii_test_core_sound_program_expect_zero(lib_u8 *program, lib_size *at)
 {
     program[(*at)++] = 0x20u; program[(*at)++] = 1u; /* JR NZ,+1 */
     program[(*at)++] = 0x04u; /* INC B */
 }
 
-static void sound_program_expect_carry(lib_u8 *program, lib_size *at)
+static void app_myraidenii_test_core_sound_program_expect_carry(lib_u8 *program, lib_size *at)
 {
     program[(*at)++] = 0x30u; program[(*at)++] = 1u; /* JR NC,+1 */
     program[(*at)++] = 0x04u; /* INC B */
 }
 
-static void sound_program_load_pair(lib_u8 *program, lib_size *at, lib_u8 pair,
+static void app_myraidenii_test_core_sound_program_load_pair(lib_u8 *program, lib_size *at, lib_u8 pair,
     lib_u16 value)
 {
     program[(*at)++] = (lib_u8)(0x01u | (pair << 4u));
@@ -142,17 +142,17 @@ static void sound_program_load_pair(lib_u8 *program, lib_size *at, lib_u8 pair,
     program[(*at)++] = (lib_u8)(value >> 8u);
 }
 
-static void sound_program_publish_hl(lib_u8 *program, lib_size *at)
+static void app_myraidenii_test_core_sound_program_publish_hl(lib_u8 *program, lib_size *at)
 {
     program[(*at)++] = 0x22u; program[(*at)++] = 0x18u; program[(*at)++] = 0x40u;
 }
 
-static lib_i32 sound_executes_fixed_transport(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_fixed_transport(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {.command = {0x5au, 0x3cu}, .pending = LIB_TRUE};
-    myraidenii_core_sound *sound = LIB_NULL;
-    myraidenii_core_sound_observation observation;
+    app_myraidenii_test_core_sound_fixture fixture = {.command = {0x5au, 0x3cu}, .pending = LIB_TRUE};
+    app_myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_core_sound_observation observation;
     lib_i32 failed = 1;
 
     lib_memory_set(program, 0, sizeof(program));
@@ -165,26 +165,26 @@ static lib_i32 sound_executes_fixed_transport(void)
     program[18u] = 0x3eu; program[19u] = 0u;
     program[20u] = 0x32u; program[21u] = 0x00u; program[22u] = 0x40u;
     program[23u] = 0x76u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound,
-            MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound,
+            APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR) != LIB_STATUS_OK ||
         fixture.response[0] != 0x5au || fixture.response[1] != 0u || fixture.pending ||
         !fixture.response_pending ||
         fixture.acknowledgements != 1u ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
         observation.transport_command_reads[0u] != 1u ||
         observation.transport_command_reads[1u] != 1u ||
         observation.transport_command_acknowledgements != 1u ||
         observation.transport_interrupt_accepts != 0u)
         goto done;
-    myraidenii_core_sound_reset(sound);
+    app_myraidenii_core_sound_reset(sound);
     fixture.command[0] = 0x96u;
     fixture.pending = LIB_TRUE;
-    if (myraidenii_core_sound_advance(sound,
-            MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR) != LIB_STATUS_OK ||
+    if (app_myraidenii_core_sound_advance(sound,
+            APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR) != LIB_STATUS_OK ||
         fixture.response[0] != 0x96u || fixture.response[1] != 1u || fixture.pending ||
         fixture.acknowledgements != 2u ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
         observation.transport_command_reads[0u] != 1u ||
         observation.transport_command_reads[1u] != 1u ||
         observation.transport_command_acknowledgements != 1u ||
@@ -192,37 +192,37 @@ static lib_i32 sound_executes_fixed_transport(void)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_rejects_invalid_configuration(void)
+static lib_i32 app_myraidenii_test_core_sound_rejects_invalid_configuration(void)
 {
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
 
-    return myraidenii_core_sound_create(LIB_NULL, &sound) != LIB_STATUS_INVALID_ARGUMENT ||
-        sound_create(LIB_NULL, &fixture, &sound) != LIB_STATUS_INVALID_ARGUMENT ||
-        myraidenii_core_sound_advance(LIB_NULL, 1u) != LIB_STATUS_INVALID_ARGUMENT;
+    return app_myraidenii_core_sound_create(LIB_NULL, &sound) != LIB_STATUS_INVALID_ARGUMENT ||
+        app_myraidenii_test_core_sound_create(LIB_NULL, &fixture, &sound) != LIB_STATUS_INVALID_ARGUMENT ||
+        app_myraidenii_core_sound_advance(LIB_NULL, 1u) != LIB_STATUS_INVALID_ARGUMENT;
 }
 
-static lib_i32 sound_switches_fixed_bank(void)
+static lib_i32 app_myraidenii_test_core_sound_switches_fixed_bank(void)
 {
     static lib_u8 program[0x10000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
-    const myraidenii_core_sound_config config = {
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
+    const app_myraidenii_core_sound_config config = {
         .program = program,
         .program_bytes = sizeof(program),
         .transport = {
             .context = &fixture,
-            .command_get = sound_command_get,
-            .response_is_pending = sound_response_is_pending,
-            .command_acknowledge = sound_command_acknowledge,
-            .interrupt_is_pending = sound_interrupt_is_pending,
-            .interrupt_accept = sound_interrupt_accept,
-            .response_set = sound_response_set,
-            .coin_get = sound_coin_get
+            .command_get = app_myraidenii_test_core_sound_command_get,
+            .response_is_pending = app_myraidenii_test_core_sound_response_is_pending,
+            .command_acknowledge = app_myraidenii_test_core_sound_command_acknowledge,
+            .interrupt_is_pending = app_myraidenii_test_core_sound_interrupt_is_pending,
+            .interrupt_accept = app_myraidenii_test_core_sound_interrupt_accept,
+            .response_set = app_myraidenii_test_core_sound_response_set,
+            .coin_get = app_myraidenii_test_core_sound_coin_get
         }
     };
     lib_i32 failed = 1;
@@ -239,22 +239,22 @@ static lib_i32 sound_switches_fixed_bank(void)
     program[0x0300u] = 0x3eu; program[0x0301u] = 0x69u;
     program[0x0302u] = 0x32u; program[0x0303u] = 0x19u; program[0x0304u] = 0x40u;
     program[0x0305u] = 0x76u;
-    if (myraidenii_core_sound_create(&config, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound,
-            MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR) != LIB_STATUS_OK ||
+    if (app_myraidenii_core_sound_create(&config, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound,
+            APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR) != LIB_STATUS_OK ||
         fixture.response[0] != 0x3cu || fixture.response[1] != 0x69u)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_executes_bootstrap_control_flow(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_bootstrap_control_flow(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_i32 failed = 1;
 
     lib_memory_set(program, 0, sizeof(program));
@@ -286,22 +286,22 @@ static lib_i32 sound_executes_bootstrap_control_flow(void)
     program[56u] = 0x3au; program[57u] = 0x10u; program[58u] = 0x20u;
     program[59u] = 0x32u; program[60u] = 0x19u; program[61u] = 0x40u;
     program[62u] = 0xc9u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound,
-            MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound,
+            APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR) != LIB_STATUS_OK ||
         fixture.response[0] != 0x4au || fixture.response[1] != 0x3cu)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_allows_no_device_map_slot(void)
+static lib_i32 app_myraidenii_test_core_sound_allows_no_device_map_slot(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_i32 failed = 1;
 
     lib_memory_set(program, 0, sizeof(program));
@@ -312,23 +312,23 @@ static lib_i32 sound_allows_no_device_map_slot(void)
     program[11u] = 0x3au; program[12u] = 0x04u; program[13u] = 0x40u;
     program[14u] = 0x32u; program[15u] = 0x19u; program[16u] = 0x40u;
     program[17u] = 0x76u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0] != 0xffu || fixture.response[1] != 0xffu)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_executes_device_map(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_device_map(void)
 {
     static lib_u8 program[0x2000u];
-    static lib_u8 samples_1[MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
-    myraidenii_core_sound_observation observation;
+    static lib_u8 samples_1[APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_core_sound_observation observation;
     lib_size at = 0u;
     lib_i32 failed = 1;
 
@@ -366,11 +366,11 @@ static lib_i32 sound_executes_device_map(void)
     program[at++] = 0xb6u;
     program[at++] = 0x32u; program[at++] = 0x19u; program[at++] = 0x40u;
     program[at++] = 0x76u;
-    if (sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound) !=
+    if (app_myraidenii_test_core_sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound) !=
             LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0] != 1u || fixture.response[1] != 0xf1u ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
         observation.ym_address_writes != 3u || observation.ym_data_writes != 3u ||
         observation.oki_writes[0u] != 3u || observation.oki_writes[1u] != 0u ||
         observation.oki_sample_commands[0u] != 1u ||
@@ -380,8 +380,8 @@ static lib_i32 sound_executes_device_map(void)
         observation.oki_voice_starts[0u] != 1u || observation.oki_voice_starts[1u] != 0u ||
         observation.pcm_nonzero_frames == 0u)
         goto done;
-    myraidenii_core_sound_reset(sound);
-    if (myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+    app_myraidenii_core_sound_reset(sound);
+    if (app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
         observation.ym_address_writes != 0u || observation.ym_data_writes != 0u ||
         observation.oki_writes[0u] != 0u || observation.oki_writes[1u] != 0u ||
         observation.oki_sample_commands[0u] != 0u ||
@@ -393,18 +393,18 @@ static lib_i32 sound_executes_device_map(void)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_classifies_oki_write_dispositions(void)
+static lib_i32 app_myraidenii_test_core_sound_classifies_oki_write_dispositions(void)
 {
     static lib_u8 program[0x2000u];
-    static lib_u8 samples_1[MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
-    static lib_u8 samples_2[MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
-    myraidenii_core_sound_observation observation;
+    static lib_u8 samples_1[APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
+    static lib_u8 samples_2[APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_core_sound_observation observation;
     lib_size at = 0u;
     lib_i32 failed = 1;
 
@@ -414,10 +414,10 @@ static lib_i32 sound_classifies_oki_write_dispositions(void)
     samples_1[8u] = 1u; /* Invalid bounds must not matter with an empty mask. */
     samples_2[10u] = 0x20u;
     samples_2[13u] = 0x7fu;
-    sound_program_write_oki(program, &at, 0x81u);
-    sound_program_write_oki(program, &at, 0x0fu);
-    sound_program_write_oki(program, &at, 0x00u);
-    sound_program_write_oki(program, &at, 0x10u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x81u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x0fu);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x00u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x10u);
     program[at++] = 0x3au; program[at++] = 0x02u; program[at++] = 0x60u;
     program[at++] = 0x32u; program[at++] = 0x18u; program[at++] = 0x40u;
     program[at++] = 0x3eu; program[at++] = 0x81u;
@@ -427,10 +427,10 @@ static lib_i32 sound_classifies_oki_write_dispositions(void)
     program[at++] = 0x3au; program[at++] = 0x02u; program[at++] = 0x60u;
     program[at++] = 0x32u; program[at++] = 0x19u; program[at++] = 0x40u;
     program[at] = 0x76u;
-    if (sound_create_with_samples(program, samples_1, samples_2, &fixture, &sound) !=
+    if (app_myraidenii_test_core_sound_create_with_samples(program, samples_1, samples_2, &fixture, &sound) !=
             LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
         observation.oki_writes[0u] != 4u ||
         observation.oki_sample_commands[0u] != 1u ||
         observation.oki_voice_selections[0u] != 0u ||
@@ -442,41 +442,41 @@ static lib_i32 sound_classifies_oki_write_dispositions(void)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_ym_timer_status_enable(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_timer_status_enable(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_size at = 0u;
     lib_status status;
 
     lib_memory_set(program, 0, sizeof(program));
-    sound_program_write_ym(program, &at, 0x10u, 0xffu);
-    sound_program_write_ym(program, &at, 0x11u, 0x03u);
-    sound_program_write_ym(program, &at, 0x12u, 0xffu);
-    sound_program_write_ym(program, &at, 0x14u, 0x03u);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x10u, 0xffu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x11u, 0x03u);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x12u, 0xffu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x14u, 0x03u);
     at += 500u; /* Let both timers expire with flag generation disabled. */
-    sound_program_write_ym(program, &at, 0x14u, 0x0cu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x14u, 0x0cu);
     program[at++] = 0x3au; program[at++] = 0x08u; program[at++] = 0x40u;
     program[at++] = 0x32u; program[at++] = 0x18u; program[at++] = 0x40u;
-    sound_program_write_ym(program, &at, 0x14u, 0x0fu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x14u, 0x0fu);
     at += 500u; /* Enabled expirations latch both flags. */
-    sound_program_write_ym(program, &at, 0x14u, 0x00u);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x14u, 0x00u);
     program[at++] = 0x3au; program[at++] = 0x08u; program[at++] = 0x40u;
     program[at++] = 0x32u; program[at++] = 0x19u; program[at++] = 0x40u;
     program[at] = 0x76u;
 
-    status = sound_create(program, &fixture, &sound);
-    if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 20000u);
-    myraidenii_core_sound_destroy(sound);
+    status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+    if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 20000u);
+    app_myraidenii_core_sound_destroy(sound);
     return status != LIB_STATUS_OK || fixture.response[0] != 0u || fixture.response[1] != 3u;
 }
 
-static lib_i32 sound_delivers_ym_timer_interrupt(void)
+static lib_i32 app_myraidenii_test_core_sound_delivers_ym_timer_interrupt(void)
 {
     static lib_u8 program[0x2000u];
     static const lib_u8 handler[] = {
@@ -484,8 +484,8 @@ static lib_i32 sound_delivers_ym_timer_interrupt(void)
         0x32u, 0x18u, 0x40u,
         0xf1u, 0xfbu, 0xedu, 0x4du /* POP AF / EI / RETI */
     };
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_size at = 0x100u;
     lib_i32 failed = 1;
 
@@ -515,32 +515,32 @@ static lib_i32 sound_delivers_ym_timer_interrupt(void)
     program[at++] = 0x32u; program[at++] = 0x02u; program[at++] = 0x40u;
     program[at++] = 0x18u; program[at++] = 0xf5u;
     lib_memory_copy(program + 0x10u, handler, sizeof(handler));
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0] != 1u ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0] != 1u)
         goto done;
     fixture.command[0] = 1u;
-    if (myraidenii_core_sound_advance(sound, 1000u) != LIB_STATUS_OK ||
+    if (app_myraidenii_core_sound_advance(sound, 1000u) != LIB_STATUS_OK ||
         fixture.response[0] <= 1u)
         goto done;
     fixture.command[0] = 0u;
-    myraidenii_core_sound_reset(sound);
-    if (myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    app_myraidenii_core_sound_reset(sound);
+    if (app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0] != 1u) goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_delivers_transport_interrupt(void)
+static lib_i32 app_myraidenii_test_core_sound_delivers_transport_interrupt(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {.interrupt = LIB_TRUE};
-    myraidenii_core_sound *sound = LIB_NULL;
-    myraidenii_core_sound_observation observation;
+    app_myraidenii_test_core_sound_fixture fixture = {.interrupt = LIB_TRUE};
+    app_myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_core_sound_observation observation;
     lib_i32 failed = 1;
 
     lib_memory_set(program, 0, sizeof(program));
@@ -553,23 +553,23 @@ static lib_i32 sound_delivers_transport_interrupt(void)
     program[0x105u] = 0xfbu;
     program[0x106u] = 0x00u;
     program[0x107u] = 0x76u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0] != 0x5au || fixture.interrupt ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
         observation.transport_interrupt_accepts != 1u)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_interrupt_after_ei_instruction(void)
+static lib_i32 app_myraidenii_test_core_sound_interrupt_after_ei_instruction(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {.interrupt = LIB_TRUE};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {.interrupt = LIB_TRUE};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_i32 failed = 1;
 
     lib_memory_set(program, 0, sizeof(program));
@@ -580,17 +580,17 @@ static lib_i32 sound_interrupt_after_ei_instruction(void)
     program[0x103u] = 0x3eu; program[0x104u] = 0x12u;
     program[0x105u] = 0xfbu; program[0x106u] = 0x00u;
     program[0x107u] = 0x3eu; program[0x108u] = 0x34u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0] != 0x12u || fixture.interrupt)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_acknowledges_transport_service(void)
+static lib_i32 app_myraidenii_test_core_sound_acknowledges_transport_service(void)
 {
     static lib_u8 program[0x2000u];
     static const lib_u8 entry[] = {
@@ -611,8 +611,8 @@ static lib_i32 sound_acknowledges_transport_service(void)
     };
 
     for (lib_u8 acknowledge = 1u; acknowledge <= 3u; ++acknowledge) {
-        sound_fixture fixture = {.interrupt = LIB_TRUE};
-        myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_test_core_sound_fixture fixture = {.interrupt = LIB_TRUE};
+        app_myraidenii_core_sound *sound = LIB_NULL;
         lib_i32 failed = 1;
 
         lib_memory_set(program, 0, sizeof(program));
@@ -620,42 +620,42 @@ static lib_i32 sound_acknowledges_transport_service(void)
         lib_memory_copy(program + 0x18u, handler, sizeof(handler));
         lib_memory_copy(program + 0x100u, entry, sizeof(entry));
         program[0x111u] = acknowledge;
-        if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-            myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+            app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
             fixture.response[0] != 1u || fixture.interrupt)
             goto done;
         fixture.interrupt = LIB_TRUE;
-        if (myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        if (app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
             fixture.response[0] != 1u || !fixture.interrupt)
             goto done;
         fixture.command[0] = 1u;
-        if (myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        if (app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
             fixture.response[0] != (acknowledge == 2u ? 1u : 2u) ||
             fixture.interrupt != (acknowledge == 2u))
             goto done;
         fixture.command[0] = 0u;
         fixture.interrupt = LIB_TRUE;
-        myraidenii_core_sound_reset(sound);
-        if (myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_reset(sound);
+        if (app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
             fixture.response[0] != 1u || fixture.interrupt)
             goto done;
         failed = 0;
 done:
-        myraidenii_core_sound_destroy(sound);
+        app_myraidenii_core_sound_destroy(sound);
         if (failed) return failed;
     }
     return 0;
 }
 
-static lib_i32 sound_routes_ym_channels(void)
+static lib_i32 app_myraidenii_test_core_sound_routes_ym_channels(void)
 {
     static const lib_u8 carriers[8] = {8u, 8u, 8u, 8u, 10u, 14u, 14u, 15u};
     static lib_u8 program[0x2000u];
-    lib_i16 frames[256u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[256u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
 
     for (lib_u8 mode = 0u; mode < 37u; ++mode) {
-        sound_fixture fixture = {0};
-        myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_test_core_sound_fixture fixture = {0};
+        app_myraidenii_core_sound *sound = LIB_NULL;
         lib_u32 copied = 0u;
         lib_u64 dropped = 0u;
         lib_bool left = LIB_FALSE, right = LIB_FALSE;
@@ -669,41 +669,41 @@ static lib_i32 sound_routes_ym_channels(void)
         const lib_bool expected_left = mode >= 5u ?
             (carriers[algorithm] & (1u << op)) != 0u : (mode == 0u || mode == 4u);
 
-        sound_program_write_ym(program, &at, 0x20u, mode >= 5u ? (lib_u8)(0x40u | algorithm) : mode >= 3u ? 0x40u :
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, mode >= 5u ? (lib_u8)(0x40u | algorithm) : mode >= 3u ? 0x40u :
             (lib_u8)(0x07u | (mode == 0u ? 0x40u : mode == 1u ? 0x80u : 0u)));
-        sound_program_write_ym(program, &at, 0x28u, 0x4au);
-        sound_program_write_ym(program, &at, 0x78u, 0u);
-        sound_program_write_ym(program, &at, 0x98u, 0x1fu);
-        sound_program_write_ym(program, &at, 0x80u, 0x1fu);
-        if (mode >= 5u) sound_program_write_ym(program, &at, (lib_u8)(0x80u + slot), 0x1fu);
-        sound_program_write_ym(program, &at, 0x08u, mode >= 5u ?
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, 0x4au);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x78u, 0u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x98u, 0x1fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x80u, 0x1fu);
+        if (mode >= 5u) app_myraidenii_test_core_sound_program_write_ym(program, &at, (lib_u8)(0x80u + slot), 0x1fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, mode >= 5u ?
             (lib_u8)(1u << (op + 3u)) : mode == 3u ? 0x08u : 0x40u);
         program[at] = 0x76u;
-        status = sound_create(program, &fixture, &sound);
-        if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 100000u);
+        status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+        if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 100000u);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_pcm_copy(sound, frames, 256u, &copied, &dropped);
+            status = app_myraidenii_core_sound_pcm_copy(sound, frames, 256u, &copied, &dropped);
         for (lib_u32 index = 0u; index < copied; ++index) {
             left |= frames[index * 2u] != 0;
             right |= frames[index * 2u + 1u] != 0;
         }
-        myraidenii_core_sound_destroy(sound);
+        app_myraidenii_core_sound_destroy(sound);
         if (status != LIB_STATUS_OK || copied == 0u || dropped != 0u ||
             left != expected_left || right != (mode == 1u)) return 1;
     }
     return 0;
 }
 
-static lib_i32 sound_ym_csm_trigger(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_csm_trigger(void)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 frames[256u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[256u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
     lib_i16 direct[sizeof(frames) / sizeof(frames[0])];
 
     for (lib_u8 channel = 0u; channel < 8u; ++channel) {
         for (lib_u8 mode = 0u; mode < 5u; ++mode) {
-            sound_fixture fixture = {0};
-            myraidenii_core_sound *sound = LIB_NULL;
+            app_myraidenii_test_core_sound_fixture fixture = {0};
+            app_myraidenii_core_sound *sound = LIB_NULL;
             lib_u32 copied = 0u;
             lib_u64 dropped = 0u;
             lib_size at = 0u;
@@ -711,33 +711,33 @@ static lib_i32 sound_ym_csm_trigger(void)
             lib_status status;
 
             lib_memory_set(program, 0, sizeof(program));
-            sound_program_write_ym(program, &at, (lib_u8)(0x20u + channel), 0x47u);
-            sound_program_write_ym(program, &at, (lib_u8)(0x28u + channel), 0x4cu);
-            sound_program_write_ym(program, &at, (lib_u8)(0x98u + channel), 0x1fu);
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, (lib_u8)(0x20u + channel), 0x47u);
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, (lib_u8)(0x28u + channel), 0x4cu);
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, (lib_u8)(0x98u + channel), 0x1fu);
             if (mode >= 3u)
-                sound_program_write_ym(program, &at, 0x08u, (lib_u8)(0x40u | channel));
-            sound_program_write_ym(program, &at, 0x10u, 0xffu);
-            sound_program_write_ym(program, &at, 0x11u, 0x03u);
-            sound_program_write_ym(program, &at, 0x14u,
+                app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, (lib_u8)(0x40u | channel));
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x10u, 0xffu);
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x11u, 0x03u);
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x14u,
                 mode == 0u ? 0x01u : mode == 1u ? 0x80u :
                 mode == 3u ? 0x01u : 0x81u);
             program[at] = 0x76u;
-            status = sound_create(program, &fixture, &sound);
-            if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 100000u);
+            status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+            if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 100000u);
             if (status == LIB_STATUS_OK)
-                status = myraidenii_core_sound_pcm_copy(sound, frames, 256u, &copied, &dropped);
+                status = app_myraidenii_core_sound_pcm_copy(sound, frames, 256u, &copied, &dropped);
             if (status == LIB_STATUS_OK && mode == 2u && copied == 256u && dropped == 0u) {
                 lib_memory_copy(direct, frames, sizeof(direct));
-                myraidenii_core_sound_reset(sound);
-                status = myraidenii_core_sound_advance(sound, 100000u);
+                app_myraidenii_core_sound_reset(sound);
+                status = app_myraidenii_core_sound_advance(sound, 100000u);
                 if (status == LIB_STATUS_OK)
-                    status = myraidenii_core_sound_pcm_copy(sound, frames, 256u, &copied, &dropped);
+                    status = app_myraidenii_core_sound_pcm_copy(sound, frames, 256u, &copied, &dropped);
                 if (status == LIB_STATUS_OK &&
                     (copied != 256u || dropped != 0u ||
                      lib_memory_compare(direct, frames, sizeof(direct)) != 0))
                     status = LIB_STATUS_INTERNAL_ERROR;
             }
-            myraidenii_core_sound_destroy(sound);
+            app_myraidenii_core_sound_destroy(sound);
             if (status != LIB_STATUS_OK || copied != 256u || dropped != 0u) return 1;
             for (lib_u32 index = 0u; index < copied; ++index)
                 audible |= frames[index * 2u] != 0;
@@ -749,37 +749,37 @@ static lib_i32 sound_ym_csm_trigger(void)
     return 0;
 }
 
-static lib_i32 sound_ym_pitch_and_level(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_pitch_and_level(void)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 frames[2048u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[2048u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
     lib_u32 crossings[6] = {0u};
     lib_u32 first_crossing = 0u, last_crossing = 0u;
     lib_i32 peak[6] = {0};
     lib_i32 early_peak = 0;
 
     for (lib_u8 mode = 0u; mode < 6u; ++mode) {
-        sound_fixture fixture = {0};
-        myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_test_core_sound_fixture fixture = {0};
+        app_myraidenii_core_sound *sound = LIB_NULL;
         lib_u32 copied = 0u;
         lib_u64 dropped = 0u;
         lib_size at = 0u;
         lib_status status;
 
         lib_memory_set(program, 0, sizeof(program));
-        sound_program_write_ym(program, &at, 0x20u, 0x47u);
-        sound_program_write_ym(program, &at, 0x28u, mode == 1u ? 0x5cu : 0x4cu);
-        sound_program_write_ym(program, &at, 0x58u, 1u);
-        sound_program_write_ym(program, &at, 0x78u, mode == 2u ? 40u : 0u);
-        sound_program_write_ym(program, &at, 0x98u, 0x1fu);
-        if (mode >= 3u) sound_program_write_ym(program, &at, 0xd8u,
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, 0x47u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, mode == 1u ? 0x5cu : 0x4cu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x58u, 1u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x78u, mode == 2u ? 40u : 0u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x98u, 0x1fu);
+        if (mode >= 3u) app_myraidenii_test_core_sound_program_write_ym(program, &at, 0xd8u,
             (lib_u8)((mode - 2u) << 6u));
-        sound_program_write_ym(program, &at, 0x08u, 0x40u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, 0x40u);
         program[at] = 0x76u;
-        status = sound_create(program, &fixture, &sound);
-        if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 1000000u);
+        status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+        if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 1000000u);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_pcm_copy(sound, frames, 2048u, &copied, &dropped);
+            status = app_myraidenii_core_sound_pcm_copy(sound, frames, 2048u, &copied, &dropped);
         for (lib_u32 index = 1u; index < copied; ++index) {
             const lib_i32 sample = frames[index * 2u];
             const lib_i32 previous = frames[(index - 1u) * 2u];
@@ -795,7 +795,7 @@ static lib_i32 sound_ym_pitch_and_level(void)
                 ++crossings[mode];
             }
         }
-        myraidenii_core_sound_destroy(sound);
+        app_myraidenii_core_sound_destroy(sound);
         if (status != LIB_STATUS_OK || copied != 2048u || dropped != 0u) return 1;
     }
     return peak[0] < 100 || early_peak < 700 || peak[2] >= peak[0] / 4 ||
@@ -812,33 +812,33 @@ static lib_i32 sound_ym_pitch_and_level(void)
         crossings[5] > crossings[0] * 18u / 10u;
 }
 
-static lib_i32 sound_ym_detune(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_detune(void)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 frames[4096u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[4096u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
     lib_i16 baseline[sizeof(frames) / sizeof(frames[0])];
     lib_u32 last_crossing[8u] = {0u};
 
     for (lib_u8 mode = 0u; mode < 8u; ++mode) {
-        sound_fixture fixture = {0};
-        myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_test_core_sound_fixture fixture = {0};
+        app_myraidenii_core_sound *sound = LIB_NULL;
         lib_u32 copied = 0u;
         lib_u64 dropped = 0u;
         lib_size at = 0u;
         lib_status status;
 
         lib_memory_set(program, 0, sizeof(program));
-        sound_program_write_ym(program, &at, 0x20u, 0x47u);
-        sound_program_write_ym(program, &at, 0x28u, 0x4cu);
-        sound_program_write_ym(program, &at, 0x58u, (lib_u8)((mode << 4u) | 1u));
-        sound_program_write_ym(program, &at, 0x98u, 0x1fu);
-        sound_program_write_ym(program, &at, 0x08u, 0x40u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, 0x47u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, 0x4cu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x58u, (lib_u8)((mode << 4u) | 1u));
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x98u, 0x1fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, 0x40u);
         program[at] = 0x76u;
-        status = sound_create(program, &fixture, &sound);
-        if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 2000000u);
+        status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+        if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 2000000u);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_pcm_copy(sound, frames, 4096u, &copied, &dropped);
-        myraidenii_core_sound_destroy(sound);
+            status = app_myraidenii_core_sound_pcm_copy(sound, frames, 4096u, &copied, &dropped);
+        app_myraidenii_core_sound_destroy(sound);
         if (status != LIB_STATUS_OK || copied != 4096u || dropped == 0u) return 1;
         if (mode == 0u) lib_memory_copy(baseline, frames, sizeof(baseline));
         if (mode == 4u && lib_memory_compare(baseline, frames, sizeof(baseline)) != 0) return 1;
@@ -852,16 +852,16 @@ static lib_i32 sound_ym_detune(void)
         last_crossing[5] >= last_crossing[7];
 }
 
-static lib_i32 sound_ym_modulation(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_modulation(void)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 baseline[256u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
-    lib_i16 frames[256u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 baseline[256u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[256u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
 
     for (lib_u8 algorithm = 0u; algorithm < 7u; ++algorithm) {
         for (lib_u8 keyed = 0u; keyed < 2u; ++keyed) {
-            sound_fixture fixture = {0};
-            myraidenii_core_sound *sound = LIB_NULL;
+            app_myraidenii_test_core_sound_fixture fixture = {0};
+            app_myraidenii_core_sound *sound = LIB_NULL;
             lib_u32 copied = 0u;
             lib_u64 dropped = 0u;
             lib_bool changed = LIB_FALSE;
@@ -869,18 +869,18 @@ static lib_i32 sound_ym_modulation(void)
             lib_status status;
 
             lib_memory_set(program, 0, sizeof(program));
-            sound_program_write_ym(program, &at, 0x20u, (lib_u8)(0x40u | algorithm));
-            sound_program_write_ym(program, &at, 0x28u, 0x4cu);
-            sound_program_write_ym(program, &at, 0x40u, 2u);
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, (lib_u8)(0x40u | algorithm));
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, 0x4cu);
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x40u, 2u);
             for (lib_u8 slot = 0u; slot < 32u; slot += 8u)
-                sound_program_write_ym(program, &at, (lib_u8)(0x80u + slot), 0x1fu);
-            sound_program_write_ym(program, &at, 0x08u, keyed ? 0x78u : 0x70u);
+                app_myraidenii_test_core_sound_program_write_ym(program, &at, (lib_u8)(0x80u + slot), 0x1fu);
+            app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, keyed ? 0x78u : 0x70u);
             program[at] = 0x76u;
-            status = sound_create(program, &fixture, &sound);
-            if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 100000u);
+            status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+            if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 100000u);
             if (status == LIB_STATUS_OK)
-                status = myraidenii_core_sound_pcm_copy(sound, frames, 256u, &copied, &dropped);
-            myraidenii_core_sound_destroy(sound);
+                status = app_myraidenii_core_sound_pcm_copy(sound, frames, 256u, &copied, &dropped);
+            app_myraidenii_core_sound_destroy(sound);
             if (status != LIB_STATUS_OK || copied != 256u || dropped != 0u) return 1;
             for (lib_u32 index = 0u; index < 256u; ++index) {
                 if (keyed == 0u) baseline[index * 2u] = frames[index * 2u];
@@ -892,12 +892,12 @@ static lib_i32 sound_ym_modulation(void)
     return 0;
 }
 
-static lib_i32 sound_ym_key_off(lib_bool csm)
+static lib_i32 app_myraidenii_test_core_sound_ym_key_off(lib_bool csm)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 frames[4096u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    lib_i16 frames[4096u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_u32 copied = 0u;
     lib_u64 dropped = 0u;
     lib_size at = 0u;
@@ -905,64 +905,64 @@ static lib_i32 sound_ym_key_off(lib_bool csm)
     lib_status status;
 
     lib_memory_set(program, 0, sizeof(program));
-    sound_program_write_ym(program, &at, 0x20u, 0x47u);
-    sound_program_write_ym(program, &at, 0x28u, 0x4cu);
-    sound_program_write_ym(program, &at, 0x78u, 0u);
-    sound_program_write_ym(program, &at, 0x98u, 0x1fu);
-    sound_program_write_ym(program, &at, 0xf8u, 0x0fu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, 0x47u);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, 0x4cu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x78u, 0u);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x98u, 0x1fu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0xf8u, 0x0fu);
     if (csm) {
-        sound_program_write_ym(program, &at, 0x10u, 0xffu);
-        sound_program_write_ym(program, &at, 0x11u, 3u);
-        sound_program_write_ym(program, &at, 0x14u, 0x81u);
-    } else sound_program_write_ym(program, &at, 0x08u, 0x40u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x10u, 0xffu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x11u, 3u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x14u, 0x81u);
+    } else app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, 0x40u);
     at += 2000u; /* NOPs allow the keyed operator to reach an audible level. */
-    sound_program_write_ym(program, &at, csm ? 0x14u : 0x08u, 0u);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, csm ? 0x14u : 0x08u, 0u);
     program[at] = 0x76u;
-    status = sound_create(program, &fixture, &sound);
-    if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 250000u);
+    status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+    if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 250000u);
     if (status == LIB_STATUS_OK)
-        status = myraidenii_core_sound_pcm_copy(sound, frames, 512u, &copied, &dropped);
+        status = app_myraidenii_core_sound_pcm_copy(sound, frames, 512u, &copied, &dropped);
     for (lib_u32 index = 0u; index < copied; ++index)
         if (frames[index * 2u] != 0) sounded = LIB_TRUE;
     if (status == LIB_STATUS_OK && (copied != 512u || dropped != 0u))
         status = LIB_STATUS_INTERNAL_ERROR;
-    if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 2500000u);
+    if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 2500000u);
     if (status == LIB_STATUS_OK)
-        status = myraidenii_core_sound_pcm_copy(sound, frames, 4096u, &copied, &dropped);
+        status = app_myraidenii_core_sound_pcm_copy(sound, frames, 4096u, &copied, &dropped);
     for (lib_u32 index = 3968u; index < copied; ++index)
         if (frames[index * 2u] != 0) status = LIB_STATUS_INTERNAL_ERROR;
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return status != LIB_STATUS_OK || copied != 4096u || !sounded;
 }
 
-static lib_i32 sound_ym_sustain_level(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_sustain_level(void)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 frames[4096u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[4096u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
     lib_i32 peaks[3] = {0};
 
     for (lib_u8 mode = 0u; mode < 3u; ++mode) {
-        sound_fixture fixture = {0};
-        myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_test_core_sound_fixture fixture = {0};
+        app_myraidenii_core_sound *sound = LIB_NULL;
         lib_u32 copied = 0u;
         lib_u64 dropped = 0u;
         lib_size at = 0u;
         lib_status status;
 
         lib_memory_set(program, 0, sizeof(program));
-        sound_program_write_ym(program, &at, 0x20u, 0x47u);
-        sound_program_write_ym(program, &at, 0x28u, 0x4cu);
-        sound_program_write_ym(program, &at, 0x98u, 0x1fu);
-        sound_program_write_ym(program, &at, 0xb8u, 0x1fu);
-        sound_program_write_ym(program, &at, 0xf8u,
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, 0x47u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, 0x4cu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x98u, 0x1fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0xb8u, 0x1fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0xf8u,
             mode == 0u ? 0u : mode == 1u ? 0x80u : 0xf0u);
-        sound_program_write_ym(program, &at, 0x08u, 0x40u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, 0x40u);
         program[at] = 0x76u;
-        status = sound_create(program, &fixture, &sound);
-        if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 2000000u);
+        status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+        if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 2000000u);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_pcm_copy(sound, frames, 4096u, &copied, &dropped);
-        myraidenii_core_sound_destroy(sound);
+            status = app_myraidenii_core_sound_pcm_copy(sound, frames, 4096u, &copied, &dropped);
+        app_myraidenii_core_sound_destroy(sound);
         if (status != LIB_STATUS_OK || copied != 4096u || dropped == 0u) return 1;
         for (lib_u32 index = 3072u; index < copied; ++index) {
             const lib_i32 sample = frames[index * 2u];
@@ -973,15 +973,15 @@ static lib_i32 sound_ym_sustain_level(void)
     return peaks[0] < 100 || peaks[1] >= peaks[0] / 5 || peaks[2] >= peaks[1] / 2;
 }
 
-static lib_i32 sound_ym_noise_channel(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_noise_channel(void)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 reference[512u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
-    lib_i16 frames[512u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 reference[512u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[512u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
 
     for (lib_u8 mode = 0u; mode < 4u; ++mode) {
-        sound_fixture fixture = {0};
-        myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_test_core_sound_fixture fixture = {0};
+        app_myraidenii_core_sound *sound = LIB_NULL;
         lib_u32 copied = 0u;
         lib_u64 dropped = 0u;
         lib_bool differs = LIB_FALSE;
@@ -990,17 +990,17 @@ static lib_i32 sound_ym_noise_channel(void)
         lib_status status;
 
         lib_memory_set(program, 0, sizeof(program));
-        sound_program_write_ym(program, &at, 0x0fu, (mode & 1u) != 0u ? 0x9fu : 0x1fu);
-        sound_program_write_ym(program, &at, (lib_u8)(0x20u + channel), 0x47u);
-        sound_program_write_ym(program, &at, (lib_u8)(0x28u + channel), 0x4cu);
-        sound_program_write_ym(program, &at, (lib_u8)(0x98u + channel), 0x1fu);
-        sound_program_write_ym(program, &at, 0x08u, (lib_u8)(0x40u | channel));
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x0fu, (mode & 1u) != 0u ? 0x9fu : 0x1fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, (lib_u8)(0x20u + channel), 0x47u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, (lib_u8)(0x28u + channel), 0x4cu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, (lib_u8)(0x98u + channel), 0x1fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, (lib_u8)(0x40u | channel));
         program[at] = 0x76u;
-        status = sound_create(program, &fixture, &sound);
-        if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 250000u);
+        status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+        if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 250000u);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_pcm_copy(sound, frames, 512u, &copied, &dropped);
-        myraidenii_core_sound_destroy(sound);
+            status = app_myraidenii_core_sound_pcm_copy(sound, frames, 512u, &copied, &dropped);
+        app_myraidenii_core_sound_destroy(sound);
         if (status != LIB_STATUS_OK || copied != 512u || dropped != 0u) return 1;
         for (lib_u32 index = 0u; index < 512u; ++index) {
             if ((mode & 1u) == 0u) reference[index * 2u] = frames[index * 2u];
@@ -1011,15 +1011,15 @@ static lib_i32 sound_ym_noise_channel(void)
     return 0;
 }
 
-static lib_i32 sound_ym_lfo_routing(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_lfo_routing(void)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 reference[2048u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
-    lib_i16 frames[2048u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 reference[2048u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[2048u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
 
     for (lib_u8 mode = 0u; mode < 7u; ++mode) {
-        sound_fixture fixture = {0};
-        myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_test_core_sound_fixture fixture = {0};
+        app_myraidenii_core_sound *sound = LIB_NULL;
         lib_u32 copied = 0u;
         lib_u64 dropped = 0u;
         lib_bool differs = LIB_FALSE;
@@ -1027,23 +1027,23 @@ static lib_i32 sound_ym_lfo_routing(void)
         lib_status status;
 
         lib_memory_set(program, 0, sizeof(program));
-        sound_program_write_ym(program, &at, 0x18u, 0xffu);
-        sound_program_write_ym(program, &at, 0x19u, 0x7fu);
-        sound_program_write_ym(program, &at, 0x19u, 0xffu);
-        sound_program_write_ym(program, &at, 0x1bu,
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x18u, 0xffu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x19u, 0x7fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x19u, 0xffu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x1bu,
             mode == 4u ? 0u : mode == 5u ? 2u : mode == 6u ? 3u : 1u);
-        sound_program_write_ym(program, &at, 0x20u, 0x47u);
-        sound_program_write_ym(program, &at, 0x28u, 0x4cu);
-        sound_program_write_ym(program, &at, 0x38u, mode == 3u ? 0x70u : mode == 0u ? 0u : 1u);
-        sound_program_write_ym(program, &at, 0x98u, 0x1fu);
-        sound_program_write_ym(program, &at, 0xb8u, mode == 2u || mode >= 4u ? 0x80u : 0u);
-        sound_program_write_ym(program, &at, 0x08u, 0x40u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, 0x47u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, 0x4cu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x38u, mode == 3u ? 0x70u : mode == 0u ? 0u : 1u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x98u, 0x1fu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0xb8u, mode == 2u || mode >= 4u ? 0x80u : 0u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, 0x40u);
         program[at] = 0x76u;
-        status = sound_create(program, &fixture, &sound);
-        if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 1000000u);
+        status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+        if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 1000000u);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_pcm_copy(sound, frames, 2048u, &copied, &dropped);
-        myraidenii_core_sound_destroy(sound);
+            status = app_myraidenii_core_sound_pcm_copy(sound, frames, 2048u, &copied, &dropped);
+        app_myraidenii_core_sound_destroy(sound);
         if (status != LIB_STATUS_OK || copied != 2048u || dropped != 0u) return 1;
         for (lib_u32 index = 0u; index < 2048u; ++index) {
             if (mode == 0u) reference[index * 2u] = frames[index * 2u];
@@ -1054,32 +1054,32 @@ static lib_i32 sound_ym_lfo_routing(void)
     return 0;
 }
 
-static lib_i32 sound_ym_key_scale(void)
+static lib_i32 app_myraidenii_test_core_sound_ym_key_scale(void)
 {
     static lib_u8 program[0x2000u];
-    lib_i16 frames[512u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 frames[512u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
     lib_i32 peaks[3] = {0};
 
     for (lib_u8 mode = 0u; mode < 3u; ++mode) {
-        sound_fixture fixture = {0};
-        myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_test_core_sound_fixture fixture = {0};
+        app_myraidenii_core_sound *sound = LIB_NULL;
         lib_u32 copied = 0u;
         lib_u64 dropped = 0u;
         lib_size at = 0u;
         lib_status status;
 
         lib_memory_set(program, 0, sizeof(program));
-        sound_program_write_ym(program, &at, 0x20u, 0x47u);
-        sound_program_write_ym(program, &at, 0x28u, 0x7cu);
-        sound_program_write_ym(program, &at, 0x98u,
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, 0x47u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, 0x7cu);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x98u,
             mode == 0u ? 10u : mode == 1u ? 0xcau : 0xc0u);
-        sound_program_write_ym(program, &at, 0x08u, 0x40u);
+        app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x08u, 0x40u);
         program[at] = 0x76u;
-        status = sound_create(program, &fixture, &sound);
-        if (status == LIB_STATUS_OK) status = myraidenii_core_sound_advance(sound, 250000u);
+        status = app_myraidenii_test_core_sound_create(program, &fixture, &sound);
+        if (status == LIB_STATUS_OK) status = app_myraidenii_core_sound_advance(sound, 250000u);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_pcm_copy(sound, frames, 512u, &copied, &dropped);
-        myraidenii_core_sound_destroy(sound);
+            status = app_myraidenii_core_sound_pcm_copy(sound, frames, 512u, &copied, &dropped);
+        app_myraidenii_core_sound_destroy(sound);
         if (status != LIB_STATUS_OK || copied != 512u || dropped != 0u) return 1;
         for (lib_u32 index = 0u; index < copied; ++index) {
             const lib_i32 sample = frames[index * 2u];
@@ -1090,14 +1090,14 @@ static lib_i32 sound_ym_key_scale(void)
     return peaks[0] == 0 || peaks[1] <= peaks[0] * 2 || peaks[2] != 0;
 }
 
-static lib_i32 sound_publishes_bounded_pcm(void)
+static lib_i32 app_myraidenii_test_core_sound_publishes_bounded_pcm(void)
 {
     static lib_u8 program[0x2000u];
-    static lib_u8 samples_1[MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
-    lib_i16 frames[32u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
-    lib_i16 initial_frames[32u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    static lib_u8 samples_1[APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
+    lib_i16 frames[32u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 initial_frames[32u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_u32 copied = 0u;
     lib_u32 initial_count;
     lib_u64 dropped = 0u;
@@ -1111,9 +1111,9 @@ static lib_i32 sound_publishes_bounded_pcm(void)
     samples_1[13u] = 0x21u;
     samples_1[0x20u] = 0xf1u;
     samples_1[0x21u] = 0x23u;
-    sound_program_write_ym(program, &at, 0x20u, 0xc7u);
-    sound_program_write_ym(program, &at, 0x28u, 0x4cu);
-    sound_program_write_ym(program, &at, 0x98u, 0x1fu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x20u, 0xc7u);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x28u, 0x4cu);
+    app_myraidenii_test_core_sound_program_write_ym(program, &at, 0x98u, 0x1fu);
     program[at++] = 0x3eu; program[at++] = 0x81u;
     program[at++] = 0x32u; program[at++] = 0x00u; program[at++] = 0x60u;
     program[at++] = 0x3eu; program[at++] = 0x10u;
@@ -1123,52 +1123,52 @@ static lib_i32 sound_publishes_bounded_pcm(void)
     program[at++] = 0x3eu; program[at++] = 0x78u;
     program[at++] = 0x32u; program[at++] = 0x09u; program[at++] = 0x40u;
     program[at++] = 0x76u;
-    if (sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound) !=
+    if (app_myraidenii_test_core_sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound) !=
             LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
-        myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped) !=
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped) !=
             LIB_STATUS_OK || copied == 0u || dropped != 0u)
         goto done;
     for (lib_u32 index = 0u; index < copied; ++index) {
-        if (frames[index * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] !=
-            frames[index * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS + 1u])
+        if (frames[index * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] !=
+            frames[index * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS + 1u])
             goto done;
-        if (frames[index * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] != 0)
+        if (frames[index * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] != 0)
             non_silent = LIB_TRUE;
     }
     initial_count = copied;
     lib_memory_copy(initial_frames, frames,
-        copied * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS * sizeof(frames[0]));
-    if (!non_silent || myraidenii_core_sound_advance(sound,
-            MYRAIDENII_CORE_SOUND_BOARD_TICKS_PER_SECOND) != LIB_STATUS_OK ||
-        myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped) !=
+        copied * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS * sizeof(frames[0]));
+    if (!non_silent || app_myraidenii_core_sound_advance(sound,
+            APP_MYRAIDENII_CORE_SOUND_BOARD_TICKS_PER_SECOND) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped) !=
             LIB_STATUS_OK || copied != 32u || dropped == 0u)
         goto done;
-    myraidenii_core_sound_reset(sound);
-    if (myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped) !=
+    app_myraidenii_core_sound_reset(sound);
+    if (app_myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped) !=
             LIB_STATUS_OK || copied != 0u || dropped != 0u)
         goto done;
-    if (myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
-        myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped) !=
+    if (app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped) !=
             LIB_STATUS_OK || copied != initial_count || dropped != 0u ||
         lib_memory_compare(frames, initial_frames,
-            copied * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS * sizeof(frames[0])) != 0)
+            copied * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS * sizeof(frames[0])) != 0)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_plays_oki_attenuation_boundary(void)
+static lib_i32 app_myraidenii_test_core_sound_plays_oki_attenuation_boundary(void)
 {
     static lib_u8 program[0x2000u];
-    static lib_u8 samples_1[MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
+    static lib_u8 samples_1[APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
 
     for (lib_u8 volume = 8u; volume <= 15u; ++volume) {
-        sound_fixture fixture = {0};
-        myraidenii_core_sound *sound = LIB_NULL;
-        myraidenii_core_sound_observation observation = {0};
+        app_myraidenii_test_core_sound_fixture fixture = {0};
+        app_myraidenii_core_sound *sound = LIB_NULL;
+        app_myraidenii_core_sound_observation observation = {0};
         lib_size at = 0u;
         lib_bool valid;
 
@@ -1177,33 +1177,33 @@ static lib_i32 sound_plays_oki_attenuation_boundary(void)
         samples_1[10u] = 0x20u;
         samples_1[13u] = 0x7fu;
         samples_1[0x20u] = 0x77u;
-        sound_program_write_oki(program, &at, 0x81u);
-        sound_program_write_oki(program, &at, (lib_u8)(0x10u | volume));
-        sound_program_read_oki_response(program, &at, 0x18u);
+        app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x81u);
+        app_myraidenii_test_core_sound_program_write_oki(program, &at, (lib_u8)(0x10u | volume));
+        app_myraidenii_test_core_sound_program_read_oki_response(program, &at, 0x18u);
         for (lib_u32 index = 0u; index < 512u; ++index) program[at++] = 0x00u;
-        sound_program_write_oki(program, &at, 0x08u);
-        sound_program_read_oki_response(program, &at, 0x19u);
+        app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x08u);
+        app_myraidenii_test_core_sound_program_read_oki_response(program, &at, 0x19u);
         program[at++] = 0x76u;
-        valid = sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound) == LIB_STATUS_OK &&
-            myraidenii_core_sound_advance(sound, 10000u) == LIB_STATUS_OK &&
-            myraidenii_core_sound_observation_get(sound, &observation) == LIB_STATUS_OK &&
+        valid = app_myraidenii_test_core_sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound) == LIB_STATUS_OK &&
+            app_myraidenii_core_sound_advance(sound, 10000u) == LIB_STATUS_OK &&
+            app_myraidenii_core_sound_observation_get(sound, &observation) == LIB_STATUS_OK &&
             fixture.response[0] == 0xf1u && fixture.response[1] == 0xf0u &&
             observation.oki_voice_starts[0u] == 1u &&
             observation.oki_rejected_selections[0u] == 0u &&
             (volume == 8u ? observation.pcm_nonzero_frames != 0u :
                 observation.pcm_nonzero_frames == 0u);
-        myraidenii_core_sound_destroy(sound);
+        app_myraidenii_core_sound_destroy(sound);
         if (!valid) return 1;
     }
     return 0;
 }
 
-static lib_i32 sound_stops_selected_oki_channel(void)
+static lib_i32 app_myraidenii_test_core_sound_stops_selected_oki_channel(void)
 {
     static lib_u8 program[0x2000u];
-    static lib_u8 samples_1[MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    static lib_u8 samples_1[APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_size at = 0u;
     lib_i32 failed = 1;
 
@@ -1211,34 +1211,34 @@ static lib_i32 sound_stops_selected_oki_channel(void)
     lib_memory_set(samples_1, 0, sizeof(samples_1));
     samples_1[10u] = 0x20u;
     samples_1[13u] = 0x21u;
-    sound_program_write_oki(program, &at, 0x81u);
-    sound_program_write_oki(program, &at, 0x20u);
-    sound_program_write_oki(program, &at, 0x08u);
-    sound_program_read_oki_response(program, &at, 0x18u);
-    sound_program_write_oki(program, &at, 0x10u);
-    sound_program_read_oki_response(program, &at, 0x19u);
-    sound_program_write_oki(program, &at, 0x81u);
-    sound_program_write_oki(program, &at, 0x80u);
-    sound_program_read_oki_response(program, &at, 0x19u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x81u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x20u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x08u);
+    app_myraidenii_test_core_sound_program_read_oki_response(program, &at, 0x18u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x10u);
+    app_myraidenii_test_core_sound_program_read_oki_response(program, &at, 0x19u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x81u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x80u);
+    app_myraidenii_test_core_sound_program_read_oki_response(program, &at, 0x19u);
     program[at++] = 0x76u;
-    if (sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound) !=
+    if (app_myraidenii_test_core_sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound) !=
             LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0] != 0xf2u || fixture.response[1] != 0xf8u)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_does_not_restart_busy_oki_voice(void)
+static lib_i32 app_myraidenii_test_core_sound_does_not_restart_busy_oki_voice(void)
 {
     static lib_u8 program[0x2000u];
-    static lib_u8 samples[MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound_observation observation = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    static lib_u8 samples[APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound_observation observation = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_size at = 0u;
     lib_i32 failed = 1;
 
@@ -1246,37 +1246,37 @@ static lib_i32 sound_does_not_restart_busy_oki_voice(void)
     lib_memory_set(samples, 0, sizeof(samples));
     samples[10u] = 0x20u;
     samples[13u] = 0x7fu;
-    sound_program_write_oki(program, &at, 0x81u);
-    sound_program_write_oki(program, &at, 0x10u);
-    sound_program_write_oki(program, &at, 0x81u);
-    sound_program_write_oki(program, &at, 0x30u);
-    sound_program_read_oki_response(program, &at, 0x18u);
-    sound_program_write_oki(program, &at, 0x08u);
-    sound_program_write_oki(program, &at, 0x81u);
-    sound_program_write_oki(program, &at, 0x10u);
-    sound_program_read_oki_response(program, &at, 0x19u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x81u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x10u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x81u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x30u);
+    app_myraidenii_test_core_sound_program_read_oki_response(program, &at, 0x18u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x08u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x81u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x10u);
+    app_myraidenii_test_core_sound_program_read_oki_response(program, &at, 0x19u);
     program[at] = 0x76u;
-    if (sound_create_with_samples(program, samples, LIB_NULL, &fixture, &sound) !=
+    if (app_myraidenii_test_core_sound_create_with_samples(program, samples, LIB_NULL, &fixture, &sound) !=
             LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
         observation.oki_voice_starts[0u] != 3u ||
         fixture.response[0] != 0xf3u || fixture.response[1] != 0xf3u)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_status sound_first_oki_pcm(lib_u8 first_sample_byte,
+static lib_status app_myraidenii_test_core_sound_first_oki_pcm(lib_u8 first_sample_byte,
     lib_i16 *out_sample)
 {
     static lib_u8 program[0x2000u];
-    static lib_u8 samples_1[MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
-    lib_i16 frames[32u * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    static lib_u8 samples_1[APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES];
+    lib_i16 frames[32u * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_u32 copied = 0u;
     lib_u64 dropped = 0u;
     lib_size at = 0u;
@@ -1288,45 +1288,45 @@ static lib_status sound_first_oki_pcm(lib_u8 first_sample_byte,
     samples_1[10u] = 0x20u;
     samples_1[13u] = 0x2fu;
     samples_1[0x20u] = first_sample_byte;
-    sound_program_write_oki(program, &at, 0x81u);
-    sound_program_write_oki(program, &at, 0x10u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x81u);
+    app_myraidenii_test_core_sound_program_write_oki(program, &at, 0x10u);
     program[at] = 0x76u;
-    status = sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound);
+    status = app_myraidenii_test_core_sound_create_with_samples(program, samples_1, LIB_NULL, &fixture, &sound);
     if (status == LIB_STATUS_OK)
-        status = myraidenii_core_sound_advance(sound, 10000u);
+        status = app_myraidenii_core_sound_advance(sound, 10000u);
     if (status == LIB_STATUS_OK)
-        status = myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped);
+        status = app_myraidenii_core_sound_pcm_copy(sound, frames, 32u, &copied, &dropped);
     if (status == LIB_STATUS_OK && (copied == 0u || dropped != 0u))
         status = LIB_STATUS_INTERNAL_ERROR;
     if (status == LIB_STATUS_OK) {
         *out_sample = 0;
         for (lib_u32 index = 0u; index < copied; ++index) {
-            if (frames[index * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] != 0) {
-                *out_sample = frames[index * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+            if (frames[index * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] != 0) {
+                *out_sample = frames[index * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
                 break;
             }
         }
         if (*out_sample == 0) status = LIB_STATUS_INTERNAL_ERROR;
     }
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return status;
 }
 
-static lib_i32 sound_decodes_oki_nibble_sign(void)
+static lib_i32 app_myraidenii_test_core_sound_decodes_oki_nibble_sign(void)
 {
     lib_i16 positive = 0;
     lib_i16 negative = 0;
 
-    return sound_first_oki_pcm(0x70u, &positive) != LIB_STATUS_OK ||
-        sound_first_oki_pcm(0xf0u, &negative) != LIB_STATUS_OK ||
+    return app_myraidenii_test_core_sound_first_oki_pcm(0x70u, &positive) != LIB_STATUS_OK ||
+        app_myraidenii_test_core_sound_first_oki_pcm(0xf0u, &negative) != LIB_STATUS_OK ||
         positive <= 0 || negative >= 0;
 }
 
-static lib_i32 sound_executes_index_ignored_prefix(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_index_ignored_prefix(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_i32 failed = 1;
 
     lib_memory_set(program, 0, sizeof(program));
@@ -1337,22 +1337,22 @@ static lib_i32 sound_executes_index_ignored_prefix(void)
     program[4u] = 0x18u;
     program[5u] = 0x40u;
     program[6u] = 0x76u;
-    if (sound_create_with_samples(program, LIB_NULL, LIB_NULL, &fixture, &sound) !=
+    if (app_myraidenii_test_core_sound_create_with_samples(program, LIB_NULL, LIB_NULL, &fixture, &sound) !=
             LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0u] != 0x5au)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_executes_index_high_low_forms(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_index_high_low_forms(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_i32 failed = 1;
     lib_size at = 0u;
 
@@ -1378,22 +1378,22 @@ static lib_i32 sound_executes_index_high_low_forms(void)
     program[at++] = 0xddu; program[at++] = 0x84u;
     program[at++] = 0x32u; program[at++] = 0x19u; program[at++] = 0x40u;
     program[at] = 0x76u;
-    if (sound_create_with_samples(program, LIB_NULL, LIB_NULL, &fixture, &sound) !=
+    if (app_myraidenii_test_core_sound_create_with_samples(program, LIB_NULL, LIB_NULL, &fixture, &sound) !=
             LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0u] != 0x9fu || fixture.response[1u] != 0x9bu)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_executes_index_bit_transform(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_index_bit_transform(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_i32 failed = 1;
     lib_size at = 0u;
 
@@ -1409,22 +1409,22 @@ static lib_i32 sound_executes_index_bit_transform(void)
     program[at++] = 1u; program[at++] = 0x37u;
     program[at++] = 0x32u; program[at++] = 0x19u; program[at++] = 0x40u;
     program[at] = 0x76u;
-    if (sound_create_with_samples(program, LIB_NULL, LIB_NULL, &fixture, &sound) !=
+    if (app_myraidenii_test_core_sound_create_with_samples(program, LIB_NULL, LIB_NULL, &fixture, &sound) !=
             LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0u] != 0x94u || fixture.response[1u] != 0x29u)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_executes_accumulator_carry_forms(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_accumulator_carry_forms(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_size at = 0u;
     lib_i32 failed = 1;
 
@@ -1434,83 +1434,83 @@ static lib_i32 sound_executes_accumulator_carry_forms(void)
     program[at++] = 0xafu; /* XOR A: preserve Z through RLCA */
     program[at++] = 0x3eu; program[at++] = 0x81u;
     program[at++] = 0x07u; /* RLCA */
-    sound_program_expect_zero(program, &at);
-    sound_program_expect_carry(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_carry(program, &at);
     program[at++] = 0xfeu; program[at++] = 0x03u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
 
     program[at++] = 0xafu; program[at++] = 0x37u; /* XOR A / SCF */
     program[at++] = 0x3eu; program[at++] = 0x80u;
     program[at++] = 0x17u; /* RLA */
-    sound_program_expect_zero(program, &at);
-    sound_program_expect_carry(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_carry(program, &at);
     program[at++] = 0xfeu; program[at++] = 0x01u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
 
     program[at++] = 0xafu;
     program[at++] = 0x3eu; program[at++] = 0x01u;
     program[at++] = 0x0fu; /* RRCA */
-    sound_program_expect_zero(program, &at);
-    sound_program_expect_carry(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_carry(program, &at);
     program[at++] = 0xfeu; program[at++] = 0x80u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
 
     program[at++] = 0xafu; program[at++] = 0x37u;
     program[at++] = 0x3eu; program[at++] = 0x01u;
     program[at++] = 0x1fu; /* RRA */
-    sound_program_expect_zero(program, &at);
-    sound_program_expect_carry(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_carry(program, &at);
     program[at++] = 0xfeu; program[at++] = 0x80u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
 
     program[at++] = 0x3eu; program[at++] = 0x09u;
     program[at++] = 0xc6u; program[at++] = 0x01u;
     program[at++] = 0x27u; /* DAA after addition */
     program[at++] = 0xfeu; program[at++] = 0x10u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
     program[at++] = 0x3eu; program[at++] = 0x99u;
     program[at++] = 0xc6u; program[at++] = 0x01u;
     program[at++] = 0x27u;
-    sound_program_expect_carry(program, &at);
+    app_myraidenii_test_core_sound_program_expect_carry(program, &at);
     program[at++] = 0xfeu; program[at++] = 0u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
     program[at++] = 0x3eu; program[at++] = 0x10u;
     program[at++] = 0xd6u; program[at++] = 0x01u;
     program[at++] = 0x27u; /* DAA after subtraction */
     program[at++] = 0xfeu; program[at++] = 0x09u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
 
     program[at++] = 0xafu; program[at++] = 0x37u; program[at++] = 0x2fu; /* CPL */
     program[at++] = 0x27u;
-    sound_program_expect_carry(program, &at);
+    app_myraidenii_test_core_sound_program_expect_carry(program, &at);
     program[at++] = 0xfeu; program[at++] = 0x99u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
     program[at++] = 0x37u; program[at++] = 0x3fu; /* SCF / CCF */
     program[at++] = 0x3eu; program[at++] = 0u;
     program[at++] = 0x27u;
     program[at++] = 0xfeu; program[at++] = 0x06u;
-    sound_program_expect_zero(program, &at);
+    app_myraidenii_test_core_sound_program_expect_zero(program, &at);
     program[at++] = 0xafu; program[at++] = 0x37u;
-    sound_program_expect_carry(program, &at);
+    app_myraidenii_test_core_sound_program_expect_carry(program, &at);
 
     program[at++] = 0x78u; /* LD A,B */
     program[at++] = 0x32u; program[at++] = 0x18u; program[at++] = 0x40u;
     program[at++] = 0x76u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0u] != 20u)
         goto done;
-    myraidenii_core_sound_reset(sound);
-    if (myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    app_myraidenii_core_sound_reset(sound);
+    if (app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0u] != 20u)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_executes_extended_pair_forms(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_extended_pair_forms(void)
 {
     static lib_u8 program[0x2000u];
     const struct {
@@ -1530,8 +1530,8 @@ static lib_i32 sound_executes_extended_pair_forms(void)
         {0x72u, 3u, 0x5000u, 0x0001u, 0x4ffeu}
     };
     const lib_u16 transfer_values[] = {0x1122u, 0x3344u, 0x5566u, 0x7788u};
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_i32 failed = 1;
 
     for (lib_size index = 0u; index < sizeof(arithmetic_cases) /
@@ -1539,20 +1539,20 @@ static lib_i32 sound_executes_extended_pair_forms(void)
         lib_size at = 0u;
 
         lib_memory_set(program, 0, sizeof(program));
-        sound_program_load_pair(program, &at, 2u, arithmetic_cases[index].left);
-        sound_program_load_pair(program, &at, arithmetic_cases[index].pair,
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 2u, arithmetic_cases[index].left);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, arithmetic_cases[index].pair,
             arithmetic_cases[index].right);
         program[at++] = 0x37u; program[at++] = 0xedu;
         program[at++] = arithmetic_cases[index].opcode;
-        sound_program_publish_hl(program, &at);
+        app_myraidenii_test_core_sound_program_publish_hl(program, &at);
         program[at++] = 0x76u;
-        if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-            myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+            app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
             fixture.response[0u] != (lib_u8)arithmetic_cases[index].result ||
             fixture.response[1u] != (lib_u8)(arithmetic_cases[index].result >> 8u)) {
             goto done;
         }
-        myraidenii_core_sound_destroy(sound);
+        app_myraidenii_core_sound_destroy(sound);
         sound = LIB_NULL;
     }
     for (lib_u8 pair = 0u; pair < 4u; ++pair) {
@@ -1573,56 +1573,56 @@ static lib_i32 sound_executes_extended_pair_forms(void)
         program[at++] = 0x3au; program[at++] = 0x03u; program[at++] = 0x20u;
         program[at++] = 0x32u; program[at++] = 0x19u; program[at++] = 0x40u;
         program[at++] = 0x76u;
-        if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-            myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK)
+        if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+            app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK)
             goto done;
         if (fixture.response[0u] != (lib_u8)value ||
             fixture.response[1u] != (lib_u8)(value >> 8u))
             goto done;
-        myraidenii_core_sound_destroy(sound);
+        app_myraidenii_core_sound_destroy(sound);
         sound = LIB_NULL;
     }
     lib_memory_set(program, 0, sizeof(program));
     {
         lib_size at = 0u;
 
-        sound_program_load_pair(program, &at, 3u, 0x2800u);
-        sound_program_load_pair(program, &at, 2u, 0x7fffu);
-        sound_program_load_pair(program, &at, 0u, 0u);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 3u, 0x2800u);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 2u, 0x7fffu);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 0u, 0u);
         program[at++] = 0x37u; program[at++] = 0xedu; program[at++] = 0x4au;
         program[at++] = 0xf5u; program[at++] = 0xe1u;
-        sound_program_publish_hl(program, &at);
+        app_myraidenii_test_core_sound_program_publish_hl(program, &at);
         program[at] = 0x76u;
     }
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0u] != 0x94u)
         goto done;
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     sound = LIB_NULL;
     lib_memory_set(program, 0, sizeof(program));
     {
         lib_size at = 0u;
 
-        sound_program_load_pair(program, &at, 3u, 0x2800u);
-        sound_program_load_pair(program, &at, 2u, 0u);
-        sound_program_load_pair(program, &at, 0u, 0u);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 3u, 0x2800u);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 2u, 0u);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 0u, 0u);
         program[at++] = 0x37u; program[at++] = 0xedu; program[at++] = 0x42u;
         program[at++] = 0xf5u; program[at++] = 0xe1u;
-        sound_program_publish_hl(program, &at);
+        app_myraidenii_test_core_sound_program_publish_hl(program, &at);
         program[at] = 0x76u;
     }
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
         fixture.response[0u] != 0x93u)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_executes_extended_scalar_forms(void)
+static lib_i32 app_myraidenii_test_core_sound_executes_extended_scalar_forms(void)
 {
     static lib_u8 program[0x2000u];
     const lib_u8 neg_opcodes[] = {0x44u, 0x4cu, 0x54u, 0x5cu,
@@ -1636,8 +1636,8 @@ static lib_i32 sound_executes_extended_scalar_forms(void)
         {0x67u, 0x32u, 0x41u, 0x01u},
         {0x6fu, 0x31u, 0x24u, 0x01u}
     };
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
     lib_i32 failed = 1;
 
     for (lib_size index = 0u; index < sizeof(neg_opcodes) / sizeof(neg_opcodes[0u]);
@@ -1645,7 +1645,7 @@ static lib_i32 sound_executes_extended_scalar_forms(void)
         lib_size at = 0u;
 
         lib_memory_set(program, 0, sizeof(program));
-        sound_program_load_pair(program, &at, 3u, 0x2800u);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 3u, 0x2800u);
         program[at++] = 0x3eu; program[at++] = 0x81u;
         program[at++] = 0xedu; program[at++] = neg_opcodes[index];
         program[at++] = 0xf5u; program[at++] = 0xd1u;
@@ -1654,11 +1654,11 @@ static lib_i32 sound_executes_extended_scalar_forms(void)
         program[at++] = 0x7au; program[at++] = 0x32u;
         program[at++] = 0x19u; program[at++] = 0x40u;
         program[at++] = 0x76u;
-        if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-            myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+            app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
             fixture.response[0u] != 0x13u || fixture.response[1u] != 0x7fu)
             goto done;
-        myraidenii_core_sound_destroy(sound);
+        app_myraidenii_core_sound_destroy(sound);
         sound = LIB_NULL;
     }
     for (lib_size index = 0u;
@@ -1667,118 +1667,118 @@ static lib_i32 sound_executes_extended_scalar_forms(void)
 
         lib_memory_set(program, 0, sizeof(program));
         program[at++] = 0x06u; program[at++] = 0u;
-        sound_program_load_pair(program, &at, 3u, 0x2800u);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 3u, 0x2800u);
         program[at++] = 0x3eu; program[at++] = 0x12u;
         program[at++] = 0x32u; program[at++] = 0x00u; program[at++] = 0x20u;
-        sound_program_load_pair(program, &at, 2u, 0x2000u);
+        app_myraidenii_test_core_sound_program_load_pair(program, &at, 2u, 0x2000u);
         program[at++] = 0x3eu; program[at++] = 0x34u;
         program[at++] = 0x37u; program[at++] = 0xedu;
         program[at++] = decimal_cases[index].opcode;
         program[at++] = 0xf5u; program[at++] = 0xd1u;
         program[at++] = 0x7bu; program[at++] = 0xfeu;
         program[at++] = decimal_cases[index].flags;
-        sound_program_expect_zero(program, &at);
+        app_myraidenii_test_core_sound_program_expect_zero(program, &at);
         program[at++] = 0x7au; program[at++] = 0xfeu;
         program[at++] = decimal_cases[index].accumulator;
-        sound_program_expect_zero(program, &at);
+        app_myraidenii_test_core_sound_program_expect_zero(program, &at);
         program[at++] = 0x3au; program[at++] = 0x00u; program[at++] = 0x20u;
         program[at++] = 0xfeu; program[at++] = decimal_cases[index].memory;
-        sound_program_expect_zero(program, &at);
+        app_myraidenii_test_core_sound_program_expect_zero(program, &at);
         program[at++] = 0x78u; program[at++] = 0x32u;
         program[at++] = 0x18u; program[at++] = 0x40u;
         program[at++] = 0x76u;
-        if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-            myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
+        if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+            app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_OK ||
             fixture.response[0u] != 3u)
             goto done;
-        myraidenii_core_sound_destroy(sound);
+        app_myraidenii_core_sound_destroy(sound);
         sound = LIB_NULL;
     }
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
-static lib_i32 sound_classifies_unsupported_failures(void)
+static lib_i32 app_myraidenii_test_core_sound_classifies_unsupported_failures(void)
 {
     static lib_u8 program[0x2000u];
-    sound_fixture fixture = {0};
-    myraidenii_core_sound *sound = LIB_NULL;
-    myraidenii_core_sound_observation observation;
+    app_myraidenii_test_core_sound_fixture fixture = {0};
+    app_myraidenii_core_sound *sound = LIB_NULL;
+    app_myraidenii_core_sound_observation observation;
     lib_i32 failed = 1;
 
     lib_memory_set(program, 0, sizeof(program));
     program[0u] = 0xedu; program[1u] = 0x47u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_UNSUPPORTED ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
-        observation.unsupported_category != MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER)
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_UNSUPPORTED ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        observation.unsupported_category != APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER)
         goto done;
-    myraidenii_core_sound_reset(sound);
-    if (myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
-        observation.unsupported_category != MYRAIDENII_CORE_SOUND_UNSUPPORTED_NONE)
+    app_myraidenii_core_sound_reset(sound);
+    if (app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        observation.unsupported_category != APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_NONE)
         goto done;
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     sound = LIB_NULL;
     lib_memory_set(program, 0, sizeof(program));
     program[0u] = 0x3au; program[1u] = 0u; program[2u] = 0x50u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_UNSUPPORTED ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
-        observation.unsupported_category != MYRAIDENII_CORE_SOUND_UNSUPPORTED_MAP)
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_UNSUPPORTED ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        observation.unsupported_category != APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_MAP)
         goto done;
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     sound = LIB_NULL;
     lib_memory_set(program, 0, sizeof(program));
     program[0u] = 0x21u; program[1u] = 0u; program[2u] = 0x50u;
     program[3u] = 0xedu; program[4u] = 0x67u;
-    if (sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
-        myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_UNSUPPORTED ||
-        myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
-        observation.unsupported_category != MYRAIDENII_CORE_SOUND_UNSUPPORTED_MAP)
+    if (app_myraidenii_test_core_sound_create(program, &fixture, &sound) != LIB_STATUS_OK ||
+        app_myraidenii_core_sound_advance(sound, 10000u) != LIB_STATUS_UNSUPPORTED ||
+        app_myraidenii_core_sound_observation_get(sound, &observation) != LIB_STATUS_OK ||
+        observation.unsupported_category != APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_MAP)
         goto done;
     failed = 0;
 done:
-    myraidenii_core_sound_destroy(sound);
+    app_myraidenii_core_sound_destroy(sound);
     return failed;
 }
 
 int main(void)
 {
-    return sound_executes_fixed_transport() != 0 ||
-        sound_rejects_invalid_configuration() != 0 ||
-        sound_switches_fixed_bank() != 0 ||
-        sound_executes_bootstrap_control_flow() != 0 ||
-        sound_allows_no_device_map_slot() != 0 ||
-        sound_executes_device_map() != 0 ||
-        sound_classifies_oki_write_dispositions() != 0 ||
-        sound_ym_timer_status_enable() != 0 ||
-        sound_delivers_ym_timer_interrupt() != 0 ||
-        sound_delivers_transport_interrupt() != 0 ||
-        sound_interrupt_after_ei_instruction() != 0 ||
-        sound_acknowledges_transport_service() != 0 ||
-        sound_routes_ym_channels() != 0 ||
-        sound_ym_csm_trigger() != 0 ||
-        sound_ym_pitch_and_level() != 0 ||
-        sound_ym_detune() != 0 ||
-        sound_ym_modulation() != 0 ||
-        sound_ym_key_off(LIB_FALSE) != 0 ||
-        sound_ym_key_off(LIB_TRUE) != 0 ||
-        sound_ym_sustain_level() != 0 ||
-        sound_ym_noise_channel() != 0 ||
-        sound_ym_lfo_routing() != 0 ||
-        sound_ym_key_scale() != 0 ||
-        sound_publishes_bounded_pcm() != 0 ||
-        sound_plays_oki_attenuation_boundary() != 0 ||
-        sound_stops_selected_oki_channel() != 0 ||
-        sound_does_not_restart_busy_oki_voice() != 0 ||
-        sound_decodes_oki_nibble_sign() != 0 ||
-        sound_executes_index_ignored_prefix() != 0 ||
-        sound_executes_index_high_low_forms() != 0 ||
-        sound_executes_index_bit_transform() != 0 ||
-        sound_executes_accumulator_carry_forms() != 0 ||
-        sound_executes_extended_pair_forms() != 0 ||
-        sound_executes_extended_scalar_forms() != 0 ||
-        sound_classifies_unsupported_failures() != 0 ? 1 : 0;
+    return app_myraidenii_test_core_sound_executes_fixed_transport() != 0 ||
+        app_myraidenii_test_core_sound_rejects_invalid_configuration() != 0 ||
+        app_myraidenii_test_core_sound_switches_fixed_bank() != 0 ||
+        app_myraidenii_test_core_sound_executes_bootstrap_control_flow() != 0 ||
+        app_myraidenii_test_core_sound_allows_no_device_map_slot() != 0 ||
+        app_myraidenii_test_core_sound_executes_device_map() != 0 ||
+        app_myraidenii_test_core_sound_classifies_oki_write_dispositions() != 0 ||
+        app_myraidenii_test_core_sound_ym_timer_status_enable() != 0 ||
+        app_myraidenii_test_core_sound_delivers_ym_timer_interrupt() != 0 ||
+        app_myraidenii_test_core_sound_delivers_transport_interrupt() != 0 ||
+        app_myraidenii_test_core_sound_interrupt_after_ei_instruction() != 0 ||
+        app_myraidenii_test_core_sound_acknowledges_transport_service() != 0 ||
+        app_myraidenii_test_core_sound_routes_ym_channels() != 0 ||
+        app_myraidenii_test_core_sound_ym_csm_trigger() != 0 ||
+        app_myraidenii_test_core_sound_ym_pitch_and_level() != 0 ||
+        app_myraidenii_test_core_sound_ym_detune() != 0 ||
+        app_myraidenii_test_core_sound_ym_modulation() != 0 ||
+        app_myraidenii_test_core_sound_ym_key_off(LIB_FALSE) != 0 ||
+        app_myraidenii_test_core_sound_ym_key_off(LIB_TRUE) != 0 ||
+        app_myraidenii_test_core_sound_ym_sustain_level() != 0 ||
+        app_myraidenii_test_core_sound_ym_noise_channel() != 0 ||
+        app_myraidenii_test_core_sound_ym_lfo_routing() != 0 ||
+        app_myraidenii_test_core_sound_ym_key_scale() != 0 ||
+        app_myraidenii_test_core_sound_publishes_bounded_pcm() != 0 ||
+        app_myraidenii_test_core_sound_plays_oki_attenuation_boundary() != 0 ||
+        app_myraidenii_test_core_sound_stops_selected_oki_channel() != 0 ||
+        app_myraidenii_test_core_sound_does_not_restart_busy_oki_voice() != 0 ||
+        app_myraidenii_test_core_sound_decodes_oki_nibble_sign() != 0 ||
+        app_myraidenii_test_core_sound_executes_index_ignored_prefix() != 0 ||
+        app_myraidenii_test_core_sound_executes_index_high_low_forms() != 0 ||
+        app_myraidenii_test_core_sound_executes_index_bit_transform() != 0 ||
+        app_myraidenii_test_core_sound_executes_accumulator_carry_forms() != 0 ||
+        app_myraidenii_test_core_sound_executes_extended_pair_forms() != 0 ||
+        app_myraidenii_test_core_sound_executes_extended_scalar_forms() != 0 ||
+        app_myraidenii_test_core_sound_classifies_unsupported_failures() != 0 ? 1 : 0;
 }
