@@ -162,3 +162,47 @@ All three Start frames confirmed, all exits zero. Joint gate remains S5.
 | Exit Criteria | Partition serial activity and gate changes on measured opportunity. Continue through S5. |
 | Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
 | Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
+
+## S3 results
+
+P1 02bcd72486. Installed no-disc NAT Overlay diagnostics (seconds to
+window / bar / Start / X-to-exit, both exit 0) measured 2000
+3.793 / 13.1183 / 13.2341 / 0.2615 and XP
+1.135 / 8.9764 / 9.0948 / 4.0769. Before the IRQ change, adjacent
+EEPROM accesses less than 1 ms apart containing at least two PM reads
+gave the following non-overlapping QPC breakdown in ms.
+
+| Guest | gaps | before first PM | first to last | after last | guest PM elapsed within middle |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 4325 | 53.387 | 529.494 | 89.362 | 526.169 |
+| XP | 4327 | 53.161 | 503.174 | 88.675 | 489.835 |
+
+Both medians were nine PM samples. Penultimate to final elapsed medians
+from the first read moved from 95 to 118 us and 85 to 107 us, consistent
+with a timed stall. PM time overlaps QPC. Preserving guest time precludes
+deleting those waits. DHCP TX to RX at 9.816 and 6.336 took 50 and 60 us.
+ARP probes reached 11.068 and 7.344. XP DNS at 8.585 received a response
+at 8.640 before NTP at 8.670. These are observations, not proof that
+login blocked on those packets. Limit PIC updates to interrupt-producing
+writes and test pending IRQ preservation in the joint S5 technical delivery.
+
+#### M2 T38 S3 NT5 clock and login investigation
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T38 S2. |
+| Admission And Approval | Owner approved S2 through closure, per-stage measurement, one final Windows delivery. |
+| Objective | Measure PM timer progress, guest control flow and NT5 login. Reduce demonstrated overhead. |
+| Non-goals | No driver or service changes, optical optimization, or historical reruns. |
+| Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
+| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
+| Files And ABI Surface | P1 admission, evidence by stage, implementation by owner where justified. RunOS and affected Core only. No ABI change. |
+| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
+| Verification | Affected installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
+| Expected Markers | First access, initialization, packets, taskbar and menu. |
+| Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
+| Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
+| Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
+| Exit Criteria | Measure the declared scope. Preserve guest semantics. Disclose residuals. |
+| Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
+| Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
