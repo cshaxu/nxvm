@@ -2,7 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
-static lib_i32 prepare_machine(x86_core_base_machine_context **out_machine)
+static lib_i32 x86_core_soft_test_machine_prepare_machine(x86_core_base_machine_context **out_machine)
 {
     static const lib_u8 rom[] = { 0xf4u };
     const x86_core_base_machine_executor_config config = {
@@ -25,7 +25,7 @@ static lib_i32 prepare_machine(x86_core_base_machine_context **out_machine)
     return 0;
 }
 
-static x86_core_base_machine_entry_plan make_plan(lib_u16 cs, lib_u16 ip,
+static x86_core_base_machine_entry_plan x86_core_soft_test_machine_make_plan(lib_u16 cs, lib_u16 ip,
     lib_u32 physical, x86_core_base_machine_memory_route route,
     const x86_core_base_machine_entry_plan_preload *preloads, lib_size preload_count)
 {
@@ -61,12 +61,12 @@ lib_i32 main(void)
     };
     x86_core_base_machine_entry_plan plan;
     lib_u8 observed = 0xffu;
-    lib_i32 failed = prepare_machine(&machine);
+    lib_i32 failed = x86_core_soft_test_machine_prepare_machine(&machine);
 
     if (!failed) {
         failed = failed || x86_core_base_machine_get_cpu_state(machine, &state) != LIB_STATUS_OK ||
             state.cs != 0xffffu || state.eip != 0u;
-        plan = make_plan(0u, 0x1000u, 0x1000u,
+        plan = x86_core_soft_test_machine_make_plan(0u, 0x1000u, 0x1000u,
             X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER, LIB_NULL, 0u);
         failed = failed || x86_core_base_machine_apply_entry_plan(machine, &plan) != LIB_STATUS_OK;
         failed = failed || x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
@@ -74,7 +74,7 @@ lib_i32 main(void)
         failed = failed || x86_core_base_machine_apply_entry_plan(machine, &plan) != LIB_STATUS_INVALID_STATE;
         failed = failed || x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
 
-        plan = make_plan(0u, 0x1000u, 0x1000u,
+        plan = x86_core_soft_test_machine_make_plan(0u, 0x1000u, 0x1000u,
             X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER, invalid_preloads, 2u);
         failed = failed || x86_core_base_machine_apply_entry_plan(machine, &plan) != LIB_STATUS_INVALID_ARGUMENT;
         failed = failed || x86_core_base_machine_memory_read(machine, 0x0200u, &observed,
@@ -82,7 +82,7 @@ lib_i32 main(void)
         failed = failed || x86_core_base_machine_get_cpu_state(machine, &state) != LIB_STATUS_OK ||
             state.cs != 0xffffu || state.eip != 0u;
 
-        plan = make_plan(0u, 0x0200u, 0x0200u,
+        plan = x86_core_soft_test_machine_make_plan(0u, 0x0200u, 0x0200u,
             X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM, overlapping_preloads, 2u);
         failed = failed || x86_core_base_machine_apply_entry_plan(machine, &plan) != LIB_STATUS_INVALID_ARGUMENT;
         failed = failed || x86_core_base_machine_memory_read(machine, 0x0200u, &observed,
@@ -90,7 +90,7 @@ lib_i32 main(void)
         failed = failed || x86_core_base_machine_get_cpu_state(machine, &state) != LIB_STATUS_OK ||
             state.cs != 0xffffu || state.eip != 0u;
 
-        plan = make_plan(0u, 0x0200u, 0x0200u,
+        plan = x86_core_soft_test_machine_make_plan(0u, 0x0200u, 0x0200u,
             X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM, invalid_preloads, 1u);
         failed = failed || x86_core_base_machine_apply_entry_plan(machine, &plan) != LIB_STATUS_OK;
         failed = failed || x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||

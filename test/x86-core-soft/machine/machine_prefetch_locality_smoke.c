@@ -6,69 +6,69 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-base/machine/attachment_interface.h"
 
-static x86_core_base_machine_cpu_execution_context *prefetch_observed_cpu;
-static lib_u32 prefetch_grants;
-static lib_u64 bus_granted_ticks;
-static lib_u64 bus_blocked_ticks;
-static lib_u64 bus_invalidation_cycles;
+static x86_core_base_machine_cpu_execution_context *x86_core_soft_test_machine_prefetch_observed_cpu;
+static lib_u32 x86_core_soft_test_machine_prefetch_grants;
+static lib_u64 x86_core_soft_test_machine_bus_granted_ticks;
+static lib_u64 x86_core_soft_test_machine_bus_blocked_ticks;
+static lib_u64 x86_core_soft_test_machine_bus_invalidation_cycles;
 
-static lib_status prefetch_reset_mapping(x86_core_base_machine_context *machine)
+static lib_status x86_core_soft_test_machine_prefetch_reset_mapping(x86_core_base_machine_context *machine)
 {
     const x86_core_base_machine_memory_alias_config alias = {0xfffffff0u, 0xffff0u, 16u};
     return x86_core_base_machine_install_memory_aliases(machine, &alias, 1u, LIB_FALSE);
 }
 
-static lib_bool prefetch_inject_refresh;
+static lib_bool x86_core_soft_test_machine_prefetch_inject_refresh;
 
-static lib_u64 prefetch_dma_ticks(void *owner, lib_u64 ticks)
+static lib_u64 x86_core_soft_test_machine_prefetch_dma_ticks(void *owner, lib_u64 ticks)
 {
     (void)owner;
-    return prefetch_inject_refresh ? ticks : 0u;
+    return x86_core_soft_test_machine_prefetch_inject_refresh ? ticks : 0u;
 }
 
-static void prefetch_dma_advance(void *owner, lib_u64 ticks)
+static void x86_core_soft_test_machine_prefetch_dma_advance(void *owner, lib_u64 ticks)
 {
-    if (prefetch_inject_refresh && ticks != 0u) {
+    if (x86_core_soft_test_machine_prefetch_inject_refresh && ticks != 0u) {
         *(lib_bool *)owner = LIB_TRUE;
-        prefetch_inject_refresh = LIB_FALSE;
+        x86_core_soft_test_machine_prefetch_inject_refresh = LIB_FALSE;
     }
 }
 
-static lib_bool prefetch_refresh_request(void *owner, lib_u8 *address)
+static lib_bool x86_core_soft_test_machine_prefetch_refresh_request(void *owner, lib_u8 *address)
 {
     *address = 0u;
     return *(lib_bool *)owner;
 }
 
-static void prefetch_refresh_complete(void *owner)
+static void x86_core_soft_test_machine_prefetch_refresh_complete(void *owner)
 {
     *(lib_bool *)owner = LIB_FALSE;
 }
 
-static void prefetch_finalize(void *owner)
+static void x86_core_soft_test_machine_prefetch_finalize(void *owner)
 {
     (void)owner;
 }
 
 /* The test-built scheduler calls this spy; all CPU behavior remains real. */
-void test_cpu_prefetch_grant(x86_core_base_machine_cpu_execution_context *cpu)
+void x86_core_soft_test_machine_cpu_prefetch_grant(x86_core_base_machine_cpu_execution_context *cpu)
 {
-    if (cpu == prefetch_observed_cpu) ++prefetch_grants;
+    if (cpu == x86_core_soft_test_machine_prefetch_observed_cpu) ++x86_core_soft_test_machine_prefetch_grants;
     x86_core_soft_cpu_execution_advance_prefetch_reservation(cpu);
 }
 
-void test_cpu_bus_service(x86_core_base_machine_cpu_execution_context *cpu,
+void x86_core_soft_test_machine_cpu_bus_service(x86_core_base_machine_cpu_execution_context *cpu,
     lib_u64 ticks, lib_bool available, lib_u64 invalidation_cycles)
 {
-    if (cpu == prefetch_observed_cpu) {
-        if (available) bus_granted_ticks += ticks;
-        else bus_blocked_ticks += ticks;
-        bus_invalidation_cycles += invalidation_cycles;
+    if (cpu == x86_core_soft_test_machine_prefetch_observed_cpu) {
+        if (available) x86_core_soft_test_machine_bus_granted_ticks += ticks;
+        else x86_core_soft_test_machine_bus_blocked_ticks += ticks;
+        x86_core_soft_test_machine_bus_invalidation_cycles += invalidation_cycles;
     }
     x86_core_soft_cpu_execution_advance_bus(cpu, ticks, available, invalidation_cycles);
 }
 
-static lib_u64 external_cycle_begin_and_commit(
+static lib_u64 x86_core_soft_test_machine_external_cycle_begin_and_commit(
     x86_core_soft_cpu_external_cycle_provider provider, void *context,
     lib_u32 physical, lib_u8 bytes, lib_u8 write,
     x86_core_base_cpu_memory_access_provenance provenance)
@@ -79,7 +79,7 @@ static lib_u64 external_cycle_begin_and_commit(
         bytes, write, provenance);
 }
 
-static lib_i32 run_halt(const x86_core_base_machine_external_cycle_timing *timing,
+static lib_i32 x86_core_soft_test_machine_run_halt(const x86_core_base_machine_external_cycle_timing *timing,
     lib_u64 *out_ticks)
 {
     static const lib_u8 code[] = {
@@ -93,7 +93,7 @@ static lib_i32 run_halt(const x86_core_base_machine_external_cycle_timing *timin
     config.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386;
     config.transaction_contract.external_cycle_timing = *timing;
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-    failed |= prefetch_reset_mapping(machine) != LIB_STATUS_OK;
+    failed |= x86_core_soft_test_machine_prefetch_reset_mapping(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_write(machine, 0x000ffff0u, code, sizeof(code)) !=
@@ -105,7 +105,7 @@ static lib_i32 run_halt(const x86_core_base_machine_external_cycle_timing *timin
     return !failed;
 }
 
-static lib_i32 run_halt_with_port_wait(lib_size slot, lib_u64 *out_ticks)
+static lib_i32 x86_core_soft_test_machine_run_halt_with_port_wait(lib_size slot, lib_u64 *out_ticks)
 {
     static const lib_u8 code[] = {
         0xebu, 0x01u, 0x90u, 0xb0u, 0x5au, 0xe6u, 0xe0u, 0xf4u
@@ -120,7 +120,7 @@ static lib_i32 run_halt_with_port_wait(lib_size slot, lib_u64 *out_ticks)
         (x86_core_base_machine_external_access_wait_window) {
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x00e0u, 0x00e0u, 1u};
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-    failed |= prefetch_reset_mapping(machine) != LIB_STATUS_OK;
+    failed |= x86_core_soft_test_machine_prefetch_reset_mapping(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_write(machine, 0x000ffff0u, code, sizeof(code)) !=
@@ -131,7 +131,7 @@ static lib_i32 run_halt_with_port_wait(lib_size slot, lib_u64 *out_ticks)
     x86_core_base_machine_destroy(machine);
     return !failed;
 }
-static lib_i32 run_write(const x86_core_base_machine_external_cycle_timing *timing,
+static lib_i32 x86_core_soft_test_machine_run_write(const x86_core_base_machine_external_cycle_timing *timing,
     lib_u64 *out_ticks)
 {
     static const lib_u8 code[] = {
@@ -146,7 +146,7 @@ static lib_i32 run_write(const x86_core_base_machine_external_cycle_timing *timi
     config.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386;
     config.transaction_contract.external_cycle_timing = *timing;
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-    failed |= prefetch_reset_mapping(machine) != LIB_STATUS_OK;
+    failed |= x86_core_soft_test_machine_prefetch_reset_mapping(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_write(machine, 0x000ffff0u, code, sizeof(code)) !=
@@ -160,7 +160,7 @@ static lib_i32 run_write(const x86_core_base_machine_external_cycle_timing *timi
     return !failed;
 }
 
-static lib_i32 run_read(const x86_core_base_machine_external_cycle_timing *timing,
+static lib_i32 x86_core_soft_test_machine_run_read(const x86_core_base_machine_external_cycle_timing *timing,
     lib_u64 *out_ticks)
 {
     static const lib_u8 code[] = { 0xa0u, 0x10u, 0x00u, 0xf4u };
@@ -173,7 +173,7 @@ static lib_i32 run_read(const x86_core_base_machine_external_cycle_timing *timin
     config.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386;
     config.transaction_contract.external_cycle_timing = *timing;
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-    failed |= prefetch_reset_mapping(machine) != LIB_STATUS_OK;
+    failed |= x86_core_soft_test_machine_prefetch_reset_mapping(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_write(machine, 0x000ffff0u, code, sizeof(code)) !=
@@ -186,7 +186,7 @@ static lib_i32 run_read(const x86_core_base_machine_external_cycle_timing *timin
     return !failed;
 }
 
-static lib_i32 external_cycle_observer_contract(void)
+static lib_i32 x86_core_soft_test_machine_external_cycle_observer_contract(void)
 {
     static const x86_core_base_machine_external_cycle_timing explicit_timing = {2048u,
         2u, 1u, X86_CORE_BASE_MACHINE_EXTERNAL_CYCLE_OVERLAP_EXPLICIT_SEQUENTIAL, 0u, 0u};
@@ -227,7 +227,7 @@ static lib_i32 external_cycle_observer_contract(void)
             failed |= provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
                 X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, next - 1u, 1u,
                 LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
-            failed |= external_cycle_begin_and_commit(provider, context, next, 1u,
+            failed |= x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, next, 1u,
                 LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) !=
                 (next == 0x800u ? 2u : 1u);
         }
@@ -244,9 +244,9 @@ static lib_i32 external_cycle_observer_contract(void)
         failed |= machine->transaction.external_cycle.page_valid ||
             machine->transaction.external_cycle.pending_valid ||
             machine->external_cycle_round_ticks != 0u;
-        external_cycle_begin_and_commit(provider, context, 0x800u, 4u, LIB_FALSE,
+        x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x800u, 4u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
-        external_cycle_begin_and_commit(provider, context, 0x804u, 4u, LIB_TRUE,
+        x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x804u, 4u, LIB_TRUE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE);
         failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 4u;
@@ -261,7 +261,7 @@ static lib_i32 external_cycle_observer_contract(void)
             machine->transaction.external_cycle.pending_valid || machine->transaction.external_cycle.overlap_valid;
         x86_core_base_machine_transaction_hold_release(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA);
-        external_cycle_begin_and_commit(provider, context, 0x808u, 4u, LIB_FALSE,
+        x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x808u, 4u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
         failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 2u;
@@ -269,14 +269,14 @@ static lib_i32 external_cycle_observer_contract(void)
         failed |= machine->transaction.external_cycle.page_valid ||
             machine->transaction.external_cycle.pending_valid || machine->transaction.external_cycle.overlap_valid ||
             machine->external_cycle_round_ticks != 0u;
-        failed |= external_cycle_begin_and_commit(provider, context, 0x2000u, 1u, LIB_TRUE,
+        failed |= x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x2000u, 1u, LIB_TRUE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 5u || machine->external_cycle_round_ticks != 5u;
         /* First match wins. A disabled slot and a port cannot fill a memory gap. */
-        failed |= external_cycle_begin_and_commit(provider, context, 0x2fffu, 1u,
+        failed |= x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x2fffu, 1u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 5u;
-        failed |= external_cycle_begin_and_commit(provider, context, 0x3000u, 1u,
+        failed |= x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x3000u, 1u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 2u;
-        failed |= external_cycle_begin_and_commit(provider, context, 0x4000u, 1u,
+        failed |= x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x4000u, 1u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 6u;
         provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x3000u, 1u, LIB_FALSE,
@@ -285,7 +285,7 @@ static lib_i32 external_cycle_observer_contract(void)
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x3000u, 1u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 7u;
         machine->external_cycle_round_ticks = LIB_UINT64_MAX;
-        failed |= external_cycle_begin_and_commit(provider, context, 0x2000u, 1u, LIB_TRUE,
+        failed |= x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x2000u, 1u, LIB_TRUE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 5u || !machine->external_cycle_round_overflow ||
             machine->external_cycle_round_ticks != LIB_UINT64_MAX;
     }
@@ -293,7 +293,7 @@ static lib_i32 external_cycle_observer_contract(void)
     return !failed;
 }
 
-static lib_i32 refresh_external_cycle_contract(void)
+static lib_i32 x86_core_soft_test_machine_refresh_external_cycle_contract(void)
 {
     const x86_core_base_machine_external_cycle_timing timing = {2048u, 2u, 1u,
         X86_CORE_BASE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED, 0u, 0u};
@@ -308,14 +308,14 @@ static lib_i32 refresh_external_cycle_contract(void)
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
 
     if (!failed) {
-        external_cycle_begin_and_commit(x86_core_soft_machine_cpu_external_cycle_trace, machine,
+        x86_core_soft_test_machine_external_cycle_begin_and_commit(x86_core_soft_machine_cpu_external_cycle_trace, machine,
             0x800u, 4u, LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
         failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 2u;
         machine->external_cycle_round_ticks = 0u;
         x86_core_base_machine_cpu_bus_refresh_pulse(machine);
         failed |= machine->transaction.external_cycle.page_valid || machine->transaction.external_cycle.pending_valid;
-        external_cycle_begin_and_commit(x86_core_soft_machine_cpu_external_cycle_trace, machine,
+        x86_core_soft_test_machine_external_cycle_begin_and_commit(x86_core_soft_machine_cpu_external_cycle_trace, machine,
             0x804u, 4u, LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
         failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 2u;
@@ -327,7 +327,7 @@ static lib_i32 refresh_external_cycle_contract(void)
     return !failed;
 }
 
-static lib_i32 retirement_wait_contract(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_machine_retirement_wait_contract(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0xa0u, 0x10u, 0x00u, 0xf4u};
     static const lib_u8 data = 0x5au;
@@ -342,7 +342,7 @@ static lib_i32 retirement_wait_contract(x86_core_base_cpu_profile profile)
     config.transaction_contract.external_cycle_timing = timing;
     config.transaction_contract.cpu_cycle_bus_ready_gate_enabled = LIB_TRUE;
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-    failed |= prefetch_reset_mapping(machine) != LIB_STATUS_OK;
+    failed |= x86_core_soft_test_machine_prefetch_reset_mapping(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_write(machine, 0x000ffff0u, code, sizeof(code)) !=
@@ -384,7 +384,7 @@ static lib_i32 retirement_wait_contract(x86_core_base_cpu_profile profile)
     return !failed;
 }
 
-static lib_i32 faulted_external_wait_contract(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_machine_faulted_external_wait_contract(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x67u, 0xa4u, 0xf4u};
     static const lib_u8 source = 0x5au;
@@ -403,7 +403,7 @@ static lib_i32 faulted_external_wait_contract(x86_core_base_cpu_profile profile)
         (x86_core_base_machine_external_access_wait_window) {
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, wait_address, wait_address, 1u};
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-    failed |= prefetch_reset_mapping(machine) != LIB_STATUS_OK;
+    failed |= x86_core_soft_test_machine_prefetch_reset_mapping(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_write(machine, 0x000ffff0u, code, sizeof(code)) !=
@@ -446,7 +446,7 @@ static lib_i32 faulted_external_wait_contract(x86_core_base_cpu_profile profile)
     x86_core_base_machine_destroy(machine);
     return !failed;
 }
-static lib_i32 video_aperture_wait_contract(void)
+static lib_i32 x86_core_soft_test_machine_video_aperture_wait_contract(void)
 {
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
     x86_core_base_machine_context *machine = LIB_NULL;
@@ -464,7 +464,7 @@ static lib_i32 video_aperture_wait_contract(void)
     provider = x86_core_soft_machine_cpu_external_cycle_trace;
     context = machine;
     if (!failed) {
-        external_cycle_begin_and_commit(provider, context, 0x000a0000u, 1u,
+        x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x000a0000u, 1u,
             LIB_TRUE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 1u;
         provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
@@ -480,7 +480,7 @@ static lib_i32 video_aperture_wait_contract(void)
     x86_core_base_machine_destroy(machine);
     return !failed;
 }
-static lib_i32 video_memory_class_contract(void)
+static lib_i32 x86_core_soft_test_machine_video_memory_class_contract(void)
 {
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
     x86_core_base_machine_context *machine = LIB_NULL;
@@ -497,18 +497,18 @@ static lib_i32 video_memory_class_contract(void)
     provider = x86_core_soft_machine_cpu_external_cycle_trace;
     context = machine;
     if (!failed) {
-        external_cycle_begin_and_commit(provider, context, 0x0009ff00u, 1u,
+        x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x0009ff00u, 1u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 2u;
         machine->external_cycle_round_ticks = 0u;
-        external_cycle_begin_and_commit(provider, context, 0x000a0000u, 1u,
+        x86_core_soft_test_machine_external_cycle_begin_and_commit(provider, context, 0x000a0000u, 1u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 0u;
     }
     x86_core_base_machine_destroy(machine);
     return !failed;
 }
-static lib_i32 video_port_wait_contract(void)
+static lib_i32 x86_core_soft_test_machine_video_port_wait_contract(void)
 {
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
     x86_core_base_machine_context *machine = LIB_NULL;
@@ -556,26 +556,26 @@ static lib_i32 video_port_wait_contract(void)
     x86_core_base_machine_destroy(machine);
     return !failed;
 }
-typedef struct invalidation_fixture {
+typedef struct x86_core_soft_test_machine_invalidation_fixture {
     x86_core_base_machine_context *machine;
     lib_bool pending;
     lib_u8 mode;
     lib_status status;
-} invalidation_fixture;
+} x86_core_soft_test_machine_invalidation_fixture;
 
-static lib_u64 invalidation_dma_ticks(void *owner, lib_u64 source_ticks)
+static lib_u64 x86_core_soft_test_machine_invalidation_dma_ticks(void *owner, lib_u64 source_ticks)
 {
-    return ((invalidation_fixture *)owner)->pending ? source_ticks : 0u;
+    return ((x86_core_soft_test_machine_invalidation_fixture *)owner)->pending ? source_ticks : 0u;
 }
 
-static lib_bool invalidation_dma_request(void *owner)
+static lib_bool x86_core_soft_test_machine_invalidation_dma_request(void *owner)
 {
-    return ((invalidation_fixture *)owner)->pending;
+    return ((x86_core_soft_test_machine_invalidation_fixture *)owner)->pending;
 }
 
-static void invalidation_dma_advance(void *owner, lib_u64 ticks)
+static void x86_core_soft_test_machine_invalidation_dma_advance(void *owner, lib_u64 ticks)
 {
-    invalidation_fixture *fixture = owner;
+    x86_core_soft_test_machine_invalidation_fixture *fixture = owner;
     x86_core_base_machine_context *machine = fixture->machine;
     lib_u16 value = 0x1234u;
 
@@ -599,16 +599,16 @@ static void invalidation_dma_advance(void *owner, lib_u64 ticks)
     x86_core_base_machine_transaction_cancel(&machine->transaction);
 }
 
-static lib_i32 invalidation_cycle_contract(void)
+static lib_i32 x86_core_soft_test_machine_invalidation_cycle_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX};
     const x86_core_base_machine_memory_alias_config aliases[] = {
         {0xfffffff0u, 0xffff0u, 16u}, {0x8000u, 0x2000u, 16u}, {0x9000u, 0x2000u, 16u}};
-    invalidation_fixture fixture = {0};
+    x86_core_soft_test_machine_invalidation_fixture fixture = {0};
     const x86_core_base_machine_attachment attachment = {
-        .dma_ticks = invalidation_dma_ticks, .dma_request = invalidation_dma_request,
-        .dma_advance = invalidation_dma_advance, .finalize_devices = prefetch_finalize,
+        .dma_ticks = x86_core_soft_test_machine_invalidation_dma_ticks, .dma_request = x86_core_soft_test_machine_invalidation_dma_request,
+        .dma_advance = x86_core_soft_test_machine_invalidation_dma_advance, .finalize_devices = x86_core_soft_test_machine_prefetch_finalize,
         .context = &fixture};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = 0;
@@ -624,25 +624,25 @@ static lib_i32 invalidation_cycle_contract(void)
     failed |= x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_CR0,
         X86_CORE_BASE_VCPU_CR0_ET) != LIB_STATUS_OK;
     if (!failed) {
-        prefetch_observed_cpu = machine->executor_cpu_execution;
+        x86_core_soft_test_machine_prefetch_observed_cpu = machine->executor_cpu_execution;
         for (lib_u8 mode = 0u; mode < 4u; ++mode) {
             x86_core_base_machine_run_result result;
             const lib_u64 expected = mode == 0u || mode == 2u ? 1u : 0u;
 
             fixture.mode = mode;
             fixture.pending = LIB_TRUE;
-            bus_invalidation_cycles = 0u;
-            failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_bus_invalidation_cycles = 0u;
+            failed |= x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 fixture.pending || fixture.status != LIB_STATUS_OK ||
-                machine->bus_invalidation_cycles != expected || bus_invalidation_cycles != 0u;
+                machine->bus_invalidation_cycles != expected || x86_core_soft_test_machine_bus_invalidation_cycles != 0u;
             failed |= x86_core_base_machine_memory_write(machine, 0xffff0u,
                 (const lib_u8[]){0x90u,0x90u,0x90u,0x90u}, 4u) != LIB_STATUS_OK;
             fixture.pending = LIB_TRUE;
-            bus_invalidation_cycles = 0u;
+            x86_core_soft_test_machine_bus_invalidation_cycles = 0u;
             failed |= x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
                 &result) != LIB_STATUS_OK || result.executed != 1u ||
                 fixture.pending || fixture.status != LIB_STATUS_OK ||
-                machine->bus_invalidation_cycles != expected || bus_invalidation_cycles != expected;
+                machine->bus_invalidation_cycles != expected || x86_core_soft_test_machine_bus_invalidation_cycles != expected;
         }
         /* Host writes outside a DMA transaction do not create external cycles. */
         const lib_u64 previous = machine->bus_invalidation_cycles;
@@ -652,12 +652,12 @@ static lib_i32 invalidation_cycle_contract(void)
         failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
             machine->bus_invalidation_cycles != 0u || machine->transaction.bus_invalidation_seen;
     }
-    prefetch_observed_cpu = LIB_NULL;
+    x86_core_soft_test_machine_prefetch_observed_cpu = LIB_NULL;
     x86_core_base_machine_destroy(machine);
     return !failed;
 }
 
-static lib_i32 prefetch_grant_contract(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_machine_prefetch_grant_contract(x86_core_base_cpu_profile profile)
 {
     static const x86_core_base_machine_external_cycle_timing timing = {2048u, 2u, 0u,
         X86_CORE_BASE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED, 0u, 0u};
@@ -666,10 +666,10 @@ static lib_i32 prefetch_grant_contract(x86_core_base_cpu_profile profile)
     const lib_u64 bus_tick = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 1u : 0u;
     lib_bool refresh_pending = LIB_FALSE;
     const x86_core_base_machine_attachment attachment = {
-        .dma_ticks = prefetch_dma_ticks, .dma_advance = prefetch_dma_advance,
-        .refresh_request = prefetch_refresh_request,
-        .refresh_complete = prefetch_refresh_complete,
-        .finalize_devices = prefetch_finalize,
+        .dma_ticks = x86_core_soft_test_machine_prefetch_dma_ticks, .dma_advance = x86_core_soft_test_machine_prefetch_dma_advance,
+        .refresh_request = x86_core_soft_test_machine_prefetch_refresh_request,
+        .refresh_complete = x86_core_soft_test_machine_prefetch_refresh_complete,
+        .finalize_devices = x86_core_soft_test_machine_prefetch_finalize,
         .context = &refresh_pending
     };
     lib_i32 failed = 0;
@@ -683,54 +683,54 @@ static lib_i32 prefetch_grant_contract(x86_core_base_cpu_profile profile)
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     if (!failed) {
-        prefetch_observed_cpu = machine->executor_cpu_execution;
-        prefetch_grants = 0u;
-        bus_granted_ticks = bus_blocked_ticks = 0u;
-        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK;
-        failed |= prefetch_grants != 1u ||
-            bus_granted_ticks != bus_tick || bus_blocked_ticks != 0u ||
+        x86_core_soft_test_machine_prefetch_observed_cpu = machine->executor_cpu_execution;
+        x86_core_soft_test_machine_prefetch_grants = 0u;
+        x86_core_soft_test_machine_bus_granted_ticks = x86_core_soft_test_machine_bus_blocked_ticks = 0u;
+        failed |= x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK;
+        failed |= x86_core_soft_test_machine_prefetch_grants != 1u ||
+            x86_core_soft_test_machine_bus_granted_ticks != bus_tick || x86_core_soft_test_machine_bus_blocked_ticks != 0u ||
             machine->transaction.external_cycle.overlap_valid ||
             machine->external_cycle_round_ticks != 0u;
         failed |= x86_core_base_machine_transaction_hold_request(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA, 0u) != LIB_STATUS_OK;
         failed |= x86_core_base_machine_transaction_hold_acknowledge(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA) != LIB_STATUS_OK;
-        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            prefetch_grants != 1u || bus_granted_ticks != bus_tick || bus_blocked_ticks != bus_tick;
+        failed |= x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_prefetch_grants != 1u || x86_core_soft_test_machine_bus_granted_ticks != bus_tick || x86_core_soft_test_machine_bus_blocked_ticks != bus_tick;
         x86_core_base_machine_transaction_hold_release(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA);
         refresh_pending = LIB_TRUE;
-        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            prefetch_grants != 1u || bus_granted_ticks != bus_tick || bus_blocked_ticks != 2u * bus_tick;
-        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            prefetch_grants != 2u || bus_granted_ticks != 2u * bus_tick || bus_blocked_ticks != 2u * bus_tick;
+        failed |= x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_prefetch_grants != 1u || x86_core_soft_test_machine_bus_granted_ticks != bus_tick || x86_core_soft_test_machine_bus_blocked_ticks != 2u * bus_tick;
+        failed |= x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_prefetch_grants != 2u || x86_core_soft_test_machine_bus_granted_ticks != 2u * bus_tick || x86_core_soft_test_machine_bus_blocked_ticks != 2u * bus_tick;
         failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
-        prefetch_grants = 0u;
-        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            prefetch_grants != 1u || bus_granted_ticks != 3u * bus_tick || bus_blocked_ticks != 2u * bus_tick;
+        x86_core_soft_test_machine_prefetch_grants = 0u;
+        failed |= x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_prefetch_grants != 1u || x86_core_soft_test_machine_bus_granted_ticks != 3u * bus_tick || x86_core_soft_test_machine_bus_blocked_ticks != 2u * bus_tick;
         failed |= x86_core_base_machine_set_cpu_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
-            test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            bus_granted_ticks != 3u * bus_tick || bus_blocked_ticks != 3u * bus_tick;
+            x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_bus_granted_ticks != 3u * bus_tick || x86_core_soft_test_machine_bus_blocked_ticks != 3u * bus_tick;
         failed |= x86_core_base_machine_set_cpu_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
-            test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            bus_granted_ticks != 4u * bus_tick || bus_blocked_ticks != 3u * bus_tick;
+            x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_bus_granted_ticks != 4u * bus_tick || x86_core_soft_test_machine_bus_blocked_ticks != 3u * bus_tick;
     }
     if (!failed) {
-        const lib_u64 before = prefetch_grants;
+        const lib_u64 before = x86_core_soft_test_machine_prefetch_grants;
         refresh_pending = LIB_FALSE;
-        prefetch_inject_refresh = LIB_TRUE;
-        failed |= test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
-            !refresh_pending || prefetch_inject_refresh || prefetch_grants != before;
+        x86_core_soft_test_machine_prefetch_inject_refresh = LIB_TRUE;
+        failed |= x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            !refresh_pending || x86_core_soft_test_machine_prefetch_inject_refresh || x86_core_soft_test_machine_prefetch_grants != before;
         /* The DMA callback raised a point-service request. Only the first
          * tick of the next interval is occupied by that refresh. */
-        const lib_u64 blocked = bus_blocked_ticks;
-        const lib_u64 granted = bus_granted_ticks;
-        failed |= test_x86_core_machine_advance_time(machine, 3u) != LIB_STATUS_OK ||
-            refresh_pending || prefetch_grants != before + 1u ||
-            bus_blocked_ticks != blocked + bus_tick ||
-            bus_granted_ticks != granted + 2u * bus_tick;
+        const lib_u64 blocked = x86_core_soft_test_machine_bus_blocked_ticks;
+        const lib_u64 granted = x86_core_soft_test_machine_bus_granted_ticks;
+        failed |= x86_core_soft_test_machine_support_advance_time(machine, 3u) != LIB_STATUS_OK ||
+            refresh_pending || x86_core_soft_test_machine_prefetch_grants != before + 1u ||
+            x86_core_soft_test_machine_bus_blocked_ticks != blocked + bus_tick ||
+            x86_core_soft_test_machine_bus_granted_ticks != granted + 2u * bus_tick;
     }
-    prefetch_observed_cpu = LIB_NULL;
+    x86_core_soft_test_machine_prefetch_observed_cpu = LIB_NULL;
     x86_core_base_machine_destroy(machine);
     return !failed;
 }
@@ -750,15 +750,15 @@ lib_i32 main(void)
     lib_u64 read_timing_ticks = 0u;
     lib_i32 failed = 0;
 
-    failed |= !run_halt(&disabled, &baseline_ticks);
-    failed |= !run_halt(&timing, &timing_ticks);
-    failed |= !run_halt_with_port_wait(0u, &port_wait_ticks);
-    failed |= !run_halt_with_port_wait(
+    failed |= !x86_core_soft_test_machine_run_halt(&disabled, &baseline_ticks);
+    failed |= !x86_core_soft_test_machine_run_halt(&timing, &timing_ticks);
+    failed |= !x86_core_soft_test_machine_run_halt_with_port_wait(0u, &port_wait_ticks);
+    failed |= !x86_core_soft_test_machine_run_halt_with_port_wait(
         X86_CORE_BASE_MACHINE_EXTERNAL_ACCESS_WAIT_WINDOW_CAPACITY - 1u, &last_port_wait_ticks);
-    failed |= !run_write(&disabled, &write_baseline_ticks);
-    failed |= !run_write(&timing, &write_timing_ticks);
-    failed |= !run_read(&disabled, &read_baseline_ticks);
-    failed |= !run_read(&timing, &read_timing_ticks);
+    failed |= !x86_core_soft_test_machine_run_write(&disabled, &write_baseline_ticks);
+    failed |= !x86_core_soft_test_machine_run_write(&timing, &write_timing_ticks);
+    failed |= !x86_core_soft_test_machine_run_read(&disabled, &read_baseline_ticks);
+    failed |= !x86_core_soft_test_machine_run_read(&timing, &read_timing_ticks);
     /* Completed adjacency is not overlap, so every normal synchronous cycle misses. */
     /* Two reset-segment windows; no speculative wrapped tail past CS.limit. */
     failed |= timing_ticks != baseline_ticks + 4u;
@@ -766,18 +766,18 @@ lib_i32 main(void)
     failed |= last_port_wait_ticks != baseline_ticks + 1u;
     failed |= write_timing_ticks != write_baseline_ticks + 4u;
     failed |= read_timing_ticks != read_baseline_ticks + 4u;
-    failed |= !external_cycle_observer_contract();
-    failed |= !refresh_external_cycle_contract();
-    failed |= !retirement_wait_contract(X86_CORE_BASE_CPU_PROFILE_80386);
-    failed |= !retirement_wait_contract(X86_CORE_BASE_CPU_PROFILE_80486SX);
-    failed |= !faulted_external_wait_contract(X86_CORE_BASE_CPU_PROFILE_80386);
-    failed |= !faulted_external_wait_contract(X86_CORE_BASE_CPU_PROFILE_80486SX);
-    failed |= !prefetch_grant_contract(X86_CORE_BASE_CPU_PROFILE_80386);
-    failed |= !prefetch_grant_contract(X86_CORE_BASE_CPU_PROFILE_80486SX);
-    failed |= !invalidation_cycle_contract();
-    failed |= !video_port_wait_contract();
-    failed |= !video_memory_class_contract();
-    failed |= !video_aperture_wait_contract();
+    failed |= !x86_core_soft_test_machine_external_cycle_observer_contract();
+    failed |= !x86_core_soft_test_machine_refresh_external_cycle_contract();
+    failed |= !x86_core_soft_test_machine_retirement_wait_contract(X86_CORE_BASE_CPU_PROFILE_80386);
+    failed |= !x86_core_soft_test_machine_retirement_wait_contract(X86_CORE_BASE_CPU_PROFILE_80486SX);
+    failed |= !x86_core_soft_test_machine_faulted_external_wait_contract(X86_CORE_BASE_CPU_PROFILE_80386);
+    failed |= !x86_core_soft_test_machine_faulted_external_wait_contract(X86_CORE_BASE_CPU_PROFILE_80486SX);
+    failed |= !x86_core_soft_test_machine_prefetch_grant_contract(X86_CORE_BASE_CPU_PROFILE_80386);
+    failed |= !x86_core_soft_test_machine_prefetch_grant_contract(X86_CORE_BASE_CPU_PROFILE_80486SX);
+    failed |= !x86_core_soft_test_machine_invalidation_cycle_contract();
+    failed |= !x86_core_soft_test_machine_video_port_wait_contract();
+    failed |= !x86_core_soft_test_machine_video_memory_class_contract();
+    failed |= !x86_core_soft_test_machine_video_aperture_wait_contract();
     if (failed != 0) return 1;
     lib_c_printf("EXTERNAL-READ-LOCALITY:OK\n");
     lib_c_printf("EXTERNAL-WRITE-BRIDGE:OK\n");

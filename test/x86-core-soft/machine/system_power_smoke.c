@@ -5,7 +5,7 @@
 #include "x86-core-base/machine/attachment_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-typedef struct power_probe {
+typedef struct x86_core_soft_test_machine_power_probe {
     x86_core_base_machine_context *machine;
     x86_core_base_cpu_special_cycle cycle;
     lib_u32 polls;
@@ -17,12 +17,12 @@ typedef struct power_probe {
     lib_bool fail;
     lib_bool bad_order;
     lib_bool finalized;
-} power_probe;
+} x86_core_soft_test_machine_power_probe;
 
-static lib_status power_cycle(void *opaque, x86_core_base_cpu_special_cycle cycle,
+static lib_status x86_core_soft_test_machine_power_cycle(void *opaque, x86_core_base_cpu_special_cycle cycle,
     lib_bool *ready)
 {
-    power_probe *probe = opaque;
+    x86_core_soft_test_machine_power_probe *probe = opaque;
     const x86_core_base_machine_transaction_state *transaction = &probe->machine->transaction;
 
     if (probe->finalized || cycle != probe->cycle ||
@@ -37,9 +37,9 @@ static lib_status power_cycle(void *opaque, x86_core_base_cpu_special_cycle cycl
     return probe->fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-static void power_complete(void *opaque, x86_core_base_cpu_special_cycle cycle, lib_bool commit)
+static void x86_core_soft_test_machine_power_complete(void *opaque, x86_core_base_cpu_special_cycle cycle, lib_bool commit)
 {
-    power_probe *probe = opaque;
+    x86_core_soft_test_machine_power_probe *probe = opaque;
 
     if (probe->finalized || cycle != probe->cycle ||
         probe->machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU ||
@@ -49,15 +49,15 @@ static void power_complete(void *opaque, x86_core_base_cpu_special_cycle cycle, 
     else ++probe->cancels;
 }
 
-static void power_ticks(void *opaque, lib_u64 ticks, lib_u64 due_tick)
+static void x86_core_soft_test_machine_power_ticks(void *opaque, lib_u64 ticks, lib_u64 due_tick)
 {
     (void)due_tick;
-    ((power_probe *)opaque)->ticks += ticks;
+    ((x86_core_soft_test_machine_power_probe *)opaque)->ticks += ticks;
 }
 
-static void power_finalize(void *opaque)
+static void x86_core_soft_test_machine_power_finalize(void *opaque)
 {
-    power_probe *probe = opaque;
+    x86_core_soft_test_machine_power_probe *probe = opaque;
 
     if (probe->finalized ||
         probe->machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE)
@@ -65,7 +65,7 @@ static void power_finalize(void *opaque)
     probe->finalized = LIB_TRUE;
 }
 
-static lib_bool power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
+static lib_bool x86_core_soft_test_machine_power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -79,10 +79,10 @@ static lib_bool power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
         .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x100u}
     };
     const lib_u8 code[] = {cycle == X86_CORE_BASE_CPU_SPECIAL_HALT ? 0xf4u : 0x90u, 0x90u};
-    power_probe probe = {.cycle = cycle};
+    x86_core_soft_test_machine_power_probe probe = {.cycle = cycle};
     const x86_core_base_machine_attachment attachment = {.context = &probe,
-        .special_cycle = power_cycle, .complete_special_cycle = power_complete,
-        .after_internal_advance = power_ticks, .finalize_devices = power_finalize};
+        .special_cycle = x86_core_soft_test_machine_power_cycle, .complete_special_cycle = x86_core_soft_test_machine_power_complete,
+        .after_internal_advance = x86_core_soft_test_machine_power_ticks, .finalize_devices = x86_core_soft_test_machine_power_finalize};
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_debug_cpu_snapshot before = {0}, after = {0};
@@ -133,7 +133,7 @@ static lib_bool power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
         ticks = machine->elapsed_ticks;
     }
     if (!failed) {
-        failed = test_x86_core_machine_advance_time(machine, 3u) != LIB_STATUS_OK ||
+        failed = x86_core_soft_test_machine_support_advance_time(machine, 3u) != LIB_STATUS_OK ||
             machine->elapsed_ticks != ticks + 3u || probe.ticks != machine->elapsed_ticks ||
             probe.polls != 1u || probe.commits;
     }
@@ -187,7 +187,7 @@ static lib_bool power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
     return LIB_TRUE;
 }
 
-static lib_bool power_buffer_service(void)
+static lib_bool x86_core_soft_test_machine_power_buffer_service(void)
 {
     static const lib_u8 waits[] = {0u, 9u, 30u};
     const x86_core_base_cpu_debug_register_patch entry = {
@@ -208,11 +208,11 @@ static lib_bool power_buffer_service(void)
             .memory_bytes = 2u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX
         };
         const lib_u64 service = 1u + waits[index];
-        power_probe probe = {.cycle = X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT,
+        x86_core_soft_test_machine_power_probe probe = {.cycle = X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT,
             .ready = outcome == 0u, .fail = outcome == 2u};
         const x86_core_base_machine_attachment attachment = {.context = &probe,
-            .special_cycle = power_cycle, .complete_special_cycle = power_complete,
-            .after_internal_advance = power_ticks, .finalize_devices = power_finalize};
+            .special_cycle = x86_core_soft_test_machine_power_cycle, .complete_special_cycle = x86_core_soft_test_machine_power_complete,
+            .after_internal_advance = x86_core_soft_test_machine_power_ticks, .finalize_devices = x86_core_soft_test_machine_power_finalize};
         x86_core_base_machine_context *machine = LIB_NULL;
         x86_core_base_machine_run_result result = {0};
         lib_u64 event_ticks = 0u, before_ticks = 0u;
@@ -286,7 +286,7 @@ static lib_bool power_buffer_service(void)
     return LIB_TRUE;
 }
 
-static lib_bool power_flush_timing(void)
+static lib_bool x86_core_soft_test_machine_power_flush_timing(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX
@@ -299,9 +299,9 @@ static lib_bool power_flush_timing(void)
     const lib_u8 code[] = {0x90u, 0x90u};
 
     for (lib_u8 bounded = 0u; bounded < 2u; ++bounded) {
-        power_probe probe = {0};
+        x86_core_soft_test_machine_power_probe probe = {0};
         const x86_core_base_machine_attachment attachment = {.context = &probe,
-            .after_internal_advance = power_ticks, .finalize_devices = power_finalize};
+            .after_internal_advance = x86_core_soft_test_machine_power_ticks, .finalize_devices = x86_core_soft_test_machine_power_finalize};
         x86_core_base_machine_context *machine = LIB_NULL;
         x86_core_base_machine_run_result result = {0};
         lib_u64 pulse_ticks = 0u, retired = 0u;
@@ -352,21 +352,21 @@ static lib_bool power_flush_timing(void)
     return LIB_TRUE;
 }
 
-static lib_bool power_shutdown_reset(void *context)
+static lib_bool x86_core_soft_test_machine_power_shutdown_reset(void *context)
 {
-    ++((power_probe *)context)->shutdown_queries;
+    ++((x86_core_soft_test_machine_power_probe *)context)->shutdown_queries;
     return LIB_TRUE;
 }
 
-static lib_bool power_halted_shutdown_reset(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_machine_power_halted_shutdown_reset(x86_core_base_cpu_profile profile)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = profile
     };
-    power_probe probe = {0};
+    x86_core_soft_test_machine_power_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {
-        .context = &probe, .shutdown_reset = power_shutdown_reset,
-        .finalize_devices = power_finalize
+        .context = &probe, .shutdown_reset = x86_core_soft_test_machine_power_shutdown_reset,
+        .finalize_devices = x86_core_soft_test_machine_power_finalize
     };
     const x86_core_base_cpu_debug_register_patch entry = {
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
@@ -407,14 +407,14 @@ static lib_bool power_halted_shutdown_reset(x86_core_base_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    if (!power_buffer_service()) return 1;
-    if (!power_flush_timing()) return 1;
-    if (!power_halted_shutdown_reset(X86_CORE_BASE_CPU_PROFILE_80386) ||
-        !power_halted_shutdown_reset(X86_CORE_BASE_CPU_PROFILE_80486SX)) return 1;
+    if (!x86_core_soft_test_machine_power_buffer_service()) return 1;
+    if (!x86_core_soft_test_machine_power_flush_timing()) return 1;
+    if (!x86_core_soft_test_machine_power_halted_shutdown_reset(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !x86_core_soft_test_machine_power_halted_shutdown_reset(X86_CORE_BASE_CPU_PROFILE_80486SX)) return 1;
     for (x86_core_base_cpu_special_cycle cycle = X86_CORE_BASE_CPU_SPECIAL_HALT;
         cycle <= X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT; ++cycle)
     for (lib_u8 finish = 0u; finish < 5u; ++finish)
-        if (!power_run(cycle, finish)) return 1;
+        if (!x86_core_soft_test_machine_power_run(cycle, finish)) return 1;
     lib_c_printf("CORE-SYSTEM-POWER:OK\n");
     return 0;
 }

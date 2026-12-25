@@ -3,16 +3,16 @@
 #include "lib/types/file_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
-typedef struct board_phase_probe {
+typedef struct x86_core_soft_test_machine_board_phase_probe {
     x86_core_base_machine_context *machine;
     lib_u32 calls[4];
     lib_u32 reset_phase;
     lib_bool failed;
-} board_phase_probe;
+} x86_core_soft_test_machine_board_phase_probe;
 
-static void board_phase_reset_devices(void *owner)
+static void x86_core_soft_test_machine_board_phase_reset_devices(void *owner)
 {
-    board_phase_probe *probe = owner;
+    x86_core_soft_test_machine_board_phase_probe *probe = owner;
     x86_core_base_machine_context *machine = probe->machine;
     ++probe->calls[0];
     probe->failed |= x86_core_base_machine_destroy(machine) != LIB_STATUS_INVALID_STATE ||
@@ -22,9 +22,9 @@ static void board_phase_reset_devices(void *owner)
     probe->reset_phase = 1u;
 }
 
-static void board_phase_reset_clocks(void *owner)
+static void x86_core_soft_test_machine_board_phase_reset_clocks(void *owner)
 {
-    board_phase_probe *probe = owner;
+    x86_core_soft_test_machine_board_phase_probe *probe = owner;
     x86_core_base_machine_context *machine = probe->machine;
     ++probe->calls[1];
     probe->failed |= probe->reset_phase != 1u ||
@@ -32,17 +32,17 @@ static void board_phase_reset_clocks(void *owner)
     probe->reset_phase = 2u;
 }
 
-static void board_phase_refresh_nmi(void *owner)
+static void x86_core_soft_test_machine_board_phase_refresh_nmi(void *owner)
 {
-    board_phase_probe *probe = owner;
+    x86_core_soft_test_machine_board_phase_probe *probe = owner;
     x86_core_base_machine_context *machine = probe->machine;
     ++probe->calls[2];
     probe->failed |= x86_core_soft_cpu_nmi_is_masked(machine->executor_cpu_execution);
 }
 
-static void board_phase_finalize_devices(void *owner)
+static void x86_core_soft_test_machine_board_phase_finalize_devices(void *owner)
 {
-    board_phase_probe *probe = owner;
+    x86_core_soft_test_machine_board_phase_probe *probe = owner;
     x86_core_base_machine_context *machine = probe->machine;
     ++probe->calls[3];
     probe->failed |= x86_core_base_machine_destroy(machine) != LIB_STATUS_INVALID_STATE ||
@@ -51,16 +51,16 @@ static void board_phase_finalize_devices(void *owner)
         x86_core_base_machine_firmware_state(machine->firmware_binding) != X86_CORE_BASE_MACHINE_FIRMWARE_UNBOUND;
 }
 
-static lib_i32 verify_board_phases(const x86_core_base_machine_executor_config *config)
+static lib_i32 x86_core_soft_test_machine_verify_board_phases(const x86_core_base_machine_executor_config *config)
 {
     x86_core_base_machine_context *machine = LIB_NULL;
-    board_phase_probe probe = {0};
-    board_phase_probe rejected = {0};
+    x86_core_soft_test_machine_board_phase_probe probe = {0};
+    x86_core_soft_test_machine_board_phase_probe rejected = {0};
     x86_core_base_machine_attachment binding = {
-        .reset_devices = board_phase_reset_devices,
-        .reset_clocks = board_phase_reset_clocks,
-        .refresh_nmi = board_phase_refresh_nmi,
-        .finalize_devices = board_phase_finalize_devices,
+        .reset_devices = x86_core_soft_test_machine_board_phase_reset_devices,
+        .reset_clocks = x86_core_soft_test_machine_board_phase_reset_clocks,
+        .refresh_nmi = x86_core_soft_test_machine_board_phase_refresh_nmi,
+        .finalize_devices = x86_core_soft_test_machine_board_phase_finalize_devices,
         .context = &probe
     };
 
@@ -83,7 +83,7 @@ static lib_i32 verify_board_phases(const x86_core_base_machine_executor_config *
     binding.finalize_devices = LIB_NULL;
     if (x86_core_base_machine_bind_attachment(machine, &binding) != LIB_STATUS_INVALID_ARGUMENT ||
         machine->attachment.context != LIB_NULL) probe.failed = LIB_TRUE;
-    binding.finalize_devices = board_phase_finalize_devices;
+    binding.finalize_devices = x86_core_soft_test_machine_board_phase_finalize_devices;
     if (x86_core_base_machine_bind_attachment(machine, &binding) != LIB_STATUS_OK)
         probe.failed = LIB_TRUE;
     /* Core owns the copy, not the caller's binding storage. */
@@ -91,10 +91,10 @@ static lib_i32 verify_board_phases(const x86_core_base_machine_executor_config *
     binding.reset_devices = LIB_NULL;
     if (x86_core_base_machine_bind_attachment(machine, &binding) != LIB_STATUS_INVALID_STATE ||
         machine->attachment.context != &probe ||
-        machine->attachment.reset_devices != board_phase_reset_devices ||
-        machine->attachment.reset_clocks != board_phase_reset_clocks ||
-        machine->attachment.refresh_nmi != board_phase_refresh_nmi ||
-        machine->attachment.finalize_devices != board_phase_finalize_devices)
+        machine->attachment.reset_devices != x86_core_soft_test_machine_board_phase_reset_devices ||
+        machine->attachment.reset_clocks != x86_core_soft_test_machine_board_phase_reset_clocks ||
+        machine->attachment.refresh_nmi != x86_core_soft_test_machine_board_phase_refresh_nmi ||
+        machine->attachment.finalize_devices != x86_core_soft_test_machine_board_phase_finalize_devices)
         probe.failed = LIB_TRUE;
     machine->elapsed_ticks = 17u;
     if (x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
@@ -109,16 +109,16 @@ static lib_i32 verify_board_phases(const x86_core_base_machine_executor_config *
         rejected.calls[0] != 0u || rejected.calls[3] != 0u;
 }
 
-typedef struct deadline_probe {
+typedef struct x86_core_soft_test_machine_deadline_probe {
     lib_u64 due, l1_until;
     lib_bool blocked;
     lib_u32 finalized;
-} deadline_probe;
+} x86_core_soft_test_machine_deadline_probe;
 
-static void probe_deadline(void *owner, lib_u64 now,
+static void x86_core_soft_test_machine_probe_deadline(void *owner, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *out)
 {
-    deadline_probe *probe = owner;
+    x86_core_soft_test_machine_deadline_probe *probe = owner;
     *out = (x86_core_base_machine_attachment_deadline_observation){
         .source_ticks = probe->due > now ? probe->due - now : 0u,
         .immediate_due = probe->due <= now,
@@ -126,18 +126,18 @@ static void probe_deadline(void *owner, lib_u64 now,
         .fast_advance_blocked = probe->blocked
     };
 }
-static void deadline_finalize(void *owner) { ++((deadline_probe *)owner)->finalized; }
+static void x86_core_soft_test_machine_deadline_finalize(void *owner) { ++((x86_core_soft_test_machine_deadline_probe *)owner)->finalized; }
 
-static lib_i32 verify_deadline_admission(void)
+static lib_i32 x86_core_soft_test_machine_verify_deadline_admission(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
         .l1_compatibility_policy = X86_CORE_BASE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS
     };
-    deadline_probe probe = {.due = 5u, .l1_until = 3u};
-    const x86_core_base_machine_attachment binding = {.deadline = probe_deadline,
-        .finalize_devices = deadline_finalize, .context = &probe};
+    x86_core_soft_test_machine_deadline_probe probe = {.due = 5u, .l1_until = 3u};
+    const x86_core_base_machine_attachment binding = {.deadline = x86_core_soft_test_machine_probe_deadline,
+        .finalize_devices = x86_core_soft_test_machine_deadline_finalize, .context = &probe};
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_time_observation observed;
     lib_u8 advanced = LIB_FALSE;
@@ -167,16 +167,16 @@ done:
     return failed || probe.finalized != 1u;
 }
 
-typedef struct internal_advance_probe {
+typedef struct x86_core_soft_test_machine_internal_advance_probe {
     x86_core_base_machine_context *machine;
     lib_u64 pending_ticks;
     lib_u32 before_calls, after_calls, finalized;
     lib_bool failed;
-} internal_advance_probe;
+} x86_core_soft_test_machine_internal_advance_probe;
 
-static void internal_advance_before(void *owner, lib_u64 ticks, lib_u64 due)
+static void x86_core_soft_test_machine_internal_advance_before(void *owner, lib_u64 ticks, lib_u64 due)
 {
-    internal_advance_probe *probe = owner;
+    x86_core_soft_test_machine_internal_advance_probe *probe = owner;
     lib_u64 pending = 0u;
 
     ++probe->before_calls;
@@ -186,9 +186,9 @@ static void internal_advance_before(void *owner, lib_u64 ticks, lib_u64 due)
             LIB_STATUS_OK || pending != probe->pending_ticks;
 }
 
-static void internal_advance_after(void *owner, lib_u64 ticks, lib_u64 due)
+static void x86_core_soft_test_machine_internal_advance_after(void *owner, lib_u64 ticks, lib_u64 due)
 {
-    internal_advance_probe *probe = owner;
+    x86_core_soft_test_machine_internal_advance_probe *probe = owner;
 
     ++probe->after_calls;
     probe->failed |= probe->before_calls != 1u ||
@@ -197,23 +197,23 @@ static void internal_advance_after(void *owner, lib_u64 ticks, lib_u64 due)
             LIB_STATUS_INVALID_STATE;
 }
 
-static void internal_advance_finalize(void *owner)
+static void x86_core_soft_test_machine_internal_advance_finalize(void *owner)
 {
-    ++((internal_advance_probe *)owner)->finalized;
+    ++((x86_core_soft_test_machine_internal_advance_probe *)owner)->finalized;
 }
 
-static lib_i32 verify_internal_advance_boundary(void)
+static lib_i32 x86_core_soft_test_machine_verify_internal_advance_boundary(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .fpu_profile = X86_CORE_BASE_FPU_PROFILE_80387
     };
-    internal_advance_probe probe = {0};
+    x86_core_soft_test_machine_internal_advance_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {
-        .before_internal_advance = internal_advance_before,
-        .after_internal_advance = internal_advance_after,
-        .finalize_devices = internal_advance_finalize,
+        .before_internal_advance = x86_core_soft_test_machine_internal_advance_before,
+        .after_internal_advance = x86_core_soft_test_machine_internal_advance_after,
+        .finalize_devices = x86_core_soft_test_machine_internal_advance_finalize,
         .context = &probe
     };
     x86_core_base_machine_context *machine = LIB_NULL;
@@ -235,7 +235,7 @@ done:
     return failed || probe.finalized != 1u;
 }
 
-static lib_i32 verify_explicit_time_contract(void)
+static lib_i32 x86_core_soft_test_machine_verify_explicit_time_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u,
@@ -248,13 +248,13 @@ static lib_i32 verify_explicit_time_contract(void)
 
     if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK)
         return 1;
-    if (test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_INVALID_STATE ||
+    if (x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_INVALID_STATE ||
         x86_core_base_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_INVALID_STATE ||
         machine->elapsed_ticks != 0u ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
-        test_x86_core_machine_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
-        test_x86_core_machine_advance_time(machine, 5u) != LIB_STATUS_OK ||
+        x86_core_soft_test_machine_support_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
+        x86_core_soft_test_machine_support_advance_time(machine, 5u) != LIB_STATUS_OK ||
         x86_core_base_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 5u ||
         x86_core_base_machine_get_elapsed_ticks(machine, &timeline) != LIB_STATUS_OK ||
@@ -262,11 +262,11 @@ static lib_i32 verify_explicit_time_contract(void)
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 0u ||
-        test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+        x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
         x86_core_base_machine_get_elapsed_ticks(machine, &elapsed) != LIB_STATUS_OK ||
         elapsed != 1u) goto done;
     machine->elapsed_ticks = LIB_UINT64_MAX;
-    failed = test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_INVALID_ARGUMENT ||
+    failed = x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_INVALID_ARGUMENT ||
         machine->elapsed_ticks != LIB_UINT64_MAX;
 done:
     x86_core_base_machine_destroy(machine);
@@ -280,8 +280,8 @@ lib_i32 main(void)
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
         .ticks_per_instruction = 1u
     };
-    if (verify_board_phases(&config) || verify_deadline_admission() ||
-        verify_internal_advance_boundary() || verify_explicit_time_contract()) return 1;
+    if (x86_core_soft_test_machine_verify_board_phases(&config) || x86_core_soft_test_machine_verify_deadline_admission() ||
+        x86_core_soft_test_machine_verify_internal_advance_boundary() || x86_core_soft_test_machine_verify_explicit_time_contract()) return 1;
     lib_c_printf("%s\n", "CORE-ATTACHMENT-PHASES:OK");
     return 0;
 }

@@ -2,20 +2,20 @@
 #include "lib/types/scalar_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
-typedef struct machine_port_probe {
+typedef struct x86_core_soft_test_machine_port_probe {
     lib_u32 value;
     lib_u32 reads;
-} machine_port_probe;
+} x86_core_soft_test_machine_port_probe;
 
-typedef struct machine_port_removal {
+typedef struct x86_core_soft_test_machine_port_removal {
     x86_core_base_machine_context *machine;
     void *owner;
-} machine_port_removal;
+} x86_core_soft_test_machine_port_removal;
 
-static lib_status machine_port_read_remove(void *owner, lib_u16 port, lib_u64 tick,
+static lib_status x86_core_soft_test_machine_port_read_remove(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
-    machine_port_removal *state = owner;
+    x86_core_soft_test_machine_port_removal *state = owner;
     lib_status status = x86_core_base_machine_remove_port_routes(state->machine, state->owner);
 
     (void)port;
@@ -24,10 +24,10 @@ static lib_status machine_port_read_remove(void *owner, lib_u16 port, lib_u64 ti
     return status;
 }
 
-static lib_status machine_port_read(void *owner, lib_u16 port, lib_u64 tick,
+static lib_status x86_core_soft_test_machine_port_read(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
-    machine_port_probe *state = (machine_port_probe *)owner;
+    x86_core_soft_test_machine_port_probe *state = (x86_core_soft_test_machine_port_probe *)owner;
 
     (void)port;
     (void)tick;
@@ -36,10 +36,10 @@ static lib_status machine_port_read(void *owner, lib_u16 port, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_status machine_port_write(void *owner, lib_u16 port,
+static lib_status x86_core_soft_test_machine_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    machine_port_probe *state = (machine_port_probe *)owner;
+    x86_core_soft_test_machine_port_probe *state = (x86_core_soft_test_machine_port_probe *)owner;
 
     (void)port;
     (void)access_bytes;
@@ -47,7 +47,7 @@ static lib_status machine_port_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 machine_port_fresh_create(void)
+static lib_i32 x86_core_soft_test_machine_port_fresh_create(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
@@ -60,14 +60,14 @@ static lib_i32 machine_port_fresh_create(void)
     return failed;
 }
 
-static lib_i32 machine_port_range_transaction(void)
+static lib_i32 x86_core_soft_test_machine_port_range_transaction(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    const x86_core_base_machine_port_provider provider = { machine_port_read, machine_port_write };
-    machine_port_probe state = {0u};
+    const x86_core_base_machine_port_provider provider = { x86_core_soft_test_machine_port_read, x86_core_soft_test_machine_port_write };
+    x86_core_soft_test_machine_port_probe state = {0u};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u32 value = 0u;
     lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
@@ -84,21 +84,21 @@ static lib_i32 machine_port_range_transaction(void)
             value != 0x5au;
     }
     x86_core_base_machine_destroy(machine);
-    return failed || machine_port_fresh_create();
+    return failed || x86_core_soft_test_machine_port_fresh_create();
 }
 
-static lib_i32 machine_port_batch_transaction(void)
+static lib_i32 x86_core_soft_test_machine_port_batch_transaction(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     const x86_core_base_machine_port_provider existing = {
-        machine_port_read, machine_port_write};
-    machine_port_probe state = {0u};
+        x86_core_soft_test_machine_port_read, x86_core_soft_test_machine_port_write};
+    x86_core_soft_test_machine_port_probe state = {0u};
     x86_core_base_machine_port_route routes[] = {
-        {0x00e2u, machine_port_read, machine_port_write, &state, LIB_FALSE, 0u},
-        {0x00e4u, machine_port_read, machine_port_write, &state, LIB_FALSE, 0u}
+        {0x00e2u, x86_core_soft_test_machine_port_read, x86_core_soft_test_machine_port_write, &state, LIB_FALSE, 0u},
+        {0x00e4u, x86_core_soft_test_machine_port_read, x86_core_soft_test_machine_port_write, &state, LIB_FALSE, 0u}
     };
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u32 value = 0u;
@@ -121,14 +121,14 @@ static lib_i32 machine_port_batch_transaction(void)
     return failed;
 }
 
-static lib_i32 machine_port_callback_removal(void)
+static lib_i32 x86_core_soft_test_machine_port_callback_removal(void)
 {
     x86_core_base_machine_context machine = {.lifecycle = X86_CORE_BASE_MACHINE_INITIALIZED};
-    machine_port_probe contributor = {.value = 2u};
-    machine_port_removal removal = {&machine, &contributor};
+    x86_core_soft_test_machine_port_probe contributor = {.value = 2u};
+    x86_core_soft_test_machine_port_removal removal = {&machine, &contributor};
     const x86_core_base_machine_port_route routes[] = {
-        {.address = 0x61u, .read = machine_port_read_remove, .owner = &removal},
-        {.address = 0x61u, .read = machine_port_read, .owner = &contributor,
+        {.address = 0x61u, .read = x86_core_soft_test_machine_port_read_remove, .owner = &removal},
+        {.address = 0x61u, .read = x86_core_soft_test_machine_port_read, .owner = &contributor,
             .wired_or_read = LIB_TRUE}
     };
     lib_u32 value = 0u;
@@ -146,8 +146,8 @@ static lib_i32 machine_port_callback_removal(void)
 
 lib_i32 main(void)
 {
-    if (machine_port_range_transaction() || machine_port_batch_transaction() ||
-        machine_port_callback_removal()) return 1;
+    if (x86_core_soft_test_machine_port_range_transaction() || x86_core_soft_test_machine_port_batch_transaction() ||
+        x86_core_soft_test_machine_port_callback_removal()) return 1;
     lib_c_printf("PORT-REGISTRATION:OK\n");
     return 0;
 }

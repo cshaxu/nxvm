@@ -3,23 +3,23 @@
 #include "x86-core-soft/machine/machine.h"
 #include "support/memory_alias_fixture.h"
 
-typedef struct scheduler_provider_probe {
+typedef struct x86_core_soft_test_machine_scheduler_provider_probe {
     lib_u32 advances;
     lib_u64 advanced_ticks;
-} scheduler_provider_probe;
+} x86_core_soft_test_machine_scheduler_provider_probe;
 
-static void scheduler_provider_advance(void *owner, lib_u64 ticks)
+static void x86_core_soft_test_machine_scheduler_provider_advance(void *owner, lib_u64 ticks)
 {
-    scheduler_provider_probe *probe = owner;
+    x86_core_soft_test_machine_scheduler_provider_probe *probe = owner;
     ++probe->advances;
     probe->advanced_ticks += ticks;
 }
 
-static const x86_core_base_machine_execution_provider scheduler_provider = {
-    LIB_NULL, scheduler_provider_advance
+static const x86_core_base_machine_execution_provider x86_core_soft_test_machine_scheduler_provider = {
+    LIB_NULL, x86_core_soft_test_machine_scheduler_provider_advance
 };
 
-typedef struct scheduler_attachment_probe {
+typedef struct x86_core_soft_test_machine_scheduler_attachment_probe {
     x86_core_base_machine_attachment_deadline_observation deadline;
     lib_u32 deadline_calls;
     lib_u32 before_calls;
@@ -29,28 +29,28 @@ typedef struct scheduler_attachment_probe {
     lib_u64 before_ticks;
     lib_u64 after_ticks;
     lib_u64 expire_at_tick;
-} scheduler_attachment_probe;
+} x86_core_soft_test_machine_scheduler_attachment_probe;
 
-static void scheduler_deadline(void *owner, lib_u64 now,
+static void x86_core_soft_test_machine_scheduler_deadline(void *owner, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *out)
 {
-    scheduler_attachment_probe *probe = owner;
+    x86_core_soft_test_machine_scheduler_attachment_probe *probe = owner;
     (void)now;
     ++probe->deadline_calls;
     *out = probe->deadline;
 }
 
-static void scheduler_before(void *owner, lib_u64 ticks, lib_u64 due)
+static void x86_core_soft_test_machine_scheduler_before(void *owner, lib_u64 ticks, lib_u64 due)
 {
-    scheduler_attachment_probe *probe = owner;
+    x86_core_soft_test_machine_scheduler_attachment_probe *probe = owner;
     ++probe->before_calls;
     probe->before_ticks += ticks;
     probe->before_due_tick = due;
 }
 
-static void scheduler_after(void *owner, lib_u64 ticks, lib_u64 due)
+static void x86_core_soft_test_machine_scheduler_after(void *owner, lib_u64 ticks, lib_u64 due)
 {
-    scheduler_attachment_probe *probe = owner;
+    x86_core_soft_test_machine_scheduler_attachment_probe *probe = owner;
     ++probe->after_calls;
     probe->after_ticks += ticks;
     if (probe->expire_at_tick != 0u && due >= probe->expire_at_tick) {
@@ -59,24 +59,24 @@ static void scheduler_after(void *owner, lib_u64 ticks, lib_u64 due)
     }
 }
 
-static void scheduler_finalize(void *owner)
+static void x86_core_soft_test_machine_scheduler_finalize(void *owner)
 {
-    ++((scheduler_attachment_probe *)owner)->finalized;
+    ++((x86_core_soft_test_machine_scheduler_attachment_probe *)owner)->finalized;
 }
 
-static lib_i32 scheduler_attachment_before_fpu(void)
+static lib_i32 x86_core_soft_test_machine_scheduler_attachment_before_fpu(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 1048576u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
         .fpu_profile = X86_CORE_BASE_FPU_PROFILE_8087
     };
-    scheduler_attachment_probe probe = {
+    x86_core_soft_test_machine_scheduler_attachment_probe probe = {
         .deadline.source_ticks = 1u, .expire_at_tick = 1u
     };
     const x86_core_base_machine_attachment attachment = {
-        .deadline = scheduler_deadline, .after_internal_advance = scheduler_after,
-        .finalize_devices = scheduler_finalize, .context = &probe
+        .deadline = x86_core_soft_test_machine_scheduler_deadline, .after_internal_advance = x86_core_soft_test_machine_scheduler_after,
+        .finalize_devices = x86_core_soft_test_machine_scheduler_finalize, .context = &probe
     };
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_time_observation time = {0};
@@ -132,13 +132,13 @@ lib_i32 main(void)
     x86_core_base_machine_run_budget budget = {0u, 1u};
     x86_core_base_machine_run_result result;
     x86_core_base_machine_context *machine = LIB_NULL;
-    scheduler_provider_probe provider = {0};
-    scheduler_attachment_probe probe = {0};
+    x86_core_soft_test_machine_scheduler_provider_probe provider = {0};
+    x86_core_soft_test_machine_scheduler_attachment_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {
-        .deadline = scheduler_deadline,
-        .before_internal_advance = scheduler_before,
-        .after_internal_advance = scheduler_after,
-        .finalize_devices = scheduler_finalize,
+        .deadline = x86_core_soft_test_machine_scheduler_deadline,
+        .before_internal_advance = x86_core_soft_test_machine_scheduler_before,
+        .after_internal_advance = x86_core_soft_test_machine_scheduler_after,
+        .finalize_devices = x86_core_soft_test_machine_scheduler_finalize,
         .context = &probe
     };
     x86_core_base_machine_time_observation observation;
@@ -147,10 +147,10 @@ lib_i32 main(void)
 
     if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK)
         return 1;
-    failed |= test_x86_core_machine_fixture_register_reset_mapping(machine,
+    failed |= x86_core_soft_test_machine_support_fixture_register_reset_mapping(machine,
         0xfffffff0u, 0x000ffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
-        x86_core_base_machine_bind_execution_provider(machine, &scheduler_provider,
+        x86_core_base_machine_bind_execution_provider(machine, &x86_core_soft_test_machine_scheduler_provider,
             &provider) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
@@ -219,7 +219,7 @@ lib_i32 main(void)
             provider.advanced_ticks != before + 5u;
     }
     x86_core_base_machine_destroy(machine);
-    if (failed || probe.finalized != 1u || scheduler_attachment_before_fpu()) return 1;
+    if (failed || probe.finalized != 1u || x86_core_soft_test_machine_scheduler_attachment_before_fpu()) return 1;
     lib_c_printf("SCHEDULER:OK\n");
     return 0;
 }

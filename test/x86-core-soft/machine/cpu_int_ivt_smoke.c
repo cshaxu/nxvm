@@ -4,7 +4,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "support/memory_alias_fixture.h"
 
-static lib_i32 run_case(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_machine_run_case(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 program[] = { 0xcdu, 0xf0u };
     static const lib_u8 ivt_entry[] = { 0x00u, 0x01u, 0x00u, 0x00u };
@@ -22,7 +22,7 @@ static lib_i32 run_case(x86_core_base_cpu_profile profile)
         failed = 1;
         goto fail;
     }
-    if (test_x86_core_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+    if (x86_core_soft_test_machine_support_fixture_register_reset_mapping(machine, 0xfffffff0u,
             0x000ffff0u, sizeof(program)) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
@@ -45,8 +45,8 @@ lib_i32 main(void)
 {
     lib_i32 failed = 0;
 
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_8086);
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_80386);
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_8086);
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_80386);
     if (failed) return 1;
     lib_c_printf("CPU-INT-IVT:OK\n");
     return 0;

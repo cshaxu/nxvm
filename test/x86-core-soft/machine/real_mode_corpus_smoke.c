@@ -9,22 +9,22 @@
 
 /* REAL_UD_DELIVERY_CONTRACT: the corpus installs and observes vector 6. */
 
-#define CORPUS_RESET_LINEAR 0xfffffff0u
-#define CORPUS_RESET_PHYSICAL 0x000ffff0u
-#define CORPUS_RESET_WINDOW 16u
+#define X86_CORE_SOFT_TEST_MACHINE_CORPUS_RESET_LINEAR 0xfffffff0u
+#define X86_CORE_SOFT_TEST_MACHINE_CORPUS_RESET_PHYSICAL 0x000ffff0u
+#define X86_CORE_SOFT_TEST_MACHINE_CORPUS_RESET_WINDOW 16u
 
-typedef struct corpus_port_event {
+typedef struct x86_core_soft_test_machine_corpus_port_event {
     lib_i32 write;
     lib_u16 port;
     lib_u32 value;
-} corpus_port_event;
+} x86_core_soft_test_machine_corpus_port_event;
 
-typedef struct corpus_port_state {
-    corpus_port_event events[4];
+typedef struct x86_core_soft_test_machine_corpus_port_state {
+    x86_core_soft_test_machine_corpus_port_event events[4];
     lib_size event_count;
-} corpus_port_state;
+} x86_core_soft_test_machine_corpus_port_state;
 
-static lib_i32 corpus_prepare_machine(x86_core_base_machine_context **out_machine,
+static lib_i32 x86_core_soft_test_machine_corpus_prepare_machine(x86_core_base_machine_context **out_machine,
     const x86_core_base_machine_port_provider *port_provider, void *port_owner)
 {
     const x86_core_base_machine_executor_config config = {
@@ -37,9 +37,9 @@ static lib_i32 corpus_prepare_machine(x86_core_base_machine_context **out_machin
 
     if (out_machine == LIB_NULL || x86_core_base_machine_neutral_create(&config, &machine) !=
             LIB_STATUS_OK ||
-        test_x86_core_machine_fixture_register_reset_mapping(machine,
-            CORPUS_RESET_LINEAR, CORPUS_RESET_PHYSICAL,
-            CORPUS_RESET_WINDOW) != LIB_STATUS_OK ||
+        x86_core_soft_test_machine_support_fixture_register_reset_mapping(machine,
+            X86_CORE_SOFT_TEST_MACHINE_CORPUS_RESET_LINEAR, X86_CORE_SOFT_TEST_MACHINE_CORPUS_RESET_PHYSICAL,
+            X86_CORE_SOFT_TEST_MACHINE_CORPUS_RESET_WINDOW) != LIB_STATUS_OK ||
         (port_provider != LIB_NULL && x86_core_base_machine_install_port_provider(
             machine, 0x00e0u, 0x00e1u, port_provider, port_owner) !=
             LIB_STATUS_OK) ||
@@ -52,7 +52,7 @@ static lib_i32 corpus_prepare_machine(x86_core_base_machine_context **out_machin
     return 0;
 }
 
-static lib_i32 corpus_run_to_ud(x86_core_base_machine_context *machine, const lib_u8 *program,
+static lib_i32 x86_core_soft_test_machine_corpus_run_to_ud(x86_core_base_machine_context *machine, const lib_u8 *program,
     lib_size program_bytes, x86_core_base_cpu_fault_snapshot *out_fault)
 {
     static const lib_u8 reset_jump[] = { 0xeau, 0x00u, 0x00u, 0x00u, 0x00u };
@@ -60,7 +60,7 @@ static lib_i32 corpus_run_to_ud(x86_core_base_machine_context *machine, const li
     x86_core_base_machine_run_result result;
     x86_core_base_cpu_diagnostic diagnostic;
     if (machine == LIB_NULL || program == LIB_NULL || out_fault == LIB_NULL ||
-        x86_core_base_machine_memory_write(machine, CORPUS_RESET_LINEAR, reset_jump,
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_CORPUS_RESET_LINEAR, reset_jump,
         sizeof(reset_jump)) != LIB_STATUS_OK || x86_core_base_machine_memory_write(
         machine, 0u, program, program_bytes) != LIB_STATUS_OK ||
         x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR ||
@@ -73,7 +73,7 @@ static lib_i32 corpus_run_to_ud(x86_core_base_machine_context *machine, const li
     return 0;
 }
 
-static lib_i32 corpus_run_to_halt(x86_core_base_machine_context *machine, const lib_u8 *program,
+static lib_i32 x86_core_soft_test_machine_corpus_run_to_halt(x86_core_base_machine_context *machine, const lib_u8 *program,
     lib_size program_bytes)
 {
     static const lib_u8 reset_jump[] = { 0xeau, 0x00u, 0x00u, 0x00u, 0x00u };
@@ -81,7 +81,7 @@ static lib_i32 corpus_run_to_halt(x86_core_base_machine_context *machine, const 
     x86_core_base_machine_run_result result;
 
     return machine == LIB_NULL || program == LIB_NULL ||
-        x86_core_base_machine_memory_write(machine, CORPUS_RESET_LINEAR, reset_jump,
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_CORPUS_RESET_LINEAR, reset_jump,
             sizeof(reset_jump)) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_write(machine, 0u, program, program_bytes) !=
             LIB_STATUS_OK ||
@@ -89,25 +89,25 @@ static lib_i32 corpus_run_to_halt(x86_core_base_machine_context *machine, const 
         result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
 }
 
-static lib_i32 corpus_test_segment_override(void)
+static lib_i32 x86_core_soft_test_machine_corpus_test_segment_override(void)
 {
     static const lib_u8 program[] = { 0x2eu, 0xa0u, 0x00u, 0x01u, 0x66u };
     static const lib_u8 source = 0xa5u;
     x86_core_base_cpu_fault_snapshot fault;
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = corpus_prepare_machine(&machine, LIB_NULL, LIB_NULL);
+    lib_i32 failed = x86_core_soft_test_machine_corpus_prepare_machine(&machine, LIB_NULL, LIB_NULL);
 
     if (!failed) {
         failed |= x86_core_base_machine_memory_write(machine, 0x0100u, &source,
             sizeof(source)) != LIB_STATUS_OK ||
-            corpus_run_to_ud(machine, program, sizeof(program), &fault) ||
+            x86_core_soft_test_machine_corpus_run_to_ud(machine, program, sizeof(program), &fault) ||
             (fault.eax & 0xffu) != source;
     }
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 corpus_test_rep_direction(void)
+static lib_i32 x86_core_soft_test_machine_corpus_test_rep_direction(void)
 {
     static const lib_u8 program[] = {
         0xb8u, 0x00u, 0x00u,
@@ -131,7 +131,7 @@ static lib_i32 corpus_test_rep_direction(void)
     lib_u8 copied[3] = { 0u, 0u, 0u };
     lib_u8 stored = 0u;
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = corpus_prepare_machine(&machine, LIB_NULL, LIB_NULL);
+    lib_i32 failed = x86_core_soft_test_machine_corpus_prepare_machine(&machine, LIB_NULL, LIB_NULL);
 
     if (!failed) {
         failed |= x86_core_base_machine_memory_write(machine, 0x0100u, source,
@@ -140,7 +140,7 @@ static lib_i32 corpus_test_rep_direction(void)
             sizeof(source_before)) != LIB_STATUS_OK ||
             source_before[0] != source[0] || source_before[1] != source[1] ||
             source_before[2] != source[2] ||
-            corpus_run_to_halt(machine, program, sizeof(program)) ||
+            x86_core_soft_test_machine_corpus_run_to_halt(machine, program, sizeof(program)) ||
             x86_core_base_machine_memory_read(machine, 0x0200u, copied,
             sizeof(copied)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_read(machine, 0x0100u, source_after,
@@ -164,7 +164,7 @@ static lib_i32 corpus_test_rep_direction(void)
     return failed;
 }
 
-static lib_i32 corpus_test_int_iret(void)
+static lib_i32 x86_core_soft_test_machine_corpus_test_int_iret(void)
 {
     static const lib_u8 program[] = {
         0xbcu, 0x00u, 0x10u,
@@ -176,14 +176,14 @@ static lib_i32 corpus_test_int_iret(void)
     static const lib_u8 handler[] = { 0xb8u, 0x34u, 0x12u, 0xcfu };
     x86_core_base_cpu_fault_snapshot fault;
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = corpus_prepare_machine(&machine, LIB_NULL, LIB_NULL);
+    lib_i32 failed = x86_core_soft_test_machine_corpus_prepare_machine(&machine, LIB_NULL, LIB_NULL);
 
     if (!failed) {
         failed |= x86_core_base_machine_memory_write(machine, 0x0180u, ivt_entry,
             sizeof(ivt_entry)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 0x0200u, handler,
             sizeof(handler)) != LIB_STATUS_OK ||
-            corpus_run_to_ud(machine, program, sizeof(program), &fault) ||
+            x86_core_soft_test_machine_corpus_run_to_ud(machine, program, sizeof(program), &fault) ||
             (fault.eax & 0xffffu) != 0x1234u ||
             (fault.esp & 0xffffu) != 0x1000u ||
             !(((fault.eflags) & (X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF)) != 0u);
@@ -192,11 +192,11 @@ static lib_i32 corpus_test_int_iret(void)
     return failed;
 }
 
-static lib_status corpus_port_read(void *owner, lib_u16 port, lib_u64 tick,
+static lib_status x86_core_soft_test_machine_corpus_port_read(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)tick;
-    corpus_port_state *state = (corpus_port_state *)owner;
+    x86_core_soft_test_machine_corpus_port_state *state = (x86_core_soft_test_machine_corpus_port_state *)owner;
 
     if (state == LIB_NULL || out_value == LIB_NULL || state->event_count >=
             sizeof(state->events) / sizeof(state->events[0])) {
@@ -210,10 +210,10 @@ static lib_status corpus_port_read(void *owner, lib_u16 port, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_status corpus_port_write(void *owner, lib_u16 port,
+static lib_status x86_core_soft_test_machine_corpus_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    corpus_port_state *state = (corpus_port_state *)owner;
+    x86_core_soft_test_machine_corpus_port_state *state = (x86_core_soft_test_machine_corpus_port_state *)owner;
 
     (void)access_bytes;
     if (state == LIB_NULL || state->event_count >=
@@ -227,7 +227,7 @@ static lib_status corpus_port_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 corpus_test_port_transactions(void)
+static lib_i32 x86_core_soft_test_machine_corpus_test_port_transactions(void)
 {
     static const lib_u8 program[] = {
         0xb0u, 0x5au,
@@ -239,16 +239,16 @@ static lib_i32 corpus_test_port_transactions(void)
         0x66u
     };
     static const x86_core_base_machine_port_provider provider = {
-        corpus_port_read,
-        corpus_port_write
+        x86_core_soft_test_machine_corpus_port_read,
+        x86_core_soft_test_machine_corpus_port_write
     };
-    corpus_port_state port_state = { { { 0, 0u, 0u } }, 0u };
+    x86_core_soft_test_machine_corpus_port_state port_state = { { { 0, 0u, 0u } }, 0u };
     x86_core_base_cpu_fault_snapshot fault;
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = corpus_prepare_machine(&machine, &provider, &port_state);
+    lib_i32 failed = x86_core_soft_test_machine_corpus_prepare_machine(&machine, &provider, &port_state);
 
     if (!failed) {
-        failed |= corpus_run_to_ud(machine, program, sizeof(program), &fault) ||
+        failed |= x86_core_soft_test_machine_corpus_run_to_ud(machine, program, sizeof(program), &fault) ||
             port_state.event_count !=
             sizeof(port_state.events) / sizeof(port_state.events[0]) ||
             !port_state.events[0].write || port_state.events[0].port != 0x00e0u ||
@@ -269,19 +269,19 @@ lib_i32 main(void)
 {
     lib_i32 failed = 0;
 
-    if (corpus_test_segment_override()) {
+    if (x86_core_soft_test_machine_corpus_test_segment_override()) {
         lib_c_fprintf(lib_c_stderr, "8086-CORPUS:FAIL case=segment-override\n");
         failed = 1;
     }
-    if (corpus_test_rep_direction()) {
+    if (x86_core_soft_test_machine_corpus_test_rep_direction()) {
         lib_c_fprintf(lib_c_stderr, "8086-CORPUS:FAIL case=rep-direction\n");
         failed = 1;
     }
-    if (corpus_test_int_iret()) {
+    if (x86_core_soft_test_machine_corpus_test_int_iret()) {
         lib_c_fprintf(lib_c_stderr, "8086-CORPUS:FAIL case=int-iret\n");
         failed = 1;
     }
-    if (corpus_test_port_transactions()) {
+    if (x86_core_soft_test_machine_corpus_test_port_transactions()) {
         lib_c_fprintf(lib_c_stderr, "8086-CORPUS:FAIL case=port-transactions\n");
         failed = 1;
     }

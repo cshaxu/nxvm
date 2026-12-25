@@ -6,22 +6,22 @@
 #include "support/memory_alias_fixture.h"
 
 /* Fail at the actual map allocation, after the CPU and FPU owners exist. */
-static lib_size map_attempts;
-static lib_bool reject_map;
+static lib_size x86_core_soft_test_machine_map_attempts;
+static lib_bool x86_core_soft_test_machine_reject_map;
 
-static x86_core_base_machine_memory_map *configuration_map_create(lib_size bytes,
+static x86_core_base_machine_memory_map *x86_core_soft_test_machine_configuration_map_create(lib_size bytes,
     x86_core_base_machine_address_decode decode, x86_core_base_machine_memory_write_observer snoop,
     void *owner)
 {
-    ++map_attempts;
-    return reject_map ? LIB_NULL : x86_core_base_machine_memory_map_create(bytes, decode, snoop, owner);
+    ++x86_core_soft_test_machine_map_attempts;
+    return x86_core_soft_test_machine_reject_map ? LIB_NULL : x86_core_base_machine_memory_map_create(bytes, decode, snoop, owner);
 }
 
-#define x86_core_base_machine_memory_map_create configuration_map_create
+#define x86_core_base_machine_memory_map_create x86_core_soft_test_machine_configuration_map_create
 #include "x86-core-soft/machine/machine.c"
 #undef x86_core_base_machine_memory_map_create
 
-static lib_status machine_configuration_port_read(void *owner,
+static lib_status x86_core_soft_test_machine_configuration_port_read(void *owner,
     lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
@@ -32,13 +32,13 @@ static lib_status machine_configuration_port_read(void *owner,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 machine_configuration_expect(lib_status actual,
+static lib_i32 x86_core_soft_test_machine_configuration_expect(lib_status actual,
     lib_status expected)
 {
     return actual == expected ? 0 : 1;
 }
 
-static lib_i32 machine_allocation_contract(void)
+static lib_i32 x86_core_soft_test_machine_allocation_contract(void)
 {
     const lib_size sizes[] = {2u * 1024u * 1024u, 16u * 1024u * 1024u};
     lib_i32 failed = 0;
@@ -49,13 +49,13 @@ static lib_i32 machine_allocation_contract(void)
             .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
         };
         for (lib_size reject = 0u; reject <= 1u; ++reject) {
-            map_attempts = 0u;
-            reject_map = reject != 0u;
+            x86_core_soft_test_machine_map_attempts = 0u;
+            x86_core_soft_test_machine_reject_map = reject != 0u;
             x86_core_base_machine_context *machine = (x86_core_base_machine_context *)(lib_uptr)1u;
             const lib_status status = x86_core_base_machine_neutral_create(
                 &config, &machine);
 
-            failed |= map_attempts != 1u;
+            failed |= x86_core_soft_test_machine_map_attempts != 1u;
             if (reject != 0u) {
                 failed |= status != LIB_STATUS_NO_MEMORY || machine != LIB_NULL;
             } else {
@@ -73,18 +73,18 @@ static lib_i32 machine_allocation_contract(void)
         const x86_core_base_machine_executor_config config = {
             .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
         };
-        map_attempts = 0u;
-        reject_map = LIB_TRUE;
+        x86_core_soft_test_machine_map_attempts = 0u;
+        x86_core_soft_test_machine_reject_map = LIB_TRUE;
         x86_core_base_machine_context *machine = (x86_core_base_machine_context *)(lib_uptr)1u;
 
         failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_INVALID_ARGUMENT ||
-            machine != LIB_NULL || map_attempts != 0u;
+            machine != LIB_NULL || x86_core_soft_test_machine_map_attempts != 0u;
     }
-    reject_map = LIB_FALSE;
+    x86_core_soft_test_machine_reject_map = LIB_FALSE;
     return failed;
 }
 
-static lib_i32 machine_address_decode_contract(void)
+static lib_i32 x86_core_soft_test_machine_address_decode_contract(void)
 {
     const x86_core_base_machine_executor_config identity_config = {
         .memory_bytes = 2u * 1024u * 1024u,
@@ -151,7 +151,7 @@ done:
 }
 
 /* Synthetic construction values prove copying, not hardware timing eligibility. */
-static lib_i32 machine_transaction_configuration_copy(void)
+static lib_i32 x86_core_soft_test_machine_transaction_configuration_copy(void)
 {
     lib_i32 failed = 0;
 
@@ -214,42 +214,42 @@ lib_i32 main(void)
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
     x86_core_base_machine_port_provider port_provider = {
-        machine_configuration_port_read, LIB_NULL
+        x86_core_soft_test_machine_configuration_port_read, LIB_NULL
     };
     x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result run_result;
     lib_u8 halt = 0xf4u;
     lib_i32 failed = 0;
 
-    failed |= machine_configuration_expect(x86_core_base_machine_neutral_create(&config, &machine),
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_neutral_create(&config, &machine),
         LIB_STATUS_OK);
-    failed |= machine_configuration_expect(x86_core_base_machine_reset(machine),
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_reset(machine),
         LIB_STATUS_INVALID_STATE);
-    failed |= machine_configuration_expect(x86_core_base_machine_install_port_provider(
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_install_port_provider(
         machine, 0x300u, 0x300u, &port_provider, LIB_NULL), LIB_STATUS_OK);
-    failed |= machine_configuration_expect(test_x86_core_machine_fixture_register_reset_mapping(
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_soft_test_machine_support_fixture_register_reset_mapping(
         machine, 0xfffffff0u, 0x000ffff0u, 16u), LIB_STATUS_OK);
-    failed |= machine_configuration_expect(x86_core_base_machine_freeze_execution_providers(
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_freeze_execution_providers(
         machine), LIB_STATUS_OK);
-    failed |= machine_configuration_expect(x86_core_base_machine_freeze_execution_providers(
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_freeze_execution_providers(
         machine), LIB_STATUS_INVALID_STATE);
-    failed |= machine_configuration_expect(x86_core_base_machine_install_port_provider(
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_install_port_provider(
         machine, 0x301u, 0x301u, &port_provider, LIB_NULL),
         LIB_STATUS_INVALID_STATE);
-    failed |= machine_configuration_expect(x86_core_base_machine_bind_execution_provider(
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_bind_execution_provider(
         machine, LIB_NULL, LIB_NULL), LIB_STATUS_INVALID_STATE);
-    failed |= machine_configuration_expect(x86_core_base_machine_reset(machine),
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_reset(machine),
         LIB_STATUS_OK);
-    failed |= machine_configuration_expect(x86_core_base_machine_memory_write(machine,
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_memory_write(machine,
         0xffff0u, &halt, 1u), LIB_STATUS_OK);
-    failed |= machine_configuration_expect(x86_core_base_machine_run(machine, budget,
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_run(machine, budget,
         &run_result), LIB_STATUS_OK);
-    failed |= machine_configuration_expect(x86_core_base_machine_memory_write(machine,
+    failed |= x86_core_soft_test_machine_configuration_expect(x86_core_base_machine_memory_write(machine,
         0xffff0u, &halt, 1u), LIB_STATUS_OK);
 
     x86_core_base_machine_destroy(machine);
-    if (failed != 0 || machine_address_decode_contract() ||
-        machine_allocation_contract() || machine_transaction_configuration_copy()) return 1;
+    if (failed != 0 || x86_core_soft_test_machine_address_decode_contract() ||
+        x86_core_soft_test_machine_allocation_contract() || x86_core_soft_test_machine_transaction_configuration_copy()) return 1;
     lib_c_printf("LIFECYCLE-CONTRACT:OK\n");
     return 0;
 }

@@ -5,40 +5,40 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "support/memory_alias_fixture.h"
 
-#define RATIONAL_CLOCK_STEPS 4u
+#define X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS 4u
 
-typedef struct rational_clock_probe {
-    lib_u64 ticks[RATIONAL_CLOCK_STEPS];
+typedef struct x86_core_soft_test_machine_rational_clock_probe {
+    lib_u64 ticks[X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS];
     lib_u32 count;
-} rational_clock_probe;
+} x86_core_soft_test_machine_rational_clock_probe;
 
-static void rational_clock_probe_reset(void *opaque)
+static void x86_core_soft_test_machine_rational_clock_probe_reset(void *opaque)
 {
-    rational_clock_probe *probe = (rational_clock_probe *)opaque;
+    x86_core_soft_test_machine_rational_clock_probe *probe = (x86_core_soft_test_machine_rational_clock_probe *)opaque;
 
     if (probe != LIB_NULL) lib_memory_set(probe, 0, sizeof(*probe));
 }
 
-static void rational_clock_probe_advance(void *opaque,
+static void x86_core_soft_test_machine_rational_clock_probe_advance(void *opaque,
     lib_u64 elapsed_ticks)
 {
-    rational_clock_probe *probe = (rational_clock_probe *)opaque;
+    x86_core_soft_test_machine_rational_clock_probe *probe = (x86_core_soft_test_machine_rational_clock_probe *)opaque;
 
-    if (probe != LIB_NULL && probe->count < RATIONAL_CLOCK_STEPS) {
+    if (probe != LIB_NULL && probe->count < X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS) {
         probe->ticks[probe->count++] = elapsed_ticks;
     }
 }
 
-static const x86_core_base_machine_execution_provider rational_clock_provider = {
-    rational_clock_probe_reset,
-    rational_clock_probe_advance
+static const x86_core_base_machine_execution_provider x86_core_soft_test_machine_rational_clock_provider = {
+    x86_core_soft_test_machine_rational_clock_probe_reset,
+    x86_core_soft_test_machine_rational_clock_probe_advance
 };
 
-static lib_i32 rational_clock_prepare(x86_core_base_machine_context **out_machine,
-    rational_clock_probe *probe,
+static lib_i32 x86_core_soft_test_machine_rational_clock_prepare(x86_core_base_machine_context **out_machine,
+    x86_core_soft_test_machine_rational_clock_probe *probe,
     const x86_core_base_machine_execution_provider *provider)
 {
-    const lib_u8 program[RATIONAL_CLOCK_STEPS] = {
+    const lib_u8 program[X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS] = {
         0x90u, 0x90u, 0x90u, 0x90u
     };
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u };
@@ -49,7 +49,7 @@ static lib_i32 rational_clock_prepare(x86_core_base_machine_context **out_machin
     config.provider_clock.denominator = 2u;
     config.provider_clock.reset_phase = 1u;
     if (x86_core_base_machine_neutral_create(&config, out_machine) != LIB_STATUS_OK ||
-        test_x86_core_machine_fixture_register_reset_mapping(*out_machine, 0xfffffff0u,
+        x86_core_soft_test_machine_support_fixture_register_reset_mapping(*out_machine, 0xfffffff0u,
             0x000ffff0u, sizeof(program)) != LIB_STATUS_OK ||
         x86_core_base_machine_bind_execution_provider(*out_machine, provider,
             probe) != LIB_STATUS_OK ||
@@ -64,9 +64,9 @@ static lib_i32 rational_clock_prepare(x86_core_base_machine_context **out_machin
     return 1;
 }
 
-static lib_i32 rational_clock_restart(x86_core_base_machine_context *machine)
+static lib_i32 x86_core_soft_test_machine_rational_clock_restart(x86_core_base_machine_context *machine)
 {
-    const lib_u8 program[RATIONAL_CLOCK_STEPS] = {
+    const lib_u8 program[X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS] = {
         0x90u, 0x90u, 0x90u, 0x90u
     };
 
@@ -75,11 +75,11 @@ static lib_i32 rational_clock_restart(x86_core_base_machine_context *machine)
             sizeof(program)) == LIB_STATUS_OK;
 }
 
-static lib_i32 rational_clock_run(x86_core_base_machine_context *machine, lib_u32 quantum)
+static lib_i32 x86_core_soft_test_machine_rational_clock_run(x86_core_base_machine_context *machine, lib_u32 quantum)
 {
     x86_core_base_machine_run_budget budget = { quantum, 0u };
     x86_core_base_machine_run_result result;
-    lib_u32 remaining = RATIONAL_CLOCK_STEPS;
+    lib_u32 remaining = X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS;
 
     while (remaining != 0u) {
         if (x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
@@ -98,9 +98,9 @@ lib_i32 main(void)
     x86_core_base_machine_clock_ratio invalid_phase = { 1u, 2u, 2u };
     x86_core_base_machine_clock_ratio invalid_zero = { 1u, 0u, 0u };
     x86_core_base_machine_clock_ratio identity = { 0u, 0u, 0u };
-    rational_clock_probe single = { { 0u }, 0u };
-    rational_clock_probe reset = { { 0u }, 0u };
-    rational_clock_probe split = { { 0u }, 0u };
+    x86_core_soft_test_machine_rational_clock_probe single = { { 0u }, 0u };
+    x86_core_soft_test_machine_rational_clock_probe reset = { { 0u }, 0u };
+    x86_core_soft_test_machine_rational_clock_probe split = { { 0u }, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = 0;
 
@@ -125,26 +125,26 @@ lib_i32 main(void)
     failed |= x86_core_base_machine_clock_domain_initialize(&domain, &invalid_zero) !=
         LIB_STATUS_INVALID_ARGUMENT;
 
-    if (!failed && rational_clock_prepare(&machine, &single, &rational_clock_provider)) {
-        failed |= !rational_clock_run(machine, RATIONAL_CLOCK_STEPS);
+    if (!failed && x86_core_soft_test_machine_rational_clock_prepare(&machine, &single, &x86_core_soft_test_machine_rational_clock_provider)) {
+        failed |= !x86_core_soft_test_machine_rational_clock_run(machine, X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS);
         reset = single;
-        failed |= !rational_clock_restart(machine);
-        failed |= !rational_clock_run(machine, 2u);
+        failed |= !x86_core_soft_test_machine_rational_clock_restart(machine);
+        failed |= !x86_core_soft_test_machine_rational_clock_run(machine, 2u);
         x86_core_base_machine_destroy(machine);
         machine = LIB_NULL;
     } else {
         failed = 1;
     }
-    if (!failed && rational_clock_prepare(&machine, &split, &rational_clock_provider)) {
-        failed |= !rational_clock_run(machine, 1u);
+    if (!failed && x86_core_soft_test_machine_rational_clock_prepare(&machine, &split, &x86_core_soft_test_machine_rational_clock_provider)) {
+        failed |= !x86_core_soft_test_machine_rational_clock_run(machine, 1u);
         x86_core_base_machine_destroy(machine);
         machine = LIB_NULL;
     } else {
         failed = 1;
     }
-    failed |= single.count != RATIONAL_CLOCK_STEPS ||
-        reset.count != RATIONAL_CLOCK_STEPS ||
-        split.count != RATIONAL_CLOCK_STEPS ||
+    failed |= single.count != X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS ||
+        reset.count != X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS ||
+        split.count != X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS ||
         single.ticks[0] != 5u || single.ticks[1] != 4u ||
         single.ticks[2] != 5u || single.ticks[3] != 4u ||
         lib_memory_compare(reset.ticks, single.ticks, sizeof(single.ticks)) != 0 ||
@@ -152,13 +152,13 @@ lib_i32 main(void)
 
     /* A reset-only provider has no clock consumer and cannot be late-bound. */
     const x86_core_base_machine_execution_provider reset_only = {
-        rational_clock_probe_reset, LIB_NULL};
-    if (!failed && rational_clock_prepare(&machine, &split, &reset_only)) {
-        failed |= !rational_clock_run(machine, RATIONAL_CLOCK_STEPS) ||
+        x86_core_soft_test_machine_rational_clock_probe_reset, LIB_NULL};
+    if (!failed && x86_core_soft_test_machine_rational_clock_prepare(&machine, &split, &reset_only)) {
+        failed |= !x86_core_soft_test_machine_rational_clock_run(machine, X86_CORE_SOFT_TEST_MACHINE_RATIONAL_CLOCK_STEPS) ||
             split.count != 0u ||
             x86_core_base_machine_bind_execution_provider(machine,
-                &rational_clock_provider, &split) != LIB_STATUS_INVALID_STATE ||
-            !rational_clock_restart(machine) || !rational_clock_run(machine, 1u) ||
+                &x86_core_soft_test_machine_rational_clock_provider, &split) != LIB_STATUS_INVALID_STATE ||
+            !x86_core_soft_test_machine_rational_clock_restart(machine) || !x86_core_soft_test_machine_rational_clock_run(machine, 1u) ||
             split.count != 0u;
     } else failed = 1;
     x86_core_base_machine_destroy(machine);

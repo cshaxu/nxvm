@@ -4,25 +4,25 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "executor_fixture.h"
 
-typedef struct reset_probe {
+typedef struct x86_core_soft_test_machine_reset_probe {
     lib_u32 reset_count;
-} reset_probe;
+} x86_core_soft_test_machine_reset_probe;
 
-static void reset_probe_reset(void *opaque)
+static void x86_core_soft_test_machine_reset_probe_reset(void *opaque)
 {
-    reset_probe *probe = (reset_probe *)opaque;
+    x86_core_soft_test_machine_reset_probe *probe = (x86_core_soft_test_machine_reset_probe *)opaque;
     if (probe != LIB_NULL) ++probe->reset_count;
 }
 
-static const x86_core_base_machine_execution_provider reset_probe_provider = {
-    reset_probe_reset,
+static const x86_core_base_machine_execution_provider x86_core_soft_test_machine_reset_probe_provider = {
+    x86_core_soft_test_machine_reset_probe_reset,
     LIB_NULL
 };
 
 lib_i32 main(void)
 {
     x86_core_base_machine_context *machine = LIB_NULL;
-    reset_probe probe = { 0u };
+    x86_core_soft_test_machine_reset_probe probe = { 0u };
     x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result run_result;
     lib_u8 value = 0xa5u;
@@ -30,10 +30,10 @@ lib_i32 main(void)
     lib_size memory_bytes = 0u;
     lib_i32 failed = 0;
 
-    failed |= test_x86_core_machine_create_executor(2u * 1024u * 1024u, &machine) !=
+    failed |= x86_core_soft_test_machine_create_executor(2u * 1024u * 1024u, &machine) !=
         LIB_STATUS_OK;
     if (failed) return 1;
-    failed |= x86_core_base_machine_bind_execution_provider(machine, &reset_probe_provider,
+    failed |= x86_core_base_machine_bind_execution_provider(machine, &x86_core_soft_test_machine_reset_probe_provider,
         &probe) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;

@@ -3,7 +3,7 @@
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-typedef struct inspection_probe {
+typedef struct x86_core_soft_test_machine_inspection_probe {
     lib_u32 reads;
     lib_u32 parity;
     lib_u32 queries;
@@ -28,12 +28,12 @@ typedef struct inspection_probe {
     lib_bool request_dma_locked;
     lib_bool dma_lock_error;
     lib_u32 denied_dma_cycles;
-} inspection_probe;
+} x86_core_soft_test_machine_inspection_probe;
 
-static lib_status probe_read(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_probe_read(void *opaque, lib_u32 address,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    inspection_probe *probe = opaque;
+    x86_core_soft_test_machine_inspection_probe *probe = opaque;
     (void)address;
     if (!observe_only) ++probe->reads;
     if (probe->status != LIB_STATUS_OK) return probe->status;
@@ -56,10 +56,10 @@ static lib_status probe_read(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static lib_status probe_write(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_probe_write(void *opaque, lib_u32 address,
     lib_uptr source, lib_uptr bytes)
 {
-    inspection_probe *probe = opaque;
+    x86_core_soft_test_machine_inspection_probe *probe = opaque;
     (void)address; (void)source; (void)bytes;
     if (probe->write_status != LIB_STATUS_OK) return probe->write_status;
     if (probe->page_mode) {
@@ -74,40 +74,40 @@ static lib_status probe_write(void *opaque, lib_u32 address,
     return probe->write_status;
 }
 
-static lib_status probe_query(void *opaque, lib_u32 address, lib_uptr bytes,
+static lib_status x86_core_soft_test_machine_probe_query(void *opaque, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
-    inspection_probe *probe = opaque;
+    x86_core_soft_test_machine_inspection_probe *probe = opaque;
     (void)address; (void)bytes; (void)access;
     ++probe->queries;
     return probe->query_status;
 }
 
-static void probe_parity(void *opaque, lib_u32 address)
+static void x86_core_soft_test_machine_probe_parity(void *opaque, lib_u32 address)
 {
-    inspection_probe *probe = opaque;
+    x86_core_soft_test_machine_inspection_probe *probe = opaque;
     (void)address;
     ++probe->parity;
 }
 
-static lib_status probe_cache_operation(void *opaque,
+static lib_status x86_core_soft_test_machine_probe_cache_operation(void *opaque,
     x86_core_base_cpu_cache_operation operation)
 {
-    inspection_probe *probe = opaque;
+    x86_core_soft_test_machine_inspection_probe *probe = opaque;
     if (probe->cache_count >= 2u) return LIB_STATUS_LIMIT_EXCEEDED;
     probe->cache_operations[probe->cache_count++] = operation;
     return probe->cache_fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-static void probe_finalize(void *opaque)
+static void x86_core_soft_test_machine_probe_finalize(void *opaque)
 {
     (void)opaque;
 }
 
-static lib_status probe_memory_control(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_probe_memory_control(void *opaque, lib_u32 address,
     lib_u8 bytes, lib_bool write, lib_u8 cache_control)
 {
-    inspection_probe *probe = opaque;
+    x86_core_soft_test_machine_inspection_probe *probe = opaque;
     (void)address; (void)bytes; (void)write;
     ++probe->control_count;
     probe->last_control = cache_control;
@@ -125,7 +125,7 @@ static lib_status probe_memory_control(void *opaque, lib_u32 address,
     return probe->control_status;
 }
 
-static void inspection_cpu_set(x86_core_base_machine_cpu_execution_context *cpu,
+static void x86_core_soft_test_machine_inspection_cpu_set(x86_core_base_machine_cpu_execution_context *cpu,
     x86_core_base_cpu_debug_register id, lib_u32 value, lib_bool *failed)
 {
     x86_core_base_cpu_debug_register_patch patch = {
@@ -135,7 +135,7 @@ static void inspection_cpu_set(x86_core_base_machine_cpu_execution_context *cpu,
     *failed |= x86_core_soft_cpu_debug_patch_registers(cpu, &patch) != LIB_STATUS_OK;
 }
 
-static lib_bool inspection_cpu_is(x86_core_base_machine_cpu_execution_context *cpu,
+static lib_bool x86_core_soft_test_machine_inspection_cpu_is(x86_core_base_machine_cpu_execution_context *cpu,
     x86_core_base_cpu_debug_register id, lib_u32 expected)
 {
     lib_u32 value = 0u;
@@ -143,7 +143,7 @@ static lib_bool inspection_cpu_is(x86_core_base_machine_cpu_execution_context *c
         value == expected;
 }
 
-static void inspection_cpu_reset(x86_core_base_machine_cpu_execution_context *cpu,
+static void x86_core_soft_test_machine_inspection_cpu_reset(x86_core_base_machine_cpu_execution_context *cpu,
     lib_bool *failed)
 {
     const x86_core_base_cpu_debug_register_patch entry = {
@@ -158,14 +158,14 @@ static void inspection_cpu_reset(x86_core_base_machine_cpu_execution_context *cp
 
 /* Machine owns this RAM: unsnooped test writes create stale hardware cache
  * contents after real CPU accesses, without borrowing CPU cache layout. */
-static void inspection_unsnooped_write(x86_core_base_machine_context *machine, lib_u32 address,
+static void x86_core_soft_test_machine_inspection_unsnooped_write(x86_core_base_machine_context *machine, lib_u32 address,
     const void *data, lib_size bytes)
 {
     lib_memory_copy((lib_u8 *)x86_core_base_machine_memory_map_storage(machine->executor_memory).backing + address,
         data, bytes);
 }
 
-static lib_bool inspection_cache_execution(void)
+static lib_bool x86_core_soft_test_machine_inspection_cache_execution(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX
@@ -177,17 +177,17 @@ static lib_bool inspection_cache_execution(void)
     x86_core_base_machine_cpu_execution_context *cpu;
     lib_u16 value = 0x1234u;
     lib_bool failed = LIB_FALSE;
-    inspection_probe device = {0};
+    x86_core_soft_test_machine_inspection_probe device = {0};
     const char *phase = "initial fill";
 
     if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return LIB_FALSE;
     const x86_core_base_machine_attachment attachment = {.context = &device,
-        .finalize_devices = probe_finalize, .memory_cache_control = probe_memory_control};
+        .finalize_devices = x86_core_soft_test_machine_probe_finalize, .memory_cache_control = x86_core_soft_test_machine_probe_memory_control};
     device.page_machine = machine;
     const x86_core_base_machine_memory_alias_config alias = {
         .physical_start = 0x8000u, .backing_start = 0x3000u, .bytes = 16u};
     const x86_core_base_machine_memory_device_route route = {.physical_start = 0x5000u,
-        .bytes = 16u, .callbacks = {probe_read, probe_write, probe_query},
+        .bytes = 16u, .callbacks = {x86_core_soft_test_machine_probe_read, x86_core_soft_test_machine_probe_write, x86_core_soft_test_machine_probe_query},
         .failure = LIB_NULL};
     if (x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
         x86_core_base_machine_install_memory_device_routes(machine, &route, 1u,
@@ -200,11 +200,11 @@ static lib_bool inspection_cache_execution(void)
         return LIB_FALSE;
     }
     cpu = machine->executor_cpu_execution;
-    inspection_cpu_reset(cpu, &failed);
+    x86_core_soft_test_machine_inspection_cpu_reset(cpu, &failed);
     failed |= x86_core_base_machine_memory_write(machine, 0u, read, sizeof(read)) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_write(machine, 0x3000u, &value, sizeof(value)) != LIB_STATUS_OK;
     x86_core_soft_cpu_execution_refresh(cpu);
-    failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, value);
+    failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, value);
     if (failed) goto done;
 
     /* Prime real RAM before the provider claims it. Both failed and accepted
@@ -213,7 +213,7 @@ static lib_bool inspection_cache_execution(void)
         phase = fail_write ? "failed provider write" : "accepted provider write";
         lib_u16 cached = 0u;
         device.query_status = LIB_STATUS_UNSUPPORTED;
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, 0u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, 0u, &failed);
         failed |= x86_core_base_machine_memory_write(machine, 0x5000u, &value,
             sizeof(value)) != LIB_STATUS_OK ||
             x86_core_soft_cpu_read_linear(cpu, 0x5000u, &cached, sizeof(cached)) != 0 ||
@@ -222,53 +222,53 @@ static lib_bool inspection_cache_execution(void)
         device.write_status = fail_write ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
         failed |= x86_core_base_machine_memory_write(machine, 0x5000u, &value,
             sizeof(value)) != device.write_status;
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW, &failed);
         failed |= x86_core_soft_cpu_read_linear(cpu, 0x5000u, &cached, sizeof(cached)) != 0 ||
             cached != 0x9090u;
         if (failed) goto done;
     }
     device.write_status = LIB_STATUS_OK;
     phase = "alias and DMA";
-    inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, 0u, &failed);
+    x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, 0u, &failed);
     value = 0x4321u;
     failed |= x86_core_base_machine_memory_write(machine, 0x8000u, &value, sizeof(value)) != LIB_STATUS_OK;
-    inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
+    x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
     x86_core_soft_cpu_execution_refresh(cpu);
-    failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, value);
+    failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, value);
     value = 0x5678u;
     failed |= x86_core_base_machine_dma_memory_cycle(machine, 0x3000u, 2u, 2u,
         X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &value, LIB_NULL, LIB_NULL, LIB_NULL) != LIB_STATUS_OK;
-    inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
+    x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
     x86_core_soft_cpu_execution_refresh(cpu);
-    failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, value);
+    failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, value);
     {
         const lib_u8 write_alias[] = {0xa3u, 0u, 0x80u};
         failed |= x86_core_base_machine_memory_write(machine, 0u, write_alias,
             sizeof(write_alias)) != LIB_STATUS_OK;
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0x1357u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0x1357u, &failed);
         x86_core_soft_cpu_execution_refresh(cpu);
         failed |= x86_core_base_machine_memory_write(machine, 0u, read, sizeof(read)) != LIB_STATUS_OK;
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0u, &failed);
         x86_core_soft_cpu_execution_refresh(cpu);
-        failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0x1357u);
+        failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0x1357u);
     }
     failed |= x86_core_base_machine_memory_write(machine, 0u, write, sizeof(write)) != LIB_STATUS_OK;
-    inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0xabcdu, &failed);
-    inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
+    x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0xabcdu, &failed);
+    x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
     x86_core_soft_cpu_execution_refresh(cpu);
     failed |= x86_core_base_machine_memory_read(machine, 0x3000u, &value, sizeof(value)) != LIB_STATUS_OK ||
         value != 0xabcdu;
     failed |= x86_core_base_machine_memory_write(machine, 0u, read, sizeof(read)) != LIB_STATUS_OK;
-    inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW, &failed);
+    x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW, &failed);
     value = 0x8765u;
     failed |= x86_core_base_machine_memory_write(machine, 0x3000u, &value, sizeof(value)) != LIB_STATUS_OK;
-    inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0x1357u, &failed);
-    inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
+    x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0x1357u, &failed);
+    x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
     x86_core_soft_cpu_execution_refresh(cpu);
     /* The old value demonstrates a retained hit, not a new RAM fill. */
-    failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0xabcdu) ||
+    failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0xabcdu) ||
         x86_core_soft_cpu_execution_consume_stop_request(cpu);
     if (failed) goto done;
     phase = "paged provider re-read";
@@ -277,7 +277,7 @@ static lib_bool inspection_cache_execution(void)
         const lib_u16 old_value = 0x1234u, new_value = 0x5678u;
         const lib_u64 cancelled = machine->transaction.cancelled_count;
 
-        inspection_cpu_reset(cpu, &failed);
+        x86_core_soft_test_machine_inspection_cpu_reset(cpu, &failed);
         device.page_mode = LIB_TRUE;
         device.pages[0] = 0x23u;
         device.pages[3] = 0x9003u;
@@ -288,25 +288,25 @@ static lib_bool inspection_cache_execution(void)
             x86_core_base_machine_memory_write(machine, 0x4000u, &directory, sizeof(directory)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 0x9000u, &old_value, sizeof(old_value)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 0xa000u, &new_value, sizeof(new_value)) != LIB_STATUS_OK;
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR3, 0x4000u, &failed);
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG, &failed);
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_DS, 0x10u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR3, 0x4000u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_DS, 0x10u, &failed);
         x86_core_soft_cpu_execution_refresh(cpu);
-        failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, new_value) ||
-            !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, sizeof(read)) ||
+        failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, new_value) ||
+            !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, sizeof(read)) ||
             x86_core_soft_cpu_execution_consume_stop_request(cpu) || !device.page_lock_seen || device.page_protocol_error ||
             device.page_reads[3] != 2u || device.page_writes[3] != 1u || device.pages[3] != 0xa023u ||
             machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE ||
             machine->transaction.cancelled_count != cancelled;
         value = 0x6789u;
         failed |= x86_core_base_machine_memory_write(machine, 0xa000u, &value, sizeof(value)) != LIB_STATUS_OK;
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
         x86_core_soft_cpu_execution_refresh(cpu);
-        failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, value) ||
+        failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, value) ||
             device.page_reads[3] != 2u || device.page_writes[3] != 1u;
         failed |= x86_core_base_machine_memory_write(machine, 0u, write, sizeof(write)) != LIB_STATUS_OK;
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0xbeefu, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, 0u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0xbeefu, &failed);
         x86_core_soft_cpu_execution_refresh(cpu);
         failed |= x86_core_base_machine_memory_read(machine, 0xa000u, &value, sizeof(value)) != LIB_STATUS_OK ||
             value != 0xbeefu || device.page_reads[3] != 4u || device.page_writes[3] != 2u ||
@@ -327,26 +327,26 @@ static lib_bool inspection_cache_execution(void)
         const lib_u32 current = 0xa003u, poison = 0xcccc0023u;
         lib_u32 updated = 0u, cached = 0u;
 
-        inspection_cpu_reset(cpu, &failed);
+        x86_core_soft_test_machine_inspection_cpu_reset(cpu, &failed);
         failed |= x86_core_base_machine_memory_write(machine, 0u, read, sizeof(read)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 0x10u, data_descriptor, sizeof(data_descriptor)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 0x4000u, &directory, sizeof(directory)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 0x11000u, stale, sizeof(stale)) != LIB_STATUS_OK ||
             x86_core_soft_cpu_read_linear(cpu, 0x1100cu, &cached, sizeof(cached)) != 0 || cached != stale[3];
-        inspection_unsnooped_write(machine, 0x1100cu, &current, sizeof(current));
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR3, 0x4000u, &failed);
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG |
+        x86_core_soft_test_machine_inspection_unsnooped_write(machine, 0x1100cu, &current, sizeof(current));
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR3, 0x4000u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG |
             (cache_ram ? X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW : 0u), &failed);
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_DS, 0x10u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_DS, 0x10u, &failed);
         x86_core_soft_cpu_execution_refresh(cpu);
-        failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0xbeefu) ||
-            !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, sizeof(read)) ||
+        failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0xbeefu) ||
+            !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, sizeof(read)) ||
             x86_core_soft_cpu_execution_consume_stop_request(cpu) ||
             machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
         failed |= x86_core_base_machine_memory_read(machine, 0x1100cu, &updated, sizeof(updated)) != LIB_STATUS_OK ||
             updated != 0xa023u;
-        inspection_unsnooped_write(machine, 0x1100cu, &poison, sizeof(poison));
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW, &failed);
+        x86_core_soft_test_machine_inspection_unsnooped_write(machine, 0x1100cu, &poison, sizeof(poison));
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW, &failed);
         failed |= x86_core_soft_cpu_read_linear(cpu, 0x1100cu, &cached, sizeof(cached)) != 0 || cached != 0xa023u;
         if (failed) goto done;
     }
@@ -370,33 +370,33 @@ static lib_bool inspection_cache_execution(void)
         device.page_machine = machine;
         device.request_dma_locked = LIB_FALSE;
         cpu = machine->executor_cpu_execution;
-        inspection_cpu_reset(cpu, &failed);
-        inspection_unsnooped_write(machine, 0u, exchange, sizeof(exchange));
-        inspection_unsnooped_write(machine, 0x8000u, &stale_alias, sizeof(stale_alias));
-        inspection_unsnooped_write(machine, 0x3000u, &stale_backing, sizeof(stale_backing));
+        x86_core_soft_test_machine_inspection_cpu_reset(cpu, &failed);
+        x86_core_soft_test_machine_inspection_unsnooped_write(machine, 0u, exchange, sizeof(exchange));
+        x86_core_soft_test_machine_inspection_unsnooped_write(machine, 0x8000u, &stale_alias, sizeof(stale_alias));
+        x86_core_soft_test_machine_inspection_unsnooped_write(machine, 0x3000u, &stale_backing, sizeof(stale_backing));
         failed |= x86_core_soft_cpu_read_linear(cpu, 0x8000u, &cached, sizeof(cached)) != 0 || cached != stale_alias ||
             x86_core_soft_cpu_read_linear(cpu, 0x3000u, &cached, sizeof(cached)) != 0 || cached != stale_backing ||
             x86_core_base_machine_install_memory_aliases(machine, &alias, 1u, LIB_TRUE) != LIB_STATUS_OK ||
             x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
-        inspection_unsnooped_write(machine, 0x3000u, &original, sizeof(original));
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0,
+        x86_core_soft_test_machine_inspection_unsnooped_write(machine, 0x3000u, &original, sizeof(original));
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0,
             cache_ram ? X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW : 0u, &failed);
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0x3333u, &failed);
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, 0x3333u, &failed);
         device.request_dma_locked = LIB_TRUE;
         device.denied_dma_cycles = 0u;
         device.dma_lock_error = LIB_FALSE;
         x86_core_soft_cpu_execution_refresh(cpu);
         x86_core_soft_cpu_execution_copy_observation(cpu, &operation);
-        failed |= !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, original) ||
-            !inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, sizeof(exchange)) ||
+        failed |= !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EAX, original) ||
+            !x86_core_soft_test_machine_inspection_cpu_is(cpu, X86_CORE_BASE_CPU_DEBUG_EIP, sizeof(exchange)) ||
             x86_core_soft_cpu_execution_consume_stop_request(cpu) || operation.lock_prefix ||
             machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE ||
             device.denied_dma_cycles != 2u || device.dma_lock_error;
         failed |= x86_core_base_machine_memory_read_physical(machine->executor_memory,
             0x3000u, (lib_uptr)&value, sizeof(value), LIB_TRUE) != LIB_STATUS_OK ||
             value != 0x3333u;
-        inspection_unsnooped_write(machine, 0x3000u, &poison, sizeof(poison));
-        inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW, &failed);
+        x86_core_soft_test_machine_inspection_unsnooped_write(machine, 0x3000u, &poison, sizeof(poison));
+        x86_core_soft_test_machine_inspection_cpu_set(cpu, X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW, &failed);
         failed |= x86_core_soft_cpu_read_linear(cpu, 0x8000u, &cached, sizeof(cached)) != 0 || cached != 0x3333u ||
             x86_core_soft_cpu_read_linear(cpu, 0x3000u, &cached, sizeof(cached)) != 0 ||
             cached != (cache_ram ? stale_backing : poison) || device.denied_dma_cycles != 2u;
@@ -418,7 +418,7 @@ lib_i32 main(void)
     };
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_soft_cpu_instruction_lexeme lexeme;
-    inspection_probe probe = {0};
+    x86_core_soft_test_machine_inspection_probe probe = {0};
     lib_u8 bytes[4] = {0};
     lib_u8 expected[4] = {0x10u, 0x90u, 0x90u, 0x22u};
     x86_core_base_machine_memory_map *memory;
@@ -432,17 +432,17 @@ lib_i32 main(void)
         machine->transaction.committed_count != 1u;
     {
         const x86_core_base_machine_attachment attachment = {.context = &probe,
-            .finalize_devices = probe_finalize, .cache_operation = probe_cache_operation,
-            .memory_cache_control = probe_memory_control};
+            .finalize_devices = x86_core_soft_test_machine_probe_finalize, .cache_operation = x86_core_soft_test_machine_probe_cache_operation,
+            .memory_cache_control = x86_core_soft_test_machine_probe_memory_control};
         failed |= x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK;
     }
     const x86_core_base_machine_memory_device_route probes[] = {
-        {0x1001u, 2u, {probe_read, probe_write, probe_query},
+        {0x1001u, 2u, {x86_core_soft_test_machine_probe_read, x86_core_soft_test_machine_probe_write, x86_core_soft_test_machine_probe_query},
             X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL},
-        {0xfffffff0u, 16u, {probe_read, probe_write, probe_query},
+        {0xfffffff0u, 16u, {x86_core_soft_test_machine_probe_read, x86_core_soft_test_machine_probe_write, x86_core_soft_test_machine_probe_query},
             X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL}
     };
-    const x86_core_base_machine_memory_parity_config parity = {0x2000u, probe_parity};
+    const x86_core_base_machine_memory_parity_config parity = {0x2000u, x86_core_soft_test_machine_probe_parity};
     failed |= x86_core_base_machine_install_memory_device_routes(machine, probes,
         2u, LIB_NULL, &parity, &probe) != LIB_STATUS_OK;
     {
@@ -678,5 +678,5 @@ lib_i32 main(void)
             copied != page;
     }
     x86_core_base_machine_destroy(machine);
-    return failed || !inspection_cache_execution() ? 1 : 0;
+    return failed || !x86_core_soft_test_machine_inspection_cache_execution() ? 1 : 0;
 }

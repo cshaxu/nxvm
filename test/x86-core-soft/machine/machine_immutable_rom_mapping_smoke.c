@@ -6,10 +6,10 @@
 #include "x86-core-soft/machine/machine.h"
 #include "support/memory_alias_fixture.h"
 
-#define RESET_LINEAR 0xfffffff0u
-#define RESET_PHYSICAL 0x000ffff0u
+#define X86_CORE_SOFT_TEST_MACHINE_RESET_LINEAR 0xfffffff0u
+#define X86_CORE_SOFT_TEST_MACHINE_RESET_PHYSICAL 0x000ffff0u
 
-static lib_status rejected_firmware(void *owner,
+static lib_status x86_core_soft_test_machine_rejected_firmware(void *owner,
     x86_core_base_machine_firmware_context *firmware)
 {
     const lib_u8 image[] = {0x90u, 0xf4u};
@@ -23,7 +23,7 @@ static lib_status rejected_firmware(void *owner,
     return LIB_STATUS_IO_ERROR;
 }
 
-static lib_status unused_firmware_reset(void *owner,
+static lib_status x86_core_soft_test_machine_unused_firmware_reset(void *owner,
     x86_core_base_machine_firmware_context *firmware)
 {
     (void)owner;
@@ -31,14 +31,14 @@ static lib_status unused_firmware_reset(void *owner,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 firmware_rollback_contract(void)
+static lib_i32 x86_core_soft_test_machine_firmware_rollback_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     const x86_core_base_machine_firmware_provider provider = {
-        rejected_firmware, unused_firmware_reset, LIB_NULL
+        x86_core_soft_test_machine_rejected_firmware, x86_core_soft_test_machine_unused_firmware_reset, LIB_NULL
     };
     const lib_u8 prior = 0xebu;
     x86_core_base_machine_context *machine = LIB_NULL;
@@ -71,7 +71,7 @@ static lib_i32 firmware_rollback_contract(void)
 
 /* Window intersection and registry representation belong to Machine; a board
  * decides whether to request an alias and which physical window to supply. */
-static lib_i32 reset_window_segments(lib_u32 target, lib_u32 mode)
+static lib_i32 x86_core_soft_test_machine_reset_window_segments(lib_u32 target, lib_u32 mode)
 {
     static const lib_u8 source[16] = {0xeau};
     static const lib_u8 high[16] = {0xccu};
@@ -120,7 +120,7 @@ done:
     return failed;
 }
 
-static lib_i32 am386sxlv_reset_bus(void)
+static lib_i32 x86_core_soft_test_machine_am386sxlv_reset_bus(void)
 {
     static const lib_u8 reset[16] = {
         0xeau, 0x00u, 0x10u, 0x00u, 0x00u, [14] = 0x78u, [15] = 0x56u
@@ -201,7 +201,7 @@ done:
     return failed;
 }
 
-static void record_prefetch_access(void *owner, x86_core_base_machine_transaction_owner actor,
+static void x86_core_soft_test_machine_record_prefetch_access(void *owner, x86_core_base_machine_transaction_owner actor,
     x86_core_base_machine_transaction_kind kind, x86_core_base_machine_transaction_phase phase,
     lib_u32 address, lib_u32 value, lib_u32 detail)
 {
@@ -214,7 +214,7 @@ static void record_prefetch_access(void *owner, x86_core_base_machine_transactio
     ++*(lib_u32 *)owner;
 }
 
-static lib_i32 cached_prefetch_span(void)
+static lib_i32 x86_core_soft_test_machine_cached_prefetch_span(void)
 {
     static const lib_u8 image[4096] = {0u, 1u, 2u, 3u, 4u, 5u, 6u, 7u};
     const x86_core_base_machine_executor_config config = {
@@ -265,7 +265,7 @@ static lib_i32 cached_prefetch_span(void)
     lib_memory_set(bytes, 0xff, sizeof(bytes));
     if (bus->read_prefetch_span(machine, 0x1ffdu, bytes, sizeof(bytes), LIB_FALSE))
         goto done;
-    x86_core_base_machine_transaction_bind_trace(state, record_prefetch_access, &trace_count);
+    x86_core_base_machine_transaction_bind_trace(state, x86_core_soft_test_machine_record_prefetch_access, &trace_count);
     if (bus->read_prefetch_span(machine, 0x1001u, bytes, sizeof(bytes), LIB_FALSE) ||
         state->committed_count != previous || trace_count != 0u || bytes[0] != 0xffu)
         goto done;
@@ -321,7 +321,7 @@ static lib_i32 cached_prefetch_span(void)
         goto done;
     state->hold_owner = X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
     trace_count = 0u;
-    x86_core_base_machine_transaction_bind_trace(state, record_prefetch_access, &trace_count);
+    x86_core_base_machine_transaction_bind_trace(state, x86_core_soft_test_machine_record_prefetch_access, &trace_count);
     lib_memory_copy(&snapshot, state, sizeof(snapshot));
     if (!bus->read_prefetch_span(machine, ram_address, bytes, sizeof(bytes), LIB_TRUE) ||
         lib_memory_compare(bytes, image, sizeof(bytes)) != 0 ||
@@ -368,8 +368,8 @@ lib_i32 main(void)
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
     failed |= machine == LIB_NULL;
     if (!failed) {
-        failed |= test_x86_core_machine_fixture_register_reset_mapping(machine, RESET_LINEAR,
-            RESET_PHYSICAL, 16u) != LIB_STATUS_OK;
+        failed |= x86_core_soft_test_machine_support_fixture_register_reset_mapping(machine, X86_CORE_SOFT_TEST_MACHINE_RESET_LINEAR,
+            X86_CORE_SOFT_TEST_MACHINE_RESET_PHYSICAL, 16u) != LIB_STATUS_OK;
         failed |= x86_core_base_machine_register_immutable_rom_mapping(machine, 0x1000u,
             image, sizeof(image)) != LIB_STATUS_OK;
         failed |= x86_core_base_machine_register_immutable_rom_mapping(machine, 0xf0000u,
@@ -398,7 +398,7 @@ lib_i32 main(void)
             LIB_STATUS_OK;
         failed |= x86_core_base_machine_memory_read(machine, 0xf0000u, observed, 1u) !=
             LIB_STATUS_OK || observed[0u] != high_image[0u];
-        failed |= x86_core_base_machine_memory_write(machine, RESET_LINEAR, reset_jump,
+        failed |= x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_RESET_LINEAR, reset_jump,
             sizeof(reset_jump)) != LIB_STATUS_OK;
         failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
@@ -409,11 +409,11 @@ lib_i32 main(void)
             lib_memory_compare(image, observed, sizeof(image)) != 0;
     }
     x86_core_base_machine_destroy(machine);
-    if (failed || firmware_rollback_contract() || am386sxlv_reset_bus() ||
-        cached_prefetch_span()) return 1;
+    if (failed || x86_core_soft_test_machine_firmware_rollback_contract() || x86_core_soft_test_machine_am386sxlv_reset_bus() ||
+        x86_core_soft_test_machine_cached_prefetch_span()) return 1;
     for (lib_u32 mode = 0u; mode < 4u; ++mode)
-        if (reset_window_segments(0xffff0000u, mode) ||
-            reset_window_segments(0x00ff0000u, mode)) return 1;
+        if (x86_core_soft_test_machine_reset_window_segments(0xffff0000u, mode) ||
+            x86_core_soft_test_machine_reset_window_segments(0x00ff0000u, mode)) return 1;
     lib_c_printf("%s\n", "IMMUTABLE-ROM-MAPPING:OK");
     lib_c_printf("%s\n", "ROM-PREFETCH-BOUNDARY:OK");
     return 0;

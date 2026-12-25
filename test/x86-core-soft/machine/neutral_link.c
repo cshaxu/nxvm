@@ -4,7 +4,7 @@
 #include "x86-core-soft/machine/machine.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-typedef struct neutral_probe {
+typedef struct x86_core_soft_test_machine_neutral_probe {
     lib_u32 port_value;
     lib_u32 trace_events;
     lib_u64 read_tick;
@@ -13,12 +13,12 @@ typedef struct neutral_probe {
     lib_bool firmware_alias;
     lib_bool firmware_fail;
     x86_core_base_machine_firmware_context *expired;
-} neutral_probe;
+} x86_core_soft_test_machine_neutral_probe;
 
-static lib_status neutral_port_read(void *owner, lib_u16 port, lib_u64 tick,
+static lib_status x86_core_soft_test_machine_neutral_port_read(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
-    neutral_probe *probe = owner;
+    x86_core_soft_test_machine_neutral_probe *probe = owner;
     if (port != 0x1234u) return LIB_STATUS_INVALID_ARGUMENT;
     if (probe->port_status != LIB_STATUS_OK) return probe->port_status;
     probe->read_tick = tick;
@@ -27,11 +27,11 @@ static lib_status neutral_port_read(void *owner, lib_u16 port, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_status neutral_port_write(void *owner, lib_u16 port,
+static lib_status x86_core_soft_test_machine_neutral_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
-    neutral_probe *probe = owner;
+    x86_core_soft_test_machine_neutral_probe *probe = owner;
     if (port != 0x1234u) return LIB_STATUS_INVALID_ARGUMENT;
     if (probe->port_status != LIB_STATUS_OK) return probe->port_status;
     ++probe->writes;
@@ -39,25 +39,25 @@ static lib_status neutral_port_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static void neutral_trace(void *owner, const x86_core_base_machine_trace_event *event)
+static void x86_core_soft_test_machine_neutral_trace(void *owner, const x86_core_base_machine_trace_event *event)
 {
-    neutral_probe *probe = owner;
+    x86_core_soft_test_machine_neutral_probe *probe = owner;
     if (event != LIB_NULL) ++probe->trace_events;
 }
 
-static void neutral_time_reset(void *owner) { *(lib_u64 *)owner = 0u; }
-static void neutral_time_advance(void *owner, lib_u64 ticks) { *(lib_u64 *)owner = ticks; }
-typedef struct neutral_deadline_probe {
+static void x86_core_soft_test_machine_neutral_time_reset(void *owner) { *(lib_u64 *)owner = 0u; }
+static void x86_core_soft_test_machine_neutral_time_advance(void *owner, lib_u64 ticks) { *(lib_u64 *)owner = ticks; }
+typedef struct x86_core_soft_test_machine_neutral_deadline_probe {
     lib_u64 due_tick;
     lib_u64 delivered_tick;
     lib_u32 deliveries;
     lib_bool armed;
-} neutral_deadline_probe;
+} x86_core_soft_test_machine_neutral_deadline_probe;
 
-static void neutral_deadline_observe(void *owner, lib_u64 now,
+static void x86_core_soft_test_machine_neutral_deadline_observe(void *owner, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *out)
 {
-    const neutral_deadline_probe *probe = owner;
+    const x86_core_soft_test_machine_neutral_deadline_probe *probe = owner;
     if (!probe->armed) return;
     if (probe->due_tick <= now) {
         out->immediate_due = LIB_TRUE;
@@ -66,9 +66,9 @@ static void neutral_deadline_observe(void *owner, lib_u64 now,
     }
 }
 
-static void neutral_deadline_advance(void *owner, lib_u64 source_ticks, lib_u64 due_tick)
+static void x86_core_soft_test_machine_neutral_deadline_advance(void *owner, lib_u64 source_ticks, lib_u64 due_tick)
 {
-    neutral_deadline_probe *probe = owner;
+    x86_core_soft_test_machine_neutral_deadline_probe *probe = owner;
     (void)source_ticks;
     if (probe->armed && due_tick >= probe->due_tick) {
         ++probe->deliveries;
@@ -77,44 +77,44 @@ static void neutral_deadline_advance(void *owner, lib_u64 source_ticks, lib_u64 
     }
 }
 
-static void neutral_deadline_reset(void *owner)
+static void x86_core_soft_test_machine_neutral_deadline_reset(void *owner)
 {
-    *(neutral_deadline_probe *)owner = (neutral_deadline_probe){0};
+    *(x86_core_soft_test_machine_neutral_deadline_probe *)owner = (x86_core_soft_test_machine_neutral_deadline_probe){0};
 }
 
-static lib_i32 neutral_time_publication(void)
+static lib_i32 x86_core_soft_test_machine_neutral_time_publication(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086
     };
-    const x86_core_base_machine_execution_provider provider = {neutral_time_reset, neutral_time_advance};
+    const x86_core_base_machine_execution_provider provider = {x86_core_soft_test_machine_neutral_time_reset, x86_core_soft_test_machine_neutral_time_advance};
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_time_observation observed;
     lib_u64 delivered = 99u, ticks = 99u;
-    neutral_deadline_probe event = {0};
+    x86_core_soft_test_machine_neutral_deadline_probe event = {0};
     const x86_core_base_machine_attachment attachment = {
-        .deadline = neutral_deadline_observe,
-        .after_internal_advance = neutral_deadline_advance,
-        .reset_clocks = neutral_deadline_reset,
-        .finalize_devices = neutral_deadline_reset,
+        .deadline = x86_core_soft_test_machine_neutral_deadline_observe,
+        .after_internal_advance = x86_core_soft_test_machine_neutral_deadline_advance,
+        .reset_clocks = x86_core_soft_test_machine_neutral_deadline_reset,
+        .finalize_devices = x86_core_soft_test_machine_neutral_deadline_reset,
         .context = &event
     };
     lib_u8 advanced = 0xa5u;
     lib_i32 failed = 1;
-    if (test_x86_core_machine_advance_time(LIB_NULL, 1u) != LIB_STATUS_INVALID_STATE ||
+    if (x86_core_soft_test_machine_support_advance_time(LIB_NULL, 1u) != LIB_STATUS_INVALID_STATE ||
         x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_base_machine_bind_execution_provider(machine, &provider, &delivered) != LIB_STATUS_OK ||
         x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK || delivered != 0u) goto done;
-    if (test_x86_core_machine_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
-        test_x86_core_machine_advance_time(machine, 37u) != LIB_STATUS_OK || delivered != 37u ||
+    if (x86_core_soft_test_machine_support_advance_time(machine, 0u) != LIB_STATUS_INVALID_ARGUMENT ||
+        x86_core_soft_test_machine_support_advance_time(machine, 37u) != LIB_STATUS_OK || delivered != 37u ||
         x86_core_base_machine_capture_time_observation(machine, &observed) != LIB_STATUS_OK ||
         observed.elapsed_ticks != 37u ||
-        test_x86_core_machine_advance_time(machine, LIB_UINT64_MAX) != LIB_STATUS_INVALID_ARGUMENT || delivered != 37u ||
+        x86_core_soft_test_machine_support_advance_time(machine, LIB_UINT64_MAX) != LIB_STATUS_INVALID_ARGUMENT || delivered != 37u ||
         x86_core_base_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 37u ||
-        test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK || delivered != 1u ||
+        x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK || delivered != 1u ||
         x86_core_base_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 38u ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK || delivered != 0u ||
         x86_core_base_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 0u) goto done;
@@ -139,7 +139,7 @@ static lib_i32 neutral_time_publication(void)
         x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK || advanced ||
         !event.armed || event.deliveries != 1u ||
         x86_core_base_machine_get_elapsed_ticks(machine, &ticks) != LIB_STATUS_OK || ticks != 5u ||
-        test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK || event.armed ||
+        x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK || event.armed ||
         event.deliveries != 2u || event.delivered_tick != 6u ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK || event.deliveries != 0u) goto done;
     const lib_u8 nop = 0x90u;
@@ -161,22 +161,22 @@ done:
     return failed;
 }
 
-static lib_i32 neutral_port_routes(void)
+static lib_i32 x86_core_soft_test_machine_neutral_port_routes(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086
     };
-    neutral_probe first = {.port_value = 0x0fu}, second = {.port_value = 0xf0u};
+    x86_core_soft_test_machine_neutral_probe first = {.port_value = 0x0fu}, second = {.port_value = 0xf0u};
     const x86_core_base_machine_port_route initial = {
-        .address = 0x1234u, .read = neutral_port_read, .write = neutral_port_write, .owner = &first
+        .address = 0x1234u, .read = x86_core_soft_test_machine_neutral_port_read, .write = x86_core_soft_test_machine_neutral_port_write, .owner = &first
     };
     const x86_core_base_machine_port_route rejected[] = {
-        {.address = 0x1235u, .read = neutral_port_read, .owner = &second},
-        {.address = 0x1234u, .read = neutral_port_read, .owner = &second}
+        {.address = 0x1235u, .read = x86_core_soft_test_machine_neutral_port_read, .owner = &second},
+        {.address = 0x1234u, .read = x86_core_soft_test_machine_neutral_port_read, .owner = &second}
     };
     const x86_core_base_machine_port_route joined = {
-        .address = 0x1234u, .read = neutral_port_read, .owner = &second, .wired_or_read = LIB_TRUE
+        .address = 0x1234u, .read = x86_core_soft_test_machine_neutral_port_read, .owner = &second, .wired_or_read = LIB_TRUE
     };
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u32 value = 0u;
@@ -215,37 +215,37 @@ done:
     return failed;
 }
 
-typedef struct bank_probe {
+typedef struct x86_core_soft_test_machine_bank_probe {
     lib_u8 values[2];
     lib_u32 reads, writes;
     lib_bool fail_second;
-} bank_probe;
-static lib_status bank_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
+} x86_core_soft_test_machine_bank_probe;
+static lib_status x86_core_soft_test_machine_bank_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
 {
-    bank_probe *probe = owner;
+    x86_core_soft_test_machine_bank_probe *probe = owner;
     if (port < 0x2000u || port > 0x2001u || tick != 7u) return LIB_STATUS_INVALID_ARGUMENT;
     if (port == 0x2001u && probe->fail_second) return LIB_STATUS_IO_ERROR;
     ++probe->reads;
     *out = probe->values[port - 0x2000u];
     return LIB_STATUS_OK;
 }
-static lib_status bank_write(void *owner, lib_u16 port,
+static lib_status x86_core_soft_test_machine_bank_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    bank_probe *probe = owner;
+    x86_core_soft_test_machine_bank_probe *probe = owner;
     if (port < 0x2000u || port > 0x2001u || value > 0xffu || access_bytes != 1u)
         return LIB_STATUS_INVALID_ARGUMENT;
     ++probe->writes;
     probe->values[port - 0x2000u] = (lib_u8)value;
     return LIB_STATUS_OK;
 }
-static lib_i32 neutral_port_bank(void)
+static lib_i32 x86_core_soft_test_machine_neutral_port_bank(void)
 {
     const x86_core_base_machine_executor_config config = {.memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086};
-    bank_probe probe = {.values = {0x12u, 0x34u}};
-    const x86_core_base_machine_port_route route = {.address = 0x2000u, .read = bank_read,
-        .write = bank_write, .owner = &probe, .byte_lane_end = 0x2002u};
+    x86_core_soft_test_machine_bank_probe probe = {.values = {0x12u, 0x34u}};
+    const x86_core_base_machine_port_route route = {.address = 0x2000u, .read = x86_core_soft_test_machine_bank_read,
+        .write = x86_core_soft_test_machine_bank_write, .owner = &probe, .byte_lane_end = 0x2002u};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = 1;
     if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
@@ -268,7 +268,7 @@ done:
     return failed;
 }
 
-static lib_i32 neutral_memory_aliases(void)
+static lib_i32 x86_core_soft_test_machine_neutral_memory_aliases(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -325,7 +325,7 @@ done:
     return failed;
 }
 
-static lib_status neutral_ready_configure(void *owner, x86_core_base_machine_firmware_context *firmware)
+static lib_status x86_core_soft_test_machine_neutral_ready_configure(void *owner, x86_core_base_machine_firmware_context *firmware)
 {
     x86_core_base_machine_context *machine = owner;
     if (firmware == LIB_NULL ||
@@ -341,14 +341,14 @@ static lib_status neutral_ready_configure(void *owner, x86_core_base_machine_fir
     return LIB_STATUS_OK;
 }
 
-static lib_status neutral_ready_reset(void *owner, x86_core_base_machine_firmware_context *firmware)
+static lib_status x86_core_soft_test_machine_neutral_ready_reset(void *owner, x86_core_base_machine_firmware_context *firmware)
 {
     (void)firmware;
     return x86_core_base_machine_mutable_operation_is_allowed(owner) ?
         LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
 }
 
-static lib_i32 neutral_ready_levels(void)
+static lib_i32 x86_core_soft_test_machine_neutral_ready_levels(void)
 {
     x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -379,7 +379,7 @@ static lib_i32 neutral_ready_levels(void)
             machine->dma_cycle_bus_ready != expected) goto done;
     }
     const x86_core_base_machine_firmware_provider guard = {
-        neutral_ready_configure, neutral_ready_reset, LIB_NULL
+        x86_core_soft_test_machine_neutral_ready_configure, x86_core_soft_test_machine_neutral_ready_reset, LIB_NULL
     };
     if (x86_core_base_machine_bind_firmware_provider(machine, &guard, machine) != LIB_STATUS_OK)
         goto done;
@@ -397,11 +397,11 @@ done:
     return failed;
 }
 
-static lib_status neutral_firmware_configure(void *owner,
+static lib_status x86_core_soft_test_machine_neutral_firmware_configure(void *owner,
     x86_core_base_machine_firmware_context *firmware)
 {
     static const lib_u8 code[16] = {0xb8u, 0x34u, 0x12u, 0x90u, 0xf4u};
-    neutral_probe *probe = owner;
+    x86_core_soft_test_machine_neutral_probe *probe = owner;
     lib_u8 unchanged = 0xa5u;
     if (probe != LIB_NULL) probe->expired = firmware;
     if (x86_core_base_machine_firmware_memory_read(firmware, 0u, &unchanged, 1u) !=
@@ -416,7 +416,7 @@ static lib_status neutral_firmware_configure(void *owner,
     return status;
 }
 
-static lib_status neutral_firmware_reset(void *owner,
+static lib_status x86_core_soft_test_machine_neutral_firmware_reset(void *owner,
     x86_core_base_machine_firmware_context *firmware)
 {
     (void)owner;
@@ -432,15 +432,15 @@ static lib_status neutral_firmware_reset(void *owner,
     return LIB_STATUS_OK;
 }
 
-static lib_i32 neutral_firmware_alias_contract(void)
+static lib_i32 x86_core_soft_test_machine_neutral_firmware_alias_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086
     };
-    const x86_core_base_machine_firmware_provider firmware = {neutral_firmware_configure, neutral_firmware_reset, LIB_NULL};
-    const x86_core_base_machine_port_provider ports = {neutral_port_read, neutral_port_write};
-    neutral_probe probe = {.firmware_alias = LIB_TRUE, .firmware_fail = LIB_TRUE};
+    const x86_core_base_machine_firmware_provider firmware = {x86_core_soft_test_machine_neutral_firmware_configure, x86_core_soft_test_machine_neutral_firmware_reset, LIB_NULL};
+    const x86_core_base_machine_port_provider ports = {x86_core_soft_test_machine_neutral_port_read, x86_core_soft_test_machine_neutral_port_write};
+    x86_core_soft_test_machine_neutral_probe probe = {.firmware_alias = LIB_TRUE, .firmware_fail = LIB_TRUE};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 byte = 0xa5u;
     lib_u32 port = 0xfeedu;
@@ -471,7 +471,7 @@ done:
     return failed;
 }
 
-static lib_i32 neutral_rom_windows(void)
+static lib_i32 x86_core_soft_test_machine_neutral_rom_windows(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -528,7 +528,7 @@ done:
     return failed;
 }
 
-static lib_i32 neutral_construction_rejects_invalid_input(void)
+static lib_i32 x86_core_soft_test_machine_neutral_construction_rejects_invalid_input(void)
 {
     x86_core_base_machine_context sentinel = {0};
     x86_core_base_machine_context *machine = &sentinel;
@@ -576,7 +576,7 @@ static lib_i32 neutral_construction_rejects_invalid_input(void)
     return 0;
 }
 
-static lib_i32 neutral_explicit_small_memory(void)
+static lib_i32 x86_core_soft_test_machine_neutral_explicit_small_memory(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u,
@@ -617,12 +617,12 @@ lib_i32 main(void)
         .ticks_per_instruction = 1u
     };
     const lib_u8 code[16] = {0xb8u, 0x34u, 0x12u, 0x90u, 0xf4u};
-    const x86_core_base_machine_port_provider port = {neutral_port_read, neutral_port_write};
-    neutral_probe probe = {0};
-    const x86_core_base_machine_trace_provider trace = {neutral_trace, &probe};
+    const x86_core_base_machine_port_provider port = {x86_core_soft_test_machine_neutral_port_read, x86_core_soft_test_machine_neutral_port_write};
+    x86_core_soft_test_machine_neutral_probe probe = {0};
+    const x86_core_base_machine_trace_provider trace = {x86_core_soft_test_machine_neutral_trace, &probe};
     const x86_core_base_machine_run_budget budget = {1u, 0u};
     const x86_core_base_machine_firmware_provider firmware = {
-        neutral_firmware_configure, neutral_firmware_reset, LIB_NULL
+        x86_core_soft_test_machine_neutral_firmware_configure, x86_core_soft_test_machine_neutral_firmware_reset, LIB_NULL
     };
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_run_result result;
@@ -632,7 +632,7 @@ lib_i32 main(void)
     lib_u8 byte = 0u;
     lib_i32 failed = 1;
 
-    if (neutral_construction_rejects_invalid_input() || neutral_explicit_small_memory() || neutral_firmware_alias_contract() || neutral_time_publication() || neutral_port_bank() || neutral_port_routes() || neutral_memory_aliases() || neutral_rom_windows() || neutral_ready_levels()) goto done;
+    if (x86_core_soft_test_machine_neutral_construction_rejects_invalid_input() || x86_core_soft_test_machine_neutral_explicit_small_memory() || x86_core_soft_test_machine_neutral_firmware_alias_contract() || x86_core_soft_test_machine_neutral_time_publication() || x86_core_soft_test_machine_neutral_port_bank() || x86_core_soft_test_machine_neutral_port_routes() || x86_core_soft_test_machine_neutral_memory_aliases() || x86_core_soft_test_machine_neutral_rom_windows() || x86_core_soft_test_machine_neutral_ready_levels()) goto done;
     if (x86_core_base_machine_neutral_create(&config, &machine) !=
             LIB_STATUS_OK) goto done;
     if (machine->attachment.context != LIB_NULL ||

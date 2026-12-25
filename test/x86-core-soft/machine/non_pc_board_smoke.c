@@ -2,7 +2,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-typedef struct non_pc_board {
+typedef struct x86_core_soft_test_machine_non_pc_board {
     lib_u64 advanced;
     lib_u32 reads;
     lib_u32 writes;
@@ -11,9 +11,9 @@ typedef struct non_pc_board {
     lib_u8 value;
     lib_bool interrupt;
     lib_bool timer_armed;
-} non_pc_board;
+} x86_core_soft_test_machine_non_pc_board;
 
-static lib_status board_query(void *owner, lib_u32 physical, lib_uptr bytes,
+static lib_status x86_core_soft_test_machine_board_query(void *owner, lib_u32 physical, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)owner;
@@ -22,10 +22,10 @@ static lib_status board_query(void *owner, lib_u32 physical, lib_uptr bytes,
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status board_read(void *owner, lib_u32 physical, lib_uptr destination,
+static lib_status x86_core_soft_test_machine_board_read(void *owner, lib_u32 physical, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
-    non_pc_board *board = owner;
+    x86_core_soft_test_machine_non_pc_board *board = owner;
 
     if (physical != 0x7000u || bytes != 1u) return LIB_STATUS_INVALID_ARGUMENT;
     if (!observe_only) ++board->reads;
@@ -33,10 +33,10 @@ static lib_status board_read(void *owner, lib_u32 physical, lib_uptr destination
     return LIB_STATUS_OK;
 }
 
-static lib_status board_write(void *owner, lib_u32 physical, lib_uptr source,
+static lib_status x86_core_soft_test_machine_board_write(void *owner, lib_u32 physical, lib_uptr source,
     lib_uptr bytes)
 {
-    non_pc_board *board = owner;
+    x86_core_soft_test_machine_non_pc_board *board = owner;
 
     if (physical != 0x7000u || bytes != 1u) return LIB_STATUS_INVALID_ARGUMENT;
     board->value = *(const lib_u8 *)source;
@@ -44,41 +44,41 @@ static lib_status board_write(void *owner, lib_u32 physical, lib_uptr source,
     return LIB_STATUS_OK;
 }
 
-static lib_bool board_interrupt(void *owner)
+static lib_bool x86_core_soft_test_machine_board_interrupt(void *owner)
 {
-    return ((non_pc_board *)owner)->interrupt;
+    return ((x86_core_soft_test_machine_non_pc_board *)owner)->interrupt;
 }
 
-static lib_u8 board_acknowledge(void *owner)
+static lib_u8 x86_core_soft_test_machine_board_acknowledge(void *owner)
 {
-    non_pc_board *board = owner;
+    x86_core_soft_test_machine_non_pc_board *board = owner;
 
     ++board->acknowledgements;
     board->interrupt = LIB_FALSE;
     return 0x30u;
 }
 
-static void board_advance(void *owner, lib_u64 ticks, lib_u64 due_tick)
+static void x86_core_soft_test_machine_board_advance(void *owner, lib_u64 ticks, lib_u64 due_tick)
 {
-    non_pc_board *board = owner;
+    x86_core_soft_test_machine_non_pc_board *board = owner;
 
     (void)due_tick;
     board->advanced += ticks;
     board->timer_armed = LIB_FALSE;
 }
 
-static void board_deadline(void *owner, lib_u64 now,
+static void x86_core_soft_test_machine_board_deadline(void *owner, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *observation)
 {
     (void)now;
     *observation = (x86_core_base_machine_attachment_deadline_observation){
-        .source_ticks = ((non_pc_board *)owner)->timer_armed ? 7u : 0u
+        .source_ticks = ((x86_core_soft_test_machine_non_pc_board *)owner)->timer_armed ? 7u : 0u
     };
 }
 
-static void board_reset(void *owner)
+static void x86_core_soft_test_machine_board_reset(void *owner)
 {
-    non_pc_board *board = owner;
+    x86_core_soft_test_machine_non_pc_board *board = owner;
 
     board->advanced = 0u;
     board->reads = 0u;
@@ -89,12 +89,12 @@ static void board_reset(void *owner)
     board->timer_armed = LIB_FALSE;
 }
 
-static void board_finalize(void *owner)
+static void x86_core_soft_test_machine_board_finalize(void *owner)
 {
-    ++((non_pc_board *)owner)->finalized;
+    ++((x86_core_soft_test_machine_non_pc_board *)owner)->finalized;
 }
 
-static lib_i32 non_pc_board_run(x86_core_base_cpu_profile profile, lib_u32 reset_address)
+static lib_i32 x86_core_soft_test_machine_non_pc_board_run(x86_core_base_cpu_profile profile, lib_u32 reset_address)
 {
     /* Project-authored reset jump, RAM/MMIO writes, HALT and IRQ return.
      * This is not a PC BIOS or an implementation of any commercial board. */
@@ -113,15 +113,15 @@ static lib_i32 non_pc_board_run(x86_core_base_cpu_profile profile, lib_u32 reset
     const x86_core_base_machine_memory_alias_config alias = {0x3000u, 0x2000u, 16u};
     const x86_core_base_machine_memory_device_route route = {
         .physical_start = 0x7000u, .bytes = 1u,
-        .callbacks = {board_read, board_write, board_query}, .failure = LIB_NULL
+        .callbacks = {x86_core_soft_test_machine_board_read, x86_core_soft_test_machine_board_write, x86_core_soft_test_machine_board_query}, .failure = LIB_NULL
     };
-    non_pc_board board = {0};
+    x86_core_soft_test_machine_non_pc_board board = {0};
     const x86_core_base_machine_attachment attachment = {
-        .deadline = board_deadline,
-        .interrupt_pending = board_interrupt,
-        .interrupt_acknowledge = board_acknowledge,
-        .after_internal_advance = board_advance,
-        .reset_devices = board_reset, .finalize_devices = board_finalize,
+        .deadline = x86_core_soft_test_machine_board_deadline,
+        .interrupt_pending = x86_core_soft_test_machine_board_interrupt,
+        .interrupt_acknowledge = x86_core_soft_test_machine_board_acknowledge,
+        .after_internal_advance = x86_core_soft_test_machine_board_advance,
+        .reset_devices = x86_core_soft_test_machine_board_reset, .finalize_devices = x86_core_soft_test_machine_board_finalize,
         .context = &board
     };
     x86_core_base_machine_context *machine = LIB_NULL;
@@ -217,8 +217,8 @@ done:
 
 lib_i32 main(void)
 {
-    if (non_pc_board_run(X86_CORE_BASE_CPU_PROFILE_80386,0xfffffff0u) ||
-        non_pc_board_run(X86_CORE_BASE_CPU_PROFILE_V30,0xffff0u)) return 1;
+    if (x86_core_soft_test_machine_non_pc_board_run(X86_CORE_BASE_CPU_PROFILE_80386,0xfffffff0u) ||
+        x86_core_soft_test_machine_non_pc_board_run(X86_CORE_BASE_CPU_PROFILE_V30,0xffff0u)) return 1;
     lib_c_printf("X86-CORE:NON-PC-BOARD:OK\n");
     return 0;
 }

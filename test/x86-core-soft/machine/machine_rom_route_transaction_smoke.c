@@ -2,25 +2,25 @@
 #include "lib/types/scalar_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
-typedef struct rom_probe {
+typedef struct x86_core_soft_test_machine_rom_probe {
     lib_u32 mode;
     lib_u32 finalized;
     x86_core_base_machine_context *machine;
-} rom_probe;
+} x86_core_soft_test_machine_rom_probe;
 
-static lib_status complete_rom_window(void *owner)
+static lib_status x86_core_soft_test_machine_complete_rom_window(void *owner)
 {
-    rom_probe *probe = owner;
+    x86_core_soft_test_machine_rom_probe *probe = owner;
     return x86_core_base_machine_register_immutable_rom_mapping_reset_window(
         probe->machine, 0x000ffff0u, 0xfffffff0u, 16u);
 }
 
-static void finalize_rom_probe(void *owner)
+static void x86_core_soft_test_machine_finalize_rom_probe(void *owner)
 {
-    ++((rom_probe *)owner)->finalized;
+    ++((x86_core_soft_test_machine_rom_probe *)owner)->finalized;
 }
 
-static lib_status filler_read(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_filler_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     (void)owner;
@@ -31,7 +31,7 @@ static lib_status filler_read(void *owner, lib_u32 physical,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status filler_write(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_filler_write(void *owner, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
     (void)owner;
@@ -41,7 +41,7 @@ static lib_status filler_write(void *owner, lib_u32 physical,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status filler_query(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_filler_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)owner;
@@ -51,12 +51,12 @@ static lib_status filler_query(void *owner, lib_u32 physical,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status configure_rom(void *owner,
+static lib_status x86_core_soft_test_machine_configure_rom(void *owner,
     x86_core_base_machine_firmware_context *firmware)
 {
     static const lib_u8 reset_image[16] = { 0xeau };
     static const lib_u8 ordinary_image[2] = { 0x5au, 0xa5u };
-    const rom_probe *probe = (const rom_probe *)owner;
+    const x86_core_soft_test_machine_rom_probe *probe = (const x86_core_soft_test_machine_rom_probe *)owner;
     lib_status status;
 
     if (probe->mode == 0u || probe->mode == 3u || probe->mode == 4u)
@@ -70,7 +70,7 @@ static lib_status configure_rom(void *owner,
         0x000c0000u, sizeof(ordinary_image));
 }
 
-static lib_status reset_rom(void *owner,
+static lib_status x86_core_soft_test_machine_reset_rom(void *owner,
     x86_core_base_machine_firmware_context *firmware)
 {
     (void)owner;
@@ -78,11 +78,11 @@ static lib_status reset_rom(void *owner,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_base_machine_firmware_provider rom_provider = {
-    configure_rom, reset_rom, LIB_NULL
+static const x86_core_base_machine_firmware_provider x86_core_soft_test_machine_rom_provider = {
+    x86_core_soft_test_machine_configure_rom, x86_core_soft_test_machine_reset_rom, LIB_NULL
 };
 
-static lib_i32 run_case(lib_u32 mode)
+static lib_i32 x86_core_soft_test_machine_run_case(lib_u32 mode)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -92,10 +92,10 @@ static lib_i32 run_case(lib_u32 mode)
     };
     const lib_u8 prior_image = 0x96u;
     x86_core_base_machine_context *machine = LIB_NULL;
-    rom_probe probe = {.mode = mode};
+    x86_core_soft_test_machine_rom_probe probe = {.mode = mode};
     const x86_core_base_machine_attachment attachment = {
-        .firmware = complete_rom_window,
-        .finalize_devices = finalize_rom_probe,
+        .firmware = x86_core_soft_test_machine_complete_rom_window,
+        .finalize_devices = x86_core_soft_test_machine_finalize_rom_probe,
         .context = &probe
     };
     lib_size mapping_count;
@@ -119,13 +119,13 @@ static lib_i32 run_case(lib_u32 mode)
         for (lib_size index = 0u; index < remaining; ++index)
             routes[index] = (x86_core_base_machine_memory_device_route){
                 0x1000u + (lib_u32)(index * 16u), 1u,
-                {filler_read, filler_write, filler_query},
+                {x86_core_soft_test_machine_filler_read, x86_core_soft_test_machine_filler_write, x86_core_soft_test_machine_filler_query},
                 X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
         failed |= x86_core_base_machine_install_memory_device_routes(machine, routes,
             remaining, LIB_NULL, LIB_NULL, &filler) != LIB_STATUS_OK;
     }
     mapping_count = x86_core_base_machine_memory_map_rom_count(machine->executor_memory);
-    failed |= x86_core_base_machine_bind_firmware_provider(machine, &rom_provider,
+    failed |= x86_core_base_machine_bind_firmware_provider(machine, &x86_core_soft_test_machine_rom_provider,
         &probe) != expected ||
         x86_core_base_machine_memory_map_rom_count(machine->executor_memory) != mapping_count ||
         x86_core_base_machine_firmware_state(machine->firmware_binding) != X86_CORE_BASE_MACHINE_FIRMWARE_UNBOUND;
@@ -135,7 +135,7 @@ static lib_i32 run_case(lib_u32 mode)
 
     x86_core_base_machine_memory_unregister_owner(machine->executor_memory, &filler);
     probe.mode = 4u;
-    failed |= x86_core_base_machine_bind_firmware_provider(machine, &rom_provider,
+    failed |= x86_core_base_machine_bind_firmware_provider(machine, &x86_core_soft_test_machine_rom_provider,
         &probe) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_map_rom_count(machine->executor_memory) != mapping_count + 2u;
     observed = 0u;
@@ -150,7 +150,7 @@ lib_i32 main(void)
 {
     lib_i32 failed = 0;
 
-    for (lib_u32 mode = 0u; mode < 4u; ++mode) failed |= run_case(mode);
+    for (lib_u32 mode = 0u; mode < 4u; ++mode) failed |= x86_core_soft_test_machine_run_case(mode);
     if (!failed) lib_c_printf("%s\n", "ROM-ROUTE-TRANSACTION:OK");
     return failed ? 1 : 0;
 }

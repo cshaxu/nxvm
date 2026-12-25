@@ -6,13 +6,13 @@
 #include "x86-core-base/machine/memory_interface.h"
 #include "support/memory_alias_fixture.h"
 
-#define _RESET_LINEAR 0xfffffff0u
-#define _RESET_PHYSICAL 0x000ffff0u
-#define _RESET_WINDOW 16u
-#define _SOURCE 0x0001fffdu
-#define _DESTINATION 0x0002fffdu
+#define X86_CORE_SOFT_TEST_MACHINE__RESET_LINEAR 0xfffffff0u
+#define X86_CORE_SOFT_TEST_MACHINE__RESET_PHYSICAL 0x000ffff0u
+#define X86_CORE_SOFT_TEST_MACHINE__RESET_WINDOW 16u
+#define X86_CORE_SOFT_TEST_MACHINE__SOURCE 0x0001fffdu
+#define X86_CORE_SOFT_TEST_MACHINE__DESTINATION 0x0002fffdu
 
-static lib_i32 _prepare(x86_core_base_cpu_profile profile, x86_core_base_machine_context **out_machine)
+static lib_i32 x86_core_soft_test_machine__prepare(x86_core_base_cpu_profile profile, x86_core_base_machine_context **out_machine)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -24,12 +24,12 @@ static lib_i32 _prepare(x86_core_base_cpu_profile profile, x86_core_base_machine
     x86_core_base_machine_context *machine = LIB_NULL;
 
     if (out_machine == LIB_NULL || x86_core_base_machine_neutral_create(&config, &machine) !=
-            LIB_STATUS_OK || test_x86_core_machine_fixture_register_reset_mapping(
-            machine, _RESET_LINEAR,
-            _RESET_PHYSICAL, _RESET_WINDOW) != LIB_STATUS_OK ||
+            LIB_STATUS_OK || x86_core_soft_test_machine_support_fixture_register_reset_mapping(
+            machine, X86_CORE_SOFT_TEST_MACHINE__RESET_LINEAR,
+            X86_CORE_SOFT_TEST_MACHINE__RESET_PHYSICAL, X86_CORE_SOFT_TEST_MACHINE__RESET_WINDOW) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(machine, _RESET_LINEAR, reset_jump,
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE__RESET_LINEAR, reset_jump,
             sizeof(reset_jump)) != LIB_STATUS_OK) {
         x86_core_base_machine_destroy(machine);
         return 0;
@@ -75,13 +75,13 @@ int main(void)
     x86_core_base_cpu_diagnostic diagnostic;
     x86_core_base_cpu_debug_cpu_snapshot snapshot;
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine);
+    lib_i32 failed = !x86_core_soft_test_machine__prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine);
 
     if (!failed) {
         failed |= x86_core_base_machine_memory_write(machine, 0u, program, sizeof(program)) !=
-                LIB_STATUS_OK || x86_core_base_machine_memory_write(machine, _SOURCE,
+                LIB_STATUS_OK || x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE__SOURCE,
                 source, sizeof(source)) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(machine, _DESTINATION, destination,
+            x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE__DESTINATION, destination,
                 sizeof(destination)) != LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -97,10 +97,10 @@ int main(void)
     x86_core_base_machine_destroy(machine);
     machine = LIB_NULL;
     if (!failed) {
-        failed |= !_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine) ||
+        failed |= !x86_core_soft_test_machine__prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine) ||
             x86_core_base_machine_memory_write(machine, 0u, scas_program,
                 sizeof(scas_program)) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(machine, _SOURCE, scas_bytes,
+            x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE__SOURCE, scas_bytes,
                 sizeof(scas_bytes)) != LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -115,7 +115,7 @@ int main(void)
     x86_core_base_machine_destroy(machine);
     machine = LIB_NULL;
     if (!failed) {
-        failed |= !_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine) ||
+        failed |= !x86_core_soft_test_machine__prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine) ||
             x86_core_base_machine_memory_write(machine, 0u, segment_program,
                 sizeof(segment_program)) != LIB_STATUS_OK ||
             /* 80386 real mode still limits every segment offset to FFFFh.
@@ -125,7 +125,7 @@ int main(void)
                 sizeof(segment_source)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 0x00011000u, segment_default,
                 sizeof(segment_default)) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(machine, _DESTINATION, segment_destination,
+            x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE__DESTINATION, segment_destination,
                 sizeof(segment_destination)) != LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||

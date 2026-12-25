@@ -1,15 +1,15 @@
-#ifndef TEST_CPU_DESCRIPTOR_QUERY_FIXTURE_H
-#define TEST_CPU_DESCRIPTOR_QUERY_FIXTURE_H
+#ifndef X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_FIXTURE_H
+#define X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_FIXTURE_H
 
 #include "lib/types/memory_interface.h"
 #include "cpu_instruction_fixture.h"
 
-#define CPU_DESCRIPTOR_QUERY_GDT_ADDRESS 0x0300u
-#define CPU_DESCRIPTOR_QUERY_CODE_ADDRESS 0x2000u
-#define CPU_DESCRIPTOR_QUERY_BIT_IS_SET(state, flag) (((state) & (flag)) != 0u)
+#define X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_GDT_ADDRESS 0x0300u
+#define X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_CODE_ADDRESS 0x2000u
+#define X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_BIT_IS_SET(state, flag) (((state) & (flag)) != 0u)
 
-static inline lib_i32 cpu_descriptor_query_execute(
-    cpu_instruction_fixture *fixture, lib_u32 budget)
+static inline lib_i32 x86_core_soft_test_cpu_support_descriptor_query_execute(
+    x86_core_soft_test_cpu_support_instruction_fixture *fixture, lib_u32 budget)
 {
     lib_u32 step;
 
@@ -20,8 +20,8 @@ static inline lib_i32 cpu_descriptor_query_execute(
     return !fixture->execution.stop_requested;
 }
 
-static inline lib_i32 cpu_descriptor_query_boot_protected(
-    cpu_instruction_fixture *fixture, x86_core_base_cpu_profile profile)
+static inline lib_i32 x86_core_soft_test_cpu_support_descriptor_query_boot_protected(
+    x86_core_soft_test_cpu_support_instruction_fixture *fixture, x86_core_base_cpu_profile profile)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -39,20 +39,20 @@ static inline lib_i32 cpu_descriptor_query_boot_protected(
     };
     static const lib_u8 halt[] = {0xf4u};
 
-    cpu_instruction_prepare(fixture, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(fixture, profile);
     lib_memory_copy(fixture->memory + 0x0100u, gdt_pointer,
         sizeof(gdt_pointer));
-    lib_memory_copy(fixture->memory + CPU_DESCRIPTOR_QUERY_GDT_ADDRESS, gdt,
+    lib_memory_copy(fixture->memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_GDT_ADDRESS, gdt,
         sizeof(gdt));
     lib_memory_copy(fixture->memory, real_code, sizeof(real_code));
-    lib_memory_copy(fixture->memory + CPU_DESCRIPTOR_QUERY_CODE_ADDRESS, halt,
+    lib_memory_copy(fixture->memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_CODE_ADDRESS, halt,
         sizeof(halt));
-    return cpu_descriptor_query_execute(fixture, 96u) &&
+    return x86_core_soft_test_cpu_support_descriptor_query_execute(fixture, 96u) &&
         fixture->cpu.data.flagHalt;
 }
 
-static inline void cpu_descriptor_query_enter_protected(
-    cpu_instruction_fixture *fixture, lib_u8 cpl)
+static inline void x86_core_soft_test_cpu_support_descriptor_query_enter_protected(
+    x86_core_soft_test_cpu_support_instruction_fixture *fixture, lib_u8 cpl)
 {
     x86_core_soft_cpu_registers *cpu = &fixture->cpu;
 
@@ -73,8 +73,8 @@ static inline void cpu_descriptor_query_enter_protected(
     cpu->data.ds.dpl = cpl;
 }
 
-static inline void cpu_descriptor_query_install_gdt(
-    cpu_instruction_fixture *fixture)
+static inline void x86_core_soft_test_cpu_support_descriptor_query_install_gdt(
+    x86_core_soft_test_cpu_support_instruction_fixture *fixture)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -88,13 +88,13 @@ static inline void cpu_descriptor_query_install_gdt(
         0xffu,0xffu,0,0,0,0xfau,0,0
     };
 
-    fixture->cpu.data.gdtr.base = CPU_DESCRIPTOR_QUERY_GDT_ADDRESS;
+    fixture->cpu.data.gdtr.base = X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_GDT_ADDRESS;
     fixture->cpu.data.gdtr.limit = (lib_u16)(sizeof(gdt) - 1u);
-    lib_memory_copy(fixture->memory + CPU_DESCRIPTOR_QUERY_GDT_ADDRESS,
+    lib_memory_copy(fixture->memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_DESCRIPTOR_QUERY_GDT_ADDRESS,
         gdt, sizeof(gdt));
 }
 
-static inline lib_i32 cpu_descriptor_query_run(cpu_instruction_fixture *fixture,
+static inline lib_i32 x86_core_soft_test_cpu_support_descriptor_query_run(x86_core_soft_test_cpu_support_instruction_fixture *fixture,
     const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *out_cpu)
 {
     lib_memory_copy(fixture->memory, code, bytes);
@@ -103,19 +103,19 @@ static inline lib_i32 cpu_descriptor_query_run(cpu_instruction_fixture *fixture,
     return !fixture->execution.stop_requested && !fixture->fault.valid;
 }
 
-static inline lib_i32 cpu_descriptor_query_fault(
-    cpu_instruction_fixture *fixture, const lib_u8 *code, lib_u8 bytes,
+static inline lib_i32 x86_core_soft_test_cpu_support_descriptor_query_fault(
+    x86_core_soft_test_cpu_support_instruction_fixture *fixture, const lib_u8 *code, lib_u8 bytes,
     lib_u32 exception)
 {
     x86_core_soft_cpu_registers after;
 
     if ((fixture->cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u) {
         if (exception != X86_CORE_BASE_VCPUINS_EXCEPT_UD) return LIB_FALSE;
-        return cpu_instruction_expect_real_fault(fixture, code, bytes, 6u);
+        return x86_core_soft_test_cpu_support_instruction_expect_real_fault(fixture, code, bytes, 6u);
     }
     /* The protected fixture deliberately supplies no IDT. A failed first
      * delivery therefore reaches the architectural resident shutdown state. */
-    return cpu_instruction_run(fixture, code, bytes, &after) == LIB_STATUS_OK &&
+    return x86_core_soft_test_cpu_support_instruction_run(fixture, code, bytes, &after) == LIB_STATUS_OK &&
         x86_core_soft_cpu_is_shutdown(&fixture->execution) &&
         !fixture->execution.stop_requested && !fixture->fault.valid &&
         fixture->delivered_exception.valid &&

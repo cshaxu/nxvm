@@ -1,11 +1,11 @@
-#ifndef TEST_CPU_BUS_FIXTURE_H
-#define TEST_CPU_BUS_FIXTURE_H
+#ifndef X86_CORE_SOFT_TEST_CPU_SUPPORT_BUS_FIXTURE_H
+#define X86_CORE_SOFT_TEST_CPU_SUPPORT_BUS_FIXTURE_H
 
 #include "lib/types/memory_interface.h"
 #include "x86-core-soft/cpu/cpu.h"
 #include "x86-core-soft/cpu/cpu_instructions.h"
 
-typedef struct cpu_bus_fixture {
+typedef struct x86_core_soft_test_cpu_support_bus_fixture {
     x86_core_soft_cpu_registers cpu;
     x86_core_soft_cpu_instruction instructions;
     x86_core_base_machine_cpu_execution_context execution;
@@ -31,14 +31,14 @@ typedef struct cpu_bus_fixture {
     lib_bool fail_acknowledge;
     lib_bool interrupt;
     lib_bool failed;
-} cpu_bus_fixture;
+} x86_core_soft_test_cpu_support_bus_fixture;
 
-static lib_status cpu_bus_read(void *opaque, lib_u32 address, void *destination,
+static lib_status x86_core_soft_test_cpu_support_bus_read(void *opaque, lib_u32 address, void *destination,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     (void)cache_control;
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
     lib_u8 *output = (lib_u8 *)destination;
 
     (void)provenance;
@@ -51,11 +51,11 @@ static lib_status cpu_bus_read(void *opaque, lib_u32 address, void *destination,
     return LIB_STATUS_OK;
 }
 
-static lib_status cpu_bus_write(void *opaque, lib_u32 address, const void *source,
+static lib_status x86_core_soft_test_cpu_support_bus_write(void *opaque, lib_u32 address, const void *source,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     (void)cache_control;
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
     const lib_u8 *input = (const lib_u8 *)source;
 
     (void)provenance;
@@ -68,10 +68,10 @@ static lib_status cpu_bus_write(void *opaque, lib_u32 address, const void *sourc
     return LIB_STATUS_OK;
 }
 
-static lib_status cpu_bus_port(void *opaque, lib_u16 port, lib_u8 bytes,
+static lib_status x86_core_soft_test_cpu_support_bus_port(void *opaque, lib_u16 port, lib_u8 bytes,
     lib_bool write, lib_u32 *value)
 {
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
 
     fixture->failed |= port != 0x1234u || fixture->port_active ||
         (bytes != 1u && bytes != 2u && bytes != 4u);
@@ -82,10 +82,10 @@ static lib_status cpu_bus_port(void *opaque, lib_u16 port, lib_u8 bytes,
     return LIB_STATUS_OK;
 }
 
-static void cpu_bus_complete(void *opaque, lib_u16 port, lib_u8 bytes,
+static void x86_core_soft_test_cpu_support_bus_complete(void *opaque, lib_u16 port, lib_u8 bytes,
     lib_bool write)
 {
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
     lib_u32 mask = bytes == 1u ? 0xffu : bytes == 2u ? 0xffffu : LIB_UINT32_MAX;
 
     fixture->failed |= port != 0x1234u || !fixture->port_active ||
@@ -96,17 +96,17 @@ static void cpu_bus_complete(void *opaque, lib_u16 port, lib_u8 bytes,
     ++fixture->completions;
 }
 
-static lib_bool cpu_bus_pending(void *opaque)
+static lib_bool x86_core_soft_test_cpu_support_bus_pending(void *opaque)
 {
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
 
     ++fixture->interrupt_queries;
     return fixture->interrupt;
 }
 
-static lib_status cpu_bus_acknowledge(void *opaque, lib_u8 *vector)
+static lib_status x86_core_soft_test_cpu_support_bus_acknowledge(void *opaque, lib_u8 *vector)
 {
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
 
     if (fixture->fail_acknowledge) return LIB_STATUS_IO_ERROR;
     *vector = 0x30u;
@@ -115,16 +115,16 @@ static lib_status cpu_bus_acknowledge(void *opaque, lib_u8 *vector)
     return LIB_STATUS_OK;
 }
 
-static void cpu_bus_extension(void *opaque, lib_u8 opcode, lib_u8 modrm)
+static void x86_core_soft_test_cpu_support_bus_extension(void *opaque, lib_u8 opcode, lib_u8 modrm)
 {
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
 
     (void)opcode;
     (void)modrm;
     fixture->failed = LIB_TRUE;
 }
 
-static inline lib_status cpu_bus_special_cycle(void *opaque,
+static inline lib_status x86_core_soft_test_cpu_support_bus_special_cycle(void *opaque,
     x86_core_base_cpu_special_cycle cycle, lib_bool *acknowledged)
 {
     (void)opaque;
@@ -133,72 +133,72 @@ static inline lib_status cpu_bus_special_cycle(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static inline void cpu_bus_cancel_special_cycle(void *opaque,
+static inline void x86_core_soft_test_cpu_support_bus_cancel_special_cycle(void *opaque,
     x86_core_base_cpu_special_cycle cycle)
 {
     (void)opaque;
     (void)cycle;
 }
 
-static const x86_core_soft_cpu_bus_provider cpu_bus_provider = {
-    .read_memory = cpu_bus_read,
-    .write_memory = cpu_bus_write,
-    .ports = {cpu_bus_port, cpu_bus_complete},
-    .interrupt_pending = cpu_bus_pending,
-    .acknowledge_interrupt = cpu_bus_acknowledge,
-    .extension_command = cpu_bus_extension,
-    .special_cycle = cpu_bus_special_cycle,
-    .cancel_special_cycle = cpu_bus_cancel_special_cycle
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_support_bus_provider = {
+    .read_memory = x86_core_soft_test_cpu_support_bus_read,
+    .write_memory = x86_core_soft_test_cpu_support_bus_write,
+    .ports = {x86_core_soft_test_cpu_support_bus_port, x86_core_soft_test_cpu_support_bus_complete},
+    .interrupt_pending = x86_core_soft_test_cpu_support_bus_pending,
+    .acknowledge_interrupt = x86_core_soft_test_cpu_support_bus_acknowledge,
+    .extension_command = x86_core_soft_test_cpu_support_bus_extension,
+    .special_cycle = x86_core_soft_test_cpu_support_bus_special_cycle,
+    .cancel_special_cycle = x86_core_soft_test_cpu_support_bus_cancel_special_cycle
 };
 
-static void cpu_bus_fault(void *opaque,
+static void x86_core_soft_test_cpu_support_bus_fault(void *opaque,
     const x86_core_base_cpu_fault_snapshot *snapshot)
 {
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
 
     fixture->fault = *snapshot;
     ++fixture->faults;
 }
 
-static void cpu_bus_delivered_exception(void *opaque,
+static void x86_core_soft_test_cpu_support_bus_delivered_exception(void *opaque,
     const x86_core_base_cpu_fault_snapshot *snapshot)
 {
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
 
     fixture->delivered_exception = *snapshot;
     ++fixture->delivered_exceptions;
 }
 
-static void cpu_bus_instruction(void *opaque,
+static void x86_core_soft_test_cpu_support_bus_instruction(void *opaque,
     const x86_core_soft_cpu_instruction_observation *observation)
 {
-    cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
+    x86_core_soft_test_cpu_support_bus_fixture *fixture = (x86_core_soft_test_cpu_support_bus_fixture *)opaque;
 
     fixture->instruction = *observation;
     ++fixture->instruction_count;
 }
 
-static const x86_core_soft_cpu_execution_diagnostic_provider cpu_bus_diagnostics = {
-    .record_instruction = cpu_bus_instruction,
-    .record_fault = cpu_bus_fault,
-    .record_delivered_exception = cpu_bus_delivered_exception
+static const x86_core_soft_cpu_execution_diagnostic_provider x86_core_soft_test_cpu_support_bus_diagnostics = {
+    .record_instruction = x86_core_soft_test_cpu_support_bus_instruction,
+    .record_fault = x86_core_soft_test_cpu_support_bus_fault,
+    .record_delivered_exception = x86_core_soft_test_cpu_support_bus_delivered_exception
 };
 
-static void cpu_bus_prepare(cpu_bus_fixture *fixture,
+static void x86_core_soft_test_cpu_support_bus_prepare(x86_core_soft_test_cpu_support_bus_fixture *fixture,
     x86_core_base_cpu_profile profile)
 {
     const x86_core_base_cpu_instruction_timing timing = { .base_ticks = 1u };
 
     lib_memory_set(fixture, 0, sizeof(*fixture));
     x86_core_soft_cpu_execution_context_initialize(&fixture->execution,
-        &fixture->cpu, &fixture->instructions, &cpu_bus_provider, fixture);
+        &fixture->cpu, &fixture->instructions, &x86_core_soft_test_cpu_support_bus_provider, fixture);
     x86_core_soft_cpu_execution_context_bind_profiles(&fixture->execution,
         profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
         X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
     x86_core_soft_cpu_state_initialize(&fixture->execution);
     x86_core_soft_cpu_state_reset(&fixture->execution);
     x86_core_soft_cpu_execution_context_bind_diagnostic_provider(
-        &fixture->execution, &cpu_bus_diagnostics, fixture);
+        &fixture->execution, &x86_core_soft_test_cpu_support_bus_diagnostics, fixture);
     fixture->cpu.data.cs.selector = 0u;
     fixture->cpu.data.cs.base = 0u;
     fixture->cpu.data.eip = 0x100u;

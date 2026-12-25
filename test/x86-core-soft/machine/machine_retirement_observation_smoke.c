@@ -3,18 +3,18 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
-typedef struct retirement_probe {
+typedef struct x86_core_soft_test_machine_retirement_probe {
     x86_core_base_machine_context *machine;
     x86_core_base_machine_retirement_observation records[3];
     lib_u32 count;
     lib_status set_while_running;
     lib_status snapshot_while_running[2];
-} retirement_probe;
+} x86_core_soft_test_machine_retirement_probe;
 
-static void retirement_capture(void *opaque,
+static void x86_core_soft_test_machine_retirement_capture(void *opaque,
     const x86_core_base_machine_retirement_observation *observation)
 {
-    retirement_probe *probe = (retirement_probe *)opaque;
+    x86_core_soft_test_machine_retirement_probe *probe = (x86_core_soft_test_machine_retirement_probe *)opaque;
     x86_core_base_cpu_debug_cpu_snapshot snapshot;
 
     if (probe == LIB_NULL || observation == LIB_NULL) return;
@@ -28,7 +28,7 @@ static void retirement_capture(void *opaque,
         probe->machine, X86_CORE_BASE_CPU_SNAPSHOT_INSTRUCTION_ENTRY, &snapshot);
 }
 
-static lib_i32 retirement_prepare(x86_core_base_machine_context **out_machine,
+static lib_i32 x86_core_soft_test_machine_retirement_prepare(x86_core_base_machine_context **out_machine,
     const x86_core_base_machine_executor_config *config, const lib_u8 *code,
     lib_size bytes)
 {
@@ -55,7 +55,7 @@ static lib_i32 retirement_prepare(x86_core_base_machine_context **out_machine,
             LIB_STATUS_OK;
 }
 
-static lib_i32 retirement_async_context_case(x86_core_base_cpu_profile profile, lib_bool branch)
+static lib_i32 x86_core_soft_test_machine_retirement_async_context_case(x86_core_base_cpu_profile profile, lib_bool branch)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u, .cpu_profile = profile
@@ -72,12 +72,12 @@ static lib_i32 retirement_async_context_case(x86_core_base_cpu_profile profile, 
     const lib_u8 handler = 0x90u;
     const lib_u16 vector[] = {0x300u,0u};
     x86_core_base_machine_context *machine = LIB_NULL;
-    retirement_probe probe = {0};
+    x86_core_soft_test_machine_retirement_probe probe = {0};
     const x86_core_base_machine_retirement_observation_provider provider = {
-        .context = &probe, .callback = retirement_capture
+        .context = &probe, .callback = x86_core_soft_test_machine_retirement_capture
     };
     x86_core_base_machine_run_result result;
-    lib_i32 failed = !retirement_prepare(&machine, &config, code, sizeof(code));
+    lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &config, code, sizeof(code));
 
     probe.machine = machine;
     if (!failed)
@@ -105,7 +105,7 @@ static lib_i32 retirement_async_context_case(x86_core_base_cpu_profile profile, 
     return failed;
 }
 
-static lib_i32 retirement_control_context_cases(void)
+static lib_i32 x86_core_soft_test_machine_retirement_control_context_cases(void)
 {
     static const struct {
         lib_u8 code[9], bytes;
@@ -135,12 +135,12 @@ static lib_i32 retirement_control_context_cases(void)
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
         x86_core_base_machine_retirement_observation_provider provider;
         x86_core_base_machine_run_result result;
-        retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+        x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
             { LIB_STATUS_OK, LIB_STATUS_OK } };
         x86_core_base_machine_context *machine = LIB_NULL;
-        lib_i32 failed = !retirement_prepare(&machine, &config, cases[index].code, cases[index].bytes);
+        lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &config, cases[index].code, cases[index].bytes);
 
-        provider.callback = retirement_capture;
+        provider.callback = x86_core_soft_test_machine_retirement_capture;
         provider.context = &probe;
         probe.machine = machine;
         if (!failed) {
@@ -164,7 +164,7 @@ static lib_i32 retirement_control_context_cases(void)
     }
     return 0;
 }
-static lib_i32 retirement_pre_mode_snapshot_case(void)
+static lib_i32 x86_core_soft_test_machine_retirement_pre_mode_snapshot_case(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
@@ -176,12 +176,12 @@ static lib_i32 retirement_pre_mode_snapshot_case(void)
     x86_core_base_machine_run_result result;
     x86_core_base_cpu_debug_cpu_snapshot current_cpu;
     x86_core_base_cpu_debug_cpu_snapshot entry_cpu;
-    retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+    x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !retirement_prepare(&machine, &config, program, sizeof(program));
+    lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &config, program, sizeof(program));
 
-    provider.callback = retirement_capture;
+    provider.callback = x86_core_soft_test_machine_retirement_capture;
     provider.context = &probe;
     probe.machine = machine;
     if (!failed) {
@@ -231,7 +231,7 @@ static lib_i32 retirement_pre_mode_snapshot_case(void)
     x86_core_base_machine_destroy(machine);
     return failed;
 }
-static lib_i32 retirement_unallocated_profile_case(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_machine_retirement_unallocated_profile_case(x86_core_base_cpu_profile profile,
     x86_core_base_cpu_retirement_timing_origin expected_origin,
     const lib_u8 *program, lib_size bytes, lib_i32 expected_repeat)
 {
@@ -245,12 +245,12 @@ static lib_i32 retirement_unallocated_profile_case(x86_core_base_cpu_profile pro
     x86_core_base_machine_retirement_observation_provider provider;
     x86_core_base_machine_run_result result;
     lib_u64 timeline;
-    retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+    x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !retirement_prepare(&machine, &physical, program, bytes);
+    lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &physical, program, bytes);
 
-    provider.callback = retirement_capture;
+    provider.callback = x86_core_soft_test_machine_retirement_capture;
     provider.context = &probe;
     probe.machine = machine;
     if (!failed) {
@@ -276,7 +276,7 @@ static lib_i32 retirement_unallocated_profile_case(x86_core_base_cpu_profile pro
     return failed;
 }
 
-static lib_i32 retirement_8086_context_formula_case(void)
+static lib_i32 x86_core_soft_test_machine_retirement_8086_context_formula_case(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
@@ -290,13 +290,13 @@ static lib_i32 retirement_8086_context_formula_case(void)
     const lib_u16 value = 0u;
     x86_core_base_machine_retirement_observation_provider provider;
     x86_core_base_machine_run_result result;
-    retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+    x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !retirement_prepare(&machine, &config, segment_movsb,
+    lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &config, segment_movsb,
         sizeof(segment_movsb));
 
-    provider.callback = retirement_capture;
+    provider.callback = x86_core_soft_test_machine_retirement_capture;
     provider.context = &probe;
     probe.machine = machine;
     if (!failed) {
@@ -357,7 +357,7 @@ static lib_i32 retirement_8086_context_formula_case(void)
     return failed;
 }
 
-static lib_i32 retirement_8088_primary_case(const lib_u8 *program,
+static lib_i32 x86_core_soft_test_machine_retirement_8088_primary_case(const lib_u8 *program,
     lib_size bytes, lib_u64 expected_ticks,
     x86_core_base_cpu_retirement_timing_origin expected_origin)
 {
@@ -369,12 +369,12 @@ static lib_i32 retirement_8088_primary_case(const lib_u8 *program,
     const lib_u16 value = 1u;
     x86_core_base_machine_retirement_observation_provider provider;
     x86_core_base_machine_run_result result;
-    retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+    x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !retirement_prepare(&machine, &config, program, bytes);
+    lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &config, program, bytes);
 
-    provider.callback = retirement_capture;
+    provider.callback = x86_core_soft_test_machine_retirement_capture;
     provider.context = &probe;
     probe.machine = machine;
     if (!failed) {
@@ -396,7 +396,7 @@ static lib_i32 retirement_8088_primary_case(const lib_u8 *program,
     return failed;
 }
 
-static lib_i32 retirement_8088_branch_case(const lib_u8 *program,
+static lib_i32 x86_core_soft_test_machine_retirement_8088_branch_case(const lib_u8 *program,
     lib_size bytes, lib_u16 count, lib_u32 flags,
     lib_u64 expected_ticks)
 {
@@ -407,12 +407,12 @@ static lib_i32 retirement_8088_branch_case(const lib_u8 *program,
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_retirement_observation_provider provider;
     x86_core_base_machine_run_result result;
-    retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+    x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !retirement_prepare(&machine, &config, program, bytes);
+    lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &config, program, bytes);
 
-    provider.callback = retirement_capture;
+    provider.callback = x86_core_soft_test_machine_retirement_capture;
     provider.context = &probe;
     probe.machine = machine;
     if (!failed) {
@@ -436,7 +436,7 @@ static lib_i32 retirement_8088_branch_case(const lib_u8 *program,
     return failed;
 }
 
-static lib_i32 retirement_8088_iret_case(const lib_u8 *program,
+static lib_i32 x86_core_soft_test_machine_retirement_8088_iret_case(const lib_u8 *program,
     lib_size bytes)
 {
     const x86_core_base_machine_executor_config config = {
@@ -447,12 +447,12 @@ static lib_i32 retirement_8088_iret_case(const lib_u8 *program,
     const lib_u16 frame[] = { 0u, 0u, 2u };
     x86_core_base_machine_retirement_observation_provider provider;
     x86_core_base_machine_run_result result;
-    retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+    x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !retirement_prepare(&machine, &config, program, bytes);
+    lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &config, program, bytes);
 
-    provider.callback = retirement_capture;
+    provider.callback = x86_core_soft_test_machine_retirement_capture;
     provider.context = &probe;
     probe.machine = machine;
     if (!failed) {
@@ -476,7 +476,7 @@ static lib_i32 retirement_8088_iret_case(const lib_u8 *program,
     return failed;
 }
 
-static lib_i32 retirement_8088_jcc_forms_case(void)
+static lib_i32 x86_core_soft_test_machine_retirement_8088_jcc_forms_case(void)
 {
     static const lib_u32 flags[16][2] = {
         { X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF, 0u }, { 0u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF },
@@ -495,14 +495,14 @@ static lib_i32 retirement_8088_jcc_forms_case(void)
         const lib_u8 program[] = { opcode, 0x01u };
         lib_u8 index = opcode - 0x70u;
 
-        failed |= retirement_8088_branch_case(program, sizeof(program), 0u,
-            flags[index][0], 16u) || retirement_8088_branch_case(program,
+        failed |= x86_core_soft_test_machine_retirement_8088_branch_case(program, sizeof(program), 0u,
+            flags[index][0], 16u) || x86_core_soft_test_machine_retirement_8088_branch_case(program,
             sizeof(program), 0u, flags[index][1], 4u);
     }
     return failed;
 }
 
-static lib_i32 retirement_8088_string_case(const lib_u8 *program,
+static lib_i32 x86_core_soft_test_machine_retirement_8088_string_case(const lib_u8 *program,
     lib_size bytes, lib_u16 count, lib_u32 executions,
     lib_u64 first_ticks, lib_u64 next_ticks)
 {
@@ -513,12 +513,12 @@ static lib_i32 retirement_8088_string_case(const lib_u8 *program,
     const x86_core_base_machine_run_budget budget = { executions, 0u };
     x86_core_base_machine_retirement_observation_provider provider;
     x86_core_base_machine_run_result result;
-    retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+    x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !retirement_prepare(&machine, &config, program, bytes);
+    lib_i32 failed = !x86_core_soft_test_machine_retirement_prepare(&machine, &config, program, bytes);
 
-    provider.callback = retirement_capture;
+    provider.callback = x86_core_soft_test_machine_retirement_capture;
     provider.context = &probe;
     probe.machine = machine;
     if (!failed) {
@@ -548,7 +548,7 @@ static lib_i32 retirement_8088_string_case(const lib_u8 *program,
 /* Receiver-format proof only: V30 runtime remains gated by its unfinished
  * time contract. Borrow an Intel executor for the existing timing accessor;
  * never execute it as V30 or modify its configured profile. */
-static lib_i32 retirement_nec_format_case(void)
+static lib_i32 x86_core_soft_test_machine_retirement_nec_format_case(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
@@ -612,7 +612,7 @@ static lib_i32 retirement_nec_format_case(void)
 
 lib_i32 main(void)
 {
-    if (retirement_nec_format_case()) return 1;
+    if (x86_core_soft_test_machine_retirement_nec_format_case()) return 1;
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_executor_config deterministic = {
         .memory_bytes = 16u * 1024u * 1024u,
@@ -628,7 +628,7 @@ lib_i32 main(void)
     x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result result;
     lib_u64 timeline;
-    retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
+    x86_core_soft_test_machine_retirement_probe probe = { LIB_NULL, { { 0 } }, 0u, LIB_STATUS_OK,
         { LIB_STATUS_OK, LIB_STATUS_OK } };
     lib_size index;
     lib_u8 nop = 0x90u;
@@ -694,14 +694,14 @@ lib_i32 main(void)
     const lib_u8 scasw[] = { 0xafu };
     const lib_u8 segment_movsw[] = { 0x26u, 0xa5u };
     const lib_u8 rep_movsw[] = { 0xf3u, 0xa5u };
-    lib_i32 failed = retirement_async_context_case(X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE) |
-        retirement_async_context_case(X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE) |
-        retirement_async_context_case(X86_CORE_BASE_CPU_PROFILE_80486SX, LIB_FALSE) |
-        retirement_async_context_case(X86_CORE_BASE_CPU_PROFILE_80486SX, LIB_TRUE);
+    lib_i32 failed = x86_core_soft_test_machine_retirement_async_context_case(X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE) |
+        x86_core_soft_test_machine_retirement_async_context_case(X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE) |
+        x86_core_soft_test_machine_retirement_async_context_case(X86_CORE_BASE_CPU_PROFILE_80486SX, LIB_FALSE) |
+        x86_core_soft_test_machine_retirement_async_context_case(X86_CORE_BASE_CPU_PROFILE_80486SX, LIB_TRUE);
 
-    provider.callback = retirement_capture;
+    provider.callback = x86_core_soft_test_machine_retirement_capture;
     provider.context = &probe;
-    failed |= !retirement_prepare(&machine, &deterministic, &nop, 1u);
+    failed |= !x86_core_soft_test_machine_retirement_prepare(&machine, &deterministic, &nop, 1u);
     probe.machine = machine;
     failed |= x86_core_base_machine_set_retirement_observation_provider(machine,
         &provider) != LIB_STATUS_OK;
@@ -736,134 +736,134 @@ lib_i32 main(void)
         probe.records[0].virtual_8086_mode || probe.records[0].operand_size_32 ||
         probe.records[0].address_size_32 || probe.records[0].lock_prefix ||
         probe.records[0].repeat_prefix != 0u;
-    failed |= retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_8086,
+    failed |= x86_core_soft_test_machine_retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_8086,
         X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY, rep_nop,
         sizeof(rep_nop), 1) ||
-        retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_8088,
+        x86_core_soft_test_machine_retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_8088,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_COMPATIBILITY, rep_nop,
             sizeof(rep_nop), 1) ||
-        retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_80186,
+        x86_core_soft_test_machine_retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_80186,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80186_FALLBACK, rep_nop,
             sizeof(rep_nop), 1) ||
-        retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_80286,
+        x86_core_soft_test_machine_retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_80286,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80286_FALLBACK, rep_nop,
             sizeof(rep_nop), 1) ||
-        retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_80386,
+        x86_core_soft_test_machine_retirement_unallocated_profile_case(X86_CORE_BASE_CPU_PROFILE_80386,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80386_FALLBACK, rep_nop,
             sizeof(rep_nop), 1);
     for (index = 0u; index < sizeof(scalar_opcodes) / sizeof(scalar_opcodes[0]);
         ++index) {
-        failed |= retirement_8088_primary_case(&scalar_opcodes[index], 1u,
+        failed |= x86_core_soft_test_machine_retirement_8088_primary_case(&scalar_opcodes[index], 1u,
             scalar_ticks[index], X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY);
     }
-    failed |= retirement_control_context_cases() ||
-        retirement_pre_mode_snapshot_case() || retirement_8086_context_formula_case() ||
-        retirement_8088_primary_case(add_register, sizeof(add_register), 3u,
+    failed |= x86_core_soft_test_machine_retirement_control_context_cases() ||
+        x86_core_soft_test_machine_retirement_pre_mode_snapshot_case() || x86_core_soft_test_machine_retirement_8086_context_formula_case() ||
+        x86_core_soft_test_machine_retirement_8088_primary_case(add_register, sizeof(add_register), 3u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(add_register_memory,
+        x86_core_soft_test_machine_retirement_8088_primary_case(add_register_memory,
             sizeof(add_register_memory), 19u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(add_memory_register,
+        x86_core_soft_test_machine_retirement_8088_primary_case(add_memory_register,
             sizeof(add_memory_register), 30u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(mov_sreg_memory, sizeof(mov_sreg_memory), 19u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(mov_sreg_memory, sizeof(mov_sreg_memory), 19u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(mov_sreg_register, sizeof(mov_sreg_register),
+        x86_core_soft_test_machine_retirement_8088_primary_case(mov_sreg_register, sizeof(mov_sreg_register),
             2u, X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(mov_ds_memory, sizeof(mov_ds_memory), 18u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(mov_ds_memory, sizeof(mov_ds_memory), 18u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(lds_memory, sizeof(lds_memory), 30u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(lds_memory, sizeof(lds_memory), 30u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(xlat, sizeof(xlat), 15u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(xlat, sizeof(xlat), 15u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(esc_register, sizeof(esc_register), 2u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(esc_register, sizeof(esc_register), 2u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(shift_memory, sizeof(shift_memory), 29u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(shift_memory, sizeof(shift_memory), 29u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(push_ds, sizeof(push_ds), 14u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(push_ds, sizeof(push_ds), 14u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(pop_ds, sizeof(pop_ds), 12u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(pop_ds, sizeof(pop_ds), 12u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(pop_cs, sizeof(pop_cs), 12u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(pop_cs, sizeof(pop_cs), 12u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(lock_add_memory, sizeof(lock_add_memory), 32u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(lock_add_memory, sizeof(lock_add_memory), 32u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(mul_al, sizeof(mul_al), 70u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(mul_al, sizeof(mul_al), 70u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC) ||
-        retirement_8088_primary_case(wait, sizeof(wait), 3u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(wait, sizeof(wait), 3u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY) ||
-        retirement_8088_primary_case(push_register, sizeof(push_register), 15u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(push_register, sizeof(push_register), 15u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(pop_register, sizeof(pop_register), 12u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(pop_register, sizeof(pop_register), 12u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(call_near, sizeof(call_near), 23u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(call_near, sizeof(call_near), 23u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(ret_near, sizeof(ret_near), 12u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(ret_near, sizeof(ret_near), 12u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(ret_far, sizeof(ret_far), 26u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(ret_far, sizeof(ret_far), 26u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(call_memory, sizeof(call_memory), 35u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(call_memory, sizeof(call_memory), 35u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(push_memory, sizeof(push_memory), 30u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(push_memory, sizeof(push_memory), 30u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(pop_memory, sizeof(pop_memory), 31u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(pop_memory, sizeof(pop_memory), 31u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK) ||
-        retirement_8088_primary_case(in_immediate_byte,
+        x86_core_soft_test_machine_retirement_8088_primary_case(in_immediate_byte,
             sizeof(in_immediate_byte), 10u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
-        retirement_8088_primary_case(in_immediate_word,
+        x86_core_soft_test_machine_retirement_8088_primary_case(in_immediate_word,
             sizeof(in_immediate_word), 14u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
-        retirement_8088_primary_case(in_dx_byte, sizeof(in_dx_byte), 8u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(in_dx_byte, sizeof(in_dx_byte), 8u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
-        retirement_8088_primary_case(in_dx_word, sizeof(in_dx_word), 12u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(in_dx_word, sizeof(in_dx_word), 12u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
-        retirement_8088_primary_case(out_immediate_byte,
+        x86_core_soft_test_machine_retirement_8088_primary_case(out_immediate_byte,
             sizeof(out_immediate_byte), 10u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
-        retirement_8088_primary_case(out_immediate_word,
+        x86_core_soft_test_machine_retirement_8088_primary_case(out_immediate_word,
             sizeof(out_immediate_word), 14u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
-        retirement_8088_primary_case(out_dx_byte, sizeof(out_dx_byte), 8u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(out_dx_byte, sizeof(out_dx_byte), 8u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
-        retirement_8088_primary_case(out_dx_word, sizeof(out_dx_word), 12u,
+        x86_core_soft_test_machine_retirement_8088_primary_case(out_dx_word, sizeof(out_dx_word), 12u,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO) ||
-        retirement_8088_jcc_forms_case() ||
-        retirement_8088_branch_case(jcxz, sizeof(jcxz), 0u, 0u, 18u) ||
-        retirement_8088_branch_case(jcxz, sizeof(jcxz), 1u, 0u, 6u) ||
-        retirement_8088_branch_case(loop, sizeof(loop), 2u, 0u, 17u) ||
-        retirement_8088_branch_case(loop, sizeof(loop), 1u, 0u, 5u) ||
-        retirement_8088_branch_case(loope, sizeof(loope), 2u,
+        x86_core_soft_test_machine_retirement_8088_jcc_forms_case() ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(jcxz, sizeof(jcxz), 0u, 0u, 18u) ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(jcxz, sizeof(jcxz), 1u, 0u, 6u) ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(loop, sizeof(loop), 2u, 0u, 17u) ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(loop, sizeof(loop), 1u, 0u, 5u) ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(loope, sizeof(loope), 2u,
             X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF, 18u) ||
-        retirement_8088_branch_case(loope, sizeof(loope), 1u,
+        x86_core_soft_test_machine_retirement_8088_branch_case(loope, sizeof(loope), 1u,
             X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF, 6u) ||
-        retirement_8088_branch_case(loopne, sizeof(loopne), 2u, 0u, 19u) ||
-        retirement_8088_branch_case(loopne, sizeof(loopne), 1u, 0u, 5u) ||
-        retirement_8088_branch_case(hlt, sizeof(hlt), 0u, 0u, 2u) ||
-        retirement_8088_branch_case(int3, sizeof(int3), 0u, 0u, 72u) ||
-        retirement_8088_branch_case(int_type3, sizeof(int_type3), 0u, 0u,
+        x86_core_soft_test_machine_retirement_8088_branch_case(loopne, sizeof(loopne), 2u, 0u, 19u) ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(loopne, sizeof(loopne), 1u, 0u, 5u) ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(hlt, sizeof(hlt), 0u, 0u, 2u) ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(int3, sizeof(int3), 0u, 0u, 72u) ||
+        x86_core_soft_test_machine_retirement_8088_branch_case(int_type3, sizeof(int_type3), 0u, 0u,
             72u) ||
-        retirement_8088_branch_case(int_other, sizeof(int_other), 0u, 0u,
+        x86_core_soft_test_machine_retirement_8088_branch_case(int_other, sizeof(int_other), 0u, 0u,
             71u) ||
-        retirement_8088_branch_case(into, sizeof(into), 0u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF,
+        x86_core_soft_test_machine_retirement_8088_branch_case(into, sizeof(into), 0u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_OF,
             73u) ||
-        retirement_8088_branch_case(into, sizeof(into), 0u, 0u, 4u) ||
-        retirement_8088_iret_case(iret, sizeof(iret)) ||
-        retirement_8088_string_case(movsb, sizeof(movsb), 0u, 1u, 18u, 0u) ||
-        retirement_8088_string_case(movsw, sizeof(movsw), 0u, 1u, 26u, 0u) ||
-        retirement_8088_string_case(cmpsb, sizeof(cmpsb), 0u, 1u, 22u, 0u) ||
-        retirement_8088_string_case(cmpsw, sizeof(cmpsw), 0u, 1u, 30u, 0u) ||
-        retirement_8088_string_case(stosb, sizeof(stosb), 0u, 1u, 11u, 0u) ||
-        retirement_8088_string_case(stosw, sizeof(stosw), 0u, 1u, 15u, 0u) ||
-        retirement_8088_string_case(lodsb, sizeof(lodsb), 0u, 1u, 12u, 0u) ||
-        retirement_8088_string_case(lodsw, sizeof(lodsw), 0u, 1u, 16u, 0u) ||
-        retirement_8088_string_case(scasb, sizeof(scasb), 0u, 1u, 15u, 0u) ||
-        retirement_8088_string_case(scasw, sizeof(scasw), 0u, 1u, 19u, 0u) ||
-        retirement_8088_string_case(segment_movsw, sizeof(segment_movsw), 0u,
+        x86_core_soft_test_machine_retirement_8088_branch_case(into, sizeof(into), 0u, 0u, 4u) ||
+        x86_core_soft_test_machine_retirement_8088_iret_case(iret, sizeof(iret)) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(movsb, sizeof(movsb), 0u, 1u, 18u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(movsw, sizeof(movsw), 0u, 1u, 26u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(cmpsb, sizeof(cmpsb), 0u, 1u, 22u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(cmpsw, sizeof(cmpsw), 0u, 1u, 30u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(stosb, sizeof(stosb), 0u, 1u, 11u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(stosw, sizeof(stosw), 0u, 1u, 15u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(lodsb, sizeof(lodsb), 0u, 1u, 12u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(lodsw, sizeof(lodsw), 0u, 1u, 16u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(scasb, sizeof(scasb), 0u, 1u, 15u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(scasw, sizeof(scasw), 0u, 1u, 19u, 0u) ||
+        x86_core_soft_test_machine_retirement_8088_string_case(segment_movsw, sizeof(segment_movsw), 0u,
             1u, 28u, 0u) ||
-        retirement_8088_string_case(rep_movsw, sizeof(rep_movsw), 2u, 2u,
+        x86_core_soft_test_machine_retirement_8088_string_case(rep_movsw, sizeof(rep_movsw), 2u, 2u,
             34u, 25u) ||
-        retirement_8088_string_case(rep_movsw, sizeof(rep_movsw), 0u, 1u,
+        x86_core_soft_test_machine_retirement_8088_string_case(rep_movsw, sizeof(rep_movsw), 0u, 1u,
             9u, 0u);
     failed |= x86_core_base_machine_set_retirement_observation_provider(machine, LIB_NULL) !=
         LIB_STATUS_OK;
@@ -892,7 +892,7 @@ lib_i32 main(void)
     probe.machine = LIB_NULL;
     probe.count = 0u;
     probe.set_while_running = LIB_STATUS_OK;
-    failed |= !retirement_prepare(&machine, &physical, rep_nop, sizeof(rep_nop));
+    failed |= !x86_core_soft_test_machine_retirement_prepare(&machine, &physical, rep_nop, sizeof(rep_nop));
     probe.machine = machine;
     failed |= x86_core_base_machine_set_retirement_observation_provider(machine,
         &provider) != LIB_STATUS_OK;

@@ -5,7 +5,7 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
-static lib_status overlay_read(void *opaque, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_overlay_read(void *opaque, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     lib_u8 *value = (lib_u8 *)opaque;
@@ -20,7 +20,7 @@ static lib_status overlay_read(void *opaque, lib_u32 physical,
     return LIB_STATUS_OK;
 }
 
-static lib_status overlay_write(void *opaque, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_overlay_write(void *opaque, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
     lib_u8 *value = (lib_u8 *)opaque;
@@ -33,7 +33,7 @@ static lib_status overlay_write(void *opaque, lib_u32 physical,
     return LIB_STATUS_OK;
 }
 
-static lib_status overlay_query(void *opaque, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_overlay_query(void *opaque, lib_u32 physical,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     const lib_u8 *value = (const lib_u8 *)opaque;
@@ -44,16 +44,16 @@ static lib_status overlay_query(void *opaque, lib_u32 physical,
         LIB_STATUS_UNSUPPORTED;
 }
 
-typedef struct instruction_read_provider {
+typedef struct x86_core_soft_test_machine_instruction_read_provider {
     lib_u8 data;
     lib_u8 instruction;
     lib_bool decline_instruction;
-} instruction_read_provider;
+} x86_core_soft_test_machine_instruction_read_provider;
 
-static lib_status instruction_read_data(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_instruction_read_data(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    instruction_read_provider *provider = owner;
+    x86_core_soft_test_machine_instruction_read_provider *provider = owner;
 
     (void)observe_only;
     if (provider == LIB_NULL || physical != 0x000c0000u || destination == 0u ||
@@ -62,10 +62,10 @@ static lib_status instruction_read_data(void *owner, lib_u32 physical,
     return LIB_STATUS_OK;
 }
 
-static lib_status instruction_read_executable(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_instruction_read_executable(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    instruction_read_provider *provider = owner;
+    x86_core_soft_test_machine_instruction_read_provider *provider = owner;
 
     (void)observe_only;
     if (provider == LIB_NULL || physical != 0x000c0000u || destination == 0u ||
@@ -74,7 +74,7 @@ static lib_status instruction_read_executable(void *owner, lib_u32 physical,
     return LIB_STATUS_OK;
 }
 
-static lib_status instruction_read_query(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_instruction_read_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)access;
@@ -82,27 +82,27 @@ static lib_status instruction_read_query(void *owner, lib_u32 physical,
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_i32 instruction_read_contract(void)
+static lib_i32 x86_core_soft_test_machine_instruction_read_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
-    instruction_read_provider provider = {0x11u, 0x22u, LIB_FALSE};
+    x86_core_soft_test_machine_instruction_read_provider provider = {0x11u, 0x22u, LIB_FALSE};
     const x86_core_base_machine_memory_device_route route = {0x000c0000u, 1u,
-        {instruction_read_data, overlay_write, instruction_read_query},
+        {x86_core_soft_test_machine_instruction_read_data, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_instruction_read_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 value = 0u;
     lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) failed |= x86_core_base_machine_set_memory_instruction_read(machine,
-        &provider, instruction_read_executable) != LIB_STATUS_INVALID_ARGUMENT ||
+        &provider, x86_core_soft_test_machine_instruction_read_executable) != LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_base_machine_install_memory_device_routes(machine, &route, 1u,
             LIB_NULL, LIB_NULL, &provider) != LIB_STATUS_OK ||
         x86_core_base_machine_set_memory_instruction_read(machine, &provider,
-            instruction_read_executable) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_instruction_read_executable) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     if (!failed) failed |= x86_core_soft_machine_cpu_bus.read_memory(machine, 0x000c0000u,
@@ -121,7 +121,7 @@ static lib_i32 instruction_read_contract(void)
     return failed;
 }
 
-typedef struct registration_failure_provider {
+typedef struct x86_core_soft_test_machine_registration_failure_provider {
     lib_status query_status;
     lib_status read_status;
     lib_status write_status;
@@ -133,12 +133,12 @@ typedef struct registration_failure_provider {
     lib_uptr failure_bytes;
     x86_core_base_machine_memory_access failure_access;
     lib_status failure_status;
-} registration_failure_provider;
+} x86_core_soft_test_machine_registration_failure_provider;
 
-static lib_status registration_failure_read(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_registration_failure_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    registration_failure_provider *provider = owner;
+    x86_core_soft_test_machine_registration_failure_provider *provider = owner;
 
     (void)physical;
     (void)destination;
@@ -147,10 +147,10 @@ static lib_status registration_failure_read(void *owner, lib_u32 physical,
     return provider == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT : provider->read_status;
 }
 
-static lib_status registration_failure_write(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_registration_failure_write(void *owner, lib_u32 physical,
     lib_uptr source, lib_uptr bytes)
 {
-    registration_failure_provider *provider = owner;
+    x86_core_soft_test_machine_registration_failure_provider *provider = owner;
 
     (void)physical;
     (void)source;
@@ -160,10 +160,10 @@ static lib_status registration_failure_write(void *owner, lib_u32 physical,
     return provider->write_status;
 }
 
-static lib_status registration_failure_query(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_registration_failure_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
-    registration_failure_provider *provider = owner;
+    x86_core_soft_test_machine_registration_failure_provider *provider = owner;
 
     (void)physical;
     (void)bytes;
@@ -173,10 +173,10 @@ static lib_status registration_failure_query(void *owner, lib_u32 physical,
     return provider->query_status;
 }
 
-static void registration_failure_note(void *owner, lib_u32 physical, lib_uptr bytes,
+static void x86_core_soft_test_machine_registration_failure_note(void *owner, lib_u32 physical, lib_uptr bytes,
     x86_core_base_machine_memory_access access, lib_status status)
 {
-    registration_failure_provider *provider = owner;
+    x86_core_soft_test_machine_registration_failure_provider *provider = owner;
 
     ++provider->failure_count;
     provider->failure_address = physical;
@@ -185,22 +185,22 @@ static void registration_failure_note(void *owner, lib_u32 physical, lib_uptr by
     provider->failure_status = status;
 }
 
-static lib_i32 registration_failure_observer_contract(lib_size route_bytes)
+static lib_i32 x86_core_soft_test_machine_registration_failure_observer_contract(lib_size route_bytes)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    registration_failure_provider provider = {
+    x86_core_soft_test_machine_registration_failure_provider provider = {
         .query_status = LIB_STATUS_IO_ERROR,
         .read_status = LIB_STATUS_IO_ERROR,
         .write_status = LIB_STATUS_IO_ERROR
     };
     const x86_core_base_machine_memory_device_route route = {
         0x8000u, route_bytes,
-        {registration_failure_read, registration_failure_write,
-            registration_failure_query},
-        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, registration_failure_note
+        {x86_core_soft_test_machine_registration_failure_read, x86_core_soft_test_machine_registration_failure_write,
+            x86_core_soft_test_machine_registration_failure_query},
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, x86_core_soft_test_machine_registration_failure_note
     };
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 value = 0u;
@@ -248,85 +248,85 @@ static lib_i32 registration_failure_observer_contract(lib_size route_bytes)
     return failed;
 }
 
-typedef struct dma_probe { lib_u32 before, after; lib_u16 observed; } dma_probe;
-static void dma_before(void *owner, lib_u8 channel, lib_u16 *value)
+typedef struct x86_core_soft_test_machine_dma_probe { lib_u32 before, after; lib_u16 observed; } x86_core_soft_test_machine_dma_probe;
+static void x86_core_soft_test_machine_dma_before(void *owner, lib_u8 channel, lib_u16 *value)
 {
-    dma_probe *probe = owner;
+    x86_core_soft_test_machine_dma_probe *probe = owner;
     if (channel == 2u) ++probe->before;
     *value = 0x1234u;
 }
-static void dma_after(void *owner, lib_u8 channel, lib_u16 *value)
+static void x86_core_soft_test_machine_dma_after(void *owner, lib_u8 channel, lib_u16 *value)
 {
-    dma_probe *probe = owner;
+    x86_core_soft_test_machine_dma_probe *probe = owner;
     if (channel == 2u) ++probe->after;
     probe->observed = *value;
 }
 
-static lib_i32 dma_memory_contract(x86_core_base_machine_context *machine, lib_u8 *overlay)
+static lib_i32 x86_core_soft_test_machine_dma_memory_contract(x86_core_base_machine_context *machine, lib_u8 *overlay)
 {
-    dma_probe probe = {0};
+    x86_core_soft_test_machine_dma_probe probe = {0};
     lib_u16 value = 0u;
     for (lib_u8 bytes = 1u; bytes <= 2u; ++bytes) {
         if (x86_core_base_machine_dma_memory_cycle(machine, 0x200u, bytes, 2u,
-                X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &value, dma_before, dma_after, &probe) != LIB_STATUS_OK ||
+                X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &value, x86_core_soft_test_machine_dma_before, x86_core_soft_test_machine_dma_after, &probe) != LIB_STATUS_OK ||
             x86_core_base_machine_dma_memory_cycle(machine, 0x200u, bytes, 2u,
-                X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, dma_before, dma_after, &probe) != LIB_STATUS_OK ||
+                X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, x86_core_soft_test_machine_dma_before, x86_core_soft_test_machine_dma_after, &probe) != LIB_STATUS_OK ||
             (value & (bytes == 1u ? 0xffu : 0xffffu)) != (bytes == 1u ? 0x34u : 0x1234u) ||
             probe.before != bytes * 2u || probe.after != bytes * 2u) return 1;
     }
     if (x86_core_base_machine_dma_memory_cycle(machine, 0x200u, 3u, 2u,
-            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, dma_before, dma_after, &probe) != LIB_STATUS_INVALID_ARGUMENT ||
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, x86_core_soft_test_machine_dma_before, x86_core_soft_test_machine_dma_after, &probe) != LIB_STATUS_INVALID_ARGUMENT ||
         probe.before != 4u || probe.after != 4u) return 1;
     *overlay = 0xffu;
     if (x86_core_base_machine_dma_memory_cycle(machine, 0x000f0000u, 1u, 2u,
-            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, dma_before, dma_after, &probe) != LIB_STATUS_IO_ERROR ||
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, x86_core_soft_test_machine_dma_before, x86_core_soft_test_machine_dma_after, &probe) != LIB_STATUS_IO_ERROR ||
         probe.before != 5u || probe.after != 4u) return 1;
     *overlay = 0x3cu;
     /* A failed memory stage must release the transaction for the next cycle. */
     if (x86_core_base_machine_dma_memory_cycle(machine, 0x000f0000u, 1u, 2u,
-            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, dma_before, dma_after, &probe) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, x86_core_soft_test_machine_dma_before, x86_core_soft_test_machine_dma_after, &probe) != LIB_STATUS_OK ||
         (probe.observed & 0xffu) != 0x3cu || probe.before != 6u || probe.after != 5u) return 1;
     return 0;
 }
 
-typedef struct parity_delivery {
+typedef struct x86_core_soft_test_machine_parity_delivery {
     lib_u32 faults;
     lib_u32 physical;
     lib_u32 writes;
-} parity_delivery;
+} x86_core_soft_test_machine_parity_delivery;
 
-static void parity_delivery_fault(void *owner, lib_u32 physical)
+static void x86_core_soft_test_machine_parity_delivery_fault(void *owner, lib_u32 physical)
 {
-    parity_delivery *delivery = owner;
+    x86_core_soft_test_machine_parity_delivery *delivery = owner;
     ++delivery->faults;
     delivery->physical = physical;
 }
 
-static void parity_delivery_write(void *owner, lib_u32 physical, lib_uptr bytes)
+static void x86_core_soft_test_machine_parity_delivery_write(void *owner, lib_u32 physical, lib_uptr bytes)
 {
-    parity_delivery *delivery = owner;
+    x86_core_soft_test_machine_parity_delivery *delivery = owner;
     if (physical == 0x12346u && bytes == 1u) ++delivery->writes;
 }
 
-static const x86_core_base_machine_memory_watch all_writes = {
-    0u, LIB_UINT32_MAX, parity_delivery_write};
+static const x86_core_base_machine_memory_watch x86_core_soft_test_machine_all_writes = {
+    0u, LIB_UINT32_MAX, x86_core_soft_test_machine_parity_delivery_write};
 
-static lib_i32 parity_delivery_contract(void)
+static lib_i32 x86_core_soft_test_machine_parity_delivery_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     const x86_core_base_machine_memory_parity_config parity = {
-        1024u * 1024u, parity_delivery_fault
+        1024u * 1024u, x86_core_soft_test_machine_parity_delivery_fault
     };
-    parity_delivery delivery = {0};
+    x86_core_soft_test_machine_parity_delivery delivery = {0};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 value = 0u;
     lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) failed |= x86_core_base_machine_install_memory_device_routes(machine,
-        LIB_NULL, 0u, &all_writes, &parity, &delivery) != LIB_STATUS_OK ||
+        LIB_NULL, 0u, &x86_core_soft_test_machine_all_writes, &parity, &delivery) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_write(machine, 0x12345u, &(lib_u8){0x5bu}, 1u) !=
@@ -379,13 +379,13 @@ static lib_i32 parity_delivery_contract(void)
     return failed;
 }
 
-static lib_i32 cpu_overlay_contract(void)
+static lib_i32 x86_core_soft_test_machine_cpu_overlay_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386};
     const x86_core_base_machine_memory_alias_config alias = {0x200u, 0x300u, 16u};
     const x86_core_base_machine_memory_device_route route = {
-        0x200u, 1u, {overlay_read, overlay_write, overlay_query},
+        0x200u, 1u, {x86_core_soft_test_machine_overlay_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_overlay_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_OVERLAY, LIB_NULL};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 overlay = 0u;
@@ -425,7 +425,7 @@ static lib_i32 cpu_overlay_contract(void)
     return failed;
 }
 
-static lib_status registration_cache_read(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_registration_cache_read(void *owner, lib_u32 physical,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     (void)observe_only;
@@ -435,7 +435,7 @@ static lib_status registration_cache_read(void *owner, lib_u32 physical,
     return LIB_STATUS_OK;
 }
 
-static lib_status registration_cache_query(void *owner, lib_u32 physical,
+static lib_status x86_core_soft_test_machine_registration_cache_query(void *owner, lib_u32 physical,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)access;
@@ -446,21 +446,21 @@ static lib_status registration_cache_query(void *owner, lib_u32 physical,
     return LIB_STATUS_OK;
 }
 
-static lib_bool registration_cache_probe(void *owner, lib_u32 physical, lib_size bytes)
+static lib_bool x86_core_soft_test_machine_registration_cache_probe(void *owner, lib_u32 physical, lib_size bytes)
 {
     return owner != LIB_NULL && (*(const lib_u8 *)owner == 1u ||
         *(const lib_u8 *)owner == 3u || *(const lib_u8 *)owner == 4u) &&
         physical == 0x8000u && bytes == 16u;
 }
 
-static lib_i32 registration_provider_cache_contract(void)
+static lib_i32 x86_core_soft_test_machine_registration_provider_cache_contract(void)
 {
     x86_core_base_machine_context machine = {.lifecycle = X86_CORE_BASE_MACHINE_INITIALIZED};
     const x86_core_base_machine_memory_device_route whole = {
-        0x8000u, 16u, {registration_cache_read, overlay_write, registration_cache_query},
+        0x8000u, 16u, {x86_core_soft_test_machine_registration_cache_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_registration_cache_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
     const x86_core_base_machine_memory_device_route narrow = {
-        0x8008u, 1u, {overlay_read, overlay_write, overlay_query},
+        0x8008u, 1u, {x86_core_soft_test_machine_overlay_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_overlay_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL};
     lib_u8 owner = 1u, other = 1u;
     lib_bool enabled = LIB_TRUE;
@@ -476,13 +476,13 @@ static lib_i32 registration_provider_cache_contract(void)
     failed |= x86_core_base_machine_memory_query_cpu_cache(memory, 0x8000u, LIB_FALSE,
         LIB_TRUE, &address, &enabled) != LIB_STATUS_OK || enabled;
     failed |= x86_core_base_machine_set_memory_cache_probe(&machine, LIB_NULL,
-        registration_cache_probe) != LIB_STATUS_INVALID_ARGUMENT ||
+        x86_core_soft_test_machine_registration_cache_probe) != LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_base_machine_set_memory_cache_probe(&machine, &owner, LIB_NULL) !=
             LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_base_machine_set_memory_cache_probe(&machine, &other,
-            registration_cache_probe) != LIB_STATUS_INVALID_ARGUMENT ||
+            x86_core_soft_test_machine_registration_cache_probe) != LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_base_machine_set_memory_cache_probe(&machine, &owner,
-            registration_cache_probe) != LIB_STATUS_OK;
+            x86_core_soft_test_machine_registration_cache_probe) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_query_cpu_cache(memory, 0x8000u, LIB_FALSE,
         LIB_TRUE, &address, &enabled) != LIB_STATUS_OK || !enabled || address != 0x8000u;
     /* Byte routes can agree while the actual full-line route declines. */
@@ -503,7 +503,7 @@ static lib_i32 registration_provider_cache_contract(void)
     failed |= x86_core_base_machine_remove_memory_device_routes(&machine, &other) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_query_cpu_cache(memory, 0x8000u, LIB_FALSE,
         LIB_TRUE, &address, &enabled) != LIB_STATUS_OK || !enabled;
-    failed |= x86_core_base_machine_set_memory_instruction_read(&machine, &owner, overlay_read) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_set_memory_instruction_read(&machine, &owner, x86_core_soft_test_machine_overlay_read) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_memory_query_cpu_cache(memory, 0x8000u, LIB_FALSE,
         LIB_TRUE, &address, &enabled) != LIB_STATUS_OK || enabled;
     /* Reused provider slots must not inherit either optional callback. */
@@ -516,15 +516,15 @@ static lib_i32 registration_provider_cache_contract(void)
     return failed;
 }
 
-typedef struct movable_range_fixture {
+typedef struct x86_core_soft_test_machine_movable_range_fixture {
     lib_u8 value;
     lib_u32 reads;
-} movable_range_fixture;
+} x86_core_soft_test_machine_movable_range_fixture;
 
-static lib_status range_read(void *owner, lib_u32 physical, lib_uptr destination,
+static lib_status x86_core_soft_test_machine_range_read(void *owner, lib_u32 physical, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
-    movable_range_fixture *fixture = owner;
+    x86_core_soft_test_machine_movable_range_fixture *fixture = owner;
     (void)physical;
     if (owner == LIB_NULL || destination == 0u || bytes == 0u)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -533,10 +533,10 @@ static lib_status range_read(void *owner, lib_u32 physical, lib_uptr destination
     return LIB_STATUS_OK;
 }
 
-static lib_status range_write(void *owner, lib_u32 physical, lib_uptr source,
+static lib_status x86_core_soft_test_machine_range_write(void *owner, lib_u32 physical, lib_uptr source,
     lib_uptr bytes)
 {
-    movable_range_fixture *fixture = owner;
+    x86_core_soft_test_machine_movable_range_fixture *fixture = owner;
     (void)physical;
     if (fixture == LIB_NULL || source == 0u || bytes != 1u)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -544,7 +544,7 @@ static lib_status range_write(void *owner, lib_u32 physical, lib_uptr source,
     return LIB_STATUS_OK;
 }
 
-static lib_status range_query(void *owner, lib_u32 physical, lib_uptr bytes,
+static lib_status x86_core_soft_test_machine_range_query(void *owner, lib_u32 physical, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)physical;
@@ -552,12 +552,12 @@ static lib_status range_query(void *owner, lib_u32 physical, lib_uptr bytes,
     return owner != LIB_NULL && bytes != 0u ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
 }
 
-static lib_bool range_cache_probe(void *owner, lib_u32 physical, lib_size bytes)
+static lib_bool x86_core_soft_test_machine_range_cache_probe(void *owner, lib_u32 physical, lib_size bytes)
 {
     return owner != LIB_NULL && (physical & 15u) == 0u && bytes == 16u;
 }
 
-static lib_bool range_cpu_read(x86_core_base_machine_context *machine, lib_u32 eip,
+static lib_bool x86_core_soft_test_machine_range_cpu_read(x86_core_base_machine_context *machine, lib_u32 eip,
     lib_u32 steps, lib_u8 expected)
 {
     const x86_core_base_cpu_debug_register_patch entry = {
@@ -575,7 +575,7 @@ static lib_bool range_cpu_read(x86_core_base_machine_context *machine, lib_u32 e
         LIB_STATUS_OK && (eax & 0xffu) == expected;
 }
 
-static lib_i32 movable_range_contract(void)
+static lib_i32 x86_core_soft_test_machine_movable_range_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX};
@@ -583,12 +583,12 @@ static lib_i32 movable_range_contract(void)
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CR0),
         .values = {[X86_CORE_BASE_CPU_DEBUG_CR0] = 0x10u}};
     const x86_core_base_machine_memory_device_route provider = {
-        0x9000u, 16u, {range_read, range_write, range_query},
+        0x9000u, 16u, {x86_core_soft_test_machine_range_read, x86_core_soft_test_machine_range_write, x86_core_soft_test_machine_range_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL};
     const lib_u8 code[] = {0xb8u, 0u, 0u, 0x8eu, 0xd8u, 0xa0u, 0u, 0x20u};
     const lib_u8 ram = 0x42u;
     const lib_u8 device_write = 0x66u;
-    movable_range_fixture overlay = {.value = 0x3cu};
+    x86_core_soft_test_machine_movable_range_fixture overlay = {.value = 0x3cu};
     lib_u8 value = 0u;
     lib_u32 reads = 0u;
     lib_bool fill = LIB_FALSE;
@@ -597,7 +597,7 @@ static lib_i32 movable_range_contract(void)
     lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
     if (!failed) failed |= x86_core_base_machine_install_memory_device_routes(machine, &provider,
         1u, LIB_NULL, LIB_NULL, &overlay) != LIB_STATUS_OK ||
-        x86_core_base_machine_set_memory_cache_probe(machine, &overlay, range_cache_probe) != LIB_STATUS_OK ||
+        x86_core_base_machine_set_memory_cache_probe(machine, &overlay, x86_core_soft_test_machine_range_cache_probe) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_write(machine, 0x1000u, code, sizeof(code)) != LIB_STATUS_OK ||
@@ -606,21 +606,21 @@ static lib_i32 movable_range_contract(void)
         x86_core_base_machine_memory_query_cpu_cache(machine->executor_memory, 0x2000u,
             LIB_FALSE, LIB_TRUE, &decoded, &fill) != LIB_STATUS_OK || !fill ||
         x86_core_base_machine_debug_patch_registers(machine, &cr0) != LIB_STATUS_OK ||
-        !range_cpu_read(machine, 0x1000u, 3u, ram) ||
+        !x86_core_soft_test_machine_range_cpu_read(machine, 0x1000u, 3u, ram) ||
         x86_core_base_machine_memory_read(machine, 0x2000u, &value, 1u) != LIB_STATUS_OK ||
         value != ram ||
         x86_core_base_machine_set_memory_device_range(machine, &overlay, 0x2000u, 16u) != LIB_STATUS_OK ||
-        !range_cpu_read(machine, 0x1005u, 1u, overlay.value) || overlay.reads == 0u;
+        !x86_core_soft_test_machine_range_cpu_read(machine, 0x1005u, 1u, overlay.value) || overlay.reads == 0u;
     reads = overlay.reads;
-    if (!failed) failed |= !range_cpu_read(machine, 0x1005u, 1u, overlay.value) ||
+    if (!failed) failed |= !x86_core_soft_test_machine_range_cpu_read(machine, 0x1005u, 1u, overlay.value) ||
         overlay.reads != reads ||
         x86_core_base_machine_memory_write(machine, 0x2000u, &device_write, 1u) != LIB_STATUS_OK ||
-        overlay.value != device_write || !range_cpu_read(machine, 0x1005u, 1u, device_write);
+        overlay.value != device_write || !x86_core_soft_test_machine_range_cpu_read(machine, 0x1005u, 1u, device_write);
     reads = overlay.reads;
-    if (!failed) failed |= !range_cpu_read(machine, 0x1005u, 1u, device_write) ||
+    if (!failed) failed |= !x86_core_soft_test_machine_range_cpu_read(machine, 0x1005u, 1u, device_write) ||
         overlay.reads != reads ||
         x86_core_base_machine_set_memory_device_range(machine, &overlay, 0x3000u, 16u) != LIB_STATUS_OK ||
-        !range_cpu_read(machine, 0x1005u, 1u, ram) ||
+        !x86_core_soft_test_machine_range_cpu_read(machine, 0x1005u, 1u, ram) ||
         x86_core_base_machine_memory_read(machine, 0x3000u, &value, 1u) != LIB_STATUS_OK ||
         value != overlay.value ||
         x86_core_base_machine_set_memory_device_range(machine, &overlay, LIB_UINT32_MAX, 2u) !=
@@ -633,14 +633,14 @@ static lib_i32 movable_range_contract(void)
     return failed;
 }
 
-static lib_i32 ambiguous_range_contract(void)
+static lib_i32 x86_core_soft_test_machine_ambiguous_range_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386};
     const x86_core_base_machine_memory_device_route routes[] = {
-        {0x8000u, 1u, {overlay_read, overlay_write, overlay_query},
+        {0x8000u, 1u, {x86_core_soft_test_machine_overlay_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_overlay_query},
             X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL},
-        {0x9000u, 1u, {overlay_read, overlay_write, overlay_query},
+        {0x9000u, 1u, {x86_core_soft_test_machine_overlay_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_overlay_query},
             X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL}};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 owner = 0x3cu;
@@ -660,7 +660,7 @@ static lib_i32 ambiguous_range_contract(void)
     return failed;
 }
 
-static lib_status partial_read(void *owner, lib_u32 physical, lib_uptr destination,
+static lib_status x86_core_soft_test_machine_partial_read(void *owner, lib_u32 physical, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
     (void)observe_only;
@@ -668,13 +668,13 @@ static lib_status partial_read(void *owner, lib_u32 physical, lib_uptr destinati
     return LIB_STATUS_OK;
 }
 
-static lib_status partial_write(void *owner, lib_u32 physical, lib_uptr source, lib_uptr bytes)
+static lib_status x86_core_soft_test_machine_partial_write(void *owner, lib_u32 physical, lib_uptr source, lib_uptr bytes)
 {
     lib_memory_copy((lib_u8 *)owner + (physical - 0x8000u), (const void *)source, bytes);
     return LIB_STATUS_OK;
 }
 
-static lib_status partial_query(void *owner, lib_u32 physical, lib_uptr bytes,
+static lib_status x86_core_soft_test_machine_partial_query(void *owner, lib_u32 physical, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)access;
@@ -688,23 +688,23 @@ static lib_status partial_query(void *owner, lib_u32 physical, lib_uptr bytes,
     return physical == 0x8000u && bytes == 1u ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status full_query(void *owner, lib_u32 physical, lib_uptr bytes,
+static lib_status x86_core_soft_test_machine_full_query(void *owner, lib_u32 physical, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)owner; (void)physical; (void)bytes; (void)access;
     return LIB_STATUS_OK;
 }
 
-static lib_i32 partial_claim_contract(lib_bool sole_page)
+static lib_i32 x86_core_soft_test_machine_partial_claim_contract(lib_bool sole_page)
 {
     const x86_core_base_machine_memory_alias_config fallback = {0x8000u, 0x5000u, 2u};
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386};
     const x86_core_base_machine_memory_device_route upper = {
-        0x8000u, sole_page ? 4096u : 2u, {partial_read, partial_write, partial_query},
+        0x8000u, sole_page ? 4096u : 2u, {x86_core_soft_test_machine_partial_read, x86_core_soft_test_machine_partial_write, x86_core_soft_test_machine_partial_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL, LIB_NULL};
     const x86_core_base_machine_memory_device_route lower = {
-        0x8000u, 2u, {partial_read, partial_write, full_query},
+        0x8000u, 2u, {x86_core_soft_test_machine_partial_read, x86_core_soft_test_machine_partial_write, x86_core_soft_test_machine_full_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL};
     const lib_u8 input[2] = {0x31u, 0x42u};
     lib_u8 top[4] = {0u, 0u, 0u, 0u}, bottom[2] = {0u, 0u}, output[2] = {0u, 0u};
@@ -742,7 +742,7 @@ static lib_i32 partial_claim_contract(lib_bool sole_page)
     return failed;
 }
 
-static lib_i32 masked_span_contract(void)
+static lib_i32 x86_core_soft_test_machine_masked_span_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
@@ -778,7 +778,7 @@ static lib_i32 masked_span_contract(void)
     return failed;
 }
 
-static lib_status prefetch_fixture_read(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_prefetch_fixture_read(void *opaque, lib_u32 address,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
     (void)address;
@@ -787,13 +787,13 @@ static lib_status prefetch_fixture_read(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static const lib_u8 *prefetch_fixture_span(void *opaque, lib_u32 address, lib_size bytes)
+static const lib_u8 *x86_core_soft_test_machine_prefetch_fixture_span(void *opaque, lib_u32 address, lib_size bytes)
 {
     (void)address;
     return bytes <= 6u && *(const lib_u8 *)opaque != 0u ? opaque : LIB_NULL;
 }
 
-static lib_i32 live_prefetch_contract(void)
+static lib_i32 x86_core_soft_test_machine_live_prefetch_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u,
@@ -801,7 +801,7 @@ static lib_i32 live_prefetch_contract(void)
         .address_decode = {0u, LIB_UINT32_MAX, 0u}
     };
     const x86_core_base_machine_memory_device_route first = {
-        0x8000u, 4096u, {prefetch_fixture_read, overlay_write, full_query},
+        0x8000u, 4096u, {x86_core_soft_test_machine_prefetch_fixture_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_full_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL, LIB_NULL
     };
     x86_core_base_machine_memory_device_route second = first;
@@ -819,7 +819,7 @@ static lib_i32 live_prefetch_contract(void)
         x86_core_base_machine_install_memory_device_routes(machine, &second, 1u,
             LIB_NULL, LIB_NULL, &unopted) != LIB_STATUS_OK ||
         x86_core_base_machine_set_memory_read_span(machine, &bank,
-            prefetch_fixture_span) != LIB_STATUS_OK ||
+            x86_core_soft_test_machine_prefetch_fixture_span) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK)
         goto done;
@@ -889,16 +889,16 @@ done:
     return failed;
 }
 
-static lib_i32 live_page_boundary_contract(void)
+static lib_i32 x86_core_soft_test_machine_live_page_boundary_contract(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .address_decode = {0u, LIB_UINT32_MAX, 0u}};
     const x86_core_base_machine_memory_device_route routes[] = {
-        {0x8000u, 4096u, {overlay_read, overlay_write, overlay_query},
+        {0x8000u, 4096u, {x86_core_soft_test_machine_overlay_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_overlay_query},
             X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL},
-        {0x9000u, 4096u, {overlay_read, overlay_write, overlay_query},
+        {0x9000u, 4096u, {x86_core_soft_test_machine_overlay_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_overlay_query},
             X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL}
     };
     lib_u8 first = 0x5au, second = 0xa5u, output[2] = {0u, 0u};
@@ -945,14 +945,14 @@ static lib_i32 live_page_boundary_contract(void)
     return failed;
 }
 
-static lib_i32 enclosed_decode_window(void)
+static lib_i32 x86_core_soft_test_machine_enclosed_decode_window(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .address_decode = {0x800au, 0x800bu, 8u}};
     const x86_core_base_machine_memory_device_route route = {
-        0x8000u, 16u, {partial_read, partial_write, full_query},
+        0x8000u, 16u, {x86_core_soft_test_machine_partial_read, x86_core_soft_test_machine_partial_write, x86_core_soft_test_machine_full_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
     const lib_u8 expected[4] = {9u, 2u, 3u, 12u};
     const lib_u8 written[4] = {0x51u, 0x52u, 0x53u, 0x54u};
@@ -976,13 +976,13 @@ static lib_i32 enclosed_decode_window(void)
     return failed;
 }
 
-static lib_i32 route_geometry_instances(void)
+static lib_i32 x86_core_soft_test_machine_route_geometry_instances(void)
 {
     const x86_core_base_machine_memory_alias_config alias = {0x2001u, 0x5000u, 1u};
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 131072u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386};
     const x86_core_base_machine_memory_device_route move = {
-        0x1000u, 1u, {overlay_read, overlay_write, overlay_query},
+        0x1000u, 1u, {x86_core_soft_test_machine_overlay_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_overlay_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
     static const lib_u8 rom[4096u] = {0x5au};
     x86_core_base_machine_context *machines[2] = {LIB_NULL, LIB_NULL};
@@ -1046,7 +1046,7 @@ lib_i32 main(void)
     };
     x86_core_base_machine_memory_device_route provider = {
         0x000f0000u, 1u,
-        { overlay_read, overlay_write, overlay_query },
+        { x86_core_soft_test_machine_overlay_read, x86_core_soft_test_machine_overlay_write, x86_core_soft_test_machine_overlay_query },
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
     };
     const lib_u8 rom = 0x5au;
@@ -1055,12 +1055,12 @@ lib_i32 main(void)
     lib_u8 overlay = 0u;
     lib_u8 observed = 0u;
     lib_u8 write = 0xa5u;
-    lib_i32 failed = registration_provider_cache_contract() ||
-        parity_delivery_contract() ||
-        registration_failure_observer_contract(1u) ||
-        registration_failure_observer_contract(4096u) || instruction_read_contract() ||
-        cpu_overlay_contract() || movable_range_contract() || ambiguous_range_contract() ||
-        route_geometry_instances() || enclosed_decode_window();
+    lib_i32 failed = x86_core_soft_test_machine_registration_provider_cache_contract() ||
+        x86_core_soft_test_machine_parity_delivery_contract() ||
+        x86_core_soft_test_machine_registration_failure_observer_contract(1u) ||
+        x86_core_soft_test_machine_registration_failure_observer_contract(4096u) || x86_core_soft_test_machine_instruction_read_contract() ||
+        x86_core_soft_test_machine_cpu_overlay_contract() || x86_core_soft_test_machine_movable_range_contract() || x86_core_soft_test_machine_ambiguous_range_contract() ||
+        x86_core_soft_test_machine_route_geometry_instances() || x86_core_soft_test_machine_enclosed_decode_window();
 
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK || machine == LIB_NULL;
     if (!failed) failed |= x86_core_base_machine_install_memory_device_routes(machine,
@@ -1108,7 +1108,7 @@ lib_i32 main(void)
         sizeof(observed)) != LIB_STATUS_OK || observed != rom ||
         x86_core_base_machine_install_memory_device_routes(machine, &provider, 1u,
             LIB_NULL, LIB_NULL, &overlay) != LIB_STATUS_INVALID_STATE;
-    if (!failed) failed |= dma_memory_contract(machine, &overlay);
+    if (!failed) failed |= x86_core_soft_test_machine_dma_memory_contract(machine, &overlay);
     overlay = 0x3cu;
     if (!failed) failed |= x86_core_base_machine_remove_memory_device_routes(LIB_NULL, &overlay) != LIB_STATUS_INVALID_ARGUMENT ||
         x86_core_base_machine_remove_memory_device_routes(machine, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT ||
@@ -1121,9 +1121,9 @@ lib_i32 main(void)
         x86_core_base_machine_observe_address_clear_mask(machine, &clear_mask) != LIB_STATUS_OK || clear_mask != 0x00100000u ||
         x86_core_base_machine_signal_address_clear_mask(machine, 0u) != LIB_STATUS_OK ||
         x86_core_base_machine_observe_address_clear_mask(machine, &clear_mask) != LIB_STATUS_OK || clear_mask != 0u;
-    if (!failed) failed |= masked_span_contract() ||
-        partial_claim_contract(LIB_FALSE) || partial_claim_contract(LIB_TRUE) ||
-        live_page_boundary_contract() || live_prefetch_contract();
+    if (!failed) failed |= x86_core_soft_test_machine_masked_span_contract() ||
+        x86_core_soft_test_machine_partial_claim_contract(LIB_FALSE) || x86_core_soft_test_machine_partial_claim_contract(LIB_TRUE) ||
+        x86_core_soft_test_machine_live_page_boundary_contract() || x86_core_soft_test_machine_live_prefetch_contract();
     if (!failed) lib_c_printf("CORE-MEMORY-DEVICE:OK\n");
     x86_core_base_machine_destroy(machine);
     return failed ? 1 : 0;

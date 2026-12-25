@@ -1,10 +1,10 @@
-#ifndef TEST_X86_CORE_MEMORY_ALIAS_FIXTURE_H
-#define TEST_X86_CORE_MEMORY_ALIAS_FIXTURE_H
+#ifndef X86_CORE_SOFT_TEST_MACHINE_SUPPORT_MEMORY_ALIAS_FIXTURE_H
+#define X86_CORE_SOFT_TEST_MACHINE_SUPPORT_MEMORY_ALIAS_FIXTURE_H
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/memory_interface.h"
 
-static inline lib_status test_x86_core_machine_fixture_register_reset_mapping(
+static inline lib_status x86_core_soft_test_machine_support_fixture_register_reset_mapping(
     x86_core_base_machine_context *machine, lib_u32 linear, lib_u32 physical,
     lib_size bytes)
 {

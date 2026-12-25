@@ -5,12 +5,12 @@
 #include "x86-core-soft/machine/machine.h"
 #include "executor_fixture.h"
 
-static lib_i32 expect_status(lib_status actual, lib_status expected)
+static lib_i32 x86_core_soft_test_machine_expect_status(lib_status actual, lib_status expected)
 {
     return actual == expected ? 0 : 1;
 }
 
-static lib_i32 expect_lifecycle(
+static lib_i32 x86_core_soft_test_machine_expect_lifecycle(
     x86_core_base_machine_context *machine,
     x86_core_base_machine_lifecycle expected)
 {
@@ -23,7 +23,7 @@ static lib_i32 expect_lifecycle(
     return actual == expected ? 0 : 1;
 }
 
-static lib_i32 instance_owners_are_distinct(void)
+static lib_i32 x86_core_soft_test_machine_instance_owners_are_distinct(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086
@@ -43,7 +43,7 @@ static lib_i32 instance_owners_are_distinct(void)
     return failed;
 }
 
-static lib_status lifecycle_firmware_configure(void *owner,
+static lib_status x86_core_soft_test_machine_lifecycle_firmware_configure(void *owner,
     x86_core_base_machine_firmware_context *firmware)
 {
     (void)owner;
@@ -51,20 +51,20 @@ static lib_status lifecycle_firmware_configure(void *owner,
     return LIB_STATUS_OK;
 }
 
-static lib_status lifecycle_firmware_reset(void *owner,
+static lib_status x86_core_soft_test_machine_lifecycle_firmware_reset(void *owner,
     x86_core_base_machine_firmware_context *firmware)
 {
     (void)firmware;
     return *(const lib_bool *)owner ? LIB_STATUS_UNSUPPORTED : LIB_STATUS_OK;
 }
 
-static lib_i32 firmware_reset_failure(void)
+static lib_i32 x86_core_soft_test_machine_firmware_reset_failure(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086
     };
     const x86_core_base_machine_firmware_provider firmware = {
-        lifecycle_firmware_configure, lifecycle_firmware_reset, LIB_NULL
+        x86_core_soft_test_machine_lifecycle_firmware_configure, x86_core_soft_test_machine_lifecycle_firmware_reset, LIB_NULL
     };
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_bool reject = LIB_FALSE;
@@ -79,18 +79,18 @@ static lib_i32 firmware_reset_failure(void)
         x86_core_base_machine_memory_write(machine, 0x100u, &value, 1u) != LIB_STATUS_OK) goto done;
     reject = LIB_TRUE;
     failed = x86_core_base_machine_reset(machine) != LIB_STATUS_UNSUPPORTED ||
-        expect_lifecycle(machine, X86_CORE_BASE_MACHINE_INITIALIZED) ||
+        x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_INITIALIZED) ||
         x86_core_base_machine_memory_inspect(machine, 0x100u, &observed, 1u) != LIB_STATUS_OK ||
         observed != 0u || x86_core_base_machine_firmware_state(machine->firmware_binding) != X86_CORE_BASE_MACHINE_FIRMWARE_IDLE;
     reject = LIB_FALSE;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
-        expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
+        x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
 done:
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 port_latch_reset(void)
+static lib_i32 x86_core_soft_test_machine_port_latch_reset(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086
@@ -117,61 +117,61 @@ lib_i32 main(void)
     x86_core_base_cpu_state cpu;
     x86_core_base_machine_observation observation;
     lib_u8 halt = 0xf4u;
-    lib_i32 result = instance_owners_are_distinct() || firmware_reset_failure() ||
-        port_latch_reset();
+    lib_i32 result = x86_core_soft_test_machine_instance_owners_are_distinct() || x86_core_soft_test_machine_firmware_reset_failure() ||
+        x86_core_soft_test_machine_port_latch_reset();
 
-    result |= expect_status(test_x86_core_machine_create_executor(16u * 1024u * 1024u, &machine),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_soft_test_machine_create_executor(16u * 1024u * 1024u, &machine),
                             LIB_STATUS_OK);
     if (machine == LIB_NULL) return 1;
     cpu_identity = machine->executor_cpu_execution;
     result |= cpu_identity == LIB_NULL;
-    result |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_INITIALIZED);
-    result |= expect_status(x86_core_base_machine_run(machine, budget, &run_result),
+    result |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_INITIALIZED);
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_run(machine, budget, &run_result),
                             LIB_STATUS_INVALID_STATE);
 
-    result |= expect_status(x86_core_base_machine_freeze_execution_providers(machine),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_freeze_execution_providers(machine),
                             LIB_STATUS_OK);
 
-    result |= expect_status(x86_core_base_machine_reset(machine), LIB_STATUS_OK);
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_reset(machine), LIB_STATUS_OK);
     result |= machine->executor_cpu_execution != cpu_identity;
-    result |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
-    result |= expect_status(x86_core_base_machine_get_cpu_state(machine, &cpu),
+    result |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_get_cpu_state(machine, &cpu),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_base_machine_capture_observation(machine, &observation),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_capture_observation(machine, &observation),
                             LIB_STATUS_OK);
     result |= observation.lifecycle != X86_CORE_BASE_MACHINE_STOPPED ||
               observation.cpu.cs != cpu.cs || observation.cpu.eip != cpu.eip;
     result |= cpu.cs != 0xf000u || cpu.eip != 0x0000fff0u;
-    result |= expect_status(x86_core_base_machine_memory_write(machine, 0xffff0u, &halt, 1u),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_memory_write(machine, 0xffff0u, &halt, 1u),
                             LIB_STATUS_OK);
     budget.instructions = 0u;
-    result |= expect_status(x86_core_base_machine_run(machine, budget, &run_result),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_run(machine, budget, &run_result),
                             LIB_STATUS_INVALID_ARGUMENT);
 
     budget.instructions = 1u;
-    result |= expect_status(x86_core_base_machine_run(machine, budget, &run_result),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_run(machine, budget, &run_result),
                             LIB_STATUS_OK);
     result |= run_result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
-    result |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_PAUSED);
+    result |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_PAUSED);
 
-    result |= expect_status(x86_core_base_machine_request_stop(machine),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_request_stop(machine),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_base_machine_run(machine, budget, &run_result),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_run(machine, budget, &run_result),
                             LIB_STATUS_OK);
     result |= run_result.reason != X86_CORE_BASE_MACHINE_STOP_REQUESTED;
-    result |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
-    result |= expect_status(x86_core_base_machine_capture_observation(machine, &observation),
+    result |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_capture_observation(machine, &observation),
                             LIB_STATUS_OK);
-    result |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
+    result |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
 
-    result |= expect_status(x86_core_base_machine_reset(machine), LIB_STATUS_OK);
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_reset(machine), LIB_STATUS_OK);
     result |= machine->executor_cpu_execution != cpu_identity;
-    result |= expect_status(x86_core_base_machine_report_fault(machine, 0x1234u),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_report_fault(machine, 0x1234u),
                             LIB_STATUS_OK);
-    result |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_FAULTED);
-    result |= expect_status(x86_core_base_machine_capture_observation(machine, &observation),
+    result |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_FAULTED);
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_capture_observation(machine, &observation),
                             LIB_STATUS_OK);
-    result |= expect_status(x86_core_base_machine_run(machine, budget, &run_result),
+    result |= x86_core_soft_test_machine_expect_status(x86_core_base_machine_run(machine, budget, &run_result),
                             LIB_STATUS_INTERNAL_ERROR);
     result |= run_result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
               run_result.detail != 0x1234u ||

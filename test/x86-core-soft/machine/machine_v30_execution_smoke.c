@@ -1,19 +1,19 @@
 #include "lib/types/file_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-typedef struct v30_execution_probe {
+typedef struct x86_core_soft_test_machine_v30_execution_probe {
     lib_u32 retired, native_entries, emulation_entries, finalized;
     lib_u32 reads, writes, value;
     lib_u64 advanced, read_tick;
     lib_status device_status;
     lib_u32 acknowledgements;
     lib_bool interrupt, timer_armed;
-} v30_execution_probe;
+} x86_core_soft_test_machine_v30_execution_probe;
 
-static void execution_retired(void *opaque,
+static void x86_core_soft_test_machine_execution_retired(void *opaque,
     const x86_core_base_machine_retirement_observation *observation)
 {
-    v30_execution_probe *probe = opaque;
+    x86_core_soft_test_machine_v30_execution_probe *probe = opaque;
 
     ++probe->retired;
     if (observation->instruction_entry_cpu.eflags & 0x8000u)
@@ -22,46 +22,46 @@ static void execution_retired(void *opaque,
         ++probe->emulation_entries;
 }
 
-static void execution_advance(void *opaque, lib_u64 ticks, lib_u64 due)
+static void x86_core_soft_test_machine_execution_advance(void *opaque, lib_u64 ticks, lib_u64 due)
 {
-    v30_execution_probe *probe = opaque;
+    x86_core_soft_test_machine_v30_execution_probe *probe = opaque;
 
     (void)due;
     probe->advanced += ticks;
     probe->timer_armed = LIB_FALSE;
 }
 
-static void execution_deadline(void *opaque, lib_u64 now,
+static void x86_core_soft_test_machine_execution_deadline(void *opaque, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *observation)
 {
     (void)now;
     *observation = (x86_core_base_machine_attachment_deadline_observation){
-        .source_ticks = ((v30_execution_probe *)opaque)->timer_armed ? 7u : 0u};
+        .source_ticks = ((x86_core_soft_test_machine_v30_execution_probe *)opaque)->timer_armed ? 7u : 0u};
 }
 
-static void execution_finalize(void *opaque)
+static void x86_core_soft_test_machine_execution_finalize(void *opaque)
 {
-    ++((v30_execution_probe *)opaque)->finalized;
+    ++((x86_core_soft_test_machine_v30_execution_probe *)opaque)->finalized;
 }
 
-static lib_bool execution_interrupt(void *opaque)
+static lib_bool x86_core_soft_test_machine_execution_interrupt(void *opaque)
 {
-    return ((v30_execution_probe *)opaque)->interrupt;
+    return ((x86_core_soft_test_machine_v30_execution_probe *)opaque)->interrupt;
 }
 
-static lib_u8 execution_acknowledge(void *opaque)
+static lib_u8 x86_core_soft_test_machine_execution_acknowledge(void *opaque)
 {
-    v30_execution_probe *probe = opaque;
+    x86_core_soft_test_machine_v30_execution_probe *probe = opaque;
 
     ++probe->acknowledgements;
     probe->interrupt = LIB_FALSE;
     return 0x30u;
 }
 
-static lib_status execution_read(void *opaque, lib_u16 port, lib_u64 tick,
+static lib_status x86_core_soft_test_machine_execution_read(void *opaque, lib_u16 port, lib_u64 tick,
     lib_u32 *value)
 {
-    v30_execution_probe *probe = opaque;
+    x86_core_soft_test_machine_v30_execution_probe *probe = opaque;
 
     if (port != 0x55u) return LIB_STATUS_INVALID_ARGUMENT;
     ++probe->reads;
@@ -71,10 +71,10 @@ static lib_status execution_read(void *opaque, lib_u16 port, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_status execution_write(void *opaque, lib_u16 port,
+static lib_status x86_core_soft_test_machine_execution_write(void *opaque, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    v30_execution_probe *probe = opaque;
+    x86_core_soft_test_machine_v30_execution_probe *probe = opaque;
 
     (void)access_bytes;
     if (port != 0x55u) return LIB_STATUS_INVALID_ARGUMENT;
@@ -86,7 +86,7 @@ static lib_status execution_write(void *opaque, lib_u16 port,
 
 /* Guest bytes enter each mode through its real instruction. Public paused
  * register writes select an entry, never change a profile or NEC private latch. */
-static lib_i32 execution_modes(void)
+static lib_i32 x86_core_soft_test_machine_execution_modes(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 0x100000u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_V30};
@@ -105,15 +105,15 @@ static lib_i32 execution_modes(void)
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP),
         .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x400u,
             [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x6000u}};
-    v30_execution_probe probe = {0};
+    x86_core_soft_test_machine_v30_execution_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {
-        .context = &probe, .after_internal_advance = execution_advance,
-        .finalize_devices = execution_finalize};
+        .context = &probe, .after_internal_advance = x86_core_soft_test_machine_execution_advance,
+        .finalize_devices = x86_core_soft_test_machine_execution_finalize};
     const x86_core_base_machine_port_route route = {
-        .address = 0x55u, .read = execution_read, .write = execution_write,
+        .address = 0x55u, .read = x86_core_soft_test_machine_execution_read, .write = x86_core_soft_test_machine_execution_write,
         .owner = &probe};
     const x86_core_base_machine_retirement_observation_provider observer = {
-        execution_retired, &probe};
+        x86_core_soft_test_machine_execution_retired, &probe};
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu;
@@ -168,7 +168,7 @@ done:
 
 /* HALT wake must use the attached interrupt or NMI input, with a real native
  * handler and IRET restoring the interrupted mode. No private mode mutation. */
-static lib_i32 execution_interrupts(lib_bool emulation, lib_bool nmi)
+static lib_i32 x86_core_soft_test_machine_execution_interrupts(lib_bool emulation, lib_bool nmi)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 0x100000u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_V30};
@@ -184,13 +184,13 @@ static lib_i32 execution_interrupts(lib_bool emulation, lib_bool nmi)
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP),
         .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x400u,
             [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x6000u}};
-    v30_execution_probe probe = {0};
+    x86_core_soft_test_machine_v30_execution_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {
-        .context = &probe, .interrupt_pending = execution_interrupt,
-        .interrupt_acknowledge = execution_acknowledge,
-        .deadline = execution_deadline,
-        .after_internal_advance = execution_advance,
-        .finalize_devices = execution_finalize};
+        .context = &probe, .interrupt_pending = x86_core_soft_test_machine_execution_interrupt,
+        .interrupt_acknowledge = x86_core_soft_test_machine_execution_acknowledge,
+        .deadline = x86_core_soft_test_machine_execution_deadline,
+        .after_internal_advance = x86_core_soft_test_machine_execution_advance,
+        .finalize_devices = x86_core_soft_test_machine_execution_finalize};
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu;
@@ -257,7 +257,7 @@ done:
     return failed || probe.finalized != 1u;
 }
 
-static lib_status execution_query(void *opaque, lib_u32 address, lib_uptr bytes,
+static lib_status x86_core_soft_test_machine_execution_query(void *opaque, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)opaque;
@@ -265,10 +265,10 @@ static lib_status execution_query(void *opaque, lib_u32 address, lib_uptr bytes,
     return address == 0x7000u && bytes == 1u ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status execution_memory_read(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_execution_memory_read(void *opaque, lib_u32 address,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    v30_execution_probe *probe = opaque;
+    x86_core_soft_test_machine_v30_execution_probe *probe = opaque;
 
     if (address != 0x7000u || bytes != 1u) return LIB_STATUS_INVALID_ARGUMENT;
     if (!observe_only) {
@@ -279,10 +279,10 @@ static lib_status execution_memory_read(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static lib_status execution_memory_write(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_execution_memory_write(void *opaque, lib_u32 address,
     lib_uptr source, lib_uptr bytes)
 {
-    v30_execution_probe *probe = opaque;
+    x86_core_soft_test_machine_v30_execution_probe *probe = opaque;
 
     if (address != 0x7000u || bytes != 1u) return LIB_STATUS_INVALID_ARGUMENT;
     ++probe->writes;
@@ -293,7 +293,7 @@ static lib_status execution_memory_write(void *opaque, lib_u32 address,
 
 /* Accept or refuse the same real guest device operation. Reset must recover
  * without replaying a rejected operation or retiring it as success. */
-static lib_i32 execution_devices(lib_bool emulation, lib_bool memory,
+static lib_i32 x86_core_soft_test_machine_execution_devices(lib_bool emulation, lib_bool memory,
     lib_bool write, lib_bool refuse)
 {
     const x86_core_base_machine_executor_config config = {
@@ -308,16 +308,16 @@ static lib_i32 execution_devices(lib_bool emulation, lib_bool memory,
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP),
         .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = emulation ? 0x400u : 0x500u,
             [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x6000u}};
-    v30_execution_probe probe = {
+    x86_core_soft_test_machine_v30_execution_probe probe = {
         .device_status = refuse ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK, .value = 0x5au};
     const x86_core_base_machine_attachment attachment = {
-        .context = &probe, .after_internal_advance = execution_advance,
-        .finalize_devices = execution_finalize};
+        .context = &probe, .after_internal_advance = x86_core_soft_test_machine_execution_advance,
+        .finalize_devices = x86_core_soft_test_machine_execution_finalize};
     const x86_core_base_machine_port_route port_route = {
-        .address = 0x55u, .read = execution_read, .write = execution_write, .owner = &probe};
+        .address = 0x55u, .read = x86_core_soft_test_machine_execution_read, .write = x86_core_soft_test_machine_execution_write, .owner = &probe};
     const x86_core_base_machine_memory_device_route memory_route = {
         .physical_start = 0x7000u, .bytes = 1u,
-        .callbacks = {execution_memory_read, execution_memory_write, execution_query},
+        .callbacks = {x86_core_soft_test_machine_execution_memory_read, x86_core_soft_test_machine_execution_memory_write, x86_core_soft_test_machine_execution_query},
         .failure = LIB_NULL};
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_run_result result = {0};
@@ -383,7 +383,7 @@ done:
 
 /* A one-tick budget can leave an accepted instruction awaiting completion.
  * Reset/stop owns cancellation; paused debugger writes cannot bypass it. */
-static lib_i32 execution_boundaries(lib_bool stop)
+static lib_i32 x86_core_soft_test_machine_execution_boundaries(lib_bool stop)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 0x100000u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_V30};
@@ -392,11 +392,11 @@ static lib_i32 execution_boundaries(lib_bool stop)
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
         .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x400u}};
-    v30_execution_probe probe = {0};
+    x86_core_soft_test_machine_v30_execution_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {
-        .context = &probe, .finalize_devices = execution_finalize};
+        .context = &probe, .finalize_devices = x86_core_soft_test_machine_execution_finalize};
     const x86_core_base_machine_retirement_observation_provider observer = {
-        execution_retired, &probe};
+        x86_core_soft_test_machine_execution_retired, &probe};
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_machine_lifecycle lifecycle;
@@ -451,16 +451,16 @@ done:
 
 lib_i32 main(void)
 {
-    if (execution_modes()) return 1;
-    if (execution_boundaries(LIB_FALSE) || execution_boundaries(LIB_TRUE)) return 1;
+    if (x86_core_soft_test_machine_execution_modes()) return 1;
+    if (x86_core_soft_test_machine_execution_boundaries(LIB_FALSE) || x86_core_soft_test_machine_execution_boundaries(LIB_TRUE)) return 1;
     for (lib_u8 mode = 0u; mode < 2u; ++mode)
         for (lib_u8 nmi = 0u; nmi < 2u; ++nmi)
-            if (execution_interrupts(mode != 0u, nmi != 0u)) return 1;
+            if (x86_core_soft_test_machine_execution_interrupts(mode != 0u, nmi != 0u)) return 1;
     for (lib_u8 mode = 0u; mode < 2u; ++mode)
         for (lib_u8 memory = 0u; memory < 2u; ++memory)
             for (lib_u8 write = 0u; write < 2u; ++write)
                 for (lib_u8 refuse = 0u; refuse < 2u; ++refuse)
-                    if (execution_devices(mode != 0u, memory != 0u,
+                    if (x86_core_soft_test_machine_execution_devices(mode != 0u, memory != 0u,
                             write != 0u, refuse != 0u)) return 1;
     lib_c_printf("V30:MACHINE:OK\n");
     return 0;

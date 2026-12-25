@@ -1,6 +1,6 @@
 #include "x86-core-soft/fpu/fpu.h"
 
-typedef struct operation_case {
+typedef struct x86_core_soft_test_fpu_operation_case {
     lib_u8 opcode;
     lib_u8 modrm;
     x86_core_soft_fpu_operation operation;
@@ -8,11 +8,11 @@ typedef struct operation_case {
     lib_u64 i387_ticks;
     lib_u32 minimum;
     lib_u32 maximum;
-} operation_case;
+} x86_core_soft_test_fpu_operation_case;
 
-static lib_bool timing_cases(x86_core_base_fpu_profile profile)
+static lib_bool x86_core_soft_test_fpu_timing_cases(x86_core_base_fpu_profile profile)
 {
-    static const operation_case cases[] = {
+    static const x86_core_soft_test_fpu_operation_case cases[] = {
         {0xdbu, 0xe3u, X86_CORE_SOFT_FPU_OPERATION_FNINIT, 5u, 33u, 33u, 33u},
         {0xd9u, 0x00u, X86_CORE_SOFT_FPU_OPERATION_FLD_M32, 47u, 14u, 9u, 18u},
         {0xd9u, 0x18u, X86_CORE_SOFT_FPU_OPERATION_FSTP_M32, 87u, 34u, 25u, 43u},
@@ -29,7 +29,7 @@ static lib_bool timing_cases(x86_core_base_fpu_profile profile)
 
     if (x86_core_soft_fpu_create(profile, &fpu) != LIB_STATUS_OK) return LIB_TRUE;
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        const operation_case *item = &cases[index];
+        const x86_core_soft_test_fpu_operation_case *item = &cases[index];
         const lib_u64 ticks = profile == X86_CORE_BASE_FPU_PROFILE_80387 ?
             item->i387_ticks : item->legacy_ticks;
         x86_core_soft_fpu_operation_metadata metadata =
@@ -63,7 +63,7 @@ static lib_bool timing_cases(x86_core_base_fpu_profile profile)
     return failed;
 }
 
-static lib_bool arithmetic_cases(void)
+static lib_bool x86_core_soft_test_fpu_arithmetic_cases(void)
 {
     static const struct {
         x86_core_soft_fpu_operation operation;
@@ -130,9 +130,9 @@ lib_i32 main(void)
 
     failed |= x86_core_soft_fpu_create((x86_core_base_fpu_profile)99, &fpu) !=
         LIB_STATUS_INVALID_ARGUMENT || fpu != LIB_NULL;
-    failed |= arithmetic_cases();
-    failed |= timing_cases(X86_CORE_BASE_FPU_PROFILE_8087);
-    failed |= timing_cases(X86_CORE_BASE_FPU_PROFILE_80287);
-    failed |= timing_cases(X86_CORE_BASE_FPU_PROFILE_80387);
+    failed |= x86_core_soft_test_fpu_arithmetic_cases();
+    failed |= x86_core_soft_test_fpu_timing_cases(X86_CORE_BASE_FPU_PROFILE_8087);
+    failed |= x86_core_soft_test_fpu_timing_cases(X86_CORE_BASE_FPU_PROFILE_80287);
+    failed |= x86_core_soft_test_fpu_timing_cases(X86_CORE_BASE_FPU_PROFILE_80387);
     return failed ? 1 : 0;
 }

@@ -1,5 +1,5 @@
-#ifndef TEST_CPU_V30_TIMING_H
-#define TEST_CPU_V30_TIMING_H
+#ifndef X86_CORE_SOFT_TEST_CPU_SUPPORT_V30_TIMING_H
+#define X86_CORE_SOFT_TEST_CPU_SUPPORT_V30_TIMING_H
 
 #include "x86-core-soft/cpu/cpu_instructions.h"
 #include "lib/types/file_interface.h"
@@ -7,7 +7,7 @@
 /* Callers supply independent source/L2 nominal rows, keys and outcome inputs.
  * The separately provider-verified fetch observation transports that oracle
  * into the full runtime contract; no production timing evaluator is called. */
-static inline lib_i32 v30_timing_check(const x86_core_base_machine_cpu_execution_context *execution,
+static inline lib_i32 x86_core_soft_test_cpu_support_v30_timing_check(const x86_core_base_machine_cpu_execution_context *execution,
     x86_core_soft_cpu_timing_result expected, lib_u32 fetch)
 {
     const x86_core_soft_cpu_timing_result actual=x86_core_soft_cpu_capture_timing(execution);

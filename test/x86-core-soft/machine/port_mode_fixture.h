@@ -1,12 +1,12 @@
-#ifndef TEST_X86_CORE_PORT_MODE_FIXTURE_H
-#define TEST_X86_CORE_PORT_MODE_FIXTURE_H
+#ifndef X86_CORE_SOFT_TEST_MACHINE_PORT_MODE_FIXTURE_H
+#define X86_CORE_SOFT_TEST_MACHINE_PORT_MODE_FIXTURE_H
 
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
 /* Privilege state comes from guest LGDT/LMSW/LTR/IRETD, not borrowed caches.
  * Setup time remains on the one timeline; the row measures only its own cost. */
-static inline lib_i32 test_x86_core_80386_enter_port_mode(x86_core_base_machine_context *machine,
+static inline lib_i32 x86_core_soft_test_machine_80386_enter_port_mode(x86_core_base_machine_context *machine,
     lib_i32 mode, const lib_u8 *program, lib_size bytes, lib_u8 bitmap,
     lib_u64 *out_setup_ticks)
 {

@@ -7,20 +7,20 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "support/exception_fixture.h"
 
-#define TIMING_80186_RESET_LINEAR 0x000ffff0u
-#define TIMING_80186_RESET_PHYSICAL 0x000ffff0u
+#define X86_CORE_SOFT_TEST_MACHINE_TIMING_80186_RESET_LINEAR 0x000ffff0u
+#define X86_CORE_SOFT_TEST_MACHINE_TIMING_80186_RESET_PHYSICAL 0x000ffff0u
 
-typedef struct timing_80186_state {
+typedef struct x86_core_soft_test_machine_timing_80186_state {
     lib_u32 reads;
     lib_u32 writes;
     lib_u64 advanced_ticks;
-} timing_80186_state;
+} x86_core_soft_test_machine_timing_80186_state;
 
-static lib_status timing_80186_read(void *owner, lib_u16 port, lib_u64 tick,
+static lib_status x86_core_soft_test_machine_timing_80186_read(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *out_value)
 {
     (void)tick;
-    timing_80186_state *state = (timing_80186_state *)owner;
+    x86_core_soft_test_machine_timing_80186_state *state = (x86_core_soft_test_machine_timing_80186_state *)owner;
 
     if (state == LIB_NULL || out_value == LIB_NULL || port != 0x00e0u)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -29,10 +29,10 @@ static lib_status timing_80186_read(void *owner, lib_u16 port, lib_u64 tick,
     return LIB_STATUS_OK;
 }
 
-static lib_status timing_80186_write(void *owner, lib_u16 port,
+static lib_status x86_core_soft_test_machine_timing_80186_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    timing_80186_state *state = (timing_80186_state *)owner;
+    x86_core_soft_test_machine_timing_80186_state *state = (x86_core_soft_test_machine_timing_80186_state *)owner;
 
     (void)access_bytes;
     if (state == LIB_NULL || port != 0x00e0u || value > 0xffffu)
@@ -41,28 +41,28 @@ static lib_status timing_80186_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_base_machine_port_provider timing_80186_ports = {
-    timing_80186_read, timing_80186_write
+static const x86_core_base_machine_port_provider x86_core_soft_test_machine_timing_80186_ports = {
+    x86_core_soft_test_machine_timing_80186_read, x86_core_soft_test_machine_timing_80186_write
 };
 
-static void timing_80186_reset(void *opaque)
+static void x86_core_soft_test_machine_timing_80186_reset(void *opaque)
 {
-    timing_80186_state *state = (timing_80186_state *)opaque;
+    x86_core_soft_test_machine_timing_80186_state *state = (x86_core_soft_test_machine_timing_80186_state *)opaque;
     if (state != LIB_NULL) state->advanced_ticks = 0u;
 }
 
-static void timing_80186_advance(void *opaque, lib_u64 ticks)
+static void x86_core_soft_test_machine_timing_80186_advance(void *opaque, lib_u64 ticks)
 {
-    timing_80186_state *state = (timing_80186_state *)opaque;
+    x86_core_soft_test_machine_timing_80186_state *state = (x86_core_soft_test_machine_timing_80186_state *)opaque;
     if (state != LIB_NULL) state->advanced_ticks += ticks;
 }
 
-static const x86_core_base_machine_execution_provider timing_80186_execution = {
-    timing_80186_reset, timing_80186_advance
+static const x86_core_base_machine_execution_provider x86_core_soft_test_machine_timing_80186_execution = {
+    x86_core_soft_test_machine_timing_80186_reset, x86_core_soft_test_machine_timing_80186_advance
 };
 
-static lib_i32 timing_80186_prepare(x86_core_base_machine_context **out_machine,
-    timing_80186_state *state)
+static lib_i32 x86_core_soft_test_machine_timing_80186_prepare(x86_core_base_machine_context **out_machine,
+    x86_core_soft_test_machine_timing_80186_state *state)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
@@ -71,7 +71,7 @@ static lib_i32 timing_80186_prepare(x86_core_base_machine_context **out_machine,
         .instruction_timing = { 29u, 7u, 31u, 37u, 41u, 43u }
     };
     const x86_core_base_machine_memory_alias_config alias = {
-        TIMING_80186_RESET_LINEAR, TIMING_80186_RESET_PHYSICAL, 16u
+        X86_CORE_SOFT_TEST_MACHINE_TIMING_80186_RESET_LINEAR, X86_CORE_SOFT_TEST_MACHINE_TIMING_80186_RESET_PHYSICAL, 16u
     };
     x86_core_base_machine_context *machine = LIB_NULL;
 
@@ -80,10 +80,10 @@ static lib_i32 timing_80186_prepare(x86_core_base_machine_context **out_machine,
         machine == LIB_NULL ||
         x86_core_base_machine_install_memory_aliases(machine, &alias, 1u, LIB_FALSE) !=
             LIB_STATUS_OK ||
-        test_x86_core_exception_block_vector(machine, 6u, state) != LIB_STATUS_OK ||
+        x86_core_soft_test_machine_support_exception_block_vector(machine, 6u, state) != LIB_STATUS_OK ||
         x86_core_base_machine_install_port_provider(machine,
-            0x00e0u, 0x00e0u, &timing_80186_ports, state) != LIB_STATUS_OK ||
-        x86_core_base_machine_bind_execution_provider(machine, &timing_80186_execution,
+            0x00e0u, 0x00e0u, &x86_core_soft_test_machine_timing_80186_ports, state) != LIB_STATUS_OK ||
+        x86_core_base_machine_bind_execution_provider(machine, &x86_core_soft_test_machine_timing_80186_execution,
             state) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK) {
@@ -94,15 +94,15 @@ static lib_i32 timing_80186_prepare(x86_core_base_machine_context **out_machine,
     return 1;
 }
 
-static lib_i32 timing_80186_load(x86_core_base_machine_context *machine,
+static lib_i32 x86_core_soft_test_machine_timing_80186_load(x86_core_base_machine_context *machine,
     const lib_u8 *program, lib_size bytes)
 {
     return x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
-        x86_core_base_machine_memory_write(machine, TIMING_80186_RESET_LINEAR,
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_TIMING_80186_RESET_LINEAR,
             program, bytes) == LIB_STATUS_OK;
 }
 
-static lib_i32 timing_80186_run(x86_core_base_machine_context *machine, timing_80186_state *state,
+static lib_i32 x86_core_soft_test_machine_timing_80186_run(x86_core_base_machine_context *machine, x86_core_soft_test_machine_timing_80186_state *state,
     lib_u64 instructions, lib_u64 ticks)
 {
     const x86_core_base_machine_run_budget budget = { instructions, 0u };
@@ -114,80 +114,80 @@ static lib_i32 timing_80186_run(x86_core_base_machine_context *machine, timing_8
         result.elapsed_ticks == ticks && state->advanced_ticks == ticks;
 }
 
-static lib_i32 timing_80186_case(const lib_u8 *program, lib_size bytes,
+static lib_i32 x86_core_soft_test_machine_timing_80186_case(const lib_u8 *program, lib_size bytes,
     lib_u64 ticks)
 {
-    timing_80186_state state = { 0u, 0u, 0u };
+    x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !timing_80186_prepare(&machine, &state) ||
-        !timing_80186_load(machine, program, bytes) ||
-        !timing_80186_run(machine, &state, 1u, ticks);
+    lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+        !x86_core_soft_test_machine_timing_80186_load(machine, program, bytes) ||
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, ticks);
 
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80186_lea(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_lea(void)
 {
     static const lib_u8 program[] = { 0x8du, 0x1eu, 0x00u, 0x10u };
-    timing_80186_state state = { 0u, 0u, 0u };
+    x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !timing_80186_prepare(&machine, &state) ||
-        !timing_80186_load(machine, program, sizeof(program)) ||
-        !timing_80186_run(machine, &state, 1u, 6u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBX,
+    lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+        !x86_core_soft_test_machine_timing_80186_load(machine, program, sizeof(program)) ||
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 6u) ||
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBX,
             0xffffu, 0x1000u);
 
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80186_pointer_loads(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_pointer_loads(void)
 {
     static const lib_u8 lds[] = { 0xc5u, 0x1eu, 0x00u, 0x10u };
     static const lib_u8 les[] = { 0xc4u, 0x1eu, 0x00u, 0x10u };
     static const lib_u16 pointer[] = { 0x2000u, 0x0800u };
-    timing_80186_state state = { 0u, 0u, 0u };
+    x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !timing_80186_prepare(&machine, &state);
+    lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state);
 
-    if (!failed) failed |= !timing_80186_load(machine, lds, sizeof(lds)) ||
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, lds, sizeof(lds)) ||
         x86_core_base_machine_memory_write(machine, 0x1000u, pointer, sizeof(pointer)) !=
-            LIB_STATUS_OK || !timing_80186_run(machine, &state, 1u, 18u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBX,
+            LIB_STATUS_OK || !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 18u) ||
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBX,
             0xffffu, 0x2000u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_DS,
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_DS,
             0xffffffffu, 0x0800u);
-    if (!failed) failed |= !timing_80186_load(machine, les, sizeof(les)) ||
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, les, sizeof(les)) ||
         x86_core_base_machine_memory_write(machine, 0x1000u, pointer, sizeof(pointer)) !=
-            LIB_STATUS_OK || !timing_80186_run(machine, &state, 1u, 18u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBX,
+            LIB_STATUS_OK || !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 18u) ||
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBX,
             0xffffu, 0x2000u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ES,
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ES,
             0xffffffffu, 0x0800u);
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80186_bound(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_bound(void)
 {
     static const lib_u8 program[] = { 0x62u, 0x06u, 0x00u, 0x10u };
     static const lib_u16 bounds[] = { 0x1000u, 0x2000u };
-    timing_80186_state state = { 0u, 0u, 0u };
+    x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !timing_80186_prepare(&machine, &state) ||
-        !timing_80186_load(machine, program, sizeof(program)) ||
+    lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+        !x86_core_soft_test_machine_timing_80186_load(machine, program, sizeof(program)) ||
         x86_core_base_machine_memory_write(machine, 0x1000u, bounds, sizeof(bounds)) !=
             LIB_STATUS_OK ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
             0xffffu, 0x1800u) ||
-        !timing_80186_run(machine, &state, 1u, 34u);
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 34u);
 
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80186_alu_matrix(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_alu_matrix(void)
 {
     static const lib_u8 bases[] = {
         0x00u, 0x08u, 0x10u, 0x18u, 0x20u, 0x28u, 0x30u
@@ -201,7 +201,7 @@ static lib_i32 timing_80186_alu_matrix(void)
             lib_u8 program[5] = { 0 };
             lib_size bytes;
             const lib_u16 value = 1u;
-            timing_80186_state state = { 0u, 0u, 0u };
+            x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
             x86_core_base_machine_context *machine = LIB_NULL;
             lib_i32 failed;
 
@@ -221,15 +221,15 @@ static lib_i32 timing_80186_alu_matrix(void)
             default: program[0] = bases[operation] + 4u; program[1] = 1u;
                 bytes = 2u; break;
             }
-            failed = !timing_80186_prepare(&machine, &state) ||
-                !timing_80186_load(machine, program, bytes) ||
+            failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+                !x86_core_soft_test_machine_timing_80186_load(machine, program, bytes) ||
                 x86_core_base_machine_memory_write(machine, 0x1000u, &value,
                     sizeof(value)) != LIB_STATUS_OK ||
-                !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
+                !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
                     0xffffu, 1u) ||
-                !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
+                !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
                     0xffffu, 1u) ||
-                !timing_80186_run(machine, &state, 1u, ticks[form]);
+                !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, ticks[form]);
             x86_core_base_machine_destroy(machine);
             if (failed) {
                 lib_c_printf("I186 ALU timing case failed: operation=%u form=%u\n",
@@ -241,7 +241,7 @@ static lib_i32 timing_80186_alu_matrix(void)
     return 0;
 }
 
-static lib_i32 timing_80186_cmp_test_matrix(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_cmp_test_matrix(void)
 {
     typedef struct timing_80186_recipe {
         lib_u8 program[5];
@@ -260,17 +260,17 @@ static lib_i32 timing_80186_cmp_test_matrix(void)
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
         const lib_u16 value = 1u;
-        timing_80186_state state = { 0u, 0u, 0u };
+        x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
         x86_core_base_machine_context *machine = LIB_NULL;
-        lib_i32 failed = !timing_80186_prepare(&machine, &state) ||
-            !timing_80186_load(machine, recipes[index].program,
+        lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+            !x86_core_soft_test_machine_timing_80186_load(machine, recipes[index].program,
                 recipes[index].bytes) || x86_core_base_machine_memory_write(machine,
                 0x1000u, &value, sizeof(value)) != LIB_STATUS_OK ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
+            !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
                 0xffffu, 1u) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
+            !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
                 0xffffu, 1u) ||
-            !timing_80186_run(machine, &state, 1u, recipes[index].ticks);
+            !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, recipes[index].ticks);
 
         x86_core_base_machine_destroy(machine);
         if (failed) {
@@ -282,7 +282,7 @@ static lib_i32 timing_80186_cmp_test_matrix(void)
     return 0;
 }
 
-static lib_i32 timing_80186_adjustment_matrix(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_adjustment_matrix(void)
 {
     typedef struct timing_80186_adjustment_recipe {
         lib_u8 program[2];
@@ -298,14 +298,14 @@ static lib_i32 timing_80186_adjustment_matrix(void)
     lib_size index;
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
-        timing_80186_state state = { 0u, 0u, 0u };
+        x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
         x86_core_base_machine_context *machine = LIB_NULL;
-        lib_i32 failed = !timing_80186_prepare(&machine, &state) ||
-            !timing_80186_load(machine, recipes[index].program,
+        lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+            !x86_core_soft_test_machine_timing_80186_load(machine, recipes[index].program,
                 recipes[index].bytes) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
+            !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
                 0xffffu, 0x0012u) ||
-            !timing_80186_run(machine, &state, 1u, recipes[index].ticks);
+            !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, recipes[index].ticks);
 
         x86_core_base_machine_destroy(machine);
         if (failed) return 1;
@@ -313,7 +313,7 @@ static lib_i32 timing_80186_adjustment_matrix(void)
     return 0;
 }
 
-static lib_i32 timing_80186_unary_matrix(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_unary_matrix(void)
 {
     typedef struct timing_80186_recipe {
         lib_u8 program[4];
@@ -330,11 +330,11 @@ static lib_i32 timing_80186_unary_matrix(void)
     lib_size index;
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
         const lib_u16 value = 1u;
-        timing_80186_state state = { 0u,0u,0u };
+        x86_core_soft_test_machine_timing_80186_state state = { 0u,0u,0u };
         x86_core_base_machine_context *machine = LIB_NULL;
-        lib_i32 failed = !timing_80186_prepare(&machine, &state) || !timing_80186_load(machine,
+        lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) || !x86_core_soft_test_machine_timing_80186_load(machine,
             recipes[index].program, recipes[index].bytes) || x86_core_base_machine_memory_write(machine,
-            0x1000u, &value, sizeof(value)) != LIB_STATUS_OK || !timing_80186_run(machine,
+            0x1000u, &value, sizeof(value)) != LIB_STATUS_OK || !x86_core_soft_test_machine_timing_80186_run(machine,
             &state, 1u, recipes[index].ticks);
         x86_core_base_machine_destroy(machine);
         if (failed) return 1;
@@ -342,7 +342,7 @@ static lib_i32 timing_80186_unary_matrix(void)
     return 0;
 }
 
-static lib_i32 timing_80186_flag_controls(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_flag_controls(void)
 {
     typedef struct timing_80186_flag_recipe {
         lib_u8 opcode;
@@ -363,14 +363,14 @@ static lib_i32 timing_80186_flag_controls(void)
 
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
         const timing_80186_flag_recipe *recipe = &recipes[index];
-        timing_80186_state state = { 0u,0u,0u };
+        x86_core_soft_test_machine_timing_80186_state state = { 0u,0u,0u };
         x86_core_base_machine_context *machine = LIB_NULL;
         lib_u32 flags;
-        lib_i32 failed = !timing_80186_prepare(&machine, &state) ||
-            !timing_80186_load(machine, &recipe->opcode, 1u) ||
+        lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+            !x86_core_soft_test_machine_timing_80186_load(machine, &recipe->opcode, 1u) ||
             x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
                 recipe->initial_flags) != LIB_STATUS_OK ||
-            !timing_80186_run(machine, &state, 1u, recipe->ticks);
+            !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, recipe->ticks);
 
         if (!failed) failed =
             x86_core_base_machine_debug_read_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
@@ -384,7 +384,7 @@ static lib_i32 timing_80186_flag_controls(void)
     return 0;
 }
 
-static lib_i32 timing_80186_group2_matrix(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_group2_matrix(void)
 {
     static const lib_u8 operations[] = { 0u,1u,2u,3u,4u,5u,7u };
     static const lib_u64 ticks[] = { 2u,8u,15u,20u,8u,20u };
@@ -397,7 +397,7 @@ static lib_i32 timing_80186_group2_matrix(void)
             lib_u8 program[5] = { 0 };
             const lib_u16 value = 1u;
             lib_size bytes;
-            timing_80186_state state = { 0u,0u,0u };
+            x86_core_soft_test_machine_timing_80186_state state = { 0u,0u,0u };
             x86_core_base_machine_context *machine = LIB_NULL;
             lib_i32 failed;
 
@@ -422,13 +422,13 @@ static lib_i32 timing_80186_group2_matrix(void)
                 program[2] = 0u; program[3] = 0x10u; program[4] = 3u;
                 bytes = 5u; break;
             }
-            failed = !timing_80186_prepare(&machine, &state) ||
-                !timing_80186_load(machine, program, bytes) ||
+            failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+                !x86_core_soft_test_machine_timing_80186_load(machine, program, bytes) ||
                 x86_core_base_machine_memory_write(machine, 0x1000u, &value,
                     sizeof(value)) != LIB_STATUS_OK ||
-                !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
+                !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
                     0xffffu, 3u) ||
-                !timing_80186_run(machine, &state, 1u, ticks[form]);
+                !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, ticks[form]);
             x86_core_base_machine_destroy(machine);
             if (failed) return 1;
         }
@@ -436,7 +436,7 @@ static lib_i32 timing_80186_group2_matrix(void)
     return 0;
 }
 
-static lib_i32 timing_80186_l2_arithmetic_matrix(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_l2_arithmetic_matrix(void)
 {
     typedef struct timing_80186_recipe {
         lib_u8 program[5];
@@ -455,24 +455,24 @@ static lib_i32 timing_80186_l2_arithmetic_matrix(void)
     lib_size index;
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
         const lib_u16 value = 1u;
-        timing_80186_state state = { 0u,0u,0u };
+        x86_core_soft_test_machine_timing_80186_state state = { 0u,0u,0u };
         x86_core_base_machine_context *machine = LIB_NULL;
-        lib_i32 failed = !timing_80186_prepare(&machine, &state) ||
-            !timing_80186_load(machine, recipes[index].program,
+        lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+            !x86_core_soft_test_machine_timing_80186_load(machine, recipes[index].program,
                 recipes[index].bytes) || x86_core_base_machine_memory_write(machine,
                 0x1000u, &value, sizeof(value)) != LIB_STATUS_OK ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
+            !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
                 0xffffu, 1u) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX,
+            !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX,
                 0xffffu, 0u) ||
-            !timing_80186_run(machine, &state, 1u, recipes[index].ticks);
+            !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, recipes[index].ticks);
         x86_core_base_machine_destroy(machine);
         if (failed) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80186_div_matrix(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_div_matrix(void)
 {
     typedef struct timing_80186_recipe {
         lib_u8 program[4];
@@ -486,56 +486,56 @@ static lib_i32 timing_80186_div_matrix(void)
     lib_size index;
     for (index = 0u; index < sizeof(recipes) / sizeof(recipes[0]); ++index) {
         const lib_u16 value = 1u;
-        timing_80186_state state = { 0u,0u,0u };
+        x86_core_soft_test_machine_timing_80186_state state = { 0u,0u,0u };
         x86_core_base_machine_context *machine = LIB_NULL;
-        lib_i32 failed = !timing_80186_prepare(&machine, &state) ||
-            !timing_80186_load(machine, recipes[index].program,
+        lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state) ||
+            !x86_core_soft_test_machine_timing_80186_load(machine, recipes[index].program,
                 recipes[index].bytes) || x86_core_base_machine_memory_write(machine,
                 0x1000u, &value, sizeof(value)) != LIB_STATUS_OK ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
+            !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
                 0xffffu, 1u) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX,
+            !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX,
                 0xffffu, 0u) ||
-            !timing_80186_run(machine, &state, 1u, recipes[index].ticks);
+            !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, recipes[index].ticks);
         x86_core_base_machine_destroy(machine);
         if (failed) return 1;
     }
     return 0;
 }
 
-static lib_i32 timing_80186_stack_frame(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_stack_frame(void)
 {
     static const lib_u8 enter[] = { 0xc8u, 0u, 0u, 0u };
     static const lib_u8 leave[] = { 0xc9u };
     const lib_u16 prior_bp = 0x1234u;
-    timing_80186_state state = { 0u, 0u, 0u };
+    x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !timing_80186_prepare(&machine, &state);
+    lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state);
 
-    if (!failed) failed |= !timing_80186_load(machine, enter, sizeof(enter)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESP,
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, enter, sizeof(enter)) ||
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESP,
             0xffffu, 0x3000u) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
             0xffffu, prior_bp) ||
-        !timing_80186_run(machine, &state, 1u, 15u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ESP,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 15u) ||
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ESP,
             0xffffu, 0x2ffeu) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
             0xffffu, 0x2ffeu);
-    if (!failed) failed |= !timing_80186_load(machine, leave, sizeof(leave)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, leave, sizeof(leave)) ||
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
             0xffffu, 0x2ffeu) ||
         x86_core_base_machine_memory_write(machine, 0x2ffeu, &prior_bp, sizeof(prior_bp)) !=
-            LIB_STATUS_OK || !timing_80186_run(machine, &state, 1u, 8u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ESP,
+            LIB_STATUS_OK || !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 8u) ||
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ESP,
             0xffffu, 0x3000u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
             0xffffu, prior_bp);
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80186_memory(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_memory(void)
 {
     static const lib_u8 read[] = { 0x8bu, 0x0eu, 0x00u, 0x10u };
     static const lib_u8 write[] = { 0x89u, 0x0eu, 0x00u, 0x10u };
@@ -553,49 +553,49 @@ static lib_i32 timing_80186_memory(void)
     };
     const lib_u16 value = 0x5aa5u;
     lib_u8 byte_value = 0u;
-    timing_80186_state state = { 0u, 0u, 0u };
+    x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !timing_80186_prepare(&machine, &state);
+    lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state);
 
-    if (!failed) failed |= !timing_80186_load(machine, read, sizeof(read)) ||
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, read, sizeof(read)) ||
         x86_core_base_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) !=
-            LIB_STATUS_OK || !timing_80186_run(machine, &state, 1u, 9u) ||
-        !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
+            LIB_STATUS_OK || !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 9u) ||
+        !x86_core_soft_test_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
             0xffffu, value);
-    if (!failed) failed |= !timing_80186_load(machine, write, sizeof(write)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, write, sizeof(write)) ||
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
             0xffffu, value) ||
-        !timing_80186_run(machine, &state, 1u, 12u);
-    if (!failed) failed |= !timing_80186_load(machine, moffs_read,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 12u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, moffs_read,
         sizeof(moffs_read)) || x86_core_base_machine_memory_write(machine, 0x1001u,
         &value, sizeof(value)) != LIB_STATUS_OK ||
-        !timing_80186_run(machine, &state, 1u, 13u);
-    if (!failed) failed |= !timing_80186_load(machine, moffs_write,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 13u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, moffs_write,
         sizeof(moffs_write)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
             0xffffu, value) ||
-        !timing_80186_run(machine, &state, 1u, 12u);
-    if (!failed) failed |= !timing_80186_load(machine, override,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 12u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, override,
         sizeof(override)) || x86_core_base_machine_memory_write(machine, 0x1000u,
         &value, sizeof(value)) != LIB_STATUS_OK ||
-        !timing_80186_run(machine, &state, 1u, 11u);
-    if (!failed) failed |= !timing_80186_load(machine, locked_add,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 11u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, locked_add,
         sizeof(locked_add)) || x86_core_base_machine_memory_write(machine, 0x1000u,
         &value, sizeof(value)) != LIB_STATUS_OK ||
-        !timing_80186_run(machine, &state, 1u, 12u);
-    if (!failed) failed |= !timing_80186_load(machine, move_memory_immediate,
-        sizeof(move_memory_immediate)) || !timing_80186_run(machine, &state,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 12u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, move_memory_immediate,
+        sizeof(move_memory_immediate)) || !x86_core_soft_test_machine_timing_80186_run(machine, &state,
         1u, 13u) || x86_core_base_machine_memory_read(machine, 0x1000u, &byte_value,
         sizeof(byte_value)) != LIB_STATUS_OK || byte_value != 0x5au;
-    if (!failed) failed |= !timing_80186_load(machine, segment_odd_shift,
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, segment_odd_shift,
         sizeof(segment_odd_shift)) || x86_core_base_machine_memory_write(machine, 0x1001u,
         &value, sizeof(value)) != LIB_STATUS_OK ||
-        !timing_80186_run(machine, &state, 1u, 25u);
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 25u);
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80186_control_ports(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_control_ports(void)
 {
     static const lib_u8 taken[] = { 0x74u, 0x01u, 0x90u, 0x90u };
     static const lib_u8 not_taken[] = { 0x75u, 0x01u, 0x90u, 0x90u };
@@ -607,65 +607,65 @@ static lib_i32 timing_80186_control_ports(void)
     static const lib_u8 out_dx[] = { 0xeeu };
     static const lib_u8 in_imm[] = { 0xe4u, 0xe0u };
     static const lib_u8 in_dx[] = { 0xecu };
-    timing_80186_state state = { 0u, 0u, 0u };
+    x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !timing_80186_prepare(&machine, &state);
+    lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state);
 
-    if (!failed) failed |= !timing_80186_load(machine, taken, sizeof(taken)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, taken, sizeof(taken)) ||
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
             0u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF) ||
-        !timing_80186_run(machine, &state, 1u, 13u);
-    if (!failed) failed |= !timing_80186_load(machine, not_taken, sizeof(not_taken)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 13u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, not_taken, sizeof(not_taken)) ||
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
             0u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF) ||
-        !timing_80186_run(machine, &state, 1u, 4u);
-    if (!failed) failed |= !timing_80186_load(machine, rep, sizeof(rep)) ||
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 4u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, rep, sizeof(rep)) ||
         x86_core_base_machine_memory_write(machine, 0x1000u, source, sizeof(source)) !=
             LIB_STATUS_OK ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
             0xffffu, 3u) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESI,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESI,
             0xffffu, 0x1000u) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI,
             0xffffu, 0x1100u) ||
-        !timing_80186_run(machine, &state, 3u, 32u);
-    if (!failed) failed |= !timing_80186_load(machine, rep_segment,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 3u, 32u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, rep_segment,
         sizeof(rep_segment)) || x86_core_base_machine_memory_write(machine, 0x1000u,
         source, sizeof(source)) != LIB_STATUS_OK ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
             0xffffu, 3u) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESI,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESI,
             0xffffu, 0x1000u) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI,
             0xffffu, 0x1100u) ||
-        !timing_80186_run(machine, &state, 3u, 38u);
-    if (!failed) failed |= !timing_80186_load(machine, rep_odd_word,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 3u, 38u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, rep_odd_word,
         sizeof(rep_odd_word)) || x86_core_base_machine_memory_write(machine, 0x1001u,
         source, sizeof(source)) != LIB_STATUS_OK ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX,
             0xffffu, 2u) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESI,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESI,
             0xffffu, 0x1001u) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI,
             0xffffu, 0x1101u) ||
-        !timing_80186_run(machine, &state, 2u, 40u);
-    if (!failed) failed |= !timing_80186_load(machine, out_imm, sizeof(out_imm)) ||
-        !timing_80186_run(machine, &state, 1u, 9u) || state.writes != 1u;
-    if (!failed) failed |= !timing_80186_load(machine, out_dx, sizeof(out_dx)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 2u, 40u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, out_imm, sizeof(out_imm)) ||
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 9u) || state.writes != 1u;
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, out_dx, sizeof(out_dx)) ||
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX,
             0xffffu, 0x00e0u) ||
-        !timing_80186_run(machine, &state, 1u, 7u) || state.writes != 2u;
-    if (!failed) failed |= !timing_80186_load(machine, in_imm, sizeof(in_imm)) ||
-        !timing_80186_run(machine, &state, 1u, 10u) || state.reads != 1u;
-    if (!failed) failed |= !timing_80186_load(machine, in_dx, sizeof(in_dx)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX,
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 7u) || state.writes != 2u;
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, in_imm, sizeof(in_imm)) ||
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 10u) || state.reads != 1u;
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, in_dx, sizeof(in_dx)) ||
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX,
             0xffffu, 0x00e0u) ||
-        !timing_80186_run(machine, &state, 1u, 8u) || state.reads != 2u;
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 8u) || state.reads != 2u;
     x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 timing_80186_boundaries(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_boundaries(void)
 {
     static const lib_u8 nop[] = { 0x90u };
     static const lib_u8 rotate[] = { 0xd0u, 0xc0u };
@@ -674,35 +674,35 @@ static lib_i32 timing_80186_boundaries(void)
     const x86_core_base_machine_run_budget one = { 1u, 0u };
     const x86_core_base_machine_run_budget insufficient = { 1u, 18u };
     x86_core_base_machine_run_result result;
-    timing_80186_state state = { 0u, 0u, 0u };
+    x86_core_soft_test_machine_timing_80186_state state = { 0u, 0u, 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !timing_80186_prepare(&machine, &state);
+    lib_i32 failed = !x86_core_soft_test_machine_timing_80186_prepare(&machine, &state);
 
-    if (!failed) failed |= !timing_80186_load(machine, rotate,
-        sizeof(rotate)) || !timing_80186_run(machine, &state, 1u, 2u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, rotate,
+        sizeof(rotate)) || !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 2u);
     /* REAL_UD_TERMINAL_IVT_REJECT: vector 6 cannot be read. */
-    if (!failed) failed |= !timing_80186_load(machine, fault, sizeof(fault)) ||
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, fault, sizeof(fault)) ||
         x86_core_base_machine_run(machine, one, &result) != LIB_STATUS_INTERNAL_ERROR ||
         result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT || result.executed != 0u ||
         result.ticks != 0u || state.advanced_ticks != 0u;
-    if (!failed) failed |= !timing_80186_load(machine, nop, sizeof(nop)) ||
-        !timing_80186_run(machine, &state, 1u, 3u) ||
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, nop, sizeof(nop)) ||
+        !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 3u) ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         machine->elapsed_ticks != 0u || state.advanced_ticks != 0u ||
-        !timing_80186_load(machine, nop, sizeof(nop)) ||
+        !x86_core_soft_test_machine_timing_80186_load(machine, nop, sizeof(nop)) ||
         x86_core_base_machine_request_stop(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_run(machine, one, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_BASE_MACHINE_STOP_REQUESTED || result.executed != 0u ||
         result.ticks != 0u || state.advanced_ticks != 0u;
-    if (!failed) failed |= !timing_80186_load(machine, maximum, sizeof(maximum)) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, maximum, sizeof(maximum)) ||
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EBP,
             0xffffu, 1u) ||
-        !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI,
+        !x86_core_soft_test_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI,
             0xffffu, 0u) ||
         x86_core_base_machine_run(machine, insufficient, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 0u ||
-        result.ticks != 0u || !timing_80186_run(machine, &state, 1u, 18u);
-    if (!failed) failed |= !timing_80186_load(machine, nop, sizeof(nop));
+        result.ticks != 0u || !x86_core_soft_test_machine_timing_80186_run(machine, &state, 1u, 18u);
+    if (!failed) failed |= !x86_core_soft_test_machine_timing_80186_load(machine, nop, sizeof(nop));
     if (!failed) {
         machine->elapsed_ticks = LIB_UINT64_MAX - 2u;
         state.advanced_ticks = 0u;
@@ -715,13 +715,13 @@ static lib_i32 timing_80186_boundaries(void)
     return failed;
 }
 
-static lib_i32 timing_80186_enter_full_level(void)
+static lib_i32 x86_core_soft_test_machine_timing_80186_enter_full_level(void)
 {
     static const lib_u8 level33[] = { 0xc8u, 0u, 0u, 0x21u };
     static const lib_u8 level255[] = { 0xc8u, 0u, 0u, 0xffu };
 
-    return timing_80186_case(level33, sizeof(level33), 534u) ||
-        timing_80186_case(level255, sizeof(level255), 4086u);
+    return x86_core_soft_test_machine_timing_80186_case(level33, sizeof(level33), 534u) ||
+        x86_core_soft_test_machine_timing_80186_case(level255, sizeof(level255), 4086u);
 }
 
 lib_i32 main(void)
@@ -748,41 +748,41 @@ lib_i32 main(void)
     static const lib_u8 sahf[] = { 0x9eu };
     static const lib_u8 lahf[] = { 0x9fu };
 
-    if (timing_80186_case(nop, sizeof(nop), 3u) ||
-        timing_80186_case(clc, sizeof(clc), 2u) ||
-        timing_80186_case(immediate, sizeof(immediate), 4u) ||
-        timing_80186_case(registers, sizeof(registers), 2u) ||
-        timing_80186_lea() ||
-        timing_80186_pointer_loads() ||
-        timing_80186_bound() ||
-        timing_80186_alu_matrix() ||
-        timing_80186_cmp_test_matrix() ||
-        timing_80186_adjustment_matrix() ||
-        timing_80186_unary_matrix() ||
-        timing_80186_flag_controls() ||
-        timing_80186_group2_matrix() ||
-        timing_80186_l2_arithmetic_matrix() ||
-        timing_80186_div_matrix() ||
-        timing_80186_stack_frame() ||
-        timing_80186_case(near_call, sizeof(near_call), 15u) ||
-        timing_80186_case(direct_jump, sizeof(direct_jump), 14u) ||
-        timing_80186_case(mul8, sizeof(mul8), 27u) ||
-        timing_80186_case(mul16, sizeof(mul16), 36u) ||
-        timing_80186_case(imul8, sizeof(imul8), 27u) ||
-        timing_80186_case(imul16, sizeof(imul16), 36u) ||
-        timing_80186_case(imul_imm8, sizeof(imul_imm8), 24u) ||
-        timing_80186_case(imul_imm16, sizeof(imul_imm16), 31u) ||
-        timing_80186_case(rotate_imm, sizeof(rotate_imm), 8u) ||
-        timing_80186_case(xlat, sizeof(xlat), 11u) ||
-        timing_80186_case(sreg_to_register, sizeof(sreg_to_register), 2u) ||
-        timing_80186_case(sreg_from_register, sizeof(sreg_from_register), 2u) ||
-        timing_80186_case(cmc, sizeof(cmc), 2u) ||
-        timing_80186_case(sahf, sizeof(sahf), 3u) ||
-        timing_80186_case(lahf, sizeof(lahf), 2u)) return 1;
-    if (timing_80186_memory()) return 2;
-    if (timing_80186_control_ports()) return 3;
-    if (timing_80186_boundaries()) return 4;
-    if (timing_80186_enter_full_level()) return 5;
+    if (x86_core_soft_test_machine_timing_80186_case(nop, sizeof(nop), 3u) ||
+        x86_core_soft_test_machine_timing_80186_case(clc, sizeof(clc), 2u) ||
+        x86_core_soft_test_machine_timing_80186_case(immediate, sizeof(immediate), 4u) ||
+        x86_core_soft_test_machine_timing_80186_case(registers, sizeof(registers), 2u) ||
+        x86_core_soft_test_machine_timing_80186_lea() ||
+        x86_core_soft_test_machine_timing_80186_pointer_loads() ||
+        x86_core_soft_test_machine_timing_80186_bound() ||
+        x86_core_soft_test_machine_timing_80186_alu_matrix() ||
+        x86_core_soft_test_machine_timing_80186_cmp_test_matrix() ||
+        x86_core_soft_test_machine_timing_80186_adjustment_matrix() ||
+        x86_core_soft_test_machine_timing_80186_unary_matrix() ||
+        x86_core_soft_test_machine_timing_80186_flag_controls() ||
+        x86_core_soft_test_machine_timing_80186_group2_matrix() ||
+        x86_core_soft_test_machine_timing_80186_l2_arithmetic_matrix() ||
+        x86_core_soft_test_machine_timing_80186_div_matrix() ||
+        x86_core_soft_test_machine_timing_80186_stack_frame() ||
+        x86_core_soft_test_machine_timing_80186_case(near_call, sizeof(near_call), 15u) ||
+        x86_core_soft_test_machine_timing_80186_case(direct_jump, sizeof(direct_jump), 14u) ||
+        x86_core_soft_test_machine_timing_80186_case(mul8, sizeof(mul8), 27u) ||
+        x86_core_soft_test_machine_timing_80186_case(mul16, sizeof(mul16), 36u) ||
+        x86_core_soft_test_machine_timing_80186_case(imul8, sizeof(imul8), 27u) ||
+        x86_core_soft_test_machine_timing_80186_case(imul16, sizeof(imul16), 36u) ||
+        x86_core_soft_test_machine_timing_80186_case(imul_imm8, sizeof(imul_imm8), 24u) ||
+        x86_core_soft_test_machine_timing_80186_case(imul_imm16, sizeof(imul_imm16), 31u) ||
+        x86_core_soft_test_machine_timing_80186_case(rotate_imm, sizeof(rotate_imm), 8u) ||
+        x86_core_soft_test_machine_timing_80186_case(xlat, sizeof(xlat), 11u) ||
+        x86_core_soft_test_machine_timing_80186_case(sreg_to_register, sizeof(sreg_to_register), 2u) ||
+        x86_core_soft_test_machine_timing_80186_case(sreg_from_register, sizeof(sreg_from_register), 2u) ||
+        x86_core_soft_test_machine_timing_80186_case(cmc, sizeof(cmc), 2u) ||
+        x86_core_soft_test_machine_timing_80186_case(sahf, sizeof(sahf), 3u) ||
+        x86_core_soft_test_machine_timing_80186_case(lahf, sizeof(lahf), 2u)) return 1;
+    if (x86_core_soft_test_machine_timing_80186_memory()) return 2;
+    if (x86_core_soft_test_machine_timing_80186_control_ports()) return 3;
+    if (x86_core_soft_test_machine_timing_80186_boundaries()) return 4;
+    if (x86_core_soft_test_machine_timing_80186_enter_full_level()) return 5;
     lib_c_printf("80186-INSTRUCTION-TIMING-LEDGER:OK\n");
     return 0;
 }

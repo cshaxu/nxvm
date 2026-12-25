@@ -5,14 +5,14 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "support/exception_fixture.h"
 
-typedef struct cpu_profile_machine {
+typedef struct x86_core_soft_test_machine_cpu_profile_machine {
     x86_core_base_machine_context *machine;
-} cpu_profile_machine;
+} x86_core_soft_test_machine_cpu_profile_machine;
 
 /* REAL_UD_TERMINAL_IVT_REJECT: fault cases make the IVT route
  * unavailable, without changing CPU IDTR. */
-static lib_i32 prepare_machine(x86_core_base_cpu_profile profile,
-    cpu_profile_machine *state, lib_bool terminal_ud)
+static lib_i32 x86_core_soft_test_machine_prepare_machine(x86_core_base_cpu_profile profile,
+    x86_core_soft_test_machine_cpu_profile_machine *state, lib_bool terminal_ud)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -29,7 +29,7 @@ static lib_i32 prepare_machine(x86_core_base_cpu_profile profile,
     if (state == LIB_NULL) return 1;
     lib_memory_set(state, 0, sizeof(*state));
     if (x86_core_base_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK) return 1;
-    if ((terminal_ud && test_x86_core_exception_block_vector(state->machine, 6u, state) != LIB_STATUS_OK) ||
+    if ((terminal_ud && x86_core_soft_test_machine_support_exception_block_vector(state->machine, 6u, state) != LIB_STATUS_OK) ||
         x86_core_base_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(state->machine) != LIB_STATUS_OK ||
         (profile != X86_CORE_BASE_CPU_PROFILE_80486SX &&
@@ -43,15 +43,15 @@ static lib_i32 prepare_machine(x86_core_base_cpu_profile profile,
     return 0;
 }
 
-static lib_i32 run_case(x86_core_base_cpu_profile profile, const lib_u8 *program,
+static lib_i32 x86_core_soft_test_machine_run_case(x86_core_base_cpu_profile profile, const lib_u8 *program,
     lib_size program_size, lib_i32 expect_ud)
 {
-    cpu_profile_machine state;
+    x86_core_soft_test_machine_cpu_profile_machine state;
     x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     lib_status run_status = LIB_STATUS_INVALID_STATE;
-    lib_i32 failed = prepare_machine(profile, &state, expect_ud != 0);
+    lib_i32 failed = x86_core_soft_test_machine_prepare_machine(profile, &state, expect_ud != 0);
 
     if (!failed) {
         failed |= x86_core_base_machine_memory_write(state.machine, 0u, program,
@@ -80,16 +80,16 @@ static lib_i32 run_case(x86_core_base_cpu_profile profile, const lib_u8 *program
     return failed;
 }
 
-static lib_i32 run_pop_cs_8086(void)
+static lib_i32 x86_core_soft_test_machine_run_pop_cs_8086(void)
 {
     static const lib_u8 program[] = { 0xbcu, 0x00u, 0x01u, 0x0fu };
     lib_u8 selector[2] = { 0u, 0u };
-    cpu_profile_machine state;
+    x86_core_soft_test_machine_cpu_profile_machine state;
     x86_core_base_cpu_state cpu;
     x86_core_base_machine_run_budget budget = { 2u, 0u };
     x86_core_base_machine_run_result result;
     x86_core_base_cpu_diagnostic diagnostic;
-    lib_i32 failed = prepare_machine(X86_CORE_BASE_CPU_PROFILE_8086, &state, LIB_FALSE);
+    lib_i32 failed = x86_core_soft_test_machine_prepare_machine(X86_CORE_BASE_CPU_PROFILE_8086, &state, LIB_FALSE);
 
     if (!failed) {
         failed |= x86_core_base_machine_memory_write(state.machine, 0u, program,
@@ -106,16 +106,16 @@ static lib_i32 run_pop_cs_8086(void)
     return failed;
 }
 
-static lib_i32 run_mov_rm8_imm8_8086(void)
+static lib_i32 x86_core_soft_test_machine_run_mov_rm8_imm8_8086(void)
 {
     static const lib_u8 program[] = { 0xc6u, 0x06u, 0xbeu, 0x1fu, 0x01u };
     lib_u8 value = 0u;
-    cpu_profile_machine state;
+    x86_core_soft_test_machine_cpu_profile_machine state;
     x86_core_base_cpu_state cpu;
     x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result result;
     x86_core_base_cpu_diagnostic diagnostic;
-    lib_i32 failed = prepare_machine(X86_CORE_BASE_CPU_PROFILE_8086, &state, LIB_FALSE);
+    lib_i32 failed = x86_core_soft_test_machine_prepare_machine(X86_CORE_BASE_CPU_PROFILE_8086, &state, LIB_FALSE);
 
     if (!failed) {
         failed |= x86_core_base_machine_memory_write(state.machine, 0u, program,
@@ -133,7 +133,7 @@ static lib_i32 run_mov_rm8_imm8_8086(void)
     return failed;
 }
 
-static lib_i32 run_selected_sx(void)
+static lib_i32 x86_core_soft_test_machine_run_selected_sx(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
@@ -218,21 +218,21 @@ lib_i32 main(void)
         x86_core_base_machine_neutral_create(&unqualified, &candidate) != LIB_STATUS_INVALID_ARGUMENT ||
         candidate != LIB_NULL;
 
-    failed |= run_selected_sx();
+    failed |= x86_core_soft_test_machine_run_selected_sx();
 
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_8086, nop, sizeof(nop), 0);
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_8088, nop, sizeof(nop), 0);
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_V30, nop, sizeof(nop), 0);
-    failed |= run_pop_cs_8086();
-    failed |= run_mov_rm8_imm8_8086();
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_8086, pusha, sizeof(pusha), 1);
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_8086, shift_rm16_imm8,
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_8086, nop, sizeof(nop), 0);
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_8088, nop, sizeof(nop), 0);
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_V30, nop, sizeof(nop), 0);
+    failed |= x86_core_soft_test_machine_run_pop_cs_8086();
+    failed |= x86_core_soft_test_machine_run_mov_rm8_imm8_8086();
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_8086, pusha, sizeof(pusha), 1);
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_8086, shift_rm16_imm8,
         sizeof(shift_rm16_imm8), 1);
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_80186, shift_rm16_imm8,
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_80186, shift_rm16_imm8,
         sizeof(shift_rm16_imm8), 0);
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_80186, arpl, sizeof(arpl), 1);
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_80286, fs_prefix, sizeof(fs_prefix), 1);
-    failed |= run_case(X86_CORE_BASE_CPU_PROFILE_80286, jcc_near, sizeof(jcc_near), 1);
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_80186, arpl, sizeof(arpl), 1);
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_80286, fs_prefix, sizeof(fs_prefix), 1);
+    failed |= x86_core_soft_test_machine_run_case(X86_CORE_BASE_CPU_PROFILE_80286, jcc_near, sizeof(jcc_near), 1);
     if (failed) return 1;
     lib_c_printf("CPU-PROFILE-GATE:OK\n");
     return 0;

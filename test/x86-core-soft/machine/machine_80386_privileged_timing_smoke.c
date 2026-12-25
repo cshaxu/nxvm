@@ -5,41 +5,41 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "support/exception_fixture.h"
 
-#define SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR 0xfffffff0u
-#define SECONDARY_PRIVILEGED_TIMING_RESET_PHYSICAL 0x000ffff0u
-#define SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR 0u
-#define SECONDARY_PRIVILEGED_TIMING_DATA 0x00001000u
+#define X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR 0xfffffff0u
+#define X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_RESET_PHYSICAL 0x000ffff0u
+#define X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR 0u
+#define X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_DATA 0x00001000u
 
-typedef struct secondary_privileged_timing_state {
+typedef struct x86_core_soft_test_machine_secondary_privileged_timing_state {
     lib_u64 advanced_ticks;
-} secondary_privileged_timing_state;
+} x86_core_soft_test_machine_secondary_privileged_timing_state;
 
-typedef struct secondary_privileged_timing_row {
+typedef struct x86_core_soft_test_machine_secondary_privileged_timing_row {
     const lib_u8 *program;
     lib_size program_bytes;
     lib_u64 ticks;
     lib_u32 eax;
-} secondary_privileged_timing_row;
+} x86_core_soft_test_machine_secondary_privileged_timing_row;
 
-static void secondary_privileged_timing_reset(void *opaque)
+static void x86_core_soft_test_machine_secondary_privileged_timing_reset(void *opaque)
 {
-    secondary_privileged_timing_state *state = (secondary_privileged_timing_state *)opaque;
+    x86_core_soft_test_machine_secondary_privileged_timing_state *state = (x86_core_soft_test_machine_secondary_privileged_timing_state *)opaque;
 
     if (state != LIB_NULL) state->advanced_ticks = 0u;
 }
 
-static void secondary_privileged_timing_advance(void *opaque, lib_u64 ticks)
+static void x86_core_soft_test_machine_secondary_privileged_timing_advance(void *opaque, lib_u64 ticks)
 {
-    secondary_privileged_timing_state *state = (secondary_privileged_timing_state *)opaque;
+    x86_core_soft_test_machine_secondary_privileged_timing_state *state = (x86_core_soft_test_machine_secondary_privileged_timing_state *)opaque;
 
     if (state != LIB_NULL) state->advanced_ticks += ticks;
 }
 
-static const x86_core_base_machine_execution_provider secondary_privileged_timing_execution = {
-    secondary_privileged_timing_reset, secondary_privileged_timing_advance
+static const x86_core_base_machine_execution_provider x86_core_soft_test_machine_secondary_privileged_timing_execution = {
+    x86_core_soft_test_machine_secondary_privileged_timing_reset, x86_core_soft_test_machine_secondary_privileged_timing_advance
 };
 
-static lib_i32 secondary_privileged_timing_enter_protected(x86_core_base_machine_context *machine,
+static lib_i32 x86_core_soft_test_machine_secondary_privileged_timing_enter_protected(x86_core_base_machine_context *machine,
     lib_u64 *out_setup_ticks)
 {
     static const lib_u8 gdt[] = {
@@ -90,16 +90,16 @@ static lib_i32 secondary_privileged_timing_enter_protected(x86_core_base_machine
     return 1;
 }
 
-static lib_i32 secondary_privileged_timing_prepare(x86_core_base_machine_context **out_machine, secondary_privileged_timing_state *state)
+static lib_i32 x86_core_soft_test_machine_secondary_privileged_timing_prepare(x86_core_base_machine_context **out_machine, x86_core_soft_test_machine_secondary_privileged_timing_state *state)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     const x86_core_base_machine_memory_alias_config aliases[] = {
-        {SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR, SECONDARY_PRIVILEGED_TIMING_RESET_PHYSICAL, 16u},
-        {SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, 64u},
-        {SECONDARY_PRIVILEGED_TIMING_DATA, SECONDARY_PRIVILEGED_TIMING_DATA, 64u}
+        {X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR, X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_RESET_PHYSICAL, 16u},
+        {X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, 64u},
+        {X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_DATA, X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_DATA, 64u}
     };
     x86_core_base_machine_context *machine = LIB_NULL;
 
@@ -107,8 +107,8 @@ static lib_i32 secondary_privileged_timing_prepare(x86_core_base_machine_context
         x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         x86_core_base_machine_install_memory_aliases(machine, aliases,
             sizeof(aliases) / sizeof(aliases[0]), LIB_FALSE) != LIB_STATUS_OK ||
-        test_x86_core_exception_block_vector(machine, 6u, state) != LIB_STATUS_OK ||
-        x86_core_base_machine_bind_execution_provider(machine, &secondary_privileged_timing_execution, state) != LIB_STATUS_OK ||
+        x86_core_soft_test_machine_support_exception_block_vector(machine, 6u, state) != LIB_STATUS_OK ||
+        x86_core_base_machine_bind_execution_provider(machine, &x86_core_soft_test_machine_secondary_privileged_timing_execution, state) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK) {
         x86_core_base_machine_destroy(machine);
@@ -118,8 +118,8 @@ static lib_i32 secondary_privileged_timing_prepare(x86_core_base_machine_context
     return 1;
 }
 
-static lib_i32 secondary_privileged_timing_run(x86_core_base_machine_context *machine, secondary_privileged_timing_state *state,
-    const secondary_privileged_timing_row *row)
+static lib_i32 x86_core_soft_test_machine_secondary_privileged_timing_run(x86_core_base_machine_context *machine, x86_core_soft_test_machine_secondary_privileged_timing_state *state,
+    const x86_core_soft_test_machine_secondary_privileged_timing_row *row)
 {
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result result;
@@ -129,11 +129,11 @@ static lib_i32 secondary_privileged_timing_run(x86_core_base_machine_context *ma
 
     if (machine == LIB_NULL || state == LIB_NULL || row == LIB_NULL ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, row->program,
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, row->program,
             row->program_bytes) != LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_DATA, &data, sizeof(data)) !=
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_DATA, &data, sizeof(data)) !=
             LIB_STATUS_OK) return 0;
-    if (!secondary_privileged_timing_enter_protected(machine, &setup_ticks) ||
+    if (!x86_core_soft_test_machine_secondary_privileged_timing_enter_protected(machine, &setup_ticks) ||
         state->advanced_ticks != setup_ticks ||
         x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
             row->eax) != LIB_STATUS_OK) return 0;
@@ -144,7 +144,7 @@ static lib_i32 secondary_privileged_timing_run(x86_core_base_machine_context *ma
         state->advanced_ticks == setup_ticks + row->ticks;
 }
 
-static lib_i32 secondary_privileged_timing_test_fixed_real_rows(void)
+static lib_i32 x86_core_soft_test_machine_secondary_privileged_timing_test_fixed_real_rows(void)
 {
     static const lib_u8 clts[] = { 0x0fu, 0x06u };
     static const lib_u8 mov_from_cr0[] = { 0x0fu, 0x20u, 0xc0u };
@@ -160,7 +160,7 @@ static lib_i32 secondary_privileged_timing_test_fixed_real_rows(void)
     };
     static const lib_u8 lmsw_register[] = { 0x0fu, 0x01u, 0xf0u };
     static const lib_u8 push_fs[] = { 0x0fu, 0xa0u };
-    static const secondary_privileged_timing_row rows[] = {
+    static const x86_core_soft_test_machine_secondary_privileged_timing_row rows[] = {
         { clts, sizeof(clts), 6u, 0u },
         { mov_from_cr0, sizeof(mov_from_cr0), 6u, 0u },
         { mov_to_cr0, sizeof(mov_to_cr0), 11u, 0u },
@@ -172,13 +172,13 @@ static lib_i32 secondary_privileged_timing_test_fixed_real_rows(void)
         { lmsw_register, sizeof(lmsw_register), 11u, 0u },
         { push_fs, sizeof(push_fs), 2u, 0u }
     };
-    secondary_privileged_timing_state state = { 0u };
+    x86_core_soft_test_machine_secondary_privileged_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_size index;
-    lib_i32 failed = !secondary_privileged_timing_prepare(&machine, &state);
+    lib_i32 failed = !x86_core_soft_test_machine_secondary_privileged_timing_prepare(&machine, &state);
 
     for (index = 0u; !failed && index < sizeof(rows) / sizeof(rows[0]); ++index) {
-        if (!secondary_privileged_timing_run(machine, &state, &rows[index])) {
+        if (!x86_core_soft_test_machine_secondary_privileged_timing_run(machine, &state, &rows[index])) {
             lib_c_fprintf(lib_c_stderr, "S6 privileged timing row %u failed\n", (lib_u32)index);
             failed = 1;
         }
@@ -187,18 +187,18 @@ static lib_i32 secondary_privileged_timing_test_fixed_real_rows(void)
     return failed;
 }
 
-static lib_i32 secondary_privileged_timing_test_rejected_lock(void)
+static lib_i32 x86_core_soft_test_machine_secondary_privileged_timing_test_rejected_lock(void)
 {
     static const lib_u8 locked_clts[] = { 0xf0u, 0x0fu, 0x06u };
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result result;
-    secondary_privileged_timing_state state = { 0u };
+    x86_core_soft_test_machine_secondary_privileged_timing_state state = { 0u };
     x86_core_base_machine_context *machine = LIB_NULL;
-    lib_i32 failed = !secondary_privileged_timing_prepare(&machine, &state);
+    lib_i32 failed = !x86_core_soft_test_machine_secondary_privileged_timing_prepare(&machine, &state);
 
     /* REAL_UD_TERMINAL_IVT_REJECT: the vector route fails without retirement. */
     if (!failed && x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
-        x86_core_base_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR, locked_clts,
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR, locked_clts,
             sizeof(locked_clts)) == LIB_STATUS_OK) {
         failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR ||
             result.executed != 0u || result.ticks != 0u ||
@@ -212,7 +212,7 @@ static lib_i32 secondary_privileged_timing_test_rejected_lock(void)
 
 lib_i32 main(void)
 {
-    if (secondary_privileged_timing_test_fixed_real_rows() || secondary_privileged_timing_test_rejected_lock()) return 1;
+    if (x86_core_soft_test_machine_secondary_privileged_timing_test_fixed_real_rows() || x86_core_soft_test_machine_secondary_privileged_timing_test_rejected_lock()) return 1;
     lib_c_printf("80386:PRIVILEGED-TIMING:OK\n");
     return 0;
 }

@@ -4,7 +4,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "executor_fixture.h"
 
-static lib_i32 expect_lifecycle(x86_core_base_machine_context *machine,
+static lib_i32 x86_core_soft_test_machine_expect_lifecycle(x86_core_base_machine_context *machine,
     x86_core_base_machine_lifecycle expected)
 {
     x86_core_base_machine_lifecycle actual;
@@ -13,7 +13,7 @@ static lib_i32 expect_lifecycle(x86_core_base_machine_context *machine,
         actual != expected;
 }
 
-static lib_i32 expect_reset_vector(x86_core_base_machine_context *machine)
+static lib_i32 x86_core_soft_test_machine_expect_reset_vector(x86_core_base_machine_context *machine)
 {
     x86_core_base_cpu_state cpu;
 
@@ -28,19 +28,19 @@ lib_i32 main(void)
     x86_core_base_machine_run_result result;
     lib_i32 failed = 0;
 
-    failed |= test_x86_core_machine_create_executor(16u * 1024u * 1024u, &machine) != LIB_STATUS_OK;
+    failed |= x86_core_soft_test_machine_create_executor(16u * 1024u * 1024u, &machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
-    failed |= expect_reset_vector(machine);
+    failed |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
+    failed |= x86_core_soft_test_machine_expect_reset_vector(machine);
     failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK;
     failed |= result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET;
-    failed |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_PAUSED);
+    failed |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_PAUSED);
     failed |= x86_core_base_machine_request_stop(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK;
     failed |= result.reason != X86_CORE_BASE_MACHINE_STOP_REQUESTED;
-    failed |= expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
-    failed |= expect_reset_vector(machine);
+    failed |= x86_core_soft_test_machine_expect_lifecycle(machine, X86_CORE_BASE_MACHINE_STOPPED);
+    failed |= x86_core_soft_test_machine_expect_reset_vector(machine);
 
     x86_core_base_machine_destroy(machine);
     if (failed != 0) return 1;

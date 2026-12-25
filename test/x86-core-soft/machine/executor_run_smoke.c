@@ -9,7 +9,7 @@
 #include "x86-core-base/machine/port_interface.h"
 #include "support/memory_alias_fixture.h"
 
-static lib_bool executor_sx_fpu_interface(void)
+static lib_bool x86_core_soft_test_machine_executor_sx_fpu_interface(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -97,7 +97,7 @@ static lib_bool executor_sx_fpu_interface(void)
     return LIB_TRUE;
 }
 
-static lib_bool executor_event_time(void)
+static lib_bool x86_core_soft_test_machine_executor_event_time(void)
 {
     x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -170,19 +170,19 @@ static lib_bool executor_event_time(void)
     return LIB_TRUE;
 }
 
-typedef struct executor_entry_fault_probe {
+typedef struct x86_core_soft_test_machine_executor_entry_fault_probe {
     lib_u32 fetches, rejected, finalized;
-} executor_entry_fault_probe;
+} x86_core_soft_test_machine_executor_entry_fault_probe;
 
-static void executor_entry_fault_finalize(void *opaque)
+static void x86_core_soft_test_machine_executor_entry_fault_finalize(void *opaque)
 {
-    ++((executor_entry_fault_probe *)opaque)->finalized;
+    ++((x86_core_soft_test_machine_executor_entry_fault_probe *)opaque)->finalized;
 }
 
-static lib_status executor_entry_fault_memory(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_executor_entry_fault_memory(void *opaque, lib_u32 address,
     lib_u8 bytes, lib_bool write, lib_u8 cache_control)
 {
-    executor_entry_fault_probe *probe = opaque;
+    x86_core_soft_test_machine_executor_entry_fault_probe *probe = opaque;
     (void)bytes;
     (void)cache_control;
     if (!write && address == 8u) {
@@ -193,7 +193,7 @@ static lib_status executor_entry_fault_memory(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static lib_bool executor_sx_bounded_retirement(void)
+static lib_bool x86_core_soft_test_machine_executor_sx_bounded_retirement(void)
 {
     const lib_u8 code[] = {0x90u, 0x90u};
     const x86_core_base_machine_retirement_eligibility_key key = {
@@ -223,10 +223,10 @@ static lib_bool executor_sx_bounded_retirement(void)
         x86_core_base_machine_executor_config config = {.memory_bytes = 2u * 1024u * 1024u,
             .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX, .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE};
         x86_core_base_machine_context *machine = LIB_NULL;
-        executor_entry_fault_probe probe = {0};
+        x86_core_soft_test_machine_executor_entry_fault_probe probe = {0};
         const x86_core_base_machine_attachment attachment = {.context = &probe,
-            .finalize_devices = executor_entry_fault_finalize,
-            .memory_cache_control = executor_entry_fault_memory};
+            .finalize_devices = x86_core_soft_test_machine_executor_entry_fault_finalize,
+            .memory_cache_control = x86_core_soft_test_machine_executor_entry_fault_memory};
         x86_core_base_machine_run_result result = {0};
         const lib_u64 expected = 5u + wait;
         const lib_u64 initial = mode == 3u ? LIB_UINT64_MAX - expected + 1u : 0u;
@@ -316,7 +316,7 @@ static lib_bool executor_sx_bounded_retirement(void)
     return LIB_TRUE;
 }
 
-static lib_bool executor_retired_before_entry_fault(void)
+static lib_bool x86_core_soft_test_machine_executor_retired_before_entry_fault(void)
 {
     const x86_core_base_cpu_debug_register_patch entry = {
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
@@ -335,10 +335,10 @@ static lib_bool executor_retired_before_entry_fault(void)
         x86_core_base_machine_executor_config config = {.memory_bytes = 2u * 1024u * 1024u,
             .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX, .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE};
         x86_core_base_machine_context *machine = LIB_NULL;
-        executor_entry_fault_probe probe = {0};
+        x86_core_soft_test_machine_executor_entry_fault_probe probe = {0};
         const x86_core_base_machine_attachment attachment = {.context = &probe,
-            .finalize_devices = executor_entry_fault_finalize,
-            .memory_cache_control = executor_entry_fault_memory};
+            .finalize_devices = x86_core_soft_test_machine_executor_entry_fault_finalize,
+            .memory_cache_control = x86_core_soft_test_machine_executor_entry_fault_memory};
         x86_core_base_machine_run_result result = {0};
         x86_core_base_cpu_diagnostic diagnostic;
         lib_u64 ticks = 0u, retired = 0u;
@@ -394,7 +394,7 @@ static lib_bool executor_retired_before_entry_fault(void)
     return LIB_TRUE;
 }
 
-typedef struct executor_smm_probe {
+typedef struct x86_core_soft_test_machine_executor_smm_probe {
     lib_u32 assertions;
     lib_u32 releases;
     lib_u32 finalized;
@@ -405,11 +405,11 @@ typedef struct executor_smm_probe {
     lib_bool fail_restore;
     lib_u64 due_tick;
     lib_u64 delivered_tick;
-} executor_smm_probe;
+} x86_core_soft_test_machine_executor_smm_probe;
 
-static void executor_smm_active(void *context, lib_bool active)
+static void x86_core_soft_test_machine_executor_smm_active(void *context, lib_bool active)
 {
-    executor_smm_probe *probe = context;
+    x86_core_soft_test_machine_executor_smm_probe *probe = context;
 
     if (probe->active == active || probe->finalized) probe->bad_order = LIB_TRUE;
     probe->active = active;
@@ -417,18 +417,18 @@ static void executor_smm_active(void *context, lib_bool active)
     else ++probe->releases;
 }
 
-static void executor_smm_finalize(void *context)
+static void x86_core_soft_test_machine_executor_smm_finalize(void *context)
 {
-    executor_smm_probe *probe = context;
+    x86_core_soft_test_machine_executor_smm_probe *probe = context;
 
     if (probe->active) probe->bad_order = LIB_TRUE;
     ++probe->finalized;
 }
 
-static lib_status executor_smm_memory_control(void *context, lib_u32 address,
+static lib_status x86_core_soft_test_machine_executor_smm_memory_control(void *context, lib_u32 address,
     lib_u8 bytes, lib_bool write, lib_u8 cache_control)
 {
-    executor_smm_probe *probe = context;
+    x86_core_soft_test_machine_executor_smm_probe *probe = context;
     (void)cache_control;
 
     if (probe->fail_transfer != 0u && address >= 0x3fe00u && address < 0x40000u &&
@@ -441,10 +441,10 @@ static lib_status executor_smm_memory_control(void *context, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static void executor_smm_deadline(void *owner, lib_u64 now,
+static void x86_core_soft_test_machine_executor_smm_deadline(void *owner, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *out)
 {
-    const executor_smm_probe *probe = owner;
+    const x86_core_soft_test_machine_executor_smm_probe *probe = owner;
     if (probe->due_tick == 0u) return;
     if (probe->due_tick <= now) {
         out->immediate_due = LIB_TRUE;
@@ -453,9 +453,9 @@ static void executor_smm_deadline(void *owner, lib_u64 now,
     }
 }
 
-static void executor_smm_advance(void *owner, lib_u64 ticks, lib_u64 now)
+static void x86_core_soft_test_machine_executor_smm_advance(void *owner, lib_u64 ticks, lib_u64 now)
 {
-    executor_smm_probe *probe = owner;
+    x86_core_soft_test_machine_executor_smm_probe *probe = owner;
     (void)ticks;
     if (probe->due_tick != 0u && probe->due_tick <= now) {
         probe->delivered_tick = now;
@@ -463,7 +463,7 @@ static void executor_smm_advance(void *owner, lib_u64 ticks, lib_u64 now)
     }
 }
 
-static lib_bool executor_smm_return_at(x86_core_base_machine_context *machine, lib_u32 base)
+static lib_bool x86_core_soft_test_machine_executor_smm_return_at(x86_core_base_machine_context *machine, lib_u32 base)
 {
     const lib_u8 rsm[] = {0x0fu, 0xaau};
     x86_core_base_machine_run_result result;
@@ -480,7 +480,7 @@ static lib_bool executor_smm_return_at(x86_core_base_machine_context *machine, l
             &result) == LIB_STATUS_OK && result.executed == 1u;
 }
 
-static lib_bool executor_sx_soft_reset(void)
+static lib_bool x86_core_soft_test_machine_executor_sx_soft_reset(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -496,12 +496,12 @@ static lib_bool executor_sx_soft_reset(void)
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_run_result result;
     lib_u8 observed = 0u;
-    executor_smm_probe probe = {0};
+    x86_core_soft_test_machine_executor_smm_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {
         .context = &probe,
-        .finalize_devices = executor_smm_finalize,
-        .deadline = executor_smm_deadline,
-        .before_internal_advance = executor_smm_advance
+        .finalize_devices = x86_core_soft_test_machine_executor_smm_finalize,
+        .deadline = x86_core_soft_test_machine_executor_smm_deadline,
+        .before_internal_advance = x86_core_soft_test_machine_executor_smm_advance
     };
     lib_u8 advanced = LIB_FALSE;
     lib_u64 ticks;
@@ -526,7 +526,7 @@ static lib_bool executor_sx_soft_reset(void)
             x86_core_base_machine_set_smi(machine, LIB_FALSE) != LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){2u, 0u},
                 &result) != LIB_STATUS_OK || result.executed != 2u ||
-            !executor_smm_return_at(machine, 0x180000u);
+            !x86_core_soft_test_machine_executor_smm_return_at(machine, 0x180000u);
     }
     if (!failed) {
         ticks = machine->elapsed_ticks;
@@ -539,7 +539,7 @@ static lib_bool executor_sx_soft_reset(void)
             result.ticks != 0u || result.linear_pc != 0xfffffff0u ||
             machine->elapsed_ticks != ticks || machine->lifecycle != X86_CORE_BASE_MACHINE_STOPPED ||
             x86_core_base_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
-            observed != marker || !executor_smm_return_at(machine, 0x180000u);
+            observed != marker || !x86_core_soft_test_machine_executor_smm_return_at(machine, 0x180000u);
     }
     if (!failed) {
         /* SMI entry now advances guest time: the earlier deadline fires
@@ -558,13 +558,13 @@ static lib_bool executor_sx_soft_reset(void)
             x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
             !advanced || probe.delivered_tick != ticks + 10u || probe.due_tick != 0u ||
             x86_core_base_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
-            observed != marker || !executor_smm_return_at(machine, 0x30000u);
+            observed != marker || !x86_core_soft_test_machine_executor_smm_return_at(machine, 0x30000u);
     }
     x86_core_base_machine_destroy(machine);
     return !failed;
 }
 
-typedef struct executor_smm_memory_probe {
+typedef struct x86_core_soft_test_machine_executor_smm_memory_probe {
     lib_u8 image[0x128];
     lib_u16 reads;
     lib_u16 writes;
@@ -573,12 +573,12 @@ typedef struct executor_smm_memory_probe {
     lib_u32 fail_read;
     lib_u32 fail_write;
     lib_bool active;
-} executor_smm_memory_probe;
+} x86_core_soft_test_machine_executor_smm_memory_probe;
 
-#define EXECUTOR_SMM_ORDINARY_RAM 0x9c4b6u
+#define X86_CORE_SOFT_TEST_MACHINE_EXECUTOR_SMM_ORDINARY_RAM 0x9c4b6u
 
-static const lib_u8 executor_smm_vector[16] = {0xeau, 0u, 2u, 0u, 0u};
-static const lib_u8 executor_smm_handler[48] = {
+static const lib_u8 x86_core_soft_test_machine_executor_smm_vector[16] = {0xeau, 0u, 2u, 0u, 0u};
+static const lib_u8 x86_core_soft_test_machine_executor_smm_handler[48] = {
     0xb8u, 0u, 0x60u,             /* AX = management save segment */
     0x8eu, 0xd8u,                 /* DS = AX */
     0x8eu, 0xc0u,                 /* ES = AX */
@@ -591,7 +591,7 @@ static const lib_u8 executor_smm_handler[48] = {
     0x0fu, 0x07u                  /* RES3 ES:EDI */
 };
 
-static const lib_u8 executor_smm_software[] = {
+static const lib_u8 x86_core_soft_test_machine_executor_smm_software[] = {
     0x66u, 0xb8u, 0u, 0x10u, 0u, 0u, /* EAX = 1000h */
     0x0fu, 0x23u, 0xf0u,              /* DR6 = EAX */
     0x0fu, 0x23u, 0xf8u,              /* DR7 = EAX */
@@ -600,46 +600,46 @@ static const lib_u8 executor_smm_software[] = {
     0x0fu, 0x21u, 0xfbu               /* Copy DR7 to EBX after returning */
 };
 
-static void executor_smm_memory_finalize(void *context)
+static void x86_core_soft_test_machine_executor_smm_memory_finalize(void *context)
 {
     (void)context;
 }
 
-static void executor_smm_memory_active(void *context, lib_bool active)
+static void x86_core_soft_test_machine_executor_smm_memory_active(void *context, lib_bool active)
 {
-    ((executor_smm_memory_probe *)context)->active = active;
+    ((x86_core_soft_test_machine_executor_smm_memory_probe *)context)->active = active;
 }
 
-static lib_status executor_smm_memory_read(void *context, lib_u32 address,
+static lib_status x86_core_soft_test_machine_executor_smm_memory_read(void *context, lib_u32 address,
     void *destination, lib_u8 bytes, lib_bool observe_only)
 {
-    executor_smm_memory_probe *probe = context;
+    x86_core_soft_test_machine_executor_smm_memory_probe *probe = context;
 
     if (!observe_only && address == probe->fail_read && probe->fail_read != 0u)
         return LIB_STATUS_IO_ERROR;
-    if (address == EXECUTOR_SMM_ORDINARY_RAM)
+    if (address == X86_CORE_SOFT_TEST_MACHINE_EXECUTOR_SMM_ORDINARY_RAM)
         return X86_CORE_BASE_MACHINE_SMM_ROUTE_ORDINARY;
     if (address >= 0x60000u && address + bytes <= 0x60000u + sizeof(probe->image)) {
         lib_memory_copy(destination, probe->image + (address - 0x60000u), bytes);
     } else if (probe->active && address >= 0xfffff0u && address + bytes <= 0x1000000u) {
-        lib_memory_copy(destination, executor_smm_vector + (address - 0xfffff0u), bytes);
+        lib_memory_copy(destination, x86_core_soft_test_machine_executor_smm_vector + (address - 0xfffff0u), bytes);
     } else if (probe->active && address >= 0x200u &&
-        address + bytes <= 0x200u + sizeof(executor_smm_handler)) {
-        lib_memory_copy(destination, executor_smm_handler + (address - 0x200u), bytes);
+        address + bytes <= 0x200u + sizeof(x86_core_soft_test_machine_executor_smm_handler)) {
+        lib_memory_copy(destination, x86_core_soft_test_machine_executor_smm_handler + (address - 0x200u), bytes);
     } else return LIB_STATUS_UNSUPPORTED;
     if (observe_only) ++probe->observations;
     else ++probe->reads;
     return LIB_STATUS_OK;
 }
 
-static lib_status executor_smm_memory_write(void *context, lib_u32 address,
+static lib_status x86_core_soft_test_machine_executor_smm_memory_write(void *context, lib_u32 address,
     const void *source, lib_u8 bytes)
 {
-    executor_smm_memory_probe *probe = context;
+    x86_core_soft_test_machine_executor_smm_memory_probe *probe = context;
 
     if (address == probe->fail_write && probe->fail_write != 0u)
         return LIB_STATUS_IO_ERROR;
-    if (address == EXECUTOR_SMM_ORDINARY_RAM)
+    if (address == X86_CORE_SOFT_TEST_MACHINE_EXECUTOR_SMM_ORDINARY_RAM)
         return X86_CORE_BASE_MACHINE_SMM_ROUTE_ORDINARY;
     if (address < 0x60000u || address + bytes > 0x60000u + sizeof(probe->image) ||
         (probe->active && address < 0x60100u && address + bytes > 0x600ccu))
@@ -649,10 +649,10 @@ static lib_status executor_smm_memory_write(void *context, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static lib_status executor_smm_memory_port_write(void *context, lib_u16 port,
+static lib_status x86_core_soft_test_machine_executor_smm_memory_port_write(void *context, lib_u16 port,
     lib_u8 bytes, lib_u32 value)
 {
-    executor_smm_memory_probe *probe = context;
+    x86_core_soft_test_machine_executor_smm_memory_probe *probe = context;
 
     if (!probe->active || port != 0x42u || bytes != 1u || value != 0u)
         return LIB_STATUS_INVALID_STATE;
@@ -660,7 +660,7 @@ static lib_status executor_smm_memory_port_write(void *context, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static lib_bool executor_sxlv_smm_memory(void)
+static lib_bool x86_core_soft_test_machine_executor_sxlv_smm_memory(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 1024u * 1024u,
@@ -670,16 +670,16 @@ static lib_bool executor_sxlv_smm_memory(void)
     const x86_core_soft_cpu_bus_provider *bus = &x86_core_soft_machine_cpu_bus;
     const x86_core_base_cpu_memory_access_provenance smm_fetch =
         X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH | X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM;
-    executor_smm_memory_probe probe = {0};
+    x86_core_soft_test_machine_executor_smm_memory_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {
-        .finalize_devices = executor_smm_memory_finalize,
+        .finalize_devices = x86_core_soft_test_machine_executor_smm_memory_finalize,
         .context = &probe,
-        .system_management_active = executor_smm_memory_active,
-        .read_smm_memory = executor_smm_memory_read,
-        .write_smm_memory = executor_smm_memory_write
+        .system_management_active = x86_core_soft_test_machine_executor_smm_memory_active,
+        .read_smm_memory = x86_core_soft_test_machine_executor_smm_memory_read,
+        .write_smm_memory = x86_core_soft_test_machine_executor_smm_memory_write
     };
     const x86_core_base_machine_port_route route = {
-        .address = 0x42u, .write = executor_smm_memory_port_write, .owner = &probe
+        .address = 0x42u, .write = x86_core_soft_test_machine_executor_smm_memory_port_write, .owner = &probe
     };
     const lib_u8 ordinary = 0x21u, hidden = 0x43u;
     lib_u8 value = 0u;
@@ -701,16 +701,16 @@ static lib_bool executor_sxlv_smm_memory(void)
             LIB_FALSE, LIB_TRUE, 0u) == LIB_STATUS_OK && value == hidden &&
         bus->read_memory(machine, 0x60128u, &value, 1u, smm_fetch,
             LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_UNSUPPORTED &&
-        bus->write_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &hidden, 1u,
+        bus->write_memory(machine, X86_CORE_SOFT_TEST_MACHINE_EXECUTOR_SMM_ORDINARY_RAM, &hidden, 1u,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM, 0u) == LIB_STATUS_OK &&
-        bus->read_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &value, 1u,
+        bus->read_memory(machine, X86_CORE_SOFT_TEST_MACHINE_EXECUTOR_SMM_ORDINARY_RAM, &value, 1u,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) ==
                 LIB_STATUS_OK && value == hidden &&
-        bus->write_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &ordinary, 1u,
+        bus->write_memory(machine, X86_CORE_SOFT_TEST_MACHINE_EXECUTOR_SMM_ORDINARY_RAM, &ordinary, 1u,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK &&
-        bus->read_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &value, 1u, smm_fetch,
+        bus->read_memory(machine, X86_CORE_SOFT_TEST_MACHINE_EXECUTOR_SMM_ORDINARY_RAM, &value, 1u, smm_fetch,
             LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK && value == ordinary &&
-        bus->read_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &value, 1u, smm_fetch,
+        bus->read_memory(machine, X86_CORE_SOFT_TEST_MACHINE_EXECUTOR_SMM_ORDINARY_RAM, &value, 1u, smm_fetch,
             LIB_TRUE, LIB_FALSE, 0u) == LIB_STATUS_OK && value == ordinary &&
         bus->read_memory(machine, 0x60000u, &value, 1u,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) ==
@@ -747,7 +747,7 @@ static lib_bool executor_sxlv_smm_memory(void)
             &snapshot) == LIB_STATUS_OK && snapshot.eip == 0x100u &&
         snapshot.eax == 0x87654321u;
     passed = passed && x86_core_base_machine_memory_write(machine, 0x100u,
-        executor_smm_software, sizeof(executor_smm_software)) == LIB_STATUS_OK;
+        x86_core_soft_test_machine_executor_smm_software, sizeof(x86_core_soft_test_machine_executor_smm_software)) == LIB_STATUS_OK;
     for (lib_u8 i = 0u; passed && i < 4u; ++i)
         passed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
             &run) == LIB_STATUS_OK && run.executed == 1u;
@@ -807,7 +807,7 @@ static lib_bool executor_sxlv_smm_memory(void)
     return passed && !probe.active;
 }
 
-static lib_bool executor_sx_smm(void)
+static lib_bool x86_core_soft_test_machine_executor_sx_smm(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -832,12 +832,12 @@ static lib_bool executor_sx_smm(void)
             [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 2u,
             [X86_CORE_BASE_CPU_DEBUG_CR0] = X86_CORE_BASE_VCPU_CR0_ET | X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW}
     };
-    executor_smm_probe probe = {0};
+    x86_core_soft_test_machine_executor_smm_probe probe = {0};
     const x86_core_base_machine_attachment attachment = {.context = &probe,
-        .finalize_devices = executor_smm_finalize,
-        .system_management_active = executor_smm_active,
-        .deadline = executor_smm_deadline,
-        .before_internal_advance = executor_smm_advance};
+        .finalize_devices = x86_core_soft_test_machine_executor_smm_finalize,
+        .system_management_active = x86_core_soft_test_machine_executor_smm_active,
+        .deadline = x86_core_soft_test_machine_executor_smm_deadline,
+        .before_internal_advance = x86_core_soft_test_machine_executor_smm_advance};
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_debug_cpu_snapshot after;
@@ -899,7 +899,7 @@ static lib_bool executor_sx_smm(void)
         probe.releases == 2u && !probe.bad_order;
 }
 
-static lib_bool executor_sx_smm_fault(void)
+static lib_bool x86_core_soft_test_machine_executor_sx_smm_fault(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
@@ -919,13 +919,13 @@ static lib_bool executor_sx_smm_fault(void)
     for (lib_u8 bounded = 0u; bounded < 3u; ++bounded)
     for (lib_u8 restore = 0u; restore < 2u; ++restore)
     for (lib_size index = 0u; index < sizeof(positions) / sizeof(positions[0]); ++index) {
-        executor_smm_probe probe = {.fail_restore = restore != 0u};
+        x86_core_soft_test_machine_executor_smm_probe probe = {.fail_restore = restore != 0u};
         const x86_core_base_machine_attachment attachment = {.context = &probe,
-            .finalize_devices = executor_smm_finalize,
-            .system_management_active = executor_smm_active,
-            .memory_cache_control = executor_smm_memory_control,
-            .deadline = executor_smm_deadline,
-            .before_internal_advance = executor_smm_advance};
+            .finalize_devices = x86_core_soft_test_machine_executor_smm_finalize,
+            .system_management_active = x86_core_soft_test_machine_executor_smm_active,
+            .memory_cache_control = x86_core_soft_test_machine_executor_smm_memory_control,
+            .deadline = x86_core_soft_test_machine_executor_smm_deadline,
+            .before_internal_advance = x86_core_soft_test_machine_executor_smm_advance};
         x86_core_base_machine_context *machine = LIB_NULL;
         x86_core_base_machine_run_result result = {0};
         x86_core_base_cpu_diagnostic diagnostic = {0};
@@ -1048,7 +1048,7 @@ static lib_bool executor_sx_smm_fault(void)
     return LIB_TRUE;
 }
 
-typedef struct executor_dma_probe {
+typedef struct x86_core_soft_test_machine_executor_dma_probe {
     x86_core_base_machine_context *machine;
     lib_u64 granted_ticks;
     lib_bool locked;
@@ -1056,24 +1056,24 @@ typedef struct executor_dma_probe {
     lib_bool requested;
     lib_bool clear_after_grant;
     lib_u32 request_observations;
-} executor_dma_probe;
+} x86_core_soft_test_machine_executor_dma_probe;
 
-static lib_u64 executor_dma_ticks(void *context, lib_u64 source_ticks)
+static lib_u64 x86_core_soft_test_machine_executor_dma_ticks(void *context, lib_u64 source_ticks)
 {
     (void)context;
     return source_ticks;
 }
 
-static lib_bool executor_dma_request(void *context)
+static lib_bool x86_core_soft_test_machine_executor_dma_request(void *context)
 {
-    executor_dma_probe *probe = context;
+    x86_core_soft_test_machine_executor_dma_probe *probe = context;
     ++probe->request_observations;
     return probe->requested;
 }
 
-static void executor_dma_advance(void *context, lib_u64 ticks)
+static void x86_core_soft_test_machine_executor_dma_advance(void *context, lib_u64 ticks)
 {
-    executor_dma_probe *probe = context;
+    x86_core_soft_test_machine_executor_dma_probe *probe = context;
     const x86_core_base_machine_transaction_state *transaction = &probe->machine->transaction;
 
     if (probe->locked) {
@@ -1095,15 +1095,15 @@ static void executor_dma_advance(void *context, lib_u64 ticks)
     if (probe->clear_after_grant) probe->requested = LIB_FALSE;
 }
 
-static void executor_dma_finalize(void *context)
+static void x86_core_soft_test_machine_executor_dma_finalize(void *context)
 {
-    executor_dma_probe *probe = context;
+    x86_core_soft_test_machine_executor_dma_probe *probe = context;
 
     if (probe->machine->transaction.hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE)
         probe->bad_grant = LIB_TRUE;
 }
 
-static lib_bool executor_dma_hold(void)
+static lib_bool x86_core_soft_test_machine_executor_dma_hold(void)
 {
     const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
@@ -1120,10 +1120,10 @@ static lib_bool executor_dma_hold(void)
                 .cpu_prefetch_reservation_enabled = LIB_TRUE,
                 .dma_cycle_bus_ready_gate_enabled = wait != 0u}
         };
-        executor_dma_probe probe = {.requested = LIB_TRUE};
+        x86_core_soft_test_machine_executor_dma_probe probe = {.requested = LIB_TRUE};
         const x86_core_base_machine_attachment attachment = {.context = &probe,
-            .dma_ticks = executor_dma_ticks, .dma_request = executor_dma_request,
-            .dma_advance = executor_dma_advance, .finalize_devices = executor_dma_finalize};
+            .dma_ticks = x86_core_soft_test_machine_executor_dma_ticks, .dma_request = x86_core_soft_test_machine_executor_dma_request,
+            .dma_advance = x86_core_soft_test_machine_executor_dma_advance, .finalize_devices = x86_core_soft_test_machine_executor_dma_finalize};
         x86_core_base_machine_context *machine = LIB_NULL;
         lib_u64 before = 0u;
         const char *stage = "create";
@@ -1140,7 +1140,7 @@ static lib_bool executor_dma_hold(void)
         if (!failed) {
             stage = "grant";
 
-            failed = test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+            failed = x86_core_soft_test_machine_support_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != (wait != 0u ? 2u : 4u) ||
                 machine->transaction.hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
         }
@@ -1148,19 +1148,19 @@ static lib_bool executor_dma_hold(void)
             stage = "ready";
             before = probe.granted_ticks;
             failed = x86_core_base_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
-                test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+                x86_core_soft_test_machine_support_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before || machine->dma_cycle_wait_remaining != 0u ||
                 x86_core_base_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
-                test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+                x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before || machine->dma_cycle_wait_remaining != 1u ||
-                test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+                x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before + 1u || machine->dma_cycle_wait_remaining != 0u;
         }
         if (!failed && wait == 0u) {
             stage = "idle-dma";
             before = probe.granted_ticks;
             probe.requested = LIB_FALSE;
-            failed = test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+            failed = x86_core_soft_test_machine_support_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != before;
             probe.requested = LIB_TRUE;
         }
@@ -1171,18 +1171,18 @@ static lib_bool executor_dma_hold(void)
             failed = x86_core_base_machine_transaction_begin(&machine->transaction,
                 X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU, X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK,
                 0x100u, 0u, 0u) != LIB_STATUS_OK ||
-                test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+                x86_core_soft_test_machine_support_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != before ||
                 machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU;
             x86_core_base_machine_transaction_commit(&machine->transaction);
             probe.locked = LIB_FALSE;
-            failed = failed || test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
+            failed = failed || x86_core_soft_test_machine_support_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != before + (wait != 0u ? 2u : 4u) ||
                 machine->transaction.hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
         }
         if (!failed && wait != 0u) {
             stage = "reset-wait";
-            failed = test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            failed = x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u ||
                 x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 0u;
@@ -1191,23 +1191,23 @@ static lib_bool executor_dma_hold(void)
             stage = "bounded-dma-service";
             const lib_u64 interval = 4096u;
             before = probe.granted_ticks;
-            failed = test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
+            failed = x86_core_soft_test_machine_support_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u;
             probe.requested = LIB_FALSE;
             probe.request_observations = 0u;
-            failed = failed || test_x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+            failed = failed || x86_core_soft_test_machine_support_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u || probe.granted_ticks != before;
             const lib_u32 idle = probe.request_observations;
             probe.requested = LIB_TRUE;
             probe.request_observations = 0u;
             failed = failed || x86_core_base_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
-                test_x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+                x86_core_soft_test_machine_support_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u || probe.granted_ticks != before;
             const lib_u32 blocked = probe.request_observations;
             probe.clear_after_grant = LIB_TRUE;
             probe.request_observations = 0u;
             failed = failed || x86_core_base_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
-                test_x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
+                x86_core_soft_test_machine_support_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 0u || probe.granted_ticks != before + 1u ||
                 probe.requested || probe.bad_grant;
             /* Only idle arbitration can supply the prefetch observation.
@@ -1228,24 +1228,24 @@ static lib_bool executor_dma_hold(void)
     return LIB_TRUE;
 }
 
-typedef struct executor_locked_port_probe {
+typedef struct x86_core_soft_test_machine_executor_locked_port_probe {
     lib_u32 calls, fail, value;
-} executor_locked_port_probe;
+} x86_core_soft_test_machine_executor_locked_port_probe;
 
-static lib_status executor_locked_port_read(void *opaque, lib_u16 port,
+static lib_status x86_core_soft_test_machine_executor_locked_port_read(void *opaque, lib_u16 port,
     lib_u64 tick, lib_u32 *value)
 {
-    executor_locked_port_probe *probe=opaque;
+    x86_core_soft_test_machine_executor_locked_port_probe *probe=opaque;
     (void)tick;
     if (++probe->calls==probe->fail) return LIB_STATUS_IO_ERROR;
     *value=0x11u*(port-0x1233u);
     return LIB_STATUS_OK;
 }
 
-static lib_status executor_locked_port_write(void *opaque, lib_u16 port,
+static lib_status x86_core_soft_test_machine_executor_locked_port_write(void *opaque, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
-    executor_locked_port_probe *probe=opaque;
+    x86_core_soft_test_machine_executor_locked_port_probe *probe=opaque;
     const lib_u32 shift = 8u * (port - 0x1234u);
 
     if (value > 0xffu || access_bytes != 1u) return LIB_STATUS_INVALID_ARGUMENT;
@@ -1254,7 +1254,7 @@ static lib_status executor_locked_port_write(void *opaque, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static lib_bool executor_locked_ports(void)
+static lib_bool x86_core_soft_test_machine_executor_locked_ports(void)
 {
     const x86_core_base_machine_executor_config config={.memory_bytes=2u*1024u*1024u,
         .cpu_profile=X86_CORE_BASE_CPU_PROFILE_80386,.fpu_profile=X86_CORE_BASE_FPU_PROFILE_NONE};
@@ -1263,9 +1263,9 @@ static lib_bool executor_locked_ports(void)
     for (lib_u8 bytes=1u; bytes<=4u; bytes*=2u)
     for (lib_u8 fail=0u; fail<=bytes; ++fail) {
         x86_core_base_machine_context *machine=LIB_NULL;
-        executor_locked_port_probe probe={.fail=fail};
+        x86_core_soft_test_machine_executor_locked_port_probe probe={.fail=fail};
         const x86_core_base_machine_port_route route={.address=0x1234u,
-            .read=executor_locked_port_read,.write=executor_locked_port_write,
+            .read=x86_core_soft_test_machine_executor_locked_port_read,.write=x86_core_soft_test_machine_executor_locked_port_write,
             .owner=&probe,.byte_lane_end=0x1238u};
         if (x86_core_base_machine_neutral_create(&config,&machine)!=LIB_STATUS_OK) return LIB_FALSE;
         lib_bool failed=x86_core_base_machine_install_port_routes(machine,&route,1u)!=LIB_STATUS_OK;
@@ -1320,15 +1320,15 @@ static lib_bool executor_locked_ports(void)
     return LIB_TRUE;
 }
 
-typedef struct executor_callback_fault_probe {
+typedef struct x86_core_soft_test_machine_executor_callback_fault_probe {
     x86_core_base_machine_context *machine;
     lib_bool reported;
     lib_u32 finalized;
-} executor_callback_fault_probe;
+} x86_core_soft_test_machine_executor_callback_fault_probe;
 
-static void executor_callback_fault_advance(void *owner, lib_u64 ticks, lib_u64 due)
+static void x86_core_soft_test_machine_executor_callback_fault_advance(void *owner, lib_u64 ticks, lib_u64 due)
 {
-    executor_callback_fault_probe *probe = owner;
+    x86_core_soft_test_machine_executor_callback_fault_probe *probe = owner;
     (void)ticks;
     (void)due;
     if (!probe->reported) {
@@ -1337,12 +1337,12 @@ static void executor_callback_fault_advance(void *owner, lib_u64 ticks, lib_u64 
     }
 }
 
-static void executor_callback_fault_finalize(void *owner)
+static void x86_core_soft_test_machine_executor_callback_fault_finalize(void *owner)
 {
-    ++((executor_callback_fault_probe *)owner)->finalized;
+    ++((x86_core_soft_test_machine_executor_callback_fault_probe *)owner)->finalized;
 }
 
-static lib_bool executor_callback_fault(void)
+static lib_bool x86_core_soft_test_machine_executor_callback_fault(void)
 {
     const x86_core_base_machine_executor_config config = {.memory_bytes = 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_V30, .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE};
@@ -1356,11 +1356,11 @@ static lib_bool executor_callback_fault(void)
     for (lib_u8 phase = 0u; phase < 2u; ++phase)
     for (lib_u8 bounded = 0u; bounded < 2u; ++bounded) {
         x86_core_base_machine_context *machine = LIB_NULL;
-        executor_callback_fault_probe probe = {0};
+        x86_core_soft_test_machine_executor_callback_fault_probe probe = {0};
         const x86_core_base_machine_attachment attachment = {.context = &probe,
-            .finalize_devices = executor_callback_fault_finalize,
-            .before_internal_advance = phase == 0u ? executor_callback_fault_advance : LIB_NULL,
-            .after_internal_advance = phase == 1u ? executor_callback_fault_advance : LIB_NULL};
+            .finalize_devices = x86_core_soft_test_machine_executor_callback_fault_finalize,
+            .before_internal_advance = phase == 0u ? x86_core_soft_test_machine_executor_callback_fault_advance : LIB_NULL,
+            .after_internal_advance = phase == 1u ? x86_core_soft_test_machine_executor_callback_fault_advance : LIB_NULL};
         x86_core_base_machine_run_result result = {0};
         x86_core_base_machine_observation observation;
         lib_bool failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
@@ -1413,14 +1413,14 @@ lib_i32 main(void)
         const char *name;
         lib_bool (*run)(void);
     } cases[] = {
-        {"event-time",executor_event_time}, {"callback-fault",executor_callback_fault},
-        {"sx-fpu-interface",executor_sx_fpu_interface},
-        {"sx-bounded-retirement",executor_sx_bounded_retirement},
-        {"retired-before-entry-fault",executor_retired_before_entry_fault},
-        {"sx-soft-reset",executor_sx_soft_reset}, {"sx-smm",executor_sx_smm},
-        {"sx-smm-fault",executor_sx_smm_fault}, {"sxlv-smm-memory",executor_sxlv_smm_memory},
-        {"dma-hold",executor_dma_hold},
-        {"locked-ports",executor_locked_ports}
+        {"event-time",x86_core_soft_test_machine_executor_event_time}, {"callback-fault",x86_core_soft_test_machine_executor_callback_fault},
+        {"sx-fpu-interface",x86_core_soft_test_machine_executor_sx_fpu_interface},
+        {"sx-bounded-retirement",x86_core_soft_test_machine_executor_sx_bounded_retirement},
+        {"retired-before-entry-fault",x86_core_soft_test_machine_executor_retired_before_entry_fault},
+        {"sx-soft-reset",x86_core_soft_test_machine_executor_sx_soft_reset}, {"sx-smm",x86_core_soft_test_machine_executor_sx_smm},
+        {"sx-smm-fault",x86_core_soft_test_machine_executor_sx_smm_fault}, {"sxlv-smm-memory",x86_core_soft_test_machine_executor_sxlv_smm_memory},
+        {"dma-hold",x86_core_soft_test_machine_executor_dma_hold},
+        {"locked-ports",x86_core_soft_test_machine_executor_locked_ports}
     };
     lib_bool failed = LIB_FALSE;
 
@@ -1440,7 +1440,7 @@ lib_i32 main(void)
         x86_core_base_machine_destroy(machine);
         return 1;
     }
-    if (test_x86_core_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+    if (x86_core_soft_test_machine_support_fixture_register_reset_mapping(machine, 0xfffffff0u,
             0x000ffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||

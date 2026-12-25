@@ -6,15 +6,15 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "executor_fixture.h"
 
-typedef struct debug_port_probe { lib_status status; lib_u32 value; } debug_port_probe;
-static lib_status debug_port_read(void *owner, lib_u16 port, lib_u64 tick,
+typedef struct x86_core_soft_test_machine_debug_port_probe { lib_status status; lib_u32 value; } x86_core_soft_test_machine_debug_port_probe;
+static lib_status x86_core_soft_test_machine_debug_port_read(void *owner, lib_u16 port, lib_u64 tick,
     lib_u32 *out)
-{ (void)tick; debug_port_probe *probe = owner; (void)port; if (probe->status != LIB_STATUS_OK) return probe->status; *out = probe->value; return LIB_STATUS_OK; }
-static lib_status debug_port_write(void *owner, lib_u16 port,
+{ (void)tick; x86_core_soft_test_machine_debug_port_probe *probe = owner; (void)port; if (probe->status != LIB_STATUS_OK) return probe->status; *out = probe->value; return LIB_STATUS_OK; }
+static lib_status x86_core_soft_test_machine_debug_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
-{ (void)access_bytes; debug_port_probe *probe = owner; (void)port; if (probe->status != LIB_STATUS_OK) return probe->status; probe->value = value; return LIB_STATUS_OK; }
+{ (void)access_bytes; x86_core_soft_test_machine_debug_port_probe *probe = owner; (void)port; if (probe->status != LIB_STATUS_OK) return probe->status; probe->value = value; return LIB_STATUS_OK; }
 
-static lib_i32 debug_observation_contract(x86_core_base_machine_context *machine)
+static lib_i32 x86_core_soft_test_machine_debug_observation_contract(x86_core_base_machine_context *machine)
 {
     const lib_u8 bytes[2] = {0x12u, 0x34u};
     lib_u8 actual[2] = {0};
@@ -50,7 +50,7 @@ static lib_i32 debug_observation_contract(x86_core_base_machine_context *machine
     return 0;
 }
 
-static lib_bool debug_cached_segment_patch(void)
+static lib_bool x86_core_soft_test_machine_debug_cached_segment_patch(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX};
@@ -132,11 +132,11 @@ lib_i32 main(void)
     lib_u8 nop = 0x90u;
     lib_u8 read_moffs[] = {0xa0u, 0x00u, 0x00u};
     lib_u8 write_moffs[] = {0xa2u, 0x00u, 0x00u};
-    debug_port_probe port_probe = {LIB_STATUS_OK, 0x11u};
-    x86_core_base_machine_port_provider port_provider = {debug_port_read, debug_port_write};
+    x86_core_soft_test_machine_debug_port_probe port_probe = {LIB_STATUS_OK, 0x11u};
+    x86_core_base_machine_port_provider port_provider = {x86_core_soft_test_machine_debug_port_read, x86_core_soft_test_machine_debug_port_write};
 
-    if (!debug_cached_segment_patch() ||
-        test_x86_core_machine_create_executor(16u * 1024u * 1024u, &machine) != LIB_STATUS_OK ||
+    if (!x86_core_soft_test_machine_debug_cached_segment_patch() ||
+        x86_core_soft_test_machine_create_executor(16u * 1024u * 1024u, &machine) != LIB_STATUS_OK ||
         x86_core_base_machine_install_port_provider(machine, 0x00e0u, 0x00e0u,
             &port_provider, &port_probe) != LIB_STATUS_OK ||
         x86_core_base_machine_debug_read_cpu(machine, &cpu) != LIB_STATUS_INVALID_STATE ||
@@ -166,7 +166,7 @@ lib_i32 main(void)
         return 1;
     }
 
-    if (debug_observation_contract(machine)) {
+    if (x86_core_soft_test_machine_debug_observation_contract(machine)) {
         x86_core_base_machine_destroy(machine);
         return 1;
     }

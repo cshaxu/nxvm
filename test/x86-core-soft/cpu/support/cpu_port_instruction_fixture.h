@@ -1,19 +1,19 @@
-#ifndef TEST_CPU_PORT_INSTRUCTION_FIXTURE_H
-#define TEST_CPU_PORT_INSTRUCTION_FIXTURE_H
+#ifndef X86_CORE_SOFT_TEST_CPU_SUPPORT_PORT_INSTRUCTION_FIXTURE_H
+#define X86_CORE_SOFT_TEST_CPU_SUPPORT_PORT_INSTRUCTION_FIXTURE_H
 
 #include "lib/types/memory_interface.h"
 #include "cpu_instruction_fixture.h"
 
-typedef struct cpu_port_transfer_record {
+typedef struct x86_core_soft_test_cpu_support_port_transfer_record {
     lib_u16 port;
     lib_u8 bytes;
     lib_bool write;
     lib_u32 value;
-} cpu_port_transfer_record;
+} x86_core_soft_test_cpu_support_port_transfer_record;
 
-typedef struct cpu_port_instruction_fixture {
-    cpu_instruction_fixture instruction;
-    cpu_port_transfer_record transfers[3];
+typedef struct x86_core_soft_test_cpu_support_port_instruction_fixture {
+    x86_core_soft_test_cpu_support_instruction_fixture instruction;
+    x86_core_soft_test_cpu_support_port_transfer_record transfers[3];
     lib_u32 input_value;
     lib_u8 transfer_count;
     lib_u8 complete_count;
@@ -24,15 +24,15 @@ typedef struct cpu_port_instruction_fixture {
     lib_u8 cycle_commits;
     lib_u8 cycle_cancels;
     lib_bool cycle_order_error;
-} cpu_port_instruction_fixture;
+} x86_core_soft_test_cpu_support_port_instruction_fixture;
 
-static inline lib_u64 cpu_port_cycle_wait(void *opaque,
+static inline lib_u64 x86_core_soft_test_cpu_support_port_cycle_wait(void *opaque,
     x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address,
     lib_u8 bytes, lib_u8 write,
     x86_core_base_cpu_memory_access_provenance provenance)
 {
-    cpu_port_instruction_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_support_port_instruction_fixture *fixture = opaque;
 
     (void)address;
     (void)bytes;
@@ -51,12 +51,12 @@ static inline lib_u64 cpu_port_cycle_wait(void *opaque,
     return phase == X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT ? 0u : LIB_UINT64_MAX;
 }
 
-static lib_status cpu_port_transfer(void *opaque, lib_u16 port, lib_u8 bytes,
+static lib_status x86_core_soft_test_cpu_support_port_transfer(void *opaque, lib_u16 port, lib_u8 bytes,
     lib_bool write, lib_u32 *value)
 {
-    cpu_port_instruction_fixture *fixture =
-        (cpu_port_instruction_fixture *)opaque;
-    cpu_port_transfer_record *record;
+    x86_core_soft_test_cpu_support_port_instruction_fixture *fixture =
+        (x86_core_soft_test_cpu_support_port_instruction_fixture *)opaque;
+    x86_core_soft_test_cpu_support_port_transfer_record *record;
 
     if (fixture->fail_status != LIB_STATUS_OK &&
         fixture->transfer_count >= fixture->transfers_before_failure)
@@ -71,11 +71,11 @@ static lib_status cpu_port_transfer(void *opaque, lib_u16 port, lib_u8 bytes,
     return LIB_STATUS_OK;
 }
 
-static void cpu_port_complete(void *opaque, lib_u16 port, lib_u8 bytes,
+static void x86_core_soft_test_cpu_support_port_complete(void *opaque, lib_u16 port, lib_u8 bytes,
     lib_bool write)
 {
-    cpu_port_instruction_fixture *fixture =
-        (cpu_port_instruction_fixture *)opaque;
+    x86_core_soft_test_cpu_support_port_instruction_fixture *fixture =
+        (x86_core_soft_test_cpu_support_port_instruction_fixture *)opaque;
 
     (void)port;
     (void)bytes;
@@ -83,17 +83,17 @@ static void cpu_port_complete(void *opaque, lib_u16 port, lib_u8 bytes,
     ++fixture->complete_count;
 }
 
-static const x86_core_soft_cpu_bus_provider cpu_port_bus = {
-    .read_memory = cpu_instruction_read,
-    .write_memory = cpu_instruction_write,
-    .ports = {cpu_port_transfer, cpu_port_complete},
-    .interrupt_pending = cpu_instruction_interrupt_pending,
-    .special_cycle = cpu_instruction_special_cycle,
-    .cancel_special_cycle = cpu_instruction_cancel_special_cycle
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_support_port_bus = {
+    .read_memory = x86_core_soft_test_cpu_support_instruction_read,
+    .write_memory = x86_core_soft_test_cpu_support_instruction_write,
+    .ports = {x86_core_soft_test_cpu_support_port_transfer, x86_core_soft_test_cpu_support_port_complete},
+    .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending,
+    .special_cycle = x86_core_soft_test_cpu_support_instruction_special_cycle,
+    .cancel_special_cycle = x86_core_soft_test_cpu_support_instruction_cancel_special_cycle
 };
 
 /* Cached operand/permission tests leave low instruction bytes uncached. */
-static inline lib_status cpu_port_cache_query(void *opaque, lib_u32 address,
+static inline lib_status x86_core_soft_test_cpu_support_port_cache_query(void *opaque, lib_u32 address,
     x86_core_soft_cpu_cache_query query, x86_core_soft_cpu_cache_memory *out_memory)
 {
     (void)opaque;
@@ -102,12 +102,12 @@ static inline lib_status cpu_port_cache_query(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static void cpu_port_prepare(cpu_port_instruction_fixture *fixture,
+static void x86_core_soft_test_cpu_support_port_prepare(x86_core_soft_test_cpu_support_port_instruction_fixture *fixture,
     x86_core_base_cpu_profile profile)
 {
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    cpu_instruction_prepare_with_bus(&fixture->instruction, profile,
-        &cpu_port_bus, fixture);
+    x86_core_soft_test_cpu_support_instruction_prepare_with_bus(&fixture->instruction, profile,
+        &x86_core_soft_test_cpu_support_port_bus, fixture);
 }
 
 #endif

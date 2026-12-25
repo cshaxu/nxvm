@@ -6,53 +6,53 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "x86-core-soft/machine/machine.h"
 
-#define TEST_GDT_POINTER 0x0100u
-#define TEST_GDT_ADDRESS 0x0300u
-#define TEST_PROTECTED_CODE 0x0040u
-#define TEST_PAGE_DIRECTORY 0x1000u
-#define TEST_PAGE_TABLE 0x2000u
-#define TEST_PAGE_TABLE_SECOND 0x3000u
-#define TEST_PAGE_DIRECTORY_RELOAD 0x4000u
-#define TEST_DATA_PHYSICAL 0x5000u
-#define TEST_STACK_PHYSICAL 0x6000u
-#define TEST_RELOAD_DATA_PHYSICAL 0xb000u
-#define TEST_PERMISSION_CODE 0x7000u
-#define TEST_CROSS_CODE_PHYSICAL 0x8000u
-#define TEST_CROSS_DATA_FIRST 0x9000u
-#define TEST_CROSS_DATA_SECOND 0xa000u
-#define TEST_DATA_LINEAR 0x00403000u
-#define TEST_CODE_SELECTOR 0x0008u
-#define TEST_DATA_SELECTOR 0x0010u
-#define TEST_USER_CODE_SELECTOR 0x001bu
-#define TEST_USER_DATA_SELECTOR 0x0023u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGING_GDT_POINTER 0x0100u
+#define X86_CORE_SOFT_TEST_MACHINE_GDT_ADDRESS 0x0300u
+#define X86_CORE_SOFT_TEST_MACHINE_PROTECTED_CODE 0x0040u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY 0x1000u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE 0x2000u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND 0x3000u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY_RELOAD 0x4000u
+#define X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL 0x5000u
+#define X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL 0x6000u
+#define X86_CORE_SOFT_TEST_MACHINE_RELOAD_DATA_PHYSICAL 0xb000u
+#define X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE 0x7000u
+#define X86_CORE_SOFT_TEST_MACHINE_CROSS_CODE_PHYSICAL 0x8000u
+#define X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_FIRST 0x9000u
+#define X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_SECOND 0xa000u
+#define X86_CORE_SOFT_TEST_MACHINE_DATA_LINEAR 0x00403000u
+#define X86_CORE_SOFT_TEST_MACHINE_CODE_SELECTOR 0x0008u
+#define X86_CORE_SOFT_TEST_MACHINE_DATA_SELECTOR 0x0010u
+#define X86_CORE_SOFT_TEST_MACHINE_USER_CODE_SELECTOR 0x001bu
+#define X86_CORE_SOFT_TEST_MACHINE_USER_DATA_SELECTOR 0x0023u
 
-#define TEST_PAGE_PRESENT 0x00000001u
-#define TEST_PAGE_WRITABLE 0x00000002u
-#define TEST_PAGE_US 0x00000004u
-#define TEST_PAGE_ACCESSED 0x00000020u
-#define TEST_PAGE_DIRTY 0x00000040u
-#define TEST_80386_FORMER_WP_BIT 0x00010000u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT 0x00000001u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE 0x00000002u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_US 0x00000004u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED 0x00000020u
+#define X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY 0x00000040u
+#define X86_CORE_SOFT_TEST_MACHINE_80386_FORMER_WP_BIT 0x00010000u
 
-typedef struct paging_machine {
+typedef struct x86_core_soft_test_machine_paging_machine {
     x86_core_base_machine_context *machine;
     lib_status reset_status;
-} paging_machine;
+} x86_core_soft_test_machine_paging_machine;
 
-typedef struct paging_trace_probe {
+typedef struct x86_core_soft_test_machine_paging_trace_probe {
     x86_core_base_machine_trace_event events[4096];
     lib_u32 count;
-} paging_trace_probe;
+} x86_core_soft_test_machine_paging_trace_probe;
 
-static void paging_trace(void *opaque, const x86_core_base_machine_trace_event *event)
+static void x86_core_soft_test_machine_paging_trace(void *opaque, const x86_core_base_machine_trace_event *event)
 {
-    paging_trace_probe *probe = (paging_trace_probe *)opaque;
+    x86_core_soft_test_machine_paging_trace_probe *probe = (x86_core_soft_test_machine_paging_trace_probe *)opaque;
 
     if (probe != LIB_NULL && event != LIB_NULL && probe->count < 4096u) {
         probe->events[probe->count++] = *event;
     }
 }
 
-static lib_i32 paging_has_provenance_pair(const paging_trace_probe *probe,
+static lib_i32 x86_core_soft_test_machine_paging_has_provenance_pair(const x86_core_soft_test_machine_paging_trace_probe *probe,
     x86_core_base_machine_transaction_kind kind,
     x86_core_base_cpu_memory_access_provenance provenance)
 {
@@ -70,9 +70,9 @@ static lib_i32 paging_has_provenance_pair(const paging_trace_probe *probe,
     return 0;
 }
 
-static void paging_reset(void *opaque)
+static void x86_core_soft_test_machine_paging_reset(void *opaque)
 {
-    paging_machine *state = (paging_machine *)opaque;
+    x86_core_soft_test_machine_paging_machine *state = (x86_core_soft_test_machine_paging_machine *)opaque;
 
     const x86_core_base_cpu_debug_register_patch entry = {
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
@@ -86,12 +86,12 @@ static void paging_reset(void *opaque)
             state->machine->executor_cpu_execution, &entry);
 }
 
-static const x86_core_base_machine_execution_provider paging_provider = {
-    paging_reset,
+static const x86_core_base_machine_execution_provider x86_core_soft_test_machine_paging_provider = {
+    x86_core_soft_test_machine_paging_reset,
     LIB_NULL
 };
 
-static lib_i32 paging_prepare(paging_machine *state,
+static lib_i32 x86_core_soft_test_machine_paging_prepare(x86_core_soft_test_machine_paging_machine *state,
     x86_core_base_cpu_profile profile)
 {
     const x86_core_base_machine_executor_config config = {
@@ -105,7 +105,7 @@ static lib_i32 paging_prepare(paging_machine *state,
     if (x86_core_base_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK ||
         state->machine == LIB_NULL) return 0;
     if (x86_core_base_machine_bind_execution_provider(state->machine,
-            &paging_provider, state) != LIB_STATUS_OK ||
+            &x86_core_soft_test_machine_paging_provider, state) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(state->machine) != LIB_STATUS_OK ||
         state->reset_status != LIB_STATUS_OK) {
@@ -116,14 +116,14 @@ static lib_i32 paging_prepare(paging_machine *state,
     return 1;
 }
 
-static lib_i32 paging_read_u32(x86_core_base_machine_context *machine, lib_u32 address,
+static lib_i32 x86_core_soft_test_machine_paging_read_u32(x86_core_base_machine_context *machine, lib_u32 address,
     lib_u32 *out_value)
 {
     return x86_core_base_machine_memory_inspect(machine, address, out_value,
         sizeof(*out_value)) == LIB_STATUS_OK;
 }
 
-static lib_i32 paging_install_gdt(x86_core_base_machine_context *machine)
+static lib_i32 x86_core_soft_test_machine_paging_install_gdt(x86_core_base_machine_context *machine)
 {
     static const lib_u8 gdt_pointer[] = {
         0x27u, 0x00u, 0x00u, 0x03u, 0x00u, 0x00u
@@ -136,23 +136,23 @@ static lib_i32 paging_install_gdt(x86_core_base_machine_context *machine)
         0xffu, 0xffu, 0x00u, 0x00u, 0x00u, 0xf2u, 0x8fu, 0x00u
     };
 
-    return x86_core_base_machine_memory_write(machine, TEST_GDT_POINTER, gdt_pointer,
+    return x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_PAGING_GDT_POINTER, gdt_pointer,
         sizeof(gdt_pointer)) == LIB_STATUS_OK &&
-        x86_core_base_machine_memory_write(machine, TEST_GDT_ADDRESS, gdt,
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_GDT_ADDRESS, gdt,
             sizeof(gdt)) == LIB_STATUS_OK;
 }
 
-static lib_i32 paging_install_tables(x86_core_base_machine_context *machine, lib_u32 code_entry,
+static lib_i32 x86_core_soft_test_machine_paging_install_tables(x86_core_base_machine_context *machine, lib_u32 code_entry,
     lib_u32 data_entry, lib_u32 stack_entry)
 {
-    return test_x86_core_machine_fixture_write_u32(machine, TEST_PAGE_DIRECTORY,
-               TEST_PAGE_TABLE | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE) &&
-        test_x86_core_machine_fixture_write_u32(machine, TEST_PAGE_TABLE, code_entry) &&
-        test_x86_core_machine_fixture_write_u32(machine, TEST_PAGE_TABLE + 3u * 4u, data_entry) &&
-        test_x86_core_machine_fixture_write_u32(machine, TEST_PAGE_TABLE + 4u * 4u, stack_entry);
+    return x86_core_soft_test_machine_fixture_write_u32(machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY,
+               X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE) &&
+        x86_core_soft_test_machine_fixture_write_u32(machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE, code_entry) &&
+        x86_core_soft_test_machine_fixture_write_u32(machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u, data_entry) &&
+        x86_core_soft_test_machine_fixture_write_u32(machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u, stack_entry);
 }
 
-static lib_i32 paging_write_bootstrap(x86_core_base_machine_context *machine,
+static lib_i32 x86_core_soft_test_machine_paging_write_bootstrap(x86_core_base_machine_context *machine,
     const lib_u8 *protected_code, lib_size protected_code_size)
 {
     static const lib_u8 real_code[] = {
@@ -164,14 +164,14 @@ static lib_i32 paging_write_bootstrap(x86_core_base_machine_context *machine,
         0x8eu, 0xd0u,
         0xeau, 0x40u, 0x00u, 0x08u, 0x00u
     };
-    return paging_install_gdt(machine) &&
+    return x86_core_soft_test_machine_paging_install_gdt(machine) &&
         x86_core_base_machine_memory_write(machine, 0u, real_code, sizeof(real_code)) ==
             LIB_STATUS_OK &&
-        x86_core_base_machine_memory_write(machine, TEST_PROTECTED_CODE, protected_code,
+        x86_core_base_machine_memory_write(machine, X86_CORE_SOFT_TEST_MACHINE_PROTECTED_CODE, protected_code,
             protected_code_size) == LIB_STATUS_OK;
 }
 
-static lib_i32 paging_run(x86_core_base_machine_context *machine, lib_i32 expect_fault,
+static lib_i32 x86_core_soft_test_machine_paging_run(x86_core_base_machine_context *machine, lib_i32 expect_fault,
     x86_core_base_machine_run_result *out_result,
     x86_core_base_cpu_diagnostic *out_diagnostic)
 {
@@ -184,7 +184,7 @@ static lib_i32 paging_run(x86_core_base_machine_context *machine, lib_i32 expect
 }
 
 /* Re-enter a halted fixture through the CPU-owned prepared-entry boundary. */
-static lib_i32 paging_resume_at(x86_core_base_machine_context *machine, lib_u16 cs,
+static lib_i32 x86_core_soft_test_machine_paging_resume_at(x86_core_base_machine_context *machine, lib_u16 cs,
     lib_u16 ds, lib_u16 ss, lib_u16 ip, lib_u32 flags)
 {
     x86_core_base_cpu_debug_cpu_snapshot cpu;
@@ -205,7 +205,7 @@ static lib_i32 paging_resume_at(x86_core_base_machine_context *machine, lib_u16 
     return 1;
 }
 
-static lib_i32 paging_test_delivered_page_fault(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_delivered_page_fault(void)
 {
     static const lib_u8 protected_code[] = {
         0x0fu, 0x01u, 0x1eu, 0x00u, 0x06u,
@@ -223,26 +223,26 @@ static lib_i32 paging_test_delivered_page_fault(void)
     };
     const lib_u8 gate[] = { 0x00u, 0x01u, 0x08u, 0x00u,
         0x00u, 0x8eu, 0x00u, 0x00u };
-    const lib_u32 code_entry = TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE;
-    const lib_u32 data_entry = TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 stack_entry = TEST_STACK_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    paging_machine state;
+    const lib_u32 code_entry = X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 data_entry = X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 stack_entry = X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    x86_core_soft_test_machine_paging_machine state;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     x86_core_base_cpu_debug_cpu_snapshot before = {0};
     x86_core_base_cpu_debug_cpu_snapshot after = {0};
     lib_u32 frame[4] = { 0u, 0u, 0u, 0u };
-    lib_i32 failed = !paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+    lib_i32 failed = !x86_core_soft_test_machine_paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (!failed) {
-        if (!failed) failed |= !paging_install_tables(state.machine, code_entry, data_entry,
-            stack_entry) || !paging_write_bootstrap(state.machine, protected_code,
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_install_tables(state.machine, code_entry, data_entry,
+            stack_entry) || !x86_core_soft_test_machine_paging_write_bootstrap(state.machine, protected_code,
             sizeof(protected_code));
         if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, 0x0600u,
             idt_pointer, sizeof(idt_pointer)) != LIB_STATUS_OK;
-        if (!failed) failed |= !paging_run(state.machine, 0, &result, &diagnostic);
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_run(state.machine, 0, &result, &diagnostic);
     }
     if (!failed) {
         if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, 0x0500u + 14u * 8u,
@@ -250,8 +250,8 @@ static lib_i32 paging_test_delivered_page_fault(void)
             state.machine, 0x0080u, faulting_code, sizeof(faulting_code)) !=
             LIB_STATUS_OK || x86_core_base_machine_memory_write(state.machine, 0x0100u,
             hlt, sizeof(hlt)) != LIB_STATUS_OK;
-        if (!failed) failed |= !paging_resume_at(state.machine, TEST_CODE_SELECTOR,
-            TEST_DATA_SELECTOR, TEST_DATA_SELECTOR, 0x0080u,
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_resume_at(state.machine, X86_CORE_SOFT_TEST_MACHINE_CODE_SELECTOR,
+            X86_CORE_SOFT_TEST_MACHINE_DATA_SELECTOR, X86_CORE_SOFT_TEST_MACHINE_DATA_SELECTOR, 0x0080u,
             X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF);
         if (!failed) failed |= x86_core_base_machine_debug_write_register(state.machine,
             X86_CORE_BASE_CPU_DEBUG_EFLAGS, X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF |
@@ -270,7 +270,7 @@ static lib_i32 paging_test_delivered_page_fault(void)
             after.esp != 0x00004ff0u || x86_core_base_machine_debug_read_linear(
                 state.machine, after.ss.base + after.esp,
                 frame, sizeof(frame)) != LIB_STATUS_OK || frame[0] != 0u ||
-            frame[1] != 0x0080u || frame[2] != TEST_CODE_SELECTOR ||
+            frame[1] != 0x0080u || frame[2] != X86_CORE_SOFT_TEST_MACHINE_CODE_SELECTOR ||
             frame[3] != (before.eflags | 0x00010000u) || after.eax != before.eax ||
             after.ebx != before.ebx || after.ecx != before.ecx ||
             after.edx != before.edx || after.ebp != before.ebp ||
@@ -288,7 +288,7 @@ static lib_i32 paging_test_delivered_page_fault(void)
     return failed;
 }
 
-static lib_i32 paging_test_valid_path(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_machine_paging_test_valid_path(x86_core_base_cpu_profile profile)
 {
     lib_u8 protected_code[] = {
         0xbcu, 0x00u, 0x50u,
@@ -306,12 +306,12 @@ static lib_i32 paging_test_valid_path(x86_core_base_cpu_profile profile)
         0xf4u
     };
     const lib_u32 upper = profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV ? 0x01000000u : 0u;
-    const lib_u32 code_entry = upper | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE;
-    const lib_u32 data_entry = upper | TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 stack_entry = upper | TEST_STACK_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    paging_machine state;
+    const lib_u32 code_entry = upper | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 data_entry = upper | X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 stack_entry = upper | X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    x86_core_soft_test_machine_paging_machine state;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     lib_u16 data = 0u;
@@ -325,8 +325,8 @@ static lib_i32 paging_test_valid_path(x86_core_base_cpu_profile profile)
     lib_u32 pre_ecx = 0u;
     lib_u32 pre_edx = 0u;
     x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
-    paging_trace_probe trace = {{{0}}, 0u};
-    const x86_core_base_machine_trace_provider trace_provider = { paging_trace, &trace };
+    x86_core_soft_test_machine_paging_trace_probe trace = {{{0}}, 0u};
+    const x86_core_base_machine_trace_provider trace_provider = { x86_core_soft_test_machine_paging_trace, &trace };
     lib_i32 ran = 0;
     lib_i32 registers = 0;
     lib_i32 data_ok = 0;
@@ -334,18 +334,18 @@ static lib_i32 paging_test_valid_path(x86_core_base_cpu_profile profile)
     lib_i32 entries_ok = 0;
     lib_i32 provenance_ok = 0;
     lib_i32 reset_ok = 0;
-    lib_i32 failed = !paging_prepare(&state, profile);
+    lib_i32 failed = !x86_core_soft_test_machine_paging_prepare(&state, profile);
     protected_code[8] = (lib_u8)(upper >> 24u);
 
     if (!failed) {
         if (!failed) failed |= x86_core_base_machine_set_trace_provider(state.machine,
             &trace_provider) != LIB_STATUS_OK;
-        if (!failed) failed |= !paging_install_tables(state.machine, code_entry, data_entry,
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_install_tables(state.machine, code_entry, data_entry,
             stack_entry);
-        if (!failed) failed |= !paging_write_bootstrap(state.machine, protected_code,
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_write_bootstrap(state.machine, protected_code,
             sizeof(protected_code));
         if (!failed) {
-            ran = paging_run(state.machine, 0, &result, &diagnostic);
+            ran = x86_core_soft_test_machine_paging_run(state.machine, 0, &result, &diagnostic);
             failed |= !ran;
         }
         if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
@@ -358,37 +358,37 @@ static lib_i32 paging_test_valid_path(x86_core_base_cpu_profile profile)
         if (!failed) {
             registers = !diagnostic.first_fault.valid &&
                 pre_cr0 == (X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG) && pre_cr2 == 0u &&
-                pre_cr3 == (TEST_PAGE_DIRECTORY | upper) && pre_ecx ==
+                pre_cr3 == (X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY | upper) && pre_ecx ==
                     (X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG) && pre_edx == 0u;
             failed |= !registers;
         }
         if (!failed) {
-            data_ok = x86_core_base_machine_memory_read(state.machine, TEST_DATA_PHYSICAL,
+            data_ok = x86_core_base_machine_memory_read(state.machine, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL,
                 &data, sizeof(data)) == LIB_STATUS_OK && data == 0x1234u;
             failed |= !data_ok;
         }
         if (!failed) {
-            entries_read = paging_read_u32(state.machine, TEST_PAGE_DIRECTORY, &pde) &&
-                paging_read_u32(state.machine, TEST_PAGE_TABLE, &pte_code) &&
-                paging_read_u32(state.machine, TEST_PAGE_TABLE + 3u * 4u,
-                    &pte_data) && paging_read_u32(state.machine,
-                    TEST_PAGE_TABLE + 4u * 4u, &pte_stack);
+            entries_read = x86_core_soft_test_machine_paging_read_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY, &pde) &&
+                x86_core_soft_test_machine_paging_read_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE, &pte_code) &&
+                x86_core_soft_test_machine_paging_read_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u,
+                    &pte_data) && x86_core_soft_test_machine_paging_read_u32(state.machine,
+                    X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u, &pte_stack);
             failed |= !entries_read;
         }
         if (!failed) {
-            entries_ok = (pde & TEST_PAGE_ACCESSED) != 0u &&
-                (pte_code & TEST_PAGE_ACCESSED) != 0u &&
-                (pte_data & (TEST_PAGE_ACCESSED | TEST_PAGE_DIRTY)) ==
-                    (TEST_PAGE_ACCESSED | TEST_PAGE_DIRTY) &&
-                (pte_stack & (TEST_PAGE_ACCESSED | TEST_PAGE_DIRTY)) ==
-                    (TEST_PAGE_ACCESSED | TEST_PAGE_DIRTY);
+            entries_ok = (pde & X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED) != 0u &&
+                (pte_code & X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED) != 0u &&
+                (pte_data & (X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED | X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY)) ==
+                    (X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED | X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY) &&
+                (pte_stack & (X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED | X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY)) ==
+                    (X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED | X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY);
             failed |= !entries_ok;
         }
         if (!failed) {
-            provenance_ok = paging_has_provenance_pair(&trace,
+            provenance_ok = x86_core_soft_test_machine_paging_has_provenance_pair(&trace,
                     X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_READ,
                     X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ) &&
-                paging_has_provenance_pair(&trace,
+                x86_core_soft_test_machine_paging_has_provenance_pair(&trace,
                     X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_WRITE,
                     X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE);
             failed |= !provenance_ok;
@@ -420,22 +420,22 @@ static lib_i32 paging_test_valid_path(x86_core_base_cpu_profile profile)
     return failed;
 }
 
-static lib_i32 paging_test_fault(lib_u32 code_entry, lib_u32 data_entry,
+static lib_i32 x86_core_soft_test_machine_paging_test_fault(lib_u32 code_entry, lib_u32 data_entry,
     lib_u32 stack_entry, const lib_u8 *protected_code,
     lib_size protected_code_size)
 {
-    paging_machine state;
+    x86_core_soft_test_machine_paging_machine state;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
-    lib_i32 failed = !paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+    lib_i32 failed = !x86_core_soft_test_machine_paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (!failed) {
-        if (!failed) failed |= !paging_install_tables(state.machine, code_entry, data_entry,
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_install_tables(state.machine, code_entry, data_entry,
             stack_entry);
-        if (!failed) failed |= !paging_write_bootstrap(state.machine, protected_code,
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_write_bootstrap(state.machine, protected_code,
             protected_code_size);
-        if (!failed) failed |= !paging_run(state.machine, 1, &result, &diagnostic);
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_run(state.machine, 1, &result, &diagnostic);
         if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (!failed) failed |= result.detail != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
@@ -453,7 +453,7 @@ static lib_i32 paging_test_fault(lib_u32 code_entry, lib_u32 data_entry,
     return failed;
 }
 
-static lib_i32 paging_test_page_faults(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_page_faults(void)
 {
     static const lib_u8 enable_only[] = {
         0x66u, 0xb8u, 0x00u, 0x10u, 0x00u, 0x00u,
@@ -477,23 +477,23 @@ static lib_i32 paging_test_page_faults(void)
         0x0fu, 0x22u, 0xc0u,
         0x50u
     };
-    const lib_u32 code = TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE;
-    const lib_u32 data = TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 stack = TEST_STACK_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
+    const lib_u32 code = X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 data = X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 stack = X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
     lib_i32 failed = 0;
 
-    if (!failed) failed |= paging_test_fault(0u, data, stack, enable_only,
+    if (!failed) failed |= x86_core_soft_test_machine_paging_test_fault(0u, data, stack, enable_only,
         sizeof(enable_only));
-    if (!failed) failed |= paging_test_fault(code, 0u, stack, data_read,
+    if (!failed) failed |= x86_core_soft_test_machine_paging_test_fault(code, 0u, stack, data_read,
         sizeof(data_read));
-    if (!failed) failed |= paging_test_fault(code, data, 0u, stack_write,
+    if (!failed) failed |= x86_core_soft_test_machine_paging_test_fault(code, data, 0u, stack_write,
         sizeof(stack_write));
     return failed;
 }
 
-static lib_i32 paging_test_cr3_directory_reload(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_cr3_directory_reload(void)
 {
     static const lib_u8 protected_code[] = {
         0xbcu, 0x00u, 0x50u,
@@ -508,46 +508,46 @@ static lib_i32 paging_test_cr3_directory_reload(void)
         0x66u, 0x67u, 0x8bu, 0x13u,
         0xf4u
     };
-    const lib_u32 present_writable = TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
+    const lib_u32 present_writable = X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
     const lib_u32 first_value = 0x11223344u;
     const lib_u32 second_value = 0x55667788u;
-    paging_machine state;
+    x86_core_soft_test_machine_paging_machine state;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
-    lib_i32 failed = !paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+    lib_i32 failed = !x86_core_soft_test_machine_paging_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (!failed) {
-        if (!failed) failed |= !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_DIRECTORY,
-                TEST_PAGE_TABLE | present_writable) ||
-            !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE,
+        if (!failed) failed |= !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY,
+                X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | present_writable) ||
+            !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE,
                 present_writable) ||
-            !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 3u * 4u,
-                TEST_DATA_PHYSICAL | present_writable) ||
-            !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_DIRECTORY_RELOAD,
-                TEST_PAGE_TABLE_SECOND | present_writable) ||
-            !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE_SECOND,
+            !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u,
+                X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | present_writable) ||
+            !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY_RELOAD,
+                X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | present_writable) ||
+            !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND,
                 present_writable) ||
-            !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE_SECOND + 3u * 4u,
-                TEST_RELOAD_DATA_PHYSICAL | present_writable) ||
-            x86_core_base_machine_memory_write(state.machine, TEST_DATA_PHYSICAL,
+            !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u,
+                X86_CORE_SOFT_TEST_MACHINE_RELOAD_DATA_PHYSICAL | present_writable) ||
+            x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL,
                 &first_value, sizeof(first_value)) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(state.machine, TEST_RELOAD_DATA_PHYSICAL,
+            x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_RELOAD_DATA_PHYSICAL,
                 &second_value, sizeof(second_value)) != LIB_STATUS_OK ||
-            !paging_write_bootstrap(state.machine, protected_code,
+            !x86_core_soft_test_machine_paging_write_bootstrap(state.machine, protected_code,
                 sizeof(protected_code));
     }
     if (!failed) {
-        if (!failed) failed |= !paging_run(state.machine, 0, &result, &diagnostic);
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_run(state.machine, 0, &result, &diagnostic);
         if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
             X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (!failed) failed |= diagnostic.first_fault.valid || cpu.cr0 !=
             (X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG) || cpu.cr3 !=
-            TEST_PAGE_DIRECTORY_RELOAD || cpu.eax != first_value ||
-            cpu.ecx != TEST_PAGE_DIRECTORY_RELOAD || cpu.edx !=
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY_RELOAD || cpu.eax != first_value ||
+            cpu.ecx != X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY_RELOAD || cpu.edx !=
             second_value || cpu.ebx != 0x00003000u || cpu.eip !=
-            TEST_PROTECTED_CODE + sizeof(protected_code) ||
+            X86_CORE_SOFT_TEST_MACHINE_PROTECTED_CODE + sizeof(protected_code) ||
             cpu.eflags != 0x00000002u ||
             cpu.esp != 0x00005000u || cpu.ebp != 0u ||
             cpu.esi != 0u || cpu.edi != 0u;
@@ -556,16 +556,16 @@ static lib_i32 paging_test_cr3_directory_reload(void)
     return failed;
 }
 
-static lib_i32 paging_permission_read(x86_core_base_machine_context *machine,
+static lib_i32 x86_core_soft_test_machine_paging_permission_read(x86_core_base_machine_context *machine,
     lib_u32 physical, void *out_data, lib_size bytes);
-static lib_i32 paging_permission_prepare(paging_machine *state,
+static lib_i32 x86_core_soft_test_machine_paging_permission_prepare(x86_core_soft_test_machine_paging_machine *state,
     const lib_u8 *program, lib_size program_size,
     lib_u32 pde_code, lib_u32 pde_data,
     lib_u32 pte_code, lib_u32 pte_data,
     lib_u32 pte_stack, lib_i32 user, lib_i32 set_reserved_cr0_bit,
     lib_u32 *out_program_eip);
 
-static lib_i32 paging_test_cached_translation(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_cached_translation(void)
 {
     static const lib_u8 program[] = {
         0x66u, 0x67u, 0x8bu, 0x03u,
@@ -573,28 +573,28 @@ static lib_i32 paging_test_cached_translation(void)
         0x0fu, 0x20u, 0xd9u, 0x0fu, 0x22u, 0xd9u,
         0x66u, 0x67u, 0x8bu, 0x13u
     };
-    const lib_u32 entry = TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 replacement = TEST_RELOAD_DATA_PHYSICAL |
-        TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE;
+    const lib_u32 entry = X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 replacement = X86_CORE_SOFT_TEST_MACHINE_RELOAD_DATA_PHYSICAL |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
     const lib_u32 first_value = 0x10203040u;
     const lib_u32 second_value = 0x50607080u;
-    paging_machine state;
+    x86_core_soft_test_machine_paging_machine state;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
     lib_u32 pte = 0u;
-    lib_i32 failed = !paging_permission_prepare(&state, program, sizeof(program),
-        TEST_PAGE_TABLE | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE,
-        TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE,
-        TEST_PERMISSION_CODE | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE,
-        entry, TEST_STACK_PHYSICAL | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE,
+    lib_i32 failed = !x86_core_soft_test_machine_paging_permission_prepare(&state, program, sizeof(program),
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE,
+        X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE,
+        entry, X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE,
         0, 0, LIB_NULL);
 
     if (!failed) {
-        if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, TEST_DATA_PHYSICAL,
+        if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL,
                 &first_value, sizeof(first_value)) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(state.machine, TEST_RELOAD_DATA_PHYSICAL,
+            x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_RELOAD_DATA_PHYSICAL,
                 &second_value, sizeof(second_value)) != LIB_STATUS_OK ||
             x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){ 1u, 0u },
                 &result) != LIB_STATUS_OK || result.reason !=
@@ -604,10 +604,10 @@ static lib_i32 paging_test_cached_translation(void)
             X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (!failed) failed |= diagnostic.first_fault.valid || cpu.eax != first_value ||
             cpu.eip != 4u || cpu.edx != 0x00000300u || cpu.cr3 !=
-            TEST_PAGE_DIRECTORY || cpu.eflags != 0x00000002u;
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY || cpu.eflags != 0x00000002u;
     }
     if (!failed) {
-        if (!failed) failed |= !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE_SECOND +
+        if (!failed) failed |= !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND +
                 3u * 4u, replacement) || x86_core_base_machine_run(state.machine,
                 (x86_core_base_machine_run_budget){ 1u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
@@ -617,9 +617,9 @@ static lib_i32 paging_test_cached_translation(void)
             X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (!failed) failed |= diagnostic.first_fault.valid || cpu.eax != first_value ||
             cpu.edx != first_value || cpu.eip != 8u ||
-            cpu.cr3 != TEST_PAGE_DIRECTORY || cpu.eflags !=
-                0x00000002u || !paging_permission_read(state.machine,
-                TEST_PAGE_TABLE_SECOND + 3u * 4u, &pte, sizeof(pte)) ||
+            cpu.cr3 != X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY || cpu.eflags !=
+                0x00000002u || !x86_core_soft_test_machine_paging_permission_read(state.machine,
+                X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u, &pte, sizeof(pte)) ||
             pte != replacement;
     }
     if (!failed) {
@@ -631,50 +631,50 @@ static lib_i32 paging_test_cached_translation(void)
             x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
                 X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (!failed) failed |= cpu.edx != second_value || cpu.eip != sizeof(program) ||
-            cpu.cr3 != TEST_PAGE_DIRECTORY ||
-            !paging_permission_read(state.machine, TEST_PAGE_TABLE_SECOND + 3u * 4u,
-                &pte, sizeof(pte)) || pte != (replacement | TEST_PAGE_ACCESSED);
+            cpu.cr3 != X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY ||
+            !x86_core_soft_test_machine_paging_permission_read(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u,
+                &pte, sizeof(pte)) || pte != (replacement | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED);
     }
     x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
-typedef enum paging_permission_access {
-    PAGING_PERMISSION_FETCH,
-    PAGING_PERMISSION_READ,
-    PAGING_PERMISSION_WRITE,
-    PAGING_PERMISSION_STACK
-} paging_permission_access;
+typedef enum x86_core_soft_test_machine_paging_permission_access {
+    X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_FETCH,
+    X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_READ,
+    X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE,
+    X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_STACK
+} x86_core_soft_test_machine_paging_permission_access;
 
-static lib_i32 paging_permission_install(x86_core_base_machine_context *machine,
+static lib_i32 x86_core_soft_test_machine_paging_permission_install(x86_core_base_machine_context *machine,
     lib_u32 pde_code, lib_u32 pde_data, lib_u32 pte_code,
     lib_u32 pte_data, lib_u32 pte_stack)
 {
     return x86_core_base_machine_memory_write_physical(machine->executor_memory,
-               TEST_PAGE_DIRECTORY, lib_pointer_to_uptr(&(pde_code)),
+               X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY, lib_pointer_to_uptr(&(pde_code)),
                sizeof(pde_code), LIB_TRUE) == LIB_STATUS_OK &&
         x86_core_base_machine_memory_write_physical(machine->executor_memory,
-            TEST_PAGE_DIRECTORY + 4u, lib_pointer_to_uptr(&(pde_data)),
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u, lib_pointer_to_uptr(&(pde_data)),
             sizeof(pde_data), LIB_TRUE) == LIB_STATUS_OK &&
         x86_core_base_machine_memory_write_physical(machine->executor_memory,
-            TEST_PAGE_TABLE + 7u * 4u, lib_pointer_to_uptr(&(pte_code)), sizeof(pte_code), LIB_TRUE) ==
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 7u * 4u, lib_pointer_to_uptr(&(pte_code)), sizeof(pte_code), LIB_TRUE) ==
                 LIB_STATUS_OK &&
         x86_core_base_machine_memory_write_physical(machine->executor_memory,
-            TEST_PAGE_TABLE + 4u * 4u, lib_pointer_to_uptr(&(pte_stack)),
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u, lib_pointer_to_uptr(&(pte_stack)),
             sizeof(pte_stack), LIB_TRUE) == LIB_STATUS_OK &&
         x86_core_base_machine_memory_write_physical(machine->executor_memory,
-            TEST_PAGE_TABLE_SECOND + 3u * 4u, lib_pointer_to_uptr(&(pte_data)),
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u, lib_pointer_to_uptr(&(pte_data)),
             sizeof(pte_data), LIB_TRUE) == LIB_STATUS_OK;
 }
 
-static lib_i32 paging_permission_read(x86_core_base_machine_context *machine, lib_u32 physical,
+static lib_i32 x86_core_soft_test_machine_paging_permission_read(x86_core_base_machine_context *machine, lib_u32 physical,
     void *out_data, lib_size bytes)
 {
     return machine != LIB_NULL && x86_core_base_machine_memory_inspect(machine, physical, out_data,
         bytes) == LIB_STATUS_OK;
 }
 
-static lib_i32 paging_permission_prepare(paging_machine *state,
+static lib_i32 x86_core_soft_test_machine_paging_permission_prepare(x86_core_soft_test_machine_paging_machine *state,
     const lib_u8 *program, lib_size program_size, lib_u32 pde_code,
     lib_u32 pde_data, lib_u32 pte_code, lib_u32 pte_data,
     lib_u32 pte_stack, lib_i32 user, lib_i32 set_reserved_cr0_bit,
@@ -693,36 +693,36 @@ static lib_i32 paging_permission_prepare(paging_machine *state,
     lib_u16 stack = 0xaaaau;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
-    lib_u32 initial_pde = TEST_PAGE_TABLE | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    lib_u32 initial_pte = TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE;
+    lib_u32 initial_pde = X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    lib_u32 initial_pte = X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
     x86_core_base_cpu_debug_cpu_snapshot prepared = {0};
     lib_i32 failed;
 
     if (state == LIB_NULL) return 0;
     lib_memory_set(state, 0, sizeof(*state));
     failed = program_size > sizeof(protected_code) -
-        sizeof(enable_paging) || !paging_prepare(state,
+        sizeof(enable_paging) || !x86_core_soft_test_machine_paging_prepare(state,
         X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (!failed) {
         lib_memory_copy(protected_code, enable_paging, sizeof(enable_paging));
         lib_memory_copy(protected_code + sizeof(enable_paging), program, program_size);
-        if (!failed) failed |= !paging_permission_install(state->machine, initial_pde,
-            TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE,
-            initial_pte, TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-            TEST_PAGE_WRITABLE, TEST_STACK_PHYSICAL | TEST_PAGE_PRESENT |
-            TEST_PAGE_WRITABLE);
-        if (!failed) failed |= !test_x86_core_machine_fixture_write_u32(state->machine, TEST_PAGE_TABLE, initial_pte);
-        if (!failed) failed |= !paging_write_bootstrap(state->machine, protected_code,
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_permission_install(state->machine, initial_pde,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE,
+            initial_pte, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE);
+        if (!failed) failed |= !x86_core_soft_test_machine_fixture_write_u32(state->machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE, initial_pte);
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_write_bootstrap(state->machine, protected_code,
             sizeof(enable_paging) + program_size);
-        if (!failed) failed |= x86_core_base_machine_memory_write(state->machine, TEST_PERMISSION_CODE,
+        if (!failed) failed |= x86_core_base_machine_memory_write(state->machine, X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE,
             program, program_size) != LIB_STATUS_OK;
-        if (!failed) failed |= x86_core_base_machine_memory_write(state->machine, TEST_DATA_PHYSICAL,
+        if (!failed) failed |= x86_core_base_machine_memory_write(state->machine, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL,
             &data, sizeof(data)) != LIB_STATUS_OK ||
-            x86_core_base_machine_memory_write(state->machine, TEST_STACK_PHYSICAL +
+            x86_core_base_machine_memory_write(state->machine, X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL +
                 0xffeu, &stack, sizeof(stack)) != LIB_STATUS_OK;
-        if (!failed) failed |= !paging_run(state->machine, 0, &result, &diagnostic);
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_run(state->machine, 0, &result, &diagnostic);
         /* Load the intended caches from real descriptors before installing the
          * restrictive page permissions whose effects are under test. */
         const lib_u8 code_descriptor[] = {
@@ -735,49 +735,49 @@ static lib_i32 paging_permission_prepare(paging_machine *state,
         };
         if (!failed) failed |= x86_core_base_machine_debug_write_register(state->machine,
             X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_PE) != LIB_STATUS_OK;
-        if (!failed) failed |= x86_core_base_machine_memory_write(state->machine, TEST_GDT_ADDRESS +
+        if (!failed) failed |= x86_core_base_machine_memory_write(state->machine, X86_CORE_SOFT_TEST_MACHINE_GDT_ADDRESS +
             (user ? 24u : 8u), code_descriptor, sizeof(code_descriptor)) !=
             LIB_STATUS_OK || x86_core_base_machine_memory_write(state->machine,
-            TEST_GDT_ADDRESS + (user ? 32u : 16u), data_descriptor,
+            X86_CORE_SOFT_TEST_MACHINE_GDT_ADDRESS + (user ? 32u : 16u), data_descriptor,
             sizeof(data_descriptor)) != LIB_STATUS_OK;
         if (!failed) failed |= x86_core_base_machine_debug_write_register(state->machine,
             X86_CORE_BASE_CPU_DEBUG_EAX, 0xfacebeefu) != LIB_STATUS_OK ||
             x86_core_base_machine_debug_write_register(state->machine,
-            X86_CORE_BASE_CPU_DEBUG_EBX, TEST_DATA_LINEAR) != LIB_STATUS_OK ||
+            X86_CORE_BASE_CPU_DEBUG_EBX, X86_CORE_SOFT_TEST_MACHINE_DATA_LINEAR) != LIB_STATUS_OK ||
             x86_core_base_machine_debug_write_register(state->machine,
             X86_CORE_BASE_CPU_DEBUG_ESP, 0x00005000u) != LIB_STATUS_OK;
-        if (!failed) failed |= !paging_resume_at(state->machine,
-            user ? TEST_USER_CODE_SELECTOR : TEST_CODE_SELECTOR,
-            user ? TEST_USER_DATA_SELECTOR : TEST_DATA_SELECTOR,
-            user ? TEST_USER_DATA_SELECTOR : TEST_DATA_SELECTOR, 0u, 0u);
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_resume_at(state->machine,
+            user ? X86_CORE_SOFT_TEST_MACHINE_USER_CODE_SELECTOR : X86_CORE_SOFT_TEST_MACHINE_CODE_SELECTOR,
+            user ? X86_CORE_SOFT_TEST_MACHINE_USER_DATA_SELECTOR : X86_CORE_SOFT_TEST_MACHINE_DATA_SELECTOR,
+            user ? X86_CORE_SOFT_TEST_MACHINE_USER_DATA_SELECTOR : X86_CORE_SOFT_TEST_MACHINE_DATA_SELECTOR, 0u, 0u);
         if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state->machine,
             X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &prepared) != LIB_STATUS_OK ||
-            prepared.cs.base != TEST_PERMISSION_CODE ||
+            prepared.cs.base != X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE ||
             prepared.cs.limit != 0xffffu || prepared.cs.dpl != (user ? 3u : 0u) ||
             prepared.ds.limit != 0xffffffffu || prepared.ss.limit != 0xffffffffu ||
             prepared.eip != 0u;
-        if (!failed) failed |= !paging_permission_install(state->machine, pde_code, pde_data,
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_permission_install(state->machine, pde_code, pde_data,
             pte_code, pte_data, pte_stack);
         if (!failed) failed |= x86_core_base_machine_debug_write_register(state->machine,
             X86_CORE_BASE_CPU_DEBUG_CR0, X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG |
-            (set_reserved_cr0_bit ? TEST_80386_FORMER_WP_BIT : 0u)) != LIB_STATUS_OK;
+            (set_reserved_cr0_bit ? X86_CORE_SOFT_TEST_MACHINE_80386_FORMER_WP_BIT : 0u)) != LIB_STATUS_OK;
         if (!failed && out_program_eip != LIB_NULL) *out_program_eip =
             0u;
     }
     return !failed;
 }
 
-static lib_i32 paging_permission_expect_fault(paging_machine *state,
+static lib_i32 x86_core_soft_test_machine_paging_permission_expect_fault(x86_core_soft_test_machine_paging_machine *state,
     lib_u32 program_eip, lib_u32 pde_address, lib_u32 pde_initial,
     lib_u32 pte_address,
-    lib_u32 pte_initial, paging_permission_access access)
+    lib_u32 pte_initial, x86_core_soft_test_machine_paging_permission_access access)
 {
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
     lib_u32 pde = 0u;
     lib_u32 pte = 0u;
-    const lib_u32 expected_pde = pde_initial | TEST_PAGE_ACCESSED;
+    const lib_u32 expected_pde = pde_initial | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED;
     lib_u16 data = 0u;
     const x86_core_base_machine_run_budget budget = { 32u, 0u };
     lib_i32 failed = x86_core_base_machine_run(state->machine, budget, &result) !=
@@ -791,18 +791,18 @@ static lib_i32 paging_permission_expect_fault(paging_machine *state,
         X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
     if (!failed) failed |= result.detail != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
         cpu.eip != program_eip ||
-        cpu.ebx != TEST_DATA_LINEAR || cpu.esp != 0x00005000u ||
+        cpu.ebx != X86_CORE_SOFT_TEST_MACHINE_DATA_LINEAR || cpu.esp != 0x00005000u ||
         cpu.eflags != 0x00000002u;
-    if (access == PAGING_PERMISSION_READ) failed |= cpu.eax != 0xfacebeefu;
-    if (!failed) failed |= !paging_permission_read(state->machine, pde_address, &pde,
-        sizeof(pde)) || !paging_permission_read(state->machine, pte_address,
+    if (access == X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_READ) failed |= cpu.eax != 0xfacebeefu;
+    if (!failed) failed |= !x86_core_soft_test_machine_paging_permission_read(state->machine, pde_address, &pde,
+        sizeof(pde)) || !x86_core_soft_test_machine_paging_permission_read(state->machine, pte_address,
             &pte, sizeof(pte)) ||
         pde != expected_pde || pte != pte_initial;
-    if (access == PAGING_PERMISSION_WRITE) {
-        if (!failed) failed |= !paging_permission_read(state->machine, TEST_DATA_PHYSICAL,
+    if (access == X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE) {
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_permission_read(state->machine, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL,
             &data, sizeof(data)) || data != 0x1234u;
-    } else if (access == PAGING_PERMISSION_STACK) {
-        if (!failed) failed |= !paging_permission_read(state->machine, TEST_STACK_PHYSICAL +
+    } else if (access == X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_STACK) {
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_permission_read(state->machine, X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL +
             0xffeu, &data, sizeof(data)) || data != 0xaaaau;
     }
     if (failed) {
@@ -817,8 +817,8 @@ static lib_i32 paging_permission_expect_fault(paging_machine *state,
     return !failed;
 }
 
-static lib_i32 paging_permission_expect_success(paging_machine *state,
-    paging_permission_access access, lib_u32 pde_address, lib_u32 pte_address)
+static lib_i32 x86_core_soft_test_machine_paging_permission_expect_success(x86_core_soft_test_machine_paging_machine *state,
+    x86_core_soft_test_machine_paging_permission_access access, lib_u32 pde_address, lib_u32 pte_address)
 {
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
@@ -834,23 +834,23 @@ static lib_i32 paging_permission_expect_success(paging_machine *state,
 
     if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state->machine,
         X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
-    if (!failed) failed |= diagnostic.first_fault.valid || !paging_permission_read(
+    if (!failed) failed |= diagnostic.first_fault.valid || !x86_core_soft_test_machine_paging_permission_read(
         state->machine, pde_address, &pde, sizeof(pde)) ||
-        !paging_permission_read(state->machine, pte_address, &pte,
-            sizeof(pte)) || (pde & TEST_PAGE_ACCESSED) == 0u ||
-        (pte & TEST_PAGE_ACCESSED) == 0u;
-    if (access == PAGING_PERMISSION_READ) {
+        !x86_core_soft_test_machine_paging_permission_read(state->machine, pte_address, &pte,
+            sizeof(pte)) || (pde & X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED) == 0u ||
+        (pte & X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED) == 0u;
+    if (access == X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_READ) {
         if (!failed) failed |= cpu.eax != 0xface1234u ||
-            (pte & TEST_PAGE_DIRTY) != 0u;
-    } else if (access == PAGING_PERMISSION_WRITE) {
-        if (!failed) failed |= !paging_permission_read(state->machine, TEST_DATA_PHYSICAL,
+            (pte & X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY) != 0u;
+    } else if (access == X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE) {
+        if (!failed) failed |= !x86_core_soft_test_machine_paging_permission_read(state->machine, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL,
             &data, sizeof(data)) || data != 0xbeefu ||
-            (pte & TEST_PAGE_DIRTY) == 0u;
-    } else if (access == PAGING_PERMISSION_STACK) {
+            (pte & X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY) == 0u;
+    } else if (access == X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_STACK) {
         if (!failed) failed |= cpu.esp != 0x00004ffeu ||
-            !paging_permission_read(state->machine, TEST_STACK_PHYSICAL +
+            !x86_core_soft_test_machine_paging_permission_read(state->machine, X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL +
                 0xffeu, &data, sizeof(data)) ||
-            data != 0xbeefu || (pte & TEST_PAGE_DIRTY) == 0u;
+            data != 0xbeefu || (pte & X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY) == 0u;
     }
     if (failed) {
         lib_c_fprintf(lib_c_stderr,
@@ -861,152 +861,152 @@ static lib_i32 paging_permission_expect_success(paging_machine *state,
     return !failed;
 }
 
-static lib_i32 paging_test_permissions(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_permissions(void)
 {
     static const lib_u8 fetch[] = { 0x90u };
     static const lib_u8 read[] = { 0x67u, 0x8bu, 0x03u };
     static const lib_u8 write[] = { 0x67u, 0x89u, 0x03u };
     static const lib_u8 stack[] = { 0x50u };
-    const lib_u32 code_user = TEST_PERMISSION_CODE | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE | TEST_PAGE_US;
-    const lib_u32 data_user = TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE | TEST_PAGE_US;
-    const lib_u32 stack_user = TEST_STACK_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE | TEST_PAGE_US;
-    const lib_u32 pde_code = TEST_PAGE_TABLE | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE | TEST_PAGE_US;
-    const lib_u32 pde_data = TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE | TEST_PAGE_US;
-    paging_machine state;
+    const lib_u32 code_user = X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_US;
+    const lib_u32 data_user = X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_US;
+    const lib_u32 stack_user = X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_US;
+    const lib_u32 pde_code = X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_US;
+    const lib_u32 pde_data = X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_US;
+    x86_core_soft_test_machine_paging_machine state;
     lib_u32 eip = 0u;
     lib_i32 failed = 0;
 
-    if (!paging_permission_prepare(&state, fetch, sizeof(fetch), pde_code,
-            pde_data, TEST_PERMISSION_CODE | TEST_PAGE_PRESENT |
-            TEST_PAGE_WRITABLE, data_user,
-            stack_user, 1, 0, &eip) || !paging_permission_expect_fault(&state,
-            eip, TEST_PAGE_DIRECTORY,
-            pde_code | TEST_PAGE_ACCESSED,
-            TEST_PAGE_TABLE + 7u * 4u, TEST_PERMISSION_CODE |
-            TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE, PAGING_PERMISSION_FETCH))
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, fetch, sizeof(fetch), pde_code,
+            pde_data, X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, data_user,
+            stack_user, 1, 0, &eip) || !x86_core_soft_test_machine_paging_permission_expect_fault(&state,
+            eip, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY,
+            pde_code | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 7u * 4u, X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_FETCH))
         failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, read, sizeof(read), pde_code,
-            TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE,
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, read, sizeof(read), pde_code,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE,
             code_user, data_user, stack_user, 1, 0, &eip) ||
-        !paging_permission_expect_fault(&state, eip, TEST_PAGE_DIRECTORY + 4u,
-            TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT |
-            TEST_PAGE_WRITABLE, TEST_PAGE_TABLE_SECOND + 3u * 4u, data_user,
-            PAGING_PERMISSION_READ)) failed = 1;
+        !x86_core_soft_test_machine_paging_permission_expect_fault(&state, eip, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u, data_user,
+            X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_READ)) failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, read, sizeof(read), pde_code,
-            pde_data, code_user, TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-            TEST_PAGE_WRITABLE, stack_user, 1, 0, &eip) ||
-        !paging_permission_expect_fault(&state, eip, TEST_PAGE_DIRECTORY + 4u,
-            pde_data, TEST_PAGE_TABLE_SECOND + 3u * 4u,
-            TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE,
-            PAGING_PERMISSION_READ)) failed = 1;
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, read, sizeof(read), pde_code,
+            pde_data, code_user, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, stack_user, 1, 0, &eip) ||
+        !x86_core_soft_test_machine_paging_permission_expect_fault(&state, eip, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u,
+            pde_data, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u,
+            X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE,
+            X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_READ)) failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, write, sizeof(write), pde_code,
-            TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_US, code_user,
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, write, sizeof(write), pde_code,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_US, code_user,
             data_user, stack_user, 1, 0, &eip) ||
-        !paging_permission_expect_fault(&state, eip, TEST_PAGE_DIRECTORY + 4u,
-            TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT |
-            TEST_PAGE_US, TEST_PAGE_TABLE_SECOND + 3u * 4u, data_user,
-            PAGING_PERMISSION_WRITE)) failed = 1;
+        !x86_core_soft_test_machine_paging_permission_expect_fault(&state, eip, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_US, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u, data_user,
+            X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE)) failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, write, sizeof(write), pde_code,
-            pde_data, code_user, TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-            TEST_PAGE_US, stack_user, 1, 0, &eip) ||
-        !paging_permission_expect_fault(&state, eip, TEST_PAGE_DIRECTORY + 4u,
-            pde_data, TEST_PAGE_TABLE_SECOND + 3u * 4u,
-            TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT | TEST_PAGE_US,
-            PAGING_PERMISSION_WRITE)) failed = 1;
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, write, sizeof(write), pde_code,
+            pde_data, code_user, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_US, stack_user, 1, 0, &eip) ||
+        !x86_core_soft_test_machine_paging_permission_expect_fault(&state, eip, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u,
+            pde_data, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u,
+            X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_US,
+            X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE)) failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, stack, sizeof(stack), pde_code,
-            pde_data, code_user, data_user, TEST_STACK_PHYSICAL |
-            TEST_PAGE_PRESENT | TEST_PAGE_US, 1, 0, &eip) ||
-        !paging_permission_expect_fault(&state, eip, TEST_PAGE_DIRECTORY,
-            pde_code | TEST_PAGE_ACCESSED,
-            TEST_PAGE_TABLE + 4u * 4u, TEST_STACK_PHYSICAL |
-            TEST_PAGE_PRESENT | TEST_PAGE_US, PAGING_PERMISSION_STACK)) failed = 1;
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, stack, sizeof(stack), pde_code,
+            pde_data, code_user, data_user, X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_US, 1, 0, &eip) ||
+        !x86_core_soft_test_machine_paging_permission_expect_fault(&state, eip, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY,
+            pde_code | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u, X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_US, X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_STACK)) failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, read, sizeof(read), pde_code,
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, read, sizeof(read), pde_code,
             pde_data, code_user, data_user, stack_user, 1, 0, &eip) ||
-        !paging_permission_expect_success(&state, PAGING_PERMISSION_READ,
-            TEST_PAGE_DIRECTORY + 4u, TEST_PAGE_TABLE_SECOND + 3u * 4u)) failed = 1;
+        !x86_core_soft_test_machine_paging_permission_expect_success(&state, X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_READ,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u)) failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, write, sizeof(write), pde_code,
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, write, sizeof(write), pde_code,
             pde_data, code_user, data_user, stack_user, 1, 0, &eip) ||
-        !paging_permission_expect_success(&state, PAGING_PERMISSION_WRITE,
-            TEST_PAGE_DIRECTORY + 4u, TEST_PAGE_TABLE_SECOND + 3u * 4u)) failed = 1;
+        !x86_core_soft_test_machine_paging_permission_expect_success(&state, X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u)) failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, write, sizeof(write), pde_code,
-            TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_US, code_user,
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, write, sizeof(write), pde_code,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_US, code_user,
             data_user, stack_user, 0, 0, &eip) ||
-        !paging_permission_expect_success(&state, PAGING_PERMISSION_WRITE,
-            TEST_PAGE_DIRECTORY + 4u, TEST_PAGE_TABLE_SECOND + 3u * 4u)) failed = 1;
+        !x86_core_soft_test_machine_paging_permission_expect_success(&state, X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u)) failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, write, sizeof(write), pde_code,
-            TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_US, code_user,
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, write, sizeof(write), pde_code,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_US, code_user,
             data_user, stack_user, 0, 1, &eip) ||
-        !paging_permission_expect_success(&state, PAGING_PERMISSION_WRITE,
-            TEST_PAGE_DIRECTORY + 4u, TEST_PAGE_TABLE_SECOND + 3u * 4u))
+        !x86_core_soft_test_machine_paging_permission_expect_success(&state, X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u))
         failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_permission_prepare(&state, write, sizeof(write), pde_code,
-            pde_data, code_user, TEST_DATA_PHYSICAL | TEST_PAGE_PRESENT |
-            TEST_PAGE_US, stack_user, 0, 1, &eip) ||
-        !paging_permission_expect_success(&state, PAGING_PERMISSION_WRITE,
-            TEST_PAGE_DIRECTORY + 4u, TEST_PAGE_TABLE_SECOND + 3u * 4u))
+    if (!x86_core_soft_test_machine_paging_permission_prepare(&state, write, sizeof(write), pde_code,
+            pde_data, code_user, X86_CORE_SOFT_TEST_MACHINE_DATA_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_US, stack_user, 0, 1, &eip) ||
+        !x86_core_soft_test_machine_paging_permission_expect_success(&state, X86_CORE_SOFT_TEST_MACHINE_PAGING_PERMISSION_WRITE,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u))
         failed = 1;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
     return failed;
 }
 
-static lib_i32 paging_cross_prepare(paging_machine *state, const lib_u8 *program,
+static lib_i32 x86_core_soft_test_machine_paging_cross_prepare(x86_core_soft_test_machine_paging_machine *state, const lib_u8 *program,
     lib_size program_size, lib_u32 second_entry,
     lib_i32 set_reserved_cr0_bit)
 {
-    const lib_u32 code_entry = TEST_PERMISSION_CODE | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 data_entry = TEST_CROSS_DATA_FIRST | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 stack_entry = TEST_STACK_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 pde_code = TEST_PAGE_TABLE | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 pde_data = TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
+    const lib_u32 code_entry = X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 data_entry = X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_FIRST | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 stack_entry = X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 pde_code = X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 pde_data = X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
 
-    return paging_permission_prepare(state, program, program_size, pde_code,
+    return x86_core_soft_test_machine_paging_permission_prepare(state, program, program_size, pde_code,
         pde_data, code_entry, data_entry, stack_entry, 0, set_reserved_cr0_bit,
-        LIB_NULL) && test_x86_core_machine_fixture_write_u32(state->machine,
-        TEST_PAGE_TABLE_SECOND + 4u * 4u, second_entry);
+        LIB_NULL) && x86_core_soft_test_machine_fixture_write_u32(state->machine,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 4u * 4u, second_entry);
 }
 
-static lib_i32 paging_cross_entries(x86_core_base_machine_context *machine, lib_u32 pde_address,
+static lib_i32 x86_core_soft_test_machine_paging_cross_entries(x86_core_base_machine_context *machine, lib_u32 pde_address,
     lib_u32 first_address, lib_u32 second_address, lib_u32 expected_pde,
     lib_u32 expected_first, lib_u32 expected_second)
 {
@@ -1014,13 +1014,13 @@ static lib_i32 paging_cross_entries(x86_core_base_machine_context *machine, lib_
     lib_u32 first = 0u;
     lib_u32 second = 0u;
 
-    return paging_permission_read(machine, pde_address, &pde, sizeof(pde)) &&
-        paging_permission_read(machine, first_address, &first, sizeof(first)) &&
-        paging_permission_read(machine, second_address, &second, sizeof(second)) &&
+    return x86_core_soft_test_machine_paging_permission_read(machine, pde_address, &pde, sizeof(pde)) &&
+        x86_core_soft_test_machine_paging_permission_read(machine, first_address, &first, sizeof(first)) &&
+        x86_core_soft_test_machine_paging_permission_read(machine, second_address, &second, sizeof(second)) &&
         pde == expected_pde && first == expected_first && second == expected_second;
 }
 
-static lib_i32 paging_cross_run(paging_machine *state, lib_i32 expect_fault,
+static lib_i32 x86_core_soft_test_machine_paging_cross_run(x86_core_soft_test_machine_paging_machine *state, lib_i32 expect_fault,
     x86_core_base_machine_run_result *out_result,
     x86_core_base_cpu_diagnostic *out_diagnostic)
 {
@@ -1033,17 +1033,17 @@ static lib_i32 paging_cross_run(paging_machine *state, lib_i32 expect_fault,
         x86_core_base_machine_get_cpu_diagnostic(state->machine, out_diagnostic) == LIB_STATUS_OK;
 }
 
-static lib_i32 paging_test_cross_data(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_cross_data(void)
 {
     static const lib_u8 read[] = { 0x67u, 0x8bu, 0x03u };
     static const lib_u8 write[] = { 0x66u, 0x67u, 0x89u, 0x03u };
-    const lib_u32 pde = TEST_PAGE_TABLE_SECOND | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 first = TEST_CROSS_DATA_FIRST | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 second = TEST_CROSS_DATA_SECOND | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    paging_machine state;
+    const lib_u32 pde = X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 first = X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_FIRST | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 second = X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    x86_core_soft_test_machine_paging_machine state;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
@@ -1051,58 +1051,58 @@ static lib_i32 paging_test_cross_data(void)
     lib_u8 byte = 0u;
     lib_i32 failed = 0;
 
-    if (!paging_cross_prepare(&state, read, sizeof(read), second, 0)) {
+    if (!x86_core_soft_test_machine_paging_cross_prepare(&state, read, sizeof(read), second, 0)) {
         x86_core_base_machine_destroy(state.machine);
         return 1;
     }
     word = 0x3412u;
-    if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, TEST_CROSS_DATA_FIRST +
+    if (!failed) failed |= x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_FIRST +
         0xfffu, &word, sizeof(word)) != LIB_STATUS_OK;
     if (!failed) failed |= x86_core_base_machine_debug_write_register(state.machine,
-        X86_CORE_BASE_CPU_DEBUG_EBX, TEST_DATA_LINEAR + 0xfffu) != LIB_STATUS_OK;
-    if (!failed) failed |= !paging_cross_run(&state, 0, &result, &diagnostic);
+        X86_CORE_BASE_CPU_DEBUG_EBX, X86_CORE_SOFT_TEST_MACHINE_DATA_LINEAR + 0xfffu) != LIB_STATUS_OK;
+    if (!failed) failed |= !x86_core_soft_test_machine_paging_cross_run(&state, 0, &result, &diagnostic);
     if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
         X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
     if (!failed) failed |= diagnostic.first_fault.valid || cpu.eax != 0xface3412u ||
-        !paging_cross_entries(state.machine, TEST_PAGE_DIRECTORY + 4u,
-            TEST_PAGE_TABLE_SECOND + 3u * 4u, TEST_PAGE_TABLE_SECOND + 4u * 4u,
-            pde | TEST_PAGE_ACCESSED, first | TEST_PAGE_ACCESSED,
-            second | TEST_PAGE_ACCESSED);
+        !x86_core_soft_test_machine_paging_cross_entries(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 4u * 4u,
+            pde | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED, first | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED,
+            second | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED);
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_cross_prepare(&state, write, sizeof(write), second, 0)) {
+    if (!x86_core_soft_test_machine_paging_cross_prepare(&state, write, sizeof(write), second, 0)) {
         x86_core_base_machine_destroy(state.machine);
         return 1;
     }
     if (!failed) failed |= x86_core_base_machine_debug_write_register(state.machine,
-        X86_CORE_BASE_CPU_DEBUG_EBX, TEST_DATA_LINEAR + 0xfffu) != LIB_STATUS_OK;
-    if (!failed) failed |= !paging_cross_run(&state, 0, &result, &diagnostic);
-    if (!failed) failed |= diagnostic.first_fault.valid || !paging_cross_entries(state.machine,
-        TEST_PAGE_DIRECTORY + 4u, TEST_PAGE_TABLE_SECOND + 3u * 4u,
-        TEST_PAGE_TABLE_SECOND + 4u * 4u, pde | TEST_PAGE_ACCESSED,
-        first | TEST_PAGE_ACCESSED | TEST_PAGE_DIRTY, second |
-        TEST_PAGE_ACCESSED | TEST_PAGE_DIRTY) || !paging_permission_read(
-        state.machine, TEST_CROSS_DATA_FIRST + 0xfffu, &byte, sizeof(byte)) ||
-        byte != 0xefu || !paging_permission_read(state.machine,
-        TEST_CROSS_DATA_SECOND, &word, sizeof(word)) || word != 0xcebeu;
+        X86_CORE_BASE_CPU_DEBUG_EBX, X86_CORE_SOFT_TEST_MACHINE_DATA_LINEAR + 0xfffu) != LIB_STATUS_OK;
+    if (!failed) failed |= !x86_core_soft_test_machine_paging_cross_run(&state, 0, &result, &diagnostic);
+    if (!failed) failed |= diagnostic.first_fault.valid || !x86_core_soft_test_machine_paging_cross_entries(state.machine,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY + 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 3u * 4u,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE_SECOND + 4u * 4u, pde | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED,
+        first | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED | X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY, second |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED | X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY) || !x86_core_soft_test_machine_paging_permission_read(
+        state.machine, X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_FIRST + 0xfffu, &byte, sizeof(byte)) ||
+        byte != 0xefu || !x86_core_soft_test_machine_paging_permission_read(state.machine,
+        X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_SECOND, &word, sizeof(word)) || word != 0xcebeu;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
     return failed;
 }
 
-static lib_i32 paging_test_cross_stack(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_cross_stack(void)
 {
     static const lib_u8 push[] = { 0x50u };
     static const lib_u8 pop[] = { 0x58u };
-    const lib_u32 pde = TEST_PAGE_TABLE | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 first = TEST_CROSS_DATA_FIRST | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 second = TEST_STACK_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    paging_machine state;
+    const lib_u32 pde = X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 first = X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_FIRST | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 second = X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    x86_core_soft_test_machine_paging_machine state;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
@@ -1110,153 +1110,153 @@ static lib_i32 paging_test_cross_stack(void)
     lib_u8 high = 0u;
     lib_i32 failed;
 
-    if (!paging_cross_prepare(&state, push, sizeof(push),
-            TEST_CROSS_DATA_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE, 0)) {
+    if (!x86_core_soft_test_machine_paging_cross_prepare(&state, push, sizeof(push),
+            X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, 0)) {
         x86_core_base_machine_destroy(state.machine);
         return 1;
     }
-    failed = !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 3u * 4u, first) ||
-        !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 4u * 4u, second);
+    failed = !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u, first) ||
+        !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u, second);
     if (!failed) failed |= x86_core_base_machine_debug_write_register(state.machine,
         X86_CORE_BASE_CPU_DEBUG_ESP, 0x00004001u) != LIB_STATUS_OK;
-    if (!failed) failed |= !paging_cross_run(&state, 0, &result, &diagnostic);
+    if (!failed) failed |= !x86_core_soft_test_machine_paging_cross_run(&state, 0, &result, &diagnostic);
     if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
         X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
     if (!failed) failed |= diagnostic.first_fault.valid || cpu.esp != 0x00003fffu ||
-        !paging_cross_entries(state.machine, TEST_PAGE_DIRECTORY,
-            TEST_PAGE_TABLE + 3u * 4u, TEST_PAGE_TABLE + 4u * 4u,
-            pde | TEST_PAGE_ACCESSED, first | TEST_PAGE_ACCESSED |
-            TEST_PAGE_DIRTY, second | TEST_PAGE_ACCESSED | TEST_PAGE_DIRTY) ||
-        !paging_permission_read(state.machine, TEST_CROSS_DATA_FIRST + 0xfffu,
-            &low, sizeof(low)) || !paging_permission_read(state.machine,
-            TEST_STACK_PHYSICAL, &high, sizeof(high)) || low != 0xefu ||
+        !x86_core_soft_test_machine_paging_cross_entries(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u,
+            pde | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED, first | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED |
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY, second | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED | X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRTY) ||
+        !x86_core_soft_test_machine_paging_permission_read(state.machine, X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_FIRST + 0xfffu,
+            &low, sizeof(low)) || !x86_core_soft_test_machine_paging_permission_read(state.machine,
+            X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL, &high, sizeof(high)) || low != 0xefu ||
         high != 0xbeu;
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_cross_prepare(&state, pop, sizeof(pop),
-            TEST_CROSS_DATA_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE, 0)) {
+    if (!x86_core_soft_test_machine_paging_cross_prepare(&state, pop, sizeof(pop),
+            X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, 0)) {
         x86_core_base_machine_destroy(state.machine);
         return 1;
     }
-    if (!failed) failed |= !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 3u * 4u, first) ||
-        !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 4u * 4u, second) ||
-        x86_core_base_machine_memory_write(state.machine, TEST_CROSS_DATA_FIRST + 0xfffu,
+    if (!failed) failed |= !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u, first) ||
+        !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u, second) ||
+        x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_FIRST + 0xfffu,
             &(lib_u8){ 0x12u }, 1u) != LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(state.machine, TEST_STACK_PHYSICAL,
+        x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL,
             &(lib_u8){ 0x34u }, 1u) != LIB_STATUS_OK;
     if (!failed) failed |= x86_core_base_machine_debug_write_register(state.machine,
         X86_CORE_BASE_CPU_DEBUG_ESP, 0x00003fffu) != LIB_STATUS_OK;
-    if (!failed) failed |= !paging_cross_run(&state, 0, &result, &diagnostic);
+    if (!failed) failed |= !x86_core_soft_test_machine_paging_cross_run(&state, 0, &result, &diagnostic);
     if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
         X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
     if (!failed) failed |= diagnostic.first_fault.valid || cpu.esp != 0x00004001u ||
-        cpu.eax != 0xface3412u || !paging_cross_entries(state.machine,
-        TEST_PAGE_DIRECTORY, TEST_PAGE_TABLE + 3u * 4u,
-        TEST_PAGE_TABLE + 4u * 4u, pde | TEST_PAGE_ACCESSED,
-        first | TEST_PAGE_ACCESSED, second | TEST_PAGE_ACCESSED);
+        cpu.eax != 0xface3412u || !x86_core_soft_test_machine_paging_cross_entries(state.machine,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u, pde | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED,
+        first | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED, second | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED);
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_cross_prepare(&state, push, sizeof(push),
-            TEST_CROSS_DATA_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE, 0)) {
+    if (!x86_core_soft_test_machine_paging_cross_prepare(&state, push, sizeof(push),
+            X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, 0)) {
         x86_core_base_machine_destroy(state.machine);
         return 1;
     }
-    if (!failed) failed |= !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 3u * 4u, first) ||
-        !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 4u * 4u,
-            TEST_STACK_PHYSICAL | TEST_PAGE_WRITABLE);
+    if (!failed) failed |= !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u, first) ||
+        !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u,
+            X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE);
     if (!failed) failed |= x86_core_base_machine_debug_write_register(state.machine,
         X86_CORE_BASE_CPU_DEBUG_ESP, 0x00004001u) != LIB_STATUS_OK;
-    if (!failed) failed |= !paging_cross_run(&state, 1, &result, &diagnostic);
+    if (!failed) failed |= !x86_core_soft_test_machine_paging_cross_run(&state, 1, &result, &diagnostic);
     if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
         X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
     if (!failed) failed |= cpu.esp != 0x00004001u || cpu.eax != 0xfacebeefu ||
-        cpu.eflags != 0x02u || !paging_cross_entries(state.machine,
-        TEST_PAGE_DIRECTORY, TEST_PAGE_TABLE + 3u * 4u,
-        TEST_PAGE_TABLE + 4u * 4u, pde | TEST_PAGE_ACCESSED, first,
-        TEST_STACK_PHYSICAL | TEST_PAGE_WRITABLE);
+        cpu.eflags != 0x02u || !x86_core_soft_test_machine_paging_cross_entries(state.machine,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 3u * 4u,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 4u * 4u, pde | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED, first,
+        X86_CORE_SOFT_TEST_MACHINE_STACK_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE);
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
     return failed;
 }
 
-static lib_i32 paging_test_cross_fetch(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_cross_fetch(void)
 {
     static const lib_u8 first[] = { 0x66u };
     static const lib_u8 second[] = { 0xb8u, 0x34u, 0x12u, 0x00u, 0x00u };
-    const lib_u32 pde = TEST_PAGE_TABLE | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 code_first = TEST_PERMISSION_CODE | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    const lib_u32 code_second = TEST_CROSS_CODE_PHYSICAL | TEST_PAGE_PRESENT |
-        TEST_PAGE_WRITABLE;
-    paging_machine state;
+    const lib_u32 pde = X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 code_first = X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    const lib_u32 code_second = X86_CORE_SOFT_TEST_MACHINE_CROSS_CODE_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT |
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE;
+    x86_core_soft_test_machine_paging_machine state;
     x86_core_base_machine_run_result result = {0};
     x86_core_base_cpu_diagnostic diagnostic = {0};
     x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
     lib_i32 failed;
 
-    if (!paging_cross_prepare(&state, first, sizeof(first),
-            TEST_CROSS_DATA_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE, 0)) {
+    if (!x86_core_soft_test_machine_paging_cross_prepare(&state, first, sizeof(first),
+            X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, 0)) {
         x86_core_base_machine_destroy(state.machine);
         return 1;
     }
-    failed = !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 8u * 4u,
+    failed = !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 8u * 4u,
         code_second) || x86_core_base_machine_memory_write(state.machine,
-        TEST_PERMISSION_CODE + 0xfffu, first, sizeof(first)) != LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(state.machine, TEST_CROSS_CODE_PHYSICAL,
+        X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE + 0xfffu, first, sizeof(first)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_CROSS_CODE_PHYSICAL,
             second, sizeof(second)) != LIB_STATUS_OK;
     if (!failed) failed |= x86_core_base_machine_debug_write_register(state.machine,
         X86_CORE_BASE_CPU_DEBUG_EIP, 0x0fffu) != LIB_STATUS_OK;
-    if (!failed) failed |= !paging_cross_run(&state, 0, &result, &diagnostic);
-    if (!failed) failed |= diagnostic.first_fault.valid || !paging_cross_entries(state.machine,
-        TEST_PAGE_DIRECTORY, TEST_PAGE_TABLE + 7u * 4u,
-        TEST_PAGE_TABLE + 8u * 4u, pde | TEST_PAGE_ACCESSED,
-        code_first | TEST_PAGE_ACCESSED, code_second | TEST_PAGE_ACCESSED);
+    if (!failed) failed |= !x86_core_soft_test_machine_paging_cross_run(&state, 0, &result, &diagnostic);
+    if (!failed) failed |= diagnostic.first_fault.valid || !x86_core_soft_test_machine_paging_cross_entries(state.machine,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 7u * 4u,
+        X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 8u * 4u, pde | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED,
+        code_first | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED, code_second | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED);
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
 
-    if (!paging_cross_prepare(&state, first, sizeof(first),
-            TEST_CROSS_DATA_SECOND | TEST_PAGE_PRESENT | TEST_PAGE_WRITABLE, 0)) {
+    if (!x86_core_soft_test_machine_paging_cross_prepare(&state, first, sizeof(first),
+            X86_CORE_SOFT_TEST_MACHINE_CROSS_DATA_SECOND | X86_CORE_SOFT_TEST_MACHINE_PAGE_PRESENT | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE, 0)) {
         x86_core_base_machine_destroy(state.machine);
         return 1;
     }
-    if (!failed) failed |= !test_x86_core_machine_fixture_write_u32(state.machine, TEST_PAGE_TABLE + 8u * 4u,
-        TEST_CROSS_CODE_PHYSICAL | TEST_PAGE_WRITABLE) ||
-        x86_core_base_machine_memory_write(state.machine, TEST_PERMISSION_CODE + 0xfffu,
+    if (!failed) failed |= !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 8u * 4u,
+        X86_CORE_SOFT_TEST_MACHINE_CROSS_CODE_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE) ||
+        x86_core_base_machine_memory_write(state.machine, X86_CORE_SOFT_TEST_MACHINE_PERMISSION_CODE + 0xfffu,
             first, sizeof(first)) != LIB_STATUS_OK;
     if (!failed) failed |= x86_core_base_machine_debug_write_register(state.machine,
         X86_CORE_BASE_CPU_DEBUG_EIP, 0x0fffu) != LIB_STATUS_OK;
-    if (!failed) failed |= !paging_cross_run(&state, 1, &result, &diagnostic);
+    if (!failed) failed |= !x86_core_soft_test_machine_paging_cross_run(&state, 1, &result, &diagnostic);
     if (!failed) failed |= x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
         X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
     if (!failed) failed |= cpu.eip != 0x0fffu ||
-        !paging_cross_entries(state.machine, TEST_PAGE_DIRECTORY,
-            TEST_PAGE_TABLE + 7u * 4u, TEST_PAGE_TABLE + 8u * 4u,
-            pde | TEST_PAGE_ACCESSED,
-            code_first | TEST_PAGE_ACCESSED, TEST_CROSS_CODE_PHYSICAL | TEST_PAGE_WRITABLE);
+        !x86_core_soft_test_machine_paging_cross_entries(state.machine, X86_CORE_SOFT_TEST_MACHINE_PAGE_DIRECTORY,
+            X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 7u * 4u, X86_CORE_SOFT_TEST_MACHINE_PAGE_TABLE + 8u * 4u,
+            pde | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED,
+            code_first | X86_CORE_SOFT_TEST_MACHINE_PAGE_ACCESSED, X86_CORE_SOFT_TEST_MACHINE_CROSS_CODE_PHYSICAL | X86_CORE_SOFT_TEST_MACHINE_PAGE_WRITABLE);
     x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
     return failed;
 }
 
-static lib_i32 paging_test_cross_page(void)
+static lib_i32 x86_core_soft_test_machine_paging_test_cross_page(void)
 {
-    return paging_test_cross_data() || paging_test_cross_stack() ||
-        paging_test_cross_fetch();
+    return x86_core_soft_test_machine_paging_test_cross_data() || x86_core_soft_test_machine_paging_test_cross_stack() ||
+        x86_core_soft_test_machine_paging_test_cross_fetch();
 }
 
 lib_i32 main(void)
 {
-    const lib_i32 valid = paging_test_valid_path(X86_CORE_BASE_CPU_PROFILE_80386);
-    const lib_i32 sxlv = paging_test_valid_path(X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
-    const lib_i32 delivered = paging_test_delivered_page_fault();
-    const lib_i32 faults = paging_test_page_faults();
-    const lib_i32 cr3_reload = paging_test_cr3_directory_reload();
-    const lib_i32 cached_translation = paging_test_cached_translation();
-    const lib_i32 permissions = paging_test_permissions();
-    const lib_i32 cross_page = paging_test_cross_page();
+    const lib_i32 valid = x86_core_soft_test_machine_paging_test_valid_path(X86_CORE_BASE_CPU_PROFILE_80386);
+    const lib_i32 sxlv = x86_core_soft_test_machine_paging_test_valid_path(X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
+    const lib_i32 delivered = x86_core_soft_test_machine_paging_test_delivered_page_fault();
+    const lib_i32 faults = x86_core_soft_test_machine_paging_test_page_faults();
+    const lib_i32 cr3_reload = x86_core_soft_test_machine_paging_test_cr3_directory_reload();
+    const lib_i32 cached_translation = x86_core_soft_test_machine_paging_test_cached_translation();
+    const lib_i32 permissions = x86_core_soft_test_machine_paging_test_permissions();
+    const lib_i32 cross_page = x86_core_soft_test_machine_paging_test_cross_page();
 
     if (valid || sxlv || delivered || faults ||
         cr3_reload || cached_translation || permissions || cross_page) {

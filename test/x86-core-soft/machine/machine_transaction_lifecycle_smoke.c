@@ -4,18 +4,18 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "support/memory_alias_fixture.h"
 
-typedef struct lifecycle_probe {
+typedef struct x86_core_soft_test_machine_lifecycle_probe {
     x86_core_base_machine_trace_event events[32];
     lib_u32 count;
     lib_u32 transfers;
     lib_status transfer_status;
     lib_u8 memory_value;
-} lifecycle_probe;
+} x86_core_soft_test_machine_lifecycle_probe;
 
-static lib_status lifecycle_memory_read(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_lifecycle_memory_read(void *opaque, lib_u32 address,
     lib_uptr destination, lib_uptr bytes, lib_bool observe_only)
 {
-    lifecycle_probe *probe = opaque;
+    x86_core_soft_test_machine_lifecycle_probe *probe = opaque;
     (void)address;
     if (bytes != 1u) return LIB_STATUS_INVALID_ARGUMENT;
     if (!observe_only) ++probe->transfers;
@@ -23,10 +23,10 @@ static lib_status lifecycle_memory_read(void *opaque, lib_u32 address,
     return probe->transfer_status;
 }
 
-static lib_status lifecycle_memory_write(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_lifecycle_memory_write(void *opaque, lib_u32 address,
     lib_uptr source, lib_uptr bytes)
 {
-    lifecycle_probe *probe = opaque;
+    x86_core_soft_test_machine_lifecycle_probe *probe = opaque;
     (void)address;
     if (bytes != 1u) return LIB_STATUS_INVALID_ARGUMENT;
     ++probe->transfers;
@@ -34,7 +34,7 @@ static lib_status lifecycle_memory_write(void *opaque, lib_u32 address,
     return probe->transfer_status;
 }
 
-static lib_status lifecycle_memory_query(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_machine_lifecycle_memory_query(void *opaque, lib_u32 address,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)opaque;
@@ -43,39 +43,39 @@ static lib_status lifecycle_memory_query(void *opaque, lib_u32 address,
     return bytes == 1u ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status lifecycle_port_read(void *opaque, lib_u16 port, lib_u64 tick,
+static lib_status x86_core_soft_test_machine_lifecycle_port_read(void *opaque, lib_u16 port, lib_u64 tick,
     lib_u32 *value)
 {
     (void)tick;
-    lifecycle_probe *probe = opaque;
+    x86_core_soft_test_machine_lifecycle_probe *probe = opaque;
     (void)port;
     ++probe->transfers;
     *value = 0x12345678u;
     return probe->transfer_status;
 }
 
-static lib_status lifecycle_port_write(void *opaque, lib_u16 port,
+static lib_status x86_core_soft_test_machine_lifecycle_port_write(void *opaque, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 {
     (void)access_bytes;
-    lifecycle_probe *probe = opaque;
+    x86_core_soft_test_machine_lifecycle_probe *probe = opaque;
     (void)port;
     (void)value;
     ++probe->transfers;
     return probe->transfer_status;
 }
 
-static void lifecycle_trace(void *opaque,
+static void x86_core_soft_test_machine_lifecycle_trace(void *opaque,
     const x86_core_base_machine_trace_event *event)
 {
-    lifecycle_probe *probe = (lifecycle_probe *)opaque;
+    x86_core_soft_test_machine_lifecycle_probe *probe = (x86_core_soft_test_machine_lifecycle_probe *)opaque;
 
     if (probe != LIB_NULL && probe->count < 32u) {
         probe->events[probe->count++] = *event;
     }
 }
 
-static lib_i32 lifecycle_find_transaction(const lifecycle_probe *probe,
+static lib_i32 x86_core_soft_test_machine_lifecycle_find_transaction(const x86_core_soft_test_machine_lifecycle_probe *probe,
     lib_u32 type, x86_core_base_machine_transaction_owner owner,
     x86_core_base_machine_transaction_kind kind, lib_u32 *out_index)
 {
@@ -94,7 +94,7 @@ static lib_i32 lifecycle_find_transaction(const lifecycle_probe *probe,
     return 0;
 }
 
-static lib_i32 lifecycle_find_event(const lifecycle_probe *probe,
+static lib_i32 x86_core_soft_test_machine_lifecycle_find_event(const x86_core_soft_test_machine_lifecycle_probe *probe,
     lib_u32 type, lib_u32 *out_index)
 {
     lib_u32 index;
@@ -109,22 +109,22 @@ static lib_i32 lifecycle_find_event(const lifecycle_probe *probe,
     return 0;
 }
 
-static lib_i32 lifecycle_cpu_port_boundaries(lib_bool sx)
+static lib_i32 x86_core_soft_test_machine_lifecycle_cpu_port_boundaries(lib_bool sx)
 {
-    const x86_core_base_machine_port_provider ports = { lifecycle_port_read, lifecycle_port_write };
+    const x86_core_base_machine_port_provider ports = { x86_core_soft_test_machine_lifecycle_port_read, x86_core_soft_test_machine_lifecycle_port_write };
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
         .cpu_profile = sx ? X86_CORE_BASE_CPU_PROFILE_80486SX : X86_CORE_BASE_CPU_PROFILE_80386
     };
-    lifecycle_probe probe = {0};
-    const x86_core_base_machine_trace_provider trace = { lifecycle_trace, &probe };
+    x86_core_soft_test_machine_lifecycle_probe probe = {0};
+    const x86_core_base_machine_trace_provider trace = { x86_core_soft_test_machine_lifecycle_trace, &probe };
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = 0;
 
     if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
     failed = x86_core_base_machine_install_port_provider(machine, 0x1234u, 0x1234u,
             &ports, &probe) != LIB_STATUS_OK ||
-        test_x86_core_machine_fixture_register_reset_mapping(machine,
+        x86_core_soft_test_machine_support_fixture_register_reset_mapping(machine,
             0xfffffff0u, 0xffff0u, 16u) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
@@ -154,7 +154,7 @@ static lib_i32 lifecycle_cpu_port_boundaries(lib_bool sx)
                     &result) != LIB_STATUS_OK || result.executed != 1u;
                 /* NOP warms the actual prefetch queue. Admission failure must
                  * occur at the port, not at an earlier instruction fetch. */
-                probe = (lifecycle_probe){0};
+                probe = (x86_core_soft_test_machine_lifecycle_probe){0};
                 probe.transfer_status = outcome == 1u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
                 if (outcome == 2u) {
                     failed |= x86_core_base_machine_transaction_begin(&machine->transaction,
@@ -208,21 +208,21 @@ static lib_i32 lifecycle_cpu_port_boundaries(lib_bool sx)
     return failed;
 }
 
-static lib_i32 lifecycle_cpu_memory_boundaries(void)
+static lib_i32 x86_core_soft_test_machine_lifecycle_cpu_memory_boundaries(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    lifecycle_probe probe = {0};
-    const x86_core_base_machine_trace_provider trace = { lifecycle_trace, &probe };
+    x86_core_soft_test_machine_lifecycle_probe probe = {0};
+    const x86_core_base_machine_trace_provider trace = { x86_core_soft_test_machine_lifecycle_trace, &probe };
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = 0;
 
     const x86_core_base_machine_memory_device_route route = {
         .physical_start = 0x80000u, .bytes = 1u,
-        .callbacks = {lifecycle_memory_read, lifecycle_memory_write,
-            lifecycle_memory_query},
+        .callbacks = {x86_core_soft_test_machine_lifecycle_memory_read, x86_core_soft_test_machine_lifecycle_memory_write,
+            x86_core_soft_test_machine_lifecycle_memory_query},
         .failure = LIB_NULL
     };
 
@@ -236,7 +236,7 @@ static lib_i32 lifecycle_cpu_memory_boundaries(void)
         for (lib_u8 outcome = 0u; outcome < 3u && !failed; ++outcome) {
             lib_u8 value = 0x5au;
             lib_status status;
-            probe = (lifecycle_probe){ .memory_value = 0x3cu,
+            probe = (x86_core_soft_test_machine_lifecycle_probe){ .memory_value = 0x3cu,
                 .transfer_status = outcome == 1u ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK };
             if (outcome == 2u) {
                 failed |= x86_core_base_machine_transaction_begin(&machine->transaction,
@@ -272,7 +272,7 @@ static lib_i32 lifecycle_cpu_memory_boundaries(void)
     }
     if (!failed) {
         lib_u8 value = 0u;
-        probe = (lifecycle_probe){ .memory_value = 0x7eu };
+        probe = (x86_core_soft_test_machine_lifecycle_probe){ .memory_value = 0x7eu };
         failed |= x86_core_soft_machine_cpu_bus.read_memory(machine, 0x80000u, &value, 1u,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_TRUE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             value != 0x7eu || probe.count != 0u || probe.transfers != 0u;
@@ -294,44 +294,44 @@ static lib_i32 lifecycle_cpu_memory_boundaries(void)
     return failed;
 }
 
-typedef struct interrupt_probe {
-    lifecycle_probe trace;
+typedef struct x86_core_soft_test_machine_interrupt_probe {
+    x86_core_soft_test_machine_lifecycle_probe trace;
     lib_bool pending;
     lib_u32 acknowledgements;
     lib_u32 finalized;
-} interrupt_probe;
+} x86_core_soft_test_machine_interrupt_probe;
 
-static lib_bool interrupt_pending(void *owner)
+static lib_bool x86_core_soft_test_machine_interrupt_pending(void *owner)
 {
-    return ((interrupt_probe *)owner)->pending;
+    return ((x86_core_soft_test_machine_interrupt_probe *)owner)->pending;
 }
 
-static lib_u8 interrupt_acknowledge(void *owner)
+static lib_u8 x86_core_soft_test_machine_interrupt_acknowledge(void *owner)
 {
-    interrupt_probe *probe = owner;
+    x86_core_soft_test_machine_interrupt_probe *probe = owner;
     probe->pending = LIB_FALSE;
     ++probe->acknowledgements;
     return 0x2eu;
 }
 
-static void interrupt_finalize(void *owner)
+static void x86_core_soft_test_machine_interrupt_finalize(void *owner)
 {
-    ++((interrupt_probe *)owner)->finalized;
+    ++((x86_core_soft_test_machine_interrupt_probe *)owner)->finalized;
 }
 
-static lib_i32 lifecycle_interrupt_boundary(void)
+static lib_i32 x86_core_soft_test_machine_lifecycle_interrupt_boundary(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    interrupt_probe probe = {.pending = LIB_TRUE};
+    x86_core_soft_test_machine_interrupt_probe probe = {.pending = LIB_TRUE};
     const x86_core_base_machine_attachment attachment = {
-        .interrupt_pending = interrupt_pending,
-        .interrupt_acknowledge = interrupt_acknowledge,
-        .finalize_devices = interrupt_finalize,
+        .interrupt_pending = x86_core_soft_test_machine_interrupt_pending,
+        .interrupt_acknowledge = x86_core_soft_test_machine_interrupt_acknowledge,
+        .finalize_devices = x86_core_soft_test_machine_interrupt_finalize,
         .context = &probe
     };
-    const x86_core_base_machine_trace_provider trace = {lifecycle_trace, &probe.trace};
+    const x86_core_base_machine_trace_provider trace = {x86_core_soft_test_machine_lifecycle_trace, &probe.trace};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 vector = 0xffu;
     lib_i32 failed = 1;
@@ -367,14 +367,14 @@ done:
     return failed || probe.finalized != 1u;
 }
 
-static lib_i32 lifecycle_hold_reset(void)
+static lib_i32 x86_core_soft_test_machine_lifecycle_hold_reset(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    lifecycle_probe probe = {0};
-    const x86_core_base_machine_trace_provider trace = {lifecycle_trace, &probe};
+    x86_core_soft_test_machine_lifecycle_probe probe = {0};
+    const x86_core_base_machine_trace_provider trace = {x86_core_soft_test_machine_lifecycle_trace, &probe};
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u32 request = 0u, acknowledge = 0u, release = 0u;
     lib_i32 failed = 1;
@@ -402,11 +402,11 @@ static lib_i32 lifecycle_hold_reset(void)
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         machine->transaction.hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE ||
-        !lifecycle_find_event(&probe,
+        !x86_core_soft_test_machine_lifecycle_find_event(&probe,
             X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_HOLD_REQUEST, &request) ||
-        !lifecycle_find_event(&probe,
+        !x86_core_soft_test_machine_lifecycle_find_event(&probe,
             X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_HOLD_ACKNOWLEDGE, &acknowledge) ||
-        !lifecycle_find_event(&probe,
+        !x86_core_soft_test_machine_lifecycle_find_event(&probe,
             X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_HOLD_RELEASE, &release) ||
         request >= acknowledge || acknowledge >= release;
 done:
@@ -424,7 +424,7 @@ lib_i32 main(void)
     x86_core_base_machine_trace_provider trace;
     x86_core_base_machine_run_budget budget = {1u, 0u};
     x86_core_base_machine_run_result result;
-    lifecycle_probe probe = {0};
+    x86_core_soft_test_machine_lifecycle_probe probe = {0};
     lib_u32 begin = 0u;
     lib_u32 cancel = 0u;
     lib_u32 reset = 0u;
@@ -434,10 +434,10 @@ lib_i32 main(void)
     lib_i32 failed = 0;
 
     config.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80286;
-    trace.callback = lifecycle_trace;
+    trace.callback = x86_core_soft_test_machine_lifecycle_trace;
     trace.context = &probe;
     if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
-    failed |= test_x86_core_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
+    failed |= x86_core_soft_test_machine_support_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, 16u) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
@@ -450,15 +450,15 @@ lib_i32 main(void)
     failed |= machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE ||
         machine->transaction.committed_count != 0u ||
         machine->transaction.cancelled_count != 0u;
-    failed |= !lifecycle_find_transaction(&probe,
+    failed |= !x86_core_soft_test_machine_lifecycle_find_transaction(&probe,
         X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN,
         X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA,
         X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &begin);
-    failed |= !lifecycle_find_transaction(&probe,
+    failed |= !x86_core_soft_test_machine_lifecycle_find_transaction(&probe,
         X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_CANCEL,
         X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA,
         X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, &cancel);
-    failed |= !lifecycle_find_event(&probe, X86_CORE_BASE_MACHINE_TRACE_RESET, &reset);
+    failed |= !x86_core_soft_test_machine_lifecycle_find_event(&probe, X86_CORE_BASE_MACHINE_TRACE_RESET, &reset);
     failed |= begin >= cancel || cancel >= reset;
 
     failed |= x86_core_base_machine_memory_write(machine, 0xfffffff0u, &nop, 1u) !=
@@ -466,25 +466,25 @@ lib_i32 main(void)
     failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK;
     if (!failed) failed |= result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 1u ||
         result.elapsed_ticks != 3u;
-    failed |= !lifecycle_find_transaction(&probe,
+    failed |= !x86_core_soft_test_machine_lifecycle_find_transaction(&probe,
         X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN,
         X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU,
         X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_READ, &cpu_begin);
-    failed |= !lifecycle_find_transaction(&probe,
+    failed |= !x86_core_soft_test_machine_lifecycle_find_transaction(&probe,
         X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_COMMIT,
         X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU,
         X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_READ, &cpu_commit);
-    failed |= !lifecycle_find_event(&probe, X86_CORE_BASE_MACHINE_TRACE_CPU_RETIRE,
+    failed |= !x86_core_soft_test_machine_lifecycle_find_event(&probe, X86_CORE_BASE_MACHINE_TRACE_CPU_RETIRE,
         &cpu_retire);
     failed |= reset >= cpu_begin || cpu_begin >= cpu_commit ||
         cpu_commit >= cpu_retire;
 
     x86_core_base_machine_destroy(machine);
-    failed |= lifecycle_cpu_port_boundaries(LIB_FALSE) |
-        lifecycle_cpu_port_boundaries(LIB_TRUE);
-    failed |= lifecycle_cpu_memory_boundaries();
-    failed |= lifecycle_interrupt_boundary();
-    failed |= lifecycle_hold_reset();
+    failed |= x86_core_soft_test_machine_lifecycle_cpu_port_boundaries(LIB_FALSE) |
+        x86_core_soft_test_machine_lifecycle_cpu_port_boundaries(LIB_TRUE);
+    failed |= x86_core_soft_test_machine_lifecycle_cpu_memory_boundaries();
+    failed |= x86_core_soft_test_machine_lifecycle_interrupt_boundary();
+    failed |= x86_core_soft_test_machine_lifecycle_hold_reset();
     if (failed) return 1;
     lib_c_printf("TRANSACTION-LIFECYCLE:OK\n");
     return 0;

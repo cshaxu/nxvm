@@ -4,15 +4,15 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "debug_fixture.h"
 
-#define VM86_IRET_CODE 0x0100u
-#define VM86_IRET_STACK 0x8000u
-#define VM86_IRET_PAGE_DIRECTORY 0xa000u
-#define VM86_IRET_PAGE_TABLE 0xb000u
-#define VM86_IRET_PAGE_FLAGS 0x00000007u
+#define X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_CODE 0x0100u
+#define X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_STACK 0x8000u
+#define X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_DIRECTORY 0xa000u
+#define X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_TABLE 0xb000u
+#define X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_FLAGS 0x00000007u
 
-typedef struct vm86_iret_state { x86_core_base_machine_context *machine; } vm86_iret_state;
+typedef struct x86_core_soft_test_machine_vm86_iret_state { x86_core_base_machine_context *machine; } x86_core_soft_test_machine_vm86_iret_state;
 
-static lib_i32 vm86_iret_prepare(vm86_iret_state *state,
+static lib_i32 x86_core_soft_test_machine_vm86_iret_prepare(x86_core_soft_test_machine_vm86_iret_state *state,
     const lib_u8 *instruction, lib_u8 bytes,
     lib_u32 stack_limit)
 {
@@ -57,22 +57,22 @@ static lib_i32 vm86_iret_prepare(vm86_iret_state *state,
         x86_core_base_machine_memory_write(state->machine, 0x700u, setup, sizeof(setup)) != LIB_STATUS_OK ||
         x86_core_base_machine_run(state->machine, (x86_core_base_machine_run_budget){9u,0u}, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 9u ||
-        x86_core_base_machine_memory_write(state->machine, VM86_IRET_CODE, instruction, bytes) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(state->machine, X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_CODE, instruction, bytes) != LIB_STATUS_OK ||
         x86_core_base_machine_memory_write(state->machine, 0x2010u,
             (const lib_u8[]){0x90u,0xf4u}, 2u) != LIB_STATUS_OK ||
-        x86_core_base_machine_memory_write(state->machine, VM86_IRET_STACK, frame, sizeof(frame)) != LIB_STATUS_OK)
+        x86_core_base_machine_memory_write(state->machine, X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_STACK, frame, sizeof(frame)) != LIB_STATUS_OK)
         return 0;
-    test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EIP, 0u);
-    test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+    x86_core_soft_test_machine_fixture_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EIP, 0u);
+    x86_core_soft_test_machine_fixture_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
         X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF);
-    const x86_core_base_cpu_debug_cpu_snapshot snapshot = test_x86_core_machine_fixture_capture_cpu(state->machine);
-    return snapshot.cs.selector == 8u && snapshot.cs.base == VM86_IRET_CODE &&
+    const x86_core_base_cpu_debug_cpu_snapshot snapshot = x86_core_soft_test_machine_fixture_capture_cpu(state->machine);
+    return snapshot.cs.selector == 8u && snapshot.cs.base == X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_CODE &&
         snapshot.cs.defsize && snapshot.ss.selector == 0x10u &&
         snapshot.ss.limit == stack_limit && snapshot.ss.big &&
-        snapshot.esp == VM86_IRET_STACK;
+        snapshot.esp == X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_STACK;
 }
 
-static lib_i32 vm86_iret_cache(const x86_core_base_cpu_debug_segment_snapshot *sreg,
+static lib_i32 x86_core_soft_test_machine_vm86_iret_cache(const x86_core_base_cpu_debug_segment_snapshot *sreg,
     lib_u16 selector, lib_bool code)
 {
     return sreg->selector == selector && sreg->base == (lib_u32)selector << 4u &&
@@ -80,13 +80,13 @@ static lib_i32 vm86_iret_cache(const x86_core_base_cpu_debug_segment_snapshot *s
         sreg->executable == code && (code ? !sreg->defsize && !sreg->conform &&
             sreg->readable : !sreg->big && !sreg->expdown && sreg->writable);
 }
-static lib_i32 vm86_iret_success(const lib_u8 *instruction,
+static lib_i32 x86_core_soft_test_machine_vm86_iret_success(const lib_u8 *instruction,
     lib_u8 bytes)
 {
-    vm86_iret_state state; x86_core_base_machine_run_result result;
+    x86_core_soft_test_machine_vm86_iret_state state; x86_core_base_machine_run_result result;
     x86_core_base_cpu_diagnostic diagnostic;
     x86_core_base_cpu_debug_cpu_snapshot after;
-    lib_i32 failed = !vm86_iret_prepare(
+    lib_i32 failed = !x86_core_soft_test_machine_vm86_iret_prepare(
         &state, instruction, bytes, 0x0000ffffu);
 
     if (!failed) {
@@ -95,72 +95,72 @@ static lib_i32 vm86_iret_success(const lib_u8 *instruction,
             result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
             x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK ||
             diagnostic.first_fault.valid;
-        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
+        after = x86_core_soft_test_machine_fixture_capture_cpu(state.machine);
         failed |= after.eflags !=
                 (X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | 0x02u) ||
             after.eip != 0x0011u ||
             after.esp != 0x00001234u ||
-            !vm86_iret_cache(&after.cs, 0x0200u, LIB_TRUE) ||
-            !vm86_iret_cache(&after.ss, 0x0300u, LIB_FALSE) ||
-            !vm86_iret_cache(&after.es, 0x0500u, LIB_FALSE) ||
-            !vm86_iret_cache(&after.ds, 0x0400u, LIB_FALSE) ||
-            !vm86_iret_cache(&after.fs, 0x0600u, LIB_FALSE) ||
-            !vm86_iret_cache(&after.gs, 0x0700u, LIB_FALSE);
+            !x86_core_soft_test_machine_vm86_iret_cache(&after.cs, 0x0200u, LIB_TRUE) ||
+            !x86_core_soft_test_machine_vm86_iret_cache(&after.ss, 0x0300u, LIB_FALSE) ||
+            !x86_core_soft_test_machine_vm86_iret_cache(&after.es, 0x0500u, LIB_FALSE) ||
+            !x86_core_soft_test_machine_vm86_iret_cache(&after.ds, 0x0400u, LIB_FALSE) ||
+            !x86_core_soft_test_machine_vm86_iret_cache(&after.fs, 0x0600u, LIB_FALSE) ||
+            !x86_core_soft_test_machine_vm86_iret_cache(&after.gs, 0x0700u, LIB_FALSE);
     }
     x86_core_base_machine_destroy(state.machine);
     return !failed;
 }
 
-static lib_i32 vm86_iret_stack_atomic(void)
+static lib_i32 x86_core_soft_test_machine_vm86_iret_stack_atomic(void)
 {
-    vm86_iret_state state; x86_core_base_machine_run_result result; x86_core_base_cpu_debug_cpu_snapshot before, after;
-    lib_i32 failed = !vm86_iret_prepare(&state, (const lib_u8[]){ 0xcfu },
-        1u, VM86_IRET_STACK + 31u);
+    x86_core_soft_test_machine_vm86_iret_state state; x86_core_base_machine_run_result result; x86_core_base_cpu_debug_cpu_snapshot before, after;
+    lib_i32 failed = !x86_core_soft_test_machine_vm86_iret_prepare(&state, (const lib_u8[]){ 0xcfu },
+        1u, X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_STACK + 31u);
 
     if (!failed) {
-        before = test_x86_core_machine_fixture_capture_cpu(state.machine);
+        before = x86_core_soft_test_machine_fixture_capture_cpu(state.machine);
         (void)x86_core_base_machine_run(state.machine,
             (x86_core_base_machine_run_budget){ 1u, 0u }, &result);
-        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
+        after = x86_core_soft_test_machine_fixture_capture_cpu(state.machine);
         failed |= lib_memory_compare(&before, &after, sizeof(before)) != 0;
     }
     x86_core_base_machine_destroy(state.machine);
     return !failed;
 }
 
-static lib_i32 vm86_iret_paging_success(void)
+static lib_i32 x86_core_soft_test_machine_vm86_iret_paging_success(void)
 {
-    vm86_iret_state state;
+    x86_core_soft_test_machine_vm86_iret_state state;
     x86_core_base_machine_run_result result;
     x86_core_base_cpu_diagnostic diagnostic;
     x86_core_base_cpu_debug_cpu_snapshot after;
-    lib_i32 failed = !vm86_iret_prepare(&state, (const lib_u8[]){ 0xcfu },
+    lib_i32 failed = !x86_core_soft_test_machine_vm86_iret_prepare(&state, (const lib_u8[]){ 0xcfu },
         1u, 0x0000ffffu);
 
     if (!failed) {
-        failed |= !test_x86_core_machine_fixture_write_u32(state.machine, VM86_IRET_PAGE_DIRECTORY,
-                VM86_IRET_PAGE_TABLE | VM86_IRET_PAGE_FLAGS) ||
-            !test_x86_core_machine_fixture_write_u32(state.machine, VM86_IRET_PAGE_TABLE,
-                VM86_IRET_PAGE_FLAGS) ||
-            !test_x86_core_machine_fixture_write_u32(state.machine, VM86_IRET_PAGE_TABLE + 2u * 4u,
-                0x2000u | VM86_IRET_PAGE_FLAGS) ||
-            !test_x86_core_machine_fixture_write_u32(state.machine, VM86_IRET_PAGE_TABLE + 8u * 4u,
-                0x8000u | VM86_IRET_PAGE_FLAGS);
-        test_x86_core_machine_fixture_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_CR3, VM86_IRET_PAGE_DIRECTORY);
-        test_x86_core_machine_fixture_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_CR0,
-            test_x86_core_machine_fixture_capture_cpu(state.machine).cr0 | 0x80000000u);
+        failed |= !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_DIRECTORY,
+                X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_TABLE | X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_FLAGS) ||
+            !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_TABLE,
+                X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_FLAGS) ||
+            !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_TABLE + 2u * 4u,
+                0x2000u | X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_FLAGS) ||
+            !x86_core_soft_test_machine_fixture_write_u32(state.machine, X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_TABLE + 8u * 4u,
+                0x8000u | X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_FLAGS);
+        x86_core_soft_test_machine_fixture_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_CR3, X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_DIRECTORY);
+        x86_core_soft_test_machine_fixture_write_register(state.machine, X86_CORE_BASE_CPU_DEBUG_CR0,
+            x86_core_soft_test_machine_fixture_capture_cpu(state.machine).cr0 | 0x80000000u);
         failed |= x86_core_base_machine_run(state.machine,
                 (x86_core_base_machine_run_budget){ 2u, 0u }, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
             x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK || diagnostic.first_fault.valid;
-        after = test_x86_core_machine_fixture_capture_cpu(state.machine);
-        failed |= after.cr3 != VM86_IRET_PAGE_DIRECTORY ||
+        after = x86_core_soft_test_machine_fixture_capture_cpu(state.machine);
+        failed |= after.cr3 != X86_CORE_SOFT_TEST_MACHINE_VM86_IRET_PAGE_DIRECTORY ||
             after.eip != 0x0011u ||
             after.esp != 0x00001234u ||
-            !(((after.eflags) & (X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM)) != 0u) || !vm86_iret_cache(
+            !(((after.eflags) & (X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM)) != 0u) || !x86_core_soft_test_machine_vm86_iret_cache(
                 &after.cs, 0x0200u, LIB_TRUE) ||
-            !vm86_iret_cache(&after.ss, 0x0300u,
+            !x86_core_soft_test_machine_vm86_iret_cache(&after.ss, 0x0300u,
                 LIB_FALSE);
     }
     x86_core_base_machine_destroy(state.machine);
@@ -169,9 +169,9 @@ static lib_i32 vm86_iret_paging_success(void)
 
 lib_i32 main(void)
 {
-    if (!vm86_iret_success((const lib_u8[]){ 0xcfu }, 1u) ||
-        !vm86_iret_success((const lib_u8[]){ 0x67u, 0xcfu }, 2u) ||
-        !vm86_iret_stack_atomic() || !vm86_iret_paging_success())
+    if (!x86_core_soft_test_machine_vm86_iret_success((const lib_u8[]){ 0xcfu }, 1u) ||
+        !x86_core_soft_test_machine_vm86_iret_success((const lib_u8[]){ 0x67u, 0xcfu }, 2u) ||
+        !x86_core_soft_test_machine_vm86_iret_stack_atomic() || !x86_core_soft_test_machine_vm86_iret_paging_success())
         return 1;
     lib_c_printf("VM86-IRET:OK\n");
     return 0;
