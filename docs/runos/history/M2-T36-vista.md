@@ -1310,3 +1310,85 @@ No S3-S5 parity signoff. Verified empty scratch slot, 282.37 GiB free.
 | Exit Criteria | Three guest checks and evidence distinguishing network effects from service backlog. |
 | Original Owner Request | 查清 Vista 网络服务与关机慢的根因，完成虚拟网卡实现。 |
 | Similar-Issue Sweep | IRQ ownership, DMA bounds, cold and warm reset, link and guest discovery. |
+
+## S28 Vista startup attribution
+
+P1 04f4236ca4. Diagnostic x64 Release objects from the current tree,
+installed Vista RTM in serial Overlay with S27 driver binding. No
+production, test, asset or ABI changes. Retain S27 qualified preview
+and RunOS gate. No old executable. All intervals below are wall time.
+Use QPC before and after each WHvRunVirtualProcessor call. Charge the
+gap until the next call to the preceding exit, including any yield,
+wait and guest continuation. Bracket store_next inside that gap. Bucket
+by call start and preceding return respectively, relative to first VP
+entry, so boundary crossing calls can shift totals slightly. Exclude
+process setup and teardown outside first and last VP calls.
+
+| Seconds | Returns | VP ms | Between calls ms | Nested continuation ms |
+| --- | ---: | ---: | ---: | ---: |
+| 0–20 | 544767 | 15391.6 | 4612.8 | 1753.0 |
+| 20–26 | 47077 | 5616.8 | 381.1 | 33.1 |
+| 26–59 | 47749 | 31756.8 | 1240.9 | 32.8 |
+| 59–end | 43691 | 4981.8 | 791.4 | 189.4 |
+
+First 20 seconds: C224 (9844 exits) 1890.6 ms between calls, 823.3
+inside continuation. PM timer 608h (369855) 706.0 ms between calls,
+10.2 in continuation. The 9668.4 ms preceding those timer reads
+includes guest execution. Other major gaps: canceled VP 472.8 ms,
+3F6h 471.1 ms, 3C4h 392.7 ms and 379h 183.6 ms. At 25.042 s sent
+Ctrl+Esc and saw Start at 25.110 s. X at 60.011 s, exit in 5.973 s.
+Do not compare probe CPU with production CPU as instrumentation adds
+work and service startup varies.
+
+A deeper probe added QPC around Board ATA DMA service and its nested
+IDE transfer, with timer reads grouped by low 16 RIP bits. A generated
+declaration initially contained a literal newline escape, corrected
+before execution. In the first 20 s, 548445 returns, VP 15573.0 ms,
+outside 4427.4 ms, including 1678.7 ms continuation. ATA service across
+all sites cost 522.9 ms including 52.6 ms IDE transfer. C224 alone:
+
+| Portion between returns and next entry | ms |
+| --- | ---: |
+| store_next (78090 calls) | 806.8 |
+| ATA service outside IDE transfer | 445.1 |
+| IDE transfer including PRD checks and RAM | 50.9 |
+| Other handling, scheduling and unassigned | 561.2 |
+| Total after 9835 C224 exits | 1864.0 |
+
+These are charged intervals, not register latencies. Do not add VP time
+to savings. 366397 of 373400 timer returns clustered at RIP suffix
+41C0h. This is a bucket, not proof of a unique instruction. That bucket
+accounts for 682.9 ms between calls and only 9.8 ms in store_next.
+Neither the 9639.2 ms of preceding VP execution nor the 3906.7 ms
+ending in cancellations proves a wait or an avoidable exit cost.
+X at 60.003 s to normal exit 6.743 s.
+
+Prioritize distinguishing real PM timer delay loops from isolated
+time queries and measuring native per-return cost. Then price PRD
+submission continuation and separate remaining Machine work. Do not
+change timer frequency, skip polls, infer a guest from RIP or cache
+device reads. Even removing all 4.43 s outside WHP cannot establish
+XP startup parity. No performance credit from instrumentation.
+S3 to S5 remain open. No retained binary changes. Cleaned the private
+slot after both processes exited and verified free space above 275 GiB.
+
+### S28 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S27 and Td S2 at 853fe0d9b7. |
+| Admission And Approval | Owner redirected T36 to Vista performance. |
+| Objective | Locate recoverable cold boot costs on the bound Vista disk. |
+| Non-goals | No host networking, service changes, old control or time distortion. |
+| Reference Baseline | [S27](../history/M2-T36-vista.md#s27-isolated-ethernet). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Diagnostic objects in private slot, task evidence. No ABI or product change. P1 admission, P2 attribution. |
+| Applicable Rules | S3 through S5 authorities, delivery, coding and media rules. |
+| Verification | Visible Overlay from current sources. Separate VP intervals from subsequent host work. Keep published S27. |
+| Expected Markers | Cold desktop, entry and exit costs, shutdown. |
+| Asset Needs | Vista installed, 275 GiB O floor. |
+| Reporting Requirements | Counts, timings, uncertainty, next actionable path. |
+| Stop Conditions | Lost ownership, unsafe disk access or invalid timing. |
+| Exit Criteria | Account for startup spans and prioritize by measured overhead. |
+| Original Owner Request | 本T回来继续做性能任务，重点是解决vista。 |
+| Similar-Issue Sweep | PIO, MMIO, waiting, grants and reset. |

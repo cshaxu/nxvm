@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S28 Vista startup attribution
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S27 and Td S2 at 853fe0d9b7. |
-| Admission And Approval | Owner redirected T36 to Vista performance. |
-| Objective | Locate recoverable cold boot costs on the bound Vista disk. |
-| Non-goals | No host networking, service changes, old control or time distortion. |
-| Reference Baseline | [S27](../history/M2-T36-vista.md#s27-isolated-ethernet). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Diagnostic objects in private slot, task evidence. No ABI or product change. P1 admission, P2 attribution. |
-| Applicable Rules | S3 through S5 authorities, delivery, coding and media rules. |
-| Verification | Visible Overlay from current sources. Separate VP intervals from subsequent host work. Keep published S27. |
-| Expected Markers | Cold desktop, entry and exit costs, shutdown. |
-| Asset Needs | Vista installed, 275 GiB O floor. |
-| Reporting Requirements | Counts, timings, uncertainty, next actionable path. |
-| Stop Conditions | Lost ownership, unsafe disk access or invalid timing. |
-| Exit Criteria | Account for startup spans and prioritize by measured overhead. |
-| Original Owner Request | 本T回来继续做性能任务，重点是解决vista。 |
-| Similar-Issue Sweep | PIO, MMIO, waiting, grants and reset. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S28 | [Vista startup attribution](../history/M2-T36-vista.md#s28-vista-startup-attribution) closed after 04f4236ca4. S3 through S5 remain open. |
 | T36 S27 | [Isolated Ethernet](../history/M2-T36-vista.md#s27-isolated-ethernet) closed after 33b70b786d. Vista early shutdown improved. S3-S5 remain open. |
 | T36 S24-S26 | [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) closed after f5f15c975a. Independent diagnostic results, joint Windows gate and timing holds recorded. |
 | T36 S23 | [Storage and Monitor](../history/M2-T36-vista.md#s23-storage-and-monitor-verification) closed after f36004667e. Earlier holds remain open. |
