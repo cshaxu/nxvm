@@ -19,7 +19,7 @@ members fail. No extraction, download, payload output or source modification
 occurs. A single bounded archive snapshot supplies both the container and member checks.
 Only structured metadata is printed on success; errors terminate the command.
 
-ROM-free synthetic unit coverage lives in test/app-myraidenii/unit/tools. Actual
+ROM-free synthetic unit coverage lives in test/app-myraidenii/tools. Actual
 owner-ROM execution will belong to integration, not this metadata check.
 
 The selected-set diagnostic stages verified runtime images in a disposable
