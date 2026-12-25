@@ -141,8 +141,9 @@ queue. Closed with this documentation delivery.
 
 P2 f2abef6e1f passed [functional delivery](../history/M2-T38-startup.md#s6-interim-release).
 P4 [wait correlation](../history/M2-T38-startup.md#s6-wait-correlation)
-traces XP shell activation to a queued service request. S6 and T38 remain
-open. No stable overlap, new host fix or startup parity claim.
+traces XP shell activation to a queued service request. P5 identifies
+the [SCM startup owner](../history/M2-T38-startup.md#s6-critical-section-owner).
+S6 and T38 remain open. No stable overlap, new host fix or parity claim.
 
 | Field | Required record |
 | --- | --- |

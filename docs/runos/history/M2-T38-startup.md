@@ -734,3 +734,123 @@ layouts. No external source added.
 Original DVD volume and serial verified after restoring its drive.
 Owned slot empty, six VHD names intact, O free 276.76 GiB at cleanup.
 Published executable SHA-256 matches P2.
+
+### S6 critical section owner
+
+P5 follow-up to P4. Same installed disks, single 82557C NAT, no optical
+media, visible Windows Overlay, Ctrl+Esc then Escape and X. W15 through
+W21 are private diagnostics of P2 only. Process QPC for the table and
+first VP return as zero for the timelines below. Probe column is time
+inside the sampler across its observation window, excluding traps and
+secondary effects. It cannot be deducted from the measurements.
+
+
+| Probe | Guest | Origin ms | Taskbar s | Start s | CPU s | X to exit s | Probe ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| W15 | XP | 1221.4 | 9.9602 | 10.0783 | 7.8125 | 4.1074 | 583 |
+| W16 | XP | 702.7 | 10.3960 | 10.6233 | 8.1094 | 4.1047 | 650 |
+| W17 | XP | 696.8 | 10.3294 | 10.4467 | 7.6406 | 4.0098 | 624 |
+| W18 | XP | 693.2 | 10.2279 | 10.3423 | 7.7031 | 4.1529 | 623 |
+| W20 | XP | 697.3 | 10.1782 | 10.2974 | 7.5625 | 4.0971 | 625 |
+| W19 | 2000 | 702.0 | 13.1842 | 13.3029 | 9.4219 | 0.2242 | 537 |
+| W19 | Vista | 600.1 | 13.9393 | 14.2031 | 13.9531 | 5.3011 | 657 |
+| W21 | XP | 689.9 | 9.2005 | 9.3176 | 7.4531 | 4.1125 | 417 |
+
+W15 found the three actual waiters on one synchronization event.
+W16 and W17 did not identify the signaling thread. A temporary WHP
+write watch for one ordinary RAM page in W16 through W18 restored
+write permission on a diagnostic fault and retried in hardware.
+W18 at 9098 ms observed services.exe TID 652 touch the object header,
+then the first waiter left by 9102. This is not a direct write to the
+event signal field. The common user stack address in the release
+and wait paths led to a separate unmodified-mapping test in W20.
+The [debugger fields](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/displaying-a-critical-section)
+identify a user-mode critical section. The event alone has no owner.
+No instruction bytes, service database, driver or guest files imported.
+Image-relative offsets and TIDs are for this XP SP3 sample only.
+
+#### XP owner and handoff
+
+W20 services.exe +1A358, decimal thread IDs. Observed fields and the
+independent wait list agreed. No inference from packet times required.
+
+| ms | Owner | Recursion | LockCount | Event queue |
+| ---: | ---: | ---: | ---: | --- |
+| 5169 | 656 | 1 | 0 | not yet tracked |
+| 6032 | 656 | 1 | 3 | 800, 808, 1004 |
+| 9046 | 800 | 1 | 2 | 808, 1004 |
+| 9138 | 800 | 1 | 3 | 808, 1004, 1732 |
+| 9141 | 808 | 1 | 2 | 1004, 1732 |
+| 9159 | 0 | 0 | -1 | empty |
+
+The holder is the initial SCM thread, not Dhcp, Workstation, or
+ShellHWDetection. At 6032 TID 656 was itself sleeping on a different
+notification event. TID 800 had TermService stack references. TID 1004
+had ShellHWDetection references and was the matching terminal receiver
+of Explorer 1484 through the two RPCSS threads. Sampling does not prove
+which lock acquisitions shorter than a sample occurred after 9141.
+
+W20 Explorer 1436 first observed at 5929, two-event wait at 5993,
+worker terminated and main advanced by 9215. Partition this observed
+3222 ms interval at actual samples.
+
+| Segment | ms | Interpretation |
+| --- | ---: | --- |
+| 5993 to 6032 | 39 | First main wait to identified waiter list |
+| 6032 to 9046 | 3014 | Initial SCM owner up to first observed handoff |
+| 9046 to 9159 | 113 | Remaining queue up to observed idle lock |
+| 9159 to 9215 | 56 | Until observed worker termination |
+
+Workstation was start pending from 6026 through 8740, running with
+SharedAccess still pending at 9034. Dhcp and ShellHWDetection were
+running already at 6026. First DNS request at 9131 follows the first
+handoff. No single service owns the critical section during the wait.
+
+W21 independently observed TID 652 as owner, first at 5595. LockCount
+rose to 1, 2, 3 at 5867, 5927, 5994. ShellHWDetection was stopped at
+5935, main wait observed at 5999, service running by 6010. At 6146
+the lock still belonged to 652, with queue 804, 1012, 1432. Last was
+the RPC recipient for shell activation. First observed handoff at
+8087. The 2077 ms after a running service was observed is queue
+overlap, not the runtime of that service. W21 narrow name filter
+did not capture Workstation continuously. Use the full records for
+the sampled status, not an inferred change time.
+
+#### Other systems and decision
+
+2000 W19. DHCP 9117, last probe 10338. SCM 212 observed waiting
+9355 to ready 11360. Winlogon 140 had entered a half-second delay
+already at 8928. Renewals at 9436, 9927, 10427 and 10945. Running
+at 11430, 70 ms after the SCM ready observation. WINMM event wait
+at 11464, RPC by 11960, Explorer at 12055, visible bar at 12482.
+The waits overlap. Timing does not identify the predicate or prove
+XP lock identity on 2000.
+
+Vista W19. DHCP 7427, Explorer 7970. Winlogon 520 has repeated
+short USER32 delay samples from 11628 to 12628. Three LogonUI
+threads terminated by 12663, bar at 13339. That leaves 676 ms
+between observed termination and visible taskbar. A subsequent DHCP
+packet at 13947 follows even the interactive menu at 13603. Discard
+W19 process-total CPU samples for attribution. They do not reliably
+account for live threads, and one process record was already reused
+after teardown. Host process CPU to menu remains separate.
+
+The slow-path owner is resolved. Earlier W6/W7 show early menu access
+without completed address checks. They lack the lock probe, so the
+precise fast ordering is still a hypothesis. A promising guest-only
+experiment is to have shell hardware detection ready before activation,
+keeping the Workstation, server, firewall, DHCP and DNS services enabled.
+That requires separate guest startup policy scope and proof of actual
+service order, network functionality and cold start. Do not force timing
+by holding back a link, logon or packet, spoofing address readiness,
+or changing Windows services within S6. No host optimization was
+demonstrated. Stable 7 s XP remains open.
+
+Only local diagnostics and evidence since P4. No new production,
+test or release changes. P2 coverage and release digest unchanged.
+All guests exited zero. No older binaries, control group or guest
+writes to persistent media. The initial DVD helper build with duplicate
+GUID definitions failed before media access. Corrected that local build,
+restored the original DVD by volume label and serial, removed private
+probes and verified the slot empty.
+O free 276.40 GiB at cleanup.
