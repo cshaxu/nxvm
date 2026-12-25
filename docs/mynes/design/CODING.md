@@ -25,7 +25,7 @@ test/
   emulator/                      independently selectable Emulator suite
   x86/                         independently selectable x86 suite
   app-mynes/
-    unit/{product,machine,core}/
+    {product,machine,core}/
     integration/
     diagnostic/               opt-in probes; never a normal CTest route
   app-nxvm/                    independently owned NXVM tests
@@ -40,7 +40,7 @@ device-private registers stay with their device. Emulator UI groups surface bind
 dispatch. Base owns native input decoding and the neutral input vocabulary;
 kvm-base owns hotkey matching and character-to-chord delivery.
 Graphics-to-text conversion belongs with Machine frame adaptation;
-its algorithm tests belong under `test/app-mynes/unit/machine`. It derives text cells from the
+its algorithm tests belong under `test/app-mynes/machine`. It derives text cells from the
 completed PPU image and does not duplicate PPU rendering. kvm-console contains
 text-frame presentation/input only; its Lib tests use text fixtures and graphic
 rejection cases. No App-specific terminal renderer is introduced.
@@ -73,8 +73,8 @@ Follow NXVM's organization and ownership idioms while retaining the adopted
 devices/firmware paths, or reproduce PC-specific timing/qualification machinery.
 The inspected references and exact revisions are recorded in the
 [reference register](../etc/hardware-references.md#structural-and-style-references).
-Core tests live under `test/app-mynes/unit/core`; driver, media, frame/audio
-adaptation and executor-debug tests live under `test/app-mynes/unit/machine`.
+Core tests live under `test/app-mynes/core`; driver, media, frame/audio
+adaptation and executor-debug tests live under `test/app-mynes/machine`.
 No tests belong beneath src.
 
 ### Machine File Responsibilities
@@ -111,11 +111,11 @@ native resources; none of these machine files creates another host runtime.
 ### Names And Headers
 
 Use lower_snake_case for files, functions, variables, typedefs and struct tags.
-Public symbols identify the owner: `core_cpu_*`, `core_machine_*`, `machine_driver_*`,
-`machine_debug_*`,
-`emulator_machine_*`, `product_command_*`, `lib_storage_*`. Enumerators and constants
-use upper-case owner prefixes, for example `CORE_MACHINE_STOP_BUDGET`.
-Private helpers are static and use concise role names within their owner.
+Public symbols identify the owner: `app_mynes_core_cpu_*`, `app_mynes_core_machine_*`, `app_mynes_machine_driver_*`,
+`app_mynes_machine_debug_*`,
+`emulator_machine_*`, `app_mynes_product_command_*`, `lib_storage_*`. Enumerators and constants
+use upper-case owner prefixes, for example `APP_MYNES_CORE_MACHINE_STOP_BUDGET`.
+Private helpers retain their owner prefix. Test names insert test after app_mynes.
 
 Public cross-module contracts use `*_interface.h`; adjacent implementation files
 use responsibility names. An opaque handle is declared with an incomplete struct
@@ -127,7 +127,7 @@ Machine implements the injected driver; Emulator never includes Core headers.
 Private headers have plain responsibility names such as `decode.h` or `registers.h`.
 Avoid `_private`, `_internal` or `_native` filename suffixes: include visibility
 establishes privacy. Headers have path-derived include guards such as
-`CORE_CPU_INTERFACE_H`; product include paths are rooted at `src/app-mynes`,
+`APP_MYNES_CORE_CPU_H`; product include paths are rooted at `src/app-mynes`,
 for example `"core/machine_interface.h"`; shared includes are rooted at `src`. Headers compile with only their declared
 prerequisites; consumers do not rely on accidental transitive includes.
 
@@ -191,10 +191,10 @@ same contract. Split or merge files by responsibility, independent change and
 readability, never a line-count quota. Do not expose a helper just to test it.
 
 Tests live under the matching repository-root `test/` owner. MyNES repository-only
-tests use `test/app-mynes/unit/{product,machine,core}`; admitted external-ROM scenarios
+tests use `test/app-mynes/{product,machine,core}`; admitted external-ROM scenarios
 use `test/app-mynes/integration`; opt-in probes use `test/app-mynes/diagnostic`
 and are not registered as ordinary CTest cases. Shared suites use `test/{lib,emulator,x86}`. Core tests are flat under
-`test/app-mynes/unit/{core,machine}`, without an extra device directory. There is no test/support:
+`test/app-mynes/{core,machine}`, without an extra device directory. There is no test/support:
 fixture helpers stay beside the tests of their owning component, or within
 integration when specific to integrated scenarios. Existing shared tests remain
 product-neutral. The build gives each component only its declared
@@ -220,7 +220,7 @@ of the four roots may differ by product; root paths are explicit build inputs,
 not edits to shared source or product-name conditionals. Transfer `test/register.cmake` alongside the four roots; each suite remains
 independently buildable and selectable. The optional x86 source/test pair uses
 the same helper. There is no parallel `src/test/` tree or staging code copy.
-Product driver tests belong under `test/app-mynes/unit/machine`,
+Product driver tests belong under `test/app-mynes/machine`,
 `test/app-mynes/integration`, or the explicit opt-in diagnostic tree.
 
 The adopted neutral corpus excludes x86 debug/assembler implementations.
