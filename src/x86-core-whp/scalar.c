@@ -237,6 +237,8 @@ lib_u32 x86_core_whp_scalar_modify(WHV_REGISTER_VALUE *v, const x86_core_whp_ope
 
 lib_bool x86_core_whp_scalar_result(WHV_REGISTER_VALUE *v, x86_core_whp_operand *op, lib_u32 value)
 {
+    /* Leave any actual change of interrupt, trace or arithmetic flags to WHP. */
+    if (op->action == X86_CORE_WHP_OPERAND_CHECK_FLAGS) return value == v[X86_CORE_WHP_FLAGS].Reg16;
     if (op->action == X86_CORE_WHP_OPERAND_WIDE) return x86_core_whp_wide_op(v, op->reg, op->bytes, value);
     if (op->action == X86_CORE_WHP_OPERAND_IMUL)
         x86_core_whp_signed_product(v, op->reg, op->bytes, x86_core_whp_read_reg(v, op->reg, op->bytes), value);
@@ -499,11 +501,13 @@ static lib_bool x86_core_whp_stack_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u32 
     lib_u8 width, x86_core_whp_operand *out)
 {
     const lib_bool returning = op == 0xc2u || op == 0xc3u;
-    const lib_bool pop = (op & 0xf8u) == 0x58u;
+    const lib_bool pop_flags = op == 0x9du && width == 2u;
+    const lib_bool pop = (op & 0xf8u) == 0x58u || pop_flags;
     if (!returning && !pop && (op & 0xf8u) != 0x50u && op != 0x6au &&
         op != 0x68u && op != 0xe8u && op != 0xc9u && op != 0x9cu) return LIB_FALSE;
     const lib_bool real = !(v[X86_CORE_WHP_CR0].Reg32 & 1u);
-    if (width != 4u && !real) return LIB_FALSE;
+    if (!real && width != 4u && op != 0x9cu && !pop_flags) return LIB_FALSE;
+    if (real && pop_flags) return LIB_FALSE;
     if (real && (op == 0xc9u || op == 0x5cu)) return LIB_FALSE;
     out->stack = LIB_TRUE;
     out->bytes = width;
@@ -514,6 +518,7 @@ static lib_bool x86_core_whp_stack_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u32 
         else v[4].Reg64 = next;
         out->reg = op == 0xc9u ? 5u : op & 7u;
         if (returning) out->action = X86_CORE_WHP_OPERAND_BRANCH;
+        if (pop_flags) out->action = X86_CORE_WHP_OPERAND_CHECK_FLAGS;
     } else {
         out->write = LIB_TRUE;
         if (op == 0xe8u) {

@@ -915,6 +915,24 @@ static void x86_core_whp_test_indirect(x86_core_base_machine_memory_map *map, li
     lib_test_assert(x86_core_whp_test_resume(&s, map) && x86_core_whp_test_transfers == 2u && x86_core_whp_test_sample == 0x69u);
     lib_test_assert(x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x116u && x86_core_whp_test_registers[4].Reg32 == 0x4100u);
 
+    /* Word flags round trip between two transfers. A changed IF must
+     * return to the VP without publishing the tentative pop. */
+    const lib_u8 flags[] = {0x66,0x9c,0x66,0x9d,0xeb,0x00,0x88,0x07};
+    lib_memory_copy((lib_u8 *)ram + 0x109u, flags, sizeof(flags));
+    stack[-1] = 0x12345678u;
+    x86_core_whp_test_seed(&s);
+    x86_core_whp_test_registers[4].Reg32 = 0x4100u;
+    lib_test_assert(x86_core_whp_test_resume(&s, map) && stack[-1] == 0x02035678u);
+    lib_test_assert(x86_core_whp_test_registers[4].Reg32 == 0x4100u &&
+        x86_core_whp_test_registers[X86_CORE_WHP_FLAGS].Reg32 == 0x203u);
+    x86_core_whp_test_seed(&s);
+    x86_core_whp_test_registers[4].Reg32 = 0x40feu;
+    x86_core_whp_test_registers[X86_CORE_WHP_FLAGS].Reg32 = 3u;
+    lib_memory_copy((lib_u8 *)ram + 0x109u, flags + 2u, sizeof(flags) - 2u);
+    lib_test_assert(!x86_core_whp_test_resume(&s, map) && !x86_core_whp_test_transfers);
+    lib_test_assert(x86_core_whp_test_registers[4].Reg32 == 0x40feu && stack[-1] == 0x02035678u);
+    x86_core_whp_test_registers[4].Reg32 = 0x4100u;
+
     /* Register-indirect CALL must not publish a stack slot on a miss. */
     const lib_u8 direct[] = {0xff,0xd6,0x88,0x07};
     lib_memory_copy((lib_u8 *)ram + 0x109u, direct, sizeof(direct));
