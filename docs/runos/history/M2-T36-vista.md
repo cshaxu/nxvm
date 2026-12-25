@@ -542,3 +542,51 @@ diagnostic dump overhead. Do not substitute this for Release performance.
   No further cache or policy change justified from this trace. Keep
   performance approval open. Removed 7290311 bytes including raw trace
   after aggregation. Empty slot confirmed. O free 282.38 GiB.
+
+## S15 XP shutdown attribution
+
+Isolated admission 640f6d0de3. Two distinct XP Overlay scenarios on
+one temporary instrumented build, no old binary or service changes.
+Visible desktop, hard disk first, real Start and Escape, WM_CLOSE,
+ACPI power button, S5 and exit 0. Early X at menu +8 s. Settled X at
+menu +30 s or later after five consecutive intervals (~1 s each) under
+0.15 process CPU seconds and 256 KiB of process reads. Observed seven.
+Host load 17.81% and 12.37% respectively.
+
+| Exclusive wall time in ms | Early | Settled |
+| --- | ---: | ---: |
+| Close marker to machine button | 182.377 | 0.594 |
+| WHvRunVirtualProcessor residence | 3779.937 | 3612.784 |
+| Completed software continuations | 468.406 | 209.942 |
+| Incomplete probes | 5.501 | 2.169 |
+| Native exit handler | 24.369 | 8.824 |
+| Remaining Machine work | 367.992 | 225.248 |
+| IDE service including empty calls | 58.253 | 27.239 |
+| Explicit driver halted waits | 0 | 0 |
+| Other driver and outer work before S5 | 74.837 | 72.907 |
+| S5 observation to process exit including trace dump | ~206 | ~193 |
+| Total X to exit | 5167.5 | 4352.3 |
+
+QPC on the serialized machine thread. Machine residual subtracts VP,
+software and exit handler from Machine run. Outer residual subtracts
+Machine, wait and IDE service from button to observed S5. Initial
+marker includes observer logging and window dispatch. VP time includes
+entry, exit and blocking. Total process CPU 3.078 and 1.281 seconds
+cannot measure guest compute or identify individual services. No
+explicit HLT exit does not rule out in-VP waits.
+
+Native exits 52089 / 23288, including 49132 / 21623 I/O, 41 / 6
+MMIO and 1501 / 1074 canceled. Completed chains counted per transfer
+54085 / 23834 at 8.66 / 8.81 us. Incomplete probes 4866 / 2108.
+Grouping completed software time by last native port (not necessarily
+the next instruction's port), PIC 21h and IDE 1F1h/1F6h account for
+410.937 / 196.079 ms. PM timer 608h had 6272 / 3267 native exits,
+2.545 / 1.520 ms handler time. IDE active services 2806 / 1223.
+Process reads during shutdown 34087936 / 9502720 bytes.
+
+Early work volume increased with similar per-transfer cost. No evidence
+to retune failed probes or PM timing. VP residence still dominates.
+The S14 7.821 s Release sample lacked this trace. Do not attribute its
+extra time to any particular guest service or close the NT5 performance
+hold. S15 diagnostic scope complete. No production or test source delta.
+Removed 2135415 bytes, empty slot confirmed, O free 282.26 GiB.

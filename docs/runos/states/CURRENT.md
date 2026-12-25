@@ -228,6 +228,10 @@ P1 admission and P2 evidence. Attribute only measured intervals, carry
 unexplained cross-sample differences and the SP2 hold forward.
 No performance signoff from a diagnostic binary.
 
+[S15 findings](../history/M2-T36-vista.md#s15-xp-shutdown-attribution)
+complete local attribution for both new samples. The earlier NT5
+performance hold remains open. No production change.
+
 ## Earlier deliveries
 
 | Task | Disposition |
