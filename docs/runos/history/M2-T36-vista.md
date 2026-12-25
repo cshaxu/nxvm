@@ -918,3 +918,68 @@ or Vista trial, persistent disk writes or Linux product builds.
 | Exit Criteria | Real guest and native parity, tested publication, reviewed commit and remote. |
 | Original Owner Request | RunOS 显示架构整改及完整复用公共 IBM PC Hotkey。 |
 | Similar-Issue Sweep | Both backends, redirected output, display caches, scanout, pause, close and power. |
+
+## S22 Shared services
+
+Closed on Windows. T36 and previous performance holds remain open.
+Reviewed and pushed P1 3d6c84c2b9, P2 c41adc6d3b, P3 7c563adb06,
+P4 bcbf5d5319 and P5 87d03db07f. See the [proposal](../proposals/m2-reuse.md).
+
+### S22 eight checks
+
+1. Performance. Startup uses bounded temporary buffers and one extra
+   ROM copy per image. No new per-frame work. Keep the heartbeat's
+   cached counter frequency. No measured speed or memory claim.
+2. Complexity. Using S21 lexical counting on the four changed production C
+   files, lines/functions/complexity went 944/49/336 to 894/46/316.
+   Peak 45 to 44. Two test C files went 1084/48/395 to 1094/49/395.
+3. Ownership. Lib owns INI syntax, path construction, mandatory file reads,
+   SHA-256 and native test timing. RunOS owns field policy and boot order.
+   Only a missing optional file permits defaults. Keep one Windows open
+   decision because Storage merges absence and other open failures.
+4. Simplification. Removed local tokenization, path joining, both BCrypt
+   lifecycles and production placeholder callbacks. Retain pipe output,
+   power policy and startup help because Window status assumes a Window.
+5. Dependencies. Product alone gains INI access with four lower-layer
+   denials. Snapshot restrictions remain. Ten pinned directories unchanged
+   from 21c25011eb. WHP product link check passed.
+6. Test symmetry. CPU-only control overrides capture after verifying the real
+   binding. Lease rejects short, long and modified ROM copies, broken quotes,
+   duplicate sections, rooted or drive-relative paths, NUL and hash comments.
+   Semicolon comments and quoted values follow Lib. Literal hash and
+   semicolon in disk paths, BOM, overlay, ACPI S5 and APM passed.
+7. Delivery. One Windows full run e04f3e3f-1868-4688-aa9b-578aaa66a1be
+   took 158.802 seconds including 47.157 build and 98.250 tests.
+   1415 unit, 38 checks and 21 RunOS integrations registered.
+   87 equivalent entries shared execution. All 1387 scheduled XML cases
+   matched with no failures or skips. Excluded 145 unrelated integrations
+   under the RunOS packet. No Linux build.
+8. Consistency. Shared product and fixture objects, Lib contracts and
+   existing test names retained. Both sides of all 18 publication hashes
+   matched. RunOS 0.1.0018 SHA-256
+   ea6dffe37a5596cbe3adddb733f69eb706873ba47ae4179143e8281a5fde24c9.
+   Six local disks remained present and free space stayed above the floor
+   at both checks.
+
+### S22 admission snapshot
+
+### M2 T36 S22 Reuse shared services
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T36 after S21. Preserve earlier holds. |
+| Admission And Approval | Owner approved implementation and joint delivery at 21c25011eb. |
+| Objective | Remove duplicate RunOS services while preserving product behavior. |
+| Non-goals | No shared component edits, guest writes or Linux builds. |
+| Reference Baseline | S21 and the pinned ten source and test directories. |
+| Candidate Proposal | [Reuse](../proposals/m2-reuse.md). |
+| Files And ABI Surface | RunOS product, firmware, machine, fixtures, shared header checks and affected Windows releases. |
+| Applicable Rules | RunOS guide reading set, shared rules, UI, performance and local disk policy. |
+| Verification | Static checks then one joint Windows full delivery after code completion. |
+| Expected Markers | Configuration rejection and startup, ROM validation, machine control and native integration pass. |
+| Asset Needs | Existing authorized media only, Overlay and 275 GiB free floor. |
+| Reporting Requirements | Eight quality checks, frozen diff, publication and remote evidence. |
+| Stop Conditions | Lost product semantics, unsafe writes or insufficient space. |
+| Exit Criteria | Verified Windows release and regression, reviewed commits, push and clean tree. |
+| Original Owner Request | Freeze ten directories and remove RunOS duplication while preserving product policies. |
+| Similar-Issue Sweep | Audit optional files, paths, hashes, clock, driver binding and presentation. |

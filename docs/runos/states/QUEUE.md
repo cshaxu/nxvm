@@ -134,7 +134,7 @@ Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T
 
 ## M2 implementation
 
-T36 S22 [shared services](../proposals/m2-reuse.md) admitted.
+T36 [S22 shared services](../history/M2-T36-vista.md#s22-shared-services) delivered the [reuse proposal](../proposals/m2-reuse.md).
 
 T36 [S21 display and controls](../history/M2-T36-vista.md#s21-standard-pc-hotkeys-and-display) delivered the [display proposal](../proposals/m2-display.md).
 
