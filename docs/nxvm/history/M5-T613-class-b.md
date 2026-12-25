@@ -582,3 +582,35 @@ From d1d384fb23. Windows Small passed after two corrections.
    the diagnostic ABI. No Linux build or gameplay qualification.
 
 S15 complete. S16 covers MyRaidenII.
+
+## S16 MyRaidenII audit
+
+From e541bf2eb2. Windows Small passed after three corrections.
+
+1. Preserved sound dispatch, board transfers, frame ownership and audio
+   queue behavior. No performance gain claimed.
+2. Static decision estimate unchanged. Production 286 functions, 1843
+   total, peak 126 in sound execution. Tests 206 functions, 3023 total,
+   peak 149 in board COP DMA and sort coverage.
+3. Mirrored 17 files including the synthetic inventory test. Adjusted
+   relative tool imports. Preserved the integration boundary.
+4. C and header totals unchanged at 7663 production and 7608 test lines.
+   Used machine_context for the opaque instance. No forwarding aliases.
+5. Preserved nine prior link bindings and 28 Lib, KVM or Emulator substitutions.
+   Link failure run-56f059fe-c0a3-4015-85a5-62b43f14f799 exposed another
+   16 Core and Machine doubles. Matched the new production names and
+   verified driver, audio and composition links on both widths.
+6. Restored wake and callback fields after input FIFO compile failure
+   run-427be6e7-8a65-42a3-9159-c867f3da604a. The declaration gate caught
+   a destroy counter in run-fc5f5c5e-e03d-4a96-9c6f-5296e1960b80.
+   Corrected the test owner without an exception.
+7. Small run-b12fb25e-932f-4ff7-808d-1b0a9c5f3893 passed in 101.043 s.
+   Same 1619 names in 38 lists. All 18 installed digests verified.
+8. Retired 629 production and 278 test inventory entries. Rechecked
+   1215 local C and header files, both Windows target graphs and foreign
+   name rejection. Only RunOS remains in the pending declaration inventory.
+
+Rechecked S4 through S15 Small receipts and the frozen upstream pairs.
+S16 complete. Owner requested a pause before S17. No RunOS source,
+test or packet edits in S15 or S16. Shared checks caused all receivers
+to be republished. No Linux build. S18 unrestricted Large remains open.
