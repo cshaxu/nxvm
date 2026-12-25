@@ -1,7 +1,7 @@
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
-void runos_check_busy(x86_core_base_machine_context *machine)
+void app_runos_test_integration_machine_check_busy(x86_core_base_machine_context *machine)
 {
     static const lib_u8 code[] = {
         0x66, 0x31, 0xc0,                  /* xor eax,eax */

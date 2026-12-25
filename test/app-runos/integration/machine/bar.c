@@ -11,8 +11,8 @@
 #include <winerror.h>
 
 /* Observe the actual VP result, not a software path counter. */
-static lib_u32 control_exits, pixel_exits;
-static lib_u64 revoked;
+static lib_u32 control_exits, app_runos_test_integration_machine_pixel_exits;
+static lib_u64 app_runos_test_integration_machine_revoked;
 HRESULT WINAPI __real_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE, UINT32, void *, UINT32);
 HRESULT WINAPI __wrap_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE vm, UINT32 index,
     void *buffer, UINT32 bytes)
@@ -22,7 +22,7 @@ HRESULT WINAPI __wrap_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE vm, UINT32 ind
     if (SUCCEEDED(status) && exit->ExitReason == WHvRunVpExitReasonMemoryAccess) {
         const UINT64 page = exit->MemoryAccess.Gpa >> 22u;
         if (page == (0xe5000000u >> 22u)) ++control_exits;
-        if (page == (0xe4000000u >> 22u) || page == (0xe8000000u >> 22u)) ++pixel_exits;
+        if (page == (0xe4000000u >> 22u) || page == (0xe8000000u >> 22u)) ++app_runos_test_integration_machine_pixel_exits;
     }
     return status;
 }
@@ -33,12 +33,12 @@ HRESULT WINAPI __wrap_WHvUnmapGpaRange(WHV_PARTITION_HANDLE vm,
 {
     const HRESULT status = __real_WHvUnmapGpaRange(vm, address, bytes);
     if (SUCCEEDED(status) && (address == 0xe4000000u || address == 0xe8000000u))
-        revoked += bytes;
+        app_runos_test_integration_machine_revoked += bytes;
     return status;
 }
 #endif
 
-static lib_status read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+static lib_status app_runos_test_integration_machine_read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
     (void)port;
     (void)tick;
@@ -46,7 +46,7 @@ static lib_status read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *valu
     return LIB_STATUS_OK;
 }
 
-static lib_status write_io(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+static lib_status app_runos_test_integration_machine_write_io(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
     (void)port;
     lib_test_assert(bytes == 1u);
@@ -54,7 +54,7 @@ static lib_status write_io(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 valu
     return LIB_STATUS_OK;
 }
 
-static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
+static lib_status app_runos_test_integration_machine_query(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)owner;
@@ -62,7 +62,7 @@ static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
     return (address & 4095u) == 0u && bytes == 1u ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status read_memory(void *owner, lib_u32 address, lib_uptr dest,
+static lib_status app_runos_test_integration_machine_read_memory(void *owner, lib_u32 address, lib_uptr dest,
     lib_uptr bytes, lib_bool observe)
 {
     (void)address;
@@ -72,7 +72,7 @@ static lib_status read_memory(void *owner, lib_u32 address, lib_uptr dest,
     return LIB_STATUS_OK;
 }
 
-static lib_status write_memory(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
+static lib_status app_runos_test_integration_machine_write_memory(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
 {
     (void)address;
     lib_test_assert(bytes == 1u);
@@ -80,36 +80,36 @@ static lib_status write_memory(void *owner, lib_u32 address, lib_uptr source, li
     return LIB_STATUS_OK;
 }
 
-static void check_unmapped(x86_core_base_machine_context *core, lib_u32 address)
+static void app_runos_test_integration_machine_check_unmapped(x86_core_base_machine_context *core, lib_u32 address)
 {
     lib_u8 byte = 0;
     const lib_status status = x86_core_base_machine_memory_read(core, address, &byte, 1u);
     lib_test_assert(status != LIB_STATUS_OK || byte != 0x63u);
 }
 
-static void check_queue_ram(runos_pci_bus *bus, runos_pci_function *other)
+static void app_runos_test_integration_machine_check_queue_ram(app_runos_board_pci_bus *bus, app_runos_board_pci_function *other)
 {
     const x86_core_base_machine_memory_access read = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ;
     const x86_core_base_machine_memory_access write = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE;
-    runos_pci_function usb = {.command = 4};
+    app_runos_board_pci_function usb = {.command = 4};
     bus->slots[5] = &usb;
     lib_u32 value = 0x12345678u;
-    lib_test_assert(runos_pci_transfer(bus, other, 0xe8370, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(runos_pci_transfer(bus, &usb, 0xe8370, &value, 4, write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, other, 0xe8370, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(app_runos_board_pci_transfer(bus, &usb, 0xe8370, &value, 4, write) == LIB_STATUS_OK);
     value = 0;
-    lib_test_assert(runos_pci_transfer(bus, &usb, 0xe8370, &value, 4, read) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, &usb, 0xe8370, &value, 4, read) == LIB_STATUS_OK);
     lib_test_assert(value == 0x12345678u);
-    lib_test_assert(runos_pci_transfer(bus, &usb, 0xefffe, &value, 4, write) == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(runos_pci_transfer(bus, &usb, 0xdfffe, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(app_runos_board_pci_transfer(bus, &usb, 0xefffe, &value, 4, write) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(app_runos_board_pci_transfer(bus, &usb, 0xdfffe, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
     bus->slots[5] = LIB_NULL;
-    runos_pci_function mpt = {.identity = 0x00301000u, .command = 4};
+    app_runos_board_pci_function mpt = {.identity = 0x00301000u, .command = 4};
     bus->slots[6] = &mpt;
-    lib_test_assert(runos_pci_transfer(bus, &mpt, 0xe85bc, &value, 4, write) == LIB_STATUS_OK);
-    lib_test_assert(runos_pci_transfer(bus, &mpt, 0xf0000, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(app_runos_board_pci_transfer(bus, &mpt, 0xe85bc, &value, 4, write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, &mpt, 0xf0000, &value, 4, read) == LIB_STATUS_UNSUPPORTED);
     bus->slots[6] = LIB_NULL;
 }
 
-static void check_prd(runos_pci_bus *bus, runos_pci_function *device)
+static void app_runos_test_integration_machine_check_prd(app_runos_board_pci_bus *bus, app_runos_board_pci_function *device)
 {
     const x86_core_base_machine_memory_access read = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ;
     const x86_core_base_machine_memory_access write = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE;
@@ -118,55 +118,55 @@ static void check_prd(runos_pci_bus *bus, runos_pci_function *device)
     for (lib_size i = 0; i < sizeof(data); ++i) data[i] = (lib_u8)(i ^ (i >> 8));
 
     lib_u32 entries[] = {0x30000u, 0u, 0x4fe00u, 0x80000200u};
-    lib_test_assert(runos_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
-    lib_test_assert(runos_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_OK);
-    lib_test_assert(runos_pci_transfer(bus, device, 0x4fe00u, copy, 512u, read) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x4fe00u, copy, 512u, read) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(copy, data + 65536u, 512u));
-    lib_test_assert(runos_ide_transfer(bus, device, table, copy, sizeof(copy), read) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_ide_transfer(bus, device, table, copy, sizeof(copy), read) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(copy, data, sizeof(data)));
 
     /* Consecutive descriptors can span the hardware boundary together.
      * A write over the table itself must use the original second PRD. */
     lib_u32 adjacent[] = {table, 0u, table + 65536u, 0x80000200u};
-    lib_test_assert(runos_pci_transfer(bus, device, table, adjacent, sizeof(adjacent), write) == LIB_STATUS_OK);
-    lib_test_assert(runos_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_OK);
-    lib_test_assert(runos_pci_transfer(bus, device, table, copy, sizeof(copy), read) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, table, adjacent, sizeof(adjacent), write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, table, copy, sizeof(copy), read) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(copy, data, sizeof(data)));
 
     /* A bad tail must leave the first span intact. */
     entries[2] = 0xa0000u;
     data[0] = 0xffu;
-    lib_test_assert(runos_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
-    lib_test_assert(runos_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_UNSUPPORTED);
-    lib_test_assert(runos_pci_transfer(bus, device, 0x30000u, copy, 1u, read) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_ide_transfer(bus, device, table, data, sizeof(data), write) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x30000u, copy, 1u, read) == LIB_STATUS_OK);
     lib_test_assert(copy[0] == 0u);
 
     entries[2] = 0x4ff00u;
-    lib_test_assert(runos_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
-    lib_test_assert(runos_ide_transfer(bus, device, table, data, sizeof(data), read) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(runos_pci_transfer(bus, device, 0x2fff8u, entries, 8u, write) == LIB_STATUS_OK);
-    lib_test_assert(runos_ide_transfer(bus, device, 0x2fff8u, data, sizeof(data), read) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_ide_transfer(bus, device, table, data, sizeof(data), read) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x2fff8u, entries, 8u, write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_ide_transfer(bus, device, 0x2fff8u, data, sizeof(data), read) == LIB_STATUS_INVALID_ARGUMENT);
 
     /* Scattering over the PRD list must not change the second destination. */
     entries[0] = table;
     entries[1] = 256u;
     entries[2] = 0x40000u;
     entries[3] = 0x80000100u;
-    lib_test_assert(runos_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
-    lib_test_assert(runos_ide_transfer(bus, device, table, data, 512u, write) == LIB_STATUS_OK);
-    lib_test_assert(runos_pci_transfer(bus, device, 0x40000u, copy, 256u, read) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, table, entries, sizeof(entries), write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_ide_transfer(bus, device, table, data, 512u, write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x40000u, copy, 256u, read) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(copy, data + 256u, 256u));
 }
 
-static void check_transfer(runos_pci_bus *bus, runos_pci_function *device,
+static void app_runos_test_integration_machine_check_transfer(app_runos_board_pci_bus *bus, app_runos_board_pci_function *device,
     nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave)
 {
     const x86_core_base_machine_memory_access write = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE;
     const x86_core_base_machine_memory_access read = X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ;
     lib_u32 source = 0x11223344u, copy = 0u;
     lib_test_assert(!nxvm_hardware_board_base_pic_scan_interrupt(master, slave));
-    lib_test_assert(runos_pci_transfer(bus, device, 0x1ffffeu, &source, 4u, write) == LIB_STATUS_OK);
-    lib_test_assert(runos_pci_transfer(bus, device, 0x1ffffeu, &copy, 4u, read) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x1ffffeu, &source, 4u, write) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x1ffffeu, &copy, 4u, read) == LIB_STATUS_OK);
     lib_test_assert(copy == source);
     nxvm_hardware_board_base_pic_irq_source_assert(device->interrupt);
     lib_test_assert(nxvm_hardware_board_base_pic_get_interrupt(master, slave) == 0x73u);
@@ -175,40 +175,40 @@ static void check_transfer(runos_pci_bus *bus, runos_pci_function *device,
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(device->interrupt));
 
     /* The tail of each crossing must fail before the first write. */
-    const lib_u32 blocked[] = {0x9fffeu, 0xff000u, RUNOS_MEMORY_BYTES - 2u,
+    const lib_u32 blocked[] = {0x9fffeu, 0xff000u, APP_RUNOS_BOARD_MEMORY_BYTES - 2u,
         0xe1000000u, 0xfffffffeu};
     for (lib_size i = 0; i < sizeof(blocked) / sizeof(blocked[0]); ++i)
-        lib_test_assert(runos_pci_transfer(bus, device, blocked[i], &source, 4u, write)
+        lib_test_assert(app_runos_board_pci_transfer(bus, device, blocked[i], &source, 4u, write)
             == LIB_STATUS_UNSUPPORTED);
     lib_u16 edge;
-    lib_test_assert(runos_pci_transfer(bus, device, 0x9fffeu, &edge, 2u, read) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x9fffeu, &edge, 2u, read) == LIB_STATUS_OK);
     lib_test_assert(edge == 0u);
     lib_test_assert(x86_core_base_machine_set_address_clear_mask(bus->core, 0x100000u) == LIB_STATUS_OK);
-    lib_test_assert(runos_pci_transfer(bus, device, 0x100000u, &source, 4u, write)
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x100000u, &source, 4u, write)
         == LIB_STATUS_UNSUPPORTED);
     lib_test_assert(x86_core_base_machine_set_address_clear_mask(bus->core, 0u) == LIB_STATUS_OK);
     /* Guest left the command register selected. Preserve both decodes. */
     lib_test_assert(x86_core_base_machine_bus_write(bus->core, 0xcfcu, 3u) == LIB_STATUS_OK);
-    lib_test_assert(runos_pci_transfer(bus, device, 0x1000u, &copy, 4u, read)
+    lib_test_assert(app_runos_board_pci_transfer(bus, device, 0x1000u, &copy, 4u, read)
         == LIB_STATUS_INVALID_STATE);
     nxvm_hardware_board_base_pic_irq_source_assert(device->interrupt);
 }
 
-void runos_check_bar(x86_core_base_machine_context *core)
+void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context *core)
 {
     lib_u8 latch = 0, other = 0;
-    runos_pci_function device = {
+    app_runos_board_pci_function device = {
         .identity = 0x00055255u, .master_capable = LIB_TRUE, .wired_irq = 11u,
         .bars = {
             {.bytes = 4096u, .prefetch = LIB_TRUE, .owner = &latch},
-            {.bytes = 16u, .io = LIB_TRUE, .owner = &latch, .ports = {read_io, write_io}},
-            {.bytes = 16u, .io = LIB_TRUE, .owner = &other, .ports = {read_io, write_io}}
+            {.bytes = 16u, .io = LIB_TRUE, .owner = &latch, .ports = {app_runos_test_integration_machine_read_io, app_runos_test_integration_machine_write_io}},
+            {.bytes = 16u, .io = LIB_TRUE, .owner = &other, .ports = {app_runos_test_integration_machine_read_io, app_runos_test_integration_machine_write_io}}
         }
     };
-    runos_pci_bus bus = {.slots = {[4] = &device}};
+    app_runos_board_pci_bus bus = {.slots = {[4] = &device}};
     const x86_core_base_machine_memory_device_route memory = {
-        .physical_start = RUNOS_PCI_FIRST, .bytes = 4096u,
-        .callbacks = {read_memory, write_memory, query},
+        .physical_start = APP_RUNOS_BOARD_PCI_FIRST, .bytes = 4096u,
+        .callbacks = {app_runos_test_integration_machine_read_memory, app_runos_test_integration_machine_write_memory, app_runos_test_integration_machine_query},
         .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY
     };
     lib_test_assert(x86_core_base_machine_install_memory_device_routes(core, &memory, 1u,
@@ -220,18 +220,18 @@ void runos_check_bar(x86_core_base_machine_context *core)
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&device.interrupt, master, slave,
         device.wired_irq) == LIB_STATUS_OK);
     static _Alignas(4096) lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_BYTES / sizeof(lib_u32)];
-    runos_power profile = {0};
+    app_runos_board_power profile = {0};
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&profile.display_irq,
-        master, slave, RUNOS_DISPLAY_IRQ) == LIB_STATUS_OK);
+        master, slave, APP_RUNOS_BOARD_DISPLAY_IRQ) == LIB_STATUS_OK);
     bus.power = &profile;
-    runos_display display = {0};
-    lib_test_assert(runos_display_install(core, &bus, &display, pixels) == LIB_STATUS_OK);
+    app_runos_board_display display = {0};
+    lib_test_assert(app_runos_board_display_install(core, &bus, &display, pixels) == LIB_STATUS_OK);
     bus.power = LIB_NULL; /* Keep the test endpoint in slot four. */
-    lib_test_assert(!runos_display_active(&display));
-    lib_test_assert(runos_pci_install(core, &bus) == LIB_STATUS_OK);
+    lib_test_assert(!app_runos_board_display_active(&display));
+    lib_test_assert(app_runos_board_pci_install(core, &bus) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_base_machine_memory_write(core, 0x1000u, bar_code, bar_code_bytes) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x1000u, app_runos_test_integration_machine_bar_code, app_runos_test_integration_machine_bar_code_bytes) == LIB_STATUS_OK);
     const x86_core_base_machine_run_budget limit = {.ticks = 1000000000u};
     x86_core_base_machine_run_result result;
     lib_test_assert(x86_core_base_machine_run(core, limit, &result) == LIB_STATUS_OK);
@@ -240,41 +240,41 @@ void runos_check_bar(x86_core_base_machine_context *core)
     lib_test_assert(x86_core_base_machine_memory_read(core, 0x500u, &marker, 1u) == LIB_STATUS_OK);
     lib_test_assert(marker == 1u && latch == 0x63u);
     lib_test_assert(!device.bars[2].enabled);
-    check_unmapped(core, 0xe0000000u);
-    lib_test_assert(runos_display_active(&display));
+    app_runos_test_integration_machine_check_unmapped(core, 0xe0000000u);
+    lib_test_assert(app_runos_board_display_active(&display));
     lib_test_assert(pixels[0] == 0xff123456u);
     nxvm_hardware_chips_svga_raster raster;
-    lib_test_assert(runos_display_raster(&display, &raster));
+    lib_test_assert(app_runos_board_display_raster(&display, &raster));
     lib_test_assert(raster.width == 800 && raster.height == 600 && raster.stride == 800);
     lib_test_assert(pixels[raster.width * raster.height - 1u] == 0xabcdefu);
 #ifdef __MINGW32__
-    lib_test_assert(control_exits == 0u && pixel_exits == 0u);
-    lib_test_assert(revoked == 2u * NXVM_HARDWARE_CHIPS_SVGA_BYTES);
+    lib_test_assert(control_exits == 0u && app_runos_test_integration_machine_pixel_exits == 0u);
+    lib_test_assert(app_runos_test_integration_machine_revoked == 2u * NXVM_HARDWARE_CHIPS_SVGA_BYTES);
 #endif
-    runos_pci_bar *port = &display.pci.bars[1];
+    app_runos_board_pci_bar *port = &display.pci.bars[1];
     nxvm_hardware_board_base_pic_irq_source *irq = display.pci.interrupt;
-    lib_test_assert(irq && display.pci.line == RUNOS_DISPLAY_IRQ);
+    lib_test_assert(irq && display.pci.line == APP_RUNOS_BOARD_DISPLAY_IRQ);
     lib_u32 value;
-    runos_display_viewport(&display, 0x82890500u);
+    app_runos_board_display_viewport(&display, 0x82890500u);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(port->ports.write(port->owner, 12, 4, 1) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
-    runos_display_viewport(&display, 0x826703e4u);
+    app_runos_board_display_viewport(&display, 0x826703e4u);
     lib_test_assert(port->ports.read(port->owner, 12, 0, &value) == LIB_STATUS_OK);
     lib_test_assert(value == 0xc26703e4u);
     lib_test_assert(port->ports.write(port->owner, 12, 4, 2) == LIB_STATUS_OK);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
-    runos_display_viewport(&display, 0u);
+    app_runos_board_display_viewport(&display, 0u);
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(port->ports.write(port->owner, 12, 4, 0) == LIB_STATUS_OK);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
-    check_queue_ram(&bus, &device);
-    check_prd(&bus, &device);
-    check_transfer(&bus, &device, master, slave);
-    lib_test_assert(runos_pci_reset(&bus) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_check_queue_ram(&bus, &device);
+    app_runos_test_integration_machine_check_prd(&bus, &device);
+    app_runos_test_integration_machine_check_transfer(&bus, &device, master, slave);
+    lib_test_assert(app_runos_board_pci_reset(&bus) == LIB_STATUS_OK);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(device.interrupt));
-    lib_test_assert(!runos_display_active(&display));
+    lib_test_assert(!app_runos_board_display_active(&display));
     nxvm_hardware_board_base_pic_finalize(master, slave);
-    check_unmapped(core, 0xe1000000u);
+    app_runos_test_integration_machine_check_unmapped(core, 0xe1000000u);
     lib_test_assert(!device.command && !device.bars[1].enabled);
 }

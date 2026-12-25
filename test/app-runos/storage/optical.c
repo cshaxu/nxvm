@@ -5,7 +5,7 @@
 
 /* An ordinary file stands in for validated sectors. Its short tail
  * makes a speculative transfer fail before the requested sector does. */
-void check_optical_window(void)
+void app_runos_test_storage_check_optical_window(void)
 {
     HANDLE file = lib_win32_create_file_a("optical-window.tmp",
         LIB_WIN32_GENERIC_READ | LIB_WIN32_GENERIC_WRITE,
@@ -20,23 +20,23 @@ void check_optical_window(void)
         lib_test_assert(WriteFile(file, block, sizeof(block), &written, LIB_NULL));
         lib_test_assert(written == sizeof(block));
     }
-    runos_optical drive = {.handle = file, .sectors = 1600, .counted = LIB_TRUE};
-    nxvm_hardware_chips_optical_device source = runos_optical_source(&drive);
+    app_runos_storage_optical drive = {.handle = file, .sectors = 1600, .counted = LIB_TRUE};
+    nxvm_hardware_chips_optical_device source = app_runos_storage_optical_source(&drive);
     lib_test_assert(source.read(&drive, 0, 1, block) && block[0] == 0);
     lib_test_assert(source.read(&drive, 1, 1, block) && block[0] == 1);
     lib_test_assert(drive.end > 2);
     lib_test_assert(source.read(&drive, 2, 1, block) && block[0] == 2);
     /* A non-media command must not leave a probe for the next read.
      * Nor can a probe displace an outstanding prefetch. */
-    runos_optical_begin_probe(&drive);
-    runos_optical_end_probe(&drive);
+    app_runos_storage_optical_begin_probe(&drive);
+    app_runos_storage_optical_end_probe(&drive);
     for (unsigned i = 3; i < 1100; ++i) {
         lib_test_assert(source.read(&drive, i, 1, block));
         lib_test_assert(block[0] == (lib_u8)i && block[1] == (lib_u8)(i >> 8));
         if (i == 511) {
             lib_test_assert(!drive.end);
-            runos_optical_begin_probe(&drive);
-            runos_optical_end_probe(&drive);
+            app_runos_storage_optical_begin_probe(&drive);
+            app_runos_storage_optical_end_probe(&drive);
         }
         if (i == 512) lib_test_assert(drive.end == 1024);
     }
@@ -54,7 +54,7 @@ void check_optical_window(void)
     }
     /* The file does not support a media probe. Losing the device
      * must release both the active handle and any prefetched data. */
-    runos_optical_begin_probe(&drive);
+    app_runos_storage_optical_begin_probe(&drive);
     drive.letter = 'D';
     lib_bool changed;
     lib_test_assert(!source.probe(&drive, &changed) && changed);

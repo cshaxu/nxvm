@@ -3,8 +3,8 @@ file(READ "${ROM}" data HEX)
 if(PAYLOAD)
     string(REGEX REPLACE "(..)" "0x\\1," bytes "${data}")
     file(WRITE "${PAYLOAD}" "#include \"bar_payload.h\"\n"
-        "const lib_u8 bar_code[] = {${bytes}};\n"
-        "const lib_size bar_code_bytes = sizeof(bar_code);\n")
+        "const lib_u8 app_runos_test_integration_machine_bar_code[] = {${bytes}};\n"
+        "const lib_size app_runos_test_integration_machine_bar_code_bytes = sizeof(app_runos_test_integration_machine_bar_code);\n")
     return()
 endif()
 string(LENGTH "${data}" length)

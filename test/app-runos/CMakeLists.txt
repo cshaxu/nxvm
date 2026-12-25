@@ -206,7 +206,7 @@ if(TARGET app-runos)
             target_sources(${probe} PRIVATE integration/product/no_optical.c)
             target_include_directories(${probe} PRIVATE ../../src/app-runos)
             target_compile_options(${probe} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-            target_link_options(${probe} PRIVATE LINKER:--wrap=runos_optical_discover)
+            target_link_options(${probe} PRIVATE LINKER:--wrap=app_runos_storage_optical_discover)
         endforeach()
     endif()
     add_test(NAME runos.post COMMAND "${runos_node}"
@@ -218,7 +218,7 @@ if(TARGET app-runos)
     app_runos_test_check(rom app-runos-test-probe-check --check-rom 0 rom)
 
     if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
-        target_compile_definitions(app-runos-test-vhd-check PRIVATE RUNOS_STORAGE_FAULTS=1)
+        target_compile_definitions(app-runos-test-vhd-check PRIVATE APP_RUNOS_TEST_STORAGE_FAULTS=1)
         target_link_options(app-runos-test-vhd-check PRIVATE
             LINKER:--wrap=fwrite LINKER:--wrap=fflush LINKER:--wrap=fclose)
         add_executable(app-runos-test-cleanup-check integration/machine/cleanup.c

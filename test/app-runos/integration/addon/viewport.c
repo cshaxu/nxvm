@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <shlobj.h>
 
-static BOOL same_file(const WCHAR *installed, const WCHAR *kit)
+static BOOL app_runos_test_integration_addon_same_file(const WCHAR *installed, const WCHAR *kit)
 {
     HANDLE a = CreateFileW(installed, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_DELETE,
         NULL, OPEN_EXISTING, 0, NULL);
@@ -31,7 +31,7 @@ static BOOL same_file(const WCHAR *installed, const WCHAR *kit)
     return match;
 }
 
-static BOOL retired_hint(void)
+static BOOL app_runos_test_integration_addon_retired_hint(void)
 {
     HKEY key;
     DWORD type, value, bytes = sizeof(value);
@@ -46,10 +46,10 @@ void WINAPI start(void)
 {
     WCHAR path[MAX_PATH + 32], report[128];
     BOOL driver = GetSystemDirectoryW(path, MAX_PATH) &&
-        same_file(lstrcatW(path, L"\\drivers\\runvbe.sys"), L"A:\\runvbe.sys");
+        app_runos_test_integration_addon_same_file(lstrcatW(path, L"\\drivers\\runvbe.sys"), L"A:\\runvbe.sys");
     BOOL helper = SHGetSpecialFolderPathW(NULL, path, CSIDL_STARTUP, FALSE) &&
-        same_file(lstrcatW(path, L"\\RunGuest.exe"), L"A:\\runguest.exe");
-    BOOL live = retired_hint();
+        app_runos_test_integration_addon_same_file(lstrcatW(path, L"\\RunGuest.exe"), L"A:\\runguest.exe");
+    BOOL live = app_runos_test_integration_addon_retired_hint();
     int width = GetSystemMetrics(SM_CXSCREEN), height = GetSystemMetrics(SM_CYSCREEN);
     BOOL pass = driver && helper && live && width == 824 && height == 616;
     wsprintfW(report, L"RunVBE %d   RunGuest %d   Hint cleared %d\r\nDesktop %d x %d",

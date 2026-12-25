@@ -2,27 +2,27 @@
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
-typedef struct wake_irq {
+typedef struct app_runos_test_integration_machine_wake_irq {
     lib_bool pending;
     lib_u32 acknowledgements;
-} wake_irq;
+} app_runos_test_integration_machine_wake_irq;
 
-static lib_bool pending(void *context)
+static lib_bool app_runos_test_integration_machine_pending(void *context)
 {
-    const wake_irq *irq = context;
+    const app_runos_test_integration_machine_wake_irq *irq = context;
     return irq->pending;
 }
 
-static lib_u8 acknowledge(void *context)
+static lib_u8 app_runos_test_integration_machine_acknowledge(void *context)
 {
-    wake_irq *irq = context;
+    app_runos_test_integration_machine_wake_irq *irq = context;
     lib_test_assert(irq->pending);
     irq->pending = LIB_FALSE;
     ++irq->acknowledgements;
     return 0x30u;
 }
 
-static lib_u64 check_halt(x86_core_base_machine_context *machine, lib_u32 pc, lib_u8 nmi, lib_u8 irq)
+static lib_u64 app_runos_test_integration_machine_check_halt(x86_core_base_machine_context *machine, lib_u32 pc, lib_u8 nmi, lib_u8 irq)
 {
     const x86_core_base_machine_run_budget budget = {.ticks = 1000000000u};
     x86_core_base_machine_run_result result;
@@ -36,7 +36,7 @@ static lib_u64 check_halt(x86_core_base_machine_context *machine, lib_u32 pc, li
     return result.ticks;
 }
 
-void runos_check_wake(x86_core_base_machine_context *machine)
+void app_runos_test_integration_machine_check_wake(x86_core_base_machine_context *machine)
 {
     static const lib_u8 guest[] = {
         0xbc, 0x00, 0x80,      /* SP = 8000h */
@@ -50,11 +50,11 @@ void runos_check_wake(x86_core_base_machine_context *machine)
     };
     static const lib_u8 nmi_vector[] = {0x10, 0x10, 0, 0};
     static const lib_u8 irq_vector[] = {0x14, 0x10, 0, 0};
-    wake_irq *irq = lib_allocate_zero(1u, sizeof(*irq));
+    app_runos_test_integration_machine_wake_irq *irq = lib_allocate_zero(1u, sizeof(*irq));
     lib_test_assert(irq != LIB_NULL);
     const x86_core_base_machine_attachment attachment = {
         .context = irq, .finalize_devices = lib_release,
-        .interrupt_pending = pending, .interrupt_acknowledge = acknowledge
+        .interrupt_pending = app_runos_test_integration_machine_pending, .interrupt_acknowledge = app_runos_test_integration_machine_acknowledge
     };
     lib_test_assert(x86_core_base_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
@@ -66,17 +66,17 @@ void runos_check_wake(x86_core_base_machine_context *machine)
     lib_test_assert(x86_core_base_machine_memory_write(machine, 0xc0u, irq_vector, sizeof(irq_vector)) ==
         LIB_STATUS_OK);
 
-    check_halt(machine, 0x100cu, 0u, 0u);
+    app_runos_test_integration_machine_check_halt(machine, 0x100cu, 0u, 0u);
     irq->pending = LIB_TRUE;
-    lib_test_assert(check_halt(machine, 0x100cu, 0u, 0u) == 0u);
+    lib_test_assert(app_runos_test_integration_machine_check_halt(machine, 0x100cu, 0u, 0u) == 0u);
     lib_test_assert(irq->acknowledgements == 0u);
 
     /* Isolate the NMI before asserting the interrupt at an enabled halt. */
     irq->pending = LIB_FALSE;
     lib_test_assert(x86_core_base_machine_signal_nmi(machine));
-    check_halt(machine, 0x100eu, 1u, 0u);
+    app_runos_test_integration_machine_check_halt(machine, 0x100eu, 1u, 0u);
     lib_test_assert(irq->acknowledgements == 0u);
     irq->pending = LIB_TRUE;
-    check_halt(machine, 0x100fu, 1u, 1u);
+    app_runos_test_integration_machine_check_halt(machine, 0x100fu, 1u, 1u);
     lib_test_assert(irq->acknowledgements == 1u);
 }

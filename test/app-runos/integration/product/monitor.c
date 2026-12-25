@@ -3,20 +3,20 @@
 #include "board/boot_interface.h"
 #include "firmware/firmware_interface.h"
 
-lib_status runos_firmware_install(x86_core_base_machine_context *core, lib_bool trace, lib_bool acpi, lib_bool kit,
-    const runos_boot_targets *targets)
+lib_status app_runos_firmware_install(x86_core_base_machine_context *core, lib_bool trace, lib_bool acpi, lib_bool kit,
+    const app_runos_board_boot_targets *targets)
 {
     (void)trace;
     (void)kit;
     (void)targets;
     if (!acpi) return LIB_STATUS_UNSUPPORTED;
-    return runos_map_probe(core, runos_boot);
+    return app_runos_machine_map_probe(core, app_runos_board_boot);
 }
 
-lib_status runos_firmware_report(x86_core_base_machine_context *core, lib_u64 ticks)
+lib_status app_runos_firmware_report(x86_core_base_machine_context *core, lib_u64 ticks)
 {
     lib_u32 counters[9];
-    lib_status status = x86_core_base_machine_memory_read(core, RUNOS_BOOT_IRQ0, counters, sizeof(counters));
+    lib_status status = x86_core_base_machine_memory_read(core, APP_RUNOS_BOARD_BOOT_IRQ0, counters, sizeof(counters));
     if (status != LIB_STATUS_OK) return status;
     lib_c_printf("IRQ0=%u IRQ8=%u CMOS=%04X\n",
         counters[0], counters[2], counters[1] & 0xffffu);
@@ -29,7 +29,7 @@ lib_status runos_firmware_report(x86_core_base_machine_context *core, lib_u64 ti
 }
 
 /* The diskless IRQ probe has no VGA option ROM or display frames. */
-const lib_u8 *runos_vga_font16(void)
+const lib_u8 *app_runos_firmware_vga_font16(void)
 {
     return LIB_NULL;
 }

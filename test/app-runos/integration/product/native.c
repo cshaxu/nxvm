@@ -8,49 +8,49 @@
 #include <wchar.h>
 
 /* Exercise the deployed preview in its own console with a disposable DOS 5 disk. */
-enum { columns = 80, rows = 25 };
-static COORD cursor;
-static CONSOLE_CURSOR_INFO shape;
-static char screen[rows * (columns + 1) + 1];
+enum { APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS = 80, APP_RUNOS_TEST_INTEGRATION_PRODUCT_ROWS = 25 };
+static COORD app_runos_test_integration_product_cursor;
+static CONSOLE_CURSOR_INFO app_runos_test_integration_product_shape;
+static char app_runos_test_integration_product_screen[APP_RUNOS_TEST_INTEGRATION_PRODUCT_ROWS * (APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS + 1) + 1];
 
-static DWORD capture(void)
+static DWORD app_runos_test_integration_product_capture(void)
 {
-    CHAR_INFO cells[rows * columns];
-    SMALL_RECT rect = {0, 0, columns - 1, rows - 1};
-    const COORD size = {columns, rows}, origin = {0, 0};
+    CHAR_INFO cells[APP_RUNOS_TEST_INTEGRATION_PRODUCT_ROWS * APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS];
+    SMALL_RECT rect = {0, 0, APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS - 1, APP_RUNOS_TEST_INTEGRATION_PRODUCT_ROWS - 1};
+    const COORD size = {APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS, APP_RUNOS_TEST_INTEGRATION_PRODUCT_ROWS}, origin = {0, 0};
     /* Raw guest and cooked monitor use separate active screen buffers. */
     HANDLE output = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
         NULL, OPEN_EXISTING, 0, NULL);
     if (output == INVALID_HANDLE_VALUE) return GetLastError();
     DWORD error = ReadConsoleOutputW(output, cells, size, origin, &rect) ? ERROR_SUCCESS : GetLastError();
     CONSOLE_SCREEN_BUFFER_INFO info;
-    if (!error && (!GetConsoleCursorInfo(output, &shape) ||
+    if (!error && (!GetConsoleCursorInfo(output, &app_runos_test_integration_product_shape) ||
         !GetConsoleScreenBufferInfo(output, &info))) error = GetLastError();
-    if (!error) cursor = info.dwCursorPosition;
+    if (!error) app_runos_test_integration_product_cursor = info.dwCursorPosition;
     CloseHandle(output);
     if (error) return error;
-    if (rect.Right != columns - 1 || rect.Bottom != rows - 1) return ERROR_BAD_LENGTH;
-    char *p = screen;
-    for (int row = 0; row < rows; ++row) {
-        for (int col = 0; col < columns; ++col) {
-            const WCHAR c = cells[row * columns + col].Char.UnicodeChar;
+    if (rect.Right != APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS - 1 || rect.Bottom != APP_RUNOS_TEST_INTEGRATION_PRODUCT_ROWS - 1) return ERROR_BAD_LENGTH;
+    char *p = app_runos_test_integration_product_screen;
+    for (int row = 0; row < APP_RUNOS_TEST_INTEGRATION_PRODUCT_ROWS; ++row) {
+        for (int col = 0; col < APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS; ++col) {
+            const WCHAR c = cells[row * APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS + col].Char.UnicodeChar;
             *p++ = c >= 32 && c < 127 ? (char)c : ' ';
         }
         *p++ = '\n';
     }
     *p = 0;
-    if (lib_text_find_substring(screen, "[VGA]") || lib_text_find_substring(screen, "Queued"))
+    if (lib_text_find_substring(app_runos_test_integration_product_screen, "[VGA]") || lib_text_find_substring(app_runos_test_integration_product_screen, "Queued"))
         return ERROR_INVALID_DATA;
     return ERROR_SUCCESS;
 }
 
-static DWORD expect(HANDLE process, const char *const *sequence)
+static DWORD app_runos_test_integration_product_expect(HANDLE process, const char *const *sequence)
 {
     const ULONGLONG deadline = GetTickCount64() + 10000u;
     do {
-        DWORD error = capture();
+        DWORD error = app_runos_test_integration_product_capture();
         if (error) return error;
-        const char *match = screen;
+        const char *match = app_runos_test_integration_product_screen;
         for (const char *const *p = sequence; *p && match; ++p)
             match = lib_text_find_substring(match, *p);
         if (match) return ERROR_SUCCESS;
@@ -59,7 +59,7 @@ static DWORD expect(HANDLE process, const char *const *sequence)
     return ERROR_TIMEOUT;
 }
 
-static DWORD tap(HANDLE input, WORD key, WORD scan, WCHAR text, DWORD modifiers)
+static DWORD app_runos_test_integration_product_tap(HANDLE input, WORD key, WORD scan, WCHAR text, DWORD modifiers)
 {
     INPUT_RECORD records[2] = {0};
     records[0].EventType = KEY_EVENT;
@@ -78,7 +78,7 @@ static DWORD tap(HANDLE input, WORD key, WORD scan, WCHAR text, DWORD modifiers)
 }
 
 /* DOS has not enabled mouse reporting. Movement must leave the VM running. */
-static DWORD move_pointer(HANDLE input)
+static DWORD app_runos_test_integration_product_move_pointer(HANDLE input)
 {
     INPUT_RECORD records[2] = {0};
     for (SHORT i = 0; i < 2; ++i) {
@@ -91,52 +91,52 @@ static DWORD move_pointer(HANDLE input)
     return written == 2 ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
 }
 
-static DWORD scroll_and_clear(HANDLE input, HANDLE process)
+static DWORD app_runos_test_integration_product_scroll_and_clear(HANDLE input, HANDLE process)
 {
     /* Scroll the banner off the top. Wait for a fresh prompt on row 25. */
     for (int i = 0; i < 25; ++i) {
-        DWORD error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+        DWORD error = app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
         if (error) return error;
         Sleep(40u);
     }
     const ULONGLONG end = GetTickCount64() + 12000u;
     do {
-        DWORD error = capture();
+        DWORD error = app_runos_test_integration_product_capture();
         if (error) return error;
-        if (!lib_text_find_substring(screen, "SeaBIOS") &&
-            lib_text_compare_n(screen + 24 * (columns + 1), "C>", 2) == 0) break;
+        if (!lib_text_find_substring(app_runos_test_integration_product_screen, "SeaBIOS") &&
+            lib_text_compare_n(app_runos_test_integration_product_screen + 24 * (APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS + 1), "C>", 2) == 0) break;
         if (GetTickCount64() >= end) return ERROR_TIMEOUT;
         Sleep(30u);
     } while (WaitForSingleObject(process, 0) == WAIT_TIMEOUT);
-    lib_c_printf("After scroll\n%s", screen);
-    DWORD error = tap(input, 'C', 0x2e, L'c', 0);
-    if (!error) error = tap(input, 'L', 0x26, L'l', 0);
-    if (!error) error = tap(input, 'S', 0x1f, L's', 0);
-    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    lib_c_printf("After scroll\n%s", app_runos_test_integration_product_screen);
+    DWORD error = app_runos_test_integration_product_tap(input, 'C', 0x2e, L'c', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, 'L', 0x26, L'l', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, 'S', 0x1f, L's', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
     if (error) return error;
     for (int i = 0; i < 400; ++i) {
         Sleep(30u);
-        error = capture();
+        error = app_runos_test_integration_product_capture();
         if (error) return error;
         /* DOS 5 can advance a line after resetting mode 3. */
-        const char *prompt = lib_text_find_substring(screen, "C>");
-        if ((prompt == screen || prompt == screen + columns + 1) &&
-            !lib_text_find_substring(prompt + 2, "C>") && shape.bVisible &&
-            cursor.X == 2 && cursor.Y == (prompt == screen ? 0 : 1)) return ERROR_SUCCESS;
+        const char *prompt = lib_text_find_substring(app_runos_test_integration_product_screen, "C>");
+        if ((prompt == app_runos_test_integration_product_screen || prompt == app_runos_test_integration_product_screen + APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS + 1) &&
+            !lib_text_find_substring(prompt + 2, "C>") && app_runos_test_integration_product_shape.bVisible &&
+            app_runos_test_integration_product_cursor.X == 2 && app_runos_test_integration_product_cursor.Y == (prompt == app_runos_test_integration_product_screen ? 0 : 1)) return ERROR_SUCCESS;
     }
     return ERROR_TIMEOUT;
 }
 
 /* Match only this child, even when another user preview is running. */
-static HWND guest_window;
-static BOOL CALLBACK find_guest(HWND window, LPARAM pid)
+static HWND app_runos_test_integration_product_guest_window;
+static BOOL CALLBACK app_runos_test_integration_product_find_guest(HWND window, LPARAM pid)
 {
     DWORD owner;
     GetWindowThreadProcessId(window, &owner);
     if (owner == (DWORD)pid && IsWindowVisible(window)) {
         WCHAR title[64];
         if (GetWindowTextW(window, title, 64) && lstrcmpW(title, L"RunOS") == 0) {
-            guest_window = window;
+            app_runos_test_integration_product_guest_window = window;
             return FALSE;
         }
     }
@@ -146,21 +146,21 @@ static BOOL CALLBACK find_guest(HWND window, LPARAM pid)
 /* Look above the underline. A moving cursor alone cannot satisfy this. */
 /* Adaptive keeps the client independent of mode changes. Request the
  * reference extent before checking native pixels and desktop hashes. */
-static BOOL client_size(LONG width, LONG height)
+static BOOL app_runos_test_integration_product_client_size(LONG width, LONG height)
 {
     RECT client, outer;
-    if (!GetClientRect(guest_window, &client)) return FALSE;
+    if (!GetClientRect(app_runos_test_integration_product_guest_window, &client)) return FALSE;
     if (client.right == width && client.bottom == height) return TRUE;
-    if (!GetWindowRect(guest_window, &outer) ||
-        !SetWindowPos(guest_window, NULL, 0, 0,
+    if (!GetWindowRect(app_runos_test_integration_product_guest_window, &outer) ||
+        !SetWindowPos(app_runos_test_integration_product_guest_window, NULL, 0, 0,
             outer.right - outer.left + width - client.right,
             outer.bottom - outer.top + height - client.bottom,
             SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE)) return FALSE;
-    return GetClientRect(guest_window, &client) &&
+    return GetClientRect(app_runos_test_integration_product_guest_window, &client) &&
         client.right == width && client.bottom == height;
 }
 
-static BOOL painted_letter(HDC dc, RECT area, int column, int row)
+static BOOL app_runos_test_integration_product_painted_letter(HDC dc, RECT area, int column, int row)
 {
     for (int y = 3; y < 13; ++y)
         for (int x = 0; x < 8; ++x) {
@@ -171,42 +171,42 @@ static BOOL painted_letter(HDC dc, RECT area, int column, int row)
     return FALSE;
 }
 
-static DWORD wait_capture(BOOL captured)
+static DWORD app_runos_test_integration_product_wait_capture(BOOL captured)
 {
-    DWORD thread = GetWindowThreadProcessId(guest_window, NULL);
+    DWORD thread = GetWindowThreadProcessId(app_runos_test_integration_product_guest_window, NULL);
     GUITHREADINFO state = {.cbSize = sizeof(state)};
     const ULONGLONG end = GetTickCount64() + 2000u;
     do {
         if (!GetGUIThreadInfo(thread, &state)) return GetLastError();
-        if (state.hwndCapture == (captured ? guest_window : NULL)) return ERROR_SUCCESS;
+        if (state.hwndCapture == (captured ? app_runos_test_integration_product_guest_window : NULL)) return ERROR_SUCCESS;
         Sleep(20u);
     } while (GetTickCount64() < end);
     return ERROR_TIMEOUT;
 }
 
-static DWORD capture_mouse(void)
+static DWORD app_runos_test_integration_product_capture_mouse(void)
 {
-    if (!PostMessageW(guest_window, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(30, 30)) ||
-        !PostMessageW(guest_window, WM_LBUTTONUP, 0, MAKELPARAM(30, 30)))
+    if (!PostMessageW(app_runos_test_integration_product_guest_window, WM_LBUTTONDOWN, MK_LBUTTON, MAKELPARAM(30, 30)) ||
+        !PostMessageW(app_runos_test_integration_product_guest_window, WM_LBUTTONUP, 0, MAKELPARAM(30, 30)))
         return GetLastError();
-    return wait_capture(TRUE);
+    return app_runos_test_integration_product_wait_capture(TRUE);
 }
 
 /* Never switch the user's desktop. Deliver focus loss while Shift is
  * held. The next DOS echo must be lowercase without a synthetic key-up. */
-static DWORD prepare_capture(HANDLE input, DWORD chord)
+static DWORD app_runos_test_integration_product_prepare_capture(HANDLE input, DWORD chord)
 {
-    DWORD error = capture_mouse();
-    if (!error) error = tap(input, 'M', 0x32, 0, chord);
-    if (!error) error = wait_capture(FALSE);
+    DWORD error = app_runos_test_integration_product_capture_mouse();
+    if (!error) error = app_runos_test_integration_product_tap(input, 'M', 0x32, 0, chord);
+    if (!error) error = app_runos_test_integration_product_wait_capture(FALSE);
     if (error) return error;
     lib_c_printf("CAM released capture\n");
-    return capture_mouse();
+    return app_runos_test_integration_product_capture_mouse();
 }
 
 /* Measure the first observed client paint separately from the bounded
  * control loop. GetTickCount64 is too coarse for a single character. */
-static double paint_time_ms(void)
+static double app_runos_test_integration_product_paint_time_ms(void)
 {
     LARGE_INTEGER ticks, frequency;
     QueryPerformanceCounter(&ticks);
@@ -214,82 +214,82 @@ static double paint_time_ms(void)
     return ticks.QuadPart * 1000.0 / frequency.QuadPart;
 }
 
-static DWORD window_ver(HDC dc, RECT area, COORD start)
+static DWORD app_runos_test_integration_product_window_ver(HDC dc, RECT area, COORD start)
 {
     static const WORD scans[] = {0x2f, 0x12, 0x13};
     /* Host-only Windows key must not stop the machine before VER. */
-    if (!PostMessageW(guest_window, WM_KEYDOWN, VK_LWIN, 0x015b0001) ||
-        !PostMessageW(guest_window, WM_KEYUP, VK_LWIN, 0xc15b0001u))
+    if (!PostMessageW(app_runos_test_integration_product_guest_window, WM_KEYDOWN, VK_LWIN, 0x015b0001) ||
+        !PostMessageW(app_runos_test_integration_product_guest_window, WM_KEYUP, VK_LWIN, 0xc15b0001u))
         return GetLastError();
-    if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SHIFT, 0x002a0001)) return GetLastError();
+    if (!PostMessageW(app_runos_test_integration_product_guest_window, WM_KEYDOWN, VK_SHIFT, 0x002a0001)) return GetLastError();
     for (int i = 0; i < 3; ++i) {
-        if (i == 1 && !PostMessageW(guest_window, WM_KILLFOCUS, 0, 0)) return GetLastError();
-        const double posted = paint_time_ms();
+        if (i == 1 && !PostMessageW(app_runos_test_integration_product_guest_window, WM_KILLFOCUS, 0, 0)) return GetLastError();
+        const double posted = app_runos_test_integration_product_paint_time_ms();
         const LPARAM key = 1 | ((LPARAM)scans[i] << 16);
         const WPARAM letter = (WPARAM)"VER"[i];
-        if (!PostMessageW(guest_window, WM_KEYDOWN, letter, key) ||
-            !PostMessageW(guest_window, WM_KEYUP, letter, key | 0xc0000000u))
+        if (!PostMessageW(app_runos_test_integration_product_guest_window, WM_KEYDOWN, letter, key) ||
+            !PostMessageW(app_runos_test_integration_product_guest_window, WM_KEYUP, letter, key | 0xc0000000u))
             return GetLastError();
         const ULONGLONG until = GetTickCount64() + 2000u;
-        while (!painted_letter(dc, area, start.X + i, start.Y)) {
+        while (!app_runos_test_integration_product_painted_letter(dc, area, start.X + i, start.Y)) {
             if (GetTickCount64() >= until) return ERROR_TIMEOUT;
             Sleep(2u);
         }
-        lib_c_printf("Painted letter %d in %.3f ms\n", i, paint_time_ms() - posted);
+        lib_c_printf("Painted letter %d in %.3f ms\n", i, app_runos_test_integration_product_paint_time_ms() - posted);
     }
     /* Painted input proves the queued focus loss has been processed. */
-    return wait_capture(TRUE);
+    return app_runos_test_integration_product_wait_capture(TRUE);
 }
 
-static DWORD close_and_resume(HANDLE input, HANDLE process)
+static DWORD app_runos_test_integration_product_close_and_resume(HANDLE input, HANDLE process)
 {
     const char *paused[] = {"Machine paused.", NULL};
-    if (!PostMessageW(guest_window, WM_CLOSE, 0, 0)) return GetLastError();
-    DWORD error = expect(process, paused);
+    if (!PostMessageW(app_runos_test_integration_product_guest_window, WM_CLOSE, 0, 0)) return GetLastError();
+    DWORD error = app_runos_test_integration_product_expect(process, paused);
     if (error) return error;
     const ULONGLONG deadline = GetTickCount64() + 5000u;
-    while (IsWindowVisible(guest_window)) {
+    while (IsWindowVisible(app_runos_test_integration_product_guest_window)) {
         if (GetTickCount64() >= deadline) return ERROR_TIMEOUT;
         if (WaitForSingleObject(process, 20u) != WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
     }
-    error = tap(input, 'R', 0x13, L'r', 0);
-    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    error = app_runos_test_integration_product_tap(input, 'R', 0x13, L'r', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
     if (error) return error;
-    guest_window = NULL;
+    app_runos_test_integration_product_guest_window = NULL;
     do {
-        EnumWindows(find_guest, GetProcessId(process));
-        if (guest_window) return ERROR_SUCCESS;
+        EnumWindows(app_runos_test_integration_product_find_guest, GetProcessId(process));
+        if (app_runos_test_integration_product_guest_window) return ERROR_SUCCESS;
     } while (WaitForSingleObject(process, 20u) == WAIT_TIMEOUT && GetTickCount64() < deadline);
     return ERROR_TIMEOUT;
 }
 
-static DWORD switch_view(HANDLE input, HANDLE process)
+static DWORD app_runos_test_integration_product_switch_view(HANDLE input, HANDLE process)
 {
-    const COORD prompt_end = cursor;
+    const COORD prompt_end = app_runos_test_integration_product_cursor;
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
     const char *status[] = {"RunOS 0.1.0018", "Built on ", "Ctrl+Alt+P", "Ctrl+Alt+F",
         "Ctrl+Alt+I", "Ctrl+Alt+D", "Ctrl+Alt+M", NULL};
-    DWORD error = tap(input, 'I', 0x17, 0, chord);
-    if (!error) error = expect(process, status);
+    DWORD error = app_runos_test_integration_product_tap(input, 'I', 0x17, 0, chord);
+    if (!error) error = app_runos_test_integration_product_expect(process, status);
     if (error) return error;
-    if (shape.bVisible || lib_text_find_substring(screen, ">") ||
-        lib_text_find_substring(screen, "Machine ") || lib_text_find_substring(screen, "VHD"))
+    if (app_runos_test_integration_product_shape.bVisible || lib_text_find_substring(app_runos_test_integration_product_screen, ">") ||
+        lib_text_find_substring(app_runos_test_integration_product_screen, "Machine ") || lib_text_find_substring(app_runos_test_integration_product_screen, "VHD"))
         return ERROR_INVALID_DATA;
 
     const ULONGLONG deadline = GetTickCount64() + 5000u;
-    while (!guest_window && GetTickCount64() < deadline) {
-        EnumWindows(find_guest, GetProcessId(process));
+    while (!app_runos_test_integration_product_guest_window && GetTickCount64() < deadline) {
+        EnumWindows(app_runos_test_integration_product_find_guest, GetProcessId(process));
         Sleep(25);
     }
-    if (!guest_window) return ERROR_TIMEOUT;
-    if (!client_size(720, 400)) return ERROR_INVALID_DATA;
-    error = prepare_capture(input, chord);
+    if (!app_runos_test_integration_product_guest_window) return ERROR_TIMEOUT;
+    if (!app_runos_test_integration_product_client_size(720, 400)) return ERROR_INVALID_DATA;
+    error = app_runos_test_integration_product_prepare_capture(input, chord);
     if (error) return error;
     /* Check the painted prompt, not just the creation notification. */
-    HDC dc = GetDC(guest_window);
+    HDC dc = GetDC(app_runos_test_integration_product_guest_window);
     if (!dc) return ERROR_INVALID_WINDOW_HANDLE;
     RECT area;
-    GetClientRect(guest_window, &area);
+    GetClientRect(app_runos_test_integration_product_guest_window, &area);
     int lit = 0;
     for (int y = 0; y < area.bottom / 8; ++y)
         for (int x = 0; x < area.right / 16; ++x) {
@@ -306,26 +306,26 @@ static DWORD switch_view(HANDLE input, HANDLE process)
         if (pixel != CLR_INVALID && pixel != RGB(0, 0, 0)) break;
         Sleep(25u);
     } while (GetTickCount64() < deadline);
-    error = window_ver(dc, area, prompt_end);
-    ReleaseDC(guest_window, dc);
+    error = app_runos_test_integration_product_window_ver(dc, area, prompt_end);
+    ReleaseDC(app_runos_test_integration_product_guest_window, dc);
     if (error) return error;
     lib_c_printf("Prompt pixels %d\n", lit);
     if (!lit || pixel == CLR_INVALID || pixel == RGB(0, 0, 0)) return ERROR_INVALID_DATA;
-    lib_c_printf("Window active\n%s", screen);
-    error = close_and_resume(input, process);
-    if (!error) error = tap(input, 'I', 0x17, 0, chord);
+    lib_c_printf("Window active\n%s", app_runos_test_integration_product_screen);
+    error = app_runos_test_integration_product_close_and_resume(input, process);
+    if (!error) error = app_runos_test_integration_product_tap(input, 'I', 0x17, 0, chord);
     const char *prompt[] = {"C>Ver", NULL};
-    if (!error) error = expect(process, prompt);
+    if (!error) error = app_runos_test_integration_product_expect(process, prompt);
     if (error) return error;
-    const char *first = lib_text_find_substring(screen, "C>");
-    if (first != screen + prompt_end.Y * (columns + 1) || first[5] != ' ' ||
-        cursor.X != prompt_end.X + 3 || cursor.Y != prompt_end.Y) return ERROR_INVALID_DATA;
-    lib_c_printf("Console restored\n%s", screen);
+    const char *first = lib_text_find_substring(app_runos_test_integration_product_screen, "C>");
+    if (first != app_runos_test_integration_product_screen + prompt_end.Y * (APP_RUNOS_TEST_INTEGRATION_PRODUCT_COLUMNS + 1) || first[5] != ' ' ||
+        app_runos_test_integration_product_cursor.X != prompt_end.X + 3 || app_runos_test_integration_product_cursor.Y != prompt_end.Y) return ERROR_INVALID_DATA;
+    lib_c_printf("Console restored\n%s", app_runos_test_integration_product_screen);
     return ERROR_SUCCESS;
 }
 
-static BOOL graphics, linear;
-static DWORD pointer_button(HANDLE input, DWORD buttons)
+static BOOL graphics, app_runos_test_integration_product_linear;
+static DWORD app_runos_test_integration_product_pointer_button(HANDLE input, DWORD buttons)
 {
     INPUT_RECORD event = {.EventType = MOUSE_EVENT};
     event.Event.MouseEvent.dwMousePosition.X = 1;
@@ -335,7 +335,7 @@ static DWORD pointer_button(HANDLE input, DWORD buttons)
     return written == 1 ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
 }
 
-static BOOL painted_bands(HWND window)
+static BOOL app_runos_test_integration_product_painted_bands(HWND window)
 {
     RECT area;
     if (!GetClientRect(window, &area)) return FALSE;
@@ -348,83 +348,83 @@ static BOOL painted_bands(HWND window)
     return top == RGB(170, 0, 0) && mid == RGB(0, 170, 0) && low == RGB(0, 0, 170);
 }
 
-static DWORD wait_bands(HANDLE process, double released)
+static DWORD app_runos_test_integration_product_wait_bands(HANDLE process, double released)
 {
-    const ULONGLONG deadline = GetTickCount64() + (linear ? 30000u : 12000u);
+    const ULONGLONG deadline = GetTickCount64() + (app_runos_test_integration_product_linear ? 30000u : 12000u);
     HWND exposed = NULL;
     do {
-        Sleep(linear ? 20 : 2);
+        Sleep(app_runos_test_integration_product_linear ? 20 : 2);
         /* A VGA text handoff can replace the window. Expose each new client once. */
-        guest_window = NULL;
-        EnumWindows(find_guest, GetProcessId(process));
-        if (!guest_window) continue;
-        if (guest_window != exposed) {
-            if (!client_size(linear ? 800 : 320, linear ? 600 : 200)) continue;
-            if (!RedrawWindow(guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW))
+        app_runos_test_integration_product_guest_window = NULL;
+        EnumWindows(app_runos_test_integration_product_find_guest, GetProcessId(process));
+        if (!app_runos_test_integration_product_guest_window) continue;
+        if (app_runos_test_integration_product_guest_window != exposed) {
+            if (!app_runos_test_integration_product_client_size(app_runos_test_integration_product_linear ? 800 : 320, app_runos_test_integration_product_linear ? 600 : 200)) continue;
+            if (!RedrawWindow(app_runos_test_integration_product_guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW))
                 return GetLastError();
-            exposed = guest_window;
+            exposed = app_runos_test_integration_product_guest_window;
         }
-        if (painted_bands(guest_window)) {
-            if (!linear) lib_c_printf("Mode 13h RGB verified in %.3f ms after release\n", paint_time_ms() - released);
-            if (!PostMessageW(guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
-                !PostMessageW(guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
+        if (app_runos_test_integration_product_painted_bands(app_runos_test_integration_product_guest_window)) {
+            if (!app_runos_test_integration_product_linear) lib_c_printf("Mode 13h RGB verified in %.3f ms after release\n", app_runos_test_integration_product_paint_time_ms() - released);
+            if (!PostMessageW(app_runos_test_integration_product_guest_window, WM_KEYDOWN, VK_SPACE, 0x00390001) ||
+                !PostMessageW(app_runos_test_integration_product_guest_window, WM_KEYUP, VK_SPACE, 0xc0390001))
                 return GetLastError();
             const char *restart[] = {"Enter new date", NULL};
             const char *done[] = {"AUX RELEASED", "C>", NULL};
-            return expect(process, linear ? restart : done);
+            return app_runos_test_integration_product_expect(process, app_runos_test_integration_product_linear ? restart : done);
         }
     } while (GetTickCount64() < deadline);
-    capture();
+    app_runos_test_integration_product_capture();
     return ERROR_TIMEOUT;
 }
 
-static DWORD graphics_test(HANDLE input, HANDLE process)
+static DWORD app_runos_test_integration_product_graphics_test(HANDLE input, HANDLE process)
 {
     const char *ready[] = {"AUX READY", NULL}, *moved[] = {"MOVED", NULL};
     const char *down[] = {"DOWN", NULL};
-    DWORD error = tap(input, 'G', 0x22, L'g', 0);
-    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
-    if (linear) return error ? error : wait_bands(process, 0.0);
-    if (!error) error = expect(process, ready);
-    if (!error) error = move_pointer(input);
-    if (!error) error = expect(process, moved);
-    if (!error) error = pointer_button(input, FROM_LEFT_1ST_BUTTON_PRESSED);
-    if (!error) error = expect(process, down);
-    const double released = paint_time_ms();
-    if (!error) error = pointer_button(input, 0);
+    DWORD error = app_runos_test_integration_product_tap(input, 'G', 0x22, L'g', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (app_runos_test_integration_product_linear) return error ? error : app_runos_test_integration_product_wait_bands(process, 0.0);
+    if (!error) error = app_runos_test_integration_product_expect(process, ready);
+    if (!error) error = app_runos_test_integration_product_move_pointer(input);
+    if (!error) error = app_runos_test_integration_product_expect(process, moved);
+    if (!error) error = app_runos_test_integration_product_pointer_button(input, FROM_LEFT_1ST_BUTTON_PRESSED);
+    if (!error) error = app_runos_test_integration_product_expect(process, down);
+    const double released = app_runos_test_integration_product_paint_time_ms();
+    if (!error) error = app_runos_test_integration_product_pointer_button(input, 0);
     if (error) return error;
-    lib_c_printf("Pointer sequence\n%s", screen);
-    return wait_bands(process, released);
+    lib_c_printf("Pointer sequence\n%s", app_runos_test_integration_product_screen);
+    return app_runos_test_integration_product_wait_bands(process, released);
 }
 
-static DWORD text_test(HANDLE input, HANDLE process)
+static DWORD app_runos_test_integration_product_text_test(HANDLE input, HANDLE process)
 {
     const char *response[] = {"C>ver", "Version 5.00", "C>", NULL};
-    DWORD error = move_pointer(input);
-    if (!error) error = tap(input, 'V', 0x2f, L'v', 0);
-    if (!error) error = tap(input, 'E', 0x12, L'e', 0);
-    if (!error) error = tap(input, 'R', 0x13, L'r', 0);
-    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
-    if (!error) error = expect(process, response);
+    DWORD error = app_runos_test_integration_product_move_pointer(input);
+    if (!error) error = app_runos_test_integration_product_tap(input, 'V', 0x2f, L'v', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, 'E', 0x12, L'e', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, 'R', 0x13, L'r', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (!error) error = app_runos_test_integration_product_expect(process, response);
     if (error) return error;
-    const char *bios = lib_text_find_substring(screen, "SeaBIOS");
+    const char *bios = lib_text_find_substring(app_runos_test_integration_product_screen, "SeaBIOS");
     if (!bios || lib_text_find_substring(bios + 1, "SeaBIOS")) return ERROR_INVALID_DATA;
-    lib_c_printf("Native guest after ver\n%s", screen);
-    error = scroll_and_clear(input, process);
+    lib_c_printf("Native guest after ver\n%s", app_runos_test_integration_product_screen);
+    error = app_runos_test_integration_product_scroll_and_clear(input, process);
     if (error) return error;
-    lib_c_printf("Native guest after cls\n%s", screen);
+    lib_c_printf("Native guest after cls\n%s", app_runos_test_integration_product_screen);
     const char *after_focus[] = {"C>Ver", "Version 5.00", "C>", NULL};
-    error = switch_view(input, process);
-    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
-    if (!error) error = expect(process, after_focus);
+    error = app_runos_test_integration_product_switch_view(input, process);
+    if (!error) error = app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (!error) error = app_runos_test_integration_product_expect(process, after_focus);
     return error;
 }
 
-static BOOL sp2;
+static BOOL app_runos_test_integration_product_sp2;
 
 /* A private test desktop can be shorter than the native guest.
  * Read every row at 1:1 through visible client bands. */
-static BOOL capture_strip(HDC dc, HDC copy, int strip, int height)
+static BOOL app_runos_test_integration_product_capture_strip(HDC dc, HDC copy, int strip, int height)
 {
     const int rows_per_band = GetSystemMetrics(SM_CYSCREEN);
     if (rows_per_band <= 0) return FALSE;
@@ -432,16 +432,16 @@ static BOOL capture_strip(HDC dc, HDC copy, int strip, int height)
         RECT window;
         POINT origin = {0, y};
         const int count = height - y < rows_per_band ? height - y : rows_per_band;
-        if (!GetWindowRect(guest_window, &window) || !ClientToScreen(guest_window, &origin) ||
-            !SetWindowPos(guest_window, HWND_TOP, window.left - origin.x, window.top - origin.y,
+        if (!GetWindowRect(app_runos_test_integration_product_guest_window, &window) || !ClientToScreen(app_runos_test_integration_product_guest_window, &origin) ||
+            !SetWindowPos(app_runos_test_integration_product_guest_window, HWND_TOP, window.left - origin.x, window.top - origin.y,
                 0, 0, SWP_NOSIZE | SWP_NOACTIVATE) ||
-            !RedrawWindow(guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW) ||
+            !RedrawWindow(app_runos_test_integration_product_guest_window, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW) ||
             !BitBlt(copy, 0, y, strip, count, dc, 0, y, SRCCOPY)) return FALSE;
     }
     return GdiFlush();
 }
 
-static BOOL desktop_visible(HDC dc)
+static BOOL app_runos_test_integration_product_desktop_visible(HDC dc)
 {
     enum { strip = 96 };
     /* Hash the dimensions, icons, solid space and Start. Between icons
@@ -474,7 +474,7 @@ static BOOL desktop_visible(HDC dc)
         if (modes[i].width <= available_x && modes[i].height <= available_y) selected = i;
     const LONG width = modes[selected].width, height = modes[selected].height;
     const BYTE *reference = modes[selected].digest;
-    if (!client_size(width, height)) return FALSE;
+    if (!app_runos_test_integration_product_client_size(width, height)) return FALSE;
     DWORD size[] = {width, height};
     BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER), .biWidth = strip,
         .biHeight = -height, .biPlanes = 1, .biBitCount = 32}};
@@ -487,7 +487,7 @@ static BOOL desktop_visible(HDC dc)
         BCRYPT_ALG_HANDLE algorithm = NULL;
         BCRYPT_HASH_HANDLE hash = NULL;
         BYTE digest[32];
-        if (capture_strip(dc, copy, strip, height) &&
+        if (app_runos_test_integration_product_capture_strip(dc, copy, strip, height) &&
             !BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, NULL, 0) &&
             !BCryptCreateHash(algorithm, &hash, NULL, 0, NULL, 0, 0) &&
             !BCryptHashData(hash, (BYTE *)size, sizeof(size), 0) &&
@@ -503,93 +503,93 @@ static BOOL desktop_visible(HDC dc)
     return matched;
 }
 
-static DWORD boot_sp2(HANDLE input, HANDLE process)
+static DWORD app_runos_test_integration_product_boot_sp2(HANDLE input, HANDLE process)
 {
     const char *boot[] = {"Booting from Hard Disk", NULL};
-    DWORD error = expect(process, boot);
+    DWORD error = app_runos_test_integration_product_expect(process, boot);
     if (error) return error;
-    error = tap(input, 'I', 0x17, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
+    error = app_runos_test_integration_product_tap(input, 'I', 0x17, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
     if (error) return error;
     int progress = 0;
     ULONGLONG deadline = GetTickCount64() + 120000;
     while (GetTickCount64() < deadline && WaitForSingleObject(process, 200) == WAIT_TIMEOUT) {
-        if (!guest_window) {
-            EnumWindows(find_guest, GetProcessId(process));
+        if (!app_runos_test_integration_product_guest_window) {
+            EnumWindows(app_runos_test_integration_product_find_guest, GetProcessId(process));
             continue;
         }
-        HDC dc = GetDC(guest_window);
+        HDC dc = GetDC(app_runos_test_integration_product_guest_window);
         if (!dc) return ERROR_INVALID_HANDLE;
         /* Standard SP2 VGA boot. Observe a growing blue bar before RunVBE takeover. */
-        if (progress >= 0 && client_size(640, 480)) {
+        if (progress >= 0 && app_runos_test_integration_product_client_size(640, 480)) {
             int count = 0;
             for (int x = 277; x < 437; x += 9)
                 if (GetPixel(dc, x, 441) == RGB(0, 40, 158)) ++count;
             if (progress == 0 || (count > 0 && count < progress)) progress = count;
             else if (count > progress) progress = -1;
         }
-        BOOL matched = progress < 0 && desktop_visible(dc);
-        ReleaseDC(guest_window, dc);
+        BOOL matched = progress < 0 && app_runos_test_integration_product_desktop_visible(dc);
+        ReleaseDC(app_runos_test_integration_product_guest_window, dc);
         if (matched) return ERROR_SUCCESS;
     }
     return ERROR_TIMEOUT;
 }
 
-static BOOL fullscreen;
+static BOOL app_runos_test_integration_product_fullscreen;
 
-static DWORD check_fullscreen(HANDLE input, HANDLE process)
+static DWORD app_runos_test_integration_product_check_fullscreen(HANDLE input, HANDLE process)
 {
     const char *status[] = {"RunOS 0.1.0018", "Built on ", "Ctrl+Alt+I", NULL};
-    DWORD error = expect(process, status);
+    DWORD error = app_runos_test_integration_product_expect(process, status);
     if (error) return error;
     const ULONGLONG deadline = GetTickCount64() + 5000u;
     do {
-        if (!guest_window) EnumWindows(find_guest, GetProcessId(process));
-        if (!guest_window || !(GetWindowLongW(guest_window, GWL_STYLE) & WS_POPUP)) continue;
+        if (!app_runos_test_integration_product_guest_window) EnumWindows(app_runos_test_integration_product_find_guest, GetProcessId(process));
+        if (!app_runos_test_integration_product_guest_window || !(GetWindowLongW(app_runos_test_integration_product_guest_window, GWL_STYLE) & WS_POPUP)) continue;
         MONITORINFO monitor = {.cbSize = sizeof(monitor)};
         RECT bounds;
-        if (!GetMonitorInfoW(MonitorFromWindow(guest_window, MONITOR_DEFAULTTONEAREST), &monitor) ||
-            !GetWindowRect(guest_window, &bounds)) return GetLastError();
+        if (!GetMonitorInfoW(MonitorFromWindow(app_runos_test_integration_product_guest_window, MONITOR_DEFAULTTONEAREST), &monitor) ||
+            !GetWindowRect(app_runos_test_integration_product_guest_window, &bounds)) return GetLastError();
         if (EqualRect(&bounds, &monitor.rcMonitor)) {
             lib_c_printf("Fullscreen %ld x %ld\n", bounds.right - bounds.left, bounds.bottom - bounds.top);
-            return tap(input, 'I', 0x17, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
+            return app_runos_test_integration_product_tap(input, 'I', 0x17, 0, LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED);
         }
     } while (WaitForSingleObject(process, 20u) == WAIT_TIMEOUT && GetTickCount64() < deadline);
     return ERROR_TIMEOUT;
 }
 
-static DWORD interact(HANDLE input, HANDLE process)
+static DWORD app_runos_test_integration_product_interact(HANDLE input, HANDLE process)
 {
     const char *prompts[][2] = {{"Enter new date", NULL}, {"Enter new time", NULL}};
     const char *ready[] = {"C>", NULL};
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
     const char *paused[] = {"Machine paused.", NULL};
-    if (sp2 || fullscreen) {
-        DWORD error = sp2 ? boot_sp2(input, process) : check_fullscreen(input, process);
-        if (!error && fullscreen) error = expect(process, prompts[0]);
-        if (!error) error = tap(input, 'P', 0x19, 0, chord);
-        if (!error) error = expect(process, paused);
-        if (!error) error = tap(input, 'Q', 0x10, L'q', 0);
-        return error ? error : tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    if (app_runos_test_integration_product_sp2 || app_runos_test_integration_product_fullscreen) {
+        DWORD error = app_runos_test_integration_product_sp2 ? app_runos_test_integration_product_boot_sp2(input, process) : app_runos_test_integration_product_check_fullscreen(input, process);
+        if (!error && app_runos_test_integration_product_fullscreen) error = app_runos_test_integration_product_expect(process, prompts[0]);
+        if (!error) error = app_runos_test_integration_product_tap(input, 'P', 0x19, 0, chord);
+        if (!error) error = app_runos_test_integration_product_expect(process, paused);
+        if (!error) error = app_runos_test_integration_product_tap(input, 'Q', 0x10, L'q', 0);
+        return error ? error : app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
     }
     for (int i = 0; i < 2; ++i) {
-        DWORD error = expect(process, prompts[i]);
+        DWORD error = app_runos_test_integration_product_expect(process, prompts[i]);
         if (error) return error;
-        error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+        error = app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
         if (error) return error;
     }
-    DWORD error = expect(process, ready);
-    if (!error) error = (graphics || linear) ? graphics_test(input, process) : text_test(input, process);
-    if (!error && !graphics && !linear) error = tap(input, 'D', 0x20, 0, chord);
-    if (!error && !graphics && !linear) error = expect(process, prompts[0]);
-    if (!error && !graphics && !linear) lib_c_printf("Native guest after CAD\n%s", screen);
-    if (!error) error = tap(input, 'P', 0x19, 0, chord);
-    if (!error) error = expect(process, paused);
-    if (!error) error = tap(input, 'Q', 0x10, L'q', 0);
-    if (!error) error = tap(input, VK_RETURN, 0x1c, L'\r', 0);
+    DWORD error = app_runos_test_integration_product_expect(process, ready);
+    if (!error) error = (graphics || app_runos_test_integration_product_linear) ? app_runos_test_integration_product_graphics_test(input, process) : app_runos_test_integration_product_text_test(input, process);
+    if (!error && !graphics && !app_runos_test_integration_product_linear) error = app_runos_test_integration_product_tap(input, 'D', 0x20, 0, chord);
+    if (!error && !graphics && !app_runos_test_integration_product_linear) error = app_runos_test_integration_product_expect(process, prompts[0]);
+    if (!error && !graphics && !app_runos_test_integration_product_linear) lib_c_printf("Native guest after CAD\n%s", app_runos_test_integration_product_screen);
+    if (!error) error = app_runos_test_integration_product_tap(input, 'P', 0x19, 0, chord);
+    if (!error) error = app_runos_test_integration_product_expect(process, paused);
+    if (!error) error = app_runos_test_integration_product_tap(input, 'Q', 0x10, L'q', 0);
+    if (!error) error = app_runos_test_integration_product_tap(input, VK_RETURN, 0x1c, L'\r', 0);
     return error;
 }
 
-static DWORD console_test(const PROCESS_INFORMATION *child)
+static DWORD app_runos_test_integration_product_console_test(const PROCESS_INFORMATION *child)
 {
     /* CreateProcess may return before the child has a console. */
     const ULONGLONG deadline = GetTickCount64() + 5000u;
@@ -602,7 +602,7 @@ static DWORD console_test(const PROCESS_INFORMATION *child)
     HANDLE input = CreateFileW(L"CONIN$", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
         NULL, OPEN_EXISTING, 0, NULL);
     if (input == INVALID_HANDLE_VALUE) return GetLastError();
-    DWORD error = interact(input, child->hProcess);
+    DWORD error = app_runos_test_integration_product_interact(input, child->hProcess);
     CloseHandle(input);
     return error;
 }
@@ -610,11 +610,11 @@ static DWORD console_test(const PROCESS_INFORMATION *child)
 int wmain(int argc, WCHAR **argv)
 {
     /* Sample the same logical client pixels as the DPI-virtualized product. */
-    linear = argc == 3 && lstrcmpW(argv[2], L"linear") == 0;
+    app_runos_test_integration_product_linear = argc == 3 && lstrcmpW(argv[2], L"linear") == 0;
     graphics = argc == 3 && lstrcmpW(argv[2], L"graphics") == 0;
-    sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;
-    fullscreen = argc == 3 && lstrcmpW(argv[2], L"fullscreen") == 0;
-    if (argc != 2 && !graphics && !linear && !sp2 && !fullscreen) return 2;
+    app_runos_test_integration_product_sp2 = argc == 3 && lstrcmpW(argv[2], L"sp2") == 0;
+    app_runos_test_integration_product_fullscreen = argc == 3 && lstrcmpW(argv[2], L"fullscreen") == 0;
+    if (argc != 2 && !graphics && !app_runos_test_integration_product_linear && !app_runos_test_integration_product_sp2 && !app_runos_test_integration_product_fullscreen) return 2;
     STARTUPINFOW startup = {.cb = sizeof(startup), .dwFlags = STARTF_USESHOWWINDOW,
         .wShowWindow = SW_SHOWNOACTIVATE};
     /* Keep real keyboard focus outside the disposable VM. */
@@ -632,7 +632,7 @@ int wmain(int argc, WCHAR **argv)
     }
     CloseHandle(child.hThread);
     FreeConsole();
-    DWORD error = console_test(&child);
+    DWORD error = app_runos_test_integration_product_console_test(&child);
     FreeConsole();
     if (!error && WaitForSingleObject(child.hProcess, 1000u) != WAIT_OBJECT_0) error = ERROR_TIMEOUT;
     if (error) {
@@ -650,13 +650,13 @@ int wmain(int argc, WCHAR **argv)
     CloseHandle(child.hProcess);
     AttachConsole(ATTACH_PARENT_PROCESS);
     if (error || code) {
-        lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, screen);
+        lib_c_fprintf(lib_c_stderr, "Native console failed: Win32 %lu exit %lu\n%s", error, code, app_runos_test_integration_product_screen);
         return 1;
     }
-    if (sp2) lib_c_printf("SP2 workspace desktop verified\n");
-    else if (fullscreen) lib_c_printf("Fullscreen startup, DOS Console return and pause verified\n");
-    else if (linear) lib_c_printf("Linear RGB and CF9 verified\n");
+    if (app_runos_test_integration_product_sp2) lib_c_printf("SP2 workspace desktop verified\n");
+    else if (app_runos_test_integration_product_fullscreen) lib_c_printf("Fullscreen startup, DOS Console return and pause verified\n");
+    else if (app_runos_test_integration_product_linear) lib_c_printf("Linear RGB and CF9 verified\n");
     else if (graphics) lib_c_printf("Native graphics verified\n");
-    else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAI, CAD, CAP and quit\n%s", screen);
+    else lib_c_printf("Native console verified: SeaBIOS, DOS 5.00 mouse, ver, cls, CAM, CAI, CAD, CAP and quit\n%s", app_runos_test_integration_product_screen);
     return 0;
 }
