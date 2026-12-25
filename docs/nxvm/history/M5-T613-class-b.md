@@ -474,3 +474,29 @@ then P16–P22 through f5cdee7666 under the last Small receipt.
    generated and following names. No software CPU entries pending.
 
 S12 Small complete. S13 covers WHP and its consumers.
+
+## S13 WHP audit
+
+From b861c71f89. P1–P5 through 32d1b36813 verified against the Windows Small receipt.
+
+1. Preserved register batches, translation caches, speculative read guards
+   and interrupt scheduling. No new copies or measured speedup.
+2. Unchanged static estimate of 1818 across 172 functions and 1100
+   across 163 test functions. Peaks 81 in operand dispatch and 79 in
+   reset scenarios. Preserve device side-effect and segment rejection paths.
+3. Qualified private backend and fixture names, including nested
+   enumerators. Retained platform imports within the existing WHP backend.
+4. Removed a redundant instruction typedef. Production 4385 to 4384 lines,
+   tests 4515 to 4527 after separating grouped counters for inspection.
+5. Preserved Base-owned operations and Windows ABI hooks. Updated scheduled
+   poll substitution and linker option together. No RunOS source change.
+6. Corrected pending and hold field collisions found by syntax probes.
+   Preprocessed production declarations clean. All eight integration
+   executables linked. Five x64 unit and link probes passed. Same twelve
+   package inventory names. Actual integration remains S18.
+7. Small run-abb0c970-e713-4cfc-b1e4-8f93c149925e passed in 103.616 s,
+   build 20.677 and tests 70.323. No Linux build.
+8. Retired 245 source and 231 test inventory entries. Checked source and
+   integration paths, store fixture, manifests and stable selectors.
+
+S13 Small complete. S14 covers the five traditional PC Apps.
