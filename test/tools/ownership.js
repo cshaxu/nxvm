@@ -52,7 +52,7 @@ function declaration(head, emit) {
 function violations(file, source, bindings) {
     const [root, owner] = file.split('/');
     const migrated = ['nxvm-product', 'nxvm-machine', 'nxvm-hardware', 'x86-core-base', 'x86-core-soft', 'x86-core-whp'].includes(owner) ||
-        ['app-nxvm', 'app-my5160', 'app-my5170', 'app-mypc110', 'app-myob300', 'app-mynes', 'app-myraidenii'].includes(owner);
+        ['app-nxvm', 'app-my5160', 'app-my5170', 'app-mypc110', 'app-myob300', 'app-mynes', 'app-myraidenii', 'app-runos'].includes(owner);
     const path = migrated ? file.split('/').slice(2, -1) : [];
     const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
         .join('_').replaceAll('-', '_') + '_';

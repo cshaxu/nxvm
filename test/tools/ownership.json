@@ -9,6 +9,10 @@
     "src/app-nxvm/host_service.c object nxvm_product_composition_execution_request",
     "src/app-nxvm/product_binding.c object vm_app_machine",
     "src/app-nxvm/product_binding_interface.h object vm_app_machine",
+    "src/app-runos/addon/winnt/runguest.c function start",
+    "src/app-runos/addon/winnt/runguest.c macro _WIN32_WINNT",
+    "src/app-runos/addon/winnt/runvbe.c function DriverEntry",
+    "src/app-runos/product/main.c macro _WIN32_WINNT",
     "src/nxvm-hardware/board-base/vadp.h type x86_core_base_machine_context",
     "src/x86-core-base/machine/trace_interface.h macro x86_core_base_machine_trace_record",
     "src/x86-core-soft/cpu/cpu.c tag x86_core_base_machine_cpu_prepared_entry",
@@ -137,6 +141,9 @@
     "test/app-nxvm/diagnostic/linear/hardware.c function __wrap_WHvMapGpaRange",
     "test/app-nxvm/diagnostic/linear/hardware.c function __wrap_WHvRunVirtualProcessor",
     "test/app-nxvm/diagnostic/product/private_desktop.c function wmain",
+    "test/app-runos/firmware/ddc.c function app_runos_test_addon_common_check_modes",
+    "test/app-runos/integration/addon/viewport.c function start",
+    "test/app-runos/integration/addon/viewport.c macro _WIN32_WINNT",
     "test/app-runos/integration/machine/bar.c function __real_WHvRunVirtualProcessor",
     "test/app-runos/integration/machine/bar.c function __real_WHvUnmapGpaRange",
     "test/app-runos/integration/machine/bar.c function __wrap_WHvRunVirtualProcessor",
@@ -145,8 +152,13 @@
     "test/app-runos/integration/machine/cleanup.c function __real_WHvDeletePartition",
     "test/app-runos/integration/machine/cleanup.c function __wrap_WHvCreateVirtualProcessor",
     "test/app-runos/integration/machine/cleanup.c function __wrap_WHvDeletePartition",
+    "test/app-runos/integration/machine/control.c function app_runos_test_storage_check_optical_window",
+    "test/app-runos/integration/product/monitor.c function app_runos_firmware_install",
+    "test/app-runos/integration/product/monitor.c function app_runos_firmware_report",
+    "test/app-runos/integration/product/monitor.c function app_runos_firmware_vga_font16",
     "test/app-runos/integration/product/native.c function wmain",
-    "test/app-runos/integration/product/no_optical.c function __wrap_runos_optical_discover",
+    "test/app-runos/integration/product/native.c macro _WIN32_WINNT",
+    "test/app-runos/integration/product/no_optical.c function __wrap_app_runos_storage_optical_discover",
     "test/app-runos/integration/storage/mount.c function wmain",
     "test/app-runos/storage/vhd.c function __real_fclose",
     "test/app-runos/storage/vhd.c function __real_fflush",
@@ -238,14 +250,5 @@
     "test/x86-core-whp/store_smoke.c function __wrap_WHvSetVirtualProcessorRegisters",
     "test/x86-core-whp/store_smoke.c function __wrap_WHvTranslateGva"
   ],
-  "pending": {
-    "src/app-runos": [
-      594,
-      "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
-    ],
-    "test/app-runos": [
-      157,
-      "8a9a568acfb1a50994ea478ed2e32568b298f8d0267b7a04e8898ef2baf521fa"
-    ]
-  }
+  "pending": {}
 }
