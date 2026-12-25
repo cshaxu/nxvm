@@ -255,6 +255,11 @@ complete local attribution for both new samples. XP variance moves to
 | Original Owner Request | 动态平衡 VM Exit 和连续软件执行，先整体完成再一次验收，三系统实测。 |
 | Similar-Issue Sweep | PIO and MMIO, real and protected modes, PAE and legacy, reset, collisions, phase changes, lost progress and DMA handoff. |
 
+[S20 branch results](../history/M2-T36-vista.md#s16-through-s20-execution-balance)
+record local implementation and functional acceptance. Hold performance
+signoff and main integration. S3 through S5 remain open. No successor
+admitted.
+
 ## Earlier deliveries
 
 | Task | Disposition |

@@ -623,3 +623,162 @@ aed5cdbd2e2484a53317a3e7f24ad9d8d734cc757f230dd072d38b359f18f885.
 
 This is main integration evidence only. S3 through S5, the NT5 performance
 hold and Vista SP2 remain open. No fresh XP or Vista timing claim.
+
+## S16 through S20 execution balance
+
+Local branch only, rebased as recorded in the [plan](../proposals/m2-vista.md#post-s15-execution-plan).
+Admission 3bd7923162. The review uses the original S11, S14 and S15
+records. No control run, preheat or guest configuration change.
+
+### S16 history ownership
+
+Two ways still share each of 64 origin sets. The old separate 64-slot
+tail hash could lose an unrelated hint or carry an old occupant's hint
+into a replacement. Keep one terminal IP, accumulator and delay per
+origin, invalidated on replacement. A third colliding port exercises
+eviction. This favors isolation over retaining several tails for one
+origin. No expansion of scalar layout or legacy translation tables.
+In the first 24.781 s of the Vista trace, 377 origin insertions included
+255 replacements, 122 into unused entries. Replacement alone proves
+neither subsequent reuse nor lost time. No evidence to enlarge these
+tables. Exact conflict penalties for layout and translation remain
+unmeasured. Keep S12 PAE proofs within a grant.
+
+### S17 cost attribution
+
+One slot-local Vista diagnostic from the qualified sources, visible,
+HDD first, Overlay. QPC around calls, totals sampled at roughly 100 ms.
+At 24.781 s, 542322 VP calls including 537008 port and 2192 memory
+exits. All times below in ms. Machine run 21456.7 contains:
+
+- VP residence 16548.1 including guest computation, waits and crossings.
+- Native completion 226.9, successful continuation 1979.5 for 626401
+  transfers (3.16 us each), incomplete probes 57.2 for 7168 attempts.
+- Residual 2645.0 includes Machine bookkeeping, synchronization and
+  other work. The 118077 translations (964.8) overlap continuation.
+- Outside Machine, active IDE services 2127.0, remainder 1197.3
+  including start, scheduling and waits.
+
+S11 recorded 1952 ms of continuation and 898 ms translation at
+24.813 s. No matched speedup claim. New instrumentation includes
+observer cost. The trace reached the bar at 26.069 s. No direct
+measurement of the transition alone or individual register operations.
+
+### S18 bounded return policy
+
+Only PAE scalar I/O uses the new prefix price. A completion earns 96
+step units, a walk costs 64 and a step costs one, preserving the S10
+ratio without rounding down. Save the best positive prefix. A suffix
+loss exceeding one walk teaches a return point at the matching IP and
+remaining grant. Retry after 31 matches, withdraw when later transfers
+repay the cost. Whole-grant backoff stays separate. No clock read per
+instruction, OS test, new thread, decoder or public ABI. Do not charge
+guest VP residence as transition overhead. No measured basis to extend
+this heuristic to MMIO, real mode or legacy paging.
+
+Vista generated zero new cuts in this trace. The fixture exercises
+loss, retry and phase change. XP exercised the policy in production
+code under instrumentation. The last sample before X (15.688 s)
+counted 8096 learned returns, another 3677 through the final sample
+at 20.766 s. These are decisions, not a count of avoided instructions
+or saved exits. No controlled timing benefit established.
+
+### S19 storage and shutdown boundaries
+
+For 9775 Vista DMA starts through 24.781 s, command yield to first
+service entry summed to 368.8 ms. That entry to next VP call summed
+to 2579.6 ms **including** service. These are overlapping handoff
+windows, not additional losses. The 10006 active services include
+multi-phase writes. IRQ assertion and delivery were not individually
+timed. No basis to remove the required write slice, PRD authorization
+or delivery checks. Leave the S13 contiguous path in place. Do not
+attribute the entire post interval to IDE.
+
+XP diagnostic X at 15.771 s reached the Machine power-button call
+4.13 ms later. Exit 5.240 s after X, process CPU delta 3.109 s.
+15.688 to 20.766 s sample boundaries enclosed 57511 VP calls
+(54448 I/O, 35 memory), 3842.6 ms VP residence, 52338 completions
+in 488.4 ms (9.33 us each), 4646 probes in 6.2 ms and 119.9 ms active
+IDE service. Translation 376.2 ms overlaps execution. This does not
+reproduce the slow Release sample. Vista diagnostic 59.953 to
+84.766 s included 23031.1 ms VP residence, 191.1 ms completed software
+work and 180.5 ms active IDE service. Neither proves a networking
+cause. Prior LanmanWorkstation pending observations and absent NIC
+remain a hypothesis. No guest services changed.
+
+### S20 installed systems and joint gate
+
+Installed guests, visible desktop, HDD first, Overlay. Ctrl+Esc on
+taskbar detection, observed Start pixels and reviewed captures. Timings
+are process-to-event and X-to-process-exit seconds. All exit codes zero.
+Observation windows differ. Do not compare early with later as savings.
+
+| System | Bar | Start | X at | Exit after X | Process CPU to exit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Win2000 | 12.630 | 12.697 | 20.714 | 0.309 | 11.031 |
+| XP | 7.782 | 7.860 | 15.868 | 8.942 | 16.031 |
+| Vista | 24.998 | 25.025 | 60.001 | 23.804 | 40.719 |
+| Win2000 desktop | 12.503 | 12.535 | 38.424 | 0.366 | 12.984 |
+| XP desktop | 7.902 | 7.974 | 38.459 | 4.415 | 17.375 |
+| Vista early, contended | 22.559 | 22.777 | 30.792 | 46.295 | 31.375 |
+| Vista desktop | 23.205 | 23.236 | 55.643 | 26.450 | 32.563 |
+
+First three used publication run-12488c51-4f5f-48aa-9f23-e24dc2c257d2.
+The final four used 91a2f3223c. Comparing PE sections found only two
+changed bytes of the build time in .rdata. No controls. The 46.295 s
+sample overlapped other CTest and VM processes, host busy 73.1% up to
+X. Exclude from performance conclusions. Host overlap in first three
+unmeasured. Neither later Vista close guarantees startup backlog drained.
+
+| Desktop | Host busy before idle | Six-second process CPU, one core | Menu ms | To 960x610 and back ms |
+| --- | ---: | ---: | ---: | --- |
+| Win2000 | 48.5% | 6.51% | 26.50 | 66.30 / 58.48 |
+| XP | 27.6% | 8.07% | 15.83 | 64.82 / 89.33 |
+| Vista | 22.9% | 3.90% | 64.47 | 150.09 / 126.82 |
+
+Sample at 30 s for NT5, 47 s Vista. Measure first visible menu change
+and resized taskbar plus painted far edge, not full frame latency or
+p95. NT5 returned to 664x521, Vista to 1280x720. Restored window
+content visually checked. S14 Start differences for the first three
+are -0.234, +0.839 and +4.287 s. XP early close exceeds S14 by 1.121 s.
+No parity, no established sustained speedup and no attribution of
+cross-build differences to the new policy.
+
+### S20 review and disposition
+
+1. Performance hold. S16 to S20 implementation and functional evidence
+   are local. S3 through S5 remain open. Do not promote to master as a
+   performance win. Reconcile comparable host load and guest readiness
+   first. See [remaining work](../states/TODO.md).
+2. C lexical decisions per coding rules, same release paths. begin_store
+   49 to 49, reset 7 to 7, store_next 48 to 47, price_grant 12 to 14
+   to protect a profitable prefix during cooldown. New work 1 and
+   price_prefix 5 for peak, loss and recovery. Changed production
+   functions total 112 to 117 decisions excluding entry points, maximum
+   score 49. Test immediate_ports 25 to 27 for collision, port_budget
+   50 unchanged, new prefix 9.
+3. Origin owns the terminal hint. Existing reset clears it. Shared
+   implementation and tests 6dee23fcf9. No new public types.
+4. Production C/H +50/-29, WHP smoke +38/-2, RunOS tests +33/-10.
+   RunOS production +0/-0. No new polling or instrumentation shipped.
+5. No changed link edges or frozen trees. No App knowledge in Core.
+6. Tests 3c663bb465. Initial compiler failure fixed a duplicate test
+   insertion. Restored the worktree media junction. Mounted bootable
+   media changed DOS, PCI and SP2 assumptions. Specify HDD first,
+   check optional PCscsi identity and class plus empty slot 7, include
+   reset power probes. Separate diskless monitor and POST staging with
+   required firmware. A real bootable DVD precludes No bootable device.
+   Temporarily detached it for the gate and reattached the same image.
+7. Changed fixture bindings rejected test-only recovery. Failed runs
+   dd9ef3c4, 040c7ac0, d6f30c4c, 55834e12 and b813f938 retained.
+   Final run-c4c0d1f7-606f-488a-9049-c81942d7b0cd took 43.846 s,
+   including 6.762 build, 0.326 discovery, 0.092 publication and
+   23.969 tests. 13 unit, 1 check, 21 RunOS integration, no other
+   App integration. Four WHP releases 68dccc888f and 91a2f3223c.
+   No claim that failed attempts cost zero. Removed 80529812 scratch
+   bytes, verified empty slot, 281.34 GiB free. All six VHD modification
+   times unchanged.
+8. Existing instruction, interrupt, paging and device approval remain
+   authoritative. Replay never substitutes for an operand. Other modes
+   retain existing policies. Future work must distinguish wait inside a
+   VP from cost that a continuation can avoid.
