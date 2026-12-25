@@ -63,7 +63,7 @@ static lib_status myob300_mouse_write(void *owner, lib_u16 port,
 lib_status myob300_mouse_install(myob300_mouse *mouse,
     const nxvm_hardware_board_base_profile_services *services)
 {
-    const x86_core_machine_port_route routes[] = {
+    const x86_core_base_machine_port_route routes[] = {
         {MYOB300_MOUSE_PORT, myob300_mouse_read, myob300_mouse_write, mouse, LIB_FALSE, 0u},
         {MYOB300_MOUSE_PORT + 1u, myob300_mouse_read, LIB_NULL, mouse, LIB_FALSE, 0u},
         {MYOB300_MOUSE_PORT + 2u, myob300_mouse_read, LIB_NULL, mouse, LIB_FALSE, 0u},
@@ -73,7 +73,7 @@ lib_status myob300_mouse_install(myob300_mouse *mouse,
         services->pic_master, services->pic_slave, MYOB300_MOUSE_IRQ);
 
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_install_port_routes(services->core, routes,
+    return x86_core_base_machine_install_port_routes(services->core, routes,
         sizeof(routes) / sizeof(routes[0]));
 }
 

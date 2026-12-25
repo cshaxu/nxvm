@@ -46,10 +46,10 @@ struct myob300_board {
 
 const nxvm_hardware_board_base_config myob300_board_configuration = {
     .memory_bytes = MYOB300_RAM_BYTES,
-    .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV,
-    .fpu_profile = X86_FPU_PROFILE_NONE,
+    .cpu_profile = X86_CORE_BASE_CPU_PROFILE_AM386SXLV,
+    .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
     .ticks_per_instruction = 1u,
-    .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, MYOB300_CPU_CLOCK_HZ},
+    .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, MYOB300_CPU_CLOCK_HZ},
     .clock_plan = {
         .pit = {MYOB300_PIT_INPUT_HZ, MYOB300_CPU_CLOCK_HZ, 0u},
         .rtc = {MYOB300_RTC_INPUT_HZ, MYOB300_CPU_CLOCK_HZ, 0u}
@@ -87,14 +87,14 @@ static void myob300_board_reset(void *owner, nxvm_hardware_board_base_reset_phas
 }
 
 static lib_status myob300_board_firmware_configure(void *owner,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     const myob300_board_setup *setup = owner;
     return myob300_card_map_firmware(&setup->common, firmware);
 }
 
 static lib_status myob300_board_firmware_reset(void *owner,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     const myob300_board_setup *setup = owner;
     (void)firmware;
@@ -104,7 +104,7 @@ static lib_status myob300_board_firmware_reset(void *owner,
     return myob300_card_sync_ranges(&setup->profile->chipset.card);
 }
 
-const x86_core_machine_firmware_provider myob300_board_firmware = {
+const x86_core_base_machine_firmware_provider myob300_board_firmware = {
     .configure = myob300_board_firmware_configure,
     .reset = myob300_board_firmware_reset
 };
@@ -169,7 +169,7 @@ static lib_status myob300_board_management_range(myob300_board *board, lib_u32 a
     if (bytes == 0u) return LIB_STATUS_INVALID_ARGUMENT;
     if ((control & translation) != translation || address >= window_end ||
         access_end <= MYOB300_MANAGEMENT_WINDOW_BASE)
-        return X86_CORE_MACHINE_SMM_ROUTE_ORDINARY;
+        return X86_CORE_BASE_MACHINE_SMM_ROUTE_ORDINARY;
     if (address < MYOB300_MANAGEMENT_WINDOW_BASE || access_end > window_end)
         return LIB_STATUS_UNSUPPORTED;
     /* SCAMP Table 40: SADS translates into the same onboard A/B DRAM
@@ -199,7 +199,7 @@ static lib_status myob300_board_management_window(void *owner, lib_u32 base,
     if (!board->chipset.management_active || base != MYOB300_MANAGEMENT_WINDOW_BASE)
         return LIB_STATUS_UNSUPPORTED;
     const lib_status status = myob300_board_management_range(board, base, 1u, data);
-    if (status == X86_CORE_MACHINE_SMM_ROUTE_ORDINARY) return LIB_STATUS_UNSUPPORTED;
+    if (status == X86_CORE_BASE_MACHINE_SMM_ROUTE_ORDINARY) return LIB_STATUS_UNSUPPORTED;
     if (status == LIB_STATUS_OK)
         *bytes = myob300_board_management_capacity(board->chipset.management_control & 7u);
     return status;
@@ -217,7 +217,7 @@ static lib_status myob300_board_management_read(void *owner, lib_u32 address,
         lib_memory_copy(destination, mapping, bytes);
         return LIB_STATUS_OK;
     }
-    if (status == X86_CORE_MACHINE_SMM_ROUTE_ORDINARY &&
+    if (status == X86_CORE_BASE_MACHINE_SMM_ROUTE_ORDINARY &&
         board->chipset.card.common.data != LIB_NULL) {
         const lib_u32 rom_offset = address >= MYOB300_SYSTEM_ROM_RESET_ALIAS ?
             address - MYOB300_SYSTEM_ROM_RESET_ALIAS :
@@ -279,10 +279,10 @@ void myob300_board_set_power_key(myob300_board *board, lib_bool pressed)
      * held level remains available to the firmware's wake poll in either mode. */
     if (rising_edge && !chipset->management_active &&
         (chipset->management_control & MYOB300_CHIPSET_SMM_ENABLED) != 0u) {
-        lib_status status = x86_core_machine_set_smi(chipset->core, LIB_TRUE);
-        if (status == LIB_STATUS_OK) status = x86_core_machine_set_smi(chipset->core, LIB_FALSE);
+        lib_status status = x86_core_base_machine_set_smi(chipset->core, LIB_TRUE);
+        if (status == LIB_STATUS_OK) status = x86_core_base_machine_set_smi(chipset->core, LIB_FALSE);
         if (status != LIB_STATUS_OK)
-            (void)x86_core_machine_report_fault(chipset->core, (lib_u32)status);
+            (void)x86_core_base_machine_report_fault(chipset->core, (lib_u32)status);
     }
 }
 
@@ -348,7 +348,7 @@ lib_status myob300_board_capture_display(void *owner, nxvm_hardware_chips_video_
 
     if (setup == LIB_NULL || out_snapshot == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (setup->profile == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    status = x86_core_machine_get_elapsed_ticks(setup->profile->chipset.core, &ticks);
+    status = x86_core_base_machine_get_elapsed_ticks(setup->profile->chipset.core, &ticks);
     if (status != LIB_STATUS_OK) return status;
     /* L2 nominal panel rate on the existing guest time axis. */
     vsync = (ticks / MYOB300_CPU_CLOCK_HZ) * MYOB300_PANEL_DEFAULT_VSYNC_HZ +
@@ -370,9 +370,9 @@ static lib_status myob300_board_bind(
     myob300_board_setup *setup = owner;
     /* The two leading banks must remain page aligned for live views. */
     void *allocation = LIB_NULL;
-    myob300_board *board = (myob300_board *)x86_core_memory_allocate_pages(
+    myob300_board *board = (myob300_board *)x86_core_base_machine_memory_allocate_pages(
         sizeof(*board), &allocation);
-    const x86_core_machine_port_route parallel = {
+    const x86_core_base_machine_port_route parallel = {
         MYOB300_PARALLEL_DATA_PORT, myob300_board_parallel_read,
         myob300_board_parallel_write, board, LIB_FALSE, 0u
     };
@@ -385,11 +385,11 @@ static lib_status myob300_board_bind(
     board->chipset.fixed_disk_card_installed = setup->fixed_disk_card_installed;
     status = LIB_STATUS_OK;
     if (setup->common.data != LIB_NULL) {
-        status = x86_core_machine_register_immutable_rom_mapping(services->core,
+        status = x86_core_base_machine_register_immutable_rom_mapping(services->core,
             MYOB300_SYSTEM_ROM_BASE, setup->common.data + MYOB300_CARD_RESET_OFFSET,
             MYOB300_CARD_RESET_BYTES);
         if (status == LIB_STATUS_OK)
-            status = x86_core_machine_register_immutable_rom_mapping_reset_alias(services->core,
+            status = x86_core_base_machine_register_immutable_rom_mapping_reset_alias(services->core,
                 MYOB300_SYSTEM_ROM_BASE, MYOB300_SYSTEM_ROM_RESET_ALIAS,
                 MYOB300_CARD_RESET_BYTES);
     }
@@ -398,7 +398,7 @@ static lib_status myob300_board_bind(
     if (status != LIB_STATUS_OK) goto release;
     status = myob300_mouse_install(&board->mouse, services);
     if (status != LIB_STATUS_OK) goto remove_chipset;
-    status = x86_core_machine_install_port_routes(services->core, &parallel, 1u);
+    status = x86_core_base_machine_install_port_routes(services->core, &parallel, 1u);
     if (status != LIB_STATUS_OK) goto remove_mouse;
     status = myob300_card_install(&board->chipset.card, services->core);
     if (status != LIB_STATUS_OK) goto remove_parallel;
@@ -425,12 +425,12 @@ static lib_status myob300_board_bind(
 remove_card:
     myob300_card_uninstall(&board->chipset.card, services->core);
 remove_parallel:
-    (void)x86_core_machine_remove_port_routes(services->core, board);
+    (void)x86_core_base_machine_remove_port_routes(services->core, board);
 remove_mouse:
-    (void)x86_core_machine_remove_port_routes(services->core, &board->mouse);
+    (void)x86_core_base_machine_remove_port_routes(services->core, &board->mouse);
 remove_chipset:
-    (void)x86_core_machine_remove_memory_device_routes(services->core, &board->chipset);
-    (void)x86_core_machine_remove_port_routes(services->core, &board->chipset);
+    (void)x86_core_base_machine_remove_memory_device_routes(services->core, &board->chipset);
+    (void)x86_core_base_machine_remove_port_routes(services->core, &board->chipset);
 release:
     myob300_board_finalize(board);
     return status;

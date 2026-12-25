@@ -48,9 +48,9 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
     if (vm_profile_xt_5160_268_plan_create(&profile, LIB_FALSE) != LIB_STATUS_OK ||
         profile.values.core.configuration.memory_bytes != 256u * 1024u ||
         profile.values.core.configuration.cpu_profile !=
-            X86_CORE_CPU_PROFILE_8088 ||
+            X86_CORE_BASE_CPU_PROFILE_8088 ||
         profile.values.core.configuration.l1_compatibility_policy !=
-            X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS ||
+            X86_CORE_BASE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS ||
         profile.topology.absent_memory_count != 3u ||
         profile.topology.absent_memory[0].physical_start != 0x00040000u ||
         profile.topology.absent_memory[0].bytes != 0x00060000u ||
@@ -62,7 +62,7 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
         profile.topology.absent_memory[2].bytes != 0x00030000u ||
         profile.topology.absent_memory[2].read_value != 0xffu ||
         profile.values.core.configuration.fpu_profile !=
-            X86_FPU_PROFILE_NONE ||
+            X86_CORE_BASE_FPU_PROFILE_NONE ||
         profile.values.core.configuration.shared_pit_personality !=
             NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253 ||
         profile.values.core.configuration.pic_topology !=
@@ -132,7 +132,7 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
 {
     vm_profile_xt_5160_268_plan_snapshot profile;
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     nxvm_hardware_board_base_dma_request_binding binding = {0};
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
@@ -182,19 +182,19 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
         nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0322u, LIB_TRUE, LIB_TRUE) ||
         nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0323u, LIB_FALSE, LIB_FALSE) ||
         nxvm_hardware_test_board_base_composition_machine_fixture_expect_port(machine, 0x0323u, LIB_TRUE, LIB_TRUE) ||
-        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x000c8000u,
+        x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x000c8000u,
         &open_bus_byte, sizeof(open_bus_byte)) != LIB_STATUS_OK ||
         open_bus_byte != 0xffu ||
-        x86_core_machine_bus_write(machine, 0x03d8u, 0x0du) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x000b8000u, cells, sizeof(cells)) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(machine, 0x03d8u, 0x0du) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x000b8000u, cells, sizeof(cells)) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_capture_display_snapshot(board, &snapshot) != LIB_STATUS_OK ||
         snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT ||
         snapshot.characters[0] != 'X' || snapshot.attributes[0] != 0x1fu) goto done;
     failed = 0;
 done:
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_media_registry_destroy(media);
     nxvm_hardware_board_base_plan_destroy(plan);
     return failed;
@@ -249,7 +249,7 @@ static lib_i32 vm_xt_5160_268_byob_session_uses_one_xt_route(void)
             VM_PROFILE_XT_5160_268_XEBEC_ROM_PHYSICAL_START, xebec)) goto done;
     if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
     session = LIB_NULL;
-    config.cpu_profile = X86_CORE_CPU_PROFILE_8086;
+    config.cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086;
     failed = vm_xt_test_create(
         &config, &assets, &session) !=
         LIB_STATUS_INVALID_ARGUMENT || session != LIB_NULL;

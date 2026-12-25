@@ -11,10 +11,10 @@
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    const x86_core_machine_run_budget budget = {1u, 0u};
+    const x86_core_base_machine_run_budget budget = {1u, 0u};
     nxvm_product_test_setup_ini_session ini_session;
-    x86_core_machine_run_result result;
-    x86_core_cpu_state cpu_state = {0};
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_state cpu_state = {0};
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_u16 int13[2] = {0};
     lib_u32 int13_linear = 0u;
@@ -37,9 +37,9 @@ lib_i32 main(lib_i32 argc, char **argv)
     for (instruction = 0u; instruction < VM_WINDOWS31_INT13_TRACE_BUDGET; ++instruction) {
         lib_i32 returning = 0;
 
-        if (x86_core_machine_get_cpu_state(view.core, &cpu_state) !=
+        if (x86_core_base_machine_get_cpu_state(view.core, &cpu_state) !=
                 LIB_STATUS_OK) break;
-        if (!int13_ready && x86_core_machine_memory_read(view.core,
+        if (!int13_ready && x86_core_base_machine_memory_read(view.core,
                 0x004cu, int13, sizeof(int13)) == LIB_STATUS_OK &&
             int13[0] != 0u && int13[1] != 0u) {
             int13_linear = (lib_u32)int13[1] * 16u + int13[0];
@@ -49,28 +49,28 @@ lib_i32 main(lib_i32 argc, char **argv)
             int13_linear) {
             lib_u32 eax, edx;
 
-            if (x86_core_machine_debug_read_register(view.core,
-                    X86_CORE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK ||
-                x86_core_machine_debug_read_register(view.core,
-                    X86_CORE_CPU_DEBUG_EDX, &edx) != LIB_STATUS_OK) break;
+            if (x86_core_base_machine_debug_read_register(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_read_register(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_EDX, &edx) != LIB_STATUS_OK) break;
             active_ah = (lib_u8)(eax >> 8u);
             active_dl = (lib_u8)edx;
             active = active_dl >= 0x80u;
             if (active) ++hdd_calls;
         }
         if (active) {
-            if (x86_core_machine_memory_read(view.core,
+            if (x86_core_base_machine_memory_read(view.core,
                     cpu_state.cs_base + cpu_state.eip, &opcode,
                     sizeof(opcode)) != LIB_STATUS_OK) {
                 break;
             }
             returning = opcode == 0xcfu;
         }
-        if (x86_core_machine_run(view.core, budget, &result) !=
-                LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
+        if (x86_core_base_machine_run(view.core, budget, &result) !=
+                LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
             break;
         }
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
@@ -79,14 +79,14 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (active && returning) {
             lib_u32 eax, ecx, edx, eflags;
 
-            if (x86_core_machine_debug_read_register(view.core,
-                    X86_CORE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK ||
-                x86_core_machine_debug_read_register(view.core,
-                    X86_CORE_CPU_DEBUG_ECX, &ecx) != LIB_STATUS_OK ||
-                x86_core_machine_debug_read_register(view.core,
-                    X86_CORE_CPU_DEBUG_EDX, &edx) != LIB_STATUS_OK ||
-                x86_core_machine_debug_read_register(view.core,
-                    X86_CORE_CPU_DEBUG_EFLAGS, &eflags) != LIB_STATUS_OK) break;
+            if (x86_core_base_machine_debug_read_register(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_read_register(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_ECX, &ecx) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_read_register(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_EDX, &edx) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_read_register(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_EFLAGS, &eflags) != LIB_STATUS_OK) break;
             ++hdd_returns;
             printf("NXVM:INT13 ah=%02X dl=%02X cf=%u ax=%04X "
                 "cx=%04X dx=%04X\n", active_ah, active_dl,
@@ -110,7 +110,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (passed) {
         printf("NXVM:INT13:OK reads=%u\n", read_count);
     } else {
-        (void)x86_core_machine_get_cpu_state(view.core, &cpu_state);
+        (void)x86_core_base_machine_get_cpu_state(view.core, &cpu_state);
         fprintf(stderr,
             "NXVM:INT13:FAIL ready=%d calls=%u returns=%u geometry=%d reads=%u\n",
             int13_ready, hdd_calls, hdd_returns, geometry_ok, read_count);

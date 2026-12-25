@@ -24,7 +24,7 @@ typedef struct mypc110_ec_mailbox {
     lib_u8 ram[MYPC110_EC_RAM_BYTES];
 } mypc110_ec_mailbox;
 
-lib_status mypc110_ec_mailbox_install_routes(x86_core_machine *machine,
+lib_status mypc110_ec_mailbox_install_routes(x86_core_base_machine_context *machine,
     mypc110_ec_mailbox *mailbox);
 
 #endif

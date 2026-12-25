@@ -111,14 +111,14 @@ static void request(lib_u8 *bytes, lib_size *offset, lib_u16 ax, lib_u16 cx,
     bytes[(*offset)++] = 0x06u; word(bytes, offset, output + 18u);
 }
 
-static lib_bool run_to(x86_core_machine *machine, lib_u32 pc, lib_u32 limit, lib_u32 quantum)
+static lib_bool run_to(x86_core_base_machine_context *machine, lib_u32 pc, lib_u32 limit, lib_u32 quantum)
 {
     for (lib_u64 used = 0u; used < limit;) {
         const lib_u64 remaining = limit - used;
-        const x86_core_machine_run_budget budget = {remaining < quantum ? remaining : quantum, 0u};
-        x86_core_machine_run_result result = {0};
-        if (x86_core_machine_run(machine, budget, &result) !=
-                LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
+        const x86_core_base_machine_run_budget budget = {remaining < quantum ? remaining : quantum, 0u};
+        x86_core_base_machine_run_result result = {0};
+        if (x86_core_base_machine_run(machine, budget, &result) !=
+                LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
             lib_c_fprintf(lib_c_stderr, "Guest run failed: reason=%u PC=%x\n",
                 result.reason, result.linear_pc);
             return LIB_FALSE;
@@ -126,8 +126,8 @@ static lib_bool run_to(x86_core_machine *machine, lib_u32 pc, lib_u32 limit, lib
         if (result.linear_pc == pc) return LIB_TRUE;
         used += result.executed ? result.executed : 1u;
     }
-    x86_core_cpu_state state;
-    if (x86_core_machine_get_cpu_state(machine, &state) == LIB_STATUS_OK)
+    x86_core_base_cpu_state state;
+    if (x86_core_base_machine_get_cpu_state(machine, &state) == LIB_STATUS_OK)
         lib_c_fprintf(lib_c_stderr, "Guest budget: %04x:%x, wanted=%x\n", state.cs, state.eip, pc);
     return LIB_FALSE;
 }
@@ -144,7 +144,7 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
     nxvm_hardware_board_base_media_registry *registry = LIB_NULL;
     nxvm_hardware_board_base_display_provider_slot *display = LIB_NULL;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
     disk *media = lib_allocate_zero(1u, sizeof(*media));
     disk *empty = lib_allocate_zero(1u, sizeof(*empty));
@@ -198,18 +198,18 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
         profile.profile.configure(profile.profile.context, plan) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_create_from_plan(plan, &machine, &board) != LIB_STATUS_OK ||
         machine == LIB_NULL || board == LIB_NULL ||
-        x86_core_machine_bind_firmware_provider(machine,
+        x86_core_base_machine_bind_firmware_provider(machine,
             profile.firmware_provider,
             profile.firmware_context) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         !run_to(machine, 0x7c00u, 1000000u, 1u)) goto done;
     media->readonly = readonly;
     media->present = !absent;
-    if (x86_core_machine_memory_write(machine, 0x1fff0u, payload, sizeof(payload)) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_memory_write(machine, 0x1fff0u, payload, sizeof(payload)) != LIB_STATUS_OK ||
         /* CLI; HLT holds the final PC across a batched run. */
         !run_to(machine, 0x7c00u + (lib_u32)offset, 6000000u, 4096u) ||
-        x86_core_machine_memory_read(machine, 0x600u, result, sizeof(result)) != LIB_STATUS_OK) goto done;
+        x86_core_base_machine_memory_read(machine, 0x600u, result, sizeof(result)) != LIB_STATUS_OK) goto done;
     ok = (result[0] >> 8u) == expected && (result[7] & 1u) == (expected != 0u) &&
         result[1] == 0xfff0u && result[2] == cx && result[3] == dx &&
         result[4] == 0x1357u && result[5] == 0x2468u && result[6] == 0x369cu &&
@@ -217,7 +217,7 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     if (ok && expected == 0u && (ax >> 8u) == 2u) {
         lib_size lba = ((cx >> 8u) * 2u + (dx >> 8u)) * 18u + (cx & 0xffu) - 1u;
         ok = (result[0] & 0xffu) == (ax & 0xffu) &&
-            x86_core_machine_memory_read(machine, 0x1fff0u, actual, (ax & 0xffu) * 512u) == LIB_STATUS_OK &&
+            x86_core_base_machine_memory_read(machine, 0x1fff0u, actual, (ax & 0xffu) * 512u) == LIB_STATUS_OK &&
             lib_memory_compare(actual, media->bytes + lba * 512u, (ax & 0xffu) * 512u) == 0;
     }
     if (ok && expected == 0u && (ax >> 8u) == 3u) {
@@ -226,28 +226,28 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     }
     if (ok && recalibrate) {
         lib_u16 prior[10], reset[10];
-        ok = x86_core_machine_memory_read(machine, 0x620u, prior, sizeof(prior)) == LIB_STATUS_OK &&
-            x86_core_machine_memory_read(machine, 0x640u, reset, sizeof(reset)) == LIB_STATUS_OK &&
+        ok = x86_core_base_machine_memory_read(machine, 0x620u, prior, sizeof(prior)) == LIB_STATUS_OK &&
+            x86_core_base_machine_memory_read(machine, 0x640u, reset, sizeof(reset)) == LIB_STATUS_OK &&
             prior[0] == 1u && (prior[7] & 1u) == 0u && reset[6] == 0x369cu &&
             reset[0] == 0u && (reset[7] & 1u) == 0u;
     }
     if (ok && expected != 0u) {
         lib_u16 status[10];
-        ok = x86_core_machine_memory_read(machine, 0x660u, status, sizeof(status)) == LIB_STATUS_OK &&
+        ok = x86_core_base_machine_memory_read(machine, 0x660u, status, sizeof(status)) == LIB_STATUS_OK &&
             (status[0] >> 8u) == expected && (status[7] & 1u) != 0u;
     }
     if (ok && expected == 0x80u) {
         lib_u16 recovered[10];
-        ok = x86_core_machine_memory_read(machine, 0x680u, recovered, sizeof(recovered)) == LIB_STATUS_OK &&
+        ok = x86_core_base_machine_memory_read(machine, 0x680u, recovered, sizeof(recovered)) == LIB_STATUS_OK &&
             recovered[0] == 1u && (recovered[7] & 1u) == 0u &&
-            x86_core_machine_memory_read(machine, 0x1fff0u, actual, 512u) == LIB_STATUS_OK &&
+            x86_core_base_machine_memory_read(machine, 0x1fff0u, actual, 512u) == LIB_STATUS_OK &&
             lib_memory_compare(actual, media->bytes + 36u * 512u, 512u) == 0;
     }
 done:
     if (machine == LIB_NULL) lib_c_fprintf(lib_c_stderr, "Fixture construction failed\n");
     if (!ok) lib_c_fprintf(lib_c_stderr, "BIOS floppy AX=%04x CX=%04x DX=%04x: result=%04x flags=%04x\n",
         ax, cx, dx, result[0], result[7]);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     nxvm_hardware_board_base_display_provider_slot_destroy(display);
     nxvm_hardware_board_base_media_registry_destroy(registry);
     nxvm_hardware_board_base_plan_destroy(plan);

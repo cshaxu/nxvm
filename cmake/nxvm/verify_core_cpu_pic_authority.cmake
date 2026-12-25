@@ -26,14 +26,14 @@ if(core_cpu_bus_bind EQUAL -1)
     message(FATAL_ERROR "Core board does not bind the CPU bus provider")
 endif()
 if(NOT runtime_source MATCHES "attachment[.]interrupt_pending[(]machine->attachment[.]context[)]" OR
-   NOT whp_source MATCHES "x86_core_machine_cpu_bus_interrupt_pending")
+   NOT whp_source MATCHES "x86_core_base_machine_cpu_bus_interrupt_pending")
     message(FATAL_ERROR "Core interrupt query lacks the shared attachment path")
 endif()
 foreach(token IN ITEMS
-    ".interrupt_pending = x86_core_machine_cpu_bus_interrupt_pending"
+    ".interrupt_pending = x86_core_base_machine_cpu_bus_interrupt_pending"
     ".acknowledge_interrupt = x86_core_machine_cpu_bus_acknowledge_interrupt"
     "attachment.interrupt_acknowledge(machine->attachment.context)"
-    "X86_CORE_MACHINE_TRANSACTION_CPU_INTERRUPT_ACKNOWLEDGE")
+    "X86_CORE_BASE_MACHINE_TRANSACTION_CPU_INTERRUPT_ACKNOWLEDGE")
     string(FIND "${bus_source}" "${token}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "CPU/PIC board bus contract is missing: ${token}")

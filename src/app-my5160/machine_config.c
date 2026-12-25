@@ -23,8 +23,8 @@ static lib_status vm_profile_xt_5160_268_values_create(
 
     values.core.id = VM_PROFILE_XT_5160_268_CONTRACT_ID;
     values.core.configuration.memory_bytes = 256u * 1024u;
-    values.core.configuration.cpu_profile = X86_CORE_CPU_PROFILE_8088;
-    values.core.configuration.fpu_profile = X86_FPU_PROFILE_NONE;
+    values.core.configuration.cpu_profile = X86_CORE_BASE_CPU_PROFILE_8088;
+    values.core.configuration.fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE;
     values.core.configuration.shared_pit_personality =
         NXVM_HARDWARE_CHIPS_PIT825X_PERSONALITY_8253;
     values.core.configuration.pic_topology =
@@ -39,16 +39,16 @@ static lib_status vm_profile_xt_5160_268_values_create(
     /* Manual values feed this explicit macro axis; 8088 retirement has not
      * qualified it as physical machine time. */
     values.core.configuration.time_axis =
-        (x86_core_machine_time_axis) {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 4772727u};
+        (x86_core_base_machine_time_axis) {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 4772727u};
     values.core.configuration.l1_compatibility_policy =
-        X86_CORE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS;
+        X86_CORE_BASE_MACHINE_L1_COMPATIBILITY_BOUNDED_PROGRESS;
     /* IBM derives the 8253 input (1.193182 MHz) as one quarter of the
      * 4.772727 MHz CPU board clock. This is frozen board data, not a
      * profile scheduler or another guest clock. */
     values.core.configuration.clock_plan.pit =
-        (x86_core_machine_clock_ratio) {1u, 4u, 0u};
+        (x86_core_base_machine_clock_ratio) {1u, 4u, 0u};
     values.core.configuration.clock_plan.dma =
-        (x86_core_machine_clock_ratio) {1u, 1u, 0u};
+        (x86_core_base_machine_clock_ratio) {1u, 1u, 0u};
     values.core.controller_timing_rules =
         (nxvm_hardware_board_base_controller_timing_rules) {
             NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK,

@@ -7,11 +7,11 @@ static lib_i32 vm_profile_ibm_5170_descriptor_validate(
 static const nxvm_hardware_board_base_pc_at_descriptor ibm_5170_model_339_descriptor = {
     "ibm-5170-model-339",
     1u,
-    X86_CORE_CPU_PROFILE_80286,
-    X86_FPU_PROFILE_NONE,
+    X86_CORE_BASE_CPU_PROFILE_80286,
+    X86_CORE_BASE_FPU_PROFILE_NONE,
     1u,
     { 1u, 0u, 0u, 0u, 0u, 0u },
-    { { 0u, 0u, 0u, X86_CORE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED, 0u, 0u },
+    { { 0u, 0u, 0u, X86_CORE_BASE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED, 0u, 0u },
         {{0}}, 0u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 8u },
     /* IBM 6280099, System Board 1-22 and 1-57: 8254 at 1.193182 MHz,
      * RTC at 32.768 kHz. The CGA character rate is the constrained v6.0
@@ -21,7 +21,7 @@ static const nxvm_hardware_board_base_pc_at_descriptor ibm_5170_model_339_descri
     { { 1u, 2u, 0u }, { 596591u, 4000000u, 0u }, { 1u, 1u, 0u },
         { 64u, 15625u, 0u }, { 315u, 1408u, 0u }, { 1u, 1u, 0u },
         { 1u, 1u, 0u } },
-    { X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 8000000u },
+    { X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 8000000u },
     { NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK,
         NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_RATIONAL_CLOCK,
         NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES,
@@ -148,9 +148,9 @@ static lib_bool vm_profile_ibm_5170_memory_is_valid(lib_size bytes)
 static lib_i32 vm_profile_ibm_5170_descriptor_validate(
     const nxvm_hardware_board_base_pc_at_descriptor *descriptor)
 {
-    if (descriptor->cpu_profile != X86_CORE_CPU_PROFILE_80286 ||
+    if (descriptor->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80286 ||
         !descriptor->kbc_aux_absent) return 0;
-    return descriptor->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL &&
+    return descriptor->time_axis.kind == X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL &&
         descriptor->time_axis.ticks_per_second == 8000000u &&
         vm_profile_ibm_5170_memory_is_valid(descriptor->default_memory_bytes) &&
         descriptor->unpopulated_extended_memory == (descriptor->default_memory_bytes <= 640u * 1024u) &&

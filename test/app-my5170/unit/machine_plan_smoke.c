@@ -10,13 +10,13 @@ static lib_i32 ibm_5170_plan_is_complete(void)
 
     if (vm_profile_ibm_5170_plan_create_memory(0u, &profile) != LIB_STATUS_OK ||
         !nxvm_hardware_board_base_pc_at_descriptor_is_valid(&profile.descriptor) ||
-        profile.values.core.configuration.cpu_profile != X86_CORE_CPU_PROFILE_80286 ||
+        profile.values.core.configuration.cpu_profile != X86_CORE_BASE_CPU_PROFILE_80286 ||
         profile.values.core.configuration.memory_bytes != 512u * 1024u ||
         profile.values.core.configuration.pic_topology != NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED ||
         profile.values.core.configuration.dma_controller_count !=
             NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT ||
         profile.values.core.configuration.time_axis.kind !=
-            X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
+            X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
         profile.values.core.configuration.time_axis.ticks_per_second != 8000000u ||
         profile.values.core.configuration.kbc_output_pulse_ticks != 48u ||
         profile.values.port_leaf_count == 0u || profile.values.irq_route_count != 4u ||

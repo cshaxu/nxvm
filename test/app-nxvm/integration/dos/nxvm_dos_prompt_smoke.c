@@ -18,13 +18,13 @@
 
 static lib_i32 has_dos_prompt(const nxvm_machine_runtime_instance *session);
 
-static void dump_first_fault(x86_core_machine *machine)
+static void dump_first_fault(x86_core_base_machine_context *machine)
 {
-    x86_core_cpu_diagnostic diagnostic;
-    const x86_core_cpu_fault_snapshot *fault;
+    x86_core_base_cpu_diagnostic diagnostic;
+    const x86_core_base_cpu_fault_snapshot *fault;
     lib_size index;
 
-    if (x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) !=
+    if (x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic) !=
         LIB_STATUS_OK || !diagnostic.first_fault.valid) return;
     fault = &diagnostic.first_fault;
     fprintf(stderr,

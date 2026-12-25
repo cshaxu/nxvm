@@ -88,9 +88,9 @@ static lib_bool mypc110_test_uart_route(emulator_machine_driver *driver)
 
 static lib_bool mypc110_test_es488_dma(void)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086};
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086};
     const lib_u8 bytes[] = {0x12u, 0xe4u};
     static const lib_u16 program[][2] = {
         {0x0cu, 0u}, {0x02u, 0x00u}, {0x02u, 0x10u},
@@ -98,41 +98,41 @@ static lib_bool mypc110_test_es488_dma(void)
         {0x0bu, 0x49u}, {0x0au, 0x01u}, {0xd6u, 0xc0u}, {0xd4u, 0u},
         {0x22cu, 0xd1u}, {0x22cu, 0x40u}, {0x22cu, 156u},
         {0x22cu, 0x14u}, {0x22cu, 1u}, {0x22cu, 0u}};
-    x86_core_machine *core = LIB_NULL;
+    x86_core_base_machine_context *core = LIB_NULL;
     nxvm_hardware_board_base_dma_bus *dma = LIB_NULL;
     nxvm_hardware_board_base_pic_bus *master = LIB_NULL, *slave = LIB_NULL;
     mypc110_es488 device = {0};
     lib_bool result = LIB_FALSE;
     lib_u32 value = 0u;
-    if (x86_core_machine_neutral_create(&config, &core) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_neutral_create(&config, &core) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_dma_initialize(&dma, core, 2u, LIB_TRUE) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_initialize(&master, &slave, core,
             NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) != LIB_STATUS_OK ||
         mypc110_es488_initialize(&device, core, dma, master, slave) != LIB_STATUS_OK ||
         mypc110_es488_install_routes(core, &device) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(core) != LIB_STATUS_OK ||
-        x86_core_machine_reset(core) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(core, 0x11000u, bytes, sizeof(bytes)) != LIB_STATUS_OK)
+        x86_core_base_machine_freeze_execution_providers(core) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(core) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(core, 0x11000u, bytes, sizeof(bytes)) != LIB_STATUS_OK)
         goto done;
     for (lib_size i = 0u; i < sizeof(program) / sizeof(program[0]); ++i)
-        if (x86_core_machine_bus_write(core, program[i][0], program[i][1]) != LIB_STATUS_OK)
+        if (x86_core_base_machine_bus_write(core, program[i][0], program[i][1]) != LIB_STATUS_OK)
             goto done;
     mypc110_es488_advance(&device, device.next_tick);
     nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
-    if (x86_core_machine_bus_write(core, 0x22cu, 0xd0u) != LIB_STATUS_OK)
+    if (x86_core_base_machine_bus_write(core, 0x22cu, 0xd0u) != LIB_STATUS_OK)
         goto done;
     mypc110_es488_advance(&device, device.next_tick);
     if (nxvm_hardware_board_base_dma_has_pending_request(dma) || device.sample_count != 1u ||
-        x86_core_machine_bus_write(core, 0x22cu, 0xd3u) != LIB_STATUS_OK) goto done;
+        x86_core_base_machine_bus_write(core, 0x22cu, 0xd3u) != LIB_STATUS_OK) goto done;
     device.next_tick = 1u; /* A paused deadline is not a resume-time backlog. */
-    if (x86_core_machine_bus_write(core, 0x22cu, 0xd4u) != LIB_STATUS_OK) goto done;
+    if (x86_core_base_machine_bus_write(core, 0x22cu, 0xd4u) != LIB_STATUS_OK) goto done;
     if (device.next_tick != device.period_ticks) goto done;
     mypc110_es488_advance(&device, device.next_tick);
     nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
     if (device.sample_count != 2u || device.samples[0] != bytes[0] ||
         device.samples[1] != 0x80u || device.playing ||
         !nxvm_hardware_board_base_pic_irq_source_is_asserted(device.irq) ||
-        x86_core_machine_bus_read(core, 0x22eu, &value) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_read(core, 0x22eu, &value) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_pic_irq_source_is_asserted(device.irq)) goto done;
     {
         static const lib_u16 automatic[][2] = {
@@ -144,20 +144,20 @@ static lib_bool mypc110_test_es488_dma(void)
         nxvm_hardware_board_base_dma_reset(dma);
         mypc110_es488_reset(&device);
         for (lib_size i = 0u; i < sizeof(automatic) / sizeof(automatic[0]); ++i)
-            if (x86_core_machine_bus_write(core, automatic[i][0], automatic[i][1]) !=
+            if (x86_core_base_machine_bus_write(core, automatic[i][0], automatic[i][1]) !=
                 LIB_STATUS_OK) goto done;
         for (lib_u8 i = 0u; i < 6u; ++i) {
             mypc110_es488_advance(&device, device.next_tick);
             nxvm_hardware_board_base_dma_advance_transaction(dma, core, 16u);
             if (device.sample_count != i + 1u || device.samples[i] != bytes[i % 2u])
                 goto done;
-            if (i == 4u && x86_core_machine_bus_write(core, 0x22cu, 0xdau) != LIB_STATUS_OK)
+            if (i == 4u && x86_core_base_machine_bus_write(core, 0x22cu, 0xdau) != LIB_STATUS_OK)
                 goto done;
             if ((i & 1u) != 0u) {
                 if (!nxvm_hardware_board_base_pic_irq_source_is_asserted(device.irq) ||
                     (i < 5u && (!device.playing || device.remaining != 2u)) ||
                     (i == 5u && device.playing) ||
-                    x86_core_machine_bus_read(core, 0x22eu, &value) != LIB_STATUS_OK ||
+                    x86_core_base_machine_bus_read(core, 0x22eu, &value) != LIB_STATUS_OK ||
                     nxvm_hardware_board_base_pic_irq_source_is_asserted(device.irq)) goto done;
             }
         }
@@ -166,46 +166,46 @@ static lib_bool mypc110_test_es488_dma(void)
 done:
     nxvm_hardware_board_base_dma_finalize(dma);
     nxvm_hardware_board_base_pic_finalize(master, slave);
-    x86_core_machine_destroy(core);
+    x86_core_base_machine_destroy(core);
     return result;
 }
 
 static lib_bool mypc110_test_opl2(void)
 {
-    const x86_core_machine_executor_config config = {
-        .memory_bytes = 2u * 1024u * 1024u, .cpu_profile = X86_CORE_CPU_PROFILE_8086};
+    const x86_core_base_machine_executor_config config = {
+        .memory_bytes = 2u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086};
     const lib_u8 loop[] = {0xebu, 0xfeu};
-    x86_core_machine *core = LIB_NULL;
-    x86_core_machine_run_result run;
+    x86_core_base_machine_context *core = LIB_NULL;
+    x86_core_base_machine_run_result run;
     mypc110_opl2 device = {0};
     lib_u32 status = 0u;
     lib_bool ok = LIB_FALSE;
-    if (x86_core_machine_neutral_create(&config, &core) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_neutral_create(&config, &core) != LIB_STATUS_OK ||
         mypc110_opl2_install_routes(core, &device) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(core) != LIB_STATUS_OK ||
-        x86_core_machine_reset(core) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(core, 0xffff0u, loop, sizeof(loop)) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x388u, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x389u, 0xffu) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x388u, 4u) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x389u, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0u ||
-        x86_core_machine_run(core, (x86_core_machine_run_budget){10000u, 0u}, &run) != LIB_STATUS_OK ||
-        x86_core_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0xc0u ||
-        x86_core_machine_bus_write(core, 0x389u, 0x80u) != LIB_STATUS_OK ||
-        x86_core_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0u)
+        x86_core_base_machine_freeze_execution_providers(core) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(core) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(core, 0xffff0u, loop, sizeof(loop)) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x388u, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x389u, 0xffu) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x388u, 4u) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x389u, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0u ||
+        x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){10000u, 0u}, &run) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0xc0u ||
+        x86_core_base_machine_bus_write(core, 0x389u, 0x80u) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0u)
         goto done;
-    if (x86_core_machine_bus_write(core, 0x389u, 0u) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x388u, 3u) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x389u, 0xffu) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x388u, 4u) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x389u, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_run(core, (x86_core_machine_run_budget){10000u, 0u}, &run) != LIB_STATUS_OK ||
-        x86_core_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0xa0u ||
-        x86_core_machine_bus_write(core, 0x389u, 0u) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(core, 0x389u, 0x41u) != LIB_STATUS_OK ||
-        x86_core_machine_run(core, (x86_core_machine_run_budget){10000u, 0u}, &run) != LIB_STATUS_OK ||
-        x86_core_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0u)
+    if (x86_core_base_machine_bus_write(core, 0x389u, 0u) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x388u, 3u) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x389u, 0xffu) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x388u, 4u) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x389u, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){10000u, 0u}, &run) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0xa0u ||
+        x86_core_base_machine_bus_write(core, 0x389u, 0u) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(core, 0x389u, 0x41u) != LIB_STATUS_OK ||
+        x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){10000u, 0u}, &run) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_read(core, 0x388u, &status) != LIB_STATUS_OK || status != 0u)
         goto done;
     {
         static const lib_u8 patch[][2] = {
@@ -215,8 +215,8 @@ static lib_bool mypc110_test_opl2(void)
         lib_i16 samples[512];
         lib_bool nonzero = LIB_FALSE;
         for (lib_size i = 0u; i < sizeof(patch) / sizeof(patch[0]); ++i)
-            if (x86_core_machine_bus_write(core, 0x388u, patch[i][0]) != LIB_STATUS_OK ||
-                x86_core_machine_bus_write(core, 0x389u, patch[i][1]) != LIB_STATUS_OK)
+            if (x86_core_base_machine_bus_write(core, 0x388u, patch[i][0]) != LIB_STATUS_OK ||
+                x86_core_base_machine_bus_write(core, 0x389u, patch[i][1]) != LIB_STATUS_OK)
                 goto done;
         mypc110_opl2_render(&device, samples, 512u);
         for (lib_size i = 0u; i < 512u; ++i)
@@ -240,10 +240,10 @@ static lib_bool mypc110_test_opl2(void)
         }
         /* A pitch change with the key held must not retrigger either operator. */
         const lib_u32 phase = device.phase[0][1];
-        if (!nonzero || x86_core_machine_bus_write(core, 0x388u, 0xb0u) != LIB_STATUS_OK ||
-            x86_core_machine_bus_write(core, 0x389u, 0x32u) != LIB_STATUS_OK ||
+        if (!nonzero || x86_core_base_machine_bus_write(core, 0x388u, 0xb0u) != LIB_STATUS_OK ||
+            x86_core_base_machine_bus_write(core, 0x389u, 0x32u) != LIB_STATUS_OK ||
             device.phase[0][1] != phase || device.level[0][0] == 0.0 ||
-            x86_core_machine_bus_write(core, 0x389u, 0x11u) != LIB_STATUS_OK ||
+            x86_core_base_machine_bus_write(core, 0x389u, 0x11u) != LIB_STATUS_OK ||
             device.envelope[0][0] != MYPC110_OPL2_RELEASE ||
             device.envelope[0][1] != MYPC110_OPL2_RELEASE)
             goto done;
@@ -253,7 +253,7 @@ static lib_bool mypc110_test_opl2(void)
     mypc110_opl2_reset(&device);
     ok = device.control == 0u && device.overflow == 0u;
 done:
-    x86_core_machine_destroy(core);
+    x86_core_base_machine_destroy(core);
     return ok;
 }
 
@@ -427,14 +427,14 @@ static int mypc110_check_master_geometry(const nxvm_machine_runtime_assets *asse
     static const char exact_path[] = "mypc110-primary-geometry.img";
     static const char short_path[] = "mypc110-primary-geometry-short.img";
     const nxvm_machine_runtime_config exact = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .bios_count = 1u,
         .fixed_disk_image = {exact_path, LIB_NULL},
         .fixed_disk_mode = {LIB_STORAGE_MEDIUM_OVERLAY, LIB_STORAGE_MEDIUM_OVERLAY}};
     const nxvm_machine_runtime_config short_image = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .bios_count = 1u,
         .fixed_disk_image = {short_path, LIB_NULL},
         .fixed_disk_mode = {LIB_STORAGE_MEDIUM_OVERLAY, LIB_STORAGE_MEDIUM_OVERLAY}};
@@ -486,8 +486,8 @@ int main(int argc, char **argv)
         .cmos_seed = {cmos, sizeof(cmos)},
         .font = {font, sizeof(font)}};
     const nxvm_machine_runtime_config config = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_PROFILE_DEFAULT,
         .bios_count = 1u};
     nxvm_machine_runtime_construction construction = {0};
@@ -520,7 +520,7 @@ int main(int argc, char **argv)
     lib_size response_bytes = 0u;
     static kvm_types_window_frame_storage frame;
     lib_bool produced = LIB_FALSE;
-    x86_core_machine_clock_domain pit_clock;
+    x86_core_base_machine_clock_domain pit_clock;
     int failed = 0;
 
     if (argc != 1 && !save_for_restart && !check_restart && !check_bios) return 1;
@@ -598,11 +598,11 @@ int main(int argc, char **argv)
         construction.cylinders != 123u || construction.heads != 2u ||
         construction.sectors != 32u)
         failed = 42;
-    else if (x86_core_machine_clock_domain_initialize(&pit_clock,
+    else if (x86_core_base_machine_clock_domain_initialize(&pit_clock,
             &construction.core_config.clock_plan.pit) != LIB_STATUS_OK)
         failed = 7;
     else {
-        const lib_u64 pit_ticks = x86_core_machine_clock_domain_advance(&pit_clock,
+        const lib_u64 pit_ticks = x86_core_base_machine_clock_domain_advance(&pit_clock,
             320u * construction.topology.planar_parity.refresh_status_toggle_ticks);
         if (pit_ticks < 0x1614u || pit_ticks > 0x1868u)
             failed = 8;

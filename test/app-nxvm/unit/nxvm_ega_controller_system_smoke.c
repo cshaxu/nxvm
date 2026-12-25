@@ -20,20 +20,20 @@ lib_i32 main(void)
         return 1;
     }
     (void)nxvm_machine_test_runtime_support_session_reset(session);
-    failed |= x86_core_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03ceu, 6u) != LIB_STATUS_OK;
-    failed |= x86_core_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03cfu, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0u;
-    failed |= x86_core_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03cfu, 0x09u) != LIB_STATUS_OK;
-    failed |= x86_core_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03cfu, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0u;
-    failed |= x86_core_machine_memory_write(nxvm_machine_test_runtime_support_session_observe(session).core, 0x000b0000u,
+    failed |= x86_core_base_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03ceu, 6u) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03cfu, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0u;
+    failed |= x86_core_base_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03cfu, 0x09u) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03cfu, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0u;
+    failed |= x86_core_base_machine_memory_write(nxvm_machine_test_runtime_support_session_observe(session).core, 0x000b0000u,
         &value, sizeof(value)) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x000b0000u,
+    failed |= x86_core_base_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x000b0000u,
         &read_value, sizeof(read_value)) != LIB_STATUS_OK || read_value != value;
-    failed |= x86_core_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c0u, 0x32u) != LIB_STATUS_OK || x86_core_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c0u, 0xffu) != LIB_STATUS_OK;
-    failed |= x86_core_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c1u, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0u;
-    (void)x86_core_machine_debug_read_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03dau, &port_value);
-    failed |= x86_core_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c0u, 0x10u) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c0u, 0x32u) != LIB_STATUS_OK || x86_core_base_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c0u, 0xffu) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c1u, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0u;
+    (void)x86_core_base_machine_debug_read_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03dau, &port_value);
+    failed |= x86_core_base_machine_debug_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c0u, 0x10u) != LIB_STATUS_OK;
     port_value = 0x5au;
-    failed |= x86_core_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c1u, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0x5au;
+    failed |= x86_core_base_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x03c1u, &port_value) != LIB_STATUS_UNSUPPORTED || port_value != 0x5au;
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;
     printf("EGA-CONTROLLER:SYSTEM:OK\n");

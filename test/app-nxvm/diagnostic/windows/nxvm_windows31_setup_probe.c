@@ -164,8 +164,8 @@ static void vm_windows31_setup_print_frame(const nxvm_machine_runtime_instance *
 static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session *ini_session, const char *stage)
 {
     nxvm_machine_runtime_instance *session = ini_session->session;
-    x86_core_cpu_diagnostic diagnostic = {0};
-    x86_core_cpu_debug_cpu_snapshot cpu;
+    x86_core_base_cpu_diagnostic diagnostic = {0};
+    x86_core_base_cpu_debug_cpu_snapshot cpu;
     lib_size index;
     lib_bool was_running;
 
@@ -175,14 +175,14 @@ static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session 
         nxvm_product_test_setup_ini_session_pause(ini_session, 5000u) != LIB_STATUS_OK) return;
     if (emulator_machine_shutdown(ini_session->emulator_machine) != LIB_STATUS_OK) return;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    (void)x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic);
+    (void)x86_core_base_machine_get_cpu_diagnostic(view.core, &diagnostic);
     printf("NXVM:WINDOWS31:SETUP:CHECKPOINT stage=%s running=%d "
         "ata_commands=%u last_command=%02X\n", stage,
         was_running,
         nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count,
         nxvm_hardware_test_board_base_support_hdc_observe(view.board).last_command);
     if (diagnostic.first_fault.valid) {
-        const x86_core_cpu_fault_snapshot *fault = &diagnostic.first_fault;
+        const x86_core_base_cpu_fault_snapshot *fault = &diagnostic.first_fault;
 
         printf("NXVM:WINDOWS31:FAULT mask=%08X code=%08X "
             "cs=%04X ip=%08X linear=%08X opcode=", fault->exception_mask,
@@ -196,7 +196,7 @@ static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session 
             fault->eax, fault->ebx, fault->ecx, fault->edx, fault->esp,
             fault->ebp, fault->esi, fault->edi, fault->eflags);
         for (index = 0u; index < diagnostic.recent_count; ++index) {
-            const x86_core_cpu_execution_point *point =
+            const x86_core_base_cpu_execution_point *point =
                 &diagnostic.recent[index];
 
             printf("NXVM:WINDOWS31:RECENT cs=%04X ip=%08X "
@@ -205,8 +205,8 @@ static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session 
                 point->bytes[2]);
         }
     }
-    if (x86_core_machine_debug_capture_cpu_snapshot(view.core,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) ==
+    if (x86_core_base_machine_debug_capture_cpu_snapshot(view.core,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) ==
             LIB_STATUS_OK) {
         printf("NXVM:WINDOWS31:CPU cr0=%08X cr2=%08X cr3=%08X "
             "gdtr=%08X/%04X idtr=%08X/%04X cs=%04X:%08X/%08X ds=%04X:%08X/%08X "

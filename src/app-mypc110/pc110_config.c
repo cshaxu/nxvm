@@ -225,7 +225,7 @@ static void mypc110_eced_decode_change(mypc110_firmware *firmware,
         bytes = 0x10000u;
     }
     if (bytes != 0u)
-        x86_core_machine_signal_memory_decode_change(firmware->machine, start, bytes);
+        x86_core_base_machine_signal_memory_decode_change(firmware->machine, start, bytes);
 }
 
 /* SCAMP and EC/ED replace the selected byte. Block 2 has lock and SMI side effects. */
@@ -241,9 +241,9 @@ static lib_status mypc110_write_configuration_data(mypc110_firmware *firmware,
         status = nxvm_hardware_chips_vl82c420_write_selected(chip, bank, value);
         if (status == LIB_STATUS_INVALID_STATE) return LIB_STATUS_OK;
         if (status != LIB_STATUS_OK) return status;
-        status = x86_core_machine_set_smi(firmware->machine, nxvm_hardware_chips_vl82c420_smi_asserted(chip));
+        status = x86_core_base_machine_set_smi(firmware->machine, nxvm_hardware_chips_vl82c420_smi_asserted(chip));
         if (status != LIB_STATUS_OK) return status;
-        return x86_core_machine_set_stop_clock(firmware->machine,
+        return x86_core_base_machine_set_stop_clock(firmware->machine,
             nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(chip));
     }
 
@@ -279,13 +279,13 @@ static lib_status mypc110_config_write(void *owner, lib_u16 port,
         const lib_u8 previous = firmware->planar_control;
         firmware->planar_control = (lib_u8)value;
         if (((previous ^ value) & 4u) != 0u)
-            x86_core_machine_signal_memory_decode_change(firmware->machine,
+            x86_core_base_machine_signal_memory_decode_change(firmware->machine,
                 0x000e0000u, 2u * MYPC110_FIRMWARE_BANK_BYTES);
         return LIB_STATUS_OK;
     }
     if (port == MYPC110_ASMI_PORT) {
         nxvm_hardware_chips_vl82c420_write_asmi(chip, port);
-        return x86_core_machine_set_smi(firmware->machine, nxvm_hardware_chips_vl82c420_smi_asserted(chip));
+        return x86_core_base_machine_set_smi(firmware->machine, nxvm_hardware_chips_vl82c420_smi_asserted(chip));
     }
     if (port == MYPC110_MEMORY_CONTROL_PORT) {
         if ((firmware->cpu_power_mode & 0x0eu) != 0x0au) return LIB_STATUS_OK;
@@ -294,7 +294,7 @@ static lib_status mypc110_config_write(void *owner, lib_u16 port,
             (lib_u16)((firmware->memory_control & 0xff00u) | value) : (lib_u16)value;
         if (control != firmware->memory_control) {
             firmware->memory_control = control;
-            x86_core_machine_signal_memory_decode_change(firmware->machine,
+            x86_core_base_machine_signal_memory_decode_change(firmware->machine,
                 MYPC110_SMRAM_PHYSICAL_START, MYPC110_SMRAM_BYTES);
         }
         return LIB_STATUS_OK;
@@ -348,18 +348,18 @@ lib_status mypc110_firmware_set_resume_button(mypc110_firmware *firmware,
     if (firmware->machine == LIB_NULL || firmware->configuration_chip == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
     if (nxvm_hardware_chips_vl82c420_set_resume_button(firmware->configuration_chip, asserted)) {
-        lib_status status = x86_core_machine_set_stop_clock(firmware->machine, LIB_FALSE);
+        lib_status status = x86_core_base_machine_set_stop_clock(firmware->machine, LIB_FALSE);
         if (status != LIB_STATUS_OK) return status;
-        x86_core_machine_signal_processor_reset(firmware->machine);
+        x86_core_base_machine_signal_processor_reset(firmware->machine);
     }
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_config_install_routes(x86_core_machine *machine,
+lib_status mypc110_config_install_routes(x86_core_base_machine_context *machine,
     mypc110_firmware *firmware, nxvm_hardware_chips_vl82c420_device *chip)
 {
     lib_status status;
-    const x86_core_machine_port_route port_routes[] = {
+    const x86_core_base_machine_port_route port_routes[] = {
         {MYPC110_PLANAR_CONTROL_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u},
         {MYPC110_MEMORY_CONTROL_PORT, mypc110_config_read, mypc110_config_write, firmware, LIB_FALSE, 0u},
         {MYPC110_MEMORY_REFRESH_STATUS_PORT, mypc110_config_read, LIB_NULL, firmware, LIB_FALSE, 0u},
@@ -383,7 +383,7 @@ lib_status mypc110_config_install_routes(x86_core_machine *machine,
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     if (firmware->machine != machine) return LIB_STATUS_INVALID_STATE;
-    status = x86_core_machine_install_port_routes(machine, port_routes,
+    status = x86_core_base_machine_install_port_routes(machine, port_routes,
         sizeof(port_routes) / sizeof(port_routes[0]));
     if (status == LIB_STATUS_OK) firmware->configuration_chip = chip;
     return status;

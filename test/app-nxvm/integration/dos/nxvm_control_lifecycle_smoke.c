@@ -41,9 +41,9 @@ static lib_bool rejects(const nxvm_product_composition_request *request,
 static lib_bool verify_execution(nxvm_product_test_setup_ini_session *session)
 {
     const nxvm_product_composition_execution service = {
-        .machine_name = "default-pc-at", .cpu = X86_CORE_CPU_PROFILE_80386,
-        .fpu = X86_FPU_PROFILE_NONE, .service_rate = 8000000u,
-        .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE
+        .machine_name = "default-pc-at", .cpu = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu = X86_CORE_BASE_FPU_PROFILE_NONE, .service_rate = 8000000u,
+        .required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE
     };
     nxvm_machine_runtime_information info;
     if (nxvm_machine_runtime_get_information(session->session, &info) != LIB_STATUS_OK ||

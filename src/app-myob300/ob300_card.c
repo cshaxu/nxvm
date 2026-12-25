@@ -22,15 +22,15 @@
 #define MYOB300_CARD_HIGH_END 0x01000000u
 
 lib_status myob300_card_map_firmware(const myob300_card_image *image,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     lib_status status;
 
-    status = x86_core_machine_firmware_register_immutable_rom(firmware,
+    status = x86_core_base_machine_firmware_register_immutable_rom(firmware,
         MYOB300_CARD_VIDEO_ROM_BASE, image->data + MYOB300_CARD_VIDEO_ROM_OFFSET,
         MYOB300_CARD_OPTION_BYTES);
     if (status != LIB_STATUS_OK) return status;
-    return x86_core_machine_firmware_register_immutable_rom(firmware,
+    return x86_core_base_machine_firmware_register_immutable_rom(firmware,
         MYOB300_CARD_OPTION_BASE, image->data + MYOB300_CARD_OPTION_OFFSET,
         MYOB300_CARD_OPTION_BYTES);
 }
@@ -62,7 +62,7 @@ lib_status myob300_card_sync_ranges(myob300_card *card)
         start = page;
         while (page < page_end && (active & (1u << (page - page_first))) != 0u)
             ++page;
-        status = x86_core_machine_reindex_memory_device_range(card->core,
+        status = x86_core_base_machine_reindex_memory_device_range(card->core,
             &card->legacy_routes[i], start << MYOB300_CARD_PAGE_SHIFT,
             (lib_size)(page - start) << MYOB300_CARD_PAGE_SHIFT);
         if (status != LIB_STATUS_OK) return status;
@@ -105,12 +105,12 @@ lib_status myob300_card_register_write(myob300_card *card, lib_u8 index, lib_u8 
         if (status != LIB_STATUS_OK) return status;
         /* Another window may still claim the old page with different bytes. */
         if (card->core != LIB_NULL && (previous & MYOB300_CARD_WINDOW_ENABLED) != 0u)
-            x86_core_machine_signal_memory_decode_change(card->core,
+            x86_core_base_machine_signal_memory_decode_change(card->core,
                 (previous & MYOB300_CARD_PAGE_MASK) << MYOB300_CARD_PAGE_SHIFT,
                 MYOB300_CARD_PAGE_BYTES);
     }
     if (card->core != LIB_NULL && (route & MYOB300_CARD_WINDOW_ENABLED) != 0u)
-        x86_core_machine_signal_memory_decode_change(card->core,
+        x86_core_base_machine_signal_memory_decode_change(card->core,
             (route & MYOB300_CARD_PAGE_MASK) << MYOB300_CARD_PAGE_SHIFT,
             MYOB300_CARD_PAGE_BYTES);
     return LIB_STATUS_OK;
@@ -201,7 +201,7 @@ static lib_status myob300_card_transfer(const myob300_card *card, lib_u32 physic
 }
 
 static lib_status myob300_card_query(void *owner, lib_u32 physical, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     const myob300_card *card = *(myob300_card *const *)owner;
 
@@ -236,42 +236,42 @@ static lib_status myob300_card_write(void *owner, lib_u32 physical, lib_uptr sou
     lib_uptr bytes)
 {
     (void)source;
-    return myob300_card_query(owner, physical, bytes, X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
+    return myob300_card_query(owner, physical, bytes, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
-void myob300_card_uninstall(myob300_card *card, x86_core_machine *core)
+void myob300_card_uninstall(myob300_card *card, x86_core_base_machine_context *core)
 {
     for (lib_size i = 0u; i < MYOB300_CARD_LEGACY_ROUTE_COUNT; ++i)
-        (void)x86_core_machine_remove_memory_device_routes(core, &card->legacy_routes[i]);
-    (void)x86_core_machine_remove_memory_device_routes(core, &card->high_route);
+        (void)x86_core_base_machine_remove_memory_device_routes(core, &card->legacy_routes[i]);
+    (void)x86_core_base_machine_remove_memory_device_routes(core, &card->high_route);
     card->core = LIB_NULL;
 }
 
-lib_status myob300_card_install(myob300_card *card, x86_core_machine *core)
+lib_status myob300_card_install(myob300_card *card, x86_core_base_machine_context *core)
 {
-    const x86_core_machine_memory_device_route high = {
+    const x86_core_base_machine_memory_device_route high = {
         MYOB300_CARD_HIGH_BASE, MYOB300_CARD_HIGH_END - MYOB300_CARD_HIGH_BASE,
         {myob300_card_read, myob300_card_write, myob300_card_query},
-        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL
     };
-    const x86_core_machine_memory_device_route placeholder = {
+    const x86_core_base_machine_memory_device_route placeholder = {
         0u, 1u, {myob300_card_read, myob300_card_write, myob300_card_query},
-        X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL, LIB_NULL
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL, LIB_NULL
     };
     lib_status status;
 
     if (card->core != LIB_NULL) return LIB_STATUS_INVALID_STATE;
     card->high_route = card;
-    status = x86_core_machine_install_memory_device_routes(core,
+    status = x86_core_base_machine_install_memory_device_routes(core,
         &high, 1u, LIB_NULL, LIB_NULL, &card->high_route);
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_set_memory_read_span(core, &card->high_route, myob300_card_read_span);
+    status = x86_core_base_machine_set_memory_read_span(core, &card->high_route, myob300_card_read_span);
     for (lib_size i = 0u; status == LIB_STATUS_OK && i < MYOB300_CARD_LEGACY_ROUTE_COUNT; ++i) {
         card->legacy_routes[i] = card;
-        status = x86_core_machine_install_memory_device_routes(core, &placeholder, 1u,
+        status = x86_core_base_machine_install_memory_device_routes(core, &placeholder, 1u,
             LIB_NULL, LIB_NULL, &card->legacy_routes[i]);
         if (status == LIB_STATUS_OK)
-            status = x86_core_machine_set_memory_read_span(core, &card->legacy_routes[i],
+            status = x86_core_base_machine_set_memory_read_span(core, &card->legacy_routes[i],
                 myob300_card_read_span);
     }
     if (status == LIB_STATUS_OK) {

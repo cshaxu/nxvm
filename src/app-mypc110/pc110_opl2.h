@@ -12,7 +12,7 @@ enum {
 };
 
 typedef struct mypc110_opl2 {
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     void *output_context;
     lib_status (*before_write)(void *context, lib_u64 tick);
     lib_u64 deadline[2];
@@ -34,6 +34,6 @@ static inline lib_bool mypc110_opl2_channel_active(const mypc110_opl2 *device, l
 
 void mypc110_opl2_reset(mypc110_opl2 *device);
 void mypc110_opl2_render(mypc110_opl2 *device, lib_i16 *samples, lib_u32 count);
-lib_status mypc110_opl2_install_routes(x86_core_machine *core, mypc110_opl2 *device);
+lib_status mypc110_opl2_install_routes(x86_core_base_machine_context *core, mypc110_opl2 *device);
 
 #endif

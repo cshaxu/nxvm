@@ -86,7 +86,7 @@ static void vm_windows31_checkpoint_submit_colon(const nxvm_machine_runtime_inst
 static void vm_windows31_checkpoint_report(const nxvm_machine_runtime_instance *session, const char *stage)
 {
     nxvm_hardware_test_adapter_guest_display_frame frame;
-    x86_core_cpu_diagnostic diagnostic = {0};
+    x86_core_base_cpu_diagnostic diagnostic = {0};
     lib_size row;
     lib_size column;
 
@@ -94,7 +94,7 @@ static void vm_windows31_checkpoint_report(const nxvm_machine_runtime_instance *
     printf("NXVM:WINDOWS31:CHECKPOINT:FAIL stage=%s running=%d\n", stage,
         nxvm_machine_test_runtime_support_session_running(session));
     if (!nxvm_machine_test_runtime_support_session_running(session) &&
-        x86_core_machine_get_cpu_diagnostic(nxvm_machine_test_runtime_support_session_observe(session).core, &diagnostic) ==
+        x86_core_base_machine_get_cpu_diagnostic(nxvm_machine_test_runtime_support_session_observe(session).core, &diagnostic) ==
             LIB_STATUS_OK && diagnostic.first_fault.valid) {
         lib_size index;
 
@@ -196,7 +196,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (nxvm_product_test_setup_ini_session_pause(&ini_session, VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS) != LIB_STATUS_OK)
         goto fail;
     stage = "bda-hdd-count";
-    if (x86_core_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0474u, hdd_bda,
+    if (x86_core_base_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0474u, hdd_bda,
             sizeof(hdd_bda)) != LIB_STATUS_OK) goto fail;
     hdd_count = hdd_bda[1];
     /* Stop can cold-reset Core and clear BDA; observe the paused guest first. */

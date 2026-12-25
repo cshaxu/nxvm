@@ -27,7 +27,7 @@ typedef struct mypc110_font_rom {
 
 lib_status mypc110_font_rom_create(const lib_u8 *bytes, lib_size byte_count,
     mypc110_font_rom *out_font);
-lib_status mypc110_font_rom_install(x86_core_machine *machine,
+lib_status mypc110_font_rom_install(x86_core_base_machine_context *machine,
     mypc110_font_rom *font);
 
 #endif

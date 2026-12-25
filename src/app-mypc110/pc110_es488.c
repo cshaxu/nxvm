@@ -10,7 +10,7 @@
 
 void mypc110_es488_reset(mypc110_es488 *device)
 {
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     nxvm_hardware_board_base_dma_bus *dma;
     nxvm_hardware_board_base_dma_request_binding binding;
     nxvm_hardware_board_base_pic_irq_source *irq;
@@ -41,10 +41,10 @@ static void mypc110_es488_dma_write(void *owner, nxvm_hardware_board_base_latch 
     const lib_u16 index = (device->sample_read + device->sample_count) %
         MYPC110_ES488_SAMPLE_CAPACITY;
     device->samples[index] = device->speaker ? value->data.byte : 0x80u;
-    const lib_status status = x86_core_machine_get_callback_ticks(device->core,
+    const lib_status status = x86_core_base_machine_get_callback_ticks(device->core,
         &device->sample_ticks[index]);
     if (status != LIB_STATUS_OK) {
-        (void)x86_core_machine_report_fault(device->core,
+        (void)x86_core_base_machine_report_fault(device->core,
             MYPC110_ES488_TIME_FAULT | (lib_u32)status);
         return;
     }
@@ -61,7 +61,7 @@ static void mypc110_es488_dma_write(void *owner, nxvm_hardware_board_base_latch 
 }
 
 lib_status mypc110_es488_initialize(mypc110_es488 *device,
-    x86_core_machine *core, nxvm_hardware_board_base_dma_bus *dma,
+    x86_core_base_machine_context *core, nxvm_hardware_board_base_dma_bus *dma,
     nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave)
 {
     static const nxvm_hardware_board_base_dma_channel_provider provider = {
@@ -123,7 +123,7 @@ static lib_status mypc110_es488_begin(mypc110_es488 *device,
     lib_u32 samples, lib_bool automatic)
 {
     lib_u64 now = 0u;
-    lib_status status = x86_core_machine_get_callback_ticks(device->core, &now);
+    lib_status status = x86_core_base_machine_get_callback_ticks(device->core, &now);
     if (status != LIB_STATUS_OK) return status;
     if (device->requested) {
         nxvm_hardware_board_base_dma_request_deassert(device->dma, &device->dma_binding);
@@ -202,7 +202,7 @@ static lib_status mypc110_es488_write(void *owner, lib_u16 port,
     if (value == 0xd4u) {
         if (device->playing && device->paused) {
             lib_u64 now = 0u;
-            lib_status status = x86_core_machine_get_callback_ticks(device->core, &now);
+            lib_status status = x86_core_base_machine_get_callback_ticks(device->core, &now);
             if (status != LIB_STATUS_OK) return status;
             device->next_tick = now + device->period_ticks;
         }
@@ -218,16 +218,16 @@ static lib_status mypc110_es488_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_es488_install_routes(x86_core_machine *machine,
+lib_status mypc110_es488_install_routes(x86_core_base_machine_context *machine,
     mypc110_es488 *device)
 {
-    const x86_core_machine_port_route routes[] = {
+    const x86_core_base_machine_port_route routes[] = {
         {MYPC110_ES488_RESET_PORT, LIB_NULL, mypc110_es488_write, device, LIB_FALSE, 0u},
         {MYPC110_ES488_DATA_PORT, mypc110_es488_read, LIB_NULL, device, LIB_FALSE, 0u},
         {MYPC110_ES488_COMMAND_PORT, mypc110_es488_read, mypc110_es488_write, device, LIB_FALSE, 0u},
         {MYPC110_ES488_STATUS_PORT, mypc110_es488_read, LIB_NULL, device, LIB_FALSE, 0u}
     };
     if (machine == LIB_NULL || device == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_core_machine_install_port_routes(machine, routes,
+    return x86_core_base_machine_install_port_routes(machine, routes,
         sizeof(routes) / sizeof(routes[0]));
 }

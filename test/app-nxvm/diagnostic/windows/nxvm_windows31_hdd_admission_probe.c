@@ -89,10 +89,10 @@ static lib_u32 vm_windows31_hdd_admission_probe_lba(const lib_u8 *entry)
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
-    const x86_core_machine_run_budget budget = {1u, 0u};
+    const x86_core_base_machine_run_budget budget = {1u, 0u};
     nxvm_product_test_setup_ini_session ini_session = {0};
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_state cpu = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_state cpu = {0};
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_u8 host_mbr[512] = {0};
     lib_u8 host_vbr[512] = {0};
@@ -134,14 +134,14 @@ lib_i32 main(lib_i32 argc, char **argv)
             sizeof(host_vbr) > hdd_overlay_count) goto done;
     lib_memory_copy(host_vbr, hdd_overlay + (lib_size)lba * 512u, sizeof(host_vbr));
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    if (x86_core_machine_debug_read_memory(view.core, 0x004cu, int13_vector,
+    if (x86_core_base_machine_debug_read_memory(view.core, 0x004cu, int13_vector,
             sizeof(int13_vector)) != LIB_STATUS_OK) goto done;
     for (instruction = 0u; instruction < VM_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET; ++instruction) {
-        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
-            result.reason == X86_CORE_MACHINE_STOP_FAULT || x86_core_machine_debug_read_memory(
+        if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT || x86_core_base_machine_debug_read_memory(
                 view.core, VM_WINDOWS31_HDD_ADMISSION_PROBE_RESULT, values,
                 sizeof(values)) != LIB_STATUS_OK) goto done;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
@@ -156,9 +156,9 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         if (values[8] == 0xa55au) break;
     }
-    if (values[8] != 0xa55au || x86_core_machine_debug_read_memory(view.core,
+    if (values[8] != 0xa55au || x86_core_base_machine_debug_read_memory(view.core,
             VM_WINDOWS31_HDD_ADMISSION_PROBE_MBR, guest_mbr, sizeof(guest_mbr)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_read_memory(view.core, VM_WINDOWS31_HDD_ADMISSION_PROBE_VBR,
+        x86_core_base_machine_debug_read_memory(view.core, VM_WINDOWS31_HDD_ADMISSION_PROBE_VBR,
             guest_vbr, sizeof(guest_vbr)) != LIB_STATUS_OK) goto done;
     sectors_per_track = values[1] & 0x3fu;
     heads = (values[2] >> 8u) + 1u;
@@ -180,7 +180,7 @@ lib_i32 main(lib_i32 argc, char **argv)
                 sizeof(guest_vbr)) == 0;
 
 done:
-    if (session != LIB_NULL) (void)x86_core_machine_get_cpu_state(nxvm_machine_test_runtime_support_session_observe(session).core,
+    if (session != LIB_NULL) (void)x86_core_base_machine_get_cpu_state(nxvm_machine_test_runtime_support_session_observe(session).core,
         &cpu);
     if (passed) {
         printf("NXVM:HDD-ADMISSION:OK lba=%u chs=%u/%u/%u spt=%u heads=%u "

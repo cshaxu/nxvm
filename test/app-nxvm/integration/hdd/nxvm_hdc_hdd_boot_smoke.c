@@ -37,7 +37,7 @@ static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine_runtime_
     lib_size index;
 
     if (session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL ||
-        x86_core_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core,
+        x86_core_base_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core,
             VM_HDC_HDD_BOOT_ADDRESS, boot_sector, sizeof(boot_sector)) !=
             LIB_STATUS_OK) {
         return 0;
@@ -60,12 +60,12 @@ static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine_runtime_
 lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    const x86_core_machine_run_budget budget = {
+    const x86_core_base_machine_run_budget budget = {
         VM_HDC_HDD_BOOT_QUANTUM, 0u
     };
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_diagnostic diagnostic;
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_diagnostic diagnostic;
     lib_status run_status;
     lib_u32 executed = 0u;
     lib_i32 loaded = 0;
@@ -84,10 +84,10 @@ lib_i32 main(lib_i32 argc, char **argv)
         !nxvm_machine_test_runtime_support_session_reset(session)) goto fail;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     while (executed < VM_HDC_HDD_BOOT_INSTRUCTION_BUDGET) {
-        run_status = x86_core_machine_run(view.core, budget, &result);
+        run_status = x86_core_base_machine_run(view.core, budget, &result);
         if (run_status != LIB_STATUS_OK ||
-            result.reason == X86_CORE_MACHINE_STOP_FAULT) {
-            if (x86_core_machine_get_cpu_diagnostic(view.core, &diagnostic) ==
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
+            if (x86_core_base_machine_get_cpu_diagnostic(view.core, &diagnostic) ==
                 LIB_STATUS_OK && diagnostic.first_fault.valid) {
                 fprintf(stderr,
                     "NXVM:HDC:SYSTEM-FAULT reason=%u cs=%04X ip=%08X opcode=%02X\n",
@@ -102,7 +102,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             }
             goto fail;
         }
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
@@ -121,7 +121,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         lib_u8 image_bytes[4] = {0};
         nxvm_hardware_board_base_media_result image_result;
 
-        (void)x86_core_machine_debug_read_memory(view.core,
+        (void)x86_core_base_machine_debug_read_memory(view.core,
             VM_HDC_HDD_BOOT_ADDRESS, bytes, sizeof(bytes));
         (void)nxvm_machine_test_runtime_support_session_read_disk(session, (lib_size)vm_hdc_hdd_boot_partition_lba(session) *
             VM_HDC_HDD_BOOT_BYTES, image_bytes, sizeof(image_bytes), &image_result);

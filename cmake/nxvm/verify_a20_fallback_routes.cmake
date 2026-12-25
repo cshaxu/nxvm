@@ -25,20 +25,20 @@ foreach(forbidden "flagA20" "x86_core_machine_memory_register_fallback_device_pr
     endif()
 endforeach()
 
-foreach(required "x86_core_machine_signal_address_clear_mask(board->core"
-    "x86_core_machine_observe_address_clear_mask(board->core"
+foreach(required "x86_core_base_machine_signal_address_clear_mask(board->core"
+    "x86_core_base_machine_observe_address_clear_mask(board->core"
     "nxvm_hardware_board_base_apply_a20(board)"
     "*out_value = board->system_control"
     "nxvm_hardware_board_base_kbc_signal_a20"
-    "X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK"
-    "x86_core_machine_install_memory_device_routes(board->core, &route, 1u")
+    "X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_FALLBACK"
+    "x86_core_base_machine_install_memory_device_routes(board->core, &route, 1u")
     string(FIND "${board}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Board A20/fallback route is missing ${required}")
     endif()
 endforeach()
 
-string(REGEX MATCHALL "x86_core_machine_signal_address_clear_mask\\("
+string(REGEX MATCHALL "x86_core_base_machine_signal_address_clear_mask\\("
     a20_publications "${board}")
 list(LENGTH a20_publications a20_publication_count)
 if(NOT a20_publication_count EQUAL 1)
@@ -46,9 +46,9 @@ if(NOT a20_publication_count EQUAL 1)
 endif()
 
 foreach(required "attachment->connect.set_a20"
-    "x86_core_machine_signal_address_clear_mask(machine, clear_mask)"
-    ".fallback = route->mode == X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK"
-    "x86_core_machine_memory_register_device_route(memory, &routes[index], owner)")
+    "x86_core_base_machine_signal_address_clear_mask(machine, clear_mask)"
+    ".fallback = route->mode == X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_FALLBACK"
+    "x86_core_base_machine_memory_register_device_route(memory, &routes[index], owner)")
     string(FIND "${kbc}${machine}${core}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core A20/fallback operation is missing ${required}")

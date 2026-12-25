@@ -119,10 +119,10 @@ static lib_status mypc110_ec_mailbox_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_ec_mailbox_install_routes(x86_core_machine *machine,
+lib_status mypc110_ec_mailbox_install_routes(x86_core_base_machine_context *machine,
     mypc110_ec_mailbox *mailbox)
 {
-    const x86_core_machine_port_route routes[] = {
+    const x86_core_base_machine_port_route routes[] = {
         {MYPC110_EC_DATA_PORT, mypc110_ec_mailbox_read, mypc110_ec_mailbox_write,
             mailbox, LIB_FALSE, 0u},
         {MYPC110_EC_COMMAND_STATUS_PORT, mypc110_ec_mailbox_read,
@@ -130,7 +130,7 @@ lib_status mypc110_ec_mailbox_install_routes(x86_core_machine *machine,
     };
 
     if (machine == LIB_NULL || mailbox == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    lib_status status = x86_core_machine_install_port_routes(machine, routes,
+    lib_status status = x86_core_base_machine_install_port_routes(machine, routes,
         sizeof(routes) / sizeof(routes[0]));
     if (status == LIB_STATUS_OK) {
         /* L2 cold RAM facts from the original controller initialization,

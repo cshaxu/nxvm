@@ -12,7 +12,7 @@ static lib_u64 mypc110_opl2_period(const mypc110_opl2 *device, lib_u8 timer)
 void mypc110_opl2_reset(mypc110_opl2 *device)
 {
     if (device != LIB_NULL) {
-        x86_core_machine *core = device->core;
+        x86_core_base_machine_context *core = device->core;
         void *context = device->output_context;
         lib_status (*before_write)(void *, lib_u64) = device->before_write;
         *device = (mypc110_opl2){.core = core, .output_context = context,
@@ -68,7 +68,7 @@ static lib_status mypc110_opl2_write(void *owner, lib_u16 port,
     if (device == LIB_NULL || value > 0xffu) return LIB_STATUS_INVALID_ARGUMENT;
     if (port == 0x388u) { device->address = (lib_u8)value; return LIB_STATUS_OK; }
     if (port != 0x389u) return LIB_STATUS_UNSUPPORTED;
-    status = x86_core_machine_get_callback_ticks(device->core, &tick);
+    status = x86_core_base_machine_get_callback_ticks(device->core, &tick);
     if (status != LIB_STATUS_OK) return status;
     if (device->before_write != LIB_NULL) {
         status = device->before_write(device->output_context, tick);
@@ -92,12 +92,12 @@ static lib_status mypc110_opl2_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_opl2_install_routes(x86_core_machine *core, mypc110_opl2 *device)
+lib_status mypc110_opl2_install_routes(x86_core_base_machine_context *core, mypc110_opl2 *device)
 {
-    const x86_core_machine_port_route routes[] = {
+    const x86_core_base_machine_port_route routes[] = {
         {0x388u, mypc110_opl2_read, mypc110_opl2_write, device, LIB_FALSE, 0u},
         {0x389u, mypc110_opl2_read, mypc110_opl2_write, device, LIB_FALSE, 0u}};
     if (core == LIB_NULL || device == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     device->core = core;
-    return x86_core_machine_install_port_routes(core, routes, sizeof(routes) / sizeof(routes[0]));
+    return x86_core_base_machine_install_port_routes(core, routes, sizeof(routes) / sizeof(routes[0]));
 }

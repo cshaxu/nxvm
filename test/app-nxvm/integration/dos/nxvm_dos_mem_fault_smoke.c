@@ -46,9 +46,9 @@ static lib_i32 vm_dos_mem_fault_has_prompt(const nxvm_machine_runtime_instance *
     return 0;
 }
 
-static void vm_dos_mem_fault_print(const x86_core_cpu_diagnostic *diagnostic)
+static void vm_dos_mem_fault_print(const x86_core_base_cpu_diagnostic *diagnostic)
 {
-    const x86_core_cpu_fault_snapshot *fault = &diagnostic->first_fault;
+    const x86_core_base_cpu_fault_snapshot *fault = &diagnostic->first_fault;
     lib_size index;
 
     printf("NXVM:FAULT CS:IP=%04X:%08X L%08X EX=%08X CODE=%08X BYTES=",
@@ -70,7 +70,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     DWORD result;
     const lib_u8 scan_codes[] = { 0x32u, 0x12u, 0x32u, 0x1cu };
     const lib_u8 virtual_keys[] = { 'M', 'E', 'M', VK_RETURN };
-    x86_core_cpu_diagnostic diagnostic;
+    x86_core_base_cpu_diagnostic diagnostic;
     const char *stage = "argument validation";
     lib_size index;
 
@@ -98,11 +98,11 @@ lib_i32 main(lib_i32 argc, char **argv)
         WAIT_OBJECT_0;
     stage = "FNINIT fault classification";
     if (result == WAIT_OBJECT_0) {
-        if (x86_core_machine_get_cpu_diagnostic(nxvm_machine_test_runtime_support_session_observe(session).core, &diagnostic) !=
+        if (x86_core_base_machine_get_cpu_diagnostic(nxvm_machine_test_runtime_support_session_observe(session).core, &diagnostic) !=
             LIB_STATUS_OK) goto fail;
         if (diagnostic.first_fault.valid) {
             vm_dos_mem_fault_print(&diagnostic);
-            if ((((diagnostic.first_fault.exception_mask) & (VCPUINS_EXCEPT_UD)) != 0u) &&
+            if ((((diagnostic.first_fault.exception_mask) & (X86_CORE_BASE_VCPUINS_EXCEPT_UD)) != 0u) &&
                 diagnostic.first_fault.point.byte_count >= 2u &&
                 diagnostic.first_fault.point.bytes[0] == 0xdbu &&
                 diagnostic.first_fault.point.bytes[1] == 0xe3u) goto fail;
@@ -120,7 +120,7 @@ lib_i32 main(lib_i32 argc, char **argv)
 fail:
     fprintf(stderr, "NXVM:DOS-MEM:FAIL stage=%s\n", stage);
     if (session != LIB_NULL && !nxvm_machine_test_runtime_support_session_running(session) &&
-        x86_core_machine_get_cpu_diagnostic(nxvm_machine_test_runtime_support_session_observe(session).core, &diagnostic) ==
+        x86_core_base_machine_get_cpu_diagnostic(nxvm_machine_test_runtime_support_session_observe(session).core, &diagnostic) ==
             LIB_STATUS_OK && diagnostic.first_fault.valid) {
         vm_dos_mem_fault_print(&diagnostic);
     }

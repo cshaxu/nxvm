@@ -6,9 +6,9 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND core "\n${shared_scheduler}")
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" board)
-foreach(required "x86_core_machine_transaction_hold_request("
-    "x86_core_machine_transaction_hold_acknowledge(" "x86_core_machine_transaction_begin("
-    "x86_core_machine_transaction_commit(" "x86_core_machine_transaction_hold_release("
+foreach(required "x86_core_base_machine_transaction_hold_request("
+    "x86_core_base_machine_transaction_hold_acknowledge(" "x86_core_base_machine_transaction_begin("
+    "x86_core_base_machine_transaction_commit(" "x86_core_base_machine_transaction_hold_release("
     "machine->attachment.refresh_request(machine->attachment.context,"
     "machine->attachment.refresh_complete(machine->attachment.context)")
     string(FIND "${core}" "${required}" position)

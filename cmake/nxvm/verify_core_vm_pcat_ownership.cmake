@@ -41,7 +41,7 @@ file(GLOB_RECURSE vm_sources
     "${PROJECT_SOURCE_DIR}/src/app-my5160/*.h")
 foreach(source IN LISTS vm_sources)
     file(READ "${source}" source_text)
-    string(FIND "${source_text}" "x86_core_machine_run(" run_position)
+    string(FIND "${source_text}" "x86_core_base_machine_run(" run_position)
     if(NOT run_position EQUAL -1 AND
         NOT source STREQUAL "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/runner.c")
         message(FATAL_ERROR "VM-side CPU execution path: ${source}")

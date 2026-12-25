@@ -26,7 +26,7 @@ typedef struct mypc110_firmware {
     void *shadow_allocation;
     nxvm_hardware_chips_vl82c420_device *configuration_chip;
     mypc110_inking *inking;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u8 cpu_unlock_step;
     lib_u8 planar_control;
     lib_u16 cpu_power_mode;
@@ -37,8 +37,8 @@ typedef struct mypc110_firmware {
 lib_status mypc110_firmware_create(const lib_u8 *bios, lib_size bytes,
     mypc110_firmware *out_firmware);
 void mypc110_firmware_destroy(mypc110_firmware *firmware);
-const x86_core_machine_firmware_provider *mypc110_firmware_provider(void);
-lib_status mypc110_firmware_install_routes(x86_core_machine *machine,
+const x86_core_base_machine_firmware_provider *mypc110_firmware_provider(void);
+lib_status mypc110_firmware_install_routes(x86_core_base_machine_context *machine,
     mypc110_firmware *firmware);
 void mypc110_firmware_system_management_active(void *context, lib_bool active);
 /* Physical button input, not monitor resume. Call only on the owning executor

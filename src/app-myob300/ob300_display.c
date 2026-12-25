@@ -26,10 +26,10 @@ static lib_status myob300_display_port_write(void *owner, lib_u16 port,
 }
 
 static lib_status myob300_display_memory_query(void *owner, lib_u32 physical,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     return nxvm_hardware_chips_ct_vga_memory_query(owner, physical, bytes,
-        access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
+        access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
 static lib_status myob300_display_memory_read(void *owner, lib_u32 physical,
@@ -44,7 +44,7 @@ static lib_status myob300_display_memory_write(void *owner, lib_u32 physical,
     return nxvm_hardware_chips_ct_vga_memory_write(owner, physical, (const void *)source, bytes);
 }
 
-lib_status myob300_display_install(x86_core_machine *core, nxvm_hardware_chips_ct_vga_device *chip)
+lib_status myob300_display_install(x86_core_base_machine_context *core, nxvm_hardware_chips_ct_vga_device *chip)
 {
     static const struct {
         lib_u16 port;
@@ -59,26 +59,26 @@ lib_status myob300_display_install(x86_core_machine *core, nxvm_hardware_chips_c
         {NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT + 1u},
         {NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, 0u}, {0x03dau, 0u}
     };
-    x86_core_machine_port_route ports[sizeof(decode) / sizeof(decode[0])];
-    const x86_core_machine_memory_device_route memory = {
+    x86_core_base_machine_port_route ports[sizeof(decode) / sizeof(decode[0])];
+    const x86_core_base_machine_memory_device_route memory = {
         0x000a0000u, 0x00020000u,
         {myob300_display_memory_read, myob300_display_memory_write,
             myob300_display_memory_query},
-        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL
     };
     lib_status status;
 
     for (lib_size i = 0u; i < sizeof(decode) / sizeof(decode[0]); ++i) {
-        ports[i] = (x86_core_machine_port_route){decode[i].port,
+        ports[i] = (x86_core_base_machine_port_route){decode[i].port,
             myob300_display_port_read, myob300_display_port_write, chip,
             LIB_FALSE, decode[i].byte_lane_end};
     }
-    status = x86_core_machine_install_port_routes(core, ports,
+    status = x86_core_base_machine_install_port_routes(core, ports,
         sizeof(ports) / sizeof(ports[0]));
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_install_memory_device_routes(core, &memory, 1u,
+    status = x86_core_base_machine_install_memory_device_routes(core, &memory, 1u,
         LIB_NULL, LIB_NULL, chip);
     if (status != LIB_STATUS_OK)
-        (void)x86_core_machine_remove_port_routes(core, chip);
+        (void)x86_core_base_machine_remove_port_routes(core, chip);
     return status;
 }

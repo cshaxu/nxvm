@@ -63,27 +63,27 @@ typedef struct mypc110_post_diagnostic_trace {
     lib_bool timer_passed;
     lib_bool timer_failed;
     lib_u16 timer_delta;
-    x86_core_cpu_execution_point first_non_rom;
-    x86_core_cpu_execution_point predecessor;
-    x86_core_cpu_execution_point previous;
+    x86_core_base_cpu_execution_point first_non_rom;
+    x86_core_base_cpu_execution_point predecessor;
+    x86_core_base_cpu_execution_point previous;
     lib_u32 pre_reset_c000_entries;
     lib_u32 post_reset_c000_entries;
     lib_u32 pre_reset_e000_entries;
     lib_u32 post_reset_e000_entries;
-    x86_core_cpu_execution_point
+    x86_core_base_cpu_execution_point
         c000_retirements[MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY];
     lib_size c000_retirement_count;
-    x86_core_cpu_execution_point
+    x86_core_base_cpu_execution_point
         pre_reset_retirements[MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY];
     lib_size pre_reset_retirement_count;
-    x86_core_cpu_debug_cpu_snapshot before_pop_ds;
+    x86_core_base_cpu_debug_cpu_snapshot before_pop_ds;
     lib_bool before_pop_ds_valid;
-    x86_core_cpu_debug_cpu_snapshot after_pop_ds;
+    x86_core_base_cpu_debug_cpu_snapshot after_pop_ds;
     lib_bool after_pop_ds_valid;
     lib_bool post_reset_active;
     lib_bool entered_port61_wait;
     lib_bool left_port61_wait;
-    x86_core_cpu_execution_point
+    x86_core_base_cpu_execution_point
         port61_follow_retirements[MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY];
     lib_size port61_follow_retirement_count;
     lib_bool entered_lpt_checkpoint;
@@ -91,14 +91,14 @@ typedef struct mypc110_post_diagnostic_trace {
     lib_bool c000_only;
     lib_bool crossed_c000_port_boundary;
     lib_bool left_c000_after_boundary;
-    x86_core_cpu_execution_point first_after_c000;
+    x86_core_base_cpu_execution_point first_after_c000;
     lib_bool follow_c000_port61;
     lib_bool entered_post_c000_port61_wait;
     lib_bool first_post_c000_port61_counter_valid;
     lib_u32 first_post_c000_port61_ecx;
     lib_bool observed_post_c000_port61_return;
     lib_bool left_post_c000_port61_wait;
-    x86_core_cpu_execution_point first_after_post_c000_port61_wait;
+    x86_core_base_cpu_execution_point first_after_post_c000_port61_wait;
     mypc110_post_diagnostic_port_read
         post_c000_port61_reads[MYPC110_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY];
     lib_size post_c000_port61_read_count;
@@ -130,7 +130,7 @@ typedef struct mypc110_post_diagnostic_trace {
 } mypc110_post_diagnostic_trace;
 
 static void mypc110_post_diagnostic_observe_cmos(void *context,
-    const x86_core_machine_retirement_observation *observation)
+    const x86_core_base_machine_retirement_observation *observation)
 {
     mypc110_post_diagnostic_trace *trace = context;
     if (trace == LIB_NULL || observation == LIB_NULL) return;
@@ -145,10 +145,10 @@ static void mypc110_post_diagnostic_observe_cmos(void *context,
             trace->cmos_trace_completed = LIB_TRUE;
     }
     if (observation->io_port == 0x70u &&
-        observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE) {
+        observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE) {
         trace->cmos_trace_index = (lib_u8)observation->io_value & 0x7fu;
     } else if (observation->io_port == 0x71u && trace->cmos_trace_index == 0x0eu &&
-        observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE) {
+        observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE) {
         lib_c_printf("PC110:CMOS:diag pc=%08x direction=%u value=%02x ticks=%llu\n",
             observation->point.linear_pc, observation->io_direction,
             (lib_u8)observation->io_value, (unsigned long long)observation->elapsed_ticks);
@@ -167,7 +167,7 @@ static void mypc110_post_diagnostic_print_ports(mypc110_post_diagnostic_trace *t
         const mypc110_post_diagnostic_port_write *event = &trace->configuration_writes[index];
 
         lib_c_printf("PC110:POST:port-%s pc=%08x port=%04x value=%02x\n",
-            event->type == X86_CORE_MACHINE_TRACE_PORT_READ ? "read" : "write",
+            event->type == X86_CORE_BASE_MACHINE_TRACE_PORT_READ ? "read" : "write",
             event->linear_pc, event->port, event->value);
     }
     trace->configuration_write_count = 0u;
@@ -213,14 +213,14 @@ static lib_status mypc110_post_diagnostic_write_frame(nxvm_machine_runtime_insta
 }
 
 static void mypc110_post_diagnostic_observe_trace(void *context,
-    const x86_core_machine_trace_event *event)
+    const x86_core_base_machine_trace_event *event)
 {
     mypc110_post_diagnostic_trace *trace = context;
     lib_u16 port;
 
     if (trace == LIB_NULL || event == LIB_NULL ||
-        (event->type != X86_CORE_MACHINE_TRACE_PORT_READ &&
-         event->type != X86_CORE_MACHINE_TRACE_PORT_WRITE)) {
+        (event->type != X86_CORE_BASE_MACHINE_TRACE_PORT_READ &&
+         event->type != X86_CORE_BASE_MACHINE_TRACE_PORT_WRITE)) {
         return;
     }
     port = (lib_u16)event->address;
@@ -245,7 +245,7 @@ static void mypc110_post_diagnostic_observe_trace(void *context,
 }
 
 static void mypc110_post_diagnostic_observe_retirement(void *context,
-    const x86_core_machine_retirement_observation *observation)
+    const x86_core_base_machine_retirement_observation *observation)
 {
     mypc110_post_diagnostic_trace *trace = context;
     lib_size index;
@@ -256,7 +256,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
         const lib_bool setup_rtc_port = trace->setup_input_deliveries != 0u &&
             (port == 0x0070u || port == 0x0071u);
 
-        if (observation->io_direction != X86_CORE_MACHINE_RETIREMENT_IO_NONE &&
+        if (observation->io_direction != X86_CORE_BASE_MACHINE_RETIREMENT_IO_NONE &&
             ((port >= 0x1f1u && port <= 0x1f7u) || port == 0x3f6u) &&
             trace->boot_ata_trace_count < MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY) {
             lib_c_printf("PC110:ATA:post-io pc=%08x port=%04x direction=%u bytes=%u value=%08x\n",
@@ -266,10 +266,10 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
         }
 
         if (setup_rtc_port && port == 0x0070u &&
-            observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE)
+            observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE)
             trace->cmos_trace_index = (lib_u8)observation->io_value & 0x7fu;
         if (setup_rtc_port && port == 0x0071u &&
-            observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE &&
+            observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE &&
             (trace->cmos_trace_index == 0x2eu || trace->cmos_trace_index == 0x2fu)) {
             lib_c_printf("PC110:SETUP:checksum-write index=%02x value=%02x pc=%08x\n",
                 trace->cmos_trace_index, (lib_u8)observation->io_value,
@@ -310,40 +310,40 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
                 MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY;
             trace->pre_reset_retirements[index] = observation->point;
             ++trace->pre_reset_retirement_count;
-            if (observation->io_direction != X86_CORE_MACHINE_RETIREMENT_IO_NONE)
+            if (observation->io_direction != X86_CORE_BASE_MACHINE_RETIREMENT_IO_NONE)
                 trace->setup_postreset_last_io = (mypc110_post_diagnostic_port_write){
                     observation->point.linear_pc,
-                    observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_READ ?
-                        X86_CORE_MACHINE_TRACE_PORT_READ : X86_CORE_MACHINE_TRACE_PORT_WRITE,
+                    observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ ?
+                        X86_CORE_BASE_MACHINE_TRACE_PORT_READ : X86_CORE_BASE_MACHINE_TRACE_PORT_WRITE,
                     port, (lib_u8)observation->io_value};
         }
 
-        if ((observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_READ &&
+        if ((observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ &&
                 (port == 0x0060u || port == 0x0092u || port == 0x03e0u ||
                  port == 0x03e1u)) ||
-            (observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE &&
+            (observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE &&
                 (port == 0x0060u || port == 0x0064u || port == 0x0092u ||
                  port == 0x03e0u || port == 0x03e1u)) || setup_rtc_port ||
             (trace->setup_postreset_tracking &&
-             (observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_READ ||
-              observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE) &&
+             (observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ ||
+              observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE) &&
              (port == 0x0020u || port == 0x0021u ||
               (port >= 0x0040u && port <= 0x0043u)))) {
             if (trace->configuration_write_count < MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY)
                 trace->configuration_writes[trace->configuration_write_count++] =
                     (mypc110_post_diagnostic_port_write){observation->point.linear_pc,
-                        observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_READ ?
-                            X86_CORE_MACHINE_TRACE_PORT_READ : X86_CORE_MACHINE_TRACE_PORT_WRITE,
+                        observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ ?
+                            X86_CORE_BASE_MACHINE_TRACE_PORT_READ : X86_CORE_BASE_MACHINE_TRACE_PORT_WRITE,
                         port, (lib_u8)observation->io_value};
         }
         if (trace->setup_input_deliveries != 0u &&
-            observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_READ &&
+            observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ &&
             port == 0x0060u && trace->setup_input_byte_count < MYPC110_SETUP_INPUT_BYTES) {
             trace->setup_input_bytes[trace->setup_input_byte_count++] =
                 (lib_u8)observation->io_value;
         }
         if (trace->setup_input_deliveries != 0u &&
-            observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE &&
+            observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE &&
             (port == 0x0070u || port == 0x0071u)) {
             ++trace->setup_cmos_write_count;
         }
@@ -351,7 +351,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
     }
     if (trace->timer_checkpoint) {
         if (trace->fdc_checkpoint && trace->timer_passed) {
-            if (observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE &&
+            if (observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE &&
                 observation->io_port == 0x03f2u) {
                 if (observation->io_value == 0x08u) trace->fdc_reset_asserted = LIB_TRUE;
                 if (trace->fdc_reset_asserted && observation->io_value == 0x0cu)
@@ -363,7 +363,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
                 trace->fdc_reset_completed = LIB_TRUE;
         }
         if (trace->initialized && observation->io_port == 0x15eeu &&
-            observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_WRITE)
+            observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE)
             trace->asmi_requested = LIB_TRUE;
         if (trace->asmi_requested && observation->point.linear_pc == 0x0003a774u)
             trace->asmi_serviced = LIB_TRUE;
@@ -457,7 +457,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
         trace->first_after_post_c000_port61_wait = observation->point;
     }
     if (trace->follow_c000_port61 && trace->left_c000_after_boundary &&
-        observation->io_direction == X86_CORE_MACHINE_RETIREMENT_IO_READ &&
+        observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ &&
         observation->io_port == 0x0061u &&
         trace->post_c000_port61_read_count <
             MYPC110_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY) {
@@ -481,12 +481,12 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
 }
 
 static void mypc110_post_diagnostic_boot_progress(
-    x86_core_machine *machine, lib_u64 executed)
+    x86_core_base_machine_context *machine, lib_u64 executed)
 {
-    x86_core_machine_observation observation = {0};
+    x86_core_base_machine_observation observation = {0};
     lib_u64 milliseconds = 0u;
     const lib_status clock = lib_base_clock_milliseconds(&milliseconds);
-    const lib_status capture = x86_core_machine_capture_observation(machine,
+    const lib_status capture = x86_core_base_machine_capture_observation(machine,
         &observation);
 
     lib_c_printf("PC110:BOOT:progress clock=%d host-ms=%llu capture=%d executed=%llu ticks=%llu pc=%04x:%08x exceptions=%u\n",
@@ -498,7 +498,7 @@ static void mypc110_post_diagnostic_boot_progress(
 }
 
 static void mypc110_post_diagnostic_observe_boot(void *context,
-    const x86_core_machine_retirement_observation *observation)
+    const x86_core_base_machine_retirement_observation *observation)
 {
     mypc110_post_diagnostic_trace *trace = context;
     const lib_u16 port = observation->io_port;
@@ -508,7 +508,7 @@ static void mypc110_post_diagnostic_observe_boot(void *context,
     if (observation->point.linear_pc == trace->boot_irq8_entry) ++trace->boot_irq8_count;
     if (observation->point.linear_pc == 0x38000u) ++trace->boot_smi_count;
     if (trace->inking_trace_count < 64u &&
-        ((observation->io_direction != X86_CORE_MACHINE_RETIREMENT_IO_NONE &&
+        ((observation->io_direction != X86_CORE_BASE_MACHINE_RETIREMENT_IO_NONE &&
           (port == 0x05e0u || port == 0x05e1u || port == 0x05e2u ||
            port == 0x15e0u || port == 0x15e1u || port == 0x15e2u ||
            port == 0x25e0u || port == 0x25e1u || port == 0x25e2u ||
@@ -522,7 +522,7 @@ static void mypc110_post_diagnostic_observe_boot(void *context,
             (lib_u16)observation->instruction_entry_cpu.ecx);
         ++trace->inking_trace_count;
     }
-    if (observation->io_direction != X86_CORE_MACHINE_RETIREMENT_IO_NONE &&
+    if (observation->io_direction != X86_CORE_BASE_MACHINE_RETIREMENT_IO_NONE &&
         ((port >= 0x1f0u && port <= 0x1f7u) || port == 0x3f6u)) {
         if (trace->boot_ata_trace_count < MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY) {
             lib_c_printf("PC110:ATA:io pc=%08x port=%04x direction=%u bytes=%u value=%08x\n",
@@ -543,7 +543,7 @@ static void mypc110_post_diagnostic_observe_boot(void *context,
             (lib_u16)observation->instruction_entry_cpu.ecx,
             (lib_u16)observation->instruction_entry_cpu.edx);
         ++trace->boot_trace_count;
-    } else if (observation->io_direction != X86_CORE_MACHINE_RETIREMENT_IO_NONE &&
+    } else if (observation->io_direction != X86_CORE_BASE_MACHINE_RETIREMENT_IO_NONE &&
         (port == 0x3e0u || port == 0x3e1u || port == 0x8bu)) {
         lib_c_printf("PC110:ATA:io pc=%08x port=%04x direction=%u bytes=%u value=%08x\n",
             observation->point.linear_pc, port, observation->io_direction,
@@ -566,49 +566,49 @@ static lib_status mypc110_post_check_apm(nxvm_machine_runtime_instance *machine)
         0x9cu, 0x8fu, 0x06u, 0x0cu, 0x21u, 0xa3u, 0x0eu, 0x21u,
         0x89u, 0x1eu, 0x10u, 0x21u, 0x89u, 0x0eu, 0x12u, 0x21u,
         0x89u, 0x16u, 0x14u, 0x21u, 0xebu, 0xfeu};
-    x86_core_machine *core = nxvm_machine_test_runtime_support_session_observe(machine).core;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
-        .values = {[X86_CORE_CPU_DEBUG_CS] = 0u, [X86_CORE_CPU_DEBUG_DS] = 0u,
-            [X86_CORE_CPU_DEBUG_SS] = 0u, [X86_CORE_CPU_DEBUG_EIP] = 0x2000u,
-            [X86_CORE_CPU_DEBUG_ESP] = 0x1f00u, [X86_CORE_CPU_DEBUG_EFLAGS] = 2u}};
+    x86_core_base_machine_context *core = nxvm_machine_test_runtime_support_session_observe(machine).core;
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_CS] = 0u, [X86_CORE_BASE_CPU_DEBUG_DS] = 0u,
+            [X86_CORE_BASE_CPU_DEBUG_SS] = 0u, [X86_CORE_BASE_CPU_DEBUG_EIP] = 0x2000u,
+            [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x1f00u, [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 2u}};
     lib_u8 values[22] = {0};
     lib_u64 executed = 0u;
-    lib_status status = x86_core_machine_debug_step(core, &result);
+    lib_status status = x86_core_base_machine_debug_step(core, &result);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_debug_clear_watchpoint(core, X86_CORE_CPU_DEBUG_WATCH_EXECUTE);
+        status = x86_core_base_machine_debug_clear_watchpoint(core, X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_memory_write(core, 0x2000u, program, sizeof(program));
+        status = x86_core_base_machine_memory_write(core, 0x2000u, program, sizeof(program));
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_memory_write(core, 0x2100u, values, sizeof(values));
+        status = x86_core_base_machine_memory_write(core, 0x2100u, values, sizeof(values));
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_debug_set_watchpoint(core, X86_CORE_CPU_DEBUG_WATCH_EXECUTE,
+        status = x86_core_base_machine_debug_set_watchpoint(core, X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE,
             0x2000u + sizeof(program) - 2u);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_debug_patch_registers(core, &entry);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_patch_registers(core, &entry);
     while (status == LIB_STATUS_OK && executed < 5000000u) {
         lib_bool advanced = LIB_FALSE;
-        status = x86_core_machine_debug_continue(core,
-            (x86_core_machine_run_budget){65536u, 0u}, &result);
+        status = x86_core_base_machine_debug_continue(core,
+            (x86_core_base_machine_run_budget){65536u, 0u}, &result);
         executed += result.executed;
-        if (status != LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_PAUSED) break;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (status != LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED) break;
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             status = nxvm_machine_test_runtime_support_session_advance_wait(machine, &result, &advanced);
             if (status != LIB_STATUS_OK || !advanced) break;
-        } else if (result.reason != X86_CORE_MACHINE_STOP_BUDGET) break;
+        } else if (result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET) break;
     }
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_debug_capture_cpu_snapshot(core,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot);
+        status = x86_core_base_machine_debug_capture_cpu_snapshot(core,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_memory_read(core, 0x2100u, values, sizeof(values));
-    if (status == LIB_STATUS_OK && (result.reason != X86_CORE_MACHINE_STOP_PAUSED ||
+        status = x86_core_base_machine_memory_read(core, 0x2100u, values, sizeof(values));
+    if (status == LIB_STATUS_OK && (result.reason != X86_CORE_BASE_MACHINE_STOP_PAUSED ||
         snapshot.cs.selector != 0u || snapshot.eip != 0x2000u + sizeof(program) - 2u ||
         (values[0] & 1u) != 0u || values[2] != 0u || values[3] != 1u ||
         values[4] != 0x4du || values[5] != 0x50u ||
@@ -680,8 +680,8 @@ int main(int argc, char **argv)
     const lib_bool ata_checkpoint = ata_slave_checkpoint || setup_master_checkpoint || (argc == 3 &&
         lib_text_compare(argv[1], "--ata-boot") == 0);
     const nxvm_machine_runtime_config config = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .bios_count = 1u,
         .fixed_disk_image = {setup_pair_checkpoint ? argv[5] :
             ata_checkpoint && !ata_slave_checkpoint ? argv[2] : LIB_NULL,
@@ -696,19 +696,19 @@ int main(int argc, char **argv)
     lib_u8 restored_cmos[NXVM_MACHINE_RUNTIME_EXTENDED_CMOS_SEED_BYTES];
     nxvm_machine_runtime_instance *machine = LIB_NULL;
     nxvm_machine_test_runtime_support_session_view view = {0};
-    x86_core_machine_run_result result = {0};
-    x86_core_machine_observation observation = {0};
-    x86_core_machine_observation reset_observation = {0};
-    x86_core_machine_observation post_reset_observation = {0};
-    x86_core_cpu_fault_snapshot post_reset_exception = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_machine_observation observation = {0};
+    x86_core_base_machine_observation reset_observation = {0};
+    x86_core_base_machine_observation post_reset_observation = {0};
+    x86_core_base_cpu_fault_snapshot post_reset_exception = {0};
     mypc110_post_diagnostic_trace post_reset_trace = {0};
     lib_u8 warm_signature[2u] = {0};
     lib_u8 c000_header[4u] = {0};
     lib_u64 executed = 0u;
     lib_u32 processor_reset_count = 0u;
     lib_u32 reset_exception_count = 0u;
-    x86_core_cpu_fault_snapshot reset_exception = {0};
-    x86_core_cpu_debug_cpu_snapshot reset_cpu = {0};
+    x86_core_base_cpu_fault_snapshot reset_exception = {0};
+    x86_core_base_cpu_debug_cpu_snapshot reset_cpu = {0};
     lib_u64 before_pop_ds_descriptor = 0u;
     lib_status before_pop_ds_memory_status = LIB_STATUS_INVALID_STATE;
     lib_bool advanced = LIB_FALSE;
@@ -895,34 +895,34 @@ int main(int argc, char **argv)
         status = nxvm_machine_runtime_create(&config, &construction, &machine);
     if (status == LIB_STATUS_OK) view = nxvm_machine_test_runtime_support_session_observe(machine);
     if (status == LIB_STATUS_OK && cmos_origin_checkpoint)
-        status = x86_core_machine_set_retirement_observation_provider(
+        status = x86_core_base_machine_set_retirement_observation_provider(
             view.core,
-            &(x86_core_machine_retirement_observation_provider){
+            &(x86_core_base_machine_retirement_observation_provider){
                 .callback = mypc110_post_diagnostic_observe_cmos,
                 .context = &post_reset_trace});
     if (status == LIB_STATUS_OK && power_checkpoint)
         status = nxvm_machine_runtime_describe_emulator_driver(machine, &power_driver);
     if (status == LIB_STATUS_OK && cold_boot_checkpoint)
-        status = x86_core_machine_debug_set_watchpoint(view.core,
-            X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0xf52bdu);
+        status = x86_core_base_machine_debug_set_watchpoint(view.core,
+            X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0xf52bdu);
     if (status == LIB_STATUS_OK && (!power_checkpoint || setup_media_checkpoint) && !cmos_origin_checkpoint) {
-        status = x86_core_machine_set_retirement_observation_provider(
+        status = x86_core_base_machine_set_retirement_observation_provider(
             view.core,
-            &(x86_core_machine_retirement_observation_provider){
+            &(x86_core_base_machine_retirement_observation_provider){
                 .callback = mypc110_post_diagnostic_observe_retirement,
                 .context = &post_reset_trace});
     }
     if (status == LIB_STATUS_OK && !timer_checkpoint && !setup_checkpoint) {
-        status = x86_core_machine_set_trace_provider(view.core,
-            &(x86_core_machine_trace_provider) {
+        status = x86_core_base_machine_set_trace_provider(view.core,
+            &(x86_core_base_machine_trace_provider) {
                 .callback = mypc110_post_diagnostic_observe_trace,
                 .context = &post_reset_trace});
     }
     if (status == LIB_STATUS_OK && !timer_checkpoint && !reset_checkpoint && !port61_progress_checkpoint &&
         !port61_follow_checkpoint && !lpt_cycle_checkpoint && !c000_checkpoint &&
         !c000_follow_checkpoint && !c000_port61_follow_checkpoint && !cmos_restore_checkpoint) {
-        status = x86_core_machine_debug_set_watchpoint(view.core,
-            X86_CORE_CPU_DEBUG_WATCH_EXECUTE,
+        status = x86_core_base_machine_debug_set_watchpoint(view.core,
+            X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE,
             0x000f6060u);
     }
     if (status == LIB_STATUS_OK) {
@@ -931,8 +931,8 @@ int main(int argc, char **argv)
     if (boot_checkpoint && !setup_checkpoint && status == LIB_STATUS_OK)
         mypc110_post_diagnostic_boot_progress(view.core, executed);
     while (status == LIB_STATUS_OK && executed < instruction_limit) {
-        status = x86_core_machine_run(view.core,
-            (x86_core_machine_run_budget) {.instructions =
+        status = x86_core_base_machine_run(view.core,
+            (x86_core_base_machine_run_budget) {.instructions =
                 power_checkpoint ? MYPC110_POST_DIAGNOSTIC_POWER_QUANTUM :
                 timer_checkpoint ? MYPC110_POST_DIAGNOSTIC_C000_QUANTUM :
                 processor_reset_count != 0u && !post_reset_exception.valid &&
@@ -944,9 +944,9 @@ int main(int argc, char **argv)
                 MYPC110_POST_DIAGNOSTIC_QUANTUM,
                 .ticks = 0u}, &result);
         executed += result.executed;
-        if (cold_boot_checkpoint && result.reason == X86_CORE_MACHINE_STOP_PAUSED) {
-            x86_core_cpu_debug_instruction_observation retired = {0};
-            status = x86_core_machine_debug_capture_instruction_observation(
+        if (cold_boot_checkpoint && result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED) {
+            x86_core_base_cpu_debug_instruction_observation retired = {0};
+            status = x86_core_base_machine_debug_capture_instruction_observation(
                 view.core, &retired);
             boot_handoff = status == LIB_STATUS_OK && retired.watch_hit &&
                 retired.instruction_linear == 0xf52bdu &&
@@ -960,7 +960,7 @@ int main(int argc, char **argv)
                 (unsigned long long)executed);
             break;
         }
-        if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_BUDGET &&
+        if (status == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET &&
             setup_entry && argc >= 4 && setup_input_count < 2u && executed >= instruction_limit) {
             char before_path[512u];
             const lib_i32 length = lib_c_snprintf(before_path, sizeof(before_path),
@@ -988,7 +988,7 @@ int main(int argc, char **argv)
             mypc110_post_diagnostic_boot_progress(view.core, executed);
             boot_report = executed + 1000000u;
         }
-        if (power_checkpoint && result.reason == X86_CORE_MACHINE_STOP_PAUSED && button_sent) {
+        if (power_checkpoint && result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED && button_sent) {
             const lib_u32 expected = setup_wake_pending ?
                 (post_reset_trace.power_restore_entered ? 0x3dbc5u : 0x39336u) :
                 boot_handoff && ata_checkpoint ?
@@ -999,28 +999,28 @@ int main(int argc, char **argv)
                 0x9009eu :
                 post_reset_trace.power_restore_completed ? 0xf52bdu :
                 post_reset_trace.power_restore_entered ? 0x3dbc5u : 0x39336u;
-            x86_core_cpu_debug_instruction_observation retired = {0};
-            status = x86_core_machine_debug_capture_instruction_observation(
+            x86_core_base_cpu_debug_instruction_observation retired = {0};
+            status = x86_core_base_machine_debug_capture_instruction_observation(
                 view.core, &retired);
             if (status != LIB_STATUS_OK || !retired.watch_hit || retired.watch_address != expected) break;
-            status = x86_core_machine_debug_clear_watchpoint(view.core,
-                X86_CORE_CPU_DEBUG_WATCH_EXECUTE);
+            status = x86_core_base_machine_debug_clear_watchpoint(view.core,
+                X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE);
             if (status == LIB_STATUS_INVALID_STATE) {
                 /* The watch hit may precede its physical retirement tail.
                  * One normal step must finish that tail, not execute new code. */
-                x86_core_cpu_debug_cpu_snapshot before_tail = {0};
-                x86_core_cpu_debug_cpu_snapshot after_tail = {0};
-                status = x86_core_machine_debug_capture_cpu_snapshot(view.core,
-                    X86_CORE_CPU_SNAPSHOT_CURRENT, &before_tail);
+                x86_core_base_cpu_debug_cpu_snapshot before_tail = {0};
+                x86_core_base_cpu_debug_cpu_snapshot after_tail = {0};
+                status = x86_core_base_machine_debug_capture_cpu_snapshot(view.core,
+                    X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &before_tail);
                 if (status == LIB_STATUS_OK)
-                    status = x86_core_machine_debug_step(view.core, &result);
+                    status = x86_core_base_machine_debug_step(view.core, &result);
                 if (status == LIB_STATUS_OK)
-                    status = x86_core_machine_debug_capture_cpu_snapshot(view.core,
-                        X86_CORE_CPU_SNAPSHOT_CURRENT, &after_tail);
+                    status = x86_core_base_machine_debug_capture_cpu_snapshot(view.core,
+                        X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after_tail);
                 if (status != LIB_STATUS_OK || result.executed != 1u ||
                     before_tail.cs.base != after_tail.cs.base || before_tail.eip != after_tail.eip) break;
-                status = x86_core_machine_debug_clear_watchpoint(view.core,
-                    X86_CORE_CPU_DEBUG_WATCH_EXECUTE);
+                status = x86_core_base_machine_debug_clear_watchpoint(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE);
             }
             if (status != LIB_STATUS_OK) break;
             lib_c_printf("PC110:POWER:retired-watch=%08x pc=%08x\n", expected, result.linear_pc);
@@ -1035,7 +1035,7 @@ int main(int argc, char **argv)
                 !setup_postreset_handoff) {
                 setup_entry = retired.instruction_linear == 0x9009eu &&
                     retired.cs == 0x5000u && retired.eip == 0u;
-                status = x86_core_machine_memory_read(view.core,
+                status = x86_core_base_machine_memory_read(view.core,
                     0x50000u, setup_actual, sizeof(setup_actual));
                 setup_bytes_match = status == LIB_STATUS_OK && lib_memory_compare(
                     setup_actual, setup_expected, sizeof(setup_actual)) == 0;
@@ -1044,14 +1044,14 @@ int main(int argc, char **argv)
                     MYPC110_SETUP_IMAGE_BYTES, setup_bytes_match);
                 if (argc >= 4 && setup_entry && setup_bytes_match) {
                     if (ata_checkpoint) post_reset_trace.configuration_write_count = 0u;
-                    status = x86_core_machine_set_retirement_observation_provider(
+                    status = x86_core_base_machine_set_retirement_observation_provider(
                         view.core,
-                        &(x86_core_machine_retirement_observation_provider){
+                        &(x86_core_base_machine_retirement_observation_provider){
                             .callback = mypc110_post_diagnostic_observe_retirement,
                             .context = &post_reset_trace});
                     if (status == LIB_STATUS_OK)
-                        status = x86_core_machine_set_trace_provider(view.core,
-                            &(x86_core_machine_trace_provider) {
+                        status = x86_core_base_machine_set_trace_provider(view.core,
+                            &(x86_core_base_machine_trace_provider) {
                                 .callback = mypc110_post_diagnostic_observe_trace,
                                 .context = &post_reset_trace});
                     if (status != LIB_STATUS_OK) break;
@@ -1064,7 +1064,7 @@ int main(int argc, char **argv)
                 lib_u8 actual_sector[512u] = {0};
                 if (loader_checkpoint && system_files_reached) {
                     lib_u8 actual_loader[sizeof(expected_loader)] = {0};
-                    status = x86_core_machine_memory_read(view.core,
+                    status = x86_core_base_machine_memory_read(view.core,
                         0x700u, actual_loader, sizeof(actual_loader));
                     loader_reached = status == LIB_STATUS_OK && retired.instruction_linear == 0x700u &&
                         lib_memory_compare(actual_loader, expected_loader, sizeof(actual_loader)) == 0;
@@ -1076,7 +1076,7 @@ int main(int argc, char **argv)
                              * still records delivered exceptions while the
                              * per-retirement observer is absent. Restore it
                              * before driver input to observe actual port I/O. */
-                            status = x86_core_machine_set_retirement_observation_provider(
+                            status = x86_core_base_machine_set_retirement_observation_provider(
                                 view.core, LIB_NULL);
                             if (status != LIB_STATUS_OK) break;
                             lib_c_printf("PC110:INK:retirement-observation=off\n");
@@ -1094,14 +1094,14 @@ int main(int argc, char **argv)
                     lib_c_printf("PC110:ATA:system-files=%u target=%04x:%08x\n",
                         system_files_reached, retired.cs, retired.eip);
                     if (loader_checkpoint && system_files_reached) {
-                        status = x86_core_machine_debug_set_watchpoint(view.core,
-                            X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0x700u);
+                        status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                            X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0x700u);
                         instruction_limit = executed + 30000000u;
                         continue;
                     }
                     break;
                 }
-                status = x86_core_machine_memory_read(view.core,
+                status = x86_core_base_machine_memory_read(view.core,
                     0x7c00u, actual_sector, sizeof(actual_sector));
                 if (partition_checkpoint && ata_boot_sector) {
                     partition_boot_sector = status == LIB_STATUS_OK &&
@@ -1111,8 +1111,8 @@ int main(int argc, char **argv)
                     lib_c_printf("PC110:ATA:partition-sector=%u target=%04x:%08x\n",
                         partition_boot_sector, retired.cs, retired.eip);
                     if (system_files_checkpoint && partition_boot_sector) {
-                        status = x86_core_machine_debug_set_watchpoint(view.core,
-                            X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0x7d05u);
+                        status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                            X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0x7d05u);
                         instruction_limit = executed + 30000000u;
                         continue;
                     }
@@ -1125,8 +1125,8 @@ int main(int argc, char **argv)
                 lib_c_printf("PC110:ATA:boot-sector=%u target=%04x:%08x\n",
                     ata_boot_sector, retired.cs, retired.eip);
                 if (partition_checkpoint && ata_boot_sector) {
-                    status = x86_core_machine_debug_set_watchpoint(view.core,
-                        X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0x7c00u);
+                    status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                        X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0x7c00u);
                     instruction_limit = executed + 30000000u;
                     continue;
                 }
@@ -1147,57 +1147,57 @@ int main(int argc, char **argv)
                     post_reset_trace.boot_ata_trace_count = 0u;
                     mypc110_post_diagnostic_boot_progress(view.core, executed);
                     lib_u16 vector[2u] = {0};
-                    status = x86_core_machine_memory_read(view.core,
+                    status = x86_core_base_machine_memory_read(view.core,
                         8u * 4u, vector, sizeof(vector));
                     post_reset_trace.boot_irq0_entry = ((lib_u32)vector[1u] << 4u) + vector[0u];
                     if (status == LIB_STATUS_OK)
-                        status = x86_core_machine_memory_read(view.core,
+                        status = x86_core_base_machine_memory_read(view.core,
                             0x70u * 4u, vector, sizeof(vector));
                     post_reset_trace.boot_irq8_entry = ((lib_u32)vector[1u] << 4u) + vector[0u];
                     lib_c_printf("PC110:ATA:vectors irq0=%08x irq8=%08x status=%d\n",
                         post_reset_trace.boot_irq0_entry,
                         post_reset_trace.boot_irq8_entry, status);
                     if (status == LIB_STATUS_OK)
-                        status = x86_core_machine_set_retirement_observation_provider(
+                        status = x86_core_base_machine_set_retirement_observation_provider(
                         view.core,
-                        &(x86_core_machine_retirement_observation_provider){
+                        &(x86_core_base_machine_retirement_observation_provider){
                             .callback = mypc110_post_diagnostic_observe_boot,
                             .context = &post_reset_trace});
                     if (status == LIB_STATUS_OK)
-                        status = x86_core_machine_debug_set_watchpoint(view.core,
-                            X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0x7c00u);
+                        status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                            X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0x7c00u);
                     continue;
                 }
                 break;
             }
             if (!post_reset_trace.power_restore_entered) {
                 post_reset_trace.power_restore_entered = LIB_TRUE;
-                status = x86_core_machine_debug_set_watchpoint(view.core,
-                    X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0x3dbc5u);
+                status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0x3dbc5u);
                 continue;
             }
-            x86_core_cpu_debug_cpu_snapshot resumed_cpu = {0};
+            x86_core_base_cpu_debug_cpu_snapshot resumed_cpu = {0};
             lib_u32 step = 0u;
             /* Execution watchpoints report after the CALL. Follow its real
              * EOSMI helper to the RSM boundary without changing guest state. */
             for (; status == LIB_STATUS_OK && step < 128u; ++step) {
-                status = x86_core_machine_debug_capture_cpu_snapshot(view.core,
-                    X86_CORE_CPU_SNAPSHOT_CURRENT, &resumed_cpu);
+                status = x86_core_base_machine_debug_capture_cpu_snapshot(view.core,
+                    X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &resumed_cpu);
                 if (status != LIB_STATUS_OK || resumed_cpu.cs.base + resumed_cpu.eip == 0x3dbc8u) break;
-                status = x86_core_machine_debug_step(view.core, &result);
+                status = x86_core_base_machine_debug_step(view.core, &result);
             }
             if (status != LIB_STATUS_OK || step == 128u) break;
-            status = x86_core_machine_memory_read(view.core,
+            status = x86_core_base_machine_memory_read(view.core,
                 0x3fe00u, restored_cpu_image, sizeof(restored_cpu_image));
             retained_cpu_image = status == LIB_STATUS_OK && lib_memory_compare(
                 suspended_cpu_image, restored_cpu_image, sizeof(restored_cpu_image)) == 0;
             if (!retained_cpu_image) break;
-            status = x86_core_machine_debug_step(view.core, &result);
+            status = x86_core_base_machine_debug_step(view.core, &result);
             if (status == LIB_STATUS_OK)
-                status = x86_core_machine_debug_capture_cpu_snapshot(view.core,
-                    X86_CORE_CPU_SNAPSHOT_CURRENT, &resumed_cpu);
+                status = x86_core_base_machine_debug_capture_cpu_snapshot(view.core,
+                    X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &resumed_cpu);
             post_reset_trace.power_restore_completed = status == LIB_STATUS_OK && result.executed == 1u &&
-                result.reason == X86_CORE_MACHINE_STOP_BUDGET;
+                result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET;
             lib_c_printf("PC110:POWER:rsm status=%d executed=%llu return=%04x:%08x flags=%08x retained=%u\n",
                 status, (unsigned long long)result.executed, resumed_cpu.cs.selector,
                 resumed_cpu.eip, resumed_cpu.eflags, retained_cpu_image);
@@ -1214,8 +1214,8 @@ int main(int argc, char **argv)
                 if (!setup_checkpoint)
                     mypc110_post_diagnostic_boot_progress(view.core, executed);
                 boot_report = executed + 1000000u;
-                status = x86_core_machine_debug_set_watchpoint(view.core,
-                    X86_CORE_CPU_DEBUG_WATCH_EXECUTE,
+                status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE,
                     setup_resume_checkpoint && setup_reset_completed ? 0xf52bdu :
                         setup_checkpoint ? 0x9009eu : 0xf52bdu);
                 continue;
@@ -1225,10 +1225,10 @@ int main(int argc, char **argv)
         if (power_checkpoint && !boot_checkpoint && post_reset_trace.power_restore_completed) break;
         if (os_exception_checkpoint && loader_reached && !os_exception_logged &&
             status == LIB_STATUS_OK) {
-            status = x86_core_machine_capture_observation(view.core, &observation);
+            status = x86_core_base_machine_capture_observation(view.core, &observation);
             if (status != LIB_STATUS_OK) break;
             if (observation.diagnostic.delivered_exception_count > reset_exception_count) {
-                const x86_core_cpu_fault_snapshot *exception =
+                const x86_core_base_cpu_fault_snapshot *exception =
                     &observation.diagnostic.last_delivered_exception;
                 lib_c_printf("PC110:OS:exception count=%u mask=%08x code=%08x point=%04x:%08x bytes=%02x %02x %02x %02x flags=%08x\n",
                     observation.diagnostic.delivered_exception_count,
@@ -1237,12 +1237,12 @@ int main(int argc, char **argv)
                     exception->point.bytes[0u], exception->point.bytes[1u],
                     exception->point.bytes[2u], exception->point.bytes[3u],
                     exception->eflags);
-                x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+                x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
                 lib_u8 gate[8u] = {0};
-                const lib_status snapshot_status = x86_core_machine_debug_capture_cpu_snapshot(
-                    view.core, X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot);
+                const lib_status snapshot_status = x86_core_base_machine_debug_capture_cpu_snapshot(
+                    view.core, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot);
                 const lib_status gate_status = snapshot_status == LIB_STATUS_OK ?
-                    x86_core_machine_debug_read_linear(view.core,
+                    x86_core_base_machine_debug_read_linear(view.core,
                         snapshot.idtr.base + 0x1cu * 8u, gate, sizeof(gate)) : snapshot_status;
                 lib_c_printf("PC110:OS:idt snapshot=%d base=%08x limit=%08x gate=%d bytes=%02x %02x %02x %02x %02x %02x %02x %02x\n",
                     snapshot_status, snapshot.idtr.base, snapshot.idtr.limit, gate_status,
@@ -1252,9 +1252,9 @@ int main(int argc, char **argv)
         }
         if (os_storm_checkpoint && loader_reached && os_exception_logged && !os_key_sent &&
             status == LIB_STATUS_OK) {
-            status = x86_core_machine_capture_observation(view.core, &observation);
+            status = x86_core_base_machine_capture_observation(view.core, &observation);
             if (status != LIB_STATUS_OK) break;
-            const x86_core_cpu_fault_snapshot *exception =
+            const x86_core_base_cpu_fault_snapshot *exception =
                 &observation.diagnostic.last_delivered_exception;
             if ((os_key_checkpoint && exception->valid &&
                     exception->point.bytes[0u] == 0xcdu && exception->point.bytes[1u] == 0x16u &&
@@ -1272,9 +1272,9 @@ int main(int argc, char **argv)
                     exception->ss, exception->esp);
                 if (os_key_checkpoint) {
                     if (os_inking_checkpoint) {
-                        status = x86_core_machine_set_retirement_observation_provider(
+                        status = x86_core_base_machine_set_retirement_observation_provider(
                             view.core,
-                            &(x86_core_machine_retirement_observation_provider){
+                            &(x86_core_base_machine_retirement_observation_provider){
                                 .callback = mypc110_post_diagnostic_observe_boot,
                                 .context = &post_reset_trace});
                         if (status != LIB_STATUS_OK) break;
@@ -1298,20 +1298,20 @@ int main(int argc, char **argv)
         if (fdc_checkpoint && post_reset_trace.fdc_reset_completed) break;
         if (timer_checkpoint && !fdc_checkpoint && !power_checkpoint && (post_reset_trace.timer_passed ||
                 post_reset_trace.timer_failed ||
-                result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) break;
+                result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) break;
         if (processor_reset_count != 0u && !post_reset_exception.valid &&
-            x86_core_machine_capture_observation(view.core,
+            x86_core_base_machine_capture_observation(view.core,
                 &observation) == LIB_STATUS_OK &&
             observation.diagnostic.delivered_exception_count > reset_exception_count) {
             post_reset_exception = observation.diagnostic.last_delivered_exception;
             post_reset_observation = observation;
         }
-        if (status != LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) break;
+        if (status != LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) break;
         if (os_inking_checkpoint && os_key_sent && os_inking_events < 8u &&
             executed >= os_inking_next) {
             const lib_i32 corners[4][2] = {{5, 5}, {250, 5}, {5, 250}, {250, 250}};
             lib_u32 control = 0u;
-            status = x86_core_machine_bus_read(view.core, 0x15e2u, &control);
+            status = x86_core_base_machine_bus_read(view.core, 0x15e2u, &control);
             if (status != LIB_STATUS_OK) break;
             if ((control & 0xfeu) == 0x38u) {
                 const lib_u8 corner = os_inking_events / 2u;
@@ -1376,15 +1376,15 @@ int main(int argc, char **argv)
         if (c000_port61_follow_checkpoint &&
             post_reset_trace.post_c000_port61_read_count >=
                 MYPC110_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY) break;
-        if (result.reason == X86_CORE_MACHINE_STOP_RESET_REQUESTED) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED) {
             ++processor_reset_count;
             if (cold_boot_checkpoint) {
-                status = x86_core_machine_debug_set_watchpoint(view.core,
-                    X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0xf52bdu);
+                status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0xf52bdu);
                 if (status != LIB_STATUS_OK) break;
             }
             if (setup_resume_checkpoint && setup_reset_completed) {
-                status = x86_core_machine_capture_observation(view.core,
+                status = x86_core_base_machine_capture_observation(view.core,
                     &reset_observation);
                 if (status != LIB_STATUS_OK) break;
                 reset_exception_count = reset_observation.diagnostic.delivered_exception_count;
@@ -1396,8 +1396,8 @@ int main(int argc, char **argv)
                     post_reset_trace.setup_postreset_last_io.port,
                     post_reset_trace.setup_postreset_last_io.value);
                 if (result.linear_pc == 0xfffffff0u && processor_reset_count < 16u) {
-                    status = x86_core_machine_debug_set_watchpoint(view.core,
-                        X86_CORE_CPU_DEBUG_WATCH_EXECUTE,
+                    status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                        X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE,
                         setup_wake_pending ? 0x39336u : boot_handoff ? 0x7c00u : 0xf52bdu);
                     if (status == LIB_STATUS_OK) continue;
                 }
@@ -1416,37 +1416,37 @@ int main(int argc, char **argv)
                 if (setup_resume_checkpoint && setup_reset_completed) {
                     post_reset_trace.setup_postreset_tracking = LIB_TRUE;
                     instruction_limit = executed + 120000000u;
-                    status = x86_core_machine_debug_set_watchpoint(view.core,
-                        X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0xf52bdu);
+                    status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                        X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0xf52bdu);
                     if (status == LIB_STATUS_OK) continue;
                 }
                 break;
             }
             if (power_checkpoint && button_sent) {
                 /* Processor reset clears CPU-owned debugger controls. */
-                status = x86_core_machine_debug_set_watchpoint(view.core,
-                    X86_CORE_CPU_DEBUG_WATCH_EXECUTE,
+                status = x86_core_base_machine_debug_set_watchpoint(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE,
                     setup_checkpoint && post_reset_trace.power_restore_completed ? 0x9009eu :
                         boot_handoff ? 0x7c00u :
                         post_reset_trace.power_restore_completed ? 0xf52bdu : 0x39336u);
             }
             post_reset_trace.post_reset_active = LIB_TRUE;
-            if (x86_core_machine_capture_observation(view.core,
+            if (x86_core_base_machine_capture_observation(view.core,
                     &reset_observation) == LIB_STATUS_OK) {
                 reset_exception_count =
                     reset_observation.diagnostic.delivered_exception_count;
                 reset_exception = reset_observation.diagnostic.last_delivered_exception;
             }
-            (void)x86_core_machine_memory_read(view.core,
+            (void)x86_core_base_machine_memory_read(view.core,
                 0x00000472u, warm_signature, sizeof(warm_signature));
-            (void)x86_core_machine_memory_read(view.core,
+            (void)x86_core_base_machine_memory_read(view.core,
                 0x000c0000u, c000_header, sizeof(c000_header));
-            (void)x86_core_machine_debug_capture_cpu_snapshot(view.core,
-                X86_CORE_CPU_SNAPSHOT_INSTRUCTION_ENTRY, &reset_cpu);
+            (void)x86_core_base_machine_debug_capture_cpu_snapshot(view.core,
+                X86_CORE_BASE_CPU_SNAPSHOT_INSTRUCTION_ENTRY, &reset_cpu);
             continue;
         }
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
-            x86_core_cpu_debug_cpu_snapshot cpu = {0};
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+            x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
 
             ++wait_count;
             if (cold_boot_checkpoint &&
@@ -1457,15 +1457,15 @@ int main(int argc, char **argv)
                 nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(power_firmware->configuration_chip)) {
                 const lib_u32 suspended_pc = result.linear_pc;
                 const lib_bool post_setup_wake = button_sent;
-                status = x86_core_machine_run(view.core,
-                    (x86_core_machine_run_budget){4096u, 0u}, &result);
+                status = x86_core_base_machine_run(view.core,
+                    (x86_core_base_machine_run_budget){4096u, 0u}, &result);
                 if (status != LIB_STATUS_OK || result.executed != 0u ||
-                    result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) break;
+                    result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) break;
                 lib_c_printf("PC110:POWER:no-event pc=%08x repeat=%08x executed=%llu\n",
                     suspended_pc, result.linear_pc, (unsigned long long)result.executed);
                 if (setup_checkpoint) mypc110_post_diagnostic_print_ports(&post_reset_trace);
                 lib_c_fflush(lib_c_stdout);
-                status = x86_core_machine_memory_read(view.core,
+                status = x86_core_base_machine_memory_read(view.core,
                     0x3fe00u, suspended_cpu_image, sizeof(suspended_cpu_image));
                 if (status == LIB_STATUS_OK) {
                     if (post_setup_wake) {
@@ -1489,47 +1489,47 @@ int main(int argc, char **argv)
                     mypc110_post_diagnostic_boot_progress(view.core, executed);
                 continue;
             }
-            status = x86_core_machine_debug_capture_cpu_snapshot(view.core,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu);
+            status = x86_core_base_machine_debug_capture_cpu_snapshot(view.core,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu);
             /* A POST error's CLI/HLT is terminal for this diagnostic. */
             if (status != LIB_STATUS_OK ||
-                (cpu.eflags & X86_CORE_CPU_DEBUG_EFLAGS_IF) == 0u) break;
+                (cpu.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF) == 0u) break;
             status = nxvm_machine_test_runtime_support_session_advance_wait(machine, &result, &advanced);
             if (status != LIB_STATUS_OK || !advanced) break;
-        } else if (result.reason != X86_CORE_MACHINE_STOP_BUDGET) {
+        } else if (result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET) {
             break;
         }
     }
-    if (status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_PAUSED &&
+    if (status == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED &&
         machine != LIB_NULL) {
-        status = x86_core_machine_debug_capture_cpu_snapshot(
-            view.core, X86_CORE_CPU_SNAPSHOT_CURRENT,
+        status = x86_core_base_machine_debug_capture_cpu_snapshot(
+            view.core, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
             &post_reset_trace.after_pop_ds);
         post_reset_trace.after_pop_ds_valid = status == LIB_STATUS_OK;
     }
     if (post_reset_trace.before_pop_ds_valid && machine != LIB_NULL) {
-        const x86_core_cpu_debug_cpu_snapshot *cpu =
+        const x86_core_base_cpu_debug_cpu_snapshot *cpu =
             &post_reset_trace.before_pop_ds;
 
-        before_pop_ds_memory_status = x86_core_machine_memory_read(
+        before_pop_ds_memory_status = x86_core_base_machine_memory_read(
             view.core,
             cpu->gdtr.base + 0x48u, &before_pop_ds_descriptor,
             sizeof(before_pop_ds_descriptor));
     }
     if (machine != LIB_NULL) nxvm_machine_test_runtime_support_session_end_executor(machine);
     if (machine != LIB_NULL)
-        (void)x86_core_machine_capture_observation(view.core, &observation);
+        (void)x86_core_base_machine_capture_observation(view.core, &observation);
     if (boot_checkpoint && machine != LIB_NULL) {
-        x86_core_cpu_debug_cpu_snapshot cpu = {0};
+        x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
         lib_u8 bytes[16u] = {0};
-        lib_status capture = x86_core_machine_debug_capture_cpu_snapshot(
-            view.core, X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu);
+        lib_status capture = x86_core_base_machine_debug_capture_cpu_snapshot(
+            view.core, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu);
         lib_c_printf("PC110:BOOT:state=%d %04x:%08x base=%08x cr0=%08x flags=%08x ax=%08x bx=%08x cx=%08x dx=%08x ds=%04x/%08x ss=%04x/%08x sp=%08x\n",
             capture, cpu.cs.selector, cpu.eip, cpu.cs.base, cpu.cr0, cpu.eflags,
             cpu.eax, cpu.ebx, cpu.ecx, cpu.edx, cpu.ds.selector, cpu.ds.base,
             cpu.ss.selector, cpu.ss.base, cpu.esp);
         if (capture == LIB_STATUS_OK)
-            capture = x86_core_machine_memory_read(view.core,
+            capture = x86_core_base_machine_memory_read(view.core,
                 cpu.cs.base + cpu.eip, bytes, sizeof(bytes));
         lib_c_printf("PC110:BOOT:code=%d", capture);
         if (capture == LIB_STATUS_OK)
@@ -1538,7 +1538,7 @@ int main(int argc, char **argv)
         lib_c_printf("\n");
         if (setup_resume_checkpoint && !setup_postreset_handoff && capture == LIB_STATUS_OK) {
             lib_u16 stack[16u] = {0};
-            capture = x86_core_machine_memory_read(view.core,
+            capture = x86_core_base_machine_memory_read(view.core,
                 cpu.ss.base + cpu.esp, stack, sizeof(stack));
             lib_c_printf("PC110:SETUP:postreset-stack=%d", capture);
             if (capture == LIB_STATUS_OK)
@@ -1548,7 +1548,7 @@ int main(int argc, char **argv)
         }
         if (ata_checkpoint && capture == LIB_STATUS_OK) {
             lib_u16 stack[16u] = {0};
-            capture = x86_core_machine_memory_read(view.core,
+            capture = x86_core_base_machine_memory_read(view.core,
                 cpu.ss.base + cpu.esp, stack, sizeof(stack));
             lib_c_printf("PC110:ATA:stack=%d", capture);
             if (capture == LIB_STATUS_OK)
@@ -1556,7 +1556,7 @@ int main(int argc, char **argv)
                     lib_c_printf(" %04x", stack[index]);
             lib_c_printf("\n");
             lib_u8 bda[0x200u] = {0};
-            capture = x86_core_machine_memory_read(view.core,
+            capture = x86_core_base_machine_memory_read(view.core,
                 0x400u, bda, sizeof(bda));
             lib_c_printf("PC110:ATA:timers capture=%d ticks=%llu irq0=%u irq8=%u smi=%u bda-timer=%02x%02x%02x%02x wait=%02x disk=%02x motor=%02x\n",
                 capture, (unsigned long long)post_reset_trace.boot_ticks,
@@ -1602,7 +1602,7 @@ int main(int argc, char **argv)
             reset_exception.ss, reset_exception.esp, reset_exception.eflags);
     }
     if (observation.diagnostic.first_fault.valid) {
-        const x86_core_cpu_fault_snapshot *fault =
+        const x86_core_base_cpu_fault_snapshot *fault =
             &observation.diagnostic.first_fault;
 
         lib_c_printf("PC110:POST:fault=%08x code=%08x point=%04x:%08x bytes=%02x %02x %02x %02x eax=%08x edx=%08x flags=%08x\n",
@@ -1613,7 +1613,7 @@ int main(int argc, char **argv)
             fault->eax, fault->edx, fault->eflags);
     }
     if (post_reset_trace.before_pop_ds_valid) {
-        const x86_core_cpu_debug_cpu_snapshot *cpu =
+        const x86_core_base_cpu_debug_cpu_snapshot *cpu =
             &post_reset_trace.before_pop_ds;
 
         lib_c_printf("PC110:POST:before-pop-ds cr0=%08x cs=%04x/%08x es=%04x/%08x ds=%04x/%08x ss=%04x/%08x esp=%08x eip=%08x gdtr=%04x/%08x/%08x descriptor48-status=%d value=%016llx\n",
@@ -1635,7 +1635,7 @@ int main(int argc, char **argv)
             MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY : 0u;
 
         for (lib_size index = 0u; index < retained; ++index) {
-            const x86_core_cpu_execution_point *point =
+            const x86_core_base_cpu_execution_point *point =
                 &post_reset_trace.c000_retirements[(first + index) %
                     MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY];
             lib_c_printf("PC110:POST:c000=%04x:%08x bytes=%02x %02x %02x %02x\n",
@@ -1645,7 +1645,7 @@ int main(int argc, char **argv)
     }
     if ((c000_follow_checkpoint || c000_port61_follow_checkpoint) &&
         post_reset_trace.left_c000_after_boundary) {
-        const x86_core_cpu_execution_point *point = &post_reset_trace.first_after_c000;
+        const x86_core_base_cpu_execution_point *point = &post_reset_trace.first_after_c000;
 
         lib_c_printf("PC110:POST:after-c000=%04x:%08x bytes=%02x %02x %02x %02x\n",
             point->cs, point->eip, point->bytes[0u], point->bytes[1u],
@@ -1665,7 +1665,7 @@ int main(int argc, char **argv)
             post_reset_trace.first_post_c000_port61_ecx);
     }
     if (post_reset_trace.after_pop_ds_valid) {
-        const x86_core_cpu_debug_cpu_snapshot *cpu = &post_reset_trace.after_pop_ds;
+        const x86_core_base_cpu_debug_cpu_snapshot *cpu = &post_reset_trace.after_pop_ds;
 
         lib_c_printf("PC110:POST:after-second-pop-ds ds=%04x/%08x es=%04x/%08x eip=%08x\n",
             cpu->ds.selector, cpu->ds.base, cpu->es.selector, cpu->es.base, cpu->eip);
@@ -1677,7 +1677,7 @@ int main(int argc, char **argv)
             reset_cpu.ds.selector, reset_cpu.ds.base, reset_cpu.esp);
     }
     if (reset_observation.diagnostic.first_fault.valid) {
-        const x86_core_cpu_fault_snapshot *fault =
+        const x86_core_base_cpu_fault_snapshot *fault =
             &reset_observation.diagnostic.first_fault;
 
         lib_c_printf("PC110:POST:first-fault=%08x code=%08x point=%04x:%08x stack=%04x:%08x\n",
@@ -1686,7 +1686,7 @@ int main(int argc, char **argv)
     }
     for (lib_size index = 0u; index < reset_observation.diagnostic.recent_count;
         ++index) {
-        const x86_core_cpu_execution_point *point =
+        const x86_core_base_cpu_execution_point *point =
             &reset_observation.diagnostic.recent[index];
 
         lib_c_printf("PC110:POST:recent=%04x:%08x bytes=%02x %02x %02x %02x\n",
@@ -1704,7 +1704,7 @@ int main(int argc, char **argv)
                 MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY : 0u;
 
         for (lib_size index = 0u; index < retained; ++index) {
-            const x86_core_cpu_execution_point *point =
+            const x86_core_base_cpu_execution_point *point =
                 &post_reset_trace.pre_reset_retirements[(first + index) %
                     MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY];
 
@@ -1740,7 +1740,7 @@ int main(int argc, char **argv)
             MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY;
 
         for (lib_size index = 0u; index < retained; ++index) {
-            const x86_core_cpu_execution_point *point =
+            const x86_core_base_cpu_execution_point *point =
                 &post_reset_trace.port61_follow_retirements[index];
 
             lib_c_printf("PC110:POST:port61-follow=%04x:%08x bytes=%02x %02x %02x %02x\n",
@@ -1771,13 +1771,13 @@ int main(int argc, char **argv)
             }
         }
         if (os_exception_checkpoint) {
-            x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+            x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
             lib_u8 code[32u] = {0};
-            const lib_status snapshot_status = x86_core_machine_debug_capture_cpu_snapshot(
-                view.core, X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot);
+            const lib_status snapshot_status = x86_core_base_machine_debug_capture_cpu_snapshot(
+                view.core, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot);
             const lib_u32 address = snapshot.cs.base + snapshot.eip;
             const lib_status code_status = snapshot_status == LIB_STATUS_OK && address >= 16u ?
-                x86_core_machine_debug_read_linear(view.core,
+                x86_core_base_machine_debug_read_linear(view.core,
                     address - 16u, code, sizeof(code)) : LIB_STATUS_INVALID_STATE;
             lib_c_printf("PC110:OS:code-context status=%d start=%08x", code_status, address - 16u);
             for (lib_u32 i = 0u; i < sizeof(code); ++i) lib_c_printf(" %02x", code[i]);
@@ -1873,7 +1873,7 @@ int main(int argc, char **argv)
             post_reset_trace.timer_delta <= 0x1868u ? 0 : 1;
     }
     if (reset_checkpoint) {
-        return status == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_BUDGET &&
+        return status == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET &&
             processor_reset_count == 1u && c000_header[0u] == 0x55u &&
             c000_header[1u] == 0xaau && !observation.diagnostic.first_fault.valid ? 0 : 1;
     }
@@ -1913,7 +1913,7 @@ int main(int argc, char **argv)
             !observation.diagnostic.first_fault.valid ? 0 : 1;
     }
     return status == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_PAUSED &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED &&
         post_reset_trace.before_pop_ds_valid && post_reset_trace.after_pop_ds_valid &&
         post_reset_trace.after_pop_ds.ds.selector == 0x0008u &&
         post_reset_trace.after_pop_ds.ds.base ==

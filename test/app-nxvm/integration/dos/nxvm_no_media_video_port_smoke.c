@@ -40,9 +40,9 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine_runtime_instance *session;
-    x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
-    x86_core_machine_observation observation;
+    x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
+    x86_core_base_machine_observation observation;
     nxvm_hardware_chips_video_snapshot snapshot;
     lib_u8 opcode[2];
     lib_u8 functions[256] = {0};
@@ -63,30 +63,30 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (!nxvm_machine_test_runtime_support_session_reset(session)) goto fail;
     for (instruction = 0u; instruction < VM_NO_MEDIA_PROBE_INSTRUCTION_BUDGET;
          ++instruction) {
-        if (x86_core_machine_capture_observation(nxvm_machine_test_runtime_support_session_observe(session).core,
+        if (x86_core_base_machine_capture_observation(nxvm_machine_test_runtime_support_session_observe(session).core,
                 &observation) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core,
+            x86_core_base_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core,
                 observation.cpu.cs_base + observation.cpu.eip, opcode,
                 sizeof(opcode)) != LIB_STATUS_OK) {
             goto fail;
         }
         if (opcode[0] == 0xcdu && opcode[1] == 0x10u) {
             ++int10_count;
-            if (x86_core_machine_debug_read_register(nxvm_machine_test_runtime_support_session_observe(session).core,
-                    X86_CORE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK) {
+            if (x86_core_base_machine_debug_read_register(nxvm_machine_test_runtime_support_session_observe(session).core,
+                    X86_CORE_BASE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK) {
                 goto fail;
             }
             functions[(eax >> 8u) & 0xffu] = 1u;
         }
         if (opcode[0] == 0xcdu && opcode[1] == 0xf2u) ++f2_count;
         if (opcode[0] == 0xb4u && opcode[1] == 0x11u) key_wait_seen = 1;
-        if (x86_core_machine_run(nxvm_machine_test_runtime_support_session_observe(session).core, budget, &result) !=
-            LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
+        if (x86_core_base_machine_run(nxvm_machine_test_runtime_support_session_observe(session).core, budget, &result) !=
+            LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
             goto fail;
         }
         if (key_wait_seen) break;
     }
-    if (x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0450u, &cursor,
+    if (x86_core_base_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0450u, &cursor,
             sizeof(cursor)) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_capture_display_snapshot(nxvm_machine_test_runtime_support_session_observe(session).board, &snapshot) !=
             LIB_STATUS_OK || cursor != 0x0600u || !snapshot.cursor_visible ||

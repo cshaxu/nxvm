@@ -15,7 +15,7 @@ int main(void)
     };
     nxvm_machine_runtime_assets assets = {0};
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    x86_core_machine_memory_route route;
+    x86_core_base_machine_memory_route route;
     lib_u8 observed[2] = {0};
     lib_u8 overwrite = 0u;
     lib_i32 failed;
@@ -29,15 +29,15 @@ int main(void)
         nxvm_machine_test_runtime_support_session_observe(session).construction->firmware_provider == LIB_NULL;
     if (!failed) {
         const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-        failed |= x86_core_machine_memory_query(view.core, 0x000f0000u,
-            1u, X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
-            route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER;
-        failed |= x86_core_machine_memory_read(view.core, 0x000f0000u,
+        failed |= x86_core_base_machine_memory_query(view.core, 0x000f0000u,
+            1u, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
+            route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER;
+        failed |= x86_core_base_machine_memory_read(view.core, 0x000f0000u,
             observed, sizeof(observed)) != LIB_STATUS_OK || observed[0u] != 0x56u ||
             observed[1u] != 0x78u;
-        failed |= x86_core_machine_memory_write(view.core, 0x000f0000u,
+        failed |= x86_core_base_machine_memory_write(view.core, 0x000f0000u,
             &overwrite, sizeof(overwrite)) != LIB_STATUS_OK;
-        failed |= x86_core_machine_memory_read(view.core, 0x000f0000u,
+        failed |= x86_core_base_machine_memory_read(view.core, 0x000f0000u,
             observed, sizeof(observed)) != LIB_STATUS_OK || observed[0u] != 0x56u ||
             observed[1u] != 0x78u;
     }

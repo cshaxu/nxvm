@@ -16,7 +16,7 @@ endfunction()
 
 # The metadata starts at the 8086 baseline and names every primary 80186
 # extension explicitly.  Later-only primary bytes remain out of this package.
-legacy_profile_require("X86_CORE_CPU_PROFILE_8086, X86_FPU_PROFILE_NONE, 1"
+legacy_profile_require("X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_FPU_PROFILE_NONE, 1"
     "the primary baseline must remain 8086")
 foreach(legacy_profile_opcode IN ITEMS
     "opcode >= 0x60u && opcode <= 0x62u"
@@ -35,7 +35,7 @@ foreach(legacy_profile_opcode IN ITEMS
     string(REPLACE ")" "\\)" legacy_profile_pattern "${legacy_profile_pattern}")
     legacy_profile_require("${legacy_profile_pattern}" "missing 80186 primary form ${legacy_profile_opcode}")
 endforeach()
-legacy_profile_require("metadata.minimum_cpu = X86_CORE_CPU_PROFILE_80186"
+legacy_profile_require("metadata.minimum_cpu = X86_CORE_BASE_CPU_PROFILE_80186"
     "80186 extension metadata must retain its profile gate")
 legacy_profile_require("opcode == 0x63u"
     "ARPL must remain separately 80286")
@@ -56,7 +56,7 @@ string(SUBSTRING "${legacy_profile_text}" ${legacy_lock_begin} ${legacy_lock_len
     legacy_profile_text)
 legacy_profile_require("if \\(cpu_profile_has_32bit_architecture\\(context->cpu_profile\\)\\)"
     "80386 LOCK whitelist branch is missing")
-legacy_profile_require("context->cpu_profile == X86_CORE_CPU_PROFILE_80286"
+legacy_profile_require("context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_80286"
     "legacy LOCK branch must retain the distinct 80286 privilege condition")
 legacy_profile_require("Before the 80386, LOCK is a bus prefix"
     "legacy LOCK policy rationale is missing")

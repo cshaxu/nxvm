@@ -7,16 +7,16 @@ static lib_i32 vm_profile_default_descriptor_validate(
 static const nxvm_hardware_board_base_pc_at_descriptor default_pc_at_descriptor = {
     "default-pc-at",
     1u,
-    X86_CORE_CPU_PROFILE_80386,
-    X86_FPU_PROFILE_NONE,
+    X86_CORE_BASE_CPU_PROFILE_80386,
+    X86_CORE_BASE_FPU_PROFILE_NONE,
     1u,
     { 1u, 0u, 0u, 0u, 0u, 0u },
-    { { 0u, 0u, 0u, X86_CORE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED, 0u, 0u },
+    { { 0u, 0u, 0u, X86_CORE_BASE_MACHINE_EXTERNAL_CYCLE_OVERLAP_DISABLED, 0u, 0u },
         {{0}}, 0u, LIB_FALSE, LIB_FALSE, LIB_FALSE, 8u },
     { { 1u, 1u, 0u }, { 596591u, 4000000u, 0u }, { 1u, 1u, 0u },
         { 1u, 1u, 0u }, { 1u, 1u, 0u }, { 1u, 1u, 0u },
         { 1u, 1u, 0u } },
-    { X86_CORE_MACHINE_TIME_AXIS_UNQUALIFIED, 0u },
+    { X86_CORE_BASE_MACHINE_TIME_AXIS_UNQUALIFIED, 0u },
     { NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK,
         NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK,
         NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_L2_FALLBACK,
@@ -91,8 +91,8 @@ lib_status vm_profile_default_at_plan_create(
         VM_PROFILE_DEFAULT_AT_SESSION_OPTION_MEMORY | VM_PROFILE_DEFAULT_AT_SESSION_OPTION_FLOPPY;
     const nxvm_hardware_board_base_contract_catalog catalog = { default_pc_at_contract_ids,
         sizeof(default_pc_at_contract_ids) / sizeof(default_pc_at_contract_ids[0]) };
-    x86_core_cpu_profile cpu = descriptor->cpu_profile;
-    x86_fpu_profile fpu = descriptor->fpu_profile;
+    x86_core_base_cpu_profile cpu = descriptor->cpu_profile;
+    x86_core_base_fpu_profile fpu = descriptor->fpu_profile;
     lib_u8 floppy = descriptor->cmos.floppy_type;
     nxvm_hardware_board_base_contract_values values = {0};
     lib_size bytes = descriptor->default_memory_bytes;
@@ -143,7 +143,7 @@ static lib_i32 vm_profile_default_descriptor_validate(
         descriptor->refresh_status_source ==
             NXVM_HARDWARE_BOARD_AT_PLANAR_PARITY_REFRESH_STATUS_PIT_COUNTER_1 &&
         descriptor->refresh_status_toggle_ticks == 0u &&
-        descriptor->time_axis.kind == X86_CORE_MACHINE_TIME_AXIS_UNQUALIFIED &&
+        descriptor->time_axis.kind == X86_CORE_BASE_MACHINE_TIME_AXIS_UNQUALIFIED &&
         descriptor->time_axis.ticks_per_second == 0u &&
         descriptor->ega_present && !descriptor->cga_memory &&
         !descriptor->diskette_drive_a_field_upgrade &&

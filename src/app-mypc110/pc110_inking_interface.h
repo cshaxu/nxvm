@@ -26,7 +26,7 @@ typedef struct mypc110_inking {
     lib_u8 waiting_count;
 } mypc110_inking;
 
-lib_status mypc110_inking_install_routes(x86_core_machine *machine,
+lib_status mypc110_inking_install_routes(x86_core_base_machine_context *machine,
     mypc110_inking *inking, lib_u16 base);
 void mypc110_inking_reset(mypc110_inking *inking);
 lib_status mypc110_inking_sample(mypc110_inking *inking,

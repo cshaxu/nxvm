@@ -26,9 +26,9 @@ static lib_status mypc110_pcic_memory_refresh(mypc110_pcic *pcic)
         }
     }
     if (pcic->range_bytes != 0u)
-        x86_core_machine_signal_memory_decode_change(pcic->machine,
+        x86_core_base_machine_signal_memory_decode_change(pcic->machine,
             pcic->range_first, pcic->range_bytes);
-    status = x86_core_machine_set_memory_device_range(pcic->machine, pcic,
+    status = x86_core_base_machine_set_memory_device_range(pcic->machine, pcic,
         found ? first : 0u, found ? last - first : 0u);
     if (status != LIB_STATUS_OK) return status;
     pcic->range_first = found ? first : 0u;
@@ -58,7 +58,7 @@ static lib_status mypc110_pcic_memory_find(mypc110_pcic *pcic, lib_u32 physical,
 }
 
 static lib_status mypc110_pcic_memory_query(void *owner, lib_u32 physical,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     nxvm_hardware_chips_rb5c396_memory_mapping mapping;
     lib_u8 slot;
@@ -219,7 +219,7 @@ void mypc110_pcic_reset(mypc110_pcic *pcic)
     status = mypc110_pcic_refresh(pcic);
     if (status == LIB_STATUS_OK) status = mypc110_pcic_memory_refresh(pcic);
     if (status != LIB_STATUS_OK && pcic->machine != LIB_NULL)
-        (void)x86_core_machine_report_fault(pcic->machine, 0x50434943u);
+        (void)x86_core_base_machine_report_fault(pcic->machine, 0x50434943u);
 }
 
 static lib_status mypc110_pcic_port_read(void *owner, lib_u16 port,
@@ -259,14 +259,14 @@ static lib_status mypc110_pcic_port_write(void *owner, lib_u16 port,
     return status == LIB_STATUS_OK ? mypc110_pcic_refresh(pcic) : status;
 }
 
-lib_status mypc110_pcic_install_routes(x86_core_machine *machine,
+lib_status mypc110_pcic_install_routes(x86_core_base_machine_context *machine,
     mypc110_pcic *pcic)
 {
-    const x86_core_machine_memory_device_route memory = {
+    const x86_core_base_machine_memory_device_route memory = {
         0u, 1u, {mypc110_pcic_memory_read, mypc110_pcic_memory_write,
-            mypc110_pcic_memory_query}, X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
+            mypc110_pcic_memory_query}, X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL,
         LIB_NULL};
-    const x86_core_machine_port_route routes[] = {
+    const x86_core_base_machine_port_route routes[] = {
         {NXVM_HARDWARE_CHIPS_RB5C396_INDEX_PORT, mypc110_pcic_port_read,
             mypc110_pcic_port_write, pcic, LIB_FALSE, NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT},
         {NXVM_HARDWARE_CHIPS_RB5C396_DATA_PORT, mypc110_pcic_port_read,
@@ -275,13 +275,13 @@ lib_status mypc110_pcic_install_routes(x86_core_machine *machine,
 
     if (machine == LIB_NULL || pcic == LIB_NULL || pcic->controller == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    lib_status status = x86_core_machine_install_memory_device_routes(machine,
+    lib_status status = x86_core_base_machine_install_memory_device_routes(machine,
         &memory, 1u, LIB_NULL, LIB_NULL, pcic);
     if (status != LIB_STATUS_OK) return status;
     pcic->machine = machine;
     status = mypc110_pcic_memory_refresh(pcic);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_install_port_routes(machine, routes,
+        status = x86_core_base_machine_install_port_routes(machine, routes,
             sizeof(routes) / sizeof(routes[0]));
     return status;
 }

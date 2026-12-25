@@ -34,18 +34,18 @@ function(physical_timing_require text token)
     endif()
 endfunction()
 foreach(token IN ITEMS
-    "x86_core_cpu_timing_select" "x86_core_machine_publish_elapsed_ticks"
+    "x86_core_cpu_timing_select" "x86_core_base_machine_publish_elapsed_ticks"
     "X86_CORE_CPU_SOURCE_UNALLOCATED_TICKS"
     "x86_core_cpu_8086_source_instruction_cost"
     "x86_core_cpu_80186_source_instruction_cost"
     "x86_core_cpu_80286_source_instruction_cost"
     "x86_core_cpu_80386_source_instruction_cost"
-    "x86_core_machine_clock_domain_advance" "dma_clock" "pit_clock" "rtc_clock"
+    "x86_core_base_machine_clock_domain_advance" "dma_clock" "pit_clock" "rtc_clock"
     "kbc_clock" "vadp_clock" "provider_clock")
     physical_timing_require("${machine_text}${timing_text}" "${token}")
 endforeach()
 physical_timing_require("${evidence_text}" "core_machine_instruction_cost")
-physical_timing_require("${session_text}" "x86_core_machine_advance_to_next_deadline")
-physical_timing_require("${session_text}" "x86_core_machine_capture_time_observation")
+physical_timing_require("${session_text}" "x86_core_base_machine_advance_to_next_deadline")
+physical_timing_require("${session_text}" "x86_core_base_machine_capture_time_observation")
 physical_timing_require("${evidence_text}" "waiting for interrupt")
 message(STATUS "Four-profile physical-timebase inventory passed.")

@@ -3,7 +3,7 @@
 #include "surface.h"
 
 static lib_status query(void *owner, lib_u32 address, lib_size bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)access;
@@ -16,7 +16,7 @@ static lib_status query(void *owner, lib_u32 address, lib_size bytes,
 static const lib_u8 *span(void *owner, lib_u32 address, lib_size bytes)
 {
     linear_surface *s = owner;
-    if (query(owner, address, bytes, X86_CORE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK)
+    if (query(owner, address, bytes, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK)
         return LIB_NULL;
     return s->pixels + (address - DISPLAY_BASE);
 }
@@ -49,20 +49,20 @@ static lib_status store(void *owner, lib_u32 address, lib_uptr in, lib_size byte
     return LIB_STATUS_OK;
 }
 
-lib_status linear_bind(linear_surface *s, x86_core_machine *machine, lib_bool direct)
+lib_status linear_bind(linear_surface *s, x86_core_base_machine_context *machine, lib_bool direct)
 {
-    const x86_core_machine_memory_device_route routes[] = {
+    const x86_core_base_machine_memory_device_route routes[] = {
         {DISPLAY_BASE, DISPLAY_BYTES, {load, store, query},
-            X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL},
+            X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL},
         {DISPLAY_BASE, DISPLAY_BYTES, {load, store, query},
-            X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY, LIB_NULL}
+            X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY, LIB_NULL}
     };
-    s->pixels = x86_core_memory_allocate_pages(DISPLAY_BYTES, &s->allocation);
+    s->pixels = x86_core_base_machine_memory_allocate_pages(DISPLAY_BYTES, &s->allocation);
     if (!s->pixels) return LIB_STATUS_NO_MEMORY;
-    lib_status status = x86_core_machine_install_memory_device_routes(machine, routes,
+    lib_status status = x86_core_base_machine_install_memory_device_routes(machine, routes,
         direct ? 2u : 1u, LIB_NULL, LIB_NULL, s);
     if (status != LIB_STATUS_OK || !direct) return status;
-    return x86_core_machine_set_memory_read_span(machine, s, span);
+    return x86_core_base_machine_set_memory_read_span(machine, s, span);
 }
 
 void linear_release(linear_surface *s)

@@ -11,30 +11,30 @@
 #include "x86-debug/product/protocol_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 
-static void write_port(x86_core_machine *core, lib_u16 port, lib_u8 value)
+static void write_port(x86_core_base_machine_context *core, lib_u16 port, lib_u8 value)
 {
-    lib_test_assert(x86_core_machine_bus_write(core, port, value) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_write(core, port, value) == LIB_STATUS_OK);
 }
 
-static void write_indexed(x86_core_machine *core, lib_u16 port, lib_u16 data_port,
+static void write_indexed(x86_core_base_machine_context *core, lib_u16 port, lib_u16 data_port,
     lib_u8 index, lib_u8 value)
 {
     write_port(core, port, index);
     write_port(core, data_port, value);
 }
 
-static void expect_port(x86_core_machine *core, lib_u16 port, lib_u8 expected)
+static void expect_port(x86_core_base_machine_context *core, lib_u16 port, lib_u8 expected)
 {
     lib_u32 value;
 
-    lib_test_assert(x86_core_machine_bus_read(core, port, &value) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_bus_read(core, port, &value) == LIB_STATUS_OK);
     if ((lib_u8)value != expected)
         lib_c_fprintf(lib_c_stderr, "port %04x: expected %02x, received %02x\n",
             (lib_u32)port, (lib_u32)expected, value);
     lib_test_assert((lib_u8)value == expected);
 }
 
-static void test_chipset(x86_core_machine *core, myob300_board *profile)
+static void test_chipset(x86_core_base_machine_context *core, myob300_board *profile)
 {
     lib_u32 value;
 
@@ -65,14 +65,14 @@ static void test_chipset(x86_core_machine *core, myob300_board *profile)
     const lib_u8 holes[] = {0x01u, 0x04u, 0x1du, 0x49u, 0xffu};
     for (lib_size i = 0u; i < sizeof(holes); ++i) {
         write_port(core, 0xecu, holes[i]);
-        lib_test_assert(x86_core_machine_bus_read(core, 0xedu, &value) == LIB_STATUS_UNSUPPORTED);
-        lib_test_assert(x86_core_machine_bus_write(core, 0xedu, 0u) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(x86_core_base_machine_bus_read(core, 0xedu, &value) == LIB_STATUS_UNSUPPORTED);
+        lib_test_assert(x86_core_base_machine_bus_write(core, 0xedu, 0u) == LIB_STATUS_UNSUPPORTED);
     }
     write_port(core, 0xecu, 0x07u);
     expect_port(core, 0xedu, 0x10u);
     write_indexed(core, 0xecu, 0xedu, 0x48u, 0xffu);
     expect_port(core, 0xedu, 0xffu);
-    lib_test_assert(x86_core_machine_bus_read(core, 0x3d8u, &value) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(x86_core_base_machine_bus_read(core, 0x3d8u, &value) == LIB_STATUS_UNSUPPORTED);
 
     write_port(core, 0xecu, 0x03u);
     expect_port(core, 0xedu, 0x03u);
@@ -144,7 +144,7 @@ static void test_chipset(x86_core_machine *core, myob300_board *profile)
     write_port(core, 0xedu, 0x11u);
 }
 
-static void configure_pic(x86_core_machine *core)
+static void configure_pic(x86_core_base_machine_context *core)
 {
     const struct {
         lib_u16 port;
@@ -158,7 +158,7 @@ static void configure_pic(x86_core_machine *core)
         write_port(core, pic_initialization[index].port, pic_initialization[index].value);
 }
 
-static void test_support_devices(x86_core_machine *core, nxvm_hardware_board_base_state *board)
+static void test_support_devices(x86_core_base_machine_context *core, nxvm_hardware_board_base_state *board)
 {
     lib_bool enabled = LIB_FALSE;
     lib_u32 value;
@@ -217,94 +217,94 @@ static void test_support_devices(x86_core_machine *core, nxvm_hardware_board_bas
     lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
     write_indexed(core, 0xecu, 0xedu, 0x14u, 0x80u);
-    lib_test_assert(x86_core_machine_bus_read(core, 0xeeu, &value) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(x86_core_base_machine_bus_read(core, 0xeeu, &value) == LIB_STATUS_UNSUPPORTED);
     expect_port(core, 0x92u, 0u);
     write_port(core, 0x92u, 2u);
-    lib_test_assert(x86_core_machine_bus_write(core, 0xeeu, 0u) == LIB_STATUS_UNSUPPORTED);
+    lib_test_assert(x86_core_base_machine_bus_write(core, 0xeeu, 0u) == LIB_STATUS_UNSUPPORTED);
     expect_port(core, 0x92u, 2u);
     write_port(core, 0x92u, 0u);
     write_port(core, 0xedu, 0u);
 }
 
-static void test_refresh_and_ram(x86_core_machine *core)
+static void test_refresh_and_ram(x86_core_base_machine_context *core)
 {
     static const lib_u8 controller_replies[][2] = {{0xaau, 0x55u}, {0xc0u, 0x84u}};
     const lib_u8 idle[] = {0xebu, 0xfeu};
     const lib_u8 written = 0x74u;
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
     };
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_result result;
     lib_bool refresh_low = LIB_FALSE;
     lib_bool refresh_high = LIB_FALSE;
     lib_u8 actual;
     lib_u32 kbc_status;
 
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     write_port(core, 0x92u, 2u);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x1fffffu, &written, 1u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x7fffffu, &written, 1u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_read(core, 0x1fffffu, &actual, 1u) == LIB_STATUS_OK &&
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x1fffffu, &written, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x7fffffu, &written, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0x1fffffu, &actual, 1u) == LIB_STATUS_OK &&
         actual == written);
-    lib_test_assert(x86_core_machine_memory_read(core, 0x7fffffu, &actual, 1u) == LIB_STATUS_OK &&
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0x7fffffu, &actual, 1u) == LIB_STATUS_OK &&
         actual == 0xffu);
 
-    lib_test_assert(x86_core_machine_memory_write(core, 0u, idle, sizeof(idle)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0u, idle, sizeof(idle)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
     for (lib_u32 step = 0u; step < 1000u && (!refresh_low || !refresh_high); ++step) {
         lib_u32 port;
-        lib_test_assert(x86_core_machine_bus_read(core, 0x61u, &port) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_bus_read(core, 0x61u, &port) == LIB_STATUS_OK);
         if ((port & 0x10u) != 0u) refresh_high = LIB_TRUE;
         else refresh_low = LIB_TRUE;
-        lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){1u, 0u},
+        lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
             &result) == LIB_STATUS_OK);
     }
     lib_test_assert(refresh_low && refresh_high);
     for (lib_size i = 0u; i < sizeof(controller_replies) / sizeof(controller_replies[0]); ++i) {
         write_port(core, 0x64u, controller_replies[i][0]);
-        lib_test_assert(x86_core_machine_bus_read(core, 0x64u, &kbc_status) == LIB_STATUS_OK &&
+        lib_test_assert(x86_core_base_machine_bus_read(core, 0x64u, &kbc_status) == LIB_STATUS_OK &&
             (kbc_status & 1u) == 0u);
         for (lib_u32 step = 0u; step < 1000u && (kbc_status & 1u) == 0u; ++step) {
-            lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){1u, 0u},
+            lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
                 &result) == LIB_STATUS_OK);
-            lib_test_assert(x86_core_machine_bus_read(core, 0x64u, &kbc_status) == LIB_STATUS_OK);
+            lib_test_assert(x86_core_base_machine_bus_read(core, 0x64u, &kbc_status) == LIB_STATUS_OK);
         }
         lib_test_assert((kbc_status & 1u) != 0u);
         expect_port(core, 0x60u, controller_replies[i][1]);
     }
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
 }
 
-static void test_ab_shadow(x86_core_machine *core)
+static void test_ab_shadow(x86_core_base_machine_context *core)
 {
     const lib_u8 value = 0xa5u;
     lib_u8 actual;
 
     write_port(core, 0xfbu, 0u);
     write_indexed(core, 0xecu, 0xedu, 0x0eu, 1u);
-    lib_test_assert(x86_core_machine_memory_write(core, 0xa0000u, &value, 1u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_read(core, 0xa0000u, &actual, 1u) == LIB_STATUS_OK &&
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0000u, &value, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0xa0000u, &actual, 1u) == LIB_STATUS_OK &&
         actual != value);
     write_port(core, 0xedu, 3u);
-    lib_test_assert(x86_core_machine_memory_read(core, 0xa0000u, &actual, 1u) == LIB_STATUS_OK &&
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0xa0000u, &actual, 1u) == LIB_STATUS_OK &&
         actual == value);
     write_port(core, 0xedu, 0u);
 }
 
-static void expect_input(x86_core_machine *core, lib_u32 address, lib_u8 expected)
+static void expect_input(x86_core_base_machine_context *core, lib_u32 address, lib_u8 expected)
 {
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_result result;
     lib_u8 actual = 0u;
 
     for (lib_u32 step = 0u; step < 4000u; ++step) {
-        lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){1u, 0u},
+        lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
             &result) == LIB_STATUS_OK);
-        lib_test_assert(x86_core_machine_memory_read(core, address, &actual, 1u) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_read(core, address, &actual, 1u) == LIB_STATUS_OK);
         if (actual == expected) return;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_u8 advanced;
-            lib_test_assert(x86_core_machine_advance_to_next_deadline(core, &advanced) ==
+            lib_test_assert(x86_core_base_machine_advance_to_next_deadline(core, &advanced) ==
                 LIB_STATUS_OK);
         }
     }
@@ -313,7 +313,7 @@ static void expect_input(x86_core_machine *core, lib_u32 address, lib_u8 expecte
     lib_test_assert(actual == expected);
 }
 
-static void test_input(x86_core_machine *core, nxvm_hardware_board_base_state *board,
+static void test_input(x86_core_base_machine_context *core, nxvm_hardware_board_base_state *board,
     myob300_board *profile)
 {
     const lib_u8 keyboard_vector[] = {0x00u, 0x03u, 0u, 0u};
@@ -334,30 +334,30 @@ static void test_input(x86_core_machine *core, nxvm_hardware_board_base_state *b
         0xbau, 0x38u, 0x02u, 0xecu, 0xa2u, 0x02u, 0x05u,
         0xb0u, 0x20u, 0xe6u, 0xa0u, 0xe6u, 0x20u, 0xcfu
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x200u, [X86_CORE_CPU_DEBUG_ESP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x200u, [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x800u}
     };
 
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     configure_pic(core);
     write_port(core, 0x21u, 0xf9u);
     write_port(core, 0xa1u, 0xefu);
     write_port(core, 0x64u, 0x60u);
     write_port(core, 0x60u, 0x03u);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x24u,
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x24u,
         keyboard_vector, sizeof(keyboard_vector)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x1d0u,
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x1d0u,
         mouse_vector, sizeof(mouse_vector)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x200u, idle, sizeof(idle)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x300u,
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x200u, idle, sizeof(idle)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x300u,
         keyboard_irq, sizeof(keyboard_irq)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x310u,
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x310u,
         mouse_irq, sizeof(mouse_irq)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
     write_port(core, 0xfbu, 0u);
     write_indexed(core, 0xecu, 0xedu, 0x13u, 0x81u);
     expect_port(core, 0xedu, 0x85u);
@@ -373,9 +373,9 @@ static void test_input(x86_core_machine *core, nxvm_hardware_board_base_state *b
     lib_test_assert(nxvm_hardware_board_base_keyboard_receive_native_bytes(board, alt_tap,
         sizeof(alt_tap)) == LIB_STATUS_OK);
     expect_input(core, 0x500u, 0x38u);
-    lib_test_assert(x86_core_machine_get_elapsed_ticks(core, &alt_make_ticks) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_get_elapsed_ticks(core, &alt_make_ticks) == LIB_STATUS_OK);
     expect_input(core, 0x500u, 0xb8u);
-    lib_test_assert(x86_core_machine_get_elapsed_ticks(core, &alt_break_ticks) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_get_elapsed_ticks(core, &alt_break_ticks) == LIB_STATUS_OK);
     lib_test_assert(alt_break_ticks - alt_make_ticks >= 17600u);
 
     write_port(core, 0x64u, 0xd4u);
@@ -386,9 +386,9 @@ static void test_input(x86_core_machine *core, nxvm_hardware_board_base_state *b
     expect_input(core, 0x501u, 0x05u);
     expect_input(core, 0x501u, 0x03u);
 
-    lib_test_assert(x86_core_machine_memory_write(core, 0x1d0u,
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x1d0u,
         oem_mouse_vector, sizeof(oem_mouse_vector)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x320u,
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x320u,
         oem_mouse_irq, sizeof(oem_mouse_irq)) == LIB_STATUS_OK);
     write_port(core, 0x238u, 0x08u);
     write_port(core, 0x23bu, 0x30u);
@@ -435,7 +435,7 @@ static const struct {
     {0x3c8u, 1u}, {0x3c9u, 63u}, {0x3c9u, 63u}, {0x3c9u, 63u}
 };
 
-static void test_display(x86_core_machine *core, myob300_board_setup *setup)
+static void test_display(x86_core_base_machine_context *core, myob300_board_setup *setup)
 {
     static nxvm_hardware_chips_video_snapshot snapshot;
     myob300_board_setup unbound = {0};
@@ -443,22 +443,22 @@ static void test_display(x86_core_machine *core, myob300_board_setup *setup)
     const lib_u8 program[] = {
         0xbau, 0xd6u, 0x03u, 0xb8u, 0x10u, 0x20u, 0xefu, 0xedu, 0xf4u
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
     };
     const lib_u8 pixel = 0x80u;
     const lib_u8 hidden_write = 0x40u;
     lib_u32 eax;
-    x86_core_machine_run_result result;
-    x86_core_machine_memory_route route;
+    x86_core_base_machine_run_result result;
+    x86_core_base_machine_memory_route route;
 
-    lib_test_assert(x86_core_machine_memory_write(core, 0u, program,
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0u, program,
         sizeof(program)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){16u, 0u},
+    lib_test_assert(x86_core_base_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){16u, 0u},
         &result) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_debug_read_register(core, X86_CORE_CPU_DEBUG_EAX,
+    lib_test_assert(x86_core_base_machine_debug_read_register(core, X86_CORE_BASE_CPU_DEBUG_EAX,
         &eax) == LIB_STATUS_OK && (eax & 0xffffu) == 0x2010u);
 
     write_indexed(core, 0x3b4u, 0x3b5u, 9u, 15u);
@@ -473,43 +473,43 @@ static void test_display(x86_core_machine *core, myob300_board_setup *setup)
     /* Enable 640x480 planar scanout and write a pixel via the guest aperture. */
     for (lib_size i = 0u; i < sizeof(planar_mode_writes) / sizeof(planar_mode_writes[0]); ++i)
         write_port(core, planar_mode_writes[i].port, planar_mode_writes[i].value);
-    lib_test_assert(x86_core_machine_memory_query(core, 0xa0000u, 1u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) == LIB_STATUS_OK &&
-        route == X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER);
-    lib_test_assert(x86_core_machine_memory_write(core, 0xa0000u, &pixel,
+    lib_test_assert(x86_core_base_machine_memory_query(core, 0xa0000u, 1u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) == LIB_STATUS_OK &&
+        route == X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0000u, &pixel,
         sizeof(pixel)) == LIB_STATUS_OK);
     lib_test_assert(myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
         snapshot.pixel_width == 640u && snapshot.pixel_height == 480u &&
         snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u);
     write_indexed(core, 0x3d6u, 0x3d7u, 0x0bu, 0x10u);
-    lib_test_assert(x86_core_machine_memory_query(core, 0xa0000u, 1u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) == LIB_STATUS_OK &&
-        route == X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM);
-    lib_test_assert(x86_core_machine_memory_write(core, 0xa0000u, &hidden_write,
+    lib_test_assert(x86_core_base_machine_memory_query(core, 0xa0000u, 1u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) == LIB_STATUS_OK &&
+        route == X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0000u, &hidden_write,
         sizeof(hidden_write)) == LIB_STATUS_OK);
     write_port(core, 0x3d7u, 0u);
     lib_test_assert(myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
         snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u);
 }
 
-static void expect_memory_pair(x86_core_machine *core, lib_u32 address,
+static void expect_memory_pair(x86_core_base_machine_context *core, lib_u32 address,
     lib_u8 first, lib_u8 second)
 {
     lib_u8 pair[2];
 
-    lib_test_assert(x86_core_machine_memory_read(core, address, pair, sizeof(pair)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_read(core, address, pair, sizeof(pair)) == LIB_STATUS_OK);
     lib_test_assert(pair[0] == first && pair[1] == second);
 }
 
-static void test_card(x86_core_machine *core)
+static void test_card(x86_core_base_machine_context *core)
 {
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_CS] = 0xf000u, [X86_CORE_CPU_DEBUG_EIP] = 0x100u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_CS] = 0xf000u, [X86_CORE_BASE_CPU_DEBUG_EIP] = 0x100u}
     };
     const lib_u8 write = 0xffu;
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_result result;
     lib_u32 eax;
 
     expect_memory_pair(core, 0xf7ff0u, 0xa1u, 0x1au);
@@ -517,8 +517,8 @@ static void test_card(x86_core_machine *core)
     expect_memory_pair(core, 0xe8000u, 0x55u, 0xaau);
     expect_memory_pair(core, 0xe0002u, 0x40u, 0x00u);
     expect_memory_pair(core, 0xe8002u, 0x20u, 0x00u);
-    lib_test_assert(x86_core_machine_memory_write(core, 0xe0000u, &write, 1u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0xe8000u, &write, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0xe0000u, &write, 1u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0xe8000u, &write, 1u) == LIB_STATUS_OK);
     expect_memory_pair(core, 0xe0000u, 0x55u, 0xaau);
     expect_memory_pair(core, 0xe8000u, 0x55u, 0xaau);
     write_port(core, 0xfbu, 0u);
@@ -528,7 +528,7 @@ static void test_card(x86_core_machine *core)
     write_indexed(core, 0xecu, 0xedu, 0x28u, 0xfdu);
     expect_memory_pair(core, 0xd3fd0u, 'O', 'B');
     expect_memory_pair(core, 0x00802070u, 0x36u, 0xc9u);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x00802070u, &write, 1u) ==
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x00802070u, &write, 1u) ==
         LIB_STATUS_OK);
     expect_memory_pair(core, 0x00802070u, 0x36u, 0xc9u);
     expect_memory_pair(core, 0x00c2ce34u, 0x17u, 0xd4u);
@@ -539,13 +539,13 @@ static void test_card(x86_core_machine *core)
     write_indexed(core, 0xecu, 0xedu, 0x31u, 1u);
     expect_port(core, 0xedu, 1u);
     expect_memory_pair(core, 0xf3fffu, 0x11u, 0x22u);
-    lib_test_assert(x86_core_machine_memory_write(core, 0xf4000u, &write,
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0xf4000u, &write,
         sizeof(write)) == LIB_STATUS_OK);
     expect_memory_pair(core, 0xf3fffu, 0x11u, 0x22u);
-    lib_test_assert(x86_core_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){1u, 0u},
+    lib_test_assert(x86_core_base_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
         &result) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_debug_read_register(core, X86_CORE_CPU_DEBUG_EAX,
+    lib_test_assert(x86_core_base_machine_debug_read_register(core, X86_CORE_BASE_CPU_DEBUG_EAX,
         &eax) == LIB_STATUS_OK && (eax & 0xffffu) == 0x1234u);
 
     /* Repoint the first window to the independent byte-wide attribute space. */
@@ -556,7 +556,7 @@ static void test_card(x86_core_machine *core)
     /* A disabled window reveals the immutable boot window again. */
     write_indexed(core, 0xecu, 0xedu, 0x2fu, 0x3du);
     expect_memory_pair(core, 0xf7ff0u, 0xa1u, 0x1au);
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     expect_memory_pair(core, 0xf0000u, 0u, 0u);
 }
 
@@ -578,7 +578,7 @@ static lib_status unused_read(void *owner, lib_u32 address,
 }
 
 static lib_status unused_query(void *owner, lib_u32 address,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)access;
     return unused_transfer(owner, address, 0u, bytes);
@@ -586,25 +586,25 @@ static lib_status unused_query(void *owner, lib_u32 address,
 
 static void test_card_install_rollback(void)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_AM386SXLV
     };
     lib_u8 owners[128] = {0};
-    x86_core_machine *core = LIB_NULL;
+    x86_core_base_machine_context *core = LIB_NULL;
     myob300_card card = {0};
     lib_size installed = 0u;
     lib_status status;
 
-    lib_test_assert(x86_core_machine_neutral_create(&config, &core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_neutral_create(&config, &core) == LIB_STATUS_OK);
     for (; installed < sizeof(owners); ++installed) {
-        const x86_core_machine_memory_device_route route = {
+        const x86_core_base_machine_memory_device_route route = {
             .physical_start = 0x01000000u + (lib_u32)installed,
             .bytes = 1u,
             .callbacks = {unused_read, unused_transfer, unused_query},
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD
         };
-        status = x86_core_machine_install_memory_device_routes(core, &route, 1u,
+        status = x86_core_base_machine_install_memory_device_routes(core, &route, 1u,
             LIB_NULL, LIB_NULL, &owners[installed]);
         if (status != LIB_STATUS_OK) break;
     }
@@ -613,60 +613,60 @@ static void test_card_install_rollback(void)
     lib_test_assert(installed >= card_routes);
     for (lib_size i = 0u; i < card_routes; ++i) {
         lib_test_assert(myob300_card_install(&card, core) == LIB_STATUS_NO_MEMORY);
-        lib_test_assert(x86_core_machine_remove_memory_device_routes(core,
+        lib_test_assert(x86_core_base_machine_remove_memory_device_routes(core,
             &owners[--installed]) == LIB_STATUS_OK);
     }
     lib_test_assert(myob300_card_install(&card, core) == LIB_STATUS_OK);
-    x86_core_machine_destroy(core);
+    x86_core_base_machine_destroy(core);
 }
 
-static void test_management_memory(x86_core_machine *core, myob300_board *profile,
+static void test_management_memory(x86_core_base_machine_context *core, myob300_board *profile,
     lib_u8 control)
 {
     const lib_u8 ordinary = 0xa5u;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_run_result result = {0};
     lib_status status;
     lib_u8 value = 0u;
 
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(core, 0x60210u,
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x60210u,
         &ordinary, sizeof(ordinary)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){32u, 0u},
-        &result) == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+    lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){32u, 0u},
+        &result) == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     expect_port(core, 0xecu, 0x18u);
     myob300_board_set_power_key(profile, LIB_TRUE);
-    lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){1u, 0u},
-        &result) == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+    lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
+        &result) == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     myob300_board_set_power_key(profile, LIB_FALSE);
     if (control == 0xa7u) {
         write_indexed(core, 0xecu, 0xedu, 0x0eu, 0x03u);
-        lib_test_assert(x86_core_machine_memory_write(core, 0xa0210u,
+        lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0210u,
             &ordinary, sizeof(ordinary)) == LIB_STATUS_OK);
     }
     write_indexed(core, 0xecu, 0xedu, 0x18u, control);
     myob300_board_set_power_key(profile, LIB_TRUE);
-    lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){1u, 0u},
+    lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
         &result) == LIB_STATUS_OK && result.linear_pc == 0x00fffff0u);
     expect_port(core, 0xedu, (lib_u8)(control | 0x08u));
     myob300_board_set_power_key(profile, LIB_FALSE);
     myob300_board_set_power_key(profile, LIB_TRUE);
-    status = x86_core_machine_run(core, (x86_core_machine_run_budget){64u, 0u}, &result);
+    status = x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){64u, 0u}, &result);
     if (status != LIB_STATUS_OK || result.linear_pc != 0x000f800fu)
         lib_c_fprintf(lib_c_stderr, "SMM: status=%u stop=%u pc=%08x detail=%08x\n",
             (lib_u32)status, (lib_u32)result.reason, result.linear_pc, result.detail);
     lib_test_assert(status == LIB_STATUS_OK && result.linear_pc == 0x000f800fu);
     /* The SMI handler executes RES3 only after the private read and ordinary write. */
     expect_port(core, 0xedu, control);
-    lib_test_assert(x86_core_machine_memory_read(core, 0x92345u,
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0x92345u,
         &value, sizeof(value)) == LIB_STATUS_OK && value == 0x7eu);
-    lib_test_assert(x86_core_machine_memory_read(core, 0x60210u,
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0x60210u,
         &value, sizeof(value)) == LIB_STATUS_OK && value == ordinary);
     if (control == 0xa7u)
-        lib_test_assert(x86_core_machine_memory_read(core, 0xa0210u,
+        lib_test_assert(x86_core_base_machine_memory_read(core, 0xa0210u,
             &value, sizeof(value)) == LIB_STATUS_OK && value == 0x5au);
     myob300_board_set_power_key(profile, LIB_TRUE);
-    lib_test_assert(x86_core_machine_run(core, (x86_core_machine_run_budget){1u, 0u},
-        &result) == LIB_STATUS_OK && result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+    lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
+        &result) == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     myob300_board_set_power_key(profile, LIB_FALSE);
 }
 
@@ -867,8 +867,8 @@ int main(void)
     };
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
-    x86_core_machine *core = LIB_NULL;
-    x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_DEFAULT;
+    x86_core_base_machine_context *core = LIB_NULL;
+    x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_DEFAULT;
     myob300_board_setup setup = {
         .common = {image, sizeof(image)},
         .attribute = {attribute, sizeof(attribute)}
@@ -904,14 +904,14 @@ int main(void)
     lib_test_assert(myob300_board_configure(&setup, plan) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_board_base_create_from_plan(plan, &core, &board) == LIB_STATUS_OK);
     nxvm_hardware_board_base_plan_destroy(plan);
-    lib_test_assert(x86_core_machine_get_cpu_profile(core, &profile) == LIB_STATUS_OK &&
-        profile == X86_CORE_CPU_PROFILE_AM386SXLV);
-    lib_test_assert(x86_core_machine_get_memory_bytes(core, &memory) == LIB_STATUS_OK &&
+    lib_test_assert(x86_core_base_machine_get_cpu_profile(core, &profile) == LIB_STATUS_OK &&
+        profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
+    lib_test_assert(x86_core_base_machine_get_memory_bytes(core, &memory) == LIB_STATUS_OK &&
         memory == 2u * 1024u * 1024u);
-    lib_test_assert(x86_core_machine_bind_firmware_provider(core, &myob300_board_firmware,
+    lib_test_assert(x86_core_base_machine_bind_firmware_provider(core, &myob300_board_firmware,
         &setup) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     test_chipset(core, setup.profile);
     test_support_devices(core, board);
     test_refresh_and_ram(core);
@@ -921,18 +921,18 @@ int main(void)
     test_card(core);
     test_management_memory(core, setup.profile, 0xa0u);
     test_management_memory(core, setup.profile, 0xa7u);
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     expect_port(core, 0xecu, 0u);
     expect_port(core, 0x378u, 0u);
     myob300_board *profile_owner = setup.profile;
-    x86_core_machine_lifecycle lifecycle;
+    x86_core_base_machine_lifecycle lifecycle;
     setup.profile = LIB_NULL;
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_INVALID_STATE);
-    lib_test_assert(x86_core_machine_get_lifecycle(core, &lifecycle) == LIB_STATUS_OK &&
-        lifecycle == X86_CORE_MACHINE_INITIALIZED);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(x86_core_base_machine_get_lifecycle(core, &lifecycle) == LIB_STATUS_OK &&
+        lifecycle == X86_CORE_BASE_MACHINE_INITIALIZED);
     setup.profile = profile_owner;
-    lib_test_assert(x86_core_machine_reset(core) == LIB_STATUS_OK);
-    x86_core_machine_destroy(core);
+    lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
+    x86_core_base_machine_destroy(core);
     test_card_install_rollback();
     test_machine(image);
     return 0;

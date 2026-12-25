@@ -37,16 +37,16 @@ static lib_status mypc110_ec_block_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_ec_block_install_routes(x86_core_machine *machine,
+lib_status mypc110_ec_block_install_routes(x86_core_base_machine_context *machine,
     mypc110_ec_block *block)
 {
-    const x86_core_machine_port_route routes[] = {
+    const x86_core_base_machine_port_route routes[] = {
         {MYPC110_EC_BLOCK_INDEX_PORT, LIB_NULL, mypc110_ec_block_write,
             block, LIB_FALSE, 0u},
         {MYPC110_EC_BLOCK_DATA_PORT, mypc110_ec_block_read, LIB_NULL,
             block, LIB_FALSE, 0u}};
 
     if (machine == LIB_NULL || block == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_core_machine_install_port_routes(machine, routes,
+    return x86_core_base_machine_install_port_routes(machine, routes,
         sizeof(routes) / sizeof(routes[0]));
 }

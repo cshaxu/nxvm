@@ -87,8 +87,8 @@ const nxvm_product_composition_machine_binding vm_app_machine = {
     .name = MYPC110_MACHINE_KEY,
     .execution = &nxvm_product_composition_execution_request,
     .allow_strict_data_reload = LIB_TRUE,
-    .cpu = X86_CORE_CPU_PROFILE_80486SX,
-    .fpu = X86_FPU_PROFILE_NONE,
+    .cpu = X86_CORE_BASE_CPU_PROFILE_80486SX,
+    .fpu = X86_CORE_BASE_FPU_PROFILE_NONE,
     /* The selected PC110 firmware performs long, intentional port-61 delay
      * loops during POST.  Reuse the existing non-pacing runner policy rather
      * than special-casing BIOS code; the user may still select standard. */

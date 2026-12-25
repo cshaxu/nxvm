@@ -8,17 +8,17 @@ string(APPEND rom "\n${entry}")
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_routes.c" routes)
 set(core "${entry}\n${routes}")
 
-string(REGEX MATCHALL "x86_core_memory_map_install\\(map, &route, 1u"
+string(REGEX MATCHALL "x86_core_base_machine_memory_map_install\\(map, &route, 1u"
     registrations "${rom}")
 list(LENGTH registrations registration_count)
 if(NOT registration_count EQUAL 1)
     message(FATAL_ERROR "ROM image and alias must share one Core route registration")
 endif()
 
-foreach(required "X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD"
-    "X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY"
-    "X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY"
-    "x86_core_machine_memory_unregister_owner(map, mapping)")
+foreach(required "X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD"
+    "X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY"
+    "X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY"
+    "x86_core_base_machine_memory_unregister_owner(map, mapping)")
     string(FIND "${rom}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "ROM Core memory route is missing ${required}")
@@ -40,7 +40,7 @@ if(NOT position LESS 0)
     message(FATAL_ERROR "Legacy direct memory registration wrapper remains")
 endif()
 
-string(FIND "${core}" "X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY" position)
+string(FIND "${core}" "X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY" position)
 if(position LESS 0)
     message(FATAL_ERROR "Core reset-overlay route mode is missing")
 endif()

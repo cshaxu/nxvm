@@ -8,7 +8,7 @@
 
 extern const nxvm_hardware_board_base_config myob300_board_configuration;
 extern const nxvm_hardware_board_base_plan_topology myob300_board_topology;
-extern const x86_core_machine_firmware_provider myob300_board_firmware;
+extern const x86_core_base_machine_firmware_provider myob300_board_firmware;
 
 typedef struct myob300_board myob300_board;
 

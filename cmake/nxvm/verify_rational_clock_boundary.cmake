@@ -19,7 +19,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/pc_at_profile_inte
     profile_header)
 
 foreach(required IN ITEMS "dma_clock" "pit_clock" "vadp_clock" "kbc_clock"
-    "provider_clock" "x86_core_machine_clock_domain_advance" "advance_time")
+    "provider_clock" "x86_core_base_machine_clock_domain_advance" "advance_time")
     string(FIND "${machine_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "core scheduler lacks required clock-domain path: ${required}")

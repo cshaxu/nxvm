@@ -291,8 +291,8 @@ static lib_i32 vm_ata253_has_prompt(const nxvm_hardware_chips_video_snapshot *sn
 static lib_i32 vm_ata253_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u8 marker)
 {
-    const x86_core_machine_run_budget budget = { 128u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = { 128u, 0u };
+    x86_core_base_machine_run_result result;
     nxvm_hardware_chips_video_snapshot snapshot;
     lib_u32 executed = 0u;
 
@@ -300,11 +300,11 @@ static lib_i32 vm_ata253_run_until(nxvm_machine_runtime_instance *session, lib_u
     while (executed < limit) {
         lib_status capture_status;
 
-        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
-            result.reason == X86_CORE_MACHINE_STOP_FAULT) return 0;
+        if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) return 0;
         capture_status = nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED) return 0;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||

@@ -37,7 +37,7 @@ typedef struct mypc110_machine_plan {
     mypc110_uart uart;
     nxvm_hardware_chips_vl82c420_device *configuration_chip;
     nxvm_hardware_chips_ct_vga_device *display_controller;
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     nxvm_hardware_chips_rb5c396_device *pcic_controller;
     mypc110_pcic pcic;
     mypc110_product_context *product;
@@ -130,13 +130,13 @@ lib_status mypc110_machine_close_audio(mypc110_product_context *context)
 
 static const nxvm_hardware_board_base_config mypc110_machine_configuration = {
     .memory_bytes = 20u * 1024u * 1024u,
-    .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-    .fpu_profile = X86_FPU_PROFILE_NONE,
+    .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+    .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
     .protected_data_reload_policy =
-        X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS,
+        X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS,
     .ticks_per_instruction = 1u,
     .instruction_timing = {1u, 0u, 0u, 0u, 0u, 0u},
-    .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, MYPC110_CPU_CLOCK_HZ},
+    .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, MYPC110_CPU_CLOCK_HZ},
     .clock_plan = {
         .dma = {1u, 1u, 0u}, .pit = {MYPC110_PIT_INPUT_HZ, MYPC110_CPU_CLOCK_HZ, 0u},
         .auxiliary_pit = {1u, 1u, 0u},
@@ -235,7 +235,7 @@ static lib_status mypc110_machine_capture_display(void *context,
     lib_status status;
 
     if (plan == LIB_NULL || plan->core == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-    status = x86_core_machine_get_elapsed_ticks(plan->core, &ticks);
+    status = x86_core_base_machine_get_elapsed_ticks(plan->core, &ticks);
     if (status != LIB_STATUS_OK) return status;
     return nxvm_hardware_chips_ct_vga_capture_snapshot(plan->display_controller,
         ticks / (MYPC110_CPU_CLOCK_HZ / MYPC110_VSYNC_HZ), out_snapshot);
@@ -351,7 +351,7 @@ static lib_status mypc110_machine_configure(void *opaque,
     return status;
 }
 
-static lib_status mypc110_machine_after_firmware(void *opaque, x86_core_machine *core)
+static lib_status mypc110_machine_after_firmware(void *opaque, x86_core_base_machine_context *core)
 {
     mypc110_machine_plan *plan = opaque;
     lib_status status;
@@ -407,7 +407,7 @@ static lib_status mypc110_machine_output_pump(void *opaque)
 {
     mypc110_machine_plan *plan = opaque;
     lib_u64 tick = 0u;
-    lib_status status = x86_core_machine_get_elapsed_ticks(plan->core, &tick);
+    lib_status status = x86_core_base_machine_get_elapsed_ticks(plan->core, &tick);
     return status == LIB_STATUS_OK ? mypc110_audio_pump(&plan->audio, tick) : status;
 }
 
@@ -436,7 +436,7 @@ static lib_bool mypc110_machine_handle_input(void *opaque, const kvm_types_input
                 (lib_u8)plan->pen_x, (lib_u8)plan->pen_y,
                 (event->data.mouse.buttons & LIB_MOUSE_BUTTON_LEFT) != 0u);
             if (status != LIB_STATUS_OK && status != LIB_STATUS_INVALID_STATE)
-                (void)x86_core_machine_report_fault(plan->firmware.machine,
+                (void)x86_core_base_machine_report_fault(plan->firmware.machine,
                     MYPC110_INKING_INPUT_FAULT | (lib_u32)status);
         }
         /* The pointing stick and signature pad remain separate guest devices. */
@@ -447,7 +447,7 @@ static lib_bool mypc110_machine_handle_input(void *opaque, const kvm_types_input
     const lib_status status = mypc110_pcic_set_resume_button(&plan->pcic,
         event->data.key.pressed);
     if (status != LIB_STATUS_OK)
-        (void)x86_core_machine_report_fault(plan->firmware.machine,
+        (void)x86_core_base_machine_report_fault(plan->firmware.machine,
             MYPC110_POWER_INPUT_FAULT | (lib_u32)status);
     return LIB_TRUE;
 }

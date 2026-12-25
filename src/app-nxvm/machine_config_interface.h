@@ -9,8 +9,8 @@
 
 typedef struct vm_profile_default_at_request {
     lib_u32 requested_options;
-    x86_core_cpu_profile cpu_profile;
-    x86_fpu_profile fpu_profile;
+    x86_core_base_cpu_profile cpu_profile;
+    x86_core_base_fpu_profile fpu_profile;
     lib_size memory_bytes;
     lib_u8 floppy_cmos_type;
 } vm_profile_default_at_request;

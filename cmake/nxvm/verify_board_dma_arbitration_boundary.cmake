@@ -21,8 +21,8 @@ endforeach()
 foreach(required "attachment.dma_ticks(machine->attachment.context, source_ticks)"
     "attachment.dma_request(machine->attachment.context)"
     "attachment.dma_advance(machine->attachment.context, dma_ticks)"
-    "x86_core_machine_transaction_hold_request(" "x86_core_machine_transaction_hold_acknowledge("
-    "x86_core_machine_transaction_hold_release("
+    "x86_core_base_machine_transaction_hold_request(" "x86_core_base_machine_transaction_hold_acknowledge("
+    "x86_core_base_machine_transaction_hold_release("
     "x86_core_cpu_execution_advance_prefetch_reservation(")
     string(FIND "${core}" "${required}" position)
     if(position LESS 0)
@@ -30,7 +30,7 @@ foreach(required "attachment.dma_ticks(machine->attachment.context, source_ticks
     endif()
 endforeach()
 foreach(required "nxvm_hardware_board_base_dma_ticks(" "nxvm_hardware_board_base_dma_request("
-    "nxvm_hardware_board_base_dma_advance(" "x86_core_machine_clock_domain_advance(&board->dma_clock"
+    "nxvm_hardware_board_base_dma_advance(" "x86_core_base_machine_clock_domain_advance(&board->dma_clock"
     "nxvm_hardware_board_base_dma_has_pending_request(" "nxvm_hardware_board_base_dma_advance_transaction(")
     string(FIND "${board}" "${required}" position)
     if(position LESS 0)

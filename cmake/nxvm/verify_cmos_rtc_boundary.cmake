@@ -42,7 +42,7 @@ endforeach()
 
 foreach(required IN ITEMS "nxvm_hardware_board_base_pic_irq_source_assert"
     "nxvm_hardware_board_base_pic_irq_source_deassert" "rtc_selected_register"
-    "nxvm_hardware_chips_rtc146818_create" "x86_core_machine_install_port_routes")
+    "nxvm_hardware_chips_rtc146818_create" "x86_core_base_machine_install_port_routes")
     string(FIND "${board_source}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "CMOS RTC board binding is incomplete: ${required}")
@@ -56,7 +56,7 @@ endif()
 math(EXPR rtc_length "${rtc_end} - ${rtc_start}")
 string(SUBSTRING "${board_source}" ${rtc_start} ${rtc_length} rtc_board)
 foreach(forbidden IN ITEMS "executor_port" "port_checkpoint"
-    "x86_core_machine_install_port_provider" "x86_core_machine_port_rollback_registration")
+    "x86_core_base_machine_install_port_provider" "x86_core_machine_port_rollback_registration")
     string(FIND "${rtc_board}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "CMOS RTC retains a raw port-registration path: ${forbidden}")

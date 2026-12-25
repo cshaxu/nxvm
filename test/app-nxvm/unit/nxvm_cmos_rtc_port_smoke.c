@@ -12,19 +12,19 @@
 #include "nxvm-hardware/chips/rtc146818/rtc146818_interface.h"
 #include "../support/rom/session_assets_interface.h"
 
-static void cmos_write(x86_core_machine *core, lib_u8 reg, lib_u8 value)
+static void cmos_write(x86_core_base_machine_context *core, lib_u8 reg, lib_u8 value)
 {
     nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0070u, reg);
     nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0071u, value);
 }
 
-static lib_u8 cmos_read(x86_core_machine *core, lib_u8 reg)
+static lib_u8 cmos_read(x86_core_base_machine_context *core, lib_u8 reg)
 {
     nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0070u, reg);
     return (lib_u8)nxvm_hardware_test_board_base_composition_machine_fixture_read_bus(core, 0x0071u);
 }
 
-static void initialize_pic(x86_core_machine *core)
+static void initialize_pic(x86_core_base_machine_context *core)
 {
     nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0020u, 0x11u);
     nxvm_hardware_test_board_base_composition_machine_fixture_write_port(core, 0x0021u, 0x08u);
@@ -64,7 +64,7 @@ static lib_i32 default_at_cmos_seed_is_loaded(void)
     failed |= vm_test_machine_create_from_assets(&config, &assets, &session) != LIB_STATUS_OK ||
         session == LIB_NULL;
     if (!failed) {
-        x86_core_machine *core = nxvm_machine_test_runtime_support_session_observe(session).core;
+        x86_core_base_machine_context *core = nxvm_machine_test_runtime_support_session_observe(session).core;
 
         for (index = 0x0eu; index < NXVM_MACHINE_RUNTIME_CMOS_SEED_BYTES; ++index) {
             failed |= cmos_read(core, (lib_u8)index) != seed[index];
@@ -77,7 +77,7 @@ static lib_i32 default_at_cmos_seed_is_loaded(void)
 lib_i32 main(void)
 {
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     lib_i32 failed = 0;
 
     if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||

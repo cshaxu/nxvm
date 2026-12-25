@@ -32,14 +32,14 @@ HRESULT WINAPI __wrap_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE partition, UIN
     return hr;
 }
 
-x86_core_machine_executor_config probe_config(void)
+x86_core_base_machine_executor_config probe_config(void)
 {
     active = LIB_NULL;
     exits = 0u;
-    return (x86_core_machine_executor_config){
-        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
-        .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE,
-        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 10000000u}
+    return (x86_core_base_machine_executor_config){
+        .retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
+        .required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE,
+        .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 10000000u}
     };
 }
 

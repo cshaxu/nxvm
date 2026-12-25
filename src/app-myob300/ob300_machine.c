@@ -72,7 +72,7 @@ lib_status myob300_machine_prepare(const nxvm_machine_runtime_config *config,
         if (lib_storage_medium_byte_count(card) != MYOB300_SYSTEM_CARD_BYTES) {
             status = LIB_STATUS_INVALID_ARGUMENT;
         } else {
-            lib_u8 *data = x86_core_memory_allocate_pages(MYOB300_SYSTEM_CARD_BYTES,
+            lib_u8 *data = x86_core_base_machine_memory_allocate_pages(MYOB300_SYSTEM_CARD_BYTES,
                 &storage->allocation);
             status = data == LIB_NULL ? LIB_STATUS_NO_MEMORY :
                 lib_storage_medium_read_at(card, 0u, MYOB300_SYSTEM_CARD_BYTES, data);

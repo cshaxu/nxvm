@@ -10,7 +10,7 @@ typedef struct mypc110_ec_block {
     lib_u8 index;
 } mypc110_ec_block;
 
-lib_status mypc110_ec_block_install_routes(x86_core_machine *machine,
+lib_status mypc110_ec_block_install_routes(x86_core_base_machine_context *machine,
     mypc110_ec_block *block);
 
 #endif

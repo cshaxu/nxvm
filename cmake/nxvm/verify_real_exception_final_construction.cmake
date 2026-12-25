@@ -41,7 +41,7 @@ string(REGEX MATCHALL "x86_core_cpu_execution_deliver_exception\\(context, next_
     delivery_calls "${project_real_exception_final_text}")
 list(LENGTH delivery_calls delivery_count)
 if(NOT delivery_count EQUAL 1 OR NOT project_real_exception_final_text MATCHES
-        "static void ExecFinal\\(x86_core_cpu_execution_context \\*context\\)")
+        "static void ExecFinal\\(x86_core_base_machine_cpu_execution_context \\*context\\)")
     message(FATAL_ERROR "ExecFinal must retain one exception-delivery dispatch.")
 endif()
 string(REGEX MATCHALL
@@ -63,8 +63,8 @@ if(NOT project_real_exception_secondary_count EQUAL 1)
 endif()
 
 foreach(project_real_exception_legacy_fragment IN ITEMS
-        "instruction_state.data.except &= ~VCPUINS_EXCEPT_BR"
-        "instruction_state.data.except &= ~VCPUINS_EXCEPT_NM")
+        "instruction_state.data.except &= ~X86_CORE_BASE_VCPUINS_EXCEPT_BR"
+        "instruction_state.data.except &= ~X86_CORE_BASE_VCPUINS_EXCEPT_NM")
     string(FIND "${project_real_exception_final_text}" "${project_real_exception_legacy_fragment}"
         project_real_exception_legacy_position)
     if(NOT project_real_exception_legacy_position EQUAL -1)

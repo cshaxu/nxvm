@@ -10,7 +10,7 @@ if(host_floating_point)
     message(FATAL_ERROR "FPU must not use host floating point: ${host_floating_point}")
 endif()
 
-string(REGEX MATCH "_Thread_local|static[ \t\r\n]+x86_fpu[ \t*]+[A-Za-z_][A-Za-z0-9_]*[ \t]*[;=]"
+string(REGEX MATCH "_Thread_local|static[ \t\r\n]+x86_core_base_machine_fpu[ \t*]+[A-Za-z_][A-Za-z0-9_]*[ \t]*[;=]"
     implicit_fpu_state "${fpu_source}")
 if(implicit_fpu_state)
     message(FATAL_ERROR "FPU has implicit state: ${implicit_fpu_state}")

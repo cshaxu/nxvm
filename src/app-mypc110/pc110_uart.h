@@ -14,7 +14,7 @@ lib_status mypc110_uart_create(mypc110_uart *uart);
 void mypc110_uart_destroy(mypc110_uart *uart);
 lib_status mypc110_uart_bind_irq(mypc110_uart *uart,
     nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave);
-lib_status mypc110_uart_install_routes(x86_core_machine *machine, mypc110_uart *uart);
+lib_status mypc110_uart_install_routes(x86_core_base_machine_context *machine, mypc110_uart *uart);
 void mypc110_uart_reset(mypc110_uart *uart);
 void mypc110_uart_advance(mypc110_uart *uart, lib_u64 ticks);
 

@@ -19,7 +19,7 @@ typedef struct linear_surface {
     lib_u32 transfers;
 } linear_surface;
 
-lib_status linear_bind(linear_surface *surface, x86_core_machine *machine, lib_bool direct);
+lib_status linear_bind(linear_surface *surface, x86_core_base_machine_context *machine, lib_bool direct);
 void linear_release(linear_surface *surface);
 lib_status linear_mode(linear_surface *surface, lib_u32 width, lib_u32 height, lib_u32 depth);
 void linear_damage(linear_surface *surface, lib_u32 offset, lib_u32 bytes);

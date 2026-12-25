@@ -24,9 +24,9 @@ lib_i32 main(void)
         failed = nxvm_hardware_test_board_base_support_video_aperture_mismatch(view.board, LIB_FALSE) ||
             nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot) != LIB_STATUS_OK ||
             snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT ||
-            x86_core_machine_memory_write(view.core, 0x000a0000u,
+            x86_core_base_machine_memory_write(view.core, 0x000a0000u,
                 &value, sizeof(value)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(view.core, 0x000a0000u,
+            x86_core_base_machine_memory_read(view.core, 0x000a0000u,
                 &value, sizeof(value)) != LIB_STATUS_OK || value != 0xffu;
     }
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;

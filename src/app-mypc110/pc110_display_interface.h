@@ -10,7 +10,7 @@
 
 /* Installs only the sourced CT_VGA extension ports and the normal VGA
  * A0000h-BFFFFh CPU aperture. It is not a panel or VGA scanout contract. */
-lib_status mypc110_display_install_routes(x86_core_machine *machine,
+lib_status mypc110_display_install_routes(x86_core_base_machine_context *machine,
     nxvm_hardware_chips_ct_vga_device *controller);
 
 #endif

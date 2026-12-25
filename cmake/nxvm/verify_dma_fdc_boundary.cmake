@@ -23,9 +23,9 @@ string(FIND "${fdc_source}" "fdc->connect.dma_request_assert" assert_position)
 string(FIND "${board_source}" "nxvm_hardware_board_base_configure_dma" composition_position)
 string(FIND "${board_source}" "nxvm_hardware_board_base_dma_bind_channel" binding_owner_position)
 string(FIND "${devices_source}" "nxvm_hardware_board_base_dma_bind_channel" vm_binding_position)
-string(FIND "${dma_source}" "x86_core_machine_dma_memory_cycle" cycle_position)
-string(FIND "${core_memory_source}" "x86_core_machine_memory_write_physical" write_position)
-string(FIND "${core_memory_source}" "x86_core_machine_memory_read_physical" read_position)
+string(FIND "${dma_source}" "x86_core_base_machine_dma_memory_cycle" cycle_position)
+string(FIND "${core_memory_source}" "x86_core_base_machine_memory_write_physical" write_position)
+string(FIND "${core_memory_source}" "x86_core_base_machine_memory_read_physical" read_position)
 if(binding_position EQUAL -1 OR assert_position EQUAL -1 OR
     composition_position EQUAL -1 OR binding_owner_position EQUAL -1 OR
     NOT vm_binding_position EQUAL -1 OR cycle_position EQUAL -1 OR

@@ -129,7 +129,7 @@ foreach(instruction_timing_s2_anchor IN ITEMS
 endforeach()
 
 string(FIND "${instruction_timing_timing_text}"
-    "X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY"
+    "X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY"
     instruction_timing_s2_primary_publisher)
 string(FIND "${instruction_timing_timing_text}"
     "x86_core_cpu_8086_source_instruction_cost"
@@ -162,7 +162,7 @@ foreach(instruction_timing_s3_anchor IN ITEMS
         "missing S3 classifier anchor ${instruction_timing_s3_anchor}")
 endforeach()
 string(FIND "${instruction_timing_timing_text}"
-    "X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK"
+    "X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK"
     instruction_timing_s3_primary_publisher)
 if(instruction_timing_s3_primary_publisher LESS 0 OR
     instruction_timing_s3_primary_publisher GREATER instruction_timing_s2_legacy_publisher)
@@ -196,7 +196,7 @@ foreach(instruction_timing_s4_anchor IN ITEMS
         "missing S4 classifier anchor ${instruction_timing_s4_anchor}")
 endforeach()
 string(FIND "${instruction_timing_timing_text}"
-    "X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO"
+    "X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_STRING_IO"
     instruction_timing_s4_publisher)
 if(instruction_timing_s4_publisher LESS 0 OR instruction_timing_s4_publisher GREATER instruction_timing_s2_primary_publisher)
     message(FATAL_ERROR
@@ -226,7 +226,7 @@ foreach(instruction_timing_s5_anchor IN ITEMS
         "missing S5 secondary timing anchor ${instruction_timing_s5_anchor}")
 endforeach()
 string(FIND "${instruction_timing_timing_text}"
-    "X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_80386_SECONDARY"
+    "X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_80386_SECONDARY"
     instruction_timing_s5_publisher)
 if(instruction_timing_s5_publisher LESS 0 OR instruction_timing_s5_publisher GREATER instruction_timing_s2_legacy_publisher)
     message(FATAL_ERROR
@@ -263,7 +263,7 @@ if(instruction_timing_s6_publisher LESS 0)
     message(FATAL_ERROR "Privileged classifier is missing")
 endif()
 string(SUBSTRING "${instruction_timing_timing_text}" ${instruction_timing_s6_publisher} -1 instruction_timing_s6_tail)
-string(FIND "${instruction_timing_s6_tail}" "X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY"
+string(FIND "${instruction_timing_s6_tail}" "X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_PRIMARY"
     instruction_timing_s6_primary_after)
 if(instruction_timing_s6_primary_after LESS 0)
     message(FATAL_ERROR

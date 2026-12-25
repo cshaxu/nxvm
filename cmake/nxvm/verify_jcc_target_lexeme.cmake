@@ -35,10 +35,10 @@ jcc_target_require("${preview_text}" "preview_mode = LIB_TRUE")
 jcc_target_require("${preview_text}" "memory_status = context->bus->read_memory(context->bus_context, physical,")
 jcc_target_require("${preview_text}" "(void *)rdata, byte, provenance, context->preview_mode,")
 jcc_target_require("${bus_text}" "if (!locked && !observe_only) {
-        status = x86_core_machine_transaction_begin")
-jcc_target_require("${bus_text}" "if (!smm || status == X86_CORE_MACHINE_SMM_ROUTE_ORDINARY) {")
+        status = x86_core_base_machine_transaction_begin")
+jcc_target_require("${bus_text}" "if (!smm || status == X86_CORE_BASE_MACHINE_SMM_ROUTE_ORDINARY) {")
 jcc_target_require("${bus_text}" "if (observe_only)
-            return x86_core_machine_memory_inspect_physical(machine->executor_memory,
+            return x86_core_base_machine_memory_inspect_physical(machine->executor_memory,
                 address, (lib_uptr)destination, bytes, reset_fetch);")
 jcc_target_require("${bus_text}" "machine->attachment.read_smm_memory(machine->attachment.context,
                 address, destination, bytes, observe_only)")

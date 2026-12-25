@@ -23,7 +23,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/vadp.c" video)
 if(NOT video MATCHES "nxvm_hardware_chips_video_advance\\(adapter->chip, ticks\\)")
     message(FATAL_ERROR "Video adapter does not forward the settled device ticks")
 endif()
-string(FIND "${core}" "x86_core_machine_processor_clock.advance(machine, source_ticks);"
+string(FIND "${core}" "x86_core_base_machine_processor_clock.advance(machine, source_ticks);"
     readiness_position)
 string(FIND "${core}" "machine->attachment.after_internal_advance(machine->attachment.context,"
     peripheral_position)

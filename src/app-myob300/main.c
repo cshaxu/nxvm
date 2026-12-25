@@ -110,8 +110,8 @@ int main(void)
     const nxvm_product_composition_machine_binding binding = {
         .name = "hp-omnibook-300",
         .execution = &nxvm_product_composition_execution_request,
-        .cpu = X86_CORE_CPU_PROFILE_AM386SXLV,
-        .fpu = X86_FPU_PROFILE_NONE,
+        .cpu = X86_CORE_BASE_CPU_PROFILE_AM386SXLV,
+        .fpu = X86_CORE_BASE_FPU_PROFILE_NONE,
         .initial_speed = NXVM_MACHINE_RUNTIME_SPEED_TURBO,
         .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K,
         .prepare = myob300_product_prepare,

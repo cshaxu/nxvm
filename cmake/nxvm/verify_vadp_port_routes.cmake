@@ -10,9 +10,9 @@ file(READ "${PROJECT_SOURCE_DIR}/cmake/nxvm/NxvmProduct.cmake" app_targets)
 foreach(required "nxvm_hardware_board_base_append_ports(routes, 0u, nxvm_hardware_board_base_cga_ports"
     "nxvm_hardware_board_base_append_ports(routes, route_count, nxvm_hardware_board_base_generic_ports"
     "route_count = nxvm_hardware_board_base_append_ports(routes, route_count, nxvm_hardware_board_base_vga_ports"
-    "x86_core_machine_install_port_routes(machine, routes"
-    "x86_core_machine_install_port_routes(adapter->machine, routes, route_count)"
-    "x86_core_machine_remove_port_routes(adapter->machine, adapter)")
+    "x86_core_base_machine_install_port_routes(machine, routes"
+    "x86_core_base_machine_install_port_routes(adapter->machine, routes, route_count)"
+    "x86_core_base_machine_remove_port_routes(adapter->machine, adapter)")
     string(FIND "${source}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "VADP Core-owned route boundary is missing ${required}")

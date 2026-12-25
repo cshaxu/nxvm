@@ -30,20 +30,20 @@ static const lib_u8 vm_cga_graphics_program[] = {
 lib_i32 main(void)
 {
     const nxvm_machine_runtime_config config = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .bios_count = 1u
     };
-    const x86_core_machine_entry_plan_preload preload = {
+    const x86_core_base_machine_entry_plan_preload preload = {
         0x0200u, vm_cga_graphics_program, sizeof(vm_cga_graphics_program) };
-    const x86_core_machine_entry_plan plan = {
+    const x86_core_base_machine_entry_plan plan = {
         .state = {.ip = 0x0200u, .sp = 0x7000u, .eflags = 0u},
         .entry_physical = 0x0200u,
-        .entry_route = X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM,
+        .entry_route = X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM,
         .preloads = &preload,
         .preload_count = 1u};
-    x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     nxvm_hardware_chips_video_snapshot snapshot;
     nxvm_machine_runtime_instance *session = LIB_NULL;
     nxvm_machine_runtime_construction construction;
@@ -59,13 +59,13 @@ lib_i32 main(void)
     construction.topology.display.ega_present = LIB_FALSE;
     construction.topology.display.vertical_irq = 0u;
     if (nxvm_machine_runtime_create(&config, &construction, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || x86_core_machine_apply_entry_plan(nxvm_machine_test_runtime_support_session_observe(session).core,
+        session == LIB_NULL || x86_core_base_machine_apply_entry_plan(nxvm_machine_test_runtime_support_session_observe(session).core,
             &plan) != LIB_STATUS_OK) goto done;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (instruction = 0u; instruction < VM_CGA_GRAPHICS_BOOT_BUDGET;
          ++instruction) {
-        if (x86_core_machine_run(view.core, budget, &result) !=
-                LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
+        if (x86_core_base_machine_run(view.core, budget, &result) !=
+                LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
             goto done;
         }
         if (nxvm_hardware_board_base_capture_display_snapshot(view.board,

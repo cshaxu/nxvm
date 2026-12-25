@@ -25,24 +25,24 @@ foreach(path IN LISTS app_dma_consumers)
     endif()
 endforeach()
 
-foreach(forbidden "t_ram" "x86_core_machine_transaction_state"
-    "x86_core_machine_memory_query_physical(" "x86_core_machine_memory_read_physical("
-    "x86_core_machine_memory_write_physical(" "x86_core_machine_transaction_begin("
-    "x86_core_machine_transaction_commit(" "x86_core_machine_transaction_cancel(")
+foreach(forbidden "t_ram" "x86_core_base_machine_transaction_state"
+    "x86_core_base_machine_memory_query_physical(" "x86_core_base_machine_memory_read_physical("
+    "x86_core_base_machine_memory_write_physical(" "x86_core_base_machine_transaction_begin("
+    "x86_core_base_machine_transaction_commit(" "x86_core_base_machine_transaction_cancel(")
     string(FIND "${dma}${dma_header}" "${forbidden}" position)
     if(NOT position LESS 0)
         message(FATAL_ERROR "DMA board still borrows Core cycle state: ${forbidden}")
     endif()
 endforeach()
 
-foreach(required "x86_core_machine_dma_memory_cycle(context->machine"
-    "x86_core_machine_dma_memory_cycle(x86_core_machine *machine"
-    "x86_core_machine_memory_query_physical(machine->executor_memory"
-    "x86_core_machine_transaction_begin(&machine->transaction"
+foreach(required "x86_core_base_machine_dma_memory_cycle(context->machine"
+    "x86_core_base_machine_dma_memory_cycle(x86_core_base_machine_context *machine"
+    "x86_core_base_machine_memory_query_physical(machine->executor_memory"
+    "x86_core_base_machine_transaction_begin(&machine->transaction"
     "before_memory(device_owner, channel, value)"
     "after_memory(device_owner, channel, value)"
-    "x86_core_machine_transaction_commit(&machine->transaction)"
-    "x86_core_machine_transaction_cancel(&machine->transaction)")
+    "x86_core_base_machine_transaction_commit(&machine->transaction)"
+    "x86_core_base_machine_transaction_cancel(&machine->transaction)")
     string(FIND "${dma}${core}${core_header}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core-owned DMA cycle is missing ${required}")

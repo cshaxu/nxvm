@@ -12,7 +12,7 @@ typedef struct my5160_firmware {
 } my5160_firmware;
 
 static lib_status vm_profile_xt_5160_268_firmware_configure(void *opaque,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     const my5160_firmware *rom = opaque;
     nxvm_hardware_board_base_rom_region regions[3u];
@@ -32,7 +32,7 @@ static lib_status vm_profile_xt_5160_268_firmware_configure(void *opaque,
 }
 
 static lib_status vm_profile_xt_5160_268_firmware_reset(void *opaque,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     /* The Core retains the immutable mappings across resets. */
     (void)opaque;
@@ -43,7 +43,7 @@ static lib_status vm_profile_xt_5160_268_firmware_reset(void *opaque,
 lib_status my5160_firmware_prepare(const nxvm_machine_runtime_assets *assets,
     lib_size bios_count, nxvm_machine_runtime_construction *candidate)
 {
-    static const x86_core_machine_firmware_provider provider = {
+    static const x86_core_base_machine_firmware_provider provider = {
         vm_profile_xt_5160_268_firmware_configure,
         vm_profile_xt_5160_268_firmware_reset,
         LIB_NULL

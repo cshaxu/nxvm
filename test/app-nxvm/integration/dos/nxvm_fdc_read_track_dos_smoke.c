@@ -149,15 +149,15 @@ static lib_i32 vm_fdc242_has_prompt(const nxvm_hardware_chips_video_snapshot *sn
 static lib_i32 vm_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u32 quantum, lib_i32 require_marker)
 {
-    x86_core_machine_run_budget budget = {quantum, 0u}; x86_core_machine_run_result result;
+    x86_core_base_machine_run_budget budget = {quantum, 0u}; x86_core_base_machine_run_result result;
     nxvm_hardware_chips_video_snapshot snapshot; lib_u32 used = 0u;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     while (used < limit) {
             lib_bool advanced = LIB_FALSE;
 
-        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
-            result.reason == X86_CORE_MACHINE_STOP_FAULT) return 0;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) return 0;
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
             (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
             !advanced)) return 0;
         used += budget.instructions;
@@ -205,21 +205,21 @@ static lib_i32 vm_fdc242_run_case(nxvm_product_test_setup_ini_session *ini_sessi
     for (index = 0u; index < sizeof(command); ++index) if (nxvm_hardware_board_base_keyboard_receive_native_byte(
         view.board, command[index]) != LIB_STATUS_OK) goto done;
     if (!vm_fdc242_run_until(session, VM_FDC242_RUN_BUDGET, quantum, 1) ||
-        x86_core_machine_memory_read(view.core, VM_FDC242_DMA_ADDRESS,
+        x86_core_base_machine_memory_read(view.core, VM_FDC242_DMA_ADDRESS,
         out_result->bytes, sizeof(out_result->bytes)) != LIB_STATUS_OK) goto done;
-    if (x86_core_machine_memory_read(view.core, 0x003au, &program_cs,
-        sizeof(program_cs)) != LIB_STATUS_OK || x86_core_machine_memory_read(view.core,
+    if (x86_core_base_machine_memory_read(view.core, 0x003au, &program_cs,
+        sizeof(program_cs)) != LIB_STATUS_OK || x86_core_base_machine_memory_read(view.core,
         ((lib_u32)program_cs << 4u) + VM_FDC242_IRQ_COUNT_OFFSET, out_result->result,
-        sizeof(out_result->result)) != LIB_STATUS_OK || x86_core_machine_memory_read(view.core,
+        sizeof(out_result->result)) != LIB_STATUS_OK || x86_core_base_machine_memory_read(view.core,
         ((lib_u32)program_cs << 4u) + 0x02b0u, out_result->off_result,
         sizeof(out_result->off_result)) != LIB_STATUS_OK) goto done;
     ok = 1;
 done:
     if (!ok && session != LIB_NULL) {
-        x86_core_machine_observation observation;
+        x86_core_base_machine_observation observation;
         lib_u8 disk_status = 0u;
-        if (x86_core_machine_capture_observation(nxvm_machine_test_runtime_support_session_observe(session).core, &observation) ==
-                LIB_STATUS_OK && x86_core_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core,
+        if (x86_core_base_machine_capture_observation(nxvm_machine_test_runtime_support_session_observe(session).core, &observation) ==
+                LIB_STATUS_OK && x86_core_base_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core,
                 0x441u, &disk_status, sizeof(disk_status)) == LIB_STATUS_OK) {
             fprintf(stderr, "FDC guest stopped at %04x:%08x BIOS status=%02x\n",
                 observation.cpu.cs, observation.cpu.eip, disk_status);

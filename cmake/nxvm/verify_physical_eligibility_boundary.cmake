@@ -25,13 +25,13 @@ function(physical_timing_require text token)
     endif()
 endfunction()
 physical_timing_require("${fixture_text}" "test_x86_core_machine_advance_time")
-physical_timing_require("${fixture_text}" "X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL")
+physical_timing_require("${fixture_text}" "X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL")
 physical_timing_require("${evidence_text}" "core_machine_advance_time")
 foreach(symbol_pair IN ITEMS
     "x86_core_cpu_source_timing_mark_unallocated|core_machine_source_timing_mark_unallocated"
     "source_timing_unallocated|source_timing_unallocated"
-    "X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL|CORE_MACHINE_RETIREMENT_TIME_PHYSICAL"
-    "x86_core_machine_publish_elapsed_ticks|core_machine_publish_elapsed_ticks")
+    "X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL|CORE_MACHINE_RETIREMENT_TIME_PHYSICAL"
+    "x86_core_base_machine_publish_elapsed_ticks|core_machine_publish_elapsed_ticks")
     string(REPLACE "|" ";" symbol_names "${symbol_pair}")
     list(GET symbol_names 0 token)
     list(GET symbol_names 1 historical_token)
@@ -39,12 +39,12 @@ foreach(symbol_pair IN ITEMS
     physical_timing_require("${evidence_text}" "${historical_token}")
 endforeach()
 foreach(token IN ITEMS
-    "x86_core_machine_retirement_time_contract"
-    "X86_CORE_MACHINE_RETIREMENT_TIME_DETERMINISTIC"
-    "X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL")
+    "x86_core_base_machine_retirement_time_contract"
+    "X86_CORE_BASE_MACHINE_RETIREMENT_TIME_DETERMINISTIC"
+    "X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL")
     physical_timing_require("${interface_text}" "${token}")
 endforeach()
 physical_timing_require("${smoke_text}" "timing_test_physical_contract")
-physical_timing_require("${smoke_text}" "X86_CORE_MACHINE_STOP_FAULT")
+physical_timing_require("${smoke_text}" "X86_CORE_BASE_MACHINE_STOP_FAULT")
 physical_timing_require("${evidence_text}" "M5:T388:S3:PHYSICAL-ELIGIBILITY-BOUNDARY:OK")
 message(STATUS "Physical-eligibility boundary passed.")

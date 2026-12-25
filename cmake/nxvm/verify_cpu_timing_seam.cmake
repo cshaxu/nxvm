@@ -56,7 +56,7 @@ cpu_timing_seam_require_count("${timing_text}"
     "context->timing_result.retirement_origin[ \t]*=[^=]" 3
     "cpu_timing.c owns candidate reset, successful origin and compatibility attribution")
 cpu_timing_seam_require_count("${timing_text}"
-    "context->timing_result.retirement_origin[ \t]*=[ \t\r\n]*X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED" 1
+    "context->timing_result.retirement_origin[ \t]*=[ \t\r\n]*X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED" 1
     "candidate admission must clear stale timing origin")
 cpu_timing_seam_require_count("${refresh_text}"
     "context->timing_result = \\(x86_core_cpu_timing_result\\) \\{0\\}" 2

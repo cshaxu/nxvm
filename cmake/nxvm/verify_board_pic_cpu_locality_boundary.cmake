@@ -15,10 +15,10 @@ foreach(forbidden "machine->shared_pic_master" "machine->shared_pic_slave"
         message(FATAL_ERROR "CPU bus directly owns board PIC: ${forbidden}")
     endif()
 endforeach()
-foreach(required ".interrupt_pending = x86_core_machine_cpu_bus_interrupt_pending"
+foreach(required ".interrupt_pending = x86_core_base_machine_cpu_bus_interrupt_pending"
     "attachment.interrupt_acknowledge(machine->attachment.context)"
-    "X86_CORE_MACHINE_TRANSACTION_CPU_INTERRUPT_ACKNOWLEDGE"
-    "x86_core_machine_transaction_commit(" "x86_core_machine_external_cycle_invalidate(&machine->transaction.external_cycle)")
+    "X86_CORE_BASE_MACHINE_TRANSACTION_CPU_INTERRUPT_ACKNOWLEDGE"
+    "x86_core_base_machine_transaction_commit(" "x86_core_base_machine_external_cycle_invalidate(&machine->transaction.external_cycle)")
     string(FIND "${core}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core PIC/CPU locality lacks ${required}")

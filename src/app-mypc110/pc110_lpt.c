@@ -44,10 +44,10 @@ static lib_status mypc110_lpt_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_lpt_install_routes(x86_core_machine *machine,
+lib_status mypc110_lpt_install_routes(x86_core_base_machine_context *machine,
     mypc110_lpt *lpt)
 {
-    const x86_core_machine_port_route routes[] = {
+    const x86_core_base_machine_port_route routes[] = {
         {MYPC110_LPT_DATA_PORT, mypc110_lpt_read, LIB_NULL, lpt, LIB_FALSE, 0u},
         {MYPC110_LPT_STATUS_PORT, mypc110_lpt_read, LIB_NULL, lpt, LIB_FALSE, 0u},
         {MYPC110_LPT_CONTROL_PORT, mypc110_lpt_read, mypc110_lpt_write,
@@ -55,6 +55,6 @@ lib_status mypc110_lpt_install_routes(x86_core_machine *machine,
     };
 
     if (machine == LIB_NULL || lpt == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_core_machine_install_port_routes(machine, routes,
+    return x86_core_base_machine_install_port_routes(machine, routes,
         sizeof(routes) / sizeof(routes[0]));
 }

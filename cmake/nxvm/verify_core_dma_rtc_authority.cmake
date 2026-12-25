@@ -57,7 +57,7 @@ foreach(vm_source IN ITEMS "${machine_source}" "${lifecycle_source}")
         "nxvm_hardware_board_base_dma_bind_channel" "nxvm_hardware_chips_rtc146818_create"
         "nxvm_hardware_chips_rtc146818_reset" "nxvm_hardware_chips_rtc146818_advance"
         "nxvm_hardware_chips_rtc146818_destroy" "nxvm_hardware_chips_rtc146818_read_register" "nxvm_hardware_chips_rtc146818_write_register"
-        "x86_core_machine_set_nmi_mask" "x86_core_machine_install_port_provider")
+        "x86_core_base_machine_set_nmi_mask" "x86_core_base_machine_install_port_provider")
         string(FIND "${vm_source}" "${forbidden}" position)
         if(NOT position EQUAL -1)
             message(FATAL_ERROR "VM source retains DMA/RTC authority: ${forbidden}")
@@ -69,7 +69,7 @@ foreach(forbidden IN ITEMS "core_machine_configuration_shared_dma_"
     "nxvm_hardware_board_base_dma_bind_channel" "nxvm_hardware_chips_rtc146818_create"
     "nxvm_hardware_chips_rtc146818_reset" "nxvm_hardware_chips_rtc146818_advance"
     "nxvm_hardware_chips_rtc146818_destroy" "nxvm_hardware_chips_rtc146818_read_register" "nxvm_hardware_chips_rtc146818_write_register"
-    "x86_core_machine_set_nmi_mask" "x86_core_machine_install_port_provider")
+    "x86_core_base_machine_set_nmi_mask" "x86_core_base_machine_install_port_provider")
     string(FIND "${devices_source}" "${forbidden}" position)
     if(NOT position EQUAL -1)
         message(FATAL_ERROR "device composition retains DMA/RTC authority: ${forbidden}")
@@ -101,11 +101,11 @@ foreach(operation IN ITEMS rtc_cmos_port_read rtc_cmos_port_write
         message(FATAL_ERROR "Controller definition is unterminated: ${operation}")
     endif()
     string(SUBSTRING "${tail}" 0 ${last} body)
-    if(body MATCHES "->board|x86_core_machine \\*machine")
+    if(body MATCHES "->board|x86_core_base_machine_context \\*machine")
         message(FATAL_ERROR "Controller callback/operation recovers private Core state: ${operation}")
     endif()
     if(operation MATCHES "^configure_" AND
-       NOT body MATCHES "board == LIB_NULL \\|\\| !x86_core_machine_configuration_is_open\\(board->core\\)")
+       NOT body MATCHES "board == LIB_NULL \\|\\| !x86_core_base_machine_configuration_is_open\\(board->core\\)")
         message(FATAL_ERROR "Controller configuration bypasses the sole Core guard: ${operation}")
     endif()
 endforeach()
@@ -141,7 +141,7 @@ file(GLOB_RECURSE controller_callers "${PROJECT_SOURCE_DIR}/src/app-nxvm/*.c"
 foreach(caller IN LISTS controller_callers)
     file(READ "${caller}" caller_source)
     if(caller_source MATCHES
-        "core_machine_(configure_dma|get_fdc_dma_request_binding|configure_rtc_cmos|configure_fdc|configure_hdc)\\([ \t\r\n]*(machine->x86_core_machine|machine|first|second|\\*out_machine)[ \t\r\n]*,")
+        "core_machine_(configure_dma|get_fdc_dma_request_binding|configure_rtc_cmos|configure_fdc|configure_hdc)\\([ \t\r\n]*(machine->x86_core_base_machine_context|machine|first|second|\\*out_machine)[ \t\r\n]*,")
         message(FATAL_ERROR "Controller caller retains a Core receiver: ${caller}")
     endif()
 endforeach()

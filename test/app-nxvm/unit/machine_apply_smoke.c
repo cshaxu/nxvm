@@ -48,8 +48,8 @@ static lib_i32 vm_default_pc_at_fdd_format_is_valid(
             (lib_u8)checksum) {
         goto done;
     }
-    if (x86_core_machine_get_elapsed_ticks(view.core, &first_tick) != LIB_STATUS_OK ||
-        x86_core_machine_bus_read(view.core, 0x0061u, &port_b) !=
+    if (x86_core_base_machine_get_elapsed_ticks(view.core, &first_tick) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_read(view.core, 0x0061u, &port_b) !=
         LIB_STATUS_OK) {
         goto done;
     }
@@ -57,11 +57,11 @@ static lib_i32 vm_default_pc_at_fdd_format_is_valid(
         lib_u8 advanced = LIB_FALSE;
         lib_u64 elapsed = 0u;
 
-        if (x86_core_machine_advance_to_next_deadline(view.core,
+        if (x86_core_base_machine_advance_to_next_deadline(view.core,
                 &advanced) != LIB_STATUS_OK || !advanced ||
-            x86_core_machine_get_elapsed_ticks(view.core, &elapsed) != LIB_STATUS_OK ||
+            x86_core_base_machine_get_elapsed_ticks(view.core, &elapsed) != LIB_STATUS_OK ||
             elapsed - first_tick > 200u ||
-            x86_core_machine_bus_read(view.core, 0x0061u, &next_port_b) !=
+            x86_core_base_machine_bus_read(view.core, 0x0061u, &next_port_b) !=
                 LIB_STATUS_OK) {
             goto done;
         }
@@ -80,19 +80,19 @@ static lib_i32 vm_default_pc_at_80186_refresh_polling_is_live(void)
         0x3au, 0xc4u, 0x74u, 0xf8u, 0xf4u
     };
     nxvm_machine_runtime_config config = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80186
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80186
     };
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    x86_core_machine_run_result result = {0};
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP),
-        .values = { [X86_CORE_CPU_DEBUG_EIP] = 0x0500u,
-            [X86_CORE_CPU_DEBUG_ESP] = 0xfffeu }
+    x86_core_base_machine_run_result result = {0};
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP),
+        .values = { [X86_CORE_BASE_CPU_DEBUG_EIP] = 0x0500u,
+            [X86_CORE_BASE_CPU_DEBUG_ESP] = 0xfffeu }
     };
     lib_u32 port_b;
     lib_u32 tick;
@@ -104,36 +104,36 @@ static lib_i32 vm_default_pc_at_80186_refresh_polling_is_live(void)
         nxvm_machine_runtime_destroy(session);
         return 0;
     }
-    if (x86_core_machine_get_elapsed_ticks(nxvm_machine_test_runtime_support_session_observe(session).core, &first_tick) != LIB_STATUS_OK) {
+    if (x86_core_base_machine_get_elapsed_ticks(nxvm_machine_test_runtime_support_session_observe(session).core, &first_tick) != LIB_STATUS_OK) {
         nxvm_machine_runtime_destroy(session);
         return 0;
     }
     for (tick = 0u; tick < 200u; ++tick) {
         lib_u8 advanced = LIB_FALSE;
         lib_u64 elapsed = 0u;
-        if (x86_core_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0061u, &port_b) !=
+        if (x86_core_base_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0061u, &port_b) !=
                 LIB_STATUS_OK) {
             failed = 1;
             break;
         }
         if ((port_b & 0x10u) == 0u) break;
-        if (x86_core_machine_advance_to_next_deadline(nxvm_machine_test_runtime_support_session_observe(session).core,
+        if (x86_core_base_machine_advance_to_next_deadline(nxvm_machine_test_runtime_support_session_observe(session).core,
                 &advanced) != LIB_STATUS_OK || !advanced ||
-            x86_core_machine_get_elapsed_ticks(nxvm_machine_test_runtime_support_session_observe(session).core, &elapsed) != LIB_STATUS_OK ||
+            x86_core_base_machine_get_elapsed_ticks(nxvm_machine_test_runtime_support_session_observe(session).core, &elapsed) != LIB_STATUS_OK ||
             elapsed - first_tick > 200u) {
             failed = 1;
             break;
         }
     }
-    if (!failed && (tick == 200u || x86_core_machine_memory_write(nxvm_machine_test_runtime_support_session_observe(session).core,
+    if (!failed && (tick == 200u || x86_core_base_machine_memory_write(nxvm_machine_test_runtime_support_session_observe(session).core,
             0x0500u, program, sizeof(program)) != LIB_STATUS_OK)) {
         failed = 1;
     }
     if (!failed) {
-        failed = x86_core_machine_debug_patch_registers(nxvm_machine_test_runtime_support_session_observe(session).core,
-            &entry) != LIB_STATUS_OK || x86_core_machine_run(nxvm_machine_test_runtime_support_session_observe(session).core,
-            (x86_core_machine_run_budget) {1000u, 0u}, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
+        failed = x86_core_base_machine_debug_patch_registers(nxvm_machine_test_runtime_support_session_observe(session).core,
+            &entry) != LIB_STATUS_OK || x86_core_base_machine_run(nxvm_machine_test_runtime_support_session_observe(session).core,
+            (x86_core_base_machine_run_budget) {1000u, 0u}, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
     }
     return nxvm_machine_runtime_destroy(session) == LIB_STATUS_OK && !failed;
 }

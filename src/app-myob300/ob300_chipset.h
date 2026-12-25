@@ -13,7 +13,7 @@
 
 typedef struct myob300_chipset {
     lib_u8 ab_shadow[MYOB300_CHIPSET_AB_SHADOW_BYTES];
-    x86_core_machine *core;
+    x86_core_base_machine_context *core;
     nxvm_hardware_board_base_pic_bus *pic_master;
     nxvm_hardware_board_base_pic_bus *pic_slave;
     lib_status (*set_fast_a20)(void *context, lib_bool enabled);

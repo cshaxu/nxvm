@@ -15,7 +15,7 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         vm_profile_ibm_5170_model_339_descriptor_get();
     const nxvm_machine_runtime_config config = {0};
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    x86_core_machine_time_observation time_observation;
+    x86_core_base_machine_time_observation time_observation;
     nxvm_hardware_test_board_base_support_plan_observation plan;
     nxvm_hardware_test_board_base_support_composition_observation board;
     lib_i32 failed = 0;
@@ -49,7 +49,7 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         model_339->kbc_command_response_status_polls != 0u;
     failed = failed || plan.memory_bytes != 512u * 1024u ||
         plan.time_axis_kind !=
-            X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
+            X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL ||
         plan.controller_timing.dma_service !=
             NXVM_HARDWARE_BOARD_BASE_CONTROLLER_TIMING_RULE_SOURCE_DMA_SERVICE_PHASES ||
         board.dma_clock.numerator != 1u ||
@@ -98,38 +98,38 @@ static lib_i32 vm_model_339_clock_contract_is_selected(void)
         lib_u64 ticks = 0u;
         lib_u32 value = 0u;
         /* Interrupt-driven identification must not require a status read. */
-        failed = failed || x86_core_machine_bus_write(view.core,
+        failed = failed || x86_core_base_machine_bus_write(view.core,
             0x60u, 0xf2u) != LIB_STATUS_OK ||
             nxvm_hardware_test_board_base_support_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
             ticks != 800u;
         if (!failed) nxvm_hardware_test_board_base_support_kbc_advance(view.board, ticks);
-        failed = failed || x86_core_machine_bus_read(view.core,
+        failed = failed || x86_core_base_machine_bus_read(view.core,
             0x60u, &value) != LIB_STATUS_OK || value != 0xfau ||
-            x86_core_machine_bus_read(view.core,
+            x86_core_base_machine_bus_read(view.core,
                 0x60u, &value) != LIB_STATUS_OK || value != 0xabu ||
-            x86_core_machine_bus_read(view.core,
+            x86_core_base_machine_bus_read(view.core,
                 0x60u, &value) != LIB_STATUS_OK || value != 0x41u;
         /* Exercise the selected keyboard through its real serial/controller
          * path. Native set-2 A is translated to the guest set-1 byte 1Eh. */
         failed = failed || nxvm_hardware_test_board_base_support_kbc_submit_native_byte(view.board, 0x1cu) != LIB_STATUS_OK;
-        failed = failed || x86_core_machine_bus_read(view.core, 0x60u, &value) !=
+        failed = failed || x86_core_base_machine_bus_read(view.core, 0x60u, &value) !=
             LIB_STATUS_OK || value != 0x1eu;
         failed = failed || nxvm_hardware_test_board_base_support_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
             ticks != 4000000u;
         if (!failed) nxvm_hardware_test_board_base_support_kbc_advance(view.board, 3999999u);
-        failed = failed || x86_core_machine_bus_read(view.core, 0x64u, &value) !=
+        failed = failed || x86_core_base_machine_bus_read(view.core, 0x64u, &value) !=
             LIB_STATUS_OK || (value & 0x01u) != 0u;
         failed = failed || nxvm_hardware_test_board_base_support_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
             ticks != 1u;
         if (!failed) nxvm_hardware_test_board_base_support_kbc_advance(view.board, 1u);
-        failed = failed || x86_core_machine_bus_read(view.core, 0x60u, &value) !=
+        failed = failed || x86_core_base_machine_bus_read(view.core, 0x60u, &value) !=
             LIB_STATUS_OK || value != 0x1eu;
         failed = failed || nxvm_hardware_test_board_base_support_kbc_ticks_until_event(view.board, &ticks) != LIB_STATUS_OK ||
             ticks != 800000u;
         failed = failed || nxvm_hardware_test_board_base_support_kbc_submit_native_byte(view.board, 0xf0u) != LIB_STATUS_OK;
         failed = failed || nxvm_hardware_test_board_base_support_kbc_submit_native_byte(view.board, 0x1cu) != LIB_STATUS_OK;
     }
-    failed = failed || x86_core_machine_capture_time_observation(view.core,
+    failed = failed || x86_core_base_machine_capture_time_observation(view.core,
         &time_observation) != LIB_STATUS_OK || !time_observation.pacing_time_available ||
         time_observation.pacing_ticks_per_second != 8000000u ||
         time_observation.physical_time_available ||

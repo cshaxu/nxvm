@@ -69,11 +69,11 @@ static lib_u16 myob300_chipset_keyboard_columns(const myob300_chipset *chipset)
 }
 
 static lib_status myob300_chipset_ab_query(void *owner, lib_u32 address,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     const myob300_chipset *chipset = owner;
     const lib_u32 offset = address - MYOB300_CHIPSET_AB_BASE;
-    const lib_u8 mask = access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ? 1u : 2u;
+    const lib_u8 mask = access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ? 1u : 2u;
     lib_uptr last_block;
 
     if (offset >= sizeof(chipset->ab_shadow) || bytes == 0u ||
@@ -206,7 +206,7 @@ static lib_status myob300_chipset_read(void *owner, lib_u16 port,
     case MYOB300_CHIPSET_FAST_RESET_PORT:
         if ((chipset->miscellaneous & MYOB300_CHIPSET_VSF_DISABLED) != 0u)
             return LIB_STATUS_UNSUPPORTED;
-        x86_core_machine_signal_processor_reset(chipset->core);
+        x86_core_base_machine_signal_processor_reset(chipset->core);
         *out_value = 0xffu;
         return LIB_STATUS_OK;
     case MYOB300_CHIPSET_DATA_PORT:
@@ -281,8 +281,8 @@ static lib_status myob300_chipset_write(void *owner, lib_u16 port,
 lib_status myob300_chipset_install(myob300_chipset *chipset,
     const nxvm_hardware_board_base_profile_services *services)
 {
-    x86_core_machine *core = services->core;
-    const x86_core_machine_port_route routes[] = {
+    x86_core_base_machine_context *core = services->core;
+    const x86_core_base_machine_port_route routes[] = {
         {MYOB300_CHIPSET_SUPPLY_SAMPLE_PORT, myob300_chipset_read, LIB_NULL,
             chipset, LIB_FALSE, 0u},
         {MYOB300_CHIPSET_REFERENCE_SAMPLE_PORT, myob300_chipset_read, LIB_NULL,
@@ -300,19 +300,19 @@ lib_status myob300_chipset_install(myob300_chipset *chipset,
         {MYOB300_CHIPSET_UNLOCK_PORT, LIB_NULL, myob300_chipset_write,
             chipset, LIB_FALSE, 0u}
     };
-    const x86_core_machine_memory_device_route ab_shadow = {
+    const x86_core_base_machine_memory_device_route ab_shadow = {
         MYOB300_CHIPSET_AB_BASE, MYOB300_CHIPSET_AB_SHADOW_BYTES,
         {myob300_chipset_ab_read, myob300_chipset_ab_write, myob300_chipset_ab_query},
-        X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL, LIB_NULL
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT_PARTIAL, LIB_NULL
     };
-    lib_status status = x86_core_machine_install_port_routes(core, routes,
+    lib_status status = x86_core_base_machine_install_port_routes(core, routes,
         sizeof(routes) / sizeof(routes[0]));
 
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_install_memory_device_routes(core, &ab_shadow, 1u,
+    status = x86_core_base_machine_install_memory_device_routes(core, &ab_shadow, 1u,
         LIB_NULL, LIB_NULL, chipset);
     if (status != LIB_STATUS_OK) {
-        (void)x86_core_machine_remove_port_routes(core, chipset);
+        (void)x86_core_base_machine_remove_port_routes(core, chipset);
         return status;
     }
     chipset->core = core;

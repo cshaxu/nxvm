@@ -101,7 +101,7 @@ static lib_i32 vm_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *
     lib_size title_cell = TEXT_VIDEO_CELLS;
 
     if (session == LIB_NULL ||
-        x86_core_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core, TEXT_VIDEO_BASE,
+        x86_core_base_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core, TEXT_VIDEO_BASE,
             text, sizeof(text)) != LIB_STATUS_OK) {
         printf("edit display: text memory unavailable\n");
         return 0;
@@ -140,7 +140,7 @@ static lib_i32 vm_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *
 }
 
 static void vm_dos_keyboard_report_failure(const nxvm_machine_runtime_instance *session,
-    const x86_core_cpu_state *state)
+    const x86_core_base_cpu_state *state)
 {
     nxvm_machine_test_runtime_support_dos_text frame;
     lib_u16 head = 0u;
@@ -153,13 +153,13 @@ static void vm_dos_keyboard_report_failure(const nxvm_machine_runtime_instance *
 
     if (session == LIB_NULL || state == LIB_NULL) return;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    (void)x86_core_machine_debug_read_memory(view.core, 0x041au,
+    (void)x86_core_base_machine_debug_read_memory(view.core, 0x041au,
         &head, sizeof(head));
-    (void)x86_core_machine_debug_read_memory(view.core, 0x041cu,
+    (void)x86_core_base_machine_debug_read_memory(view.core, 0x041cu,
         &tail, sizeof(tail));
-    (void)x86_core_machine_debug_read_memory(view.core, 0x0449u,
+    (void)x86_core_base_machine_debug_read_memory(view.core, 0x0449u,
         &video_mode, sizeof(video_mode));
-    (void)x86_core_machine_debug_read_memory(view.core,
+    (void)x86_core_base_machine_debug_read_memory(view.core,
         state->cs_base + state->eip, instructions, sizeof(instructions));
     (void)nxvm_hardware_board_base_keyboard_get_native_scan_set(view.board,
         &scan_set);
@@ -207,10 +207,10 @@ lib_i32 main(lib_i32 argc, char **argv)
         Sleep(10u);
     }
     if (elapsed == prompt_timeout) {
-        x86_core_cpu_state state;
+        x86_core_base_cpu_state state;
 
         if (nxvm_product_test_setup_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
-            x86_core_machine_debug_read_cpu(nxvm_machine_test_runtime_support_session_observe(session).core, &state) ==
+            x86_core_base_machine_debug_read_cpu(nxvm_machine_test_runtime_support_session_observe(session).core, &state) ==
                 LIB_STATUS_OK) {
             printf("prompt pause: %04x:%08x flags=%08x\n", state.cs,
                 state.eip, state.eflags);
@@ -232,10 +232,10 @@ lib_i32 main(lib_i32 argc, char **argv)
             Sleep(10u);
         }
         if (elapsed == prompt_timeout) {
-            x86_core_cpu_state state;
+            x86_core_base_cpu_state state;
 
             if (nxvm_product_test_setup_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
-                x86_core_machine_debug_read_cpu(nxvm_machine_test_runtime_support_session_observe(session).core, &state) ==
+                x86_core_base_machine_debug_read_cpu(nxvm_machine_test_runtime_support_session_observe(session).core, &state) ==
                     LIB_STATUS_OK) {
                 printf("date input pause: %04x:%08x flags=%08x\n", state.cs,
                     state.eip, state.eflags);
@@ -259,10 +259,10 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (elapsed == edit_timeout) {
         nxvm_machine_runtime_information outcome;
-        x86_core_cpu_state state;
+        x86_core_base_cpu_state state;
 
         if (nxvm_product_test_setup_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK &&
-            x86_core_machine_debug_read_cpu(nxvm_machine_test_runtime_support_session_observe(session).core, &state) ==
+            x86_core_base_machine_debug_read_cpu(nxvm_machine_test_runtime_support_session_observe(session).core, &state) ==
                 LIB_STATUS_OK) {
             printf("edit pause: %04x:%08x flags=%08x\n", state.cs,
                 state.eip, state.eflags);

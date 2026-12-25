@@ -61,7 +61,7 @@ foreach(forbidden IN ITEMS "t_port" "connect.port" "core_machine_port_add_"
         message(FATAL_ERROR "FDC retains a raw port-table path: ${forbidden}")
     endif()
 endforeach()
-string(FIND "${fdc_source}" "x86_core_machine_install_port_routes" position)
+string(FIND "${fdc_source}" "x86_core_base_machine_install_port_routes" position)
 if(position EQUAL -1)
     message(FATAL_ERROR "FDC must publish one Core-owned port route batch")
 endif()

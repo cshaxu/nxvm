@@ -13,7 +13,7 @@
  * Segment fields select internal shadow independently for reads and writes.
  * ROMSET selects the external E Flash view; it is not a shadow-write lock. */
 static lib_status mypc110_firmware_decode(const mypc110_firmware *firmware,
-    lib_u32 physical, x86_core_machine_memory_access access,
+    lib_u32 physical, x86_core_base_machine_memory_access access,
     lib_size *out_offset, lib_bool *out_internal, lib_bool *out_flash)
 {
     lib_u8 field;
@@ -23,8 +23,8 @@ static lib_status mypc110_firmware_decode(const mypc110_firmware *firmware,
     if (firmware == LIB_NULL || firmware->bios == LIB_NULL ||
         firmware->shadow == LIB_NULL || out_offset == LIB_NULL ||
         out_internal == LIB_NULL || out_flash == LIB_NULL ||
-        (access != X86_CORE_MACHINE_MEMORY_ACCESS_READ &&
-         access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE))
+        (access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ &&
+         access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE))
         return LIB_STATUS_INVALID_ARGUMENT;
     if (physical >= MYPC110_RESET_PHYSICAL_START) {
         *out_offset = 3u * MYPC110_FIRMWARE_BANK_BYTES +
@@ -50,7 +50,7 @@ static lib_status mypc110_firmware_decode(const mypc110_firmware *firmware,
         NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED, (lib_u8)(0x0fu + (*out_offset >> 16u)), &field);
     if (status != LIB_STATUS_OK) return status;
     field = (field >> (2u * ((physical >> 14u) & 3u))) & 3u;
-    *out_internal = (field & (access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ?
+    *out_internal = (field & (access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ?
         1u : 2u)) != 0u;
     *out_flash = LIB_FALSE;
     if (*out_internal) return LIB_STATUS_OK;
@@ -72,7 +72,7 @@ static lib_status mypc110_firmware_decode(const mypc110_firmware *firmware,
 }
 
 static lib_status mypc110_firmware_query(void *owner, lib_u32 physical,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     lib_size offset;
     lib_bool internal;
@@ -119,7 +119,7 @@ static lib_status mypc110_firmware_read(void *owner, lib_u32 physical,
             (physical & (MYPC110_SHADOW_BLOCK_BYTES - 1u));
 
         status = mypc110_firmware_decode(firmware, physical,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &offset, &internal, &flash);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &offset, &internal, &flash);
         if (status != LIB_STATUS_OK) return status;
         if (chunk > bytes) chunk = bytes;
         if (internal || flash)
@@ -148,7 +148,7 @@ static lib_status mypc110_firmware_write(void *owner, lib_u32 physical,
             (physical & (MYPC110_SHADOW_BLOCK_BYTES - 1u));
 
         status = mypc110_firmware_decode(firmware, physical,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &offset, &internal, &flash);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &offset, &internal, &flash);
         if (status != LIB_STATUS_OK) return status;
         if (chunk > bytes) chunk = bytes;
         if (internal)
@@ -175,7 +175,7 @@ static lib_bool mypc110_firmware_cache_probe(void *owner, lib_u32 physical,
         physical < MYPC110_VIDEO_PHYSICAL_START || physical >= 0x00100000u ||
         bytes != 16u || (physical & 15u) != 0u ||
         mypc110_firmware_decode(firmware, physical,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &offset, &internal, &flash) != LIB_STATUS_OK || !internal)
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &offset, &internal, &flash) != LIB_STATUS_OK || !internal)
         return LIB_FALSE;
     if (nxvm_hardware_chips_vl82c420_read_register(firmware->configuration_chip,
             NXVM_HARDWARE_CHIPS_VL82C420_BANK_ECED, 0x07u, &misc) != LIB_STATUS_OK || (misc & 0x08u) == 0u ||
@@ -186,25 +186,25 @@ static lib_bool mypc110_firmware_cache_probe(void *owner, lib_u32 physical,
     return (cacheable & (2u << shift)) != 0u;
 }
 
-static const x86_core_machine_memory_device_callbacks mypc110_firmware_callbacks = {
+static const x86_core_base_machine_memory_device_callbacks mypc110_firmware_callbacks = {
     mypc110_firmware_read, mypc110_firmware_write, mypc110_firmware_query
 };
 
 static lib_status mypc110_firmware_configure(void *opaque,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     const mypc110_firmware *binding = opaque;
 
     if (binding == LIB_NULL || binding->bios == LIB_NULL || binding->shadow == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    return x86_core_machine_firmware_register_immutable_rom(firmware,
+    return x86_core_base_machine_firmware_register_immutable_rom(firmware,
         MYPC110_FLASH_PHYSICAL_START,
         binding->bios + 2u * MYPC110_FIRMWARE_BANK_BYTES,
         2u * MYPC110_FIRMWARE_BANK_BYTES);
 }
 
 static lib_status mypc110_firmware_reset(void *opaque,
-    x86_core_machine_firmware_context *firmware)
+    x86_core_base_machine_firmware_context *firmware)
 {
     mypc110_firmware *binding = opaque;
     lib_status status;
@@ -226,7 +226,7 @@ static lib_status mypc110_firmware_reset(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_firmware_provider mypc110_provider = {
+static const x86_core_base_machine_firmware_provider mypc110_provider = {
     mypc110_firmware_configure, mypc110_firmware_reset, LIB_NULL
 };
 
@@ -238,7 +238,7 @@ static lib_status mypc110_firmware_copy_bios(const lib_u8 *bios, lib_size bytes,
     if (bios == LIB_NULL || bytes != MYPC110_FIRMWARE_BYTES || out_bios == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_bios = LIB_NULL;
-    copy = x86_core_memory_allocate_pages(bytes, allocation);
+    copy = x86_core_base_machine_memory_allocate_pages(bytes, allocation);
     if (copy == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     lib_memory_copy(copy, bios, bytes);
     /* L1 boot compatibility for the selected PC110 BIOS: skip the observed
@@ -265,7 +265,7 @@ lib_status mypc110_firmware_create(const lib_u8 *bios, lib_size bytes,
     status = mypc110_firmware_copy_bios(bios, bytes, &out_firmware->bios,
         &out_firmware->bios_allocation);
     if (status != LIB_STATUS_OK) return status;
-    out_firmware->shadow = x86_core_memory_allocate_pages(
+    out_firmware->shadow = x86_core_base_machine_memory_allocate_pages(
         MYPC110_FIRMWARE_BYTES + MYPC110_SMRAM_BYTES, &out_firmware->shadow_allocation);
     if (out_firmware->shadow == LIB_NULL) {
         mypc110_firmware_destroy(out_firmware);
@@ -282,7 +282,7 @@ void mypc110_firmware_destroy(mypc110_firmware *firmware)
     *firmware = (mypc110_firmware) {0};
 }
 
-const x86_core_machine_firmware_provider *mypc110_firmware_provider(void)
+const x86_core_base_machine_firmware_provider *mypc110_firmware_provider(void)
 {
     return &mypc110_provider;
 }
@@ -297,38 +297,38 @@ static const lib_u8 *mypc110_firmware_span(void *owner, lib_u32 physical, lib_si
     lib_bool flash;
     if (bytes == 0u ||
         bytes > MYPC110_SHADOW_BLOCK_BYTES - (physical % MYPC110_SHADOW_BLOCK_BYTES) ||
-        mypc110_firmware_decode(firmware, physical, X86_CORE_MACHINE_MEMORY_ACCESS_READ,
+        mypc110_firmware_decode(firmware, physical, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ,
             &offset, &internal, &flash) != LIB_STATUS_OK) return LIB_NULL;
     if (internal) return firmware->shadow + offset;
     return flash ? firmware->bios + offset : LIB_NULL;
 }
 
-lib_status mypc110_firmware_install_routes(x86_core_machine *machine,
+lib_status mypc110_firmware_install_routes(x86_core_base_machine_context *machine,
     mypc110_firmware *firmware)
 {
-    const x86_core_machine_memory_device_route routes[] = {
+    const x86_core_base_machine_memory_device_route routes[] = {
         {MYPC110_SMRAM_PHYSICAL_START, MYPC110_SMRAM_BYTES,
             mypc110_firmware_callbacks,
-            X86_CORE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY, LIB_NULL},
+            X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY, LIB_NULL},
         {MYPC110_VIDEO_PHYSICAL_START, MYPC110_FIRMWARE_BYTES,
             mypc110_firmware_callbacks,
-            X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL},
+            X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT, LIB_NULL},
         {MYPC110_RESET_PHYSICAL_START, MYPC110_FIRMWARE_BANK_BYTES,
             mypc110_firmware_callbacks,
-            X86_CORE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY, LIB_NULL}
+            X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_RESET_OVERLAY, LIB_NULL}
     };
 
     if (firmware == LIB_NULL || firmware->bios == LIB_NULL || firmware->shadow == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
-    lib_status status = x86_core_machine_install_memory_device_routes(machine, routes,
+    lib_status status = x86_core_base_machine_install_memory_device_routes(machine, routes,
         sizeof(routes) / sizeof(routes[0]), LIB_NULL, LIB_NULL, firmware);
     if (status == LIB_STATUS_OK) {
-        status = x86_core_machine_set_memory_cache_probe(machine, firmware,
+        status = x86_core_base_machine_set_memory_cache_probe(machine, firmware,
             mypc110_firmware_cache_probe);
         if (status == LIB_STATUS_OK)
-            status = x86_core_machine_set_memory_read_span(machine, firmware, mypc110_firmware_span);
+            status = x86_core_base_machine_set_memory_read_span(machine, firmware, mypc110_firmware_span);
         if (status != LIB_STATUS_OK)
-            (void)x86_core_machine_remove_memory_device_routes(machine, firmware);
+            (void)x86_core_base_machine_remove_memory_device_routes(machine, firmware);
     }
     if (status == LIB_STATUS_OK) firmware->machine = machine;
     return status;
@@ -340,7 +340,7 @@ void mypc110_firmware_system_management_active(void *context, lib_bool active)
 
     if (firmware->smram_active == active) return;
     firmware->smram_active = active;
-    x86_core_machine_signal_memory_decode_change(firmware->machine,
+    x86_core_base_machine_signal_memory_decode_change(firmware->machine,
         MYPC110_SMRAM_PHYSICAL_START, MYPC110_SMRAM_BYTES);
 }
 

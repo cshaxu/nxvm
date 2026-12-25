@@ -28,7 +28,7 @@ foreach(required "attachment.before_internal_advance(machine->attachment.context
     endif()
 endforeach()
 foreach(required "nxvm_hardware_board_base_before_internal_advance("
-    "x86_core_machine_clock_domain_advance(&board->pit_clock"
+    "x86_core_base_machine_clock_domain_advance(&board->pit_clock"
     "&board->auxiliary_pit_clock" "nxvm_hardware_chips_pit825x_advance("
     "NXVM_HARDWARE_BOARD_BASE_TRACE_PIT_ADVANCE" "nxvm_hardware_board_base_pic_refresh_pending("
     "NXVM_HARDWARE_BOARD_BASE_TRACE_PIC_REFRESH")

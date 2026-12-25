@@ -19,9 +19,9 @@ if(first LESS 0)
     message(FATAL_ERROR "HDC construction is missing")
 endif()
 string(SUBSTRING "${board_source}" ${first} -1 construction)
-foreach(required "nxvm_hardware_board_base_hdc_port_addresses(" "x86_core_machine_install_port_routes("
+foreach(required "nxvm_hardware_board_base_hdc_port_addresses(" "x86_core_base_machine_install_port_routes("
     "provider->write, board->hdc, LIB_FALSE, 0u" "nxvm_hardware_board_base_dma_bind_channel("
-    "x86_core_machine_remove_port_routes(board->core, board->hdc)"
+    "x86_core_base_machine_remove_port_routes(board->core, board->hdc)"
     "nxvm_hardware_board_base_hdc_clear_configuration(board->hdc)")
     string(FIND "${construction}" "${required}" position)
     if(position LESS 0)
@@ -37,7 +37,7 @@ foreach(forbidden "executor_port" "x86_core_machine_port_registration_begin"
         message(FATAL_ERROR "HDC retains raw port registration: ${forbidden}")
     endif()
 endforeach()
-string(FIND "${port_source}" "x86_core_port_map_remove(machine->executor_port, owner);" position)
+string(FIND "${port_source}" "x86_core_base_machine_port_map_remove(machine->executor_port, owner);" position)
 if(position LESS 0)
     message(FATAL_ERROR "Core owner-scoped route removal is missing")
 endif()

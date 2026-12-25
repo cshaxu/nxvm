@@ -26,8 +26,8 @@ lib_i32 main(void)
         profile->rom.bytes != 16u ||
         profile->rom.reset_segment != 0xf000u ||
         profile->rom.reset_offset != 0xfff0u ||
-        profile->cpu_profile != X86_CORE_CPU_PROFILE_80386 ||
-        profile->fpu_profile != X86_FPU_PROFILE_NONE ||
+        profile->cpu_profile != X86_CORE_BASE_CPU_PROFILE_80386 ||
+        profile->fpu_profile != X86_CORE_BASE_FPU_PROFILE_NONE ||
         profile->clock_plan.dma.numerator != 1u ||
         profile->clock_plan.dma.denominator != 1u ||
         profile->clock_plan.pit.numerator != 596591u ||
@@ -64,7 +64,7 @@ lib_i32 main(void)
         !nxvm_hardware_board_base_pc_at_descriptor_is_valid(profile)) return 1;
 
     if (!nxvm_hardware_board_base_pc_at_cpu_contract_select(profile,
-            X86_CORE_CPU_PROFILE_DEFAULT, X86_FPU_PROFILE_NONE,
+            X86_CORE_BASE_CPU_PROFILE_DEFAULT, X86_CORE_BASE_FPU_PROFILE_NONE,
             &contract) || contract.cpu_profile != profile->cpu_profile ||
         contract.fpu_profile != profile->fpu_profile ||
         contract.ticks_per_instruction != profile->ticks_per_instruction ||
@@ -78,13 +78,13 @@ lib_i32 main(void)
             &profile->controller_timing_rules,
             sizeof(contract.controller_timing_rules)) != 0 ||
         !nxvm_hardware_board_base_pc_at_cpu_contract_select(profile,
-            X86_CORE_CPU_PROFILE_8086, X86_FPU_PROFILE_8087,
-            &contract) || contract.cpu_profile != X86_CORE_CPU_PROFILE_8086 ||
-        contract.fpu_profile != X86_FPU_PROFILE_8087 ||
+            X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_FPU_PROFILE_8087,
+            &contract) || contract.cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086 ||
+        contract.fpu_profile != X86_CORE_BASE_FPU_PROFILE_8087 ||
         nxvm_hardware_board_base_pc_at_cpu_contract_select(profile,
-            (x86_core_cpu_profile)0xffu, X86_FPU_PROFILE_NONE,
+            (x86_core_base_cpu_profile)0xffu, X86_CORE_BASE_FPU_PROFILE_NONE,
             &contract) || nxvm_hardware_board_base_pc_at_cpu_contract_select(profile,
-            X86_CORE_CPU_PROFILE_80386, (x86_fpu_profile)0xffu,
+            X86_CORE_BASE_CPU_PROFILE_80386, (x86_core_base_fpu_profile)0xffu,
             &contract)) return 1;
 
     cmos_index = nxvm_hardware_board_at_port_leaf_find(profile->port_leaves, profile->port_leaf_count,

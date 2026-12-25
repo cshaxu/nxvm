@@ -44,8 +44,8 @@ static lib_status vm_cga254_boot_fixture(nxvm_product_test_setup_ini_session *se
 lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     nxvm_hardware_chips_video_snapshot snapshot;
     nxvm_machine_runtime_instance *session;
     lib_u8 mode = 0u;
@@ -61,11 +61,11 @@ lib_i32 main(lib_i32 argc, char **argv)
     for (instruction = 0u; instruction < VM_CGA254_BOOT_BUDGET; ++instruction) {
         lib_status capture_status;
 
-        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
-            result.reason == X86_CORE_MACHINE_STOP_FAULT) goto done;
+        if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) goto done;
         capture_status = nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED) goto done;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) !=
@@ -77,12 +77,12 @@ lib_i32 main(lib_i32 argc, char **argv)
             snapshot.pixels[2] == 1u && snapshot.pixels[640u] == 0u &&
             snapshot.pixels[641u] == 1u && snapshot.palette_rgb[0] == 0u &&
             snapshot.palette_rgb[1] == 0xffffffu &&
-            x86_core_machine_memory_read(view.core, 0x0449u, &mode,
+            x86_core_base_machine_memory_read(view.core, 0x0449u, &mode,
                 sizeof(mode)) == LIB_STATUS_OK && mode == 0x06u) {
             saw_cga = 1;
         }
         if (saw_cga && snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
-            x86_core_machine_memory_read(view.core, 0x0449u, &mode,
+            x86_core_base_machine_memory_read(view.core, 0x0449u, &mode,
                 sizeof(mode)) == LIB_STATUS_OK && mode == 0x03u) {
             saw_text = 1;
             break;

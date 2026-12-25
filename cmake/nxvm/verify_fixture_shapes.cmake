@@ -371,7 +371,7 @@ set(project_fixture_shapes_direct_sources)
 foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_machine_sources)
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
         project_fixture_shapes_content)
-    if(project_fixture_shapes_content MATCHES "(x86_core_machine_neutral_create|nxvm_hardware_board_base_create)[ \t\r\n]*\\(")
+    if(project_fixture_shapes_content MATCHES "(x86_core_base_machine_neutral_create|nxvm_hardware_board_base_create)[ \t\r\n]*\\(")
         list(APPEND project_fixture_shapes_direct_sources "${project_fixture_shapes_source}")
     endif()
 endforeach()
@@ -400,8 +400,8 @@ set(project_fixture_shapes_limit_helper
     "test/nxvm-hardware/board-base/cpu_board_limit_fixture.h")
 file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_limit_helper}"
     project_fixture_shapes_limit_helper_content)
-foreach(operation nxvm_hardware_board_base_create x86_core_machine_freeze_execution_providers
-        x86_core_machine_reset x86_core_machine_debug_patch_registers)
+foreach(operation nxvm_hardware_board_base_create x86_core_base_machine_freeze_execution_providers
+        x86_core_base_machine_reset x86_core_base_machine_debug_patch_registers)
     if(NOT project_fixture_shapes_limit_helper_content MATCHES "${operation}[ \t\r\n]*\\(")
         message(FATAL_ERROR "Fixture-shape public limit helper omits ${operation}.")
     endif()
@@ -438,8 +438,8 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_migrated_s
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
         project_fixture_shapes_content)
     if(NOT project_fixture_shapes_content MATCHES "nxvm_hardware_test_board_base_machine_fixture_bind_freeze_reset" OR
-        project_fixture_shapes_content MATCHES "x86_core_machine_bind_execution_provider" OR
-        project_fixture_shapes_content MATCHES "x86_core_machine_freeze_execution_providers")
+        project_fixture_shapes_content MATCHES "x86_core_base_machine_bind_execution_provider" OR
+        project_fixture_shapes_content MATCHES "x86_core_base_machine_freeze_execution_providers")
         message(FATAL_ERROR "Fixture-shape migrated fixture restores a direct lifecycle tail: ${project_fixture_shapes_source}")
     endif()
 endforeach()
@@ -448,8 +448,8 @@ foreach(project_fixture_shapes_source IN LISTS project_fixture_shapes_core_owner
     file(READ "${PROJECT_FIXTURE_SHAPES_SOURCE_DIR}/${project_fixture_shapes_source}"
         project_fixture_shapes_content)
     if(project_fixture_shapes_content MATCHES "app-nxvm|support/board_board_fixture" OR
-        NOT project_fixture_shapes_content MATCHES "x86_core_machine_freeze_execution_providers" OR
-        NOT project_fixture_shapes_content MATCHES "x86_core_machine_reset")
+        NOT project_fixture_shapes_content MATCHES "x86_core_base_machine_freeze_execution_providers" OR
+        NOT project_fixture_shapes_content MATCHES "x86_core_base_machine_reset")
         message(FATAL_ERROR "Fixture-shape Core mechanism receiver borrows an App fixture or omits lifecycle: ${project_fixture_shapes_source}")
     endif()
 endforeach()

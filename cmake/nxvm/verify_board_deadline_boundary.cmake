@@ -7,7 +7,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_s
 string(APPEND core "\n${shared_scheduler}")
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/board_deadline.c" board)
 file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/machine_board.c" creation)
-string(FIND "${core}" "x86_core_machine_dma_grant_advance(" advance_start)
+string(FIND "${core}" "x86_core_base_machine_dma_grant_advance(" advance_start)
 if(advance_start LESS 0)
     message(FATAL_ERROR "Core scheduler observation boundary is missing")
 endif()
@@ -28,8 +28,8 @@ foreach(query "nxvm_hardware_chips_pit825x_ticks_until_next_output(" "nxvm_hardw
         message(FATAL_ERROR "Board deadline query crosses Core owner: ${query}")
     endif()
 endforeach()
-foreach(required "x86_core_machine_publish_elapsed_ticks(" "machine->attachment.deadline("
-    "x86_core_machine_select_deadline(" "x86_fpu_ticks_until_completion(")
+foreach(required "x86_core_base_machine_publish_elapsed_ticks(" "machine->attachment.deadline("
+    "x86_core_base_machine_select_deadline(" "x86_fpu_ticks_until_completion(")
     string(FIND "${core}" "${required}" position)
     if(position LESS 0)
         message(FATAL_ERROR "Core deadline composition lacks ${required}")

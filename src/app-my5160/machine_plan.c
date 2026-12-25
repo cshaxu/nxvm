@@ -14,8 +14,8 @@ lib_status vm_profile_machine_plan_create_xt(const nxvm_machine_runtime_config *
         assets->cmos_seed.data != LIB_NULL || assets->cmos_seed.bytes != 0u ||
         config->memory_bytes != 0u || config->create_fdd ||
         config->create_hdd_cylinders != 0u ||
-        config->cpu_profile != X86_CORE_CPU_PROFILE_DEFAULT ||
-        config->fpu_profile != X86_FPU_PROFILE_NONE)
+        config->cpu_profile != X86_CORE_BASE_CPU_PROFILE_DEFAULT ||
+        config->fpu_profile != X86_CORE_BASE_FPU_PROFILE_NONE)
         return LIB_STATUS_INVALID_ARGUMENT;
     status = nxvm_machine_runtime_floppy_select(config, NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K,
         1u << NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_360K, &candidate.media_kind);

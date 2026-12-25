@@ -23,10 +23,10 @@ static lib_status mypc110_display_port_write(void *owner, lib_u16 port,
 }
 
 static lib_status mypc110_display_memory_query(void *owner, lib_u32 physical,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     return nxvm_hardware_chips_ct_vga_memory_query(owner, physical, bytes,
-        access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_TRUE : LIB_FALSE);
+        access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_TRUE : LIB_FALSE);
 }
 
 static lib_status mypc110_display_memory_read(void *owner, lib_u32 physical,
@@ -48,10 +48,10 @@ static lib_status mypc110_display_memory_write(void *owner, lib_u32 physical,
     return nxvm_hardware_chips_ct_vga_memory_write(owner, physical, (const void *)source, bytes);
 }
 
-lib_status mypc110_display_install_routes(x86_core_machine *machine,
+lib_status mypc110_display_install_routes(x86_core_base_machine_context *machine,
     nxvm_hardware_chips_ct_vga_device *controller)
 {
-    const x86_core_machine_port_route ports[] = {
+    const x86_core_base_machine_port_route ports[] = {
         {0x03c0u, mypc110_display_port_read,
             mypc110_display_port_write, controller, LIB_FALSE, 0u},
         {0x03c1u, mypc110_display_port_read,
@@ -88,21 +88,21 @@ lib_status mypc110_display_install_routes(x86_core_machine *machine,
         {0x03dau, mypc110_display_port_read,
             mypc110_display_port_write, controller, LIB_FALSE, 0u}
     };
-    const x86_core_machine_memory_device_route memory = {
+    const x86_core_base_machine_memory_device_route memory = {
         MYPC110_DISPLAY_MEMORY_START, MYPC110_DISPLAY_MEMORY_BYTES,
         {mypc110_display_memory_read, mypc110_display_memory_write,
             mypc110_display_memory_query},
-        X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL
     };
     lib_status status;
 
     if (machine == LIB_NULL || controller == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = x86_core_machine_install_port_routes(machine, ports,
+    status = x86_core_base_machine_install_port_routes(machine, ports,
         sizeof(ports) / sizeof(ports[0]));
     if (status != LIB_STATUS_OK) return status;
-    status = x86_core_machine_install_memory_device_routes(machine, &memory, 1u,
+    status = x86_core_base_machine_install_memory_device_routes(machine, &memory, 1u,
         LIB_NULL, LIB_NULL, controller);
     if (status != LIB_STATUS_OK)
-        (void)x86_core_machine_remove_port_routes(machine, controller);
+        (void)x86_core_base_machine_remove_port_routes(machine, controller);
     return status;
 }

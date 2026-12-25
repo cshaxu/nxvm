@@ -16,9 +16,9 @@ foreach(source IN LISTS vm_firmware_sources)
 endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/firmware_interface.h" contract)
-foreach(required "x86_core_machine_firmware_memory_read"
-        "x86_core_machine_firmware_memory_write" "x86_core_machine_firmware_port_read"
-        "x86_core_machine_firmware_port_write")
+foreach(required "x86_core_base_machine_firmware_memory_read"
+        "x86_core_base_machine_firmware_memory_write" "x86_core_base_machine_firmware_port_read"
+        "x86_core_base_machine_firmware_port_write")
     string(FIND "${contract}" "${required}" found)
     if(found EQUAL -1)
         message(FATAL_ERROR "Firmware capability whitelist is missing ${required}")
@@ -32,8 +32,8 @@ foreach(forbidden "t_cpu" "t_ram" "execution_context" "set_cr" "set_mode")
 endforeach()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/firmware_bus.c" firmware_machine)
-foreach(required "boundary = x86_core_memory_map_rom_count(bus->memory)"
-        "x86_core_memory_map_rollback_rom(bus->memory, boundary)"
+foreach(required "boundary = x86_core_base_machine_memory_map_rom_count(bus->memory)"
+        "x86_core_base_machine_memory_map_rollback_rom(bus->memory, boundary)"
         "lib_memory_set(firmware, 0, sizeof(*firmware))")
     string(FIND "${firmware_machine}" "${required}" found)
     if(found EQUAL -1)
@@ -46,8 +46,8 @@ if(NOT found EQUAL -1)
 endif()
 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/memory_rom.c" rom_mapping)
-foreach(required "x86_core_memory_map_rollback_rom"
-        "lib_release(mapping->allocation)" "x86_core_machine_memory_unregister_owner(map, mapping)")
+foreach(required "x86_core_base_machine_memory_map_rollback_rom"
+        "lib_release(mapping->allocation)" "x86_core_base_machine_memory_unregister_owner(map, mapping)")
     string(FIND "${rom_mapping}" "${required}" found)
     if(found EQUAL -1)
         message(FATAL_ERROR "Firmware ROM rollback is missing ${required}")

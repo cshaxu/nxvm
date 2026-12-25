@@ -1,9 +1,9 @@
 #include "probe.h"
 
-x86_core_machine_executor_config probe_config(void)
+x86_core_base_machine_executor_config probe_config(void)
 {
-    return (x86_core_machine_executor_config){
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+    return (x86_core_base_machine_executor_config){
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .ticks_per_instruction = 2u
     };
 }

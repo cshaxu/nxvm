@@ -10,7 +10,7 @@ typedef struct mypc110_firmware mypc110_firmware;
 lib_status mypc110_config_initialize_cold_image(nxvm_hardware_chips_vl82c420_device *chip);
 /* Install after this firmware's memory routes, on the same Core. A failed
  * installation leaves the borrowed configuration chip unchanged. */
-lib_status mypc110_config_install_routes(x86_core_machine *machine,
+lib_status mypc110_config_install_routes(x86_core_base_machine_context *machine,
     mypc110_firmware *firmware, nxvm_hardware_chips_vl82c420_device *chip);
 
 #endif

@@ -30,9 +30,9 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine_runtime_instance *session;
-    x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result = {0};
-    x86_core_machine_observation observation;
+    x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_machine_observation observation;
     nxvm_hardware_chips_video_snapshot snapshot;
     lib_u32 eax;
     lib_u8 opcode[2];
@@ -51,8 +51,8 @@ lib_i32 main(lib_i32 argc, char **argv)
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (instruction = 0u; instruction < VM_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET;
          ++instruction) {
-        if (x86_core_machine_capture_observation(view.core, &observation) !=
-                LIB_STATUS_OK || x86_core_machine_memory_read(view.core,
+        if (x86_core_base_machine_capture_observation(view.core, &observation) !=
+                LIB_STATUS_OK || x86_core_base_machine_memory_read(view.core,
                 observation.cpu.cs_base + observation.cpu.eip, opcode,
                 sizeof(opcode)) != LIB_STATUS_OK) {
             failed = 1;
@@ -60,8 +60,8 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         if (opcode[0] == 0xcdu && opcode[1] == 0x10u) {
             ++int10_count;
-            if (x86_core_machine_debug_read_register(view.core,
-                    X86_CORE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK) {
+            if (x86_core_base_machine_debug_read_register(view.core,
+                    X86_CORE_BASE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK) {
                 failed = 1;
                 break;
             }
@@ -70,12 +70,12 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (opcode[0] == 0xcdu && opcode[1] == 0xf2u) {
             ++f2_count;
         }
-        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
-            result.reason == X86_CORE_MACHINE_STOP_FAULT) {
+        if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
             failed = 1;
             break;
         }
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||

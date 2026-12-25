@@ -17,8 +17,8 @@ file(READ "${machine_source}" machine)
 file(READ "${memory_source}" memory)
 file(READ "${machine_runtime_source}" machine_runtime)
 
-foreach(required IN ITEMS "x86_core_machine_reconfigure_memory"
-    "X86_CORE_MACHINE_STOPPED" "x86_core_machine_cold_reset")
+foreach(required IN ITEMS "x86_core_base_machine_reconfigure_memory"
+    "X86_CORE_BASE_MACHINE_STOPPED" "x86_core_base_machine_cold_reset")
     string(FIND "${machine}" "${required}" found)
     if(found EQUAL -1)
         message(FATAL_ERROR "missing core RAM contract: ${required}")
@@ -32,7 +32,7 @@ foreach(forbidden IN ITEMS "core_machine_memory_real_address" "pBase")
     endif()
 endforeach()
 
-string(FIND "${machine_runtime}" "x86_core_machine_reconfigure_memory" core_route)
+string(FIND "${machine_runtime}" "x86_core_base_machine_reconfigure_memory" core_route)
 string(FIND "${machine_runtime}" "lib_memory_set(machine, 0, sizeof(*machine))" machine_rebuild)
 if(core_route EQUAL -1 OR NOT machine_rebuild EQUAL -1)
     message(FATAL_ERROR "VM machine RAM route is not core-owned")

@@ -137,12 +137,12 @@ lib_status mypc110_inking_sample(mypc110_inking *inking,
     return LIB_STATUS_OK;
 }
 
-lib_status mypc110_inking_install_routes(x86_core_machine *machine,
+lib_status mypc110_inking_install_routes(x86_core_base_machine_context *machine,
     mypc110_inking *inking, lib_u16 base)
 {
     if (machine == LIB_NULL || inking == LIB_NULL || base > 0xfffdu)
         return LIB_STATUS_INVALID_ARGUMENT;
-    x86_core_machine_port_route routes[12];
+    x86_core_base_machine_port_route routes[12];
     lib_size count = 0u;
     const lib_size windows = inking->configuration == LIB_NULL ? 1u : 4u;
     inking->base = base;
@@ -150,12 +150,12 @@ lib_status mypc110_inking_install_routes(x86_core_machine *machine,
     for (lib_size index = 0u; index < windows; ++index) {
         const lib_u16 address = inking->configuration == LIB_NULL ? base :
             (lib_u16)(0x05e0u + index * 0x1000u);
-        routes[count++] = (x86_core_machine_port_route){address,
+        routes[count++] = (x86_core_base_machine_port_route){address,
             mypc110_inking_read, LIB_NULL, inking, LIB_FALSE, 0u};
-        routes[count++] = (x86_core_machine_port_route){(lib_u16)(address + 1u),
+        routes[count++] = (x86_core_base_machine_port_route){(lib_u16)(address + 1u),
             mypc110_inking_read, LIB_NULL, inking, LIB_FALSE, 0u};
-        routes[count++] = (x86_core_machine_port_route){(lib_u16)(address + 2u),
+        routes[count++] = (x86_core_base_machine_port_route){(lib_u16)(address + 2u),
             mypc110_inking_read, mypc110_inking_write, inking, LIB_FALSE, 0u};
     }
-    return x86_core_machine_install_port_routes(machine, routes, count);
+    return x86_core_base_machine_install_port_routes(machine, routes, count);
 }

@@ -55,8 +55,8 @@ foreach(required IN ITEMS "if (deadline.l1_compatibility || deadline.fast_advanc
     endif()
 endforeach()
 
-foreach(required IN ITEMS "x86_core_machine_publish_elapsed_ticks"
-    "x86_core_machine_capture_time_observation_private" "x86_core_machine_select_deadline"
+foreach(required IN ITEMS "x86_core_base_machine_publish_elapsed_ticks"
+    "x86_core_base_machine_capture_time_observation_private" "x86_core_base_machine_select_deadline"
     "nxvm_hardware_board_base_fdc_next_due_tick" "nxvm_hardware_board_at_kbc_ticks_until_event")
     string(FIND "${core_source}" "${required}" position)
     if(position EQUAL -1)

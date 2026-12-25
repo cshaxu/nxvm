@@ -83,7 +83,7 @@ foreach(operation IN ITEMS keyboard_get_native_scan_set keyboard_receive_native_
 endforeach()
 string(FIND "${machine_board_text}" "lib_status nxvm_hardware_board_base_keyboard_receive_native_byte(" input_begin)
 string(FIND "${machine_board_text}"
-    "static lib_u32 nxvm_hardware_board_base_reset_rom_alias(x86_core_cpu_profile profile)\n{" input_end)
+    "static lib_u32 nxvm_hardware_board_base_reset_rom_alias(x86_core_base_cpu_profile profile)\n{" input_end)
 if(input_begin LESS 0 OR input_end LESS input_begin)
     message(FATAL_ERROR "Board input operation boundaries are missing or reversed")
 endif()
@@ -92,18 +92,18 @@ string(SUBSTRING "${machine_board_text}" ${input_begin} ${input_length} input_op
 string(FIND "${xt_source}" "lib_status nxvm_hardware_board_base_set_xt_ppi_fault_input(" xt_begin)
 string(SUBSTRING "${xt_source}" ${xt_begin} -1 xt_input)
 string(APPEND input_operations "\n${xt_input}")
-if(input_operations MATCHES "->board" OR input_operations MATCHES "x86_core_machine \\*machine")
+if(input_operations MATCHES "->board" OR input_operations MATCHES "x86_core_base_machine_context \\*machine")
     message(FATAL_ERROR "Board input operations borrow the private Core board association")
 endif()
 string(FIND "${neutral_contract}"
-    "lib_i32 x86_core_machine_mutable_operation_is_allowed(const x86_core_machine *machine);" input_guard)
+    "lib_i32 x86_core_base_machine_mutable_operation_is_allowed(const x86_core_base_machine_context *machine);" input_guard)
 if(input_guard EQUAL -1 OR NOT input_operations MATCHES
    "keyboard_receive_native_byte\\([^{}]+\\)[ \t\r\n]*\\{[ \t\r\n]*return nxvm_hardware_board_base_keyboard_receive_native_bytes\\(board, &native_byte, 1u\\);[ \t\r\n]*\\}")
     message(FATAL_ERROR "Single byte must use the checked Board keyboard batch route")
 endif()
 foreach(operation IN ITEMS keyboard_receive_native_bytes set_xt_ppi_fault_input mouse_receive_relative)
     if(NOT input_operations MATCHES
-       "lib_status nxvm_hardware_board_base_${operation}\\([^{}]+\\)[ \t\r\n]*\\{[^{}]*!x86_core_machine_mutable_operation_is_allowed\\(board->core\\)")
+       "lib_status nxvm_hardware_board_base_${operation}\\([^{}]+\\)[ \t\r\n]*\\{[^{}]*!x86_core_base_machine_mutable_operation_is_allowed\\(board->core\\)")
         message(FATAL_ERROR "Board mutation bypasses Core guard: ${operation}")
     endif()
 endforeach()
@@ -111,7 +111,7 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-soft/machine/machine_scheduler.c" 
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/scheduler.c" shared_scheduler)
 string(APPEND scheduler_text "\n${shared_scheduler}")
 foreach(signal IN ITEMS cpu dma)
-    set(definition "lib_status x86_core_machine_set_${signal}_bus_ready(")
+    set(definition "lib_status x86_core_base_machine_set_${signal}_bus_ready(")
     string(FIND "${machine_board_text}" "${definition}" board_ready)
     string(FIND "${scheduler_text}" "${definition}" core_ready)
     if(NOT board_ready EQUAL -1 OR core_ready EQUAL -1)
@@ -119,13 +119,13 @@ foreach(signal IN ITEMS cpu dma)
     endif()
 endforeach()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/runtime.c" firmware_text)
-string(FIND "${machine_board_text}" "lib_status x86_core_machine_bind_firmware_provider(" board_bind)
-string(FIND "${firmware_text}" "lib_status x86_core_machine_bind_firmware_provider(" core_bind)
+string(FIND "${machine_board_text}" "lib_status x86_core_base_machine_bind_firmware_provider(" board_bind)
+string(FIND "${firmware_text}" "lib_status x86_core_base_machine_bind_firmware_provider(" core_bind)
 if(NOT board_bind EQUAL -1 OR core_bind EQUAL -1)
     message(FATAL_ERROR "Firmware publication transaction must belong only to Core")
 endif()
 file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/firmware_bus.c" firmware_bus)
-foreach(required IN ITEMS "x86_core_firmware_bind(&machine->firmware_binding"
+foreach(required IN ITEMS "x86_core_base_machine_firmware_bind(&machine->firmware_binding"
     "machine->attachment.firmware, machine->attachment.context")
     string(FIND "${firmware_text}" "${required}" position)
     if(position EQUAL -1)
@@ -133,7 +133,7 @@ foreach(required IN ITEMS "x86_core_firmware_bind(&machine->firmware_binding"
     endif()
 endforeach()
 foreach(required IN ITEMS "status = complete(completion_owner)"
-    "x86_core_memory_map_rollback_rom(bus->memory, boundary)")
+    "x86_core_base_machine_memory_map_rollback_rom(bus->memory, boundary)")
     string(FIND "${firmware_bus}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "Shared firmware transaction lacks completion/rollback: ${required}")
@@ -165,7 +165,7 @@ foreach(source IN LISTS nxvm_signal_sources)
         message(FATAL_ERROR "Board must receive copied Core time: ${source}")
     endif()
     if(NOT source MATCHES "/x86-core-soft/machine/port\\.c$" AND
-       source_text MATCHES "x86_core_machine_port_read[ \t\r\n]*\\(")
+       source_text MATCHES "x86_core_(base_)?machine_port_read[ \t\r\n]*\\(")
         message(FATAL_ERROR "Production port reads require explicit Core time: ${source}")
     endif()
     if(source STREQUAL machine_lifecycle_source)
@@ -182,7 +182,7 @@ foreach(source IN LISTS nxvm_signal_sources)
     if(NOT source MATCHES "/x86-core-base/machine/(runtime|machine_routes)\\.c$")
         foreach(forbidden IN ITEMS "machine->immutable_rom" "machine->firmware_provider"
             "machine->firmware_binding" "machine->firmware_operation_active"
-            "x86_core_memory_map_rollback_rom(machine->executor_memory")
+            "x86_core_base_machine_memory_map_rollback_rom(machine->executor_memory")
             string(FIND "${source_text}" "${forbidden}" position)
             if(NOT position EQUAL -1)
                 message(FATAL_ERROR "Private Core firmware/ROM state outside its owner: ${source}: ${forbidden}")
@@ -221,7 +221,7 @@ foreach(source IN LISTS neutral_policy_sources)
         message(FATAL_ERROR "Neutral executor retains PC qualification/default/trace policy: ${source}")
     endif()
 endforeach()
-string(FIND "${private_header}" "x86_core_machine_attachment attachment;" attachment_state)
+string(FIND "${private_header}" "x86_core_base_machine_attachment attachment;" attachment_state)
 if(attachment_state EQUAL -1)
     message(FATAL_ERROR "Core must own one copied attachment binding")
 endif()
@@ -257,7 +257,7 @@ foreach(required IN ITEMS ".context = board" "board->core = machine;")
 endforeach()
 foreach(source IN ITEMS board_advance board_deadline)
     file(READ "${PROJECT_SOURCE_DIR}/src/nxvm-hardware/board-base/${source}.c" callback_text)
-    if(callback_text MATCHES "machine->|board->core->|x86_core_machine \\*machine = owner")
+    if(callback_text MATCHES "machine->|board->core->|x86_core_base_machine_context \\*machine = owner")
         message(FATAL_ERROR "Board callbacks borrow the Core layout: ${source}")
     endif()
 endforeach()
@@ -283,7 +283,7 @@ foreach(source IN LISTS nxvm_signal_sources)
         message(FATAL_ERROR "Attachment publication bypasses its Core owner: ${source}")
     endif()
     if(NOT source STREQUAL machine_source AND
-       attachment_source MATCHES "x86_core_machine_bind_attachment[ \t\r\n]*\\(" AND
+       attachment_source MATCHES "x86_core_base_machine_bind_attachment[ \t\r\n]*\\(" AND
        NOT source STREQUAL runtime_source)
         message(FATAL_ERROR "Attachment has a second production publisher: ${source}")
     endif()
@@ -298,13 +298,13 @@ foreach(phase IN ITEMS reset_devices reset_clocks refresh_nmi finalize_devices)
     endif()
 endforeach()
 string(FIND "${machine_board_text}"
-    "x86_core_machine_bind_attachment(machine, &attachment)" finalize_binding)
+    "x86_core_base_machine_bind_attachment(machine, &attachment)" finalize_binding)
 string(FIND "${machine_board_text}"
     "nxvm_hardware_board_base_initialize_clocks(" clock_initialization)
 if(clock_initialization EQUAL -1 OR finalize_binding GREATER clock_initialization)
     message(FATAL_ERROR "Board cleanup must bind before fallible clock initialization")
 endif()
-string(REGEX MATCH "typedef struct x86_core_machine_executor_config \\{[^}]*\\}"
+string(REGEX MATCH "typedef struct x86_core_base_machine_executor_config \\{[^}]*\\}"
     executor_config "${neutral_contract}")
 if(NOT executor_config)
     message(FATAL_ERROR "Neutral construction value is missing")
@@ -317,7 +317,7 @@ foreach(forbidden IN ITEMS "clock_plan" "pic_" "pit_" "dma_" "kbc_" "xt_")
 endforeach()
 file(READ "${machine_plan_source}" machine_plan_text)
 foreach(required IN ITEMS "nxvm_hardware_board_base_prepare_executor(config, &executor)"
-    "x86_core_machine_neutral_create(&executor, &machine)"
+    "x86_core_base_machine_neutral_create(&executor, &machine)"
     "nxvm_hardware_board_base_attach_machine(machine, config, &board)"
     "*out_machine = machine;" "*out_board = board;")
     string(FIND "${machine_board_text}" "${required}" publication)
@@ -363,7 +363,7 @@ foreach(board_source IN ITEMS "${machine_board_text}" "${board_state}")
 endforeach()
 foreach(required IN ITEMS "nxvm_hardware_board_base_state **out_board"
     "nxvm_hardware_board_base_create(&plan->configuration, &machine, &board)"
-    "x86_core_machine_destroy(machine);" "*out_machine = machine;"
+    "x86_core_base_machine_destroy(machine);" "*out_machine = machine;"
     "*out_board = board;")
     string(FIND "${machine_plan_text}" "${required}" publication)
     if(publication EQUAL -1)
@@ -381,13 +381,13 @@ file(READ "${PROJECT_SOURCE_DIR}/src/x86-core-base/machine/configuration.c" conf
 foreach(validator IN ITEMS neutral_config_is_valid retirement_time_contract_is_valid
     external_cycle_timing_is_valid
     external_access_wait_windows_are_valid transaction_contract_is_valid)
-    set(symbol "x86_core_machine_${validator}(")
+    set(symbol "x86_core_base_machine_${validator}(")
     if(validator STREQUAL "neutral_config_is_valid")
         set(definition "lib_i32 ${symbol}")
     else()
         set(definition "static lib_bool ${symbol}")
     endif()
-    set(declaration "(lib_i32|lib_bool) +x86_core_machine_${validator}[(]")
+    set(declaration "(lib_i32|lib_bool) +x86_core_base_machine_${validator}[(]")
     string(REGEX MATCH "${declaration}" board_definition "${machine_plan_text}")
     string(FIND "${configuration_text}" "${definition}" core_position)
     string(REGEX MATCH "${declaration}" soft_definition "${machine_lifecycle_text}")
@@ -404,7 +404,7 @@ set(machine_text "${machine_board_text}${machine_lifecycle_text}${machine_plan_t
 foreach(required IN ITEMS "nxvm_hardware_board_base_configure_fdc" "nxvm_hardware_board_base_configure_hdc"
     "nxvm_hardware_board_base_fdc_create" "nxvm_hardware_board_base_fdc_configure"
     "nxvm_hardware_board_base_hdc_create" "nxvm_hardware_board_base_hdc_configure"
-    "x86_core_machine_install_port_routes" "nxvm_hardware_board_base_fdc_reset"
+    "x86_core_base_machine_install_port_routes" "nxvm_hardware_board_base_fdc_reset"
     "nxvm_hardware_board_base_hdc_reset" "nxvm_hardware_board_base_fdc_destroy"
     "nxvm_hardware_board_base_hdc_destroy")
     string(FIND "${machine_text}" "${required}" position)
@@ -431,8 +431,8 @@ foreach(source IN LISTS vm_machine_sources)
         "nxvm_hardware_board_base_fdc_finalize" "nxvm_hardware_board_base_hdc_connect"
         "nxvm_hardware_board_base_hdc_initialize" "nxvm_hardware_board_base_hdc_reset"
         "core_machine_hdc_refresh" "core_machine_hdc_finalize"
-        "nxvm_hardware_board_base_hdc_port_provider" "x86_core_machine_install_port_provider"
-        "x86_core_machine_install_port_routes")
+        "nxvm_hardware_board_base_hdc_port_provider" "x86_core_base_machine_install_port_provider"
+        "x86_core_base_machine_install_port_routes")
         string(FIND "${source_text}" "${forbidden}" position)
         if(NOT position EQUAL -1)
             message(FATAL_ERROR "VM machine retains controller authority: ${source}: ${forbidden}")
@@ -459,7 +459,7 @@ endforeach()
 file(READ "${composition_source}" composition_text)
 foreach(required IN ITEMS "nxvm_hardware_board_base_media_registry_create"
     "nxvm_hardware_board_base_plan_bind_media_registry"
-    "&machine->x86_core_machine, &machine->board)" "machine->board = LIB_NULL;")
+    "&machine->x86_core_base_machine_context, &machine->board)" "machine->board = LIB_NULL;")
     string(FIND "${composition_text}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "composition plan submission is incomplete: ${required}")
@@ -477,7 +477,7 @@ endforeach()
 file(READ "${fixture}" fixture_text)
 foreach(required IN ITEMS "CONTROLLER-AUTHORITY:OK"
     "nxvm_hardware_board_base_configure_fdc" "nxvm_hardware_board_base_configure_hdc"
-    "x86_core_machine_bus_write" "x86_core_machine_reset")
+    "x86_core_base_machine_bus_write" "x86_core_base_machine_reset")
     string(FIND "${fixture_text}" "${required}" position)
     if(position EQUAL -1)
         message(FATAL_ERROR "lifecycle fixture is incomplete: ${required}")

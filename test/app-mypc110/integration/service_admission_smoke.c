@@ -26,9 +26,9 @@ static lib_status prepare(const nxvm_machine_runtime_config *config,
 {
     lib_status status = mypc110_machine_construction_create(config, assets, out);
     if (status != LIB_STATUS_OK) return status;
-    lib_test_assert(out->core_config.cpu_profile == X86_CORE_CPU_PROFILE_80486SX &&
+    lib_test_assert(out->core_config.cpu_profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
         out->core_config.protected_data_reload_policy ==
-            X86_CORE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS);
+            X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_VISIBLE_CACHE_OR_REAL_ADDRESS);
     if (resume_boot) {
         firmware = out->firmware_context;
         /* Use the original suspend branch in the working copy, as in
@@ -53,26 +53,26 @@ static void reject(const nxvm_product_composition_machine_binding *binding)
 
 static void verify_resume(emulator_machine_driver *driver)
 {
-    x86_core_machine *machine = firmware->machine;
-    x86_core_machine_run_result result = {0};
-    const x86_core_machine_run_budget slice = {.ticks = MYPC110_CPU_CLOCK_HZ / 1000u};
+    x86_core_base_machine_context *machine = firmware->machine;
+    x86_core_base_machine_run_result result = {0};
+    const x86_core_base_machine_run_budget slice = {.ticks = MYPC110_CPU_CLOCK_HZ / 1000u};
     for (lib_u32 i = 0; i < 30000u; ++i) {
-        lib_test_assert(x86_core_machine_run(machine, slice, &result) == LIB_STATUS_OK);
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        lib_test_assert(x86_core_base_machine_run(machine, slice, &result) == LIB_STATUS_OK);
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
             nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(firmware->configuration_chip)) break;
     }
     lib_c_printf("PC110 suspend pc=%08x ticks=%llu\n", result.linear_pc,
         (unsigned long long)result.elapsed_ticks);
     lib_c_fflush(lib_c_stdout);
-    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+    lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
         result.linear_pc == 0x39333u && firmware->smram_active &&
         nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(firmware->configuration_chip));
-    lib_u8 saved[X86_CORE_SX_IMAGE_BYTES];
+    lib_u8 saved[X86_CORE_BASE_SX_IMAGE_BYTES];
     const lib_u8 *image = firmware->shadow + MYPC110_FIRMWARE_BYTES +
-        X86_CORE_SX_ENTRY + X86_CORE_SX_IMAGE_OFFSET;
+        X86_CORE_BASE_SX_ENTRY + X86_CORE_BASE_SX_IMAGE_OFFSET;
     lib_memory_copy(saved, image, sizeof(saved));
-    lib_test_assert(x86_core_machine_run(machine, slice, &result) == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+    lib_test_assert(x86_core_base_machine_run(machine, slice, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
         result.ticks == 0u && result.linear_pc == 0x39333u);
     kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY,
         .data.key = {.key = LIB_KEY_F12, .pressed = LIB_TRUE}};
@@ -81,9 +81,9 @@ static void verify_resume(emulator_machine_driver *driver)
     driver->deliver_input(driver->context, &key);
     lib_test_assert(!nxvm_hardware_chips_vl82c420_suspend_refresh_enabled(firmware->configuration_chip));
     /* Stop at each service boundary to observe the first return from SMM. */
-    const x86_core_machine_run_budget step = {.ticks = 1u};
+    const x86_core_base_machine_run_budget step = {.ticks = 1u};
     for (lib_u32 i = 0; i < 100000u; ++i) {
-        lib_test_assert(x86_core_machine_run(machine, step, &result) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_run(machine, step, &result) == LIB_STATUS_OK);
         if (result.linear_pc == 0xfdd11u && !firmware->smram_active) break;
     }
     lib_c_printf("PC110 resume pc=%08x ticks=%llu\n", result.linear_pc,
@@ -98,9 +98,9 @@ int main(int argc, char **argv)
     resume_boot = argc == 2 && lib_text_compare(argv[1], "--resume-boot") == 0;
     nxvm_product_composition_machine_binding binding = vm_app_machine;
     nxvm_product_composition_execution policy = *binding.execution;
-    const lib_u32 required = X86_CORE_MACHINE_CAP_HOST_SERVICE |
-        X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_MACHINE_CAP_STOP_CLOCK |
-        X86_CORE_MACHINE_CAP_POLL_INTERVAL;
+    const lib_u32 required = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE |
+        X86_CORE_BASE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_BASE_MACHINE_CAP_STOP_CLOCK |
+        X86_CORE_BASE_MACHINE_CAP_POLL_INTERVAL;
     lib_test_assert(policy.strict_data_reload && binding.allow_strict_data_reload &&
         policy.service_rate == MYPC110_CPU_CLOCK_HZ && policy.required_capabilities == required &&
         policy.service_poll_ticks == MYPC110_REFRESH_SOURCE_TICKS);
@@ -112,7 +112,7 @@ int main(int argc, char **argv)
         reject(&binding);
         policy.strict_data_reload = LIB_TRUE;
     }
-    lib_test_assert((x86_core_machine_execution_capabilities() & required) == required);
+    lib_test_assert((x86_core_base_machine_execution_capabilities() & required) == required);
     const nxvm_product_composition_request request = {.memory_bytes = 20u << 20};
     mypc110_product_context *product = test_product_initialize();
     nxvm_product_composition_machine machine = {0};

@@ -265,8 +265,8 @@ static lib_i32 vm_mouse_dos_has_prompt(const nxvm_hardware_chips_video_snapshot 
 static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u8 wanted)
 {
-    x86_core_machine_run_budget budget = { 128u, 0u };
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_budget budget = { 128u, 0u };
+    x86_core_base_machine_run_result result;
     nxvm_hardware_chips_video_snapshot snapshot;
     lib_u32 executed = 0u;
 
@@ -274,11 +274,11 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, li
     while (executed < limit) {
         lib_status capture_status;
 
-        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
-            result.reason == X86_CORE_MACHINE_STOP_FAULT) return 0;
+        if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) return 0;
         capture_status = nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot);
         if (capture_status != LIB_STATUS_OK && capture_status != LIB_STATUS_UNSUPPORTED) return 0;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
@@ -295,19 +295,19 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, li
 static lib_i32 vm_mouse_dos_run_until_packet(nxvm_machine_runtime_instance *session,
     lib_u32 buffer_address, const lib_u8 expected[17])
 {
-    x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     lib_u8 actual[17];
     lib_u32 executed;
 
     if (session == LIB_NULL || expected == LIB_NULL) return 0;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (executed = 0u; executed < VM_MOUSE_DOS_RUN_BUDGET; ++executed) {
-        if (x86_core_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
-            result.reason == X86_CORE_MACHINE_STOP_FAULT ||
-            x86_core_machine_memory_read(view.core, buffer_address,
+        if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT ||
+            x86_core_base_machine_memory_read(view.core, buffer_address,
                 actual, sizeof(actual)) != LIB_STATUS_OK) return 0;
-        if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
 
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
@@ -324,7 +324,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         0x1eu, 0x25u, 0x16u, 0x5au };
     nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine_runtime_instance *session;
-    x86_core_machine_observation observation;
+    x86_core_base_machine_observation observation;
     nxvm_hardware_chips_video_snapshot snapshot;
     static const lib_u8 expected[] = {
         0xfau, 0xaau, 0x00u, 0xfau, 0x00u, 0xfau,
@@ -352,7 +352,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (!vm_mouse_dos_run_until(session, VM_MOUSE_DOS_RUN_BUDGET, 'S')) goto done;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    if (x86_core_machine_capture_observation(view.core, &observation) !=
+    if (x86_core_base_machine_capture_observation(view.core, &observation) !=
         LIB_STATUS_OK) goto done;
     bytes_address = ((lib_u32)observation.cpu.cs << 4) + bytes_offset;
     stage = 5;

@@ -26,11 +26,11 @@ foreach(operation IN ITEMS capture_display_snapshot observe_display_snapshot con
         endif()
     endforeach()
 endforeach()
-if(core_display_source MATCHES "app-nxvm/devices/machine\\.h|->board|x86_core_machine \\*machine" OR
-    NOT core_display_source MATCHES "x86_core_machine_configuration_is_open\\(board->core\\)" OR
-    NOT core_display_source MATCHES "x86_core_machine_get_lifecycle\\(board->core," OR
-    NOT neutral_header MATCHES "x86_core_machine_configuration_is_open\\(const x86_core_machine \\*machine\\)" OR
-    machine_header MATCHES "x86_core_machine_configuration_is_open\\(")
+if(core_display_source MATCHES "app-nxvm/devices/machine\\.h|->board|x86_core_base_machine_context \\*machine" OR
+    NOT core_display_source MATCHES "x86_core_base_machine_configuration_is_open\\(board->core\\)" OR
+    NOT core_display_source MATCHES "x86_core_base_machine_get_lifecycle\\(board->core," OR
+    NOT neutral_header MATCHES "x86_core_base_machine_configuration_is_open\\(const x86_core_base_machine_context \\*machine\\)" OR
+    machine_header MATCHES "x86_core_base_machine_configuration_is_open\\(")
     message(FATAL_ERROR "Display must use sole public Core guards without private-state recovery")
 endif()
 if(NOT core_plan_source MATCHES "nxvm_hardware_board_base_configure_display\\(board," OR
@@ -53,7 +53,7 @@ file(GLOB_RECURSE display_callers
 foreach(caller IN LISTS display_callers)
     file(READ "${caller}" caller_source)
     if(caller_source MATCHES
-        "core_machine_(capture_display_snapshot|observe_display_snapshot|configure_display)\\([ \t\r\n]*(session->x86_core_machine|machine->x86_core_machine|machine),")
+        "core_machine_(capture_display_snapshot|observe_display_snapshot|configure_display)\\([ \t\r\n]*(session->x86_core_base_machine_context|machine->x86_core_base_machine_context|machine),")
         message(FATAL_ERROR "Display caller retains a Core receiver: ${caller}")
     endif()
 endforeach()
@@ -86,7 +86,7 @@ if(display_present_position EQUAL -1 OR configure_display_position EQUAL -1)
 endif()
 
 foreach(forbidden IN ITEMS "core_machine_profile_binding_configure_"
-    "core_machine_vadp_configure_" "nxvm_hardware_chips_video_configure_" "x86_core_machine_install_port_provider")
+    "core_machine_vadp_configure_" "nxvm_hardware_chips_video_configure_" "x86_core_base_machine_install_port_provider")
     foreach(vm_source IN ITEMS
         "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/machine.c"
         "${PROJECT_SOURCE_DIR}/src/nxvm-machine/runtime/display.c")

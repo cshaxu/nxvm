@@ -57,15 +57,15 @@ lib_status mypc110_uart_bind_irq(mypc110_uart *uart,
     return nxvm_hardware_board_base_pic_irq_source_bind(&uart->irq, master, slave, 4u);
 }
 
-lib_status mypc110_uart_install_routes(x86_core_machine *machine, mypc110_uart *uart)
+lib_status mypc110_uart_install_routes(x86_core_base_machine_context *machine, mypc110_uart *uart)
 {
-    x86_core_machine_port_route routes[8];
+    x86_core_base_machine_port_route routes[8];
     if (machine == LIB_NULL || uart == LIB_NULL || uart->chip == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     for (lib_u8 i = 0u; i < 8u; ++i)
-        routes[i] = (x86_core_machine_port_route){(lib_u16)(MYPC110_UART_BASE + i),
+        routes[i] = (x86_core_base_machine_port_route){(lib_u16)(MYPC110_UART_BASE + i),
             mypc110_uart_read, mypc110_uart_write, uart, LIB_FALSE, 0u};
-    return x86_core_machine_install_port_routes(machine, routes, 8u);
+    return x86_core_base_machine_install_port_routes(machine, routes, 8u);
 }
 
 void mypc110_uart_reset(mypc110_uart *uart)
