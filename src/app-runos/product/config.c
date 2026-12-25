@@ -1,3 +1,4 @@
+#include "lib/storage/file_interface.h"
 #include "lib/storage/mode_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
@@ -76,53 +77,35 @@ static const char *app_runos_product_disk_value(char *document, app_runos_produc
     return disk;
 }
 
-/* Storage reports the same error for missing and inaccessible files.
- * Only a missing adjacent file permits startup with defaults. */
-static lib_status app_runos_product_optional(const char *path, void **out,
-    lib_win32_dword capacity, lib_win32_dword *size)
-{
-    *out = LIB_NULL;
-    lib_win32_wchar name[32768];
-    if (!lib_win32_multi_byte_to_wide_char(LIB_WIN32_CP_UTF8, LIB_WIN32_MB_ERR_INVALID_CHARS,
-            path, -1, name, 32768)) return LIB_STATUS_LIMIT_EXCEEDED;
-    lib_win32_handle file = lib_win32_create_file_w(name, LIB_WIN32_GENERIC_READ, LIB_WIN32_FILE_SHARE_READ,
-        LIB_NULL, LIB_WIN32_OPEN_EXISTING, LIB_WIN32_FILE_ATTRIBUTE_NORMAL, LIB_NULL);
-    if (file == LIB_WIN32_INVALID_HANDLE_VALUE)
-        return GetLastError() == ERROR_FILE_NOT_FOUND ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
-    void *bytes = lib_allocate(capacity);
-    lib_status status = LIB_STATUS_OK;
-    if (!bytes) status = LIB_STATUS_NO_MEMORY;
-    else if (!ReadFile(file, bytes, capacity, size, LIB_NULL)) status = LIB_STATUS_IO_ERROR;
-    if (!CloseHandle(file)) status = LIB_STATUS_IO_ERROR;
-    if (status == LIB_STATUS_OK) *out = bytes;
-    else lib_release(bytes);
-    return status;
-}
-
 lib_status app_runos_product_config_kit(lib_u8 **out)
 {
     char name[3u * 32768u];
     *out = LIB_NULL;
     lib_status status = lib_base_process_adjacent(name, sizeof(name), "runvbe.img");
     if (status != LIB_STATUS_OK) return status;
+    /* Only a missing kit is optional. Storage reports all open failures as I/O errors. */
+    lib_win32_wchar wide[32768];
+    if (!lib_win32_multi_byte_to_wide_char(LIB_WIN32_CP_UTF8, LIB_WIN32_MB_ERR_INVALID_CHARS,
+            name, -1, wide, 32768)) return LIB_STATUS_LIMIT_EXCEEDED;
+    if (GetFileAttributesW(wide) == INVALID_FILE_ATTRIBUTES)
+        return GetLastError() == ERROR_FILE_NOT_FOUND ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
     void *kit;
-    lib_win32_dword size;
-    status = app_runos_product_optional(name, &kit, APP_RUNOS_BOARD_KIT_BYTES + 1u, &size);
-    if (kit && size != APP_RUNOS_BOARD_KIT_BYTES) {
+    lib_size size;
+    status = lib_storage_file_read_owned(name, APP_RUNOS_BOARD_KIT_BYTES, &kit, &size);
+    if (status != LIB_STATUS_OK) return status;
+    if (size != APP_RUNOS_BOARD_KIT_BYTES) {
         lib_release(kit);
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     *out = kit;
-    return status;
+    return LIB_STATUS_OK;
 }
 
-static lib_status app_runos_product_parse(char *document, lib_size size, char *path, lib_size capacity,
+static lib_status app_runos_product_parse(char *document, char *path, lib_size capacity,
     const char *name, app_runos_product_config *config)
 {
-    if (size > APP_RUNOS_PRODUCT_CONFIG_LIMIT) return LIB_STATUS_LIMIT_EXCEEDED;
-    if (lib_memory_find(document, 0, size) || !lib_base_text_utf8_valid_bytes(document, size))
+    if (!lib_base_text_utf8_valid_bytes(document, lib_text_length(document)))
         return LIB_STATUS_INVALID_ARGUMENT;
-    document[size] = '\0';
     const char *disk = app_runos_product_disk_value(document, config);
     if (!disk) return LIB_STATUS_INVALID_ARGUMENT;
     if (!*disk) return LIB_STATUS_OK;
@@ -145,11 +128,10 @@ lib_status app_runos_product_config_disk(char *path, lib_size capacity, app_runo
         .acpi = LIB_TRUE, .mode = LIB_STORAGE_MEDIUM_DIRECT
     };
     path[0] = '\0';
-    void *bytes;
-    lib_win32_dword size;
-    status = app_runos_product_optional(name, &bytes, APP_RUNOS_PRODUCT_CONFIG_LIMIT + 1u, &size);
-    if (!bytes) return status;
-    status = app_runos_product_parse(bytes, size, path, capacity, name, config);
-    lib_release(bytes);
+    char *document;
+    status = lib_storage_file_read_text(name, APP_RUNOS_PRODUCT_CONFIG_LIMIT, &document);
+    if (status != LIB_STATUS_OK) return status;
+    status = app_runos_product_parse(document, path, capacity, name, config);
+    lib_release(document);
     return status;
 }

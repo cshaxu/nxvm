@@ -11,7 +11,10 @@
 #include "../machine/probe_interface.h"
 #include "../machine/session_interface.h"
 
-const struct app_runos_product_identity app_runos_product_info = {
+static const struct app_runos_product_identity {
+    const char *banner;
+    const char *build_timestamp;
+} app_runos_product_info = {
     .banner = "RunOS 0.1.0018",
     .build_timestamp = __DATE__ " " __TIME__
 };
@@ -104,7 +107,10 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
         status = app_runos_storage_vhd_probe(path, &disk.sectors);
         if (status != LIB_STATUS_OK) return app_runos_product_disk_failure(path, status);
         status = app_runos_product_config_kit(&kit);
-        if (status != LIB_STATUS_OK) return status;
+        if (status != LIB_STATUS_OK) {
+            lib_c_fprintf(lib_c_stderr, "runos: invalid or unreadable runvbe.img\n");
+            return status;
+        }
         status = app_runos_board_media_create(&disk, kit, &media);
         if (status != LIB_STATUS_OK) {
             lib_release(kit);
@@ -131,12 +137,6 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
             scsi.drives[scsi.units++] = item;
         else if (optical.units < 2) optical.drives[optical.units++] = item;
         else app_runos_storage_optical_close(&item);
-    }
-    if (scsi.units && !config->controller) {
-        lib_c_fprintf(lib_c_stderr, "runos: specify [machine] scsi_controller=pcscsi or lsi in runos.ini\n");
-        for (lib_size i = 0; i < optical.units; ++i) app_runos_storage_optical_close(&optical.drives[i]);
-        for (lib_size i = 0; i < scsi.units; ++i) app_runos_storage_optical_close(&scsi.drives[i]);
-        return LIB_STATUS_INVALID_ARGUMENT;
     }
     status = app_runos_machine_create(&machine, &board, media, planned, &local, power,
         optical.units ? &optical.irq : LIB_NULL);

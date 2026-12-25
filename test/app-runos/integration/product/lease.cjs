@@ -23,6 +23,7 @@ async function exercise() {
     fs.copyFileSync(source, exe)
     for (const file of ['bios.bin', 'vgabios-isavga.bin'])
         fs.copyFileSync(path.join(path.dirname(source), file), path.join(dir, file))
+    reject(/runos\.ini/)
     fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\nfixed_disk0=duplicate\n')
     reject(/runos.ini/)
     fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n[display]\ninitial_full_screen=2\n')
@@ -74,6 +75,9 @@ async function exercise() {
     assemble('ata').copy(payload)
     const image = Buffer.concat([payload, end])
     fs.writeFileSync(disk, image)
+    const kit = path.join(dir, 'runvbe.img')
+    fs.writeFileSync(kit, Buffer.alloc(1))
+    try { reject(/runvbe\.img/) } finally { fs.unlinkSync(kit) }
     await launch(100800, ['EDD', 'CHS', 'CMOS', 'ID', 'ABRT', 'IRQ', 'NEXT', 'RESET'])
     assert.ok(fs.readFileSync(disk).equals(image))
     assemble('trace').copy(payload)

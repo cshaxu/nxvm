@@ -13,7 +13,7 @@ static void app_runos_product_start_guest(void *context, emulator_session_comman
     const app_runos_product_controls *controls = context;
     (void)emulator_product_monitor_request_lifecycle(context,
         EMULATOR_PRODUCT_MONITOR_COMMAND_START, EMULATOR_SESSION_MACHINE_STOPPED, out);
-    out->detail = controls->hotkey_help;
+    out->detail = controls->window_help;
 }
 
 static void app_runos_product_submit(void *context, emulator_session_machine_state state,
@@ -99,22 +99,15 @@ lib_status app_runos_product_configure(void *context, emulator_machine *machine,
     out->kvm.display = controls->initial_full_screen ? KVM_TYPES_SESSION_WINDOW : KVM_TYPES_SESSION_CONSOLE;
     out->kvm.window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     out->kvm.window.keep_mouse_capture_on_unfocus = LIB_TRUE;
-    out->running_window_title = "RunOS";
-    out->paused_window_title = "RunOS (paused)";
-    const lib_i32 header = lib_c_snprintf(controls->window_help, sizeof(controls->window_help),
-        "%s\n\nBuilt on %s\n\n", app_runos_product_info.banner, app_runos_product_info.build_timestamp);
-    if (header < 0 || (lib_size)header >= sizeof(controls->window_help)) return LIB_STATUS_LIMIT_EXCEEDED;
-    lib_size used = (lib_size)header;
-    controls->hotkey_help = controls->window_help + used;
-    for (lib_size i = 0; i < monitor->hotkeys.count; ++i) {
-        const emulator_product_help_row *row = &monitor->hotkeys.rows[i];
-        const lib_size room = sizeof(controls->window_help) - used;
-        const lib_i32 n = lib_c_snprintf(controls->window_help + used, room,
-            "%s%s%s\n", row->key, row->description && *row->description ? "  " : "",
-            row->description ? row->description : "");
-        if (n < 0 || (lib_size)n >= room) return LIB_STATUS_LIMIT_EXCEEDED;
-        used += (lib_size)n;
-    }
+    status = emulator_product_monitor_format_window_titles("RunOS",
+        controls->running_title, sizeof(controls->running_title),
+        controls->paused_title, sizeof(controls->paused_title));
+    if (status != LIB_STATUS_OK) return status;
+    status = emulator_product_monitor_format_window_status("RunOS", monitor->hotkeys,
+        controls->window_help, sizeof(controls->window_help));
+    if (status != LIB_STATUS_OK) return status;
+    out->running_window_title = controls->running_title;
+    out->paused_window_title = controls->paused_title;
     out->graphics_console_status_text = controls->window_help;
     out->kvm.window.component.hotkeys = controls->keys.registry;
     out->kvm.console.hotkeys = controls->keys.registry;

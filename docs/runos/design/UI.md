@@ -5,6 +5,8 @@ for the C: disk. The adjacent fixed_disk0_mode key selects direct (default)
 or overlay (discard changes on exit). Never select a ROM or accept a command-line path. Report host errors separately from
 guest output. No CPU speed control or host drive discovery in the first machine.
 
+The INI is required even for diskless startup. Set [machine] scsi_controller
+and leave [media] fixed_disk0 empty for that case.
 Use UTF-8 with an optional BOM and Lib INI syntax. Semicolons start
 whole-line comments. Quotes may enclose values. Hash and semicolon
 characters inside disk names are literal. Resolve relative paths beside the INI.
@@ -16,9 +18,9 @@ reset or hotkey. Redirected output remains independent of this preference.
 
 Use the same machine and input path across Console and Window. In VGA text
 mode publish the same cells, attributes, firmware font and cursor to KVM.
-Mode 3 uses 80 by 25 cells at 8 by 16 pixels. Window selection returns
-Console to the Monitor. With Console selected, graphics require a Window
-and show the status page in Console. A valid text frame restores Console.
+Mode 3 uses 80 by 25 cells at 8 by 16 pixels. Use the common Monitor running and paused
+titles. Window mode shows the Monitor running status and registered hotkeys
+in Console. The version and build date belong to the startup banner. A valid text frame restores Console.
 KVM retains fullscreen preference across Window recreation. Ordinary
 window placement can change.
 Closing the KVM window requests an enabled ACPI power button on the

@@ -136,7 +136,7 @@ static BOOL CALLBACK app_runos_test_integration_product_find_guest(HWND window, 
     GetWindowThreadProcessId(window, &owner);
     if (owner == (DWORD)pid && IsWindowVisible(window)) {
         WCHAR title[64];
-        if (GetWindowTextW(window, title, 64) && lstrcmpW(title, L"RunOS") == 0) {
+        if (GetWindowTextW(window, title, 64) && lstrcmpW(title, L"RunOS (Running)") == 0) {
             app_runos_test_integration_product_guest_window = window;
             return FALSE;
         }
@@ -314,7 +314,8 @@ static DWORD app_runos_test_integration_product_switch_view(HANDLE input, HANDLE
 {
     const COORD prompt_end = app_runos_test_integration_product_cursor;
     const DWORD chord = LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED;
-    const char *status[] = {"RunOS 0.1.0018", "Built on ", "Ctrl+Alt+I", "Ctrl+Alt+F",
+    const char *status[] = {"RunOS 0.1.0018", "Built on ", "RunOS is running in the window.",
+        "While the machine is running:", "Ctrl+Alt+I", "Ctrl+Alt+F",
         "Ctrl+Alt+M", "Ctrl+Alt+P", "Ctrl+Alt+D", "Ctrl+Alt+T", NULL};
     DWORD error = app_runos_test_integration_product_tap(input, 'I', 0x17, 0, chord);
     if (!error) error = app_runos_test_integration_product_expect(process, status);
@@ -600,7 +601,8 @@ static DWORD app_runos_test_integration_product_interact(HANDLE input, HANDLE pr
         if (app_runos_test_integration_product_sp2)
             error = app_runos_test_integration_product_boot_sp2(input, process);
         else {
-            const char *status[] = {"RunOS 0.1.0018", "Built on ", "Ctrl+Alt+I", NULL};
+            const char *status[] = {"RunOS 0.1.0018", "Built on ", "RunOS is running in the window.",
+                "While the machine is running:", "Ctrl+Alt+I", NULL};
             error = app_runos_test_integration_product_expect(process, status);
             if (!error) error = app_runos_test_integration_product_window_mode(process, TRUE);
             if (!error) error = app_runos_test_integration_product_window_chord('I', 0x17);

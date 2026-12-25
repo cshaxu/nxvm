@@ -49,7 +49,7 @@ is needed. Select the controller before starting RunOS. Guest Windows assigns it
 * Configure [machine] scsi_controller explicitly in every INI. Use
   pcscsi for Windows 2000 SP2 and XP SP3, lsi for Vista and Windows 7
   x86 Setup. Neither disk contents nor filenames choose the hardware.
-  A missing INI cannot choose a controller for attached SCSI media.
+  Startup requires runos.ini with an explicit SCSI controller.
 * With ACPI, up to seven Windows virtual/SCSI DVDs use the selected
   controller. Other non-USB drives and SCSI overflow use two secondary
   ATAPI positions. OHCI handles USB drives and remaining overflow
@@ -88,8 +88,8 @@ The helper stages verified, unchanged [Debian SeaBIOS](https://packages.debian.o
 files beside the preview. The RunOS build stages the pair in its own output directory. Never commit or substitute ROMs.
 See [firmware provenance](history/M0-T5-firmware-and-vga.md).
 
-Edit or create runos.ini beside the executable. An empty
-fixed_disk0 or missing INI boots without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), bind assets/runos/media to the local five-disk directory with mklink /J. Select one of the five required filenames. Choose a detached fixed
+Create runos.ini beside the executable. Leave fixed_disk0 empty to boot
+without a disk. For the [local samples](etc/operations/policy/source-policy.md#local-test-disks), bind assets/runos/media to the local five-disk directory with mklink /J. Select one of the five required filenames. Choose a detached fixed
 VHD using an unquoted UTF-8 path, absolute or relative to runos.exe.
 
 ```ini
