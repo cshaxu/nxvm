@@ -65,21 +65,21 @@ static lib_i32 profile_timing_is_materialized(const nxvm_machine_runtime_instanc
 }
 
 static lib_i32 session_core_config_is_applied(const nxvm_machine_runtime_instance *session,
-    lib_size memory_bytes, x86_core_cpu_profile cpu_profile,
-    x86_fpu_profile fpu_profile)
+    lib_size memory_bytes, x86_core_base_cpu_profile cpu_profile,
+    x86_core_base_fpu_profile fpu_profile)
 {
     lib_size observed_memory_bytes = 0u;
-    x86_core_cpu_profile observed_cpu_profile;
-    x86_fpu_profile observed_fpu_profile;
+    x86_core_base_cpu_profile observed_cpu_profile;
+    x86_core_base_fpu_profile observed_fpu_profile;
 
     if (session == LIB_NULL) return LIB_FALSE;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     return view.core != LIB_NULL &&
-        x86_core_machine_get_memory_bytes(view.core,
+        x86_core_base_machine_get_memory_bytes(view.core,
             &observed_memory_bytes) == LIB_STATUS_OK &&
-        x86_core_machine_get_cpu_profile(view.core,
+        x86_core_base_machine_get_cpu_profile(view.core,
             &observed_cpu_profile) == LIB_STATUS_OK &&
-        x86_core_machine_get_fpu_profile(view.core,
+        x86_core_base_machine_get_fpu_profile(view.core,
             &observed_fpu_profile) == LIB_STATUS_OK &&
         observed_memory_bytes == memory_bytes &&
         observed_cpu_profile == cpu_profile && observed_fpu_profile == fpu_profile;
@@ -90,8 +90,8 @@ static lib_i32 verify_create_materialization(
 {
     const nxvm_machine_runtime_config overrides = {
         .memory_bytes = 32u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_80387
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_80387
     };
     nxvm_machine_runtime_instance *default_session = LIB_NULL;
     nxvm_machine_runtime_instance *configured_session = LIB_NULL;

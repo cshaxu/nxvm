@@ -10,8 +10,8 @@ static lib_i32 verify(void)
     nxvm_machine_runtime_config config = {
         .create_fdd = 1,
         .create_hdd_cylinders = 1u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     nxvm_machine_runtime_reset_vector vector;
     nxvm_machine_runtime_instance *session = LIB_NULL;
@@ -31,8 +31,8 @@ static lib_i32 verify_created(void)
     nxvm_machine_runtime_config config = {
         .create_fdd = 1,
         .create_hdd_cylinders = 1u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     nxvm_machine_runtime_information information;
     nxvm_machine_runtime_instance *session = LIB_NULL;
@@ -41,7 +41,7 @@ static lib_i32 verify_created(void)
         nxvm_machine_runtime_get_information(session, &information) != LIB_STATUS_OK ||
         !information.floppy_media_inserted || !information.fixed_disk_media_connected ||
         information.fixed_disk_cylinders != 1u || !information.fixed_disk_present ||
-        information.cpu_profile != X86_CORE_CPU_PROFILE_80386 ||
+        information.cpu_profile != X86_CORE_BASE_CPU_PROFILE_80386 ||
         information.active || information.fault_valid) {
         nxvm_machine_runtime_destroy(session);
         return 1;
@@ -52,15 +52,15 @@ static lib_i32 verify_created(void)
 static lib_i32 verify_selected_cpu_uses_the_resolved_topology(void)
 {
     const nxvm_machine_runtime_config config = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80286,
-        .fpu_profile = X86_FPU_PROFILE_80287
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80286,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_80287
     };
-    x86_core_cpu_profile profile;
+    x86_core_base_cpu_profile profile;
     nxvm_machine_runtime_instance *session = LIB_NULL;
 
     if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
-        x86_core_machine_get_cpu_profile(nxvm_machine_test_runtime_support_session_observe(session).core, &profile) != LIB_STATUS_OK ||
-        profile != X86_CORE_CPU_PROFILE_80286) {
+        x86_core_base_machine_get_cpu_profile(nxvm_machine_test_runtime_support_session_observe(session).core, &profile) != LIB_STATUS_OK ||
+        profile != X86_CORE_BASE_CPU_PROFILE_80286) {
         nxvm_machine_runtime_destroy(session);
         return 1;
     }

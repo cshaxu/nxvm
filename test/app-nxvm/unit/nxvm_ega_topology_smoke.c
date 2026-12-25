@@ -20,7 +20,7 @@ lib_i32 main(void)
         lib_u32 value = 0xa5u;
 
         nxvm_hardware_test_board_base_composition_machine_fixture_write_port(nxvm_machine_test_runtime_support_session_observe(session).core, 0x3ceu, 6u);
-        failed |= (x86_core_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x3cfu, &value) !=
+        failed |= (x86_core_base_machine_bus_read(nxvm_machine_test_runtime_support_session_observe(session).core, 0x3cfu, &value) !=
             LIB_STATUS_UNSUPPORTED || value != 0xa5u) << 6;
     }
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;

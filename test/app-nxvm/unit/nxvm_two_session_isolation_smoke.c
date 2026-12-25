@@ -8,11 +8,11 @@
 
 #include "../support/rom/session_assets_interface.h"
 
-static lib_bool sessions_are_isolated(x86_core_machine *first, x86_core_machine *second,
+static lib_bool sessions_are_isolated(x86_core_base_machine_context *first, x86_core_base_machine_context *second,
     nxvm_hardware_board_base_state *first_board, nxvm_hardware_board_base_state *second_board)
 {
     const lib_u8 values[] = { 0x11u, 0x22u };
-    x86_core_machine *machines[] = { first, second };
+    x86_core_base_machine_context *machines[] = { first, second };
     lib_u8 observed;
     lib_u8 enabled;
     lib_u32 address;
@@ -22,22 +22,22 @@ static lib_bool sessions_are_isolated(x86_core_machine *first, x86_core_machine 
     if (first == LIB_NULL || second == LIB_NULL || first == second ||
         !nxvm_hardware_test_board_base_support_instances_are_distinct(first_board, second_board)) return LIB_FALSE;
     for (index = 0u; index < 2u; ++index) {
-        if (x86_core_machine_debug_write_real(machines[index], 0u, 0u,
+        if (x86_core_base_machine_debug_write_real(machines[index], 0u, 0u,
                 &values[index], 1u) != LIB_STATUS_OK ||
-            x86_core_machine_debug_write_register(machines[index],
-                X86_CORE_CPU_DEBUG_EAX, values[index] * 0x01010101u) !=
+            x86_core_base_machine_debug_write_register(machines[index],
+                X86_CORE_BASE_CPU_DEBUG_EAX, values[index] * 0x01010101u) !=
                     LIB_STATUS_OK) return LIB_FALSE;
     }
-    if (x86_core_machine_debug_set_watchpoint(first, X86_CORE_CPU_DEBUG_WATCH_READ,
+    if (x86_core_base_machine_debug_set_watchpoint(first, X86_CORE_BASE_CPU_DEBUG_WATCH_READ,
             0x1234u) != LIB_STATUS_OK) return LIB_FALSE;
     for (index = 0u; index < 2u; ++index) {
-        if (x86_core_machine_debug_read_real(machines[index], 0u, 0u,
+        if (x86_core_base_machine_debug_read_real(machines[index], 0u, 0u,
                 &observed, 1u) != LIB_STATUS_OK || observed != values[index] ||
-            x86_core_machine_debug_read_register(machines[index],
-                X86_CORE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_read_register(machines[index],
+                X86_CORE_BASE_CPU_DEBUG_EAX, &eax) != LIB_STATUS_OK ||
             eax != values[index] * 0x01010101u ||
-            x86_core_machine_debug_get_watchpoint(machines[index],
-                X86_CORE_CPU_DEBUG_WATCH_READ, &enabled, &address) !=
+            x86_core_base_machine_debug_get_watchpoint(machines[index],
+                X86_CORE_BASE_CPU_DEBUG_WATCH_READ, &enabled, &address) !=
                     LIB_STATUS_OK || enabled != (index == 0u) ||
             (enabled && address != 0x1234u)) return LIB_FALSE;
     }

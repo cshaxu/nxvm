@@ -49,8 +49,8 @@ try {
         [/X86_CORE_CPU_SOURCE_TIMING_8086_XLAT/i, model], [/\*out_ticks = 11u/i, model],
         [/\| `XLAT source-table` \| 11 \| exact/i, ledger],
         [/case 0x0f:\s*INS_0F\(context\);\s*break;/i, decoder],
-        [/(context->cpu_profile == X86_CORE_CPU_PROFILE_8086|x86_core_cpu_profile_has_8086_semantics\(context->cpu_profile\))\)\s*\r?\n\s*POP_CS\(context\);/i, decoder],
-        [/case 0x0fu:/i, model], [/context->cpu_profile != X86_CORE_CPU_PROFILE_8086\) break;/i, model],
+        [/(context->cpu_profile == X86_CORE_BASE_CPU_PROFILE_8086|x86_core_cpu_profile_has_8086_semantics\(context->cpu_profile\))\)\s*\r?\n\s*POP_CS\(context\);/i, decoder],
+        [/case 0x0fu:/i, model], [/context->cpu_profile != X86_CORE_BASE_CPU_PROFILE_8086\) break;/i, model],
         [/X86_CORE_CPU_SOURCE_TIMING_POP_REGISTER/i, model], [/8086-only `POP CS` \(`0F`\)/i, ledger]
     ];
     check(sourceChecks.every(([pattern, text]) => pattern.test(text)),

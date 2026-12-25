@@ -37,7 +37,7 @@ static lib_i32 pcat_topology_registry_matches_profile(
         failed |= nxvm_hardware_test_board_base_composition_port_accepts_read(view.core, leaf->port) != leaf->read ||
             nxvm_hardware_test_board_base_composition_port_accepts_write(view.core, leaf->port) != leaf->write;
     }
-    failed |= x86_core_machine_reset(view.core) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_reset(view.core) != LIB_STATUS_OK;
     pit_route = nxvm_hardware_board_at_route_find(profile->routes, profile->route_count,
         NXVM_HARDWARE_BOARD_AT_ROUTE_PIT_IRQ0);
     keyboard_route = nxvm_hardware_board_at_route_find(profile->routes, profile->route_count,

@@ -8,34 +8,34 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "../support/rom/session_assets_interface.h"
 
-static lib_bool fdc_result_is_local(x86_core_machine *machine, x86_core_machine *other)
+static lib_bool fdc_result_is_local(x86_core_base_machine_context *machine, x86_core_base_machine_context *other)
 {
     lib_u32 value;
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = { [X86_CORE_CPU_DEBUG_EIP] = 0x1000u }
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = { [X86_CORE_BASE_CPU_DEBUG_EIP] = 0x1000u }
     };
     const lib_u8 loop[] = { 0x90u, 0xebu, 0xfdu };
-    x86_core_machine_run_result result;
-    if (x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x1000u, loop, sizeof(loop)) != LIB_STATUS_OK)
+    x86_core_base_machine_run_result result;
+    if (x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x1000u, loop, sizeof(loop)) != LIB_STATUS_OK)
         return LIB_FALSE;
-    if (x86_core_machine_bus_write(machine, 0x03f5u, 0xffu) != LIB_STATUS_OK) return LIB_FALSE;
+    if (x86_core_base_machine_bus_write(machine, 0x03f5u, 0xffu) != LIB_STATUS_OK) return LIB_FALSE;
     for (lib_u32 event = 0u; event < 128u; ++event) {
-        if (x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK) return LIB_FALSE;
+        if (x86_core_base_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK) return LIB_FALSE;
         if ((value & 0xc0u) == 0xc0u) {
             if (other != LIB_NULL &&
-                (x86_core_machine_bus_read(other, 0x03f4u, &value) != LIB_STATUS_OK ||
+                (x86_core_base_machine_bus_read(other, 0x03f4u, &value) != LIB_STATUS_OK ||
                     (value & 0x40u) != 0u)) return LIB_FALSE;
-            return x86_core_machine_bus_read(machine, 0x03f5u, &value) == LIB_STATUS_OK &&
+            return x86_core_base_machine_bus_read(machine, 0x03f5u, &value) == LIB_STATUS_OK &&
                 value == 0x80u;
         }
         /* An immediate command phase must settle through normal Core
          * execution before a future deadline can be selected. */
-        if (x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET) return LIB_FALSE;
+        if (x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET) return LIB_FALSE;
     }
     return LIB_FALSE;
 }
@@ -54,13 +54,13 @@ lib_i32 main(void)
         goto done;
     const nxvm_machine_test_runtime_support_session_view other_view = nxvm_machine_test_runtime_support_session_observe(other);
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    failed = x86_core_machine_bus_write(view.core, 0x03f2u, 0x0cu) != LIB_STATUS_OK ||
-        x86_core_machine_bus_write(other_view.core, 0x03f2u, 0x0cu) != LIB_STATUS_OK ||
+    failed = x86_core_base_machine_bus_write(view.core, 0x03f2u, 0x0cu) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(other_view.core, 0x03f2u, 0x0cu) != LIB_STATUS_OK ||
         !fdc_result_is_local(view.core, other_view.core);
-    failed = failed || x86_core_machine_bus_write(view.core, 0x0070u, 0x80u) != LIB_STATUS_OK ||
-        x86_core_machine_get_nmi_mask(view.core, &masked) != LIB_STATUS_OK || !masked;
-    failed = failed || x86_core_machine_bus_write(view.core, 0x0070u, 0u) != LIB_STATUS_OK ||
-        x86_core_machine_get_nmi_mask(view.core, &masked) != LIB_STATUS_OK || masked;
+    failed = failed || x86_core_base_machine_bus_write(view.core, 0x0070u, 0x80u) != LIB_STATUS_OK ||
+        x86_core_base_machine_get_nmi_mask(view.core, &masked) != LIB_STATUS_OK || !masked;
+    failed = failed || x86_core_base_machine_bus_write(view.core, 0x0070u, 0u) != LIB_STATUS_OK ||
+        x86_core_base_machine_get_nmi_mask(view.core, &masked) != LIB_STATUS_OK || masked;
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;
     /* Destroying one composition must not revoke the other Core's routes. */

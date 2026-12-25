@@ -21,36 +21,36 @@ static void vm_fdc_read_track_boot_loop(void)
     vm_fdc_read_track_image[511u] = 0xaau;
 }
 
-static lib_bool vm_fdc_read_track_write_dma2(x86_core_machine *machine)
+static lib_bool vm_fdc_read_track_write_dma2(x86_core_base_machine_context *machine)
 {
-    return x86_core_machine_bus_write(machine, 0x000cu, 0u) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, 0x0004u, 0x00u) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, 0x0004u, 0x05u) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, 0x0005u, 0xffu) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, 0x0005u, 0x23u) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, 0x0081u, 0u) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, 0x000bu, 0x86u) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, 0x000au, 0x02u) == LIB_STATUS_OK &&
-        x86_core_machine_bus_write(machine, 0x00d4u, 0x00u) == LIB_STATUS_OK;
+    return x86_core_base_machine_bus_write(machine, 0x000cu, 0u) == LIB_STATUS_OK &&
+        x86_core_base_machine_bus_write(machine, 0x0004u, 0x00u) == LIB_STATUS_OK &&
+        x86_core_base_machine_bus_write(machine, 0x0004u, 0x05u) == LIB_STATUS_OK &&
+        x86_core_base_machine_bus_write(machine, 0x0005u, 0xffu) == LIB_STATUS_OK &&
+        x86_core_base_machine_bus_write(machine, 0x0005u, 0x23u) == LIB_STATUS_OK &&
+        x86_core_base_machine_bus_write(machine, 0x0081u, 0u) == LIB_STATUS_OK &&
+        x86_core_base_machine_bus_write(machine, 0x000bu, 0x86u) == LIB_STATUS_OK &&
+        x86_core_base_machine_bus_write(machine, 0x000au, 0x02u) == LIB_STATUS_OK &&
+        x86_core_base_machine_bus_write(machine, 0x00d4u, 0x00u) == LIB_STATUS_OK;
 }
 
-static lib_bool vm_fdc_read_track_command(nxvm_hardware_board_base_state *board, x86_core_machine *machine,
+static lib_bool vm_fdc_read_track_command(nxvm_hardware_board_base_state *board, x86_core_base_machine_context *machine,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
 
     for (index = 0u; index < count; ++index)
-        if (x86_core_machine_bus_write(machine, 0x03f5u, bytes[index]) != LIB_STATUS_OK)
+        if (x86_core_base_machine_bus_write(machine, 0x03f5u, bytes[index]) != LIB_STATUS_OK)
             return LIB_FALSE;
     return nxvm_hardware_test_board_base_support_fdc_advance_ticks(board, 1u) &&
         nxvm_hardware_test_board_base_support_fdc_advance_ticks(board, 1u);
 }
 
-static lib_bool vm_fdc_read_track_read(x86_core_machine *machine, lib_u8 *bytes, lib_size count)
+static lib_bool vm_fdc_read_track_read(x86_core_base_machine_context *machine, lib_u8 *bytes, lib_size count)
 {
     lib_u32 value;
     for (lib_size index = 0u; index < count; ++index) {
-        if (x86_core_machine_bus_read(machine, 0x03f5u, &value) != LIB_STATUS_OK)
+        if (x86_core_base_machine_bus_read(machine, 0x03f5u, &value) != LIB_STATUS_OK)
             return LIB_FALSE;
         bytes[index] = (lib_u8)value;
     }
@@ -64,11 +64,11 @@ lib_i32 main(void)
         0x42u, 0x00u, 0x00u, 0x00u, 0x01u, 0x02u, 0x12u, 0x1bu, 0xffu
     };
     const nxvm_machine_runtime_config config = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_8086,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u32 value;
     lib_u8 expected[512u * 18u] = {0};
     lib_u8 actual[sizeof(expected)] = {0};
@@ -92,7 +92,7 @@ lib_i32 main(void)
     machine = view.core;
     stage = '3';
     /* 1.44MB: 500 kbps. */
-    if (x86_core_machine_bus_write(machine, 0x03f7u, 0x00u) != LIB_STATUS_OK) goto done;
+    if (x86_core_base_machine_bus_write(machine, 0x03f7u, 0x00u) != LIB_STATUS_OK) goto done;
     for (index = 0u; index < sizeof(expected); ++index) {
         expected[index] = (lib_u8)((index * 17u) ^ (index >> 4u));
         if (nxvm_machine_test_runtime_support_session_write_floppy(session,
@@ -102,7 +102,7 @@ lib_i32 main(void)
     }
     /* DOR NRS/ENRQ without selected-drive ME0 must fail before DMA can touch
      * RAM. ME1 does not make selected drive 0 ready either. */
-    if (x86_core_machine_bus_write(machine, 0x03f2u, 0x0cu) != LIB_STATUS_OK) goto done;
+    if (x86_core_base_machine_bus_write(machine, 0x03f2u, 0x0cu) != LIB_STATUS_OK) goto done;
     stage = '4';
     if (!vm_fdc_read_track_write_dma2(machine) ||
         !vm_fdc_read_track_command(view.board, machine, specify_dma, sizeof(specify_dma)) ||
@@ -110,13 +110,13 @@ lib_i32 main(void)
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE) ||
         !vm_fdc_read_track_read(machine, result, sizeof(result)) ||
         result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
-        x86_core_machine_memory_read(view.core, 0x0500u, actual,
+        x86_core_base_machine_memory_read(view.core, 0x0500u, actual,
         sizeof(actual)) != LIB_STATUS_OK || lib_memory_compare(actual, untouched,
         sizeof(actual)) != 0 ||
         !vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
         !vm_fdc_read_track_read(machine, result, 2u) ||
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE) ||
-        x86_core_machine_bus_write(machine, 0x03f2u, 0x2cu) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(machine, 0x03f2u, 0x2cu) != LIB_STATUS_OK ||
         !vm_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)) ||
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE) ||
         !vm_fdc_read_track_read(machine, result, sizeof(result)) ||
@@ -124,7 +124,7 @@ lib_i32 main(void)
         !vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
         !vm_fdc_read_track_read(machine, result, 2u) ||
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE) ||
-        x86_core_machine_bus_write(machine, 0x03f2u, 0x1cu) != LIB_STATUS_OK ||
+        x86_core_base_machine_bus_write(machine, 0x03f2u, 0x1cu) != LIB_STATUS_OK ||
         !vm_fdc_read_track_write_dma2(machine) ||
         !vm_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)))
         goto done;
@@ -134,11 +134,11 @@ lib_i32 main(void)
     for (index = 0u; index < sizeof(expected) * 16u + 1024u &&
             !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE);
             ++index) {
-        if (x86_core_machine_advance_to_next_deadline(view.core,
+        if (x86_core_base_machine_advance_to_next_deadline(view.core,
                 &advanced) != LIB_STATUS_OK || !advanced) goto done;
     }
     if (!nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE) ||
-        x86_core_machine_memory_read(view.core, 0x0500u, actual,
+        x86_core_base_machine_memory_read(view.core, 0x0500u, actual,
             sizeof(actual)) != LIB_STATUS_OK) {
         goto done;
     }
@@ -154,7 +154,7 @@ lib_i32 main(void)
             !vm_fdc_read_track_read(machine, result, 2u) ||
             !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE)) goto done;
     } else {
-        if (x86_core_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
             value != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_MSR_RQM) goto done;
     }
     stage = '7';

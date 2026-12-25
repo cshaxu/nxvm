@@ -18,14 +18,14 @@
 #define HDC_STATUS_COMMAND_PORT 0x01f7u
 #define HDC_ALT_STATUS_CONTROL_PORT 0x03f6u
 
-static lib_i32 vm_hdc_write(x86_core_machine *machine, lib_u16 port, lib_u32 value)
+static lib_i32 vm_hdc_write(x86_core_base_machine_context *machine, lib_u16 port, lib_u32 value)
 {
-    return x86_core_machine_bus_write(machine, port, value) == LIB_STATUS_OK;
+    return x86_core_base_machine_bus_write(machine, port, value) == LIB_STATUS_OK;
 }
 
-static lib_i32 vm_hdc_read(x86_core_machine *machine, lib_u16 port, lib_u32 *value)
+static lib_i32 vm_hdc_read(x86_core_base_machine_context *machine, lib_u16 port, lib_u32 *value)
 {
-    return x86_core_machine_bus_read(machine, port, value) == LIB_STATUS_OK;
+    return x86_core_base_machine_bus_read(machine, port, value) == LIB_STATUS_OK;
 }
 
 static lib_i32 vm_hdc_complete_command(nxvm_hardware_board_base_state *board)
@@ -61,7 +61,7 @@ static lib_i32 vm_hdc_program_lba(nxvm_machine_runtime_instance *session, lib_u3
             0x40u | (lib_u8)(lba >> 24u));
 }
 
-static lib_i32 vm_hdc_drain_data(x86_core_machine *machine,
+static lib_i32 vm_hdc_drain_data(x86_core_base_machine_context *machine,
     nxvm_hardware_board_base_state *board, lib_u16 *first_word)
 {
     lib_size index;
@@ -75,7 +75,7 @@ static lib_i32 vm_hdc_drain_data(x86_core_machine *machine,
     return 1;
 }
 
-static lib_i32 vm_hdc_fill_data(x86_core_machine *machine,
+static lib_i32 vm_hdc_fill_data(x86_core_base_machine_context *machine,
     nxvm_hardware_board_base_state *board, lib_u16 first_word)
 {
     lib_size index;
