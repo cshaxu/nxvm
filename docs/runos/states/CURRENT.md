@@ -122,6 +122,29 @@ No technical admission, product change or external connectivity. Require
 document checks, diff and verified push. Resume T36 performance.
 Closed on this planning delivery. No technical number reserved.
 
+## Active packet
+
+### M2 T37 S10 Persist the native adapter
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after 0688ce2f9d, latest numeric T, no successor admitted. |
+| Admission And Approval | Owner requests Direct native binding on all three installed disks without backup. |
+| Objective | Eliminate repeated PnP on disposable boots. Verify persistent drivers, NAT, cold Start and normal X exit. |
+| Non-goals | No service tuning, production changes, setup disk edits or host attachments. |
+| Reference Baseline | [S9 delivery](../history/M2-T37-network.md#t37-closure) and preview 3808e303. |
+| Candidate Proposal | [Network](../proposals/m2-network.md). |
+| Files And ABI Surface | Local disks, SP2 fixture digest and evidence only. No ABI change. P1 admit, P2 proof and input, P3 closure. |
+| Applicable Rules | RunOS reading set, source policy, execution, architecture, performance and eight review gates. |
+| Verification | Serial Direct and Overlay, hashes, affected RunOS delivery and actual remote. |
+| Expected Markers | Intel identity, DHCP, host traffic, taskbar, Start, normal power off. |
+| Asset Needs | Authorized three installed samples, six disks unchanged in count, 275 GiB floor. |
+| Reporting Requirements | Record timing boundaries, hashes, failures, performance and size. |
+| Stop Conditions | Wrong disk, unsafe space, write error or competing process. |
+| Exit Criteria | Three persistent bindings, cold networking and timing evidence. |
+| Original Owner Request | Direct 安装持久化，不备份，Overlay 复核联网和开关机。 |
+| Similar-Issue Sweep | Guest setup and optical media state, rejected leases and stale test digest. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
