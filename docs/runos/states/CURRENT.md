@@ -259,6 +259,27 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff and main integration. S3 through S5 remain open.
 
+### M2 T36 S24 through S26 WHP decisions
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S23 e01b44f8ad on master. |
+| Admission And Approval | Owner approved joint implementation and one Windows acceptance after code completion. |
+| Objective | S24 isolate conflict histories and improve indexing. S25 choose cold probes by access context. S26 learn profitable continuation length and retry from this boot. |
+| Non-goals | No networking, guest changes, new threads, cross-VP PAE permission reuse, persistent profiles or control group. |
+| Reference Baseline | [S20](../history/M2-T36-vista.md#s20-installed-systems-and-joint-gate) and S23. Prior holds remain open. |
+| Candidate Proposal | [Vista execution plan](../proposals/m2-vista.md#post-s15-execution-plan). |
+| Files And ABI Surface | WHP private store, scalar decoding, reset, corresponding tests and manifests. No public ABI. S24 P1 brief, Shared changes by stage, affected publications by owner and joint evidence. |
+| Applicable Rules | RunOS guide reading set, shared execution, architecture, coding and documentation, local media and performance rules. |
+| Verification | Windows affected products and units, RunOS integrations only. Serial visible installed Overlay cold Start, input and X to exit on all three. |
+| Expected Markers | High-bit diffusion, conflicting sites, phase changes, retry, no crossed device, paging, interrupt or reset boundaries. |
+| Asset Needs | Installed Win2000 SP2, XP SP3 and Vista RTM. Preserve 275 GiB free on O. |
+| Reporting Requirements | Costs, VM exits, policy use, code size, gate time, eight checks and limits. |
+| Stop Conditions | Incorrect retirement, unsafe media, failed verification, unexplained sustained regression. |
+| Exit Criteria | Prove isolation and bounded choices with actual feedback, prove installed interaction and disclose misses separately from parity. |
+| Original Owner Request | 先 Cache 再场景预判和启动内学习，整体完成后统一验收，三系统实测。 |
+| Similar-Issue Sweep | Port, string, memory, real and protected modes, page proof, changing code, replacement and cooldown. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
