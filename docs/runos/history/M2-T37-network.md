@@ -319,3 +319,95 @@ S1 closed on [zero-adapter evidence](M2-T37-network.md#s1-zero-adapters). Contin
 S2 closed on [driver matrix](M2-T37-network.md#s2-driver-matrix). Continue S3 architecture.
 
 S3 closed on [network selection](M2-T37-network.md#s3-selection-and-architecture). Owner later approved S4–S9. See closure above.
+
+## S10 persistent adapter
+
+Corrective P1 840572de3c. Owner authorized one serial Direct boot per
+installed disk, no backup. Used S9 release 3808e3030ee95f5b12610bd9c439a51bd74c8c5eb1823fa85fb6b17519822dbb
+with isolated networking. Vista reported successful IBM 10/100 EtherJet
+PCI Adapter installation. SP2 and XP reported that inbox name and DHCP
+10.0.2.15. All closed normally through X with process status zero.
+No installer media, DOS or product INI changes.
+
+### Cold timings
+
+Same binary, visible serial Overlay with one NAT adapter, no test floppy,
+host GRMSXVOL_CN_DVD present. QPC seconds from CreateProcess to first
+taskbar, visible Start in response to Ctrl+Esc, and X after 20 seconds
+from taskbar. Inspected actual menu frames. Exit column measures X to
+process exit, status zero throughout. One validated sample per OS.
+
+| Guest | Taskbar | Start | X | Exit | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2000 SP2 PCscsi | 21.543 | 21.639 | 41.543 | 0.353 | 41.896 |
+| XP SP3 PCscsi | 17.957 | 18.115 | 37.962 | 4.237 | 42.199 |
+| Vista RTM LSI | 19.396 | 19.687 | 39.404 | 5.352 | 44.756 |
+
+First Vista bar 20.678, X 40.707, exit 6.048. The detector caught
+wallpaper at 20.775. Rejected that Start value and required the light
+menu panel for the replacement observation. Relative to T36 S49 with
+DVD, XP and Vista Start were 4.044 and 2.001 s slower and exit was
+0.790 and 0.319 s faster. Different guest state, NIC and network path,
+no paired control or performance attribution. SP2 short exit agrees
+with the previous guest shutdown investigation.
+
+### Network and persistence
+
+Separate Overlay boots with the S9 test floppy method and an additional
+Winsock IPv4 lookup for example.com. Single NAT, DHCP .15, gateway .2
+and DNS .3 on 10.0.2.0/24. Vista showed the assigned address via ISATAP.
+Windows reports the IBM name for the emulated Intel function. Host
+observed 300 requests and three full sends. Each guest verified all 100
+UDP counters and all 4194304 TCP bytes and resolved the name. Local
+payload rate only. Guest milliseconds are coarse. Vista disk hashing
+overlapped part of the SP2 network session. No WAN throughput claim.
+
+| Guest | UDP ms | TCP ms | TCP MiB/s | DNS ms |
+| --- | ---: | ---: | ---: | ---: |
+| 2000 | 751 | 151 | 26.49 | 60 |
+| XP | 811 | 121 | 33.06 | 40 |
+| Vista | 734 | 125 | 32.00 | 47 |
+
+Direct shutdown and post-Overlay SHA-256 matched per guest.
+
+| Disk | Before Direct (prefix) | After Direct and Overlay |
+| --- | --- | --- |
+| 2000 | f71302df49f1 | d056cf0e27f6f81f4406b0b9648c44df69ec66834a5751a1ae069d497c78876d |
+| XP | 2d8b9b0139d8 | 97514990acf29c5f1cf11881c67e51df0fef0142c9fca47c96664335f6b9cdb7 |
+| Vista | 9cf3c18b3bd6 | 90640571d90499f0f35f4cc00530ef833ef66b9309854039e89b759e3d5162d5 |
+
+### S10 closure
+
+P2 1ba947df50 refreshes the exact SP2 test digest. Windows RunOS Large
+run-0b043a92-3225-4cdf-bd20-4a69d25c5bfd passed 30/30, 21 integrations
+included. Wall 49.749 s, build 6.972, tests 29.058, publication 0.023.
+Published 45a31823511a9816a1b890c8a11352ae8b6990e317c6513c2d2d5bcd83512c8f.
+Only seven bytes differ from the manually measured release, confined to
+PE timestamp, checksum and Built on text. Both 859851 bytes. S9 review
+stands, zero production line, API or complexity delta. One fixture literal
+replaced with no duplicate tests or change to hash enforcement.
+All processes exited, owned slot empty, six disks, O free 280.87 GiB.
+S10 and T37 closed. Remaining scope in [TODO](../states/TODO.md).
+
+### S10 admission
+
+### M2 T37 S10 Persist the native adapter
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after 0688ce2f9d, latest numeric T, no successor admitted. |
+| Admission And Approval | Owner requests Direct native binding on all three installed disks without backup. |
+| Objective | Eliminate repeated PnP on disposable boots. Verify persistent drivers, NAT, cold Start and normal X exit. |
+| Non-goals | No service tuning, production changes, setup disk edits or host attachments. |
+| Reference Baseline | [S9 delivery](../history/M2-T37-network.md#t37-closure) and preview 3808e303. |
+| Candidate Proposal | [Network](../proposals/m2-network.md). |
+| Files And ABI Surface | Local disks, SP2 fixture digest and evidence only. No ABI change. P1 admit, P2 proof and input, P3 closure. |
+| Applicable Rules | RunOS reading set, source policy, execution, architecture, performance and eight review gates. |
+| Verification | Serial Direct and Overlay, hashes, affected RunOS delivery and actual remote. |
+| Expected Markers | Intel identity, DHCP, host traffic, taskbar, Start, normal power off. |
+| Asset Needs | Authorized three installed samples, six disks unchanged in count, 275 GiB floor. |
+| Reporting Requirements | Record timing boundaries, hashes, failures, performance and size. |
+| Stop Conditions | Wrong disk, unsafe space, write error or competing process. |
+| Exit Criteria | Three persistent bindings, cold networking and timing evidence. |
+| Original Owner Request | Direct 安装持久化，不备份，Overlay 复核联网和开关机。 |
+| Similar-Issue Sweep | Guest setup and optical media state, rejected leases and stale test digest. |

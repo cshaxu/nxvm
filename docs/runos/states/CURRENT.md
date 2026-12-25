@@ -111,7 +111,7 @@ WinPE command 0.703 s on release. T35 closed at S22 after acd0fd32aa. Vista load
 T35 reopened at S23. Delivered after 49edbd5cbf and paused for NXVM handoff.
 See T35 for remaining attribution limits and throughput gap.
 
-T36 [Vista RTM](../history/M2-T36-vista.md#t36-closure) closed after 0dee73d9b2 by owner acceptance. T37 network selection active. See [Queue](QUEUE.md).
+T36 [Vista RTM](../history/M2-T36-vista.md#t36-closure) closed after 0dee73d9b2 by owner acceptance. T37 closed after S10. See [Queue](QUEUE.md).
 
 ## M2 Td S2 network queue
 
@@ -122,34 +122,11 @@ No technical admission, product change or external connectivity. Require
 document checks, diff and verified push. Resume T36 performance.
 Closed on this planning delivery. No technical number reserved.
 
-## Active packet
-
-### M2 T37 S10 Persist the native adapter
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Corrective after 0688ce2f9d, latest numeric T, no successor admitted. |
-| Admission And Approval | Owner requests Direct native binding on all three installed disks without backup. |
-| Objective | Eliminate repeated PnP on disposable boots. Verify persistent drivers, NAT, cold Start and normal X exit. |
-| Non-goals | No service tuning, production changes, setup disk edits or host attachments. |
-| Reference Baseline | [S9 delivery](../history/M2-T37-network.md#t37-closure) and preview 3808e303. |
-| Candidate Proposal | [Network](../proposals/m2-network.md). |
-| Files And ABI Surface | Local disks, SP2 fixture digest and evidence only. No ABI change. P1 admit, P2 proof and input, P3 closure. |
-| Applicable Rules | RunOS reading set, source policy, execution, architecture, performance and eight review gates. |
-| Verification | Serial Direct and Overlay, hashes, affected RunOS delivery and actual remote. |
-| Expected Markers | Intel identity, DHCP, host traffic, taskbar, Start, normal power off. |
-| Asset Needs | Authorized three installed samples, six disks unchanged in count, 275 GiB floor. |
-| Reporting Requirements | Record timing boundaries, hashes, failures, performance and size. |
-| Stop Conditions | Wrong disk, unsafe space, write error or competing process. |
-| Exit Criteria | Three persistent bindings, cold networking and timing evidence. |
-| Original Owner Request | Direct 安装持久化，不备份，Overlay 复核联网和开关机。 |
-| Similar-Issue Sweep | Guest setup and optical media state, rejected leases and stale test digest. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
-| T37 | [Closed after S9 P1 1aef1cc583](../history/M2-T37-network.md#t37-closure). Intel and opt-in NAT. No active S. |
+| T37 | [Closed after S10 P2 1ba947df50](../history/M2-T37-network.md#s10-closure). Intel and opt-in NAT. No active S. |
 | T36 | [Closed on S49 P5](../history/M2-T36-vista.md#t36-closure). S3–S5 and S49 accepted with debt. |
 | T36 S49 | [XP Welcome and published measurements](../history/M2-T36-vista.md#s49-release-and-outstanding-startup-budget) through 0dee73d9b2. |
 | T36 S48 | [XP device persistence](../history/M2-T36-vista.md#s48-xp-device-persistence) after f14e994618. |
