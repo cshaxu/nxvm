@@ -19,3 +19,8 @@ services or removal of the NIC for a score. Keep the selected guest and
 host configuration. Reject claims based on a single timing difference.
 Use Windows RunOS delivery for implementation and preserve Shared scope
 rules. No changes to unrelated Apps or frozen trees.
+
+S6 reopens the S5 decision. Measure elapsed partitions and overlapping
+guest activity on the current three disks. Optimize demonstrated causes
+and qualify the complete candidate once. Use existing history only for
+comparison. Keep unresolved causes open.
