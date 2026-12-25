@@ -2,7 +2,7 @@
 #define IBMPC_PRODUCT_ENTRY_INTERFACE_H
 
 #include "ibmpc-product/command_interface.h"
-#include "ibmpc-product/hotkey_policy_interface.h"
+#include "ibmpc-product/extensions_interface.h"
 #include "ibmpc-product/ui_interface.h"
 #include "emulator/product/machine_interface.h"
 #include "emulator/session/session_interface.h"

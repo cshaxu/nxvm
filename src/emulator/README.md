@@ -161,3 +161,8 @@ Monitor lexes a bounded line once before dispatch. Fixed and extension callbacks
 receive `emulator_product_monitor_arguments`; extensions also receive the command
 name. Token storage is borrowed only for the synchronous callback. The former
 raw-tail parse API is removed; consumers validate counts and meanings, not quotes.
+
+Link emulator-product-monitor for parsing, help and lifecycle requests. Set
+EMULATOR_BUILD_RUNTIME=OFF for a Monitor-only import with sibling Lib Types
+headers and session/result_interface.h. The default emulator-product target
+keeps composition and exports Monitor to existing consumers.

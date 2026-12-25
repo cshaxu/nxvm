@@ -1,6 +1,5 @@
 #include "lib/types/text_interface.h"
 #include "ibmpc-product/hotkey_policy_interface.h"
-#include "ibmpc-product/hotkey_interface.h"
 
 static const ibmpc_product_hotkey ibmpc_product_hotkey_builtin[] = {
     {{"Ctrl+Alt+I", "switch Console / Window"},

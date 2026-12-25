@@ -48,7 +48,7 @@ lib_test_register(emulator control/control emulator-control)
 lib_test_register(emulator product/composition lib-types)
 target_compile_definitions(emulator-test-product-composition PRIVATE
     printf=emulator_product_test_composition_smoke_printf)
-lib_test_register(emulator product/monitor emulator-product)
+lib_test_register(emulator product/monitor emulator-product-monitor)
 lib_test_register(emulator product/machine emulator-machine kvm-base)
 target_sources(emulator-test-product-machine PRIVATE product/machine_fixture.c)
 
@@ -59,7 +59,7 @@ foreach(check IN ITEMS manifest corpus)
 endforeach()
 add_test(NAME emulator.verifier-negative COMMAND "${CMAKE_COMMAND}"
     "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
-    "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
+    "-Dcompiler=${CMAKE_C_COMPILER}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_negative.cmake")
 add_test(NAME emulator.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"

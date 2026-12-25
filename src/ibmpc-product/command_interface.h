@@ -1,7 +1,7 @@
 #ifndef IBMPC_PRODUCT_COMMAND_H
 #define IBMPC_PRODUCT_COMMAND_H
 
-#include "ibmpc-product/extensions_interface.h"
+#include "ibmpc-product/command_extensions_interface.h"
 #include "x86-debug/product/debug_interface.h"
 
 struct emulator_session_command_provider;

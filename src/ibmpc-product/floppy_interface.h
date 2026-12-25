@@ -1,7 +1,7 @@
 #ifndef IBMPC_PRODUCT_FLOPPY_INTERFACE_H
 #define IBMPC_PRODUCT_FLOPPY_INTERFACE_H
 
-#include "ibmpc-product/extensions_interface.h"
+#include "ibmpc-product/command_extensions_interface.h"
 
 enum { IBMPC_PRODUCT_FLOPPY_HELP_COUNT = 2 };
 

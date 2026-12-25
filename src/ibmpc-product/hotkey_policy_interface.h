@@ -1,7 +1,27 @@
 #ifndef IBMPC_PRODUCT_HOTKEY_POLICY_H
 #define IBMPC_PRODUCT_HOTKEY_POLICY_H
 
-#include "ibmpc-product/extensions_interface.h"
+#include "ibmpc-product/hotkey_interface.h"
+#include "emulator/product/monitor_interface.h"
+#include "kvm/base/hotkey_interface.h"
+
+typedef struct ibmpc_product_hotkey {
+    emulator_product_help_row help;
+    /* A zero key describes an existing App-owned input path. */
+    kvm_base_hotkey_registration registration;
+} ibmpc_product_hotkey;
+
+typedef lib_bool (*ibmpc_product_hotkey_submit)(void *context,
+    emulator_machine *machine, emulator_session_machine_state state,
+    const char *identifier, emulator_session_command_result *out);
+
+typedef struct ibmpc_product_hotkey_extensions {
+    /* Borrowed until the Product run finishes. */
+    const ibmpc_product_hotkey *hotkeys;
+    lib_size hotkey_count;
+    ibmpc_product_hotkey_submit submit_hotkey;
+    void *context;
+} ibmpc_product_hotkey_extensions;
 
 typedef struct ibmpc_product_hotkey_context {
     emulator_machine *machine;

@@ -15,6 +15,17 @@ if(NOT TARGET ibmpc-product)
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
 
+foreach(leaf IN ITEMS hotkey command floppy entry)
+    get_target_property(actual ibmpc-product-${leaf} SOURCES)
+    set(expected "${leaf}.c")
+    if(leaf STREQUAL "hotkey")
+        list(APPEND expected hotkey_policy.c)
+    endif()
+    if(NOT actual STREQUAL expected)
+        message(FATAL_ERROR "Unexpected PC source ownership: ${leaf} -> ${actual}")
+    endif()
+endforeach()
+
 add_test(NAME ibmpc-product.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=ibmpc-product"
     "-DTEST_SOURCE_ROOT=${CORPUS_ROOT}"
@@ -58,12 +69,14 @@ endforeach()
 include("${CORPUS_ROOT}/component_dependencies.cmake")
 
 function(ibmpc_product_test_check_unit_links target)
-    set(leaves ${providers} ibmpc-product ibmpc-product-entry
+    set(leaves emulator-product-monitor ${providers} ibmpc-product ibmpc-product-entry
         ibmpc-product-command ibmpc-product-hotkey ibmpc-product-floppy)
     lib_test_unit_links(ibmpc-product "${target}" "${components}" "" "${leaves}")
     foreach(real IN LISTS unit_links)
         if(real IN_LIST library_components)
             set(provider "lib/${real}")
+        elseif(real STREQUAL "emulator-product-monitor")
+            set(provider emulator/product)
         elseif(real IN_LIST providers)
             string(REGEX REPLACE "^(x86-debug|emulator|kvm)-" "\\1/" provider "${real}")
         else()
