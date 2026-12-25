@@ -2,8 +2,10 @@
 include_guard(GLOBAL)
 
 function(nxvm_product_embed_firmware target output BIOS_0 BIOS_1 VIDEO CMOS FONT)
+    string(REGEX REPLACE "-firmware$" "" owner "${target}")
+    string(REPLACE "-" "_" owner "${owner}")
     set(inputs)
-    set(arguments)
+    set(arguments "-DAPP_OWNER=${owner}")
     foreach(role IN ITEMS BIOS_0 BIOS_1 VIDEO CMOS FONT)
         list(APPEND arguments "-DINPUT_${role}=${${role}}")
         if(NOT "${${role}}" STREQUAL "LIB_NULL")
