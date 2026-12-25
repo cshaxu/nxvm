@@ -268,6 +268,27 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
+### M2 T36 S30 Vista scheduling and display
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S29 f06ff8078b. |
+| Admission And Approval | Owner directs continuous Vista RTM performance work with per-stage measurement and one joint acceptance. |
+| Objective | Separate wake and partition costs around DMA, evaluate idle, input and display completion. |
+| Non-goals | No time distortion, HAL edits, network forwarding, old control or SP2 install. |
+| Reference Baseline | [S29](../history/M2-T36-vista.md#s29-vista-timer-and-ide-cost-decision), S3 to S5. |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private diagnostics, RunOS Machine and corresponding tests if justified. No ABI change. P1 admission, changes by owner and evidence. |
+| Applicable Rules | S3 to S5 authorities, execution, coding, display, performance and media rules. |
+| Verification | Visible installed Vista Overlay and timing, one joint gate after implementation. |
+| Expected Markers | Wake costs, CPU, menu, frame and normal X exit. |
+| Asset Needs | Existing disks only, 275 GiB O floor. |
+| Reporting Requirements | Costs, deltas, eight checks and limits. |
+| Stop Conditions | Clock or timing regression, media risk, ownership conflict. |
+| Exit Criteria | Attribute overhead and decide changes on real evidence. Preserve performance gates. |
+| Original Owner Request | 聚焦 Vista，每个 S 实测与归因。 |
+| Similar-Issue Sweep | Halt, writing, reset, stale callbacks, paused state. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
