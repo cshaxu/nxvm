@@ -1,0 +1,35 @@
+# Network adapter productization
+
+First independent M2 candidate after [Vista](m2-vista.md). Allocate its
+T identifier at admission. Keep [S27](../history/M2-T36-vista.md#s27-isolated-ethernet)
+as the isolated baseline. No forwarding work in T36.
+
+## Product boundary
+
+Keep the guest PCI identity and native guest drivers stable. Offer
+explicit isolated operation and outbound NAT following the Windows
+routing table. Preserve isolation without host access until enabled.
+Do not expose the host adapter, copy its MAC, create a host bridge,
+or accept unsolicited inbound traffic. Assess bridge demand separately.
+
+## Candidate sequence
+
+1. Audit register, reset, filtering, DMA and IRQ behavior, including
+   receive wrap, link change, suspend, cancellation and recovery.
+2. Separate Ethernet frame exchange from the isolated peer where the
+   second backend needs it. Keep host sockets and route selection out
+   of Board. Machine orders guest completion and cancels stale work.
+3. Implement DHCP, DNS and outbound connectivity for the NAT profile.
+   Define link loss, adapter switching, VPN route and reconnect behavior.
+   Bound queues, handle backpressure and clean up on reset and exit.
+4. Verify native drivers on installed Windows 2000, XP and Vista.
+   Preserve offline setup. Check Windows 7 during its own admission.
+
+## Exit
+
+Use authorized endpoints for actual TCP and UDP transfers, name
+resolution and route changes. Verify isolation, no inbound listener,
+concurrent guests, network loss and recovery. Report throughput, CPU,
+latency tails, drops, idle cost, boot, shutdown and handles after reset.
+Do not infer external connectivity from local echo. Require affected
+Windows delivery, RunOS integration, published preview and eight checks.

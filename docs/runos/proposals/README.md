@@ -17,3 +17,5 @@
 [Host optical throughput](../history/M2-T35-throughput.md) closed. Next is Vista installation.
 
 [M2 Vista installation](m2-vista.md) follows T35.
+
+[Network adapter productization](m2-network.md) follows T36 before Windows 7.

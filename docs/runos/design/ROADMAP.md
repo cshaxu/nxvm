@@ -107,11 +107,12 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 3. [T34 optical boot and handoff](../history/M2-T34-boot.md) across ATAPI, PCscsi, LSI MPT and USB OHCI.
 4. [T35 host optical throughput](../history/M2-T35-throughput.md) on the Windows optical device path.
 5. Vista SP2 installation, inbox first desktop, boot and recovery.
-6. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
-7. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
-8. **Dedicated 3D and host GPU virtualization T.** Define a versioned guest command and resource contract, validated host submission, synchronization, readback, isolation, device loss and a portable host backend. Verify actual accelerated rendering on different host GPUs, report CPU and GPU time, frame tails and input latency. Reject software fallback as acceleration evidence.
-9. Aero Glass and performance qualification. Require Windows 7 Glass on a capable edition with real DWM composition, correct effects and sustained responsive rendering. Predeclare workloads and thresholds before admission. Check Vista independently and record driver and reset behavior.
-10. NT6 combined acceptance and M1 regression.
+6. [Network adapter productization](../proposals/m2-network.md) with host route following and isolated operation.
+7. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
+8. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
+9. **Dedicated 3D and host GPU virtualization T.** Define a versioned guest command and resource contract, validated host submission, synchronization, readback, isolation, device loss and a portable host backend. Verify actual accelerated rendering on different host GPUs, report CPU and GPU time, frame tails and input latency. Reject software fallback as acceleration evidence.
+10. Aero Glass and performance qualification. Require Windows 7 Glass on a capable edition with real DWM composition, correct effects and sustained responsive rendering. Predeclare workloads and thresholds before admission. Check Vista independently and record driver and reset behavior.
+11. NT6 combined acceptance and M1 regression.
 
 Verify Vista and Windows 7 separately. Recheck firmware, ACPI, interrupt
 delivery, storage, graphics, input and power transitions under each guest.

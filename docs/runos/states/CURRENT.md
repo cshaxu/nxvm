@@ -111,6 +111,15 @@ WinPE command 0.703 s on release. T35 closed at S22 after acd0fd32aa. Vista load
 T35 reopened at S23. Delivered after 49edbd5cbf and paused for NXVM handoff.
 No active S. See T35 for remaining attribution limits and throughput gap.
 
+## M2 Td S2 network queue
+
+Identifier Mode: Governance after M2 Td S1. At c1d9645cdf the owner
+requests a separate [network task](../proposals/m2-network.md) first
+after T36, then Windows 7. P1 reviews queue, index, proposal and roadmap.
+No technical admission, product change or external connectivity. Require
+document checks, diff and verified push. Resume T36 performance.
+Closed on this planning delivery. No technical number reserved.
+
 ## Active packet
 
 ### M2 T36 S3 Vista shutdown, S4 startup and S5 desktop
