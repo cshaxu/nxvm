@@ -127,8 +127,17 @@ if (require.main === module) {
     }
 }
 
+// Check each generated graph once, before it can supply a release candidate.
+function verifyCompilerPolicy(tree) {
+    if (/^experiments([\\/]|$)/i.test(path.relative('build/.ninja', tree)) ||
+        /^REPOSITORY_CORE_PGO_DIRECTORY:[^=]+=.+$/m.test(read(path.join(tree, 'CMakeCache.txt'))) ||
+        /-f(auto-profile|profile-(use|generate|instr-use|instr-generate|sample-use))/.test(read(path.join(tree, 'build.ninja'))))
+        throw Error('PGO or experiment graph cannot supply products: ' + tree);
+}
+
 function matrix(dir, delivery, outputs) {
     const rows = candidates(dir, 'final');
+    for (const tree of new Set(rows.map(row => row.tree))) verifyCompilerPolicy(tree);
     const names = rows.map(row => row.target).sort();
     if (JSON.stringify(names) !== JSON.stringify([...outputs].sort()))
         throw new Error('Receiver set differs from reviewed Git inventory: ' + names);
@@ -136,4 +145,4 @@ function matrix(dir, delivery, outputs) {
     return rows;
 }
 
-module.exports = { matrix, identity, proofKey };
+module.exports = { matrix, identity, proofKey, verifyCompilerPolicy };

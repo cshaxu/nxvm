@@ -30,18 +30,8 @@ set_property(TARGET x86-core-base PROPERTY X86_CORE_RUNTIME_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/machine/trace_interface.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/machine/machine_routes.c"
     "${CMAKE_CURRENT_SOURCE_DIR}/machine/port_interface.c")
-# Software profile counters include memory.c. Compile the same Base
-# sources under a separate policy only when those counters are active.
-set(base_targets x86-core-base)
-if(REPOSITORY_BUILD_WHP AND REPOSITORY_CORE_PGO_DIRECTORY)
-    get_target_property(base_sources x86-core-base SOURCES)
-    add_library(x86-core-base-untrained STATIC ${base_sources})
-    list(APPEND base_targets x86-core-base-untrained)
+target_link_libraries(x86-core-base PUBLIC x86-core-base-headers)
+target_compile_features(x86-core-base PRIVATE c_std_11)
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(x86-core-base PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
-foreach(target IN LISTS base_targets)
-    target_link_libraries(${target} PUBLIC x86-core-base-headers)
-    target_compile_features(${target} PRIVATE c_std_11)
-    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    endif()
-endforeach()

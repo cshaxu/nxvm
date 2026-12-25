@@ -16,6 +16,17 @@ const file = name => path.join(root, name);
 const put = (name, content) => fs.writeFileSync(file(name), content);
 const read = name => fs.readFileSync(file(name), 'utf8');
 try {
+    const { verifyCompilerPolicy } = require('../../tools/shared/candidates.js');
+    assert.throws(() => verifyCompilerPolicy(path.resolve('build/.ninja/experiments/x64')), /PGO/);
+    put('CMakeCache.txt', 'REPOSITORY_CORE_PGO_DIRECTORY:PATH=old');
+    put('build.ninja', '  FLAGS = -O3 -flto=auto');
+    assert.throws(() => verifyCompilerPolicy(root), /PGO/);
+    put('CMakeCache.txt', '');
+    verifyCompilerPolicy(root);
+    for (const flag of ['-fprofile-generate=tmp', '-fprofile-use=tmp', '-fauto-profile']) {
+        put('build.ninja', '  FLAGS = -O3 ' + flag);
+        assert.throws(() => verifyCompilerPolicy(root), /PGO/);
+    }
     put('a.ini', 'config');
     put('media.img', 'media');
     put('a.exe', 'old');

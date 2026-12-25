@@ -10,11 +10,7 @@ add_library(x86-core-whp STATIC executor.c machine.c management.c scalar.c store
     $<TARGET_OBJECTS:x86-core-runtime-common>)
 target_compile_definitions(x86-core-whp PUBLIC
     X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=$<IF:$<CONFIG:Debug>,1,0>)
-if(TARGET x86-core-base-untrained)
-    target_link_libraries(x86-core-whp PUBLIC x86-core-base-untrained)
-else()
-    target_link_libraries(x86-core-whp PUBLIC x86-core-base)
-endif()
+target_link_libraries(x86-core-whp PUBLIC x86-core-base)
 target_link_libraries(x86-core-whp PRIVATE winhvplatform winhvemulation)
 target_compile_features(x86-core-whp PRIVATE c_std_11)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
