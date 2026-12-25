@@ -2052,3 +2052,48 @@ Removed owned files. Keep S27 preview and S3 through S5 holds.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 继续，距离 XP 还有 8 秒。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S38 Vista storage demand
+
+P1 4d26971c33. Private release VHD instrumentation, Vista RTM
+installed Overlay. Taskbar 15.668 s (14.594 CPU), Start 16.064 s,
+X 35.695 s, normal exit 48.864 s (13.170 s shutdown). No old build.
+
+| Phase | Read sectors | Fills | Fill ms | Write sectors | Write ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Startup | 333463 | 8465 | 202.94 | 10975 | 13.18 |
+| Desktop | 65377 | 1693 | 48.54 | 6708 | 9.95 |
+| Shutdown | 11707 | 252 | 9.40 | 16810 | 31.82 |
+
+Of 541760 fetched sectors, 331640 distinct within their respective
+64-sector fills were consumed. 102.60 MiB unused. Only 63 fills
+took at least 100 us (11.11 ms combined). Counting requests on the
+trace with initial 8 then sequential 64 yields 11912 calls and
+213.82 MiB. Fixed 128 gives 6719 calls but 419.94 MiB. Neither
+demonstrates a time saving. Preserve current window, invalidation
+and exact-sector retry. Storage fill time cannot explain 8 seconds.
+
+No changes to product, tests, ABI, layering, complexity, duplication,
+checks or naming. Private measurement only, no repeated acceptance.
+Removed owned scratch. S27 preview and S3 through S5 holds remain.
+
+## S38 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S37 0caa9b8e2e. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Quantify VHD read amplification, backing access and demand lengths. Retain justified optimizations only. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS storage and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista installed Overlay with release objects and audit for read and write correctness. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 继续，距离 XP 还有 8 秒。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
