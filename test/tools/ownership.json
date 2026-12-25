@@ -62,6 +62,11 @@
     "src/x86-core-whp/machine.c tag x86_core_base_machine_cpu_execution_context",
     "src/x86-core-whp/management.h tag x86_core_base_smi_input",
     "test/app-mynes/diagnostic/performance_process.c function wmain",
+    "test/app-mynes/integration/app_debug_commands_smoke.c macro lib_text_compare",
+    "test/app-mynes/product/battery_failure_smoke.c macro app_mynes_machine_driver_save_battery_ram",
+    "test/app-mynes/product/battery_failure_smoke.c macro emulator_machine_set_removable_media",
+    "test/app-mynes/product/config_smoke.c function lib_base_process_executable_directory",
+    "test/app-mynes/product/config_smoke.c function lib_storage_file_read_text",
     "test/app-myob300/integration/desktop_native.c function wmain",
     "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_cancel_wait",
     "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_clear",
@@ -189,10 +194,6 @@
     "test/x86-core-whp/store_smoke.c function __wrap_WHvTranslateGva"
   ],
   "pending": {
-    "src/app-mynes": [
-      547,
-      "f7b2e2ff7b9eda18c385781e87f8fc1bbd33adc5ae93d5bedc54d985ae41d20b"
-    ],
     "src/app-myraidenii": [
       629,
       "0b84ea45005550e991f9c0a4c1d4389d3144f5a7aef62e0b96a749b8ded819af"
@@ -200,10 +201,6 @@
     "src/app-runos": [
       594,
       "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
-    ],
-    "test/app-mynes": [
-      283,
-      "350c9c74440f277abe1c09fc58779721bf27d0def0943e796be2158da0beaff4"
     ],
     "test/app-myraidenii": [
       278,
