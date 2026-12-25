@@ -2917,3 +2917,61 @@ RunGuest SHA-256
 | Exit Criteria | Identify actionable costs, measure outcomes, record unresolved bounds without relaxing T36 gates. |
 | Original Owner Request | 彻查 Explorer 桌面就绪消息与 XP 启停退化，保留已有收益并实测归因。 |
 | Similar-Issue Sweep | Session switches, frame delivery, timers, I/O completion and S5. |
+
+## S48 XP device persistence
+
+Owner approved one normal XP SP3 Direct boot on the installed disk only.
+No backup, service edits, policy changes or forced driver selections.
+S47 published preview 3ba7297ff9ce and same PCscsi, HDD first, no floppy.
+Admission f14e994618. Visible desktop. Direct reached Start at 7.254 s,
+X at 57.272 s and exit at 61.155 s. Extended 50 s desktop dwell only
+for installation, excluded from timed comparisons. Read-only inspection
+of SetupAPI.log on the NTFS partition confirmed successful PCscsi,
+RTL8139, packet scheduler, OHCI, DVD and USB root hub setup.
+XP installed SHA-256 before and after Direct, respectively:
+
+- e4105a9d606d4d167a96e6575fc952e4a5c75a953479c6ddfe1c50c2b818d875
+- 2d8b9b0139d8e0bf81ea26163860c6b55ce311b33a3afc6819c53448467b0614
+
+Cold release Overlay, Ctrl+Esc at taskbar and WM_CLOSE after 20 s on
+desktop. Seconds from process creation, all exits zero.
+
+| Observation | Bar | Start | X | X to exit | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| S47 recorded | 6.908 | 7.006 | 26.954 | 7.530 | 34.484 |
+| S48 persisted | 22.943 | 23.042 | 43.003 | 4.134 | 47.138 |
+| S48 Welcome capture | 22.614 | 22.709 | 42.682 | 4.034 | 46.716 |
+
+Shutdown down 3.396 s consistent with S47 cabinet work. Cold Start
+up 16.036 s. Diagnostic capture reproduced the delay and showed XP
+Welcome at 16 s, unchanged window dimensions. From 11.494 through
+21.126 s process CPU advanced 1.328 s. No proof of one specific device
+or service wait. Overall regression remains open. Trace login and network
+timing before considering remedies. No request to revert installed devices.
+Both Overlays left the post-Direct hash intact.
+
+Review: media-only operation, unchanged code, layering, complexity,
+API, tests, release size and ownership. Reuse S47 release suite.
+No duplicate suite. Owned processes exited, removed 11216042 bytes
+and checked slot, O free 281.87 GiB.
+
+## S48 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S47 f876c0e73e. |
+| Admission And Approval | Owner authorizes XP Direct for normal device installation, no backup, followed by Overlay. |
+| Objective | Persist XP PnP completion and check release cold startup and shutdown against S47. |
+| Non-goals | No other disk, service, policy, login, animation, clock or licensing changes. No old controls. |
+| Reference Baseline | [S47](../history/M2-T36-vista.md#s47-shell-visibility-and-xp-latency). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | XP installed medium and private diagnostics only. P1 admission, P2 evidence. No ABI or source change. |
+| Applicable Rules | S3 through S5 reading set and source policy. |
+| Verification | XP Direct training then installed XP Overlay, measure cold launch and X separately. Reuse unchanged release gate. |
+| Expected Markers | Taskbar, interactive Start, X and successful exit. Separate guest restart from release data. |
+| Asset Needs | XP installed disk only, visible desktop, O floor 275 GiB. |
+| Reporting Requirements | Attribute observed time, preserve negative evidence, review quality and size. |
+| Stop Conditions | Unsafe input, low space, unknown ownership or regression. |
+| Exit Criteria | Identify actionable costs, measure outcomes, record unresolved bounds without relaxing T36 gates. |
+| Original Owner Request | 允许 XP 正常完成即插即用安装并持久化。 |
+| Similar-Issue Sweep | Session switches, frame delivery, timers, I/O completion and S5. |

@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S48 XP device persistence
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S47 f876c0e73e. |
-| Admission And Approval | Owner authorizes XP Direct for normal device installation, no backup, followed by Overlay. |
-| Objective | Persist XP PnP completion and check release cold startup and shutdown against S47. |
-| Non-goals | No other disk, service, policy, login, animation, clock or licensing changes. No old controls. |
-| Reference Baseline | [S47](../history/M2-T36-vista.md#s47-shell-visibility-and-xp-latency). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | XP installed medium and private diagnostics only. P1 admission, P2 evidence. No ABI or source change. |
-| Applicable Rules | S3 through S5 reading set and source policy. |
-| Verification | XP Direct training then installed XP Overlay, measure cold launch and X separately. Reuse unchanged release gate. |
-| Expected Markers | Taskbar, interactive Start, X and successful exit. Separate guest restart from release data. |
-| Asset Needs | XP installed disk only, visible desktop, O floor 275 GiB. |
-| Reporting Requirements | Attribute observed time, preserve negative evidence, review quality and size. |
-| Stop Conditions | Unsafe input, low space, unknown ownership or regression. |
-| Exit Criteria | Identify actionable costs, measure outcomes, record unresolved bounds without relaxing T36 gates. |
-| Original Owner Request | 允许 XP 正常完成即插即用安装并持久化。 |
-| Similar-Issue Sweep | Session switches, frame delivery, timers, I/O completion and S5. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S48 | [XP device persistence](../history/M2-T36-vista.md#s48-xp-device-persistence) after f14e994618. |
 | T36 S47 | [Shell visibility and XP latency](../history/M2-T36-vista.md#s47-shell-visibility-and-xp-latency) after 25cd7ae02b. |
 | T36 S46 | [Vista login waits and VP residual](../history/M2-T36-vista.md#s46-vista-login-waits-and-vp-residual) after 2cb9ea0eb7. |
 | T36 S45 | [Vista startup attribution](../history/M2-T36-vista.md#s45-vista-startup-gap-attribution) after bce156eb45. |
