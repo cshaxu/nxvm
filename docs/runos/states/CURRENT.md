@@ -268,6 +268,27 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
+### M2 T36 S49 XP Welcome regression
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S48 6de6687fe8. |
+| Admission And Approval | Owner approves diagnosing and fixing the XP Welcome delay while preserving shutdown gains. |
+| Objective | Attribute the new XP Welcome wait and recover cold startup without disabling installed devices. |
+| Non-goals | No other disk, service, policy, login, animation, clock or licensing changes. No old controls. |
+| Reference Baseline | [S48](../history/M2-T36-vista.md#s48-xp-device-persistence). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | RunOS Board and relevant tests if justified. P1 admission, correction, evidence. No public ABI changes. |
+| Applicable Rules | S3 through S5 reading set and source policy. |
+| Verification | Installed XP Overlay, measure cold launch and X separately. RunOS full gate after code completion. |
+| Expected Markers | Taskbar, interactive Start, X and successful exit. Separate guest restart from release data. |
+| Asset Needs | Installed disks Overlay only, visible desktop, O floor 275 GiB. |
+| Reporting Requirements | Attribute observed time, preserve negative evidence, review quality and size. |
+| Stop Conditions | Unsafe input, low space, unknown ownership or regression. |
+| Exit Criteria | Identify actionable costs, measure outcomes, record unresolved bounds without relaxing T36 gates. |
+| Original Owner Request | 查清 XP Welcome 等待，恢复启动性能并保留关机收益。 |
+| Similar-Issue Sweep | Session switches, frame delivery, timers, I/O completion and S5. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
