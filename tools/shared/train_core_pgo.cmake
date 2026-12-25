@@ -49,7 +49,7 @@ set(objects
     "src/x86-core-soft/CMakeFiles/x86-core-soft-cpu.dir/cpu/cpu_instructions.c.obj"
     "src/x86-core-base/CMakeFiles/x86-core-base.dir/machine/memory.c.obj")
 
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --target x86-core-machine --parallel 8
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --target x86-core-soft --parallel 8
     WORKING_DIRECTORY "${repository}" TIMEOUT 1200 COMMAND_ERROR_IS_FATAL ANY)
 string(RANDOM LENGTH 16 ALPHABET 0123456789abcdef suffix)
 set(work "${build}/core-pgo-${suffix}")
@@ -117,7 +117,7 @@ set(executable "${work}/core-pgo.exe")
 run(unused "${repository}" 180 "${compiler}" -O3 -std=c11 -flto=auto -Wall -Wextra -Wpedantic
     -Werror -DNDEBUG "-I${repository}/src" -c "${CMAKE_CURRENT_LIST_DIR}/core_pgo_workload.c" -o "${harness}")
 run(unused "${repository}" 180 "${compiler}" -O3 -flto=auto "${generate}" "${harness}" ${instrumented}
-    "${tree}/src/x86-core-soft/libx86-core-machine.a" "${tree}/src/x86-core-soft/libx86-core-soft-cpu.a"
+    "${tree}/src/x86-core-soft/libx86-core-soft.a" "${tree}/src/x86-core-soft/libx86-core-soft-cpu.a"
     "${tree}/src/x86-core-soft/libx86-core-soft-fpu.a" "${tree}/src/x86-core-base/libx86-core-base.a" -o "${executable}")
 run(unused "${work}" 90 "${executable}")
 

@@ -46,12 +46,12 @@ nxvm_hardware_add_chip(nxvm-hardware-chip-kbc8042 chips/kbc8042/controller.c)
 target_link_libraries(nxvm-hardware-chip-kbc8042 PUBLIC nxvm-hardware-chip-keyboard)
 
 
-if(NOT TARGET x86-core-machine)
+if(NOT TARGET x86-core-soft)
     add_subdirectory("${NXVM_SOURCE_ROOT}/x86-core-soft" "${CMAKE_CURRENT_BINARY_DIR}/x86-core-soft")
 endif()
 if(NOT TARGET x86-core-machine-api)
     # The standalone fixture has only the reference provider.
-    add_library(x86-core-machine-api ALIAS x86-core-machine)
+    add_library(x86-core-machine-api ALIAS x86-core-soft)
 endif()
 
 add_library(nxvm-hardware-board-at STATIC board-at/kbc.c board-at/parity.c board-at/wiring.c)
@@ -125,7 +125,7 @@ target_include_directories(nxvm-hardware-board-base-observable PUBLIC ${NXVM_SOU
 target_link_libraries(nxvm-hardware-board-base-observable PUBLIC lib-types nxvm-hardware-chip-pit825x nxvm-hardware-chip-pic8259
     nxvm-hardware-chip-dma8237 nxvm-hardware-chip-fdc8272 nxvm-hardware-chip-hdc nxvm-hardware-chip-video
     nxvm-hardware-chip-rtc146818 nxvm-hardware-board-at)
-target_link_libraries(nxvm-hardware-board-base-observable PUBLIC x86-core-machine-observable)
+target_link_libraries(nxvm-hardware-board-base-observable PUBLIC x86-core-soft-observable)
 target_compile_definitions(nxvm-hardware-board-base-observable PUBLIC X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED=1)
 
 option(NXVM_HARDWARE_ADAPTER "Build KVM input and display conversion" ON)

@@ -82,7 +82,7 @@ if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     include(CheckIPOSupported)
     check_ipo_supported(RESULT repository_core_ipo LANGUAGES C)
     if(repository_core_ipo)
-        foreach(core_target IN ITEMS x86-core-base x86-core-soft-cpu x86-core-soft-fpu x86-core-machine)
+        foreach(core_target IN ITEMS x86-core-base x86-core-soft-cpu x86-core-soft-fpu x86-core-soft)
             set_property(TARGET ${core_target} PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
             target_compile_options(${core_target} PRIVATE
                 "$<$<CONFIG:Release>:-ffat-lto-objects;-ffunction-sections;-fdata-sections>")

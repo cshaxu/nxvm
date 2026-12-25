@@ -50,8 +50,8 @@ retains ordinary memory decoding. A board-owned decode transition may invalidate
 the affected CPU cache/prefetch view without advancing time. This is distinct
 from a snooped memory write and does not honor the write-snoop disable bit.
 
-Production targets are `x86-core-soft-cpu`, `x86-core-soft-fpu` and `x86-core-machine`.
-`x86-core-machine-observable` is the same execution source built with existing
+Production targets are `x86-core-soft-cpu`, `x86-core-soft-fpu` and `x86-core-soft`.
+`x86-core-soft-observable` is the same execution source built with existing
 trace observation enabled for owner tests. `x86-core-soft-verify` checks
 this source package only. The matching test package owns its direct CPU/FPU/Machine
 tests, decoder programs and boundary checks. Repository qualification against

@@ -208,7 +208,7 @@ set_tests_properties(x86-core-soft.corpus x86-core-soft.test-types-boundary x86-
     x86-core-soft.verifier-negative
     PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
 include("${CMAKE_CURRENT_LIST_DIR}/machine/tests.cmake")
-shared_register_machine_contract(x86-core-soft x86-core-machine)
+shared_register_machine_contract(x86-core-soft x86-core-soft)
 list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS x86-core-soft-machine-contract)
 shared_verify_test_registration(x86-core-soft)
 add_custom_target(x86-core-soft-tests DEPENDS ${SHARED_X86_CORE_SOFT_TEST_TARGETS})
