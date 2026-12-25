@@ -10,7 +10,7 @@
 
 #include "support/rom/session_assets_interface.h"
 
-static lib_i32 pcat_topology_registry_matches_profile(
+static lib_i32 app_nxvm_test_pcat_topology_registry_matches_profile(
     const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
     nxvm_machine_runtime_instance *session = LIB_NULL;
@@ -23,7 +23,7 @@ static lib_i32 pcat_topology_registry_matches_profile(
     lib_size index;
     lib_i32 failed = 0;
 
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) {
         nxvm_machine_runtime_destroy(session);
         return 1;
@@ -78,7 +78,7 @@ static lib_i32 pcat_topology_registry_matches_profile(
     return failed;
 }
 
-static lib_i32 pcat_topology_routes_are_explicit(
+static lib_i32 app_nxvm_test_pcat_topology_routes_are_explicit(
     const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
     static const nxvm_hardware_board_at_route expected[] = {
@@ -105,7 +105,7 @@ static lib_i32 pcat_topology_routes_are_explicit(
     return 0;
 }
 
-static lib_i32 pcat_topology_rejects_before_registration(
+static lib_i32 app_nxvm_test_pcat_topology_rejects_before_registration(
     const nxvm_hardware_board_base_pc_at_descriptor *source)
 {
     nxvm_hardware_board_base_pc_at_descriptor invalid = *source;
@@ -127,9 +127,9 @@ lib_i32 main(void)
         app_nxvm_default_pc_at_descriptor_get();
 
     if (profile == LIB_NULL || !nxvm_hardware_board_base_pc_at_descriptor_is_valid(profile) ||
-        pcat_topology_registry_matches_profile(profile) != 0 ||
-        pcat_topology_routes_are_explicit(profile) != 0 ||
-        pcat_topology_rejects_before_registration(profile) != 0) {
+        app_nxvm_test_pcat_topology_registry_matches_profile(profile) != 0 ||
+        app_nxvm_test_pcat_topology_routes_are_explicit(profile) != 0 ||
+        app_nxvm_test_pcat_topology_rejects_before_registration(profile) != 0) {
         return 1;
     }
     lib_c_printf("PCAT-TOPOLOGY:OK\n");

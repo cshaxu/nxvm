@@ -4,30 +4,30 @@
 #include "app-mypc110/pc110_audio.h"
 #include "lib/types/test_interface.h"
 
-static app_mypc110_product_context product;
+static app_mypc110_product_context app_mypc110_test_product;
 
-app_mypc110_product_context *test_product_initialize(void)
+app_mypc110_product_context *app_mypc110_test_product_initialize(void)
 {
-    app_mypc110_product_cards_initialize(&product.cards);
-    return &product;
+    app_mypc110_product_cards_initialize(&app_mypc110_test_product.cards);
+    return &app_mypc110_test_product;
 }
 
-const void *test_card_pending(lib_u32 slot)
+const void *app_mypc110_test_card_pending(lib_u32 slot)
 {
-    return product.cards.slot[slot].pending_common;
+    return app_mypc110_test_product.cards.slot[slot].pending_common;
 }
 
-lib_bool test_card_active(lib_u32 slot)
+lib_bool app_mypc110_test_card_active(lib_u32 slot)
 {
-    return product.cards.slot[slot].active_common != LIB_NULL;
+    return app_mypc110_test_product.cards.slot[slot].active_common != LIB_NULL;
 }
 
-void test_close_pending(void)
+void app_mypc110_test_close_pending(void)
 {
-    lib_test_assert(app_mypc110_product_cards_close_pending(&product.cards) == LIB_STATUS_OK);
+    lib_test_assert(app_mypc110_product_cards_close_pending(&app_mypc110_test_product.cards) == LIB_STATUS_OK);
 }
 
-void test_audio_native_delivery(void)
+void app_mypc110_test_audio_native_delivery(void)
 {
     app_mypc110_es488 device = {0};
     app_mypc110_audio audio;

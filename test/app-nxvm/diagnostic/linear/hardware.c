@@ -4,18 +4,18 @@
 
 /* Diagnostic link only. Tag precisely the display loan. Never replace
  * the Machine mapper or query the partition while the VP is running. */
-static WHV_PARTITION_HANDLE active;
-static lib_u32 exits;
+static WHV_PARTITION_HANDLE app_nxvm_test_diagnostic_linear_active;
+static lib_u32 app_nxvm_test_diagnostic_linear_exits;
 
 HRESULT WINAPI __real_WHvMapGpaRange(WHV_PARTITION_HANDLE, void *, WHV_GUEST_PHYSICAL_ADDRESS,
     UINT64, WHV_MAP_GPA_RANGE_FLAGS);
 HRESULT WINAPI __wrap_WHvMapGpaRange(WHV_PARTITION_HANDLE partition, void *memory,
     WHV_GUEST_PHYSICAL_ADDRESS start, UINT64 bytes, WHV_MAP_GPA_RANGE_FLAGS flags)
 {
-    if (start == DISPLAY_BASE && bytes == DISPLAY_BYTES) {
+    if (start == APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BASE && bytes == APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BYTES) {
         lib_test_assert(flags & WHvMapGpaRangeFlagWrite);
         flags |= WHvMapGpaRangeFlagTrackDirtyPages;
-        active = partition;
+        app_nxvm_test_diagnostic_linear_active = partition;
     }
     return __real_WHvMapGpaRange(partition, memory, start, bytes, flags);
 }
@@ -27,15 +27,15 @@ HRESULT WINAPI __wrap_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE partition, UIN
     HRESULT hr = __real_WHvRunVirtualProcessor(partition, index, buffer, bytes);
     const WHV_RUN_VP_EXIT_CONTEXT *event = buffer;
     if (SUCCEEDED(hr) && event->ExitReason == WHvRunVpExitReasonMemoryAccess &&
-        event->MemoryAccess.Gpa >= DISPLAY_BASE &&
-        event->MemoryAccess.Gpa < DISPLAY_BASE + DISPLAY_BYTES) ++exits;
+        event->MemoryAccess.Gpa >= APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BASE &&
+        event->MemoryAccess.Gpa < APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BASE + APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BYTES) ++app_nxvm_test_diagnostic_linear_exits;
     return hr;
 }
 
-x86_core_base_machine_executor_config probe_config(void)
+x86_core_base_machine_executor_config app_nxvm_test_diagnostic_linear_probe_config(void)
 {
-    active = LIB_NULL;
-    exits = 0u;
+    app_nxvm_test_diagnostic_linear_active = LIB_NULL;
+    app_nxvm_test_diagnostic_linear_exits = 0u;
     return (x86_core_base_machine_executor_config){
         .retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
         .required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE,
@@ -43,23 +43,23 @@ x86_core_base_machine_executor_config probe_config(void)
     };
 }
 
-void probe_collect(linear_surface *s, lib_bool mapped)
+void app_nxvm_test_diagnostic_linear_probe_collect(app_nxvm_test_diagnostic_linear_linear_surface *s, lib_bool mapped)
 {
-    lib_c_printf("display exits %u, device stores %u\n", exits, s->transfers);
+    lib_c_printf("display exits %u, device stores %u\n", app_nxvm_test_diagnostic_linear_exits, s->transfers);
     if (!mapped) {
-        lib_test_assert(exits == 4096u && s->transfers == 4096u);
-        exits = 0u;
+        lib_test_assert(app_nxvm_test_diagnostic_linear_exits == 4096u && s->transfers == 4096u);
+        app_nxvm_test_diagnostic_linear_exits = 0u;
         return;
     }
-    lib_test_assert(active && exits == 0u && s->transfers == 0u);
+    lib_test_assert(app_nxvm_test_diagnostic_linear_active && app_nxvm_test_diagnostic_linear_exits == 0u && s->transfers == 0u);
     for (lib_u32 pass = 0u; pass < 2u; ++pass) {
-        UINT64 bits[DISPLAY_PAGES / 64] = {0};
-        lib_test_assert(SUCCEEDED(WHvQueryGpaRangeDirtyBitmap(active, DISPLAY_BASE,
-            DISPLAY_BYTES, bits, sizeof(bits))));
-        for (lib_u32 i = 0u; i < DISPLAY_PAGES / 64u; ++i) {
+        UINT64 bits[APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_PAGES / 64] = {0};
+        lib_test_assert(SUCCEEDED(WHvQueryGpaRangeDirtyBitmap(app_nxvm_test_diagnostic_linear_active, APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BASE,
+            APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BYTES, bits, sizeof(bits))));
+        for (lib_u32 i = 0u; i < APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_PAGES / 64u; ++i) {
             lib_test_assert(bits[i] == (i == 0u && !pass ? 15u : 0u));
             s->dirty[i] |= bits[i];
         }
     }
-    exits = 0u;
+    app_nxvm_test_diagnostic_linear_exits = 0u;
 }

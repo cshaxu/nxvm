@@ -8,16 +8,16 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET 1500000u
-#define VM_DOS_VIDEO_DISPLAY_OBSERVATION_QUANTUM 256u
-#define VM_DOS_VIDEO_TEXT_CELLS (80u * 25u)
+#define APP_NXVM_TEST_INTEGRATION_DOS_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET 1500000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_DOS_VIDEO_DISPLAY_OBSERVATION_QUANTUM 256u
+#define APP_NXVM_TEST_INTEGRATION_DOS_DOS_VIDEO_TEXT_CELLS (80u * 25u)
 
-static lib_i32 vm_dos_video_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_i32 app_nxvm_test_integration_dos_dos_video_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size cell;
 
     if (snapshot == LIB_NULL) return 0;
-    for (cell = 0u; cell + 3u < VM_DOS_VIDEO_TEXT_CELLS; ++cell) {
+    for (cell = 0u; cell + 3u < APP_NXVM_TEST_INTEGRATION_DOS_DOS_VIDEO_TEXT_CELLS; ++cell) {
         if (isalpha(snapshot->characters[cell]) &&
             snapshot->characters[cell + 1u] == ':' &&
             snapshot->characters[cell + 2u] == '\\' &&
@@ -49,7 +49,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (!nxvm_machine_test_runtime_support_session_active(session)) goto fail;
     (void)nxvm_machine_test_runtime_support_session_reset(session);
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    for (instruction = 0u; instruction < VM_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET;
+    for (instruction = 0u; instruction < APP_NXVM_TEST_INTEGRATION_DOS_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET;
          ++instruction) {
         if (x86_core_base_machine_capture_observation(view.core, &observation) !=
                 LIB_STATUS_OK || x86_core_base_machine_memory_read(view.core,
@@ -86,10 +86,10 @@ lib_i32 main(lib_i32 argc, char **argv)
         }
         /* The prompt is persistent.  Preserve per-instruction INT observation,
          * but avoid copying a complete display frame after every instruction. */
-        if ((instruction % VM_DOS_VIDEO_DISPLAY_OBSERVATION_QUANTUM == 0u ||
-             instruction + 1u == VM_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET) &&
+        if ((instruction % APP_NXVM_TEST_INTEGRATION_DOS_DOS_VIDEO_DISPLAY_OBSERVATION_QUANTUM == 0u ||
+             instruction + 1u == APP_NXVM_TEST_INTEGRATION_DOS_DOS_VIDEO_PROBE_INSTRUCTION_BUDGET) &&
             nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot) ==
-                LIB_STATUS_OK && vm_dos_video_has_prompt(&snapshot)) {
+                LIB_STATUS_OK && app_nxvm_test_integration_dos_dos_video_has_prompt(&snapshot)) {
             prompt_seen = 1;
             break;
         }

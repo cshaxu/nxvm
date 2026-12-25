@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-static lib_i32 debug_trace_one(nxvm_product_test_setup_ini_session *session)
+static lib_i32 app_nxvm_test_integration_dos_debug_trace_one(nxvm_product_test_setup_ini_session *session)
 {
     emulator_machine_debug_lease lease;
     x86_debug_request request = {
@@ -43,7 +43,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK ||
         nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK ||
         nxvm_product_test_setup_ini_session_reset(&ini_session, 2000u) != LIB_STATUS_OK ||
-        !debug_trace_one(&ini_session) ||
+        !app_nxvm_test_integration_dos_debug_trace_one(&ini_session) ||
         nxvm_product_test_setup_ini_session_resume(&ini_session, 2000u) != LIB_STATUS_OK ||
         nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_RUNNING, 2000u) == 0 ||

@@ -13,7 +13,7 @@ lib_i32 main(void)
     x86_core_base_cpu_state cpu;
     lib_u32 eax;
 
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &machine) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(machine).core == LIB_NULL ||
         x86_core_base_machine_get_cpu_state(nxvm_machine_test_runtime_support_session_observe(machine).core, &cpu) != LIB_STATUS_OK ||
         cpu.cs != 0xf000u || cpu.eip != 0xfff0u ||

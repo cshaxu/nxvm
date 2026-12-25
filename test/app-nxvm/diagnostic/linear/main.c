@@ -2,7 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "probe.h"
 
-static void run_to_halt(x86_core_base_machine_context *machine)
+static void app_nxvm_test_diagnostic_linear_run_to_halt(x86_core_base_machine_context *machine)
 {
     x86_core_base_machine_run_result result;
     for (lib_u32 i = 0u; i < 4u; ++i) {
@@ -15,17 +15,17 @@ static void run_to_halt(x86_core_base_machine_context *machine)
     lib_test_assert(LIB_FALSE);
 }
 
-static void exercise(lib_bool direct)
+static void app_nxvm_test_diagnostic_linear_exercise(lib_bool direct)
 {
-    linear_surface s = {0};
+    app_nxvm_test_diagnostic_linear_linear_surface s = {0};
     x86_core_base_machine_context *machine;
-    x86_core_base_machine_executor_config config = probe_config();
+    x86_core_base_machine_executor_config config = app_nxvm_test_diagnostic_linear_probe_config();
     config.memory_bytes = 16u * 1024u * 1024u;
     config.address_decode = (x86_core_base_machine_address_decode){0u, LIB_UINT32_MAX, 0u};
     lib_test_assert(x86_core_base_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
-    lib_test_assert(linear_bind(&s, machine, direct) == LIB_STATUS_OK);
-    lib_test_assert(linear_mode(&s, 640u, 480u, 32u) == LIB_STATUS_OK);
-    lib_memory_set(s.pixels, 0, DISPLAY_BYTES);
+    lib_test_assert(app_nxvm_test_diagnostic_linear_linear_bind(&s, machine, direct) == LIB_STATUS_OK);
+    lib_test_assert(app_nxvm_test_diagnostic_linear_linear_mode(&s, 640u, 480u, 32u) == LIB_STATUS_OK);
+    lib_memory_set(s.pixels, 0, APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BYTES);
     lib_memory_set(s.dirty, 0, sizeof(s.dirty));
 
     /* CLI, CLD, ES=FFFFh, DI=0010h. Store 4096 XRGB pixels in a
@@ -42,11 +42,11 @@ static void exercise(lib_bool direct)
     lib_test_assert(x86_core_base_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(machine, 0x100u, code, sizeof(code)) == LIB_STATUS_OK);
-    run_to_halt(machine);
-    probe_collect(&s, direct);
+    app_nxvm_test_diagnostic_linear_run_to_halt(machine);
+    app_nxvm_test_diagnostic_linear_probe_collect(&s, direct);
     kvm_types_window_frame_storage previous = {0};
     lib_u32 changed;
-    lib_test_assert(linear_copy(&s, &previous, LIB_FALSE, &changed) == LIB_STATUS_OK);
+    lib_test_assert(app_nxvm_test_diagnostic_linear_linear_copy(&s, &previous, LIB_FALSE, &changed) == LIB_STATUS_OK);
     lib_test_assert(changed == 640u * 480u && previous.frame.graphics->pixels[0] == 0xe09030u);
 
     /* After bitmap consumption, NMI re-enters the same loop with a new
@@ -57,8 +57,8 @@ static void exercise(lib_bool direct)
     lib_test_assert(x86_core_base_machine_memory_write(machine, 8u, vector, 4u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(machine, 0x200u, code, sizeof(code)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_signal_nmi(machine));
-    run_to_halt(machine);
-    probe_collect(&s, direct);
+    app_nxvm_test_diagnostic_linear_run_to_halt(machine);
+    app_nxvm_test_diagnostic_linear_probe_collect(&s, direct);
     for (lib_u32 i = 0u; i < 4096u; ++i) {
         lib_u32 pixel;
         lib_memory_copy(&pixel, s.pixels + 4u * i, 4u);
@@ -66,14 +66,14 @@ static void exercise(lib_bool direct)
     }
     lib_test_assert(s.dirty[0] == 15u && s.pixels[16384] == 0u);
     lib_u16 value = 0xabcd;
-    lib_test_assert(x86_core_base_machine_memory_write(machine, DISPLAY_BASE + 24575u,
+    lib_test_assert(x86_core_base_machine_memory_write(machine, APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BASE + 24575u,
         &value, 2u) == LIB_STATUS_OK);
     lib_test_assert(s.pixels[24575] == 0xcdu && s.pixels[24576] == 0xabu);
-    lib_test_assert(x86_core_base_machine_dma_memory_cycle(machine, DISPLAY_BASE + 32768u,
+    lib_test_assert(x86_core_base_machine_dma_memory_cycle(machine, APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BASE + 32768u,
         2u, 2u, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &value,
         LIB_NULL, LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(s.pixels[32768] == 0xcdu && s.dirty[0] == 0x16fu);
-    lib_test_assert(linear_copy(&s, &previous, LIB_FALSE, &changed) == LIB_STATUS_OK);
+    lib_test_assert(app_nxvm_test_diagnostic_linear_linear_copy(&s, &previous, LIB_FALSE, &changed) == LIB_STATUS_OK);
     lib_test_assert(changed == 7u * 1024u);
     for (lib_u32 i = 0u; i < 640u * 480u; ++i) {
         lib_u32 expected;
@@ -81,26 +81,26 @@ static void exercise(lib_bool direct)
         lib_test_assert(previous.frame.graphics->pixels[i] == (expected & 0xffffffu));
     }
     kvm_base_window_frame_release(&previous);
-    lib_test_assert(linear_mode(&s, 640u, 480u, 32u) == LIB_STATUS_OK);
+    lib_test_assert(app_nxvm_test_diagnostic_linear_linear_mode(&s, 640u, 480u, 32u) == LIB_STATUS_OK);
     if (direct) {
-        probe_window(&s);
-        probe_matrix(&s);
+        app_nxvm_test_diagnostic_linear_probe_window(&s);
+        app_nxvm_test_diagnostic_linear_probe_matrix(&s);
     }
     lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
     /* The device owns its cold reset. Discard all old slot associations. */
-    lib_memory_set(s.pixels, 0, DISPLAY_BYTES);
-    lib_test_assert(linear_mode(&s, 640u, 480u, 32u) == LIB_STATUS_OK);
-    lib_test_assert(linear_copy(&s, &previous, LIB_FALSE, &changed) == LIB_STATUS_OK);
+    lib_memory_set(s.pixels, 0, APP_NXVM_TEST_DIAGNOSTIC_LINEAR_DISPLAY_BYTES);
+    lib_test_assert(app_nxvm_test_diagnostic_linear_linear_mode(&s, 640u, 480u, 32u) == LIB_STATUS_OK);
+    lib_test_assert(app_nxvm_test_diagnostic_linear_linear_copy(&s, &previous, LIB_FALSE, &changed) == LIB_STATUS_OK);
     lib_test_assert(changed == 640u * 480u);
     for (lib_u32 i = 0u; i < changed; ++i) lib_test_assert(!previous.frame.graphics->pixels[i]);
     kvm_base_window_frame_release(&previous);
     lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
-    linear_release(&s);
+    app_nxvm_test_diagnostic_linear_linear_release(&s);
 }
 
 int main(void)
 {
-    exercise(LIB_FALSE);
-    exercise(LIB_TRUE);
+    app_nxvm_test_diagnostic_linear_exercise(LIB_FALSE);
+    app_nxvm_test_diagnostic_linear_exercise(LIB_TRUE);
     return 0;
 }

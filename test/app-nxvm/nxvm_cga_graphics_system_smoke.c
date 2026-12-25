@@ -7,9 +7,9 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "support/rom/session_assets_interface.h"
 
-#define VM_CGA_GRAPHICS_BOOT_BUDGET 500000u
+#define APP_NXVM_TEST_CGA_GRAPHICS_BOOT_BUDGET 500000u
 
-static const lib_u8 vm_cga_graphics_program[] = {
+static const lib_u8 app_nxvm_test_cga_graphics_program[] = {
         0xb8u, 0x00u, 0xb8u,       /* mov ax, b800h */
         0x8eu, 0xc0u,              /* mov es, ax */
         0xbau, 0xd8u, 0x03u,       /* mov dx, 3d8h */
@@ -35,7 +35,7 @@ lib_i32 main(void)
         .bios_count = 1u
     };
     const x86_core_base_machine_entry_plan_preload preload = {
-        0x0200u, vm_cga_graphics_program, sizeof(vm_cga_graphics_program) };
+        0x0200u, app_nxvm_test_cga_graphics_program, sizeof(app_nxvm_test_cga_graphics_program) };
     const x86_core_base_machine_entry_plan plan = {
         .state = {.ip = 0x0200u, .sp = 0x7000u, .eflags = 0u},
         .entry_physical = 0x0200u,
@@ -52,7 +52,7 @@ lib_i32 main(void)
     lib_u32 instruction;
     lib_i32 passed = 0;
 
-    vm_test_default_pc_at_assets(&assets, rom);
+    app_nxvm_test_support_rom_default_pc_at_assets(&assets, rom);
     if (app_nxvm_machine_plan_create_default(&config, &assets, &construction) != LIB_STATUS_OK) goto done;
     /* This instruction receiver needs a CGA board, not the default EGA card. */
     construction.topology.display.cga_memory = &nxvm_hardware_chips_video_cga_aperture;
@@ -62,7 +62,7 @@ lib_i32 main(void)
         session == LIB_NULL || x86_core_base_machine_apply_entry_plan(nxvm_machine_test_runtime_support_session_observe(session).core,
             &plan) != LIB_STATUS_OK) goto done;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    for (instruction = 0u; instruction < VM_CGA_GRAPHICS_BOOT_BUDGET;
+    for (instruction = 0u; instruction < APP_NXVM_TEST_CGA_GRAPHICS_BOOT_BUDGET;
          ++instruction) {
         if (x86_core_base_machine_run(view.core, budget, &result) !=
                 LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {

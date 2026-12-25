@@ -12,15 +12,15 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_WINDOWS31_HDD_ADMISSION_PROBE_FDD_BYTES (1440u * 1024u)
-#define VM_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET 500000u
-#define VM_WINDOWS31_HDD_ADMISSION_PROBE_MBR 0x1000u
-#define VM_WINDOWS31_HDD_ADMISSION_PROBE_VBR 0x1200u
-#define VM_WINDOWS31_HDD_ADMISSION_PROBE_RESULT 0x0500u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_FDD_BYTES (1440u * 1024u)
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET 500000u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_MBR 0x1000u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_VBR 0x1200u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_RESULT 0x0500u
 
-static lib_u8 vm_windows31_hdd_admission_probe_fdd[VM_WINDOWS31_HDD_ADMISSION_PROBE_FDD_BYTES];
+static lib_u8 app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_fdd[APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_FDD_BYTES];
 
-static lib_i32 vm_windows31_hdd_admission_probe_build_fdd(lib_u8 **out_bytes, lib_size *out_count)
+static lib_i32 app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_build_fdd(lib_u8 **out_bytes, lib_size *out_count)
 {
     static const lib_u8 boot_code[] = {
         0x31u, 0xc0u,                         /* xor ax,ax */
@@ -60,28 +60,28 @@ static lib_i32 vm_windows31_hdd_admission_probe_build_fdd(lib_u8 **out_bytes, li
         0xf4u, 0xebu, 0xfeu                   /* hlt; jmp $ */
     };
     if (out_bytes == LIB_NULL || out_count == LIB_NULL) return 0;
-    lib_memory_set(vm_windows31_hdd_admission_probe_fdd, 0, sizeof(vm_windows31_hdd_admission_probe_fdd));
-    lib_memory_copy(vm_windows31_hdd_admission_probe_fdd, boot_code, sizeof(boot_code));
-    vm_windows31_hdd_admission_probe_fdd[510u] = 0x55u;
-    vm_windows31_hdd_admission_probe_fdd[511u] = 0xaau;
-    *out_bytes = vm_windows31_hdd_admission_probe_fdd;
-    *out_count = sizeof(vm_windows31_hdd_admission_probe_fdd);
+    lib_memory_set(app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_fdd, 0, sizeof(app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_fdd));
+    lib_memory_copy(app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_fdd, boot_code, sizeof(boot_code));
+    app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_fdd[510u] = 0x55u;
+    app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_fdd[511u] = 0xaau;
+    *out_bytes = app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_fdd;
+    *out_count = sizeof(app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_fdd);
     return 1;
 }
 
-static lib_status vm_windows31_hdd_admission_probe_install_boot_overlay(
+static lib_status app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_install_boot_overlay(
     nxvm_product_test_setup_ini_session *ini_session, void *opaque)
 {
     lib_u8 *bytes;
     lib_size count;
 
     (void)opaque;
-    return ini_session != LIB_NULL && vm_windows31_hdd_admission_probe_build_fdd(&bytes, &count) &&
+    return ini_session != LIB_NULL && app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_build_fdd(&bytes, &count) &&
         nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             bytes, count) == LIB_STATUS_OK ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_u32 vm_windows31_hdd_admission_probe_lba(const lib_u8 *entry)
+static lib_u32 app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_lba(const lib_u8 *entry)
 {
     return (lib_u32)entry[8] | ((lib_u32)entry[9] << 8u) |
         ((lib_u32)entry[10] << 16u) | ((lib_u32)entry[11] << 24u);
@@ -120,7 +120,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_size vbr_mismatch = sizeof(guest_vbr);
 
     if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
-            vm_windows31_hdd_admission_probe_install_boot_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
+            app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_install_boot_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
     session = ini_session.session;
@@ -129,17 +129,17 @@ lib_i32 main(lib_i32 argc, char **argv)
             LIB_STATUS_OK || hdd_overlay_count < 1024u * 1024u) goto done;
     lib_memory_copy(host_mbr, hdd_overlay, sizeof(host_mbr));
     entry = host_mbr + 446u;
-    lba = vm_windows31_hdd_admission_probe_lba(entry);
+    lba = app_nxvm_test_diagnostic_windows_windows31_hdd_admission_probe_lba(entry);
     if (lba == 0u || lba > (MAXDWORD / 512u) || (lib_size)lba * 512u +
             sizeof(host_vbr) > hdd_overlay_count) goto done;
     lib_memory_copy(host_vbr, hdd_overlay + (lib_size)lba * 512u, sizeof(host_vbr));
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     if (x86_core_base_machine_debug_read_memory(view.core, 0x004cu, int13_vector,
             sizeof(int13_vector)) != LIB_STATUS_OK) goto done;
-    for (instruction = 0u; instruction < VM_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET; ++instruction) {
+    for (instruction = 0u; instruction < APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_BUDGET; ++instruction) {
         if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT || x86_core_base_machine_debug_read_memory(
-                view.core, VM_WINDOWS31_HDD_ADMISSION_PROBE_RESULT, values,
+                view.core, APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_RESULT, values,
                 sizeof(values)) != LIB_STATUS_OK) goto done;
         if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             lib_bool advanced = LIB_FALSE;
@@ -157,8 +157,8 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (values[8] == 0xa55au) break;
     }
     if (values[8] != 0xa55au || x86_core_base_machine_debug_read_memory(view.core,
-            VM_WINDOWS31_HDD_ADMISSION_PROBE_MBR, guest_mbr, sizeof(guest_mbr)) != LIB_STATUS_OK ||
-        x86_core_base_machine_debug_read_memory(view.core, VM_WINDOWS31_HDD_ADMISSION_PROBE_VBR,
+            APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_MBR, guest_mbr, sizeof(guest_mbr)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_read_memory(view.core, APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_HDD_ADMISSION_PROBE_VBR,
             guest_vbr, sizeof(guest_vbr)) != LIB_STATUS_OK) goto done;
     sectors_per_track = values[1] & 0x3fu;
     heads = (values[2] >> 8u) + 1u;

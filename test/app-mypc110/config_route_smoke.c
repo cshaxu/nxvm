@@ -5,12 +5,12 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/attachment_interface.h"
 
-static void config_route_finalize(void *owner)
+static void app_mypc110_test_config_route_finalize(void *owner)
 {
     (void)owner;
 }
 
-static lib_bool config_route_execute(x86_core_base_machine_context *machine,
+static lib_bool app_mypc110_test_config_route_execute(x86_core_base_machine_context *machine,
     const lib_u8 *code, lib_size bytes, lib_u64 instructions)
 {
     const x86_core_base_cpu_debug_register_patch entry = {
@@ -85,7 +85,7 @@ int main(void)
         app_mypc110_config_install_routes(machine, &firmware, chip) != LIB_STATUS_INVALID_STATE ||
         x86_core_base_machine_bind_attachment(machine, &(x86_core_base_machine_attachment){
             .context = &firmware,
-            .finalize_devices = config_route_finalize,
+            .finalize_devices = app_mypc110_test_config_route_finalize,
             .system_management_active = app_mypc110_firmware_system_management_active}) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
@@ -108,11 +108,11 @@ int main(void)
     if (!failed) {
         failed |= x86_core_base_machine_bus_write(machine, 0xecu, 0x0cu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0xedu, 0x09u) != LIB_STATUS_OK ||
-            !config_route_execute(machine, flash_copy, sizeof(flash_copy), 12u) ||
+            !app_mypc110_test_config_route_execute(machine, flash_copy, sizeof(flash_copy), 12u) ||
             x86_core_base_machine_bus_read(machine, 0x98u, &value) != LIB_STATUS_OK || value != 4u ||
             x86_core_base_machine_memory_read(machine, 0x2000u, &byte, 1u) != LIB_STATUS_OK ||
             byte != bios[0u] ||
-            !config_route_execute(machine, flash_toggle, sizeof(flash_toggle), 4u) ||
+            !app_mypc110_test_config_route_execute(machine, flash_toggle, sizeof(flash_toggle), 4u) ||
             x86_core_base_machine_bus_read(machine, 0x98u, &value) != LIB_STATUS_OK || value != 0u ||
             x86_core_base_machine_bus_write(machine, 0xecu, 0x0cu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0xedu, APP_MYPC110_RESET_ROMSET) != LIB_STATUS_OK;
@@ -120,16 +120,16 @@ int main(void)
     if (!failed) {
         failed |= x86_core_base_machine_bus_read(machine, 0x0022u, &value) != LIB_STATUS_OK ||
             value != 0u ||
-            !config_route_execute(machine, byte_only, sizeof(byte_only), 5u) ||
+            !app_mypc110_test_config_route_execute(machine, byte_only, sizeof(byte_only), 5u) ||
             x86_core_base_machine_bus_read(machine, 0x0022u, &value) != LIB_STATUS_OK ||
             value != 0u ||
-            !config_route_execute(machine, unlock, sizeof(unlock), 5u) ||
+            !app_mypc110_test_config_route_execute(machine, unlock, sizeof(unlock), 5u) ||
             x86_core_base_machine_bus_read(machine, 0x0022u, &value) != LIB_STATUS_OK ||
             value != 0x81u ||
             x86_core_base_machine_bus_write(machine, 0x0022u, 0x0au) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x0022u, &value) != LIB_STATUS_OK ||
             value != 0x0bu ||
-            !config_route_execute(machine, cpu_lock, sizeof(cpu_lock), 2u) ||
+            !app_mypc110_test_config_route_execute(machine, cpu_lock, sizeof(cpu_lock), 2u) ||
             x86_core_base_machine_bus_read(machine, 0x0022u, &value) != LIB_STATUS_OK ||
             value != 0x0100u ||
             x86_core_base_machine_bus_write(machine, 0x0074u, 0x7au) != LIB_STATUS_OK ||
@@ -164,7 +164,7 @@ int main(void)
             x86_core_base_machine_bus_write(machine, 0x0024u, 0xb8u) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x0025u, &value) != LIB_STATUS_OK ||
             value != 0x00u ||
-            !config_route_execute(machine, cpu_lock, sizeof(cpu_lock), 2u) ||
+            !app_mypc110_test_config_route_execute(machine, cpu_lock, sizeof(cpu_lock), 2u) ||
             x86_core_base_machine_bus_write(machine, 0x0074u, 0x80u) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x0076u, 0x5au) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x0074u, 0u) != LIB_STATUS_OK ||
@@ -188,7 +188,7 @@ int main(void)
             x86_core_base_machine_bus_write(machine, 0x0025u, 0x6cu) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x0025u, &value) != LIB_STATUS_OK ||
             value != 0x6cu ||
-            !config_route_execute(machine, cpu_lock, sizeof(cpu_lock), 2u) ||
+            !app_mypc110_test_config_route_execute(machine, cpu_lock, sizeof(cpu_lock), 2u) ||
             x86_core_base_machine_bus_read(machine, 0x0025u, &value) != LIB_STATUS_OK ||
             value != 0x6cu ||
             x86_core_base_machine_bus_write(machine, 0x0023u, 1u) != LIB_STATUS_OK ||
@@ -267,7 +267,7 @@ int main(void)
                 &(lib_u8){0xaau}, 1u) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x302u, 8u) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_read(machine, 0x30000u, &byte, 1u) != LIB_STATUS_OK || byte != 0xaau ||
-            !config_route_execute(machine, unlock, sizeof(unlock), 5u) ||
+            !app_mypc110_test_config_route_execute(machine, unlock, sizeof(unlock), 5u) ||
             x86_core_base_machine_bus_write(machine, 0x22u, 0x0au) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x302u, 8u) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_read(machine, 0x30000u, &byte, 1u) != LIB_STATUS_OK || byte != 0u ||
@@ -283,7 +283,7 @@ int main(void)
             x86_core_base_machine_memory_read(machine, 0x30000u, &byte, 1u) != LIB_STATUS_OK || byte != 0xbbu ||
             x86_core_base_machine_bus_write(machine, 0x302u, 0u) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_read(machine, 0x30000u, &byte, 1u) != LIB_STATUS_OK || byte != 0xccu ||
-            !config_route_execute(machine, cpu_lock, sizeof(cpu_lock), 2u) ||
+            !app_mypc110_test_config_route_execute(machine, cpu_lock, sizeof(cpu_lock), 2u) ||
             x86_core_base_machine_bus_read(machine, 0xfc23u, &value) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0xf023u, &value) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0xc023u, &value) != LIB_STATUS_OK ||
@@ -310,7 +310,7 @@ int main(void)
             x86_core_base_machine_memory_read(machine, 0x30000u, &byte, 1u) != LIB_STATUS_OK || byte != 0xccu ||
             x86_core_base_machine_reset(machine) != LIB_STATUS_OK || firmware.memory_control != 0u ||
             firmware.smram_active || nxvm_hardware_chips_vl82c420_smi_asserted(chip) ||
-            !config_route_execute(machine, unlock, sizeof(unlock), 5u) ||
+            !app_mypc110_test_config_route_execute(machine, unlock, sizeof(unlock), 5u) ||
             x86_core_base_machine_bus_write(machine, 0x22u, 0x0au) != LIB_STATUS_OK ||
             x86_core_base_machine_bus_write(machine, 0x302u, 8u) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_read(machine, 0x30000u, &byte, 1u) != LIB_STATUS_OK || byte != 0u ||

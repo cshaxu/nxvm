@@ -1,7 +1,7 @@
 #include "app-my5170/machine_config_interface.h"
 #include "../nxvm-machine/runtime/support/dma_deadline_fixture_interface.h"
 
-static lib_i32 configure(nxvm_hardware_board_base_config *out_configuration)
+static lib_i32 app_my5170_test_configure(nxvm_hardware_board_base_config *out_configuration)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
         app_my5170_model_339_descriptor_get();
@@ -17,7 +17,7 @@ static lib_i32 configure(nxvm_hardware_board_base_config *out_configuration)
 
 lib_i32 main(void)
 {
-    if (nxvm_machine_test_runtime_support_dma_deadline_assert("ibm-5170-model-339", configure)) return 1;
+    if (nxvm_machine_test_runtime_support_dma_deadline_assert("ibm-5170-model-339", app_my5170_test_configure)) return 1;
     lib_c_printf("IBM-5170-DMA-DEADLINE:OK\n");
     return 0;
 }

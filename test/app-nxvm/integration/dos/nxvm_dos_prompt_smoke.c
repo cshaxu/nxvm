@@ -12,13 +12,13 @@
 
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define TEXT_VIDEO_BASE 0x000b8000u
-#define TEXT_VIDEO_CELLS (80u * 25u)
-#define DOS_PROMPT_TIMEOUT_MILLISECONDS 5000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_BASE 0x000b8000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS (80u * 25u)
+#define APP_NXVM_TEST_INTEGRATION_DOS_DOS_PROMPT_TIMEOUT_MILLISECONDS 5000u
 
-static lib_i32 has_dos_prompt(const nxvm_machine_runtime_instance *session);
+static lib_i32 app_nxvm_test_integration_dos_has_dos_prompt(const nxvm_machine_runtime_instance *session);
 
-static void dump_first_fault(x86_core_base_machine_context *machine)
+static void app_nxvm_test_integration_dos_dump_first_fault(x86_core_base_machine_context *machine)
 {
     x86_core_base_cpu_diagnostic diagnostic;
     const x86_core_base_cpu_fault_snapshot *fault;
@@ -54,8 +54,8 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
 
-    for (elapsed = 0u; elapsed < DOS_PROMPT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
-        if (has_dos_prompt(session)) {
+    for (elapsed = 0u; elapsed < APP_NXVM_TEST_INTEGRATION_DOS_DOS_PROMPT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
+        if (app_nxvm_test_integration_dos_has_dos_prompt(session)) {
             prompt_seen = 1;
             break;
         }
@@ -63,9 +63,9 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (nxvm_product_test_setup_ini_session_pause(&ini_session, 2000u) != LIB_STATUS_OK)
         goto fail;
-    if (!prompt_seen) prompt_seen = has_dos_prompt(session);
+    if (!prompt_seen) prompt_seen = app_nxvm_test_integration_dos_has_dos_prompt(session);
     if (!prompt_seen) {
-        dump_first_fault(nxvm_machine_test_runtime_support_session_observe(session).core);
+        app_nxvm_test_integration_dos_dump_first_fault(nxvm_machine_test_runtime_support_session_observe(session).core);
         fprintf(stderr, "%s", "NXVM:DOS-PROMPT:TIMEOUT\n");
         goto fail;
     }
@@ -74,18 +74,18 @@ lib_i32 main(lib_i32 argc, char **argv)
     return 0;
 
 fail:
-    if (session != LIB_NULL) dump_first_fault(nxvm_machine_test_runtime_support_session_observe(session).core);
+    if (session != LIB_NULL) app_nxvm_test_integration_dos_dump_first_fault(nxvm_machine_test_runtime_support_session_observe(session).core);
     nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;
 }
-static lib_i32 has_dos_prompt(const nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_integration_dos_has_dos_prompt(const nxvm_machine_runtime_instance *session)
 {
     nxvm_machine_test_runtime_support_dos_text frame;
     lib_size cell;
 
     if (session == LIB_NULL) return 0;
     if (nxvm_machine_test_runtime_support_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
-    for (cell = 0u; cell + 3u < TEXT_VIDEO_CELLS; ++cell) {
+    for (cell = 0u; cell + 3u < APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS; ++cell) {
         const lib_u8 drive = frame.characters[cell];
         if (isalpha((lib_u8)drive) && frame.characters[cell + 1u] == ':' &&
             frame.characters[cell + 2u] == '\\' && frame.characters[cell + 3u] == '>') {

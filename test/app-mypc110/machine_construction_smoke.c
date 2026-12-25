@@ -17,12 +17,12 @@
 #include "x86-core-base/machine/clock_interface.h"
 #include "x86-debug/product/protocol_interface.h"
 
-static const lib_u8 mypc110_rtc_calendar[][2] = {
+static const lib_u8 app_mypc110_test_rtc_calendar[][2] = {
     {0u, 0x45u}, {2u, 0x59u}, {4u, 0x23u}, {6u, 3u},
     {7u, 0x28u}, {8u, 0x10u}, {9u, 0x24u}
 };
 
-static lib_bool mypc110_test_port(emulator_machine_driver *driver,
+static lib_bool app_mypc110_test_port(emulator_machine_driver *driver,
     lib_bool write, lib_u16 port, lib_u8 *value)
 {
     const x86_debug_request request = {
@@ -37,7 +37,7 @@ static lib_bool mypc110_test_port(emulator_machine_driver *driver,
     return LIB_TRUE;
 }
 
-static lib_bool mypc110_test_es488(emulator_machine_driver *driver)
+static lib_bool app_mypc110_test_es488(emulator_machine_driver *driver)
 {
     static const struct { lib_bool write; lib_u16 port; lib_u8 value; } steps[] = {
         {LIB_FALSE, 0x22eu, 0x00u}, {LIB_TRUE, 0x226u, 0x00u},
@@ -58,18 +58,18 @@ static lib_bool mypc110_test_es488(emulator_machine_driver *driver)
     };
     for (lib_size i = 0u; i < sizeof(steps) / sizeof(steps[0]); ++i) {
         lib_u8 value = steps[i].value;
-        if (!mypc110_test_port(driver, steps[i].write, steps[i].port, &value) ||
+        if (!app_mypc110_test_port(driver, steps[i].write, steps[i].port, &value) ||
             (!steps[i].write && value != steps[i].value)) return LIB_FALSE;
     }
     {
         lib_u8 value = 0xffu;
-        if (!mypc110_test_port(driver, LIB_FALSE, 0x388u, &value) || value != 0u)
+        if (!app_mypc110_test_port(driver, LIB_FALSE, 0x388u, &value) || value != 0u)
             return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool mypc110_test_uart_route(emulator_machine_driver *driver)
+static lib_bool app_mypc110_test_uart_route(emulator_machine_driver *driver)
 {
     static const struct { lib_bool write; lib_u16 port; lib_u8 value; } steps[] = {
         {LIB_FALSE, 0x3fdu, 0x60u}, {LIB_TRUE, 0x3fau, 0x01u},
@@ -80,13 +80,13 @@ static lib_bool mypc110_test_uart_route(emulator_machine_driver *driver)
     };
     for (lib_size i = 0u; i < sizeof(steps) / sizeof(steps[0]); ++i) {
         lib_u8 value = steps[i].value;
-        if (!mypc110_test_port(driver, steps[i].write, steps[i].port, &value) ||
+        if (!app_mypc110_test_port(driver, steps[i].write, steps[i].port, &value) ||
             (!steps[i].write && value != steps[i].value)) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool mypc110_test_es488_dma(void)
+static lib_bool app_mypc110_test_es488_dma(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
@@ -170,7 +170,7 @@ done:
     return result;
 }
 
-static lib_bool mypc110_test_opl2(void)
+static lib_bool app_mypc110_test_opl2(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086};
@@ -257,7 +257,7 @@ done:
     return ok;
 }
 
-static lib_bool mypc110_test_memory(emulator_machine_driver *driver,
+static lib_bool app_mypc110_test_memory(emulator_machine_driver *driver,
     lib_bool write, lib_u32 address, lib_u8 *value)
 {
     const x86_debug_request request = {
@@ -272,17 +272,17 @@ static lib_bool mypc110_test_memory(emulator_machine_driver *driver,
     return LIB_TRUE;
 }
 
-static lib_bool mypc110_test_route_writes(emulator_machine_driver *driver,
+static lib_bool app_mypc110_test_route_writes(emulator_machine_driver *driver,
     const lib_u16 (*writes)[2], lib_size count)
 {
     for (lib_size i = 0u; i < count; ++i) {
         lib_u8 value = (lib_u8)writes[i][1];
-        if (!mypc110_test_port(driver, LIB_TRUE, writes[i][0], &value)) return LIB_FALSE;
+        if (!app_mypc110_test_port(driver, LIB_TRUE, writes[i][0], &value)) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
+static lib_bool app_mypc110_test_display_reset(emulator_machine_driver *driver)
 {
     static const lib_u16 setup[][2] = {
         {0x03ceu, 6u}, {0x03cfu, 0x0eu}, {0x03d4u, 1u}, {0x03d5u, 0x4fu},
@@ -293,10 +293,10 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
     lib_bool ok = LIB_FALSE;
     lib_u8 value = 0x60u;
 
-    if (!mypc110_test_route_writes(driver, setup, sizeof(setup) / sizeof(setup[0])) ||
-        !mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value)) goto done;
+    if (!app_mypc110_test_route_writes(driver, setup, sizeof(setup) / sizeof(setup[0])) ||
+        !app_mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value)) goto done;
     value = 0x81u;
-    if (!mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
+    if (!app_mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
     lib_base_sync_sleep_milliseconds(20u); /* Existing display publication cadence. */
     if (driver->copy_frame(driver->context, &frame, &produced) != LIB_STATUS_OK ||
         !produced || frame.frame.text == LIB_NULL ||
@@ -308,15 +308,15 @@ static lib_bool mypc110_test_display_reset(emulator_machine_driver *driver)
         frame.frame.text->text_columns != 80u || frame.frame.text->text_rows != 25u)
         goto done;
     value = 0x60u;
-    if (!mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
-        !mypc110_test_port(driver, LIB_FALSE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
+    if (!app_mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
+        !app_mypc110_test_port(driver, LIB_FALSE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value)) goto done;
     ok = value == 0x83u;
 done:
     kvm_base_window_frame_release(&frame);
     return ok;
 }
 
-static lib_bool mypc110_test_product_routes(emulator_machine_driver *driver,
+static lib_bool app_mypc110_test_product_routes(emulator_machine_driver *driver,
     const nxvm_machine_runtime_construction *construction)
 {
     static nxvm_hardware_chips_video_snapshot snapshot;
@@ -339,71 +339,71 @@ static lib_bool mypc110_test_product_routes(emulator_machine_driver *driver,
     if (!driver->reset(driver->context)) return LIB_FALSE;
     for (lib_size i = 0u; i < sizeof(pattern); ++i) {
         value = pattern[i];
-        if (!mypc110_test_memory(driver, LIB_TRUE, 0x013f0000u + (lib_u32)i, &value))
+        if (!app_mypc110_test_memory(driver, LIB_TRUE, 0x013f0000u + (lib_u32)i, &value))
             return LIB_FALSE;
         value = 0u;
-        if (!mypc110_test_memory(driver, LIB_FALSE, 0x013f0000u + (lib_u32)i, &value) ||
+        if (!app_mypc110_test_memory(driver, LIB_FALSE, 0x013f0000u + (lib_u32)i, &value) ||
             value != pattern[i]) return LIB_FALSE;
     }
     for (lib_size i = 0u; i < sizeof(ports) / sizeof(ports[0]); ++i) {
-        if (!mypc110_test_port(driver, LIB_FALSE, ports[i], &value) ||
+        if (!app_mypc110_test_port(driver, LIB_FALSE, ports[i], &value) ||
             (ports[i] == 0x92u && value != 0u)) return LIB_FALSE;
     }
     for (lib_size i = 0u; i < sizeof(absent) / sizeof(absent[0]); ++i) {
         value = 0u;
-        if (!mypc110_test_memory(driver, LIB_FALSE, absent[i], &value) || value != 0xffu)
+        if (!app_mypc110_test_memory(driver, LIB_FALSE, absent[i], &value) || value != 0xffu)
             return LIB_FALSE;
         value = 0x44u;
-        if (!mypc110_test_memory(driver, LIB_TRUE, absent[i], &value)) return LIB_FALSE;
+        if (!app_mypc110_test_memory(driver, LIB_TRUE, absent[i], &value)) return LIB_FALSE;
         value = 0u;
-        if (!mypc110_test_memory(driver, LIB_FALSE, absent[i], &value) || value != 0xffu)
+        if (!app_mypc110_test_memory(driver, LIB_FALSE, absent[i], &value) || value != 0xffu)
             return LIB_FALSE;
     }
     for (lib_u16 port = 0x80u; port <= 0x8fu; ++port) {
         value = 0u;
-        if (!mypc110_test_port(driver, LIB_FALSE, port, &value) || value != 0u) return LIB_FALSE;
+        if (!app_mypc110_test_port(driver, LIB_FALSE, port, &value) || value != 0u) return LIB_FALSE;
         value = (lib_u8)(port ^ 0x5au);
-        if (!mypc110_test_port(driver, LIB_TRUE, port, &value)) return LIB_FALSE;
+        if (!app_mypc110_test_port(driver, LIB_TRUE, port, &value)) return LIB_FALSE;
         value = 0u;
-        if (!mypc110_test_port(driver, LIB_FALSE, port, &value) || value != (lib_u8)(port ^ 0x5au))
+        if (!app_mypc110_test_port(driver, LIB_FALSE, port, &value) || value != (lib_u8)(port ^ 0x5au))
             return LIB_FALSE;
     }
     if (!driver->reset(driver->context)) return LIB_FALSE;
     for (lib_u16 port = 0x80u; port <= 0x8fu; ++port) {
         value = 0xffu;
-        if (!mypc110_test_port(driver, LIB_FALSE, port, &value) || value != 0u) return LIB_FALSE;
+        if (!app_mypc110_test_port(driver, LIB_FALSE, port, &value) || value != 0u) return LIB_FALSE;
     }
     value = 0u;
-    if (!mypc110_test_memory(driver, LIB_FALSE, APP_MYPC110_FONT_PHYSICAL_START, &value) || value != 0x55u)
+    if (!app_mypc110_test_memory(driver, LIB_FALSE, APP_MYPC110_FONT_PHYSICAL_START, &value) || value != 0x55u)
         return LIB_FALSE;
     value = 0x81u;
-    if (!mypc110_test_port(driver, LIB_TRUE, APP_MYPC110_FONT_BANK_PORT, &value)) return LIB_FALSE;
+    if (!app_mypc110_test_port(driver, LIB_TRUE, APP_MYPC110_FONT_BANK_PORT, &value)) return LIB_FALSE;
     value = 0u;
-    if (!mypc110_test_memory(driver, LIB_FALSE, APP_MYPC110_FONT_PHYSICAL_START, &value) || value != 0xaau)
+    if (!app_mypc110_test_memory(driver, LIB_FALSE, APP_MYPC110_FONT_PHYSICAL_START, &value) || value != 0xaau)
         return LIB_FALSE;
 
     value = 0u;
-    if (!mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
-        !mypc110_test_port(driver, LIB_FALSE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value) ||
+    if (!app_mypc110_test_port(driver, LIB_TRUE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_INDEX_PORT, &value) ||
+        !app_mypc110_test_port(driver, LIB_FALSE, NXVM_HARDWARE_CHIPS_CT_VGA_EXTENSION_DATA_PORT, &value) ||
         value != NXVM_HARDWARE_CHIPS_CT_VGA_65535_CHIP_VERSION ||
-        !mypc110_test_route_writes(driver, text_setup, sizeof(text_setup) / sizeof(text_setup[0])))
+        !app_mypc110_test_route_writes(driver, text_setup, sizeof(text_setup) / sizeof(text_setup[0])))
         return LIB_FALSE;
     value = 0x5au;
-    if (!mypc110_test_memory(driver, LIB_TRUE, 0x000b8000u, &value) ||
+    if (!app_mypc110_test_memory(driver, LIB_TRUE, 0x000b8000u, &value) ||
         construction->display_snapshot_provider(construction->display_snapshot_context, &snapshot) !=
             LIB_STATUS_OK || snapshot.columns != 80u || snapshot.rows != 25u ||
         snapshot.characters[0] != 0x5au ||
-        !mypc110_test_route_writes(driver, graphics_setup, sizeof(graphics_setup) / sizeof(graphics_setup[0])))
+        !app_mypc110_test_route_writes(driver, graphics_setup, sizeof(graphics_setup) / sizeof(graphics_setup[0])))
         return LIB_FALSE;
     value = 0x5au;
-    return mypc110_test_memory(driver, LIB_TRUE, 0x000a0000u, &value) &&
+    return app_mypc110_test_memory(driver, LIB_TRUE, 0x000a0000u, &value) &&
         construction->display_snapshot_provider(construction->display_snapshot_context, &snapshot) ==
             LIB_STATUS_OK && snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16 &&
         snapshot.pixel_width == 640u && snapshot.pixel_height == 480u && snapshot.pixels[1] == 15u &&
-        mypc110_test_display_reset(driver);
+        app_mypc110_test_display_reset(driver);
 }
 
-static lib_status mypc110_write_zero_image(const char *path, lib_size bytes)
+static lib_status app_mypc110_test_write_zero_image(const char *path, lib_size bytes)
 {
     static const lib_u8 zeroes[4096u];
     lib_storage_file_writer *writer = LIB_NULL;
@@ -422,7 +422,7 @@ static lib_status mypc110_write_zero_image(const char *path, lib_size bytes)
     return status;
 }
 
-static int mypc110_check_master_geometry(const nxvm_machine_runtime_assets *assets)
+static int app_mypc110_test_check_master_geometry(const nxvm_machine_runtime_assets *assets)
 {
     static const char exact_path[] = "mypc110-primary-geometry.img";
     static const char short_path[] = "mypc110-primary-geometry-short.img";
@@ -444,8 +444,8 @@ static int mypc110_check_master_geometry(const nxvm_machine_runtime_assets *asse
     nxvm_machine_runtime_information information = {0};
     int failed = 0;
 
-    if (mypc110_write_zero_image(exact_path, exact_bytes) != LIB_STATUS_OK ||
-        mypc110_write_zero_image(short_path, 512u) != LIB_STATUS_OK) failed = 1;
+    if (app_mypc110_test_write_zero_image(exact_path, exact_bytes) != LIB_STATUS_OK ||
+        app_mypc110_test_write_zero_image(short_path, 512u) != LIB_STATUS_OK) failed = 1;
     if (!failed && app_mypc110_machine_construction_create(&exact, assets,
             &construction) != LIB_STATUS_OK) failed = 2;
     if (!failed && nxvm_machine_runtime_create(&exact, &construction, &machine) !=
@@ -550,12 +550,12 @@ int main(int argc, char **argv)
             nxvm_machine_runtime_destroy(machine);
             return 1;
         }
-        for (lib_size i = 0u; i < sizeof(mypc110_rtc_calendar) /
-                sizeof(mypc110_rtc_calendar[0]); ++i) {
-            lib_u8 index = mypc110_rtc_calendar[i][0], value = 0u;
-            if (!mypc110_test_port(&driver, LIB_TRUE, 0x70u, &index) ||
-                !mypc110_test_port(&driver, LIB_FALSE, 0x71u, &value) ||
-                value != mypc110_rtc_calendar[i][1]) {
+        for (lib_size i = 0u; i < sizeof(app_mypc110_test_rtc_calendar) /
+                sizeof(app_mypc110_test_rtc_calendar[0]); ++i) {
+            lib_u8 index = app_mypc110_test_rtc_calendar[i][0], value = 0u;
+            if (!app_mypc110_test_port(&driver, LIB_TRUE, 0x70u, &index) ||
+                !app_mypc110_test_port(&driver, LIB_FALSE, 0x71u, &value) ||
+                value != app_mypc110_test_rtc_calendar[i][1]) {
                 nxvm_machine_runtime_destroy(machine);
                 return 1;
             }
@@ -623,8 +623,8 @@ int main(int argc, char **argv)
             LIB_STATUS_OK || driver.copy_frame(driver.context, &frame,
                 &produced) != LIB_STATUS_OK || produced))
         failed = 5;
-    if (!failed && (!mypc110_test_es488(&driver) || !mypc110_test_es488_dma() ||
-        !mypc110_test_opl2() || !mypc110_test_uart_route(&driver))) failed = 80;
+    if (!failed && (!app_mypc110_test_es488(&driver) || !app_mypc110_test_es488_dma() ||
+        !app_mypc110_test_opl2() || !app_mypc110_test_uart_route(&driver))) failed = 80;
     if (!failed) {
         const x86_debug_request cmos_reads[] = {
             {.operation = X86_DEBUG_WRITE_PORT, .port = 0x70u, .address = 0x0eu, .bytes = 1u},
@@ -683,12 +683,12 @@ int main(int argc, char **argv)
         }
     }
     if (!failed) {
-        for (lib_size i = 0u; i < sizeof(mypc110_rtc_calendar) /
-                sizeof(mypc110_rtc_calendar[0]); ++i) {
-            lib_u8 index = mypc110_rtc_calendar[i][0];
-            lib_u8 value = mypc110_rtc_calendar[i][1];
-            if (!mypc110_test_port(&driver, LIB_TRUE, 0x70u, &index) ||
-                !mypc110_test_port(&driver, LIB_TRUE, 0x71u, &value)) failed = 75;
+        for (lib_size i = 0u; i < sizeof(app_mypc110_test_rtc_calendar) /
+                sizeof(app_mypc110_test_rtc_calendar[0]); ++i) {
+            lib_u8 index = app_mypc110_test_rtc_calendar[i][0];
+            lib_u8 value = app_mypc110_test_rtc_calendar[i][1];
+            if (!app_mypc110_test_port(&driver, LIB_TRUE, 0x70u, &index) ||
+                !app_mypc110_test_port(&driver, LIB_TRUE, 0x71u, &value)) failed = 75;
         }
     }
     if (!failed && (nxvm_machine_runtime_capture_cmos(machine, captured, sizeof(captured) - 1u) !=
@@ -746,26 +746,26 @@ int main(int argc, char **argv)
         lib_u8 dsp_command = 0xe1u;
         lib_u8 dsp_status = 0u;
 
-        if (!mypc110_test_port(&driver, LIB_TRUE, 0x70u, &rtc_index) ||
-            !mypc110_test_port(&driver, LIB_TRUE, 0x71u, &rtc_year) ||
+        if (!app_mypc110_test_port(&driver, LIB_TRUE, 0x70u, &rtc_index) ||
+            !app_mypc110_test_port(&driver, LIB_TRUE, 0x71u, &rtc_year) ||
             driver.execute_debug(driver.context, &select, sizeof(select),
                 &response, sizeof(response), &response_bytes) != LIB_STATUS_OK ||
             driver.execute_debug(driver.context, &write, sizeof(write),
                 &response, sizeof(response), &response_bytes) != LIB_STATUS_OK ||
-            !mypc110_test_port(&driver, LIB_TRUE, 0x22cu, &dsp_command) ||
+            !app_mypc110_test_port(&driver, LIB_TRUE, 0x22cu, &dsp_command) ||
             !driver.reset(driver.context) ||
-            !mypc110_test_port(&driver, LIB_FALSE, 0x22eu, &dsp_status) ||
+            !app_mypc110_test_port(&driver, LIB_FALSE, 0x22eu, &dsp_status) ||
             dsp_status != 0u ||
             driver.execute_debug(driver.context, &select, sizeof(select),
                 &response, sizeof(response), &response_bytes) != LIB_STATUS_OK ||
             driver.execute_debug(driver.context, &read, sizeof(read),
                 &response, sizeof(response), &response_bytes) != LIB_STATUS_OK ||
             response.value != 0u ||
-            !mypc110_test_port(&driver, LIB_TRUE, 0x70u, &rtc_index) ||
-            !mypc110_test_port(&driver, LIB_FALSE, 0x71u, &rtc_year) ||
+            !app_mypc110_test_port(&driver, LIB_TRUE, 0x70u, &rtc_index) ||
+            !app_mypc110_test_port(&driver, LIB_FALSE, 0x71u, &rtc_year) ||
             rtc_year != 0x24u) failed = 41;
     }
-    if (!failed && !mypc110_test_product_routes(&driver, &construction)) failed = 74;
+    if (!failed && !app_mypc110_test_product_routes(&driver, &construction)) failed = 74;
     if (nxvm_machine_runtime_destroy(machine) != LIB_STATUS_OK && !failed) failed = 78;
     machine = LIB_NULL;
     if (!failed) {
@@ -789,6 +789,6 @@ int main(int argc, char **argv)
         if (nxvm_machine_runtime_destroy(machine) != LIB_STATUS_OK && !failed) failed = 78;
     }
     if (!save_for_restart && lib_c_remove(cmos_path) != 0 && !failed) failed = 63;
-    if (!failed) failed = mypc110_check_master_geometry(&assets);
+    if (!failed) failed = app_mypc110_test_check_master_geometry(&assets);
     return failed;
 }

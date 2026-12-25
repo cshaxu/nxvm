@@ -8,7 +8,7 @@
 #include "test/nxvm-product/setup/session_ini_interface.h"
 #include "test/nxvm-machine/runtime/support/nxvm_presentation_capture_interface.h"
 
-static lib_bool wait_for_prompt(nxvm_product_test_setup_ini_session *session, lib_bool echo)
+static lib_bool app_nxvm_test_integration_dos_wait_for_prompt(nxvm_product_test_setup_ini_session *session, lib_bool echo)
 {
     nxvm_machine_test_runtime_support_dos_text frame;
     for (lib_u32 elapsed = 0u; elapsed < 10000u; elapsed += 10u) {
@@ -26,7 +26,7 @@ static lib_bool wait_for_prompt(nxvm_product_test_setup_ini_session *session, li
     return LIB_FALSE;
 }
 
-static lib_bool rejects(const nxvm_product_composition_request *request,
+static lib_bool app_nxvm_test_integration_dos_rejects(const nxvm_product_composition_request *request,
     const nxvm_product_composition_execution *execution)
 {
     nxvm_product_composition_machine_binding binding = vm_app_machine;
@@ -38,7 +38,7 @@ static lib_bool rejects(const nxvm_product_composition_request *request,
     return status == LIB_STATUS_UNSUPPORTED && candidate.composition.machine == LIB_NULL;
 }
 
-static lib_bool verify_execution(nxvm_product_test_setup_ini_session *session)
+static lib_bool app_nxvm_test_integration_dos_verify_execution(nxvm_product_test_setup_ini_session *session)
 {
     const nxvm_product_composition_execution service = {
         .machine_name = "default-pc-at", .cpu = X86_CORE_BASE_CPU_PROFILE_80386,
@@ -49,7 +49,7 @@ static lib_bool verify_execution(nxvm_product_test_setup_ini_session *session)
     if (nxvm_machine_runtime_get_information(session->session, &info) != LIB_STATUS_OK ||
         info.cpu_profile != service.cpu || info.configured_fpu != service.fpu ||
         info.host_service != (vm_app_machine.execution->service_rate != 0u) ||
-        !rejects(&session->request, info.host_service ? LIB_NULL : &service))
+        !app_nxvm_test_integration_dos_rejects(&session->request, info.host_service ? LIB_NULL : &service))
         return LIB_FALSE;
     if (info.host_service) {
         const x86_debug_request trace = {
@@ -74,10 +74,10 @@ int main(lib_i32 argc, char **argv)
 
     if (argc != 3 || nxvm_product_test_setup_ini_session_open(argv[1], argv[2],
             &ini_session) != LIB_STATUS_OK) return 77;
-    if (!verify_execution(&ini_session) ||
+    if (!app_nxvm_test_integration_dos_verify_execution(&ini_session) ||
         nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK ||
         nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
-            EMULATOR_MACHINE_RUNNING, 2000u) == 0 || !wait_for_prompt(&ini_session, LIB_FALSE)) {
+            EMULATOR_MACHINE_RUNNING, 2000u) == 0 || !app_nxvm_test_integration_dos_wait_for_prompt(&ini_session, LIB_FALSE)) {
         nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
@@ -86,7 +86,7 @@ int main(lib_i32 argc, char **argv)
     key.data.key.key = 'X';
     key.data.key.pressed = LIB_TRUE;
     if (emulator_machine_enqueue_input(ini_session.emulator_machine, &key) != LIB_STATUS_OK ||
-        !wait_for_prompt(&ini_session, LIB_TRUE)) {
+        !app_nxvm_test_integration_dos_wait_for_prompt(&ini_session, LIB_TRUE)) {
         nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
@@ -112,7 +112,7 @@ int main(lib_i32 argc, char **argv)
     }
     if (nxvm_product_test_setup_ini_session_resume(&ini_session, 2000u) != LIB_STATUS_OK ||
         nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
-            EMULATOR_MACHINE_RUNNING, 2000u) == 0 || !wait_for_prompt(&ini_session, LIB_FALSE)) {
+            EMULATOR_MACHINE_RUNNING, 2000u) == 0 || !app_nxvm_test_integration_dos_wait_for_prompt(&ini_session, LIB_FALSE)) {
         nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }
@@ -120,7 +120,7 @@ int main(lib_i32 argc, char **argv)
         nxvm_product_test_setup_ini_session_wait_for_state(&ini_session,
             EMULATOR_MACHINE_STOPPED, 2000u) == 0 ||
         nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK ||
-        !wait_for_prompt(&ini_session, LIB_FALSE)) {
+        !app_nxvm_test_integration_dos_wait_for_prompt(&ini_session, LIB_FALSE)) {
         nxvm_product_test_setup_ini_session_close(&ini_session);
         return 1;
     }

@@ -24,7 +24,7 @@ int main(void)
     image[1u] = 0x78u;
     image[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_BYTES - 16u] = 0xf4u;
     assets.bios[0u] = (nxvm_machine_runtime_asset_bytes) { image, sizeof(image) };
-    failed = vm_test_machine_create_from_assets(&config, &assets, &session) !=
+    failed = app_nxvm_test_support_machine_create_from_assets(&config, &assets, &session) !=
             LIB_STATUS_OK || session == LIB_NULL ||
         nxvm_machine_test_runtime_support_session_observe(session).construction->firmware_provider == LIB_NULL;
     if (!failed) {

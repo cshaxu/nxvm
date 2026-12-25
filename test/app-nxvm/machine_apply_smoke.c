@@ -10,7 +10,7 @@
 #include "../nxvm-hardware/board-base/support/cmos_fixture_interface.h"
 #include "support/rom/session_assets_interface.h"
 
-static lib_i32 vm_default_pc_at_fdd_format_is_valid(
+static lib_i32 app_nxvm_test_default_pc_at_fdd_format_is_valid(
     nxvm_machine_runtime_floppy_format format, lib_u16 cylinders,
     lib_u16 sectors, lib_u8 cmos_type)
 {
@@ -26,7 +26,7 @@ static lib_i32 vm_default_pc_at_fdd_format_is_valid(
     lib_i32 valid = 0;
 
     config.floppy_format = format;
-    if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) goto done;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     observed_type = nxvm_hardware_test_board_base_support_cmos_read_register(view.board,
@@ -73,7 +73,7 @@ done:
     return nxvm_machine_runtime_destroy(session) == LIB_STATUS_OK && valid;
 }
 
-static lib_i32 vm_default_pc_at_80186_refresh_polling_is_live(void)
+static lib_i32 app_nxvm_test_default_pc_at_80186_refresh_polling_is_live(void)
 {
     static const lib_u8 program[] = {
         0xb4u, 0x10u, 0xe4u, 0x61u, 0x24u, 0x10u,
@@ -99,7 +99,7 @@ static lib_i32 vm_default_pc_at_80186_refresh_polling_is_live(void)
     lib_u64 first_tick = 0u;
     lib_i32 failed = 0;
 
-    if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) {
         nxvm_machine_runtime_destroy(session);
         return 0;
@@ -142,7 +142,7 @@ lib_i32 main(void)
 {
     nxvm_machine_runtime_instance *session = LIB_NULL;
     nxvm_hardware_test_board_base_support_composition_observation board;
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) {
         nxvm_machine_runtime_destroy(session);
         return 1;
@@ -167,17 +167,17 @@ lib_i32 main(void)
         return 1;
     }
     if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
-    if (!vm_default_pc_at_fdd_format_is_valid(NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_360K,
+    if (!app_nxvm_test_default_pc_at_fdd_format_is_valid(NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_360K,
             40u, 9u, 0x10u) ||
-        !vm_default_pc_at_fdd_format_is_valid(NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_720K,
+        !app_nxvm_test_default_pc_at_fdd_format_is_valid(NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_720K,
             80u, 9u, 0x30u) ||
-        !vm_default_pc_at_fdd_format_is_valid(NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K,
+        !app_nxvm_test_default_pc_at_fdd_format_is_valid(NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1200K,
             80u, 15u, 0x20u) ||
-        !vm_default_pc_at_fdd_format_is_valid(NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K,
+        !app_nxvm_test_default_pc_at_fdd_format_is_valid(NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_1440K,
             80u, 18u, 0x40u)) {
         return 1;
     }
-    if (!vm_default_pc_at_80186_refresh_polling_is_live()) return 1;
+    if (!app_nxvm_test_default_pc_at_80186_refresh_polling_is_live()) return 1;
     lib_c_printf("DEFAULT-PC-AT-APPLY:OK\n");
     return 0;
 }

@@ -13,7 +13,7 @@ lib_i32 main(void)
     nxvm_hardware_chips_video_snapshot snapshot;
     lib_u8 value = 0x5au;
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    lib_i32 failed = vm_test_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
+    lib_i32 failed = app_my5170_test_support_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL;
 
     if (!failed) failed = nxvm_hardware_test_board_base_support_video_cga_ports(nxvm_machine_test_runtime_support_session_observe(session).core);

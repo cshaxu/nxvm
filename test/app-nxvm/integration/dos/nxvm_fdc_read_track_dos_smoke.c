@@ -12,25 +12,25 @@
 #include "x86-core-base/machine/memory_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_FDC242_BOOT_BUDGET 6000000u
-#define VM_FDC242_RUN_BUDGET 6000000u
-#define VM_FDC242_MARKER_CELL 1920u
-#define VM_FDC242_DMA_ADDRESS 0x00080000u
-#define VM_FDC242_TRACK_BYTES (18u * 512u)
-#define VM_FDC242_HANDLER_OFFSET 0x0280u
-#define VM_FDC242_IRQ_COUNT_OFFSET 0x02a0u
-#define VM_FDC242_RESULT_OFFSET 0x02a1u
-#define VM_FDC242_DISPLAY_OBSERVATION_QUANTUM 256u
-#define VM_FDC242_ST0_ABNORMAL 0x40u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_BOOT_BUDGET 6000000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_RUN_BUDGET 6000000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_MARKER_CELL 1920u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_DMA_ADDRESS 0x00080000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_TRACK_BYTES (18u * 512u)
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_HANDLER_OFFSET 0x0280u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_IRQ_COUNT_OFFSET 0x02a0u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_RESULT_OFFSET 0x02a1u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_DISPLAY_OBSERVATION_QUANTUM 256u
+#define APP_NXVM_TEST_INTEGRATION_DOS_FDC242_ST0_ABNORMAL 0x40u
 
-static lib_u16 vm_fdc242_fat_get(const lib_u8 *fat, lib_u16 cluster)
+static lib_u16 app_nxvm_test_integration_dos_fdc242_fat_get(const lib_u8 *fat, lib_u16 cluster)
 {
     lib_u32 offset = cluster + cluster / 2u;
     lib_u16 pair = (lib_u16)(fat[offset] | ((lib_u16)fat[offset + 1u] << 8));
     return (cluster & 1u) ? pair >> 4u : pair & 0x0fffu;
 }
 
-static void vm_fdc242_fat_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
+static void app_nxvm_test_integration_dos_fdc242_fat_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
 {
     lib_u32 offset = cluster + cluster / 2u;
     lib_u16 pair = (lib_u16)(fat[offset] | ((lib_u16)fat[offset + 1u] << 8));
@@ -40,7 +40,7 @@ static void vm_fdc242_fat_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
     fat[offset + 1u] = (lib_u8)(pair >> 8u);
 }
 
-static lib_i32 vm_fdc242_install(lib_u8 *image, DWORD size)
+static lib_i32 app_nxvm_test_integration_dos_fdc242_install(lib_u8 *image, DWORD size)
 {
     static const lib_u8 program[] = {
         /* DOS may leave the head on any cylinder. Reset/recalibrate through
@@ -104,19 +104,19 @@ static lib_i32 vm_fdc242_install(lib_u8 *image, DWORD size)
     }
     clusters = (size - data_start) / (bps * spc);
     for (cluster = 2u; cluster < clusters + 2u; ++cluster) {
-        if (vm_fdc242_fat_get(image + reserved * bps, (lib_u16)cluster) == 0u) break;
+        if (app_nxvm_test_integration_dos_fdc242_fat_get(image + reserved * bps, (lib_u16)cluster) == 0u) break;
     }
     if (entry == LIB_NULL || cluster >= clusters + 2u) return 0;
     lib_memory_set(entry, 0, 32u); lib_memory_copy(entry, "FDC242  COM", 11u);
     entry[11u] = 0x20u; entry[26u] = (lib_u8)cluster; entry[27u] = (lib_u8)(cluster >> 8u);
     entry[28u] = (lib_u8)sizeof(program); entry[29u] = (lib_u8)(sizeof(program) >> 8u);
-    for (root = 0u; root < fats; ++root) vm_fdc242_fat_set(image +
+    for (root = 0u; root < fats; ++root) app_nxvm_test_integration_dos_fdc242_fat_set(image +
         (reserved + root * spf) * bps, (lib_u16)cluster, 0x0fffu);
     lib_memory_copy(image + data_start + (cluster - 2u) * bps * spc, program, sizeof(program));
     return 1;
 }
 
-static lib_status vm_fdc242_install_on_overlay(
+static lib_status app_nxvm_test_integration_dos_fdc242_install_on_overlay(
     nxvm_product_test_setup_ini_session *ini_session, void *opaque)
 {
     lib_u8 *image = LIB_NULL;
@@ -127,15 +127,15 @@ static lib_status vm_fdc242_install_on_overlay(
     if (ini_session == LIB_NULL || expected == LIB_NULL ||
         nxvm_product_test_setup_ini_session_overlay_read(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             (void **)&image, &size) != LIB_STATUS_OK || size > MAXDWORD) return LIB_STATUS_INTERNAL_ERROR;
-    installed = vm_fdc242_install(image, (DWORD)size) &&
+    installed = app_nxvm_test_integration_dos_fdc242_install(image, (DWORD)size) &&
         nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             image, size) == LIB_STATUS_OK;
-    if (installed) lib_memory_copy(expected, image, VM_FDC242_TRACK_BYTES);
+    if (installed) lib_memory_copy(expected, image, APP_NXVM_TEST_INTEGRATION_DOS_FDC242_TRACK_BYTES);
     lib_release(image);
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_i32 vm_fdc242_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_i32 app_nxvm_test_integration_dos_fdc242_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size index;
     if (snapshot == LIB_NULL || snapshot->kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) return 0;
@@ -146,7 +146,7 @@ static lib_i32 vm_fdc242_has_prompt(const nxvm_hardware_chips_video_snapshot *sn
     return 0;
 }
 
-static lib_i32 vm_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
+static lib_i32 app_nxvm_test_integration_dos_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u32 quantum, lib_i32 require_marker)
 {
     x86_core_base_machine_run_budget budget = {quantum, 0u}; x86_core_base_machine_run_result result;
@@ -164,7 +164,7 @@ static lib_i32 vm_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u
         /* Both the prompt and the test program's marker persist.  Sampling
          * the display less frequently does not alter the run quantum or the
          * instruction-level FDC/DMA execution being compared. */
-        if (used < limit && used % VM_FDC242_DISPLAY_OBSERVATION_QUANTUM != 0u)
+        if (used < limit && used % APP_NXVM_TEST_INTEGRATION_DOS_FDC242_DISPLAY_OBSERVATION_QUANTUM != 0u)
             continue;
         {
             lib_status capture_status = nxvm_hardware_board_base_capture_display_snapshot(
@@ -173,22 +173,22 @@ static lib_i32 vm_fdc242_run_until(nxvm_machine_runtime_instance *session, lib_u
             if (capture_status != LIB_STATUS_OK) return 0;
         }
         if (require_marker ? snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
-                snapshot.characters[VM_FDC242_MARKER_CELL] == 'F' &&
-                snapshot.characters[VM_FDC242_MARKER_CELL + 1u] == 'D' &&
-                snapshot.characters[VM_FDC242_MARKER_CELL + 2u] == 'C' :
-            vm_fdc242_has_prompt(&snapshot)) return 1;
+                snapshot.characters[APP_NXVM_TEST_INTEGRATION_DOS_FDC242_MARKER_CELL] == 'F' &&
+                snapshot.characters[APP_NXVM_TEST_INTEGRATION_DOS_FDC242_MARKER_CELL + 1u] == 'D' &&
+                snapshot.characters[APP_NXVM_TEST_INTEGRATION_DOS_FDC242_MARKER_CELL + 2u] == 'C' :
+            app_nxvm_test_integration_dos_fdc242_has_prompt(&snapshot)) return 1;
     }
     return 0;
 }
 
-typedef struct vm_fdc242_result {
-    lib_u8 bytes[VM_FDC242_TRACK_BYTES];
+typedef struct app_nxvm_test_integration_dos_fdc242_result {
+    lib_u8 bytes[APP_NXVM_TEST_INTEGRATION_DOS_FDC242_TRACK_BYTES];
     lib_u8 result[9];
     lib_u8 off_result[8];
-} vm_fdc242_result;
+} app_nxvm_test_integration_dos_fdc242_result;
 
-static lib_i32 vm_fdc242_run_case(nxvm_product_test_setup_ini_session *ini_session,
-    lib_u32 quantum, vm_fdc242_result *out_result)
+static lib_i32 app_nxvm_test_integration_dos_fdc242_run_case(nxvm_product_test_setup_ini_session *ini_session,
+    lib_u32 quantum, app_nxvm_test_integration_dos_fdc242_result *out_result)
 {
     static const lib_u8 command[] = {0x2bu,0x23u,0x21u,0x1eu,0x25u,0x1eu,0x5au};
     nxvm_machine_runtime_instance *session = LIB_NULL;
@@ -200,16 +200,16 @@ static lib_i32 vm_fdc242_run_case(nxvm_product_test_setup_ini_session *ini_sessi
         nxvm_product_test_setup_ini_session_restart(ini_session) != LIB_STATUS_OK) goto done;
     session = ini_session->session;
     nxvm_machine_test_runtime_support_session_start_executor(session);
-    if (!vm_fdc242_run_until(session, VM_FDC242_BOOT_BUDGET, quantum, 0u)) goto done;
+    if (!app_nxvm_test_integration_dos_fdc242_run_until(session, APP_NXVM_TEST_INTEGRATION_DOS_FDC242_BOOT_BUDGET, quantum, 0u)) goto done;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     for (index = 0u; index < sizeof(command); ++index) if (nxvm_hardware_board_base_keyboard_receive_native_byte(
         view.board, command[index]) != LIB_STATUS_OK) goto done;
-    if (!vm_fdc242_run_until(session, VM_FDC242_RUN_BUDGET, quantum, 1) ||
-        x86_core_base_machine_memory_read(view.core, VM_FDC242_DMA_ADDRESS,
+    if (!app_nxvm_test_integration_dos_fdc242_run_until(session, APP_NXVM_TEST_INTEGRATION_DOS_FDC242_RUN_BUDGET, quantum, 1) ||
+        x86_core_base_machine_memory_read(view.core, APP_NXVM_TEST_INTEGRATION_DOS_FDC242_DMA_ADDRESS,
         out_result->bytes, sizeof(out_result->bytes)) != LIB_STATUS_OK) goto done;
     if (x86_core_base_machine_memory_read(view.core, 0x003au, &program_cs,
         sizeof(program_cs)) != LIB_STATUS_OK || x86_core_base_machine_memory_read(view.core,
-        ((lib_u32)program_cs << 4u) + VM_FDC242_IRQ_COUNT_OFFSET, out_result->result,
+        ((lib_u32)program_cs << 4u) + APP_NXVM_TEST_INTEGRATION_DOS_FDC242_IRQ_COUNT_OFFSET, out_result->result,
         sizeof(out_result->result)) != LIB_STATUS_OK || x86_core_base_machine_memory_read(view.core,
         ((lib_u32)program_cs << 4u) + 0x02b0u, out_result->off_result,
         sizeof(out_result->off_result)) != LIB_STATUS_OK) goto done;
@@ -232,18 +232,18 @@ done:
 lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
-    lib_u8 expected[VM_FDC242_TRACK_BYTES];
-    vm_fdc242_result one_instruction = {0};
-    vm_fdc242_result short_quantum = {0};
+    lib_u8 expected[APP_NXVM_TEST_INTEGRATION_DOS_FDC242_TRACK_BYTES];
+    app_nxvm_test_integration_dos_fdc242_result one_instruction = {0};
+    app_nxvm_test_integration_dos_fdc242_result short_quantum = {0};
     lib_i32 passed = 0;
     lib_size first_mismatch = sizeof(expected);
 
     if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
-            vm_fdc242_install_on_overlay, expected, &ini_session) != LIB_STATUS_OK) {
+            app_nxvm_test_integration_dos_fdc242_install_on_overlay, expected, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
-    passed = vm_fdc242_run_case(&ini_session, 1u, &one_instruction) &&
-        vm_fdc242_run_case(&ini_session, 128u, &short_quantum) &&
+    passed = app_nxvm_test_integration_dos_fdc242_run_case(&ini_session, 1u, &one_instruction) &&
+        app_nxvm_test_integration_dos_fdc242_run_case(&ini_session, 128u, &short_quantum) &&
         lib_memory_compare(expected, one_instruction.bytes, sizeof(expected)) == 0 &&
         lib_memory_compare(&one_instruction, &short_quantum, sizeof(one_instruction)) == 0 &&
         one_instruction.result[0] == 1u && one_instruction.result[1] == 0x00u &&
@@ -251,7 +251,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         one_instruction.result[4] == 0u && one_instruction.result[5] == 0u &&
         one_instruction.result[6] == 0x13u && one_instruction.result[7] == 0x02u &&
         one_instruction.result[8] == 0x80u &&
-        one_instruction.off_result[0] == VM_FDC242_ST0_ABNORMAL &&
+        one_instruction.off_result[0] == APP_NXVM_TEST_INTEGRATION_DOS_FDC242_ST0_ABNORMAL &&
         one_instruction.off_result[1] == 0x04u && one_instruction.off_result[7] ==
         0x80u;
     if (!passed) {
@@ -275,7 +275,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             one_instruction.result[4] == 0u && one_instruction.result[5] == 0u &&
             one_instruction.result[6] == 0x13u && one_instruction.result[7] == 0x02u &&
             one_instruction.result[8] == 0x80u,
-            one_instruction.off_result[0] == VM_FDC242_ST0_ABNORMAL &&
+            one_instruction.off_result[0] == APP_NXVM_TEST_INTEGRATION_DOS_FDC242_ST0_ABNORMAL &&
             one_instruction.off_result[1] == 0x04u && one_instruction.off_result[7] ==
             0x80u,
             one_instruction.off_result[0], one_instruction.off_result[1],

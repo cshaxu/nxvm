@@ -1,10 +1,10 @@
-#ifndef TEST_APP_NXVM_PROFILE_H
-#define TEST_APP_NXVM_PROFILE_H
+#ifndef APP_NXVM_TEST_SUPPORT_PROFILE_H
+#define APP_NXVM_TEST_SUPPORT_PROFILE_H
 
 #include "app-nxvm/machine_construction_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 
-static inline lib_status vm_test_machine_create_from_assets(
+static inline lib_status app_nxvm_test_support_machine_create_from_assets(
     const nxvm_machine_runtime_config *config, const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_instance **out_machine)
 {
     nxvm_machine_runtime_construction construction;

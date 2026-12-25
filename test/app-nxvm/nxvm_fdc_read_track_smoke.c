@@ -8,20 +8,20 @@
 #include "x86-core-base/machine/memory_interface.h"
 #include "support/rom/session_assets_interface.h"
 
-#define VM_FDC_READ_TRACK_IMAGE_BYTES (1440u * 1024u)
+#define APP_NXVM_TEST_FDC_READ_TRACK_IMAGE_BYTES (1440u * 1024u)
 
-static lib_u8 vm_fdc_read_track_image[VM_FDC_READ_TRACK_IMAGE_BYTES];
+static lib_u8 app_nxvm_test_fdc_read_track_image[APP_NXVM_TEST_FDC_READ_TRACK_IMAGE_BYTES];
 
-static void vm_fdc_read_track_boot_loop(void)
+static void app_nxvm_test_fdc_read_track_boot_loop(void)
 {
-    lib_memory_set(vm_fdc_read_track_image, 0, sizeof(vm_fdc_read_track_image));
-    vm_fdc_read_track_image[0] = 0xebu;
-    vm_fdc_read_track_image[1] = 0xfeu;
-    vm_fdc_read_track_image[510u] = 0x55u;
-    vm_fdc_read_track_image[511u] = 0xaau;
+    lib_memory_set(app_nxvm_test_fdc_read_track_image, 0, sizeof(app_nxvm_test_fdc_read_track_image));
+    app_nxvm_test_fdc_read_track_image[0] = 0xebu;
+    app_nxvm_test_fdc_read_track_image[1] = 0xfeu;
+    app_nxvm_test_fdc_read_track_image[510u] = 0x55u;
+    app_nxvm_test_fdc_read_track_image[511u] = 0xaau;
 }
 
-static lib_bool vm_fdc_read_track_write_dma2(x86_core_base_machine_context *machine)
+static lib_bool app_nxvm_test_fdc_read_track_write_dma2(x86_core_base_machine_context *machine)
 {
     return x86_core_base_machine_bus_write(machine, 0x000cu, 0u) == LIB_STATUS_OK &&
         x86_core_base_machine_bus_write(machine, 0x0004u, 0x00u) == LIB_STATUS_OK &&
@@ -34,7 +34,7 @@ static lib_bool vm_fdc_read_track_write_dma2(x86_core_base_machine_context *mach
         x86_core_base_machine_bus_write(machine, 0x00d4u, 0x00u) == LIB_STATUS_OK;
 }
 
-static lib_bool vm_fdc_read_track_command(nxvm_hardware_board_base_state *board, x86_core_base_machine_context *machine,
+static lib_bool app_nxvm_test_fdc_read_track_command(nxvm_hardware_board_base_state *board, x86_core_base_machine_context *machine,
     const lib_u8 *bytes, lib_size count)
 {
     lib_size index;
@@ -46,7 +46,7 @@ static lib_bool vm_fdc_read_track_command(nxvm_hardware_board_base_state *board,
         nxvm_hardware_test_board_base_support_fdc_advance_ticks(board, 1u);
 }
 
-static lib_bool vm_fdc_read_track_read(x86_core_base_machine_context *machine, lib_u8 *bytes, lib_size count)
+static lib_bool app_nxvm_test_fdc_read_track_read(x86_core_base_machine_context *machine, lib_u8 *bytes, lib_size count)
 {
     lib_u32 value;
     for (lib_size index = 0u; index < count; ++index) {
@@ -80,13 +80,13 @@ lib_i32 main(void)
     lib_bool advanced = LIB_FALSE;
 
     stage = '1';
-    vm_fdc_read_track_boot_loop();
+    app_nxvm_test_fdc_read_track_boot_loop();
     {
         nxvm_machine_runtime_config fixture_config = config;
-        if (vm_test_default_pc_at_session_create(&fixture_config, &session) != LIB_STATUS_OK ||
+        if (app_nxvm_test_support_rom_default_pc_at_session_create(&fixture_config, &session) != LIB_STATUS_OK ||
             session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) goto done;
-        if (nxvm_machine_test_runtime_support_session_replace_floppy(session, vm_fdc_read_track_image,
-                sizeof(vm_fdc_read_track_image)) != 0) goto done;
+        if (nxvm_machine_test_runtime_support_session_replace_floppy(session, app_nxvm_test_fdc_read_track_image,
+                sizeof(app_nxvm_test_fdc_read_track_image)) != 0) goto done;
     }
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     machine = view.core;
@@ -104,29 +104,29 @@ lib_i32 main(void)
      * RAM. ME1 does not make selected drive 0 ready either. */
     if (x86_core_base_machine_bus_write(machine, 0x03f2u, 0x0cu) != LIB_STATUS_OK) goto done;
     stage = '4';
-    if (!vm_fdc_read_track_write_dma2(machine) ||
-        !vm_fdc_read_track_command(view.board, machine, specify_dma, sizeof(specify_dma)) ||
-        !vm_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)) ||
+    if (!app_nxvm_test_fdc_read_track_write_dma2(machine) ||
+        !app_nxvm_test_fdc_read_track_command(view.board, machine, specify_dma, sizeof(specify_dma)) ||
+        !app_nxvm_test_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)) ||
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE) ||
-        !vm_fdc_read_track_read(machine, result, sizeof(result)) ||
+        !app_nxvm_test_fdc_read_track_read(machine, result, sizeof(result)) ||
         result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
         x86_core_base_machine_memory_read(view.core, 0x0500u, actual,
         sizeof(actual)) != LIB_STATUS_OK || lib_memory_compare(actual, untouched,
         sizeof(actual)) != 0 ||
-        !vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
-        !vm_fdc_read_track_read(machine, result, 2u) ||
+        !app_nxvm_test_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
+        !app_nxvm_test_fdc_read_track_read(machine, result, 2u) ||
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE) ||
         x86_core_base_machine_bus_write(machine, 0x03f2u, 0x2cu) != LIB_STATUS_OK ||
-        !vm_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)) ||
+        !app_nxvm_test_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)) ||
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE) ||
-        !vm_fdc_read_track_read(machine, result, sizeof(result)) ||
+        !app_nxvm_test_fdc_read_track_read(machine, result, sizeof(result)) ||
         result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
-        !vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
-        !vm_fdc_read_track_read(machine, result, 2u) ||
+        !app_nxvm_test_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
+        !app_nxvm_test_fdc_read_track_read(machine, result, 2u) ||
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE) ||
         x86_core_base_machine_bus_write(machine, 0x03f2u, 0x1cu) != LIB_STATUS_OK ||
-        !vm_fdc_read_track_write_dma2(machine) ||
-        !vm_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)))
+        !app_nxvm_test_fdc_read_track_write_dma2(machine) ||
+        !app_nxvm_test_fdc_read_track_command(view.board, machine, read_track, sizeof(read_track)))
         goto done;
     stage = '5';
     /* Bound phase-level progression for the entire 18-sector transfer,
@@ -145,13 +145,13 @@ lib_i32 main(void)
     if (lib_memory_compare(expected, actual, sizeof(expected)) != 0) goto done;
     stage = '6';
     if (nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_TRUE)) {
-        if (!vm_fdc_read_track_read(machine, result, sizeof(result)) ||
+        if (!app_nxvm_test_fdc_read_track_read(machine, result, sizeof(result)) ||
             result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_NORMAL || result[1] != 0u ||
             result[2] != 0u || result[3] != 0u || result[4] != 0u ||
             result[5] != 0x13u || result[6] != 0x02u ||
-            !vm_fdc_read_track_command(view.board, machine,
+            !app_nxvm_test_fdc_read_track_command(view.board, machine,
                 (const lib_u8[]){0x08u}, 1u) ||
-            !vm_fdc_read_track_read(machine, result, 2u) ||
+            !app_nxvm_test_fdc_read_track_read(machine, result, 2u) ||
             !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE)) goto done;
     } else {
         if (x86_core_base_machine_bus_read(machine, 0x03f4u, &value) != LIB_STATUS_OK ||
@@ -160,12 +160,12 @@ lib_i32 main(void)
     stage = '7';
 
     /* Non-MFM stays an owner-local no-data result, not a second command form. */
-    if (!vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){
+    if (!app_nxvm_test_fdc_read_track_command(view.board, machine, (const lib_u8[]){
         0x02u, 0x00u, 0x00u, 0x00u, 0x01u, 0x02u, 0x12u, 0x1bu, 0xffu
-    }, 9u) || !vm_fdc_read_track_read(machine, result, sizeof(result)) ||
+    }, 9u) || !app_nxvm_test_fdc_read_track_read(machine, result, sizeof(result)) ||
         result[0] != NXVM_HARDWARE_TEST_BOARD_BASE_FDC_ST0_ABNORMAL || result[1] != 0x04u ||
-        !vm_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
-        !vm_fdc_read_track_read(machine, result, 2u) ||
+        !app_nxvm_test_fdc_read_track_command(view.board, machine, (const lib_u8[]){0x08u}, 1u) ||
+        !app_nxvm_test_fdc_read_track_read(machine, result, 2u) ||
         !nxvm_hardware_test_board_base_support_fdc_interrupt_matches(view.board, LIB_FALSE)) goto done;
 
     stage = '8';

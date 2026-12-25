@@ -16,37 +16,37 @@
 #include "nxvm-hardware/chips/ct-vga/ct_vga_interface.h"
 #include "../../nxvm-machine/runtime/support/session_checks_interface.h"
 
-#define MYPC110_POST_DIAGNOSTIC_INSTRUCTIONS 8000000u
-#define MYPC110_POST_DIAGNOSTIC_C000_INSTRUCTIONS 12000000u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_INSTRUCTIONS 8000000u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_INSTRUCTIONS 12000000u
 /* A containment ceiling only: the success condition is the post-C000 wait
  * transition below, never this retirement count. */
-#define MYPC110_POST_DIAGNOSTIC_C000_PORT61_FOLLOW_INSTRUCTIONS 13000000u
-#define MYPC110_POST_DIAGNOSTIC_QUANTUM 256u
-#define MYPC110_POST_DIAGNOSTIC_C000_QUANTUM 4096u
-#define MYPC110_POST_DIAGNOSTIC_POWER_QUANTUM 65536u
-#define MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY 128u
-#define MYPC110_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY 16u
-#define MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY 16u
-#define MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY 16u
-#define MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY 32u
-#define MYPC110_POST_DIAGNOSTIC_DATA_SELECTOR_BASE 0x0000d8a0u
-#define MYPC110_SETUP_IMAGE_BYTES 232185u
-#define MYPC110_SETUP_INPUT_BYTES 4u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_PORT61_FOLLOW_INSTRUCTIONS 13000000u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_QUANTUM 256u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_QUANTUM 4096u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_POWER_QUANTUM 65536u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT_CAPACITY 128u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY 16u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY 16u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY 16u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY 32u
+#define APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_DATA_SELECTOR_BASE 0x0000d8a0u
+#define APP_MYPC110_TEST_INTEGRATION_SETUP_IMAGE_BYTES 232185u
+#define APP_MYPC110_TEST_INTEGRATION_SETUP_INPUT_BYTES 4u
 
-typedef struct mypc110_post_diagnostic_port_write {
+typedef struct app_mypc110_test_integration_post_diagnostic_port_write {
     lib_u32 linear_pc;
     lib_u32 type;
     lib_u16 port;
     lib_u8 value;
-} mypc110_post_diagnostic_port_write;
+} app_mypc110_test_integration_post_diagnostic_port_write;
 
-typedef struct mypc110_post_diagnostic_port_read {
+typedef struct app_mypc110_test_integration_post_diagnostic_port_read {
     lib_u64 elapsed_ticks;
     lib_u32 linear_pc;
     lib_u8 value;
-} mypc110_post_diagnostic_port_read;
+} app_mypc110_test_integration_post_diagnostic_port_read;
 
-typedef struct mypc110_post_diagnostic_trace {
+typedef struct app_mypc110_test_integration_post_diagnostic_trace {
     lib_bool power_restore_entered;
     lib_bool power_restore_completed;
     lib_bool fdc_checkpoint;
@@ -71,10 +71,10 @@ typedef struct mypc110_post_diagnostic_trace {
     lib_u32 pre_reset_e000_entries;
     lib_u32 post_reset_e000_entries;
     x86_core_base_cpu_execution_point
-        c000_retirements[MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY];
+        c000_retirements[APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY];
     lib_size c000_retirement_count;
     x86_core_base_cpu_execution_point
-        pre_reset_retirements[MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY];
+        pre_reset_retirements[APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY];
     lib_size pre_reset_retirement_count;
     x86_core_base_cpu_debug_cpu_snapshot before_pop_ds;
     lib_bool before_pop_ds_valid;
@@ -84,7 +84,7 @@ typedef struct mypc110_post_diagnostic_trace {
     lib_bool entered_port61_wait;
     lib_bool left_port61_wait;
     x86_core_base_cpu_execution_point
-        port61_follow_retirements[MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY];
+        port61_follow_retirements[APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY];
     lib_size port61_follow_retirement_count;
     lib_bool entered_lpt_checkpoint;
     lib_bool returned_to_port61_wait;
@@ -99,8 +99,8 @@ typedef struct mypc110_post_diagnostic_trace {
     lib_bool observed_post_c000_port61_return;
     lib_bool left_post_c000_port61_wait;
     x86_core_base_cpu_execution_point first_after_post_c000_port61_wait;
-    mypc110_post_diagnostic_port_read
-        post_c000_port61_reads[MYPC110_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY];
+    app_mypc110_test_integration_post_diagnostic_port_read
+        post_c000_port61_reads[APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY];
     lib_size post_c000_port61_read_count;
     lib_bool left_rom;
     lib_bool control_trace;
@@ -109,14 +109,14 @@ typedef struct mypc110_post_diagnostic_trace {
     lib_bool cmos_restore_check;
     lib_u16 cmos_expected_checksum;
     lib_u8 setup_input_deliveries;
-    lib_u8 setup_input_bytes[MYPC110_SETUP_INPUT_BYTES];
+    lib_u8 setup_input_bytes[APP_MYPC110_TEST_INTEGRATION_SETUP_INPUT_BYTES];
     lib_size setup_input_byte_count;
     lib_size setup_cmos_write_count;
     lib_bool setup_postreset_tracking;
     lib_u8 setup_postreset_timer_phase;
-    mypc110_post_diagnostic_port_write setup_postreset_last_io;
-    mypc110_post_diagnostic_port_write
-        configuration_writes[MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY];
+    app_mypc110_test_integration_post_diagnostic_port_write setup_postreset_last_io;
+    app_mypc110_test_integration_post_diagnostic_port_write
+        configuration_writes[APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT_CAPACITY];
     lib_size configuration_write_count;
     lib_size boot_trace_count;
     lib_size inking_trace_count;
@@ -127,12 +127,12 @@ typedef struct mypc110_post_diagnostic_trace {
     lib_u32 boot_irq0_count;
     lib_u32 boot_irq8_count;
     lib_u32 boot_smi_count;
-} mypc110_post_diagnostic_trace;
+} app_mypc110_test_integration_post_diagnostic_trace;
 
-static void mypc110_post_diagnostic_observe_cmos(void *context,
+static void app_mypc110_test_integration_post_diagnostic_observe_cmos(void *context,
     const x86_core_base_machine_retirement_observation *observation)
 {
-    mypc110_post_diagnostic_trace *trace = context;
+    app_mypc110_test_integration_post_diagnostic_trace *trace = context;
     if (trace == LIB_NULL || observation == LIB_NULL) return;
     if (observation->point.linear_pc == 0x000f5e73u) {
         lib_c_printf("PC110:CMOS:checksum sum=%04x stored=%04x outcome=%u ticks=%llu\n",
@@ -158,13 +158,13 @@ static void mypc110_post_diagnostic_observe_cmos(void *context,
     }
 }
 
-static void mypc110_post_diagnostic_print_ports(mypc110_post_diagnostic_trace *trace)
+static void app_mypc110_test_integration_post_diagnostic_print_ports(app_mypc110_test_integration_post_diagnostic_trace *trace)
 {
     lib_c_printf("PC110:POST:port-records=%llu capacity=%u\n",
         (unsigned long long)trace->configuration_write_count,
-        MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY);
+        APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT_CAPACITY);
     for (lib_size index = 0u; index < trace->configuration_write_count; ++index) {
-        const mypc110_post_diagnostic_port_write *event = &trace->configuration_writes[index];
+        const app_mypc110_test_integration_post_diagnostic_port_write *event = &trace->configuration_writes[index];
 
         lib_c_printf("PC110:POST:port-%s pc=%08x port=%04x value=%02x\n",
             event->type == X86_CORE_BASE_MACHINE_TRACE_PORT_READ ? "read" : "write",
@@ -174,7 +174,7 @@ static void mypc110_post_diagnostic_print_ports(mypc110_post_diagnostic_trace *t
     lib_c_fflush(lib_c_stdout);
 }
 
-static lib_status mypc110_post_diagnostic_write_frame(nxvm_machine_runtime_instance *machine,
+static lib_status app_mypc110_test_integration_post_diagnostic_write_frame(nxvm_machine_runtime_instance *machine,
     const emulator_machine_driver *driver, const char *path)
 {
     kvm_types_window_frame_storage frame = {0};
@@ -212,10 +212,10 @@ static lib_status mypc110_post_diagnostic_write_frame(nxvm_machine_runtime_insta
     return status;
 }
 
-static void mypc110_post_diagnostic_observe_trace(void *context,
+static void app_mypc110_test_integration_post_diagnostic_observe_trace(void *context,
     const x86_core_base_machine_trace_event *event)
 {
-    mypc110_post_diagnostic_trace *trace = context;
+    app_mypc110_test_integration_post_diagnostic_trace *trace = context;
     lib_u16 port;
 
     if (trace == LIB_NULL || event == LIB_NULL ||
@@ -237,17 +237,17 @@ static void mypc110_post_diagnostic_observe_trace(void *context,
           (port < 0x0040u || port > 0x0043u)))) {
         return;
     }
-    if (trace->configuration_write_count < MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY) {
+    if (trace->configuration_write_count < APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT_CAPACITY) {
         trace->configuration_writes[trace->configuration_write_count++] =
-            (mypc110_post_diagnostic_port_write) {
+            (app_mypc110_test_integration_post_diagnostic_port_write) {
                 event->linear_pc, event->type, port, (lib_u8)event->value};
     }
 }
 
-static void mypc110_post_diagnostic_observe_retirement(void *context,
+static void app_mypc110_test_integration_post_diagnostic_observe_retirement(void *context,
     const x86_core_base_machine_retirement_observation *observation)
 {
-    mypc110_post_diagnostic_trace *trace = context;
+    app_mypc110_test_integration_post_diagnostic_trace *trace = context;
     lib_size index;
 
     if (trace == LIB_NULL || observation == LIB_NULL) return;
@@ -258,7 +258,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
 
         if (observation->io_direction != X86_CORE_BASE_MACHINE_RETIREMENT_IO_NONE &&
             ((port >= 0x1f1u && port <= 0x1f7u) || port == 0x3f6u) &&
-            trace->boot_ata_trace_count < MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY) {
+            trace->boot_ata_trace_count < APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT_CAPACITY) {
             lib_c_printf("PC110:ATA:post-io pc=%08x port=%04x direction=%u bytes=%u value=%08x\n",
                 observation->point.linear_pc, port, observation->io_direction,
                 observation->io_bytes, observation->io_value);
@@ -297,7 +297,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
                     (lib_u16)observation->current_cpu.eax,
                     (lib_u16)observation->current_cpu.ebx,
                     (lib_u16)observation->current_cpu.ecx);
-                mypc110_post_diagnostic_print_ports(trace);
+                app_mypc110_test_integration_post_diagnostic_print_ports(trace);
             }
             if (observation->point.linear_pc == 0x000f6981u) {
                 lib_c_printf("PC110:SETUP:postreset-timer ax=%04x bx=%04x\n",
@@ -307,11 +307,11 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
             if (observation->point.linear_pc == 0x000f698fu)
                 trace->timer_passed = LIB_TRUE;
             index = trace->pre_reset_retirement_count %
-                MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY;
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY;
             trace->pre_reset_retirements[index] = observation->point;
             ++trace->pre_reset_retirement_count;
             if (observation->io_direction != X86_CORE_BASE_MACHINE_RETIREMENT_IO_NONE)
-                trace->setup_postreset_last_io = (mypc110_post_diagnostic_port_write){
+                trace->setup_postreset_last_io = (app_mypc110_test_integration_post_diagnostic_port_write){
                     observation->point.linear_pc,
                     observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ ?
                         X86_CORE_BASE_MACHINE_TRACE_PORT_READ : X86_CORE_BASE_MACHINE_TRACE_PORT_WRITE,
@@ -329,16 +329,16 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
               observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_WRITE) &&
              (port == 0x0020u || port == 0x0021u ||
               (port >= 0x0040u && port <= 0x0043u)))) {
-            if (trace->configuration_write_count < MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY)
+            if (trace->configuration_write_count < APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT_CAPACITY)
                 trace->configuration_writes[trace->configuration_write_count++] =
-                    (mypc110_post_diagnostic_port_write){observation->point.linear_pc,
+                    (app_mypc110_test_integration_post_diagnostic_port_write){observation->point.linear_pc,
                         observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ ?
                             X86_CORE_BASE_MACHINE_TRACE_PORT_READ : X86_CORE_BASE_MACHINE_TRACE_PORT_WRITE,
                         port, (lib_u8)observation->io_value};
         }
         if (trace->setup_input_deliveries != 0u &&
             observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ &&
-            port == 0x0060u && trace->setup_input_byte_count < MYPC110_SETUP_INPUT_BYTES) {
+            port == 0x0060u && trace->setup_input_byte_count < APP_MYPC110_TEST_INTEGRATION_SETUP_INPUT_BYTES) {
             trace->setup_input_bytes[trace->setup_input_byte_count++] =
                 (lib_u8)observation->io_value;
         }
@@ -396,7 +396,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
     }
     if (!trace->post_reset_active) {
         index = trace->pre_reset_retirement_count %
-            MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY;
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY;
         trace->pre_reset_retirements[index] = observation->point;
         ++trace->pre_reset_retirement_count;
     }
@@ -408,7 +408,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
             ++trace->pre_reset_c000_entries;
         if (trace->post_reset_active) {
             index = trace->c000_retirement_count %
-                MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY;
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY;
             trace->c000_retirements[index] = observation->point;
             ++trace->c000_retirement_count;
         }
@@ -433,7 +433,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
     }
     if (trace->left_port61_wait) {
         index = trace->port61_follow_retirement_count %
-            MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY;
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY;
         trace->port61_follow_retirements[index] = observation->point;
         ++trace->port61_follow_retirement_count;
     }
@@ -460,9 +460,9 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
         observation->io_direction == X86_CORE_BASE_MACHINE_RETIREMENT_IO_READ &&
         observation->io_port == 0x0061u &&
         trace->post_c000_port61_read_count <
-            MYPC110_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY) {
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY) {
         trace->post_c000_port61_reads[trace->post_c000_port61_read_count++] =
-            (mypc110_post_diagnostic_port_read) {
+            (app_mypc110_test_integration_post_diagnostic_port_read) {
                 observation->elapsed_ticks, observation->point.linear_pc,
                 (lib_u8)observation->io_value};
     }
@@ -480,7 +480,7 @@ static void mypc110_post_diagnostic_observe_retirement(void *context,
     trace->previous = observation->point;
 }
 
-static void mypc110_post_diagnostic_boot_progress(
+static void app_mypc110_test_integration_post_diagnostic_boot_progress(
     x86_core_base_machine_context *machine, lib_u64 executed)
 {
     x86_core_base_machine_observation observation = {0};
@@ -497,10 +497,10 @@ static void mypc110_post_diagnostic_boot_progress(
     lib_c_fflush(lib_c_stdout);
 }
 
-static void mypc110_post_diagnostic_observe_boot(void *context,
+static void app_mypc110_test_integration_post_diagnostic_observe_boot(void *context,
     const x86_core_base_machine_retirement_observation *observation)
 {
-    mypc110_post_diagnostic_trace *trace = context;
+    app_mypc110_test_integration_post_diagnostic_trace *trace = context;
     const lib_u16 port = observation->io_port;
 
     trace->boot_ticks = observation->elapsed_ticks;
@@ -524,7 +524,7 @@ static void mypc110_post_diagnostic_observe_boot(void *context,
     }
     if (observation->io_direction != X86_CORE_BASE_MACHINE_RETIREMENT_IO_NONE &&
         ((port >= 0x1f0u && port <= 0x1f7u) || port == 0x3f6u)) {
-        if (trace->boot_ata_trace_count < MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY) {
+        if (trace->boot_ata_trace_count < APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT_CAPACITY) {
             lib_c_printf("PC110:ATA:io pc=%08x port=%04x direction=%u bytes=%u value=%08x\n",
                 observation->point.linear_pc, port, observation->io_direction,
                 observation->io_bytes, observation->io_value);
@@ -532,7 +532,7 @@ static void mypc110_post_diagnostic_observe_boot(void *context,
         }
         return;
     }
-    if (trace->boot_trace_count >= MYPC110_POST_DIAGNOSTIC_PORT_CAPACITY)
+    if (trace->boot_trace_count >= APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT_CAPACITY)
         return;
     if (observation->point.bytes[0u] == 0xcdu &&
         observation->point.bytes[1u] == 0x15u) {
@@ -554,7 +554,7 @@ static void mypc110_post_diagnostic_observe_boot(void *context,
 
 /* Exercise the initialized firmware's APM entry through guest INT 15h. The
  * temporary program and results live only in this disposable machine. */
-static lib_status mypc110_post_check_apm(nxvm_machine_runtime_instance *machine)
+static lib_status app_mypc110_test_integration_post_check_apm(nxvm_machine_runtime_instance *machine)
 {
     static const lib_u8 program[] = {
         0xb8u, 0x00u, 0x53u, 0x31u, 0xdbu, 0xcdu, 0x15u,
@@ -701,7 +701,7 @@ int main(int argc, char **argv)
     x86_core_base_machine_observation reset_observation = {0};
     x86_core_base_machine_observation post_reset_observation = {0};
     x86_core_base_cpu_fault_snapshot post_reset_exception = {0};
-    mypc110_post_diagnostic_trace post_reset_trace = {0};
+    app_mypc110_test_integration_post_diagnostic_trace post_reset_trace = {0};
     lib_u8 warm_signature[2u] = {0};
     lib_u8 c000_header[4u] = {0};
     lib_u64 executed = 0u;
@@ -750,8 +750,8 @@ int main(int argc, char **argv)
     lib_bool setup_reset_completed = LIB_FALSE;
     lib_bool setup_postreset_handoff = LIB_FALSE;
     lib_u8 setup_input_count = 0u;
-    static lib_u8 setup_expected[MYPC110_SETUP_IMAGE_BYTES];
-    static lib_u8 setup_actual[MYPC110_SETUP_IMAGE_BYTES];
+    static lib_u8 setup_expected[APP_MYPC110_TEST_INTEGRATION_SETUP_IMAGE_BYTES];
+    static lib_u8 setup_actual[APP_MYPC110_TEST_INTEGRATION_SETUP_IMAGE_BYTES];
     lib_u8 expected_sector[512u] = {0};
     lib_u8 expected_partition[512u] = {0};
     lib_u8 expected_loader[1536u] = {0};
@@ -775,10 +775,10 @@ int main(int argc, char **argv)
         !c000_checkpoint && !c000_follow_checkpoint && !c000_port61_follow_checkpoint &&
         !timer_checkpoint && !cmos_restore_checkpoint) return 2;
     instruction_limit = c000_port61_follow_checkpoint ?
-        MYPC110_POST_DIAGNOSTIC_C000_PORT61_FOLLOW_INSTRUCTIONS :
+        APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_PORT61_FOLLOW_INSTRUCTIONS :
         (c000_checkpoint || c000_follow_checkpoint ?
-            MYPC110_POST_DIAGNOSTIC_C000_INSTRUCTIONS :
-            MYPC110_POST_DIAGNOSTIC_INSTRUCTIONS);
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_INSTRUCTIONS :
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_INSTRUCTIONS);
     if (timer_checkpoint) instruction_limit = 200000000u;
     if (fdc_checkpoint) instruction_limit = 32000000u;
     if (power_checkpoint) instruction_limit = 60000000u;
@@ -898,7 +898,7 @@ int main(int argc, char **argv)
         status = x86_core_base_machine_set_retirement_observation_provider(
             view.core,
             &(x86_core_base_machine_retirement_observation_provider){
-                .callback = mypc110_post_diagnostic_observe_cmos,
+                .callback = app_mypc110_test_integration_post_diagnostic_observe_cmos,
                 .context = &post_reset_trace});
     if (status == LIB_STATUS_OK && power_checkpoint)
         status = nxvm_machine_runtime_describe_emulator_driver(machine, &power_driver);
@@ -909,13 +909,13 @@ int main(int argc, char **argv)
         status = x86_core_base_machine_set_retirement_observation_provider(
             view.core,
             &(x86_core_base_machine_retirement_observation_provider){
-                .callback = mypc110_post_diagnostic_observe_retirement,
+                .callback = app_mypc110_test_integration_post_diagnostic_observe_retirement,
                 .context = &post_reset_trace});
     }
     if (status == LIB_STATUS_OK && !timer_checkpoint && !setup_checkpoint) {
         status = x86_core_base_machine_set_trace_provider(view.core,
             &(x86_core_base_machine_trace_provider) {
-                .callback = mypc110_post_diagnostic_observe_trace,
+                .callback = app_mypc110_test_integration_post_diagnostic_observe_trace,
                 .context = &post_reset_trace});
     }
     if (status == LIB_STATUS_OK && !timer_checkpoint && !reset_checkpoint && !port61_progress_checkpoint &&
@@ -929,19 +929,19 @@ int main(int argc, char **argv)
         nxvm_machine_test_runtime_support_session_start_executor(machine);
     }
     if (boot_checkpoint && !setup_checkpoint && status == LIB_STATUS_OK)
-        mypc110_post_diagnostic_boot_progress(view.core, executed);
+        app_mypc110_test_integration_post_diagnostic_boot_progress(view.core, executed);
     while (status == LIB_STATUS_OK && executed < instruction_limit) {
         status = x86_core_base_machine_run(view.core,
             (x86_core_base_machine_run_budget) {.instructions =
-                power_checkpoint ? MYPC110_POST_DIAGNOSTIC_POWER_QUANTUM :
-                timer_checkpoint ? MYPC110_POST_DIAGNOSTIC_C000_QUANTUM :
+                power_checkpoint ? APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_POWER_QUANTUM :
+                timer_checkpoint ? APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_QUANTUM :
                 processor_reset_count != 0u && !post_reset_exception.valid &&
                     !port61_progress_checkpoint && !port61_follow_checkpoint &&
                     !lpt_cycle_checkpoint && !c000_checkpoint &&
                     !c000_follow_checkpoint && !c000_port61_follow_checkpoint ? 1u :
                 c000_checkpoint || c000_follow_checkpoint || c000_port61_follow_checkpoint ?
-                    MYPC110_POST_DIAGNOSTIC_C000_QUANTUM :
-                MYPC110_POST_DIAGNOSTIC_QUANTUM,
+                    APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_QUANTUM :
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_QUANTUM,
                 .ticks = 0u}, &result);
         executed += result.executed;
         if (cold_boot_checkpoint && result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED) {
@@ -952,7 +952,7 @@ int main(int argc, char **argv)
                 retired.instruction_linear == 0xf52bdu &&
                 retired.instruction_byte_count >= 2u &&
                 retired.instruction_bytes[0u] == 0xcdu && retired.instruction_bytes[1u] == 0x19u;
-            if (boot_handoff) status = mypc110_post_check_apm(machine);
+            if (boot_handoff) status = app_mypc110_test_integration_post_check_apm(machine);
             break;
         }
         if (cmos_origin_checkpoint && post_reset_trace.cmos_trace_completed) {
@@ -970,8 +970,8 @@ int main(int argc, char **argv)
                 status = LIB_STATUS_LIMIT_EXCEEDED;
                 break;
             }
-            status = mypc110_post_diagnostic_write_frame(machine, &power_driver, before_path);
-            mypc110_post_diagnostic_print_ports(&post_reset_trace);
+            status = app_mypc110_test_integration_post_diagnostic_write_frame(machine, &power_driver, before_path);
+            app_mypc110_test_integration_post_diagnostic_print_ports(&post_reset_trace);
             if (status != LIB_STATUS_OK) break;
             kvm_types_input_event key = {.type = KVM_TYPES_EVENT_KEY,
                 .data.key = {.key = LIB_KEY_ENTER, .pressed = LIB_TRUE}};
@@ -985,7 +985,7 @@ int main(int argc, char **argv)
                 (unsigned int)setup_input_count, (unsigned long long)executed);
         }
         if (boot_checkpoint && executed >= boot_report) {
-            mypc110_post_diagnostic_boot_progress(view.core, executed);
+            app_mypc110_test_integration_post_diagnostic_boot_progress(view.core, executed);
             boot_report = executed + 1000000u;
         }
         if (power_checkpoint && result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED && button_sent) {
@@ -1041,18 +1041,18 @@ int main(int argc, char **argv)
                     setup_actual, setup_expected, sizeof(setup_actual)) == 0;
                 lib_c_printf("PC110:SETUP:entry=%u target=%04x:%08x bytes=%u matched=%u\n",
                     setup_entry, retired.cs, retired.eip,
-                    MYPC110_SETUP_IMAGE_BYTES, setup_bytes_match);
+                    APP_MYPC110_TEST_INTEGRATION_SETUP_IMAGE_BYTES, setup_bytes_match);
                 if (argc >= 4 && setup_entry && setup_bytes_match) {
                     if (ata_checkpoint) post_reset_trace.configuration_write_count = 0u;
                     status = x86_core_base_machine_set_retirement_observation_provider(
                         view.core,
                         &(x86_core_base_machine_retirement_observation_provider){
-                            .callback = mypc110_post_diagnostic_observe_retirement,
+                            .callback = app_mypc110_test_integration_post_diagnostic_observe_retirement,
                             .context = &post_reset_trace});
                     if (status == LIB_STATUS_OK)
                         status = x86_core_base_machine_set_trace_provider(view.core,
                             &(x86_core_base_machine_trace_provider) {
-                                .callback = mypc110_post_diagnostic_observe_trace,
+                                .callback = app_mypc110_test_integration_post_diagnostic_observe_trace,
                                 .context = &post_reset_trace});
                     if (status != LIB_STATUS_OK) break;
                     instruction_limit = executed + 20000000u;
@@ -1145,7 +1145,7 @@ int main(int argc, char **argv)
                     instruction_limit = setup_media_checkpoint || ata_slave_checkpoint ? executed + 100000000u :
                         100000000u;
                     post_reset_trace.boot_ata_trace_count = 0u;
-                    mypc110_post_diagnostic_boot_progress(view.core, executed);
+                    app_mypc110_test_integration_post_diagnostic_boot_progress(view.core, executed);
                     lib_u16 vector[2u] = {0};
                     status = x86_core_base_machine_memory_read(view.core,
                         8u * 4u, vector, sizeof(vector));
@@ -1161,7 +1161,7 @@ int main(int argc, char **argv)
                         status = x86_core_base_machine_set_retirement_observation_provider(
                         view.core,
                         &(x86_core_base_machine_retirement_observation_provider){
-                            .callback = mypc110_post_diagnostic_observe_boot,
+                            .callback = app_mypc110_test_integration_post_diagnostic_observe_boot,
                             .context = &post_reset_trace});
                     if (status == LIB_STATUS_OK)
                         status = x86_core_base_machine_debug_set_watchpoint(view.core,
@@ -1212,7 +1212,7 @@ int main(int argc, char **argv)
                 instruction_limit = setup_resume_checkpoint && setup_reset_completed ?
                     executed + 20000000u : setup_checkpoint ? 120000000u : executed + 8000000u;
                 if (!setup_checkpoint)
-                    mypc110_post_diagnostic_boot_progress(view.core, executed);
+                    app_mypc110_test_integration_post_diagnostic_boot_progress(view.core, executed);
                 boot_report = executed + 1000000u;
                 status = x86_core_base_machine_debug_set_watchpoint(view.core,
                     X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE,
@@ -1275,7 +1275,7 @@ int main(int argc, char **argv)
                         status = x86_core_base_machine_set_retirement_observation_provider(
                             view.core,
                             &(x86_core_base_machine_retirement_observation_provider){
-                                .callback = mypc110_post_diagnostic_observe_boot,
+                                .callback = app_mypc110_test_integration_post_diagnostic_observe_boot,
                                 .context = &post_reset_trace});
                         if (status != LIB_STATUS_OK) break;
                         lib_c_printf("PC110:INK:retirement-observation=on\n");
@@ -1323,7 +1323,7 @@ int main(int argc, char **argv)
                         status = LIB_STATUS_LIMIT_EXCEEDED;
                         break;
                     }
-                    status = mypc110_post_diagnostic_write_frame(machine, &power_driver, frame_path);
+                    status = app_mypc110_test_integration_post_diagnostic_write_frame(machine, &power_driver, frame_path);
                     if (status != LIB_STATUS_OK) break;
                 }
                 kvm_types_input_event point = {.type = KVM_TYPES_EVENT_MOUSE,
@@ -1348,7 +1348,7 @@ int main(int argc, char **argv)
                 status = LIB_STATUS_LIMIT_EXCEEDED;
                 break;
             }
-            status = mypc110_post_diagnostic_write_frame(machine, &power_driver, frame_path);
+            status = app_mypc110_test_integration_post_diagnostic_write_frame(machine, &power_driver, frame_path);
             if (status != LIB_STATUS_OK) break;
             if (os_pointer_phase == 0u) {
                 if (os_ps2_checkpoint) {
@@ -1369,13 +1369,13 @@ int main(int argc, char **argv)
         if (port61_progress_checkpoint && post_reset_trace.left_port61_wait) break;
         if (port61_follow_checkpoint &&
             post_reset_trace.port61_follow_retirement_count >=
-                MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY) break;
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY) break;
         if (lpt_cycle_checkpoint && post_reset_trace.returned_to_port61_wait) break;
         if (c000_checkpoint && post_reset_trace.crossed_c000_port_boundary) break;
         if (c000_follow_checkpoint && post_reset_trace.left_c000_after_boundary) break;
         if (c000_port61_follow_checkpoint &&
             post_reset_trace.post_c000_port61_read_count >=
-                MYPC110_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY) break;
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY) break;
         if (result.reason == X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED) {
             ++processor_reset_count;
             if (cold_boot_checkpoint) {
@@ -1412,7 +1412,7 @@ int main(int argc, char **argv)
                     post_reset_trace.setup_input_bytes[0u], post_reset_trace.setup_input_bytes[1u],
                     post_reset_trace.setup_input_bytes[2u], post_reset_trace.setup_input_bytes[3u],
                     (unsigned long long)post_reset_trace.setup_cmos_write_count);
-                mypc110_post_diagnostic_print_ports(&post_reset_trace);
+                app_mypc110_test_integration_post_diagnostic_print_ports(&post_reset_trace);
                 if (setup_resume_checkpoint && setup_reset_completed) {
                     post_reset_trace.setup_postreset_tracking = LIB_TRUE;
                     instruction_limit = executed + 120000000u;
@@ -1463,7 +1463,7 @@ int main(int argc, char **argv)
                     result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) break;
                 lib_c_printf("PC110:POWER:no-event pc=%08x repeat=%08x executed=%llu\n",
                     suspended_pc, result.linear_pc, (unsigned long long)result.executed);
-                if (setup_checkpoint) mypc110_post_diagnostic_print_ports(&post_reset_trace);
+                if (setup_checkpoint) app_mypc110_test_integration_post_diagnostic_print_ports(&post_reset_trace);
                 lib_c_fflush(lib_c_stdout);
                 status = x86_core_base_machine_memory_read(view.core,
                     0x3fe00u, suspended_cpu_image, sizeof(suspended_cpu_image));
@@ -1486,7 +1486,7 @@ int main(int argc, char **argv)
                 }
                 button_sent = status == LIB_STATUS_OK;
                 if (boot_checkpoint && !setup_checkpoint)
-                    mypc110_post_diagnostic_boot_progress(view.core, executed);
+                    app_mypc110_test_integration_post_diagnostic_boot_progress(view.core, executed);
                 continue;
             }
             status = x86_core_base_machine_debug_capture_cpu_snapshot(view.core,
@@ -1626,18 +1626,18 @@ int main(int argc, char **argv)
     }
     if (c000_checkpoint || c000_follow_checkpoint || c000_port61_follow_checkpoint) {
         const lib_size retained = post_reset_trace.c000_retirement_count <
-            MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY ?
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY ?
             post_reset_trace.c000_retirement_count :
-            MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY;
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY;
         const lib_size first = post_reset_trace.c000_retirement_count >
-            MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY ?
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY ?
             post_reset_trace.c000_retirement_count %
-            MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY : 0u;
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY : 0u;
 
         for (lib_size index = 0u; index < retained; ++index) {
             const x86_core_base_cpu_execution_point *point =
                 &post_reset_trace.c000_retirements[(first + index) %
-                    MYPC110_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY];
+                    APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_RETIREMENT_CAPACITY];
             lib_c_printf("PC110:POST:c000=%04x:%08x bytes=%02x %02x %02x %02x\n",
                 point->cs, point->eip, point->bytes[0u], point->bytes[1u],
                 point->bytes[2u], point->bytes[3u]);
@@ -1655,7 +1655,7 @@ int main(int argc, char **argv)
         const lib_size retained = post_reset_trace.post_c000_port61_read_count;
 
         for (lib_size index = 0u; index < retained; ++index) {
-            const mypc110_post_diagnostic_port_read *read =
+            const app_mypc110_test_integration_post_diagnostic_port_read *read =
                 &post_reset_trace.post_c000_port61_reads[index];
 
             lib_c_printf("PC110:POST:c000-port61-read tick=%llu pc=%08x value=%02x\n",
@@ -1695,18 +1695,18 @@ int main(int argc, char **argv)
     }
     if (processor_reset_count != 0u) {
         const lib_size retained = post_reset_trace.pre_reset_retirement_count <
-                MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY ?
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY ?
             post_reset_trace.pre_reset_retirement_count :
-            MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY;
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY;
         const lib_size first = post_reset_trace.pre_reset_retirement_count >
-                MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY ?
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY ?
             post_reset_trace.pre_reset_retirement_count %
-                MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY : 0u;
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY : 0u;
 
         for (lib_size index = 0u; index < retained; ++index) {
             const x86_core_base_cpu_execution_point *point =
                 &post_reset_trace.pre_reset_retirements[(first + index) %
-                    MYPC110_POST_DIAGNOSTIC_RETIREMENT_CAPACITY];
+                    APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_RETIREMENT_CAPACITY];
 
             lib_c_printf("PC110:POST:before-reset=%04x:%08x bytes=%02x %02x %02x %02x\n",
                 point->cs, point->eip, point->bytes[0u], point->bytes[1u],
@@ -1732,12 +1732,12 @@ int main(int argc, char **argv)
                 post_reset_trace.first_non_rom.bytes[3u]);
         }
     }
-    mypc110_post_diagnostic_print_ports(&post_reset_trace);
+    app_mypc110_test_integration_post_diagnostic_print_ports(&post_reset_trace);
     if (port61_follow_checkpoint) {
         const lib_size retained = post_reset_trace.port61_follow_retirement_count <
-            MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY ?
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY ?
             post_reset_trace.port61_follow_retirement_count :
-            MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY;
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY;
 
         for (lib_size index = 0u; index < retained; ++index) {
             const x86_core_base_cpu_execution_point *point =
@@ -1750,7 +1750,7 @@ int main(int argc, char **argv)
     }
     if (setup_checkpoint && !setup_resume_checkpoint && argc == 4 && setup_entry && setup_bytes_match &&
         status == LIB_STATUS_OK) {
-        status = mypc110_post_diagnostic_write_frame(machine, &power_driver, setup_frame_path);
+        status = app_mypc110_test_integration_post_diagnostic_write_frame(machine, &power_driver, setup_frame_path);
     }
     if (setup_resume_checkpoint && machine != LIB_NULL) {
         if (os_key_checkpoint && construction.display_snapshot_context != LIB_NULL) {
@@ -1806,7 +1806,7 @@ int main(int argc, char **argv)
                 "%s.final.ppm", setup_frame_path);
             const lib_status final_status = length < 0 || (lib_size)length >= sizeof(final_path) ?
                 LIB_STATUS_LIMIT_EXCEEDED :
-                mypc110_post_diagnostic_write_frame(machine, &power_driver, final_path);
+                app_mypc110_test_integration_post_diagnostic_write_frame(machine, &power_driver, final_path);
             os_final_frame_written = final_status == LIB_STATUS_OK;
             lib_c_printf("PC110:SETUP:final-frame=%d\n", final_status);
         }
@@ -1831,7 +1831,7 @@ int main(int argc, char **argv)
             (!boot_checkpoint || (setup_checkpoint ? setup_entry : boot_handoff)) &&
             (!setup_checkpoint || (setup_bytes_match && (argc < 4 ||
                 (setup_reset_completed && post_reset_trace.setup_input_byte_count ==
-                    MYPC110_SETUP_INPUT_BYTES &&
+                    APP_MYPC110_TEST_INTEGRATION_SETUP_INPUT_BYTES &&
                  post_reset_trace.setup_input_bytes[0u] == 0x1cu &&
                  post_reset_trace.setup_input_bytes[1u] == 0x9cu &&
                  post_reset_trace.setup_input_bytes[2u] == 0x1cu &&
@@ -1884,7 +1884,7 @@ int main(int argc, char **argv)
     if (port61_follow_checkpoint) {
         return status == LIB_STATUS_OK && processor_reset_count == 1u &&
             post_reset_trace.port61_follow_retirement_count >=
-                MYPC110_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY ? 0 : 1;
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_PORT61_FOLLOW_CAPACITY ? 0 : 1;
     }
     if (lpt_cycle_checkpoint) {
         return status == LIB_STATUS_OK && processor_reset_count == 1u &&
@@ -1909,7 +1909,7 @@ int main(int argc, char **argv)
             post_reset_trace.left_c000_after_boundary &&
             post_reset_trace.entered_post_c000_port61_wait &&
             post_reset_trace.post_c000_port61_read_count >=
-                MYPC110_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY &&
+                APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_C000_PORT61_READ_CAPACITY &&
             !observation.diagnostic.first_fault.valid ? 0 : 1;
     }
     return status == LIB_STATUS_OK &&
@@ -1917,5 +1917,5 @@ int main(int argc, char **argv)
         post_reset_trace.before_pop_ds_valid && post_reset_trace.after_pop_ds_valid &&
         post_reset_trace.after_pop_ds.ds.selector == 0x0008u &&
         post_reset_trace.after_pop_ds.ds.base ==
-            MYPC110_POST_DIAGNOSTIC_DATA_SELECTOR_BASE ? 0 : 1;
+            APP_MYPC110_TEST_INTEGRATION_POST_DIAGNOSTIC_DATA_SELECTOR_BASE ? 0 : 1;
 }

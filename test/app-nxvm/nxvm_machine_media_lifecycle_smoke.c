@@ -7,7 +7,7 @@
 #include "../nxvm-machine/runtime/support/emulator_machine_fixture_interface.h"
 #include "support/rom/session_assets_interface.h"
 
-static lib_i32 vm_machine_media_create_floppy(const char *path)
+static lib_i32 app_nxvm_test_machine_media_create_floppy(const char *path)
 {
     lib_storage_file_writer *writer = LIB_NULL;
     static const lib_u8 zeroes[4096u];
@@ -41,8 +41,8 @@ lib_i32 main(void)
     static const char floppy_path[] = "machine-media-lifecycle.img";
     lib_i32 failed = 0;
 
-    if (vm_machine_media_create_floppy(floppy_path) != 0) return 1;
-    if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_machine_media_create_floppy(floppy_path) != 0) return 1;
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL || nxvm_machine_test_runtime_support_emulator_machine_bind(session, &nxvm_machine_test_runtime_support_publisher) != LIB_STATUS_OK) {
         nxvm_machine_test_runtime_support_emulator_machine_unbind(session, &nxvm_machine_test_runtime_support_publisher);
         nxvm_machine_runtime_destroy(session);

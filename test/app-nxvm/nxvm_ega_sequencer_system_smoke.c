@@ -16,7 +16,7 @@ lib_i32 main(void)
     lib_u32 port_value = 0u;
     lib_i32 failed = 0;
 
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL || !nxvm_machine_test_runtime_support_session_active(session) || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) {
         failed = 1;
         goto done;

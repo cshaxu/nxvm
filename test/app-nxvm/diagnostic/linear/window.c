@@ -5,8 +5,8 @@
 #include "kvm/window/window_interface.h"
 #include "lib/types/win32/clock_interface.h"
 
-typedef struct session {
-    linear_surface *surface;
+typedef struct app_nxvm_test_diagnostic_linear_session {
+    app_nxvm_test_diagnostic_linear_linear_surface *surface;
     emulator_machine *machine;
     kvm_window *window;
     kvm_base_frame_exchange *frames;
@@ -16,79 +16,79 @@ typedef struct session {
     lib_u32 sequence;
     lib_u64 delivered;
     lib_bool ready, full;
-} session;
+} app_nxvm_test_diagnostic_linear_session;
 
-static lib_u64 now(void)
+static lib_u64 app_nxvm_test_diagnostic_linear_now(void)
 {
     LARGE_INTEGER t;
     lib_test_assert(QueryPerformanceCounter(&t));
     return (lib_u64)t.QuadPart;
 }
 
-static void wait_event(HANDLE event)
+static void app_nxvm_test_diagnostic_linear_wait_event(HANDLE event)
 {
     lib_test_assert(WaitForSingleObject(event, 5000u) == WAIT_OBJECT_0);
 }
 
-static lib_bool reset(void *owner)
+static lib_bool app_nxvm_test_diagnostic_linear_reset(void *owner)
 {
-    session *s = owner;
+    app_nxvm_test_diagnostic_linear_session *s = owner;
     s->ready = LIB_TRUE;
     return LIB_TRUE;
 }
 
-static void notify(void *owner)
+static void app_nxvm_test_diagnostic_linear_notify(void *owner)
 {
-    session *s = owner;
+    app_nxvm_test_diagnostic_linear_session *s = owner;
     lib_test_assert(SetEvent(s->wake));
 }
 
-static void heartbeat(void *owner, lib_bool enabled)
+static void app_nxvm_test_diagnostic_linear_heartbeat(void *owner, lib_bool enabled)
 {
-    if (enabled) notify(owner);
+    if (enabled) app_nxvm_test_diagnostic_linear_notify(owner);
 }
 
-static void install(void *owner, emulator_machine_executor_callback callback, void *context)
+static void app_nxvm_test_diagnostic_linear_install(void *owner, emulator_machine_executor_callback callback, void *context)
 {
-    session *s = owner;
+    app_nxvm_test_diagnostic_linear_session *s = owner;
     s->callback = callback;
     s->context = context;
 }
 
-static lib_bool run(void *owner)
+static lib_bool app_nxvm_test_diagnostic_linear_run(void *owner)
 {
-    session *s = owner;
+    app_nxvm_test_diagnostic_linear_session *s = owner;
     DWORD result = WaitForSingleObject(s->wake, 1000u);
     lib_test_assert(result == WAIT_OBJECT_0 || result == WAIT_TIMEOUT);
     s->callback(s->context);
     return LIB_TRUE;
 }
 
-static void deliver(void *owner, const kvm_types_input_event *event)
+static void app_nxvm_test_diagnostic_linear_deliver(void *owner, const kvm_types_input_event *event)
 {
-    session *s = owner;
+    app_nxvm_test_diagnostic_linear_session *s = owner;
     lib_test_assert(event->type == KVM_TYPES_EVENT_KEY && event->data.key.pressed);
-    s->delivered = now();
+    s->delivered = app_nxvm_test_diagnostic_linear_now();
     s->full = event->data.key.scalar == 'F';
     s->surface->pixels[40960] ^= 0xffu;
-    linear_damage(s->surface, 40960u, 1u);
+    app_nxvm_test_diagnostic_linear_linear_damage(s->surface, 40960u, 1u);
     s->ready = LIB_TRUE;
 }
 
-static lib_status copy(void *owner, kvm_types_window_frame_storage *writer,
+static lib_status app_nxvm_test_diagnostic_linear_copy(void *owner, kvm_types_window_frame_storage *writer,
     lib_bool *produced)
 {
-    session *s = owner;
+    app_nxvm_test_diagnostic_linear_session *s = owner;
     lib_u32 changed;
     *produced = s->ready;
     s->ready = LIB_FALSE;
     if (!*produced) return LIB_STATUS_OK;
-    return linear_copy(s->surface, writer, s->full, &changed);
+    return app_nxvm_test_diagnostic_linear_linear_copy(s->surface, writer, s->full, &changed);
 }
 
-static void publish(void *owner, lib_u32 sequence, lib_bool graphics, lib_u32 generation)
+static void app_nxvm_test_diagnostic_linear_publish(void *owner, lib_u32 sequence, lib_bool graphics, lib_u32 generation)
 {
-    session *s = owner;
+    app_nxvm_test_diagnostic_linear_session *s = owner;
     lib_test_assert(graphics && sequence == s->sequence + 1u && generation);
     s->sequence = sequence;
     lib_test_assert(kvm_window_publish_frame(s->window,
@@ -96,28 +96,28 @@ static void publish(void *owner, lib_u32 sequence, lib_bool graphics, lib_u32 ge
     lib_test_assert(SetEvent(s->published));
 }
 
-static lib_bool sink(void *owner, const kvm_types_input_event *event)
+static lib_bool app_nxvm_test_diagnostic_linear_sink(void *owner, const kvm_types_input_event *event)
 {
-    session *s = owner;
+    app_nxvm_test_diagnostic_linear_session *s = owner;
     if (event->type == KVM_TYPES_EVENT_ACK) lib_test_assert(SetEvent(s->ack));
     return LIB_TRUE;
 }
 
-static void failure(void *owner, lib_u64 identity, lib_status status)
+static void app_nxvm_test_diagnostic_linear_failure(void *owner, lib_u64 identity, lib_status status)
 {
     (void)owner;
     (void)identity;
     lib_test_assert(status == LIB_STATUS_OK);
 }
 
-static void consume(session *s)
+static void app_nxvm_test_diagnostic_linear_consume(app_nxvm_test_diagnostic_linear_session *s)
 {
-    wait_event(s->published);
+    app_nxvm_test_diagnostic_linear_wait_event(s->published);
     lib_test_assert(kvm_window_request_ack(s->window) == LIB_STATUS_OK);
-    wait_event(s->ack);
+    app_nxvm_test_diagnostic_linear_wait_event(s->ack);
 }
 
-static void visible(const char *title, const linear_surface *surface)
+static void app_nxvm_test_diagnostic_linear_visible(const char *title, const app_nxvm_test_diagnostic_linear_linear_surface *surface)
 {
     /* ACK is a consumption barrier only. Wait separately for actual paint. */
     for (lib_u32 i = 0u; i < 40u; ++i) {
@@ -166,9 +166,9 @@ static void visible(const char *title, const linear_surface *surface)
     lib_test_assert(LIB_FALSE);
 }
 
-void probe_window(linear_surface *surface)
+void app_nxvm_test_diagnostic_linear_probe_window(app_nxvm_test_diagnostic_linear_linear_surface *surface)
 {
-    session s = {.surface = surface};
+    app_nxvm_test_diagnostic_linear_session s = {.surface = surface};
     s.wake = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
     s.published = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
     s.ack = CreateEventW(LIB_NULL, FALSE, FALSE, LIB_NULL);
@@ -176,42 +176,42 @@ void probe_window(linear_surface *surface)
     static const char title[] = "NXVM linear display qualification";
     const kvm_window_options options = {0};
     const kvm_base_component_delivery delivery = {
-        .input_context = &s, .input_sink = sink, .failure_sink = failure
+        .input_context = &s, .input_sink = app_nxvm_test_diagnostic_linear_sink, .failure_sink = app_nxvm_test_diagnostic_linear_failure
     };
     const emulator_machine_driver driver = {
-        .context = &s, .reset = reset, .run = run, .request_stop = notify,
-        .request_wake = notify, .set_heartbeat = heartbeat, .set_executor_callback = install,
-        .deliver_input = deliver, .copy_frame = copy
+        .context = &s, .reset = app_nxvm_test_diagnostic_linear_reset, .run = app_nxvm_test_diagnostic_linear_run, .request_stop = app_nxvm_test_diagnostic_linear_notify,
+        .request_wake = app_nxvm_test_diagnostic_linear_notify, .set_heartbeat = app_nxvm_test_diagnostic_linear_heartbeat, .set_executor_callback = app_nxvm_test_diagnostic_linear_install,
+        .deliver_input = app_nxvm_test_diagnostic_linear_deliver, .copy_frame = app_nxvm_test_diagnostic_linear_copy
     };
     lib_test_assert(kvm_window_create(&options, &delivery, title, LIB_TRUE, &s.window) == LIB_STATUS_OK);
     kvm_base_publisher publisher;
     lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
     s.frames = publisher.frames;
     lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &s.machine) == LIB_STATUS_OK);
-    emulator_machine_set_frame_sink(s.machine, publish, &s);
+    emulator_machine_set_frame_sink(s.machine, app_nxvm_test_diagnostic_linear_publish, &s);
     lib_test_assert(emulator_machine_start(s.machine));
-    consume(&s);
-    visible(title, surface);
+    app_nxvm_test_diagnostic_linear_consume(&s);
+    app_nxvm_test_diagnostic_linear_visible(title, surface);
     for (lib_u32 i = 0u; i < 64u; ++i) {
         const lib_u32 key = i % 4u == 0u || i % 4u == 3u ? 'F' : 'D';
         const kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = key};
-        const lib_u64 start = now();
+        const lib_u64 start = app_nxvm_test_diagnostic_linear_now();
         lib_test_assert(emulator_machine_enqueue_input(s.machine, &event) == LIB_STATUS_OK);
-        consume(&s);
+        app_nxvm_test_diagnostic_linear_consume(&s);
         lib_test_assert(s.sequence == i + 2u);
-        lib_c_printf("input,%u,%llu,%llu\n", key, s.delivered - start, now() - start);
+        lib_c_printf("input,%u,%llu,%llu\n", key, s.delivered - start, app_nxvm_test_diagnostic_linear_now() - start);
     }
     /* Publish an odd burst without waiting for the consumer. The final
      * client image must include the new pixel even if frames coalesced. */
     for (lib_u32 i = 0u; i < 17u; ++i) {
         const kvm_types_input_event event = {.type = KVM_TYPES_EVENT_KEY, .data.key.pressed = LIB_TRUE, .data.key.scalar = 'D'};
         lib_test_assert(emulator_machine_enqueue_input(s.machine, &event) == LIB_STATUS_OK);
-        wait_event(s.published);
+        app_nxvm_test_diagnostic_linear_wait_event(s.published);
     }
     lib_test_assert(kvm_window_request_ack(s.window) == LIB_STATUS_OK);
-    wait_event(s.ack);
+    app_nxvm_test_diagnostic_linear_wait_event(s.ack);
     lib_test_assert(s.sequence == 82u && surface->pixels[40960] == 0xffu);
-    visible(title, surface);
+    app_nxvm_test_diagnostic_linear_visible(title, surface);
     lib_test_assert(emulator_machine_shutdown(s.machine) == LIB_STATUS_OK);
     lib_test_assert(kvm_window_destroy(s.window) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(s.machine) == LIB_STATUS_OK);

@@ -11,12 +11,12 @@
 #include "test/nxvm-machine/runtime/support/nxvm_presentation_capture_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_WINDOWS31_CHECKPOINT_TEXT_CELLS (80u * 25u)
-#define VM_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS 60000u
-#define VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS 5000u
-#define VM_WINDOWS31_CHECKPOINT_DIRECTORY_TIMEOUT_MILLISECONDS 60000u
+#define APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_TEXT_CELLS (80u * 25u)
+#define APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS 60000u
+#define APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS 5000u
+#define APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_DIRECTORY_TIMEOUT_MILLISECONDS 60000u
 
-static lib_i32 vm_windows31_checkpoint_submit_input(nxvm_machine_runtime_instance *session,
+static lib_i32 app_nxvm_test_integration_windows_windows31_checkpoint_submit_input(nxvm_machine_runtime_instance *session,
     lib_u16 scan_code, lib_u16 virtual_key, lib_i32 pressed)
 {
     nxvm_machine_test_runtime_support_guest_input_event event = { 0 };
@@ -29,7 +29,7 @@ static lib_i32 vm_windows31_checkpoint_submit_input(nxvm_machine_runtime_instanc
     return nxvm_machine_test_runtime_support_submit_host_input(session, &event) == LIB_STATUS_OK;
 }
 
-static lib_i32 vm_windows31_checkpoint_has_text(const nxvm_machine_runtime_instance *session, const char *text)
+static lib_i32 app_nxvm_test_integration_windows_windows31_checkpoint_has_text(const nxvm_machine_runtime_instance *session, const char *text)
 {
     nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size cell;
@@ -38,7 +38,7 @@ static lib_i32 vm_windows31_checkpoint_has_text(const nxvm_machine_runtime_insta
 
     if (session == LIB_NULL || text == LIB_NULL || length == 0u ||
         nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame) != LIB_STATUS_OK) return 0;
-    for (cell = 0u; cell + length <= VM_WINDOWS31_CHECKPOINT_TEXT_CELLS; ++cell) {
+    for (cell = 0u; cell + length <= APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_TEXT_CELLS; ++cell) {
         for (character = 0u; character < length; ++character) {
             if (frame.characters[cell + character] != (lib_u8)text[character]) break;
         }
@@ -47,14 +47,14 @@ static lib_i32 vm_windows31_checkpoint_has_text(const nxvm_machine_runtime_insta
     return 0;
 }
 
-static const char *vm_windows31_checkpoint_wait_for_text(const nxvm_machine_runtime_instance *session,
+static const char *app_nxvm_test_integration_windows_windows31_checkpoint_wait_for_text(const nxvm_machine_runtime_instance *session,
     const char *first, const char *second, DWORD timeout)
 {
     DWORD elapsed;
 
     for (elapsed = 0u; elapsed < timeout; elapsed += 10u) {
-        if (vm_windows31_checkpoint_has_text(session, first)) return first;
-        if (second != LIB_NULL && vm_windows31_checkpoint_has_text(session, second)) return second;
+        if (app_nxvm_test_integration_windows_windows31_checkpoint_has_text(session, first)) return first;
+        if (second != LIB_NULL && app_nxvm_test_integration_windows_windows31_checkpoint_has_text(session, second)) return second;
         if (elapsed >= 500u && !nxvm_machine_test_runtime_support_session_running(session)) {
             return LIB_NULL;
         }
@@ -63,27 +63,27 @@ static const char *vm_windows31_checkpoint_wait_for_text(const nxvm_machine_runt
     return LIB_NULL;
 }
 
-static void vm_windows31_checkpoint_submit_key(const nxvm_machine_runtime_instance *session, lib_u16 scan_code,
+static void app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(const nxvm_machine_runtime_instance *session, lib_u16 scan_code,
     lib_u16 virtual_key)
 {
     if (session == LIB_NULL) return;
-    if (!vm_windows31_checkpoint_submit_input((nxvm_machine_runtime_instance *)session, scan_code, virtual_key, 1)) return;
+    if (!app_nxvm_test_integration_windows_windows31_checkpoint_submit_input((nxvm_machine_runtime_instance *)session, scan_code, virtual_key, 1)) return;
     Sleep(25u);
-    (void)vm_windows31_checkpoint_submit_input((nxvm_machine_runtime_instance *)session, scan_code, virtual_key, 0);
+    (void)app_nxvm_test_integration_windows_windows31_checkpoint_submit_input((nxvm_machine_runtime_instance *)session, scan_code, virtual_key, 0);
     Sleep(25u);
 }
 
-static void vm_windows31_checkpoint_submit_colon(const nxvm_machine_runtime_instance *session)
+static void app_nxvm_test_integration_windows_windows31_checkpoint_submit_colon(const nxvm_machine_runtime_instance *session)
 {
     if (session == LIB_NULL) return;
-    if (!vm_windows31_checkpoint_submit_input((nxvm_machine_runtime_instance *)session, 0x2au, VK_SHIFT, 1)) return;
+    if (!app_nxvm_test_integration_windows_windows31_checkpoint_submit_input((nxvm_machine_runtime_instance *)session, 0x2au, VK_SHIFT, 1)) return;
     Sleep(25u);
-    vm_windows31_checkpoint_submit_key(session, 0x27u, VK_OEM_1);
-    (void)vm_windows31_checkpoint_submit_input((nxvm_machine_runtime_instance *)session, 0x2au, VK_SHIFT, 0);
+    app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x27u, VK_OEM_1);
+    (void)app_nxvm_test_integration_windows_windows31_checkpoint_submit_input((nxvm_machine_runtime_instance *)session, 0x2au, VK_SHIFT, 0);
     Sleep(25u);
 }
 
-static void vm_windows31_checkpoint_report(const nxvm_machine_runtime_instance *session, const char *stage)
+static void app_nxvm_test_integration_windows_windows31_checkpoint_report(const nxvm_machine_runtime_instance *session, const char *stage)
 {
     nxvm_hardware_test_adapter_guest_display_frame frame;
     x86_core_base_cpu_diagnostic diagnostic = {0};
@@ -123,7 +123,7 @@ static void vm_windows31_checkpoint_report(const nxvm_machine_runtime_instance *
     }
 }
 
-static void vm_windows31_checkpoint_report_frame(const nxvm_machine_runtime_instance *session)
+static void app_nxvm_test_integration_windows_windows31_checkpoint_report_frame(const nxvm_machine_runtime_instance *session)
 {
     nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size row;
@@ -157,43 +157,43 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (session == LIB_NULL) goto fail;
     if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
     stage = "date";
-    boot_text = vm_windows31_checkpoint_wait_for_text(session, "Enter new date", "A:\\>",
-        VM_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS);
+    boot_text = app_nxvm_test_integration_windows_windows31_checkpoint_wait_for_text(session, "Enter new date", "A:\\>",
+        APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS);
     if (boot_text == LIB_NULL) goto fail;
     if (lib_text_compare(boot_text, "A:\\>") != 0) {
-        vm_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
+        app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
     }
     stage = "time";
     if (lib_text_compare(boot_text, "A:\\>") != 0) {
-        boot_text = vm_windows31_checkpoint_wait_for_text(session, "Enter new time", "A:\\>",
-            VM_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS);
+        boot_text = app_nxvm_test_integration_windows_windows31_checkpoint_wait_for_text(session, "Enter new time", "A:\\>",
+            APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS);
         if (boot_text == LIB_NULL) goto fail;
         if (lib_text_compare(boot_text, "A:\\>") != 0) {
-            vm_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
+            app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
         }
     }
     stage = "prompt";
-    if (vm_windows31_checkpoint_wait_for_text(session, "A:\\>", LIB_NULL,
-            VM_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS) == LIB_NULL) {
+    if (app_nxvm_test_integration_windows_windows31_checkpoint_wait_for_text(session, "A:\\>", LIB_NULL,
+            APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_BOOT_TIMEOUT_MILLISECONDS) == LIB_NULL) {
         goto fail;
     }
     stage = "c-command";
-    vm_windows31_checkpoint_submit_key(session, 0x2eu, 'C');
-    vm_windows31_checkpoint_submit_colon(session);
-    vm_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
+    app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x2eu, 'C');
+    app_nxvm_test_integration_windows_windows31_checkpoint_submit_colon(session);
+    app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
     stage = "c-drive";
-    drive_result = vm_windows31_checkpoint_wait_for_text(session, "C:\\>",
-        "Invalid drive specification", VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS);
+    drive_result = app_nxvm_test_integration_windows_windows31_checkpoint_wait_for_text(session, "C:\\>",
+        "Invalid drive specification", APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS);
     c_present = drive_result != LIB_NULL && !lib_text_compare(drive_result, "C:\\>");
     if (!c_present) goto fail;
     stage = "c-dir";
-    vm_windows31_checkpoint_submit_key(session, 0x20u, 'D');
-    vm_windows31_checkpoint_submit_key(session, 0x17u, 'I');
-    vm_windows31_checkpoint_submit_key(session, 0x13u, 'R');
-    vm_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
-    if (vm_windows31_checkpoint_wait_for_text(session, "file(s)", "File(s)",
-            VM_WINDOWS31_CHECKPOINT_DIRECTORY_TIMEOUT_MILLISECONDS) == LIB_NULL) goto fail;
-    if (nxvm_product_test_setup_ini_session_pause(&ini_session, VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS) != LIB_STATUS_OK)
+    app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x20u, 'D');
+    app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x17u, 'I');
+    app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x13u, 'R');
+    app_nxvm_test_integration_windows_windows31_checkpoint_submit_key(session, 0x1cu, VK_RETURN);
+    if (app_nxvm_test_integration_windows_windows31_checkpoint_wait_for_text(session, "file(s)", "File(s)",
+            APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_DIRECTORY_TIMEOUT_MILLISECONDS) == LIB_NULL) goto fail;
+    if (nxvm_product_test_setup_ini_session_pause(&ini_session, APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS) != LIB_STATUS_OK)
         goto fail;
     stage = "bda-hdd-count";
     if (x86_core_base_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core, 0x0474u, hdd_bda,
@@ -202,7 +202,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     /* Stop can cold-reset Core and clear BDA; observe the paused guest first. */
     if (emulator_machine_shutdown(ini_session.emulator_machine) != LIB_STATUS_OK) goto fail;
     nxvm_machine_test_runtime_support_session_stop(session);
-    vm_windows31_checkpoint_report_frame(session);
+    app_nxvm_test_integration_windows_windows31_checkpoint_report_frame(session);
     if (c_present && hdd_count != 0u) {
         printf("NXVM:WINDOWS31:CHECKPOINT:OK result=c-drive-present "
             "observed_bda_hdd_count=%u\n", hdd_count);
@@ -212,8 +212,8 @@ lib_i32 main(lib_i32 argc, char **argv)
 
 fail:
     if (emulator_machine_state_get(ini_session.emulator_machine) == EMULATOR_MACHINE_RUNNING)
-        (void)nxvm_product_test_setup_ini_session_pause(&ini_session, VM_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS);
-    vm_windows31_checkpoint_report(session, stage);
+        (void)nxvm_product_test_setup_ini_session_pause(&ini_session, APP_NXVM_TEST_INTEGRATION_WINDOWS_WINDOWS31_CHECKPOINT_COMMAND_TIMEOUT_MILLISECONDS);
+    app_nxvm_test_integration_windows_windows31_checkpoint_report(session, stage);
     if (session != LIB_NULL) nxvm_machine_test_runtime_support_session_stop(session);
     nxvm_product_test_setup_ini_session_close(&ini_session);
     return 1;

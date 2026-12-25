@@ -9,9 +9,9 @@
 #include "../nxvm-hardware/board-base/support/composition_fixture_interface.h"
 #include "app-nxvm/machine_config_interface.h"
 
-static lib_i32 verify_recovery(void);
+static lib_i32 app_nxvm_test_verify_recovery(void);
 
-static lib_i32 verify_missing_firmware_rejection(void)
+static lib_i32 app_nxvm_test_verify_missing_firmware_rejection(void)
 {
     const nxvm_machine_runtime_config config = {
         .bios_count = 1u
@@ -20,19 +20,19 @@ static lib_i32 verify_missing_firmware_rejection(void)
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_i32 failed;
 
-    failed = vm_test_machine_create_from_assets(&config, &missing_assets, &session) !=
+    failed = app_nxvm_test_support_machine_create_from_assets(&config, &missing_assets, &session) !=
         LIB_STATUS_INVALID_ARGUMENT || session != LIB_NULL;
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
 
-static lib_i32 verify_default_constructor_output_contract(void)
+static lib_i32 app_nxvm_test_verify_default_constructor_output_contract(void)
 {
     const nxvm_machine_runtime_assets assets = {0};
     nxvm_machine_runtime_instance *session = (nxvm_machine_runtime_instance *)(lib_uptr)1u;
     const nxvm_machine_runtime_config config = {.bios_count = 1u};
 
-    if (vm_test_machine_create_from_assets(LIB_NULL, &assets, &session) !=
+    if (app_nxvm_test_support_machine_create_from_assets(LIB_NULL, &assets, &session) !=
         LIB_STATUS_INVALID_ARGUMENT || session != LIB_NULL) return 1;
     {
         nxvm_machine_runtime_construction construction = {.profile.context = (void *)(lib_uptr)1u};
@@ -45,7 +45,7 @@ static lib_i32 verify_default_constructor_output_contract(void)
     return 0;
 }
 
-static lib_i32 profile_timing_is_materialized(const nxvm_machine_runtime_instance *session,
+static lib_i32 app_nxvm_test_profile_timing_is_materialized(const nxvm_machine_runtime_instance *session,
     const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
     nxvm_hardware_board_base_config expected = {0};
@@ -64,7 +64,7 @@ static lib_i32 profile_timing_is_materialized(const nxvm_machine_runtime_instanc
     return nxvm_machine_test_runtime_support_session_plan_matches(session, &expected, &profile->controller_timing_rules);
 }
 
-static lib_i32 session_core_config_is_applied(const nxvm_machine_runtime_instance *session,
+static lib_i32 app_nxvm_test_session_core_config_is_applied(const nxvm_machine_runtime_instance *session,
     lib_size memory_bytes, x86_core_base_cpu_profile cpu_profile,
     x86_core_base_fpu_profile fpu_profile)
 {
@@ -85,7 +85,7 @@ static lib_i32 session_core_config_is_applied(const nxvm_machine_runtime_instanc
         observed_cpu_profile == cpu_profile && observed_fpu_profile == fpu_profile;
 }
 
-static lib_i32 verify_create_materialization(
+static lib_i32 app_nxvm_test_verify_create_materialization(
     const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
     const nxvm_machine_runtime_config overrides = {
@@ -98,18 +98,18 @@ static lib_i32 verify_create_materialization(
     nxvm_hardware_test_board_base_support_plan_observation observed;
     lib_i32 failed = 1;
 
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &default_session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &default_session) != LIB_STATUS_OK ||
         default_session == LIB_NULL || !nxvm_machine_test_runtime_support_session_has_plan(default_session))
         goto done;
     observed = nxvm_machine_test_runtime_support_session_capture_plan(default_session);
     if (observed.memory_bytes != profile->default_memory_bytes ||
         observed.cpu_profile != profile->cpu_profile ||
         observed.fpu_profile != profile->fpu_profile ||
-        !profile_timing_is_materialized(default_session,
-            profile) || !session_core_config_is_applied(default_session,
+        !app_nxvm_test_profile_timing_is_materialized(default_session,
+            profile) || !app_nxvm_test_session_core_config_is_applied(default_session,
             profile->default_memory_bytes, profile->cpu_profile,
             profile->fpu_profile)) goto done;
-    if (vm_test_default_pc_at_session_create(&overrides, &configured_session) !=
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(&overrides, &configured_session) !=
         LIB_STATUS_OK || configured_session == LIB_NULL ||
         !nxvm_machine_test_runtime_support_session_has_plan(configured_session)) goto done;
     observed = nxvm_machine_test_runtime_support_session_capture_plan(configured_session);
@@ -120,8 +120,8 @@ static lib_i32 verify_create_materialization(
         configured_session_view.construction->core_config.memory_bytes != overrides.memory_bytes ||
         configured_session_view.construction->core_config.cpu_profile != overrides.cpu_profile ||
         configured_session_view.construction->core_config.fpu_profile != overrides.fpu_profile ||
-        !profile_timing_is_materialized(configured_session,
-            profile) || !session_core_config_is_applied(configured_session,
+        !app_nxvm_test_profile_timing_is_materialized(configured_session,
+            profile) || !app_nxvm_test_session_core_config_is_applied(configured_session,
             overrides.memory_bytes, overrides.cpu_profile, overrides.fpu_profile))
         goto done;
     failed = 0;
@@ -131,7 +131,7 @@ done:
     return failed;
 }
 
-static lib_i32 verify_invalid_media_slot(
+static lib_i32 app_nxvm_test_verify_invalid_media_slot(
     const nxvm_hardware_board_base_pc_at_descriptor *profile)
 {
     const nxvm_machine_runtime_config config = {
@@ -142,19 +142,19 @@ static lib_i32 verify_invalid_media_slot(
     };
     nxvm_machine_runtime_instance *session = LIB_NULL;
 
-    if (vm_test_default_pc_at_session_create(&config, &session) != LIB_STATUS_INVALID_ARGUMENT ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(&config, &session) != LIB_STATUS_INVALID_ARGUMENT ||
         session != LIB_NULL) {
         nxvm_machine_runtime_destroy(session);
         return 1;
     }
-    return verify_recovery();
+    return app_nxvm_test_verify_recovery();
 }
 
-static lib_i32 verify_recovery(void)
+static lib_i32 app_nxvm_test_verify_recovery(void)
 {
     nxvm_machine_runtime_instance *session = LIB_NULL;
 
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL || !nxvm_machine_test_runtime_support_session_active(session) || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) {
         nxvm_machine_runtime_destroy(session);
         return 1;
@@ -166,10 +166,10 @@ lib_i32 main(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
         app_nxvm_default_pc_at_descriptor_get();
-    if (profile == LIB_NULL || verify_create_materialization(profile) != 0 ||
-        verify_invalid_media_slot(profile) != 0 ||
-        verify_recovery() != 0 || verify_missing_firmware_rejection() != 0 ||
-        verify_default_constructor_output_contract() != 0) {
+    if (profile == LIB_NULL || app_nxvm_test_verify_create_materialization(profile) != 0 ||
+        app_nxvm_test_verify_invalid_media_slot(profile) != 0 ||
+        app_nxvm_test_verify_recovery() != 0 || app_nxvm_test_verify_missing_firmware_rejection() != 0 ||
+        app_nxvm_test_verify_default_constructor_output_contract() != 0) {
         return 1;
     }
     lib_c_printf("SESSION-INITIALIZATION-ATOMICITY:OK\n");

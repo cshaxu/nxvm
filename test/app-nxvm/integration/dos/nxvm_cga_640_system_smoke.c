@@ -7,9 +7,9 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_CGA254_BOOT_BUDGET 500000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_CGA254_BOOT_BUDGET 500000u
 
-static lib_status vm_cga254_boot_fixture(nxvm_product_test_setup_ini_session *session,
+static lib_status app_nxvm_test_integration_dos_cga254_boot_fixture(nxvm_product_test_setup_ini_session *session,
     void *opaque)
 {
     static const lib_u8 boot_code[] = {
@@ -54,11 +54,11 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 saw_text = 0;
 
     if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(
-            argv[1], argv[2], vm_cga254_boot_fixture, LIB_NULL,
+            argv[1], argv[2], app_nxvm_test_integration_dos_cga254_boot_fixture, LIB_NULL,
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    for (instruction = 0u; instruction < VM_CGA254_BOOT_BUDGET; ++instruction) {
+    for (instruction = 0u; instruction < APP_NXVM_TEST_INTEGRATION_DOS_CGA254_BOOT_BUDGET; ++instruction) {
         lib_status capture_status;
 
         if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||

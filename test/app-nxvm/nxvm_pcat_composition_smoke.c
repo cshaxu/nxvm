@@ -9,7 +9,7 @@
 #include "x86-core-base/machine/debug_interface.h"
 #include "support/rom/session_assets_interface.h"
 
-static lib_i32 vm_pcat_composition_reset_state_matches(nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_pcat_composition_reset_state_matches(nxvm_machine_runtime_instance *session)
 {
     lib_u64 timeline;
     nxvm_machine_runtime_reset_vector vector;
@@ -26,7 +26,7 @@ static lib_i32 vm_pcat_composition_reset_state_matches(nxvm_machine_runtime_inst
             LIB_STATUS_OK || nmi_masked;
 }
 
-static lib_i32 vm_pcat_composition_reset_rearms_selected_machine(
+static lib_i32 app_nxvm_test_pcat_composition_reset_rearms_selected_machine(
     nxvm_machine_runtime_instance *session)
 {
     static const lib_u8 nop = 0x90u;
@@ -59,7 +59,7 @@ static lib_i32 vm_pcat_composition_reset_rearms_selected_machine(
     if (x86_core_base_machine_get_nmi_mask(view.core, &nmi_masked) !=
             LIB_STATUS_OK || !nmi_masked) return 1;
     (void)nxvm_machine_test_runtime_support_session_reset(session);
-    return vm_pcat_composition_reset_state_matches(session);
+    return app_nxvm_test_pcat_composition_reset_state_matches(session);
 }
 
 lib_i32 main(void)
@@ -71,13 +71,13 @@ lib_i32 main(void)
 
     if (profile == LIB_NULL ||
         !nxvm_hardware_board_base_pc_at_descriptor_is_valid(profile) ||
-        vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
+        app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) {
         nxvm_machine_runtime_destroy(session);
         return 1;
     }
-    failed = vm_pcat_composition_reset_state_matches(session) != 0 ||
-        vm_pcat_composition_reset_rearms_selected_machine(session) != 0;
+    failed = app_nxvm_test_pcat_composition_reset_state_matches(session) != 0 ||
+        app_nxvm_test_pcat_composition_reset_rearms_selected_machine(session) != 0;
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     if (failed) return 1;
     printf("PCAT-COMPOSITION:OK\n");

@@ -11,102 +11,102 @@
 #include "nxvm-hardware/chips/hdc/hdc_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_ATA253_BOOT_BUDGET 6000000u
-#define VM_ATA253_RUN_BUDGET 400000u
-#define VM_ATA253_MARKER_CELL 1920u
+#define APP_NXVM_TEST_INTEGRATION_HDD_ATA253_BOOT_BUDGET 6000000u
+#define APP_NXVM_TEST_INTEGRATION_HDD_ATA253_RUN_BUDGET 400000u
+#define APP_NXVM_TEST_INTEGRATION_HDD_ATA253_MARKER_CELL 1920u
 
-typedef struct vm_ata253_program {
+typedef struct app_nxvm_test_integration_hdd_ata253_program {
     lib_u8 bytes[256];
     lib_u16 length;
-} vm_ata253_program;
+} app_nxvm_test_integration_hdd_ata253_program;
 
-static lib_i32 vm_ata253_put(vm_ata253_program *program, lib_u8 value)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_put(app_nxvm_test_integration_hdd_ata253_program *program, lib_u8 value)
 {
     if (program == LIB_NULL || program->length >= sizeof(program->bytes)) return 0;
     program->bytes[program->length++] = value;
     return 1;
 }
 
-static lib_i32 vm_ata253_word(vm_ata253_program *program, lib_u16 value)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_word(app_nxvm_test_integration_hdd_ata253_program *program, lib_u16 value)
 {
-    return vm_ata253_put(program, (lib_u8)value) &&
-        vm_ata253_put(program, (lib_u8)(value >> 8u));
+    return app_nxvm_test_integration_hdd_ata253_put(program, (lib_u8)value) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, (lib_u8)(value >> 8u));
 }
 
-static lib_i32 vm_ata253_out_task_file(vm_ata253_program *program,
+static lib_i32 app_nxvm_test_integration_hdd_ata253_out_task_file(app_nxvm_test_integration_hdd_ata253_program *program,
     lib_u8 command)
 {
-    return vm_ata253_put(program, 0xbau) && vm_ata253_word(program, 0x01f2u) &&
-        vm_ata253_put(program, 0xb0u) && vm_ata253_put(program, 2u) &&
-        vm_ata253_put(program, 0xeeu) &&
-        vm_ata253_put(program, 0x42u) && vm_ata253_put(program, 0xb0u) &&
-        vm_ata253_put(program, 3u) && vm_ata253_put(program, 0xeeu) &&
-        vm_ata253_put(program, 0x42u) && vm_ata253_put(program, 0x30u) &&
-        vm_ata253_put(program, 0xc0u) && vm_ata253_put(program, 0xeeu) &&
-        vm_ata253_put(program, 0x42u) && vm_ata253_put(program, 0xeeu) &&
-        vm_ata253_put(program, 0x42u) && vm_ata253_put(program, 0xb0u) &&
-        vm_ata253_put(program, 0x40u) && vm_ata253_put(program, 0xeeu) &&
-        vm_ata253_put(program, 0x42u) && vm_ata253_put(program, 0xb0u) &&
-        vm_ata253_put(program, command) && vm_ata253_put(program, 0xeeu);
+    return app_nxvm_test_integration_hdd_ata253_put(program, 0xbau) && app_nxvm_test_integration_hdd_ata253_word(program, 0x01f2u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xb0u) && app_nxvm_test_integration_hdd_ata253_put(program, 2u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xeeu) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x42u) && app_nxvm_test_integration_hdd_ata253_put(program, 0xb0u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 3u) && app_nxvm_test_integration_hdd_ata253_put(program, 0xeeu) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x42u) && app_nxvm_test_integration_hdd_ata253_put(program, 0x30u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xc0u) && app_nxvm_test_integration_hdd_ata253_put(program, 0xeeu) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x42u) && app_nxvm_test_integration_hdd_ata253_put(program, 0xeeu) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x42u) && app_nxvm_test_integration_hdd_ata253_put(program, 0xb0u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x40u) && app_nxvm_test_integration_hdd_ata253_put(program, 0xeeu) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x42u) && app_nxvm_test_integration_hdd_ata253_put(program, 0xb0u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, command) && app_nxvm_test_integration_hdd_ata253_put(program, 0xeeu);
 }
 
-static lib_i32 vm_ata253_write_sector(vm_ata253_program *program, lib_u16 word)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_write_sector(app_nxvm_test_integration_hdd_ata253_program *program, lib_u16 word)
 {
-    return vm_ata253_put(program, 0xb9u) && vm_ata253_word(program, 256u) &&
-        vm_ata253_put(program, 0xb8u) && vm_ata253_word(program, word) &&
-        vm_ata253_put(program, 0xefu) && vm_ata253_put(program, 0xe2u) &&
-        vm_ata253_put(program, 0xfdu);
+    return app_nxvm_test_integration_hdd_ata253_put(program, 0xb9u) && app_nxvm_test_integration_hdd_ata253_word(program, 256u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xb8u) && app_nxvm_test_integration_hdd_ata253_word(program, word) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xefu) && app_nxvm_test_integration_hdd_ata253_put(program, 0xe2u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xfdu);
 }
 
-static lib_i32 vm_ata253_set_nien(vm_ata253_program *program, lib_i32 enabled)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_set_nien(app_nxvm_test_integration_hdd_ata253_program *program, lib_i32 enabled)
 {
-    return vm_ata253_put(program, 0xbau) && vm_ata253_word(program, 0x03f6u) &&
-        vm_ata253_put(program, 0xb0u) &&
-        vm_ata253_put(program, enabled ? NXVM_HARDWARE_CHIPS_HDC_DEVICE_CONTROL_NIEN : 0u) &&
-        vm_ata253_put(program, 0xeeu);
+    return app_nxvm_test_integration_hdd_ata253_put(program, 0xbau) && app_nxvm_test_integration_hdd_ata253_word(program, 0x03f6u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xb0u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, enabled ? NXVM_HARDWARE_CHIPS_HDC_DEVICE_CONTROL_NIEN : 0u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xeeu);
 }
 
-static lib_i32 vm_ata253_discard_words(vm_ata253_program *program, lib_u16 count)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_discard_words(app_nxvm_test_integration_hdd_ata253_program *program, lib_u16 count)
 {
-    return vm_ata253_put(program, 0xb9u) && vm_ata253_word(program, count) &&
-        vm_ata253_put(program, 0xedu) && vm_ata253_put(program, 0xe2u) &&
-        vm_ata253_put(program, 0xfdu);
+    return app_nxvm_test_integration_hdd_ata253_put(program, 0xb9u) && app_nxvm_test_integration_hdd_ata253_word(program, count) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xedu) && app_nxvm_test_integration_hdd_ata253_put(program, 0xe2u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xfdu);
 }
 
-static lib_i32 vm_ata253_wait_drq(vm_ata253_program *program)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_wait_drq(app_nxvm_test_integration_hdd_ata253_program *program)
 {
-    return vm_ata253_put(program, 0xbau) && vm_ata253_word(program, 0x01f7u) &&
-        vm_ata253_put(program, 0xecu) && vm_ata253_put(program, 0xa8u) &&
-        vm_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_BSY) && vm_ata253_put(program, 0x75u) &&
-        vm_ata253_put(program, 0xfbu) && vm_ata253_put(program, 0xa8u) &&
-        vm_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_DRQ) && vm_ata253_put(program, 0x74u) &&
-        vm_ata253_put(program, 0xf7u);
+    return app_nxvm_test_integration_hdd_ata253_put(program, 0xbau) && app_nxvm_test_integration_hdd_ata253_word(program, 0x01f7u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xecu) && app_nxvm_test_integration_hdd_ata253_put(program, 0xa8u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_BSY) && app_nxvm_test_integration_hdd_ata253_put(program, 0x75u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xfbu) && app_nxvm_test_integration_hdd_ata253_put(program, 0xa8u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_DRQ) && app_nxvm_test_integration_hdd_ata253_put(program, 0x74u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xf7u);
 }
 
-static lib_i32 vm_ata253_wait_ready(vm_ata253_program *program)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_wait_ready(app_nxvm_test_integration_hdd_ata253_program *program)
 {
-    return vm_ata253_put(program, 0xbau) && vm_ata253_word(program, 0x01f7u) &&
-        vm_ata253_put(program, 0xecu) && vm_ata253_put(program, 0xa8u) &&
-        vm_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_BSY) && vm_ata253_put(program, 0x75u) &&
-        vm_ata253_put(program, 0xfbu) && vm_ata253_put(program, 0xa8u) &&
-        vm_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_DRQ) && vm_ata253_put(program, 0x75u) &&
-        vm_ata253_put(program, 0xf7u);
+    return app_nxvm_test_integration_hdd_ata253_put(program, 0xbau) && app_nxvm_test_integration_hdd_ata253_word(program, 0x01f7u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xecu) && app_nxvm_test_integration_hdd_ata253_put(program, 0xa8u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_BSY) && app_nxvm_test_integration_hdd_ata253_put(program, 0x75u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xfbu) && app_nxvm_test_integration_hdd_ata253_put(program, 0xa8u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, NXVM_HARDWARE_CHIPS_HDC_STATUS_DRQ) && app_nxvm_test_integration_hdd_ata253_put(program, 0x75u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xf7u);
 }
 
-static lib_i32 vm_ata253_marker(vm_ata253_program *program, lib_u8 character,
+static lib_i32 app_nxvm_test_integration_hdd_ata253_marker(app_nxvm_test_integration_hdd_ata253_program *program, lib_u8 character,
     lib_u8 exit_code)
 {
-    return vm_ata253_put(program, 0xb8u) && vm_ata253_word(program, 0xb800u) &&
-        vm_ata253_put(program, 0x8eu) && vm_ata253_put(program, 0xc0u) &&
-        vm_ata253_put(program, 0x26u) && vm_ata253_put(program, 0xc7u) &&
-        vm_ata253_put(program, 0x06u) && vm_ata253_word(program, 0x0f00u) &&
-        vm_ata253_word(program, (lib_u16)(0x0700u | character)) &&
-        vm_ata253_put(program, 0xb8u) && vm_ata253_word(program,
-            (lib_u16)(0x4c00u | exit_code)) && vm_ata253_put(program, 0xcdu) &&
-        vm_ata253_put(program, 0x21u);
+    return app_nxvm_test_integration_hdd_ata253_put(program, 0xb8u) && app_nxvm_test_integration_hdd_ata253_word(program, 0xb800u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x8eu) && app_nxvm_test_integration_hdd_ata253_put(program, 0xc0u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x26u) && app_nxvm_test_integration_hdd_ata253_put(program, 0xc7u) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x06u) && app_nxvm_test_integration_hdd_ata253_word(program, 0x0f00u) &&
+        app_nxvm_test_integration_hdd_ata253_word(program, (lib_u16)(0x0700u | character)) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0xb8u) && app_nxvm_test_integration_hdd_ata253_word(program,
+            (lib_u16)(0x4c00u | exit_code)) && app_nxvm_test_integration_hdd_ata253_put(program, 0xcdu) &&
+        app_nxvm_test_integration_hdd_ata253_put(program, 0x21u);
 }
 
-static lib_i32 vm_ata253_build_program(vm_ata253_program *program)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_build_program(app_nxvm_test_integration_hdd_ata253_program *program)
 {
     lib_u16 first_failure;
     lib_u16 second_failure;
@@ -115,36 +115,36 @@ static lib_i32 vm_ata253_build_program(vm_ata253_program *program)
 
     if (program == LIB_NULL) return 0;
     lib_memory_set(program, 0, sizeof(*program));
-    if (!vm_ata253_set_nien(program, 1) ||
-        !vm_ata253_out_task_file(program, 0x30u) ||
-        !vm_ata253_wait_drq(program) ||
-        !vm_ata253_put(program, 0xbau) || !vm_ata253_word(program, 0x01f0u) ||
-        !vm_ata253_write_sector(program, 0x1357u) ||
-        !vm_ata253_wait_drq(program) ||
-        !vm_ata253_put(program, 0xbau) || !vm_ata253_word(program, 0x01f0u) ||
-        !vm_ata253_write_sector(program, 0x2468u) ||
-        !vm_ata253_wait_ready(program) ||
-        !vm_ata253_set_nien(program, 0) ||
-        !vm_ata253_out_task_file(program, 0x20u) ||
-        !vm_ata253_wait_drq(program) ||
-        !vm_ata253_put(program, 0xbau) || !vm_ata253_word(program, 0x01f0u) ||
-        !vm_ata253_put(program, 0xedu) || !vm_ata253_put(program, 0x3du) ||
-        !vm_ata253_word(program, 0x1357u) || !vm_ata253_put(program, 0x75u)) {
+    if (!app_nxvm_test_integration_hdd_ata253_set_nien(program, 1) ||
+        !app_nxvm_test_integration_hdd_ata253_out_task_file(program, 0x30u) ||
+        !app_nxvm_test_integration_hdd_ata253_wait_drq(program) ||
+        !app_nxvm_test_integration_hdd_ata253_put(program, 0xbau) || !app_nxvm_test_integration_hdd_ata253_word(program, 0x01f0u) ||
+        !app_nxvm_test_integration_hdd_ata253_write_sector(program, 0x1357u) ||
+        !app_nxvm_test_integration_hdd_ata253_wait_drq(program) ||
+        !app_nxvm_test_integration_hdd_ata253_put(program, 0xbau) || !app_nxvm_test_integration_hdd_ata253_word(program, 0x01f0u) ||
+        !app_nxvm_test_integration_hdd_ata253_write_sector(program, 0x2468u) ||
+        !app_nxvm_test_integration_hdd_ata253_wait_ready(program) ||
+        !app_nxvm_test_integration_hdd_ata253_set_nien(program, 0) ||
+        !app_nxvm_test_integration_hdd_ata253_out_task_file(program, 0x20u) ||
+        !app_nxvm_test_integration_hdd_ata253_wait_drq(program) ||
+        !app_nxvm_test_integration_hdd_ata253_put(program, 0xbau) || !app_nxvm_test_integration_hdd_ata253_word(program, 0x01f0u) ||
+        !app_nxvm_test_integration_hdd_ata253_put(program, 0xedu) || !app_nxvm_test_integration_hdd_ata253_put(program, 0x3du) ||
+        !app_nxvm_test_integration_hdd_ata253_word(program, 0x1357u) || !app_nxvm_test_integration_hdd_ata253_put(program, 0x75u)) {
         return 0;
     }
     first_failure = program->length;
-    if (!vm_ata253_put(program, 0u) || !vm_ata253_discard_words(program, 255u) ||
-        !vm_ata253_wait_drq(program) ||
-        !vm_ata253_put(program, 0xbau) || !vm_ata253_word(program, 0x01f0u) ||
-        !vm_ata253_put(program, 0xedu) || !vm_ata253_put(program, 0x3du) ||
-        !vm_ata253_word(program, 0x2468u) || !vm_ata253_put(program, 0x75u)) {
+    if (!app_nxvm_test_integration_hdd_ata253_put(program, 0u) || !app_nxvm_test_integration_hdd_ata253_discard_words(program, 255u) ||
+        !app_nxvm_test_integration_hdd_ata253_wait_drq(program) ||
+        !app_nxvm_test_integration_hdd_ata253_put(program, 0xbau) || !app_nxvm_test_integration_hdd_ata253_word(program, 0x01f0u) ||
+        !app_nxvm_test_integration_hdd_ata253_put(program, 0xedu) || !app_nxvm_test_integration_hdd_ata253_put(program, 0x3du) ||
+        !app_nxvm_test_integration_hdd_ata253_word(program, 0x2468u) || !app_nxvm_test_integration_hdd_ata253_put(program, 0x75u)) {
         return 0;
     }
     second_failure = program->length;
-    if (!vm_ata253_put(program, 0u) || !vm_ata253_discard_words(program, 255u) ||
-        !vm_ata253_marker(program, 'O', 0u)) return 0;
+    if (!app_nxvm_test_integration_hdd_ata253_put(program, 0u) || !app_nxvm_test_integration_hdd_ata253_discard_words(program, 255u) ||
+        !app_nxvm_test_integration_hdd_ata253_marker(program, 'O', 0u)) return 0;
     failure = program->length;
-    if (!vm_ata253_marker(program, 'X', 1u)) return 0;
+    if (!app_nxvm_test_integration_hdd_ata253_marker(program, 'X', 1u)) return 0;
     delta = (lib_i16)failure - (lib_i16)(first_failure + 1u);
     if (delta < -128 || delta > 127) return 0;
     program->bytes[first_failure] = (lib_u8)(lib_i8)delta;
@@ -154,7 +154,7 @@ static lib_i32 vm_ata253_build_program(vm_ata253_program *program)
     return 1;
 }
 
-static lib_u16 vm_ata253_fat12_get(const lib_u8 *fat, lib_u16 cluster)
+static lib_u16 app_nxvm_test_integration_hdd_ata253_fat12_get(const lib_u8 *fat, lib_u16 cluster)
 {
     lib_u32 offset = cluster + cluster / 2u;
     lib_u16 pair = (lib_u16)(fat[offset] | ((lib_u16)fat[offset + 1u] << 8u));
@@ -162,7 +162,7 @@ static lib_u16 vm_ata253_fat12_get(const lib_u8 *fat, lib_u16 cluster)
     return (cluster & 1u) != 0u ? pair >> 4u : pair & 0x0fffu;
 }
 
-static void vm_ata253_fat12_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
+static void app_nxvm_test_integration_hdd_ata253_fat12_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
 {
     lib_u32 offset = cluster + cluster / 2u;
     lib_u16 pair = (lib_u16)(fat[offset] | ((lib_u16)fat[offset + 1u] << 8u));
@@ -173,10 +173,10 @@ static void vm_ata253_fat12_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
     fat[offset + 1u] = (lib_u8)(pair >> 8u);
 }
 
-static lib_i32 vm_ata253_zero_image(lib_u8 *image, DWORD image_size);
-static lib_i32 vm_ata253_install(lib_u8 *image, DWORD image_size);
+static lib_i32 app_nxvm_test_integration_hdd_ata253_zero_image(lib_u8 *image, DWORD image_size);
+static lib_i32 app_nxvm_test_integration_hdd_ata253_install(lib_u8 *image, DWORD image_size);
 
-static lib_status vm_ata253_install_on_overlay(
+static lib_status app_nxvm_test_integration_hdd_ata253_install_on_overlay(
     nxvm_product_test_setup_ini_session *ini_session, void *opaque)
 {
     lib_u8 *fdd_image = LIB_NULL;
@@ -190,14 +190,14 @@ static lib_status vm_ata253_install_on_overlay(
             NXVM_MACHINE_MEDIA_FDD_ID, (void **)&fdd_image, &fdd_size) != LIB_STATUS_OK ||
         nxvm_product_test_setup_ini_session_overlay_read(ini_session, NXVM_MACHINE_MEDIA_HDD_ID,
             (void **)&hdd_image, &hdd_size) != LIB_STATUS_OK || fdd_size > MAXDWORD ||
-        hdd_size > MAXDWORD || !vm_ata253_install(fdd_image, (DWORD)fdd_size) ||
+        hdd_size > MAXDWORD || !app_nxvm_test_integration_hdd_ata253_install(fdd_image, (DWORD)fdd_size) ||
         nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             fdd_image, fdd_size) != LIB_STATUS_OK) {
         lib_release(fdd_image);
         lib_release(hdd_image);
         return LIB_STATUS_INTERNAL_ERROR;
     }
-    ok = vm_ata253_zero_image(hdd_image, (DWORD)hdd_size) &&
+    ok = app_nxvm_test_integration_hdd_ata253_zero_image(hdd_image, (DWORD)hdd_size) &&
         nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_HDD_ID,
             hdd_image, hdd_size) == LIB_STATUS_OK;
     lib_release(fdd_image);
@@ -205,16 +205,16 @@ static lib_status vm_ata253_install_on_overlay(
     return ok ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_i32 vm_ata253_zero_image(lib_u8 *image, DWORD image_size)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_zero_image(lib_u8 *image, DWORD image_size)
 {
     if (image == LIB_NULL || image_size == 0u) return 0;
     lib_memory_set(image, 0, image_size);
     return 1;
 }
 
-static lib_i32 vm_ata253_install(lib_u8 *image, DWORD image_size)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_install(lib_u8 *image, DWORD image_size)
 {
-    vm_ata253_program program;
+    app_nxvm_test_integration_hdd_ata253_program program;
     lib_u32 bytes_per_sector;
     lib_u32 sectors_per_cluster;
     lib_u32 reserved_sectors;
@@ -228,7 +228,7 @@ static lib_i32 vm_ata253_install(lib_u8 *image, DWORD image_size)
     lib_u32 cluster;
     lib_u32 root;
     lib_u8 *entry = LIB_NULL;
-    if (!vm_ata253_build_program(&program) || image == LIB_NULL ||
+    if (!app_nxvm_test_integration_hdd_ata253_build_program(&program) || image == LIB_NULL ||
         image_size < 512u) return 0;
     bytes_per_sector = image[11u] | ((lib_u32)image[12u] << 8u);
     sectors_per_cluster = image[13u];
@@ -253,7 +253,7 @@ static lib_i32 vm_ata253_install(lib_u8 *image, DWORD image_size)
     }
     clusters = (image_size - data_start) / (bytes_per_sector * sectors_per_cluster);
     for (cluster = 2u; cluster < clusters + 2u; ++cluster) {
-        if (vm_ata253_fat12_get(image + reserved_sectors * bytes_per_sector,
+        if (app_nxvm_test_integration_hdd_ata253_fat12_get(image + reserved_sectors * bytes_per_sector,
                 (lib_u16)cluster) == 0u) break;
     }
     if (entry == LIB_NULL || cluster >= clusters + 2u || program.length >
@@ -266,7 +266,7 @@ static lib_i32 vm_ata253_install(lib_u8 *image, DWORD image_size)
     entry[28u] = (lib_u8)program.length;
     entry[29u] = (lib_u8)(program.length >> 8u);
     for (root = 0u; root < fat_count; ++root) {
-        vm_ata253_fat12_set(image + (reserved_sectors + root * sectors_per_fat) *
+        app_nxvm_test_integration_hdd_ata253_fat12_set(image + (reserved_sectors + root * sectors_per_fat) *
             bytes_per_sector, (lib_u16)cluster, 0x0fffu);
     }
     lib_memory_copy(image + data_start + (cluster - 2u) * bytes_per_sector *
@@ -274,7 +274,7 @@ static lib_i32 vm_ata253_install(lib_u8 *image, DWORD image_size)
     return 1;
 }
 
-static lib_i32 vm_ata253_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_i32 app_nxvm_test_integration_hdd_ata253_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size cell;
 
@@ -288,7 +288,7 @@ static lib_i32 vm_ata253_has_prompt(const nxvm_hardware_chips_video_snapshot *sn
     return 0;
 }
 
-static lib_i32 vm_ata253_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
+static lib_i32 app_nxvm_test_integration_hdd_ata253_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u8 marker)
 {
     const x86_core_base_machine_run_budget budget = { 128u, 0u };
@@ -311,8 +311,8 @@ static lib_i32 vm_ata253_run_until(nxvm_machine_runtime_instance *session, lib_u
                 !advanced) return 0;
         }
         if (capture_status == LIB_STATUS_OK && (marker != 0u ? snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
-                snapshot.characters[VM_ATA253_MARKER_CELL] == marker :
-            vm_ata253_has_prompt(&snapshot))) return 1;
+                snapshot.characters[APP_NXVM_TEST_INTEGRATION_HDD_ATA253_MARKER_CELL] == marker :
+            app_nxvm_test_integration_hdd_ata253_has_prompt(&snapshot))) return 1;
         executed += budget.instructions;
     }
     return 0;
@@ -328,17 +328,17 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 passed = 0;
 
     if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
-            vm_ata253_install_on_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
+            app_nxvm_test_integration_hdd_ata253_install_on_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
     session = ini_session.session;
     if (session == LIB_NULL ||
-        !vm_ata253_run_until(session, VM_ATA253_BOOT_BUDGET, 0u)) goto done;
+        !app_nxvm_test_integration_hdd_ata253_run_until(session, APP_NXVM_TEST_INTEGRATION_HDD_ATA253_BOOT_BUDGET, 0u)) goto done;
     for (index = 0u; index < sizeof(command); ++index) {
         if (nxvm_machine_test_runtime_support_session_receive_key(session,
                 command[index]) != LIB_STATUS_OK) goto done;
     }
-    passed = vm_ata253_run_until(session, VM_ATA253_RUN_BUDGET, 'O');
+    passed = app_nxvm_test_integration_hdd_ata253_run_until(session, APP_NXVM_TEST_INTEGRATION_HDD_ATA253_RUN_BUDGET, 'O');
 
 done:
     nxvm_product_test_setup_ini_session_close(&ini_session);

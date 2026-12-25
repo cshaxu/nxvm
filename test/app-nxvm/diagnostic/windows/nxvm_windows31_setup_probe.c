@@ -13,13 +13,13 @@
 #include "test/nxvm-machine/runtime/support/nxvm_presentation_capture_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_WINDOWS31_SETUP_TEXT_CELLS (80u * 25u)
-#define VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS 60000u
-#define VM_WINDOWS31_SETUP_SETUP_TIMEOUT_MILLISECONDS 20000u
-#define VM_WINDOWS31_SETUP_FAULT_OBSERVATION_MILLISECONDS 60000u
-#define VM_WINDOWS31_SETUP_POST_COPY_TIMEOUT_MILLISECONDS 720000u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_TEXT_CELLS (80u * 25u)
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS 60000u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_SETUP_TIMEOUT_MILLISECONDS 20000u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_FAULT_OBSERVATION_MILLISECONDS 60000u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_POST_COPY_TIMEOUT_MILLISECONDS 720000u
 
-static lib_i32 vm_windows31_setup_submit_input(nxvm_machine_runtime_instance *session,
+static lib_i32 app_nxvm_test_diagnostic_windows_windows31_setup_submit_input(nxvm_machine_runtime_instance *session,
     lib_u16 scan_code, lib_u16 virtual_key, lib_i32 pressed)
 {
     nxvm_machine_test_runtime_support_guest_input_event event = { 0 };
@@ -32,7 +32,7 @@ static lib_i32 vm_windows31_setup_submit_input(nxvm_machine_runtime_instance *se
     return nxvm_machine_test_runtime_support_submit_host_input(session, &event) == LIB_STATUS_OK;
 }
 
-static lib_i32 vm_windows31_setup_has_text(const nxvm_machine_runtime_instance *session, const char *text)
+static lib_i32 app_nxvm_test_diagnostic_windows_windows31_setup_has_text(const nxvm_machine_runtime_instance *session, const char *text)
 {
     nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size cell;
@@ -41,7 +41,7 @@ static lib_i32 vm_windows31_setup_has_text(const nxvm_machine_runtime_instance *
 
     if (session == LIB_NULL || text == LIB_NULL || length == 0u ||
         nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame) != LIB_STATUS_OK) return 0;
-    for (cell = 0u; cell + length <= VM_WINDOWS31_SETUP_TEXT_CELLS; ++cell) {
+    for (cell = 0u; cell + length <= APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_TEXT_CELLS; ++cell) {
         for (character = 0u; character < length; ++character) {
             if (frame.characters[cell + character] != (lib_u8)text[character]) break;
         }
@@ -50,18 +50,18 @@ static lib_i32 vm_windows31_setup_has_text(const nxvm_machine_runtime_instance *
     return 0;
 }
 
-static lib_i32 vm_windows31_setup_has_prompt(const nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_diagnostic_windows_windows31_setup_has_prompt(const nxvm_machine_runtime_instance *session)
 {
     nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size cell;
 
     if (session == LIB_NULL || nxvm_machine_test_runtime_support_machine_capture_presentation(session,
             &frame) != LIB_STATUS_OK) return 0;
-    for (cell = 0u; cell + 1u < VM_WINDOWS31_SETUP_TEXT_CELLS; ++cell) {
+    for (cell = 0u; cell + 1u < APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_TEXT_CELLS; ++cell) {
         if (frame.characters[cell] == 'C' && frame.characters[cell + 1u] == '>') {
             return 1;
         }
-        if (cell + 3u < VM_WINDOWS31_SETUP_TEXT_CELLS && frame.characters[cell] == 'C' &&
+        if (cell + 3u < APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_TEXT_CELLS && frame.characters[cell] == 'C' &&
             frame.characters[cell + 1u] == ':' && frame.characters[cell + 2u] == '\\' &&
             frame.characters[cell + 3u] == '>') {
             return 1;
@@ -70,14 +70,14 @@ static lib_i32 vm_windows31_setup_has_prompt(const nxvm_machine_runtime_instance
     return 0;
 }
 
-static lib_i32 vm_windows31_setup_wait_for(const nxvm_machine_runtime_instance *session, const char *text,
+static lib_i32 app_nxvm_test_diagnostic_windows_windows31_setup_wait_for(const nxvm_machine_runtime_instance *session, const char *text,
     DWORD timeout)
 {
     DWORD elapsed;
 
     for (elapsed = 0u; elapsed < timeout; elapsed += 10u) {
-        if ((text == LIB_NULL && vm_windows31_setup_has_prompt(session)) ||
-            (text != LIB_NULL && vm_windows31_setup_has_text(session, text))) return 1;
+        if ((text == LIB_NULL && app_nxvm_test_diagnostic_windows_windows31_setup_has_prompt(session)) ||
+            (text != LIB_NULL && app_nxvm_test_diagnostic_windows_windows31_setup_has_text(session, text))) return 1;
         if (elapsed >= 500u && !nxvm_machine_test_runtime_support_session_running(session)) {
             return 0;
         }
@@ -86,14 +86,14 @@ static lib_i32 vm_windows31_setup_wait_for(const nxvm_machine_runtime_instance *
     return 0;
 }
 
-static lib_i32 vm_windows31_setup_submit_return(nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_diagnostic_windows_windows31_setup_submit_return(nxvm_machine_runtime_instance *session)
 {
-    if (!vm_windows31_setup_submit_input(session, 0x1cu, VK_RETURN, 1)) return 0;
+    if (!app_nxvm_test_diagnostic_windows_windows31_setup_submit_input(session, 0x1cu, VK_RETURN, 1)) return 0;
     Sleep(25u);
-    return vm_windows31_setup_submit_input(session, 0x1cu, VK_RETURN, 0);
+    return app_nxvm_test_diagnostic_windows_windows31_setup_submit_input(session, 0x1cu, VK_RETURN, 0);
 }
 
-static lib_i32 vm_windows31_setup_type_setup(nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_diagnostic_windows_windows31_setup_type_setup(nxvm_machine_runtime_instance *session)
 {
     static const lib_u8 scan_codes[] = {
         0x2bu, 0x12u, 0x11u, 0x17u, 0x31u, 0x04u, 0x02u, 0x2bu, 0x1fu,
@@ -107,11 +107,11 @@ static lib_i32 vm_windows31_setup_type_setup(nxvm_machine_runtime_instance *sess
 
     if (session == LIB_NULL) return 0;
     for (index = 0u; index < sizeof(scan_codes); ++index) {
-        if (!vm_windows31_setup_submit_input(session, scan_codes[index], virtual_keys[index], 1)) {
+        if (!app_nxvm_test_diagnostic_windows_windows31_setup_submit_input(session, scan_codes[index], virtual_keys[index], 1)) {
             return 0;
         }
         Sleep(25u);
-        if (!vm_windows31_setup_submit_input(session, scan_codes[index], virtual_keys[index], 0)) {
+        if (!app_nxvm_test_diagnostic_windows_windows31_setup_submit_input(session, scan_codes[index], virtual_keys[index], 0)) {
             return 0;
         }
         Sleep(25u);
@@ -119,7 +119,7 @@ static lib_i32 vm_windows31_setup_type_setup(nxvm_machine_runtime_instance *sess
     return 1;
 }
 
-static lib_i32 vm_windows31_setup_type_windows(nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_diagnostic_windows_windows31_setup_type_windows(nxvm_machine_runtime_instance *session)
 {
     static const lib_u8 scan_codes[] = {
         0x11u, 0x17u, 0x31u, 0x20u, 0x18u, 0x11u, 0x1fu, 0x1cu
@@ -131,11 +131,11 @@ static lib_i32 vm_windows31_setup_type_windows(nxvm_machine_runtime_instance *se
 
     if (session == LIB_NULL) return 0;
     for (index = 0u; index < sizeof(scan_codes); ++index) {
-        if (!vm_windows31_setup_submit_input(session, scan_codes[index], virtual_keys[index], 1)) {
+        if (!app_nxvm_test_diagnostic_windows_windows31_setup_submit_input(session, scan_codes[index], virtual_keys[index], 1)) {
             return 0;
         }
         Sleep(25u);
-        if (!vm_windows31_setup_submit_input(session, scan_codes[index], virtual_keys[index], 0)) {
+        if (!app_nxvm_test_diagnostic_windows_windows31_setup_submit_input(session, scan_codes[index], virtual_keys[index], 0)) {
             return 0;
         }
         Sleep(25u);
@@ -143,7 +143,7 @@ static lib_i32 vm_windows31_setup_type_windows(nxvm_machine_runtime_instance *se
     return 1;
 }
 
-static void vm_windows31_setup_print_frame(const nxvm_machine_runtime_instance *session)
+static void app_nxvm_test_diagnostic_windows_windows31_setup_print_frame(const nxvm_machine_runtime_instance *session)
 {
     nxvm_hardware_test_adapter_guest_display_frame frame;
     lib_size row;
@@ -161,7 +161,7 @@ static void vm_windows31_setup_print_frame(const nxvm_machine_runtime_instance *
     }
 }
 
-static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session *ini_session, const char *stage)
+static void app_nxvm_test_diagnostic_windows_windows31_setup_report_fault(nxvm_product_test_setup_ini_session *ini_session, const char *stage)
 {
     nxvm_machine_runtime_instance *session = ini_session->session;
     x86_core_base_cpu_diagnostic diagnostic = {0};
@@ -217,7 +217,7 @@ static void vm_windows31_setup_report_fault(nxvm_product_test_setup_ini_session 
             cpu.ds.limit, cpu.ss.selector, cpu.ss.base,
             cpu.ss.limit);
     }
-    vm_windows31_setup_print_frame(session);
+    app_nxvm_test_diagnostic_windows_windows31_setup_print_frame(session);
 }
 
 lib_i32 main(lib_i32 argc, char **argv)
@@ -237,68 +237,68 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (session == LIB_NULL) goto fail;
     if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
     stage = "boot";
-    for (elapsed = 0u; elapsed < VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
-        date_prompt = vm_windows31_setup_has_text(session, "Enter new date");
-        if (date_prompt || vm_windows31_setup_has_prompt(session)) break;
+    for (elapsed = 0u; elapsed < APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS; elapsed += 10u) {
+        date_prompt = app_nxvm_test_diagnostic_windows_windows31_setup_has_text(session, "Enter new date");
+        if (date_prompt || app_nxvm_test_diagnostic_windows_windows31_setup_has_prompt(session)) break;
         if (elapsed >= 500u && !nxvm_machine_test_runtime_support_session_running(session)) {
             goto fail;
         }
         Sleep(10u);
     }
-    if (elapsed == VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS) goto fail;
+    if (elapsed == APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS) goto fail;
     if (date_prompt) {
         stage = "date";
-        if (!vm_windows31_setup_submit_return(session)) goto fail;
+        if (!app_nxvm_test_diagnostic_windows_windows31_setup_submit_return(session)) goto fail;
         stage = "time";
-        if (!vm_windows31_setup_wait_for(session, "Enter new time", VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS) ||
-            !vm_windows31_setup_submit_return(session)) goto fail;
+        if (!app_nxvm_test_diagnostic_windows_windows31_setup_wait_for(session, "Enter new time", APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS) ||
+            !app_nxvm_test_diagnostic_windows_windows31_setup_submit_return(session)) goto fail;
     }
     stage = "prompt";
-    if (!vm_windows31_setup_wait_for(session, LIB_NULL, VM_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS)) goto fail;
+    if (!app_nxvm_test_diagnostic_windows_windows31_setup_wait_for(session, LIB_NULL, APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_BOOT_TIMEOUT_MILLISECONDS)) goto fail;
     stage = "setup-command";
-    if (!vm_windows31_setup_type_setup(session)) goto fail;
+    if (!app_nxvm_test_diagnostic_windows_windows31_setup_type_setup(session)) goto fail;
     stage = "setup-result";
-    observed_setup_inf = vm_windows31_setup_wait_for(session, "Reading SETUP.INF...",
-        VM_WINDOWS31_SETUP_SETUP_TIMEOUT_MILLISECONDS);
+    observed_setup_inf = app_nxvm_test_diagnostic_windows_windows31_setup_wait_for(session, "Reading SETUP.INF...",
+        APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_SETUP_TIMEOUT_MILLISECONDS);
     if (observed_setup_inf) {
-        Sleep(VM_WINDOWS31_SETUP_FAULT_OBSERVATION_MILLISECONDS);
+        Sleep(APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_FAULT_OBSERVATION_MILLISECONDS);
         if (!nxvm_machine_test_runtime_support_session_running(session)) {
-            vm_windows31_setup_report_fault(&ini_session, "setup-inf-fault");
+            app_nxvm_test_diagnostic_windows_windows31_setup_report_fault(&ini_session, "setup-inf-fault");
             goto done;
         }
-        if (vm_windows31_setup_has_text(session, "Welcome to Setup.")) {
+        if (app_nxvm_test_diagnostic_windows_windows31_setup_has_text(session, "Welcome to Setup.")) {
             stage = "welcome";
             if (advance_steps != 0) {
-                if (!vm_windows31_setup_submit_return(session)) goto fail;
+                if (!app_nxvm_test_diagnostic_windows_windows31_setup_submit_return(session)) goto fail;
                 Sleep(3000u);
                 if (advance_steps >= 2) {
-                    if (!vm_windows31_setup_submit_return(session)) goto fail;
+                    if (!app_nxvm_test_diagnostic_windows_windows31_setup_submit_return(session)) goto fail;
                     Sleep(3000u);
                 }
                 if (advance_steps >= 3) {
-                    if (!vm_windows31_setup_type_windows(session)) goto fail;
+                    if (!app_nxvm_test_diagnostic_windows_windows31_setup_type_windows(session)) goto fail;
                     if (advance_steps == 3) Sleep(30000u);
                     if (advance_steps >= 4) {
                         stage = "post-copy";
                         for (elapsed = 0u;
-                                elapsed < VM_WINDOWS31_SETUP_POST_COPY_TIMEOUT_MILLISECONDS;
+                                elapsed < APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_SETUP_POST_COPY_TIMEOUT_MILLISECONDS;
                                 elapsed += 100u) {
                             if (!nxvm_machine_test_runtime_support_session_running(session)) break;
                             Sleep(100u);
                         }
                     }
                 }
-                vm_windows31_setup_report_fault(&ini_session, "after-welcome-enter");
+                app_nxvm_test_diagnostic_windows_windows31_setup_report_fault(&ini_session, "after-welcome-enter");
                 goto done;
             }
             passed = 1;
             printf("NXVM:WINDOWS31:SETUP:OK result=welcome\n");
-            vm_windows31_setup_print_frame(session);
+            app_nxvm_test_diagnostic_windows_windows31_setup_print_frame(session);
             goto done;
         }
-        vm_windows31_setup_report_fault(&ini_session, "setup-inf-running");
+        app_nxvm_test_diagnostic_windows_windows31_setup_report_fault(&ini_session, "setup-inf-running");
     } else {
-        vm_windows31_setup_report_fault(&ini_session, stage);
+        app_nxvm_test_diagnostic_windows_windows31_setup_report_fault(&ini_session, stage);
     }
 
 done:
@@ -307,6 +307,6 @@ done:
     return passed ? 0 : 1;
 
 fail:
-    vm_windows31_setup_report_fault(&ini_session, stage);
+    app_nxvm_test_diagnostic_windows_windows31_setup_report_fault(&ini_session, stage);
     goto done;
 }

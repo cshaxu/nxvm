@@ -7,7 +7,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_WINDOWS31_INT13_TRACE_BUDGET 2000000u
+#define APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_INT13_TRACE_BUDGET 2000000u
 
 lib_i32 main(lib_i32 argc, char **argv)
 {
@@ -34,7 +34,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    for (instruction = 0u; instruction < VM_WINDOWS31_INT13_TRACE_BUDGET; ++instruction) {
+    for (instruction = 0u; instruction < APP_NXVM_TEST_DIAGNOSTIC_WINDOWS_WINDOWS31_INT13_TRACE_BUDGET; ++instruction) {
         lib_i32 returning = 0;
 
         if (x86_core_base_machine_get_cpu_state(view.core, &cpu_state) !=

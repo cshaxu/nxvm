@@ -1,12 +1,12 @@
-#ifndef TEST_APP_MY5170_SESSION_ASSETS_H
-#define TEST_APP_MY5170_SESSION_ASSETS_H
+#ifndef APP_MY5170_TEST_SUPPORT_SESSION_ASSETS_H
+#define APP_MY5170_TEST_SUPPORT_SESSION_ASSETS_H
 
 #include "lib/types/memory_interface.h"
 #include "app-my5170/machine_construction_interface.h"
 #include "nxvm-hardware/board-base/pc_at_rom_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 
-static inline void vm_test_ibm_5170_assets(nxvm_machine_runtime_assets *assets,
+static inline void app_my5170_test_support_ibm_5170_assets(nxvm_machine_runtime_assets *assets,
     lib_u8 even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES],
     lib_u8 odd[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES])
 {
@@ -19,7 +19,7 @@ static inline void vm_test_ibm_5170_assets(nxvm_machine_runtime_assets *assets,
     } };
 }
 
-static inline lib_status vm_test_create_5170_from_assets(const nxvm_machine_runtime_config *config,
+static inline lib_status app_my5170_test_support_create_5170_from_assets(const nxvm_machine_runtime_config *config,
     const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_instance **out_session)
 {
     nxvm_machine_runtime_construction construction;
@@ -31,7 +31,7 @@ static inline lib_status vm_test_create_5170_from_assets(const nxvm_machine_runt
     return nxvm_machine_runtime_create(config, &construction, out_session);
 }
 
-static inline lib_status vm_test_ibm_5170_session_create(
+static inline lib_status app_my5170_test_support_ibm_5170_session_create(
     const nxvm_machine_runtime_config *requested, nxvm_machine_runtime_instance **out_session)
 {
     lib_u8 even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
@@ -40,8 +40,8 @@ static inline lib_status vm_test_ibm_5170_session_create(
     nxvm_machine_runtime_config config = *requested;
 
     config.bios_count = 2u;
-    vm_test_ibm_5170_assets(&assets, even, odd);
-    return vm_test_create_5170_from_assets(&config, &assets, out_session);
+    app_my5170_test_support_ibm_5170_assets(&assets, even, odd);
+    return app_my5170_test_support_create_5170_from_assets(&config, &assets, out_session);
 }
 
 #endif

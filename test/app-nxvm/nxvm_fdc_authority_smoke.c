@@ -12,7 +12,7 @@ lib_i32 main(void)
     nxvm_machine_runtime_instance *session;
     const nxvm_machine_runtime_instance *machine;
 
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) return 1;
     machine = session;
     if (machine == LIB_NULL ||

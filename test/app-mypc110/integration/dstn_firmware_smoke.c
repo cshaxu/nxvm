@@ -6,7 +6,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-static lib_bool check_dstn_read_routes(void)
+static lib_bool app_mypc110_test_integration_check_dstn_read_routes(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX};
@@ -86,5 +86,5 @@ int main(void)
         dstn->font.bytes != APP_MYPC110_FONT_ROM_BYTES ||
         dstn->cmos_seed.data != LIB_NULL || dstn->cmos_seed.bytes != 0u)
         return 1;
-    return check_dstn_read_routes() ? 0 : 1;
+    return app_mypc110_test_integration_check_dstn_read_routes() ? 0 : 1;
 }

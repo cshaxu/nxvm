@@ -5,7 +5,7 @@
 #include "test/setup/console_process_interface.h"
 #include <windows.h>
 
-static lib_status write_bytes(const char *path, const void *bytes, lib_size count)
+static lib_status app_mypc110_test_integration_write_bytes(const char *path, const void *bytes, lib_size count)
 {
     lib_storage_file_writer *writer = LIB_NULL;
     lib_status status = lib_storage_file_writer_open(path,
@@ -60,17 +60,17 @@ int main(int argc, char **argv)
             directory, other_prefix) >= (lib_i32)sizeof(protected_path) ||
         lib_c_snprintf(retired_path, sizeof(retired_path), "%s/%s-tft.cmos",
             directory, prefix) >= (lib_i32)sizeof(retired_path) ||
-        write_bytes(retired_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
-        write_bytes(protected_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
+        app_mypc110_test_integration_write_bytes(retired_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
+        app_mypc110_test_integration_write_bytes(protected_path, sentinel, sizeof(sentinel)) != LIB_STATUS_OK ||
         !CopyFileA(argv[1], executable, TRUE) ||
-        write_bytes(ini_path, ini, sizeof(ini) - 1u) != LIB_STATUS_OK) goto done;
+        app_mypc110_test_integration_write_bytes(ini_path, ini, sizeof(ini) - 1u) != LIB_STATUS_OK) goto done;
     if (!test_console_process_run(executable, directory, commands, markers, 2u) ||
         lib_storage_file_read_owned(cmos_path, 128u, &bytes, &count) != LIB_STATUS_OK ||
         count != 128u) goto done;
     /* Legacy files have only configuration RAM; their clock bytes are zero. */
     lib_memory_set(bytes, 0, 0x0eu);
     ((lib_u8 *)bytes)[0x3bu] = 0x5au;
-    if (write_bytes(cmos_path, bytes, count) != LIB_STATUS_OK) goto done;
+    if (app_mypc110_test_integration_write_bytes(cmos_path, bytes, count) != LIB_STATUS_OK) goto done;
     lib_release(bytes);
     bytes = LIB_NULL;
     if (!test_console_process_run(executable, directory, commands, markers, 2u) ||
@@ -83,7 +83,7 @@ int main(int argc, char **argv)
     ((lib_u8 *)bytes)[0x0bu] = 0x02u;
     ((lib_u8 *)bytes)[0x0du] = 0x80u;
     ((lib_u8 *)bytes)[0x3bu] = 0x5au;
-    if (write_bytes(cmos_path, bytes, count) != LIB_STATUS_OK) goto done;
+    if (app_mypc110_test_integration_write_bytes(cmos_path, bytes, count) != LIB_STATUS_OK) goto done;
     lib_release(bytes);
     bytes = LIB_NULL;
     if (!test_console_process_run(executable, directory, commands, markers, 2u) ||

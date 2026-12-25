@@ -11,19 +11,19 @@
 #include "x86-debug/product/protocol_interface.h"
 #include "nxvm-machine/runtime/machine_interface.h"
 
-static void write_port(x86_core_base_machine_context *core, lib_u16 port, lib_u8 value)
+static void app_myob300_test_write_port(x86_core_base_machine_context *core, lib_u16 port, lib_u8 value)
 {
     lib_test_assert(x86_core_base_machine_bus_write(core, port, value) == LIB_STATUS_OK);
 }
 
-static void write_indexed(x86_core_base_machine_context *core, lib_u16 port, lib_u16 data_port,
+static void app_myob300_test_write_indexed(x86_core_base_machine_context *core, lib_u16 port, lib_u16 data_port,
     lib_u8 index, lib_u8 value)
 {
-    write_port(core, port, index);
-    write_port(core, data_port, value);
+    app_myob300_test_write_port(core, port, index);
+    app_myob300_test_write_port(core, data_port, value);
 }
 
-static void expect_port(x86_core_base_machine_context *core, lib_u16 port, lib_u8 expected)
+static void app_myob300_test_expect_port(x86_core_base_machine_context *core, lib_u16 port, lib_u8 expected)
 {
     lib_u32 value;
 
@@ -34,117 +34,117 @@ static void expect_port(x86_core_base_machine_context *core, lib_u16 port, lib_u
     lib_test_assert((lib_u8)value == expected);
 }
 
-static void test_chipset(x86_core_base_machine_context *core, app_myob300_board *profile)
+static void app_myob300_test_chipset(x86_core_base_machine_context *core, app_myob300_board *profile)
 {
     lib_u32 value;
 
-    expect_port(core, 0xb4u, 128u);
-    expect_port(core, 0xb6u, 180u);
-    write_port(core, 0xecu, 0x18u);
-    expect_port(core, 0xecu, 0u);
-    expect_port(core, 0xedu, 0x6au);
-    write_port(core, 0xfbu, 0x39u);
-    write_port(core, 0xecu, 0x13u);
-    expect_port(core, 0xedu, 0x05u);
-    write_port(core, 0xedu, 0x83u);
-    expect_port(core, 0xedu, 0x85u);
-    write_port(core, 0xedu, 0x01u);
-    expect_port(core, 0xedu, 0x05u);
-    write_port(core, 0xecu, 0x18u);
-    expect_port(core, 0xedu, 0x20u);
-    write_port(core, 0xedu, 0x2fu);
-    expect_port(core, 0xedu, 0x27u);
-    write_port(core, 0xf9u, 0xa4u);
-    write_port(core, 0xedu, 0u);
-    expect_port(core, 0xedu, 0x27u);
-    write_port(core, 0xfbu, 0u);
-    write_port(core, 0xedu, 0x37u);
-    write_port(core, 0xedu, 0x20u);
-    expect_port(core, 0xedu, 0x37u);
+    app_myob300_test_expect_port(core, 0xb4u, 128u);
+    app_myob300_test_expect_port(core, 0xb6u, 180u);
+    app_myob300_test_write_port(core, 0xecu, 0x18u);
+    app_myob300_test_expect_port(core, 0xecu, 0u);
+    app_myob300_test_expect_port(core, 0xedu, 0x6au);
+    app_myob300_test_write_port(core, 0xfbu, 0x39u);
+    app_myob300_test_write_port(core, 0xecu, 0x13u);
+    app_myob300_test_expect_port(core, 0xedu, 0x05u);
+    app_myob300_test_write_port(core, 0xedu, 0x83u);
+    app_myob300_test_expect_port(core, 0xedu, 0x85u);
+    app_myob300_test_write_port(core, 0xedu, 0x01u);
+    app_myob300_test_expect_port(core, 0xedu, 0x05u);
+    app_myob300_test_write_port(core, 0xecu, 0x18u);
+    app_myob300_test_expect_port(core, 0xedu, 0x20u);
+    app_myob300_test_write_port(core, 0xedu, 0x2fu);
+    app_myob300_test_expect_port(core, 0xedu, 0x27u);
+    app_myob300_test_write_port(core, 0xf9u, 0xa4u);
+    app_myob300_test_write_port(core, 0xedu, 0u);
+    app_myob300_test_expect_port(core, 0xedu, 0x27u);
+    app_myob300_test_write_port(core, 0xfbu, 0u);
+    app_myob300_test_write_port(core, 0xedu, 0x37u);
+    app_myob300_test_write_port(core, 0xedu, 0x20u);
+    app_myob300_test_expect_port(core, 0xedu, 0x37u);
     /* Holes inside the latch bank and the first index past it must stay unmapped. */
     const lib_u8 holes[] = {0x01u, 0x04u, 0x1du, 0x49u, 0xffu};
     for (lib_size i = 0u; i < sizeof(holes); ++i) {
-        write_port(core, 0xecu, holes[i]);
+        app_myob300_test_write_port(core, 0xecu, holes[i]);
         lib_test_assert(x86_core_base_machine_bus_read(core, 0xedu, &value) == LIB_STATUS_UNSUPPORTED);
         lib_test_assert(x86_core_base_machine_bus_write(core, 0xedu, 0u) == LIB_STATUS_UNSUPPORTED);
     }
-    write_port(core, 0xecu, 0x07u);
-    expect_port(core, 0xedu, 0x10u);
-    write_indexed(core, 0xecu, 0xedu, 0x48u, 0xffu);
-    expect_port(core, 0xedu, 0xffu);
+    app_myob300_test_write_port(core, 0xecu, 0x07u);
+    app_myob300_test_expect_port(core, 0xedu, 0x10u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x48u, 0xffu);
+    app_myob300_test_expect_port(core, 0xedu, 0xffu);
     lib_test_assert(x86_core_base_machine_bus_read(core, 0x3d8u, &value) == LIB_STATUS_UNSUPPORTED);
 
-    write_port(core, 0xecu, 0x03u);
-    expect_port(core, 0xedu, 0x03u);
-    write_port(core, 0xedu, 0x13u);
-    expect_port(core, 0xedu, 0x13u);
+    app_myob300_test_write_port(core, 0xecu, 0x03u);
+    app_myob300_test_expect_port(core, 0xedu, 0x03u);
+    app_myob300_test_write_port(core, 0xedu, 0x13u);
+    app_myob300_test_expect_port(core, 0xedu, 0x13u);
 
-    write_port(core, 0xecu, 0x33u);
-    expect_port(core, 0xedu, 0x08u);
-    write_port(core, 0xedu, 0x20u);
-    expect_port(core, 0xedu, 0x28u);
-    write_indexed(core, 0xecu, 0xedu, 0x35u, 0x18u);
-    expect_port(core, 0xedu, 0u);
-    write_port(core, 0xecu, 0x3eu);
-    expect_port(core, 0xedu, 0u);
-    write_port(core, 0xedu, 0u);
-    expect_port(core, 0xedu, 0u);
-    write_indexed(core, 0xecu, 0xedu, 0x3fu, 0x04u);
-    expect_port(core, 0xedu, 0x04u);
+    app_myob300_test_write_port(core, 0xecu, 0x33u);
+    app_myob300_test_expect_port(core, 0xedu, 0x08u);
+    app_myob300_test_write_port(core, 0xedu, 0x20u);
+    app_myob300_test_expect_port(core, 0xedu, 0x28u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x35u, 0x18u);
+    app_myob300_test_expect_port(core, 0xedu, 0u);
+    app_myob300_test_write_port(core, 0xecu, 0x3eu);
+    app_myob300_test_expect_port(core, 0xedu, 0u);
+    app_myob300_test_write_port(core, 0xedu, 0u);
+    app_myob300_test_expect_port(core, 0xedu, 0u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x3fu, 0x04u);
+    app_myob300_test_expect_port(core, 0xedu, 0x04u);
 
-    write_indexed(core, 0xecu, 0xedu, 0x3au, 0xfeu);
-    expect_port(core, 0xedu, 0xfeu);
-    write_port(core, 0xecu, 0x3bu);
-    expect_port(core, 0xedu, 0xffu);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x3au, 0xfeu);
+    app_myob300_test_expect_port(core, 0xedu, 0xfeu);
+    app_myob300_test_write_port(core, 0xecu, 0x3bu);
+    app_myob300_test_expect_port(core, 0xedu, 0xffu);
 
     lib_test_assert(app_myob300_board_set_matrix_key(profile, 0u, 4u, LIB_TRUE) == LIB_STATUS_OK);
-    expect_port(core, 0xedu, 0xefu);
-    write_port(core, 0xedu, 0u);
-    expect_port(core, 0xedu, 0xefu);
-    write_indexed(core, 0xecu, 0xedu, 0x3cu, 0u);
-    expect_port(core, 0xedu, 0xffu);
+    app_myob300_test_expect_port(core, 0xedu, 0xefu);
+    app_myob300_test_write_port(core, 0xedu, 0u);
+    app_myob300_test_expect_port(core, 0xedu, 0xefu);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x3cu, 0u);
+    app_myob300_test_expect_port(core, 0xedu, 0xffu);
     lib_test_assert(app_myob300_board_set_matrix_key(profile, 0u, 4u, LIB_FALSE) == LIB_STATUS_OK);
-    write_port(core, 0xecu, 0x3bu);
-    expect_port(core, 0xedu, 0xffu);
+    app_myob300_test_write_port(core, 0xecu, 0x3bu);
+    app_myob300_test_expect_port(core, 0xedu, 0xffu);
 
-    write_port(core, 0xecu, 0x45u);
-    expect_port(core, 0xedu, 0u);
-    write_port(core, 0xedu, 0x41u);
-    write_port(core, 0xecu, 0x46u);
-    expect_port(core, 0xedu, 0u);
-    write_port(core, 0xedu, 0x81u);
-    expect_port(core, 0xedu, 0x81u);
-    write_port(core, 0xecu, 0x45u);
-    expect_port(core, 0xedu, 0x41u);
+    app_myob300_test_write_port(core, 0xecu, 0x45u);
+    app_myob300_test_expect_port(core, 0xedu, 0u);
+    app_myob300_test_write_port(core, 0xedu, 0x41u);
+    app_myob300_test_write_port(core, 0xecu, 0x46u);
+    app_myob300_test_expect_port(core, 0xedu, 0u);
+    app_myob300_test_write_port(core, 0xedu, 0x81u);
+    app_myob300_test_expect_port(core, 0xedu, 0x81u);
+    app_myob300_test_write_port(core, 0xecu, 0x45u);
+    app_myob300_test_expect_port(core, 0xedu, 0x41u);
 
-    write_indexed(core, 0x70u, 0x71u, 0x42u, 0x68u);
-    write_indexed(core, 0x70u, 0x71u, 0x44u, 0x11u);
-    write_port(core, 0x70u, 0x42u);
-    write_indexed(core, 0xecu, 0xedu, 0x14u, 0x19u);
-    expect_port(core, 0x71u, 0u);
-    write_port(core, 0x71u, 0x55u);
-    expect_port(core, 0x71u, 0x55u);
-    write_indexed(core, 0x70u, 0x71u, 0x44u, 0x5au);
-    write_indexed(core, 0x70u, 0x71u, 0x79u, 0x22u);
-    write_indexed(core, 0x70u, 0x71u, 0x7au, 0x33u);
-    write_port(core, 0xedu, 0x11u);
-    expect_port(core, 0x71u, 0x33u);
-    write_port(core, 0x70u, 0x79u);
-    expect_port(core, 0x71u, 0u);
-    write_port(core, 0x70u, 0x44u);
-    expect_port(core, 0x71u, 0x11u);
-    write_port(core, 0x70u, 0x42u);
-    expect_port(core, 0x71u, 0x68u);
-    write_port(core, 0xedu, 0x19u);
-    expect_port(core, 0x71u, 0x55u);
-    write_port(core, 0x70u, 0x44u);
-    expect_port(core, 0x71u, 0x5au);
-    write_port(core, 0x70u, 0x79u);
-    expect_port(core, 0x71u, 0x22u);
-    write_port(core, 0xedu, 0x11u);
+    app_myob300_test_write_indexed(core, 0x70u, 0x71u, 0x42u, 0x68u);
+    app_myob300_test_write_indexed(core, 0x70u, 0x71u, 0x44u, 0x11u);
+    app_myob300_test_write_port(core, 0x70u, 0x42u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x14u, 0x19u);
+    app_myob300_test_expect_port(core, 0x71u, 0u);
+    app_myob300_test_write_port(core, 0x71u, 0x55u);
+    app_myob300_test_expect_port(core, 0x71u, 0x55u);
+    app_myob300_test_write_indexed(core, 0x70u, 0x71u, 0x44u, 0x5au);
+    app_myob300_test_write_indexed(core, 0x70u, 0x71u, 0x79u, 0x22u);
+    app_myob300_test_write_indexed(core, 0x70u, 0x71u, 0x7au, 0x33u);
+    app_myob300_test_write_port(core, 0xedu, 0x11u);
+    app_myob300_test_expect_port(core, 0x71u, 0x33u);
+    app_myob300_test_write_port(core, 0x70u, 0x79u);
+    app_myob300_test_expect_port(core, 0x71u, 0u);
+    app_myob300_test_write_port(core, 0x70u, 0x44u);
+    app_myob300_test_expect_port(core, 0x71u, 0x11u);
+    app_myob300_test_write_port(core, 0x70u, 0x42u);
+    app_myob300_test_expect_port(core, 0x71u, 0x68u);
+    app_myob300_test_write_port(core, 0xedu, 0x19u);
+    app_myob300_test_expect_port(core, 0x71u, 0x55u);
+    app_myob300_test_write_port(core, 0x70u, 0x44u);
+    app_myob300_test_expect_port(core, 0x71u, 0x5au);
+    app_myob300_test_write_port(core, 0x70u, 0x79u);
+    app_myob300_test_expect_port(core, 0x71u, 0x22u);
+    app_myob300_test_write_port(core, 0xedu, 0x11u);
 }
 
-static void configure_pic(x86_core_base_machine_context *core)
+static void app_myob300_test_configure_pic(x86_core_base_machine_context *core)
 {
     const struct {
         lib_u16 port;
@@ -155,78 +155,78 @@ static void configure_pic(x86_core_base_machine_context *core)
     };
     for (lib_size index = 0u; index < sizeof(pic_initialization) / sizeof(pic_initialization[0]);
          ++index)
-        write_port(core, pic_initialization[index].port, pic_initialization[index].value);
+        app_myob300_test_write_port(core, pic_initialization[index].port, pic_initialization[index].value);
 }
 
-static void test_support_devices(x86_core_base_machine_context *core, nxvm_hardware_board_base_state *board)
+static void app_myob300_test_support_devices(x86_core_base_machine_context *core, nxvm_hardware_board_base_state *board)
 {
     lib_bool enabled = LIB_FALSE;
     lib_u32 value;
 
-    expect_port(core, 0x378u, 0u);
-    write_port(core, 0x378u, 0xa5u);
-    expect_port(core, 0x378u, 0xa5u);
-    write_port(core, 0x378u, 0x5au);
-    expect_port(core, 0x378u, 0x5au);
+    app_myob300_test_expect_port(core, 0x378u, 0u);
+    app_myob300_test_write_port(core, 0x378u, 0xa5u);
+    app_myob300_test_expect_port(core, 0x378u, 0xa5u);
+    app_myob300_test_write_port(core, 0x378u, 0x5au);
+    app_myob300_test_expect_port(core, 0x378u, 0x5au);
 
-    configure_pic(core);
-    write_port(core, 0x21u, 0xf1u);
-    write_port(core, 0xa1u, 0x1fu);
-    expect_port(core, 0x21u, 0xf1u);
-    expect_port(core, 0xa1u, 0x1fu);
+    app_myob300_test_configure_pic(core);
+    app_myob300_test_write_port(core, 0x21u, 0xf1u);
+    app_myob300_test_write_port(core, 0xa1u, 0x1fu);
+    app_myob300_test_expect_port(core, 0x21u, 0xf1u);
+    app_myob300_test_expect_port(core, 0xa1u, 0x1fu);
 
-    write_port(core, 0x43u, 0x30u);
-    write_port(core, 0x40u, 0x56u);
-    write_port(core, 0x40u, 0x34u);
-    write_port(core, 0x43u, 0xe2u);
-    expect_port(core, 0x40u, 0x70u);
+    app_myob300_test_write_port(core, 0x43u, 0x30u);
+    app_myob300_test_write_port(core, 0x40u, 0x56u);
+    app_myob300_test_write_port(core, 0x40u, 0x34u);
+    app_myob300_test_write_port(core, 0x43u, 0xe2u);
+    app_myob300_test_expect_port(core, 0x40u, 0x70u);
 
-    write_port(core, 0x81u, 0x17u);
-    expect_port(core, 0x81u, 0x17u);
-    write_port(core, 0x70u, 0x20u);
-    write_port(core, 0x71u, 0x65u);
-    expect_port(core, 0x71u, 0x65u);
-    write_port(core, 0x70u, 0xf8u);
-    write_port(core, 0x71u, 0x5cu);
-    write_port(core, 0x70u, 0x38u);
-    expect_port(core, 0x71u, 0u);
-    write_port(core, 0x70u, 0x78u);
-    expect_port(core, 0x71u, 0x5cu);
+    app_myob300_test_write_port(core, 0x81u, 0x17u);
+    app_myob300_test_expect_port(core, 0x81u, 0x17u);
+    app_myob300_test_write_port(core, 0x70u, 0x20u);
+    app_myob300_test_write_port(core, 0x71u, 0x65u);
+    app_myob300_test_expect_port(core, 0x71u, 0x65u);
+    app_myob300_test_write_port(core, 0x70u, 0xf8u);
+    app_myob300_test_write_port(core, 0x71u, 0x5cu);
+    app_myob300_test_write_port(core, 0x70u, 0x38u);
+    app_myob300_test_expect_port(core, 0x71u, 0u);
+    app_myob300_test_write_port(core, 0x70u, 0x78u);
+    app_myob300_test_expect_port(core, 0x71u, 0x5cu);
 
     lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
-    write_port(core, 0x92u, 2u);
+    app_myob300_test_write_port(core, 0x92u, 2u);
     lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
-    write_port(core, 0x92u, 0u);
+    app_myob300_test_write_port(core, 0x92u, 0u);
     lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
-    expect_port(core, 0xeeu, 0xffu);
-    expect_port(core, 0x92u, 2u);
+    app_myob300_test_expect_port(core, 0xeeu, 0xffu);
+    app_myob300_test_expect_port(core, 0x92u, 2u);
     lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
-    write_port(core, 0xeeu, 0xffu);
-    expect_port(core, 0x92u, 0u);
+    app_myob300_test_write_port(core, 0xeeu, 0xffu);
+    app_myob300_test_expect_port(core, 0x92u, 0u);
     lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
-    write_port(core, 0x64u, 0xd1u);
-    write_port(core, 0x60u, 3u);
-    expect_port(core, 0xeeu, 0xffu);
-    write_port(core, 0xeeu, 0u);
-    expect_port(core, 0x92u, 0u);
+    app_myob300_test_write_port(core, 0x64u, 0xd1u);
+    app_myob300_test_write_port(core, 0x60u, 3u);
+    app_myob300_test_expect_port(core, 0xeeu, 0xffu);
+    app_myob300_test_write_port(core, 0xeeu, 0u);
+    app_myob300_test_expect_port(core, 0x92u, 0u);
     lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && enabled);
-    write_port(core, 0x64u, 0xd1u);
-    write_port(core, 0x60u, 1u);
+    app_myob300_test_write_port(core, 0x64u, 0xd1u);
+    app_myob300_test_write_port(core, 0x60u, 1u);
     lib_test_assert(nxvm_hardware_board_base_observe_a20(board, &enabled) == LIB_STATUS_OK && !enabled);
 
-    write_indexed(core, 0xecu, 0xedu, 0x14u, 0x80u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x14u, 0x80u);
     lib_test_assert(x86_core_base_machine_bus_read(core, 0xeeu, &value) == LIB_STATUS_UNSUPPORTED);
-    expect_port(core, 0x92u, 0u);
-    write_port(core, 0x92u, 2u);
+    app_myob300_test_expect_port(core, 0x92u, 0u);
+    app_myob300_test_write_port(core, 0x92u, 2u);
     lib_test_assert(x86_core_base_machine_bus_write(core, 0xeeu, 0u) == LIB_STATUS_UNSUPPORTED);
-    expect_port(core, 0x92u, 2u);
-    write_port(core, 0x92u, 0u);
-    write_port(core, 0xedu, 0u);
+    app_myob300_test_expect_port(core, 0x92u, 2u);
+    app_myob300_test_write_port(core, 0x92u, 0u);
+    app_myob300_test_write_port(core, 0xedu, 0u);
 }
 
-static void test_refresh_and_ram(x86_core_base_machine_context *core)
+static void app_myob300_test_refresh_and_ram(x86_core_base_machine_context *core)
 {
     static const lib_u8 controller_replies[][2] = {{0xaau, 0x55u}, {0xc0u, 0x84u}};
     const lib_u8 idle[] = {0xebu, 0xfeu};
@@ -242,7 +242,7 @@ static void test_refresh_and_ram(x86_core_base_machine_context *core)
     lib_u32 kbc_status;
 
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
-    write_port(core, 0x92u, 2u);
+    app_myob300_test_write_port(core, 0x92u, 2u);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x1fffffu, &written, 1u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x7fffffu, &written, 1u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0x1fffffu, &actual, 1u) == LIB_STATUS_OK &&
@@ -262,7 +262,7 @@ static void test_refresh_and_ram(x86_core_base_machine_context *core)
     }
     lib_test_assert(refresh_low && refresh_high);
     for (lib_size i = 0u; i < sizeof(controller_replies) / sizeof(controller_replies[0]); ++i) {
-        write_port(core, 0x64u, controller_replies[i][0]);
+        app_myob300_test_write_port(core, 0x64u, controller_replies[i][0]);
         lib_test_assert(x86_core_base_machine_bus_read(core, 0x64u, &kbc_status) == LIB_STATUS_OK &&
             (kbc_status & 1u) == 0u);
         for (lib_u32 step = 0u; step < 1000u && (kbc_status & 1u) == 0u; ++step) {
@@ -271,28 +271,28 @@ static void test_refresh_and_ram(x86_core_base_machine_context *core)
             lib_test_assert(x86_core_base_machine_bus_read(core, 0x64u, &kbc_status) == LIB_STATUS_OK);
         }
         lib_test_assert((kbc_status & 1u) != 0u);
-        expect_port(core, 0x60u, controller_replies[i][1]);
+        app_myob300_test_expect_port(core, 0x60u, controller_replies[i][1]);
     }
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
 }
 
-static void test_ab_shadow(x86_core_base_machine_context *core)
+static void app_myob300_test_ab_shadow(x86_core_base_machine_context *core)
 {
     const lib_u8 value = 0xa5u;
     lib_u8 actual;
 
-    write_port(core, 0xfbu, 0u);
-    write_indexed(core, 0xecu, 0xedu, 0x0eu, 1u);
+    app_myob300_test_write_port(core, 0xfbu, 0u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x0eu, 1u);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0000u, &value, 1u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xa0000u, &actual, 1u) == LIB_STATUS_OK &&
         actual != value);
-    write_port(core, 0xedu, 3u);
+    app_myob300_test_write_port(core, 0xedu, 3u);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xa0000u, &actual, 1u) == LIB_STATUS_OK &&
         actual == value);
-    write_port(core, 0xedu, 0u);
+    app_myob300_test_write_port(core, 0xedu, 0u);
 }
 
-static void expect_input(x86_core_base_machine_context *core, lib_u32 address, lib_u8 expected)
+static void app_myob300_test_expect_input(x86_core_base_machine_context *core, lib_u32 address, lib_u8 expected)
 {
     x86_core_base_machine_run_result result;
     lib_u8 actual = 0u;
@@ -313,7 +313,7 @@ static void expect_input(x86_core_base_machine_context *core, lib_u32 address, l
     lib_test_assert(actual == expected);
 }
 
-static void test_input(x86_core_base_machine_context *core, nxvm_hardware_board_base_state *board,
+static void app_myob300_test_input(x86_core_base_machine_context *core, nxvm_hardware_board_base_state *board,
     app_myob300_board *profile)
 {
     const lib_u8 keyboard_vector[] = {0x00u, 0x03u, 0u, 0u};
@@ -343,11 +343,11 @@ static void test_input(x86_core_base_machine_context *core, nxvm_hardware_board_
     };
 
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
-    configure_pic(core);
-    write_port(core, 0x21u, 0xf9u);
-    write_port(core, 0xa1u, 0xefu);
-    write_port(core, 0x64u, 0x60u);
-    write_port(core, 0x60u, 0x03u);
+    app_myob300_test_configure_pic(core);
+    app_myob300_test_write_port(core, 0x21u, 0xf9u);
+    app_myob300_test_write_port(core, 0xa1u, 0xefu);
+    app_myob300_test_write_port(core, 0x64u, 0x60u);
+    app_myob300_test_write_port(core, 0x60u, 0x03u);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x24u,
         keyboard_vector, sizeof(keyboard_vector)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x1d0u,
@@ -358,69 +358,69 @@ static void test_input(x86_core_base_machine_context *core, nxvm_hardware_board_
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x310u,
         mouse_irq, sizeof(mouse_irq)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
-    write_port(core, 0xfbu, 0u);
-    write_indexed(core, 0xecu, 0xedu, 0x13u, 0x81u);
-    expect_port(core, 0xedu, 0x85u);
+    app_myob300_test_write_port(core, 0xfbu, 0u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x13u, 0x81u);
+    app_myob300_test_expect_port(core, 0xedu, 0x85u);
     lib_test_assert(nxvm_hardware_board_base_keyboard_receive_native_byte(board, 0x1cu) == LIB_STATUS_OK);
-    expect_input(core, 0x500u, 0x1cu);
-    expect_port(core, 0xedu, 0x05u);
+    app_myob300_test_expect_input(core, 0x500u, 0x1cu);
+    app_myob300_test_expect_port(core, 0xedu, 0x05u);
 
     /* Adjacent host make/break events still traverse the keyboard serial link. */
     const lib_u8 alt_tap[] = {0x11u, 0xf0u, 0x11u};
     lib_u64 alt_make_ticks, alt_break_ticks;
-    write_port(core, 0x64u, 0x60u);
-    write_port(core, 0x60u, 0x43u);
+    app_myob300_test_write_port(core, 0x64u, 0x60u);
+    app_myob300_test_write_port(core, 0x60u, 0x43u);
     lib_test_assert(nxvm_hardware_board_base_keyboard_receive_native_bytes(board, alt_tap,
         sizeof(alt_tap)) == LIB_STATUS_OK);
-    expect_input(core, 0x500u, 0x38u);
+    app_myob300_test_expect_input(core, 0x500u, 0x38u);
     lib_test_assert(x86_core_base_machine_get_elapsed_ticks(core, &alt_make_ticks) == LIB_STATUS_OK);
-    expect_input(core, 0x500u, 0xb8u);
+    app_myob300_test_expect_input(core, 0x500u, 0xb8u);
     lib_test_assert(x86_core_base_machine_get_elapsed_ticks(core, &alt_break_ticks) == LIB_STATUS_OK);
     lib_test_assert(alt_break_ticks - alt_make_ticks >= 17600u);
 
-    write_port(core, 0x64u, 0xd4u);
-    write_port(core, 0x60u, 0xf4u);
-    expect_input(core, 0x501u, 0xfau);
+    app_myob300_test_write_port(core, 0x64u, 0xd4u);
+    app_myob300_test_write_port(core, 0x60u, 0xf4u);
+    app_myob300_test_expect_input(core, 0x501u, 0xfau);
     lib_test_assert(nxvm_hardware_board_base_mouse_receive_relative(board, 5, 3, 1u) == LIB_STATUS_OK);
-    expect_input(core, 0x501u, 0x09u);
-    expect_input(core, 0x501u, 0x05u);
-    expect_input(core, 0x501u, 0x03u);
+    app_myob300_test_expect_input(core, 0x501u, 0x09u);
+    app_myob300_test_expect_input(core, 0x501u, 0x05u);
+    app_myob300_test_expect_input(core, 0x501u, 0x03u);
 
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x1d0u,
         oem_mouse_vector, sizeof(oem_mouse_vector)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x320u,
         oem_mouse_irq, sizeof(oem_mouse_irq)) == LIB_STATUS_OK);
-    write_port(core, 0x238u, 0x08u);
-    write_port(core, 0x23bu, 0x30u);
+    app_myob300_test_write_port(core, 0x238u, 0x08u);
+    app_myob300_test_write_port(core, 0x23bu, 0x30u);
     app_myob300_board_receive_mouse(profile, 5, 3, LIB_MOUSE_BUTTON_LEFT);
-    expect_input(core, 0x502u, 0xecu);
-    expect_port(core, 0x239u, 0x0fu);
-    expect_port(core, 0x23au, 0x07u);
-    expect_port(core, 0x23bu, 0x40u);
+    app_myob300_test_expect_input(core, 0x502u, 0xecu);
+    app_myob300_test_expect_port(core, 0x239u, 0x0fu);
+    app_myob300_test_expect_port(core, 0x23au, 0x07u);
+    app_myob300_test_expect_port(core, 0x23bu, 0x40u);
     app_myob300_board_receive_mouse(profile, 0, 0, 0u);
-    expect_port(core, 0x23bu, 0xc0u);
+    app_myob300_test_expect_port(core, 0x23bu, 0xc0u);
 
     /* Vertical travel also changes arm extension. */
     app_myob300_board_receive_mouse(profile, -5, 57, 0u);
-    expect_port(core, 0x238u, 0xfdu);
-    expect_port(core, 0x23au, 144u);
+    app_myob300_test_expect_port(core, 0x238u, 0xfdu);
+    app_myob300_test_expect_port(core, 0x23au, 144u);
     app_myob300_board_receive_mouse(profile, 0, -60, 0u);
-    expect_port(core, 0x238u, 0u);
-    expect_port(core, 0x23au, 0u);
+    app_myob300_test_expect_port(core, 0x238u, 0u);
+    app_myob300_test_expect_port(core, 0x23au, 0u);
 
     /* A merged 400-count stroke must finish without another host event. */
     app_myob300_board_receive_mouse(profile, 100, 0, 0u);
-    expect_input(core, 0x502u, 0x38u);
-    expect_port(core, 0x23bu, 0xc0u);
-    expect_input(core, 0x502u, 0x70u);
-    expect_port(core, 0x239u, 0x0eu);
-    expect_port(core, 0x23bu, 0xc0u);
+    app_myob300_test_expect_input(core, 0x502u, 0x38u);
+    app_myob300_test_expect_port(core, 0x23bu, 0xc0u);
+    app_myob300_test_expect_input(core, 0x502u, 0x70u);
+    app_myob300_test_expect_port(core, 0x239u, 0x0eu);
+    app_myob300_test_expect_port(core, 0x23bu, 0xc0u);
 }
 
 static const struct {
     lib_u16 port;
     lib_u8 value;
-} planar_mode_writes[] = {
+} app_myob300_test_planar_mode_writes[] = {
     {0x3d4u, 1u}, {0x3d5u, 79u},
     {0x3d4u, 7u}, {0x3d5u, 2u},
     {0x3d4u, 18u}, {0x3d5u, 0xdfu},
@@ -435,7 +435,7 @@ static const struct {
     {0x3c8u, 1u}, {0x3c9u, 63u}, {0x3c9u, 63u}, {0x3c9u, 63u}
 };
 
-static void test_display(x86_core_base_machine_context *core, app_myob300_board_setup *setup)
+static void app_myob300_test_display(x86_core_base_machine_context *core, app_myob300_board_setup *setup)
 {
     static nxvm_hardware_chips_video_snapshot snapshot;
     app_myob300_board_setup unbound = {0};
@@ -461,18 +461,18 @@ static void test_display(x86_core_base_machine_context *core, app_myob300_board_
     lib_test_assert(x86_core_base_machine_debug_read_register(core, X86_CORE_BASE_CPU_DEBUG_EAX,
         &eax) == LIB_STATUS_OK && (eax & 0xffffu) == 0x2010u);
 
-    write_indexed(core, 0x3b4u, 0x3b5u, 9u, 15u);
-    expect_port(core, 0x3b4u, 9u);
-    expect_port(core, 0x3d5u, 15u);
+    app_myob300_test_write_indexed(core, 0x3b4u, 0x3b5u, 9u, 15u);
+    app_myob300_test_expect_port(core, 0x3b4u, 9u);
+    app_myob300_test_expect_port(core, 0x3d5u, 15u);
 
-    write_port(core, 0x3d6u, 0u);
-    expect_port(core, 0x3d7u, 0x90u);
+    app_myob300_test_write_port(core, 0x3d6u, 0u);
+    app_myob300_test_expect_port(core, 0x3d7u, 0x90u);
     lib_test_assert(app_myob300_board_capture_display(&unbound, &snapshot) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(app_myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_UNSUPPORTED);
 
     /* Enable 640x480 planar scanout and write a pixel via the guest aperture. */
-    for (lib_size i = 0u; i < sizeof(planar_mode_writes) / sizeof(planar_mode_writes[0]); ++i)
-        write_port(core, planar_mode_writes[i].port, planar_mode_writes[i].value);
+    for (lib_size i = 0u; i < sizeof(app_myob300_test_planar_mode_writes) / sizeof(app_myob300_test_planar_mode_writes[0]); ++i)
+        app_myob300_test_write_port(core, app_myob300_test_planar_mode_writes[i].port, app_myob300_test_planar_mode_writes[i].value);
     lib_test_assert(x86_core_base_machine_memory_query(core, 0xa0000u, 1u,
         X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) == LIB_STATUS_OK &&
         route == X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER);
@@ -481,18 +481,18 @@ static void test_display(x86_core_base_machine_context *core, app_myob300_board_
     lib_test_assert(app_myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
         snapshot.pixel_width == 640u && snapshot.pixel_height == 480u &&
         snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u);
-    write_indexed(core, 0x3d6u, 0x3d7u, 0x0bu, 0x10u);
+    app_myob300_test_write_indexed(core, 0x3d6u, 0x3d7u, 0x0bu, 0x10u);
     lib_test_assert(x86_core_base_machine_memory_query(core, 0xa0000u, 1u,
         X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) == LIB_STATUS_OK &&
         route == X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0000u, &hidden_write,
         sizeof(hidden_write)) == LIB_STATUS_OK);
-    write_port(core, 0x3d7u, 0u);
+    app_myob300_test_write_port(core, 0x3d7u, 0u);
     lib_test_assert(app_myob300_board_capture_display(setup, &snapshot) == LIB_STATUS_OK &&
         snapshot.pixels[0] == 1u && snapshot.pixels[1] == 0u);
 }
 
-static void expect_memory_pair(x86_core_base_machine_context *core, lib_u32 address,
+static void app_myob300_test_expect_memory_pair(x86_core_base_machine_context *core, lib_u32 address,
     lib_u8 first, lib_u8 second)
 {
     lib_u8 pair[2];
@@ -501,7 +501,7 @@ static void expect_memory_pair(x86_core_base_machine_context *core, lib_u32 addr
     lib_test_assert(pair[0] == first && pair[1] == second);
 }
 
-static void test_card(x86_core_base_machine_context *core)
+static void app_myob300_test_card(x86_core_base_machine_context *core)
 {
     const x86_core_base_cpu_debug_register_patch entry = {
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
@@ -512,36 +512,36 @@ static void test_card(x86_core_base_machine_context *core)
     x86_core_base_machine_run_result result;
     lib_u32 eax;
 
-    expect_memory_pair(core, 0xf7ff0u, 0xa1u, 0x1au);
-    expect_memory_pair(core, 0xe0000u, 0x55u, 0xaau);
-    expect_memory_pair(core, 0xe8000u, 0x55u, 0xaau);
-    expect_memory_pair(core, 0xe0002u, 0x40u, 0x00u);
-    expect_memory_pair(core, 0xe8002u, 0x20u, 0x00u);
+    app_myob300_test_expect_memory_pair(core, 0xf7ff0u, 0xa1u, 0x1au);
+    app_myob300_test_expect_memory_pair(core, 0xe0000u, 0x55u, 0xaau);
+    app_myob300_test_expect_memory_pair(core, 0xe8000u, 0x55u, 0xaau);
+    app_myob300_test_expect_memory_pair(core, 0xe0002u, 0x40u, 0x00u);
+    app_myob300_test_expect_memory_pair(core, 0xe8002u, 0x20u, 0x00u);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0xe0000u, &write, 1u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0xe8000u, &write, 1u) == LIB_STATUS_OK);
-    expect_memory_pair(core, 0xe0000u, 0x55u, 0xaau);
-    expect_memory_pair(core, 0xe8000u, 0x55u, 0xaau);
-    write_port(core, 0xfbu, 0u);
+    app_myob300_test_expect_memory_pair(core, 0xe0000u, 0x55u, 0xaau);
+    app_myob300_test_expect_memory_pair(core, 0xe8000u, 0x55u, 0xaau);
+    app_myob300_test_write_port(core, 0xfbu, 0u);
     /* ROM 1.0 ABA maps the System Card directory through its first window. */
-    write_indexed(core, 0xecu, 0xedu, 0x26u, 0xf4u);
-    write_indexed(core, 0xecu, 0xedu, 0x27u, 0x81u);
-    write_indexed(core, 0xecu, 0xedu, 0x28u, 0xfdu);
-    expect_memory_pair(core, 0xd3fd0u, 'O', 'B');
-    expect_memory_pair(core, 0x00802070u, 0x36u, 0xc9u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x26u, 0xf4u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x27u, 0x81u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x28u, 0xfdu);
+    app_myob300_test_expect_memory_pair(core, 0xd3fd0u, 'O', 'B');
+    app_myob300_test_expect_memory_pair(core, 0x00802070u, 0x36u, 0xc9u);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x00802070u, &write, 1u) ==
         LIB_STATUS_OK);
-    expect_memory_pair(core, 0x00802070u, 0x36u, 0xc9u);
-    expect_memory_pair(core, 0x00c2ce34u, 0x17u, 0xd4u);
-    write_indexed(core, 0xecu, 0xedu, 0x2cu, 0xbcu);
-    write_indexed(core, 0xecu, 0xedu, 0x2du, 0xc2u);
-    write_indexed(core, 0xecu, 0xedu, 0x2fu, 0xbdu);
-    write_indexed(core, 0xecu, 0xedu, 0x30u, 0xc2u);
-    write_indexed(core, 0xecu, 0xedu, 0x31u, 1u);
-    expect_port(core, 0xedu, 1u);
-    expect_memory_pair(core, 0xf3fffu, 0x11u, 0x22u);
+    app_myob300_test_expect_memory_pair(core, 0x00802070u, 0x36u, 0xc9u);
+    app_myob300_test_expect_memory_pair(core, 0x00c2ce34u, 0x17u, 0xd4u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x2cu, 0xbcu);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x2du, 0xc2u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x2fu, 0xbdu);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x30u, 0xc2u);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x31u, 1u);
+    app_myob300_test_expect_port(core, 0xedu, 1u);
+    app_myob300_test_expect_memory_pair(core, 0xf3fffu, 0x11u, 0x22u);
     lib_test_assert(x86_core_base_machine_memory_write(core, 0xf4000u, &write,
         sizeof(write)) == LIB_STATUS_OK);
-    expect_memory_pair(core, 0xf3fffu, 0x11u, 0x22u);
+    app_myob300_test_expect_memory_pair(core, 0xf3fffu, 0x11u, 0x22u);
     lib_test_assert(x86_core_base_machine_debug_patch_registers(core, &entry) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
         &result) == LIB_STATUS_OK);
@@ -549,18 +549,18 @@ static void test_card(x86_core_base_machine_context *core)
         &eax) == LIB_STATUS_OK && (eax & 0xffffu) == 0x1234u);
 
     /* Repoint the first window to the independent byte-wide attribute space. */
-    write_indexed(core, 0xecu, 0xedu, 0x2du, 0x80u);
-    expect_memory_pair(core, 0xf0000u, 0x61u, 0xffu);
-    expect_memory_pair(core, 0xf0002u, 0x62u, 0xffu);
-    expect_memory_pair(core, 0xf0004u, 0xffu, 0xffu);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x2du, 0x80u);
+    app_myob300_test_expect_memory_pair(core, 0xf0000u, 0x61u, 0xffu);
+    app_myob300_test_expect_memory_pair(core, 0xf0002u, 0x62u, 0xffu);
+    app_myob300_test_expect_memory_pair(core, 0xf0004u, 0xffu, 0xffu);
     /* A disabled window reveals the immutable boot window again. */
-    write_indexed(core, 0xecu, 0xedu, 0x2fu, 0x3du);
-    expect_memory_pair(core, 0xf7ff0u, 0xa1u, 0x1au);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x2fu, 0x3du);
+    app_myob300_test_expect_memory_pair(core, 0xf7ff0u, 0xa1u, 0x1au);
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
-    expect_memory_pair(core, 0xf0000u, 0u, 0u);
+    app_myob300_test_expect_memory_pair(core, 0xf0000u, 0u, 0u);
 }
 
-static lib_status unused_transfer(void *owner, lib_u32 address,
+static lib_status app_myob300_test_unused_transfer(void *owner, lib_u32 address,
     lib_uptr data, lib_uptr bytes)
 {
     (void)owner;
@@ -570,21 +570,21 @@ static lib_status unused_transfer(void *owner, lib_u32 address,
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status unused_read(void *owner, lib_u32 address,
+static lib_status app_myob300_test_unused_read(void *owner, lib_u32 address,
     lib_uptr data, lib_uptr bytes, lib_bool observe_only)
 {
     (void)observe_only;
-    return unused_transfer(owner, address, data, bytes);
+    return app_myob300_test_unused_transfer(owner, address, data, bytes);
 }
 
-static lib_status unused_query(void *owner, lib_u32 address,
+static lib_status app_myob300_test_unused_query(void *owner, lib_u32 address,
     lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)access;
-    return unused_transfer(owner, address, 0u, bytes);
+    return app_myob300_test_unused_transfer(owner, address, 0u, bytes);
 }
 
-static void test_card_install_rollback(void)
+static void app_myob300_test_card_install_rollback(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 2u * 1024u * 1024u,
@@ -601,7 +601,7 @@ static void test_card_install_rollback(void)
         const x86_core_base_machine_memory_device_route route = {
             .physical_start = 0x01000000u + (lib_u32)installed,
             .bytes = 1u,
-            .callbacks = {unused_read, unused_transfer, unused_query},
+            .callbacks = {app_myob300_test_unused_read, app_myob300_test_unused_transfer, app_myob300_test_unused_query},
             .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD
         };
         status = x86_core_base_machine_install_memory_device_routes(core, &route, 1u,
@@ -620,7 +620,7 @@ static void test_card_install_rollback(void)
     x86_core_base_machine_destroy(core);
 }
 
-static void test_management_memory(x86_core_base_machine_context *core, app_myob300_board *profile,
+static void app_myob300_test_management_memory(x86_core_base_machine_context *core, app_myob300_board *profile,
     lib_u8 control)
 {
     const lib_u8 ordinary = 0xa5u;
@@ -633,21 +633,21 @@ static void test_management_memory(x86_core_base_machine_context *core, app_myob
         &ordinary, sizeof(ordinary)) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){32u, 0u},
         &result) == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
-    expect_port(core, 0xecu, 0x18u);
+    app_myob300_test_expect_port(core, 0xecu, 0x18u);
     app_myob300_board_set_power_key(profile, LIB_TRUE);
     lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
         &result) == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     app_myob300_board_set_power_key(profile, LIB_FALSE);
     if (control == 0xa7u) {
-        write_indexed(core, 0xecu, 0xedu, 0x0eu, 0x03u);
+        app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x0eu, 0x03u);
         lib_test_assert(x86_core_base_machine_memory_write(core, 0xa0210u,
             &ordinary, sizeof(ordinary)) == LIB_STATUS_OK);
     }
-    write_indexed(core, 0xecu, 0xedu, 0x18u, control);
+    app_myob300_test_write_indexed(core, 0xecu, 0xedu, 0x18u, control);
     app_myob300_board_set_power_key(profile, LIB_TRUE);
     lib_test_assert(x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){1u, 0u},
         &result) == LIB_STATUS_OK && result.linear_pc == 0x00fffff0u);
-    expect_port(core, 0xedu, (lib_u8)(control | 0x08u));
+    app_myob300_test_expect_port(core, 0xedu, (lib_u8)(control | 0x08u));
     app_myob300_board_set_power_key(profile, LIB_FALSE);
     app_myob300_board_set_power_key(profile, LIB_TRUE);
     status = x86_core_base_machine_run(core, (x86_core_base_machine_run_budget){64u, 0u}, &result);
@@ -656,7 +656,7 @@ static void test_management_memory(x86_core_base_machine_context *core, app_myob
             (lib_u32)status, (lib_u32)result.reason, result.linear_pc, result.detail);
     lib_test_assert(status == LIB_STATUS_OK && result.linear_pc == 0x000f800fu);
     /* The SMI handler executes RES3 only after the private read and ordinary write. */
-    expect_port(core, 0xedu, control);
+    app_myob300_test_expect_port(core, 0xedu, control);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0x92345u,
         &value, sizeof(value)) == LIB_STATUS_OK && value == 0x7eu);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0x60210u,
@@ -670,7 +670,7 @@ static void test_management_memory(x86_core_base_machine_context *core, app_myob
     app_myob300_board_set_power_key(profile, LIB_FALSE);
 }
 
-static x86_debug_response machine_debug(const emulator_machine_driver *driver,
+static x86_debug_response app_myob300_test_machine_debug(const emulator_machine_driver *driver,
     x86_debug_request request)
 {
     x86_debug_response response;
@@ -681,17 +681,17 @@ static x86_debug_response machine_debug(const emulator_machine_driver *driver,
     return response;
 }
 
-static void test_machine_display(const emulator_machine_driver *driver)
+static void app_myob300_test_machine_display(const emulator_machine_driver *driver)
 {
     kvm_types_window_frame_storage frame = {0};
     lib_bool produced = LIB_TRUE;
 
     lib_test_assert(driver->copy_frame(driver->context, &frame, &produced) ==
         LIB_STATUS_OK && !produced);
-    for (lib_size i = 0u; i < sizeof(planar_mode_writes) / sizeof(planar_mode_writes[0]); ++i)
-        (void)machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
-            .port = planar_mode_writes[i].port, .address = planar_mode_writes[i].value, .bytes = 1u});
-    (void)machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_LINEAR,
+    for (lib_size i = 0u; i < sizeof(app_myob300_test_planar_mode_writes) / sizeof(app_myob300_test_planar_mode_writes[0]); ++i)
+        (void)app_myob300_test_machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
+            .port = app_myob300_test_planar_mode_writes[i].port, .address = app_myob300_test_planar_mode_writes[i].value, .bytes = 1u});
+    (void)app_myob300_test_machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_LINEAR,
         .address = 0xa0000u, .bytes = 1u, .data = {0x80u}});
     /* Wait past the Machine's existing host display cadence. */
     lib_base_sync_sleep_milliseconds(20u);
@@ -704,7 +704,7 @@ static void test_machine_display(const emulator_machine_driver *driver)
     kvm_base_window_frame_release(&frame);
 }
 
-static void stop_machine_on_debug_completion(void *owner)
+static void app_myob300_test_stop_machine_on_debug_completion(void *owner)
 {
     const emulator_machine_driver *driver = owner;
 
@@ -712,7 +712,7 @@ static void stop_machine_on_debug_completion(void *owner)
         driver->request_stop(driver->context);
 }
 
-static void test_machine_disk(emulator_machine_driver *driver, lib_u8 first_byte)
+static void app_myob300_test_machine_disk(emulator_machine_driver *driver, lib_u8 first_byte)
 {
     static const struct {
         lib_u16 port;
@@ -724,24 +724,24 @@ static void test_machine_disk(emulator_machine_driver *driver, lib_u8 first_byte
     x86_debug_response response;
 
     for (lib_size i = 0u; i < sizeof(read_chs) / sizeof(read_chs[0]); ++i)
-        (void)machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
+        (void)app_myob300_test_machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
             .port = read_chs[i].port, .address = read_chs[i].value, .bytes = 1u});
-    (void)machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_SET_EXECUTION_PLAN,
+    (void)app_myob300_test_machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_SET_EXECUTION_PLAN,
         .execution_kind = X86_DEBUG_EXECUTION_TRACE, .instruction_count = 1u});
-    driver->set_executor_callback(driver->context, stop_machine_on_debug_completion, driver);
+    driver->set_executor_callback(driver->context, app_myob300_test_stop_machine_on_debug_completion, driver);
     lib_test_assert(driver->run(driver->context));
     driver->set_executor_callback(driver->context, LIB_NULL, LIB_NULL);
-    response = machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_GET_EXECUTION_RESULT});
+    response = app_myob300_test_machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_GET_EXECUTION_RESULT});
     lib_test_assert(response.enabled && response.value == 1u);
-    response = machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
+    response = app_myob300_test_machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
         .port = 0x3f6u, .bytes = 1u});
     lib_test_assert((response.value & 0x09u) == 0x08u);
-    response = machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
+    response = app_myob300_test_machine_debug(driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
         .port = 0x1f0u, .bytes = 1u});
     lib_test_assert((response.value & 0xffu) == first_byte);
 }
 
-static void test_machine(const lib_u8 *card)
+static void app_myob300_test_machine(const lib_u8 *card)
 {
     const char *path = "myob300-machine-smoke-card.bin";
     const char *disk_path = "myob300-machine-smoke-disk.img";
@@ -786,26 +786,26 @@ static void test_machine(const lib_u8 *card)
         .data.mouse = {.delta_x = -4, .delta_y = -2, .relative = LIB_TRUE}});
     const x86_debug_request mouse_x = {.operation = X86_DEBUG_READ_PORT, .port = 0x238u, .bytes = 1u};
     const x86_debug_request mouse_y = {.operation = X86_DEBUG_READ_PORT, .port = 0x23au, .bytes = 1u};
-    lib_test_assert(machine_debug(&driver, mouse_x).value == 16u);
-    lib_test_assert(machine_debug(&driver, mouse_y).value == 0xfbu);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, mouse_x).value == 16u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, mouse_y).value == 0xfbu);
     driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_MOUSE,
         .data.mouse = {.delta_x = LIB_INT32_MIN, .delta_y = LIB_INT32_MAX, .relative = LIB_TRUE}});
-    lib_test_assert(machine_debug(&driver, mouse_x).value == 0x31u);
-    lib_test_assert(machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
+    lib_test_assert(app_myob300_test_machine_debug(&driver, mouse_x).value == 0x31u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
         .port = 0x239u, .bytes = 1u}).value == 1u);
-    lib_test_assert(machine_debug(&driver, mouse_y).value == 178u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, mouse_y).value == 178u);
     driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_MOUSE,
         .data.mouse = {.delta_x = LIB_INT32_MAX, .delta_y = LIB_INT32_MIN, .relative = LIB_TRUE}});
-    lib_test_assert(machine_debug(&driver, mouse_x).value == 28u);
-    lib_test_assert(machine_debug(&driver, mouse_y).value == 66u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, mouse_x).value == 28u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, mouse_y).value == 66u);
     lib_test_assert(driver.reset(driver.context));
-    lib_test_assert(machine_debug(&driver, mouse_x).value == 0u);
-    lib_test_assert(machine_debug(&driver, mouse_y).value == 0u);
-    response = machine_debug(&driver, request);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, mouse_x).value == 0u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, mouse_y).value == 0u);
+    response = app_myob300_test_machine_debug(&driver, request);
     lib_test_assert(response.bytes == 2u && response.data[0] == 0x55u && response.data[1] == 0xaau);
-    (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
+    (void)app_myob300_test_machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0xfbu, .bytes = 1u});
-    (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
+    (void)app_myob300_test_machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0xecu, .address = 0x02u, .bytes = 1u});
     const x86_debug_request power_sense = {.operation = X86_DEBUG_READ_PORT,
         .port = 0xedu, .bytes = 1u};
@@ -816,36 +816,36 @@ static void test_machine(const lib_u8 *card)
     driver.deliver_input(driver.context, &power);
     power.data.key.modifiers = chord;
     driver.deliver_input(driver.context, &power);
-    lib_test_assert(machine_debug(&driver, power_sense).value == 0u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, power_sense).value == 0u);
     power.data.key.pressed = LIB_FALSE;
     driver.deliver_input(driver.context, &power);
 
     power.data.key.pressed = LIB_TRUE;
     driver.deliver_input(driver.context, &power);
-    lib_test_assert(machine_debug(&driver, power_sense).value == 0x10u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, power_sense).value == 0x10u);
     power.data.key.modifiers = 0u;
     driver.deliver_input(driver.context, &power);
-    lib_test_assert(machine_debug(&driver, power_sense).value == 0x10u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, power_sense).value == 0x10u);
     power.data.key.pressed = LIB_FALSE;
     driver.deliver_input(driver.context, &power);
-    lib_test_assert(machine_debug(&driver, power_sense).value == 0u);
+    lib_test_assert(app_myob300_test_machine_debug(&driver, power_sense).value == 0u);
 
     driver.deliver_input(driver.context, &(kvm_types_input_event){.type = KVM_TYPES_EVENT_KEY,
         .data.key = {.key = LIB_KEY_F13, .pressed = LIB_TRUE}});
-    lib_test_assert(machine_debug(&driver, power_sense).value == 0u);
-    (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
+    lib_test_assert(app_myob300_test_machine_debug(&driver, power_sense).value == 0u);
+    (void)app_myob300_test_machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0xecu, .address = 0x35u, .bytes = 1u});
-    response = machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
+    response = app_myob300_test_machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_READ_PORT,
         .port = 0xedu, .bytes = 1u});
     lib_test_assert((response.value & 0x18u) == 0x18u);
-    test_machine_disk(&driver, sector[0]);
-    (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
+    app_myob300_test_machine_disk(&driver, sector[0]);
+    (void)app_myob300_test_machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0x70u, .address = 0xf8u, .bytes = 1u});
-    (void)machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
+    (void)app_myob300_test_machine_debug(&driver, (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0x71u, .address = 0x5cu, .bytes = 1u});
     lib_test_assert(nxvm_machine_runtime_capture_cmos(machine, cmos, sizeof(cmos)) == LIB_STATUS_OK &&
         cmos[0x78u] == 0x5cu && cmos[0x38u] == 0u);
-    test_machine_display(&driver);
+    app_myob300_test_machine_display(&driver);
     nxvm_machine_runtime_destroy(machine);
     lib_test_assert(lib_c_remove(disk_path) == 0);
 }
@@ -912,18 +912,18 @@ int main(void)
         &setup) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
-    test_chipset(core, setup.profile);
-    test_support_devices(core, board);
-    test_refresh_and_ram(core);
-    test_ab_shadow(core);
-    test_display(core, &setup);
-    test_input(core, board, setup.profile);
-    test_card(core);
-    test_management_memory(core, setup.profile, 0xa0u);
-    test_management_memory(core, setup.profile, 0xa7u);
+    app_myob300_test_chipset(core, setup.profile);
+    app_myob300_test_support_devices(core, board);
+    app_myob300_test_refresh_and_ram(core);
+    app_myob300_test_ab_shadow(core);
+    app_myob300_test_display(core, &setup);
+    app_myob300_test_input(core, board, setup.profile);
+    app_myob300_test_card(core);
+    app_myob300_test_management_memory(core, setup.profile, 0xa0u);
+    app_myob300_test_management_memory(core, setup.profile, 0xa7u);
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
-    expect_port(core, 0xecu, 0u);
-    expect_port(core, 0x378u, 0u);
+    app_myob300_test_expect_port(core, 0xecu, 0u);
+    app_myob300_test_expect_port(core, 0x378u, 0u);
     app_myob300_board *profile_owner = setup.profile;
     x86_core_base_machine_lifecycle lifecycle;
     setup.profile = LIB_NULL;
@@ -933,7 +933,7 @@ int main(void)
     setup.profile = profile_owner;
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     x86_core_base_machine_destroy(core);
-    test_card_install_rollback();
-    test_machine(image);
+    app_myob300_test_card_install_rollback();
+    app_myob300_test_machine(image);
     return 0;
 }

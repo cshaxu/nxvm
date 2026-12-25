@@ -10,7 +10,7 @@ lib_i32 main(void)
     nxvm_machine_runtime_instance *session = LIB_NULL;
     nxvm_machine_test_runtime_support_guest_input_event event = {0};
 
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK) goto fail;
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &session) != LIB_STATUS_OK) goto fail;
     event.kind = NXVM_MACHINE_TEST_RUNTIME_SUPPORT_GUEST_INPUT_KEY;
     event.data.key.scan_code = 0x2au;
     event.data.key.virtual_key = 0x10u;

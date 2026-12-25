@@ -17,11 +17,11 @@
 
 #if defined(MYPC110_TEST_AUDIO_WRAP)
 /* Observe the real Lib calls without changing its production interface. */
-static lib_atomic_i32 audio_endpoint;
-static lib_atomic_i32 audio_first_sample;
-static lib_atomic_i32 audio_second_sample;
-static lib_atomic_i32 audio_nonzero;
-static lib_atomic_i32 audio_mixed;
+static lib_atomic_i32 app_mypc110_test_integration_audio_endpoint;
+static lib_atomic_i32 app_mypc110_test_integration_audio_first_sample;
+static lib_atomic_i32 app_mypc110_test_integration_audio_second_sample;
+static lib_atomic_i32 app_mypc110_test_integration_audio_nonzero;
+static lib_atomic_i32 app_mypc110_test_integration_audio_mixed;
 
 lib_status __real_lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *options,
     lib_audio_pcm_stream **out_stream);
@@ -32,7 +32,7 @@ lib_status __wrap_lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options
     lib_audio_pcm_stream **out_stream)
 {
     lib_status status = __real_lib_audio_pcm_stream_create(options, out_stream);
-    lib_atomic_i32_store_explicit(&audio_endpoint,
+    lib_atomic_i32_store_explicit(&app_mypc110_test_integration_audio_endpoint,
         status == LIB_STATUS_OK && *out_stream != LIB_NULL, LIB_MEMORY_ORDER_SEQ_CST);
     return status;
 }
@@ -44,19 +44,19 @@ lib_status __wrap_lib_audio_pcm_stream_enqueue(lib_audio_pcm_stream *stream,
         out_accepted);
     for (lib_u32 i = 0u; i < *out_accepted; ++i) {
         if (samples[i] != 0 && samples[i] > -2000 && samples[i] < 2000)
-            lib_atomic_i32_store_explicit(&audio_nonzero, 1, LIB_MEMORY_ORDER_SEQ_CST);
+            lib_atomic_i32_store_explicit(&app_mypc110_test_integration_audio_nonzero, 1, LIB_MEMORY_ORDER_SEQ_CST);
         if (samples[i] > 3000 && samples[i] < 16000)
-            (void)lib_atomic_i32_fetch_add_explicit(&audio_mixed, 1, LIB_MEMORY_ORDER_SEQ_CST);
+            (void)lib_atomic_i32_fetch_add_explicit(&app_mypc110_test_integration_audio_mixed, 1, LIB_MEMORY_ORDER_SEQ_CST);
         if (samples[i] == -28160)
-            lib_atomic_i32_store_explicit(&audio_first_sample, 1, LIB_MEMORY_ORDER_SEQ_CST);
+            lib_atomic_i32_store_explicit(&app_mypc110_test_integration_audio_first_sample, 1, LIB_MEMORY_ORDER_SEQ_CST);
         if (samples[i] == 25600)
-            lib_atomic_i32_store_explicit(&audio_second_sample, 1, LIB_MEMORY_ORDER_SEQ_CST);
+            lib_atomic_i32_store_explicit(&app_mypc110_test_integration_audio_second_sample, 1, LIB_MEMORY_ORDER_SEQ_CST);
     }
     return status;
 }
 #endif
 
-static void card_state(void *context, emulator_machine_state state, lib_u32 generation)
+static void app_mypc110_test_integration_card_state(void *context, emulator_machine_state state, lib_u32 generation)
 {
     (void)generation;
     if (state == EMULATOR_MACHINE_RESET_COMPLETED || state == EMULATOR_MACHINE_STOPPED ||
@@ -64,7 +64,7 @@ static void card_state(void *context, emulator_machine_state state, lib_u32 gene
         (void)lib_base_sync_event_signal(context);
 }
 
-static void card_debug(emulator_machine *machine, const emulator_machine_debug_lease *lease,
+static void app_mypc110_test_integration_card_debug(emulator_machine *machine, const emulator_machine_debug_lease *lease,
     x86_debug_request *request, x86_debug_response *response)
 {
     lib_size bytes = 0u;
@@ -73,26 +73,26 @@ static void card_debug(emulator_machine *machine, const emulator_machine_debug_l
     lib_test_assert(bytes == sizeof(*response));
 }
 
-static void card_register(emulator_machine *machine, const emulator_machine_debug_lease *lease,
+static void app_mypc110_test_integration_card_register(emulator_machine *machine, const emulator_machine_debug_lease *lease,
     lib_u8 index, lib_u8 value)
 {
     x86_debug_response response = {0};
     x86_debug_request request = {.operation = X86_DEBUG_WRITE_PORT, .port = 0x03e0u,
         .address = index, .bytes = 1u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request.port = 0x03e1u;
     request.address = value;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
 }
 
-static void audio_paused(void *context, emulator_machine_state state, lib_u32 generation)
+static void app_mypc110_test_integration_audio_paused(void *context, emulator_machine_state state, lib_u32 generation)
 {
     (void)generation;
     if (state == EMULATOR_MACHINE_PAUSED || state == EMULATOR_MACHINE_ERROR)
         (void)lib_base_sync_event_signal(context);
 }
 
-static void audio_guest_transfer(emulator_machine *machine,
+static void app_mypc110_test_integration_audio_guest_transfer(emulator_machine *machine,
     emulator_machine_debug_lease *lease, lib_base_sync_event *event, lib_bool halt)
 {
     static const lib_u16 ports[][2] = {
@@ -105,68 +105,68 @@ static void audio_guest_transfer(emulator_machine *machine,
     x86_debug_request request = {.operation = X86_DEBUG_WRITE_LINEAR,
         .address = 0x11000u, .bytes = 2u, .data = {0x12u, 0xe4u}};
     x86_debug_response response = {0};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request = (x86_debug_request){.operation = X86_DEBUG_WRITE_LINEAR,
         .address = 0x2000u, .bytes = 2u, .data = {0xebu, 0xfeu}};
     if (halt) { request.data[0] = 0xf4u; request.data[1] = 0x90u; }
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     if (halt) {
         request = (x86_debug_request){.operation = X86_DEBUG_WRITE_LINEAR,
             .address = 0x34u, .bytes = 4u, .data = {0x00u, 0x21u, 0x00u, 0x00u}};
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
         /* Let the final DAC sample occupy guest time before the breakpoint. */
         request = (x86_debug_request){.operation = X86_DEBUG_WRITE_LINEAR,
             .address = 0x2100u, .bytes = 6u,
             .data = {0xb9u, 0x00u, 0x10u, 0xe2u, 0xfeu, 0x90u}};
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     }
     for (lib_size i = 0u; i < sizeof(ports) / sizeof(ports[0]); ++i) {
         request = (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
             .port = ports[i][0], .address = ports[i][1], .bytes = 1u};
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     }
     request = (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0x21u, .address = halt ? 0xdfu : 0xffu, .bytes = 1u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request = (x86_debug_request){.operation = X86_DEBUG_WRITE_REGISTER,
         .register_id = X86_DEBUG_CS, .address = 0u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request.register_id = X86_DEBUG_EIP;
     request.address = 0x2000u;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request.register_id = X86_DEBUG_EFLAGS;
     request.address = halt ? 0x202u : 2u;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     if (halt) {
         request.register_id = X86_DEBUG_SS;
         request.address = 0u;
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
         request.register_id = X86_DEBUG_ESP;
         request.address = 0x9000u;
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     }
     if (!halt) {
         request = (x86_debug_request){.operation = X86_DEBUG_SET_EXECUTION_PLAN,
             .execution_kind = X86_DEBUG_EXECUTION_TRACE, .instruction_count = 5000u};
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     } else {
         request = (x86_debug_request){.operation = X86_DEBUG_SET_EXECUTION_PLAN,
             .execution_kind = X86_DEBUG_EXECUTION_BREAK_LINEAR, .address = 0x2105u};
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     }
-    emulator_machine_set_state_sink(machine, audio_paused, event);
+    emulator_machine_set_state_sink(machine, app_mypc110_test_integration_audio_paused, event);
     lib_test_assert(lib_base_sync_event_reset(event) == LIB_STATUS_OK);
 #if defined(MYPC110_TEST_AUDIO_WRAP)
-    lib_atomic_i32_store_explicit(&audio_first_sample, 0, LIB_MEMORY_ORDER_SEQ_CST);
-    lib_atomic_i32_store_explicit(&audio_second_sample, 0, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&app_mypc110_test_integration_audio_first_sample, 0, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&app_mypc110_test_integration_audio_second_sample, 0, LIB_MEMORY_ORDER_SEQ_CST);
 #endif
     lib_test_assert(emulator_machine_resume(machine));
     lib_test_assert(lib_base_sync_event_wait(event, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
 #if defined(MYPC110_TEST_AUDIO_WRAP)
-    if (lib_atomic_i32_load_explicit(&audio_endpoint, LIB_MEMORY_ORDER_SEQ_CST)) {
-        lib_test_assert(lib_atomic_i32_load_explicit(&audio_first_sample, LIB_MEMORY_ORDER_SEQ_CST));
-        lib_test_assert(lib_atomic_i32_load_explicit(&audio_second_sample, LIB_MEMORY_ORDER_SEQ_CST));
+    if (lib_atomic_i32_load_explicit(&app_mypc110_test_integration_audio_endpoint, LIB_MEMORY_ORDER_SEQ_CST)) {
+        lib_test_assert(lib_atomic_i32_load_explicit(&app_mypc110_test_integration_audio_first_sample, LIB_MEMORY_ORDER_SEQ_CST));
+        lib_test_assert(lib_atomic_i32_load_explicit(&app_mypc110_test_integration_audio_second_sample, LIB_MEMORY_ORDER_SEQ_CST));
         lib_c_printf("PC110:GUEST-DMA-PCM:OK\n");
     } else lib_c_printf("PC110:GUEST-DMA-PCM:HOST-UNAVAILABLE\n");
 #endif
@@ -174,26 +174,26 @@ static void audio_guest_transfer(emulator_machine *machine,
     if (halt) {
         request = (x86_debug_request){.operation = X86_DEBUG_READ_REGISTER,
             .register_id = X86_DEBUG_EIP};
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
         lib_test_assert(response.value == 0x2105u);
     }
     request = (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0x20u, .address = halt ? 0x0bu : 0x0au, .bytes = 1u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request = (x86_debug_request){.operation = X86_DEBUG_READ_PORT, .port = 0x20u, .bytes = 1u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     lib_test_assert((response.value & 0x20u) != 0u);
     request.port = 0x22eu;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     if (halt) {
         request = (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
             .port = 0x20u, .address = 0x20u, .bytes = 1u};
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     }
-    emulator_machine_set_state_sink(machine, card_state, event);
+    emulator_machine_set_state_sink(machine, app_mypc110_test_integration_card_state, event);
 }
 
-static void audio_guest_fm(emulator_machine *machine,
+static void app_mypc110_test_integration_audio_guest_fm(emulator_machine *machine,
     emulator_machine_debug_lease *lease, lib_base_sync_event *event)
 {
     static const lib_u8 patch[][2] = {
@@ -210,11 +210,11 @@ static void audio_guest_fm(emulator_machine *machine,
     x86_debug_response response = {0};
     x86_debug_request request = {.operation = X86_DEBUG_WRITE_LINEAR,
         .address = 0x11000u, .bytes = 2u, .data = {0x90u, 0xb0u}};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     for (lib_size i = 0u; i < sizeof(dma_ports) / sizeof(dma_ports[0]); ++i) {
         request = (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
             .port = dma_ports[i][0], .address = dma_ports[i][1], .bytes = 1u};
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     }
     for (lib_size i = 0u; i < sizeof(dsp); ++i) {
         program[size++] = 0xb0u; program[size++] = dsp[i]; program[size++] = 0xeeu;
@@ -238,39 +238,39 @@ static void audio_guest_fm(emulator_machine *machine,
         request = (x86_debug_request){.operation = X86_DEBUG_WRITE_LINEAR,
             .address = 0x2200u + (lib_u32)offset, .bytes = count};
         lib_memory_copy(request.data, &program[offset], count);
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     }
     request = (x86_debug_request){.operation = X86_DEBUG_WRITE_REGISTER,
         .register_id = X86_DEBUG_CS, .address = 0u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request.register_id = X86_DEBUG_EIP; request.address = 0x2200u;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request.register_id = X86_DEBUG_EFLAGS; request.address = 2u;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request = (x86_debug_request){.operation = X86_DEBUG_SET_EXECUTION_PLAN,
         .execution_kind = X86_DEBUG_EXECUTION_TRACE, .instruction_count = 300000u};
-    card_debug(machine, lease, &request, &response);
-    emulator_machine_set_state_sink(machine, audio_paused, event);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
+    emulator_machine_set_state_sink(machine, app_mypc110_test_integration_audio_paused, event);
     lib_test_assert(lib_base_sync_event_reset(event) == LIB_STATUS_OK);
 #if defined(MYPC110_TEST_AUDIO_WRAP)
-    lib_atomic_i32_store_explicit(&audio_nonzero, 0, LIB_MEMORY_ORDER_SEQ_CST);
-    lib_atomic_i32_store_explicit(&audio_mixed, 0, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&app_mypc110_test_integration_audio_nonzero, 0, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&app_mypc110_test_integration_audio_mixed, 0, LIB_MEMORY_ORDER_SEQ_CST);
 #endif
     lib_test_assert(emulator_machine_resume(machine));
     lib_test_assert(lib_base_sync_event_wait(event, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED);
 #if defined(MYPC110_TEST_AUDIO_WRAP)
-    if (lib_atomic_i32_load_explicit(&audio_endpoint, LIB_MEMORY_ORDER_SEQ_CST)) {
-        lib_test_assert(lib_atomic_i32_load_explicit(&audio_nonzero, LIB_MEMORY_ORDER_SEQ_CST));
-        lib_test_assert(lib_atomic_i32_load_explicit(&audio_mixed, LIB_MEMORY_ORDER_SEQ_CST) >= 16);
+    if (lib_atomic_i32_load_explicit(&app_mypc110_test_integration_audio_endpoint, LIB_MEMORY_ORDER_SEQ_CST)) {
+        lib_test_assert(lib_atomic_i32_load_explicit(&app_mypc110_test_integration_audio_nonzero, LIB_MEMORY_ORDER_SEQ_CST));
+        lib_test_assert(lib_atomic_i32_load_explicit(&app_mypc110_test_integration_audio_mixed, LIB_MEMORY_ORDER_SEQ_CST) >= 16);
         lib_c_printf("PC110:GUEST-FM-PCM:OK\n");
     } else lib_c_printf("PC110:GUEST-FM-PCM:HOST-UNAVAILABLE\n");
 #endif
     lib_test_assert(emulator_machine_debug_acquire(machine, lease) == LIB_STATUS_OK);
-    emulator_machine_set_state_sink(machine, card_state, event);
+    emulator_machine_set_state_sink(machine, app_mypc110_test_integration_card_state, event);
 }
 
-static void uart_guest_loopback(emulator_machine *machine,
+static void app_mypc110_test_integration_uart_guest_loopback(emulator_machine *machine,
     emulator_machine_debug_lease *lease, lib_base_sync_event *event)
 {
     static const lib_u8 program[] = {
@@ -289,39 +289,39 @@ static void uart_guest_loopback(emulator_machine *machine,
         request = (x86_debug_request){.operation = X86_DEBUG_WRITE_LINEAR,
             .address = 0x2300u + (lib_u32)offset, .bytes = count};
         lib_memory_copy(request.data, &program[offset], count);
-        card_debug(machine, lease, &request, &response);
+        app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     }
     request = (x86_debug_request){.operation = X86_DEBUG_WRITE_REGISTER,
         .register_id = X86_DEBUG_CS, .address = 0u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request.register_id = X86_DEBUG_EIP; request.address = 0x2300u;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request.register_id = X86_DEBUG_EFLAGS; request.address = 2u;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request = (x86_debug_request){.operation = X86_DEBUG_SET_EXECUTION_PLAN,
         .execution_kind = X86_DEBUG_EXECUTION_TRACE, .instruction_count = 20000u};
-    card_debug(machine, lease, &request, &response);
-    emulator_machine_set_state_sink(machine, audio_paused, event);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
+    emulator_machine_set_state_sink(machine, app_mypc110_test_integration_audio_paused, event);
     lib_test_assert(lib_base_sync_event_reset(event) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_resume(machine));
     lib_test_assert(lib_base_sync_event_wait(event, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(emulator_machine_debug_acquire(machine, lease) == LIB_STATUS_OK);
     request = (x86_debug_request){.operation = X86_DEBUG_READ_PORT, .port = 0x3fau, .bytes = 1u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     lib_test_assert((response.value & 0x0fu) == 4u);
     request = (x86_debug_request){.operation = X86_DEBUG_WRITE_PORT,
         .port = 0x20u, .address = 0x0au, .bytes = 1u};
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     request.operation = X86_DEBUG_READ_PORT;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     lib_test_assert((response.value & 0x10u) != 0u);
     request.port = 0x3f8u;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     lib_test_assert(response.value == 0x5au);
     request.port = 0x3fau;
-    card_debug(machine, lease, &request, &response);
+    app_mypc110_test_integration_card_debug(machine, lease, &request, &response);
     lib_test_assert((response.value & 0x0fu) == 1u);
-    emulator_machine_set_state_sink(machine, card_state, event);
+    emulator_machine_set_state_sink(machine, app_mypc110_test_integration_card_state, event);
 }
 
 int main(void)
@@ -335,13 +335,13 @@ int main(void)
     nxvm_product_composition_machine machine = {0};
     nxvm_product_composition_information information = {0};
     nxvm_product_composition_machine_binding binding = app_mypc110_machine;
-    app_mypc110_product_context *product = test_product_initialize();
+    app_mypc110_product_context *product = app_mypc110_test_product_initialize();
     static const lib_u8 zeroes[4096u];
     lib_storage_file_writer *writer = LIB_NULL;
     lib_storage_medium *second = LIB_NULL;
     int failed = 0;
 
-    test_audio_native_delivery();
+    app_mypc110_test_audio_native_delivery();
     lib_test_assert(lib_storage_file_writer_open("pc110-dstn-direct.img",
         LIB_STORAGE_FILE_WRITER_TRUNCATE, &writer) == LIB_STATUS_OK);
     for (lib_size i = 0u; i < 984u; ++i)
@@ -416,66 +416,66 @@ int main(void)
         lib_test_assert(binding.configure_extensions(binding.context, &machine, &extensions) == LIB_STATUS_OK);
         lib_test_assert(ibmpc_product_initialize(&command, executor,
             &extensions, &provider) == LIB_STATUS_OK);
-        emulator_machine_set_state_sink(executor, card_state, paused);
+        emulator_machine_set_state_sink(executor, app_mypc110_test_integration_card_state, paused);
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
             "pccard insert a overlay \"pc110 card common.img\" \"pc110 card attribute.img\"", &result);
-        lib_test_assert(test_card_pending(0u) != LIB_NULL);
+        lib_test_assert(app_mypc110_test_card_pending(0u) != LIB_NULL);
         {
-            const void *pending = test_card_pending(0u);
+            const void *pending = app_mypc110_test_card_pending(0u);
             provider.submit_line(provider.context, EMULATOR_SESSION_MACHINE_STOPPED,
                 "pccard insert a overlay old.img|old.attr", &result);
             lib_test_assert(lib_text_find_substring(result.text, "Usage:") != LIB_NULL &&
-                test_card_pending(0u) == pending);
+                app_mypc110_test_card_pending(0u) == pending);
         }
 
         lib_test_assert(emulator_machine_reset(executor));
         lib_test_assert(lib_base_sync_event_wait(paused, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_PAUSED);
-        lib_test_assert(test_card_active(0u));
+        lib_test_assert(app_mypc110_test_card_active(0u));
         lib_test_assert(emulator_machine_debug_acquire(executor, &lease) == LIB_STATUS_OK);
-        audio_guest_transfer(executor, &lease, paused, LIB_FALSE);
-        audio_guest_transfer(executor, &lease, paused, LIB_TRUE);
-        audio_guest_fm(executor, &lease, paused);
-        uart_guest_loopback(executor, &lease, paused);
-        card_register(executor, &lease, 0x10u, 0xc0u);
-        card_register(executor, &lease, 0x11u, 0x80u);
-        card_register(executor, &lease, 0x12u, 0xc0u);
-        card_register(executor, &lease, 0x13u, 0u);
-        card_register(executor, &lease, 0x14u, 0x40u);
-        card_register(executor, &lease, 0x15u, 0x3fu);
-        card_register(executor, &lease, 0x06u, 1u);
-        card_debug(executor, &lease, &read, &response);
+        app_mypc110_test_integration_audio_guest_transfer(executor, &lease, paused, LIB_FALSE);
+        app_mypc110_test_integration_audio_guest_transfer(executor, &lease, paused, LIB_TRUE);
+        app_mypc110_test_integration_audio_guest_fm(executor, &lease, paused);
+        app_mypc110_test_integration_uart_guest_loopback(executor, &lease, paused);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x10u, 0xc0u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x11u, 0x80u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x12u, 0xc0u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x13u, 0u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x14u, 0x40u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x15u, 0x3fu);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x06u, 1u);
+        app_mypc110_test_integration_card_debug(executor, &lease, &read, &response);
         lib_test_assert(response.data[0] == card_data[0]);
-        card_register(executor, &lease, 0x15u, 0x7fu);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x15u, 0x7fu);
         {
             x86_debug_request write = {.operation = X86_DEBUG_WRITE_LINEAR,
                 .address = 0xc0000u, .bytes = 1u, .data = {0x35u}};
-            card_debug(executor, &lease, &write, &response);
-            card_debug(executor, &lease, &read, &response);
+            app_mypc110_test_integration_card_debug(executor, &lease, &write, &response);
+            app_mypc110_test_integration_card_debug(executor, &lease, &read, &response);
             lib_test_assert(response.data[0] == 0x35u);
         }
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_PAUSED, "pccard eject a", &result);
-        lib_test_assert(test_card_pending(0u) == LIB_NULL);
+        lib_test_assert(app_mypc110_test_card_pending(0u) == LIB_NULL);
         lib_test_assert(emulator_machine_stop(executor));
         lib_test_assert(lib_base_sync_event_wait(paused, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_STOPPED);
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
             "pccard insert b readonly missing-card.img \"pc110 card attribute.img\"", &result);
-        lib_test_assert(test_card_pending(1u) == LIB_NULL);
-        lib_test_assert(test_card_active(0u));
+        lib_test_assert(app_mypc110_test_card_pending(1u) == LIB_NULL);
+        lib_test_assert(app_mypc110_test_card_active(0u));
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
             "pccard insert b direct pc110-card-direct.img \"pc110 card attribute.img\"", &result);
-        lib_test_assert(test_card_pending(1u) != LIB_NULL);
+        lib_test_assert(app_mypc110_test_card_pending(1u) != LIB_NULL);
         {
-            const void *pending = test_card_pending(1u);
+            const void *pending = app_mypc110_test_card_pending(1u);
             provider.submit_line(provider.context,
                 EMULATOR_SESSION_MACHINE_STOPPED,
                 "pccard insert b overlay \"pc110 card common.img\" missing-attribute.img", &result);
-            lib_test_assert(test_card_pending(1u) == pending);
+            lib_test_assert(app_mypc110_test_card_pending(1u) == pending);
         }
         provider.submit_line(provider.context,
             EMULATOR_SESSION_MACHINE_STOPPED,
@@ -488,17 +488,17 @@ int main(void)
         lib_test_assert(emulator_machine_reset(executor));
         lib_test_assert(lib_base_sync_event_wait(paused, 30000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
         lib_test_assert(emulator_machine_state_get(executor) == EMULATOR_MACHINE_PAUSED);
-        lib_test_assert(!test_card_active(0u));
-        lib_test_assert(test_card_active(1u));
+        lib_test_assert(!app_mypc110_test_card_active(0u));
+        lib_test_assert(app_mypc110_test_card_active(1u));
         lib_test_assert(emulator_machine_debug_acquire(executor, &lease) == LIB_STATUS_OK);
-        card_register(executor, &lease, 0x50u, 0xc0u);
-        card_register(executor, &lease, 0x51u, 0u);
-        card_register(executor, &lease, 0x52u, 0xc0u);
-        card_register(executor, &lease, 0x53u, 0u);
-        card_register(executor, &lease, 0x54u, 0x40u);
-        card_register(executor, &lease, 0x55u, 0x3fu);
-        card_register(executor, &lease, 0x46u, 1u);
-        card_debug(executor, &lease, &read, &response);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x50u, 0xc0u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x51u, 0u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x52u, 0xc0u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x53u, 0u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x54u, 0x40u);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x55u, 0x3fu);
+        app_mypc110_test_integration_card_register(executor, &lease, 0x46u, 1u);
+        app_mypc110_test_integration_card_debug(executor, &lease, &read, &response);
         lib_test_assert(response.data[0] == card_data[0]);
         lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
         ibmpc_product_dispose(&command);
@@ -520,7 +520,7 @@ int main(void)
         lib_test_assert(lib_c_remove("pc110-card-direct.img") == 0);
     }
     lib_test_assert(app_mypc110_machine_release_cards(product) == LIB_STATUS_OK);
-    test_close_pending();
+    app_mypc110_test_close_pending();
     if (machine.composition.destroy(machine.composition.machine) != LIB_STATUS_OK)
         failed = 3;
     lib_test_assert(lib_storage_medium_open("pc110-dstn-direct.img",

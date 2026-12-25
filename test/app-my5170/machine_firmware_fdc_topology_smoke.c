@@ -20,7 +20,7 @@ lib_i32 main(void)
         profile->firmware_slot !=
             NXVM_HARDWARE_BOARD_BASE_PC_AT_FIRMWARE_SLOT_IBM_5170_REV3_ABSTRACT ||
         profile->diskette_drive_a_field_upgrade || profile->cmos.floppy_type != 0x20u ||
-        vm_test_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
+        app_my5170_test_support_ibm_5170_session_create(&config, &session) != LIB_STATUS_OK ||
         session == LIB_NULL) goto done;
 
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);

@@ -10,39 +10,39 @@
 /* Native observation fixture for one owned child. JS owns media preparation,
  * polling, PNG encoding and evidence. No desktop is ever switched to. The
  * enclosing headless-run job owns forced process-tree termination. */
-typedef struct capture_image {
+typedef struct app_myob300_test_integration_capture_image {
     HBITMAP bitmap;
     void *pixels;
     DWORD width, height;
-} capture_image;
+} app_myob300_test_integration_capture_image;
 
-typedef struct desktop_probe {
+typedef struct app_myob300_test_integration_desktop_probe {
     HDESK desktop;
     PROCESS_INFORMATION child;
     HANDLE input, output, sampled_thread;
     HWND window;
     wchar_t title[256];
     const wchar_t *frame_path;
-    capture_image last, scratch;
+    app_myob300_test_integration_capture_image last, scratch;
     DWORD allocations;
     DWORD sampled_tid, sample_failures;
     lib_uptr image_base;
     double suspended_seconds;
-} desktop_probe;
+} app_myob300_test_integration_desktop_probe;
 
-static lib_u64 ticks(FILETIME value)
+static lib_u64 app_myob300_test_integration_ticks(FILETIME value)
 {
     return ((lib_u64)value.dwHighDateTime << 32) | value.dwLowDateTime;
 }
 
-static double clock_seconds(void)
+static double app_myob300_test_integration_clock_seconds(void)
 {
     LARGE_INTEGER counter, frequency;
     if (!QueryPerformanceCounter(&counter) || !QueryPerformanceFrequency(&frequency)) return 0.0;
     return (double)counter.QuadPart / (double)frequency.QuadPart;
 }
 
-static void json_text(const wchar_t *text)
+static void app_myob300_test_integration_json_text(const wchar_t *text)
 {
     const int size = WideCharToMultiByte(CP_UTF8, 0, text, -1, LIB_NULL, 0, LIB_NULL, LIB_NULL);
     char *bytes = size > 0 ? lib_allocate((lib_size)size) : LIB_NULL;
@@ -59,9 +59,9 @@ static void json_text(const wchar_t *text)
     putchar('"');
 }
 
-static BOOL CALLBACK visit_window(HWND window, LPARAM context)
+static BOOL CALLBACK app_myob300_test_integration_visit_window(HWND window, LPARAM context)
 {
-    desktop_probe *probe = (desktop_probe *)context;
+    app_myob300_test_integration_desktop_probe *probe = (app_myob300_test_integration_desktop_probe *)context;
     DWORD pid = 0u;
     wchar_t title[256] = {0};
     GetWindowThreadProcessId(window, &pid);
@@ -77,35 +77,35 @@ static BOOL CALLBACK visit_window(HWND window, LPARAM context)
     return TRUE;
 }
 
-static BOOL find_window(desktop_probe *probe)
+static BOOL app_myob300_test_integration_find_window(app_myob300_test_integration_desktop_probe *probe)
 {
     BOOL enumerated;
     probe->window = LIB_NULL;
     probe->title[0] = L'\0';
     SetLastError(ERROR_SUCCESS);
-    enumerated = EnumDesktopWindows(probe->desktop, visit_window, (LPARAM)probe);
+    enumerated = EnumDesktopWindows(probe->desktop, app_myob300_test_integration_visit_window, (LPARAM)probe);
     return enumerated || GetLastError() == ERROR_SUCCESS;
 }
 
-static BOOL counters(desktop_probe *probe)
+static BOOL app_myob300_test_integration_counters(app_myob300_test_integration_desktop_probe *probe)
 {
     FILETIME created, exited, kernel, user;
     ULONG64 cycles;
     if (!GetProcessTimes(probe->child.hProcess, &created, &exited, &kernel, &user) ||
             !QueryProcessCycleTime(probe->child.hProcess, &cycles)) return FALSE;
     lib_c_printf("{\"cpu_ms\":%.4f,\"cycles\":%llu}\n",
-        (double)(ticks(kernel) + ticks(user)) / 10000.0, (unsigned long long)cycles);
+        (double)(app_myob300_test_integration_ticks(kernel) + app_myob300_test_integration_ticks(user)) / 10000.0, (unsigned long long)cycles);
     return TRUE;
 }
 
 /* Use only the owned child's private desktop and input queue. Synchronous
  * messages keep the modifier state valid through both key transitions. */
-typedef struct { desktop_probe *probe; DWORD key; DWORD scan; } probe_chord;
+typedef struct { app_myob300_test_integration_desktop_probe *probe; DWORD key; DWORD scan; } app_myob300_test_integration_probe_chord;
 
-static DWORD WINAPI chord_thread(void *context)
+static DWORD WINAPI app_myob300_test_integration_chord_thread(void *context)
 {
-    const probe_chord *chord = context;
-    desktop_probe *probe = chord->probe;
+    const app_myob300_test_integration_probe_chord *chord = context;
+    app_myob300_test_integration_desktop_probe *probe = chord->probe;
     BYTE saved[256], keys[256] = {0};
     DWORD_PTR result;
     MSG message;
@@ -131,11 +131,11 @@ static DWORD WINAPI chord_thread(void *context)
     return success ? 0u : 3u;
 }
 
-static BOOL send_chord(desktop_probe *probe, DWORD key, DWORD scan)
+static BOOL app_myob300_test_integration_send_chord(app_myob300_test_integration_desktop_probe *probe, DWORD key, DWORD scan)
 {
-    probe_chord chord = {probe, key, scan};
+    app_myob300_test_integration_probe_chord chord = {probe, key, scan};
     DWORD code = 1u;
-    HANDLE thread = CreateThread(LIB_NULL, 0u, chord_thread, &chord, 0u, LIB_NULL);
+    HANDLE thread = CreateThread(LIB_NULL, 0u, app_myob300_test_integration_chord_thread, &chord, 0u, LIB_NULL);
     if (!thread) return FALSE;
     BOOL success = WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0 &&
         GetExitCodeThread(thread, &code) && code == 0u;
@@ -143,12 +143,12 @@ static BOOL send_chord(desktop_probe *probe, DWORD key, DWORD scan)
 }
 
 /* Select Window through the active input surface once the first frame arrives. */
-static BOOL select_window(desktop_probe *probe)
+static BOOL app_myob300_test_integration_select_window(app_myob300_test_integration_desktop_probe *probe)
 {
     DWORD mode, written;
-    if (!find_window(probe) || !GetConsoleMode(probe->input, &mode)) return FALSE;
+    if (!app_myob300_test_integration_find_window(probe) || !GetConsoleMode(probe->input, &mode)) return FALSE;
     if (probe->window) {
-        if (!send_chord(probe, 'I', 0x17u)) return FALSE;
+        if (!app_myob300_test_integration_send_chord(probe, 'I', 0x17u)) return FALSE;
     } else if (!(mode & ENABLE_LINE_INPUT)) {
         INPUT_RECORD keys[2] = {0};
         keys[0].EventType = KEY_EVENT;
@@ -165,7 +165,7 @@ static BOOL select_window(desktop_probe *probe)
     return TRUE;
 }
 
-static BOOL command(desktop_probe *probe, const char *text)
+static BOOL app_myob300_test_integration_command(app_myob300_test_integration_desktop_probe *probe, const char *text)
 {
     const lib_size length = lib_text_length(text);
 
@@ -187,19 +187,19 @@ static BOOL command(desktop_probe *probe, const char *text)
 }
 
 /* The capture and status use the same desktop enumeration. */
-static void window_status(const desktop_probe *probe)
+static void app_myob300_test_integration_window_status(const app_myob300_test_integration_desktop_probe *probe)
 {
     lib_c_printf("{\"alive\":%s,\"window\":\"%llu\",\"title\":",
         WaitForSingleObject(probe->child.hProcess, 0u) == WAIT_OBJECT_0 ? "false" : "true",
         (unsigned long long)(lib_uptr)probe->window);
-    json_text(probe->title);
+    app_myob300_test_integration_json_text(probe->title);
 }
 
-static BOOL capture(desktop_probe *probe)
+static BOOL app_myob300_test_integration_capture(app_myob300_test_integration_desktop_probe *probe)
 {
     RECT rectangle;
     HDC screen = LIB_NULL, dc = LIB_NULL;
-    capture_image *image = &probe->scratch;
+    app_myob300_test_integration_capture_image *image = &probe->scratch;
     HGDIOBJ previous = LIB_NULL;
     BITMAPINFO info = {0};
     HANDLE file = INVALID_HANDLE_VALUE;
@@ -207,9 +207,9 @@ static BOOL capture(desktop_probe *probe)
     BOOL unchanged = FALSE;
     BOOL success = FALSE;
 
-    if (!find_window(probe) || !probe->window || !GetClientRect(probe->window, &rectangle)) return FALSE;
+    if (!app_myob300_test_integration_find_window(probe) || !probe->window || !GetClientRect(probe->window, &rectangle)) return FALSE;
     if (rectangle.right <= 0 || rectangle.right > 2048 || rectangle.bottom <= 0 || rectangle.bottom > 1536) {
-        window_status(probe);
+        app_myob300_test_integration_window_status(probe);
         puts(",\"frame\":false}");
         return TRUE;
     }
@@ -255,14 +255,14 @@ done:
     if (file != INVALID_HANDLE_VALUE && !CloseHandle(file)) success = FALSE;
     if (previous && previous != HGDI_ERROR) SelectObject(dc, previous);
     if (success && !unchanged) {
-        const capture_image previous_image = probe->last;
+        const app_myob300_test_integration_capture_image previous_image = probe->last;
         probe->last = *image;
         *image = previous_image;
     }
     if (dc) DeleteDC(dc);
     if (screen) ReleaseDC(probe->window, screen);
     if (success) {
-        window_status(probe);
+        app_myob300_test_integration_window_status(probe);
         lib_c_printf(",\"frame\":true,\"unchanged\":%s,\"width\":%lu,\"height\":%lu,\"allocations\":%lu}\n",
             unchanged ? "true" : "false", (unsigned long)dimensions[0], (unsigned long)dimensions[1], (unsigned long)probe->allocations);
     }
@@ -270,7 +270,7 @@ done:
 }
 
 #if defined(_WIN64)
-static BOOL select_thread(desktop_probe *probe)
+static BOOL app_myob300_test_integration_select_thread(app_myob300_test_integration_desktop_probe *probe)
 {
     HANDLE snapshot;
     THREADENTRY32 entry = {0};
@@ -291,7 +291,7 @@ static BOOL select_thread(desktop_probe *probe)
         thread = OpenThread(THREAD_QUERY_INFORMATION | THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, FALSE, entry.th32ThreadID);
         if (!thread) continue;
         if (!GetThreadTimes(thread, &created, &exited, &kernel, &user)) { CloseHandle(thread); continue; }
-        cpu = ticks(kernel) + ticks(user);
+        cpu = app_myob300_test_integration_ticks(kernel) + app_myob300_test_integration_ticks(user);
         if (!probe->sampled_thread || cpu > best) {
             if (probe->sampled_thread) CloseHandle(probe->sampled_thread);
             probe->sampled_thread = thread;
@@ -304,14 +304,14 @@ static BOOL select_thread(desktop_probe *probe)
 }
 #endif
 
-static BOOL sample_thread(desktop_probe *probe)
+static BOOL app_myob300_test_integration_sample_thread(app_myob300_test_integration_desktop_probe *probe)
 {
 #if defined(_WIN64)
     CONTEXT context = {0};
     double begin;
     BOOL sampled = FALSE;
-    if (!probe->sampled_thread && !select_thread(probe)) return FALSE;
-    begin = clock_seconds();
+    if (!probe->sampled_thread && !app_myob300_test_integration_select_thread(probe)) return FALSE;
+    begin = app_myob300_test_integration_clock_seconds();
     if (SuspendThread(probe->sampled_thread) == (DWORD)-1) {
         ++probe->sample_failures;
     } else {
@@ -319,7 +319,7 @@ static BOOL sample_thread(desktop_probe *probe)
         sampled = GetThreadContext(probe->sampled_thread, &context);
         if (!sampled) ++probe->sample_failures;
         if (ResumeThread(probe->sampled_thread) == (DWORD)-1) return FALSE;
-        probe->suspended_seconds += clock_seconds() - begin;
+        probe->suspended_seconds += app_myob300_test_integration_clock_seconds() - begin;
     }
     lib_c_printf("{\"sampled\":%s,\"offset\":%lld,\"thread_id\":%lu,\"image_base\":%llu,\"failures\":%lu,\"suspended_seconds\":%.9f}\n",
         sampled ? "true" : "false", sampled ? (long long)(context.Rip - probe->image_base) : 0ll,
@@ -333,7 +333,7 @@ static BOOL sample_thread(desktop_probe *probe)
 #endif
 }
 
-static BOOL start(desktop_probe *probe, const wchar_t *executable, DWORD priority)
+static BOOL app_myob300_test_integration_start(app_myob300_test_integration_desktop_probe *probe, const wchar_t *executable, DWORD priority)
 {
     wchar_t name[96], directory[32768], *separator;
     STARTUPINFOW startup = {0};
@@ -350,9 +350,9 @@ static BOOL start(desktop_probe *probe, const wchar_t *executable, DWORD priorit
     startup.lpDesktop = name;
     if (!CreateProcessW(executable, LIB_NULL, LIB_NULL, LIB_NULL, FALSE, CREATE_NEW_CONSOLE | priority, LIB_NULL, directory, &startup, &probe->child)) return FALSE;
     FreeConsole();
-    deadline = clock_seconds() + 10.0;
+    deadline = app_myob300_test_integration_clock_seconds() + 10.0;
     while (!AttachConsole(probe->child.dwProcessId)) {
-        if (clock_seconds() >= deadline || WaitForSingleObject(probe->child.hProcess, 0u) == WAIT_OBJECT_0) return FALSE;
+        if (app_myob300_test_integration_clock_seconds() >= deadline || WaitForSingleObject(probe->child.hProcess, 0u) == WAIT_OBJECT_0) return FALSE;
         Sleep(20u);
     }
     probe->input = CreateFileW(L"CONIN$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, LIB_NULL, OPEN_EXISTING, 0u, LIB_NULL);
@@ -360,7 +360,7 @@ static BOOL start(desktop_probe *probe, const wchar_t *executable, DWORD priorit
     return probe->input != INVALID_HANDLE_VALUE && probe->output != INVALID_HANDLE_VALUE;
 }
 
-static BOOL close_probe(desktop_probe *probe)
+static BOOL app_myob300_test_integration_close_probe(app_myob300_test_integration_desktop_probe *probe)
 {
     BOOL success = TRUE;
     if (probe->last.bitmap) DeleteObject(probe->last.bitmap);
@@ -380,7 +380,7 @@ static BOOL close_probe(desktop_probe *probe)
 
 int wmain(int argc, wchar_t **argv)
 {
-    desktop_probe probe = {0};
+    app_myob300_test_integration_desktop_probe probe = {0};
     char request[128];
     const char *operation = "startup";
     BOOL success = FALSE;
@@ -389,7 +389,7 @@ int wmain(int argc, wchar_t **argv)
     if (argc != 3 && !sensitive) return 2;
     setvbuf(lib_c_stdout, LIB_NULL, _IONBF, 0u);
     probe.frame_path = argv[2];
-    if (!start(&probe, argv[1], sensitive ? ABOVE_NORMAL_PRIORITY_CLASS : 0u)) goto done;
+    if (!app_myob300_test_integration_start(&probe, argv[1], sensitive ? ABOVE_NORMAL_PRIORITY_CLASS : 0u)) goto done;
     lib_c_printf("{\"pid\":%lu,\"pointer_bits\":%u}\n", (unsigned long)probe.child.dwProcessId, (unsigned)(sizeof(void *) * 8u));
     success = TRUE;
     while (fgets(request, sizeof(request), stdin)) {
@@ -397,24 +397,24 @@ int wmain(int argc, wchar_t **argv)
         operation = request;
         if (lib_text_compare(request, "close") == 0) break;
         if (lib_text_compare(request, "status") == 0) {
-            if (!find_window(&probe)) { success = FALSE; break; }
-            window_status(&probe);
+            if (!app_myob300_test_integration_find_window(&probe)) { success = FALSE; break; }
+            app_myob300_test_integration_window_status(&probe);
             puts("}");
         } else if (lib_text_compare(request, "console") == 0) {
             wchar_t text[16384];
             DWORD count = 0u;
             if (!ReadConsoleOutputCharacterW(probe.output, text, 16383u, (COORD){0, 0}, &count)) { success = FALSE; break; }
             text[count] = L'\0';
-            lib_c_printf("{\"text\":"); json_text(text); puts("}");
-        } else if (lib_text_compare(request, "counters") == 0) success = counters(&probe);
-        else if (lib_text_compare(request, "capture") == 0) success = capture(&probe);
-        else if (lib_text_compare(request, "sample") == 0) success = sample_thread(&probe);
-        else if (lib_text_compare(request, "window") == 0) success = select_window(&probe);
+            lib_c_printf("{\"text\":"); app_myob300_test_integration_json_text(text); puts("}");
+        } else if (lib_text_compare(request, "counters") == 0) success = app_myob300_test_integration_counters(&probe);
+        else if (lib_text_compare(request, "capture") == 0) success = app_myob300_test_integration_capture(&probe);
+        else if (lib_text_compare(request, "sample") == 0) success = app_myob300_test_integration_sample_thread(&probe);
+        else if (lib_text_compare(request, "window") == 0) success = app_myob300_test_integration_select_window(&probe);
         else if (lib_text_compare(request, "power-key") == 0) {
-            success = find_window(&probe) && probe.window && send_chord(&probe, 'O', 0x18u);
+            success = app_myob300_test_integration_find_window(&probe) && probe.window && app_myob300_test_integration_send_chord(&probe, 'O', 0x18u);
             if (success) puts("{}");
         } else if (lib_text_compare(request, "enter") == 0) {
-            success = find_window(&probe) && probe.window &&
+            success = app_myob300_test_integration_find_window(&probe) && probe.window &&
                 PostMessageW(probe.window, WM_KEYDOWN, VK_RETURN, 1 | (0x1c << 16)) &&
                 PostMessageW(probe.window, WM_KEYUP, VK_RETURN, (LPARAM)(1u | (0x1cu << 16) | (3u << 30)));
             if (success) puts("{}");
@@ -426,12 +426,12 @@ int wmain(int argc, wchar_t **argv)
                 lib_text_compare(request, "speed standard") == 0 ||
                 lib_text_compare(request, "reset") == 0 || lib_text_compare(request, "stop") == 0 ||
                 lib_text_compare(request, "start") == 0 || lib_text_compare(request, "pause") == 0 ||
-                lib_text_compare(request, "resume") == 0 || lib_text_compare(request, "exit") == 0) success = command(&probe, request);
+                lib_text_compare(request, "resume") == 0 || lib_text_compare(request, "exit") == 0) success = app_myob300_test_integration_command(&probe, request);
         else { SetLastError(ERROR_INVALID_PARAMETER); success = FALSE; }
         if (!success) break;
     }
 done:
     if (!success) lib_c_fprintf(lib_c_stderr, "Native desktop observation failed during %s: %lu\n", operation, (unsigned long)GetLastError());
-    if (!close_probe(&probe)) { lib_c_fprintf(lib_c_stderr, "Private desktop cleanup failed\n"); success = FALSE; }
+    if (!app_myob300_test_integration_close_probe(&probe)) { lib_c_fprintf(lib_c_stderr, "Private desktop cleanup failed\n"); success = FALSE; }
     return success ? 0 : 1;
 }

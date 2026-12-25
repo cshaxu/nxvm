@@ -9,28 +9,28 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_HDC_HDD_BOOT_ADDRESS 0x00007c00u
-#define VM_HDC_HDD_BOOT_BYTES 512u
-#define VM_HDC_HDD_PARTITION_TABLE_OFFSET 446u
-#define VM_HDC_HDD_PARTITION_LBA_OFFSET 8u
-#define VM_HDC_HDD_BOOT_INSTRUCTION_BUDGET 6000000u
-#define VM_HDC_HDD_BOOT_QUANTUM 128u
+#define APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_ADDRESS 0x00007c00u
+#define APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_BYTES 512u
+#define APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_PARTITION_TABLE_OFFSET 446u
+#define APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_PARTITION_LBA_OFFSET 8u
+#define APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_INSTRUCTION_BUDGET 6000000u
+#define APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_QUANTUM 128u
 
-static lib_u32 vm_hdc_hdd_boot_partition_lba(const nxvm_machine_runtime_instance *session)
+static lib_u32 app_nxvm_test_integration_hdd_hdc_hdd_boot_partition_lba(const nxvm_machine_runtime_instance *session)
 {
     lib_u8 entry[4];
     nxvm_hardware_board_base_media_result result;
 
-    if (session == LIB_NULL || nxvm_machine_test_runtime_support_session_read_disk(session, VM_HDC_HDD_PARTITION_TABLE_OFFSET +
-        VM_HDC_HDD_PARTITION_LBA_OFFSET, entry, sizeof(entry), &result) !=
+    if (session == LIB_NULL || nxvm_machine_test_runtime_support_session_read_disk(session, APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_PARTITION_TABLE_OFFSET +
+        APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_PARTITION_LBA_OFFSET, entry, sizeof(entry), &result) !=
         LIB_STATUS_OK || result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return 0u;
     return (lib_u32)entry[0u] | ((lib_u32)entry[1u] << 8u) |
         ((lib_u32)entry[2u] << 16u) | ((lib_u32)entry[3u] << 24u);
 }
 
-static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_integration_hdd_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine_runtime_instance *session)
 {
-    lib_u8 boot_sector[VM_HDC_HDD_BOOT_BYTES];
+    lib_u8 boot_sector[APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_BYTES];
     lib_u32 partition_lba;
     lib_u8 image[11];
     nxvm_hardware_board_base_media_result result;
@@ -38,14 +38,14 @@ static lib_i32 vm_hdc_hdd_boot_matches_partition_vbr(const nxvm_machine_runtime_
 
     if (session == LIB_NULL || nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL ||
         x86_core_base_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core,
-            VM_HDC_HDD_BOOT_ADDRESS, boot_sector, sizeof(boot_sector)) !=
+            APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_ADDRESS, boot_sector, sizeof(boot_sector)) !=
             LIB_STATUS_OK) {
         return 0;
     }
-    partition_lba = vm_hdc_hdd_boot_partition_lba(session);
+    partition_lba = app_nxvm_test_integration_hdd_hdc_hdd_boot_partition_lba(session);
     if (partition_lba == 0u) return 0;
     if (nxvm_machine_test_runtime_support_session_read_disk(session,
-        (lib_size)partition_lba * VM_HDC_HDD_BOOT_BYTES, image, sizeof(image),
+        (lib_size)partition_lba * APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_BYTES, image, sizeof(image),
         &result) != LIB_STATUS_OK || result != NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK) return 0;
     /* The VBR is already executing when this boundary is observed. Its BPB
        contains boot-time writable fields, so compare its stable identity. */
@@ -61,7 +61,7 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session ini_session;
     const x86_core_base_machine_run_budget budget = {
-        VM_HDC_HDD_BOOT_QUANTUM, 0u
+        APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_QUANTUM, 0u
     };
     nxvm_machine_runtime_instance *session = LIB_NULL;
     x86_core_base_machine_run_result result = {0};
@@ -83,7 +83,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         !driver.set_removable_media(driver.context, LIB_NULL, LIB_STORAGE_MEDIUM_OVERLAY) ||
         !nxvm_machine_test_runtime_support_session_reset(session)) goto fail;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    while (executed < VM_HDC_HDD_BOOT_INSTRUCTION_BUDGET) {
+    while (executed < APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_INSTRUCTION_BUDGET) {
         run_status = x86_core_base_machine_run(view.core, budget, &result);
         if (run_status != LIB_STATUS_OK ||
             result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
@@ -111,7 +111,7 @@ lib_i32 main(lib_i32 argc, char **argv)
         executed += result.executed;
         if (nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count >= 2u &&
             nxvm_hardware_test_board_base_support_hdc_observe(view.board).last_command == 0x20u &&
-            vm_hdc_hdd_boot_matches_partition_vbr(session)) {
+            app_nxvm_test_integration_hdd_hdc_hdd_boot_matches_partition_vbr(session)) {
             loaded = 1;
             break;
         }
@@ -122,9 +122,9 @@ lib_i32 main(lib_i32 argc, char **argv)
         nxvm_hardware_board_base_media_result image_result;
 
         (void)x86_core_base_machine_debug_read_memory(view.core,
-            VM_HDC_HDD_BOOT_ADDRESS, bytes, sizeof(bytes));
-        (void)nxvm_machine_test_runtime_support_session_read_disk(session, (lib_size)vm_hdc_hdd_boot_partition_lba(session) *
-            VM_HDC_HDD_BOOT_BYTES, image_bytes, sizeof(image_bytes), &image_result);
+            APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_ADDRESS, bytes, sizeof(bytes));
+        (void)nxvm_machine_test_runtime_support_session_read_disk(session, (lib_size)app_nxvm_test_integration_hdd_hdc_hdd_boot_partition_lba(session) *
+            APP_NXVM_TEST_INTEGRATION_HDD_HDC_HDD_BOOT_BYTES, image_bytes, sizeof(image_bytes), &image_result);
         fprintf(stderr,
             "NXVM:HDC:SYSTEM-NO-HANDOFF count=%u command=%02X memory=%02X%02X%02X%02X expected=%02X%02X%02X%02X\n",
             nxvm_hardware_test_board_base_support_hdc_observe(view.board).command_count,

@@ -11,7 +11,7 @@
 #include "x86-debug/product/protocol_interface.h"
 #include "app-my5160/machine_config.h"
 
-static lib_status vm_xt_test_create(const nxvm_machine_runtime_config *config,
+static lib_status app_my5160_test_xt_test_create(const nxvm_machine_runtime_config *config,
     const nxvm_machine_runtime_assets *assets, nxvm_machine_runtime_instance **out_machine)
 {
     nxvm_machine_runtime_construction construction;
@@ -22,7 +22,7 @@ static lib_status vm_xt_test_create(const nxvm_machine_runtime_config *config,
         nxvm_machine_runtime_create(config, &construction, out_machine) : status;
 }
 
-static nxvm_hardware_board_base_media_result vm_xt_5160_268_fdd_query(void *context,
+static nxvm_hardware_board_base_media_result app_my5160_test_xt_5160_268_fdd_query(void *context,
     nxvm_hardware_board_base_media_info *out_info)
 {
     (void)context;
@@ -37,11 +37,11 @@ static nxvm_hardware_board_base_media_result vm_xt_5160_268_fdd_query(void *cont
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static const nxvm_hardware_board_base_media_provider vm_xt_5160_268_fdd_provider = {
-    .query = vm_xt_5160_268_fdd_query,
+static const nxvm_hardware_board_base_media_provider app_my5160_test_xt_5160_268_fdd_provider = {
+    .query = app_my5160_test_xt_5160_268_fdd_query,
 };
 
-static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
+static lib_i32 app_my5160_test_xt_5160_268_contract_is_fixed(void)
 {
     app_my5160_plan_snapshot profile;
 
@@ -128,7 +128,7 @@ static lib_i32 vm_xt_5160_268_contract_is_fixed(void)
     return 0;
 }
 
-static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
+static lib_i32 app_my5160_test_xt_5160_268_topology_constructs_one_xt_route(void)
 {
     app_my5160_plan_snapshot profile;
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
@@ -147,7 +147,7 @@ static lib_i32 vm_xt_5160_268_topology_constructs_one_xt_route(void)
         plan == LIB_NULL || nxvm_hardware_board_base_media_registry_create(&media) != LIB_STATUS_OK ||
         media == LIB_NULL || nxvm_hardware_board_base_media_registry_bind(media,
         APP_MY5160_FDD_MEDIA_ID, LIB_NULL,
-        &vm_xt_5160_268_fdd_provider) != LIB_STATUS_OK ||
+        &app_my5160_test_xt_5160_268_fdd_provider) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_media_registry_freeze(media) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_plan_bind_media_registry(plan, media) != LIB_STATUS_OK ||
         nxvm_hardware_board_base_plan_set_topology(plan, &profile.topology) != LIB_STATUS_OK ||
@@ -200,7 +200,7 @@ done:
     return failed;
 }
 
-static lib_i32 vm_xt_check_rom(nxvm_machine_runtime_instance *session, lib_u32 address,
+static lib_i32 app_my5160_test_xt_check_rom(nxvm_machine_runtime_instance *session, lib_u32 address,
     const lib_u8 *expected)
 {
     emulator_machine_driver driver;
@@ -216,7 +216,7 @@ static lib_i32 vm_xt_check_rom(nxvm_machine_runtime_instance *session, lib_u32 a
         response.data[1] != expected[1];
 }
 
-static lib_i32 vm_xt_5160_268_byob_session_uses_one_xt_route(void)
+static lib_i32 app_my5160_test_xt_5160_268_byob_session_uses_one_xt_route(void)
 {
     static lib_u8 system[APP_MY5160_SYSTEM_ROM_BYTES];
     static lib_u8 xebec[APP_MY5160_XEBEC_ROM_BYTES] = {0x5au, 0xa5u};
@@ -231,26 +231,26 @@ static lib_i32 vm_xt_5160_268_byob_session_uses_one_xt_route(void)
     nxvm_machine_runtime_reset_vector vector;
     lib_i32 failed = 1;
 
-    if (vm_xt_test_create(
+    if (app_my5160_test_xt_test_create(
             &config, &assets, &session) != LIB_STATUS_OK ||
         session == LIB_NULL ||
         nxvm_machine_runtime_get_reset_vector(session, &vector) != LIB_STATUS_OK ||
-        vm_xt_check_rom(session, 0x000c0000u, video)) goto done;
+        app_my5160_test_xt_check_rom(session, 0x000c0000u, video)) goto done;
     if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
     session = LIB_NULL;
     config.bios_count = 2u;
     assets.bios[1].bytes = sizeof(xebec) - 1u;
-    if (vm_xt_test_create(&config, &assets, &session) != LIB_STATUS_INVALID_ARGUMENT ||
+    if (app_my5160_test_xt_test_create(&config, &assets, &session) != LIB_STATUS_INVALID_ARGUMENT ||
         session != LIB_NULL) goto done;
     assets.bios[1].bytes = sizeof(xebec);
-    if (vm_xt_test_create(
+    if (app_my5160_test_xt_test_create(
         &config, &assets, &session) != LIB_STATUS_OK ||
-        session == LIB_NULL || vm_xt_check_rom(session,
+        session == LIB_NULL || app_my5160_test_xt_check_rom(session,
             APP_MY5160_XEBEC_ROM_PHYSICAL_START, xebec)) goto done;
     if (nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK) return 1;
     session = LIB_NULL;
     config.cpu_profile = X86_CORE_BASE_CPU_PROFILE_8086;
-    failed = vm_xt_test_create(
+    failed = app_my5160_test_xt_test_create(
         &config, &assets, &session) !=
         LIB_STATUS_INVALID_ARGUMENT || session != LIB_NULL;
 done:
@@ -259,9 +259,9 @@ done:
 
 int main(void)
 {
-    if (vm_xt_5160_268_contract_is_fixed() ||
-        vm_xt_5160_268_topology_constructs_one_xt_route() ||
-        vm_xt_5160_268_byob_session_uses_one_xt_route()) return 1;
+    if (app_my5160_test_xt_5160_268_contract_is_fixed() ||
+        app_my5160_test_xt_5160_268_topology_constructs_one_xt_route() ||
+        app_my5160_test_xt_5160_268_byob_session_uses_one_xt_route()) return 1;
     lib_c_printf("XT-FIXED-PROFILE:OK\n");
     lib_c_printf("XT-B2-SHARED-TOPOLOGY:OK\n");
     lib_c_printf("XT-FDC-PLAN:OK\n");

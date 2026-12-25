@@ -3,7 +3,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-static lib_bool firmware_register(x86_core_base_machine_context *machine,
+static lib_bool app_mypc110_test_firmware_register(x86_core_base_machine_context *machine,
     lib_u8 index, lib_u8 value)
 {
     return x86_core_base_machine_bus_write(machine, 0x00ecu, index) == LIB_STATUS_OK &&
@@ -11,7 +11,7 @@ static lib_bool firmware_register(x86_core_base_machine_context *machine,
 }
 
 /* A guest CPU read observes the processor cache, unlike host inspection. */
-static lib_bool firmware_cache_read(x86_core_base_machine_context *machine, lib_u32 eip,
+static lib_bool app_mypc110_test_firmware_cache_read(x86_core_base_machine_context *machine, lib_u32 eip,
     lib_u8 expected)
 {
     const x86_core_base_cpu_debug_register_patch entry = {
@@ -32,7 +32,7 @@ static lib_bool firmware_cache_read(x86_core_base_machine_context *machine, lib_
         X86_CORE_BASE_CPU_DEBUG_EAX, &eax) == LIB_STATUS_OK && (eax & 0xffu) == expected;
 }
 
-static lib_bool firmware_cache_write(x86_core_base_machine_context *machine)
+static lib_bool app_mypc110_test_firmware_cache_write(x86_core_base_machine_context *machine)
 {
     const x86_core_base_cpu_debug_register_patch entry = {
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
@@ -50,7 +50,7 @@ static lib_bool firmware_cache_write(x86_core_base_machine_context *machine)
     return LIB_TRUE;
 }
 
-static lib_bool firmware_cache_case(x86_core_base_machine_context *machine, lib_u8 access_index,
+static lib_bool app_mypc110_test_firmware_cache_case(x86_core_base_machine_context *machine, lib_u8 access_index,
     lib_u8 cache_index, lib_u32 physical, lib_u8 external_value)
 {
     const lib_u8 code[] = {0xb8u, 0x00u, (lib_u8)(physical >> 12u), 0x8eu, 0xd8u,
@@ -62,46 +62,46 @@ static lib_bool firmware_cache_case(x86_core_base_machine_context *machine, lib_
         .values = {[X86_CORE_BASE_CPU_DEBUG_CR0] = 0x10u}
     };
 
-    if (!firmware_register(machine, 0x07u, 0xecu) ||
-        !firmware_register(machine, access_index, 0x03u) ||
-        !firmware_register(machine, cache_index, 0x02u) ||
+    if (!app_mypc110_test_firmware_register(machine, 0x07u, 0xecu) ||
+        !app_mypc110_test_firmware_register(machine, access_index, 0x03u) ||
+        !app_mypc110_test_firmware_register(machine, cache_index, 0x02u) ||
         x86_core_base_machine_memory_write(machine, physical, &shadow, 1u) != LIB_STATUS_OK ||
-        !firmware_register(machine, access_index, 0x02u) ||
+        !app_mypc110_test_firmware_register(machine, access_index, 0x02u) ||
         x86_core_base_machine_memory_write(machine, 0x1000u, code, sizeof(code)) != LIB_STATUS_OK ||
         x86_core_base_machine_debug_patch_registers(machine, &cr0) != LIB_STATUS_OK ||
-        !firmware_cache_read(machine, 0x1000u, 0x42u) ||
-        !firmware_cache_write(machine) || !firmware_cache_read(machine, 0x1005u, 0x99u) ||
+        !app_mypc110_test_firmware_cache_read(machine, 0x1000u, 0x42u) ||
+        !app_mypc110_test_firmware_cache_write(machine) || !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x99u) ||
         x86_core_base_machine_memory_read(machine, physical, &backing, 1u) != LIB_STATUS_OK ||
         backing != shadow ||
-        !firmware_register(machine, 0x1au, 0x05u) ||
-        !firmware_cache_read(machine, 0x1005u, 0x99u) ||
-        !firmware_register(machine, access_index, 0x02u) ||
-        !firmware_cache_read(machine, 0x1005u, 0x99u) ||
-        !firmware_register(machine, cache_index, 0x03u) ||
-        !firmware_cache_read(machine, 0x1005u, 0x99u) ||
-        !firmware_register(machine, access_index, 0x00u) ||
-        !firmware_cache_read(machine, 0x1005u, external_value) ||
-        !firmware_register(machine, access_index, 0x02u) ||
-        !firmware_cache_read(machine, 0x1005u, 0x42u) ||
-        !firmware_cache_write(machine) || !firmware_cache_read(machine, 0x1005u, 0x99u) ||
-        !firmware_register(machine, 0x07u, 0xe4u) ||
-        !firmware_cache_read(machine, 0x1005u, 0x42u) ||
-        !firmware_cache_write(machine) || !firmware_cache_read(machine, 0x1005u, 0x42u))
+        !app_mypc110_test_firmware_register(machine, 0x1au, 0x05u) ||
+        !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x99u) ||
+        !app_mypc110_test_firmware_register(machine, access_index, 0x02u) ||
+        !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x99u) ||
+        !app_mypc110_test_firmware_register(machine, cache_index, 0x03u) ||
+        !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x99u) ||
+        !app_mypc110_test_firmware_register(machine, access_index, 0x00u) ||
+        !app_mypc110_test_firmware_cache_read(machine, 0x1005u, external_value) ||
+        !app_mypc110_test_firmware_register(machine, access_index, 0x02u) ||
+        !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x42u) ||
+        !app_mypc110_test_firmware_cache_write(machine) || !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x99u) ||
+        !app_mypc110_test_firmware_register(machine, 0x07u, 0xe4u) ||
+        !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x42u) ||
+        !app_mypc110_test_firmware_cache_write(machine) || !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x42u))
         return LIB_FALSE;
     {
         lib_u16 dma = 0x33u;
 
-        if (!firmware_register(machine, 0x07u, 0xecu) ||
-            !firmware_register(machine, access_index, 0x03u) ||
-            !firmware_cache_read(machine, 0x1005u, 0x42u) ||
+        if (!app_mypc110_test_firmware_register(machine, 0x07u, 0xecu) ||
+            !app_mypc110_test_firmware_register(machine, access_index, 0x03u) ||
+            !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x42u) ||
             x86_core_base_machine_dma_memory_cycle(machine, physical, 1u, 2u,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &dma, LIB_NULL,
                 LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-            !firmware_cache_read(machine, 0x1005u, 0x33u)) return LIB_FALSE;
+            !app_mypc110_test_firmware_cache_read(machine, 0x1005u, 0x33u)) return LIB_FALSE;
     }
     return x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
         x86_core_base_machine_bus_write(machine, 0x00fbu, 0u) == LIB_STATUS_OK &&
-        firmware_register(machine, 0x0cu, 0x09u);
+        app_mypc110_test_firmware_register(machine, 0x0cu, 0x09u);
 }
 
 lib_i32 main(void)
@@ -159,9 +159,9 @@ lib_i32 main(void)
             LIB_STATUS_OK || value != 0x90u ||
         bios[0x33ffau] != 0x74u || bios[0x33ffbu] != 0x24u ||
         x86_core_base_machine_bus_write(machine, 0x00fbu, 0u) != LIB_STATUS_OK ||
-        !firmware_register(machine, 0x0cu, 0x09u);
-    if (!failed) failed |= !firmware_cache_case(machine, 0x0fu, 0x15u,
-        0xc0000u, 0xffu) || !firmware_cache_case(machine, 0x12u, 0x18u,
+        !app_mypc110_test_firmware_register(machine, 0x0cu, 0x09u);
+    if (!failed) failed |= !app_mypc110_test_firmware_cache_case(machine, 0x0fu, 0x15u,
+        0xc0000u, 0xffu) || !app_mypc110_test_firmware_cache_case(machine, 0x12u, 0x18u,
         0xf0000u, 0x8cu);
 
     /* All four 16 KiB fields, all four access choices, and all C/E/F windows.
@@ -170,7 +170,7 @@ lib_i32 main(void)
         const lib_u8 index = (lib_u8)(0x0fu + ((banks[bank] - 0xc0000u) >> 16u));
 
         for (lib_u8 mode = 0u; !failed && mode < 4u; ++mode) {
-            failed |= !firmware_register(machine, index, 0xffu);
+            failed |= !app_mypc110_test_firmware_register(machine, index, 0xffu);
             for (lib_u32 block = 0u; !failed && block < 4u; ++block) {
                 const lib_u32 address = banks[bank] + block * 0x4000u;
                 const lib_u8 original = 0x44u;
@@ -178,7 +178,7 @@ lib_i32 main(void)
                 failed |= x86_core_base_machine_memory_write(machine, address,
                     &original, 1u) != LIB_STATUS_OK;
             }
-            failed |= !firmware_register(machine, index, (lib_u8)(mode * 0x55u));
+            failed |= !app_mypc110_test_firmware_register(machine, index, (lib_u8)(mode * 0x55u));
             for (lib_u32 block = 0u; !failed && block < 4u; ++block) {
                 const lib_u32 address = banks[bank] + block * 0x4000u;
                 const lib_u8 patch = 0x77u;
@@ -200,8 +200,8 @@ lib_i32 main(void)
         x86_core_base_machine_run_result reset = {0};
 
         failed |= x86_core_base_machine_bus_read(machine, 0x98u, &value) != LIB_STATUS_OK ||
-            value != 0u || !firmware_register(machine, 0x11u, 0u) ||
-            !firmware_register(machine, 0x12u, 0u) ||
+            value != 0u || !app_mypc110_test_firmware_register(machine, 0x11u, 0u) ||
+            !app_mypc110_test_firmware_register(machine, 0x12u, 0u) ||
             x86_core_base_machine_bus_write(machine, 0x98u, 4u) != LIB_STATUS_OK;
         for (lib_u32 bank = 0u; !failed && bank < 2u; ++bank) {
             for (lib_u32 block = 0u; !failed && block < 4u; ++block) {
@@ -217,7 +217,7 @@ lib_i32 main(void)
         }
         failed |= x86_core_base_machine_memory_read(machine, 0xffff0000u, &value, 1u) !=
                 LIB_STATUS_OK || value != 0x8cu ||
-            !firmware_register(machine, 0x11u, 0xaau) ||
+            !app_mypc110_test_firmware_register(machine, 0x11u, 0xaau) ||
             x86_core_base_machine_memory_read(machine, 0xe0000u, &value, 1u) !=
                 LIB_STATUS_OK || value != 0x77u;
         x86_core_base_machine_signal_processor_reset(machine);
@@ -226,7 +226,7 @@ lib_i32 main(void)
             reset.reason != X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED ||
             x86_core_base_machine_bus_read(machine, 0x98u, &value) != LIB_STATUS_OK || value != 4u ||
             x86_core_base_machine_bus_write(machine, 0x98u, 0u) != LIB_STATUS_OK ||
-            !firmware_register(machine, 0x11u, 0u) ||
+            !app_mypc110_test_firmware_register(machine, 0x11u, 0u) ||
             x86_core_base_machine_memory_read(machine, 0xe0000u, &value, 1u) !=
                 LIB_STATUS_OK || value != 0x88u ||
             x86_core_base_machine_memory_read(machine, 0xf0000u, &value, 1u) !=
@@ -237,12 +237,12 @@ lib_i32 main(void)
         const lib_u8 cross[] = {0x90u, 0x91u};
         lib_u8 copied[2u] = {0};
 
-        failed |= !firmware_register(machine, 0x0fu, 0x03u) ||
+        failed |= !app_mypc110_test_firmware_register(machine, 0x0fu, 0x03u) ||
             x86_core_base_machine_memory_write(machine, 0xc3fffu, cross, sizeof(cross)) !=
                 LIB_STATUS_OK ||
             x86_core_base_machine_memory_read(machine, 0xc3fffu, copied, sizeof(copied)) !=
                 LIB_STATUS_OK || copied[0] != 0x90u || copied[1] != 0xffu ||
-            !firmware_register(machine, 0x0fu, 0x0fu) ||
+            !app_mypc110_test_firmware_register(machine, 0x0fu, 0x0fu) ||
             x86_core_base_machine_memory_read(machine, 0xc3fffu, copied, sizeof(copied)) !=
                 LIB_STATUS_OK || copied[0] != 0x90u || copied[1] != 0x77u ||
             x86_core_base_machine_bus_write(machine, 0x00ecu, 0x03u) != LIB_STATUS_OK ||
@@ -250,11 +250,11 @@ lib_i32 main(void)
                 LIB_STATUS_OK ||
             x86_core_base_machine_bus_read(machine, 0x00edu, &value) != LIB_STATUS_OK ||
             value != 0xccu ||
-            !firmware_register(machine, 0x0cu, APP_MYPC110_RESET_ROMSET) ||
-            !firmware_register(machine, 0x11u, 0u) ||
+            !app_mypc110_test_firmware_register(machine, 0x0cu, APP_MYPC110_RESET_ROMSET) ||
+            !app_mypc110_test_firmware_register(machine, 0x11u, 0u) ||
             x86_core_base_machine_memory_read(machine, 0xe0000u, &value, 1u) !=
                 LIB_STATUS_OK || value != 0xffu ||
-            !firmware_register(machine, 0x11u, 0xaau) ||
+            !app_mypc110_test_firmware_register(machine, 0x11u, 0xaau) ||
             x86_core_base_machine_memory_read(machine, 0xe0000u, &value, 1u) !=
                 LIB_STATUS_OK || value != 0x77u ||
             x86_core_base_machine_memory_read(machine, 0xffff0000u, &value, 1u) !=
@@ -266,7 +266,7 @@ lib_i32 main(void)
             x86_core_base_machine_memory_read(machine, 0xf0000u, &value, 1u) !=
                 LIB_STATUS_OK || value != 0x8cu ||
             x86_core_base_machine_bus_write(machine, 0x00fbu, 0u) != LIB_STATUS_OK ||
-            !firmware_register(machine, 0x12u, 0xaau) ||
+            !app_mypc110_test_firmware_register(machine, 0x12u, 0xaau) ||
             x86_core_base_machine_memory_read(machine, 0xf0000u, &value, 1u) !=
                 LIB_STATUS_OK || value != 0u;
     }

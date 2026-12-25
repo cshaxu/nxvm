@@ -1,6 +1,6 @@
 #include "probe.h"
 
-x86_core_base_machine_executor_config probe_config(void)
+x86_core_base_machine_executor_config app_nxvm_test_diagnostic_linear_probe_config(void)
 {
     return (x86_core_base_machine_executor_config){
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
@@ -8,7 +8,7 @@ x86_core_base_machine_executor_config probe_config(void)
     };
 }
 
-void probe_collect(linear_surface *s, lib_bool mapped)
+void app_nxvm_test_diagnostic_linear_probe_collect(app_nxvm_test_diagnostic_linear_linear_surface *s, lib_bool mapped)
 {
     (void)mapped;
     lib_c_printf("software stores %u\n", s->transfers);

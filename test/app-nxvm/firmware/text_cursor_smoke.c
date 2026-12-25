@@ -10,7 +10,7 @@
 #include "nxvm-hardware/adapter/frame_interface.h"
 #include "x86-core-base/machine/debug_interface.h"
 
-static lib_bool default_firmware_text_geometry(const nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_bool app_nxvm_test_firmware_default_firmware_text_geometry(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     kvm_types_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
     lib_bool passed;
@@ -36,7 +36,7 @@ static lib_bool default_firmware_text_geometry(const nxvm_hardware_chips_video_s
     return passed;
 }
 
-static lib_bool default_firmware_text_bda(x86_core_base_machine_context *core)
+static lib_bool app_nxvm_test_firmware_default_firmware_text_bda(x86_core_base_machine_context *core)
 {
     lib_u8 bda[3];
 
@@ -44,7 +44,7 @@ static lib_bool default_firmware_text_bda(x86_core_base_machine_context *core)
         bda[0] == 24u && bda[1] == 16u && bda[2] == 0u;
 }
 
-static lib_bool default_firmware_initializes_text_cursor(nxvm_machine_runtime_instance *machine)
+static lib_bool app_nxvm_test_firmware_default_firmware_initializes_text_cursor(nxvm_machine_runtime_instance *machine)
 {
     const nxvm_machine_test_runtime_support_session_view machine_view = nxvm_machine_test_runtime_support_session_observe(machine);
     for (lib_u32 instruction = 0u; instruction < 100000u; ++instruction) {
@@ -64,14 +64,14 @@ static lib_bool default_firmware_initializes_text_cursor(nxvm_machine_runtime_in
         if (snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
             snapshot.text_cell_height == 16u && snapshot.cursor_visible &&
             snapshot.cursor_top == 14u && snapshot.cursor_bottom == 15u) {
-            return default_firmware_text_geometry(&snapshot) &&
-                default_firmware_text_bda(machine_view.core);
+            return app_nxvm_test_firmware_default_firmware_text_geometry(&snapshot) &&
+                app_nxvm_test_firmware_default_firmware_text_bda(machine_view.core);
         }
     }
     return LIB_FALSE;
 }
 
-static lib_bool default_firmware_raster_runs(x86_core_base_machine_context *core, lib_u8 mode)
+static lib_bool app_nxvm_test_firmware_default_firmware_raster_runs(x86_core_base_machine_context *core, lib_u8 mode)
 {
     const lib_u8 program[] = {0xebu, 0xfeu};
     const x86_core_base_cpu_debug_register_patch entry = {
@@ -102,7 +102,7 @@ static lib_bool default_firmware_raster_runs(x86_core_base_machine_context *core
     return active && retrace && outside_retrace;
 }
 
-static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_instance *machine)
+static lib_bool app_nxvm_test_firmware_default_firmware_initializes_video_modes(nxvm_machine_runtime_instance *machine)
 {
     static const struct {
         lib_u8 mode;
@@ -180,10 +180,10 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
                 x86_core_base_machine_memory_write(core, 0xb8000u + 160u, second, sizeof(second)) !=
                     LIB_STATUS_OK ||
                 x86_core_base_machine_memory_write(core, 0xb8000u + 24u * 160u, first, sizeof(first)) !=
-                    LIB_STATUS_OK || !default_firmware_text_bda(core) ||
+                    LIB_STATUS_OK || !app_nxvm_test_firmware_default_firmware_text_bda(core) ||
                 nxvm_hardware_board_base_capture_display_snapshot(machine_view.board, &snapshot) != LIB_STATUS_OK ||
                 snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT || snapshot.columns != 80u ||
-                snapshot.rows != 25u || !default_firmware_text_geometry(&snapshot) ||
+                snapshot.rows != 25u || !app_nxvm_test_firmware_default_firmware_text_geometry(&snapshot) ||
                 snapshot.characters[0] != 'A' ||
                 snapshot.characters[1] != 'B' || snapshot.characters[80] != 'C' ||
                 snapshot.characters[24u * 80u] != 'A' ||
@@ -200,7 +200,7 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
                     snapshot.text_glyphs[(lib_size)'A' * NXVM_HARDWARE_CHIPS_VIDEO_TEXT_GLYPH_ROWS + 8u]);
                 return LIB_FALSE;
             }
-            if (!default_firmware_raster_runs(core, modes[index].mode)) return LIB_FALSE;
+            if (!app_nxvm_test_firmware_default_firmware_raster_runs(core, modes[index].mode)) return LIB_FALSE;
             continue;
         }
         if (x86_core_base_machine_memory_write(core, 0xa0000u, &(lib_u8){0x80u}, 1u) !=
@@ -213,7 +213,7 @@ static lib_bool default_firmware_initializes_video_modes(nxvm_machine_runtime_in
             snapshot.palette_rgb[6] != 0xaa5500u ||
             snapshot.palette_rgb[8] != 0x555555u ||
             snapshot.palette_rgb[15] != 0xffffffu) return LIB_FALSE;
-        if (!default_firmware_raster_runs(core, modes[index].mode)) return LIB_FALSE;
+        if (!app_nxvm_test_firmware_default_firmware_raster_runs(core, modes[index].mode)) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
@@ -224,12 +224,12 @@ lib_i32 main(void)
     nxvm_machine_runtime_instance *machine = LIB_NULL;
     lib_bool passed;
 
-    if (vm_test_machine_create_from_assets(&config, &app_nxvm_firmware_assets, &machine) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_machine_create_from_assets(&config, &app_nxvm_firmware_assets, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL) {
         nxvm_machine_runtime_destroy(machine);
         return 1;
     }
-    passed = default_firmware_initializes_text_cursor(machine) &&
-        default_firmware_initializes_video_modes(machine);
+    passed = app_nxvm_test_firmware_default_firmware_initializes_text_cursor(machine) &&
+        app_nxvm_test_firmware_default_firmware_initializes_video_modes(machine);
     return nxvm_machine_runtime_destroy(machine) != LIB_STATUS_OK || !passed;
 }

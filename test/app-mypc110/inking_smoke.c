@@ -1,6 +1,6 @@
 #include "app-mypc110/pc110_inking_interface.h"
 
-static int check_inking(lib_u8 irq, lib_u16 base)
+static int app_mypc110_test_check_inking(lib_u8 irq, lib_u16 base)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX};
@@ -85,7 +85,7 @@ static int check_inking(lib_u8 irq, lib_u16 base)
     return failed ? 1 : 0;
 }
 
-static int check_selected_wiring(void)
+static int app_mypc110_test_check_selected_wiring(void)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX};
@@ -149,6 +149,6 @@ int main(void)
 {
     const lib_u16 bases[] = {0x15e0u, 0x25e0u, 0x35e0u};
     for (lib_size index = 0u; index < sizeof(bases) / sizeof(bases[0]); ++index)
-        if (check_inking(5u, bases[index]) || check_inking(10u, bases[index])) return 1;
-    return check_selected_wiring();
+        if (app_mypc110_test_check_inking(5u, bases[index]) || app_mypc110_test_check_inking(10u, bases[index])) return 1;
+    return app_mypc110_test_check_selected_wiring();
 }

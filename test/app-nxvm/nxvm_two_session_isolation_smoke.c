@@ -8,7 +8,7 @@
 
 #include "support/rom/session_assets_interface.h"
 
-static lib_bool sessions_are_isolated(x86_core_base_machine_context *first, x86_core_base_machine_context *second,
+static lib_bool app_nxvm_test_sessions_are_isolated(x86_core_base_machine_context *first, x86_core_base_machine_context *second,
     nxvm_hardware_board_base_state *first_board, nxvm_hardware_board_base_state *second_board)
 {
     const lib_u8 values[] = { 0x11u, 0x22u };
@@ -50,16 +50,16 @@ lib_i32 main(void)
     nxvm_machine_runtime_instance *second = LIB_NULL;
     lib_i32 failed = 0;
 
-    if (vm_test_default_pc_at_session_create(LIB_NULL, &first) != LIB_STATUS_OK ||
+    if (app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &first) != LIB_STATUS_OK ||
         first == LIB_NULL ||
-        vm_test_default_pc_at_session_create(LIB_NULL, &second) != LIB_STATUS_OK ||
+        app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &second) != LIB_STATUS_OK ||
         second == LIB_NULL) failed = 1;
 
     if (!failed) {
         const nxvm_machine_test_runtime_support_session_view first_view = nxvm_machine_test_runtime_support_session_observe(first);
         const nxvm_machine_test_runtime_support_session_view second_view = nxvm_machine_test_runtime_support_session_observe(second);
         failed = !nxvm_machine_test_runtime_support_session_distinct_dma(first, second);
-        failed = failed || !sessions_are_isolated(
+        failed = failed || !app_nxvm_test_sessions_are_isolated(
             first_view.core, second_view.core, first_view.board, second_view.board);
     }
 

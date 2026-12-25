@@ -7,10 +7,10 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_NO_MEDIA_PROBE_INSTRUCTION_BUDGET 100000u
-#define VM_NO_MEDIA_TEXT_CELLS (80u * 25u)
+#define APP_NXVM_TEST_INTEGRATION_DOS_NO_MEDIA_PROBE_INSTRUCTION_BUDGET 100000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_NO_MEDIA_TEXT_CELLS (80u * 25u)
 
-static lib_i32 vm_no_media_snapshot_has_text(
+static lib_i32 app_nxvm_test_integration_dos_no_media_snapshot_has_text(
     const nxvm_hardware_chips_video_snapshot *snapshot, const char *text)
 {
     lib_size cell;
@@ -19,7 +19,7 @@ static lib_i32 vm_no_media_snapshot_has_text(
 
     if (snapshot == LIB_NULL || text == LIB_NULL) return 0;
     length = lib_text_length(text);
-    for (cell = 0u; cell + length <= VM_NO_MEDIA_TEXT_CELLS; ++cell) {
+    for (cell = 0u; cell + length <= APP_NXVM_TEST_INTEGRATION_DOS_NO_MEDIA_TEXT_CELLS; ++cell) {
         for (character = 0u; character < length; ++character) {
             if (snapshot->characters[cell + character] !=
                 (lib_u8)text[character]) break;
@@ -29,7 +29,7 @@ static lib_i32 vm_no_media_snapshot_has_text(
     return 0;
 }
 
-static lib_status vm_no_media_fixture(nxvm_product_test_setup_ini_session *ini_session,
+static lib_status app_nxvm_test_integration_dos_no_media_fixture(nxvm_product_test_setup_ini_session *ini_session,
     void *opaque)
 {
     (void)opaque;
@@ -55,13 +55,13 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_u32 eax;
 
     if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(
-            argv[1], argv[2], vm_no_media_fixture, LIB_NULL,
+            argv[1], argv[2], app_nxvm_test_integration_dos_no_media_fixture, LIB_NULL,
             &ini_session) != LIB_STATUS_OK) return 77;
     session = ini_session.session;
     if (session == LIB_NULL || !nxvm_machine_test_runtime_support_session_active(session) ||
         nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL) goto fail;
     if (!nxvm_machine_test_runtime_support_session_reset(session)) goto fail;
-    for (instruction = 0u; instruction < VM_NO_MEDIA_PROBE_INSTRUCTION_BUDGET;
+    for (instruction = 0u; instruction < APP_NXVM_TEST_INTEGRATION_DOS_NO_MEDIA_PROBE_INSTRUCTION_BUDGET;
          ++instruction) {
         if (x86_core_base_machine_capture_observation(nxvm_machine_test_runtime_support_session_observe(session).core,
                 &observation) != LIB_STATUS_OK ||
@@ -92,7 +92,7 @@ lib_i32 main(lib_i32 argc, char **argv)
             LIB_STATUS_OK || cursor != 0x0600u || !snapshot.cursor_visible ||
         snapshot.cursor_x != 0u || snapshot.cursor_y != 6u ||
         int10_count == 0u || f2_count != 0u ||
-        !key_wait_seen || !vm_no_media_snapshot_has_text(&snapshot,
+        !key_wait_seen || !app_nxvm_test_integration_dos_no_media_snapshot_has_text(&snapshot,
             "Invalid boot disk")) {
         goto fail;
     }

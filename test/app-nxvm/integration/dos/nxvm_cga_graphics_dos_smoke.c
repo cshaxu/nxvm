@@ -10,10 +10,10 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_CGA_DOS_BOOT_BUDGET 6000000u
-#define VM_CGA_DOS_RUN_BUDGET 400000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_CGA_DOS_BOOT_BUDGET 6000000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_CGA_DOS_RUN_BUDGET 400000u
 
-static lib_i32 vm_cga_dos_fat12_get(const lib_u8 *fat, lib_u16 cluster)
+static lib_i32 app_nxvm_test_integration_dos_cga_dos_fat12_get(const lib_u8 *fat, lib_u16 cluster)
 {
     lib_u32 offset = cluster + cluster / 2u;
     lib_u16 value = (lib_u16)(fat[offset] | ((lib_u16)fat[offset + 1u] << 8));
@@ -21,7 +21,7 @@ static lib_i32 vm_cga_dos_fat12_get(const lib_u8 *fat, lib_u16 cluster)
     return (cluster & 1u) != 0u ? value >> 4 : value & 0x0fffu;
 }
 
-static void vm_cga_dos_fat12_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
+static void app_nxvm_test_integration_dos_cga_dos_fat12_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
 {
     lib_u32 offset = cluster + cluster / 2u;
     lib_u16 pair = (lib_u16)(fat[offset] | ((lib_u16)fat[offset + 1u] << 8));
@@ -32,7 +32,7 @@ static void vm_cga_dos_fat12_set(lib_u8 *fat, lib_u16 cluster, lib_u16 value)
     fat[offset + 1u] = (lib_u8)(pair >> 8);
 }
 
-static lib_i32 vm_cga_dos_install_program(lib_u8 *image, DWORD image_size)
+static lib_i32 app_nxvm_test_integration_dos_cga_dos_install_program(lib_u8 *image, DWORD image_size)
 {
     static const lib_u8 program[] = {
         0xbau, 0xd8u, 0x03u, 0xb0u, 0x0au, 0xeeu,
@@ -78,7 +78,7 @@ static lib_i32 vm_cga_dos_install_program(lib_u8 *image, DWORD image_size)
     if (entry == LIB_NULL) return 0;
     clusters = (image_size - data_start) / (bytes_per_sector * sectors_per_cluster);
     for (cluster = 2u; cluster < clusters + 2u; ++cluster) {
-        if (vm_cga_dos_fat12_get(image + reserved_sectors * bytes_per_sector,
+        if (app_nxvm_test_integration_dos_cga_dos_fat12_get(image + reserved_sectors * bytes_per_sector,
                 (lib_u16)cluster) == 0) break;
     }
     if (cluster >= clusters + 2u || sizeof(program) >
@@ -91,7 +91,7 @@ static lib_i32 vm_cga_dos_install_program(lib_u8 *image, DWORD image_size)
     entry[28u] = (lib_u8)sizeof(program);
     entry[29u] = (lib_u8)(sizeof(program) >> 8);
     for (root = 0u; root < fat_count; ++root) {
-        vm_cga_dos_fat12_set(image + (reserved_sectors + root * sectors_per_fat) *
+        app_nxvm_test_integration_dos_cga_dos_fat12_set(image + (reserved_sectors + root * sectors_per_fat) *
             bytes_per_sector, (lib_u16)cluster, 0x0fffu);
     }
     lib_memory_copy(image + data_start + (cluster - 2u) * bytes_per_sector *
@@ -99,7 +99,7 @@ static lib_i32 vm_cga_dos_install_program(lib_u8 *image, DWORD image_size)
     return 1;
 }
 
-static lib_status vm_cga_dos_install_on_overlay(nxvm_product_test_setup_ini_session *session,
+static lib_status app_nxvm_test_integration_dos_cga_dos_install_on_overlay(nxvm_product_test_setup_ini_session *session,
     void *opaque)
 {
     lib_u8 *image = LIB_NULL;
@@ -111,14 +111,14 @@ static lib_status vm_cga_dos_install_on_overlay(nxvm_product_test_setup_ini_sess
             (void **)&image, &image_size) != LIB_STATUS_OK || image_size > MAXDWORD) {
         return LIB_STATUS_INTERNAL_ERROR;
     }
-    installed = vm_cga_dos_install_program(image, (DWORD)image_size) &&
+    installed = app_nxvm_test_integration_dos_cga_dos_install_program(image, (DWORD)image_size) &&
         nxvm_product_test_setup_ini_session_overlay_write(session, NXVM_MACHINE_MEDIA_FDD_ID,
             image, image_size) == LIB_STATUS_OK;
     lib_release(image);
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_i32 vm_cga_dos_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_i32 app_nxvm_test_integration_dos_cga_dos_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size cell;
 
@@ -134,7 +134,7 @@ static lib_i32 vm_cga_dos_has_prompt(const nxvm_hardware_chips_video_snapshot *s
     return 0;
 }
 
-static lib_i32 vm_cga_dos_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
+static lib_i32 app_nxvm_test_integration_dos_cga_dos_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_i32 want_graphics)
 {
     x86_core_base_machine_run_budget budget = { 128u, 0u };
@@ -156,7 +156,7 @@ static lib_i32 vm_cga_dos_run_until(nxvm_machine_runtime_instance *session, lib_
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
-        if (capture_status == LIB_STATUS_OK && !want_graphics && vm_cga_dos_has_prompt(&snapshot)) {
+        if (capture_status == LIB_STATUS_OK && !want_graphics && app_nxvm_test_integration_dos_cga_dos_has_prompt(&snapshot)) {
             printf("CGA DOS prompt: instruction budget used=%u\n", executed);
             return 1;
         }
@@ -189,17 +189,17 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 passed = 0;
 
     if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
-            vm_cga_dos_install_on_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
+            app_nxvm_test_integration_dos_cga_dos_install_on_overlay, LIB_NULL, &ini_session) != LIB_STATUS_OK) {
         return 77;
     }
     session = ini_session.session;
     if (
-        !vm_cga_dos_run_until(session, VM_CGA_DOS_BOOT_BUDGET, 0)) goto done;
+        !app_nxvm_test_integration_dos_cga_dos_run_until(session, APP_NXVM_TEST_INTEGRATION_DOS_CGA_DOS_BOOT_BUDGET, 0)) goto done;
     for (index = 0u; index < sizeof(command); ++index) {
         if (nxvm_machine_test_runtime_support_session_receive_key(session,
                 command[index]) != LIB_STATUS_OK) goto done;
     }
-    passed = vm_cga_dos_run_until(session, VM_CGA_DOS_RUN_BUDGET, 1);
+    passed = app_nxvm_test_integration_dos_cga_dos_run_until(session, APP_NXVM_TEST_INTEGRATION_DOS_CGA_DOS_RUN_BUDGET, 1);
 
 done:
     nxvm_product_test_setup_ini_session_close(&ini_session);

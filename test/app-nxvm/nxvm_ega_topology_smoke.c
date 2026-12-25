@@ -10,7 +10,7 @@
 lib_i32 main(void)
 {
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    lib_i32 failed = vm_test_default_pc_at_session_create(LIB_NULL, &session) !=
+    lib_i32 failed = app_nxvm_test_support_rom_default_pc_at_session_create(LIB_NULL, &session) !=
         LIB_STATUS_OK || session == LIB_NULL;
 
     if (!failed) failed |= nxvm_hardware_test_board_base_support_video_ega_ports(nxvm_machine_test_runtime_support_session_observe(session).core);

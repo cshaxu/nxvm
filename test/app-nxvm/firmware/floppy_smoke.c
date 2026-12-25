@@ -7,15 +7,15 @@
 #include "nxvm-hardware/board-base/media_interface.h"
 #include "lib/types/file_interface.h"
 
-typedef struct disk {
+typedef struct app_nxvm_test_firmware_disk {
     lib_u8 bytes[80u * 2u * 18u * 512u];
     lib_bool present;
     lib_bool readonly;
-} disk;
+} app_nxvm_test_firmware_disk;
 
-static nxvm_hardware_board_base_media_result query(void *context, nxvm_hardware_board_base_media_info *info)
+static nxvm_hardware_board_base_media_result app_nxvm_test_firmware_query(void *context, nxvm_hardware_board_base_media_info *info)
 {
-    disk *media = context;
+    app_nxvm_test_firmware_disk *media = context;
     *info = (nxvm_hardware_board_base_media_info) {
         .present = media->present, .generation = 1u,
         .capabilities = NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_GEOMETRY_KNOWN |
@@ -26,10 +26,10 @@ static nxvm_hardware_board_base_media_result query(void *context, nxvm_hardware_
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result read_bytes(void *context, lib_u64 offset,
+static nxvm_hardware_board_base_media_result app_nxvm_test_firmware_read_bytes(void *context, lib_u64 offset,
     void *buffer, lib_u32 count)
 {
-    disk *media = context;
+    app_nxvm_test_firmware_disk *media = context;
     if (!media->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     if (offset > sizeof(media->bytes) || count > sizeof(media->bytes) - offset)
         return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
@@ -37,10 +37,10 @@ static nxvm_hardware_board_base_media_result read_bytes(void *context, lib_u64 o
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static nxvm_hardware_board_base_media_result write_bytes(void *context, lib_u64 offset,
+static nxvm_hardware_board_base_media_result app_nxvm_test_firmware_write_bytes(void *context, lib_u64 offset,
     const void *buffer, lib_u32 count)
 {
-    disk *media = context;
+    app_nxvm_test_firmware_disk *media = context;
     if (media->readonly) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
     if (!media->present) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT;
     if (offset > sizeof(media->bytes) || count > sizeof(media->bytes) - offset)
@@ -49,23 +49,23 @@ static nxvm_hardware_board_base_media_result write_bytes(void *context, lib_u64 
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static void word(lib_u8 *bytes, lib_size *offset, lib_u16 value)
+static void app_nxvm_test_firmware_word(lib_u8 *bytes, lib_size *offset, lib_u16 value)
 {
     bytes[(*offset)++] = (lib_u8)value;
     bytes[(*offset)++] = (lib_u8)(value >> 8u);
 }
 
-static nxvm_hardware_board_base_media_result set_mark(void *context, lib_u64 sector,
+static nxvm_hardware_board_base_media_result app_nxvm_test_firmware_set_mark(void *context, lib_u64 sector,
     nxvm_hardware_board_base_media_address_mark mark)
 {
-    disk *media = context;
+    app_nxvm_test_firmware_disk *media = context;
     if (media->readonly) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_READ_ONLY;
     if (sector >= 2880u) return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_INVALID_RANGE;
     return mark == NXVM_HARDWARE_BOARD_BASE_MEDIA_ADDRESS_MARK_DATA ?
         NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK : NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_UNSUPPORTED;
 }
 
-static nxvm_hardware_board_base_media_result get_mark(void *context, lib_u64 sector,
+static nxvm_hardware_board_base_media_result app_nxvm_test_firmware_get_mark(void *context, lib_u64 sector,
     nxvm_hardware_board_base_media_address_mark *mark)
 {
     (void)context;
@@ -74,44 +74,44 @@ static nxvm_hardware_board_base_media_result get_mark(void *context, lib_u64 sec
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;
 }
 
-static void instruction(lib_u8 *bytes, lib_size *offset, lib_u8 opcode, lib_u16 value)
+static void app_nxvm_test_firmware_instruction(lib_u8 *bytes, lib_size *offset, lib_u8 opcode, lib_u16 value)
 {
     bytes[(*offset)++] = opcode;
-    word(bytes, offset, value);
+    app_nxvm_test_firmware_word(bytes, offset, value);
 }
 
-static void request(lib_u8 *bytes, lib_size *offset, lib_u16 ax, lib_u16 cx,
+static void app_nxvm_test_firmware_request(lib_u8 *bytes, lib_size *offset, lib_u16 ax, lib_u16 cx,
     lib_u16 dx, lib_u16 output)
 {
     static const lib_u8 registers[] = {0u, 3u, 1u, 2u, 6u, 7u, 5u};
-    instruction(bytes, offset, 0xb8u, 0x1234u); /* DS remains caller-owned. */
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xb8u, 0x1234u); /* DS remains caller-owned. */
     bytes[(*offset)++] = 0x8eu; bytes[(*offset)++] = 0xd8u;
-    instruction(bytes, offset, 0xb8u, 0x1000u);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xb8u, 0x1000u);
     bytes[(*offset)++] = 0x8eu; bytes[(*offset)++] = 0xc0u;
-    instruction(bytes, offset, 0xb8u, ax);
-    instruction(bytes, offset, 0xbbu, 0xfff0u);
-    instruction(bytes, offset, 0xb9u, cx);
-    instruction(bytes, offset, 0xbau, dx);
-    instruction(bytes, offset, 0xbeu, 0x1357u);
-    instruction(bytes, offset, 0xbfu, 0x2468u);
-    instruction(bytes, offset, 0xbdu, 0x369cu);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xb8u, ax);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xbbu, 0xfff0u);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xb9u, cx);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xbau, dx);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xbeu, 0x1357u);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xbfu, 0x2468u);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xbdu, 0x369cu);
     bytes[(*offset)++] = 0xcdu; bytes[(*offset)++] = 0x13u;
     /* CS is zero at the boot entry: copied results do not depend on DS/ES. */
     for (lib_size index = 0u; index < sizeof(registers); ++index) {
         bytes[(*offset)++] = 0x2eu; bytes[(*offset)++] = 0x89u;
         bytes[(*offset)++] = (lib_u8)(0x06u | (registers[index] << 3u));
-        word(bytes, offset, (lib_u16)(output + index * 2u));
+        app_nxvm_test_firmware_word(bytes, offset, (lib_u16)(output + index * 2u));
     }
     bytes[(*offset)++] = 0x9cu; bytes[(*offset)++] = 0x58u;
     bytes[(*offset)++] = 0x2eu;
-    instruction(bytes, offset, 0xa3u, output + 14u);
+    app_nxvm_test_firmware_instruction(bytes, offset, 0xa3u, output + 14u);
     bytes[(*offset)++] = 0x2eu; bytes[(*offset)++] = 0x8cu;
-    bytes[(*offset)++] = 0x1eu; word(bytes, offset, output + 16u);
+    bytes[(*offset)++] = 0x1eu; app_nxvm_test_firmware_word(bytes, offset, output + 16u);
     bytes[(*offset)++] = 0x2eu; bytes[(*offset)++] = 0x8cu;
-    bytes[(*offset)++] = 0x06u; word(bytes, offset, output + 18u);
+    bytes[(*offset)++] = 0x06u; app_nxvm_test_firmware_word(bytes, offset, output + 18u);
 }
 
-static lib_bool run_to(x86_core_base_machine_context *machine, lib_u32 pc, lib_u32 limit, lib_u32 quantum)
+static lib_bool app_nxvm_test_firmware_run_to(x86_core_base_machine_context *machine, lib_u32 pc, lib_u32 limit, lib_u32 quantum)
 {
     for (lib_u64 used = 0u; used < limit;) {
         const lib_u64 remaining = limit - used;
@@ -132,12 +132,12 @@ static lib_bool run_to(x86_core_base_machine_context *machine, lib_u32 pc, lib_u
     return LIB_FALSE;
 }
 
-static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
+static lib_bool app_nxvm_test_firmware_check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     lib_bool readonly, lib_bool absent, lib_bool recalibrate)
 {
     const nxvm_hardware_board_base_media_provider provider = {
-        .query = query, .read_bytes = read_bytes, .write_bytes = write_bytes,
-        .set_address_mark = set_mark, .get_address_mark = get_mark
+        .query = app_nxvm_test_firmware_query, .read_bytes = app_nxvm_test_firmware_read_bytes, .write_bytes = app_nxvm_test_firmware_write_bytes,
+        .set_address_mark = app_nxvm_test_firmware_set_mark, .get_address_mark = app_nxvm_test_firmware_get_mark
     };
     nxvm_machine_runtime_config config = {.bios_count = 1u};
     nxvm_machine_runtime_construction profile = {0};
@@ -146,8 +146,8 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     nxvm_hardware_board_base_display_provider_slot *display = LIB_NULL;
     x86_core_base_machine_context *machine = LIB_NULL;
     nxvm_hardware_board_base_state *board = LIB_NULL;
-    disk *media = lib_allocate_zero(1u, sizeof(*media));
-    disk *empty = lib_allocate_zero(1u, sizeof(*empty));
+    app_nxvm_test_firmware_disk *media = lib_allocate_zero(1u, sizeof(*media));
+    app_nxvm_test_firmware_disk *empty = lib_allocate_zero(1u, sizeof(*empty));
     lib_u8 payload[1024], actual[1024];
     lib_u16 result[10] = {0};
     lib_size offset = 0u;
@@ -160,8 +160,8 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
     for (lib_size index = 0u; index < sizeof(payload); ++index)
         payload[index] = (lib_u8)(index ^ 0xa5u);
     if (recalibrate) {
-        request(media->bytes, &offset, 0x0201u, 0x4f01u, 0u, 0x620u);
-        request(media->bytes, &offset, 0u, 0u, 0u, 0x640u);
+        app_nxvm_test_firmware_request(media->bytes, &offset, 0x0201u, 0x4f01u, 0u, 0x620u);
+        app_nxvm_test_firmware_request(media->bytes, &offset, 0u, 0u, 0u, 0x640u);
     }
     if (expected == 0x80u) {
         /* Guest masks IRQ6: BIOS reset must time out, not wait forever. */
@@ -169,13 +169,13 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
         lib_memory_copy(media->bytes + offset, mask, sizeof(mask));
         offset += sizeof(mask);
     }
-    request(media->bytes, &offset, ax, cx, dx, 0x600u);
-    if (expected != 0u) request(media->bytes, &offset, 0x0100u, cx, dx, 0x660u);
+    app_nxvm_test_firmware_request(media->bytes, &offset, ax, cx, dx, 0x600u);
+    if (expected != 0u) app_nxvm_test_firmware_request(media->bytes, &offset, 0x0100u, cx, dx, 0x660u);
     if (expected == 0x80u) {
         static const lib_u8 unmask[] = {0xe4u, 0x21u, 0x24u, 0xbfu, 0xe6u, 0x21u};
         lib_memory_copy(media->bytes + offset, unmask, sizeof(unmask));
         offset += sizeof(unmask);
-        request(media->bytes, &offset, 0x0201u, 0x0101u, 0u, 0x680u);
+        app_nxvm_test_firmware_request(media->bytes, &offset, 0x0201u, 0x0101u, 0u, 0x680u);
     }
     media->bytes[offset++] = 0xfau; media->bytes[offset++] = 0xf4u;
     if (offset > 510u) goto done;
@@ -203,12 +203,12 @@ static lib_bool check(lib_u16 ax, lib_u16 cx, lib_u16 dx, lib_u8 expected,
             profile.firmware_context) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
-        !run_to(machine, 0x7c00u, 1000000u, 1u)) goto done;
+        !app_nxvm_test_firmware_run_to(machine, 0x7c00u, 1000000u, 1u)) goto done;
     media->readonly = readonly;
     media->present = !absent;
     if (x86_core_base_machine_memory_write(machine, 0x1fff0u, payload, sizeof(payload)) != LIB_STATUS_OK ||
         /* CLI; HLT holds the final PC across a batched run. */
-        !run_to(machine, 0x7c00u + (lib_u32)offset, 6000000u, 4096u) ||
+        !app_nxvm_test_firmware_run_to(machine, 0x7c00u + (lib_u32)offset, 6000000u, 4096u) ||
         x86_core_base_machine_memory_read(machine, 0x600u, result, sizeof(result)) != LIB_STATUS_OK) goto done;
     ok = (result[0] >> 8u) == expected && (result[7] & 1u) == (expected != 0u) &&
         result[1] == 0xfff0u && result[2] == cx && result[3] == dx &&
@@ -258,17 +258,17 @@ done:
 
 lib_i32 main(void)
 {
-    if (!check(0x0202u, 0x0112u, 0u, 0u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        !check(0x0302u, 0x0112u, 0u, 0u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        !check(0x0201u, 0x0101u, 0u, 0u, LIB_FALSE, LIB_FALSE, LIB_TRUE) ||
-        !check(0x0200u, 1u, 0u, 4u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        !check(0x0201u, 0u, 0u, 4u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        !check(0x0201u, 0x5001u, 0u, 4u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        !check(0x0201u, 1u, 1u, 1u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        !check(0x9900u, 1u, 0u, 1u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        !check(0u, 1u, 0u, 0x80u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
-        !check(0x0301u, 2u, 0u, 3u, LIB_TRUE, LIB_FALSE, LIB_FALSE) ||
-        !check(0x0201u, 2u, 0u, 4u, LIB_FALSE, LIB_TRUE, LIB_FALSE)) return 1;
+    if (!app_nxvm_test_firmware_check(0x0202u, 0x0112u, 0u, 0u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0x0302u, 0x0112u, 0u, 0u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0x0201u, 0x0101u, 0u, 0u, LIB_FALSE, LIB_FALSE, LIB_TRUE) ||
+        !app_nxvm_test_firmware_check(0x0200u, 1u, 0u, 4u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0x0201u, 0u, 0u, 4u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0x0201u, 0x5001u, 0u, 4u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0x0201u, 1u, 1u, 1u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0x9900u, 1u, 0u, 1u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0u, 1u, 0u, 0x80u, LIB_FALSE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0x0301u, 2u, 0u, 3u, LIB_TRUE, LIB_FALSE, LIB_FALSE) ||
+        !app_nxvm_test_firmware_check(0x0201u, 2u, 0u, 4u, LIB_FALSE, LIB_TRUE, LIB_FALSE)) return 1;
     lib_c_printf("Project BIOS floppy read/write/CHS/buffer/reset/error contracts: OK\n");
     return 0;
 }

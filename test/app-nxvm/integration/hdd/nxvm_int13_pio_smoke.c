@@ -9,7 +9,7 @@
  * them to 3-4 and reads 3-4 into 0000:9000. Check CF, AH and port 1F7h
  * after each return, then compare both full word streams with SCASW.
  * The guest writes ATAP on success or ATAF at the first failure. */
-static lib_status prepare_transfer(nxvm_product_test_setup_ini_session *session, void *opaque)
+static lib_status app_nxvm_test_integration_hdd_prepare_transfer(nxvm_product_test_setup_ini_session *session, void *opaque)
 {
     static const lib_u8 boot[512] = {
         0xfau, 0x31u, 0xc0u, 0x8eu, 0xd0u, 0xbcu, 0x00u, 0x7cu, 0x8eu, 0xc0u,
@@ -45,7 +45,7 @@ static lib_status prepare_transfer(nxvm_product_test_setup_ini_session *session,
         boot, sizeof(boot));
 }
 
-static lib_bool transfer_completed(nxvm_product_test_setup_ini_session *session)
+static lib_bool app_nxvm_test_integration_hdd_transfer_completed(nxvm_product_test_setup_ini_session *session)
 {
     nxvm_hardware_test_adapter_guest_display_frame frame;
     for (lib_u32 elapsed = 0u; elapsed < 10000u; elapsed += 10u) {
@@ -65,10 +65,10 @@ lib_i32 main(lib_i32 argc, char **argv)
 {
     nxvm_product_test_setup_ini_session session;
     if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(
-            argv[1], argv[2], prepare_transfer, LIB_NULL, &session) != LIB_STATUS_OK)
+            argv[1], argv[2], app_nxvm_test_integration_hdd_prepare_transfer, LIB_NULL, &session) != LIB_STATUS_OK)
         return 1;
     const lib_bool passed = nxvm_product_test_setup_ini_session_start(&session) == LIB_STATUS_OK &&
-        transfer_completed(&session);
+        app_nxvm_test_integration_hdd_transfer_completed(&session);
     nxvm_product_test_setup_ini_session_close(&session);
     if (!passed) {
         fprintf(stderr, "INT 13h did not complete the paired PIO transfers\n");

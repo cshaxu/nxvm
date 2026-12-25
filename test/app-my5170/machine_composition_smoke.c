@@ -16,7 +16,7 @@
 
 #include "support/session_assets_interface.h"
 
-static lib_status vm_test_create_5170(const nxvm_machine_runtime_config *config,
+static lib_status app_my5170_test_create_5170(const nxvm_machine_runtime_config *config,
     nxvm_machine_runtime_instance **out_session)
 {
     lib_u8 even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
@@ -24,14 +24,14 @@ static lib_status vm_test_create_5170(const nxvm_machine_runtime_config *config,
     lib_u8 font[NXVM_MACHINE_RUNTIME_TEXT_CHARACTER_GENERATOR_BYTES] = {0};
     nxvm_machine_runtime_assets assets;
 
-    vm_test_ibm_5170_assets(&assets, even, odd);
+    app_my5170_test_support_ibm_5170_assets(&assets, even, odd);
     font['A' * 8u] = 0x81u;
     font[2048u + 'A' * 8u] = 0x42u;
     assets.font = (nxvm_machine_runtime_asset_bytes) { font, sizeof(font) };
-    return vm_test_create_5170_from_assets(config, &assets, out_session);
+    return app_my5170_test_support_create_5170_from_assets(config, &assets, out_session);
 }
 
-static lib_i32 vm_model_339_selected_contract(void)
+static lib_i32 app_my5170_test_model_339_selected_contract(void)
 {
     const nxvm_hardware_board_base_pc_at_descriptor *profile =
         app_my5170_model_339_descriptor_get();
@@ -64,7 +64,7 @@ static lib_i32 vm_model_339_selected_contract(void)
         nxvm_hardware_board_at_port_leaf_find(profile->port_leaves, profile->port_leaf_count,
         nxvm_hardware_board_base_pc_at_enabled_devices(profile),
             NXVM_HARDWARE_BOARD_AT_DEVICE_HDC, 0x01f0u) == LIB_NULL ||
-        vm_test_create_5170(&config, &session) != LIB_STATUS_OK || session == LIB_NULL) {
+        app_my5170_test_create_5170(&config, &session) != LIB_STATUS_OK || session == LIB_NULL) {
         nxvm_hardware_test_board_base_observe_constructor(LIB_NULL, LIB_NULL);
         nxvm_machine_runtime_destroy(session);
         return 1;
@@ -128,7 +128,7 @@ static lib_i32 vm_model_339_selected_contract(void)
     return failed;
 }
 
-static lib_i32 vm_model_339_floppy_contract(void)
+static lib_i32 app_my5170_test_model_339_floppy_contract(void)
 {
     const nxvm_machine_runtime_config native = {
         .bios_count = 2u
@@ -142,7 +142,7 @@ static lib_i32 vm_model_339_floppy_contract(void)
         .floppy_format = NXVM_MACHINE_RUNTIME_FLOPPY_FORMAT_720K
     };
     nxvm_machine_runtime_instance *session = LIB_NULL;
-    lib_i32 failed = vm_test_create_5170(&native, &session) != LIB_STATUS_OK ||
+    lib_i32 failed = app_my5170_test_create_5170(&native, &session) != LIB_STATUS_OK ||
         session == LIB_NULL ||
         nxvm_machine_test_runtime_support_session_observe(session).construction->floppy_kind !=
             NXVM_HARDWARE_BOARD_BASE_FLOPPY_525_1200K ||
@@ -150,7 +150,7 @@ static lib_i32 vm_model_339_floppy_contract(void)
 
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;
-    if (vm_test_create_5170(&compatible, &session) != LIB_STATUS_OK || session == LIB_NULL) {
+    if (app_my5170_test_create_5170(&compatible, &session) != LIB_STATUS_OK || session == LIB_NULL) {
         failed = 1;
     } else {
         const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
@@ -162,7 +162,7 @@ static lib_i32 vm_model_339_floppy_contract(void)
     }
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     session = LIB_NULL;
-    failed |= vm_test_create_5170(&rejected, &session) == LIB_STATUS_OK || session != LIB_NULL;
+    failed |= app_my5170_test_create_5170(&rejected, &session) == LIB_STATUS_OK || session != LIB_NULL;
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
     return failed;
 }
@@ -171,7 +171,7 @@ static lib_i32 vm_model_339_floppy_contract(void)
  * refresh counter.  Keep that board-level edge observable through the same
  * CPU retirement path which real firmware uses; a direct advance is not
  * permitted on this profile's physical Core axis. */
-static lib_status vm_model_339_prepare_refresh(x86_core_base_machine_context *machine)
+static lib_status app_my5170_test_model_339_prepare_refresh(x86_core_base_machine_context *machine)
 {
     const x86_core_base_cpu_debug_register_patch entry = {
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
@@ -186,7 +186,7 @@ static lib_status vm_model_339_prepare_refresh(x86_core_base_machine_context *ma
     return x86_core_base_machine_debug_patch_registers(machine, &entry);
 }
 
-static lib_i32 vm_model_339_refresh_polling_is_live(void)
+static lib_i32 app_my5170_test_model_339_refresh_polling_is_live(void)
 {
     static const lib_u8 program[] = {
         0xb4u, 0x10u, 0xe4u, 0x61u, 0x24u, 0x10u,
@@ -199,11 +199,11 @@ static lib_i32 vm_model_339_refresh_polling_is_live(void)
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_i32 failed = 0;
 
-    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
+    if (app_my5170_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     failed = x86_core_base_machine_memory_write(view.core, 0x0500u, program,
         sizeof(program)) != LIB_STATUS_OK ||
-        vm_model_339_prepare_refresh(view.core) != LIB_STATUS_OK ||
+        app_my5170_test_model_339_prepare_refresh(view.core) != LIB_STATUS_OK ||
         x86_core_base_machine_run(view.core, (x86_core_base_machine_run_budget) {1000u, 0u},
         &result) != LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
     failed |= nxvm_machine_runtime_destroy(session) != LIB_STATUS_OK;
@@ -214,7 +214,7 @@ static lib_i32 vm_model_339_refresh_polling_is_live(void)
  * merely waiting for one low sample.  Keep the public 80286 execution path
  * and the copied 5170 board clock together: a direct PIT advance would evade
  * the CPU/PIT ratio that this firmware test actually exercises. */
-static lib_i32 vm_model_339_refresh_post_loop_is_calibrated(void)
+static lib_i32 app_my5170_test_model_339_refresh_post_loop_is_calibrated(void)
 {
     static const lib_u8 program[] = {
         0x32u, 0xdbu, 0x33u, 0xc9u, 0x90u,
@@ -230,11 +230,11 @@ static lib_i32 vm_model_339_refresh_post_loop_is_calibrated(void)
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_i32 failed = 0;
 
-    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
+    if (app_my5170_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     failed = x86_core_base_machine_memory_write(view.core, 0x0500u, program,
         sizeof(program)) != LIB_STATUS_OK ||
-        vm_model_339_prepare_refresh(view.core) != LIB_STATUS_OK ||
+        app_my5170_test_model_339_prepare_refresh(view.core) != LIB_STATUS_OK ||
         x86_core_base_machine_run(view.core,
         (x86_core_base_machine_run_budget) {200000u, 0u}, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -250,7 +250,7 @@ static lib_i32 vm_model_339_refresh_post_loop_is_calibrated(void)
 /* The IBM 5170 POST's 106 check writes AA55h to the adjacent byte-wide DMA
  * page latches at 82h/83h, then reads them back as individual bytes.  This
  * is a CPU-to-Core board path check, not a firmware shortcut. */
-static lib_i32 vm_model_339_dma_page_word_io_is_converted(void)
+static lib_i32 app_my5170_test_model_339_dma_page_word_io_is_converted(void)
 {
     static const lib_u8 program[] = {
         0xb8u, 0x55u, 0xaau, 0xe7u, 0x82u,
@@ -269,7 +269,7 @@ static lib_i32 vm_model_339_dma_page_word_io_is_converted(void)
     nxvm_machine_runtime_instance *session = LIB_NULL;
     lib_i32 failed = 0;
 
-    if (vm_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
+    if (app_my5170_test_create_5170(&config, &session) != LIB_STATUS_OK) return 1;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     failed = x86_core_base_machine_memory_write(view.core, 0x0500u, program,
         sizeof(program)) != LIB_STATUS_OK ||
@@ -282,7 +282,7 @@ static lib_i32 vm_model_339_dma_page_word_io_is_converted(void)
     return failed;
 }
 
-static lib_i32 vm_model_339_external_rom_route(void)
+static lib_i32 app_my5170_test_model_339_external_rom_route(void)
 {
     lib_u8 even[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
     lib_u8 odd[NXVM_HARDWARE_BOARD_BASE_EXTERNAL_PC_AT_ROM_CHIP_BYTES];
@@ -295,11 +295,11 @@ static lib_i32 vm_model_339_external_rom_route(void)
     lib_u8 observed[2] = {0};
     lib_i32 failed;
 
-    vm_test_ibm_5170_assets(&assets, even, odd);
+    app_my5170_test_support_ibm_5170_assets(&assets, even, odd);
     even[0u] = 0x12u;
     odd[0u] = 0x34u;
     assets.video = (nxvm_machine_runtime_asset_bytes) { video, sizeof(video) };
-    if (vm_test_create_5170_from_assets(&config, &assets, &session) != LIB_STATUS_OK) return 1;
+    if (app_my5170_test_support_create_5170_from_assets(&config, &assets, &session) != LIB_STATUS_OK) return 1;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     failed = view.construction->firmware_provider == LIB_NULL ||
         x86_core_base_machine_memory_read(view.core, 0x000f0000u, observed,
@@ -314,12 +314,12 @@ static lib_i32 vm_model_339_external_rom_route(void)
 
 lib_i32 main(void)
 {
-    const lib_i32 selected = vm_model_339_selected_contract();
-    const lib_i32 floppy = vm_model_339_floppy_contract();
-    const lib_i32 refresh = vm_model_339_refresh_polling_is_live();
-    const lib_i32 refresh_post = vm_model_339_refresh_post_loop_is_calibrated();
-    const lib_i32 dma_word_io = vm_model_339_dma_page_word_io_is_converted();
-    const lib_i32 rom = vm_model_339_external_rom_route();
+    const lib_i32 selected = app_my5170_test_model_339_selected_contract();
+    const lib_i32 floppy = app_my5170_test_model_339_floppy_contract();
+    const lib_i32 refresh = app_my5170_test_model_339_refresh_polling_is_live();
+    const lib_i32 refresh_post = app_my5170_test_model_339_refresh_post_loop_is_calibrated();
+    const lib_i32 dma_word_io = app_my5170_test_model_339_dma_page_word_io_is_converted();
+    const lib_i32 rom = app_my5170_test_model_339_external_rom_route();
     lib_i32 failed = selected || floppy || refresh || refresh_post || dma_word_io || rom;
 
     if (failed) return 1;

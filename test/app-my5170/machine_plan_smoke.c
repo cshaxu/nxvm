@@ -2,7 +2,7 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "lib/types/scalar_interface.h"
 
-static lib_i32 ibm_5170_plan_is_complete(void)
+static lib_i32 app_my5170_test_ibm_5170_plan_is_complete(void)
 {
     nxvm_hardware_board_base_pc_at_plan_snapshot profile;
     nxvm_hardware_board_base_plan *plan = LIB_NULL;
@@ -32,7 +32,7 @@ static lib_i32 ibm_5170_plan_is_complete(void)
     return status != LIB_STATUS_OK;
 }
 
-static lib_i32 ibm_5170_memory_options_stay_bounded(void)
+static lib_i32 app_my5170_test_ibm_5170_memory_options_stay_bounded(void)
 {
     nxvm_hardware_board_base_pc_at_plan_snapshot expanded;
     nxvm_hardware_board_base_pc_at_plan_snapshot rejected;
@@ -58,5 +58,5 @@ static lib_i32 ibm_5170_memory_options_stay_bounded(void)
 
 lib_i32 main(void)
 {
-    return ibm_5170_plan_is_complete() || ibm_5170_memory_options_stay_bounded();
+    return app_my5170_test_ibm_5170_plan_is_complete() || app_my5170_test_ibm_5170_memory_options_stay_bounded();
 }

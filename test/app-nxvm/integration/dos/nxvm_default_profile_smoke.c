@@ -5,7 +5,7 @@
 
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-static lib_i32 verify(const char *directory, const char *file_name)
+static lib_i32 app_nxvm_test_integration_dos_verify(const char *directory, const char *file_name)
 {
     nxvm_product_test_setup_ini_session ini_session;
     nxvm_machine_runtime_reset_vector vector;
@@ -38,8 +38,8 @@ lib_i32 main(lib_i32 argc, char **argv)
     lib_i32 fixed_disk_result;
 
     if (argc != 4) return 1;
-    floppy_result = verify(argv[1], argv[2]);
-    fixed_disk_result = verify(argv[1], argv[3]);
+    floppy_result = app_nxvm_test_integration_dos_verify(argv[1], argv[2]);
+    fixed_disk_result = app_nxvm_test_integration_dos_verify(argv[1], argv[3]);
     if (floppy_result < 0 || fixed_disk_result < 0) return 77;
     if (floppy_result != 0 || fixed_disk_result != 0) return 1;
     puts("NXVM:NXVM-PC-AT:OK");

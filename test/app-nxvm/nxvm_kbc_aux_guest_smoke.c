@@ -8,11 +8,11 @@
 #include "x86-core-base/machine/machine_interface.h"
 #include "support/rom/session_assets_interface.h"
 
-#define VM_KBC_AUX_BOOT_BUDGET 500000u
-#define VM_KBC_AUX_COUNT_ADDRESS 0x0500u
-#define VM_KBC_AUX_BYTES_ADDRESS 0x0510u
+#define APP_NXVM_TEST_KBC_AUX_BOOT_BUDGET 500000u
+#define APP_NXVM_TEST_KBC_AUX_COUNT_ADDRESS 0x0500u
+#define APP_NXVM_TEST_KBC_AUX_BYTES_ADDRESS 0x0510u
 
-static const lib_u8 vm_kbc_aux_boot_code[] = {
+static const lib_u8 app_nxvm_test_kbc_aux_boot_code[] = {
     0xfau, 0x31u, 0xc0u, 0x8eu, 0xd8u,
     0xc7u, 0x06u, 0xd0u, 0x01u, 0x80u, 0x7cu,
     0xc7u, 0x06u, 0xd2u, 0x01u, 0x00u, 0x00u,
@@ -31,29 +31,29 @@ static const lib_u8 vm_kbc_aux_boot_code[] = {
     0xf4u, 0xebu, 0xfdu
 };
 
-static const lib_u8 vm_kbc_aux_irq12_handler[] = {
+static const lib_u8 app_nxvm_test_kbc_aux_irq12_handler[] = {
     0x50u, 0x53u, 0xe4u, 0x60u, 0x8bu, 0x1eu, 0x00u, 0x05u,
     0x88u, 0x87u, 0x10u, 0x05u, 0x43u, 0x89u, 0x1eu, 0x00u, 0x05u,
     0xb0u, 0x20u, 0xe6u, 0xa0u, 0xe6u, 0x20u, 0x5bu, 0x58u, 0xcfu
 };
 
-static lib_i32 vm_kbc_aux_read_count(nxvm_machine_runtime_instance *session, lib_u16 *out_count)
+static lib_i32 app_nxvm_test_kbc_aux_read_count(nxvm_machine_runtime_instance *session, lib_u16 *out_count)
 {
     return x86_core_base_machine_memory_read(nxvm_machine_test_runtime_support_session_observe(session).core,
-        VM_KBC_AUX_COUNT_ADDRESS, out_count, sizeof(*out_count)) == LIB_STATUS_OK;
+        APP_NXVM_TEST_KBC_AUX_COUNT_ADDRESS, out_count, sizeof(*out_count)) == LIB_STATUS_OK;
 }
 
-static lib_i32 vm_kbc_aux_run_until_count(nxvm_machine_runtime_instance *session, lib_u16 expected)
+static lib_i32 app_nxvm_test_kbc_aux_run_until_count(nxvm_machine_runtime_instance *session, lib_u16 expected)
 {
     x86_core_base_machine_run_budget budget = { 1u, 0u };
     x86_core_base_machine_run_result result;
     lib_u32 instruction;
     lib_u16 count = 0u;
 
-    for (instruction = 0u; instruction < VM_KBC_AUX_BOOT_BUDGET; ++instruction) {
+    for (instruction = 0u; instruction < APP_NXVM_TEST_KBC_AUX_BOOT_BUDGET; ++instruction) {
         if (x86_core_base_machine_run(nxvm_machine_test_runtime_support_session_observe(session).core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) return 0;
-        if (!vm_kbc_aux_read_count(session, &count)) return 0;
+        if (!app_nxvm_test_kbc_aux_read_count(session, &count)) return 0;
         if (count >= expected) return 1;
     }
     return 0;
@@ -66,8 +66,8 @@ lib_i32 main(void)
         .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     const x86_core_base_machine_entry_plan_preload preloads[] = {
-        { 0x7c00u, vm_kbc_aux_boot_code, sizeof(vm_kbc_aux_boot_code) },
-        { 0x7c80u, vm_kbc_aux_irq12_handler, sizeof(vm_kbc_aux_irq12_handler) }
+        { 0x7c00u, app_nxvm_test_kbc_aux_boot_code, sizeof(app_nxvm_test_kbc_aux_boot_code) },
+        { 0x7c80u, app_nxvm_test_kbc_aux_irq12_handler, sizeof(app_nxvm_test_kbc_aux_irq12_handler) }
     };
     const x86_core_base_machine_entry_plan plan = {
         .state = {.ip = 0x7c00u, .sp = 0x7000u, .eflags = 0x0200u},
@@ -84,15 +84,15 @@ lib_i32 main(void)
     lib_status create_status;
     lib_status plan_status = LIB_STATUS_OK;
 
-    create_status = vm_test_default_pc_at_session_create(&config, &session);
+    create_status = app_nxvm_test_support_rom_default_pc_at_session_create(&config, &session);
     if (create_status != LIB_STATUS_OK || session == LIB_NULL ||
         nxvm_machine_test_runtime_support_session_observe(session).core == LIB_NULL ||
         (plan_status = x86_core_base_machine_apply_entry_plan(nxvm_machine_test_runtime_support_session_observe(session).core,
             &plan)) != LIB_STATUS_OK) { stage = 1; goto done; }
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    if (!vm_kbc_aux_run_until_count(session, 1u) ||
-        !vm_kbc_aux_read_count(session, &count) || count != 1u ||
-        x86_core_base_machine_memory_read(view.core, VM_KBC_AUX_BYTES_ADDRESS,
+    if (!app_nxvm_test_kbc_aux_run_until_count(session, 1u) ||
+        !app_nxvm_test_kbc_aux_read_count(session, &count) || count != 1u ||
+        x86_core_base_machine_memory_read(view.core, APP_NXVM_TEST_KBC_AUX_BYTES_ADDRESS,
             bytes, 1u) != LIB_STATUS_OK || bytes[0] != 0xfau) { stage = 2; goto done; }
     {
         nxvm_machine_test_runtime_support_guest_input_event event = {0};
@@ -103,9 +103,9 @@ lib_i32 main(void)
         event.data.relative_mouse.buttons = 0x01u;
         if (nxvm_machine_test_runtime_support_submit_host_input(session, &event) != LIB_STATUS_OK) { stage = 3; goto done; }
     }
-    if (!vm_kbc_aux_read_count(session, &count) || count != 1u) goto done;
-    if (!vm_kbc_aux_run_until_count(session, 4u) ||
-        x86_core_base_machine_memory_read(view.core, VM_KBC_AUX_BYTES_ADDRESS,
+    if (!app_nxvm_test_kbc_aux_read_count(session, &count) || count != 1u) goto done;
+    if (!app_nxvm_test_kbc_aux_run_until_count(session, 4u) ||
+        x86_core_base_machine_memory_read(view.core, APP_NXVM_TEST_KBC_AUX_BYTES_ADDRESS,
             bytes, sizeof(bytes)) != LIB_STATUS_OK || bytes[0] != 0xfau ||
         bytes[1] != 0x29u || bytes[2] != 0x05u || bytes[3] != 0xfdu) { stage = 4; goto done; }
     passed = 1;

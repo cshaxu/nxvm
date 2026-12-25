@@ -14,10 +14,10 @@
 #include "test/nxvm-machine/runtime/support/nxvm_presentation_capture_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define TEXT_VIDEO_BASE 0x000b8000u
-#define TEXT_VIDEO_CELLS (80u * 25u)
+#define APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_BASE 0x000b8000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS (80u * 25u)
 
-static lib_i32 vm_dos_keyboard_submit_key(nxvm_machine_runtime_instance *session,
+static lib_i32 app_nxvm_test_integration_dos_dos_keyboard_submit_key(nxvm_machine_runtime_instance *session,
     lib_u16 scan_code, lib_u16 virtual_key, lib_i32 pressed)
 {
     nxvm_machine_test_runtime_support_guest_input_event event = { 0 };
@@ -36,14 +36,14 @@ static lib_i32 vm_dos_keyboard_submit_key(nxvm_machine_runtime_instance *session
     return status == LIB_STATUS_OK;
 }
 
-static lib_i32 vm_dos_keyboard_submit_return(nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_integration_dos_dos_keyboard_submit_return(nxvm_machine_runtime_instance *session)
 {
-    if (!vm_dos_keyboard_submit_key(session, 0x1cu, VK_RETURN, 1)) return 0;
+    if (!app_nxvm_test_integration_dos_dos_keyboard_submit_key(session, 0x1cu, VK_RETURN, 1)) return 0;
     Sleep(25u);
-    return vm_dos_keyboard_submit_key(session, 0x1cu, VK_RETURN, 0);
+    return app_nxvm_test_integration_dos_dos_keyboard_submit_key(session, 0x1cu, VK_RETURN, 0);
 }
 
-static lib_i32 vm_dos_keyboard_has_text(const nxvm_machine_runtime_instance *session,
+static lib_i32 app_nxvm_test_integration_dos_dos_keyboard_has_text(const nxvm_machine_runtime_instance *session,
     const char *text)
 {
     nxvm_machine_test_runtime_support_dos_text frame;
@@ -52,7 +52,7 @@ static lib_i32 vm_dos_keyboard_has_text(const nxvm_machine_runtime_instance *ses
     lib_size length = lib_text_length(text);
 
     if (nxvm_machine_test_runtime_support_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
-    for (cell = 0u; cell + length <= TEXT_VIDEO_CELLS; ++cell) {
+    for (cell = 0u; cell + length <= APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS; ++cell) {
         for (character = 0u; character < length; ++character) {
             if (frame.characters[cell + character] != (lib_u8)text[character]) break;
         }
@@ -61,13 +61,13 @@ static lib_i32 vm_dos_keyboard_has_text(const nxvm_machine_runtime_instance *ses
     return 0;
 }
 
-static lib_i32 vm_dos_keyboard_has_prompt(const nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_integration_dos_dos_keyboard_has_prompt(const nxvm_machine_runtime_instance *session)
 {
     nxvm_machine_test_runtime_support_dos_text frame;
     lib_size cell;
 
     if (nxvm_machine_test_runtime_support_machine_capture_dos_text(session, &frame) != LIB_STATUS_OK) return 0;
-    for (cell = 0u; cell + 3u < TEXT_VIDEO_CELLS; ++cell) {
+    for (cell = 0u; cell + 3u < APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS; ++cell) {
         if (isalpha(frame.characters[cell]) &&
             frame.characters[cell + 1u] == ':' &&
             frame.characters[cell + 2u] == '\\' &&
@@ -76,32 +76,32 @@ static lib_i32 vm_dos_keyboard_has_prompt(const nxvm_machine_runtime_instance *s
     return 0;
 }
 
-static lib_i32 vm_dos_keyboard_has_date_prompt(const nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_integration_dos_dos_keyboard_has_date_prompt(const nxvm_machine_runtime_instance *session)
 {
-    return vm_dos_keyboard_has_text(session, "Enter new date (mm-dd-yy):");
+    return app_nxvm_test_integration_dos_dos_keyboard_has_text(session, "Enter new date (mm-dd-yy):");
 }
 
-static lib_i32 vm_dos_keyboard_has_time_prompt(const nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_integration_dos_dos_keyboard_has_time_prompt(const nxvm_machine_runtime_instance *session)
 {
-    return vm_dos_keyboard_has_text(session, "Enter new time:");
+    return app_nxvm_test_integration_dos_dos_keyboard_has_text(session, "Enter new time:");
 }
 
-static lib_i32 vm_dos_keyboard_has_edit_menu(const nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_integration_dos_dos_keyboard_has_edit_menu(const nxvm_machine_runtime_instance *session)
 {
-    return vm_dos_keyboard_has_text(session, "File  Edit  Search") &&
-        vm_dos_keyboard_has_text(session, "Options") &&
-        vm_dos_keyboard_has_text(session, "Help");
+    return app_nxvm_test_integration_dos_dos_keyboard_has_text(session, "File  Edit  Search") &&
+        app_nxvm_test_integration_dos_dos_keyboard_has_text(session, "Options") &&
+        app_nxvm_test_integration_dos_dos_keyboard_has_text(session, "Help");
 }
 
-static lib_i32 vm_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *session)
+static lib_i32 app_nxvm_test_integration_dos_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *session)
 {
     nxvm_hardware_chips_video_snapshot frame;
-    lib_u8 text[TEXT_VIDEO_CELLS * 2u];
+    lib_u8 text[APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS * 2u];
     lib_size cell;
-    lib_size title_cell = TEXT_VIDEO_CELLS;
+    lib_size title_cell = APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS;
 
     if (session == LIB_NULL ||
-        x86_core_base_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core, TEXT_VIDEO_BASE,
+        x86_core_base_machine_debug_read_memory(nxvm_machine_test_runtime_support_session_observe(session).core, APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_BASE,
             text, sizeof(text)) != LIB_STATUS_OK) {
         printf("edit display: text memory unavailable\n");
         return 0;
@@ -118,7 +118,7 @@ static lib_i32 vm_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *
             frame.columns, frame.rows);
         return 0;
     }
-    for (cell = 0u; cell < TEXT_VIDEO_CELLS; ++cell) {
+    for (cell = 0u; cell < APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS; ++cell) {
         if (frame.characters[cell] != text[cell * 2u] ||
             frame.attributes[cell] != text[cell * 2u + 1u]) {
             printf("edit display mismatch: cell=%u raw=%02x/%02x "
@@ -127,19 +127,19 @@ static lib_i32 vm_dos_keyboard_verify_text_frame(nxvm_machine_runtime_instance *
                 frame.attributes[cell]);
             return 0;
         }
-        if (cell + 8u <= TEXT_VIDEO_CELLS &&
+        if (cell + 8u <= APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS &&
             lib_memory_compare(&frame.characters[cell], "UNTITLED", 8u) == 0) {
             title_cell = cell;
         }
     }
-    if (title_cell != TEXT_VIDEO_CELLS) {
+    if (title_cell != APP_NXVM_TEST_INTEGRATION_DOS_TEXT_VIDEO_CELLS) {
         printf("NXVM:EDIT-ATTR title=%02x body=%02x\n",
             frame.attributes[title_cell], frame.attributes[80u]);
     }
     return 1;
 }
 
-static void vm_dos_keyboard_report_failure(const nxvm_machine_runtime_instance *session,
+static void app_nxvm_test_integration_dos_dos_keyboard_report_failure(const nxvm_machine_runtime_instance *session,
     const x86_core_base_cpu_state *state)
 {
     nxvm_machine_test_runtime_support_dos_text frame;
@@ -202,8 +202,8 @@ lib_i32 main(lib_i32 argc, char **argv)
     if (nxvm_product_test_setup_ini_session_start(&ini_session) != LIB_STATUS_OK) goto fail;
     stage = "prompt";
     for (elapsed = 0u; elapsed < prompt_timeout; elapsed += 10u) {
-        if (vm_dos_keyboard_has_prompt(session) ||
-            vm_dos_keyboard_has_date_prompt(session)) break;
+        if (app_nxvm_test_integration_dos_dos_keyboard_has_prompt(session) ||
+            app_nxvm_test_integration_dos_dos_keyboard_has_date_prompt(session)) break;
         Sleep(10u);
     }
     if (elapsed == prompt_timeout) {
@@ -214,21 +214,21 @@ lib_i32 main(lib_i32 argc, char **argv)
                 LIB_STATUS_OK) {
             printf("prompt pause: %04x:%08x flags=%08x\n", state.cs,
                 state.eip, state.eflags);
-            vm_dos_keyboard_report_failure(session, &state);
+            app_nxvm_test_integration_dos_dos_keyboard_report_failure(session, &state);
         }
         goto fail;
     }
-    if (vm_dos_keyboard_has_date_prompt(session)) {
+    if (app_nxvm_test_integration_dos_dos_keyboard_has_date_prompt(session)) {
         stage = "date-input";
-        if (!vm_dos_keyboard_submit_return(session)) goto fail;
+        if (!app_nxvm_test_integration_dos_dos_keyboard_submit_return(session)) goto fail;
         for (elapsed = 0u; elapsed < prompt_timeout; elapsed += 10u) {
-            if (vm_dos_keyboard_has_time_prompt(session)) break;
+            if (app_nxvm_test_integration_dos_dos_keyboard_has_time_prompt(session)) break;
             Sleep(10u);
         }
         stage = "time-input";
-        if (elapsed == prompt_timeout || !vm_dos_keyboard_submit_return(session)) goto fail;
+        if (elapsed == prompt_timeout || !app_nxvm_test_integration_dos_dos_keyboard_submit_return(session)) goto fail;
         for (elapsed = 0u; elapsed < prompt_timeout; elapsed += 10u) {
-            if (vm_dos_keyboard_has_prompt(session)) break;
+            if (app_nxvm_test_integration_dos_dos_keyboard_has_prompt(session)) break;
             Sleep(10u);
         }
         if (elapsed == prompt_timeout) {
@@ -239,22 +239,22 @@ lib_i32 main(lib_i32 argc, char **argv)
                     LIB_STATUS_OK) {
                 printf("date input pause: %04x:%08x flags=%08x\n", state.cs,
                     state.eip, state.eflags);
-                vm_dos_keyboard_report_failure(session, &state);
+                app_nxvm_test_integration_dos_dos_keyboard_report_failure(session, &state);
             }
             goto fail;
         }
     }
     stage = "command-input";
     for (index = 0u; index < sizeof(scan_codes); ++index) {
-        if (!vm_dos_keyboard_submit_key(session, scan_codes[index],
+        if (!app_nxvm_test_integration_dos_dos_keyboard_submit_key(session, scan_codes[index],
                 virtual_keys[index], 1)) goto fail;
         Sleep(25u);
-        if (!vm_dos_keyboard_submit_key(session, scan_codes[index],
+        if (!app_nxvm_test_integration_dos_dos_keyboard_submit_key(session, scan_codes[index],
                 virtual_keys[index], 0)) goto fail;
         Sleep(25u);
     }
     for (elapsed = 0u; elapsed < edit_timeout; elapsed += 10u) {
-        if (vm_dos_keyboard_has_edit_menu(session)) break;
+        if (app_nxvm_test_integration_dos_dos_keyboard_has_edit_menu(session)) break;
         Sleep(10u);
     }
     if (elapsed == edit_timeout) {
@@ -266,7 +266,7 @@ lib_i32 main(lib_i32 argc, char **argv)
                 LIB_STATUS_OK) {
             printf("edit pause: %04x:%08x flags=%08x\n", state.cs,
                 state.eip, state.eflags);
-            vm_dos_keyboard_report_failure(session, &state);
+            app_nxvm_test_integration_dos_dos_keyboard_report_failure(session, &state);
         }
 
         if (nxvm_machine_runtime_get_information(session, &outcome) == LIB_STATUS_OK &&
@@ -283,7 +283,7 @@ lib_i32 main(lib_i32 argc, char **argv)
     }
     if (elapsed != edit_timeout) {
         if (nxvm_product_test_setup_ini_session_pause(&ini_session, 500u) == LIB_STATUS_OK) {
-            display_ok = vm_dos_keyboard_verify_text_frame(session);
+            display_ok = app_nxvm_test_integration_dos_dos_keyboard_verify_text_frame(session);
         } else {
             printf("edit display: pause unavailable\n");
         }

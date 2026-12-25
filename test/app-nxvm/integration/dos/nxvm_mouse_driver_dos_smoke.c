@@ -11,36 +11,36 @@
 #include "nxvm-hardware/board-base/machine_board_interface.h"
 #include "test/nxvm-product/setup/session_ini_interface.h"
 
-#define VM_MOUSE_DOS_BOOT_BUDGET 6000000u
-#define VM_MOUSE_DOS_RUN_BUDGET 400000u
-#define VM_MOUSE_DOS_MARKER_CELL 1920u
+#define APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_BOOT_BUDGET 6000000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_RUN_BUDGET 400000u
+#define APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_MARKER_CELL 1920u
 
-typedef struct vm_mouse_dos_program {
+typedef struct app_nxvm_test_integration_dos_mouse_dos_program {
     lib_u8 bytes[512];
     lib_u16 length;
-} vm_mouse_dos_program;
+} app_nxvm_test_integration_dos_mouse_dos_program;
 
-static lib_i32 vm_mouse_dos_put(vm_mouse_dos_program *program, lib_u8 value)
+static lib_i32 app_nxvm_test_integration_dos_mouse_dos_put(app_nxvm_test_integration_dos_mouse_dos_program *program, lib_u8 value)
 {
     if (program == LIB_NULL || program->length >= sizeof(program->bytes)) return 0;
     program->bytes[program->length++] = value;
     return 1;
 }
 
-static lib_i32 vm_mouse_dos_word(vm_mouse_dos_program *program, lib_u16 value)
+static lib_i32 app_nxvm_test_integration_dos_mouse_dos_word(app_nxvm_test_integration_dos_mouse_dos_program *program, lib_u16 value)
 {
-    return vm_mouse_dos_put(program, (lib_u8)value) &&
-        vm_mouse_dos_put(program, (lib_u8)(value >> 8));
+    return app_nxvm_test_integration_dos_mouse_dos_put(program, (lib_u8)value) &&
+        app_nxvm_test_integration_dos_mouse_dos_put(program, (lib_u8)(value >> 8));
 }
 
-static void vm_mouse_dos_patch_word(vm_mouse_dos_program *program,
+static void app_nxvm_test_integration_dos_mouse_dos_patch_word(app_nxvm_test_integration_dos_mouse_dos_program *program,
     lib_u16 position, lib_u16 value)
 {
     program->bytes[position] = (lib_u8)value;
     program->bytes[position + 1u] = (lib_u8)(value >> 8);
 }
 
-static lib_i32 vm_mouse_dos_fat12_get(const lib_u8 *fat, lib_u16 cluster)
+static lib_i32 app_nxvm_test_integration_dos_mouse_dos_fat12_get(const lib_u8 *fat, lib_u16 cluster)
 {
     lib_u32 offset = cluster + cluster / 2u;
     lib_u16 value = (lib_u16)(fat[offset] | ((lib_u16)fat[offset + 1u] << 8));
@@ -48,7 +48,7 @@ static lib_i32 vm_mouse_dos_fat12_get(const lib_u8 *fat, lib_u16 cluster)
     return (cluster & 1u) != 0u ? value >> 4 : value & 0x0fffu;
 }
 
-static void vm_mouse_dos_fat12_set(lib_u8 *fat, lib_u16 cluster,
+static void app_nxvm_test_integration_dos_mouse_dos_fat12_set(lib_u8 *fat, lib_u16 cluster,
     lib_u16 value)
 {
     lib_u32 offset = cluster + cluster / 2u;
@@ -60,7 +60,7 @@ static void vm_mouse_dos_fat12_set(lib_u8 *fat, lib_u16 cluster,
     fat[offset + 1u] = (lib_u8)(pair >> 8);
 }
 
-static lib_i32 vm_mouse_dos_build_program(vm_mouse_dos_program *program,
+static lib_i32 app_nxvm_test_integration_dos_mouse_dos_build_program(app_nxvm_test_integration_dos_mouse_dos_program *program,
     lib_u16 *out_bytes_offset)
 {
     lib_u16 handler_patch;
@@ -77,101 +77,101 @@ static lib_i32 vm_mouse_dos_build_program(vm_mouse_dos_program *program,
     lib_memory_set(program, 0, sizeof(*program));
     /* COM entry: install ordinary IRQ12 handler, unmask PIC, then issue
      * AUX reset, identify, reporting, configuration, and status requests. */
-    if (!vm_mouse_dos_put(program, 0x0eu) || !vm_mouse_dos_put(program, 0x1fu) ||
-        !vm_mouse_dos_put(program, 0xfau) || !vm_mouse_dos_put(program, 0x31u) ||
-        !vm_mouse_dos_put(program, 0xc0u) || !vm_mouse_dos_put(program, 0x8eu) ||
-        !vm_mouse_dos_put(program, 0xc0u) || !vm_mouse_dos_put(program, 0x26u) ||
-        !vm_mouse_dos_put(program, 0xc7u) || !vm_mouse_dos_put(program, 0x06u) ||
-        !vm_mouse_dos_word(program, 0x01d0u)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0x0eu) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x1fu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xfau) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x31u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x8eu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x26u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc7u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x06u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x01d0u)) return 0;
     handler_patch = program->length;
-    if (!vm_mouse_dos_word(program, 0u) || !vm_mouse_dos_put(program, 0x8cu) ||
-        !vm_mouse_dos_put(program, 0xc8u) || !vm_mouse_dos_put(program, 0x26u) ||
-        !vm_mouse_dos_put(program, 0xa3u) || !vm_mouse_dos_word(program, 0x01d2u) ||
-        !vm_mouse_dos_put(program, 0xb0u) || !vm_mouse_dos_put(program, 0xfbu) ||
-        !vm_mouse_dos_put(program, 0xe6u) || !vm_mouse_dos_put(program, 0x21u) ||
-        !vm_mouse_dos_put(program, 0xb0u) || !vm_mouse_dos_put(program, 0xefu) ||
-        !vm_mouse_dos_put(program, 0xe6u) || !vm_mouse_dos_put(program, 0xa1u) ||
-        !vm_mouse_dos_put(program, 0xfbu)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_word(program, 0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x8cu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc8u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x26u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xa3u) || !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x01d2u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xfbu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xe6u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x21u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xefu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xe6u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xa1u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xfbu)) return 0;
     for (index = 0u; index < 8u; ++index) {
         static const lib_u8 command[] = {
             0xffu, 0xf2u, 0xf4u, 0xf3u, 200u, 0xe8u, 0x03u, 0xe9u
         };
-        if (!vm_mouse_dos_put(program, 0xb0u) || !vm_mouse_dos_put(program, 0xd4u) ||
-            !vm_mouse_dos_put(program, 0xe6u) || !vm_mouse_dos_put(program, 0x64u) ||
-            !vm_mouse_dos_put(program, 0xb0u) ||
-            !vm_mouse_dos_put(program, command[index]) ||
-            !vm_mouse_dos_put(program, 0xe6u) || !vm_mouse_dos_put(program, 0x60u)) {
+        if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xd4u) ||
+            !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xe6u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x64u) ||
+            !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb0u) ||
+            !app_nxvm_test_integration_dos_mouse_dos_put(program, command[index]) ||
+            !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xe6u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x60u)) {
             return 0;
         }
     }
-    if (!vm_mouse_dos_put(program, 0xb8u) || !vm_mouse_dos_word(program, 0xb800u) ||
-        !vm_mouse_dos_put(program, 0x8eu) || !vm_mouse_dos_put(program, 0xc0u) ||
-        !vm_mouse_dos_put(program, 0x26u) || !vm_mouse_dos_put(program, 0xc7u) ||
-        !vm_mouse_dos_put(program, 0x06u) || !vm_mouse_dos_word(program, 0x0f00u) ||
-        !vm_mouse_dos_word(program, 0x0752u)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb8u) || !app_nxvm_test_integration_dos_mouse_dos_word(program, 0xb800u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x8eu) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc0u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x26u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc7u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x06u) || !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x0f00u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x0752u)) return 0;
 
     wait_setup = program->length;
-    if (!vm_mouse_dos_put(program, 0x83u) || !vm_mouse_dos_put(program, 0x3eu)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0x83u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x3eu)) return 0;
     count_patch[0] = program->length;
-    if (!vm_mouse_dos_word(program, 0u) || !vm_mouse_dos_put(program, 0x0eu) ||
-        !vm_mouse_dos_put(program, 0x72u) || !vm_mouse_dos_put(program,
+    if (!app_nxvm_test_integration_dos_mouse_dos_word(program, 0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x0eu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x72u) || !app_nxvm_test_integration_dos_mouse_dos_put(program,
             (lib_u8)(wait_setup - program->length - 1u))) return 0;
     /* The guest has consumed reset/identify/enable replies and is now ready
      * for one host-originated relative packet. */
-    if (!vm_mouse_dos_put(program, 0xb8u) || !vm_mouse_dos_word(program, 0xb800u) ||
-        !vm_mouse_dos_put(program, 0x8eu) || !vm_mouse_dos_put(program, 0xc0u) ||
-        !vm_mouse_dos_put(program, 0x26u) || !vm_mouse_dos_put(program, 0xc7u) ||
-        !vm_mouse_dos_put(program, 0x06u) || !vm_mouse_dos_word(program, 0x0f00u) ||
-        !vm_mouse_dos_word(program, 0x0753u)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb8u) || !app_nxvm_test_integration_dos_mouse_dos_word(program, 0xb800u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x8eu) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc0u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x26u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc7u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x06u) || !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x0f00u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x0753u)) return 0;
     wait_packet = program->length;
-    if (!vm_mouse_dos_put(program, 0x83u) || !vm_mouse_dos_put(program, 0x3eu)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0x83u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x3eu)) return 0;
     count_patch[1] = program->length;
-    if (!vm_mouse_dos_word(program, 0u) || !vm_mouse_dos_put(program, 0x11u) ||
-        !vm_mouse_dos_put(program, 0x72u) || !vm_mouse_dos_put(program,
+    if (!app_nxvm_test_integration_dos_mouse_dos_word(program, 0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x11u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x72u) || !app_nxvm_test_integration_dos_mouse_dos_put(program,
             (lib_u8)(wait_packet - program->length - 1u))) return 0;
-    if (!vm_mouse_dos_put(program, 0xb8u) || !vm_mouse_dos_word(program, 0xb800u) ||
-        !vm_mouse_dos_put(program, 0x8eu) || !vm_mouse_dos_put(program, 0xc0u) ||
-        !vm_mouse_dos_put(program, 0x26u) || !vm_mouse_dos_put(program, 0xc7u) ||
-        !vm_mouse_dos_put(program, 0x06u) || !vm_mouse_dos_word(program, 0x0f00u) ||
-        !vm_mouse_dos_word(program, 0x074fu) || !vm_mouse_dos_put(program, 0xb8u) ||
-        !vm_mouse_dos_word(program, 0x4c00u) || !vm_mouse_dos_put(program, 0xcdu) ||
-        !vm_mouse_dos_put(program, 0x21u)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb8u) || !app_nxvm_test_integration_dos_mouse_dos_word(program, 0xb800u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x8eu) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc0u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x26u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xc7u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x06u) || !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x0f00u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x074fu) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb8u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_word(program, 0x4c00u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xcdu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x21u)) return 0;
     handler = (lib_u16)(0x0100u + program->length);
-    vm_mouse_dos_patch_word(program, handler_patch, handler);
+    app_nxvm_test_integration_dos_mouse_dos_patch_word(program, handler_patch, handler);
 
-    if (!vm_mouse_dos_put(program, 0x50u) || !vm_mouse_dos_put(program, 0x53u) ||
-        !vm_mouse_dos_put(program, 0x1eu) || !vm_mouse_dos_put(program, 0x0eu) ||
-        !vm_mouse_dos_put(program, 0x1fu) || !vm_mouse_dos_put(program, 0xe4u) ||
-        !vm_mouse_dos_put(program, 0x60u) || !vm_mouse_dos_put(program, 0x8bu) ||
-        !vm_mouse_dos_put(program, 0x1eu)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0x50u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x53u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x1eu) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x0eu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x1fu) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xe4u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x60u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x8bu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x1eu)) return 0;
     count_patch[2] = program->length;
-    if (!vm_mouse_dos_word(program, 0u) || !vm_mouse_dos_put(program, 0x88u) ||
-        !vm_mouse_dos_put(program, 0x87u)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_word(program, 0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x88u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x87u)) return 0;
     bytes_patch = program->length;
-    if (!vm_mouse_dos_word(program, 0u) || !vm_mouse_dos_put(program, 0x43u) ||
-        !vm_mouse_dos_put(program, 0x89u) || !vm_mouse_dos_put(program, 0x1eu)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_word(program, 0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x43u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x89u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x1eu)) return 0;
     count_patch[3] = program->length;
-    if (!vm_mouse_dos_word(program, 0u) || !vm_mouse_dos_put(program, 0xb0u) ||
-        !vm_mouse_dos_put(program, 0x20u) || !vm_mouse_dos_put(program, 0xe6u) ||
-        !vm_mouse_dos_put(program, 0xa0u) || !vm_mouse_dos_put(program, 0xe6u) ||
-        !vm_mouse_dos_put(program, 0x20u) || !vm_mouse_dos_put(program, 0x1fu) ||
-        !vm_mouse_dos_put(program, 0x5bu) || !vm_mouse_dos_put(program, 0x58u) ||
-        !vm_mouse_dos_put(program, 0xcfu)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_word(program, 0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xb0u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x20u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xe6u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xa0u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xe6u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x20u) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x1fu) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x5bu) || !app_nxvm_test_integration_dos_mouse_dos_put(program, 0x58u) ||
+        !app_nxvm_test_integration_dos_mouse_dos_put(program, 0xcfu)) return 0;
     count = (lib_u16)(0x0100u + program->length);
-    if (!vm_mouse_dos_word(program, 0u)) return 0;
+    if (!app_nxvm_test_integration_dos_mouse_dos_word(program, 0u)) return 0;
     bytes = (lib_u16)(0x0100u + program->length);
-    for (index = 0u; index < 17u; ++index) if (!vm_mouse_dos_put(program, 0u)) return 0;
-    for (index = 0u; index < 4u; ++index) vm_mouse_dos_patch_word(program,
+    for (index = 0u; index < 17u; ++index) if (!app_nxvm_test_integration_dos_mouse_dos_put(program, 0u)) return 0;
+    for (index = 0u; index < 4u; ++index) app_nxvm_test_integration_dos_mouse_dos_patch_word(program,
         count_patch[index], count);
-    vm_mouse_dos_patch_word(program, bytes_patch, bytes);
+    app_nxvm_test_integration_dos_mouse_dos_patch_word(program, bytes_patch, bytes);
     *out_bytes_offset = bytes;
     return 1;
 }
 
-static lib_i32 vm_mouse_dos_install_program(lib_u8 *image, DWORD image_size,
+static lib_i32 app_nxvm_test_integration_dos_mouse_dos_install_program(lib_u8 *image, DWORD image_size,
     lib_u16 *out_bytes_offset)
 {
-    vm_mouse_dos_program program;
+    app_nxvm_test_integration_dos_mouse_dos_program program;
     lib_u32 bytes_per_sector;
     lib_u32 sectors_per_cluster;
     lib_u32 reserved_sectors;
@@ -185,7 +185,7 @@ static lib_i32 vm_mouse_dos_install_program(lib_u8 *image, DWORD image_size,
     lib_u32 cluster;
     lib_u32 root;
     lib_u8 *entry = LIB_NULL;
-    if (!vm_mouse_dos_build_program(&program, out_bytes_offset) ||
+    if (!app_nxvm_test_integration_dos_mouse_dos_build_program(&program, out_bytes_offset) ||
         image == LIB_NULL || image_size < 512u) return 0;
     bytes_per_sector = image[11u] | ((lib_u32)image[12u] << 8);
     sectors_per_cluster = image[13u];
@@ -207,7 +207,7 @@ static lib_i32 vm_mouse_dos_install_program(lib_u8 *image, DWORD image_size,
     if (entry == LIB_NULL) return 0;
     clusters = (image_size - data_start) / (bytes_per_sector * sectors_per_cluster);
     for (cluster = 2u; cluster < clusters + 2u; ++cluster) {
-        if (vm_mouse_dos_fat12_get(image + reserved_sectors * bytes_per_sector,
+        if (app_nxvm_test_integration_dos_mouse_dos_fat12_get(image + reserved_sectors * bytes_per_sector,
                 (lib_u16)cluster) == 0) break;
     }
     if (cluster >= clusters + 2u || program.length >
@@ -220,7 +220,7 @@ static lib_i32 vm_mouse_dos_install_program(lib_u8 *image, DWORD image_size,
     entry[28u] = (lib_u8)program.length;
     entry[29u] = (lib_u8)(program.length >> 8);
     for (root = 0u; root < fat_count; ++root) {
-        vm_mouse_dos_fat12_set(image + (reserved_sectors + root * sectors_per_fat) *
+        app_nxvm_test_integration_dos_mouse_dos_fat12_set(image + (reserved_sectors + root * sectors_per_fat) *
             bytes_per_sector, (lib_u16)cluster, 0x0fffu);
     }
     lib_memory_copy(image + data_start + (cluster - 2u) * bytes_per_sector *
@@ -228,7 +228,7 @@ static lib_i32 vm_mouse_dos_install_program(lib_u8 *image, DWORD image_size,
     return 1;
 }
 
-static lib_status vm_mouse_dos_install_on_overlay(
+static lib_status app_nxvm_test_integration_dos_mouse_dos_install_on_overlay(
     nxvm_product_test_setup_ini_session *ini_session, void *opaque)
 {
     lib_u8 *image = LIB_NULL;
@@ -241,14 +241,14 @@ static lib_status vm_mouse_dos_install_on_overlay(
             (void **)&image, &image_size) != LIB_STATUS_OK || image_size > MAXDWORD) {
         return LIB_STATUS_INTERNAL_ERROR;
     }
-    installed = vm_mouse_dos_install_program(image, (DWORD)image_size, bytes_offset) &&
+    installed = app_nxvm_test_integration_dos_mouse_dos_install_program(image, (DWORD)image_size, bytes_offset) &&
         nxvm_product_test_setup_ini_session_overlay_write(ini_session, NXVM_MACHINE_MEDIA_FDD_ID,
             image, image_size) == LIB_STATUS_OK;
     lib_release(image);
     return installed ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR;
 }
 
-static lib_i32 vm_mouse_dos_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
+static lib_i32 app_nxvm_test_integration_dos_mouse_dos_has_prompt(const nxvm_hardware_chips_video_snapshot *snapshot)
 {
     lib_size cell;
 
@@ -262,7 +262,7 @@ static lib_i32 vm_mouse_dos_has_prompt(const nxvm_hardware_chips_video_snapshot 
     return 0;
 }
 
-static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
+static lib_i32 app_nxvm_test_integration_dos_mouse_dos_run_until(nxvm_machine_runtime_instance *session, lib_u32 limit,
     lib_u8 wanted)
 {
     x86_core_base_machine_run_budget budget = { 128u, 0u };
@@ -284,15 +284,15 @@ static lib_i32 vm_mouse_dos_run_until(nxvm_machine_runtime_instance *session, li
             if (nxvm_machine_test_runtime_support_session_advance_wait(session, &result, &advanced) != LIB_STATUS_OK ||
                 !advanced) return 0;
         }
-        if (capture_status == LIB_STATUS_OK && (wanted == 0u ? vm_mouse_dos_has_prompt(&snapshot) :
+        if (capture_status == LIB_STATUS_OK && (wanted == 0u ? app_nxvm_test_integration_dos_mouse_dos_has_prompt(&snapshot) :
             snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
-            snapshot.characters[VM_MOUSE_DOS_MARKER_CELL] == wanted)) return 1;
+            snapshot.characters[APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_MARKER_CELL] == wanted)) return 1;
         executed += budget.instructions;
     }
     return 0;
 }
 
-static lib_i32 vm_mouse_dos_run_until_packet(nxvm_machine_runtime_instance *session,
+static lib_i32 app_nxvm_test_integration_dos_mouse_dos_run_until_packet(nxvm_machine_runtime_instance *session,
     lib_u32 buffer_address, const lib_u8 expected[17])
 {
     x86_core_base_machine_run_budget budget = { 1u, 0u };
@@ -302,7 +302,7 @@ static lib_i32 vm_mouse_dos_run_until_packet(nxvm_machine_runtime_instance *sess
 
     if (session == LIB_NULL || expected == LIB_NULL) return 0;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
-    for (executed = 0u; executed < VM_MOUSE_DOS_RUN_BUDGET; ++executed) {
+    for (executed = 0u; executed < APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_RUN_BUDGET; ++executed) {
         if (x86_core_base_machine_run(view.core, budget, &result) != LIB_STATUS_OK ||
             result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT ||
             x86_core_base_machine_memory_read(view.core, buffer_address,
@@ -339,18 +339,18 @@ lib_i32 main(lib_i32 argc, char **argv)
 
     stage = 1;
     if (argc != 3 || nxvm_product_test_setup_ini_session_open_with_overlay_transform(argv[1], argv[2],
-            vm_mouse_dos_install_on_overlay, &bytes_offset, &ini_session) !=
+            app_nxvm_test_integration_dos_mouse_dos_install_on_overlay, &bytes_offset, &ini_session) !=
         LIB_STATUS_OK) return 77;
     stage = 2;
     session = ini_session.session;
     stage = 3;
-    if (!vm_mouse_dos_run_until(session, VM_MOUSE_DOS_BOOT_BUDGET, 0u)) goto done;
+    if (!app_nxvm_test_integration_dos_mouse_dos_run_until(session, APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_BOOT_BUDGET, 0u)) goto done;
     stage = 4;
     for (index = 0u; index < sizeof(command); ++index) {
         if (nxvm_machine_test_runtime_support_session_receive_key(session,
                 command[index]) != LIB_STATUS_OK) goto done;
     }
-    if (!vm_mouse_dos_run_until(session, VM_MOUSE_DOS_RUN_BUDGET, 'S')) goto done;
+    if (!app_nxvm_test_integration_dos_mouse_dos_run_until(session, APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_RUN_BUDGET, 'S')) goto done;
     const nxvm_machine_test_runtime_support_session_view view = nxvm_machine_test_runtime_support_session_observe(session);
     if (x86_core_base_machine_capture_observation(view.core, &observation) !=
         LIB_STATUS_OK) goto done;
@@ -365,12 +365,12 @@ lib_i32 main(lib_i32 argc, char **argv)
         if (nxvm_machine_test_runtime_support_submit_host_input(session, &event) !=
             LIB_STATUS_OK) goto done;
     }
-    if (!vm_mouse_dos_run_until_packet(session, bytes_address, expected) ||
+    if (!app_nxvm_test_integration_dos_mouse_dos_run_until_packet(session, bytes_address, expected) ||
         nxvm_hardware_board_base_capture_display_snapshot(view.board, &snapshot) !=
             LIB_STATUS_OK || snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT ||
-        snapshot.characters[VM_MOUSE_DOS_MARKER_CELL] == 'O') goto done;
+        snapshot.characters[APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_MARKER_CELL] == 'O') goto done;
     stage = 6;
-    passed = vm_mouse_dos_run_until(session, VM_MOUSE_DOS_RUN_BUDGET, 'O');
+    passed = app_nxvm_test_integration_dos_mouse_dos_run_until(session, APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_RUN_BUDGET, 'O');
     if (!passed && session != LIB_NULL) {
         nxvm_hardware_chips_video_snapshot snapshot;
 
@@ -378,7 +378,7 @@ lib_i32 main(lib_i32 argc, char **argv)
                 &snapshot) == LIB_STATUS_OK &&
             snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) {
             fprintf(stderr, "NXVM:MOUSE-DRIVER:MARKER=%02X\n",
-                snapshot.characters[VM_MOUSE_DOS_MARKER_CELL]);
+                snapshot.characters[APP_NXVM_TEST_INTEGRATION_DOS_MOUSE_DOS_MARKER_CELL]);
         }
     }
 

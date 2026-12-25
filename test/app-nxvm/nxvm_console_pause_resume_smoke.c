@@ -3,5 +3,5 @@
 
 lib_i32 main(void)
 {
-    return nxvm_machine_test_runtime_support_check_console_pause_resume(vm_test_default_pc_at_session_create);
+    return nxvm_machine_test_runtime_support_check_console_pause_resume(app_nxvm_test_support_rom_default_pc_at_session_create);
 }
