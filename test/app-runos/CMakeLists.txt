@@ -190,8 +190,27 @@ if(TARGET app-runos)
     target_link_libraries(app-runos-test-probe-check PRIVATE x86-core-machine-api)
     test_fixture_object(app-runos-test-probe-fixture
         integration/product/probe.c app-runos-test-probe-check)
+    set(post_program app-runos)
+    if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        add_executable(app-runos-test-post-check ${runos_all_objects}
+            $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
+        x86_core_select_machine(app-runos-test-post-check x86-core-whp)
+        target_link_libraries(app-runos-test-post-check PRIVATE nxvm-hardware-chip-optical
+            nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550
+            lib-storage bcrypt x86-core-machine-api emulator-product ibmpc-product-hotkey
+            nxvm-hardware-board-base nxvm-hardware-adapter)
+        set(post_program app-runos-test-post-check)
+        set_target_properties(${post_program} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:app-runos>")
+        add_dependencies(${post_program} app-runos-roms)
+        foreach(probe IN ITEMS app-runos-test-monitor-check app-runos-test-post-check)
+            target_sources(${probe} PRIVATE integration/product/no_optical.c)
+            target_include_directories(${probe} PRIVATE ../../src/app-runos)
+            target_compile_options(${probe} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+            target_link_options(${probe} PRIVATE LINKER:--wrap=runos_optical_discover)
+        endforeach()
+    endif()
     add_test(NAME runos.post COMMAND "${runos_node}"
-        "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:app-runos>")
+        "${CMAKE_CURRENT_LIST_DIR}/integration/product/post.cjs" "$<TARGET_FILE:${post_program}>")
     set_tests_properties(runos.post PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
     add_test(NAME runos.machine COMMAND app-runos-test-probe-check --check-machine)
     set_tests_properties(runos.machine PROPERTIES LABELS "runos;integration" TIMEOUT 60)
@@ -223,6 +242,6 @@ if(TARGET app-runos)
         # Keep root test-only link flags off the production binary.
         add_custom_target(app-runos-test-binaries DEPENDS app-runos app-runos-test-soft-check)
         add_dependencies(build-unit-tests app-runos-test-binaries)
-        add_dependencies(build-integration-tests app-runos app-runos-test-soft-check app-runos-test-probe-check app-runos-test-monitor-check app-runos-test-memory-check)
+        add_dependencies(build-integration-tests app-runos ${post_program} app-runos-test-soft-check app-runos-test-probe-check app-runos-test-monitor-check app-runos-test-memory-check)
     endif()
 endif()

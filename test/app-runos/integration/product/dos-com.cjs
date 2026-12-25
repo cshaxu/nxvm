@@ -43,7 +43,7 @@ module.exports = function prepare(exe, workload) {
     fs.copyFileSync(exe, target)
     const disk = fixture('dos.vhd')
     fs.writeFileSync(disk, Buffer.concat([raw, footer(raw.length)]))
-    fs.writeFileSync(path.join(dir, 'runos.ini'), '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=' + disk + '\n')
+    fs.writeFileSync(path.join(dir, 'runos.ini'), '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,fdd,cdrom,usb\n[media]\nfixed_disk0=' + disk + '\n')
     console.log(dir)
     return { target, disk }
 }

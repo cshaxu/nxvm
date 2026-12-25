@@ -48,7 +48,16 @@ secondary:
     check 0x80002080, 1
     check 0x80002800, 0x00055255
     check 0x80002808, 0x0c031010
-    check 0x80003000, -1
+    ; Slot 6 exists only when the host supplies a SCSI optical drive.
+    select 0x80003000
+    in eax, dx
+    cmp eax, -1
+    je no_scsi
+    cmp eax, 0x20201022
+    jne failed
+    check 0x80003008, 0x01000010
+no_scsi:
+    check 0x80003800, -1
     check 0x80000900, -1
     check 0x80010000, -1
     check 0x00000800, -1
