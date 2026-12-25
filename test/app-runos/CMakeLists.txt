@@ -121,7 +121,7 @@ if(TARGET app-runos)
     target_link_libraries(app-runos-test-monitor-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage x86-core-machine-api emulator-product ibmpc-product-hotkey
         nxvm-hardware-board-base nxvm-hardware-adapter)
     add_executable(app-runos-test-soft-check ${runos_all_objects} $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
-    x86_core_select_machine(app-runos-test-soft-check x86-core-machine)
+    x86_core_select_machine(app-runos-test-soft-check x86-core-soft)
     target_link_libraries(app-runos-test-soft-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage bcrypt x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
