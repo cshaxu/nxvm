@@ -97,7 +97,21 @@ async function exercise(program, scenario) {
 
 module.exports = exercise
 
-if (require.main === module) exercise(process.argv[2]).catch(error => {
-    console.error(error)
-    process.exitCode = 1
-})
+if (require.main === module) {
+    // The diskless monitor still discovers the host's optical controllers.
+    const fs = require('node:fs')
+    const path = require('node:path')
+    const monitor = process.argv[3] === 'monitor'
+    const dir = require('../../../../tools/shared/workspace.js').fixture(monitor ? 'monitor' : 'post')
+    const program = path.join(dir, 'runos.exe')
+    fs.copyFileSync(process.argv[2], program)
+    if (!monitor) {
+        for (const name of ['bios.bin', 'vgabios-isavga.bin'])
+            fs.copyFileSync(path.join(path.dirname(process.argv[2]), name), path.join(dir, name))
+    }
+    fs.writeFileSync(path.join(dir, 'runos.ini'), '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n')
+    exercise(program).catch(error => {
+        console.error(error)
+        process.exitCode = 1
+    })
+}

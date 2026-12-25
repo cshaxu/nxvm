@@ -38,7 +38,7 @@ async function main() {
     const expected = sp2 ? 'f71302df49f1f4521ebfacf14111105901a81fecd7ab3be68e7ea5a7cff9d8bc' : dosHash;
     await verifyDisk(source, expected);
     fs.writeFileSync(path.join(work, 'runos.ini'),
-        '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,fdd,cdrom,usb\n[media]\nfixed_disk0=' + source + '\nfixed_disk0_mode=overlay\n');
+        '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\n[media]\nfixed_disk0=' + source + '\nfixed_disk0_mode=overlay\n');
     try {
         if (sp2) run(native, guest, 'sp2');
         else {
