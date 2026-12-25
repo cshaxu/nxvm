@@ -590,3 +590,36 @@ The S14 7.821 s Release sample lacked this trace. Do not attribute its
 extra time to any particular guest service or close the NT5 performance
 hold. S15 diagnostic scope complete. No production or test source delta.
 Removed 2135415 bytes, empty slot confirmed, O free 282.26 GiB.
+
+## S15 main integration
+
+Owner requested the 17 committed S6 through S15 parts ending at
+2ec1248ed5 in order on 7b8402d58e. Replayed through 5e3266715c.
+Compared subjects and all 13 paths. Only the WHP source manifest differs
+from the side snapshot, retaining the main unprofiled CMake hash.
+Verified both WHP manifests. No uncommitted side inputs taken.
+
+P4 and P5 correct integration preconditions. Windows Medium
+run-de81cf78-3491-4e83-a808-9d48953b3b2e failed guest DOS, PCI and
+SP2. A host DVD booted first and PCscsi occupied slot 6. A separate
+diskless POST probe booted the DVD as well. Keep host media untouched.
+Disk fixtures explicitly boot HDD first. PCI checks an absent slot or
+the precise controller identity and class, and checks empty slot 7.
+The two diskless GNU probes link production objects with empty optical
+discovery. The standalone POST probe passed both keyboard and reset
+passes. Production and disk guests retain real optical discovery.
+
+P6 through P9 published 18 Windows receivers through 11f9840e89.
+Medium run-133d950c-2cab-4c78-89b5-3a881455a942 passed in 131.027 s
+(build 24.680, tests 91.246). Publication run-48166bf9-1081-4e03-b812-afa333c02344.
+The active packet selected 1415 unit, 38 check and 21 integration
+registrations. Replayed the equivalence partition and matched all
+1386 expected executions to JUnit with zero failures or skips.
+88 equivalent registrations shared evidence. All 21 registered RunOS
+integrations executed individually for WHP, IDE and guest regression.
+No other App integrations or Linux builds. Verified all candidate and
+installed digests. RunOS preview SHA-256
+aed5cdbd2e2484a53317a3e7f24ad9d8d734cc757f230dd072d38b359f18f885.
+
+This is main integration evidence only. S3 through S5, the NT5 performance
+hold and Vista SP2 remain open. No fresh XP or Vista timing claim.

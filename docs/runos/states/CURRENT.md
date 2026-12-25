@@ -161,7 +161,7 @@ and device startup before repeating performance measurements.
 | Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
 
 [S6 local evidence](../history/M2-T36-vista.md#s6-isolated-whp-continuation-evidence)
-records the tested candidate. Integration and release remain with the main worktree.
+records the tested candidate. Main integration is recorded below.
 
 ### M2 T36 S7 through S11 WHP continuation efficiency
 
@@ -185,7 +185,7 @@ records the tested candidate. Integration and release remain with the main workt
 | Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
 
 [S7 through S11 local qualification](../history/M2-T36-vista.md#s7-through-s11-joint-local-qualification)
-is complete on the isolated branch. Main integration is pending.
+is complete on the isolated branch. See main integration below.
 The IDE post-exit interval and three missed challenges remain
 explicit in the report. S3 through S5 stay open.
 
@@ -212,7 +212,7 @@ explicit in the report. S3 through S5 stay open.
 
 [S14 installed-system evidence](../history/M2-T36-vista.md#s14-installed-system-evidence)
 records local functional success. Performance approval remains on hold
-for SP2 timing and XP shutdown differences. No main integration.
+for SP2 timing and XP shutdown differences. See main integration below.
 
 ### M2 T36 S15 XP shutdown attribution
 
@@ -231,6 +231,8 @@ No performance signoff from a diagnostic binary.
 [S15 findings](../history/M2-T36-vista.md#s15-xp-shutdown-attribution)
 complete local attribution for both new samples. XP variance moves to
 [TODO](TODO.md) by owner direction. SP2 remains open. No production change.
+
+[S6 through S15 main integration](../history/M2-T36-vista.md#s15-main-integration) passed Windows Medium through P9. P10 records the handoff. Performance holds remain open.
 
 ## Earlier deliveries
 
