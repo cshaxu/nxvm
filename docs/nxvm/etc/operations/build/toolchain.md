@@ -61,7 +61,7 @@ objects, then checks the profile-use workload in scratch space. Only the
 counters survive. The experiment is independent of release qualification.
 
     cmake -S . -B build/.ninja/experiments/x64 -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DREPOSITORY_COMMON_ONLY=ON -DREPOSITORY_PRODUCTS_ONLY=ON
-    cmake -DTREE=build/.ninja/experiments/x64 -DDESTINATION=build/.ninja/experiments/x64/counters -P tools/shared/train_core_pgo.cmake
+    cmake "-DTREE=build/.ninja/experiments/x64" "-DDESTINATION=build/.ninja/experiments/x64/counters" -P tools/shared/train_core_pgo.cmake
 
 Each fixed App's owner INI sits beside its EXE under `assets/<app>/`, not a
 profile subdirectory. Product builds never rewrite it; media paths resolve
