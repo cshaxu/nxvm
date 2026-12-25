@@ -63,6 +63,13 @@
     "src/x86-core-whp/management.h tag x86_core_base_smi_input",
     "test/app-mynes/diagnostic/performance_process.c function wmain",
     "test/app-myob300/integration/desktop_native.c function wmain",
+    "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_cancel_wait",
+    "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_clear",
+    "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_create",
+    "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_destroy",
+    "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_enqueue",
+    "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_set_active",
+    "test/app-mypc110/audio_smoke.c function lib_audio_pcm_stream_wait_writable",
     "test/app-mypc110/integration/product_composition_smoke.c function __real_lib_audio_pcm_stream_create",
     "test/app-mypc110/integration/product_composition_smoke.c function __real_lib_audio_pcm_stream_enqueue",
     "test/app-mypc110/integration/product_composition_smoke.c function __wrap_lib_audio_pcm_stream_create",
@@ -194,33 +201,13 @@
       594,
       "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
     ],
-    "test/app-my5160": [
-      8,
-      "3cbece724672a243c06a112960821352c05d2df95474b30adfe32342d2ec0e61"
-    ],
-    "test/app-my5170": [
-      16,
-      "499ee3ae2dc171b25d7cc2b6e8d66b69d9972ba0cbb479dc533fbbc851f97a4f"
-    ],
     "test/app-mynes": [
       283,
       "350c9c74440f277abe1c09fc58779721bf27d0def0943e796be2158da0beaff4"
     ],
-    "test/app-myob300": [
-      45,
-      "a7c07a9f01be2237d13a7061c524480b0a26c987e9443a6c79e291056f5cbe6d"
-    ],
-    "test/app-mypc110": [
-      110,
-      "6d6f2c315464b5ef3a67d01625325607c7e9b8931c02d229ae68ff25440f90ab"
-    ],
     "test/app-myraidenii": [
       278,
       "2294f2f1fe0b7f82ea54606a2cabaed451cc3b8aa6c89daa977cd80423509ab4"
-    ],
-    "test/app-nxvm": [
-      339,
-      "62d622d0eba2a0a0c5da048b55ce9cd97c98839ac58cfc0c44f66fc2bb2a779d"
     ],
     "test/app-runos": [
       157,
