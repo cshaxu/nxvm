@@ -46,6 +46,8 @@ lib_status app_runos_machine_wake_create(app_runos_machine_engine *engine)
 
 static lib_bool app_runos_machine_arm_deadline(app_runos_machine_engine *engine, lib_u32 delay_us)
 {
+    /* Both wait paths arm before listening. SetWaitableTimer replaces
+     * the private one-shot and clears any previous signal. */
     LARGE_INTEGER due;
     due.QuadPart = -(lib_i64)delay_us * 10;
     if (!SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE))
@@ -57,7 +59,6 @@ static void app_runos_machine_drain_deadline(app_runos_machine_engine *engine)
 {
     SetThreadpoolWait(engine->listener, LIB_NULL, LIB_NULL);
     WaitForThreadpoolWaitCallbacks(engine->listener, TRUE);
-    CancelWaitableTimer(engine->timer);
 }
 
 static lib_bool app_runos_machine_wait_halted(app_runos_machine_engine *engine)
@@ -71,7 +72,6 @@ static lib_bool app_runos_machine_wait_halted(app_runos_machine_engine *engine)
     const lib_win32_handle events[] = {engine->wake, engine->timer};
     const lib_u32 result = lib_win32_wait_for_multiple_objects(2u, events, FALSE, APP_RUNOS_MACHINE_MAX_WAIT_MS);
     if (result == LIB_WIN32_WAIT_FAILED) return LIB_FALSE;
-    if (result != LIB_WIN32_WAIT_OBJECT_0 + 1u) CancelWaitableTimer(engine->timer);
     return LIB_TRUE;
 }
 

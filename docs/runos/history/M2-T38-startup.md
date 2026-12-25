@@ -355,3 +355,138 @@ No waiting policy or service adjustments. The bounded result is reduced
 host work per installed boot with full connectivity, not general startup
 parity. All probes exited. Original DVD restored by volume identity.
 Owned slot empty, six disks, O free 279.26 GiB. Keep receipts and caches.
+
+## S6 critical path (reopened at ebef24a7b5)
+
+Owner rejected S5 closure for whole-boot performance. Same installed
+Overlay images, no optical, one Intel NIC with NAT, ordinary desktop,
+normal graphics, process creation to visually checked Start, X after
+20 s from taskbar. Private instrumentation on the current code only.
+6c uses 10 ms end buckets and 10 MHz QPC. Milliseconds through nearest
+Start bucket, inclusive VP call is distinct from the remaining Machine
+work. Probe is explicit process sampling inside Machine. Other trace
+costs stay charged to their paths. Rounding, partial bins and unbracketed
+edges remain in residual. No inferred speedups from diagnostic boots.
+
+| ms | 2000 | XP | Vista |
+| --- | ---: | ---: | ---: |
+| Before driver slice | 418.8 | 534.7 | 430.1 |
+| WHP call | 9898.2 | 7164.1 | 11463.8 |
+| Remaining Machine | 3080.5 | 2601.1 | 3832.5 |
+| Process probe | 59.2 | 43.6 | 78.5 |
+| Arm and drain | 43.4 | 49.3 | 100.9 |
+| Settle | 10.5 | 9.2 | 17.4 |
+| Network service | 5.0 | 15.8 | 38.9 |
+| IDE service | 74.0 | 157.4 | 313.5 |
+| SCSI and USB service | 4.7 | 2.3 | 10.3 |
+| Callback | 157.7 | 60.4 | 201.5 |
+| Residual | 11.4 | 4.1 | 18.9 |
+| Start | 13763.4 | 10642.0 | 16506.4 |
+| X through exit (separate) | 287.2 | 4063.6 | 5316.1 |
+
+6c VP calls 164523/188194/273026. WHP runtime counters sampled at first
+exit per active bucket reached 5154.6/3664.7/9973.8 ms with hypervisor
+1586.5/1065.6/1693.8 ms. These counters overlap and exclude parts of
+the elapsed call. Never bill the difference as removable overhead.
+Successful continuations 1201793/460295/607017 consumed 1160/1258/1699 ms
+inside remaining Machine, failures 64/19/98 ms. IDE DMA counters reached
+36.30/93.92/144.11 MiB. Service excludes guest work and inline port costs.
+Clock target less publication at Start was 1.59/0.82/1.32 ms.
+
+- 2000 first graphics 3.967 s includes loader polling documented in T23.
+  6.42–7.42 s saw 858 ms VP calls with only 24 ms runtime. DHCP 10.30 s,
+  ARP 10.31/10.46/11.47. 10.42–12.42 s includes 1.86 s in VP with only
+  86 ms runtime. Explorer sampled at 13.21 s.
+- XP graphics 1.383 s. DHCP 6.85 s, ARP 6.98/7.82/8.83, DNS 10.09.
+  Explorer sampled at 7.00 s. 7.53–9.53 s contains 1883 ms VP with
+  45 ms runtime. An independent process probe saw Idle in 249 of 250
+  bins starting 7.41 s. Address readiness overlaps idle. No evidence
+  for attributing all idle to a particular Windows thread.
+- Vista graphics 1.020 s, DHCP 8.74, ARP 9.14/10.14/11.16. Explorer
+  sampled at 9.20. From driver +10 to +12, LogonUI owned 159 of 200
+  sampled bins, VP 1652 ms with 1594 ms runtime. See T36 for animation
+  dependencies. First observed process is neither completion nor CPU share.
+  The shell and network initialization overlap.
+
+Do not skip address checks, change service startup, count time spent on
+guest progress twice or disable RAM populate to shorten the first slice.
+
+6d adds explicit timing around allocation, reset, WHP population and
+the continuation walker. Start 13.5817/7.0377/15.8023 s, normal X
+0.3086/4.1533/5.0523 s. XP now showed Start before address probes
+finished (DHCP 6.24, ARP 6.27/6.46/7.46, DNS 8.75). This is evidence
+against a mandatory three-second shell dependency. No guest policy
+or software change between diagnostic paths.
+
+| ms from process | 2000 | XP | Vista |
+| --- | ---: | ---: | ---: |
+| RAM allocation end | 323.5 | 267.0 | 246.3 |
+| RAM clear | 340.9–516.0 | 286.2–454.6 | 263.8–435.6 |
+| Populate | 547.0–660.5 | 502.1–629.9 | 469.8–599.4 |
+| Grant code walks, lifetime ms | 42.9 | 720.3 | 544.7 |
+| Grant data walks, lifetime ms | 48.2 | 324.2 | 605.6 |
+
+The virtual allocation itself took under 0.1 ms. A reset can follow
+exposure of writable backing, so skipping that clear is unsafe. Population
+pays actual WHP residency costs (T35). Last observed native 176/177/376h
+access in 2000 was before 6.0 s. During the subsequent low-runtime gap
+native bins ended mostly at PIC, VGA or non-port exits. Later 379h
+polls correspond to the existing disconnected SPP. No evidence to
+change ATA absence or invent a printer. Lifetime walk totals include
+desktop and shutdown. Never subtract them from launch time.
+
+6e resolves code and data proof calls by native origin across the
+whole lifetime. XP 10.6110 s Start, 4.0822 s X. 21h 64461 + 17 calls
+517 ms, 1F6h 9924 + 18435 calls 213 ms, 1F1h 11165 + 15914 calls
+205 ms. Vista 15.0022 s Start, 5.1778 s X. C064h 44772 + 55535 calls
+757 ms for 88247 completed priced transfers, 70h 9257 + 9237 calls
+162 ms, 3C4h 7349 + 7626 calls 113 ms for 152398 completions.
+Origins can lead to other ports. These measurements do not price
+the underlying devices or the cost of returning to native. A large
+page in the memory snapshot does not prove the hidden PAE root still
+maps that page across VP entries. Keep grant-local proofs (T36).
+
+6f counts proof time through Start and records read LBAs in memory.
+The only file service measured by the IDE bracket is the portion
+serviced there. Initial PIO and other inline accesses are outside it.
+
+| Guest | Start / X s | Code + data proof ms | IDE ms | Sectors read |
+| --- | ---: | ---: | ---: | ---: |
+| 2000 | 13.3233 / 0.2793 | 38.1 + 42.3 | 74.2 | 86492 |
+| XP | 9.2695 / 4.0883 | 446.9 + 202.7 | 152.9 | 219138 |
+| Vista | 15.4278 / 5.3184 | 397.9 + 450.4 | 315.0 | 342482 |
+
+Estimated fill counts from the recorded read sequence, excluding write
+invalidations, not executions of another build. Fixed 32 KiB windows
+2252/4378/8670. Fixed 64 KiB increased Vista requests from 271 to
+431 MiB. Retain 32 KiB after a miss away from the end and use 64 KiB
+only on contiguous refill. Model 1986/3035/7382 fills at 73/145/279 MiB.
+One lease owns the buffer. Preserve end clamp, write invalidation, and
+single-sector retry after read-ahead failure.
+
+6g private link omitted the product entry rebuild after the VHD
+structure grew. Discarded the entire observation, withheld the capture
+from the harness and stopped the sequence after normal 2000 Overlay
+exit. No release candidate used these objects. Recompiled the allocator
+and consumer together for 6h.
+
+6h diagnostic Start 13.3637/10.2992/16.2655 s. X to exit
+0.2846/4.1565/5.2312 s. IDE service 75.1/174.4/416.1 ms. Read-only
+sequence model 2252 to 1987, 4386 to 3043 and 8767 to 7476 fills.
+The live refill counter shared a slot with receive and is invalid.
+6f code/data timing slots also include one tick per MDI or other
+register access, less than 0.22 ms per boot. Treat the displayed
+times as approximate. No gain established for read-ahead, discard
+the buffer change and its candidate-only size assertions.
+
+### Executor deadlines
+
+6c counted 5324/5520/13209 driver entries. Both VP and halted paths own
+the same private one-shot. Detach and drain the listener after a VP
+slice as before. [Rearming](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-setwaitabletimer)
+replaces a pending expiration and clears a late signal before either
+wait. No APC or repeating period. Drop the redundant cancellation
+after drain and interrupted direct wait. At most one removed syscall
+per entry. An unobserved timer can expire once while paused, cannot
+wake the VP or signal the separate control event and is closed on
+destruction. Preserve the no-timer fallback and the Core deadline.
