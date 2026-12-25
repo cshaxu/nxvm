@@ -2097,3 +2097,64 @@ Removed owned scratch. S27 preview and S3 through S5 holds remain.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 继续，距离 XP 还有 8 秒。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S39 Vista VP residency
+
+P1 a3736c0bbc. Visible RTM Overlay release-object diagnostics.
+Process to taskbar, Start and X to normal exit in seconds. These are
+different probes, not repeated product benchmarks.
+
+| Probe | Bar | Start | Shutdown |
+| --- | ---: | ---: | ---: |
+| Residency | 15.852 | 16.333 | 12.995 |
+| Kernel path | 15.956 | 16.486 | 12.918 |
+| Stale probe after CMD length error, excluded | 16.317 | 16.713 | 12.749 |
+| Service numbers | 15.354 | 15.557 | 12.995 |
+| Caller | 16.238 | 16.286 | 10.828 |
+| Wait arguments | 15.918 | 16.346 | 11.971 |
+
+Every 64th return before VP 14.75 s sampled host processors 7/4/6
+1427/1116/1063 times. No evidence for thread pinning. Every third
+cancellation sampled kernel entry page 8188c 160/1047 times. EBP
+chains from 818e7 and 819f5 converge at system service dispatch
+8188c96a. CR3 alone is unsafe as a lasting process identity.
+Discard the initial last-name attribution to svchost and apparent
+profile calls from masked EAX. In the caller probe VP seconds 9-12
+680/744 samples shared one address space. Its 157 captured thread
+samples had one TID and the loaded image and stacks identify
+LogonUI, authui and DUser, including USER32. In this interval VP
+wall 2.552 s, total runtime 2.347 s including hypervisor 0.204 s,
+post 0.447 s. Cancellation samples are biased, not CPU fractions.
+
+At system service entry for NtWaitForMultipleObjects the dominant
+site in the argument probe had 75 four-handle WaitAny observations
+with a non-null zero timeout. Another 14 had two handles and zero
+timeout. This is a polling path, not a blocking three-second sleep.
+Shared interrupt time advanced 2.8975 s over 3.0044 s from VP
+second 9. This neither proves the UI caused the whole delay nor
+permits skipping calls, altering clocks or removing login graphics.
+
+Private logs and binaries retired. No guards, layer changes,
+duplication, complexity, naming, ABI, product or test deltas.
+No suite repeated. S27 preview and S3 through S5 holds remain.
+
+## S39 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S38 d3e1efb498. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Quantify VP residency, sampled instruction sites and host scheduling. Retain justified optimizations only. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, VP execution and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista installed Overlay with release objects and audit for read and write correctness. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 继续，距离 XP 还有 8 秒。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
