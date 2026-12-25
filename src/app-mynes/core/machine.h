@@ -1,5 +1,5 @@
-#ifndef CORE_MACHINE_H
-#define CORE_MACHINE_H
+#ifndef APP_MYNES_CORE_MACHINE_H
+#define APP_MYNES_CORE_MACHINE_H
 
 #include "core/cartridge.h"
 #include "core/controller.h"
@@ -7,11 +7,11 @@
 #include "core/machine_interface.h"
 #include "core/ppu.h"
 
-struct core_machine {
-    core_cartridge *cartridge;
-    core_apu apu;
-    core_ppu ppu;
-    core_controller controller;
+struct app_mynes_core_machine {
+    app_mynes_core_cartridge *cartridge;
+    app_mynes_core_apu apu;
+    app_mynes_core_ppu ppu;
+    app_mynes_core_controller controller;
     lib_u8 ram[2048];
     lib_u8 a;
     lib_u8 x;
@@ -46,8 +46,8 @@ struct core_machine {
     lib_u64 cycles;
     lib_u64 slots;
     lib_u64 instructions;
-    core_observation trap;
-    core_bus_transfer trace[CORE_MACHINE_TRACE_CAPACITY];
+    app_mynes_core_observation trap;
+    app_mynes_core_bus_transfer trace[APP_MYNES_CORE_MACHINE_TRACE_CAPACITY];
     lib_u32 trace_count;
     lib_u16 breakpoints[16];
     lib_u16 breakpoint_count;
@@ -55,12 +55,12 @@ struct core_machine {
     lib_bool breakpoint_bypass_valid;
 };
 
-lib_status core_machine_step(core_machine *machine, lib_u32 *out_cycles);
-lib_status core_machine_service_interrupt(core_machine *machine,
+lib_status app_mynes_core_machine_step(app_mynes_core_machine *machine, lib_u32 *out_cycles);
+lib_status app_mynes_core_machine_service_interrupt(app_mynes_core_machine *machine,
     lib_bool *out_serviced, lib_u32 *out_cycles);
-lib_status core_machine_service_dma(core_machine *machine,
+lib_status app_mynes_core_machine_service_dma(app_mynes_core_machine *machine,
     lib_bool *out_serviced, lib_u32 *out_cycles);
-void core_machine_refresh_cartridge_irq(core_machine *machine);
-void core_machine_refresh_apu_irq(core_machine *machine);
+void app_mynes_core_machine_refresh_cartridge_irq(app_mynes_core_machine *machine);
+void app_mynes_core_machine_refresh_apu_irq(app_mynes_core_machine *machine);
 
 #endif

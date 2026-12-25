@@ -13,21 +13,21 @@
 #include "lib/storage/medium_interface.h"
 #include "lib/types/file_interface.h"
 
-#define APP_COMPOSITION_WINDOW_TITLE_CAPACITY 256u
+#define APP_MYNES_PRODUCT_COMPOSITION_WINDOW_TITLE_CAPACITY 256u
 
-typedef struct app_composition
+typedef struct app_mynes_product_composition
 {
-    machine_driver *driver;
-    app_command_context command;
-    lib_u8 startup_rom_path[APP_CONFIG_PATH_CAPACITY];
-    lib_u8 battery_path[APP_CONFIG_PATH_CAPACITY];
-    lib_u8 running_window_title[APP_COMPOSITION_WINDOW_TITLE_CAPACITY];
-    lib_u8 paused_window_title[APP_COMPOSITION_WINDOW_TITLE_CAPACITY];
+    app_mynes_machine_driver *driver;
+    app_mynes_product_command_context command;
+    lib_u8 startup_rom_path[APP_MYNES_PRODUCT_CONFIG_PATH_CAPACITY];
+    lib_u8 battery_path[APP_MYNES_PRODUCT_CONFIG_PATH_CAPACITY];
+    lib_u8 running_window_title[APP_MYNES_PRODUCT_COMPOSITION_WINDOW_TITLE_CAPACITY];
+    lib_u8 paused_window_title[APP_MYNES_PRODUCT_COMPOSITION_WINDOW_TITLE_CAPACITY];
     lib_u8 graphics_console_status[EMULATOR_SESSION_TEXT_CAPACITY];
     lib_bool console_control;
-} app_composition;
+} app_mynes_product_composition;
 
-static lib_bool app_battery_path(const lib_u8 *rom_path, lib_u8 *out_path,
+static lib_bool app_mynes_product_battery_path(const lib_u8 *rom_path, lib_u8 *out_path,
                                  lib_size capacity)
 {
     const lib_u8 *cursor;
@@ -53,12 +53,12 @@ static lib_bool app_battery_path(const lib_u8 *rom_path, lib_u8 *out_path,
     return LIB_TRUE;
 }
 
-static lib_status app_composition_save_battery(app_composition *composition)
+static lib_status app_mynes_product_composition_save_battery(app_mynes_product_composition *composition)
 {
     lib_status status = LIB_STATUS_OK;
 
     if (composition->battery_path[0] != '\0')
-        status = machine_driver_save_battery_ram(composition->driver,
+        status = app_mynes_machine_driver_save_battery_ram(composition->driver,
                                               (const char *)composition->battery_path);
     if (status != LIB_STATUS_OK)
         lib_c_fprintf(lib_c_stderr, "Cannot save battery RAM: %s\n",
@@ -66,10 +66,10 @@ static lib_status app_composition_save_battery(app_composition *composition)
     return status;
 }
 
-static lib_bool app_composition_set_media(void *opaque, const char *path)
+static lib_bool app_mynes_product_composition_set_media(void *opaque, const char *path)
 {
-    app_composition *composition = opaque;
-    lib_u8 battery_path[APP_CONFIG_PATH_CAPACITY] = {0};
+    app_mynes_product_composition *composition = opaque;
+    lib_u8 battery_path[APP_MYNES_PRODUCT_CONFIG_PATH_CAPACITY] = {0};
     emulator_machine *machine = composition == LIB_NULL ? LIB_NULL : composition->command.machine;
     emulator_machine_state state;
 
@@ -78,53 +78,53 @@ static lib_bool app_composition_set_media(void *opaque, const char *path)
     state = emulator_machine_state_get(machine);
     if (state != EMULATOR_MACHINE_STOPPED && state != EMULATOR_MACHINE_PAUSED)
         return LIB_FALSE;
-    if (path != LIB_NULL && !app_battery_path((const lib_u8 *)path, battery_path,
+    if (path != LIB_NULL && !app_mynes_product_battery_path((const lib_u8 *)path, battery_path,
                                               sizeof(battery_path)))
         return LIB_FALSE;
-    if (app_composition_save_battery(composition) != LIB_STATUS_OK)
+    if (app_mynes_product_composition_save_battery(composition) != LIB_STATUS_OK)
         return LIB_FALSE;
     if (!emulator_machine_set_removable_media(machine, path,
                                               LIB_STORAGE_MEDIUM_READONLY))
         return LIB_FALSE;
     lib_memory_copy(composition->battery_path, battery_path, sizeof(battery_path));
     if (path != LIB_NULL)
-        (void)machine_driver_load_battery_ram(composition->driver,
+        (void)app_mynes_machine_driver_load_battery_ram(composition->driver,
                                            (const char *)composition->battery_path);
     return LIB_TRUE;
 }
 
-static void app_composition_note_runtime(void *opaque, emulator_session_machine_state prior,
+static void app_mynes_product_composition_note_runtime(void *opaque, emulator_session_machine_state prior,
     emulator_session_machine_state completed, emulator_session_command_result *result)
 {
-    app_command_context *command = opaque;
-    app_composition *composition = command->media_context;
+    app_mynes_product_command_context *command = opaque;
+    app_mynes_product_composition *composition = command->media_context;
     if (completed == EMULATOR_SESSION_MACHINE_PAUSED ||
         completed == EMULATOR_SESSION_MACHINE_STOPPED ||
         completed == EMULATOR_SESSION_MACHINE_ERROR)
-        machine_driver_request_input_reset(composition->driver);
-    app_command_note_runtime(command, prior, completed, result);
+        app_mynes_machine_driver_request_input_reset(composition->driver);
+    app_mynes_product_command_note_runtime(command, prior, completed, result);
 }
 
-static lib_status app_composition_destroy_machine(void *opaque)
+static lib_status app_mynes_product_composition_destroy_machine(void *opaque)
 {
-    app_composition *composition = opaque;
+    app_mynes_product_composition *composition = opaque;
     lib_status status;
 
     if (composition == LIB_NULL || composition->driver == LIB_NULL)
         return LIB_STATUS_INVALID_STATE;
-    status = app_composition_save_battery(composition);
+    status = app_mynes_product_composition_save_battery(composition);
     if (status != LIB_STATUS_OK)
         return status;
-    status = machine_driver_destroy(composition->driver);
+    status = app_mynes_machine_driver_destroy(composition->driver);
     if (status == LIB_STATUS_OK)
         lib_release(composition);
     return status;
 }
 
-static lib_status app_composition_bind_machine(void *opaque,
+static lib_status app_mynes_product_composition_bind_machine(void *opaque,
                                                emulator_machine *machine)
 {
-    app_composition *composition = opaque;
+    app_mynes_product_composition *composition = opaque;
 
     if (composition == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -133,36 +133,36 @@ static lib_status app_composition_bind_machine(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static lib_status app_composition_configure(void *opaque,
+static lib_status app_mynes_product_composition_configure(void *opaque,
     emulator_machine *machine, emulator_session_options *out_options)
 {
-    app_composition *composition = opaque;
+    app_mynes_product_composition *composition = opaque;
 
     if (composition == LIB_NULL || machine == LIB_NULL || out_options == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     if (composition->command.cartridge_present &&
-        !app_composition_set_media(composition,
+        !app_mynes_product_composition_set_media(composition,
                                    (const char *)composition->startup_rom_path))
         return LIB_STATUS_IO_ERROR;
-    app_command_initialize(&composition->command, machine,
+    app_mynes_product_command_initialize(&composition->command, machine,
                            composition->command.cartridge_present);
     composition->command.speed_context = composition->driver;
-    composition->command.get_turbo = machine_driver_get_turbo;
-    composition->command.set_turbo = machine_driver_set_turbo;
+    composition->command.get_turbo = app_mynes_machine_driver_get_turbo;
+    composition->command.set_turbo = app_mynes_machine_driver_set_turbo;
     /* Session omits the initial STOPPED notification. */
-    machine_driver_request_input_reset(composition->driver);
+    app_mynes_machine_driver_request_input_reset(composition->driver);
     composition->command.media_context = composition;
-    composition->command.set_media = app_composition_set_media;
+    composition->command.set_media = app_mynes_product_composition_set_media;
     *out_options = (emulator_session_options){
         .console_control = composition->console_control,
         .command = {
             .context = &composition->command,
-            .open = app_command_open,
-            .reject_line = app_command_reject_line,
-            .submit_line = app_command_submit_line,
-            .handle_window_close = app_command_handle_window_close,
-            .handle_hotkey = app_command_handle_hotkey,
-            .note_runtime = app_composition_note_runtime}};
+            .open = app_mynes_product_command_open,
+            .reject_line = app_mynes_product_command_reject_line,
+            .submit_line = app_mynes_product_command_submit_line,
+            .handle_window_close = app_mynes_product_command_handle_window_close,
+            .handle_hotkey = app_mynes_product_command_handle_hotkey,
+            .note_runtime = app_mynes_product_composition_note_runtime}};
 
     kvm_base_hotkey_registry hotkeys;
 
@@ -175,7 +175,7 @@ static lib_status app_composition_configure(void *opaque,
             sizeof(composition->running_window_title),
             (char *)composition->paused_window_title,
             sizeof(composition->paused_window_title)) != LIB_STATUS_OK ||
-        emulator_product_monitor_format_window_status("MyNES", app_command_hotkey_help(),
+        emulator_product_monitor_format_window_status("MyNES", app_mynes_product_command_hotkey_help(),
             (char *)composition->graphics_console_status,
             sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;
@@ -187,9 +187,9 @@ static lib_status app_composition_configure(void *opaque,
     return LIB_STATUS_OK;
 }
 
-lib_i32 app_composition_run(const app_startup_config *config, const char *build_timestamp)
+lib_i32 app_mynes_product_composition_run(const app_mynes_product_startup_config *config, const char *build_timestamp)
 {
-    app_composition *composition;
+    app_mynes_product_composition *composition;
     emulator_machine_driver emulator_driver;
 
     if (config == LIB_NULL)
@@ -197,7 +197,7 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
     composition = lib_allocate_zero(1u, sizeof(*composition));
     if (composition == LIB_NULL)
         return 1;
-    if (machine_driver_create(&composition->driver, &(machine_driver_options){
+    if (app_mynes_machine_driver_create(&composition->driver, &(app_mynes_machine_driver_options){
                                                      .text_output = config->display ==
                                                                     KVM_TYPES_SESSION_CONSOLE,
                                                      .audio_enabled = LIB_TRUE}) != LIB_STATUS_OK)
@@ -205,9 +205,9 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
         lib_release(composition);
         return 1;
     }
-    if (machine_driver_make_driver(composition->driver, &emulator_driver) != LIB_STATUS_OK)
+    if (app_mynes_machine_driver_make_driver(composition->driver, &emulator_driver) != LIB_STATUS_OK)
     {
-        (void)app_composition_destroy_machine(composition);
+        (void)app_mynes_product_composition_destroy_machine(composition);
         return 1;
     }
     composition->command.cartridge_present = config->rom_path[0] != '\0';
@@ -219,12 +219,12 @@ lib_i32 app_composition_run(const app_startup_config *config, const char *build_
      * Failed executor shutdown can leave it borrowed after run returns. */
     return emulator_product_run(&(emulator_product_definition){
         .build_timestamp = build_timestamp,
-        .banner = APP_PRODUCT_BANNER,
+        .banner = APP_MYNES_PRODUCT_BANNER,
         .machine = {
             .machine = composition,
             .driver = emulator_driver,
-            .bind = app_composition_bind_machine,
-            .destroy = app_composition_destroy_machine},
+            .bind = app_mynes_product_composition_bind_machine,
+            .destroy = app_mynes_product_composition_destroy_machine},
         .context = composition,
-        .configure = app_composition_configure});
+        .configure = app_mynes_product_composition_configure});
 }

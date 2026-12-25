@@ -1,9 +1,9 @@
-#ifndef CORE_CARTRIDGE_H
-#define CORE_CARTRIDGE_H
+#ifndef APP_MYNES_CORE_CARTRIDGE_H
+#define APP_MYNES_CORE_CARTRIDGE_H
 
 #include "lib/types/scalar_interface.h"
 
-typedef struct core_cartridge {
+typedef struct app_mynes_core_cartridge {
     lib_u8 *prg;
     lib_u8 *chr;
     lib_u8 *prg_ram;
@@ -36,35 +36,35 @@ typedef struct core_cartridge {
     lib_bool battery_backed;
     lib_bool prg_ram_dirty;
     lib_bool chr_ram;
-} core_cartridge;
+} app_mynes_core_cartridge;
 
 /* This is the largest finite M5 iNES payload plus the only accepted legacy
  * display suffix. Media uses it only as a read bound; cartridge still validates
  * the exact descriptor before it allocates or publishes a machine. */
-lib_size core_cartridge_maximum_image_bytes(void);
-lib_bool core_cartridge_normalize_ines_size(const lib_u8 *bytes,
+lib_size app_mynes_core_cartridge_maximum_image_bytes(void);
+lib_bool app_mynes_core_cartridge_normalize_ines_size(const lib_u8 *bytes,
     lib_size *in_out_byte_count);
-lib_status core_cartridge_create(core_cartridge **out_cartridge,
+lib_status app_mynes_core_cartridge_create(app_mynes_core_cartridge **out_cartridge,
     const lib_u8 *bytes, lib_size byte_count);
-void core_cartridge_destroy(core_cartridge *cartridge);
+void app_mynes_core_cartridge_destroy(app_mynes_core_cartridge *cartridge);
 /* Derived offsets are not snapshot state. Rebuild a validated restored
  * candidate before publication through the same owner as register writes. */
-void core_cartridge_rebuild_mapping(core_cartridge *cartridge);
-lib_u8 core_cartridge_cpu_read(const core_cartridge *cartridge, lib_u16 address);
-lib_bool core_cartridge_cpu_write(core_cartridge *cartridge, lib_u16 address,
+void app_mynes_core_cartridge_rebuild_mapping(app_mynes_core_cartridge *cartridge);
+lib_u8 app_mynes_core_cartridge_cpu_read(const app_mynes_core_cartridge *cartridge, lib_u16 address);
+lib_bool app_mynes_core_cartridge_cpu_write(app_mynes_core_cartridge *cartridge, lib_u16 address,
     lib_u8 value);
-lib_u8 core_cartridge_ppu_read(const core_cartridge *cartridge, lib_u16 address);
-lib_bool core_cartridge_ppu_write(core_cartridge *cartridge, lib_u16 address,
+lib_u8 app_mynes_core_cartridge_ppu_read(const app_mynes_core_cartridge *cartridge, lib_u16 address);
+lib_bool app_mynes_core_cartridge_ppu_write(app_mynes_core_cartridge *cartridge, lib_u16 address,
     lib_u8 value);
-lib_u16 core_cartridge_ciram_address(const core_cartridge *cartridge,
+lib_u16 app_mynes_core_cartridge_ciram_address(const app_mynes_core_cartridge *cartridge,
     lib_u16 address);
-void core_cartridge_ppu_a12_tick(core_cartridge *cartridge, lib_bool high);
-lib_bool core_cartridge_irq_asserted(const core_cartridge *cartridge);
-lib_size core_cartridge_battery_ram_byte_count(const core_cartridge *cartridge);
-lib_u64 core_cartridge_battery_identity(const core_cartridge *cartridge);
-lib_status core_cartridge_export_battery_ram(const core_cartridge *cartridge,
+void app_mynes_core_cartridge_ppu_a12_tick(app_mynes_core_cartridge *cartridge, lib_bool high);
+lib_bool app_mynes_core_cartridge_irq_asserted(const app_mynes_core_cartridge *cartridge);
+lib_size app_mynes_core_cartridge_battery_ram_byte_count(const app_mynes_core_cartridge *cartridge);
+lib_u64 app_mynes_core_cartridge_battery_identity(const app_mynes_core_cartridge *cartridge);
+lib_status app_mynes_core_cartridge_export_battery_ram(const app_mynes_core_cartridge *cartridge,
     void *bytes, lib_size byte_count);
-lib_status core_cartridge_import_battery_ram(core_cartridge *cartridge,
+lib_status app_mynes_core_cartridge_import_battery_ram(app_mynes_core_cartridge *cartridge,
     const void *bytes, lib_size byte_count);
 
 #endif

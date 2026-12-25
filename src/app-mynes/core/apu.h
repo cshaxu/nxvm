@@ -1,11 +1,11 @@
-#ifndef CORE_APU_H
-#define CORE_APU_H
+#ifndef APP_MYNES_CORE_APU_H
+#define APP_MYNES_CORE_APU_H
 
 #include "lib/types/scalar_interface.h"
 
-#define CORE_APU_SAMPLE_CAPACITY 512u
+#define APP_MYNES_CORE_APU_SAMPLE_CAPACITY 512u
 
-typedef struct core_apu {
+typedef struct app_mynes_core_apu {
     lib_u8 registers[24];
     lib_u16 pulse_timer[2];
     lib_u16 pulse_counter[2];
@@ -33,7 +33,7 @@ typedef struct core_apu {
     lib_u32 sample_phase;
     /* Lib exposes fixed-width signed 32-bit values, not a signed-16 alias.
        Values are clamped to the s16 domain before entering this FIFO. */
-    lib_i32 samples[CORE_APU_SAMPLE_CAPACITY];
+    lib_i32 samples[APP_MYNES_CORE_APU_SAMPLE_CAPACITY];
     lib_u16 sample_read;
     lib_u16 sample_write;
     lib_u16 sample_count;
@@ -46,15 +46,15 @@ typedef struct core_apu {
     lib_bool triangle_reload;
     lib_bool dmc_sample_empty;
     lib_bool pulse_even_cycle;
-} core_apu;
+} app_mynes_core_apu;
 
-void core_apu_reset(core_apu *apu);
-void core_apu_tick(core_apu *apu);
-void core_apu_cpu_write(core_apu *apu, lib_u8 register_index, lib_u8 value);
-lib_u8 core_apu_cpu_read(core_apu *apu);
-lib_bool core_apu_irq_asserted(const core_apu *apu);
-lib_bool core_apu_take_dmc_request(core_apu *apu, lib_u16 *out_address);
-void core_apu_complete_dmc_read(core_apu *apu, lib_u8 value);
-lib_u16 core_apu_take_samples(core_apu *apu, lib_i32 *out_samples, lib_u16 capacity);
+void app_mynes_core_apu_reset(app_mynes_core_apu *apu);
+void app_mynes_core_apu_tick(app_mynes_core_apu *apu);
+void app_mynes_core_apu_cpu_write(app_mynes_core_apu *apu, lib_u8 register_index, lib_u8 value);
+lib_u8 app_mynes_core_apu_cpu_read(app_mynes_core_apu *apu);
+lib_bool app_mynes_core_apu_irq_asserted(const app_mynes_core_apu *apu);
+lib_bool app_mynes_core_apu_take_dmc_request(app_mynes_core_apu *apu, lib_u16 *out_address);
+void app_mynes_core_apu_complete_dmc_read(app_mynes_core_apu *apu, lib_u8 value);
+lib_u16 app_mynes_core_apu_take_samples(app_mynes_core_apu *apu, lib_i32 *out_samples, lib_u16 capacity);
 
 #endif

@@ -6,10 +6,10 @@
 #include "lib/storage/file_interface.h"
 #include "lib/types/memory_interface.h"
 
-lib_bool app_config_load_text(char *text, app_startup_config *out_config)
+lib_bool app_mynes_product_config_load_text(char *text, app_mynes_product_startup_config *out_config)
 {
     const char *key, *value;
-    app_startup_config candidate = {
+    app_mynes_product_startup_config candidate = {
         .display = KVM_TYPES_SESSION_WINDOW,
         .console_control = LIB_TRUE};
 
@@ -36,9 +36,9 @@ lib_bool app_config_load_text(char *text, app_startup_config *out_config)
     return LIB_TRUE;
 }
 
-lib_bool app_config_parse(lib_i32 argc, char **argv, app_startup_config *out_config)
+lib_bool app_mynes_product_config_parse(lib_i32 argc, char **argv, app_mynes_product_startup_config *out_config)
 {
-    char path[APP_CONFIG_PATH_CAPACITY];
+    char path[APP_MYNES_PRODUCT_CONFIG_PATH_CAPACITY];
     char *bytes;
     lib_status status;
 
@@ -47,7 +47,7 @@ lib_bool app_config_parse(lib_i32 argc, char **argv, app_startup_config *out_con
         return LIB_FALSE;
     status = lib_storage_file_read_text(path, 16384u, &bytes);
     if (status != LIB_STATUS_OK) return LIB_FALSE;
-    lib_bool result = app_config_load_text(bytes, out_config);
+    lib_bool result = app_mynes_product_config_load_text(bytes, out_config);
     lib_release(bytes);
     return result;
 }

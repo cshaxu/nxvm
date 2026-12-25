@@ -1,23 +1,23 @@
 #include "core/apu.h"
 
-#define CORE_APU_MASTER_HZ 236250000u
-#define CORE_APU_SAMPLE_HZ 48000u
-#define CORE_APU_CPU_DIVIDER 132u
+#define APP_MYNES_CORE_APU_MASTER_HZ 236250000u
+#define APP_MYNES_CORE_APU_SAMPLE_HZ 48000u
+#define APP_MYNES_CORE_APU_CPU_DIVIDER 132u
 
-static const lib_u8 core_apu_length_table[32] = {
+static const lib_u8 app_mynes_core_apu_length_table[32] = {
     10u,254u,20u,2u,40u,4u,80u,6u,160u,8u,60u,10u,14u,12u,26u,14u,
     12u,16u,24u,18u,48u,20u,96u,22u,192u,24u,72u,26u,16u,28u,32u,30u
 };
 
-static const lib_u16 core_apu_noise_period[16] = {
+static const lib_u16 app_mynes_core_apu_noise_period[16] = {
     4u,8u,16u,32u,64u,96u,128u,160u,202u,254u,380u,508u,762u,1016u,2034u,4068u
 };
 
-static const lib_u16 core_apu_dmc_period[16] = {
+static const lib_u16 app_mynes_core_apu_dmc_period[16] = {
     428u,380u,340u,320u,286u,254u,226u,214u,190u,160u,142u,128u,106u,85u,72u,54u
 };
 
-static void core_apu_emit_sample(core_apu *apu)
+static void app_mynes_core_apu_emit_sample(app_mynes_core_apu *apu)
 {
     static const lib_u8 duty[4] = { 1u,2u,4u,6u };
     lib_i32 level = 0;
@@ -45,16 +45,16 @@ static void core_apu_emit_sample(core_apu *apu)
     level *= 7;
     if (level > 32767) level = 32767;
     if (level < -32768) level = -32768;
-    if (apu->sample_count == CORE_APU_SAMPLE_CAPACITY) {
+    if (apu->sample_count == APP_MYNES_CORE_APU_SAMPLE_CAPACITY) {
         ++apu->dropped_samples;
         return;
     }
     apu->samples[apu->sample_write] = level;
-    apu->sample_write = (lib_u16)((apu->sample_write + 1u) % CORE_APU_SAMPLE_CAPACITY);
+    apu->sample_write = (lib_u16)((apu->sample_write + 1u) % APP_MYNES_CORE_APU_SAMPLE_CAPACITY);
     ++apu->sample_count;
 }
 
-static void core_apu_clock_length(core_apu *apu)
+static void app_mynes_core_apu_clock_length(app_mynes_core_apu *apu)
 {
     lib_u8 index;
     for (index = 0u; index < 4u; ++index)
@@ -62,7 +62,7 @@ static void core_apu_clock_length(core_apu *apu)
             0x20u) == 0u && apu->length[index] != 0u) --apu->length[index];
 }
 
-static void core_apu_clock_quarter_frame(core_apu *apu)
+static void app_mynes_core_apu_clock_quarter_frame(app_mynes_core_apu *apu)
 {
     static const lib_u8 control_register[3] = { 0u,4u,12u };
     lib_u8 index;
@@ -85,7 +85,7 @@ static void core_apu_clock_quarter_frame(core_apu *apu)
     if ((apu->registers[8] & 0x80u) == 0u) apu->triangle_reload = LIB_FALSE;
 }
 
-static void core_apu_clock_sweep(core_apu *apu, lib_u8 index)
+static void app_mynes_core_apu_clock_sweep(app_mynes_core_apu *apu, lib_u8 index)
 {
     lib_u8 control = apu->registers[index * 4u + 1u];
     lib_u16 change = (lib_u16)(apu->pulse_timer[index] >> (control & 7u));
@@ -101,48 +101,48 @@ static void core_apu_clock_sweep(core_apu *apu, lib_u8 index)
     } else --apu->sweep_divider[index];
 }
 
-static void core_apu_clock_frame(core_apu *apu)
+static void app_mynes_core_apu_clock_frame(app_mynes_core_apu *apu)
 {
     ++apu->frame_cycles;
     if (apu->frame_cycles == 7457u || apu->frame_cycles == 22371u) {
-        core_apu_clock_quarter_frame(apu);
+        app_mynes_core_apu_clock_quarter_frame(apu);
         return;
     }
     if (apu->frame_cycles == 14913u) {
-        core_apu_clock_quarter_frame(apu);
-        core_apu_clock_length(apu);
-        core_apu_clock_sweep(apu, 0u);
-        core_apu_clock_sweep(apu, 1u);
+        app_mynes_core_apu_clock_quarter_frame(apu);
+        app_mynes_core_apu_clock_length(apu);
+        app_mynes_core_apu_clock_sweep(apu, 0u);
+        app_mynes_core_apu_clock_sweep(apu, 1u);
         return;
     }
     if (apu->frame_mode == 0u && apu->frame_cycles == 29829u) {
-        core_apu_clock_quarter_frame(apu);
-        core_apu_clock_length(apu);
-        core_apu_clock_sweep(apu, 0u);
-        core_apu_clock_sweep(apu, 1u);
+        app_mynes_core_apu_clock_quarter_frame(apu);
+        app_mynes_core_apu_clock_length(apu);
+        app_mynes_core_apu_clock_sweep(apu, 0u);
+        app_mynes_core_apu_clock_sweep(apu, 1u);
         if ((apu->registers[23] & 0x40u) == 0u) apu->frame_irq = LIB_TRUE;
         apu->frame_cycles = 0u;
     } else if (apu->frame_mode != 0u && apu->frame_cycles == 37281u) {
-        core_apu_clock_quarter_frame(apu);
-        core_apu_clock_length(apu);
-        core_apu_clock_sweep(apu, 0u);
-        core_apu_clock_sweep(apu, 1u);
+        app_mynes_core_apu_clock_quarter_frame(apu);
+        app_mynes_core_apu_clock_length(apu);
+        app_mynes_core_apu_clock_sweep(apu, 0u);
+        app_mynes_core_apu_clock_sweep(apu, 1u);
         apu->frame_cycles = 0u;
     }
 }
 
-void core_apu_reset(core_apu *apu)
+void app_mynes_core_apu_reset(app_mynes_core_apu *apu)
 {
     if (apu == LIB_NULL) return;
-    *apu = (core_apu) { .noise_shift = 1u, .dmc_sample_empty = LIB_TRUE };
+    *apu = (app_mynes_core_apu) { .noise_shift = 1u, .dmc_sample_empty = LIB_TRUE };
 }
 
-void core_apu_tick(core_apu *apu)
+void app_mynes_core_apu_tick(app_mynes_core_apu *apu)
 {
     lib_u8 index;
 
     if (apu == LIB_NULL) return;
-    core_apu_clock_frame(apu);
+    app_mynes_core_apu_clock_frame(apu);
     apu->pulse_even_cycle = !apu->pulse_even_cycle;
     if (apu->pulse_even_cycle) for (index = 0u; index < 2u; ++index) {
         if (apu->pulse_counter[index] == 0u) {
@@ -159,11 +159,11 @@ void core_apu_tick(core_apu *apu)
     if (apu->noise_counter == 0u) {
         lib_u16 feedback = (lib_u16)((apu->noise_shift ^
             (apu->noise_shift >> ((apu->registers[14] & 0x80u) != 0u ? 6u : 1u))) & 1u);
-        apu->noise_counter = core_apu_noise_period[apu->registers[14] & 15u];
+        apu->noise_counter = app_mynes_core_apu_noise_period[apu->registers[14] & 15u];
         apu->noise_shift = (lib_u16)((apu->noise_shift >> 1u) | (feedback << 14u));
     } else --apu->noise_counter;
     if (apu->dmc_counter == 0u) {
-        apu->dmc_counter = core_apu_dmc_period[apu->registers[16] & 15u];
+        apu->dmc_counter = app_mynes_core_apu_dmc_period[apu->registers[16] & 15u];
         if (apu->dmc_bits == 0u && !apu->dmc_sample_empty) {
             apu->dmc_shift = apu->dmc_sample;
             apu->dmc_bits = 8u;
@@ -179,14 +179,14 @@ void core_apu_tick(core_apu *apu)
         if (apu->dmc_sample_empty && apu->dmc_bytes_remaining != 0u)
             apu->dmc_dma_requested = LIB_TRUE;
     } else --apu->dmc_counter;
-    apu->sample_phase += CORE_APU_SAMPLE_HZ * CORE_APU_CPU_DIVIDER;
-    while (apu->sample_phase >= CORE_APU_MASTER_HZ) {
-        apu->sample_phase -= CORE_APU_MASTER_HZ;
-        core_apu_emit_sample(apu);
+    apu->sample_phase += APP_MYNES_CORE_APU_SAMPLE_HZ * APP_MYNES_CORE_APU_CPU_DIVIDER;
+    while (apu->sample_phase >= APP_MYNES_CORE_APU_MASTER_HZ) {
+        apu->sample_phase -= APP_MYNES_CORE_APU_MASTER_HZ;
+        app_mynes_core_apu_emit_sample(apu);
     }
 }
 
-void core_apu_cpu_write(core_apu *apu, lib_u8 register_index, lib_u8 value)
+void app_mynes_core_apu_cpu_write(app_mynes_core_apu *apu, lib_u8 register_index, lib_u8 value)
 {
     lib_u8 channel;
 
@@ -200,7 +200,7 @@ void core_apu_cpu_write(core_apu *apu, lib_u8 register_index, lib_u8 value)
             apu->pulse_timer[channel] = (lib_u16)((apu->pulse_timer[channel] & 0x00ffu) |
                 ((lib_u16)(value & 7u) << 8u));
             if ((apu->enabled & (1u << channel)) != 0u)
-                apu->length[channel] = core_apu_length_table[value >> 3u];
+                apu->length[channel] = app_mynes_core_apu_length_table[value >> 3u];
             apu->pulse_phase[channel] = 0u;
             apu->envelope_start[channel] = LIB_TRUE;
         }
@@ -209,10 +209,10 @@ void core_apu_cpu_write(core_apu *apu, lib_u8 register_index, lib_u8 value)
         apu->triangle_timer = (lib_u16)((apu->registers[10] |
             ((lib_u16)(apu->registers[11] & 7u) << 8u)));
         if (register_index == 11u && (apu->enabled & 4u) != 0u)
-            apu->length[2] = core_apu_length_table[value >> 3u];
+            apu->length[2] = app_mynes_core_apu_length_table[value >> 3u];
         if (register_index == 11u) apu->triangle_reload = LIB_TRUE;
     } else if (register_index == 15u && (apu->enabled & 8u) != 0u) {
-        apu->length[3] = core_apu_length_table[value >> 3u];
+        apu->length[3] = app_mynes_core_apu_length_table[value >> 3u];
         apu->envelope_start[2] = LIB_TRUE;
     } else if (register_index == 21u) {
         apu->enabled = value & 31u;
@@ -228,11 +228,11 @@ void core_apu_cpu_write(core_apu *apu, lib_u8 register_index, lib_u8 value)
         apu->frame_mode = (value >> 7u) & 1u;
         apu->frame_cycles = 0u;
         if ((value & 0x40u) != 0u) apu->frame_irq = LIB_FALSE;
-        if (apu->frame_mode != 0u) core_apu_clock_length(apu);
+        if (apu->frame_mode != 0u) app_mynes_core_apu_clock_length(apu);
     }
 }
 
-lib_u8 core_apu_cpu_read(core_apu *apu)
+lib_u8 app_mynes_core_apu_cpu_read(app_mynes_core_apu *apu)
 {
     lib_u8 status;
 
@@ -247,12 +247,12 @@ lib_u8 core_apu_cpu_read(core_apu *apu)
     return status;
 }
 
-lib_bool core_apu_irq_asserted(const core_apu *apu)
+lib_bool app_mynes_core_apu_irq_asserted(const app_mynes_core_apu *apu)
 {
     return apu != LIB_NULL && (apu->frame_irq || apu->dmc_irq);
 }
 
-lib_bool core_apu_take_dmc_request(core_apu *apu, lib_u16 *out_address)
+lib_bool app_mynes_core_apu_take_dmc_request(app_mynes_core_apu *apu, lib_u16 *out_address)
 {
     if (apu == LIB_NULL || out_address == LIB_NULL || !apu->dmc_dma_requested) return LIB_FALSE;
     apu->dmc_dma_requested = LIB_FALSE;
@@ -260,7 +260,7 @@ lib_bool core_apu_take_dmc_request(core_apu *apu, lib_u16 *out_address)
     return LIB_TRUE;
 }
 
-void core_apu_complete_dmc_read(core_apu *apu, lib_u8 value)
+void app_mynes_core_apu_complete_dmc_read(app_mynes_core_apu *apu, lib_u8 value)
 {
     if (apu == LIB_NULL || apu->dmc_bytes_remaining == 0u) return;
     apu->dmc_sample = value;
@@ -275,14 +275,14 @@ void core_apu_complete_dmc_read(core_apu *apu, lib_u8 value)
         apu->dmc_irq = LIB_TRUE;
 }
 
-lib_u16 core_apu_take_samples(core_apu *apu, lib_i32 *out_samples, lib_u16 capacity)
+lib_u16 app_mynes_core_apu_take_samples(app_mynes_core_apu *apu, lib_i32 *out_samples, lib_u16 capacity)
 {
     lib_u16 count = 0u;
 
     if (apu == LIB_NULL || out_samples == LIB_NULL) return 0u;
     while (count < capacity && apu->sample_count != 0u) {
         out_samples[count++] = apu->samples[apu->sample_read];
-        apu->sample_read = (lib_u16)((apu->sample_read + 1u) % CORE_APU_SAMPLE_CAPACITY);
+        apu->sample_read = (lib_u16)((apu->sample_read + 1u) % APP_MYNES_CORE_APU_SAMPLE_CAPACITY);
         --apu->sample_count;
     }
     return count;
