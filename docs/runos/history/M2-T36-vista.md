@@ -1450,3 +1450,150 @@ Private slot verified empty. Over 282 GiB free. Keep S27 preview.
 | Exit Criteria | Account for timer hot sites and IDE service cost, retain only supported optimizations. Preserve S3 through S5 gates. |
 | Original Owner Request | 每个S实测性能归因，不跑对照组，统一验收。 |
 | Similar-Issue Sweep | Read and write, halted and active, timer rollover, interrupt boundaries, NT5. |
+
+## S29 supplemental PM timer attribution
+
+The original 10 MHz trace spent 15.4800075 s inside 538847 VP calls
+over 20 s. Consecutive 608h exits accounted for 353296 calls and
+8.914007 s, excluding post-return handling. Other PM reads took
+0.4858698 s, C224 took 0.0883925 s and other calls took 5.9917382 s.
+Original consecutive call bins in 100 ns ticks:
+
+| us | Count | Ticks |
+| --- | ---: | ---: |
+| under 5 | 0 | 0 |
+| 5 to under 10 | 120375 | 10533237 |
+| 10 to under 15 | 77751 | 9083824 |
+| 15 to under 20 | 30773 | 5405668 |
+| 20 to under 40 | 92936 | 27055588 |
+| 40 to under 100 | 23341 | 12687987 |
+| 100 to under 1000 | 7683 | 15889679 |
+| at least 1000 | 437 | 8484087 |
+
+That trace did not retain stacks. Two additional visible Vista RTM
+Overlay traces collected new evidence, never an old binary comparison.
+First measured the complete RIP histogram and sampled stacks. Second
+resolved modules with guest PE and debug metadata and checked calls.
+All 350719 and 347332 consecutive returns respectively had matching
+adjacent RIPs. Their VP intervals totalled 8.952382 and 8.948371 s.
+Complete PM RIP distribution including nonconsecutive returns:
+
+| RIP | First | Second |
+| --- | ---: | ---: |
+| eb11c | 6201 | 5986 |
+| 754d | 3 | 3 |
+| 81bb41c0 | 357813 | 354416 |
+
+The kernel IP is HAL.dll READ_PORT_ULONG+4 (IN EAX,DX then RET 4).
+Read the stack top and bounded increasing EBP frames at first and every
+512th occurrence per second and duration band (<10, 10-20, 20-40,
+40-100 us), every 64th at 100 us and above. 814/848 and 813/849
+samples had returns 81babae9 and 81bac056. Confirmed calls into
+81bb41bc and 81babac0. Kernel return 8186f761 calls the HAL export
+KeQueryPerformanceCounter at 81bac81a. The loaded image at 84fdb000
+(size 25000 hex, ecache.pdb) includes calls via that same import at
+84fe5855, 84fe55f5 and 84fe5109. Its dominant pair 84fde722/84fde787
+(198/184 samples) calls through ESI around work, saves then subtracts
+the results. The first site loads the same import. The indirect target
+is inferred from control flow, not proved by the I/O exit's RSI field.
+No private symbol names assumed.
+
+Weight samples within each second and duration band by actual counts
+and split its measured time by sampled ticks. Attribute to the return
+at the end of an interval, not exclusive CPU time within that function.
+
+| Second trace endpoint | Samples | Estimated calls | Estimated s |
+| --- | ---: | ---: | ---: |
+| ecache image | 519 | 223414 | 5.508 |
+| kernel 8186f761 | 269 | 99640 | 3.058 |
+| firmware | 13 | 4636 | 0.043 |
+| other or unresolved | 48 | 19642 | 0.339 |
+
+First estimates using the same addresses were 5.486/2.914/0.041/0.512 s.
+Of 347 samples after at least 200 previous PM exits, 256 hit the pair.
+Of 81 after one or two, 42 hit the kernel site. Of 147 long-tail
+samples, 65 hit the kernel site. The 8631 calls at least 100 us took
+2.508 s. This supports frequent elapsed-time measurements interleaved
+with guest work. Neither wait duration nor guest compute can be recovered
+exactly from endpoint sampling. No basis to skip reads, subtract the
+whole interval or claim the original sample had identical callers.
+
+[VP counters](https://learn.microsoft.com/en-us/virtualization/api/hypervisor-platform/funcs/whvgetvirtualprocessorcounters)
+returned success for Runtime, Intercepts and Events at both endpoints.
+One-second snapshots, second trace, 20 s delta: TotalRuntime 12.297 s,
+HypervisorRuntime 2.659 s, 528874 I/O intercepts in 2.339 s, 29 halts,
+0 page invalidations, 131737 CR, 80 MSR, 0 page fault intercepts,
+15884 nested faults, 0 reported page fault/exception events and
+13144 interrupts. VP thread kernel plus user time 19.313 s. First
+trace totals 12.443, 2.582, 2.278 and 19.188 s respectively. The
+thread was busy for most of both windows. Counters overlap and include
+all ports. No direct accounting of descheduling per read or exact
+removable VM transition cost. The first trace of S29 separately
+measured 0.697 s of post-return PM work across all reads.
+
+Vista [QPC policy](https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps)
+selects a platform counter. The observed chain reaches the ACPI PM
+timer in this configuration. No supported evidence that changing just
+TSC capability bits selects a reliable TSC here. Preserve real reads
+and deadlines. Reject guest-specific shortcuts.
+
+## S30 scheduling and desktop measurements
+
+P1 aa43822521. Same two instrumented builds from local release objects,
+visible desktop, installed Vista RTM Overlay. No change to disk or
+guest services. QPC scopes for the first 20 s from first cost marker:
+
+| Scope | First ms | Second ms |
+| --- | ---: | ---: |
+| Explicit partition resume | 163.6 | 167.1 |
+| Partition suspend | 501.3 | 512.2 |
+| Deadline arm and listener | 65.3 | 70.0 |
+| Drain | 59.0 | 57.1 |
+| Settle | 20.7 | 20.1 |
+| IDE service including idle checks | 537.7 | 542.7 |
+
+16512 suspends, 10174 explicit resumes in the second window. Native
+entry resumes directly. Software continuation and halted slices may
+make no native entry. Removing suspension would charge host work to
+the guest. Keep the 100 us write slice, early DMA yields, deadline
+and drain across pause, reset and stop. The wake pair accounts for
+under 0.7% of 20 s. No demonstrated case for a second scheduler.
+
+Start requested deliberately after 25 s, first large menu change
+83.1 and 101.1 ms later. Confirmed actual Start image in second run.
+These are response probes, not earliest startup. X at 60.001/60.011 s
+to exit zero 6.023/6.217 s. Second run 328.12 ms process CPU over
+8002.87 ms at 35 s (4.10% of one core). Six changes alternating
+800x600 and 664x521 took 169.8, 201.5, 201.5, 182.8, 237.2 and
+192.5 ms to the taskbar marker. Confirmed wide desktop. This marker
+does not certify last pixel latency. S3 through S5 remain open.
+
+S29 supplement and S30 review: diagnostic scope only. No runtime
+guards, dependency inversions, parallel implementations, added
+production branches or naming changes. Recorded wall and CPU costs,
+kept tests separate and avoided duplicate qualification. Preserved
+ABI, resource ownership and clock contract. Zero RunOS source or
+test lines changed. No speedup claimed. No release rebuild or tests
+outside these probes. Retain S27 preview and joint gate for remaining
+work. Cleaned owned temporary probes after exit. O above 282 GiB.
+
+## S30 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S29 f06ff8078b. |
+| Admission And Approval | Owner directs continuous Vista RTM performance work with per-stage measurement and one joint acceptance. |
+| Objective | Separate wake and partition costs around DMA, evaluate idle, input and display completion. |
+| Non-goals | No time distortion, HAL edits, network forwarding, old control or SP2 install. |
+| Reference Baseline | [S29](../history/M2-T36-vista.md#s29-vista-timer-and-ide-cost-decision), S3 to S5. |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private diagnostics, RunOS Machine and corresponding tests if justified. No ABI change. P1 admission, changes by owner and evidence. |
+| Applicable Rules | S3 to S5 authorities, execution, coding, display, performance and media rules. |
+| Verification | Visible installed Vista Overlay and timing, one joint gate after implementation. |
+| Expected Markers | Wake costs, CPU, menu, frame and normal X exit. |
+| Asset Needs | Existing disks only, 275 GiB O floor. |
+| Reporting Requirements | Costs, deltas, eight checks and limits. |
+| Stop Conditions | Clock or timing regression, media risk, ownership conflict. |
+| Exit Criteria | Attribute overhead and decide changes on real evidence. Preserve performance gates. |
+| Original Owner Request | 聚焦 Vista，每个 S 实测与归因。 |
+| Similar-Issue Sweep | Halt, writing, reset, stale callbacks, paused state. |

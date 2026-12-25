@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S30 Vista scheduling and display
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S29 f06ff8078b. |
-| Admission And Approval | Owner directs continuous Vista RTM performance work with per-stage measurement and one joint acceptance. |
-| Objective | Separate wake and partition costs around DMA, evaluate idle, input and display completion. |
-| Non-goals | No time distortion, HAL edits, network forwarding, old control or SP2 install. |
-| Reference Baseline | [S29](../history/M2-T36-vista.md#s29-vista-timer-and-ide-cost-decision), S3 to S5. |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private diagnostics, RunOS Machine and corresponding tests if justified. No ABI change. P1 admission, changes by owner and evidence. |
-| Applicable Rules | S3 to S5 authorities, execution, coding, display, performance and media rules. |
-| Verification | Visible installed Vista Overlay and timing, one joint gate after implementation. |
-| Expected Markers | Wake costs, CPU, menu, frame and normal X exit. |
-| Asset Needs | Existing disks only, 275 GiB O floor. |
-| Reporting Requirements | Costs, deltas, eight checks and limits. |
-| Stop Conditions | Clock or timing regression, media risk, ownership conflict. |
-| Exit Criteria | Attribute overhead and decide changes on real evidence. Preserve performance gates. |
-| Original Owner Request | 聚焦 Vista，每个 S 实测与归因。 |
-| Similar-Issue Sweep | Halt, writing, reset, stale callbacks, paused state. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S30 | [Scheduling and desktop](../history/M2-T36-vista.md#s30-scheduling-and-desktop-measurements) after aa43822521. Includes S29 supplemental attribution. |
 | T36 S29 | [Timer and IDE cost](../history/M2-T36-vista.md#s29-vista-timer-and-ide-cost-decision) after f3c2ec27e4. Retain existing policy. Vista RTM selected. |
 | T36 S28 | [Vista startup attribution](../history/M2-T36-vista.md#s28-vista-startup-attribution) closed after 04f4236ca4. S3 through S5 remain open. |
 | T36 S27 | [Isolated Ethernet](../history/M2-T36-vista.md#s27-isolated-ethernet) closed after 33b70b786d. Vista early shutdown improved. S3-S5 remain open. |
