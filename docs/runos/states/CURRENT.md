@@ -113,27 +113,6 @@ No active S. See T35 for remaining attribution limits and throughput gap.
 
 ## Active packet
 
-### M2 T36 S23 Storage and Monitor policy
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue T36 after S22 at 4bb598af39. Preserve previous holds. |
-| Admission And Approval | Owner approved adapting RunOS semantics to frozen public contracts. |
-| Objective | Use Lib Storage for configuration and kit reads and Monitor for window presentation. |
-| Non-goals | No edits to shared components, hardware or guest media. |
-| Reference Baseline | S22 and the pinned ten directories. |
-| Candidate Proposal | [Reuse](../proposals/m2-reuse.md). |
-| Files And ABI Surface | RunOS Product, corresponding integration fixtures and user documentation. No ABI change. |
-| Applicable Rules | RunOS guide reading set, shared rules, UI, performance and local disk policy. |
-| Verification | One Windows App delivery after code completion, RunOS integration only. |
-| Expected Markers | Missing INI rejected, diskless configured start, optional kit, standard titles and window status. |
-| Asset Needs | Existing authorized media only, Overlay and 275 GiB free floor. |
-| Reporting Requirements | Eight checks, code size, timing, frozen diff, publication and Git evidence. |
-| Stop Conditions | Unrelated impact, lost controls, unsafe writes or insufficient space. |
-| Exit Criteria | P1 product, fixtures and evidence with verified release and remote. P2 governance closure. |
-| Original Owner Request | Keep shared components frozen and use common Monitor formatting. |
-| Similar-Issue Sweep | Check both adjacent files and every window matcher and startup assertion. |
-
 ### M2 T36 S3 Vista shutdown, S4 startup and S5 desktop
 
 | Field | Required record |
@@ -284,6 +263,7 @@ signoff and main integration. S3 through S5 remain open.
 
 | Task | Disposition |
 | --- | --- |
+| T36 S23 | [Storage and Monitor](../history/M2-T36-vista.md#s23-storage-and-monitor-verification) closed after f36004667e. Earlier holds remain open. |
 | T36 S22 | [Shared services](../history/M2-T36-vista.md#s22-shared-services) passed Windows delivery. Earlier holds remain open. |
 | T36 S21 | [S21 display and controls](../history/M2-T36-vista.md#s21-standard-pc-hotkeys-and-display) passed Windows RunOS acceptance. Prior T36 holds remain open. |
 | T36 S2 | [Vista adaptive display](../history/M2-T36-vista.md#s2-vista-rtm-runvbe-and-runguest) delivered through c8a6730c38. T36 open, no active S. |

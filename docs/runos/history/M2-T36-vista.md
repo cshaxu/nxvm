@@ -983,3 +983,61 @@ P4 bcbf5d5319 and P5 87d03db07f. See the [proposal](../proposals/m2-reuse.md).
 | Exit Criteria | Verified Windows release and regression, reviewed commits, push and clean tree. |
 | Original Owner Request | Freeze ten directories and remove RunOS duplication while preserving product policies. |
 | Similar-Issue Sweep | Audit optional files, paths, hashes, clock, driver binding and presentation. |
+
+## S23 Storage and Monitor verification
+
+At 4bb598af39 the owner approved adapting Product to the frozen contracts.
+[Scope](../proposals/m2-reuse.md#s23-product-policy). Earlier holds remain open.
+
+1. Performance. Only startup reads and presentation setup changed. No new
+   frame work. App delivery 0ba34979-032c-4788-84a9-f32ff6ebc442 took
+   37.384 s including 4.907 build, 0.022 publication and 23.142 tests.
+   No guest speed claim.
+2. Complexity. Removed the local reader, help row loop and unreachable
+   controller fallback. Product +39/-68 lines and tests +9/-3.
+3. Ownership. Lib reads both files. Product checks absence of the optional
+   kit with Windows file attributes. A read failure after detection fails
+   startup. An explicit INI selects SCSI even for diskless boot.
+4. Simplification. One Monitor status buffer serves manual switch through
+   startup detail and automatic graphics through the status frame.
+5. Dependencies. Product uses existing public APIs. No edits to any pinned
+   source or test tree, shared tools, board or machine.
+6. Test symmetry. Lease checks missing INI and bad kit. Native tests check
+   title, banner and Monitor help. First run e0247354-d5e7-4781-b338-3551838c50f3
+   missed startup detail and exceeded the reset limit at 1066.244 ms.
+   Restored detail using Monitor output. Reset passed unchanged below
+   1000 ms. The first timing outlier remains unattributed.
+7. Delivery. All 8 unit, 1 check and 21 integration cases passed without
+   skips. Only RunOS was selected. Test slots retained only CTest files.
+8. Consistency. RunOS 0.1.0018 is 848628 bytes, down 533. Published SHA-256
+   13f0560d6747e5a4928e8d781de10755a8a96e5c61c1a061a675c0cbccb9adba.
+
+Accepted P1 f36004667e after Windows App delivery and remote verification
+e71c5b36-2c32-442d-b458-d42fef0a471b. An earlier passing delivery
+83eb936a-51b4-460b-a32e-51b32ad8ca43 could not advance Git review.
+The impact output list and the unpublished parent use the same pending
+field. Restored only the generated EXE to its parent before fresh App
+delivery. Shared tooling unchanged. Earlier T36 holds remain open.
+
+### S23 admission snapshot
+
+### M2 T36 S23 Storage and Monitor policy
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T36 after S22 at 4bb598af39. Preserve previous holds. |
+| Admission And Approval | Owner approved adapting RunOS semantics to frozen public contracts. |
+| Objective | Use Lib Storage for configuration and kit reads and Monitor for window presentation. |
+| Non-goals | No edits to shared components, hardware or guest media. |
+| Reference Baseline | S22 and the pinned ten directories. |
+| Candidate Proposal | [Reuse](../proposals/m2-reuse.md). |
+| Files And ABI Surface | RunOS Product, corresponding integration fixtures and user documentation. No ABI change. |
+| Applicable Rules | RunOS guide reading set, shared rules, UI, performance and local disk policy. |
+| Verification | One Windows App delivery after code completion, RunOS integration only. |
+| Expected Markers | Missing INI rejected, diskless configured start, optional kit, standard titles and window status. |
+| Asset Needs | Existing authorized media only, Overlay and 275 GiB free floor. |
+| Reporting Requirements | Eight checks, code size, timing, frozen diff, publication and Git evidence. |
+| Stop Conditions | Unrelated impact, lost controls, unsafe writes or insufficient space. |
+| Exit Criteria | P1 product, fixtures and evidence with verified release and remote. P2 governance closure. |
+| Original Owner Request | Keep shared components frozen and use common Monitor formatting. |
+| Similar-Issue Sweep | Check both adjacent files and every window matcher and startup assertion. |
