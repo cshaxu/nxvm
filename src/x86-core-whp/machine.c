@@ -30,14 +30,14 @@ struct x86_core_base_machine_cpu_execution_context {
     x86_core_base_smi_input smi;
 };
 
-static lib_status read_register(const x86_core_base_machine_cpu_execution_context *cpu,
+static lib_status x86_core_whp_read_register(const x86_core_base_machine_cpu_execution_context *cpu,
     x86_core_base_cpu_debug_register id, lib_u32 *out)
 {
     switch (id) {
     case X86_CORE_BASE_CPU_DEBUG_CS: *out = cpu->state.cs; break;
     case X86_CORE_BASE_CPU_DEBUG_DS:
         /* Before lazy VP creation the processor is still at reset. */
-        if (cpu->vp != LIB_NULL) return whp_read_ds(cpu->vp, out);
+        if (cpu->vp != LIB_NULL) return x86_core_whp_read_ds(cpu->vp, out);
         *out = 0u;
         break;
     case X86_CORE_BASE_CPU_DEBUG_EIP: *out = cpu->state.eip; break;
@@ -47,12 +47,12 @@ static lib_status read_register(const x86_core_base_machine_cpu_execution_contex
     return LIB_STATUS_OK;
 }
 
-static lib_u32 code_base(const x86_core_base_machine_cpu_execution_context *cpu)
+static lib_u32 x86_core_whp_code_base(const x86_core_base_machine_cpu_execution_context *cpu)
 {
     return cpu->state.cs_base;
 }
 
-static lib_status set_smi(x86_core_base_machine_cpu_execution_context *cpu, lib_bool asserted)
+static lib_status x86_core_whp_set_smi(x86_core_base_machine_cpu_execution_context *cpu, lib_bool asserted)
 {
     if (cpu == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (cpu->smi.attachment == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
@@ -61,7 +61,7 @@ static lib_status set_smi(x86_core_base_machine_cpu_execution_context *cpu, lib_
     return LIB_STATUS_OK;
 }
 
-static lib_status set_stop_clock(x86_core_base_machine_cpu_execution_context *cpu, lib_bool asserted)
+static lib_status x86_core_whp_set_stop_clock(x86_core_base_machine_cpu_execution_context *cpu, lib_bool asserted)
 {
     if (!cpu->stop_enabled) return LIB_STATUS_UNSUPPORTED;
     if (!asserted && cpu->clock_stopped) return LIB_STATUS_INVALID_STATE;
@@ -69,7 +69,7 @@ static lib_status set_stop_clock(x86_core_base_machine_cpu_execution_context *cp
     return LIB_STATUS_OK;
 }
 
-static lib_status set_clock_running(x86_core_base_machine_cpu_execution_context *cpu, lib_bool running)
+static lib_status x86_core_whp_set_clock_running(x86_core_base_machine_cpu_execution_context *cpu, lib_bool running)
 {
     if (!cpu->stop_enabled) return LIB_STATUS_UNSUPPORTED;
     if (!running && !cpu->stop_granted) return LIB_STATUS_INVALID_STATE;
@@ -79,23 +79,23 @@ static lib_status set_clock_running(x86_core_base_machine_cpu_execution_context 
 
 /* A reset may replace the VP inside the owner's run. Keep the
  * publication lock on the processor, outside the VP lifetime. */
-static void wake(x86_core_base_machine_cpu_execution_context *cpu)
+static void x86_core_whp_wake(x86_core_base_machine_cpu_execution_context *cpu)
 {
     lib_win32_acquire_srwlock_exclusive(&cpu->vp_lock);
-    if (cpu->vp) whp_wake_active(cpu->vp);
+    if (cpu->vp) x86_core_whp_wake_active(cpu->vp);
     lib_win32_release_srwlock_exclusive(&cpu->vp_lock);
 }
 
 const x86_core_base_machine_processor_operations x86_core_base_machine_processor = {
-    .wake = wake,
-    .set_stop_clock = set_stop_clock,
-    .set_clock_running = set_clock_running,
-    .set_smi = set_smi,
-    .read_register = read_register,
-    .get_code_base = code_base
+    .wake = x86_core_whp_wake,
+    .set_stop_clock = x86_core_whp_set_stop_clock,
+    .set_clock_running = x86_core_whp_set_clock_running,
+    .set_smi = x86_core_whp_set_smi,
+    .read_register = x86_core_whp_read_register,
+    .get_code_base = x86_core_whp_code_base
 };
 
-static lib_status memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
+static lib_status x86_core_whp_memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data);
 
 lib_bool x86_core_base_machine_supports_execution(const x86_core_base_machine_executor_config *config)
@@ -145,7 +145,7 @@ lib_status x86_core_base_machine_initialize_processor(x86_core_base_machine_cont
     if (sx || (config->required_capabilities & X86_CORE_BASE_MACHINE_CAP_SXLV_EXTERNAL_SMI))
         machine->executor_cpu_execution->smi = (x86_core_base_smi_input){
             .attachment = &machine->attachment, .transaction = &machine->transaction,
-            .owner = machine, .physical = sx ? memory_transfer : LIB_NULL
+            .owner = machine, .physical = sx ? x86_core_whp_memory_transfer : LIB_NULL
         };
     return LIB_STATUS_OK;
 }
@@ -208,7 +208,7 @@ lib_status x86_core_base_machine_get_cpu_state(const x86_core_base_machine_conte
     return LIB_STATUS_OK;
 }
 
-static lib_status memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
+static lib_status x86_core_whp_memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
     x86_core_base_machine_context *machine = owner;
@@ -235,7 +235,7 @@ static lib_status memory_transfer(void *owner, lib_u32 address, lib_u8 bytes,
 #if !X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED
 /* No operand is observable mid-instruction on this untraced RAM path.
  * Preserve the final bus latch, access metadata and every word commit. */
-static lib_bool input_words(void *owner, lib_u16 port, lib_u32 address, lib_u32 count)
+static lib_bool x86_core_whp_input_words(void *owner, lib_u16 port, lib_u32 address, lib_u32 count)
 {
     x86_core_base_machine_context *machine = owner;
     x86_core_base_machine_transaction_state *state = &machine->transaction;
@@ -263,7 +263,7 @@ static lib_bool input_words(void *owner, lib_u16 port, lib_u32 address, lib_u32 
 }
 #endif
 
-static lib_status port_transfer(void *owner, lib_u16 port, lib_u8 bytes,
+static lib_status x86_core_whp_port_transfer(void *owner, lib_u16 port, lib_u8 bytes,
     lib_bool write, lib_u32 *value)
 {
     x86_core_base_machine_context *machine = owner;
@@ -291,7 +291,7 @@ static lib_status port_transfer(void *owner, lib_u16 port, lib_u8 bytes,
     return status;
 }
 
-static void port_complete(void *owner, lib_u16 port, lib_u8 bytes, lib_bool write)
+static void x86_core_whp_port_complete(void *owner, lib_u16 port, lib_u8 bytes, lib_bool write)
 {
     x86_core_base_machine_context *machine = owner;
     x86_core_base_machine_transaction_commit(&machine->transaction);
@@ -299,7 +299,7 @@ static void port_complete(void *owner, lib_u16 port, lib_u8 bytes, lib_bool writ
         X86_CORE_BASE_MACHINE_TRACE_PORT_READ, port, machine->port_value, bytes);
 }
 
-static lib_status interrupt_acknowledge(void *owner, lib_u8 *vector)
+static lib_status x86_core_whp_interrupt_acknowledge(void *owner, lib_u8 *vector)
 {
     x86_core_base_machine_context *machine = owner;
     if (machine->attachment.interrupt_acknowledge == LIB_NULL)
@@ -321,7 +321,7 @@ lib_status x86_core_base_machine_bind_interrupt_source(x86_core_base_machine_con
     return LIB_STATUS_OK;
 }
 
-static lib_status start_processor(x86_core_base_machine_context *machine)
+static lib_status x86_core_whp_start_processor(x86_core_base_machine_context *machine)
 {
     x86_core_base_machine_cpu_execution_context *cpu = machine->executor_cpu_execution;
     const x86_core_base_plan plan = {
@@ -331,17 +331,17 @@ static lib_status start_processor(x86_core_base_machine_context *machine)
         .smi = cpu->smi.attachment != LIB_NULL ? &cpu->smi : LIB_NULL,
         .cs = cpu->state.cs, .ip = (lib_u16)cpu->state.eip, .cs_base = cpu->state.cs_base,
         .ticks_per_second = (lib_u32)machine->time_axis.ticks_per_second,
-        .ports = {port_transfer, port_complete},
+        .ports = {x86_core_whp_port_transfer, x86_core_whp_port_complete},
 #if !X86_CORE_BASE_MACHINE_RUNTIME_TRACE_ENABLED
-        .input_words = input_words,
+        .input_words = x86_core_whp_input_words,
 #endif
-        .devices = {memory_transfer, x86_core_base_machine_cpu_bus_interrupt_pending, interrupt_acknowledge}
+        .devices = {x86_core_whp_memory_transfer, x86_core_base_machine_cpu_bus_interrupt_pending, x86_core_whp_interrupt_acknowledge}
     };
     lib_win32_acquire_srwlock_exclusive(&cpu->vp_lock);
     lib_status status = x86_core_base_executor_create(&plan, &cpu->vp);
     lib_win32_release_srwlock_exclusive(&cpu->vp_lock);
     if (status == LIB_STATUS_OK && cpu->interrupts.take)
-        whp_connect_interrupts(cpu->vp, &cpu->interrupts);
+        x86_core_whp_connect_interrupts(cpu->vp, &cpu->interrupts);
     if (status != LIB_STATUS_OK && cpu->vp != LIB_NULL)
         lib_atomic_i32_store_explicit(&machine->destroy_pending, 1, LIB_MEMORY_ORDER_RELEASE);
     return status;
@@ -385,14 +385,14 @@ void x86_core_base_machine_signal_processor_reset(x86_core_base_machine_context 
     if (machine != LIB_NULL) machine->executor_cpu_execution->reset_pending = LIB_TRUE;
 }
 
-static lib_bool stopped(const x86_core_base_machine_context *machine)
+static lib_bool x86_core_whp_stopped(const x86_core_base_machine_context *machine)
 {
     return lib_atomic_i32_load_explicit(&machine->stop_requested, LIB_MEMORY_ORDER_ACQUIRE) != 0;
 }
 
 /* Cap host occupancy independently of guest time. Only the measured service
  * interval is published. Rounding up the kick does not credit a guest tick. */
-static lib_u32 service_interval(const x86_core_base_machine_context *machine, lib_u64 remaining)
+static lib_u32 x86_core_whp_service_interval(const x86_core_base_machine_context *machine, lib_u64 remaining)
 {
     x86_core_base_machine_time_observation time;
     const lib_u64 rate = machine->time_axis.ticks_per_second;
@@ -409,7 +409,7 @@ static lib_u32 service_interval(const x86_core_base_machine_context *machine, li
 /* A caller budget is not a new input site. Carry the balance across
  * ordinary slices. Drain before pause, processor reset or clock stop.
  * Cold reset starts a new time axis with an empty processor context. */
-static lib_status settle_poll(x86_core_base_machine_context *machine)
+static lib_status x86_core_whp_settle_poll(x86_core_base_machine_context *machine)
 {
     x86_core_base_machine_cpu_execution_context *cpu = machine->executor_cpu_execution;
     const lib_u32 ticks = cpu->deferred_ticks;
@@ -419,7 +419,7 @@ static lib_status settle_poll(x86_core_base_machine_context *machine)
 }
 
 /* A zero poll interval never accrues debt or needs a balance write. */
-static lib_u64 account_poll(const x86_core_base_machine_context *machine,
+static lib_u64 x86_core_whp_account_poll(const x86_core_base_machine_context *machine,
     x86_core_base_machine_cpu_execution_context *cpu, lib_u64 ticks, lib_bool repeated)
 {
     ticks += cpu->deferred_ticks;
@@ -433,13 +433,13 @@ static lib_u64 account_poll(const x86_core_base_machine_context *machine,
     return cpu->service_poll_ticks;
 }
 
-static lib_status service_once(x86_core_base_machine_context *machine, lib_u64 remaining,
+static lib_status x86_core_whp_service_once(x86_core_base_machine_context *machine, lib_u64 remaining,
     x86_core_base_run_result *result)
 {
     x86_core_base_machine_cpu_execution_context *cpu = machine->executor_cpu_execution;
     lib_status status;
     if (cpu->vp == LIB_NULL) {
-        status = start_processor(machine);
+        status = x86_core_whp_start_processor(machine);
         if (status != LIB_STATUS_OK) return status;
     }
     if (cpu->nmi_pending && !cpu->nmi_masked) {
@@ -447,11 +447,11 @@ static lib_status service_once(x86_core_base_machine_context *machine, lib_u64 r
         if (status != LIB_STATUS_OK) return status;
         cpu->nmi_pending = LIB_FALSE;
     }
-    status = whp_run_scheduled(cpu->vp, machine, remaining, service_interval, result);
+    status = x86_core_whp_run_scheduled(cpu->vp, machine, remaining, x86_core_whp_service_interval, result);
     if (status != LIB_STATUS_OK) return status;
     lib_u64 ticks = result->service_ticks;
     if (cpu->service_poll_ticks)
-        ticks = account_poll(machine, cpu, ticks, result->repeated_input);
+        ticks = x86_core_whp_account_poll(machine, cpu, ticks, result->repeated_input);
     if (ticks != 0u)
         status = x86_core_base_machine_publish_elapsed_ticks(machine, ticks,
             X86_CORE_BASE_MACHINE_TIME_PUBLICATION_CPU_EXECUTION);
@@ -460,7 +460,7 @@ static lib_status service_once(x86_core_base_machine_context *machine, lib_u64 r
 
 /* STOP GRANT is a Board-visible transaction. Do not run a VP to
  * measure a wait. The scheduler owns time between polls. */
-static lib_status service_stop_clock(x86_core_base_machine_context *machine, lib_bool *waiting)
+static lib_status x86_core_whp_service_stop_clock(x86_core_base_machine_context *machine, lib_bool *waiting)
 {
     x86_core_base_machine_cpu_execution_context *cpu = machine->executor_cpu_execution;
     *waiting = LIB_TRUE;
@@ -489,13 +489,13 @@ static lib_status service_stop_clock(x86_core_base_machine_context *machine, lib
 
 /* Publish one interval. The caller accounts elapsed time and handles
  * reset, stop and fault precedence for every source of the interval. */
-static lib_status service_slice(x86_core_base_machine_context *machine, lib_u64 remaining,
+static lib_status x86_core_whp_service_slice(x86_core_base_machine_context *machine, lib_u64 remaining,
     lib_bool *waiting)
 {
     x86_core_base_machine_cpu_execution_context *cpu = machine->executor_cpu_execution;
     if (cpu->deferred_ticks && (cpu->reset_pending || cpu->stop_asserted ||
             cpu->stop_polling || cpu->stop_granted))
-        return settle_poll(machine);
+        return x86_core_whp_settle_poll(machine);
     if (cpu->reset_pending) {
         lib_status status = x86_core_base_machine_reset_processor(machine);
         if (status != LIB_STATUS_OK) return status;
@@ -511,10 +511,10 @@ static lib_status service_slice(x86_core_base_machine_context *machine, lib_u64 
         return x86_core_base_machine_publish_elapsed_ticks(machine, 1u,
             X86_CORE_BASE_MACHINE_TIME_PUBLICATION_EXTERNAL_WAIT);
     if (cpu->stop_asserted || cpu->stop_polling || cpu->stop_granted)
-        return service_stop_clock(machine, waiting);
+        return x86_core_whp_service_stop_clock(machine, waiting);
 
     x86_core_base_run_result service;
-    lib_status status = service_once(machine, remaining, &service);
+    lib_status status = x86_core_whp_service_once(machine, remaining, &service);
     if (status == LIB_STATUS_OK)
         *waiting = service.reason == X86_CORE_BASE_EXIT_HALT || service.reason == X86_CORE_BASE_EXIT_HALT_MASKED;
     return status;
@@ -524,17 +524,17 @@ lib_status x86_core_base_machine_execute_budget(x86_core_base_machine_context *m
     x86_core_base_machine_run_budget budget, x86_core_base_machine_run_result *result)
 {
     x86_core_base_machine_cpu_execution_context *cpu = machine->executor_cpu_execution;
-    if (stopped(machine) && !cpu->deferred_ticks) return x86_core_base_machine_stop_run(machine, result);
+    if (x86_core_whp_stopped(machine) && !cpu->deferred_ticks) return x86_core_base_machine_stop_run(machine, result);
 
     const lib_u64 start = machine->elapsed_ticks;
     x86_core_base_machine_stop_reason reason = X86_CORE_BASE_MACHINE_STOP_BUDGET;
     lib_status status = LIB_STATUS_OK;
     machine->lifecycle = X86_CORE_BASE_MACHINE_RUNNING;
     if (cpu->local_apic && cpu->vp != LIB_NULL)
-        status = whp_partition_time(cpu->vp, LIB_TRUE);
-    while (status == LIB_STATUS_OK && result->ticks < budget.ticks && !stopped(machine)) {
+        status = x86_core_whp_partition_time(cpu->vp, LIB_TRUE);
+    while (status == LIB_STATUS_OK && result->ticks < budget.ticks && !x86_core_whp_stopped(machine)) {
         lib_bool waiting = LIB_FALSE;
-        status = service_slice(machine, budget.ticks - result->ticks, &waiting);
+        status = x86_core_whp_service_slice(machine, budget.ticks - result->ticks, &waiting);
         result->ticks = machine->elapsed_ticks - start;
         if (status != LIB_STATUS_OK || machine->lifecycle == X86_CORE_BASE_MACHINE_FAULTED) break;
         if (waiting && !cpu->reset_pending) {
@@ -544,11 +544,11 @@ lib_status x86_core_base_machine_execute_budget(x86_core_base_machine_context *m
         if (lib_atomic_i32_load_explicit(&machine->yield_budget, LIB_MEMORY_ORDER_ACQUIRE)) break;
     }
     if (status == LIB_STATUS_OK && cpu->local_apic && cpu->vp != LIB_NULL)
-        status = whp_partition_time(cpu->vp, LIB_FALSE);
+        status = x86_core_whp_partition_time(cpu->vp, LIB_FALSE);
     if (status == LIB_STATUS_OK && machine->lifecycle != X86_CORE_BASE_MACHINE_FAULTED &&
-        stopped(machine)) {
+        x86_core_whp_stopped(machine)) {
         if (cpu->deferred_ticks) {
-            status = settle_poll(machine);
+            status = x86_core_whp_settle_poll(machine);
             result->ticks = machine->elapsed_ticks - start;
         }
         if (status == LIB_STATUS_OK && machine->lifecycle != X86_CORE_BASE_MACHINE_FAULTED) {

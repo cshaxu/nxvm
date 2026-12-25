@@ -5,7 +5,7 @@
 #include "lib/base/sync_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
 
-typedef struct receiver {
+typedef struct x86_core_whp_test_integration_receiver {
     x86_core_base_machine_context *machine;
     lib_u64 elapsed;
     lib_u32 writes;
@@ -28,11 +28,11 @@ typedef struct receiver {
     lib_base_sync_event *entered;
     lib_status status;
     x86_core_base_machine_run_result result;
-} receiver;
+} x86_core_whp_test_integration_receiver;
 
-static lib_status input(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+static lib_status x86_core_whp_test_integration_input(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     lib_test_assert(port == 0x80u && tick == test->elapsed);
     *value = 0xa530u + ++test->reads;
     if (test->cancel_input && test->reads == 1u) {
@@ -42,21 +42,21 @@ static lib_status input(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
     return LIB_STATUS_OK;
 }
 
-static lib_bool input_words(void *owner, lib_u8 *data, lib_u32 count)
+static lib_bool x86_core_whp_test_integration_input_words(void *owner, lib_u8 *data, lib_u32 count)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     if (!test->burst_enabled || count != 256u) return LIB_FALSE;
     lib_test_assert(!test->reads && !test->burst_used);
     test->burst_used = LIB_TRUE;
     for (lib_u32 i = 0u; i < count; ++i) {
         lib_u32 value;
-        lib_test_assert(input(owner, 0x80u, test->elapsed, &value) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_whp_test_integration_input(owner, 0x80u, test->elapsed, &value) == LIB_STATUS_OK);
         lib_memory_copy(data + 2u * i, &value, 2u);
     }
     return LIB_TRUE;
 }
 
-static lib_status query_destination(void *owner, lib_u32 address, lib_uptr bytes,
+static lib_status x86_core_whp_test_integration_query_destination(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)owner;
@@ -66,7 +66,7 @@ static lib_status query_destination(void *owner, lib_u32 address, lib_uptr bytes
         LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status read_destination(void *owner, lib_u32 address, lib_uptr destination,
+static lib_status x86_core_whp_test_integration_read_destination(void *owner, lib_u32 address, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
     (void)owner;
@@ -77,10 +77,10 @@ static lib_status read_destination(void *owner, lib_u32 address, lib_uptr destin
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status write_destination(void *owner, lib_u32 address, lib_uptr source,
+static lib_status x86_core_whp_test_integration_write_destination(void *owner, lib_u32 address, lib_uptr source,
     lib_uptr bytes)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     lib_u16 value = 0u;
     lib_test_assert(address == 0x1000u + test->stored &&
         bytes <= sizeof(test->destination) - test->stored);
@@ -96,9 +96,9 @@ static lib_status write_destination(void *owner, lib_u32 address, lib_uptr sourc
     return LIB_STATUS_OK;
 }
 
-static lib_status output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+static lib_status x86_core_whp_test_integration_output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     lib_test_assert(port == 0x80u && bytes == 1u && (lib_u8)value == 0x42u);
     lib_test_assert(x86_core_base_machine_destroy(test->machine) == LIB_STATUS_INVALID_STATE);
     ++test->writes;
@@ -115,51 +115,51 @@ static lib_status output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
     return LIB_STATUS_OK;
 }
 
-static lib_bool pending(void *owner)
+static lib_bool x86_core_whp_test_integration_pending(void *owner)
 {
-    return ((receiver *)owner)->pending;
+    return ((x86_core_whp_test_integration_receiver *)owner)->pending;
 }
 
-static lib_u8 acknowledge(void *owner)
+static lib_u8 x86_core_whp_test_integration_acknowledge(void *owner)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     lib_test_assert(test->pending);
     test->pending = LIB_FALSE;
     ++test->acknowledged;
     return 0x20u;
 }
 
-static lib_u64 dma_ticks(void *owner, lib_u64 ticks)
+static lib_u64 x86_core_whp_test_integration_dma_ticks(void *owner, lib_u64 ticks)
 {
-    return ((receiver *)owner)->dma ? ticks : 0u;
+    return ((x86_core_whp_test_integration_receiver *)owner)->dma ? ticks : 0u;
 }
 
-static lib_bool refresh_request(void *owner, lib_u8 *address)
+static lib_bool x86_core_whp_test_integration_refresh_request(void *owner, lib_u8 *address)
 {
     *address = 0x42u;
-    return ((receiver *)owner)->refresh;
+    return ((x86_core_whp_test_integration_receiver *)owner)->refresh;
 }
 
-static void refresh_complete(void *owner)
+static void x86_core_whp_test_integration_refresh_complete(void *owner)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     lib_test_assert(test->refresh);
     test->refresh = LIB_FALSE;
 }
 
-static lib_bool hold(void *owner)
+static lib_bool x86_core_whp_test_integration_hold(void *owner)
 {
-    return ((receiver *)owner)->hold;
+    return ((x86_core_whp_test_integration_receiver *)owner)->hold;
 }
 
-static lib_bool dma_request(void *owner)
+static lib_bool x86_core_whp_test_integration_dma_request(void *owner)
 {
-    return ((receiver *)owner)->dma;
+    return ((x86_core_whp_test_integration_receiver *)owner)->dma;
 }
 
-static void dma_advance(void *owner, lib_u64 ticks)
+static void x86_core_whp_test_integration_dma_advance(void *owner, lib_u64 ticks)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     lib_u16 value = 0x5au;
     if (!test->dma || ticks == 0u) return;
     lib_test_assert(!test->copied);
@@ -170,16 +170,16 @@ static void dma_advance(void *owner, lib_u64 ticks)
     test->copied = LIB_TRUE;
 }
 
-static void deadline(void *owner, lib_u64 now,
+static void x86_core_whp_test_integration_deadline(void *owner, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *out)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     if (test->scheduled > now) out->source_ticks = test->scheduled - now;
 }
 
-static void advance(void *owner, lib_u64 ticks, lib_u64 due)
+static void x86_core_whp_test_integration_advance(void *owner, lib_u64 ticks, lib_u64 due)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     lib_test_assert(ticks != 0u && test->elapsed + ticks == due);
     if (test->scheduled != 0u) {
         lib_test_assert(due == test->scheduled);
@@ -195,29 +195,29 @@ static void advance(void *owner, lib_u64 ticks, lib_u64 due)
     test->elapsed = due;
 }
 
-static void reset(void *owner)
+static void x86_core_whp_test_integration_reset(void *owner)
 {
-    ((receiver *)owner)->elapsed = 0u;
+    ((x86_core_whp_test_integration_receiver *)owner)->elapsed = 0u;
 }
 
-static void release(void *owner)
+static void x86_core_whp_test_integration_release(void *owner)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     lib_test_assert(x86_core_base_machine_destroy(test->machine) == LIB_STATUS_INVALID_STATE);
     ++test->released;
 }
 
-static void run_loop(void *owner, const lib_base_sync_task *task)
+static void x86_core_whp_test_integration_run_loop(void *owner, const lib_base_sync_task *task)
 {
-    receiver *test = owner;
+    x86_core_whp_test_integration_receiver *test = owner;
     (void)task;
     test->status = x86_core_base_machine_run(test->machine,
         (x86_core_base_machine_run_budget){.ticks = 250000000u}, &test->result);
 }
 
-static void check_reset(x86_core_base_machine_service_reset reset_kind, lib_u32 page)
+static void x86_core_whp_test_integration_check_reset(x86_core_base_machine_service_reset reset_kind, lib_u32 page)
 {
-    receiver test = {0};
+    x86_core_whp_test_integration_receiver test = {0};
     x86_core_base_machine_executor_config config = {
         .transaction_contract.refresh_cycle_source_ticks = 8u,
         .memory_bytes = 8192u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
@@ -234,21 +234,21 @@ static void check_reset(x86_core_base_machine_service_reset reset_kind, lib_u32 
     lib_test_assert(x86_core_base_machine_neutral_create(&config, &test.machine) == LIB_STATUS_OK);
     x86_core_base_machine_context *machine = test.machine;
     const x86_core_base_machine_attachment attachment = {
-        .context = &test, .finalize_devices = release, .reset_clocks = reset,
-        .deadline = deadline, .after_internal_advance = advance,
-        .refresh_request = refresh_request, .refresh_complete = refresh_complete,
-        .cpu_hold_asserted = hold,
-        .dma_ticks = dma_ticks, .dma_request = dma_request, .dma_advance = dma_advance,
-        .interrupt_pending = pending, .interrupt_acknowledge = acknowledge
+        .context = &test, .finalize_devices = x86_core_whp_test_integration_release, .reset_clocks = x86_core_whp_test_integration_reset,
+        .deadline = x86_core_whp_test_integration_deadline, .after_internal_advance = x86_core_whp_test_integration_advance,
+        .refresh_request = x86_core_whp_test_integration_refresh_request, .refresh_complete = x86_core_whp_test_integration_refresh_complete,
+        .cpu_hold_asserted = x86_core_whp_test_integration_hold,
+        .dma_ticks = x86_core_whp_test_integration_dma_ticks, .dma_request = x86_core_whp_test_integration_dma_request, .dma_advance = x86_core_whp_test_integration_dma_advance,
+        .interrupt_pending = x86_core_whp_test_integration_pending, .interrupt_acknowledge = x86_core_whp_test_integration_acknowledge
     };
-    const x86_core_base_machine_port_provider provider = {.read = input, .write = output};
+    const x86_core_base_machine_port_provider provider = {.read = x86_core_whp_test_integration_input, .write = x86_core_whp_test_integration_output};
     lib_test_assert(x86_core_base_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_install_port_provider(machine, 0x80u, 0x80u,
         &provider, &test) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_bind_port_words(machine, 0x80u, &test,
-        input_words) == LIB_STATUS_OK);
+        x86_core_whp_test_integration_input_words) == LIB_STATUS_OK);
     const x86_core_base_machine_memory_device_route destination = {
-        0x1000u, 5u, {read_destination, write_destination, query_destination},
+        0x1000u, 5u, {x86_core_whp_test_integration_read_destination, x86_core_whp_test_integration_write_destination, x86_core_whp_test_integration_query_destination},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
     };
     lib_test_assert(x86_core_base_machine_install_memory_device_routes(machine, &destination,
@@ -452,7 +452,7 @@ static void check_reset(x86_core_base_machine_service_reset reset_kind, lib_u32 
         sizeof(loop)) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.entered) ==
         LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_task_create(run_loop, &test, &worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(x86_core_whp_test_integration_run_loop, &test, &worker) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_wait(test.entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_base_sync_sleep_milliseconds(10u);
     lib_test_assert(x86_core_base_machine_request_stop(machine) == LIB_STATUS_OK);
@@ -501,7 +501,7 @@ static void check_reset(x86_core_base_machine_service_reset reset_kind, lib_u32 
         sizeof(loop)) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.entered) ==
         LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_task_create(run_loop, &test, &worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(x86_core_whp_test_integration_run_loop, &test, &worker) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_wait(test.entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     x86_core_base_machine_yield_budget(machine);
     lib_test_assert(lib_base_sync_task_destroy(worker) == LIB_STATUS_OK);
@@ -517,46 +517,46 @@ static void check_reset(x86_core_base_machine_service_reset reset_kind, lib_u32 
     lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK && test.released == 1u);
 }
 
-typedef struct power_probe {
+typedef struct x86_core_whp_test_integration_power_probe {
     x86_core_base_machine_context *machine;
     lib_u32 writes, polls, commits, cancels;
     lib_bool ready, fail;
-} power_probe;
+} x86_core_whp_test_integration_power_probe;
 
-static lib_status power_output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+static lib_status x86_core_whp_test_integration_power_output(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
-    power_probe *test = owner;
+    x86_core_whp_test_integration_power_probe *test = owner;
     lib_test_assert(port == 0x80u && bytes == 1u && (lib_u8)value == test->writes + 1u);
     if (++test->writes == 1u) return x86_core_base_machine_set_stop_clock(test->machine, LIB_TRUE);
     return LIB_STATUS_OK;
 }
 
-static lib_status power_poll(void *owner, x86_core_base_cpu_special_cycle cycle, lib_bool *ready)
+static lib_status x86_core_whp_test_integration_power_poll(void *owner, x86_core_base_cpu_special_cycle cycle, lib_bool *ready)
 {
-    power_probe *test = owner;
+    x86_core_whp_test_integration_power_probe *test = owner;
     lib_test_assert(cycle == X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT);
     ++test->polls;
     *ready = test->ready;
     return test->fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-static void power_complete(void *owner, x86_core_base_cpu_special_cycle cycle, lib_bool commit)
+static void x86_core_whp_test_integration_power_complete(void *owner, x86_core_base_cpu_special_cycle cycle, lib_bool commit)
 {
-    power_probe *test = owner;
+    x86_core_whp_test_integration_power_probe *test = owner;
     lib_test_assert(cycle == X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT);
     if (commit) ++test->commits;
     else ++test->cancels;
 }
 
-static void power_finalize(void *owner)
+static void x86_core_whp_test_integration_power_finalize(void *owner)
 {
-    const power_probe *test = owner;
+    const x86_core_whp_test_integration_power_probe *test = owner;
     lib_test_assert(test->commits == 3u && test->cancels == 3u);
 }
 
-static void check_stop_clock(void)
+static void x86_core_whp_test_integration_check_stop_clock(void)
 {
-    power_probe test = {0};
+    x86_core_whp_test_integration_power_probe test = {0};
     x86_core_base_machine_executor_config config = {
         .memory_bytes = 8192u,
         .address_decode = {0u, LIB_UINT32_MAX, 0u},
@@ -567,10 +567,10 @@ static void check_stop_clock(void)
         .service_poll_ticks = 498u
     };
     const x86_core_base_machine_attachment attachment = {
-        .context = &test, .finalize_devices = power_finalize,
-        .special_cycle = power_poll, .complete_special_cycle = power_complete
+        .context = &test, .finalize_devices = x86_core_whp_test_integration_power_finalize,
+        .special_cycle = x86_core_whp_test_integration_power_poll, .complete_special_cycle = x86_core_whp_test_integration_power_complete
     };
-    const x86_core_base_machine_port_provider provider = {.write = power_output};
+    const x86_core_base_machine_port_provider provider = {.write = x86_core_whp_test_integration_power_output};
     config.service_reset = X86_CORE_BASE_MACHINE_SERVICE_RESET_32;
     lib_test_assert(x86_core_base_machine_neutral_create(&config, &test.machine) == LIB_STATUS_OK);
     x86_core_base_machine_context *machine = test.machine;
@@ -637,9 +637,9 @@ static void check_stop_clock(void)
     lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
 }
 
-static void check_local_apic(void)
+static void x86_core_whp_test_integration_check_local_apic(void)
 {
-    receiver test = {0};
+    x86_core_whp_test_integration_receiver test = {0};
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 8192u,
         .address_decode = {0u, LIB_UINT32_MAX, 0u},
@@ -648,8 +648,8 @@ static void check_local_apic(void)
         .required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE | X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC
     };
     const x86_core_base_machine_attachment attachment = {
-        .context = &test, .finalize_devices = release, .reset_clocks = reset,
-        .interrupt_pending = pending, .interrupt_acknowledge = acknowledge
+        .context = &test, .finalize_devices = x86_core_whp_test_integration_release, .reset_clocks = x86_core_whp_test_integration_reset,
+        .interrupt_pending = x86_core_whp_test_integration_pending, .interrupt_acknowledge = x86_core_whp_test_integration_acknowledge
     };
     lib_test_assert(x86_core_base_machine_neutral_create(&config, &test.machine) == LIB_STATUS_OK);
     x86_core_base_machine_context *machine = test.machine;
@@ -748,9 +748,9 @@ static void check_local_apic(void)
 
 int main(void)
 {
-    check_local_apic();
-    check_stop_clock();
-    check_reset(X86_CORE_BASE_MACHINE_SERVICE_RESET_32, 0xfffff000u);
-    check_reset(X86_CORE_BASE_MACHINE_SERVICE_RESET_24, 0x00fff000u);
+    x86_core_whp_test_integration_check_local_apic();
+    x86_core_whp_test_integration_check_stop_clock();
+    x86_core_whp_test_integration_check_reset(X86_CORE_BASE_MACHINE_SERVICE_RESET_32, 0xfffff000u);
+    x86_core_whp_test_integration_check_reset(X86_CORE_BASE_MACHINE_SERVICE_RESET_24, 0x00fff000u);
     return 0;
 }

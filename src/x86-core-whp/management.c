@@ -4,7 +4,7 @@
 
 /* Only the two management transitions sample the VP. There is no
  * secondary register file during ordinary execution. */
-static const WHV_REGISTER_NAME registers[] = {
+static const WHV_REGISTER_NAME x86_core_whp_registers[] = {
     WHvX64RegisterCr0, WHvX64RegisterRflags, WHvX64RegisterRip,
     WHvX64RegisterRdi, WHvX64RegisterRsi, WHvX64RegisterRbp, WHvX64RegisterRsp,
     WHvX64RegisterRbx, WHvX64RegisterRdx, WHvX64RegisterRcx, WHvX64RegisterRax,
@@ -16,9 +16,9 @@ static const WHV_REGISTER_NAME registers[] = {
     WHvX64RegisterCr4, WHvRegisterInterruptState, WHvRegisterPendingInterruption
 };
 
-_Static_assert(REGISTER_COUNT == sizeof(registers) / sizeof(registers[0]), "VP register map");
+_Static_assert(X86_CORE_WHP_REGISTER_COUNT == sizeof(x86_core_whp_registers) / sizeof(x86_core_whp_registers[0]), "VP register map");
 
-lib_status whp_management_setup(whp_management *state, WHV_PARTITION_HANDLE partition,
+lib_status x86_core_whp_management_setup(x86_core_whp_management *state, WHV_PARTITION_HANDLE partition,
     x86_core_base_smi_input *input)
 {
     if (input == LIB_NULL) return LIB_STATUS_OK;
@@ -36,14 +36,14 @@ lib_status whp_management_setup(whp_management *state, WHV_PARTITION_HANDLE part
     return LIB_STATUS_OK;
 }
 
-static lib_status intercept_invalid_opcode(WHV_PARTITION_HANDLE partition, lib_bool active)
+static lib_status x86_core_whp_intercept_invalid_opcode(WHV_PARTITION_HANDLE partition, lib_bool active)
 {
     const lib_u64 bits = active ? 1u << 6u : 0u;
     return FAILED(WHvSetPartitionProperty(partition, WHvPartitionPropertyCodeExceptionExitBitmap,
         &bits, sizeof(bits))) ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-void whp_management_release(whp_management *state)
+void x86_core_whp_management_release(x86_core_whp_management *state)
 {
     if (!state->active) return;
     const x86_core_base_machine_attachment *bus = state->input->attachment;
@@ -52,7 +52,7 @@ void whp_management_release(whp_management *state)
     bus->system_management_active(bus->context, LIB_FALSE);
 }
 
-lib_status whp_management_window(whp_management *state, lib_bool *changed)
+lib_status x86_core_whp_management_window(x86_core_whp_management *state, lib_bool *changed)
 {
     const x86_core_base_machine_attachment *bus = state->input->attachment;
     lib_u8 *data = LIB_NULL;
@@ -67,7 +67,7 @@ lib_status whp_management_window(whp_management *state, lib_bool *changed)
     return LIB_STATUS_OK;
 }
 
-static lib_status transfer_image(const x86_core_base_smi_input *input, lib_u32 base,
+static lib_status x86_core_whp_transfer_image(const x86_core_base_smi_input *input, lib_u32 base,
     lib_u32 *image, lib_bool restore)
 {
     const x86_core_base_machine_attachment *bus = input->attachment;
@@ -93,12 +93,12 @@ static lib_status transfer_image(const x86_core_base_smi_input *input, lib_u32 b
     return LIB_STATUS_OK;
 }
 
-static void save_image(whp_management *state, const WHV_REGISTER_VALUE *v,
+static void x86_core_whp_save_image(x86_core_whp_management *state, const WHV_REGISTER_VALUE *v,
     lib_u32 *image, lib_bool halted)
 {
-    for (lib_u8 i = 0; i < FIRST_SEGMENT; ++i) image[i] = v[i].Reg32;
+    for (lib_u8 i = 0; i < X86_CORE_WHP_FIRST_SEGMENT; ++i) image[i] = v[i].Reg32;
     for (lib_u8 i = 0; i < 8u; ++i) {
-        const WHV_X64_SEGMENT_REGISTER *segment = &v[FIRST_SEGMENT + i].Segment;
+        const WHV_X64_SEGMENT_REGISTER *segment = &v[X86_CORE_WHP_FIRST_SEGMENT + i].Segment;
         lib_u32 *descriptor = x86_core_base_sxlv_descriptor(image, i);
         image[X86_CORE_BASE_SXLV_SELECTORS + i] = segment->Selector;
         state->attributes[i] = segment->Attributes & ~0x40ffu;
@@ -108,76 +108,76 @@ static void save_image(whp_management *state, const WHV_REGISTER_VALUE *v,
     }
     for (lib_u8 i = 0; i < 2u; ++i) {
         lib_u32 *table = image + (i ? X86_CORE_BASE_SXLV_GDTR : X86_CORE_BASE_SXLV_IDTR);
-        table[0] = (lib_u32)v[FIRST_TABLE + i].Table.Base;
-        table[1] = v[FIRST_TABLE + i].Table.Limit;
+        table[0] = (lib_u32)v[X86_CORE_WHP_FIRST_TABLE + i].Table.Base;
+        table[1] = v[X86_CORE_WHP_FIRST_TABLE + i].Table.Limit;
     }
     for (lib_u8 i = 0; i < 6u; ++i)
-        image[X86_CORE_BASE_SXLV_EXTENDED + i] = v[FIRST_EXTENDED + i].Reg32;
-    state->cr4 = v[CONTROL_4].Reg64;
+        image[X86_CORE_BASE_SXLV_EXTENDED + i] = v[X86_CORE_WHP_FIRST_EXTENDED + i].Reg32;
+    state->cr4 = v[X86_CORE_WHP_CONTROL_4].Reg64;
     image[X86_CORE_BASE_SXLV_PENDING] = (halted ? 0x400u : 0u) |
-        (v[INTERRUPT_STATE].InterruptState.NmiMasked ? 0x100u : 0u);
+        (v[X86_CORE_WHP_INTERRUPT_STATE].InterruptState.NmiMasked ? 0x100u : 0u);
 }
 
-lib_status whp_management_enter(whp_management *state, WHV_PARTITION_HANDLE partition,
+lib_status x86_core_whp_management_enter(x86_core_whp_management *state, WHV_PARTITION_HANDLE partition,
     lib_bool halted)
 {
     const x86_core_base_machine_attachment *bus = state->input->attachment;
-    WHV_REGISTER_VALUE v[REGISTER_COUNT];
+    WHV_REGISTER_VALUE v[X86_CORE_WHP_REGISTER_COUNT];
     lib_u32 image[X86_CORE_BASE_SXLV_DWORDS] = {0};
-    if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, registers, REGISTER_COUNT, v)))
+    if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, x86_core_whp_registers, X86_CORE_WHP_REGISTER_COUNT, v)))
         return LIB_STATUS_IO_ERROR;
     /* Never overwrite an injection already accepted by the VP. */
-    if (v[PENDING].PendingInterruption.InterruptionPending ||
-        v[INTERRUPT_STATE].InterruptState.InterruptShadow) return LIB_STATUS_OK;
-    if (v[0].Reg64 >> 32u || v[2].Reg64 >> 32u || v[CONTROL_4].Reg64 & 0x20u)
+    if (v[X86_CORE_WHP_PENDING].PendingInterruption.InterruptionPending ||
+        v[X86_CORE_WHP_INTERRUPT_STATE].InterruptState.InterruptShadow) return LIB_STATUS_OK;
+    if (v[0].Reg64 >> 32u || v[2].Reg64 >> 32u || v[X86_CORE_WHP_CONTROL_4].Reg64 & 0x20u)
         return LIB_STATUS_UNSUPPORTED;
     const lib_bool sx = state->input->physical != LIB_NULL;
-    if (sx && (v[CONTROL_4].Reg64 & ~(lib_u64)1u)) return LIB_STATUS_UNSUPPORTED;
-    if (!sx) save_image(state, v, image, halted);
-    lib_status status = intercept_invalid_opcode(partition, LIB_TRUE);
+    if (sx && (v[X86_CORE_WHP_CONTROL_4].Reg64 & ~(lib_u64)1u)) return LIB_STATUS_UNSUPPORTED;
+    if (!sx) x86_core_whp_save_image(state, v, image, halted);
+    lib_status status = x86_core_whp_intercept_invalid_opcode(partition, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
     state->input->pending = LIB_FALSE;
     state->active = LIB_TRUE;
     bus->system_management_active(bus->context, LIB_TRUE);
-    status = sx ? whp_sx_save(state, v, halted) :
-        transfer_image(state->input, X86_CORE_BASE_SXLV_SAVE_BASE, image, LIB_FALSE);
+    status = sx ? x86_core_whp_sx_save(state, v, halted) :
+        x86_core_whp_transfer_image(state->input, X86_CORE_BASE_SXLV_SAVE_BASE, image, LIB_FALSE);
     if (status != LIB_STATUS_OK) return status;
     v[0].Reg64 &= ~(lib_u64)0x8000000du;
     v[1].Reg64 = 2u;
     v[2].Reg64 = sx ? X86_CORE_BASE_SX_ENTRY : 0xfff0u;
     v[11].Reg64 = 0xffff0ff0u;
     v[12].Reg64 = 0x400u;
-    for (lib_u8 i = FIRST_SEGMENT + 2u; i < FIRST_TABLE; ++i) {
-        const lib_bool code = registers[i] == WHvX64RegisterCs;
+    for (lib_u8 i = X86_CORE_WHP_FIRST_SEGMENT + 2u; i < X86_CORE_WHP_FIRST_TABLE; ++i) {
+        const lib_bool code = x86_core_whp_registers[i] == WHvX64RegisterCs;
         v[i].Segment.Selector = code ? (sx ? 0x3000u : 0xf000u) : 0u;
         v[i].Segment.Base = code ? (sx ? state->smbase : 0xff0000u) : 0u;
         v[i].Segment.Limit = sx ? LIB_UINT32_MAX : 0xffffu;
         v[i].Segment.Attributes = (code ? 0x9bu : 0x93u) | (sx ? 0x8000u : 0u);
     }
-    v[CONTROL_4].Reg64 = 0u;
-    v[INTERRUPT_STATE].Reg64 = 0u;
-    v[INTERRUPT_STATE].InterruptState.NmiMasked = 1u;
-    return FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, registers, PENDING, v)) ?
+    v[X86_CORE_WHP_CONTROL_4].Reg64 = 0u;
+    v[X86_CORE_WHP_INTERRUPT_STATE].Reg64 = 0u;
+    v[X86_CORE_WHP_INTERRUPT_STATE].InterruptState.NmiMasked = 1u;
+    return FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, x86_core_whp_registers, X86_CORE_WHP_PENDING, v)) ?
         LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 
-static lib_status restore_sxlv(whp_management *state, WHV_REGISTER_VALUE *v, x86_core_base_exit *reason)
+static lib_status x86_core_whp_restore_sxlv(x86_core_whp_management *state, WHV_REGISTER_VALUE *v, x86_core_base_exit *reason)
 {
-    const lib_u64 base = v[FIRST_TABLE - 1u].Segment.Base + v[3].Reg32;
+    const lib_u64 base = v[X86_CORE_WHP_FIRST_TABLE - 1u].Segment.Base + v[3].Reg32;
     if (base < state->window.address || base + X86_CORE_BASE_SXLV_BYTES >
             state->window.address + state->window.bytes || (base & 1u) ||
         (base & 0xffffu) > 0x10000u - X86_CORE_BASE_SXLV_BYTES)
         return LIB_STATUS_UNSUPPORTED;
     lib_u32 image[X86_CORE_BASE_SXLV_DWORDS] = {0};
-    lib_status status = transfer_image(state->input, (lib_u32)base, image, LIB_TRUE);
+    lib_status status = x86_core_whp_transfer_image(state->input, (lib_u32)base, image, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
     const lib_u32 pending = image[X86_CORE_BASE_SXLV_PENDING];
     if ((image[0] & 0x80000001u) == 0x80000000u || (pending & ~0x500u) ||
         image[X86_CORE_BASE_SXLV_DEBUG] || image[X86_CORE_BASE_SXLV_RESTART])
         return LIB_STATUS_UNSUPPORTED;
-    for (lib_u8 i = 0; i < FIRST_SEGMENT; ++i) v[i].Reg64 = image[i];
+    for (lib_u8 i = 0; i < X86_CORE_WHP_FIRST_SEGMENT; ++i) v[i].Reg64 = image[i];
     for (lib_u8 i = 0; i < 8u; ++i) {
-        WHV_X64_SEGMENT_REGISTER *segment = &v[FIRST_SEGMENT + i].Segment;
+        WHV_X64_SEGMENT_REGISTER *segment = &v[X86_CORE_WHP_FIRST_SEGMENT + i].Segment;
         const lib_u32 *descriptor = x86_core_base_sxlv_descriptor(image, i);
         segment->Selector = (lib_u16)image[X86_CORE_BASE_SXLV_SELECTORS + i];
         segment->Attributes = state->attributes[i] | ((descriptor[0] >> 8u) & 0x40ffu);
@@ -186,14 +186,14 @@ static lib_status restore_sxlv(whp_management *state, WHV_REGISTER_VALUE *v, x86
     }
     for (lib_u8 i = 0; i < 2u; ++i) {
         const lib_u32 *table = image + (i ? X86_CORE_BASE_SXLV_GDTR : X86_CORE_BASE_SXLV_IDTR);
-        v[FIRST_TABLE + i].Table.Base = table[0];
-        v[FIRST_TABLE + i].Table.Limit = (lib_u16)table[1];
+        v[X86_CORE_WHP_FIRST_TABLE + i].Table.Base = table[0];
+        v[X86_CORE_WHP_FIRST_TABLE + i].Table.Limit = (lib_u16)table[1];
     }
     for (lib_u8 i = 0; i < 6u; ++i)
-        v[FIRST_EXTENDED + i].Reg64 = image[X86_CORE_BASE_SXLV_EXTENDED + i];
-    v[CONTROL_4].Reg64 = state->cr4;
-    v[INTERRUPT_STATE].Reg64 = 0u;
-    v[INTERRUPT_STATE].InterruptState.NmiMasked = (pending & 0x100u) != 0u;
+        v[X86_CORE_WHP_FIRST_EXTENDED + i].Reg64 = image[X86_CORE_BASE_SXLV_EXTENDED + i];
+    v[X86_CORE_WHP_CONTROL_4].Reg64 = state->cr4;
+    v[X86_CORE_WHP_INTERRUPT_STATE].Reg64 = 0u;
+    v[X86_CORE_WHP_INTERRUPT_STATE].InterruptState.NmiMasked = (pending & 0x100u) != 0u;
     *reason = !(pending & 0x400u) ? X86_CORE_BASE_EXIT_TRANSFER :
         (image[1] & 0x200u) ? X86_CORE_BASE_EXIT_HALT : X86_CORE_BASE_EXIT_HALT_MASKED;
     return LIB_STATUS_OK;
@@ -203,7 +203,7 @@ static lib_status restore_sxlv(whp_management *state, WHV_REGISTER_VALUE *v, x86
  * this #UD service to unprefixed register transfers in real-mode SMM.
  * Only invalid tags are representable. A lookup or valid insertion
  * requires the processor TLB and must fail before advancing RIP. */
-static lib_status sx_test_register(whp_management *state, WHV_PARTITION_HANDLE partition,
+static lib_status x86_core_whp_sx_test_register(x86_core_whp_management *state, WHV_PARTITION_HANDLE partition,
     const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_base_exit *reason)
 {
     const lib_u8 *bytes = event->VpException.InstructionBytes;
@@ -211,7 +211,7 @@ static lib_status sx_test_register(whp_management *state, WHV_PARTITION_HANDLE p
     if (event->VpException.InstructionByteCount < 3u || bytes[2] < 0xf0u ||
         vp->ExecutionState.Cr0Pe || vp->ExecutionState.Cpl || vp->Rip > 0xfffcu)
         return LIB_STATUS_UNSUPPORTED;
-    const WHV_REGISTER_NAME names[] = {WHvX64RegisterRip, registers[10u - (bytes[2] & 7u)]};
+    const WHV_REGISTER_NAME names[] = {WHvX64RegisterRip, x86_core_whp_registers[10u - (bytes[2] & 7u)]};
     WHV_REGISTER_VALUE values[2] = {0};
     values[0].Reg64 = vp->Rip + 3u;
     const lib_bool data = (bytes[2] & 8u) != 0u;
@@ -231,7 +231,7 @@ static lib_status sx_test_register(whp_management *state, WHV_PARTITION_HANDLE p
     return LIB_STATUS_OK;
 }
 
-lib_status whp_management_return(whp_management *state, WHV_PARTITION_HANDLE partition,
+lib_status x86_core_whp_management_return(x86_core_whp_management *state, WHV_PARTITION_HANDLE partition,
     const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_base_exit *reason)
 {
     const WHV_VP_EXCEPTION_CONTEXT *fault = &event->VpException;
@@ -241,19 +241,19 @@ lib_status whp_management_return(whp_management *state, WHV_PARTITION_HANDLE par
         fault->InstructionBytes[0] != 0x0fu) return LIB_STATUS_UNSUPPORTED;
     const lib_u8 opcode = fault->InstructionBytes[1];
     if (sx && (opcode == 0x24u || opcode == 0x26u))
-        return sx_test_register(state, partition, event, reason);
+        return x86_core_whp_sx_test_register(state, partition, event, reason);
     if (opcode != (sx ? 0xaau : 0x07u)) return LIB_STATUS_UNSUPPORTED;
-    WHV_REGISTER_VALUE v[REGISTER_COUNT] = {0};
-    if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, registers, REGISTER_COUNT, v)))
+    WHV_REGISTER_VALUE v[X86_CORE_WHP_REGISTER_COUNT] = {0};
+    if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, x86_core_whp_registers, X86_CORE_WHP_REGISTER_COUNT, v)))
         return LIB_STATUS_IO_ERROR;
-    lib_status status = sx ? whp_sx_restore(state, v) : restore_sxlv(state, v, reason);
+    lib_status status = sx ? x86_core_whp_sx_restore(state, v) : x86_core_whp_restore_sxlv(state, v, reason);
     if (status != LIB_STATUS_OK) return status;
-    status = intercept_invalid_opcode(partition, LIB_FALSE);
+    status = x86_core_whp_intercept_invalid_opcode(partition, LIB_FALSE);
     if (status != LIB_STATUS_OK) return status;
-    if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, registers, PENDING, v)))
+    if (FAILED(WHvSetVirtualProcessorRegisters(partition, 0u, x86_core_whp_registers, X86_CORE_WHP_PENDING, v)))
         return LIB_STATUS_IO_ERROR;
     if (state->input->asserted) state->input->pending = LIB_TRUE;
-    whp_management_release(state);
+    x86_core_whp_management_release(state);
     if (sx) *reason = X86_CORE_BASE_EXIT_TRANSFER;
     return LIB_STATUS_OK;
 }

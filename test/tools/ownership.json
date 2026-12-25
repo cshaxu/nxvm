@@ -170,7 +170,7 @@
     "test/x86-core-whp/integration/mapping_smoke.c function __real_WHvUnmapGpaRange",
     "test/x86-core-whp/integration/mapping_smoke.c function __wrap_WHvMapGpaRange",
     "test/x86-core-whp/integration/mapping_smoke.c function __wrap_WHvUnmapGpaRange",
-    "test/x86-core-whp/integration/poll_smoke.c function __wrap_whp_run_scheduled",
+    "test/x86-core-whp/integration/poll_smoke.c function __wrap_x86_core_whp_run_scheduled",
     "test/x86-core-whp/store_smoke.c function __wrap_WHvGetVirtualProcessorRegisters",
     "test/x86-core-whp/store_smoke.c function __wrap_WHvSetVirtualProcessorRegisters",
     "test/x86-core-whp/store_smoke.c function __wrap_WHvTranslateGva"
@@ -208,10 +208,6 @@
       594,
       "677164404bd7cdedd5ffb92fba5f4c584df6a4e9c3d7f72e8c7a851cd72f552d"
     ],
-    "src/x86-core-whp": [
-      245,
-      "31a6879065eb7be85a7fdc432801d7bbd6bb9fbc38291e43d591da3f99cfe670"
-    ],
     "test/app-my5160": [
       8,
       "31753d5f374e8a571940b57079d40ca943d7f5855f573665ac9a362d50d75650"
@@ -243,10 +239,6 @@
     "test/app-runos": [
       157,
       "8a9a568acfb1a50994ea478ed2e32568b298f8d0267b7a04e8898ef2baf521fa"
-    ],
-    "test/x86-core-whp": [
-      231,
-      "524ab7cb8804920dd2e9a4d452da88cc13d9c4819956f7e87c97f956bc979c10"
     ]
   }
 }

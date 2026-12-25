@@ -2,7 +2,7 @@
 
 /* The board switches physical decode before the first dword. Preserve
  * the Machine CPU transaction and any observers on every transfer. */
-static lib_status transfer(whp_management *state, lib_u8 *image, lib_bool write)
+static lib_status x86_core_whp_sx_transfer(x86_core_whp_management *state, lib_u8 *image, lib_bool write)
 {
     const x86_core_base_smi_input *input = state->input;
     const lib_u32 base = state->smbase + X86_CORE_BASE_SX_ENTRY + X86_CORE_BASE_SX_IMAGE_OFFSET;
@@ -15,42 +15,42 @@ static lib_status transfer(whp_management *state, lib_u8 *image, lib_bool write)
 }
 
 /* Same order as the SX descriptor map. The VP stores tables separately. */
-static const lib_u8 descriptors[] = {
-    FIRST_SEGMENT, FIRST_TABLE, FIRST_TABLE + 1u, FIRST_SEGMENT + 1u,
-    FIRST_SEGMENT + 2u, FIRST_SEGMENT + 3u, FIRST_SEGMENT + 4u,
-    FIRST_SEGMENT + 5u, FIRST_SEGMENT + 6u, FIRST_SEGMENT + 7u
+static const lib_u8 x86_core_whp_descriptors[] = {
+    X86_CORE_WHP_FIRST_SEGMENT, X86_CORE_WHP_FIRST_TABLE, X86_CORE_WHP_FIRST_TABLE + 1u, X86_CORE_WHP_FIRST_SEGMENT + 1u,
+    X86_CORE_WHP_FIRST_SEGMENT + 2u, X86_CORE_WHP_FIRST_SEGMENT + 3u, X86_CORE_WHP_FIRST_SEGMENT + 4u,
+    X86_CORE_WHP_FIRST_SEGMENT + 5u, X86_CORE_WHP_FIRST_SEGMENT + 6u, X86_CORE_WHP_FIRST_SEGMENT + 7u
 };
 
-lib_status whp_sx_save(whp_management *state, const WHV_REGISTER_VALUE *v, lib_bool halted)
+lib_status x86_core_whp_sx_save(x86_core_whp_management *state, const WHV_REGISTER_VALUE *v, lib_bool halted)
 {
     lib_u8 image[X86_CORE_BASE_SX_IMAGE_BYTES] = {0};
     for (lib_u8 i = 0; i < 8u; ++i) {
         x86_core_base_sx_put(image, X86_CORE_BASE_SX_GPR + i * 4u, v[10u - i].Reg32);
         x86_core_base_sx_put(image, X86_CORE_BASE_SX_SELECTOR + i * 4u,
-            v[FIRST_TABLE - 1u - i].Segment.Selector);
+            v[X86_CORE_WHP_FIRST_TABLE - 1u - i].Segment.Selector);
     }
     for (lib_u8 i = 0; i < 10u; ++i) {
         const lib_u16 offset = X86_CORE_BASE_SX_DESCRIPTOR - i * 12u;
-        const lib_u8 index = descriptors[i];
-        if (index >= FIRST_TABLE) {
+        const lib_u8 index = x86_core_whp_descriptors[i];
+        if (index >= X86_CORE_WHP_FIRST_TABLE) {
             x86_core_base_sx_put(image, offset - 4u, (lib_u32)v[index].Table.Base);
             x86_core_base_sx_put(image, offset - 8u, v[index].Table.Limit);
         } else {
             const WHV_X64_SEGMENT_REGISTER *segment = &v[index].Segment;
-            state->attributes[index - FIRST_SEGMENT] = segment->Attributes & ~0x40ffu;
+            state->attributes[index - X86_CORE_WHP_FIRST_SEGMENT] = segment->Attributes & ~0x40ffu;
             x86_core_base_sx_put(image, offset, segment->Attributes & 0x40ffu);
             x86_core_base_sx_put(image, offset - 4u, (lib_u32)segment->Base);
             x86_core_base_sx_put(image, offset - 8u, segment->Limit);
         }
     }
     x86_core_base_sx_put(image, X86_CORE_BASE_SX_CR0, v[0].Reg32);
-    x86_core_base_sx_put(image, X86_CORE_BASE_SX_CR3, v[FIRST_EXTENDED + 1u].Reg32);
+    x86_core_base_sx_put(image, X86_CORE_BASE_SX_CR3, v[X86_CORE_WHP_FIRST_EXTENDED + 1u].Reg32);
     x86_core_base_sx_put(image, X86_CORE_BASE_SX_EFLAGS, v[1].Reg32);
     x86_core_base_sx_put(image, X86_CORE_BASE_SX_EIP, v[2].Reg32);
     x86_core_base_sx_put(image, X86_CORE_BASE_SX_DR6, v[11].Reg32);
     x86_core_base_sx_put(image, X86_CORE_BASE_SX_DR7, v[12].Reg32);
-    x86_core_base_sx_put(image, X86_CORE_BASE_SX_CR4, v[CONTROL_4].Reg32);
-    x86_core_base_sx_put(image, X86_CORE_BASE_SX_CR2, v[FIRST_EXTENDED].Reg32);
+    x86_core_base_sx_put(image, X86_CORE_BASE_SX_CR4, v[X86_CORE_WHP_CONTROL_4].Reg32);
+    x86_core_base_sx_put(image, X86_CORE_BASE_SX_CR2, v[X86_CORE_WHP_FIRST_EXTENDED].Reg32);
     x86_core_base_sx_put(image, X86_CORE_BASE_SX_RESTART, halted ? 0x10000u : 0u);
     x86_core_base_sx_put(image, X86_CORE_BASE_SX_REVISION, X86_CORE_BASE_SX_REVISION_ID);
     x86_core_base_sx_put(image, X86_CORE_BASE_SX_SMBASE, state->smbase);
@@ -60,13 +60,13 @@ lib_status whp_sx_save(whp_management *state, const WHV_REGISTER_VALUE *v, lib_b
         x86_core_base_sx_put(image, X86_CORE_BASE_SX_IO_ECX, state->io_ecx);
         x86_core_base_sx_put(image, X86_CORE_BASE_SX_IO_EDI, state->io_edi);
     }
-    return transfer(state, image, LIB_TRUE);
+    return x86_core_whp_sx_transfer(state, image, LIB_TRUE);
 }
 
-lib_status whp_sx_restore(whp_management *state, WHV_REGISTER_VALUE *v)
+lib_status x86_core_whp_sx_restore(x86_core_whp_management *state, WHV_REGISTER_VALUE *v)
 {
     lib_u8 image[X86_CORE_BASE_SX_IMAGE_BYTES];
-    lib_status status = transfer(state, image, LIB_FALSE);
+    lib_status status = x86_core_whp_sx_transfer(state, image, LIB_FALSE);
     if (status != LIB_STATUS_OK) return status;
     const lib_u32 base = x86_core_base_sx_get(image, X86_CORE_BASE_SX_SMBASE);
     const lib_u32 cr0 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_CR0);
@@ -81,21 +81,21 @@ lib_status whp_sx_restore(whp_management *state, WHV_REGISTER_VALUE *v)
 
     for (lib_u8 i = 0; i < 8u; ++i) {
         v[10u - i].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_GPR + i * 4u);
-        v[FIRST_TABLE - 1u - i].Segment.Selector =
+        v[X86_CORE_WHP_FIRST_TABLE - 1u - i].Segment.Selector =
             (lib_u16)x86_core_base_sx_get(image, X86_CORE_BASE_SX_SELECTOR + i * 4u);
     }
     for (lib_u8 i = 0; i < 10u; ++i) {
         const lib_u16 offset = X86_CORE_BASE_SX_DESCRIPTOR - i * 12u;
-        const lib_u8 index = descriptors[i];
+        const lib_u8 index = x86_core_whp_descriptors[i];
         const lib_u32 address = x86_core_base_sx_get(image, offset - 4u);
         const lib_u32 limit = x86_core_base_sx_get(image, offset - 8u);
-        if (index >= FIRST_TABLE) {
+        if (index >= X86_CORE_WHP_FIRST_TABLE) {
             if (limit > 0xffffu) return LIB_STATUS_UNSUPPORTED;
             v[index].Table.Base = address;
             v[index].Table.Limit = (lib_u16)limit;
         } else {
             WHV_X64_SEGMENT_REGISTER *segment = &v[index].Segment;
-            segment->Attributes = state->attributes[index - FIRST_SEGMENT] |
+            segment->Attributes = state->attributes[index - X86_CORE_WHP_FIRST_SEGMENT] |
                 (x86_core_base_sx_get(image, offset) & 0x40ffu);
             segment->Base = address;
             segment->Limit = limit;
@@ -106,10 +106,10 @@ lib_status whp_sx_restore(whp_management *state, WHV_REGISTER_VALUE *v)
     v[2].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_EIP);
     v[11].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_DR6);
     v[12].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_DR7);
-    v[FIRST_EXTENDED].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_CR2);
-    v[FIRST_EXTENDED + 1u].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_CR3);
-    v[CONTROL_4].Reg64 = cr4;
-    v[INTERRUPT_STATE].Reg64 = 0u;
+    v[X86_CORE_WHP_FIRST_EXTENDED].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_CR2);
+    v[X86_CORE_WHP_FIRST_EXTENDED + 1u].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_CR3);
+    v[X86_CORE_WHP_CONTROL_4].Reg64 = cr4;
+    v[X86_CORE_WHP_INTERRUPT_STATE].Reg64 = 0u;
     if (retry) {
         v[2].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_IO_EIP);
         v[3].Reg64 = x86_core_base_sx_get(image, X86_CORE_BASE_SX_IO_EDI);

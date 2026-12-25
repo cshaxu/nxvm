@@ -5,10 +5,10 @@
 
 /* Exercise the real VP. Force the two error returns at the executor ABI
  * while the partition still owns the Machine's mapped pages. */
-static enum { HOST_ABSENT, CAPTURE_FAILURE, RELEASE_FAILURE } scenario;
-static x86_core_base_executor *borrower;
-static lib_u32 attempts;
-static lib_u32 finalizations;
+static enum { X86_CORE_WHP_TEST_INTEGRATION_HOST_ABSENT, X86_CORE_WHP_TEST_INTEGRATION_CAPTURE_FAILURE, X86_CORE_WHP_TEST_INTEGRATION_RELEASE_FAILURE } x86_core_whp_test_integration_scenario;
+static x86_core_base_executor *x86_core_whp_test_integration_borrower;
+static lib_u32 x86_core_whp_test_integration_attempts;
+static lib_u32 x86_core_whp_test_integration_finalizations;
 
 lib_status __real_x86_core_base_executor_create(const x86_core_base_plan *, x86_core_base_executor **);
 lib_status __real_x86_core_base_executor_destroy(x86_core_base_executor *);
@@ -17,7 +17,7 @@ lib_status __real_x86_core_base_executor_capture_state(const x86_core_base_execu
 lib_status __wrap_x86_core_base_executor_capture_state(const x86_core_base_executor *executor,
     x86_core_base_cpu_state *out)
 {
-    lib_test_assert(scenario == CAPTURE_FAILURE);
+    lib_test_assert(x86_core_whp_test_integration_scenario == X86_CORE_WHP_TEST_INTEGRATION_CAPTURE_FAILURE);
     lib_test_assert(__real_x86_core_base_executor_capture_state(executor, out) == LIB_STATUS_OK);
     lib_test_assert(out->halted);
     return LIB_STATUS_IO_ERROR;
@@ -25,32 +25,32 @@ lib_status __wrap_x86_core_base_executor_capture_state(const x86_core_base_execu
 
 lib_status __wrap_x86_core_base_executor_create(const x86_core_base_plan *plan, x86_core_base_executor **out)
 {
-    if (scenario == HOST_ABSENT) {
+    if (x86_core_whp_test_integration_scenario == X86_CORE_WHP_TEST_INTEGRATION_HOST_ABSENT) {
         *out = LIB_NULL;
         return LIB_STATUS_UNSUPPORTED;
     }
     lib_test_assert(__real_x86_core_base_executor_create(plan, out) == LIB_STATUS_OK);
-    if (scenario == CAPTURE_FAILURE) return LIB_STATUS_OK;
-    lib_test_assert(*out != LIB_NULL && borrower == LIB_NULL);
-    borrower = *out;
+    if (x86_core_whp_test_integration_scenario == X86_CORE_WHP_TEST_INTEGRATION_CAPTURE_FAILURE) return LIB_STATUS_OK;
+    lib_test_assert(*out != LIB_NULL && x86_core_whp_test_integration_borrower == LIB_NULL);
+    x86_core_whp_test_integration_borrower = *out;
     return LIB_STATUS_IO_ERROR;
 }
 
 lib_status __wrap_x86_core_base_executor_destroy(x86_core_base_executor *executor)
 {
-    if (executor == LIB_NULL || scenario == CAPTURE_FAILURE)
+    if (executor == LIB_NULL || x86_core_whp_test_integration_scenario == X86_CORE_WHP_TEST_INTEGRATION_CAPTURE_FAILURE)
         return __real_x86_core_base_executor_destroy(executor);
-    lib_test_assert(executor == borrower && finalizations == 0u);
-    if (++attempts == 1u) return LIB_STATUS_IO_ERROR;
+    lib_test_assert(executor == x86_core_whp_test_integration_borrower && x86_core_whp_test_integration_finalizations == 0u);
+    if (++x86_core_whp_test_integration_attempts == 1u) return LIB_STATUS_IO_ERROR;
     lib_status status = __real_x86_core_base_executor_destroy(executor);
-    if (status == LIB_STATUS_OK) borrower = LIB_NULL;
+    if (status == LIB_STATUS_OK) x86_core_whp_test_integration_borrower = LIB_NULL;
     return status;
 }
 
-static void finalize(void *owner)
+static void x86_core_whp_test_integration_finalize(void *owner)
 {
-    lib_test_assert(owner == &attempts && borrower == LIB_NULL && attempts == 2u);
-    ++finalizations;
+    lib_test_assert(owner == &x86_core_whp_test_integration_attempts && x86_core_whp_test_integration_borrower == LIB_NULL && x86_core_whp_test_integration_attempts == 2u);
+    ++x86_core_whp_test_integration_finalizations;
 }
 
 int main(void)
@@ -62,7 +62,7 @@ int main(void)
         .required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE
     };
     const x86_core_base_machine_attachment attachment = {
-        .context = &attempts, .finalize_devices = finalize
+        .context = &x86_core_whp_test_integration_attempts, .finalize_devices = x86_core_whp_test_integration_finalize
     };
     x86_core_base_machine_context *machine;
     x86_core_base_machine_run_result result;
@@ -70,7 +70,7 @@ int main(void)
      * Neither failure can publish cached registers as a valid snapshot. */
     lib_u8 image[4096] = {0};
     image[0xff0u] = 0xf4u;
-    for (scenario = HOST_ABSENT; scenario != RELEASE_FAILURE; ++scenario) {
+    for (x86_core_whp_test_integration_scenario = X86_CORE_WHP_TEST_INTEGRATION_HOST_ABSENT; x86_core_whp_test_integration_scenario != X86_CORE_WHP_TEST_INTEGRATION_RELEASE_FAILURE; ++x86_core_whp_test_integration_scenario) {
         x86_core_base_cpu_state snapshot;
         lib_test_assert(x86_core_base_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
         lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping(machine,
@@ -81,9 +81,9 @@ int main(void)
         lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
         lib_test_assert(x86_core_base_machine_run(machine,
             (x86_core_base_machine_run_budget){.ticks = 25000000u}, &result) ==
-            (scenario == HOST_ABSENT ? LIB_STATUS_UNSUPPORTED : LIB_STATUS_IO_ERROR));
+            (x86_core_whp_test_integration_scenario == X86_CORE_WHP_TEST_INTEGRATION_HOST_ABSENT ? LIB_STATUS_UNSUPPORTED : LIB_STATUS_IO_ERROR));
         lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT &&
-            (scenario != HOST_ABSENT || result.ticks == 0u));
+            (x86_core_whp_test_integration_scenario != X86_CORE_WHP_TEST_INTEGRATION_HOST_ABSENT || result.ticks == 0u));
         lib_test_assert(x86_core_base_machine_get_cpu_state(machine, &snapshot) ==
             LIB_STATUS_INVALID_STATE);
         lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
@@ -94,7 +94,7 @@ int main(void)
     lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_run(machine,
         (x86_core_base_machine_run_budget){.ticks = 1u}, &result) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(borrower != LIB_NULL && result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT);
+    lib_test_assert(x86_core_whp_test_integration_borrower != LIB_NULL && result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT);
     x86_core_base_cpu_state state;
     lib_u32 value = 42u;
     lib_test_assert(x86_core_base_machine_get_cpu_state(machine, &state) == LIB_STATUS_INVALID_STATE);
@@ -104,8 +104,8 @@ int main(void)
     lib_test_assert(value == 42u);
     lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(borrower != LIB_NULL && attempts == 1u && finalizations == 0u);
+    lib_test_assert(x86_core_whp_test_integration_borrower != LIB_NULL && x86_core_whp_test_integration_attempts == 1u && x86_core_whp_test_integration_finalizations == 0u);
     lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
-    lib_test_assert(attempts == 2u && finalizations == 1u);
+    lib_test_assert(x86_core_whp_test_integration_attempts == 2u && x86_core_whp_test_integration_finalizations == 1u);
     return 0;
 }

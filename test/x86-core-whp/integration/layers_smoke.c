@@ -8,10 +8,10 @@
 
 /* Each program starts at 0000:0100 with CLI, CLD and ends in HLT.
  * No firmware, external input or wall-time assertion. */
-enum workload { INTEGER, SEQUENTIAL, RANDOM_RAM, PAGED, LINEAR, PORTS, STRINGS, MMIO, REMAP, IRQ, LOAD_WORDS };
-enum layer { RAW, EXECUTOR, MACHINE, BOARD };
+enum x86_core_whp_test_integration_workload { X86_CORE_WHP_TEST_INTEGRATION_INTEGER, X86_CORE_WHP_TEST_INTEGRATION_SEQUENTIAL, X86_CORE_WHP_TEST_INTEGRATION_RANDOM_RAM, X86_CORE_WHP_TEST_INTEGRATION_PAGED, X86_CORE_WHP_TEST_INTEGRATION_LINEAR, X86_CORE_WHP_TEST_INTEGRATION_PORTS, X86_CORE_WHP_TEST_INTEGRATION_STRINGS, X86_CORE_WHP_TEST_INTEGRATION_MMIO, X86_CORE_WHP_TEST_INTEGRATION_REMAP, X86_CORE_WHP_TEST_INTEGRATION_IRQ, X86_CORE_WHP_TEST_INTEGRATION_LOAD_WORDS };
+enum x86_core_whp_test_integration_layer { X86_CORE_WHP_TEST_INTEGRATION_RAW, X86_CORE_WHP_TEST_INTEGRATION_EXECUTOR, X86_CORE_WHP_TEST_INTEGRATION_MACHINE, X86_CORE_WHP_TEST_INTEGRATION_BOARD };
 
-typedef struct sample {
+typedef struct x86_core_whp_test_integration_sample {
     x86_core_base_machine_memory_map *map;
     lib_u32 reads;
     lib_u32 writes;
@@ -24,16 +24,16 @@ typedef struct sample {
     lib_bool armed;
     lib_bool pending;
     lib_u32 acknowledged;
-} sample;
+} x86_core_whp_test_integration_sample;
 
-static lib_u64 counter(void)
+static lib_u64 x86_core_whp_test_integration_counter(void)
 {
     lib_win32_counter value;
     lib_test_assert(lib_win32_query_performance_counter(&value));
     return (lib_u64)value.QuadPart;
 }
 
-static void prepare(lib_u8 *ram, enum workload work)
+static void x86_core_whp_test_integration_prepare(lib_u8 *ram, enum x86_core_whp_test_integration_workload work)
 {
     static const lib_u8 programs[][96] = {
         /* EAX += 7 for 2^23 iterations. */
@@ -62,7 +62,7 @@ static void prepare(lib_u8 *ram, enum workload work)
     /* B through D boot into masked HLT. NMI vector 2 enters the workload. */
     ram[9] = 1u;
     ram[0x80] = 0xf4u;
-    if (work == LOAD_WORDS) {
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_LOAD_WORDS) {
         /* LODSW from two overlay pages. Keep a guest copy of every value. */
         const lib_u8 read_words[] = {
             0xfa,0xfc,0xbe,0,0x40,0xbf,0,0x10,0xb9,0,16,0xad,0xab,0xe2,0xfc,0xf4
@@ -70,7 +70,7 @@ static void prepare(lib_u8 *ram, enum workload work)
         lib_memory_copy(ram + 0x100u, read_words, sizeof(read_words));
         return;
     }
-    if (work == IRQ) {
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_IRQ) {
         /* STI, HLT, jump back to HLT. Vector 30h increments a byte and returns. */
         const lib_u8 wait[] = {0xfb,0xf4,0xeb,0xfd};
         const lib_u8 handler[] = {0xfe,6,0,8,0xcf};
@@ -79,8 +79,8 @@ static void prepare(lib_u8 *ram, enum workload work)
         lib_memory_copy(ram + 0x200u, handler, sizeof(handler));
         return;
     }
-    lib_memory_copy(ram + 0x100u, programs[work >= MMIO ? LINEAR : work], sizeof(programs[0]));
-    if (work == PAGED) {
+    lib_memory_copy(ram + 0x100u, programs[work >= X86_CORE_WHP_TEST_INTEGRATION_MMIO ? X86_CORE_WHP_TEST_INTEGRATION_LINEAR : work], sizeof(programs[0]));
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_PAGED) {
         const lib_u32 directory = 0x2003u, code = 3u, data = 0x5003u;
         lib_memory_copy(ram + 0x1000u, &directory, 4u);
         lib_memory_copy(ram + 0x2000u, &code, 4u);
@@ -88,70 +88,70 @@ static void prepare(lib_u8 *ram, enum workload work)
     }
 }
 
-static void verify(const sample *s, enum workload work, const lib_u8 *ram)
+static void x86_core_whp_test_integration_verify(const x86_core_whp_test_integration_sample *s, enum x86_core_whp_test_integration_workload work, const lib_u8 *ram)
 {
-    if (work == IRQ) {
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_IRQ) {
         lib_test_assert(ram[0x800] == 32u && s->acknowledged == 32u);
-    } else if (work == INTEGER || work == PAGED) {
+    } else if (work == X86_CORE_WHP_TEST_INTEGRATION_INTEGER || work == X86_CORE_WHP_TEST_INTEGRATION_PAGED) {
         lib_u32 result;
-        lib_memory_copy(&result, ram + (work == INTEGER ? 0x800u : 0x5000u), 4u);
-        lib_test_assert(result == (work == INTEGER ? 7u * 0x800000u : 0x100000u));
-    } else if (work == PORTS || work == STRINGS) {
+        lib_memory_copy(&result, ram + (work == X86_CORE_WHP_TEST_INTEGRATION_INTEGER ? 0x800u : 0x5000u), 4u);
+        lib_test_assert(result == (work == X86_CORE_WHP_TEST_INTEGRATION_INTEGER ? 7u * 0x800000u : 0x100000u));
+    } else if (work == X86_CORE_WHP_TEST_INTEGRATION_PORTS || work == X86_CORE_WHP_TEST_INTEGRATION_STRINGS) {
         lib_test_assert(s->reads == 2048u && s->writes == 2048u);
-    } else if (work == LOAD_WORDS) {
+    } else if (work == X86_CORE_WHP_TEST_INTEGRATION_LOAD_WORDS) {
         lib_test_assert(s->reads == 4096u && s->stores == 0u);
         for (lib_u32 i = 0u; i < s->reads; ++i) {
             lib_u16 value;
             lib_memory_copy(&value, ram + 0x1000u + 2u * i, 2u);
             lib_test_assert(value == i);
         }
-    } else if (work == MMIO) {
+    } else if (work == X86_CORE_WHP_TEST_INTEGRATION_MMIO) {
         lib_test_assert(s->stores == 4096u);
     } else {
-        const lib_u32 words = work == LINEAR || work == REMAP ? 4096u : 8192u;
+        const lib_u32 words = work == X86_CORE_WHP_TEST_INTEGRATION_LINEAR || work == X86_CORE_WHP_TEST_INTEGRATION_REMAP ? 4096u : 8192u;
         for (lib_u32 i = 0u; i < words; ++i) {
             lib_u16 word;
             lib_memory_copy(&word, ram + 0x4000u + 2u * i, 2u);
-            lib_test_assert(word == (work == LINEAR || work == REMAP ? 0x5abau : 128u));
+            lib_test_assert(word == (work == X86_CORE_WHP_TEST_INTEGRATION_LINEAR || work == X86_CORE_WHP_TEST_INTEGRATION_REMAP ? 0x5abau : 128u));
         }
     }
 }
 
-static lib_status input(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+static lib_status x86_core_whp_test_integration_input(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
-    sample *s = owner;
+    x86_core_whp_test_integration_sample *s = owner;
     (void)tick;
     lib_test_assert(port == 0x80u);
     *value = (lib_u8)++s->reads;
     return LIB_STATUS_OK;
 }
 
-static lib_status output(void *owner, lib_u16 port, lib_u8 width, lib_u32 value)
+static lib_status x86_core_whp_test_integration_output(void *owner, lib_u16 port, lib_u8 width, lib_u32 value)
 {
-    sample *s = owner;
+    x86_core_whp_test_integration_sample *s = owner;
     lib_test_assert(port == 0x80u && width == 1u && s->reads > s->writes);
     ++s->writes;
     lib_test_assert((lib_u8)value == (lib_u8)s->writes);
     return LIB_STATUS_OK;
 }
 
-static lib_status transfer(void *owner, lib_u16 port, lib_u8 width,
+static lib_status x86_core_whp_test_integration_transfer(void *owner, lib_u16 port, lib_u8 width,
     lib_bool write, lib_u32 *value)
 {
     lib_test_assert(width == 1u);
-    return write ? output(owner, port, width, *value) : input(owner, port, 0u, value);
+    return write ? x86_core_whp_test_integration_output(owner, port, width, *value) : x86_core_whp_test_integration_input(owner, port, 0u, value);
 }
 
-static void complete(void *owner, lib_u16 port, lib_u8 width, lib_bool write)
+static void x86_core_whp_test_integration_complete(void *owner, lib_u16 port, lib_u8 width, lib_bool write)
 {
-    sample *s = owner;
+    x86_core_whp_test_integration_sample *s = owner;
     (void)write;
     lib_test_assert(port == 0x80u && width == 1u);
     ++s->completed;
     lib_test_assert(s->completed == s->reads + s->writes);
 }
 
-static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
+static lib_status x86_core_whp_test_integration_query(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)owner;
@@ -162,10 +162,10 @@ static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status read_device(void *owner, lib_u32 address, lib_uptr destination,
+static lib_status x86_core_whp_test_integration_read_device(void *owner, lib_u32 address, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
-    sample *s = owner;
+    x86_core_whp_test_integration_sample *s = owner;
     lib_test_assert(!observe_only && bytes == 2u && address == 0x4000u + 2u * s->reads);
     const lib_u16 value = (lib_u16)s->reads;
     lib_memory_copy(lib_uptr_to_pointer(destination), &value, 2u);
@@ -173,9 +173,9 @@ static lib_status read_device(void *owner, lib_u32 address, lib_uptr destination
     return LIB_STATUS_OK;
 }
 
-static lib_status store(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
+static lib_status x86_core_whp_test_integration_store(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
 {
-    sample *s = owner;
+    x86_core_whp_test_integration_sample *s = owner;
     lib_u16 value;
     lib_test_assert(address == 0x4000u + 2u * s->stores && bytes == 2u);
     lib_memory_copy(&value, lib_uptr_to_pointer(source), 2u);
@@ -184,14 +184,14 @@ static lib_status store(void *owner, lib_u32 address, lib_uptr source, lib_uptr 
     return LIB_STATUS_OK;
 }
 
-static const x86_core_base_machine_memory_device_route overlay = {
-    0x4000u, 8192u, {read_device, store, query}, X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
+static const x86_core_base_machine_memory_device_route x86_core_whp_test_integration_overlay = {
+    0x4000u, 8192u, {x86_core_whp_test_integration_read_device, x86_core_whp_test_integration_store, x86_core_whp_test_integration_query}, X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
 };
 
-static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
+static lib_status x86_core_whp_test_integration_memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
-    sample *s = owner;
+    x86_core_whp_test_integration_sample *s = owner;
     if (!write) return x86_core_base_machine_memory_read_physical(s->map, address,
         lib_pointer_to_uptr(data), bytes, LIB_TRUE);
     return x86_core_base_machine_memory_write_physical(s->map, address,
@@ -199,9 +199,9 @@ static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
 }
 
 /* One entry only. A device exit here is a failed fixture. */
-static lib_u64 raw(sample *s, lib_u8 *ram)
+static lib_u64 x86_core_whp_test_integration_raw(x86_core_whp_test_integration_sample *s, lib_u8 *ram)
 {
-    const lib_u64 setup = counter();
+    const lib_u64 setup = x86_core_whp_test_integration_counter();
     WHV_PARTITION_HANDLE partition;
     const lib_u32 count = 1u;
     const WHV_REGISTER_NAME names[] = {WHvX64RegisterCs, WHvX64RegisterRip};
@@ -218,56 +218,56 @@ static lib_u64 raw(sample *s, lib_u8 *ram)
         WHvMapGpaRangeFlagRead | WHvMapGpaRangeFlagWrite | WHvMapGpaRangeFlagExecute)));
     lib_test_assert(SUCCEEDED(WHvCreateVirtualProcessor(partition, 0u, 0u)));
     lib_test_assert(SUCCEEDED(WHvSetVirtualProcessorRegisters(partition, 0u, names, 2u, values)));
-    s->setup = counter() - setup;
-    const lib_u64 start = counter();
+    s->setup = x86_core_whp_test_integration_counter() - setup;
+    const lib_u64 start = x86_core_whp_test_integration_counter();
     lib_test_assert(SUCCEEDED(WHvRunVirtualProcessor(partition, 0u, &event, sizeof(event))));
-    const lib_u64 elapsed = counter() - start;
+    const lib_u64 elapsed = x86_core_whp_test_integration_counter() - start;
     lib_test_assert(event.ExitReason == WHvRunVpExitReasonX64Halt);
     lib_test_assert(SUCCEEDED(WHvDeleteVirtualProcessor(partition, 0u)));
     lib_test_assert(SUCCEEDED(WHvDeletePartition(partition)));
     return elapsed;
 }
 
-static lib_u64 execute(sample *s, enum workload work)
+static lib_u64 x86_core_whp_test_integration_execute(x86_core_whp_test_integration_sample *s, enum x86_core_whp_test_integration_workload work)
 {
     x86_core_base_executor *vp;
     const x86_core_base_plan plan = {.memory = s->map, .ip = 0x80u, .owner = s,
-        .ticks_per_second = 10000000u, .ports = {transfer, complete}, .devices.memory = memory};
+        .ticks_per_second = 10000000u, .ports = {x86_core_whp_test_integration_transfer, x86_core_whp_test_integration_complete}, .devices.memory = x86_core_whp_test_integration_memory};
     x86_core_base_run_result result;
-    const lib_u64 setup = counter();
+    const lib_u64 setup = x86_core_whp_test_integration_counter();
     lib_test_assert(x86_core_base_executor_create(&plan, &vp) == LIB_STATUS_OK);
     do {
         lib_test_assert(x86_core_base_executor_run(vp, 1000u, &result) == LIB_STATUS_OK);
     } while (result.reason == X86_CORE_BASE_EXIT_CANCELLED);
     lib_test_assert(result.reason == X86_CORE_BASE_EXIT_HALT_MASKED);
-    s->setup = counter() - setup;
-    const lib_u64 start = counter();
+    s->setup = x86_core_whp_test_integration_counter() - setup;
+    const lib_u64 start = x86_core_whp_test_integration_counter();
     lib_test_assert(x86_core_base_executor_signal_nmi(vp) == LIB_STATUS_OK);
     do {
         lib_test_assert(x86_core_base_executor_run(vp, 1000u, &result) == LIB_STATUS_OK);
     } while (result.reason == X86_CORE_BASE_EXIT_TRANSFER || result.reason == X86_CORE_BASE_EXIT_CANCELLED);
-    const lib_u64 elapsed = counter() - start;
+    const lib_u64 elapsed = x86_core_whp_test_integration_counter() - start;
     lib_test_assert(result.reason == X86_CORE_BASE_EXIT_HALT_MASKED);
-    if (work == PORTS || work == STRINGS) lib_test_assert(s->completed == 4096u);
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_PORTS || work == X86_CORE_WHP_TEST_INTEGRATION_STRINGS) lib_test_assert(s->completed == 4096u);
     lib_test_assert(x86_core_base_executor_destroy(vp) == LIB_STATUS_OK);
     return elapsed;
 }
 
-static void release(void *owner)
+static void x86_core_whp_test_integration_release(void *owner)
 {
-    ((sample *)owner)->released = LIB_TRUE;
+    ((x86_core_whp_test_integration_sample *)owner)->released = LIB_TRUE;
 }
 
-static void deadline(void *owner, lib_u64 now,
+static void x86_core_whp_test_integration_deadline(void *owner, lib_u64 now,
     x86_core_base_machine_attachment_deadline_observation *out)
 {
     (void)owner;
     out->source_ticks = 2500u - now % 2500u;
 }
 
-static void advance(void *owner, lib_u64 ticks, lib_u64 due)
+static void x86_core_whp_test_integration_advance(void *owner, lib_u64 ticks, lib_u64 due)
 {
-    sample *s = owner;
+    x86_core_whp_test_integration_sample *s = owner;
     s->elapsed += ticks;
     lib_test_assert(s->elapsed == due);
     if (due % 2500u == 0u) {
@@ -276,21 +276,21 @@ static void advance(void *owner, lib_u64 ticks, lib_u64 due)
     }
 }
 
-static lib_bool pending(void *owner)
+static lib_bool x86_core_whp_test_integration_pending(void *owner)
 {
-    return ((sample *)owner)->pending;
+    return ((x86_core_whp_test_integration_sample *)owner)->pending;
 }
 
-static lib_u8 acknowledge(void *owner)
+static lib_u8 x86_core_whp_test_integration_acknowledge(void *owner)
 {
-    sample *s = owner;
+    x86_core_whp_test_integration_sample *s = owner;
     lib_test_assert(s->pending);
     s->pending = LIB_FALSE;
     ++s->acknowledged;
     return 0x30u;
 }
 
-static lib_u64 run_machine(sample *s, enum workload work, lib_bool board, lib_u8 *ram)
+static lib_u64 x86_core_whp_test_integration_run_machine(x86_core_whp_test_integration_sample *s, enum x86_core_whp_test_integration_workload work, lib_bool board, lib_u8 *ram)
 {
     const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .address_decode = {0u, LIB_UINT32_MAX, 0u},
@@ -299,11 +299,11 @@ static lib_u64 run_machine(sample *s, enum workload work, lib_bool board, lib_u8
         .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 10000000u}
     };
     const x86_core_base_machine_attachment attachment = {
-        .context = s, .finalize_devices = release, .deadline = deadline,
-        .after_internal_advance = advance,
-        .interrupt_pending = pending, .interrupt_acknowledge = acknowledge
+        .context = s, .finalize_devices = x86_core_whp_test_integration_release, .deadline = x86_core_whp_test_integration_deadline,
+        .after_internal_advance = x86_core_whp_test_integration_advance,
+        .interrupt_pending = x86_core_whp_test_integration_pending, .interrupt_acknowledge = x86_core_whp_test_integration_acknowledge
     };
-    const x86_core_base_machine_port_provider ports = {.read = input, .write = output};
+    const x86_core_base_machine_port_provider ports = {.read = x86_core_whp_test_integration_input, .write = x86_core_whp_test_integration_output};
     const lib_u8 jump[] = {0xea,0x80,0,0,0};
     lib_u8 image[4096] = {0};
     lib_memory_copy(image + 0xff0u, jump, sizeof(jump));
@@ -311,11 +311,11 @@ static lib_u64 run_machine(sample *s, enum workload work, lib_bool board, lib_u8
     lib_test_assert(x86_core_base_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
     if (board)
         lib_test_assert(x86_core_base_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
-    if (work == PORTS || work == STRINGS)
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_PORTS || work == X86_CORE_WHP_TEST_INTEGRATION_STRINGS)
         lib_test_assert(x86_core_base_machine_install_port_provider(machine, 0x80u, 0x80u,
             &ports, s) == LIB_STATUS_OK);
-    if (work == MMIO || work == LOAD_WORDS || work == REMAP)
-        lib_test_assert(x86_core_base_machine_install_memory_device_routes(machine, &overlay,
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_MMIO || work == X86_CORE_WHP_TEST_INTEGRATION_LOAD_WORDS || work == X86_CORE_WHP_TEST_INTEGRATION_REMAP)
+        lib_test_assert(x86_core_base_machine_install_memory_device_routes(machine, &x86_core_whp_test_integration_overlay,
             1u, LIB_NULL, LIB_NULL, s) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping(machine,
         0xf0000u, image, sizeof(image)) == LIB_STATUS_OK);
@@ -325,22 +325,22 @@ static lib_u64 run_machine(sample *s, enum workload work, lib_bool board, lib_u8
     lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_write(machine, 0u, ram, 0x3000u) == LIB_STATUS_OK);
     x86_core_base_machine_run_result result;
-    const lib_u64 setup = counter();
+    const lib_u64 setup = x86_core_whp_test_integration_counter();
     lib_test_assert(x86_core_base_machine_run(machine,
         (x86_core_base_machine_run_budget){.ticks = 100000000u}, &result) == LIB_STATUS_OK);
     lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
-    s->setup = counter() - setup;
+    s->setup = x86_core_whp_test_integration_counter() - setup;
     const lib_u64 prior = s->elapsed;
     s->edges = 0u;
-    const lib_u64 start = counter();
-    if (work == REMAP)
+    const lib_u64 start = x86_core_whp_test_integration_counter();
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_REMAP)
         lib_test_assert(x86_core_base_machine_set_memory_device_range(machine, s, 0u, 0u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_signal_nmi(machine));
     lib_test_assert(x86_core_base_machine_run(machine,
         (x86_core_base_machine_run_budget){.ticks = 100000000u}, &result) == LIB_STATUS_OK);
     lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     if (board) lib_test_assert(s->elapsed == prior + result.ticks);
-    if (work == IRQ) {
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_IRQ) {
         for (lib_u32 i = 0u; i < 32u; ++i) {
             lib_u8 advanced;
             s->armed = LIB_TRUE;
@@ -353,36 +353,36 @@ static lib_u64 run_machine(sample *s, enum workload work, lib_bool board, lib_u8
                 s->acknowledged == i + 1u);
         }
     }
-    const lib_u64 elapsed = counter() - start;
-    if (work == LOAD_WORDS)
+    const lib_u64 elapsed = x86_core_whp_test_integration_counter() - start;
+    if (work == X86_CORE_WHP_TEST_INTEGRATION_LOAD_WORDS)
         lib_test_assert(x86_core_base_machine_memory_read(machine, 0u, ram, 0x3000u) == LIB_STATUS_OK);
-    else if (work != MMIO)
+    else if (work != X86_CORE_WHP_TEST_INTEGRATION_MMIO)
         lib_test_assert(x86_core_base_machine_memory_read(machine, 0u, ram, 0x8000u) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK && s->released == board);
     return elapsed;
 }
 
-static void measure(enum layer layer, enum workload work)
+static void x86_core_whp_test_integration_measure(enum x86_core_whp_test_integration_layer x86_core_whp_test_integration_layer, enum x86_core_whp_test_integration_workload work)
 {
-    sample s = {0};
+    x86_core_whp_test_integration_sample s = {0};
     lib_u8 image[65536] = {0};
     lib_u8 *ram = image;
-    if (layer <= EXECUTOR) {
+    if (x86_core_whp_test_integration_layer <= X86_CORE_WHP_TEST_INTEGRATION_EXECUTOR) {
         s.map = x86_core_base_machine_memory_map_create(sizeof(image),
             (x86_core_base_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
         lib_test_assert(s.map != LIB_NULL);
-        if (work == MMIO || work == LOAD_WORDS)
-            lib_test_assert(x86_core_base_machine_memory_map_install(s.map, &overlay, 1u,
+        if (work == X86_CORE_WHP_TEST_INTEGRATION_MMIO || work == X86_CORE_WHP_TEST_INTEGRATION_LOAD_WORDS)
+            lib_test_assert(x86_core_base_machine_memory_map_install(s.map, &x86_core_whp_test_integration_overlay, 1u,
                 LIB_NULL, LIB_NULL, &s) == LIB_STATUS_OK);
         x86_core_base_machine_memory_freeze_mappings(s.map);
         ram = lib_uptr_to_pointer(x86_core_base_machine_memory_map_storage(s.map).backing);
     }
-    prepare(ram, work);
-    const lib_u64 elapsed = layer == RAW ? raw(&s, ram) :
-        layer == EXECUTOR ? execute(&s, work) : run_machine(&s, work, layer == BOARD, ram);
-    verify(&s, work, ram);
+    x86_core_whp_test_integration_prepare(ram, work);
+    const lib_u64 elapsed = x86_core_whp_test_integration_layer == X86_CORE_WHP_TEST_INTEGRATION_RAW ? x86_core_whp_test_integration_raw(&s, ram) :
+        x86_core_whp_test_integration_layer == X86_CORE_WHP_TEST_INTEGRATION_EXECUTOR ? x86_core_whp_test_integration_execute(&s, work) : x86_core_whp_test_integration_run_machine(&s, work, x86_core_whp_test_integration_layer == X86_CORE_WHP_TEST_INTEGRATION_BOARD, ram);
+    x86_core_whp_test_integration_verify(&s, work, ram);
     if (s.map != LIB_NULL) x86_core_base_machine_memory_map_destroy(s.map);
-    lib_c_printf("%u,%u,%llu,%llu,%u,%u,%u,%u\n", (lib_u32)work, (lib_u32)layer,
+    lib_c_printf("%u,%u,%llu,%llu,%u,%u,%u,%u\n", (lib_u32)work, (lib_u32)x86_core_whp_test_integration_layer,
         s.setup, elapsed, s.reads, s.writes, s.stores, s.edges);
 }
 
@@ -392,12 +392,12 @@ int main(void)
     lib_test_assert(lib_win32_query_performance_frequency(&frequency));
     lib_c_printf("frequency,%llu\n", (lib_u64)frequency.QuadPart);
     for (lib_u32 block = 0u; block < 5u; ++block) {
-        for (lib_u32 work = INTEGER; work <= LOAD_WORDS; ++work) {
-            for (lib_u32 i = RAW; i <= BOARD; ++i) {
-                const lib_u32 layer = block % 2u == 0u ? i : BOARD - i;
-                if ((layer == RAW && work > LINEAR) || (work == REMAP && layer < MACHINE) ||
-                    (work == IRQ && layer != BOARD)) continue;
-                measure(layer, work);
+        for (lib_u32 work = X86_CORE_WHP_TEST_INTEGRATION_INTEGER; work <= X86_CORE_WHP_TEST_INTEGRATION_LOAD_WORDS; ++work) {
+            for (lib_u32 i = X86_CORE_WHP_TEST_INTEGRATION_RAW; i <= X86_CORE_WHP_TEST_INTEGRATION_BOARD; ++i) {
+                const lib_u32 x86_core_whp_test_integration_layer = block % 2u == 0u ? i : X86_CORE_WHP_TEST_INTEGRATION_BOARD - i;
+                if ((x86_core_whp_test_integration_layer == X86_CORE_WHP_TEST_INTEGRATION_RAW && work > X86_CORE_WHP_TEST_INTEGRATION_LINEAR) || (work == X86_CORE_WHP_TEST_INTEGRATION_REMAP && x86_core_whp_test_integration_layer < X86_CORE_WHP_TEST_INTEGRATION_MACHINE) ||
+                    (work == X86_CORE_WHP_TEST_INTEGRATION_IRQ && x86_core_whp_test_integration_layer != X86_CORE_WHP_TEST_INTEGRATION_BOARD)) continue;
+                x86_core_whp_test_integration_measure(x86_core_whp_test_integration_layer, work);
             }
         }
     }

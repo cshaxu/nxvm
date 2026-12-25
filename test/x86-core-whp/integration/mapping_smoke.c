@@ -6,10 +6,10 @@
 
 /* Exercise real subrange operations. Fail one host call before it takes
  * effect so reset must reconcile the successful prefix, not replay it. */
-static lib_u64 mapped;
-static lib_u64 unmapped;
-static lib_bool fail_map;
-static lib_bool fail_unmap;
+static lib_u64 x86_core_whp_test_integration_mapped;
+static lib_u64 x86_core_whp_test_integration_unmapped;
+static lib_bool x86_core_whp_test_integration_fail_map;
+static lib_bool x86_core_whp_test_integration_fail_unmap;
 
 HRESULT WINAPI __real_WHvMapGpaRange(WHV_PARTITION_HANDLE, void *,
     WHV_GUEST_PHYSICAL_ADDRESS, UINT64, WHV_MAP_GPA_RANGE_FLAGS);
@@ -19,26 +19,26 @@ HRESULT WINAPI __real_WHvUnmapGpaRange(WHV_PARTITION_HANDLE,
 HRESULT WINAPI __wrap_WHvMapGpaRange(WHV_PARTITION_HANDLE partition, void *source,
     WHV_GUEST_PHYSICAL_ADDRESS address, UINT64 bytes, WHV_MAP_GPA_RANGE_FLAGS flags)
 {
-    if (fail_map) {
-        fail_map = LIB_FALSE;
+    if (x86_core_whp_test_integration_fail_map) {
+        x86_core_whp_test_integration_fail_map = LIB_FALSE;
         return E_FAIL;
     }
-    mapped += bytes;
+    x86_core_whp_test_integration_mapped += bytes;
     return __real_WHvMapGpaRange(partition, source, address, bytes, flags);
 }
 
 HRESULT WINAPI __wrap_WHvUnmapGpaRange(WHV_PARTITION_HANDLE partition,
     WHV_GUEST_PHYSICAL_ADDRESS address, UINT64 bytes)
 {
-    if (fail_unmap) {
-        fail_unmap = LIB_FALSE;
+    if (x86_core_whp_test_integration_fail_unmap) {
+        x86_core_whp_test_integration_fail_unmap = LIB_FALSE;
         return E_FAIL;
     }
-    unmapped += bytes;
+    x86_core_whp_test_integration_unmapped += bytes;
     return __real_WHvUnmapGpaRange(partition, address, bytes);
 }
 
-static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
+static lib_status x86_core_whp_test_integration_query(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)owner;
@@ -48,7 +48,7 @@ static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
     return LIB_STATUS_OK;
 }
 
-static lib_status read_window(void *owner, lib_u32 address, lib_uptr destination,
+static lib_status x86_core_whp_test_integration_read_window(void *owner, lib_u32 address, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
     (void)observe_only;
@@ -56,13 +56,13 @@ static lib_status read_window(void *owner, lib_u32 address, lib_uptr destination
     return LIB_STATUS_OK;
 }
 
-static lib_status write_window(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
+static lib_status x86_core_whp_test_integration_write_window(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
 {
     lib_memory_copy((lib_u8 *)owner + address, lib_uptr_to_pointer(source), bytes);
     return LIB_STATUS_OK;
 }
 
-static lib_status run(x86_core_base_executor *executor)
+static lib_status x86_core_whp_test_integration_run(x86_core_base_executor *executor)
 {
     x86_core_base_run_result result;
     do {
@@ -80,7 +80,7 @@ int main(void)
     /* Read both neighbors, store their sum at 7000h and halt. */
     const lib_u8 code[] = {0xa0,0xff,0x3f,0x02,0x06,0,0x60,0xa2,0,0x70,0xf4};
     const x86_core_base_machine_memory_device_route window = {
-        0x4000u, 8192u, {read_window, write_window, query},
+        0x4000u, 8192u, {x86_core_whp_test_integration_read_window, x86_core_whp_test_integration_write_window, x86_core_whp_test_integration_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
     x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(bytes,
         (x86_core_base_machine_address_decode){0}, LIB_NULL, LIB_NULL);
@@ -96,41 +96,41 @@ int main(void)
     const x86_core_base_plan plan = {.memory = map, .owner = ram, .ticks_per_second = 10000000u};
     x86_core_base_executor *executor;
     lib_test_assert(x86_core_base_executor_create(&plan, &executor) == LIB_STATUS_OK);
-    lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
-    lib_test_assert(mapped == bytes - window.bytes && unmapped == 0u);
+    lib_test_assert(x86_core_whp_test_integration_run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
+    lib_test_assert(x86_core_whp_test_integration_mapped == bytes - window.bytes && x86_core_whp_test_integration_unmapped == 0u);
 
     lib_u32 previous;
     lib_size size;
-    mapped = 0u;
+    x86_core_whp_test_integration_mapped = 0u;
     lib_test_assert(x86_core_base_machine_memory_map_move(map, ram, 0u, 0u, &previous, &size) == LIB_STATUS_OK);
-    fail_map = LIB_TRUE;
-    lib_test_assert(run(executor) == LIB_STATUS_IO_ERROR && !fail_map);
+    x86_core_whp_test_integration_fail_map = LIB_TRUE;
+    lib_test_assert(x86_core_whp_test_integration_run(executor) == LIB_STATUS_IO_ERROR && !x86_core_whp_test_integration_fail_map);
     lib_test_assert(x86_core_base_executor_reset(executor) == LIB_STATUS_OK);
     ram[0x7000u] = 0u;
-    lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
-    lib_test_assert(mapped == window.bytes && unmapped == 0u);
+    lib_test_assert(x86_core_whp_test_integration_run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
+    lib_test_assert(x86_core_whp_test_integration_mapped == window.bytes && x86_core_whp_test_integration_unmapped == 0u);
 
-    mapped = 0u;
+    x86_core_whp_test_integration_mapped = 0u;
     lib_test_assert(x86_core_base_machine_memory_map_move(map, ram, window.physical_start,
         window.bytes, &previous, &size) == LIB_STATUS_OK);
-    fail_unmap = LIB_TRUE;
-    lib_test_assert(run(executor) == LIB_STATUS_IO_ERROR && !fail_unmap);
+    x86_core_whp_test_integration_fail_unmap = LIB_TRUE;
+    lib_test_assert(x86_core_whp_test_integration_run(executor) == LIB_STATUS_IO_ERROR && !x86_core_whp_test_integration_fail_unmap);
     lib_test_assert(x86_core_base_executor_reset(executor) == LIB_STATUS_OK);
     ram[0x7000u] = 0u;
-    lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
-    lib_test_assert(unmapped == window.bytes && mapped == 0u);
+    lib_test_assert(x86_core_whp_test_integration_run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
+    lib_test_assert(x86_core_whp_test_integration_unmapped == window.bytes && x86_core_whp_test_integration_mapped == 0u);
     /* Move the hole forward. Closing the old hole succeeds before the
      * new withdrawal fails. Reset must not map the filled gap twice. */
-    unmapped = 0u;
+    x86_core_whp_test_integration_unmapped = 0u;
     lib_test_assert(x86_core_base_machine_memory_map_move(map, ram, 0x8000u,
         window.bytes, &previous, &size) == LIB_STATUS_OK);
-    fail_unmap = LIB_TRUE;
-    lib_test_assert(run(executor) == LIB_STATUS_IO_ERROR && !fail_unmap);
-    lib_test_assert(mapped == window.bytes && unmapped == 0u);
+    x86_core_whp_test_integration_fail_unmap = LIB_TRUE;
+    lib_test_assert(x86_core_whp_test_integration_run(executor) == LIB_STATUS_IO_ERROR && !x86_core_whp_test_integration_fail_unmap);
+    lib_test_assert(x86_core_whp_test_integration_mapped == window.bytes && x86_core_whp_test_integration_unmapped == 0u);
     lib_test_assert(x86_core_base_executor_reset(executor) == LIB_STATUS_OK);
     ram[0x7000u] = 0u;
-    lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
-    lib_test_assert(mapped == window.bytes && unmapped == window.bytes);
+    lib_test_assert(x86_core_whp_test_integration_run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
+    lib_test_assert(x86_core_whp_test_integration_mapped == window.bytes && x86_core_whp_test_integration_unmapped == window.bytes);
     lib_test_assert(ram[bytes - 1u] == 0x5au);
     lib_test_assert(x86_core_base_executor_destroy(executor) == LIB_STATUS_OK);
     x86_core_base_machine_memory_map_destroy(map);

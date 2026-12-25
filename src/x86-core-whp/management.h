@@ -16,7 +16,7 @@ struct x86_core_base_smi_input {
     lib_bool pending;
 };
 
-typedef struct whp_management {
+typedef struct x86_core_whp_management {
     x86_core_base_smi_input *input;
     lib_bool active;
     lib_u32 smbase;
@@ -26,24 +26,24 @@ typedef struct whp_management {
     lib_u64 cr4;
     lib_u16 attributes[8];
     x86_core_base_region window;
-} whp_management;
+} x86_core_whp_management;
 
 enum {
-    FIRST_SEGMENT = 13, FIRST_TABLE = 21, FIRST_EXTENDED = 23,
-    CONTROL_4 = 29, INTERRUPT_STATE = 30, PENDING = 31,
-    REGISTER_COUNT = PENDING + 1
+    X86_CORE_WHP_FIRST_SEGMENT = 13, X86_CORE_WHP_FIRST_TABLE = 21, X86_CORE_WHP_FIRST_EXTENDED = 23,
+    X86_CORE_WHP_CONTROL_4 = 29, X86_CORE_WHP_INTERRUPT_STATE = 30, X86_CORE_WHP_PENDING = 31,
+    X86_CORE_WHP_REGISTER_COUNT = X86_CORE_WHP_PENDING + 1
 };
 
-lib_status whp_sx_save(whp_management *state, const WHV_REGISTER_VALUE *v, lib_bool halted);
-lib_status whp_sx_restore(whp_management *state, WHV_REGISTER_VALUE *v);
+lib_status x86_core_whp_sx_save(x86_core_whp_management *state, const WHV_REGISTER_VALUE *v, lib_bool halted);
+lib_status x86_core_whp_sx_restore(x86_core_whp_management *state, WHV_REGISTER_VALUE *v);
 
-lib_status whp_management_setup(whp_management *state, WHV_PARTITION_HANDLE partition,
+lib_status x86_core_whp_management_setup(x86_core_whp_management *state, WHV_PARTITION_HANDLE partition,
     x86_core_base_smi_input *input);
-void whp_management_release(whp_management *state);
-lib_status whp_management_enter(whp_management *state, WHV_PARTITION_HANDLE partition,
+void x86_core_whp_management_release(x86_core_whp_management *state);
+lib_status x86_core_whp_management_enter(x86_core_whp_management *state, WHV_PARTITION_HANDLE partition,
     lib_bool halted);
-lib_status whp_management_return(whp_management *state, WHV_PARTITION_HANDLE partition,
+lib_status x86_core_whp_management_return(x86_core_whp_management *state, WHV_PARTITION_HANDLE partition,
     const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_base_exit *reason);
-lib_status whp_management_window(whp_management *state, lib_bool *changed);
+lib_status x86_core_whp_management_window(x86_core_whp_management *state, lib_bool *changed);
 
 #endif

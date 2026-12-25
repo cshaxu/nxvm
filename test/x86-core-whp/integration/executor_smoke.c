@@ -7,7 +7,7 @@
 #include "x86-core-base/executor_interface.h"
 #include "x86-core-base/machine/port_map_interface.h"
 
-typedef struct fixture {
+typedef struct x86_core_whp_test_integration_fixture {
     x86_core_base_executor *executor;
     x86_core_base_machine_port_map *ports;
     lib_base_sync_event *entered;
@@ -29,12 +29,12 @@ typedef struct fixture {
     lib_u32 completions;
     lib_status status;
     x86_core_base_run_result result;
-} fixture;
+} x86_core_whp_test_integration_fixture;
 
-static lib_status transfer(void *owner, lib_u16 port, lib_u8 width,
+static lib_status x86_core_whp_test_integration_transfer(void *owner, lib_u16 port, lib_u8 width,
     lib_bool write, lib_u32 *value)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     if (port == 0x85u) {
         const lib_u32 step = test->completions;
         lib_test_assert(step < 6u && width == (1u << (step / 2u)));
@@ -54,9 +54,9 @@ static lib_status transfer(void *owner, lib_u16 port, lib_u8 width,
     return x86_core_base_machine_port_map_read(test->ports, port, width, 7u, value);
 }
 
-static lib_status read_port(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+static lib_status x86_core_whp_test_integration_read_port(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     if (port == 0x84u) {
         lib_test_assert(test->inputs == test->completions);
         *value = 0x50u + ++test->inputs;
@@ -67,9 +67,9 @@ static lib_status read_port(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *va
     return LIB_STATUS_OK;
 }
 
-static lib_status write_port(void *owner, lib_u16 port, lib_u8 width, lib_u32 value)
+static lib_status x86_core_whp_test_integration_write_port(void *owner, lib_u16 port, lib_u8 width, lib_u32 value)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     if (port == 0x83u) {
         lib_test_assert(width == 1u && value == 42u + test->string_bytes);
         if (test->string_bytes == test->reject_at) return LIB_STATUS_LIMIT_EXCEEDED;
@@ -85,9 +85,9 @@ static lib_status write_port(void *owner, lib_u16 port, lib_u8 width, lib_u32 va
     return ++test->writes == 1u ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
 }
 
-static void complete(void *owner, lib_u16 port, lib_u8 width, lib_bool write)
+static void x86_core_whp_test_integration_complete(void *owner, lib_u16 port, lib_u8 width, lib_bool write)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     if (port == 0x85u) {
         lib_test_assert(width == (1u << (test->completions / 2u)));
         lib_test_assert(write == (test->completions & 1u));
@@ -114,10 +114,10 @@ static void complete(void *owner, lib_u16 port, lib_u8 width, lib_bool write)
     ++test->completions;
 }
 
-static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
+static lib_status x86_core_whp_test_integration_memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     if (test->moving && write && bytes == 4u) {
         lib_test_assert(address == 0x2000u + 4u * test->filled);
         lib_test_assert(data[0] == 0x20u && data[1] == 7u && data[2] == 0x20u && data[3] == 7u);
@@ -150,14 +150,14 @@ static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
             lib_pointer_to_uptr(data), bytes, LIB_TRUE);
 }
 
-static const lib_u8 *read_bank(void *owner, lib_u32 address, lib_size bytes)
+static const lib_u8 *x86_core_whp_test_integration_read_bank(void *owner, lib_u32 address, lib_size bytes)
 {
-    const fixture *test = owner;
+    const x86_core_whp_test_integration_fixture *test = owner;
     if (address != 0x2000u || bytes != 4096u) return LIB_NULL;
     return test->bank;
 }
 
-static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
+static lib_status x86_core_whp_test_integration_query(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)owner;
@@ -166,18 +166,18 @@ static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
     return LIB_STATUS_OK;
 }
 
-static void observe_write(void *owner, lib_u32 address, lib_uptr bytes)
+static void x86_core_whp_test_integration_observe_write(void *owner, lib_u32 address, lib_uptr bytes)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
 
     lib_test_assert(address == 0x8600u && bytes == 1u);
     ++test->observed_writes;
 }
 
-static lib_status read_device(void *owner, lib_u32 address, lib_uptr destination,
+static lib_status x86_core_whp_test_integration_read_device(void *owner, lib_u32 address, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     lib_u8 *data = (lib_u8 *)destination;
     lib_test_assert(address == 0x2000u && bytes == 2u && !observe_only);
     if (++test->accesses == 3u) return LIB_STATUS_LIMIT_EXCEEDED;
@@ -187,9 +187,9 @@ static lib_status read_device(void *owner, lib_u32 address, lib_uptr destination
     return LIB_STATUS_OK;
 }
 
-static lib_status write_device(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
+static lib_status x86_core_whp_test_integration_write_device(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     const lib_u8 *data = (const lib_u8 *)source;
     ++test->accesses;
     lib_test_assert(address == 0x2000u && bytes == 2u && test->accesses == 2u);
@@ -197,14 +197,14 @@ static lib_status write_device(void *owner, lib_u32 address, lib_uptr source, li
     return LIB_STATUS_OK;
 }
 
-static lib_bool pending(void *owner)
+static lib_bool x86_core_whp_test_integration_pending(void *owner)
 {
-    return ((fixture *)owner)->pending;
+    return ((x86_core_whp_test_integration_fixture *)owner)->pending;
 }
 
-static lib_status acknowledge(void *owner, lib_u8 *vector)
+static lib_status x86_core_whp_test_integration_acknowledge(void *owner, lib_u8 *vector)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     lib_test_assert(test->pending);
     test->pending = LIB_FALSE;
     ++test->acknowledgements;
@@ -212,23 +212,23 @@ static lib_status acknowledge(void *owner, lib_u8 *vector)
     return LIB_STATUS_OK;
 }
 
-static void run(void *owner, const lib_base_sync_task *task)
+static void x86_core_whp_test_integration_run(void *owner, const lib_base_sync_task *task)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     (void)task;
     do {
         test->status = x86_core_base_executor_run(test->executor, 5000000u, &test->result);
     } while (test->status == LIB_STATUS_OK && test->result.reason == X86_CORE_BASE_EXIT_TRANSFER);
 }
 
-static x86_core_base_exit run_once(x86_core_base_executor *executor)
+static x86_core_base_exit x86_core_whp_test_integration_run_once(x86_core_base_executor *executor)
 {
     x86_core_base_run_result result;
     lib_test_assert(x86_core_base_executor_run(executor, 1000000u, &result) == LIB_STATUS_OK);
     return result.reason;
 }
 
-static void expect_rejection(x86_core_base_executor *executor)
+static void x86_core_whp_test_integration_expect_rejection(x86_core_base_executor *executor)
 {
     x86_core_base_run_result result = {X86_CORE_BASE_EXIT_HALT, 17u, LIB_FALSE};
     lib_test_assert(x86_core_base_executor_run(executor, 1000000u, &result) == LIB_STATUS_LIMIT_EXCEEDED);
@@ -236,19 +236,19 @@ static void expect_rejection(x86_core_base_executor *executor)
     lib_test_assert(result.reason == X86_CORE_BASE_EXIT_HALT && result.service_ticks == 17u);
 }
 
-static void parity_fault(void *owner, lib_u32 physical)
+static void x86_core_whp_test_integration_parity_fault(void *owner, lib_u32 physical)
 {
     lib_test_assert(physical == 0x1000u);
     ++*(lib_u32 *)owner;
 }
 
-static void check_parity(void)
+static void x86_core_whp_test_integration_check_parity(void)
 {
     static const lib_u8 stores[] = {0xc6,0x06,0x00,0x10,0x02,0xf4};
     lib_u32 faults = 0u;
     lib_u8 value;
     x86_core_base_executor *executor;
-    const x86_core_base_machine_memory_parity_config parity = {8192u, parity_fault};
+    const x86_core_base_machine_memory_parity_config parity = {8192u, x86_core_whp_test_integration_parity_fault};
     x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(parity.bytes,
         (x86_core_base_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
     lib_test_assert(map != LIB_NULL);
@@ -261,7 +261,7 @@ static void check_parity(void)
     lib_test_assert(data.parity_map == map);
     const x86_core_base_plan plan = {.memory = map, .ticks_per_second = 10000000u};
     lib_test_assert(x86_core_base_executor_create(&plan, &executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(x86_core_base_machine_memory_read_physical(map, 4096u,
         lib_pointer_to_uptr(&value), 1u, LIB_FALSE) == LIB_STATUS_OK);
     lib_test_assert(value == 2u && faults == 0u);
@@ -276,7 +276,7 @@ static void check_parity(void)
     x86_core_base_machine_memory_map_destroy(map);
 }
 
-static void check_reset_and_wake(void)
+static void x86_core_whp_test_integration_check_reset_and_wake(void)
 {
     /* Jump from the high reset vector into low RAM before the first IRET. */
     static const lib_u8 jump[] = {0xea,0x00,0x01,0x00,0x00};
@@ -309,7 +309,7 @@ static void check_reset_and_wake(void)
     lib_test_assert(x86_core_base_executor_capture_state(executor, &state) == LIB_STATUS_OK);
     lib_test_assert(state.cs == 0xf000u && state.cs_base == 0xffff0000u &&
         state.eip == 0xfff0u && !state.halted);
-    lib_test_assert(run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(x86_core_base_executor_capture_state(executor, &state) == LIB_STATUS_OK);
     lib_test_assert(state.cs == 0u && state.cs_base == 0u && state.eip == 0x105u &&
         (state.eflags & 0x200u) == 0u && state.halted);
@@ -319,10 +319,10 @@ static void check_reset_and_wake(void)
     lib_test_assert(state.eip == 0x105u && state.halted);
     lib_test_assert(x86_core_base_executor_signal_nmi(executor) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_executor_reset(executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED && ram[0x600] == 0u);
+    lib_test_assert(x86_core_whp_test_integration_run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED && ram[0x600] == 0u);
     for (lib_u8 i = 1u; i <= 2u; ++i) {
         lib_test_assert(x86_core_base_executor_signal_nmi(executor) == LIB_STATUS_OK);
-        lib_test_assert(run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+        lib_test_assert(x86_core_whp_test_integration_run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
         lib_test_assert(ram[0x600] == i);
     }
     /* A timed kick must return even when the guest never exits voluntarily. */
@@ -331,19 +331,19 @@ static void check_reset_and_wake(void)
     lib_test_assert(result.reason == X86_CORE_BASE_EXIT_CANCELLED && ram[0x600] == 3u);
     lib_test_assert(result.service_ticks > 0u);
     lib_test_assert(x86_core_base_executor_reset(executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(x86_core_base_executor_destroy(executor) == LIB_STATUS_OK);
     x86_core_base_machine_memory_map_destroy(map);
 }
 
-static lib_status high_memory(void *owner, lib_u32 address, lib_u8 bytes,
+static lib_status x86_core_whp_test_integration_high_memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     if (address < 0x100000u) {
         lib_test_assert(!write && ((address >= 0x40100u && address < 0x40140u) ||
             address == 0x71010u || address == 0x71011u));
-        return memory(owner, address, bytes, write, data);
+        return x86_core_whp_test_integration_memory(owner, address, bytes, write, data);
     }
     if (write) {
         lib_test_assert(address == 0x100000u && bytes == 2u &&
@@ -358,28 +358,28 @@ static lib_status high_memory(void *owner, lib_u32 address, lib_u8 bytes,
     return LIB_STATUS_OK;
 }
 
-static lib_status window_query(void *owner, lib_u32 address, lib_uptr bytes,
+static lib_status x86_core_whp_test_integration_window_query(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
     (void)address;
     (void)bytes;
     (void)access;
-    return ((fixture *)owner)->bank != LIB_NULL ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+    return ((x86_core_whp_test_integration_fixture *)owner)->bank != LIB_NULL ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status window_read(void *owner, lib_u32 address, lib_uptr destination,
+static lib_status x86_core_whp_test_integration_window_read(void *owner, lib_u32 address, lib_uptr destination,
     lib_uptr bytes, lib_bool observe_only)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     (void)observe_only;
     if (test->bank == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
     lib_memory_copy((void *)destination, test->bank + (address - 0x2000u), bytes);
     return LIB_STATUS_OK;
 }
 
-static lib_status window_write(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
+static lib_status x86_core_whp_test_integration_window_write(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
 {
-    fixture *test = owner;
+    x86_core_whp_test_integration_fixture *test = owner;
     if (test->bank == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
     lib_test_assert(address == 0x2020u && bytes == 1u);
     test->ram[0x5020] = *(const lib_u8 *)source;
@@ -387,7 +387,7 @@ static lib_status window_write(void *owner, lib_u32 address, lib_uptr source, li
     return LIB_STATUS_OK;
 }
 
-static void check_cpu_window(lib_bool ram)
+static void x86_core_whp_test_integration_check_cpu_window(lib_bool ram)
 {
     /* First store exits on a watch. Switch instruction fetch to the
      * overlay, store there and restore RAM without a processor reset. */
@@ -396,12 +396,12 @@ static void check_cpu_window(lib_bool ram)
         0xf4,0xf4,0xf4,0xf4,0xf4, 0xc6,0x06,0x20,0x20,3,0xf4
     };
     static const lib_u8 shadow[] = {0xc6,0x06,0x20,0x20,2, 0xc6,0x06,0,0x86,4,0xf4};
-    fixture test = {0};
+    x86_core_whp_test_integration_fixture test = {0};
     const x86_core_base_machine_memory_device_route window = {
-        0x2000u, 4096u, {window_read, window_write, window_query},
+        0x2000u, 4096u, {x86_core_whp_test_integration_window_read, x86_core_whp_test_integration_window_write, x86_core_whp_test_integration_window_query},
         ram ? X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY :
             X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_PAGE_OVERLAY, LIB_NULL};
-    const x86_core_base_machine_memory_watch watch = {0x8600u, 0x8600u, observe_write};
+    const x86_core_base_machine_memory_watch watch = {0x8600u, 0x8600u, x86_core_whp_test_integration_observe_write};
     test.map = x86_core_base_machine_memory_map_create(0x10000u,
         (x86_core_base_machine_address_decode){0}, LIB_NULL, LIB_NULL);
     lib_test_assert(test.map != LIB_NULL);
@@ -409,32 +409,32 @@ static void check_cpu_window(lib_bool ram)
     lib_memory_copy(test.ram + 0x2000u, code, sizeof(code));
     lib_memory_copy(test.ram + 0x5005u, shadow, sizeof(shadow));
     const x86_core_base_plan plan = {.memory = test.map, .ip = 0x2000u,
-        .owner = &test, .devices = {.memory = memory}, .ticks_per_second = 10000000u};
+        .owner = &test, .devices = {.memory = x86_core_whp_test_integration_memory}, .ticks_per_second = 10000000u};
     lib_test_assert(x86_core_base_machine_memory_map_install(test.map, &window, 1u, &watch,
         LIB_NULL, &test) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_map_bind(test.map, &test, LIB_NULL, LIB_NULL,
-        read_bank) == LIB_STATUS_OK);
+        x86_core_whp_test_integration_read_bank) == LIB_STATUS_OK);
     x86_core_base_machine_memory_freeze_mappings(test.map);
     lib_test_assert(x86_core_base_executor_create(&plan, &test.executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
     lib_test_assert(test.observed_writes == 1u && test.ram[0x8600] == 1u);
     test.bank = test.ram + 0x5000u;
     x86_core_base_machine_memory_map_invalidate(test.map);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
-    if (!ram) lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    if (!ram) lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
     lib_test_assert(test.observed_writes == 2u && test.ram[0x8600] == 4u);
     lib_test_assert(test.writes == (ram ? 0u : 1u) &&
         test.ram[0x5020] == 2u && test.ram[0x2020] == 0u);
     test.bank = LIB_NULL;
     x86_core_base_machine_memory_map_invalidate(test.map);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(test.writes == (ram ? 0u : 1u) &&
         test.ram[0x5020] == 2u && test.ram[0x2020] == 3u);
     lib_test_assert(x86_core_base_executor_destroy(test.executor) == LIB_STATUS_OK);
     x86_core_base_machine_memory_map_destroy(test.map);
 }
 
-static void check_high_memory(void)
+static void x86_core_whp_test_integration_check_high_memory(void)
 {
     /* DS and ES use the same offset. The ROM write requires a refetch
      * from nonzero CS. A word spans two unmapped pages.
@@ -446,14 +446,14 @@ static void check_high_memory(void)
         0x26, 0xa1, 0x0f, 0x20, 0xa3, 0x22, 0x00, 0x8c, 0xc0, 0xa3, 0x24, 0x00,
         0x8e, 0xe0, 0x64, 0xa0, 0xff, 0xff, 0xa2, 0x26, 0x00, 0xf4
     };
-    fixture test = {0};
+    x86_core_whp_test_integration_fixture test = {0};
     lib_u8 image[4096] = {0};
     test.map = x86_core_base_machine_memory_map_create(0x100000u,
         (x86_core_base_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
     lib_test_assert(test.map != LIB_NULL);
     lib_u8 *ram = (lib_u8 *)x86_core_base_machine_memory_map_storage(test.map).backing;
     const x86_core_base_plan plan = {.memory = test.map, .cs = 0x4000u, .cs_base = 0x40000u,
-        .ip = 0x100u, .owner = &test, .devices = {.memory = high_memory},
+        .ip = 0x100u, .owner = &test, .devices = {.memory = x86_core_whp_test_integration_high_memory},
         .ticks_per_second = 10000000u};
     lib_memory_copy(ram + 0x40100u, code, sizeof(code));
     ram[0x71010] = 1u;
@@ -464,8 +464,8 @@ static void check_high_memory(void)
     x86_core_base_machine_memory_freeze_mappings(test.map);
     lib_test_assert(x86_core_base_executor_create(&plan, &test.executor) == LIB_STATUS_OK);
     for (lib_u32 i = 0u; i < 4u; ++i)
-        lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+        lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(test.accesses == 5u && test.writes == 1u && ram[0x70026] == 0xf0u);
     lib_test_assert(ram[0x70020] == 0u && ram[0x70022] == 0u && ram[0x70023] == 1u);
     lib_test_assert(ram[0x70024] == 0xffu && ram[0x70025] == 0xffu);
@@ -475,7 +475,7 @@ static void check_high_memory(void)
 
 /* Alternate immediate and DX operands. Store EAX after every read to
  * observe both the replacement and the untouched upper portion. */
-static void check_scalar_ports(fixture *test)
+static void x86_core_whp_test_integration_check_scalar_ports(x86_core_whp_test_integration_fixture *test)
 {
     static const lib_u8 code[] = {
         0xba,0x85,0, 0x66,0xb8,0xdd,0xcc,0xbb,0xaa,
@@ -489,16 +489,16 @@ static void check_scalar_ports(fixture *test)
     test->inputs = test->completions = 0u;
     lib_test_assert(x86_core_base_executor_reset(test->executor) == LIB_STATUS_OK);
     for (lib_u32 step = 1u; step <= 6u; ++step) {
-        lib_test_assert(run_once(test->executor) == X86_CORE_BASE_EXIT_TRANSFER);
+        lib_test_assert(x86_core_whp_test_integration_run_once(test->executor) == X86_CORE_BASE_EXIT_TRANSFER);
         lib_test_assert(test->completions == step);
     }
-    lib_test_assert(run_once(test->executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test->executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_u32 observed[3];
     lib_memory_copy(observed, test->ram + 0x600u, sizeof(observed));
     for (lib_u32 i = 0u; i < 3u; ++i) lib_test_assert(observed[i] == expected[i]);
 }
 
-static void protected_entry(lib_u8 *ram)
+static void x86_core_whp_test_integration_protected_entry(lib_u8 *ram)
 {
     static const lib_u8 setup[] = {
         0x0f,1,0x16,0,3,0x0f,0x20,0xc0,0x0c,1,0x0f,0x22,0xc0,0xea,0x40,0,8,0
@@ -517,7 +517,7 @@ static void protected_entry(lib_u8 *ram)
 /* Enter the guest through IRETD. VM86 uses a real TSS bitmap for port
  * 85h. The next HLT faults in VM86, so the saved IP distinguishes a
  * rejected IN from an accepted IN followed by that HLT. */
-static void port_environment(lib_u8 *ram, lib_u32 flags, lib_u32 dr7, lib_bool deny)
+static void x86_core_whp_test_integration_port_environment(lib_u8 *ram, lib_u32 flags, lib_u32 dr7, lib_bool deny)
 {
     static const lib_u8 program[] = {
         0xb8,16,0,0,0,0x8e,0xd8,0x8e,0xd0,0x8e,0xc0,
@@ -540,7 +540,7 @@ static void port_environment(lib_u8 *ram, lib_u32 flags, lib_u32 dr7, lib_bool d
         0xe00u, 0u, 0u, 0u, 0u, 0u};
     const lib_u32 debug[] = {dr7 == 0x401u ? 0x100u : 0x85u, dr7, 0u, 0u};
     const lib_u8 gate[] = {0,9,8,0,0,0x8e,0,0};
-    protected_entry(ram);
+    x86_core_whp_test_integration_protected_entry(ram);
     ram[0x300u] = 31u;
     lib_memory_copy(ram + 0x40u, program, sizeof(program));
     lib_memory_copy(ram + 0x328u, tss, sizeof(tss));
@@ -561,7 +561,7 @@ static void port_environment(lib_u8 *ram, lib_u32 flags, lib_u32 dr7, lib_bool d
     lib_memory_copy(ram + 0xd00u, frame, sizeof(frame));
 }
 
-static void check_port_events(fixture *test)
+static void x86_core_whp_test_integration_check_port_events(x86_core_whp_test_integration_fixture *test)
 {
     static const struct {
         lib_u32 flags, dr7, cause;
@@ -579,7 +579,7 @@ static void check_port_events(fixture *test)
     };
     lib_u8 *ram = test->ram;
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
-        port_environment(ram, cases[i].flags, cases[i].dr7, cases[i].deny);
+        x86_core_whp_test_integration_port_environment(ram, cases[i].flags, cases[i].dr7, cases[i].deny);
         const lib_u32 ip = 0x100u + cases[i].sti;
         ram[0x100u] = 0xfbu;
         ram[ip] = 0xe4u;
@@ -589,13 +589,13 @@ static void check_port_events(fixture *test)
         test->pending = LIB_FALSE;
         lib_test_assert(x86_core_base_executor_reset(test->executor) == LIB_STATUS_OK);
         if (!cases[i].deny) {
-            lib_test_assert(run_once(test->executor) == X86_CORE_BASE_EXIT_TRANSFER);
+            lib_test_assert(x86_core_whp_test_integration_run_once(test->executor) == X86_CORE_BASE_EXIT_TRANSFER);
             x86_core_base_cpu_state state;
             lib_test_assert(x86_core_base_executor_capture_state(test->executor, &state) == LIB_STATUS_OK);
             lib_test_assert(state.eip == ip + 2u && !(state.eflags & 0x10000u));
             test->pending = cases[i].sti || (cases[i].flags & 0x200u);
         }
-        lib_test_assert(run_once(test->executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+        lib_test_assert(x86_core_whp_test_integration_run_once(test->executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
         lib_test_assert(test->inputs == !cases[i].deny && test->completions == test->inputs);
         lib_u32 saved[2];
         lib_memory_copy(saved, ram + 0x608u, sizeof(saved));
@@ -614,7 +614,7 @@ static void check_port_events(fixture *test)
 /* A non-identity destination, flat protected segments and 4 KiB pages.
  * The host changes data between two stores, then changes
  * the displacement in the code page. */
-static void check_copy(fixture *test)
+static void x86_core_whp_test_integration_check_copy(x86_core_whp_test_integration_fixture *test)
 {
     static const lib_u8 program[] = {
         0xb8,16,0,0,0,0x8e,0xd8,0x8e,0xd0,0x8e,0xc0, /* DS, SS, ES */
@@ -637,7 +637,7 @@ static void check_copy(fixture *test)
     ram[0x610u] = ram[0x611u] = 0u;
     const lib_u32 directory = 0xa023u;
     const lib_u32 pages[] = {0x23,0,0,0,0,0x5023,0,0x2063};
-    protected_entry(ram);
+    x86_core_whp_test_integration_protected_entry(ram);
     lib_memory_copy(ram + 0x40u, program, sizeof(program));
     lib_memory_copy(ram + 0x9000u, &directory, sizeof(directory));
     lib_memory_copy(ram + 0xa000u, pages, sizeof(pages));
@@ -647,11 +647,11 @@ static void check_copy(fixture *test)
         if (i == 2u) ram[0x5002u] = 0xa5u;
         if (i == 7u) ram[0x40u + sizeof(program) - 16u] = 1u;
         if (i == 19u) test->pending = LIB_TRUE;
-        lib_test_assert(run_once(test->executor) == X86_CORE_BASE_EXIT_TRANSFER);
+        lib_test_assert(x86_core_whp_test_integration_run_once(test->executor) == X86_CORE_BASE_EXIT_TRANSFER);
         lib_test_assert(test->copied == i + 1u);
         if (i == 19u) lib_test_assert(!test->pending && ram[0x610u] == 18u && ram[0x611u] == 0x70u);
     }
-    lib_test_assert(run_once(test->executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test->executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(ram[0x600u] == 32u && ram[0x601u] == 0x70u);
 }
 
@@ -698,15 +698,15 @@ int main(void)
     x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(0x101000u,
         (x86_core_base_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
     lib_test_assert(map != LIB_NULL);
-    fixture test = {.map = map};
+    x86_core_whp_test_integration_fixture test = {.map = map};
     const x86_core_base_machine_memory_device_route device = {
-        0x3000u, 4096u, {read_device, write_device, query},
+        0x3000u, 4096u, {x86_core_whp_test_integration_read_device, x86_core_whp_test_integration_write_device, x86_core_whp_test_integration_query},
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
-    const x86_core_base_machine_memory_watch watch = {0x8600u, 0x8600u, observe_write};
+    const x86_core_base_machine_memory_watch watch = {0x8600u, 0x8600u, x86_core_whp_test_integration_observe_write};
     lib_test_assert(x86_core_base_machine_memory_map_install(map, &device, 1u,
         &watch, LIB_NULL, &test) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_map_bind(map, &test, LIB_NULL, LIB_NULL,
-        read_bank) == LIB_STATUS_OK);
+        x86_core_whp_test_integration_read_bank) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_map_install_rom(map, 0x4000u, sizeof(rom),
         X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, rom, 0u) == LIB_STATUS_OK);
     x86_core_base_machine_memory_freeze_mappings(map);
@@ -716,18 +716,18 @@ int main(void)
         region.bytes == 4096u && region.writable);
     test.ram = ram;
     x86_core_base_plan plan = {.memory = map, .owner = &test,
-        .ports = {transfer, complete}, .devices = {memory, pending, acknowledge},
+        .ports = {x86_core_whp_test_integration_transfer, x86_core_whp_test_integration_complete}, .devices = {x86_core_whp_test_integration_memory, x86_core_whp_test_integration_pending, x86_core_whp_test_integration_acknowledge},
         .ticks_per_second = 10000000u};
     lib_u32 result[2];
     lib_base_sync_task *worker;
     x86_core_base_exit reason;
 
     const x86_core_base_machine_port_route routes[] = {
-        {.address = 0x80u, .write = write_port, .owner = &test},
-        {.address = 0x81u, .read = read_port, .owner = &test},
-        {.address = 0x82u, .write = write_port, .owner = &test},
-        {.address = 0x83u, .write = write_port, .owner = &test},
-        {.address = 0x84u, .read = read_port, .owner = &test}
+        {.address = 0x80u, .write = x86_core_whp_test_integration_write_port, .owner = &test},
+        {.address = 0x81u, .read = x86_core_whp_test_integration_read_port, .owner = &test},
+        {.address = 0x82u, .write = x86_core_whp_test_integration_write_port, .owner = &test},
+        {.address = 0x83u, .write = x86_core_whp_test_integration_write_port, .owner = &test},
+        {.address = 0x84u, .read = x86_core_whp_test_integration_read_port, .owner = &test}
     };
 
     test.ports = x86_core_base_machine_port_map_create();
@@ -741,16 +741,16 @@ int main(void)
     plan.ports.complete = LIB_NULL;
     lib_test_assert(x86_core_base_executor_create(&plan, &test.executor) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(test.executor == LIB_NULL);
-    plan.ports.complete = complete;
+    plan.ports.complete = x86_core_whp_test_integration_complete;
     plan.devices.interrupt_pending = LIB_NULL;
     lib_test_assert(x86_core_base_executor_create(&plan, &test.executor) == LIB_STATUS_INVALID_ARGUMENT);
-    plan.devices.interrupt_pending = pending;
+    plan.devices.interrupt_pending = x86_core_whp_test_integration_pending;
     lib_test_assert(x86_core_base_executor_create(&plan, &test.executor) == LIB_STATUS_OK);
     for (lib_u32 i = 0u; i < 2u; ++i) {
-        reason = run_once(test.executor);
+        reason = x86_core_whp_test_integration_run_once(test.executor);
         lib_test_assert(reason == X86_CORE_BASE_EXIT_TRANSFER && test.completions == i + 1u);
     }
-    reason = run_once(test.executor);
+    reason = x86_core_whp_test_integration_run_once(test.executor);
     lib_test_assert(reason == X86_CORE_BASE_EXIT_HALT_MASKED && test.writes == 1u);
     lib_u32 fpu_value;
     lib_test_assert(x86_core_base_machine_memory_read_physical(map, 0x200u,
@@ -760,7 +760,7 @@ int main(void)
     lib_test_assert(result[0] == 2u && result[1] == 0x12345634u);
 
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    expect_rejection(test.executor);
+    x86_core_whp_test_integration_expect_rejection(test.executor);
     lib_test_assert(test.writes == 2u && test.completions == 2u);
 
     /* Withdraw a live mapping between runs. The same instruction stream
@@ -772,7 +772,7 @@ int main(void)
     lib_memory_copy(ram, mmio, sizeof(mmio));
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
     ram[0x2000u] = 17u;
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(test.accesses == 0u && ram[0x2000u] == 18u);
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_memory_map_move(map, &test, 0x2000u, 4096u,
@@ -781,13 +781,13 @@ int main(void)
     window = x86_core_base_machine_memory_map_page(map, 0x2000u);
     lib_test_assert(window.backing == 0u && !window.writable);
     for (lib_u32 i = 0u; i < 2u; ++i) {
-        reason = run_once(test.executor);
+        reason = x86_core_whp_test_integration_run_once(test.executor);
         lib_test_assert(reason == X86_CORE_BASE_EXIT_TRANSFER && test.accesses == i + 1u);
     }
-    reason = run_once(test.executor);
+    reason = x86_core_whp_test_integration_run_once(test.executor);
     lib_test_assert(reason == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    expect_rejection(test.executor);
+    x86_core_whp_test_integration_expect_rejection(test.executor);
     lib_test_assert(test.accesses == 3u && ram[0x2000u] == 18u);
 
     /* Same GPA and length, different read-only bank between VP exits. */
@@ -800,12 +800,12 @@ int main(void)
     test.bank = ram + 0x5000;
     x86_core_base_machine_memory_map_invalidate(map);
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(ram[0x600] == 0x31u);
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
     test.bank = ram + 0x6000;
     x86_core_base_machine_memory_map_invalidate(map);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_test_assert(ram[0x600] == 0x42u);
     test.bank = LIB_NULL;
     x86_core_base_machine_memory_map_invalidate(map);
@@ -814,36 +814,36 @@ int main(void)
     lib_test_assert(window.backing != 0u && !window.writable);
     lib_memory_copy(ram, rom_access, sizeof(rom_access));
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
     lib_test_assert(ram[0x600] == rom[0] && ram[0x4000] == 0u);
     lib_test_assert(ram[0x8600] == rom[0] && test.observed_writes == 1u);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
 
     lib_memory_copy(ram, enable, sizeof(enable));
     lib_memory_copy(ram + 0x100, handler, sizeof(handler));
     ram[0x81] = 1u;
     test.pending = LIB_TRUE;
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
     lib_test_assert(test.observed_writes == 2u && test.acknowledgements == 0u);
     /* Recreate the VP while the old window request is outstanding. */
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
     for (lib_u32 k = 0u; k < 64u; ++k) {
-        lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+        lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
         lib_test_assert(test.acknowledgements == 0u && test.observed_writes == k + 3u);
     }
     lib_test_assert(ram[0x8600] == 0x17u);
-    reason = run_once(test.executor);
+    reason = x86_core_whp_test_integration_run_once(test.executor);
     lib_test_assert(reason == X86_CORE_BASE_EXIT_INTERRUPT_WINDOW && test.acknowledgements == 0u);
-    reason = run_once(test.executor);
+    reason = x86_core_whp_test_integration_run_once(test.executor);
     lib_test_assert(reason == X86_CORE_BASE_EXIT_HALT && test.acknowledgements == 1u);
     lib_test_assert(ram[0x400] == 0x55u);
 
     lib_memory_copy(ram, sleep, sizeof(sleep));
     ram[0x400] = 0u;
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    reason = run_once(test.executor);
+    reason = x86_core_whp_test_integration_run_once(test.executor);
     lib_test_assert(reason == X86_CORE_BASE_EXIT_HALT && ram[0x400] == 0u);
     x86_core_base_cpu_state halted;
     lib_test_assert(x86_core_base_executor_capture_state(test.executor, &halted) == LIB_STATUS_OK);
@@ -855,7 +855,7 @@ int main(void)
     lib_test_assert(test.result.reason == X86_CORE_BASE_EXIT_HALT && test.result.service_ticks == 0u);
     lib_test_assert(test.acknowledgements == 1u && ram[0x400] == 0u && ram[0x402] == 0u);
     test.pending = LIB_TRUE;
-    reason = run_once(test.executor);
+    reason = x86_core_whp_test_integration_run_once(test.executor);
     lib_test_assert(reason == X86_CORE_BASE_EXIT_HALT && test.acknowledgements == 2u);
     lib_test_assert(ram[0x400] == 0x56u && ram[0x402] == device_byte);
     lib_test_assert(x86_core_base_executor_capture_state(test.executor, &halted) == LIB_STATUS_OK);
@@ -869,7 +869,7 @@ int main(void)
         region = x86_core_base_machine_memory_map_page(map, 0x100000u);
         lib_test_assert(region.backing == lib_pointer_to_uptr(ram + page * 0x100000u));
         lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-        reason = run_once(test.executor);
+        reason = x86_core_whp_test_integration_run_once(test.executor);
         lib_test_assert(reason == X86_CORE_BASE_EXIT_HALT_MASKED && ram[0x600] == ram[page * 0x100000u + 0x500]);
     }
 
@@ -877,7 +877,7 @@ int main(void)
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.entered) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &test.release) == LIB_STATUS_OK);
-    lib_test_assert(lib_base_sync_task_create(run, &test, &worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(x86_core_whp_test_integration_run, &test, &worker) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_wait(test.entered, 5000u) == LIB_BASE_SYNC_WAIT_SIGNALED);
     lib_test_assert(x86_core_base_executor_cancel(test.executor) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_signal(test.release) == LIB_STATUS_OK);
@@ -886,7 +886,7 @@ int main(void)
     lib_test_assert(test.completions == 3u);
 
     /* Re-enter the compute-only loop and kick a running VP. */
-    lib_test_assert(lib_base_sync_task_create(run, &test, &worker) == LIB_STATUS_OK);
+    lib_test_assert(lib_base_sync_task_create(x86_core_whp_test_integration_run, &test, &worker) == LIB_STATUS_OK);
     lib_base_sync_sleep_milliseconds(10u);
     lib_test_assert(x86_core_base_executor_cancel(test.executor) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_task_destroy(worker) == LIB_STATUS_OK);
@@ -900,16 +900,16 @@ int main(void)
     test.completions = 0u;
     test.reject_at = 3u;
     ram[0x700] = 42u;
-    reason = run_once(test.executor);
+    reason = x86_core_whp_test_integration_run_once(test.executor);
     lib_test_assert(reason == X86_CORE_BASE_EXIT_TRANSFER && test.string_bytes == 3u);
-    reason = run_once(test.executor);
+    reason = x86_core_whp_test_integration_run_once(test.executor);
     lib_test_assert(reason == X86_CORE_BASE_EXIT_HALT_MASKED && test.completions == 3u);
 
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
     test.completions = 0u;
     test.string_bytes = 0u;
     test.reject_at = 1u;
-    expect_rejection(test.executor);
+    x86_core_whp_test_integration_expect_rejection(test.executor);
     lib_test_assert(test.string_bytes == 1u && test.completions == 1u);
 
     /* An accepted INS releases its port once even on failed writeback. */
@@ -924,11 +924,11 @@ int main(void)
         test.inputs = test.completions = 0u;
         test.reject_at = (pass & 1u) ? 0u : 2u;
         if (test.reject_at) {
-            expect_rejection(test.executor);
+            x86_core_whp_test_integration_expect_rejection(test.executor);
             lib_test_assert(test.inputs == 2u && test.completions == 2u && ram[0x702u] == 0u);
         } else {
-            lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
-            lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+            lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER);
+            lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
             lib_test_assert(test.inputs == 3u && test.completions == 3u);
             if (pass < 2u) {
                 lib_memory_copy(result, ram + 0x800u, sizeof(result));
@@ -946,8 +946,8 @@ int main(void)
     for (lib_u8 i = 0u; i < 3u; ++i) ram[0x500u + i] = 0x60u + i;
     test.moving = LIB_TRUE;
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER && test.moved == 3u);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER && test.moved == 3u);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     static const lib_u8 cursors[] = {0,0,3,5,3,0x20};
     lib_test_assert(!lib_memory_compare(ram + 0x600u, cursors, sizeof(cursors)));
     static const lib_u8 fill[] = {
@@ -956,20 +956,20 @@ int main(void)
     };
     lib_memory_copy(ram, fill, sizeof(fill));
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER && test.filled == 2u);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER && test.filled == 2u);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     static const lib_u8 end[] = {0,0,2,0x30};
     lib_test_assert(!lib_memory_compare(ram + 0x600u, end, sizeof(end)) &&
         ram[0x3000u] == 0x34u && ram[0x3001u] == 0x12u);
     /* VM86 crosses the same boundary with user ES. The following
      * privileged HLT reports its IP via the real #GP handler. */
-    port_environment(ram, 0x23000u, 0u, LIB_FALSE);
+    x86_core_whp_test_integration_port_environment(ram, 0x23000u, 0u, LIB_FALSE);
     lib_memory_copy(ram + 0x100u, fill, sizeof(fill));
     test.filled = 0u;
     ram[0x3000u] = 0u;
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER && test.filled == 2u);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER && test.filled == 2u);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     lib_u32 saved_ip;
     lib_memory_copy(&saved_ip, ram + 0x608u, sizeof(saved_ip));
     lib_test_assert(saved_ip == 0x100u + sizeof(fill) - 1u && ram[0x3000u] == 0x34u);
@@ -978,25 +978,25 @@ int main(void)
         0xb8,16,0,0,0,0x8e,0xc0,0xb8,0x20,7,0x20,7,
         0xbf,0,0x20,0,0,0xb9,0xe8,3,0,0,0xf3,0xab,0xf4
     };
-    protected_entry(ram);
+    x86_core_whp_test_integration_protected_entry(ram);
     lib_memory_copy(ram + 0x40u, text_fill, sizeof(text_fill));
     test.filled = 0u;
     lib_test_assert(x86_core_base_executor_reset(test.executor) == LIB_STATUS_OK);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER && test.filled == 1000u);
-    lib_test_assert(run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_TRANSFER && test.filled == 1000u);
+    lib_test_assert(x86_core_whp_test_integration_run_once(test.executor) == X86_CORE_BASE_EXIT_HALT_MASKED);
     test.moving = LIB_FALSE;
-    check_scalar_ports(&test);
-    check_port_events(&test);
+    x86_core_whp_test_integration_check_scalar_ports(&test);
+    x86_core_whp_test_integration_check_port_events(&test);
     test.copying = LIB_TRUE;
     test.pending = LIB_FALSE;
-    check_copy(&test);
+    x86_core_whp_test_integration_check_copy(&test);
     lib_test_assert(x86_core_base_executor_destroy(test.executor) == LIB_STATUS_OK);
-    check_reset_and_wake();
-    check_high_memory();
-    check_cpu_window(LIB_FALSE);
-    check_cpu_window(LIB_TRUE);
+    x86_core_whp_test_integration_check_reset_and_wake();
+    x86_core_whp_test_integration_check_high_memory();
+    x86_core_whp_test_integration_check_cpu_window(LIB_FALSE);
+    x86_core_whp_test_integration_check_cpu_window(LIB_TRUE);
     x86_core_base_machine_port_map_destroy(test.ports);
     x86_core_base_machine_memory_map_destroy(map);
-    check_parity();
+    x86_core_whp_test_integration_check_parity();
     return 0;
 }
