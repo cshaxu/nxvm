@@ -1,0 +1,122 @@
+# M2 T38 installed guest startup
+
+## S1 attribution
+
+Admission 729c173757 after M2 Td S3. Keep [release measurements](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown)
+separate from private inference. Baseline 2000/XP/Vista Start 14.396,
+9.432, 17.034 seconds. Gaps to challenge 4.396, 2.432, 7.034 s.
+The historical no-adapter deltas of 1.831, 2.464 and 3.221 s include
+guest policy and run variation. They are not a removable budget.
+No new release, control group or tuning in S1.
+
+### Method
+
+Visible, serial, windowed, native Intel installed disks as in T37 S10.
+No mounted DVD. Single NAT, PCscsi on NT5 and LSI on Vista, Overlay.
+QPC before CreateProcess, first visible window, taskbar, verified menu
+after Ctrl+Esc, close 20 s after taskbar, normal process exit. Sampling
+about every 25 ms with a 10 ms key transition delay. No guest agent.
+Reused Ninja release inputs with private instrumented objects only.
+A records SCB read/write and pending command service endpoints in
+board/net.c and first packet metadata at link send and receive entry.
+B additionally brackets the machine/driver.c link service call with
+10 ms accounting bins, including the bin containing Start. These are
+separate observations, not before and after an optimization.
+NIC read/write and pending command times include probe and scheduling
+cost, exclude WHP and dispatch before entry. The EEPROM subset is nested.
+DHCP here means outbound UDP 68 to 67 through first reverse packet,
+not full guest address readiness. No payload or private image retained.
+
+### Elapsed partitions
+
+Disjoint milliseconds rounded independently. First access means first
+guest SCB register read/write, not PCI enumeration. EEPROM span starts
+at that access and ends at the last offset 14 access. DHCP is split out
+of the two adjacent spans. Menu and exit are seconds. The taskbar to
+menu measurement includes host input and capture. All six exited zero.
+
+| Probe | To window | To first access | EEPROM span | To request | Reply | To bar | To menu | Start s | X s | Exit after X s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A 2000 | 4269 | 3322 | 881 | 2039 | 0.06 | 3943 | 117 | 14.571 | 34.461 | 0.252 |
+| A XP | 2225 | 2665 | 732 | 944 | 0.07 | 815 | 117 | 7.499 | 27.397 | 4.172 |
+| A Vista | 1249 | 4388 | 377 | 6845 | 0.05 | 9090 | 383 | 22.332 | 41.976 | 5.091 |
+| B 2000 | 3990 | 3430 | 814 | 1702 | 0.05 | 3260 | 115 | 13.312 | 33.206 | 0.259 |
+| B XP | 1315 | 2984 | 740 | 997 | 0.05 | 2942 | 119 | 9.096 | 29.005 | 4.131 |
+| B Vista | 991 | 3219 | 233 | 3628 | 0.04 | 5879 | 586 | 14.535 | 33.974 | 5.131 |
+
+### Direct costs and exclusions
+
+| B to Start | Register + pending ms | EEPROM subset ms | Poll calls | Link service ms | Bins without receive ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 1.160 | 0.841 | 5277 | 4.300 | 4.300 |
+| XP | 6.915 | 0.733 | 5012 | 6.309 | 6.034 |
+| Vista | 8.609 | 0.551 | 12570 | 20.355 | 18.628 |
+
+The last column sums calls in bins with no delivered frames, not proof
+that those calls did nothing. Machine invokes link service after settle,
+including before first access (1.695 / 1.375 / 1.094 ms). NAT fills socket
+sets and polls with zero wait when sockets exist. This path cannot explain
+seconds in these samples. Pending work includes synchronous outbound
+processing. Do not add nested costs to wall intervals.
+
+Decoded 93C46 select/clock/data writes using the rules in board/net.c.
+B always showed 1497 reads and 4614 writes, 71 commands at addresses
+0,8,9,6,0,1,2 then 0 through 63. Median inter-access gaps 151/144/35 us.
+Summing only gaps below 1 ms gives 717/692/217 ms. This includes guest
+instructions, deliberate timing, WHP and unrelated activity. It does
+not measure VM Exit cost. PHY reset copies the link state immediately,
+MDI sets completion in the write callback. No device timer for negotiation.
+
+### Actions and decision boundaries
+
+1. S2 map EEPROM accesses to instruction sites, VP return, handling
+   and re-entry. Separate driver delays from host work. Preserve bit
+   order and sample points. Reject skipping probes or reporting false
+   link capabilities. Keep NAT polling low priority given measured cost.
+2. S2 correlate DHCP type, address readiness and DNS with actual
+   logon/service waits. No evidence for a slow DHCP provider. In XP A
+   the third address probe at 7.983 followed Start. In B it preceded
+   Start at 7.389, DNS at 8.635 returned in 35 ms, NTP at 8.725 in
+   62 ms. The extra 2.128 s after DHCP to bar is not explained by
+   their wire times. Do not add probe intervals as mandatory waits.
+3. S3 trace 2000 before first window and driver wake sites. In A the
+   EEPROM to DHCP interval includes 947 and 1009 ms without register
+   traffic before MDI writes. B has 918 and 664 ms gaps. B address
+   probes 9.939/10.159/11.160 precede bar 13.197. Test whether shell
+   actually waits for address assignment. Preserve guest timers.
+4. S4 correlate Vista service transitions, disk activity and VP scheduling
+   with the two variable windows. A/B first IPv6 send 6.314/4.688 s,
+   first IPv4 DHCP request 12.859/8.070 s. The 7.797 s Start spread
+   includes 3.218 s between EEPROM and DHCP and 3.211 s between reply
+   and taskbar. It is not a gain. Retain both samples, unknown guest
+   and host scheduling and the prior no-NIC shutdown risk.
+5. S5 use the unmodified benchmark conditions for cumulative release
+   qualification. Only ship changes with measured end-to-end gains
+   and working connectivity and shutdown.
+
+S1 scope is diagnostic only. No tracked code, ABI, preview or test
+change. Restored original virtual DVD. Output and queue review, local
+cleanup, documentation checks and verified remote required for P2.
+
+### Admission record
+
+#### M2 T38 S1 network startup attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after T37 S10 and M2 Td S3, verified at 697cf2809b. |
+| Admission And Approval | Owner approved T38 before Windows 7 and requested timing attribution and actions. |
+| Objective | Separate NIC initialization, wire waits and guest desktop progress. |
+| Non-goals | No product changes, driver or service changes, optical optimization, or historical reruns. |
+| Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
+| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
+| Files And ABI Surface | P1 admission and plan, P2 evidence. Local diagnostics only. No ABI change. |
+| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
+| Verification | Three installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
+| Expected Markers | First access, initialization, packets, taskbar and menu. |
+| Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
+| Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
+| Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
+| Exit Criteria | Explain covered intervals without assigning unknown time to a device. Leave T open. |
+| Original Owner Request | 仔细调研，给出时间拆解、归因和后续行动。 |
+| Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
