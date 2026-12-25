@@ -252,6 +252,22 @@ static void app_runos_test_integration_machine_lease(app_runos_board_pci_bus *bu
     }
 }
 
+static void app_runos_test_integration_machine_mdi(app_runos_board_net *net)
+{
+    app_runos_board_pci_bar *bar = &net->pci.bars[1];
+    lib_u32 value;
+    /* Read PHY 1 status with completion IRQ enabled, then use the
+     * serial EEPROM and poll MDI without acknowledging that IRQ. */
+    lib_test_assert(bar->ports.write(net, 16, 4, 0x28210000u) == LIB_STATUS_OK);
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
+    lib_test_assert(bar->ports.write(net, 14, 2, 0) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.write(net, 16, 4, 0x08210000u) == LIB_STATUS_OK);
+    lib_test_assert(bar->ports.read(net, 16, 0, &value) == LIB_STATUS_OK && value == 0x1821782du);
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
+    lib_test_assert(bar->ports.write(net, 1, 1, 8) == LIB_STATUS_OK);
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
+}
+
 static void app_runos_test_integration_machine_net(app_runos_board_pci_bus *bus, app_runos_board_net *net)
 {
     static const lib_u8 arp[60] = {
@@ -269,6 +285,7 @@ static void app_runos_test_integration_machine_net(app_runos_board_pci_bus *bus,
     lib_test_assert(!lib_memory_compare(rx, arp + 6, 6));
     lib_test_assert(rx[21] == 2 && !lib_memory_compare(rx + 28, arp + 38, 4));
     app_runos_test_integration_machine_lease(bus, net);
+    app_runos_test_integration_machine_mdi(net);
     app_runos_board_net_reset(net);
 }
 

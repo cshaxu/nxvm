@@ -93,8 +93,11 @@ static void app_runos_board_mdi(app_runos_board_net *net)
     else if (index == 0 || index == 4 || index >= 16)
         net->intel.phy[index] = (lib_u16)(index ? value : value & ~0x200u);
     value |= 1u << 28;
-    if (value & (1u << 29)) net->regs[1] |= 8u;
     lib_memory_copy(net->regs + 16, &value, 4);
+    if (value & (1u << 29)) {
+        net->regs[1] |= 8u;
+        app_runos_board_interrupt(net);
+    }
 }
 
 static lib_bool app_runos_board_fetch(app_runos_board_net *net, lib_u32 address,
@@ -328,15 +331,19 @@ static lib_status app_runos_board_intel_write(void *owner, lib_u16 port, lib_u8 
         } else if (reg == 14) app_runos_board_eeprom(net, byte);
         else if (reg >= 2) net->regs[reg] = byte;
     }
-    if (offset + bytes == 20) app_runos_board_mdi(net);
-    if (offset + bytes == 12) {
+    /* Only SCB status and mask writes affect the line directly.
+     * Reset and interrupt-enabled MDI completion publish their own IRQ. */
+    if (offset < 4) {
+        if (offset <= 2 && offset + bytes > 2 && net->regs[2]) net->pending = 2;
+        app_runos_board_interrupt(net);
+    } else if (offset + bytes == 12) {
         const lib_u8 operation = net->regs[8] & 15u;
         if (!operation || operation == 2) app_runos_board_net_reset(net);
         if (operation == 1) net->pending = 8;
+    } else if (offset + bytes == 20) {
+        app_runos_board_mdi(net);
     }
-    if (offset <= 2 && offset + bytes > 2 && net->regs[2]) net->pending = 2;
     if (net->pending) x86_core_base_machine_yield_budget(net->bus->core);
-    app_runos_board_interrupt(net);
     return LIB_STATUS_OK;
 }
 
