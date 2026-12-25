@@ -210,6 +210,10 @@ explicit in the report. S3 through S5 stay open.
 | Original Owner Request | S12 through S14, no control group, verify all three after code completion. |
 | Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
 
+[S14 installed-system evidence](../history/M2-T36-vista.md#s14-installed-system-evidence)
+records local functional success. Performance approval remains on hold
+for SP2 timing and XP shutdown differences. No main integration.
+
 ## Earlier deliveries
 
 | Task | Disposition |

@@ -454,3 +454,62 @@ WM_CLOSE and exit 0. Same instrumented window from process creation,
    lease slot verified. O free 282.80 GiB. Preserve Ninja cache.
 8. Soft and WHP consumers unchanged. No PAE proof across VP re-entry,
    no suppressed device read, timer modification or relaxed guest test.
+
+## S14 installed-system evidence
+
+Local S12 admission 34ee19f3fd, Shared S12 a27ca57133 and RunOS S13
+ab4fce87b8 on the isolated branch off babea143d3. The S14 evidence commit
+records the combined run. No main-tree build, release or integration claim.
+
+### Changes and checks
+
+1. S12 shares PAE backing addresses within one grant only. Re-read entries
+   and retain WHP authorization. A different CR3 at the same IP is tested.
+2. S13 validates every PRD before merging adjacent ordinary RAM spans.
+   Preserve table snapshot and the 64 KiB rule per original descriptor.
+   Cover DMA overwriting a subsequent descriptor. No device clock changes.
+3. Reuse existing translation and DMA owners. No new public API, worker,
+   timer or decision table. S11 long IDE chains and the additional time
+   outside the executor do not justify changing the S10 price thresholds.
+4. Production C +27/-6 (RunOS +9/-1), tests +32/-2. Decision-count
+   complexity estimate for snapshot_pae 7 to 14, prove 15 unchanged,
+   describe 13 to 15. Extra branches restrict reuse to verified addresses.
+5. No frozen changes or Soft dependency. WHP manifests verified 11 + 10.
+6. One Windows x64 Release build after code completion, 26 Ninja actions
+   ending at 10.386 s. WHP 11/11 in 2.65 s, RunOS bar and service 2/2
+   in 2.14 s. Local executable 831247 bytes, SHA-256
+   c7842480e822bedc318975ca7338afea325d7be62c8648a377babb09ce6bae5c.
+7. Serial visible desktop, installed disks in Overlay, PCscsi for NT5
+   and LSI for Vista. No guest changes, historical binary or control run.
+   Confirmed Start visually after Ctrl+Esc, dismissed with Escape, sent
+   WM_CLOSE after 8 s from menu on NT5 or at 60 s from launch on Vista.
+   All exited normally with code zero.
+8. Removed 3760189 temporary bytes and local firmware copies. Lease
+   returned clean. O free 282.46 GiB. Retain incremental build cache.
+
+### Measurements
+
+Seconds from creation except shutdown (X to exit). Total includes waits.
+
+| Boot order and guest | Taskbar | Start | X | Shutdown | Total | CPU s | Host % |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default SP2 | 18.369 | 18.407 | 26.416 | 0.350 | 26.766 | 16.313 | 22.53 |
+| Default XP | 12.262 | 12.285 | 20.358 | 4.859 | 25.218 | 17.672 | 20.08 |
+| Default Vista | 25.917 | 26.403 | 60.057 | 25.432 | 85.488 | 33.078 | 17.32 |
+| HDD first SP2 | 12.900 | 12.931 | 20.946 | 0.465 | 21.411 | 11.719 | 8.42 |
+| HDD first XP | 6.927 | 7.021 | 15.069 | 7.821 | 22.890 | 13.641 | 7.84 |
+| HDD first Vista | 20.524 | 20.738 | 60.040 | 20.373 | 80.413 | 27.344 | 47.12 |
+
+Mounted boot DVD affected initial timings. Recovered disk startup using
+the same binary and HDD priority in the slot. Start differences include
+boot order and load. Optical device left untouched.
+
+Against T30 S2, SP2 Start and shutdown rose 0.475 and 0.290 s. XP Start
+fell 0.670 s but shutdown rose 2.856 s. During XP shutdown process reads
+rose by 3568 calls and 86457344 bytes, CPU by 5.250 s. The initial XP
+shutdown used 1566 calls, 28460032 bytes and 2.953 CPU s. Process totals
+cannot identify the guest service, VHD traffic or cost per instruction.
+Vista taskbar and shutdown fell 3.637 and 1.635 s against S5. S5 also
+exercised resizing. T30 used different desktop observation. These are
+single samples with different workloads. No per-stage speedup inferred.
+Hold performance approval pending attribution of NT5 differences.
