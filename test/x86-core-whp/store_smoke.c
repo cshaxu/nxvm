@@ -224,8 +224,7 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
     const lib_u32 proven = x86_core_whp_test_fetches;
     /* The same OUT helper also starts chains. A different accumulator
      * at this exact return PC must not inherit the learned stop. */
-    const lib_u32 tail = (0x117u ^ (0x117u >> 6u) ^ store.site) & 63u;
-    store.tail_accumulator[tail] ^= 1u;
+    store.origin[store.site].tail_accumulator ^= 1u;
     x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x109u;
     x86_core_whp_test_registers[0].Reg64 = 0x12345678u;
     x86_core_whp_test_transfers = x86_core_whp_test_completions = 0u;
@@ -259,6 +258,7 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
     event.IoPortAccess.InstructionBytes[1] = 0xa1u;
     x86_core_whp_store_observe(&store, &event);
     lib_test_assert(store.site != site && store.remaining && !store.delay[store.site]);
+    store.origin[store.site].tail_delay = 7u;
     /* Both WP states can retain independent proofs for this page. */
     x86_core_whp_test_registers[X86_CORE_WHP_CR0].Reg32 ^= 0x10000u;
     lib_test_assert(!x86_core_whp_test_next(&store, map) && x86_core_whp_test_fetches == proven + 2u);
@@ -271,6 +271,10 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
     }
     x86_core_whp_store_observe(&store, &event);
     lib_test_assert(store.remaining && !x86_core_whp_test_next(&store, map) && x86_core_whp_test_fetches == proven + 2u);
+    /* A third port evicts the less recent history, including its tail. */
+    event.IoPortAccess.PortNumber = 0x61u;
+    x86_core_whp_store_observe(&store, &event);
+    lib_test_assert(store.site != site && !store.origin[store.site].tail_delay && store.remaining);
     x86_core_whp_test_completions = 0u;
 }
 
@@ -1134,6 +1138,35 @@ static void x86_core_whp_test_layout_identity(void)
     lib_test_assert(v[0].Reg32 == 0x20003u);
 }
 
+/* Two dense INs earn a prefix. Two 136-step suffixes cost more
+ * than returning to the VP. On a later phase the cheap final IN
+ * repays that deficit before the grant ends. */
+static void x86_core_whp_test_prefix(x86_core_base_machine_memory_map *map, lib_u8 *ram,
+    const x86_core_base_port_bus *bus, WHV_RUN_VP_EXIT_CONTEXT *event)
+{
+    x86_core_whp_store s = {.bus = bus};
+    lib_memory_set(ram + 0x201u, 0x90, 275u);
+    ram[0x201u] = ram[0x202u] = ram[0x28au] = ram[0x312u] = ram[0x313u] = 0xecu;
+    for (lib_u32 pass = 0; pass < 33u; ++pass) {
+        x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x201u;
+        x86_core_whp_store_observe(&s, event);
+        lib_test_assert(x86_core_whp_test_next(&s, map) && x86_core_whp_test_next(&s, map));
+        if (pass && pass < 32u) {
+            lib_test_assert(!x86_core_whp_test_next(&s, map));
+            lib_test_assert(x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x203u);
+            continue;
+        }
+        lib_test_assert(x86_core_whp_test_next(&s, map) && x86_core_whp_test_next(&s, map));
+        lib_test_assert(s.origin[s.site].cooldown == 31u);
+        if (pass) {
+            lib_test_assert(x86_core_whp_test_next(&s, map) && !s.origin[s.site].cooldown);
+            lib_test_assert(x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == 0x314u);
+        }
+    }
+    lib_test_assert(x86_core_whp_test_transfers == 71u && x86_core_whp_test_completions == 71u);
+    lib_memory_set(ram + 0x201u, 0, 275u);
+}
+
 static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map, lib_u8 *ram, lib_bool real)
 {
     const x86_core_base_port_bus bus = {x86_core_whp_test_input, x86_core_whp_test_complete};
@@ -1279,6 +1312,9 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     lib_test_assert(s.walks == 1u && !s.code_count && x86_core_whp_test_transfers == 28u);
     lib_test_assert(!x86_core_whp_test_next(&s, map) && x86_core_whp_test_transfers == 28u && x86_core_whp_test_completions == 28u);
     ram[0xffeu] = ram[0xfffu] = 0u;
+    event.VpContext.Rip = 0x200u;
+    x86_core_whp_test_transfers = x86_core_whp_test_completions = 0u;
+    x86_core_whp_test_prefix(map, ram, &bus, &event);
 }
 
 static void x86_core_whp_test_pae(x86_core_base_machine_memory_map *map, lib_u32 *ram)

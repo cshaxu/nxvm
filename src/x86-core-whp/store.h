@@ -25,10 +25,10 @@ typedef struct x86_core_whp_access_proof {
 } x86_core_whp_access_proof;
 
 typedef struct x86_core_whp_origin {
-    lib_u32 ip, costly_ip;
+    lib_u32 ip, costly_ip, tail_ip, tail_accumulator;
     lib_u16 port, costly_remaining;
     lib_u16 penalty;
-    lib_u8 cooldown;
+    lib_u8 cooldown, tail_delay;
     lib_bool productive;
 } x86_core_whp_origin;
 
@@ -53,9 +53,8 @@ typedef struct x86_core_whp_store {
     lib_u32 remaining;
     /* Lossy site hints select probes only. Never reuse bytes or mappings. */
     lib_u16 defer_probe, defer_port, delay[128];
-    lib_u8 recent[64], tail_delay[64];
+    lib_u8 recent[64];
     x86_core_whp_origin origin[128];
-    lib_u32 tail_ip[64], tail_accumulator[64];
     lib_u8 site;
     lib_bool scalar_port, partial, real_dx;
     lib_u32 instruction, code_base;
@@ -76,7 +75,7 @@ typedef struct x86_core_whp_store {
      * pages. Keep proofs bounded and never evict across staged writes. */
     x86_core_whp_translation code_pages[8], pages[16];
     lib_u8 used, code_count;
-    lib_u32 steps, walks;
+    lib_u32 steps, walks, credit, best_ip, best_remaining;
     lib_uptr writable_page;
     const lib_u8 *first_code;
     WHV_REGISTER_VALUE registers[20];

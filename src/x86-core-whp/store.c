@@ -725,7 +725,7 @@ static lib_bool x86_core_whp_begin_store(x86_core_whp_store *store, WHV_PARTITIO
         store->scratch.directory = LIB_NULL;
         store->first_code = code - x86_core_base_cpu_address_offset(store->instruction);
         store->used = 0u;
-        store->steps = 0u;
+        store->steps = store->credit = 0u;
         store->writable_page = 0u;
         store->code_count = 0u;
         return x86_core_whp_data_segment(&v[X86_CORE_WHP_ES].Segment, LIB_FALSE);
@@ -1328,17 +1328,48 @@ static lib_bool x86_core_whp_costly_tail(x86_core_whp_origin *origin, lib_u32 ip
     return LIB_TRUE;
 }
 
-/* One walk is about 64 local steps. Allow three walks per two saved
- * exits. A failed first probe saves no exit: keep the normal delay
- * for cheap misses and space out repeated expensive PAE misses. */
+/* Use the existing walk/step estimate in step units, without rounding
+ * away a partial walk. Remember the best committed return point of this
+ * grant. A later cheap suffix can repay an expensive middle transfer. */
+enum { X86_CORE_WHP_WALK_STEPS = 64u, X86_CORE_WHP_EXIT_STEPS = 96u };
+
+static lib_u32 x86_core_whp_work(const x86_core_whp_store *s)
+{
+    return s->steps + X86_CORE_WHP_WALK_STEPS * s->walks;
+}
+
+static void x86_core_whp_price_prefix(x86_core_whp_store *s, lib_u32 done)
+{
+    const lib_u32 budget = done * X86_CORE_WHP_EXIT_STEPS;
+    const lib_u32 work = x86_core_whp_work(s);
+    const lib_u32 left = X86_CORE_WHP_STORE_LIMIT - done;
+    x86_core_whp_origin *origin = &s->origin[s->site];
+    if (work + s->credit <= budget) {
+        s->credit = budget - work;
+        s->best_ip = s->committed[X86_CORE_WHP_IP].Reg32;
+        s->best_remaining = left;
+    }
+    /* Only a completed suffix can teach a cut. Allow one walk of
+     * slack and withdraw the hint if more transfers repay the cost. */
+    if (s->credit && work + s->credit > budget + X86_CORE_WHP_WALK_STEPS) {
+        origin->costly_ip = s->best_ip;
+        origin->costly_remaining = (lib_u16)s->best_remaining;
+        origin->cooldown = 31u;
+    } else if (left < origin->costly_remaining) {
+        origin->cooldown = 0u;
+    }
+}
+
+/* Keep a profitable prefix eligible when the tail alone lost. */
 static void x86_core_whp_price_grant(x86_core_whp_store *s, lib_u32 done)
 {
     x86_core_whp_origin *origin = &s->origin[s->site];
     if (!done) *x86_core_whp_probe_delay(s) = s->real_dx ? 3u : 127u;
     if (!s->scalar_port || !(s->registers[X86_CORE_WHP_CR4].Reg32 & 0x20u) || *x86_core_whp_probe_delay(s) == X86_CORE_WHP_PAIR_HINT)
         return;
-    const lib_u32 cost = s->walks + s->steps / 64u;
-    if (done ? 2u * cost <= 3u * done : cost <= 2u) {
+    const lib_u32 work = x86_core_whp_work(s);
+    const lib_u32 budget = done * X86_CORE_WHP_EXIT_STEPS;
+    if (done ? (work <= budget || (s->credit && origin->cooldown)) : work <= 2u * X86_CORE_WHP_WALK_STEPS) {
         origin->penalty = 0u;
         return;
     }
@@ -1369,24 +1400,17 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
         return LIB_STATUS_OK;
     }
     x86_core_whp_origin *origin = &store->origin[store->site];
-    const lib_bool price = store->scalar_port && available <= X86_CORE_WHP_STORE_LIMIT - 4u &&
+    const lib_bool price = store->scalar_port &&
         (store->registers[X86_CORE_WHP_CR4].Reg32 & 0x20u);
     const lib_u32 cursor = store->committed[X86_CORE_WHP_IP].Reg32;
-    if (price && x86_core_whp_costly_tail(origin, cursor, available)) {
+    if (price && available != X86_CORE_WHP_STORE_LIMIT && x86_core_whp_costly_tail(origin, cursor, available)) {
         x86_core_whp_price_grant(store, X86_CORE_WHP_STORE_LIMIT - available);
         return LIB_STATUS_OK;
     }
-    const lib_u32 walks = store->walks;
     lib_status status = store->kind == X86_CORE_WHP_STORE_SCALAR ?
         x86_core_whp_scalar_transfer(store, partition, map, devices, owner, completed) :
         x86_core_whp_store_transfer(store, map, devices, owner, completed);
-    /* An eight-walk PAE tail already costs several native round trips.
-     * Keep shorter walks eligible and relearn after the bounded cooldown. */
-    if (price && *completed && store->walks >= walks + 8u) {
-        origin->costly_ip = cursor;
-        origin->costly_remaining = (lib_u16)available;
-        origin->cooldown = 31u;
-    }
+    if (price && *completed) x86_core_whp_price_prefix(store, X86_CORE_WHP_STORE_LIMIT - available + 1u);
     /* An OUT helper may both start a productive chain and end another.
      * Preserve that prefix. A cold miss keeps the original backoff. */
     if (store->real_dx || store->scalar_port) {
@@ -1397,17 +1421,16 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
                 x86_core_whp_price_grant(store, 0u);
         } else {
             const lib_u32 ip = store->code_base + store->committed[X86_CORE_WHP_IP].Reg32;
-            const lib_u32 slot = (ip ^ (ip >> 6u) ^ store->site) & 63u;
             if (*completed && store->scalar_port) origin->productive = LIB_TRUE;
             if (!*completed) {
                 if (store->scalar_port) x86_core_whp_price_grant(store, X86_CORE_WHP_STORE_LIMIT - available);
-                store->tail_ip[slot] = ip;
-                store->tail_accumulator[slot] = store->committed[0].Reg32;
-                store->tail_delay[slot] = 7u;
-            } else if (store->tail_delay[slot] && store->tail_ip[slot] == ip &&
-                store->tail_accumulator[slot] == store->committed[0].Reg32) {
+                origin->tail_ip = ip;
+                origin->tail_accumulator = store->committed[0].Reg32;
+                origin->tail_delay = 7u;
+            } else if (origin->tail_delay && origin->tail_ip == ip &&
+                origin->tail_accumulator == store->committed[0].Reg32) {
                 if (store->scalar_port) x86_core_whp_price_grant(store, X86_CORE_WHP_STORE_LIMIT - available + 1u);
-                --store->tail_delay[slot];
+                --origin->tail_delay;
                 return status;
             }
         }
