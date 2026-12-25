@@ -145,6 +145,8 @@ Closed on this planning delivery. No technical number reserved.
 | Original Owner Request | 深入调研无网卡方案和各版本 Windows 原生网卡驱动覆盖，兼顾免驱、兼容性和性能，完成选型和架构设计后汇报。 |
 | Similar-Issue Sweep | Legacy bus, disconnected adapters, multi-NIC routing, reset, service and shutdown effects. |
 
+S1 closed on [zero-adapter evidence](../history/M2-T37-network.md#s1-zero-adapters). Continue S2 driver inventory.
+
 ## Earlier deliveries
 
 | Task | Disposition |
