@@ -23,7 +23,7 @@ static lib_i32 vm86_delivery_prepare(cpu_instruction_fixture *state,
     lib_u8 tss[12u] = {0u};
     lib_u32 esp0 = VM86_STACK_TOP;
     lib_u16 ss0 = 0x0010u;
-    t_cpu *cpu;
+    x86_core_soft_cpu_registers *cpu;
 
     cpu_instruction_prepare(state, profile);
     idt[vector * 8u] = 0u; idt[vector * 8u + 1u] = 0x01u;
@@ -37,12 +37,12 @@ static lib_i32 vm86_delivery_prepare(cpu_instruction_fixture *state,
     cpu = &state->cpu;
     cpu->data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.eflags = 2u | X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF;
-    cpu->data.idtr.flagValid = LIB_TRUE; cpu->data.idtr.sregtype = SREG_IDTR;
+    cpu->data.idtr.flagValid = LIB_TRUE; cpu->data.idtr.sregtype = X86_CORE_SOFT_CPU_SREG_IDTR;
     cpu->data.idtr.base = VM86_IDT_BASE; cpu->data.idtr.limit = sizeof(idt) - 1u;
-    cpu->data.gdtr.flagValid = LIB_TRUE; cpu->data.gdtr.sregtype = SREG_GDTR;
+    cpu->data.gdtr.flagValid = LIB_TRUE; cpu->data.gdtr.sregtype = X86_CORE_SOFT_CPU_SREG_GDTR;
     cpu->data.gdtr.base = VM86_GDT_BASE; cpu->data.gdtr.limit = sizeof(gdt) - 1u;
-    cpu->data.tr.flagValid = LIB_TRUE; cpu->data.tr.selector = 0x0018u; cpu->data.tr.sregtype = SREG_TR;
-    cpu->data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY; cpu->data.tr.base = VM86_TSS_BASE;
+    cpu->data.tr.flagValid = LIB_TRUE; cpu->data.tr.selector = 0x0018u; cpu->data.tr.sregtype = X86_CORE_SOFT_CPU_SREG_TR;
+    cpu->data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY; cpu->data.tr.base = VM86_TSS_BASE;
     cpu->data.tr.limit = sizeof(tss) - 1u; cpu->data.tr.dpl = 0u;
     cpu->data.cs.selector = 0x0200u; cpu->data.cs.base = 0x2000u; cpu->data.cs.limit = 0xffffu;
     cpu->data.ss.selector = 0x0300u; cpu->data.ss.base = 0x3000u; cpu->data.ss.limit = 0xffffu;
@@ -51,29 +51,29 @@ static lib_i32 vm86_delivery_prepare(cpu_instruction_fixture *state,
     cpu->data.fs.selector = 0x0600u; cpu->data.fs.base = 0x6000u; cpu->data.fs.limit = 0xffffu;
     cpu->data.gs.selector = 0x0700u; cpu->data.gs.base = 0x7000u; cpu->data.gs.limit = 0xffffu;
     cpu->data.esp = 0x00001234u;
-    cpu->data.cs.flagValid = LIB_TRUE; cpu->data.cs.sregtype = SREG_CODE; cpu->data.cs.dpl = 3u;
+    cpu->data.cs.flagValid = LIB_TRUE; cpu->data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE; cpu->data.cs.dpl = 3u;
     cpu->data.cs.seg.executable = LIB_TRUE;
-    cpu->data.ss.flagValid = LIB_TRUE; cpu->data.ss.sregtype = SREG_STACK; cpu->data.ss.dpl = 3u;
+    cpu->data.ss.flagValid = LIB_TRUE; cpu->data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK; cpu->data.ss.dpl = 3u;
     cpu->data.ss.seg.data.writable = LIB_TRUE;
-    cpu->data.ds.flagValid = LIB_TRUE; cpu->data.ds.sregtype = SREG_DATA; cpu->data.ds.dpl = 3u;
-    cpu->data.es.flagValid = LIB_TRUE; cpu->data.es.sregtype = SREG_DATA; cpu->data.es.dpl = 3u;
-    cpu->data.fs.flagValid = LIB_TRUE; cpu->data.fs.sregtype = SREG_DATA; cpu->data.fs.dpl = 3u;
-    cpu->data.gs.flagValid = LIB_TRUE; cpu->data.gs.sregtype = SREG_DATA; cpu->data.gs.dpl = 3u;
+    cpu->data.ds.flagValid = LIB_TRUE; cpu->data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA; cpu->data.ds.dpl = 3u;
+    cpu->data.es.flagValid = LIB_TRUE; cpu->data.es.sregtype = X86_CORE_SOFT_CPU_SREG_DATA; cpu->data.es.dpl = 3u;
+    cpu->data.fs.flagValid = LIB_TRUE; cpu->data.fs.sregtype = X86_CORE_SOFT_CPU_SREG_DATA; cpu->data.fs.dpl = 3u;
+    cpu->data.gs.flagValid = LIB_TRUE; cpu->data.gs.sregtype = X86_CORE_SOFT_CPU_SREG_DATA; cpu->data.gs.dpl = 3u;
     return 1;
 }
 
 static lib_i32 vm86_delivery_expect_prepublication(cpu_instruction_fixture *state)
 {
     const lib_u8 ud[] = {0x0fu,0x0bu};
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     lib_u8 stack_before[40], stack_after[40];
     lib_memory_copy(state->memory + 0x2000u, ud, sizeof(ud));
     before = state->cpu;
     lib_memory_copy(stack_before, state->memory + VM86_STACK_TOP - 40u, sizeof(stack_before));
-    x86_core_cpu_execution_refresh(&state->execution);
+    x86_core_soft_cpu_execution_refresh(&state->execution);
     after = state->cpu;
     lib_memory_copy(stack_after, state->memory + VM86_STACK_TOP - 40u, sizeof(stack_after));
-    return x86_core_cpu_is_shutdown(&state->execution) &&
+    return x86_core_soft_cpu_is_shutdown(&state->execution) &&
         !state->execution.stop_requested && !state->fault.valid &&
         state->delivered_exception.valid &&
         state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
@@ -114,7 +114,7 @@ static lib_i32 vm86_delivery_bad_tss(x86_core_base_cpu_profile profile, lib_i32 
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
         if (short_tss) state.cpu.data.tr.limit = 7u;
-        else state.cpu.data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_AVL;
+        else state.cpu.data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_AVL;
         failed |= !vm86_delivery_expect_prepublication(&state);
     }
     return !failed;
@@ -169,14 +169,14 @@ static lib_bool vm86_state_delivery(x86_core_base_cpu_profile profile, lib_u8 ve
     if (!vm86_delivery_prepare(&state, profile, vector)) return LIB_FALSE;
     lib_memory_copy(state.memory + 0x2000u, code, bytes);
     if (vector == 7u) state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_EM;
-    if (trap) state.cpu.data.eflags |= VCPU_EFLAGS_TF;
+    if (trap) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF;
     if (breakpoint) {
         state.cpu.data.dr0 = 0x2000u;
         state.cpu.data.dr6 = 0u;
         state.cpu.data.dr7 = 1u;
     }
-    x86_core_cpu_execution_refresh(&state.execution);
-    x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
     lib_memory_copy(frame, state.memory + VM86_STACK_TOP -
         (error_frame ? 40u : 36u), sizeof(frame));
     return !state.execution.stop_requested && !state.fault.valid &&
@@ -188,13 +188,13 @@ static lib_bool vm86_state_delivery(x86_core_base_cpu_profile profile, lib_u8 ve
         !state.cpu.data.es.flagValid && !state.cpu.data.ds.flagValid &&
         !state.cpu.data.fs.flagValid && !state.cpu.data.gs.flagValid &&
         state.cpu.data.esp == VM86_STACK_TOP - (error_frame ? 40u : 36u) &&
-        (state.cpu.data.eflags & (VCPU_EFLAGS_VM | VCPU_EFLAGS_IF | VCPU_EFLAGS_TF)) == 0u &&
+        (state.cpu.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF)) == 0u &&
         (!breakpoint || (state.cpu.data.dr6 & 1u) != 0u) &&
         (!error_frame || frame[0] == 0u) &&
         frame[error_frame ? 1u : 0u] == (trap ? 1u : 0u) &&
         frame[error_frame ? 2u : 1u] == 0x200u &&
-        frame[error_frame ? 3u : 2u] == (2u | VCPU_EFLAGS_VM | VCPU_EFLAGS_IF |
-            (trap ? VCPU_EFLAGS_TF : VCPU_EFLAGS_RF)) &&
+        frame[error_frame ? 3u : 2u] == (2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+            (trap ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF)) &&
         frame[error_frame ? 4u : 3u] == 0x1234u &&
         frame[error_frame ? 5u : 4u] == 0x300u &&
         frame[error_frame ? 6u : 5u] == 0x500u &&
@@ -211,8 +211,8 @@ static lib_bool vm86_state_nmi(x86_core_base_cpu_profile profile, lib_bool maske
     state.memory[0x2000u] = nop;
     state.execution.nmi_pending = LIB_TRUE;
     state.execution.nmi_masked = masked;
-    x86_core_cpu_execution_refresh(&state.execution);
-    if (!masked) x86_core_cpu_execution_refresh(&state.execution);
+    x86_core_soft_cpu_execution_refresh(&state.execution);
+    if (!masked) x86_core_soft_cpu_execution_refresh(&state.execution);
     return !state.execution.stop_requested && !state.fault.valid &&
         state.execution.nmi_pending == masked &&
         state.cpu.data.eip == (masked ? 1u : 0x101u) &&
@@ -241,7 +241,7 @@ static lib_bool vm86_state_irq(x86_core_base_cpu_profile profile)
 {
     vm86_irq_state state;
     const x86_core_base_cpu_instruction_timing timing = {.base_ticks = 1u};
-    const x86_core_cpu_bus_provider bus = {
+    const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = cpu_instruction_read,
         .write_memory = cpu_instruction_write,
         .interrupt_pending = vm86_irq_pending,
@@ -256,15 +256,15 @@ static lib_bool vm86_state_irq(x86_core_base_cpu_profile profile)
     state.pending = LIB_TRUE;
     /* The first member is the CPU fixture consumed by its memory callbacks.
      * The bus owns the synthetic IRQ line; no PIC state is mirrored here. */
-    x86_core_cpu_execution_context_initialize(&fixture->execution,
+    x86_core_soft_cpu_execution_context_initialize(&fixture->execution,
         &fixture->cpu, &fixture->instructions, &bus, &state);
-    x86_core_cpu_execution_context_bind_profiles(&fixture->execution,
+    x86_core_soft_cpu_execution_context_bind_profiles(&fixture->execution,
         profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
         X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
-    x86_core_cpu_execution_context_bind_diagnostic_provider(&fixture->execution,
+    x86_core_soft_cpu_execution_context_bind_diagnostic_provider(&fixture->execution,
         &cpu_instruction_diagnostics, fixture);
-    x86_core_cpu_execution_refresh(&fixture->execution);
-    x86_core_cpu_execution_refresh(&fixture->execution);
+    x86_core_soft_cpu_execution_refresh(&fixture->execution);
+    x86_core_soft_cpu_execution_refresh(&fixture->execution);
     lib_memory_copy(frame, fixture->memory + VM86_STACK_TOP - 36u, sizeof(frame));
     return !fixture->execution.stop_requested && !fixture->fault.valid &&
         !state.pending && !fixture->cpu.data.es.flagValid &&
@@ -272,7 +272,7 @@ static lib_bool vm86_state_irq(x86_core_base_cpu_profile profile)
         !fixture->cpu.data.gs.flagValid && fixture->cpu.data.eip == 0x101u &&
         fixture->cpu.data.esp == VM86_STACK_TOP - 36u &&
         frame[0] == 1u && frame[1] == 0x200u &&
-        frame[2] == (2u | VCPU_EFLAGS_VM | VCPU_EFLAGS_IF) &&
+        frame[2] == (2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) &&
         frame[3] == 0x1234u && frame[4] == 0x300u && frame[5] == 0x500u &&
         frame[6] == 0x400u && frame[7] == 0x600u && frame[8] == 0x700u;
 }

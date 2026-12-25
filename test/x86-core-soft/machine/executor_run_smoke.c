@@ -145,7 +145,7 @@ static lib_bool executor_event_time(void)
         }
         if (!failed) {
             machine->elapsed_ticks = before;
-            failed = nmi && !x86_core_cpu_request_nmi(machine->executor_cpu_execution);
+            failed = nmi && !x86_core_soft_cpu_request_nmi(machine->executor_cpu_execution);
             status = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u}, &result);
             failed = failed || status != (overflow ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) ||
                 result.executed != (nmi ? 1u : 0u) ||
@@ -162,8 +162,8 @@ static lib_bool executor_event_time(void)
         if (failed)
             lib_c_printf("Executor event: profile=%u route=%u status=%u count=%llu ticks=%llu elapsed=%llu source=%llu event=%llu\n",
                 (lib_u32)profile, route, (lib_u32)status, result.executed, result.ticks, result.elapsed_ticks,
-                x86_core_cpu_capture_timing(machine->executor_cpu_execution).ticks,
-                x86_core_cpu_capture_timing(machine->executor_cpu_execution).event_ticks);
+                x86_core_soft_cpu_capture_timing(machine->executor_cpu_execution).ticks,
+                x86_core_soft_cpu_capture_timing(machine->executor_cpu_execution).event_ticks);
         x86_core_base_machine_destroy(machine);
         if (failed) return LIB_FALSE;
     }
@@ -358,7 +358,7 @@ static lib_bool executor_retired_before_entry_fault(void)
         if (!failed) {
             failed = x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
                 x86_core_base_machine_memory_write(machine, 0x100u, code, sizeof(code)) != LIB_STATUS_OK ||
-                !x86_core_cpu_request_nmi(machine->executor_cpu_execution);
+                !x86_core_soft_cpu_request_nmi(machine->executor_cpu_execution);
         }
         for (lib_u32 calls = 0u; !failed && status == LIB_STATUS_OK && calls < 128u; ++calls) {
             status = x86_core_base_machine_run(machine,
@@ -667,7 +667,7 @@ static lib_bool executor_sxlv_smm_memory(void)
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_AM386SXLV,
         .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
-    const x86_core_cpu_bus_provider *bus = &x86_core_machine_cpu_bus;
+    const x86_core_soft_cpu_bus_provider *bus = &x86_core_soft_machine_cpu_bus;
     const x86_core_base_cpu_memory_access_provenance smm_fetch =
         X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH | X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM;
     executor_smm_memory_probe probe = {0};
@@ -769,7 +769,7 @@ static lib_bool executor_sxlv_smm_memory(void)
         probe.fail_read = restore ? fault_address : 0u;
         probe.fail_write = restore ? 0u : fault_address;
         if (restore && passed) {
-            passed = x86_core_cpu_request_nmi(machine->executor_cpu_execution) &&
+            passed = x86_core_soft_cpu_request_nmi(machine->executor_cpu_execution) &&
                 x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
                 &run) == LIB_STATUS_OK && run.executed == 0u &&
                 run.linear_pc == 0xfffff0u &&
@@ -796,8 +796,8 @@ static lib_bool executor_sxlv_smm_memory(void)
     if (!passed) {
         x86_core_base_cpu_diagnostic diagnostic = {0};
         (void)x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic);
-        const x86_core_cpu_timing_result timing =
-            x86_core_cpu_capture_timing(machine->executor_cpu_execution);
+        const x86_core_soft_cpu_timing_result timing =
+            x86_core_soft_cpu_capture_timing(machine->executor_cpu_execution);
         lib_c_fprintf(lib_c_stderr, "AMD SMM pc=%08x reason=%u detail=%08x executed=%llu writes=%u active=%u ticks=%llu events=%llu exception=%x/%x\n",
             run.linear_pc, (lib_u32)run.reason, run.detail, run.executed, probe.writes,
             (lib_u32)probe.active, timing.ticks, timing.event_ticks,
@@ -1270,15 +1270,15 @@ static lib_bool executor_locked_ports(void)
         if (x86_core_base_machine_neutral_create(&config,&machine)!=LIB_STATUS_OK) return LIB_FALSE;
         lib_bool failed=x86_core_base_machine_install_port_routes(machine,&route,1u)!=LIB_STATUS_OK;
         if (!failed && locked)
-            failed=x86_core_machine_cpu_bus.begin_memory_lock(machine)!=LIB_STATUS_OK;
+            failed=x86_core_soft_machine_cpu_bus.begin_memory_lock(machine)!=LIB_STATUS_OK;
         const x86_core_base_machine_transaction_state before=machine->transaction;
         lib_u32 value=0x44332211u;
         if (!failed) {
-            const lib_status status=x86_core_machine_cpu_bus.ports.transfer(machine,0x1234u,
+            const lib_status status=x86_core_soft_machine_cpu_bus.ports.transfer(machine,0x1234u,
                 bytes,write != 0u,&value);
             failed=status!=(fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK);
             if (status==LIB_STATUS_OK)
-                x86_core_machine_cpu_bus.ports.complete(machine,0x1234u,bytes,write != 0u);
+                x86_core_soft_machine_cpu_bus.ports.complete(machine,0x1234u,bytes,write != 0u);
             const lib_u8 accepted=fail ? fail-1u : bytes;
             const lib_u32 mask=accepted==4u ? LIB_UINT32_MAX :
                 ((1u << (8u*accepted))-1u);
@@ -1289,23 +1289,23 @@ static lib_bool executor_locked_ports(void)
                 probe.calls = 0u;
                 probe.value = 0u;
                 value = 0x44332211u;
-                failed = x86_core_machine_cpu_bus.ports.transfer(machine, 0x1234u,
+                failed = x86_core_soft_machine_cpu_bus.ports.transfer(machine, 0x1234u,
                     2u, LIB_TRUE, &value) != LIB_STATUS_OK;
                 if (!failed)
-                    x86_core_machine_cpu_bus.ports.complete(machine, 0x1234u,
+                    x86_core_soft_machine_cpu_bus.ports.complete(machine, 0x1234u,
                         2u, LIB_TRUE);
                 value = 0xaau;
                 if (!failed)
-                    failed = x86_core_machine_cpu_bus.ports.transfer(machine, 0x1234u,
+                    failed = x86_core_soft_machine_cpu_bus.ports.transfer(machine, 0x1234u,
                         1u, LIB_TRUE, &value) != LIB_STATUS_OK;
                 if (!failed)
-                    x86_core_machine_cpu_bus.ports.complete(machine, 0x1234u,
+                    x86_core_soft_machine_cpu_bus.ports.complete(machine, 0x1234u,
                         1u, LIB_TRUE);
                 failed = failed || probe.value != 0x000022aau;
             }
             if (locked) {
                 failed=failed || lib_memory_compare(&before,&machine->transaction,sizeof(before));
-                x86_core_machine_cpu_bus.complete_memory_lock(machine,fail==0u);
+                x86_core_soft_machine_cpu_bus.complete_memory_lock(machine,fail==0u);
             }
             failed=failed || machine->transaction.owner!=X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
         }

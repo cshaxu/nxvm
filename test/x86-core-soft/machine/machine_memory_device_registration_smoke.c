@@ -105,16 +105,16 @@ static lib_i32 instruction_read_contract(void)
             instruction_read_executable) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
-    if (!failed) failed |= x86_core_machine_cpu_bus.read_memory(machine, 0x000c0000u,
+    if (!failed) failed |= x86_core_soft_machine_cpu_bus.read_memory(machine, 0x000c0000u,
         &value, 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
             LIB_STATUS_OK || value != provider.data;
     value = 0u;
-    if (!failed) failed |= x86_core_machine_cpu_bus.read_memory(machine, 0x000c0000u,
+    if (!failed) failed |= x86_core_soft_machine_cpu_bus.read_memory(machine, 0x000c0000u,
         &value, 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH, LIB_FALSE,
         LIB_FALSE, 0u) != LIB_STATUS_OK || value != provider.instruction;
     provider.decline_instruction = LIB_TRUE;
     value = 0u;
-    if (!failed) failed |= x86_core_machine_cpu_bus.read_memory(machine, 0x000c0000u,
+    if (!failed) failed |= x86_core_soft_machine_cpu_bus.read_memory(machine, 0x000c0000u,
         &value, 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, LIB_FALSE,
         LIB_FALSE, 0u) != LIB_STATUS_OK || value != provider.data;
     x86_core_base_machine_destroy(machine);
@@ -354,10 +354,10 @@ static lib_i32 parity_delivery_contract(void)
         lib_u8 span[6];
         lib_memory_set(span, 0xff, sizeof(span));
         const lib_u64 committed = machine->transaction.committed_count;
-        failed |= x86_core_machine_cpu_bus.read_prefetch_span(machine, 0x12345u,
+        failed |= x86_core_soft_machine_cpu_bus.read_prefetch_span(machine, 0x12345u,
             span, sizeof(span), LIB_FALSE) || span[0] != 0xffu ||
             machine->transaction.committed_count != committed;
-        failed |= !x86_core_machine_cpu_bus.read_prefetch_span(machine, 0x12345u,
+        failed |= !x86_core_soft_machine_cpu_bus.read_prefetch_span(machine, 0x12345u,
             span, sizeof(span), LIB_TRUE) || span[0] != 0x5au || delivery.faults != 1u;
         for (lib_u32 n = 0u; n < 256u; ++n) {
             const lib_u8 input = (lib_u8)n;
@@ -806,7 +806,7 @@ static lib_i32 live_prefetch_contract(void)
     };
     x86_core_base_machine_memory_device_route second = first;
     second.physical_start = 0x9000u;
-    const x86_core_cpu_bus_provider *bus = &x86_core_machine_cpu_bus;
+    const x86_core_soft_cpu_bus_provider *bus = &x86_core_soft_machine_cpu_bus;
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 bank[6], unopted = 0xa5u, bytes[6] = {0};
     lib_i32 failed = 1;

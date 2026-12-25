@@ -37,7 +37,7 @@ static void board_phase_refresh_nmi(void *owner)
     board_phase_probe *probe = owner;
     x86_core_base_machine_context *machine = probe->machine;
     ++probe->calls[2];
-    probe->failed |= x86_core_cpu_nmi_is_masked(machine->executor_cpu_execution);
+    probe->failed |= x86_core_soft_cpu_nmi_is_masked(machine->executor_cpu_execution);
 }
 
 static void board_phase_finalize_devices(void *owner)
@@ -182,7 +182,7 @@ static void internal_advance_before(void *owner, lib_u64 ticks, lib_u64 due)
     ++probe->before_calls;
     probe->failed |= probe->after_calls != 0u ||
         ticks != probe->pending_ticks || due != probe->pending_ticks ||
-        x86_fpu_ticks_until_completion(probe->machine->fpu, &pending) !=
+        x86_core_soft_fpu_ticks_until_completion(probe->machine->fpu, &pending) !=
             LIB_STATUS_OK || pending != probe->pending_ticks;
 }
 
@@ -193,7 +193,7 @@ static void internal_advance_after(void *owner, lib_u64 ticks, lib_u64 due)
     ++probe->after_calls;
     probe->failed |= probe->before_calls != 1u ||
         ticks != probe->pending_ticks || due != probe->pending_ticks ||
-        x86_fpu_ticks_until_completion(probe->machine->fpu, &(lib_u64){0u}) !=
+        x86_core_soft_fpu_ticks_until_completion(probe->machine->fpu, &(lib_u64){0u}) !=
             LIB_STATUS_INVALID_STATE;
 }
 
@@ -224,8 +224,8 @@ static lib_i32 verify_internal_advance_boundary(void)
     if (x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK) goto done;
-    x86_fpu_begin_command(machine->fpu, 0xd8u, 0xc0u);
-    if (x86_fpu_ticks_until_completion(machine->fpu, &probe.pending_ticks) !=
+    x86_core_soft_fpu_begin_command(machine->fpu, 0xd8u, 0xc0u);
+    if (x86_core_soft_fpu_ticks_until_completion(machine->fpu, &probe.pending_ticks) !=
             LIB_STATUS_OK || probe.pending_ticks == 0u ||
         x86_core_base_machine_publish_elapsed_ticks(machine, probe.pending_ticks,
             X86_CORE_BASE_MACHINE_TIME_PUBLICATION_DEADLINE) != LIB_STATUS_OK) goto done;

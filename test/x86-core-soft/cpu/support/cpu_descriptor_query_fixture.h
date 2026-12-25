@@ -15,7 +15,7 @@ static inline lib_i32 cpu_descriptor_query_execute(
 
     for (step = 0u; step != budget; ++step) {
         if (fixture->cpu.data.flagHalt || fixture->execution.stop_requested) break;
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
     }
     return !fixture->execution.stop_requested;
 }
@@ -54,7 +54,7 @@ static inline lib_i32 cpu_descriptor_query_boot_protected(
 static inline void cpu_descriptor_query_enter_protected(
     cpu_instruction_fixture *fixture, lib_u8 cpl)
 {
-    t_cpu *cpu = &fixture->cpu;
+    x86_core_soft_cpu_registers *cpu = &fixture->cpu;
 
     cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.cs.selector = (lib_u16)(0x0008u | cpl);
@@ -62,13 +62,13 @@ static inline void cpu_descriptor_query_enter_protected(
     cpu->data.cs.base = 0u;
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.flagValid = LIB_TRUE;
-    cpu->data.cs.sregtype = SREG_CODE;
+    cpu->data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     cpu->data.cs.seg.executable = LIB_TRUE;
     cpu->data.ds.base = 0u;
     cpu->data.ds.limit = 0xffffu;
     cpu->data.ds.selector = (lib_u16)(0x0010u | cpl);
     cpu->data.ds.flagValid = LIB_TRUE;
-    cpu->data.ds.sregtype = SREG_DATA;
+    cpu->data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
     cpu->data.ds.seg.data.writable = LIB_TRUE;
     cpu->data.ds.dpl = cpl;
 }
@@ -95,10 +95,10 @@ static inline void cpu_descriptor_query_install_gdt(
 }
 
 static inline lib_i32 cpu_descriptor_query_run(cpu_instruction_fixture *fixture,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *out_cpu)
+    const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *out_cpu)
 {
     lib_memory_copy(fixture->memory, code, bytes);
-    x86_core_cpu_execution_refresh(&fixture->execution);
+    x86_core_soft_cpu_execution_refresh(&fixture->execution);
     *out_cpu = fixture->cpu;
     return !fixture->execution.stop_requested && !fixture->fault.valid;
 }
@@ -107,7 +107,7 @@ static inline lib_i32 cpu_descriptor_query_fault(
     cpu_instruction_fixture *fixture, const lib_u8 *code, lib_u8 bytes,
     lib_u32 exception)
 {
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
 
     if ((fixture->cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u) {
         if (exception != X86_CORE_BASE_VCPUINS_EXCEPT_UD) return LIB_FALSE;
@@ -116,7 +116,7 @@ static inline lib_i32 cpu_descriptor_query_fault(
     /* The protected fixture deliberately supplies no IDT. A failed first
      * delivery therefore reaches the architectural resident shutdown state. */
     return cpu_instruction_run(fixture, code, bytes, &after) == LIB_STATUS_OK &&
-        x86_core_cpu_is_shutdown(&fixture->execution) &&
+        x86_core_soft_cpu_is_shutdown(&fixture->execution) &&
         !fixture->execution.stop_requested && !fixture->fault.valid &&
         fixture->delivered_exception.valid &&
         fixture->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&

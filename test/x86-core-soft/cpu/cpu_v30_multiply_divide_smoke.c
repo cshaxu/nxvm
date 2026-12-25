@@ -16,13 +16,13 @@ typedef struct v30_multiply_case {
     lib_bool flags, aligned_stack;
 } v30_multiply_case;
 
-static lib_u16 v30_multiply_register(t_cpu *cpu, lib_u8 reg, lib_u8 width)
+static lib_u16 v30_multiply_register(x86_core_soft_cpu_registers *cpu, lib_u8 reg, lib_u8 width)
 {
     const lib_u32 word = *v30_memory_gpr(cpu,width == 2u ? reg : reg % 4u);
     return width == 2u ? (lib_u16)word : (lib_u8)(word >> (reg < 4u ? 0u : 8u));
 }
 
-static lib_u32 v30_multiply_address(t_cpu *cpu, const v30_multiply_case *item)
+static lib_u32 v30_multiply_address(x86_core_soft_cpu_registers *cpu, const v30_multiply_case *item)
 {
     const lib_u8 mod = item->modrm >> 6u, rm = item->modrm & 7u;
     const lib_u16 offsets[] = {cpu->data.bx+cpu->data.si,cpu->data.bx+cpu->data.di,
@@ -45,9 +45,9 @@ static lib_u8 v30_multiply_prepare(v30_memory_fixture *fixture, const v30_multip
     fixture->bus.cpu.data.ax = (lib_u16)item->dividend;
     fixture->bus.cpu.data.dx = (lib_u16)(item->dividend >> 16u);
     if (item->aligned_stack) fixture->bus.cpu.data.sp &= 0xfffeu;
-    fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_IF | VCPU_EFLAGS_DF;
-    if (item->flags) fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF;
+    fixture->bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
+    if (item->flags) fixture->bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     if (mod == 3u) {
         lib_u32 *word = v30_memory_gpr(&fixture->bus.cpu,item->width == 2u ? rm : rm % 4u);
         const lib_u8 shift = item->width == 1u && rm >= 4u ? 8u : 0u;
@@ -82,7 +82,7 @@ static lib_u8 v30_multiply_prepare(v30_memory_fixture *fixture, const v30_multip
 }
 
 /* Wide arithmetic computes results before any destination alias is changed. */
-static lib_bool v30_multiply_expected(t_cpu *cpu, const v30_multiply_case *item,
+static lib_bool v30_multiply_expected(x86_core_soft_cpu_registers *cpu, const v30_multiply_case *item,
     lib_u16 operand, lib_u32 *defined)
 {
     const lib_u8 bits = item->width * 8u;
@@ -106,8 +106,8 @@ static lib_bool v30_multiply_expected(t_cpu *cpu, const v30_multiply_case *item,
         if (right >= range/2u) right -= range;
     }
     if (divide) {
-        *defined = ~(VCPU_EFLAGS_OF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF |
-            VCPU_EFLAGS_AF | VCPU_EFLAGS_PF | VCPU_EFLAGS_CF);
+        *defined = ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF);
         if (!right) return LIB_TRUE;
         const lib_i64 quotient = left/right, remainder = left-quotient*right;
         if (signed_operation ? quotient < 1-sign || quotient >= sign : quotient > mask) return LIB_TRUE;
@@ -117,9 +117,9 @@ static lib_bool v30_multiply_expected(t_cpu *cpu, const v30_multiply_case *item,
     }
     const lib_i64 product = left*right;
     const lib_bool overflow = signed_operation ? product < -sign || product >= sign : product > mask;
-    *defined = ~(VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_AF | VCPU_EFLAGS_PF);
-    cpu->data.eflags = (cpu->data.eflags & ~(VCPU_EFLAGS_CF | VCPU_EFLAGS_OF)) |
-        (overflow ? VCPU_EFLAGS_CF | VCPU_EFLAGS_OF : 0u);
+    *defined = ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF);
+    cpu->data.eflags = (cpu->data.eflags & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)) |
+        (overflow ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u);
     if (item->operation >= V30_MULTIPLY_IMMEDIATE_BYTE)
         *v30_memory_gpr(cpu,(item->modrm >> 3u) & 7u) =
             (*v30_memory_gpr(cpu,(item->modrm >> 3u) & 7u) & 0xffff0000u) | (lib_u16)product;
@@ -138,7 +138,7 @@ static lib_i32 v30_multiply_timing(const v30_memory_fixture *fixture,
         {{19u,25u,25u},{25u,31u,35u}}, {{34u,40u,40u},{43u,49u,53u}},
         {{0u,0u,0u},{34u,40u,44u}}, {{0u,0u,0u},{42u,48u,52u}}
     };
-    const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&fixture->bus.execution);
+    const x86_core_soft_cpu_timing_result timing = x86_core_soft_cpu_capture_timing(&fixture->bus.execution);
     const lib_bool memory = item->modrm < 0xc0u;
     const lib_bool odd = memory && item->width == 2u && (address & 1u);
     const lib_u8 opcode = item->operation >= V30_MULTIPLY_IMMEDIATE_BYTE ?
@@ -171,7 +171,7 @@ static lib_i32 v30_multiply_timing(const v30_memory_fixture *fixture,
         origin = item->operation == V30_DIVIDE_UNSIGNED ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
     }
-    if (v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){
+    if (v30_timing_check(&fixture->bus.execution,(x86_core_soft_cpu_timing_result){
         .ticks=expected,.key_id=key,.form_id=key,.formula_inputs=inputs,
         .retirement_origin=origin},
         fixture->bus.instructions.data.timing_fetch_bus_ticks) || fixture->observations) {
@@ -187,8 +187,8 @@ static lib_i32 v30_multiply_check(const v30_multiply_case *item, lib_bool deep)
 {
     static v30_memory_fixture fixture;
     const lib_u8 length = v30_multiply_prepare(&fixture,item);
-    const t_cpu before = fixture.bus.cpu;
-    t_cpu expected = before;
+    const x86_core_soft_cpu_registers before = fixture.bus.cpu;
+    x86_core_soft_cpu_registers expected = before;
     const lib_bool memory = (item->modrm >> 6u) != 3u;
     const lib_u32 address = memory ? v30_multiply_address(&expected,item) : 0u;
     const lib_u16 operand = memory ? fixture.memory[address] +
@@ -210,11 +210,11 @@ static lib_i32 v30_multiply_check(const v30_multiply_case *item, lib_bool deep)
         expected.data.cs.base = 0x90000u;
         expected.data.eip = 0x200u;
         expected.data.sp -= 6u;
-        expected.data.eflags &= ~(VCPU_EFLAGS_IF | VCPU_EFLAGS_TF);
+        expected.data.eflags &= ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF);
     } else expected.data.eip = next_ip;
     if (deep) {
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
             lexeme.byte_count != length || fixture.reads || fixture.writes || fixture.fetches ||
             fixture.phase_count || lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) {
             lib_c_printf("V30:MULTIPLY-DIVIDE:PREVIEW op=%u modrm=%02x prefix=%u\n",
@@ -226,9 +226,9 @@ static lib_i32 v30_multiply_check(const v30_multiply_case *item, lib_bool deep)
                 fixture.records[index].provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) return 1;
         fixture.record_count = fixture.observations = 0u;
     }
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (v30_multiply_timing(&fixture,item,trap,address)) return 1;
-    t_cpu actual = fixture.bus.cpu;
+    x86_core_soft_cpu_registers actual = fixture.bus.cpu;
     actual.data.eflags &= defined;
     expected.data.eflags &= defined;
     if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
@@ -251,8 +251,8 @@ static lib_i32 v30_multiply_check(const v30_multiply_case *item, lib_bool deep)
     }
     const lib_u32 reads = fixture.reads, writes = fixture.writes;
     if (deep && trap) {
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
-        t_cpu resumed = before;
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_registers resumed = before;
         resumed.data.eip = next_ip;
         if (fixture.bus.execution.stop_requested ||
             lib_memory_compare(&fixture.bus.cpu,&resumed,sizeof(resumed))) {
@@ -268,12 +268,12 @@ static lib_i32 v30_multiply_check(const v30_multiply_case *item, lib_bool deep)
             v30_multiply_prepare(&fixture,item);
             if (write) fixture.fail_write = part;
             else fixture.fail_read = part;
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.bus.delivered_exceptions ||
                 fixture.bus.execution.timing_result.ticks ||
                 fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 v30_memory_check_completion(&fixture,LIB_FALSE,LIB_FALSE) ||
-                fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
+                fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before)) ||
                 v30_memory_check_plan(&fixture,&plan,LIB_TRUE)) {
                 lib_c_printf("V30:MULTIPLY-DIVIDE:REFUSAL op=%u modrm=%02x width=%u prefix=%u write=%u part=%u stop=%u faults=%u delivered=%u records=%u\n",

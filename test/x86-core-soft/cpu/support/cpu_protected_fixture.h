@@ -12,7 +12,7 @@
 #define CPU_PROTECTED_STACK_BASE 0x4000u
 #define CPU_PROTECTED_ES_BASE 0x5000u
 
-static inline void cpu_protected_set_code(t_cpu_data_sreg *segment,
+static inline void cpu_protected_set_code(x86_core_soft_cpu_data_sreg *segment,
     lib_u16 selector, lib_u32 base, lib_u8 dpl, lib_bool conform)
 {
     segment->selector = selector;
@@ -20,14 +20,14 @@ static inline void cpu_protected_set_code(t_cpu_data_sreg *segment,
     segment->limit = 0xffffu;
     segment->dpl = dpl;
     segment->flagValid = LIB_TRUE;
-    segment->sregtype = SREG_CODE;
+    segment->sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     segment->seg.executable = LIB_TRUE;
     segment->seg.exec.defsize = LIB_FALSE;
     segment->seg.exec.readable = LIB_TRUE;
     segment->seg.exec.conform = conform;
 }
 
-static inline void cpu_protected_set_data(t_cpu_data_sreg *segment,
+static inline void cpu_protected_set_data(x86_core_soft_cpu_data_sreg *segment,
     lib_u16 selector, lib_u32 base, lib_u8 dpl, lib_u8 type)
 {
     segment->selector = selector;
@@ -60,16 +60,16 @@ static inline void cpu_protected_prepare_far(cpu_instruction_fixture *fixture,
     lib_memory_copy(fixture->memory + CPU_PROTECTED_GDT_BASE, gdt, sizeof(gdt));
     fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     fixture->cpu.data.gdtr.flagValid = LIB_TRUE;
-    fixture->cpu.data.gdtr.sregtype = SREG_GDTR;
+    fixture->cpu.data.gdtr.sregtype = X86_CORE_SOFT_CPU_SREG_GDTR;
     fixture->cpu.data.gdtr.base = CPU_PROTECTED_GDT_BASE;
     fixture->cpu.data.gdtr.limit = (lib_u16)(sizeof(gdt) - 1u);
     cpu_protected_set_code(&fixture->cpu.data.cs, 0x0008u,
         CPU_PROTECTED_CODE_BASE, 0u, LIB_FALSE);
     cpu_protected_set_data(&fixture->cpu.data.ds, 0x0010u,
-        CPU_PROTECTED_DATA_BASE, 0u, SREG_DATA);
+        CPU_PROTECTED_DATA_BASE, 0u, X86_CORE_SOFT_CPU_SREG_DATA);
     fixture->cpu.data.es = fixture->cpu.data.ds;
     cpu_protected_set_data(&fixture->cpu.data.ss, 0x0010u,
-        CPU_PROTECTED_DATA_BASE, 0u, SREG_STACK);
+        CPU_PROTECTED_DATA_BASE, 0u, X86_CORE_SOFT_CPU_SREG_STACK);
     fixture->cpu.data.esp = 0x8000u;
 }
 
@@ -87,17 +87,17 @@ static inline void cpu_protected_prepare_data(cpu_instruction_fixture *fixture,
     lib_memory_copy(fixture->memory + CPU_PROTECTED_GDT_BASE, gdt, sizeof(gdt));
     fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     fixture->cpu.data.gdtr.flagValid = LIB_TRUE;
-    fixture->cpu.data.gdtr.sregtype = SREG_GDTR;
+    fixture->cpu.data.gdtr.sregtype = X86_CORE_SOFT_CPU_SREG_GDTR;
     fixture->cpu.data.gdtr.base = CPU_PROTECTED_GDT_BASE;
     fixture->cpu.data.gdtr.limit = (lib_u16)(sizeof(gdt) - 1u);
     cpu_protected_set_code(&fixture->cpu.data.cs, 0x0008u,
         CPU_PROTECTED_CODE_BASE, 0u, LIB_FALSE);
     cpu_protected_set_data(&fixture->cpu.data.ds, 0x0010u,
-        CPU_PROTECTED_DATA_BASE, 0u, SREG_DATA);
+        CPU_PROTECTED_DATA_BASE, 0u, X86_CORE_SOFT_CPU_SREG_DATA);
     cpu_protected_set_data(&fixture->cpu.data.es, 0x0010u,
-        CPU_PROTECTED_ES_BASE, 0u, SREG_DATA);
+        CPU_PROTECTED_ES_BASE, 0u, X86_CORE_SOFT_CPU_SREG_DATA);
     cpu_protected_set_data(&fixture->cpu.data.ss, 0x0018u,
-        CPU_PROTECTED_STACK_BASE, 0u, SREG_STACK);
+        CPU_PROTECTED_STACK_BASE, 0u, X86_CORE_SOFT_CPU_SREG_STACK);
     fixture->cpu.data.esp = 0x8000u;
 }
 
@@ -105,13 +105,13 @@ static inline void cpu_protected_prepare_data(cpu_instruction_fixture *fixture,
  * receiver. A delivery failure is therefore architectural shutdown, not a
  * host-visible replacement fault. The original instruction must not retire. */
 static inline lib_bool cpu_protected_shutdown(cpu_instruction_fixture *fixture,
-    const lib_u8 *code, lib_u8 bytes, const t_cpu *before)
+    const lib_u8 *code, lib_u8 bytes, const x86_core_soft_cpu_registers *before)
 {
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
 
     fixture->cpu.data.idtr.limit = 0x17u;
     (void)cpu_instruction_protected_step(fixture, code, bytes, &after);
-    return x86_core_cpu_is_shutdown(&fixture->execution) &&
+    return x86_core_soft_cpu_is_shutdown(&fixture->execution) &&
         !fixture->execution.stop_requested && !fixture->fault.valid &&
         fixture->delivered_exception.valid &&
         fixture->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&

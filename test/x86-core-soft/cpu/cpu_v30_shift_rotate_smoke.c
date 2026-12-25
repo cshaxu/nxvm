@@ -39,7 +39,7 @@ static lib_status v30_shift_write(void *opaque, lib_u32 address, const void *dat
 
 static void v30_shift_prepare(v30_shift_fixture *fixture, x86_core_base_cpu_profile profile)
 {
-    static const x86_core_cpu_bus_provider provider = {
+    static const x86_core_soft_cpu_bus_provider provider = {
         .read_memory = v30_shift_read, .write_memory = v30_shift_write,
         .interrupt_pending = cpu_instruction_interrupt_pending
     };
@@ -61,7 +61,7 @@ static lib_u16 v30_shift_oracle(lib_u8 operation, lib_u8 bits, lib_u16 value,
     const lib_u32 mask = bits == 8u ? 0xffu : 0xffffu;
     const lib_u32 sign = (lib_u32)1u << (bits - 1u);
     lib_u32 result = value & mask;
-    lib_u32 carry = (*flags & VCPU_EFLAGS_CF) != 0u;
+    lib_u32 carry = (*flags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != 0u;
     *defined = LIB_UINT32_MAX;
     for (lib_u16 step = 0u; step < count; ++step) {
         const lib_u32 high = (result & sign) != 0u, low = result % 2u;
@@ -78,22 +78,22 @@ static lib_u16 v30_shift_oracle(lib_u8 operation, lib_u8 bits, lib_u16 value,
         }
     }
     if (count) {
-        *flags = (*flags & ~VCPU_EFLAGS_CF) | (carry ? VCPU_EFLAGS_CF : 0u);
-        *defined &= ~VCPU_EFLAGS_OF;
+        *flags = (*flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) | (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u);
+        *defined &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
         if (operation >= 4u) {
             lib_u8 parity = 0u;
             for (lib_u8 bit = 0u; bit < 8u; ++bit) parity ^= (result >> bit) & 1u;
-            *flags = (*flags & ~(VCPU_EFLAGS_PF | VCPU_EFLAGS_SF | VCPU_EFLAGS_ZF)) |
-                (parity == 0u ? VCPU_EFLAGS_PF : 0u) | (result == 0u ? VCPU_EFLAGS_ZF : 0u) |
-                (result & sign ? VCPU_EFLAGS_SF : 0u);
-            *defined &= ~VCPU_EFLAGS_AF;
+            *flags = (*flags & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF)) |
+                (parity == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF : 0u) | (result == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+                (result & sign ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u);
+            *defined &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF;
         }
         if (count == 1u) {
             const lib_bool overflow = operation == 7u ? LIB_FALSE : operation == 5u ?
                 (value & sign) != 0u : operation == 1u || operation == 3u ?
                 ((result & sign) != 0u) != ((result & (sign / 2u)) != 0u) :
                 ((result & sign) != 0u) != (carry != 0u);
-            *flags = (*flags & ~VCPU_EFLAGS_OF) | (overflow ? VCPU_EFLAGS_OF : 0u);
+            *flags = (*flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) | (overflow ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u);
         }
     }
     return (lib_u16)result;
@@ -113,8 +113,8 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
     fixture.instruction.cpu.data.es.base = 0x20000u;
     fixture.instruction.cpu.data.ss.base = 0x30000u;
     fixture.instruction.cpu.data.cl = count;
-    fixture.instruction.cpu.data.eflags |= VCPU_EFLAGS_OF | VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF |
-        VCPU_EFLAGS_PF | VCPU_EFLAGS_SF | (carry ? VCPU_EFLAGS_CF : 0u);
+    fixture.instruction.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u);
     lib_u8 shift = width == 1u && destination >= 4u && !memory ? 8u : 0u;
     lib_u32 mask = (width == 1u ? 0xffu : 0xffffu) << shift;
     if (memory) lib_memory_copy(fixture.instruction.memory + address, &value, width);
@@ -122,12 +122,12 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
         lib_u32 *reg = cpu_instruction_gpr(&fixture.instruction.cpu, width == 1u ? destination % 4u : destination);
         *reg = (*reg & ~mask) | ((lib_u32)value << shift & mask);
     }
-    const t_cpu before = fixture.instruction.cpu;
-    t_cpu expected = before;
+    const x86_core_soft_cpu_registers before = fixture.instruction.cpu;
+    x86_core_soft_cpu_registers expected = before;
     const lib_u8 actual_count = form == 0u ? 1u : form == 1u ? before.data.cl : count;
     lib_u32 defined, expected_flags = before.data.eflags;
     const lib_u16 result = v30_shift_oracle(operation, bits, value, actual_count, &expected_flags, &defined);
-    if (form == 0u) defined |= VCPU_EFLAGS_OF;
+    if (form == 0u) defined |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     if (!memory) {
         lib_u32 *reg = cpu_instruction_gpr(&expected, width == 1u ? destination % 4u : destination);
         *reg = (*reg & ~mask) | ((lib_u32)result << shift & mask);
@@ -139,12 +139,12 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
     if (memory) { code[size++] = (lib_u8)address; code[size++] = (lib_u8)(address >> 8u); }
     if (form == 2u) code[size++] = count;
     lib_memory_copy(fixture.instruction.memory, code, size);
-    x86_core_cpu_instruction_lexeme lexeme;
-    if (!x86_core_cpu_execution_preview_lexeme(&fixture.instruction.execution, &lexeme) ||
+    x86_core_soft_cpu_instruction_lexeme lexeme;
+    if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.instruction.execution, &lexeme) ||
         lexeme.byte_count != size || fixture.reads || fixture.writes ||
         lib_memory_compare(&fixture.instruction.cpu, &before, sizeof(before)) != 0) return 1;
     fixture.observations = 0u;
-    x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
     lib_u16 actual = 0u;
     if (memory) lib_memory_copy(&actual, fixture.instruction.memory + address, width);
     expected.data.eip = size;
@@ -158,8 +158,8 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
     const lib_u32 inputs = clocks ? (segment ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) | (form ? X86_CORE_BASE_CPU_TIMING_INPUT_SIZE : 0u) |
         (memory ? X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS : 0u) |
         (odd ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u) : 0u;
-    const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&fixture.instruction.execution);
-    if (v30_timing_check(&fixture.instruction.execution,(x86_core_cpu_timing_result){
+    const x86_core_soft_cpu_timing_result timing = x86_core_soft_cpu_capture_timing(&fixture.instruction.execution);
+    if (v30_timing_check(&fixture.instruction.execution,(x86_core_soft_cpu_timing_result){
         .ticks=clocks,.form_id=key,.key_id=key,.formula_inputs=inputs,
         .retirement_origin=clocks ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
@@ -170,7 +170,7 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
     }
     if (fixture.instruction.execution.stop_requested || fixture.invalid || fixture.instruction.delivered_exception.valid ||
         lib_memory_compare(&fixture.instruction.cpu, &expected, sizeof(expected)) != 0 ||
-        (actual_count && (fixture.instruction.instructions.data.udf & VCPU_EFLAGS_CF)) ||
+        (actual_count && (fixture.instruction.instructions.data.udf & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF)) ||
         (memory && actual != result) || fixture.reads != (memory ? width == 2u && (address & 1u) ? 2u : 1u : 0u) ||
         fixture.writes != fixture.reads) return 1;
     for (lib_u32 part = 0u; part < fixture.reads; ++part)
@@ -226,11 +226,11 @@ static lib_i32 v30_shift_failures(void)
                         fixture.instruction.cpu.data.cl = 33u;
                         const lib_u16 value = 0x8001u;
                         lib_memory_copy(fixture.instruction.memory + 0xffffu, &value, width);
-                        const t_cpu before = fixture.instruction.cpu;
+                        const x86_core_soft_cpu_registers before = fixture.instruction.cpu;
                         if (write) fixture.fail_write = stage;
                         else fixture.fail_read = stage;
                         lib_memory_copy(fixture.instruction.memory, code, form == 2u ? 5u : 4u);
-                        x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+                        x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
                         lib_u32 flags = before.data.eflags, defined;
                         const lib_u16 result = v30_shift_oracle(operations[op], width * 8u, value,
                             form == 0u ? 1u : 33u, &flags, &defined);
@@ -258,12 +258,12 @@ static lib_i32 v30_shift_rejection_and_intel(void)
         for (lib_u8 width = 1u; width <= 2u; ++width) {
             const lib_u8 code[] = {(lib_u8)((form == 0u ? 0xd0u : form == 1u ? 0xd2u : 0xc0u) + width - 1u),0xf0u,33u};
             v30_shift_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
-            x86_core_cpu_instruction_lexeme lexeme;
+            x86_core_soft_cpu_instruction_lexeme lexeme;
             lib_memory_copy(fixture.instruction.memory, code, sizeof(code));
-            x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
             if (!fixture.instruction.execution.stop_requested || fixture.reads || fixture.writes ||
                 fixture.instruction.cpu.data.eip || fixture.instruction.delivered_exception.valid ||
-                x86_core_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_BASE_CPU_PROFILE_V30,
+                x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_BASE_CPU_PROFILE_V30,
                     LIB_FALSE, &lexeme)) return 1;
         }
     static const x86_core_base_cpu_profile profiles[] = {
@@ -276,7 +276,7 @@ static lib_i32 v30_shift_rejection_and_intel(void)
         fixture.instruction.cpu.data.ax = 1u;
         fixture.instruction.cpu.data.cl = 32u;
         lib_memory_copy(fixture.instruction.memory, code, sizeof(code));
-        x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
         if (fixture.instruction.execution.stop_requested ||
             fixture.instruction.cpu.data.ax != (profile == 0u ? 0u : 1u)) return 1;
     }

@@ -16,14 +16,14 @@ typedef struct v30_transfer_case {
     lib_u32 address;
 } v30_transfer_case;
 
-static lib_u16 v30_transfer_get(const t_cpu *cpu, lib_u8 reg, lib_u8 width)
+static lib_u16 v30_transfer_get(const x86_core_soft_cpu_registers *cpu, lib_u8 reg, lib_u8 width)
 {
     const lib_u16 words[]={cpu->data.ax,cpu->data.cx,cpu->data.dx,cpu->data.bx,
         cpu->data.sp,cpu->data.bp,cpu->data.si,cpu->data.di};
     return width==2u ? words[reg] : (lib_u8)(words[reg & 3u]>>(reg<4u ? 0u : 8u));
 }
 
-static void v30_transfer_set(t_cpu *cpu, lib_u8 reg, lib_u8 width, lib_u16 value)
+static void v30_transfer_set(x86_core_soft_cpu_registers *cpu, lib_u8 reg, lib_u8 width, lib_u16 value)
 {
     lib_u16 *words[]={&cpu->data.ax,&cpu->data.cx,&cpu->data.dx,&cpu->data.bx,
         &cpu->data.sp,&cpu->data.bp,&cpu->data.si,&cpu->data.di};
@@ -58,8 +58,8 @@ static void v30_transfer_prepare(v30_memory_fixture *fixture, const v30_transfer
     fixture->bus.cpu.data.ebp=0x6666fff0u+(item->scenario==1u);
     fixture->bus.cpu.data.esi=0x77770020u+(item->scenario==2u);
     fixture->bus.cpu.data.edi=0x88880030u+(item->scenario==2u);
-    if (item->scenario==1u) fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
+    if (item->scenario==1u) fixture->bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     if (item->operation==V30_TRANSFER_TRANSLATE) {
         fixture->bus.cpu.data.bx=item->bx;
         fixture->bus.cpu.data.al=item->al;
@@ -74,7 +74,7 @@ static void v30_transfer_prepare(v30_memory_fixture *fixture, const v30_transfer
 }
 
 /* Explicit input operations select results; production metadata is not an oracle. */
-static lib_u16 v30_transfer_expect(t_cpu *after, const v30_transfer_case *item, lib_u16 operand)
+static lib_u16 v30_transfer_expect(x86_core_soft_cpu_registers *after, const v30_transfer_case *item, lib_u16 operand)
 {
     const lib_u16 original=v30_transfer_get(after,item->reg,item->width);
     switch (item->operation) {
@@ -118,9 +118,9 @@ static lib_i32 v30_transfer_records(const v30_memory_fixture *fixture,
         const lib_bool accepted=ordinal!=(write ? fixture->fail_write : fixture->fail_read);
         if (refused || offset>=item->width || (write && !v30_transfer_writes(item)) ||
             record->write!=write || record->address!=item->address+offset || record->bytes!=width ||
-            record->accepted!=accepted || fixture->phases[2u*parts]!=X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
-            fixture->phases[2u*parts+1u]!=(accepted ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
-                X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
+            record->accepted!=accepted || fixture->phases[2u*parts]!=X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
+            fixture->phases[2u*parts+1u]!=(accepted ? X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
+                X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
         if (write && accepted)
             for (lib_u8 byte=0u; byte<width; ++byte)
                 expected[offset+byte]=(lib_u8)(value>>((offset+byte)*8u));
@@ -139,20 +139,20 @@ static lib_i32 v30_transfer_records(const v30_memory_fixture *fixture,
 static lib_i32 v30_transfer_check(const v30_transfer_case *item)
 {
     static v30_memory_fixture fixture;
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     v30_transfer_prepare(&fixture,item);
-    const t_cpu before=fixture.bus.cpu;
+    const x86_core_soft_cpu_registers before=fixture.bus.cpu;
     const lib_u8 initial[]={fixture.memory[item->address],fixture.memory[item->address+1u]};
     const lib_u16 operand=(lib_u16)(initial[0]+256u*initial[1]);
-    t_cpu after=before;
+    x86_core_soft_cpu_registers after=before;
     const lib_u16 value=v30_transfer_expect(&after,item,operand);
-    if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+    if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
         lexeme.byte_count!=item->length || fixture.reads || fixture.writes || fixture.phase_count ||
         lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))!=0) return 1;
     fixture.record_count=fixture.observations=0u;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
-        fixture.bus.execution.interrupt_shadow!=CPU_INTERRUPT_SHADOW_NONE ||
+        fixture.bus.execution.interrupt_shadow!=X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
         lib_memory_compare(&fixture.bus.cpu,&after,sizeof(after))!=0 ||
         v30_transfer_records(&fixture,item,initial,value,LIB_FALSE)) {
         lib_c_printf("V30:TRANSFER-RESULT:%u:%02x:%u:%u:%05x\n",
@@ -165,9 +165,9 @@ static lib_i32 v30_transfer_check(const v30_transfer_case *item)
             v30_transfer_prepare(&fixture,item);
             if (write) fixture.fail_write=part;
             else fixture.fail_read=part;
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.bus.delivered_exceptions ||
-                fixture.bus.execution.interrupt_shadow!=CPU_INTERRUPT_SHADOW_NONE ||
+                fixture.bus.execution.interrupt_shadow!=X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))!=0 ||
                 v30_transfer_records(&fixture,item,initial,value,LIB_TRUE)) {
                 lib_c_printf("V30:TRANSFER-FAILURE:%u:%02x:%05x:%u:%u\n",

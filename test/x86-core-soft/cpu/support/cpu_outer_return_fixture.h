@@ -32,7 +32,7 @@ static inline void cpu_outer_return_configure(cpu_instruction_fixture *fixture)
     lib_u8 handlers[0x21u] = {0};
     const lib_u32 esp0 = 0x00009000u;
     const lib_u16 ss0 = 0x0010u;
-    t_cpu *const cpu = &fixture->cpu;
+    x86_core_soft_cpu_registers *const cpu = &fixture->cpu;
 
     cpu_instruction_set_interrupt_gate(idt, 11u, 0x0110u);
     cpu_instruction_set_interrupt_gate(idt, 12u, 0x0120u);
@@ -47,16 +47,16 @@ static inline void cpu_outer_return_configure(cpu_instruction_fixture *fixture)
         sizeof(handlers));
     cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.gdtr.flagValid = LIB_TRUE;
-    cpu->data.gdtr.sregtype = SREG_GDTR;
+    cpu->data.gdtr.sregtype = X86_CORE_SOFT_CPU_SREG_GDTR;
     cpu->data.gdtr.base = CPU_OUTER_GDT_BASE;
     cpu->data.gdtr.limit = (lib_u16)(sizeof(gdt) - 1u);
     cpu->data.idtr.flagValid = LIB_TRUE;
-    cpu->data.idtr.sregtype = SREG_IDTR;
+    cpu->data.idtr.sregtype = X86_CORE_SOFT_CPU_SREG_IDTR;
     cpu->data.idtr.base = CPU_OUTER_IDT_BASE;
     cpu->data.idtr.limit = (lib_u16)(sizeof(idt) - 1u);
     cpu->data.cs.flagValid = LIB_TRUE;
     cpu->data.cs.selector = 0x0008u;
-    cpu->data.cs.sregtype = SREG_CODE;
+    cpu->data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     cpu->data.cs.base = CPU_OUTER_KERNEL_BASE;
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.dpl = 0u;
@@ -64,18 +64,18 @@ static inline void cpu_outer_return_configure(cpu_instruction_fixture *fixture)
     cpu->data.cs.seg.exec.readable = LIB_TRUE;
     cpu->data.ss.flagValid = LIB_TRUE;
     cpu->data.ss.selector = 0x0010u;
-    cpu->data.ss.sregtype = SREG_STACK;
+    cpu->data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     cpu->data.ss.base = CPU_OUTER_KERNEL_STACK_BASE;
     cpu->data.ss.limit = 0xffffu;
     cpu->data.ss.dpl = 0u;
     cpu->data.ss.seg.data.writable = LIB_TRUE;
     cpu->data.tr.flagValid = LIB_TRUE;
     cpu->data.tr.selector = 0x0048u;
-    cpu->data.tr.sregtype = SREG_TR;
+    cpu->data.tr.sregtype = X86_CORE_SOFT_CPU_SREG_TR;
     cpu->data.tr.base = CPU_OUTER_TSS_BASE;
     cpu->data.tr.limit = 0x0067u;
     cpu->data.tr.dpl = 0u;
-    cpu->data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
+    cpu->data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY;
     cpu->data.esp = 0x8000u;
     cpu->data.eflags = 0x00000002u;
 }

@@ -43,7 +43,7 @@ static lib_i32 xchg_test_real(x86_core_base_cpu_profile profile)
     for (form = 0u; form != sizeof(vectors) / sizeof(vectors[0]); ++form)
     {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u32 memory_after = 0u;
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profile);
@@ -51,14 +51,14 @@ static lib_i32 xchg_test_real(x86_core_base_cpu_profile profile)
         state.cpu.data.eax = 0xaabb3344u;
         state.cpu.data.ecx = 0x55667788u;
         state.cpu.data.esi = 0x00001000u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         if (vectors[form].memory_width != 0u)
             failed |= cpu_instruction_write(&state, vectors[form].memory_address, &vectors[form].memory_before, vectors[form].memory_width, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         failed |= cpu_instruction_run(&state, vectors[form].code, vectors[form].bytes, &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != vectors[form].bytes ||
             after.data.eax != vectors[form].eax_after ||
             after.data.ecx != vectors[form].ecx_after ||
-            after.data.eflags != (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF);
+            after.data.eflags != (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
         if (vectors[form].memory_width != 0u)
             failed |= cpu_instruction_read(&state, vectors[form].memory_address, &memory_after, vectors[form].memory_width, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                 memory_after != vectors[form].memory_after;
@@ -82,7 +82,7 @@ static lib_i32 xchg_test_profiles_and_lock(void)
         cpu_instruction_fixture state;
         cpu_instruction_prepare(&state, profiles[profile]);
         state.cpu.data.eax=0x11223344u;
-        state.cpu.data.eflags=VCPU_EFLAGS_CF;
+        state.cpu.data.eflags=X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
         if (!cpu_instruction_expect_real_fault(&state, prefixes[form],
             form == 2u ? 4u : 3u, 6u))
             return 0;
@@ -105,7 +105,7 @@ static lib_i32 xchg_test_legacy_default16(void)
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
         cpu_instruction_fixture state;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u16 memory = 0x7788u;
         lib_i32 failed = 0;
         cpu_instruction_prepare(&state, profiles[profile]);
@@ -114,13 +114,13 @@ static lib_i32 xchg_test_legacy_default16(void)
         state.cpu.data.ecx = 0x55667788u;
         state.cpu.data.edx = 0x12345678u;
         state.cpu.data.eflags =
-            VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         failed |= cpu_instruction_run(&state, register_code, sizeof(register_code), &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != 2u ||
             after.data.eax != 0xaabb7788u ||
             after.data.ecx != 0x55663344u ||
             after.data.edx != 0x12345678u ||
-            after.data.eflags != (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF);
+            after.data.eflags != (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
         state.cpu.data.eip = 0u;
         state.cpu.data.eax = 0xaabb3344u;
         state.cpu.data.ecx = 0x55667788u;
@@ -130,7 +130,7 @@ static lib_i32 xchg_test_legacy_default16(void)
             after.data.eax != 0xaabb7788u ||
             after.data.ecx != 0x55667788u ||
             after.data.edx != 0x12345678u ||
-            after.data.eflags != (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF);
+            after.data.eflags != (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
         if (failed)
             return 0;
     }
@@ -143,7 +143,7 @@ static lib_i32 xchg_test_lock(x86_core_base_cpu_profile profile)
     static const lib_u8 memory_code[] = {0xf0u,0x87u,0x06u,0x00u,0x10u};
     static const lib_u8 register_code[] = {0xf0u,0x87u,0xc1u};
     cpu_instruction_fixture state;
-    t_cpu after;
+    x86_core_soft_cpu_registers after;
     lib_u16 memory = 0x7788u;
 
     cpu_instruction_prepare(&state, profile);
@@ -164,7 +164,7 @@ static lib_i32 xchg_test_lock(x86_core_base_cpu_profile profile)
         sizeof(register_code), 6u);
 }
 
-static lib_u32 *xchg_acc_target(t_cpu *cpu, lib_u8 opcode)
+static lib_u32 *xchg_acc_target(x86_core_soft_cpu_registers *cpu, lib_u8 opcode)
 {
     switch (opcode)
     {
@@ -179,8 +179,8 @@ static lib_u32 *xchg_acc_target(t_cpu *cpu, lib_u8 opcode)
     }
 }
 
-static lib_i32 xchg_acc_nonparticipants_equal(const t_cpu *before,
-    const t_cpu *after, lib_u8 opcode)
+static lib_i32 xchg_acc_nonparticipants_equal(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after, lib_u8 opcode)
 {
     if (opcode == 0x90u)
         return cpu_instruction_gprs_flags_same(before, after);
@@ -213,8 +213,8 @@ static lib_i32 xchg_test_accumulator(void)
         for (opcode = 0x90u; opcode <= 0x97u; ++opcode)
         {
             cpu_instruction_fixture state;
-            t_cpu before;
-            t_cpu after;
+            x86_core_soft_cpu_registers before;
+            x86_core_soft_cpu_registers after;
             lib_status status;
             lib_u8 code[] = { opcode };
             lib_u32 *target;
@@ -235,7 +235,7 @@ static lib_i32 xchg_test_accumulator(void)
             state.cpu.data.esi = 0xbbbbccccu;
             state.cpu.data.edi = 0xddddeeeeu;
             state.cpu.data.eflags =
-                VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
             target = xchg_acc_target(&state.cpu, opcode);
             if (target != LIB_NULL)
                 *target = 0x55667788u;
@@ -299,7 +299,7 @@ static lib_i32 xchg_test_accumulator_reject(void)
             cpu_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.eax = 0xaabb3344u;
             state.cpu.data.ecx = 0x55667788u;
-            state.cpu.data.eflags = VCPU_EFLAGS_CF;
+            state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
             if (!cpu_instruction_expect_real_fault(&state, code,
                 sizeof(code), 6u))
                 return 0;
@@ -320,7 +320,7 @@ static lib_i32 xchg_test_accumulator_lock(x86_core_base_cpu_profile profile)
         cpu_instruction_prepare(&state, profile);
         state.cpu.data.eax = 0xaabb3344u;
         state.cpu.data.ecx = 0x55667788u;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
         if (!cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u))
             return 0;
     }
@@ -334,8 +334,8 @@ static lib_i32 xchg_test_accumulator_386_boundaries(x86_core_base_cpu_profile pr
     for (opcode = 0x90u; opcode <= 0x97u; ++opcode)
     {
         cpu_instruction_fixture state;
-        t_cpu before;
-        t_cpu after;
+        x86_core_soft_cpu_registers before;
+        x86_core_soft_cpu_registers after;
         lib_status status;
         lib_u8 code[] = { 0x66u, opcode };
         lib_u32 *target;
@@ -355,7 +355,7 @@ static lib_i32 xchg_test_accumulator_386_boundaries(x86_core_base_cpu_profile pr
         state.cpu.data.ebp = 0x9999aaaau;
         state.cpu.data.esi = 0xbbbbccccu;
         state.cpu.data.edi = 0xddddeeeeu;
-        state.cpu.data.eflags = VCPU_EFLAGS_CF;
+        state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
         target = xchg_acc_target(&state.cpu, opcode);
         if (target != LIB_NULL)
             *target = 0x55667788u;

@@ -15,9 +15,9 @@ static lib_i32 v30_memory_data_records(const v30_memory_fixture *fixture,
         ++part;
         if (done >= bytes || record->address != address || record->bytes != width ||
             record->write != write || record->accepted != (part != failed_part) ||
-            fixture->phases[(part - 1u) * 2u] != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
+            fixture->phases[(part - 1u) * 2u] != X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
             fixture->phases[(part - 1u) * 2u + 1u] != (part == failed_part ?
-                X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL : X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT)) return 1;
+                X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL : X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT)) return 1;
         if (part == failed_part) break;
         done += width;
     }
@@ -48,7 +48,7 @@ static lib_i32 v30_memory_scalars(void)
                     code[size++] = (lib_u8)offsets[item];
                     code[size++] = (lib_u8)(offsets[item] >> 8u);
                     lib_memory_copy(fixture.memory + 0x80100u, code, size);
-                    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                     if (fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
                         fixture.bus.cpu.data.eip != 0x100u + size ||
                         fixture.bus.cpu.data.ax != (write ? 0x9a78u : width == 1u ? 0x9a6du : 0xc26du) ||
@@ -71,8 +71,8 @@ static lib_i32 v30_memory_linear(void)
                 v30_memory_prepare(&fixture);
                 for (lib_u8 index = 0u; index < bytes; ++index)
                     fixture.memory[(starts[item] + index) % 0x100000u] = (lib_u8)(0xe0u + index);
-                const lib_i32 status = write ? x86_core_cpu_write_linear(&fixture.bus.execution,
-                    starts[item], data, bytes) : x86_core_cpu_read_linear(&fixture.bus.execution,
+                const lib_i32 status = write ? x86_core_soft_cpu_write_linear(&fixture.bus.execution,
+                    starts[item], data, bytes) : x86_core_soft_cpu_read_linear(&fixture.bus.execution,
                     starts[item], data, bytes);
                 if (status || v30_memory_data_records(&fixture, starts[item], bytes, write != 0u, 0u)) return 1;
                 for (lib_u8 index = 0u; index < bytes; ++index)
@@ -89,7 +89,7 @@ static lib_i32 v30_memory_pair_and_stack(void)
     v30_memory_prepare(&fixture);
     lib_memory_copy(fixture.memory + 0x1ffffu, (const lib_u8[]){0x78u,0x56u,0x34u,0x12u}, 4u);
     lib_memory_copy(fixture.memory + 0x80100u, load_pair, sizeof(load_pair));
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.ax != 0x5678u ||
         fixture.bus.cpu.data.ds.selector != 0x1234u || fixture.bus.cpu.data.ds.base != 0x12340u ||
         fixture.reads != 4u || fixture.writes || fixture.invalid) return 1;
@@ -104,12 +104,12 @@ static lib_i32 v30_memory_pair_and_stack(void)
     fixture.bus.cpu.data.sp = 1u;
     fixture.memory[0x80100u] = 0x50u; /* PUSH AX */
     fixture.memory[0x80101u] = 0x5bu; /* POP BX */
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.sp != 0xffffu ||
         fixture.memory[0x2ffffu] != 0x78u || fixture.memory[0x30000u] != 0x9au ||
         v30_memory_data_records(&fixture, 0x2ffffu, 2u, LIB_TRUE, 0u)) return 1;
     fixture.record_count = fixture.phase_count = fixture.reads = fixture.writes = 0u;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     return fixture.bus.execution.stop_requested || fixture.bus.cpu.data.sp != 1u ||
         fixture.bus.cpu.data.bx != 0x9a78u ||
         v30_memory_data_records(&fixture, 0x2ffffu, 2u, LIB_FALSE, 0u);
@@ -118,28 +118,28 @@ static lib_i32 v30_memory_pair_and_stack(void)
 static lib_i32 v30_memory_fetch(void)
 {
     static v30_memory_fixture fixture;
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     v30_memory_prepare(&fixture);
     fixture.bus.cpu.data.eip = 0xfffeu;
     fixture.memory[0x8fffeu] = 0xb8u;
     fixture.memory[0x8ffffu] = 0x34u;
     fixture.memory[0x80000u] = 0x12u;
     fixture.memory[0x90000u] = 0xa5u;
-    const t_cpu before = fixture.bus.cpu;
-    if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme) ||
+    const x86_core_soft_cpu_registers before = fixture.bus.cpu;
+    if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme) ||
         lexeme.byte_count != 3u || fixture.phase_count || fixture.reads || fixture.writes ||
         lib_memory_compare(&fixture.bus.cpu, &before, sizeof(before)) != 0) return 1;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.ax != 0x1234u ||
         fixture.bus.cpu.data.eip != 1u || fixture.invalid || fixture.reads || fixture.writes) return 1;
     v30_memory_prepare(&fixture);
     fixture.bus.cpu.data.eip = 0x101u;
     fixture.memory[0x80101u] = 0x90u;
-    if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme) ||
+    if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme) ||
         fixture.record_count != 3u || fixture.observations != 3u || fixture.phase_count ||
         fixture.records[0].bytes != 1u || fixture.records[1].bytes != 2u ||
         fixture.records[2].bytes != 2u || fixture.bus.execution.prefetch_valid) return 1;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     return fixture.bus.execution.stop_requested || fixture.bus.cpu.data.eip != 0x102u ||
         fixture.bus.execution.prefetch_count != 5u || fixture.fetches != 3u || fixture.invalid;
 }
@@ -154,8 +154,8 @@ static lib_i32 v30_memory_failures(void)
             fixture.fail_read = write ? 0u : stage;
             fixture.fail_write = write ? stage : 0u;
             lib_memory_set(fixture.memory + 0x401u, 0xe0u, 6u);
-            if (!(write ? x86_core_cpu_write_linear(&fixture.bus.execution, 0x401u, data, 6u) :
-                x86_core_cpu_read_linear(&fixture.bus.execution, 0x401u, data, 6u)) ||
+            if (!(write ? x86_core_soft_cpu_write_linear(&fixture.bus.execution, 0x401u, data, 6u) :
+                x86_core_soft_cpu_read_linear(&fixture.bus.execution, 0x401u, data, 6u)) ||
                 v30_memory_data_records(&fixture, 0x401u, 6u, write != 0u, stage)) return 1;
             const lib_u8 accepted = stage == 1u ? 0u : (lib_u8)(stage * 2u - 3u);
             for (lib_u8 index = 0u; index < 6u; ++index)
@@ -173,7 +173,7 @@ static lib_i32 v30_memory_failures(void)
             fixture.fail_write = write ? stage : 0u;
             fixture.memory[address] = fixture.memory[address + 1u] = 0xe0u;
             lib_memory_copy(fixture.memory + 0x80100u, code, sizeof(code));
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
                 fixture.bus.cpu.data.eip != 0x100u || fixture.bus.cpu.data.ax != 0x9a78u ||
                 fixture.bus.cpu.data.sp != (kind == 2u ? 1u : 0x700u) ||
@@ -187,23 +187,23 @@ static lib_i32 v30_memory_failures(void)
         fixture.fail_read = stage;
         lib_memory_copy(fixture.memory + 0x1ffffu, (const lib_u8[]){0x78u,0x56u,0x34u,0x12u}, 4u);
         lib_memory_copy(fixture.memory + 0x80100u, code, sizeof(code));
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (!fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
             fixture.bus.cpu.data.eip != 0x100u || fixture.bus.cpu.data.ax != 0x9a78u ||
             fixture.bus.cpu.data.ds.selector != 0x1000u || fixture.bus.cpu.data.ds.base != 0x10000u ||
             fixture.reads != stage || fixture.writes || fixture.phase_count != stage * 2u ||
             fixture.invalid) return 1;
         for (lib_u32 item = 0u; item < stage; ++item)
-            if (fixture.phases[item * 2u] != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
+            if (fixture.phases[item * 2u] != X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
                 fixture.phases[item * 2u + 1u] != (item + 1u == stage ?
-                    X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL : X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT)) return 1;
+                    X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL : X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT)) return 1;
     }
     for (lib_u32 stage = 1u; stage <= 3u; ++stage) {
         v30_memory_prepare(&fixture);
         fixture.bus.cpu.data.eip = 0x101u;
         fixture.memory[0x80101u] = 0x90u;
         fixture.fail_fetch = stage;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (!fixture.bus.execution.stop_requested || fixture.bus.cpu.data.eip != 0x101u ||
             fixture.bus.cpu.data.ax != 0x9a78u || fixture.bus.execution.prefetch_valid ||
             fixture.fetches != stage || fixture.invalid) return 1;
@@ -211,9 +211,9 @@ static lib_i32 v30_memory_failures(void)
         fixture.bus.cpu.data.eip = 0x101u;
         fixture.memory[0x80101u] = 0x90u;
         fixture.fail_observe = stage;
-        const t_cpu before = fixture.bus.cpu;
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme) ||
+        const x86_core_soft_cpu_registers before = fixture.bus.cpu;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme) ||
             fixture.observations != stage || fixture.phase_count || fixture.bus.execution.stop_requested ||
             lib_memory_compare(&fixture.bus.cpu, &before, sizeof(before)) != 0) return 1;
     }
@@ -262,18 +262,18 @@ static lib_i32 v30_memory_fetch_records(const v30_memory_fixture *fixture,
 static lib_i32 v30_memory_fetch_run(v30_memory_fixture *fixture, lib_u32 base,
     lib_u16 start, const lib_u8 *code, lib_u8 bytes)
 {
-    x86_core_cpu_instruction_lexeme lexeme;
-    x86_core_cpu_instruction_observation observation;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_observation observation;
     v30_memory_fetch_code(fixture, base, start, code, bytes);
-    const t_cpu before = fixture->bus.cpu;
-    if (!x86_core_cpu_execution_preview_lexeme(&fixture->bus.execution, &lexeme) ||
+    const x86_core_soft_cpu_registers before = fixture->bus.cpu;
+    if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture->bus.execution, &lexeme) ||
         lexeme.byte_count != bytes || fixture->phase_count || fixture->reads || fixture->writes ||
         fixture->fetches || !fixture->observations || fixture->bus.execution.prefetch_valid ||
         lib_memory_compare(&fixture->bus.cpu, &before, sizeof(before)) != 0 ||
         v30_memory_fetch_records(fixture, base)) return 1;
     fixture->record_count = fixture->observations = 0u;
-    x86_core_cpu_execution_refresh(&fixture->bus.execution);
-    x86_core_cpu_execution_copy_observation(&fixture->bus.execution, &observation);
+    x86_core_soft_cpu_execution_refresh(&fixture->bus.execution);
+    x86_core_soft_cpu_execution_copy_observation(&fixture->bus.execution, &observation);
     if (fixture->bus.execution.stop_requested || fixture->bus.faults ||
         fixture->bus.delivered_exceptions || fixture->bus.cpu.data.eip != (lib_u16)(start + bytes) ||
         observation.point.byte_count < bytes ||
@@ -325,10 +325,10 @@ static lib_i32 v30_memory_fetch_forms(void)
                             (lib_u32)form,prefix,starts[start]);
                         return 1;
                     }
-                    t_cpu expected = reference.bus.cpu;
+                    x86_core_soft_cpu_registers expected = reference.bus.cpu;
                     expected.data.eip = (lib_u16)(starts[start] + bytes);
-                    const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&fixture.bus.execution);
-                    const x86_core_cpu_timing_result original = x86_core_cpu_capture_timing(&reference.bus.execution);
+                    const x86_core_soft_cpu_timing_result timing = x86_core_soft_cpu_capture_timing(&fixture.bus.execution);
+                    const x86_core_soft_cpu_timing_result original = x86_core_soft_cpu_capture_timing(&reference.bus.execution);
                     const lib_u64 fetch=4u*fixture.fetches, original_fetch=4u*reference.fetches;
                     if (timing.ticks<fetch || original.ticks<original_fetch ||
                         timing.ticks-fetch != original.ticks-original_fetch ||
@@ -356,44 +356,44 @@ static lib_i32 v30_memory_fetch_cache_and_failures(void)
     for (lib_size base = 0u; base < sizeof(bases) / sizeof(bases[0]); ++base) {
         v30_memory_fetch_code(&fixture, bases[base], 0xfffbu,
             (const lib_u8[]){0xb8u,0x34u,0x12u,0x0fu,0x18u,0xc0u,3u}, 7u);
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.ax != 0x1234u ||
             fixture.bus.cpu.data.eip != 0xfffeu || !fixture.bus.execution.prefetch_valid ||
             fixture.bus.execution.prefetch_count != 5u) return 1;
         fixture.record_count = fixture.fetches = 0u;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.eip != 2u ||
-            fixture.bus.cpu.data.ax != 0x1234u || !(fixture.bus.cpu.data.eflags & VCPU_EFLAGS_ZF) ||
+            fixture.bus.cpu.data.ax != 0x1234u || !(fixture.bus.cpu.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
             !fixture.fetches || v30_memory_fetch_records(&fixture, bases[base])) return 1;
         for (lib_u32 item = 0u; item < fixture.record_count; ++item)
             if (fixture.records[item].provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) return 1;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.eip != 3u ||
             v30_memory_fetch_records(&fixture, bases[base])) return 1;
 
         v30_memory_fetch_code(&fixture, bases[base], 0xfffeu, code, sizeof(code));
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme)) return 1;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme)) return 1;
         const lib_u32 observation_parts = fixture.observations;
         if (observation_parts == 0u) return 1;
         fixture.record_count = fixture.observations = 0u;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested) return 1;
         const lib_u32 fetch_parts = fixture.fetches;
         if (fetch_parts == 0u) return 1;
         for (lib_u8 observe = 0u; observe < 2u; ++observe)
             for (lib_u32 part = 1u; part <= (observe ? observation_parts : fetch_parts); ++part) {
                 v30_memory_fetch_code(&fixture, bases[base], 0xfffeu, code, sizeof(code));
-                const t_cpu before = fixture.bus.cpu;
+                const x86_core_soft_cpu_registers before = fixture.bus.cpu;
                 if (observe) {
                     fixture.fail_observe = part;
-                    if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme) ||
+                    if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme) ||
                         fixture.observations != part || fixture.bus.execution.stop_requested ||
                         fixture.bus.execution.prefetch_valid || fixture.phase_count || fixture.fetches ||
                         fixture.bus.faults) return 1;
                 } else {
                     fixture.fail_fetch = part;
-                    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                     if (!fixture.bus.execution.stop_requested || !fixture.bus.faults ||
                         fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
                         fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||

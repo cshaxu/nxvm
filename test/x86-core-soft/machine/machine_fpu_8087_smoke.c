@@ -197,13 +197,13 @@ static lib_i32 test_profile_gates(void)
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386
     };
-    x86_fpu_operation_metadata metadata;
+    x86_core_soft_fpu_operation_metadata metadata;
     lib_i32 failed = 0;
 
-    metadata = x86_fpu_operation_metadata_get(0xd9u, 0x06u);
+    metadata = x86_core_soft_fpu_operation_metadata_get(0xd9u, 0x06u);
     failed |= !metadata.valid ||
         metadata.minimum_fpu != X86_CORE_BASE_FPU_PROFILE_8087 ||
-        metadata.operation != X86_FPU_OPERATION_FLD_M32;
+        metadata.operation != X86_CORE_SOFT_FPU_OPERATION_FLD_M32;
     for (lib_u8 index = 0u; index < 2u; ++index) {
         fpu_test_machine state;
         failed |= !fpu_test_prepare(&state, profiles[index],
@@ -221,7 +221,7 @@ static lib_i32 test_profile_gates(void)
         if (state.machine != LIB_NULL) {
             failed |= !fpu_test_write(&state, 0u, fninit, sizeof(fninit));
             failed |= !fpu_test_run(&state, 1u, LIB_STATUS_OK, LIB_NULL) ||
-                x86_fpu_ticks_until_completion(state.machine->fpu,
+                x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                     &(lib_u64){0}) != LIB_STATUS_OK;
         }
         x86_core_base_machine_destroy(state.machine);
@@ -235,7 +235,7 @@ static lib_i32 test_profile_gates(void)
                 sizeof(unsupported_m32));
             failed |= !fpu_test_write(&state, FPU_TEST_ONE, &nan, sizeof(nan));
             failed |= !fpu_test_run(&state, 1u, LIB_STATUS_OK, LIB_NULL) ||
-                x86_fpu_ticks_until_completion(state.machine->fpu,
+                x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                     &(lib_u64){0}) != LIB_STATUS_OK;
         }
         x86_core_base_machine_destroy(state.machine);

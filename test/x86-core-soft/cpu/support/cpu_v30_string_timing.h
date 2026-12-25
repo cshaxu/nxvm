@@ -9,7 +9,7 @@
 /* Independent NEC section 12 rows: even, one odd endpoint, two odd endpoints.
  * MOVBK's printed repeat row deliberately differs from its primitive row. */
 static lib_i32 v30_string_timing(const x86_core_base_machine_cpu_execution_context *execution,
-    const t_cpu *before, lib_u8 opcode, lib_u8 prefix, lib_u8 ordinal,
+    const x86_core_soft_cpu_registers *before, lib_u8 opcode, lib_u8 prefix, lib_u8 ordinal,
     lib_u32 additional_prefixes, lib_u32 prefix_inputs,
     lib_u32 fetch, lib_u64 events)
 {
@@ -24,7 +24,7 @@ static lib_i32 v30_string_timing(const x86_core_base_machine_cpu_execution_conte
         {0x6cu,9u,{10u,14u,18u},{8u,12u,16u}},
         {0x6eu,9u,{10u,14u,18u},{8u,12u,16u}}
     };
-    const x86_core_cpu_timing_result actual = x86_core_cpu_capture_timing(execution);
+    const x86_core_soft_cpu_timing_result actual = x86_core_soft_cpu_capture_timing(execution);
     lib_u64 clocks = 0u;
     lib_u32 inputs = 0u, key = X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
     x86_core_base_cpu_retirement_repeat_phase phase = X86_CORE_BASE_CPU_RETIREMENT_REPEAT_NONE;
@@ -58,7 +58,7 @@ static lib_i32 v30_string_timing(const x86_core_base_machine_cpu_execution_conte
         (prefix==0xf2u && row!=1u && row!=2u)) ?
         X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
         X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE;
-    if (v30_timing_check(execution,(x86_core_cpu_timing_result){
+    if (v30_timing_check(execution,(x86_core_soft_cpu_timing_result){
         .ticks=clocks,.form_id=key,.key_id=key,.formula_inputs=inputs,
         .repeat_phase=phase,.retirement_origin=origin,.event_ticks=events},fetch)) {
         lib_c_printf("V30:NOMINAL-STRING:op=%02x prefix=%02x step=%u clocks=%llu/%llu phase=%u/%u\n",

@@ -25,7 +25,7 @@ typedef struct v30_stack_word {
 } v30_stack_word;
 
 typedef struct v30_stack_model {
-    t_cpu cpu;
+    x86_core_soft_cpu_registers cpu;
     lib_u8 memory[0x100000u];
     v30_stack_word words[V30_STACK_WORD_CAPACITY];
     lib_u32 count;
@@ -116,7 +116,7 @@ static lib_status v30_stack_popr_read(void *opaque, lib_u32 address, void *data,
     lib_bool observe, lib_bool reset_fetch, lib_u8 cache_control)
 {
     v30_memory_fixture *fixture=opaque;
-    const t_cpu *before=&fixture->bus.instructions.data.oldcpu;
+    const x86_core_soft_cpu_registers *before=&fixture->bus.instructions.data.oldcpu;
     const lib_u32 skipped=(before->data.ss.base+(lib_u16)(before->data.sp+6u)) & 0xfffffu;
     if (!observe && provenance==X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA)
         for (lib_u8 byte=0u; byte<bytes; ++byte)
@@ -146,7 +146,7 @@ static void stack_restore(v30_memory_fixture *fixture, v30_stack_model *model, l
 
 static void v30_stack_prepare(v30_memory_fixture *fixture, const v30_stack_case *item)
 {
-    static const x86_core_cpu_bus_provider popr_bus={
+    static const x86_core_soft_cpu_bus_provider popr_bus={
         .read_memory=v30_stack_popr_read, .write_memory=v30_memory_write,
         .interrupt_pending=cpu_bus_pending};
     v30_memory_restart(fixture);
@@ -158,8 +158,8 @@ static void v30_stack_prepare(v30_memory_fixture *fixture, const v30_stack_case 
     fixture->bus.cpu.data.ebp=0x66660000u+item->bp;
     fixture->bus.cpu.data.esi=0x77776789u;
     fixture->bus.cpu.data.edi=0x8888789au;
-    fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-        VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
+    fixture->bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     if (item->operation==V30_STACK_POP_ALL) fixture->bus.execution.bus=&popr_bus;
 }
 
@@ -178,9 +178,9 @@ static lib_i32 v30_stack_records(const v30_memory_fixture *fixture,
         const lib_u32 ordinal=expected->write ? ++writes : ++reads;
         const lib_bool accepted=ordinal!=(expected->write ? fixture->fail_write : fixture->fail_read);
         if (actual->address!=address || actual->bytes!=bytes || actual->write!=expected->write ||
-            actual->accepted!=accepted || fixture->phases[part*2u]!=X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
-            fixture->phases[part*2u+1u]!=(accepted ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
-                X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
+            actual->accepted!=accepted || fixture->phases[part*2u]!=X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
+            fixture->phases[part*2u+1u]!=(accepted ? X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
+                X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
         ++part;
         if (accepted && expected->write)
             for (lib_u8 byte=0u; byte<bytes; ++byte)
@@ -234,8 +234,8 @@ static lib_i32 v30_stack_timing(const v30_memory_fixture *fixture, const v30_sta
         form=opcode | (memory ? 0x100u : 0u);
         if (memory || alias) form|=((lib_u32)(item->code[1u+prefix]>>3u) & 7u)<<9u;
     }
-    const x86_core_cpu_timing_result timing=x86_core_cpu_capture_timing(&fixture->bus.execution);
-    if (v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){
+    const x86_core_soft_cpu_timing_result timing=x86_core_soft_cpu_capture_timing(&fixture->bus.execution);
+    if (v30_timing_check(&fixture->bus.execution,(x86_core_soft_cpu_timing_result){
         .ticks=clocks,.form_id=form,.key_id=form,.formula_inputs=inputs,
         .retirement_origin=clocks ? (modeled ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE) :
@@ -264,18 +264,18 @@ static lib_i32 v30_stack_check(const v30_stack_case *item, lib_bool failures, li
         fixture.memory[address]=model.memory[address]=memory[address]=
             byte<item->bytes ? item->code[byte] : stack_pattern(address);
     }
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     v30_stack_prepare(&fixture,item);
-    const t_cpu before=fixture.bus.cpu;
+    const x86_core_soft_cpu_registers before=fixture.bus.cpu;
     model.cpu=before;
     model.count=0u;
     v30_stack_expect(&model,item);
     if (model.count>=V30_STACK_WORD_CAPACITY) return 1;
-    if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+    if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
         lexeme.byte_count!=item->bytes || fixture.reads || fixture.writes || fixture.phase_count ||
         lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))!=0) return 1;
     fixture.record_count=fixture.observations=0u;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         v30_stack_timing(&fixture,item) ||
         lib_memory_compare(&fixture.bus.cpu,&model.cpu,sizeof(model.cpu))!=0 ||
@@ -294,7 +294,7 @@ static lib_i32 v30_stack_check(const v30_stack_case *item, lib_bool failures, li
             v30_stack_prepare(&fixture,item);
             if (write) fixture.fail_write=part;
             else fixture.fail_read=part;
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.bus.delivered_exceptions ||
                 fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
                 fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
@@ -309,7 +309,7 @@ static lib_i32 v30_stack_check(const v30_stack_case *item, lib_bool failures, li
     for (lib_u32 fetch=1u; fetch<=fetch_parts; ++fetch) {
         v30_stack_prepare(&fixture,item);
         fixture.fail_fetch=fetch;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.reads || fixture.writes ||
             fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
             fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||

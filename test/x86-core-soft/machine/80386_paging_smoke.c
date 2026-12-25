@@ -82,7 +82,7 @@ static void paging_reset(void *opaque)
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
     };
     if (state != LIB_NULL) state->reset_status =
-        x86_core_cpu_debug_patch_registers(
+        x86_core_soft_cpu_debug_patch_registers(
             state->machine->executor_cpu_execution, &entry);
 }
 
@@ -199,9 +199,9 @@ static lib_i32 paging_resume_at(x86_core_base_machine_context *machine, lib_u16 
         .eax = cpu.eax, .ebx = cpu.ebx, .ecx = cpu.ecx, .edx = cpu.edx,
         .esi = cpu.esi, .edi = cpu.edi, .ebp = cpu.ebp, .eflags = flags
     };
-    if (x86_core_cpu_prepare_entry(machine->executor_cpu_execution,
+    if (x86_core_soft_cpu_prepare_entry(machine->executor_cpu_execution,
             &state, &entry) != LIB_STATUS_OK || entry == LIB_NULL) return 0;
-    x86_core_cpu_finish_entry(entry, LIB_TRUE);
+    x86_core_soft_cpu_finish_entry(entry, LIB_TRUE);
     return 1;
 }
 

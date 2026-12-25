@@ -20,19 +20,19 @@ static lib_i32 verr_verw_run_case(x86_core_base_cpu_profile profile,
 {
     const lib_u8 code[] = {0x0fu, 0x00u, modrm, 0xf4u};
     cpu_instruction_fixture fixture;
-    t_cpu before;
-    t_cpu after;
+    x86_core_soft_cpu_registers before;
+    x86_core_soft_cpu_registers after;
 
     verr_verw_prepare(&fixture, profile);
     fixture.cpu.data.eax = 0xa1a10000u | selector;
-    fixture.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-        VCPU_EFLAGS_AF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF | VCPU_EFLAGS_IF;
+    fixture.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     before = fixture.cpu;
     if (!cpu_descriptor_query_run(&fixture, code, sizeof(code), &after)) return 0;
     return after.data.eax == before.data.eax && after.data.ecx == before.data.ecx &&
-        !!CPU_DESCRIPTOR_QUERY_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF) ==
-            expected_zf && (after.data.eflags & ~VCPU_EFLAGS_ZF) ==
-            (before.data.eflags & ~VCPU_EFLAGS_ZF);
+        !!CPU_DESCRIPTOR_QUERY_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ==
+            expected_zf && (after.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ==
+            (before.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
 }
 
 static lib_i32 verr_verw_test_outcomes(void)
@@ -76,13 +76,13 @@ static lib_i32 verr_verw_test_memory_and_prefix_forms(x86_core_base_cpu_profile 
 
     for (index = 0u; index < sizeof(codes) / sizeof(codes[0]); ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         verr_verw_prepare(&fixture, profile);
         fixture.cpu.data.eax = 0xa1a10010u;
         lib_memory_copy(fixture.memory + 0x0100u, &selector, sizeof(selector));
         if (!cpu_descriptor_query_run(&fixture, codes[index], sizes[index], &after) ||
-            !CPU_DESCRIPTOR_QUERY_BIT_IS_SET(after.data.eflags, VCPU_EFLAGS_ZF)) return 0;
+            !CPU_DESCRIPTOR_QUERY_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF)) return 0;
     }
     return 1;
 }
@@ -106,14 +106,14 @@ static lib_i32 verr_verw_test_protected_memory_forms(x86_core_base_cpu_profile p
                 profile)) return 0;
         fixture.cpu.data.eip = 0u;
         fixture.cpu.data.flagHalt = LIB_FALSE;
-        fixture.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_IF;
+        fixture.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         lib_memory_copy(fixture.memory + 0x3010u, &selector, sizeof(selector));
         lib_memory_copy(fixture.memory + CPU_DESCRIPTOR_QUERY_CODE_ADDRESS,
             codes[index], 6u);
         if (!cpu_descriptor_query_execute(&fixture, 16u) ||
             !fixture.cpu.data.flagHalt ||
             !CPU_DESCRIPTOR_QUERY_BIT_IS_SET(fixture.cpu.data.eflags,
-                VCPU_EFLAGS_ZF)) return 0;
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF)) return 0;
     }
     return 1;
 }
@@ -134,7 +134,7 @@ static lib_i32 verr_verw_test_rejection(x86_core_base_cpu_profile profile)
             X86_CORE_BASE_VCPUINS_EXCEPT_UD)) return 0;
     cpu_instruction_prepare(&fixture, profile);
     fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
-    fixture.cpu.data.eflags |= VCPU_EFLAGS_VM;
+    fixture.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
     return cpu_descriptor_query_fault(&fixture, verr, sizeof(verr),
         X86_CORE_BASE_VCPUINS_EXCEPT_UD);
 }
@@ -150,12 +150,12 @@ static lib_i32 verr_verw_test_source_limit(x86_core_base_cpu_profile profile)
 
     for (index = 0u; index < sizeof(codes) / sizeof(codes[0]); ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu before;
+        x86_core_soft_cpu_registers before;
 
         verr_verw_prepare(&fixture, profile);
         fixture.cpu.data.ds.limit = 0x000fu;
         fixture.cpu.data.eax = 0xa1a10010u;
-        fixture.cpu.data.eflags = VCPU_EFLAGS_CF;
+        fixture.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
         before = fixture.cpu;
         lib_memory_copy(fixture.memory + 0x0010u, &selector, sizeof(selector));
         if (!cpu_descriptor_query_fault(&fixture, codes[index],
@@ -201,7 +201,7 @@ static lib_i32 verr_verw_test_ldt_selector(x86_core_base_cpu_profile profile)
             !fixture.cpu.data.flagHalt || !fixture.cpu.data.ldtr.flagValid ||
             fixture.cpu.data.ldtr.selector != 0x0030u ||
             !CPU_DESCRIPTOR_QUERY_BIT_IS_SET(fixture.cpu.data.eflags,
-                VCPU_EFLAGS_ZF)) return 0;
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF)) return 0;
     }
     return 1;
 }
@@ -232,10 +232,10 @@ static lib_i32 verr_verw_test_type_presence_privilege(x86_core_base_cpu_profile 
         const lib_u16 selector = (lib_u16)(0x18u | rpl);
         const lib_u8 descriptor[] = {0xffu,0xffu,0u,0u,0u,
             (lib_u8)((present << 7u) | (dpl << 5u) | type),0u,0u};
-        const lib_u32 flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF |
-            VCPU_EFLAGS_AF | VCPU_EFLAGS_SF | VCPU_EFLAGS_OF | VCPU_EFLAGS_IF;
+        const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         verr_verw_prepare(&fixture, profile);
         cpu_descriptor_query_enter_protected(&fixture, cpl);
@@ -246,11 +246,11 @@ static lib_i32 verr_verw_test_type_presence_privilege(x86_core_base_cpu_profile 
         fixture.cpu.data.ecx = 0xb2b20000u;
         fixture.cpu.data.eflags = flags;
         if (!cpu_descriptor_query_run(&fixture, code[form], bytes[form], &after) ||
-            x86_core_cpu_is_shutdown(&fixture.execution) ||
+            x86_core_soft_cpu_is_shutdown(&fixture.execution) ||
             after.data.eip != (lib_u32)(bytes[form] - 1u) ||
             after.data.eax != (0xa1a10000u | selector) ||
             after.data.ecx != 0xb2b20000u ||
-            after.data.eflags != (flags | (expected_zf ? VCPU_EFLAGS_ZF : 0u)) ||
+            after.data.eflags != (flags | (expected_zf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u)) ||
             fixture.writes != 0u || lib_memory_compare(fixture.memory +
                 CPU_DESCRIPTOR_QUERY_GDT_ADDRESS + 0x18u, descriptor,
                 sizeof(descriptor)) != 0) {
@@ -280,7 +280,7 @@ static lib_i32 verr_verw_test_invalid_ldtr_is_negative(void)
             sizeof(profiles[0]); ++profile_index) {
         for (index = 0u; index < sizeof(code) / sizeof(code[0]); ++index) {
             cpu_instruction_fixture fixture;
-            t_cpu after;
+            x86_core_soft_cpu_registers after;
 
             verr_verw_prepare(&fixture, profiles[profile_index]);
             fixture.cpu.data.ldtr.flagValid = LIB_FALSE;
@@ -292,9 +292,9 @@ static lib_i32 verr_verw_test_invalid_ldtr_is_negative(void)
                 sizeof(descriptor));
             if (!cpu_descriptor_query_run(&fixture, code[index],
                     sizeof(code[index]), &after) ||
-                x86_core_cpu_is_shutdown(&fixture.execution) ||
+                x86_core_soft_cpu_is_shutdown(&fixture.execution) ||
                 CPU_DESCRIPTOR_QUERY_BIT_IS_SET(after.data.eflags,
-                    VCPU_EFLAGS_ZF)) return 0;
+                    X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF)) return 0;
         }
     }
     return 1;
@@ -311,7 +311,7 @@ static lib_i32 verr_verw_test_descriptor_bytes_unchanged(x86_core_base_cpu_profi
 
     for (index = 0u; index < sizeof(code) / sizeof(code[0]); ++index) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
 
         verr_verw_prepare(&fixture, profile);
         fixture.cpu.data.eax = 0xa1a10010u;
@@ -319,7 +319,7 @@ static lib_i32 verr_verw_test_descriptor_bytes_unchanged(x86_core_base_cpu_profi
             descriptor, sizeof(descriptor));
         if (!cpu_descriptor_query_run(&fixture, code[index], sizeof(code[index]),
                 &after) || !CPU_DESCRIPTOR_QUERY_BIT_IS_SET(after.data.eflags,
-                VCPU_EFLAGS_ZF) || lib_memory_compare(fixture.memory +
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) || lib_memory_compare(fixture.memory +
                 CPU_DESCRIPTOR_QUERY_GDT_ADDRESS + 0x10u, descriptor,
                 sizeof(descriptor)) != 0) return 0;
     }

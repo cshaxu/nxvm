@@ -20,7 +20,7 @@ typedef struct v30_memory_fixture {
     cpu_bus_fixture initial_bus;
     lib_u8 memory[0x100000u];
     v30_memory_record records[CPU_V30_MEMORY_RECORD_CAPACITY];
-    x86_core_cpu_external_cycle_phase phases[2u * CPU_V30_MEMORY_RECORD_CAPACITY];
+    x86_core_soft_cpu_external_cycle_phase phases[2u * CPU_V30_MEMORY_RECORD_CAPACITY];
     lib_u32 record_count, phase_count, reads, writes, fetches, observations;
     lib_u32 fail_read, fail_write, fail_fetch, fail_observe;
     lib_bool invalid;
@@ -65,7 +65,7 @@ static lib_status v30_memory_write(void *opaque, lib_u32 address, const void *so
         LIB_TRUE, LIB_FALSE, provenance);
 }
 
-static lib_u64 v30_memory_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
+static lib_u64 v30_memory_cycle(void *opaque, x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
     lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
@@ -85,7 +85,7 @@ static lib_u64 v30_memory_cycle(void *opaque, x86_core_cpu_external_cycle_phase 
  * every code/operand byte; unexpected transfers remain visible in records. */
 static void v30_memory_restart(v30_memory_fixture *fixture)
 {
-    static const x86_core_cpu_bus_provider provider = {
+    static const x86_core_soft_cpu_bus_provider provider = {
         .read_memory = v30_memory_read, .write_memory = v30_memory_write,
         .interrupt_pending = cpu_bus_pending
     };
@@ -120,7 +120,7 @@ static void v30_memory_restart(v30_memory_fixture *fixture)
     fixture->bus.cpu.data.es.base = 0x30000u;
     fixture->bus.cpu.data.es.selector = 0x3000u;
     fixture->bus.cpu.data.ax = 0x9a78u;
-    x86_core_cpu_execution_context_bind_external_cycle_provider(&fixture->bus.execution,
+    x86_core_soft_cpu_execution_context_bind_external_cycle_provider(&fixture->bus.execution,
         v30_memory_cycle, fixture);
     fixture->initial_bus = fixture->bus;
 }
@@ -173,9 +173,9 @@ static inline lib_i32 v30_memory_check_plan(const v30_memory_fixture *fixture,
         const lib_bool accepted = ordinal != (transfer->write ? fixture->fail_write : fixture->fail_read);
         if (record->address != transfer->address || record->bytes != transfer->bytes ||
             record->write != transfer->write || record->accepted != accepted ||
-            fixture->phases[2u*used] != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
-            fixture->phases[2u*used+1u] != (accepted ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
-                X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
+            fixture->phases[2u*used] != X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
+            fixture->phases[2u*used+1u] != (accepted ? X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
+                X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
         refused = !accepted;
         ++used;
     }
@@ -204,10 +204,10 @@ static inline lib_i32 v30_memory_check_completion(v30_memory_fixture *fixture,
     lib_bool completed, lib_bool event_only)
 {
     x86_core_base_machine_cpu_execution_context *execution = &fixture->bus.execution;
-    const lib_bool delivered = x86_core_cpu_execution_consume_instruction_fault_delivery(execution);
-    const lib_bool consumed = x86_core_cpu_execution_consume_instruction_fault_delivery(execution);
+    const lib_bool delivered = x86_core_soft_cpu_execution_consume_instruction_fault_delivery(execution);
+    const lib_bool consumed = x86_core_soft_cpu_execution_consume_instruction_fault_delivery(execution);
     if (execution->completed_observation_valid != completed || delivered != event_only || consumed ||
-        (!completed && x86_core_cpu_capture_timing(execution).ticks != 0u)) {
+        (!completed && x86_core_soft_cpu_capture_timing(execution).ticks != 0u)) {
         lib_c_printf("V30:COMPLETION:FAIL completed=%u/%u event=%u/%u consumed=%u pc=%x halt=%u stop=%u\n",
             execution->completed_observation_valid,completed,delivered,event_only,consumed,
             fixture->bus.cpu.data.eip,fixture->bus.cpu.data.flagHalt,execution->stop_requested);
@@ -220,8 +220,8 @@ static inline lib_i32 v30_memory_check_completion(v30_memory_fixture *fixture,
 static inline lib_i32 v30_memory_check_nominal(const v30_memory_fixture *fixture,
     lib_u64 ticks, lib_u32 key, lib_u32 inputs, x86_core_base_cpu_retirement_timing_origin origin)
 {
-    const x86_core_cpu_timing_result actual = x86_core_cpu_capture_timing(&fixture->bus.execution);
-    if (v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){
+    const x86_core_soft_cpu_timing_result actual = x86_core_soft_cpu_capture_timing(&fixture->bus.execution);
+    if (v30_timing_check(&fixture->bus.execution,(x86_core_soft_cpu_timing_result){
         .ticks=ticks,.key_id=key,.form_id=key,.formula_inputs=inputs,
         .retirement_origin=origin},
         fixture->bus.instructions.data.timing_fetch_bus_ticks) || fixture->observations) {
@@ -236,7 +236,7 @@ static inline lib_i32 v30_memory_check_nominal(const v30_memory_fixture *fixture
     return 0;
 }
 
-static inline lib_u32 *v30_memory_gpr(t_cpu *cpu, lib_u8 reg)
+static inline lib_u32 *v30_memory_gpr(x86_core_soft_cpu_registers *cpu, lib_u8 reg)
 {
     lib_u32 *words[] = {&cpu->data.eax,&cpu->data.ecx,&cpu->data.edx,&cpu->data.ebx,
         &cpu->data.esp,&cpu->data.ebp,&cpu->data.esi,&cpu->data.edi};
@@ -245,8 +245,8 @@ static inline lib_u32 *v30_memory_gpr(t_cpu *cpu, lib_u8 reg)
 
 static inline lib_u16 v30_memory_flags_bits(lib_u16 bits)
 {
-    static const lib_u16 masks[] = {VCPU_EFLAGS_CF,VCPU_EFLAGS_PF,VCPU_EFLAGS_AF,
-        VCPU_EFLAGS_ZF,VCPU_EFLAGS_SF,VCPU_EFLAGS_IF,VCPU_EFLAGS_DF,VCPU_EFLAGS_OF};
+    static const lib_u16 masks[] = {X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF,
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF};
     lib_u16 flags = 0u;
     for (lib_u8 bit = 0u; bit < sizeof(masks)/sizeof(masks[0]); ++bit)
         if (bits & (1u << bit)) flags |= masks[bit];
@@ -267,7 +267,7 @@ static inline void v30_memory_clear_interrupt_trace(v30_memory_fixture *fixture)
     fixture->bus.acknowledgements=0u;
 }
 
-static inline lib_u16 *v30_memory_gpr16(t_cpu *cpu, lib_u8 reg)
+static inline lib_u16 *v30_memory_gpr16(x86_core_soft_cpu_registers *cpu, lib_u8 reg)
 {
     lib_u16 *registers[] = {&cpu->data.ax,&cpu->data.cx,&cpu->data.dx,&cpu->data.bx,
         &cpu->data.sp,&cpu->data.bp,&cpu->data.si,&cpu->data.di};

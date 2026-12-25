@@ -59,16 +59,16 @@ static lib_i32 v30_mode_prepare(v30_memory_fixture *fixture, const v30_mode_case
         v30_mode_code(fixture,0x80000u,0x100u,brkem,sizeof(brkem));
         v30_memory_store_word(fixture,0x200u,0x200u);
         v30_memory_store_word(fixture,0x202u,0x9000u);
-        x86_core_cpu_execution_refresh(&fixture->bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->bus.execution);
         if (fixture->bus.execution.stop_requested || !fixture->bus.execution.nec_md_write_enabled ||
-            (fixture->bus.cpu.data.eflags & X86_CPU_NEC_PSW_MD)) return 1;
+            (fixture->bus.cpu.data.eflags & X86_CORE_SOFT_CPU_NEC_PSW_MD)) return 1;
         if (item->operation == V30_MODE_RETI || item->operation == V30_MODE_POP_PSW) {
             v30_mode_code(fixture,0x90000u,0x200u,calln,sizeof(calln));
             v30_memory_store_word(fixture,0x204u,0x300u);
             v30_memory_store_word(fixture,0x206u,0x8000u);
-            x86_core_cpu_execution_refresh(&fixture->bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture->bus.execution);
             if (fixture->bus.execution.stop_requested ||
-                !(fixture->bus.cpu.data.eflags & X86_CPU_NEC_PSW_MD)) return 1;
+                !(fixture->bus.cpu.data.eflags & X86_CORE_SOFT_CPU_NEC_PSW_MD)) return 1;
         }
     }
     fixture->bus.cpu.data.cs.selector = 0x8000u;
@@ -79,7 +79,7 @@ static lib_i32 v30_mode_prepare(v30_memory_fixture *fixture, const v30_mode_case
     fixture->bus.cpu.data.eax = 0x34569a78u;
     fixture->bus.cpu.data.eflags = 2u | item->flags |
         (item->operation == V30_MODE_BRKEM || item->operation == V30_MODE_RETI ||
-         item->operation == V30_MODE_POP_PSW ? X86_CPU_NEC_PSW_MD : 0u);
+         item->operation == V30_MODE_POP_PSW ? X86_CORE_SOFT_CPU_NEC_PSW_MD : 0u);
     const lib_u32 stack_base = item->alias == 1u ? 0x80000u : item->alias == 2u ? 0u : 0x20000u;
     fixture->bus.cpu.data.ss.base = stack_base;
     fixture->bus.cpu.data.ss.selector = (lib_u16)(stack_base >> 4u);
@@ -103,7 +103,7 @@ static lib_i32 v30_mode_prepare(v30_memory_fixture *fixture, const v30_mode_case
 }
 
 static lib_i32 v30_mode_timing(const v30_memory_fixture *fixture, const v30_mode_case *item,
-    const t_cpu *before)
+    const x86_core_soft_cpu_registers *before)
 {
     static const lib_u32 keys[] = {0x00ff000fu,0x00ed00edu,0x00fd00edu,0xcfu,0x9du};
     static const lib_u8 rows[][2] = {{38u,50u},{38u,58u},{27u,39u},{27u,39u},{8u,12u}};
@@ -132,9 +132,9 @@ static lib_i32 v30_mode_check(const v30_mode_case *item, lib_bool deep)
 {
     static v30_memory_fixture fixture;
     if (v30_mode_prepare(&fixture,item)) return 1;
-    const t_cpu before = fixture.bus.cpu;
+    const x86_core_soft_cpu_registers before = fixture.bus.cpu;
     const lib_bool latch_before = fixture.bus.execution.nec_md_write_enabled;
-    t_cpu expected = before;
+    x86_core_soft_cpu_registers expected = before;
     v30_memory_plan plan = {0};
     const lib_bool call = item->operation <= V30_MODE_CALLN;
     const lib_bool returning = item->operation == V30_MODE_RETEM || item->operation == V30_MODE_RETI;
@@ -153,8 +153,8 @@ static lib_i32 v30_mode_check(const v30_mode_case *item, lib_bool deep)
         expected.data.cs.selector = segment;
         expected.data.cs.base = 16u*segment;
         expected.data.eip = target;
-        if (item->operation == V30_MODE_BRKEM) expected.data.flags &= ~X86_CPU_NEC_PSW_MD;
-        else expected.data.flags |= X86_CPU_NEC_PSW_MD;
+        if (item->operation == V30_MODE_BRKEM) expected.data.flags &= ~X86_CORE_SOFT_CPU_NEC_PSW_MD;
+        else expected.data.flags |= X86_CORE_SOFT_CPU_NEC_PSW_MD;
     } else if (returning) {
         lib_u16 words[3];
         for (lib_u8 word = 0u; word < 3u; ++word)
@@ -180,8 +180,8 @@ static lib_i32 v30_mode_check(const v30_mode_case *item, lib_bool deep)
     }
     lib_u32 observations = 0u;
     if (deep) {
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
             lexeme.byte_count != length || fixture.reads || fixture.writes || fixture.fetches ||
             fixture.phase_count || fixture.bus.faults || fixture.bus.instruction_count ||
             fixture.bus.execution.nec_md_write_enabled != latch_before ||
@@ -189,7 +189,7 @@ static lib_i32 v30_mode_check(const v30_mode_case *item, lib_bool deep)
         observations = fixture.observations;
         fixture.record_count = fixture.observations = 0u;
     }
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (v30_mode_timing(&fixture,item,&before)) return 1;
     const lib_bool latch_after = item->operation != V30_MODE_RETEM;
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
@@ -209,12 +209,12 @@ static lib_i32 v30_mode_check(const v30_mode_case *item, lib_bool deep)
             if (kind == 1u) fixture.fail_write = part;
             if (kind == 2u) fixture.fail_fetch = part;
             if (kind == 3u) {
-                x86_core_cpu_instruction_lexeme lexeme;
+                x86_core_soft_cpu_instruction_lexeme lexeme;
                 fixture.fail_observe = part;
-                if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+                if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
                     fixture.bus.execution.stop_requested || fixture.bus.faults) return 1;
             } else {
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 if (!fixture.bus.execution.stop_requested || !fixture.bus.faults ||
                     fixture.bus.execution.timing_result.ticks ||
                     fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED) return 1;
@@ -232,14 +232,14 @@ static lib_i32 v30_mode_round_trip(lib_u8 source, lib_bool enabled,
 {
     const lib_bool nmi = source == 1u, intr = source == 2u, calln = source == 3u;
     static v30_memory_fixture fixture;
-    static const x86_core_cpu_bus_provider provider = {.read_memory=v30_memory_read,
+    static const x86_core_soft_cpu_bus_provider provider = {.read_memory=v30_memory_read,
         .write_memory=v30_memory_write,.interrupt_pending=cpu_bus_pending,
         .acknowledge_interrupt=cpu_bus_acknowledge};
     const v30_mode_case item = {.operation=V30_MODE_BRKEM,.pc=0x100u,.sp=0x701u,
-        .flags=VCPU_EFLAGS_CF | VCPU_EFLAGS_DF | (enabled ? VCPU_EFLAGS_IF : 0u),.vector=0x80u};
+        .flags=X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | (enabled ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u),.vector=0x80u};
     if (v30_mode_prepare(&fixture,&item)) return 1;
-    const t_cpu initial = fixture.bus.cpu;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    const x86_core_soft_cpu_registers initial = fixture.bus.cpu;
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested) return 1;
     fixture.bus.execution.bus = &provider;
     const lib_u16 next = calln ? 0x203u : 0x201u;
@@ -250,10 +250,10 @@ static lib_i32 v30_mode_round_trip(lib_u8 source, lib_bool enabled,
     v30_memory_store_word(&fixture,4u*vector,0x300u);
     v30_memory_store_word(&fixture,4u*vector+2u,0xa000u);
     fixture.memory[0xa0300u] = 0xcfu;
-    if (nmi && !x86_core_cpu_request_nmi(&fixture.bus.execution)) return 1;
+    if (nmi && !x86_core_soft_cpu_request_nmi(&fixture.bus.execution)) return 1;
     fixture.bus.interrupt = intr;
     v30_mode_clear_probes(&fixture);
-    const t_cpu emulation = fixture.bus.cpu;
+    const x86_core_soft_cpu_registers emulation = fixture.bus.cpu;
     const lib_bool delivered = nmi || (intr && enabled) || calln;
     v30_memory_plan plan = {0};
     if (delivered) {
@@ -266,9 +266,9 @@ static lib_i32 v30_mode_round_trip(lib_u8 source, lib_bool enabled,
     }
     if (fail_kind == 1u) fixture.fail_read = fail_part;
     if (fail_kind == 2u) fixture.fail_write = fail_part;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fail_part) {
-        t_cpu rollback = emulation;
+        x86_core_soft_cpu_registers rollback = emulation;
         if (!calln) rollback.data.eip = next;
         return !fixture.bus.execution.stop_requested || !fixture.bus.faults ||
             fixture.bus.delivered_exceptions || !fixture.bus.execution.nec_md_write_enabled ||
@@ -281,22 +281,22 @@ static lib_i32 v30_mode_round_trip(lib_u8 source, lib_bool enabled,
         fixture.bus.cpu.data.bp != initial.data.bp || fixture.bus.cpu.data.ds.base != initial.data.ds.base ||
         fixture.bus.cpu.data.cs.selector != (delivered ? 0xa000u : 0x9000u) ||
         fixture.bus.cpu.data.eip != (delivered ? 0x300u : next) ||
-        !!(fixture.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD) != delivered ||
+        !!(fixture.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD) != delivered ||
         fixture.bus.acknowledgements != (lib_u32)(intr && enabled) ||
         fixture.bus.cpu.data.sp != (lib_u16)(item.sp-(delivered ? 12u : 6u)) ||
         fixture.bus.cpu.data.flags != (lib_u16)((emulation.data.flags |
-            (delivered ? X86_CPU_NEC_PSW_MD : 0u)) &
-            (delivered && !calln ? ~(VCPU_EFLAGS_IF | VCPU_EFLAGS_TF) : LIB_UINT16_MAX)) ||
+            (delivered ? X86_CORE_SOFT_CPU_NEC_PSW_MD : 0u)) &
+            (delivered && !calln ? ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF) : LIB_UINT16_MAX)) ||
         v30_memory_check_plan(&fixture,&plan,LIB_FALSE)) return 1;
     if (delivered) {
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.eip != next ||
             fixture.bus.cpu.data.cs.selector != 0x9000u ||
-            (fixture.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD) ||
+            (fixture.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD) ||
             fixture.bus.cpu.data.sp != (lib_u16)(item.sp-6u)) return 1;
     }
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
-    t_cpu expected = initial;
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_registers expected = initial;
     expected.data.eip += 3u;
     if (fixture.bus.execution.stop_requested || fixture.bus.execution.nec_md_write_enabled ||
         lib_memory_compare(&fixture.bus.cpu,&expected,sizeof(expected))) return 1;
@@ -304,7 +304,7 @@ static lib_i32 v30_mode_round_trip(lib_u8 source, lib_bool enabled,
     fixture.memory[0x80103u] = 0x9du;
     v30_memory_store_word(&fixture,0x20000u+fixture.bus.cpu.data.sp,0u);
     v30_mode_clear_probes(&fixture);
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     return fixture.bus.execution.stop_requested || fixture.bus.execution.nec_md_write_enabled ||
         fixture.bus.cpu.data.flags != 0x8002u;
 }
@@ -314,12 +314,12 @@ static lib_i32 v30_mode_guards(void)
     static v30_memory_fixture fixture;
     const v30_mode_case item = {.operation=V30_MODE_CALLN,.pc=0x100u,.sp=0x700u,.vector=0x81u};
     if (v30_mode_prepare(&fixture,&item)) return 1;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
-    const t_cpu before = fixture.bus.cpu;
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+    const x86_core_soft_cpu_registers before = fixture.bus.cpu;
     v30_mode_code(&fixture,fixture.bus.cpu.data.cs.base,(lib_u16)fixture.bus.cpu.data.eip,
         (const lib_u8[]){0x0fu,0xffu,0x80u},3u);
     v30_mode_clear_probes(&fixture);
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (!fixture.bus.execution.stop_requested || !fixture.bus.execution.nec_md_write_enabled ||
         fixture.bus.delivered_exceptions || fixture.reads || fixture.writes ||
         lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) return 1;
@@ -329,8 +329,8 @@ static lib_i32 v30_mode_guards(void)
         const v30_mode_case nop = {.operation=V30_MODE_NOP,.pc=0x100u,.sp=0x700u};
         if (v30_mode_prepare(&fixture,&nop)) return 1;
         fixture.memory[0x80100u] = reserved[index];
-        const t_cpu unchanged = fixture.bus.cpu;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        const x86_core_soft_cpu_registers unchanged = fixture.bus.cpu;
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (!fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
             fixture.reads || fixture.writes || !fixture.bus.execution.nec_md_write_enabled ||
             lib_memory_compare(&fixture.bus.cpu,&unchanged,sizeof(unchanged))) return 1;
@@ -341,24 +341,24 @@ static lib_i32 v30_mode_guards(void)
         if (v30_mode_prepare(&fixture,&nop)) return 1;
         v30_mode_code(&fixture,0x80000u,0xffffu,
             (const lib_u8[]){0xedu,(lib_u8)suffix},2u);
-        const t_cpu unchanged = fixture.bus.cpu;
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme)) return 1;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        const x86_core_soft_cpu_registers unchanged = fixture.bus.cpu;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme)) return 1;
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (!fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
             fixture.reads || fixture.writes || !fixture.bus.execution.nec_md_write_enabled ||
             lib_memory_compare(&fixture.bus.cpu,&unchanged,sizeof(unchanged))) return 1;
     }
     for (lib_u8 native = 0u; native < 2u; ++native) {
         if (v30_mode_prepare(&fixture,&item)) return 1;
-        if (native) x86_core_cpu_execution_refresh(&fixture.bus.execution);
-        x86_core_cpu_state_reset(&fixture.bus.execution);
+        if (native) x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_state_reset(&fixture.bus.execution);
         if (fixture.bus.execution.nec_md_write_enabled ||
-            !(fixture.bus.cpu.data.flags & X86_CPU_NEC_PSW_MD)) return 1;
+            !(fixture.bus.cpu.data.flags & X86_CORE_SOFT_CPU_NEC_PSW_MD)) return 1;
     }
     /* Context initialization, like reset, cannot inherit an old invocation. */
     fixture.bus.execution.nec_md_write_enabled = LIB_TRUE;
-    x86_core_cpu_execution_context_initialize(&fixture.bus.execution,
+    x86_core_soft_cpu_execution_context_initialize(&fixture.bus.execution,
         &fixture.bus.cpu,&fixture.bus.instructions,&cpu_bus_provider,&fixture.bus);
     if (fixture.bus.execution.nec_md_write_enabled) return 1;
     return 0;
@@ -369,8 +369,8 @@ lib_i32 main(void)
     static const lib_u16 pcs[] = {0x100u,1u,0xfffeu,0xffffu};
     static const lib_u16 stacks[] = {0x700u,0x701u,0u,1u,0xffffu};
     static const lib_u16 targets[] = {0u,1u,0x8000u,0xffffu};
-    static const lib_u16 bits[] = {VCPU_EFLAGS_CF,VCPU_EFLAGS_PF,VCPU_EFLAGS_AF,
-        VCPU_EFLAGS_ZF,VCPU_EFLAGS_SF,VCPU_EFLAGS_IF,VCPU_EFLAGS_DF,VCPU_EFLAGS_OF};
+    static const lib_u16 bits[] = {X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF,
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF,X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF};
     lib_u32 cases = 0u;
     for (lib_u8 operation = V30_MODE_BRKEM; operation <= V30_MODE_CALLN; ++operation)
         for (lib_u16 flags = 0u; flags < 256u; ++flags) {

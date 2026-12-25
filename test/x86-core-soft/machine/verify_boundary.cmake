@@ -24,7 +24,7 @@ foreach(path IN LISTS sources)
         endif()
     endforeach()
     file(READ "${path}" content)
-    if(content MATCHES "x86_core_cpu_execution_context_bind_profiles[ \t\r\n]*\\(" OR
+    if(content MATCHES "x86_core_soft_cpu_execution_context_bind_profiles[ \t\r\n]*\\(" OR
             content MATCHES "->[ \t\r\n]*cpu_profile[ \t\r\n]*=([^=]|$)")
         message(FATAL_ERROR "Machine tests must use configured CPU profile: ${path}")
     endif()

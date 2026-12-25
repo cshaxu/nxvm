@@ -230,7 +230,7 @@ static lib_i32 timing_80286_xlat(void)
         x86_core_base_machine_memory_write(machine, 0x1001u, value, sizeof(value)) !=
             LIB_STATUS_OK || !timing_80286_run(machine, &state, 1u, 5u) ||
         !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EAX, 0xffu, value[0]) ||
-        x86_core_cpu_capture_timing(machine->executor_cpu_execution).
+        x86_core_soft_cpu_capture_timing(machine->executor_cpu_execution).
             source_timing_unallocated;
 
     x86_core_base_machine_destroy(machine);

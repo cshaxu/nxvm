@@ -7,8 +7,8 @@
 
 /* CPU-owned instruction tests: real storage, no PC board or address aliases. */
 typedef struct cpu_instruction_fixture {
-    t_cpu cpu;
-    t_cpuins instructions;
+    x86_core_soft_cpu_registers cpu;
+    x86_core_soft_cpu_instruction instructions;
     x86_core_base_machine_cpu_execution_context execution;
     x86_core_base_cpu_fault_snapshot fault;
     x86_core_base_cpu_fault_snapshot delivered_exception;
@@ -20,7 +20,7 @@ static inline lib_u32 cpu_instruction_fixture_prefixes(
     const x86_core_base_machine_cpu_execution_context *context)
 {
     return context != LIB_NULL && context->instructions != LIB_NULL ?
-        x86_core_cpu_instruction_prefix_count(context, &context->instructions->data) : 0u;
+        x86_core_soft_cpu_instruction_prefix_count(context, &context->instructions->data) : 0u;
 }
 
 static inline lib_status cpu_instruction_memory_write(cpu_instruction_fixture *state,
@@ -91,7 +91,7 @@ static inline void cpu_instruction_cancel_special_cycle(void *opaque,
     (void)cycle;
 }
 
-static const x86_core_cpu_bus_provider cpu_instruction_bus = {
+static const x86_core_soft_cpu_bus_provider cpu_instruction_bus = {
     .read_memory = cpu_instruction_read,
     .write_memory = cpu_instruction_write,
     .interrupt_pending = cpu_instruction_interrupt_pending,
@@ -111,34 +111,34 @@ static void cpu_instruction_delivered_exception(void *opaque,
     ((cpu_instruction_fixture *)opaque)->delivered_exception = *snapshot;
 }
 
-static const x86_core_cpu_execution_diagnostic_provider cpu_instruction_diagnostics = {
+static const x86_core_soft_cpu_execution_diagnostic_provider cpu_instruction_diagnostics = {
     .record_delivered_exception = cpu_instruction_delivered_exception,
     .record_fault = cpu_instruction_fault
 };
 
 static void cpu_instruction_prepare_with_bus(cpu_instruction_fixture *fixture,
     x86_core_base_cpu_profile profile,
-    const x86_core_cpu_bus_provider *bus, void *bus_context)
+    const x86_core_soft_cpu_bus_provider *bus, void *bus_context)
 {
     const x86_core_base_cpu_instruction_timing timing = { .base_ticks = 1u };
 
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    x86_core_cpu_execution_context_initialize(&fixture->execution,
+    x86_core_soft_cpu_execution_context_initialize(&fixture->execution,
         &fixture->cpu, &fixture->instructions, bus, bus_context);
-    x86_core_cpu_execution_context_bind_profiles(&fixture->execution,
+    x86_core_soft_cpu_execution_context_bind_profiles(&fixture->execution,
         profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
         X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
-    x86_core_cpu_state_initialize(&fixture->execution);
-    x86_core_cpu_state_reset(&fixture->execution);
-    x86_core_cpu_execution_context_bind_diagnostic_provider(
+    x86_core_soft_cpu_state_initialize(&fixture->execution);
+    x86_core_soft_cpu_state_reset(&fixture->execution);
+    x86_core_soft_cpu_execution_context_bind_diagnostic_provider(
         &fixture->execution, &cpu_instruction_diagnostics, fixture);
-    x86_core_cpu_execution_load_segment(&fixture->execution,
+    x86_core_soft_cpu_execution_load_segment(&fixture->execution,
         &fixture->cpu.data.cs, 0u);
-    x86_core_cpu_execution_load_segment(&fixture->execution,
+    x86_core_soft_cpu_execution_load_segment(&fixture->execution,
         &fixture->cpu.data.ds, 0u);
-    x86_core_cpu_execution_load_segment(&fixture->execution,
+    x86_core_soft_cpu_execution_load_segment(&fixture->execution,
         &fixture->cpu.data.es, 0u);
-    x86_core_cpu_execution_load_segment(&fixture->execution,
+    x86_core_soft_cpu_execution_load_segment(&fixture->execution,
         &fixture->cpu.data.ss, 0u);
     fixture->cpu.data.eip = 0u;
 }
@@ -151,16 +151,16 @@ static inline void cpu_instruction_prepare(cpu_instruction_fixture *fixture,
 }
 
 static inline lib_status cpu_instruction_run(cpu_instruction_fixture *fixture,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+    const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(fixture->memory, code, bytes);
-    x86_core_cpu_execution_refresh(&fixture->execution);
+    x86_core_soft_cpu_execution_refresh(&fixture->execution);
     *after = fixture->cpu;
     return fixture->execution.stop_requested ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK;
 }
 
-static inline lib_bool cpu_instruction_segments_same(const t_cpu *before,
-    const t_cpu *after)
+static inline lib_bool cpu_instruction_segments_same(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
     return lib_memory_compare(&before->data.es, &after->data.es,
             sizeof(before->data.es)) == 0 &&
@@ -202,7 +202,7 @@ static inline lib_bool cpu_instruction_boot_protected(cpu_instruction_fixture *s
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
         return LIB_FALSE;
     for (instruction = 0u; instruction != 10u; ++instruction) {
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
         if (state->execution.stop_requested || state->fault.valid) return LIB_FALSE;
     }
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
@@ -227,19 +227,19 @@ static inline void cpu_instruction_prepare_protected_exception(
     fixture->cpu.data.ss.selector = (lib_u16)(0x10u | cpl);
     fixture->cpu.data.ss.dpl = cpl;
     fixture->cpu.data.esp = 0x800u;
-    fixture->cpu.data.eflags = 2u | (vm86 ? VCPU_EFLAGS_VM : 0u);
-    fixture->cpu.data.gdtr = (t_cpu_data_sreg){.flagValid = LIB_TRUE,
-        .sregtype = SREG_GDTR, .base = 0x200u, .limit = 23u};
-    fixture->cpu.data.idtr = (t_cpu_data_sreg){.flagValid = LIB_TRUE,
-        .sregtype = SREG_IDTR, .base = 0x400u, .limit = 0x87u};
+    fixture->cpu.data.eflags = 2u | (vm86 ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u);
+    fixture->cpu.data.gdtr = (x86_core_soft_cpu_data_sreg){.flagValid = LIB_TRUE,
+        .sregtype = X86_CORE_SOFT_CPU_SREG_GDTR, .base = 0x200u, .limit = 23u};
+    fixture->cpu.data.idtr = (x86_core_soft_cpu_data_sreg){.flagValid = LIB_TRUE,
+        .sregtype = X86_CORE_SOFT_CPU_SREG_IDTR, .base = 0x400u, .limit = 0x87u};
     lib_memory_copy(fixture->memory + 0x208u, descriptor, sizeof(descriptor));
     lib_memory_copy(fixture->memory + 0x210u, stack, sizeof(stack));
     lib_memory_copy(fixture->memory + 0x468u, gate, sizeof(gate));
     if (vm86) {
         const lib_u32 ring0_sp = 0x1000u;
         const lib_u16 ring0_ss = 0x10u;
-        fixture->cpu.data.tr = (t_cpu_data_sreg){.flagValid = LIB_TRUE,
-            .sregtype = SREG_TR, .selector = 0x18u, .base = 0x600u, .limit = 0x67u};
+        fixture->cpu.data.tr = (x86_core_soft_cpu_data_sreg){.flagValid = LIB_TRUE,
+            .sregtype = X86_CORE_SOFT_CPU_SREG_TR, .selector = 0x18u, .base = 0x600u, .limit = 0x67u};
         fixture->cpu.data.tr.sys.type = 0xbu;
         lib_memory_copy(fixture->memory + 0x604u, &ring0_sp, sizeof(ring0_sp));
         lib_memory_copy(fixture->memory + 0x608u, &ring0_ss, sizeof(ring0_ss));
@@ -251,7 +251,7 @@ static inline void cpu_instruction_prepare_protected_exception(
 static inline lib_bool cpu_instruction_expect_real_fault(cpu_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, lib_u8 id)
 {
-    t_cpu before, after;
+    x86_core_soft_cpu_registers before, after;
     const lib_u16 vector[] = {0x0100u, 0u};
     lib_u16 frame[3] = {0};
     const x86_core_base_cpu_profile profile = state->execution.cpu_profile;
@@ -292,11 +292,11 @@ static inline lib_bool cpu_instruction_expect_real_fault(cpu_instruction_fixture
     before.data.cs.seg.exec.conform = LIB_FALSE;
     before.data.cs.seg.exec.readable = LIB_TRUE;
     before.data.sp = (lib_u16)(before.data.sp - 6u);
-    before.data.eflags &= ~(VCPU_EFLAGS_IF | VCPU_EFLAGS_TF | VCPU_EFLAGS_RF);
+    before.data.eflags &= ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF);
     return lib_memory_compare(&before, &after, sizeof(before)) == 0;
 }
 
-static inline lib_u32 *cpu_instruction_gpr(t_cpu *cpu, lib_u8 index)
+static inline lib_u32 *cpu_instruction_gpr(x86_core_soft_cpu_registers *cpu, lib_u8 index)
 {
     switch (index) {
     case 0: return &cpu->data.eax;
@@ -313,7 +313,7 @@ static inline lib_u32 *cpu_instruction_gpr(t_cpu *cpu, lib_u8 index)
 static inline void cpu_instruction_enter_protected(cpu_instruction_fixture *fixture,
     lib_u8 cpl, lib_bool vm86)
 {
-    t_cpu *cpu = &fixture->cpu;
+    x86_core_soft_cpu_registers *cpu = &fixture->cpu;
 
     cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.cs.selector = (lib_u16)(0x0008u | cpl);
@@ -321,15 +321,15 @@ static inline void cpu_instruction_enter_protected(cpu_instruction_fixture *fixt
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.dpl = cpl;
     cpu->data.cs.flagValid = LIB_TRUE;
-    cpu->data.cs.sregtype = SREG_CODE;
+    cpu->data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     cpu->data.cs.seg.executable = LIB_TRUE;
     if (vm86) {
-        cpu->data.eflags |= VCPU_EFLAGS_VM;
+        cpu->data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
         cpu->data.cs.dpl = 3u;
     }
 }
 
-static inline lib_bool cpu_instruction_gprs_flags_same(const t_cpu *before, const t_cpu *after)
+static inline lib_bool cpu_instruction_gprs_flags_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ecx == after->data.ecx &&
@@ -343,7 +343,7 @@ static inline lib_bool cpu_instruction_gprs_flags_same(const t_cpu *before, cons
 }
 
 static inline lib_bool cpu_instruction_run_from_zero(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+    const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     state->cpu.data.eip = 0u;
     return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
@@ -351,12 +351,12 @@ static inline lib_bool cpu_instruction_run_from_zero(cpu_instruction_fixture *st
 }
 
 static inline lib_bool cpu_instruction_run_steps(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_u8 bytes, lib_u8 steps, t_cpu *after)
+    lib_u8 bytes, lib_u8 steps, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(state->memory, code, bytes);
     state->cpu.data.eip = 0u;
     for (lib_u8 step = 0u; step < steps; ++step) {
-        x86_core_cpu_execution_refresh(&state->execution);
+        x86_core_soft_cpu_execution_refresh(&state->execution);
         if (state->execution.stop_requested || state->fault.valid) return LIB_FALSE;
     }
     *after = state->cpu;
@@ -376,12 +376,12 @@ static inline lib_u32 cpu_instruction_parity_flag(lib_u32 value)
     lib_u8 bits = 0u;
     value &= 0xffu;
     while (value) { bits ^= (lib_u8)(value & 1u); value >>= 1u; }
-    return bits ? 0u : VCPU_EFLAGS_PF;
+    return bits ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
 }
 
 static inline void cpu_instruction_seed_stack(cpu_instruction_fixture *state)
 {
-    t_cpu *cpu = &state->cpu;
+    x86_core_soft_cpu_registers *cpu = &state->cpu;
 
     cpu->data.eax = 0xa1a23344u;
     cpu->data.ecx = 0xb1b25566u;
@@ -391,12 +391,12 @@ static inline void cpu_instruction_seed_stack(cpu_instruction_fixture *state)
     cpu->data.ebp = 0xe1e2bbcdu;
     cpu->data.esi = 0xf1f2ddefu;
     cpu->data.edi = 0x1122a5a5u;
-    cpu->data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_ZF |
-        VCPU_EFLAGS_IF;
+    cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
 }
 
 static inline lib_bool cpu_instruction_inc_dec_run(cpu_instruction_fixture *state, const lib_u8 *code,
-    lib_size bytes, lib_bool fault, t_cpu *out,
+    lib_size bytes, lib_bool fault, x86_core_soft_cpu_registers *out,
     x86_core_base_cpu_diagnostic *diagnostic)
 {
     lib_status status;
@@ -408,8 +408,8 @@ static inline lib_bool cpu_instruction_inc_dec_run(cpu_instruction_fixture *stat
     return status == (fault ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);
 }
 
-static inline lib_bool cpu_instruction_gprs_except_eax_same(const t_cpu *before,
-    const t_cpu *after)
+static inline lib_bool cpu_instruction_gprs_except_eax_same(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
     return after->data.ecx == before->data.ecx &&
         after->data.edx == before->data.edx &&
@@ -420,8 +420,8 @@ static inline lib_bool cpu_instruction_gprs_except_eax_same(const t_cpu *before,
         after->data.edi == before->data.edi;
 }
 
-static inline lib_bool cpu_instruction_gprs_except_esp_same(const t_cpu *before,
-    const t_cpu *after)
+static inline lib_bool cpu_instruction_gprs_except_esp_same(const x86_core_soft_cpu_registers *before,
+    const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ecx == after->data.ecx &&
@@ -433,7 +433,7 @@ static inline lib_bool cpu_instruction_gprs_except_esp_same(const t_cpu *before,
 }
 
 static inline lib_bool cpu_instruction_run_to_end(cpu_instruction_fixture *state,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+    const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     return cpu_instruction_run(state, code, bytes, after) == LIB_STATUS_OK &&
         !state->fault.valid && after->data.eip == bytes;
@@ -459,11 +459,11 @@ static inline void cpu_instruction_set_interrupt_gate(lib_u8 *idt, lib_u8 vector
 }
 
 static inline lib_bool cpu_instruction_protected_step(cpu_instruction_fixture *fixture,
-    const lib_u8 *code, lib_u8 bytes, t_cpu *after)
+    const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     fixture->cpu.data.eip = 0u;
     lib_memory_copy(fixture->memory + fixture->cpu.data.cs.base, code, bytes);
-    x86_core_cpu_execution_refresh(&fixture->execution);
+    x86_core_soft_cpu_execution_refresh(&fixture->execution);
     *after = fixture->cpu;
     return !fixture->execution.stop_requested && !fixture->fault.valid;
 }

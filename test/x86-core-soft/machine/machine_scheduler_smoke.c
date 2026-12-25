@@ -90,20 +90,20 @@ static lib_i32 scheduler_attachment_before_fpu(void)
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     if (!failed) {
-        x86_fpu_begin_command(machine->fpu, 0xd8u, 0xc0u);
-        failed = x86_fpu_ticks_until_completion(machine->fpu, &fpu_due) != LIB_STATUS_OK ||
+        x86_core_soft_fpu_begin_command(machine->fpu, 0xd8u, 0xc0u);
+        failed = x86_core_soft_fpu_ticks_until_completion(machine->fpu, &fpu_due) != LIB_STATUS_OK ||
             fpu_due <= 1u ||
             x86_core_base_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
             !time.next_deadline_valid || time.next_deadline_tick != 1u ||
             x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
             !advanced || machine->elapsed_ticks != 1u ||
-            x86_fpu_ticks_until_completion(machine->fpu, &remaining) != LIB_STATUS_OK ||
+            x86_core_soft_fpu_ticks_until_completion(machine->fpu, &remaining) != LIB_STATUS_OK ||
             remaining != fpu_due - 1u ||
             x86_core_base_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
             !time.next_deadline_valid || time.next_deadline_tick != fpu_due ||
             x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
             !advanced || machine->elapsed_ticks != fpu_due ||
-            x86_fpu_ticks_until_completion(machine->fpu, &remaining) != LIB_STATUS_INVALID_STATE;
+            x86_core_soft_fpu_ticks_until_completion(machine->fpu, &remaining) != LIB_STATUS_INVALID_STATE;
     }
     if (!failed) {
         /* One known tick always runs the device phase without consulting deadlines. */

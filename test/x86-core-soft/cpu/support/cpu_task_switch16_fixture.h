@@ -75,7 +75,7 @@ static inline void cpu_task16_configure(cpu_instruction_fixture *fixture,
     lib_u8 ring3_source_state[sizeof(target_state)];
     lib_u8 source[12u] = {0xb8u,0x11u,0x11u,0xeau,0,0,0x30u,0,0xf4u};
     lib_size source_bytes = 9u;
-    t_cpu *const cpu = &fixture->cpu;
+    x86_core_soft_cpu_registers *const cpu = &fixture->cpu;
 
     lib_memory_copy(gdt, gdt_base, sizeof(gdt));
     lib_memory_copy(state, target_state, sizeof(state));
@@ -302,23 +302,23 @@ static inline void cpu_task16_configure(cpu_instruction_fixture *fixture,
         source_bytes);
     cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.gdtr.flagValid = LIB_TRUE;
-    cpu->data.gdtr.sregtype = SREG_GDTR;
+    cpu->data.gdtr.sregtype = X86_CORE_SOFT_CPU_SREG_GDTR;
     cpu->data.gdtr.base = CPU_TASK16_GDT_BASE;
     cpu->data.gdtr.limit = (lib_u16)(sizeof(gdt) - 1u);
     cpu->data.idtr.flagValid = LIB_TRUE;
-    cpu->data.idtr.sregtype = SREG_IDTR;
+    cpu->data.idtr.sregtype = X86_CORE_SOFT_CPU_SREG_IDTR;
     cpu->data.idtr.base = CPU_TASK16_IDT_BASE;
     cpu->data.idtr.limit = (lib_u16)(sizeof(idt) - 1u);
     cpu->data.cs.flagValid = LIB_TRUE;
     cpu->data.cs.selector = 0x08u;
-    cpu->data.cs.sregtype = SREG_CODE;
+    cpu->data.cs.sregtype = X86_CORE_SOFT_CPU_SREG_CODE;
     cpu->data.cs.base = CPU_TASK16_CODE_BASE;
     cpu->data.cs.limit = 0xffffu;
     cpu->data.cs.seg.executable = LIB_TRUE;
     cpu->data.cs.seg.exec.readable = LIB_TRUE;
     cpu->data.ss.flagValid = LIB_TRUE;
     cpu->data.ss.selector = 0x10u;
-    cpu->data.ss.sregtype = SREG_STACK;
+    cpu->data.ss.sregtype = X86_CORE_SOFT_CPU_SREG_STACK;
     cpu->data.ss.base = CPU_TASK16_DATA_BASE;
     cpu->data.ss.limit = 0xffffu;
     cpu->data.ss.seg.data.writable = LIB_TRUE;
@@ -326,10 +326,10 @@ static inline void cpu_task16_configure(cpu_instruction_fixture *fixture,
     cpu->data.es = cpu->data.ss;
     cpu->data.tr.flagValid = LIB_TRUE;
     cpu->data.tr.selector = 0x28u;
-    cpu->data.tr.sregtype = SREG_TR;
+    cpu->data.tr.sregtype = X86_CORE_SOFT_CPU_SREG_TR;
     cpu->data.tr.base = CPU_TASK16_A_BASE;
     cpu->data.tr.limit = 0x2bu;
-    cpu->data.tr.sys.type = VCPU_DESC_SYS_TYPE_TSS_16_BUSY;
+    cpu->data.tr.sys.type = X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_16_BUSY;
     cpu->data.sp = 0x8000u;
     cpu->data.eflags = 0x02u;
 }
@@ -347,7 +347,7 @@ static inline void cpu_task16_refresh(cpu_instruction_fixture *fixture,
     lib_u8 index;
 
     for (index = 0u; index < count; ++index)
-        x86_core_cpu_execution_refresh(&fixture->execution);
+        x86_core_soft_cpu_execution_refresh(&fixture->execution);
 }
 
 #endif

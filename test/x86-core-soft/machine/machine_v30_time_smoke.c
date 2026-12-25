@@ -128,21 +128,21 @@ static lib_i32 v30_time_wait_failures(void)
     if (x86_core_base_machine_freeze_execution_providers(machine)!=LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine)!=LIB_STATUS_OK) goto cleanup;
     for (lib_u8 cancel=0u; cancel<2u; ++cancel) {
-        if (x86_core_machine_cpu_external_cycle_trace(machine,
-            X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT,
+        if (x86_core_soft_machine_cpu_external_cycle_trace(machine,
+            X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT,
             0x100u,2u,LIB_FALSE,X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA)) goto cleanup;
-        const lib_u64 accepted=x86_core_machine_cpu_external_cycle_trace(machine,
-            cancel ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL : X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
+        const lib_u64 accepted=x86_core_soft_machine_cpu_external_cycle_trace(machine,
+            cancel ? X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL : X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT,0x100u,2u,LIB_FALSE,X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         if (accepted!=(cancel ? 0u : 7u) || machine->external_cycle_round_ticks!=7u ||
             machine->transaction.external_cycle.pending_valid) goto cleanup;
     }
     machine->external_cycle_round_ticks=LIB_UINT64_MAX-1u;
-    (void)x86_core_machine_cpu_external_cycle_trace(machine,
-        X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT,
+    (void)x86_core_soft_machine_cpu_external_cycle_trace(machine,
+        X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT,
         0x100u,1u,LIB_TRUE,X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
-    if (x86_core_machine_cpu_external_cycle_trace(machine,
-        X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT,
+    if (x86_core_soft_machine_cpu_external_cycle_trace(machine,
+        X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT,
         0x100u,1u,LIB_TRUE,X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA)!=7u ||
         !machine->external_cycle_round_overflow || machine->external_cycle_round_ticks!=LIB_UINT64_MAX-1u)
         goto cleanup;

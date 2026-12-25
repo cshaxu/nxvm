@@ -8,9 +8,9 @@
  * The separately provider-verified fetch observation transports that oracle
  * into the full runtime contract; no production timing evaluator is called. */
 static inline lib_i32 v30_timing_check(const x86_core_base_machine_cpu_execution_context *execution,
-    x86_core_cpu_timing_result expected, lib_u32 fetch)
+    x86_core_soft_cpu_timing_result expected, lib_u32 fetch)
 {
-    const x86_core_cpu_timing_result actual=x86_core_cpu_capture_timing(execution);
+    const x86_core_soft_cpu_timing_result actual=x86_core_soft_cpu_capture_timing(execution);
     if (expected.ticks) {
         expected.ticks+=fetch;
         if (fetch) {
@@ -22,7 +22,7 @@ static inline lib_i32 v30_timing_check(const x86_core_base_machine_cpu_execution
         actual.key_id!=expected.key_id || actual.form_id!=expected.form_id ||
         actual.formula_inputs!=expected.formula_inputs || actual.repeat_phase!=expected.repeat_phase ||
         actual.retirement_origin!=expected.retirement_origin || actual.source_timing_unallocated ||
-        x86_core_cpu_timing_maximum_ticks(X86_CORE_BASE_CPU_PROFILE_V30,LIB_NULL)) {
+        x86_core_soft_cpu_timing_maximum_ticks(X86_CORE_BASE_CPU_PROFILE_V30,LIB_NULL)) {
         lib_c_printf("V30:TIMING:FAIL ticks=%llu/%llu event=%llu/%llu key=%x/%x inputs=%x/%x origin=%u/%u\n",
             actual.ticks,expected.ticks,actual.event_ticks,expected.event_ticks,
             actual.key_id,expected.key_id,actual.formula_inputs,expected.formula_inputs,

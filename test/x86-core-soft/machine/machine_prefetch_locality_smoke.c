@@ -54,7 +54,7 @@ static void prefetch_finalize(void *owner)
 void test_cpu_prefetch_grant(x86_core_base_machine_cpu_execution_context *cpu)
 {
     if (cpu == prefetch_observed_cpu) ++prefetch_grants;
-    x86_core_cpu_execution_advance_prefetch_reservation(cpu);
+    x86_core_soft_cpu_execution_advance_prefetch_reservation(cpu);
 }
 
 void test_cpu_bus_service(x86_core_base_machine_cpu_execution_context *cpu,
@@ -65,17 +65,17 @@ void test_cpu_bus_service(x86_core_base_machine_cpu_execution_context *cpu,
         else bus_blocked_ticks += ticks;
         bus_invalidation_cycles += invalidation_cycles;
     }
-    x86_core_cpu_execution_advance_bus(cpu, ticks, available, invalidation_cycles);
+    x86_core_soft_cpu_execution_advance_bus(cpu, ticks, available, invalidation_cycles);
 }
 
 static lib_u64 external_cycle_begin_and_commit(
-    x86_core_cpu_external_cycle_provider provider, void *context,
+    x86_core_soft_cpu_external_cycle_provider provider, void *context,
     lib_u32 physical, lib_u8 bytes, lib_u8 write,
     x86_core_base_cpu_memory_access_provenance provenance)
 {
-    provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical,
+    provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical,
         bytes, write, provenance);
-    return provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical,
+    return provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, physical,
         bytes, write, provenance);
 }
 
@@ -192,7 +192,7 @@ static lib_i32 external_cycle_observer_contract(void)
         2u, 1u, X86_CORE_BASE_MACHINE_EXTERNAL_CYCLE_OVERLAP_EXPLICIT_SEQUENTIAL, 0u, 0u};
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
     x86_core_base_machine_context *machine = LIB_NULL;
-    x86_core_cpu_external_cycle_provider provider;
+    x86_core_soft_cpu_external_cycle_provider provider;
     void *context;
     lib_i32 failed = 0;
 
@@ -212,19 +212,19 @@ static lib_i32 external_cycle_observer_contract(void)
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
-    provider = x86_core_machine_cpu_external_cycle_trace;
+    provider = x86_core_soft_machine_cpu_external_cycle_trace;
     context = machine;
     failed |= provider == LIB_NULL;
     if (!failed) {
         /* Explicit overlap gives a hit only within the same 2 KiB page. */
         for (lib_u32 next = 0x7ffu; next <= 0x800u; ++next) {
-            failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
+            failed |= provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
                 X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, next - 1u, 1u,
                 LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 0u;
-            failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_OVERLAP_DECLARE,
+            failed |= provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_OVERLAP_DECLARE,
                 X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, next, 1u, LIB_FALSE,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 0u;
-            failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
+            failed |= provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
                 X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, next - 1u, 1u,
                 LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
             failed |= external_cycle_begin_and_commit(provider, context, next, 1u,
@@ -235,11 +235,11 @@ static lib_i32 external_cycle_observer_contract(void)
             machine->external_cycle_round_ticks != 7u;
         machine->external_cycle_round_ticks = 0u;
         machine->transaction.external_cycle.page_valid = LIB_FALSE;
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
-        failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
+        failed |= provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ) != 0u;
-        failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
+        failed |= provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x800u, 4u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ) != 0u;
         failed |= machine->transaction.external_cycle.page_valid ||
             machine->transaction.external_cycle.pending_valid ||
@@ -251,7 +251,7 @@ static lib_i32 external_cycle_observer_contract(void)
         failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 4u;
         machine->external_cycle_round_ticks = 0u;
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x808u, 4u,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN, X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x808u, 4u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
         failed |= x86_core_base_machine_transaction_hold_request(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA, 0u) != LIB_STATUS_OK;
@@ -278,10 +278,10 @@ static lib_i32 external_cycle_observer_contract(void)
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 2u;
         failed |= external_cycle_begin_and_commit(provider, context, 0x4000u, 1u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 6u;
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x3000u, 1u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
-        failed |= provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
+        failed |= provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x3000u, 1u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) != 7u;
         machine->external_cycle_round_ticks = LIB_UINT64_MAX;
@@ -308,14 +308,14 @@ static lib_i32 refresh_external_cycle_contract(void)
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
 
     if (!failed) {
-        external_cycle_begin_and_commit(x86_core_machine_cpu_external_cycle_trace, machine,
+        external_cycle_begin_and_commit(x86_core_soft_machine_cpu_external_cycle_trace, machine,
             0x800u, 4u, LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
         failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 2u;
         machine->external_cycle_round_ticks = 0u;
         x86_core_base_machine_cpu_bus_refresh_pulse(machine);
         failed |= machine->transaction.external_cycle.page_valid || machine->transaction.external_cycle.pending_valid;
-        external_cycle_begin_and_commit(x86_core_machine_cpu_external_cycle_trace, machine,
+        external_cycle_begin_and_commit(x86_core_soft_machine_cpu_external_cycle_trace, machine,
             0x804u, 4u, LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_READ);
         failed |= !machine->transaction.external_cycle.page_valid ||
             machine->external_cycle_round_ticks != 2u;
@@ -450,7 +450,7 @@ static lib_i32 video_aperture_wait_contract(void)
 {
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
     x86_core_base_machine_context *machine = LIB_NULL;
-    x86_core_cpu_external_cycle_provider provider;
+    x86_core_soft_cpu_external_cycle_provider provider;
     void *context;
     lib_i32 failed = 0;
 
@@ -461,16 +461,16 @@ static lib_i32 video_aperture_wait_contract(void)
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
-    provider = x86_core_machine_cpu_external_cycle_trace;
+    provider = x86_core_soft_machine_cpu_external_cycle_trace;
     context = machine;
     if (!failed) {
         external_cycle_begin_and_commit(provider, context, 0x000a0000u, 1u,
             LIB_TRUE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 1u;
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x000a0001u, 1u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY, 0x000a0001u, 1u,
             LIB_FALSE, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 1u;
@@ -484,7 +484,7 @@ static lib_i32 video_memory_class_contract(void)
 {
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
     x86_core_base_machine_context *machine = LIB_NULL;
-    x86_core_cpu_external_cycle_provider provider;
+    x86_core_soft_cpu_external_cycle_provider provider;
     void *context;
     lib_i32 failed = 0;
 
@@ -494,7 +494,7 @@ static lib_i32 video_memory_class_contract(void)
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
-    provider = x86_core_machine_cpu_external_cycle_trace;
+    provider = x86_core_soft_machine_cpu_external_cycle_trace;
     context = machine;
     if (!failed) {
         external_cycle_begin_and_commit(provider, context, 0x0009ff00u, 1u,
@@ -512,7 +512,7 @@ static lib_i32 video_port_wait_contract(void)
 {
     x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386 };
     x86_core_base_machine_context *machine = LIB_NULL;
-    x86_core_cpu_external_cycle_provider provider;
+    x86_core_soft_cpu_external_cycle_provider provider;
     void *context;
     lib_i32 failed = 0;
 
@@ -522,29 +522,29 @@ static lib_i32 video_port_wait_contract(void)
     failed |= x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
-    provider = x86_core_machine_cpu_external_cycle_trace;
+    provider = x86_core_soft_machine_cpu_external_cycle_trace;
     context = machine;
     failed |= provider == LIB_NULL;
     if (!failed) {
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03c0u, 1u, LIB_TRUE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03c0u, 1u, LIB_TRUE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 1u ||
             machine->transaction.external_cycle.pending_valid;
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03d0u, 1u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03d0u, 1u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 1u;
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03c1u, 1u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
-        provider(context, X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL,
+        provider(context, X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL,
             X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT, 0x03c1u, 1u, LIB_FALSE,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
         failed |= machine->external_cycle_round_ticks != 1u ||

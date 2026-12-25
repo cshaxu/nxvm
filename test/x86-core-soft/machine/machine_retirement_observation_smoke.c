@@ -87,7 +87,7 @@ static lib_i32 retirement_async_context_case(x86_core_base_cpu_profile profile, 
             x86_core_base_machine_memory_write(machine, 0x300u, &handler, 1u) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 8u, (const lib_u8 *)vector, sizeof(vector)) != LIB_STATUS_OK ||
             x86_core_base_machine_set_retirement_observation_provider(machine, &provider) != LIB_STATUS_OK ||
-            !x86_core_cpu_request_nmi(machine->executor_cpu_execution) ||
+            !x86_core_soft_cpu_request_nmi(machine->executor_cpu_execution) ||
             x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
             result.executed != 1u || result.linear_pc != 0x300u || probe.count != 1u ||
             probe.records[0].point.eip != 0x100u ||
@@ -343,8 +343,8 @@ static lib_i32 retirement_8086_context_formula_case(void)
             x86_core_base_machine_set_address_clear_mask(machine, 0u) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(machine, 0xfffffff0u, wait,
                 sizeof(wait)) != LIB_STATUS_OK ||
-            (x86_fpu_begin_command(machine->fpu, 0xdbu, 0xe3u), 0) ||
-            (x86_fpu_advance(machine->fpu, 2u), 0) ||
+            (x86_core_soft_fpu_begin_command(machine->fpu, 0xdbu, 0xe3u), 0) ||
+            (x86_core_soft_fpu_advance(machine->fpu, 2u), 0) ||
             x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
             result.executed != 1u || probe.count != 3u ||
             probe.records[2].source_ticks != 3u ||
@@ -578,18 +578,18 @@ static lib_i32 retirement_nec_format_case(void)
     lib_memory_set(&receiver, 0, sizeof(receiver));
     receiver.cpu_profile = X86_CORE_BASE_CPU_PROFILE_V30;
     receiver.executor_cpu_execution = owner->executor_cpu_execution;
-    x86_core_cpu_instruction_observation intel = {0};
-    x86_core_cpu_execution_copy_observation(owner->executor_cpu_execution, &intel);
+    x86_core_soft_cpu_instruction_observation intel = {0};
+    x86_core_soft_cpu_execution_copy_observation(owner->executor_cpu_execution, &intel);
     failed |= intel.nec_emulation_mode;
     for (lib_size item = 0u; item < sizeof(cases)/sizeof(cases[0]); ++item)
     for (lib_u8 emulation = 0u; emulation < 2u; ++emulation) {
-        x86_core_cpu_instruction_observation data = {0};
+        x86_core_soft_cpu_instruction_observation data = {0};
         data.nec_emulation_mode = emulation != 0u;
         data.point.byte_count = sizeof(cases[item].bytes);
         lib_memory_copy(data.point.bytes, cases[item].bytes, sizeof(cases[item].bytes));
         data.eax = 0x1234u;
         data.dx = 0x40u;
-        x86_core_machine_retirement_observation_capture_instruction(&receiver, &data);
+        x86_core_soft_machine_retirement_observation_capture_instruction(&receiver, &data);
         const x86_core_base_machine_retirement_observation *result =
             &receiver.retirement_observation.pending_observation;
         failed |= result->modrm_form != (emulation ?
@@ -873,8 +873,8 @@ lib_i32 main(void)
         sizeof(rep_nop)) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
         result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || probe.count != 1u;
-    const x86_core_cpu_timing_result quiet =
-        x86_core_cpu_capture_timing(machine->executor_cpu_execution);
+    const x86_core_soft_cpu_timing_result quiet =
+        x86_core_soft_cpu_capture_timing(machine->executor_cpu_execution);
     failed |= (quiet.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_REPEAT) != 0u;
     failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     failed |= x86_core_base_machine_set_address_clear_mask(machine, 0u) != LIB_STATUS_OK;

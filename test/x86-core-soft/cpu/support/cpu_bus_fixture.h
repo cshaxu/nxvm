@@ -6,8 +6,8 @@
 #include "x86-core-soft/cpu/cpu_instructions.h"
 
 typedef struct cpu_bus_fixture {
-    t_cpu cpu;
-    t_cpuins instructions;
+    x86_core_soft_cpu_registers cpu;
+    x86_core_soft_cpu_instruction instructions;
     x86_core_base_machine_cpu_execution_context execution;
     lib_u8 memory[2048];
     lib_u32 last_address;
@@ -23,7 +23,7 @@ typedef struct cpu_bus_fixture {
     lib_u32 faults;
     x86_core_base_cpu_fault_snapshot delivered_exception;
     lib_u32 delivered_exceptions;
-    x86_core_cpu_instruction_observation instruction;
+    x86_core_soft_cpu_instruction_observation instruction;
     lib_u32 instruction_count;
     lib_bool port_active;
     lib_bool fail_transfer;
@@ -63,7 +63,7 @@ static lib_status cpu_bus_write(void *opaque, lib_u32 address, const void *sourc
     if (fixture->fail_transfer) return LIB_STATUS_IO_ERROR;
     for (lib_u8 index = 0u; index < bytes; ++index)
         fixture->memory[(address + index) % sizeof(fixture->memory)] = input[index];
-    x86_core_cpu_capture_state(&fixture->execution, &fixture->write_cpu);
+    x86_core_soft_cpu_capture_state(&fixture->execution, &fixture->write_cpu);
     ++fixture->writes;
     return LIB_STATUS_OK;
 }
@@ -140,7 +140,7 @@ static inline void cpu_bus_cancel_special_cycle(void *opaque,
     (void)cycle;
 }
 
-static const x86_core_cpu_bus_provider cpu_bus_provider = {
+static const x86_core_soft_cpu_bus_provider cpu_bus_provider = {
     .read_memory = cpu_bus_read,
     .write_memory = cpu_bus_write,
     .ports = {cpu_bus_port, cpu_bus_complete},
@@ -170,7 +170,7 @@ static void cpu_bus_delivered_exception(void *opaque,
 }
 
 static void cpu_bus_instruction(void *opaque,
-    const x86_core_cpu_instruction_observation *observation)
+    const x86_core_soft_cpu_instruction_observation *observation)
 {
     cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
 
@@ -178,7 +178,7 @@ static void cpu_bus_instruction(void *opaque,
     ++fixture->instruction_count;
 }
 
-static const x86_core_cpu_execution_diagnostic_provider cpu_bus_diagnostics = {
+static const x86_core_soft_cpu_execution_diagnostic_provider cpu_bus_diagnostics = {
     .record_instruction = cpu_bus_instruction,
     .record_fault = cpu_bus_fault,
     .record_delivered_exception = cpu_bus_delivered_exception
@@ -190,14 +190,14 @@ static void cpu_bus_prepare(cpu_bus_fixture *fixture,
     const x86_core_base_cpu_instruction_timing timing = { .base_ticks = 1u };
 
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    x86_core_cpu_execution_context_initialize(&fixture->execution,
+    x86_core_soft_cpu_execution_context_initialize(&fixture->execution,
         &fixture->cpu, &fixture->instructions, &cpu_bus_provider, fixture);
-    x86_core_cpu_execution_context_bind_profiles(&fixture->execution,
+    x86_core_soft_cpu_execution_context_bind_profiles(&fixture->execution,
         profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
         X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
-    x86_core_cpu_state_initialize(&fixture->execution);
-    x86_core_cpu_state_reset(&fixture->execution);
-    x86_core_cpu_execution_context_bind_diagnostic_provider(
+    x86_core_soft_cpu_state_initialize(&fixture->execution);
+    x86_core_soft_cpu_state_reset(&fixture->execution);
+    x86_core_soft_cpu_execution_context_bind_diagnostic_provider(
         &fixture->execution, &cpu_bus_diagnostics, fixture);
     fixture->cpu.data.cs.selector = 0u;
     fixture->cpu.data.cs.base = 0u;

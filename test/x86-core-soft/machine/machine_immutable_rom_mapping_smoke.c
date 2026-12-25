@@ -222,7 +222,7 @@ static lib_i32 cached_prefetch_span(void)
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_AM386SXLV,
         .address_decode = {0u, LIB_UINT32_MAX, 0u}
     };
-    const x86_core_cpu_bus_provider *bus = &x86_core_machine_cpu_bus;
+    const x86_core_soft_cpu_bus_provider *bus = &x86_core_soft_machine_cpu_bus;
     x86_core_base_machine_context *machine = LIB_NULL;
     lib_u8 bytes[6];
     lib_u32 trace_count = 0u;

@@ -27,7 +27,7 @@ typedef struct cpu_port_instruction_fixture {
 } cpu_port_instruction_fixture;
 
 static inline lib_u64 cpu_port_cycle_wait(void *opaque,
-    x86_core_cpu_external_cycle_phase phase,
+    x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address,
     lib_u8 bytes, lib_u8 write,
     x86_core_base_cpu_memory_access_provenance provenance)
@@ -39,16 +39,16 @@ static inline lib_u64 cpu_port_cycle_wait(void *opaque,
     (void)write;
     (void)provenance;
     if (space == X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT) {
-        if (phase == X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN) {
+        if (phase == X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN) {
             ++fixture->cycle_begins;
             fixture->cycle_order_error |= fixture->transfer_count != fixture->complete_count;
-        } else if (phase == X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT) {
+        } else if (phase == X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT) {
             ++fixture->cycle_commits;
             fixture->cycle_order_error |= fixture->complete_count != fixture->cycle_commits;
             return fixture->cycle_wait_ticks;
-        } else if (phase == X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL) ++fixture->cycle_cancels;
+        } else if (phase == X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL) ++fixture->cycle_cancels;
     }
-    return phase == X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT ? 0u : LIB_UINT64_MAX;
+    return phase == X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT ? 0u : LIB_UINT64_MAX;
 }
 
 static lib_status cpu_port_transfer(void *opaque, lib_u16 port, lib_u8 bytes,
@@ -83,7 +83,7 @@ static void cpu_port_complete(void *opaque, lib_u16 port, lib_u8 bytes,
     ++fixture->complete_count;
 }
 
-static const x86_core_cpu_bus_provider cpu_port_bus = {
+static const x86_core_soft_cpu_bus_provider cpu_port_bus = {
     .read_memory = cpu_instruction_read,
     .write_memory = cpu_instruction_write,
     .ports = {cpu_port_transfer, cpu_port_complete},
@@ -94,11 +94,11 @@ static const x86_core_cpu_bus_provider cpu_port_bus = {
 
 /* Cached operand/permission tests leave low instruction bytes uncached. */
 static inline lib_status cpu_port_cache_query(void *opaque, lib_u32 address,
-    x86_core_cpu_cache_query query, x86_core_cpu_cache_memory *out_memory)
+    x86_core_soft_cpu_cache_query query, x86_core_soft_cpu_cache_memory *out_memory)
 {
     (void)opaque;
-    *out_memory = (x86_core_cpu_cache_memory){.address = address,
-        .fill_enabled = query == X86_CORE_CPU_CACHE_FILL_PROBE && address >= 0x600u};
+    *out_memory = (x86_core_soft_cpu_cache_memory){.address = address,
+        .fill_enabled = query == X86_CORE_SOFT_CPU_CACHE_FILL_PROBE && address >= 0x600u};
     return LIB_STATUS_OK;
 }
 

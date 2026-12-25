@@ -106,7 +106,7 @@ static lib_bool power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
         if (cycle == X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT)
             failed = failed || x86_core_base_machine_set_stop_clock(machine, LIB_TRUE) != LIB_STATUS_OK;
         else if (cycle == X86_CORE_BASE_CPU_SPECIAL_SHUTDOWN)
-            x86_core_cpu_execution_request_shutdown(machine->executor_cpu_execution);
+            x86_core_soft_cpu_execution_request_shutdown(machine->executor_cpu_execution);
     }
     if (!failed && cycle == X86_CORE_BASE_CPU_SPECIAL_STOP_GRANT) {
         failed = x86_core_base_machine_transaction_hold_request(&machine->transaction,
@@ -115,7 +115,7 @@ static lib_bool power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
                 X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA) != LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
             result.executed || result.ticks || probe.polls ||
-            x86_core_cpu_set_clock_running(machine->executor_cpu_execution,
+            x86_core_soft_cpu_set_clock_running(machine->executor_cpu_execution,
                 LIB_FALSE) != LIB_STATUS_INVALID_STATE ||
             machine->transaction.hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA;
         x86_core_base_machine_transaction_hold_release(&machine->transaction, X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA);
@@ -124,8 +124,8 @@ static lib_bool power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
         failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             result.executed != (cycle == X86_CORE_BASE_CPU_SPECIAL_HALT ? 1u : 0u) ||
-            !x86_core_cpu_is_system_waiting(machine->executor_cpu_execution) ||
-            x86_core_cpu_set_clock_running(machine->executor_cpu_execution,
+            !x86_core_soft_cpu_is_system_waiting(machine->executor_cpu_execution) ||
+            x86_core_soft_cpu_set_clock_running(machine->executor_cpu_execution,
                 LIB_FALSE) != LIB_STATUS_INVALID_STATE || probe.polls != 1u || probe.commits ||
             probe.cancels || probe.bad_order ||
             x86_core_base_machine_debug_capture_cpu_snapshot(machine, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
@@ -168,7 +168,7 @@ static lib_bool power_run(x86_core_base_cpu_special_cycle cycle, lib_u8 finish)
         failed = failed || x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) !=
                 LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED ||
             result.executed || probe.commits || probe.cancels != 1u ||
-            x86_core_cpu_is_system_waiting(machine->executor_cpu_execution) ||
+            x86_core_soft_cpu_is_system_waiting(machine->executor_cpu_execution) ||
             machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
     } else if (!failed && finish == 4u) {
         probe.fail = LIB_TRUE;
@@ -389,12 +389,12 @@ static lib_bool power_halted_shutdown_reset(x86_core_base_cpu_profile profile)
             x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
                 &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            !x86_core_cpu_is_halted(machine->executor_cpu_execution) ||
+            !x86_core_soft_cpu_is_halted(machine->executor_cpu_execution) ||
             probe.shutdown_queries != 0u;
     }
     if (!failed) {
         ticks = machine->elapsed_ticks;
-        x86_core_cpu_execution_request_shutdown(machine->executor_cpu_execution);
+        x86_core_soft_cpu_execution_request_shutdown(machine->executor_cpu_execution);
         failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
                 &result) != LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED ||
             result.executed != 0u || machine->elapsed_ticks != ticks ||

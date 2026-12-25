@@ -41,7 +41,7 @@ static lib_status v30_form_port(void *opaque, lib_u16 port, lib_u8 bytes,
 
 static void v30_form_prepare(v30_form_fixture *fixture)
 {
-    static const x86_core_cpu_bus_provider provider = {
+    static const x86_core_soft_cpu_bus_provider provider = {
         .read_memory = v30_form_read, .write_memory = v30_form_write,
         .ports = {v30_form_port, LIB_NULL},
         .interrupt_pending = cpu_instruction_interrupt_pending
@@ -88,21 +88,21 @@ static lib_i32 v30_form_matrix(void)
                 if (prefix) code[0] = prefixes[prefix];
                 code[start] = opcodes[op];
                 code[start + 1u] = (lib_u8)form;
-                x86_core_cpu_instruction_lexeme lexeme;
+                x86_core_soft_cpu_instruction_lexeme lexeme;
                 const lib_bool expected = v30_form_expected(opcodes[op], (lib_u8)form);
-                if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_BASE_CPU_PROFILE_V30,
+                if (x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_BASE_CPU_PROFILE_V30,
                     LIB_FALSE, &lexeme) != expected) {
                     lib_c_printf("V30:FORM-SCAN:%02x:%02x\n",opcodes[op],form);
                     return 1;
                 }
                 if (expected) continue;
                 v30_form_prepare(&fixture);
-                const t_cpu before = fixture.instruction.cpu;
+                const x86_core_soft_cpu_registers before = fixture.instruction.cpu;
                 lib_memory_copy(fixture.instruction.memory, code, sizeof(code));
-                if (x86_core_cpu_execution_preview_lexeme(&fixture.instruction.execution, &lexeme) ||
+                if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.instruction.execution, &lexeme) ||
                     fixture.reads || fixture.writes || fixture.ports ||
                     lib_memory_compare(&fixture.instruction.cpu, &before, sizeof(before)) != 0) return 1;
-                x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
                 if (!fixture.instruction.execution.stop_requested || fixture.instruction.delivered_exception.valid ||
                     fixture.reads || fixture.writes || fixture.ports ||
                     lib_memory_compare(&fixture.instruction.cpu, &before, sizeof(before)) != 0) {
@@ -143,11 +143,11 @@ static lib_i32 v30_form_witnesses(void)
     };
     static v30_form_fixture fixture;
     for (lib_size item = 0u; item < sizeof(cases) / sizeof(cases[0]); ++item) {
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         for (lib_size length = 0u; length < cases[item].size; ++length)
-            if (x86_core_cpu_instruction_lexeme_scan(cases[item].code, length,
+            if (x86_core_soft_cpu_instruction_lexeme_scan(cases[item].code, length,
                 X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
-        if (!x86_core_cpu_instruction_lexeme_scan(cases[item].code, cases[item].size,
+        if (!x86_core_soft_cpu_instruction_lexeme_scan(cases[item].code, cases[item].size,
             X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
         v30_form_prepare(&fixture);
         fixture.instruction.memory[0x401u] = 2u;
@@ -158,7 +158,7 @@ static lib_i32 v30_form_witnesses(void)
             fixture.instruction.memory[0x402u] = 10u;
         }
         lib_memory_copy(fixture.instruction.memory, cases[item].code, cases[item].size);
-        x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
         lib_u16 memory = 0u;
         lib_memory_copy(&memory, fixture.instruction.memory + 0x400u, 2u);
         if (fixture.instruction.execution.stop_requested || fixture.instruction.delivered_exception.valid ||
@@ -183,8 +183,8 @@ static lib_i32 v30_form_fetch(void)
         fixture.instruction.memory[0u] = invalid[item];
         fixture.instruction.memory[1u] = 0u;
         fixture.instruction.memory[2u] = 4u;
-        const t_cpu before = fixture.instruction.cpu;
-        x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+        const x86_core_soft_cpu_registers before = fixture.instruction.cpu;
+        x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
         if (!fixture.instruction.execution.stop_requested || fixture.reads || fixture.writes ||
             fixture.instruction.delivered_exception.valid ||
             lib_memory_compare(&fixture.instruction.cpu, &before, sizeof(before)) != 0) return 1;
@@ -194,7 +194,7 @@ static lib_i32 v30_form_fetch(void)
         fixture.instruction.memory[0u] = 6u;
         fixture.refuse_code = LIB_TRUE;
         fixture.failed_code_address = 0u;
-        x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
         if (!fixture.instruction.execution.stop_requested || fixture.instruction.cpu.data.eip != 0xffffu ||
             fixture.reads || fixture.writes || fixture.instruction.delivered_exception.valid) return 1;
     }
@@ -202,7 +202,7 @@ static lib_i32 v30_form_fetch(void)
     fixture.instruction.cpu.data.eip = 0xffffu;
     fixture.instruction.memory[0xffffu] = 0xc7u;
     lib_memory_copy(fixture.instruction.memory, (const lib_u8[]){6u,0u,4u,0x34u,0x12u}, 5u);
-    x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
     lib_u16 value = 0u;
     lib_memory_copy(&value, fixture.instruction.memory + 0x400u, 2u);
     return fixture.instruction.execution.stop_requested || value != 0x1234u ||
@@ -219,13 +219,13 @@ static lib_i32 v30_form_primary_slots(void)
     for (lib_u16 opcode = 0u; opcode <= 255u; ++opcode) {
         const lib_bool defined = opcode != 0x63u && opcode != 0xd6u && opcode != 0xf1u;
         lib_u8 code[15] = {(lib_u8)opcode,0u};
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         if (opcode == 0x0fu) code[1] = 0x10u;
         if (opcode == 0x64u || opcode == 0x65u) code[1] = 0xa6u;
         if (opcode == 0xd4u || opcode == 0xd5u) code[1] = 0x0au;
         /* LOCK has real execution proof, but observational preview is unavailable. */
         const lib_bool previewable = defined && opcode != 0xf0u;
-        if (!!x86_core_cpu_instruction_lexeme_scan(code,sizeof(code),
+        if (!!x86_core_soft_cpu_instruction_lexeme_scan(code,sizeof(code),
                 X86_CORE_BASE_CPU_PROFILE_V30,LIB_FALSE,&lexeme) != previewable) {
             lib_c_printf("V30:PRIMARY-SLOT:%02x\n",opcode);
             return 1;
@@ -236,12 +236,12 @@ static lib_i32 v30_form_primary_slots(void)
                 v30_form_prepare(&fixture);
                 const lib_u16 pc=wrap ? 0xffffu : 0x100u;
                 fixture.instruction.cpu.data.eip=pc;
-                const t_cpu before=fixture.instruction.cpu;
+                const x86_core_soft_cpu_registers before=fixture.instruction.cpu;
                 if (prefix) fixture.instruction.memory[pc]=prefixes[prefix];
                 fixture.instruction.memory[(lib_u16)(pc+(prefix!=0u))]=(lib_u8)opcode;
-                if (x86_core_cpu_execution_preview_lexeme(&fixture.instruction.execution,&lexeme) ||
+                if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.instruction.execution,&lexeme) ||
                     lib_memory_compare(&fixture.instruction.cpu,&before,sizeof(before))) return 1;
-                x86_core_cpu_execution_refresh(&fixture.instruction.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
                 if (!fixture.instruction.execution.stop_requested ||
                     !fixture.instruction.fault.valid || fixture.instruction.delivered_exception.valid ||
                     fixture.reads || fixture.writes || fixture.ports ||
@@ -274,11 +274,11 @@ static lib_i32 v30_form_conversion_literals(void)
                     const lib_u8 length = start + 2u;
                     const lib_u16 pc = wrap ? 0xffffu : 0x100u;
                     lib_u8 code[3] = {0};
-                    x86_core_cpu_instruction_lexeme lexeme;
+                    x86_core_soft_cpu_instruction_lexeme lexeme;
                     if (start) code[0] = prefixes[prefix];
                     code[start] = opcode;
                     code[start+1u] = (lib_u8)literal;
-                    if (!!x86_core_cpu_instruction_lexeme_scan(code,length,
+                    if (!!x86_core_soft_cpu_instruction_lexeme_scan(code,length,
                             X86_CORE_BASE_CPU_PROFILE_V30,LIB_FALSE,&lexeme) != admitted) {
                         lib_c_printf("V30:CONVERSION-LITERAL-SCAN:%02x:%02x\n",opcode,literal);
                         return 1;
@@ -288,18 +288,18 @@ static lib_i32 v30_form_conversion_literals(void)
                     fixture.instruction.cpu.data.ax = 0x010fu;
                     for (lib_u8 byte = 0u; byte < length; ++byte)
                         fixture.instruction.memory[(lib_u16)(pc+byte)] = code[byte];
-                    const t_cpu before = fixture.instruction.cpu;
-                    if (!!x86_core_cpu_execution_preview_lexeme(
+                    const x86_core_soft_cpu_registers before = fixture.instruction.cpu;
+                    if (!!x86_core_soft_cpu_execution_preview_lexeme(
                             &fixture.instruction.execution,&lexeme) != admitted ||
                         fixture.reads || fixture.writes || fixture.ports ||
                         lib_memory_compare(&fixture.instruction.cpu,&before,sizeof(before))) return 1;
-                    x86_core_cpu_execution_refresh(&fixture.instruction.execution);
-                    t_cpu expected = before, actual = fixture.instruction.cpu;
+                    x86_core_soft_cpu_execution_refresh(&fixture.instruction.execution);
+                    x86_core_soft_cpu_registers expected = before, actual = fixture.instruction.cpu;
                     if (admitted) {
                         expected.data.eip = (lib_u16)(pc+length);
                         expected.data.ax = opcode == 0xd4u ? 0x0105u : 0x0019u;
-                        X86_CPU_BIT_MAKE(expected.data.eflags,VCPU_EFLAGS_PF,opcode == 0xd4u);
-                        const lib_u32 undefined = VCPU_EFLAGS_CF | VCPU_EFLAGS_AF | VCPU_EFLAGS_OF;
+                        X86_CORE_SOFT_CPU_BIT_MAKE(expected.data.eflags,X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF,opcode == 0xd4u);
+                        const lib_u32 undefined = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
                         expected.data.eflags &= ~undefined;
                         actual.data.eflags &= ~undefined;
                     }

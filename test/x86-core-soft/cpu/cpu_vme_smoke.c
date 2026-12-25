@@ -11,7 +11,7 @@ static lib_bool vme_control(void)
     for (lib_u8 write = 0u; write < 2u; ++write)
     for (lib_u32 value = 0u; value < 2u; ++value) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 code[5], bytes = 0u;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
@@ -41,11 +41,11 @@ static lib_bool vme_control(void)
                 [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = LIB_UINT32_MAX,
                 [X86_CORE_BASE_CPU_DEBUG_EAX] = 0x12345678u}
         };
-        t_cpu before;
+        x86_core_soft_cpu_registers before;
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         before = fixture.cpu;
-        if (x86_core_cpu_debug_patch_registers(&fixture.execution, &patch) !=
+        if (x86_core_soft_cpu_debug_patch_registers(&fixture.execution, &patch) !=
                 LIB_STATUS_INVALID_ARGUMENT ||
             lib_memory_compare(&before, &fixture.cpu, sizeof(before)) != 0)
             return LIB_FALSE;
@@ -71,10 +71,10 @@ static lib_bool vme_control(void)
 
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cr4 = 1u - value;
-        if (x86_core_cpu_debug_patch_registers(&fixture.execution, &patch) != LIB_STATUS_OK ||
-            x86_core_cpu_debug_read_register(&fixture.execution, X86_CORE_BASE_CPU_DEBUG_CR4,
+        if (x86_core_soft_cpu_debug_patch_registers(&fixture.execution, &patch) != LIB_STATUS_OK ||
+            x86_core_soft_cpu_debug_read_register(&fixture.execution, X86_CORE_BASE_CPU_DEBUG_CR4,
                 &observed) != LIB_STATUS_OK || observed != value) return LIB_FALSE;
-        x86_core_cpu_state_reset(&fixture.execution);
+        x86_core_soft_cpu_state_reset(&fixture.execution);
         if (fixture.cpu.data.cr4 != 0u || fixture.cpu.data.eflags != 2u) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -95,8 +95,8 @@ static lib_bool vme_debug_flags(void)
 
         cpu_instruction_prepare(&fixture, sx ? X86_CORE_BASE_CPU_PROFILE_80486SX :
             X86_CORE_BASE_CPU_PROFILE_80386);
-        if (x86_core_cpu_debug_patch_registers(&fixture.execution, &patch) != LIB_STATUS_OK ||
-            x86_core_cpu_debug_read_register(&fixture.execution,
+        if (x86_core_soft_cpu_debug_patch_registers(&fixture.execution, &patch) != LIB_STATUS_OK ||
+            x86_core_soft_cpu_debug_read_register(&fixture.execution,
                 X86_CORE_BASE_CPU_DEBUG_EFLAGS, &observed) != LIB_STATUS_OK ||
             observed != (sx ? (value & 0x003f7fd5u) | 2u : value))
             return LIB_FALSE;
@@ -110,17 +110,17 @@ static void vme_prepare(cpu_instruction_fixture *fixture,
     cpu_instruction_prepare(fixture, profile);
     cpu_instruction_prepare_protected_exception(fixture, 4u);
     fixture->cpu.data.cs.selector = 0u;
-    fixture->cpu.data.eflags = flags | 2u | VCPU_EFLAGS_VM | ((lib_u32)iopl << 12u);
-    fixture->cpu.data.cr4 = enabled ? VCPU_CR4_VME : 0u;
+    fixture->cpu.data.eflags = flags | 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | ((lib_u32)iopl << 12u);
+    fixture->cpu.data.cr4 = enabled ? X86_CORE_SOFT_CPU_VCPU_CR4_VME : 0u;
 }
 
 static lib_bool vme_expect_fault(cpu_instruction_fixture *fixture,
     const lib_u8 *code, lib_u8 bytes, lib_u8 vector)
 {
-    t_cpu before = fixture->cpu;
-    t_cpu after;
+    x86_core_soft_cpu_registers before = fixture->cpu;
+    x86_core_soft_cpu_registers after;
     lib_u32 frame[10];
-    const lib_bool vm86 = (before.data.eflags & VCPU_EFLAGS_VM) != 0u;
+    const lib_bool vm86 = (before.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM) != 0u;
     const lib_u8 error_words = vector == 6u ? 0u : 1u;
     const lib_u8 words = (lib_u8)(3u + error_words + (vm86 ? 6u : 0u));
     const lib_u32 stack = vm86 ? 0x1000u : before.data.esp;
@@ -142,7 +142,7 @@ static lib_bool vme_expect_fault(cpu_instruction_fixture *fixture,
             *cpu_instruction_gpr(&before, reg)) return LIB_FALSE;
     return (!error_words || frame[0] == 0u) && frame[error_words] == 0u &&
         frame[error_words + 1u] == before.data.cs.selector &&
-        frame[error_words + 2u] == (before.data.eflags | VCPU_EFLAGS_RF) &&
+        frame[error_words + 2u] == (before.data.eflags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF) &&
         (!vm86 || (frame[error_words + 3u] == before.data.esp &&
             frame[error_words + 4u] == before.data.ss.selector &&
             frame[error_words + 5u] == before.data.es.selector &&
@@ -166,7 +166,7 @@ static lib_bool vme_control_rejections(void)
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_prepare_protected_exception(&fixture, mode);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
-        fixture.cpu.data.cr4 = write ? 0u : VCPU_CR4_VME;
+        fixture.cpu.data.cr4 = write ? 0u : X86_CORE_SOFT_CPU_VCPU_CR4_VME;
         if (reg != 4u) *cpu_instruction_gpr(&fixture.cpu, reg) = write ? 1u : 0x12345678u;
         if (locked) code[bytes++] = 0xf0u;
         if (prefixes & 1u) code[bytes++] = 0x66u;
@@ -196,18 +196,18 @@ static lib_bool vme_flags(void)
     for (lib_u8 pop_control = 0u; pop_control < (operation == 3u ? 4u : 1u);
          ++pop_control) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 code[3], bytes = 0u;
         const lib_u8 width = code32 != ((prefixes & 1u) != 0u) ? 4u : 2u;
         const lib_bool active = profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
             enabled && iopl < 3u;
-        const lib_u32 flags = VCPU_EFLAGS_CF |
-            ((virtual_flags & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((virtual_flags & 2u) ? VCPU_EFLAGS_VIP : 0u) |
-            (interrupt ? VCPU_EFLAGS_IF : 0u) |
-            ((pop_control & 2u) ? VCPU_EFLAGS_RF : 0u);
-        const lib_u32 popped = 0x403u | (interrupt ? 0u : VCPU_EFLAGS_IF) |
-            ((pop_control & 1u) ? VCPU_EFLAGS_TF : 0u);
+        const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
+            ((virtual_flags & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((virtual_flags & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u) |
+            (interrupt ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u) |
+            ((pop_control & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF : 0u);
+        const lib_u32 popped = 0x403u | (interrupt ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) |
+            ((pop_control & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u);
         lib_bool fault = active && virtual_flags == 3u;
         lib_u32 expected, observed = 0u, expected_sp;
 
@@ -221,8 +221,8 @@ static lib_bool vme_flags(void)
             if (!active || (operation >= 2u && width == 4u)) fault = LIB_TRUE;
             if (active && operation == 1u && (virtual_flags & 2u)) fault = LIB_TRUE;
             if (active && operation == 3u && (virtual_flags & 2u) &&
-                (popped & VCPU_EFLAGS_IF)) fault = LIB_TRUE;
-            if (active && operation == 3u && (popped & VCPU_EFLAGS_TF)) fault = LIB_TRUE;
+                (popped & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) fault = LIB_TRUE;
+            if (active && operation == 3u && (popped & X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF)) fault = LIB_TRUE;
         }
         if (fault) {
             if (!vme_expect_fault(&fixture, code, bytes, 13u)) {
@@ -238,16 +238,16 @@ static lib_bool vme_flags(void)
         }
         expected = fixture.cpu.data.eflags;
         expected_sp = fixture.cpu.data.esp;
-        if (operation == 0u) expected &= ~(active ? VCPU_EFLAGS_VIF : VCPU_EFLAGS_IF);
-        if (operation == 1u) expected |= active ? VCPU_EFLAGS_VIF : VCPU_EFLAGS_IF;
+        if (operation == 0u) expected &= ~(active ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF);
+        if (operation == 1u) expected |= active ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         if (operation == 2u) expected_sp -= width;
         if (operation == 3u) {
             expected = (expected & 0xffff0000u) |
-                (popped & ~VCPU_EFLAGS_IOPL) | ((lib_u32)iopl << 12u);
+                (popped & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL) | ((lib_u32)iopl << 12u);
             if (active) {
-                expected = (expected & ~(VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF)) |
-                    (interrupt ? VCPU_EFLAGS_IF : 0u) |
-                    ((popped & VCPU_EFLAGS_IF) ? VCPU_EFLAGS_VIF : 0u);
+                expected = (expected & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF)) |
+                    (interrupt ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u) |
+                    ((popped & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u);
             }
             expected_sp += width;
         }
@@ -264,12 +264,12 @@ static lib_bool vme_flags(void)
         }
         if (operation == 2u) {
             lib_u32 image = expected & (width == 2u ? 0xffffu :
-                ~(VCPU_EFLAGS_VM | VCPU_EFLAGS_RF |
+                ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF |
                     (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
-                        VCPU_EFLAGS_RESERVED & ~(VCPU_EFLAGS_AC | VCPU_EFLAGS_ID |
-                            VCPU_EFLAGS_VIF | VCPU_EFLAGS_VIP) : VCPU_EFLAGS_RESERVED)));
-            if (active) image = (image & ~(VCPU_EFLAGS_IF | VCPU_EFLAGS_IOPL)) |
-                VCPU_EFLAGS_IOPL | ((virtual_flags & 1u) ? VCPU_EFLAGS_IF : 0u);
+                        X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ID |
+                            X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP) : X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED)));
+            if (active) image = (image & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL)) |
+                X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | ((virtual_flags & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
             image |= 2u;
             lib_memory_copy(&observed, fixture.memory + after.data.esp, width);
             if (observed != image) {
@@ -291,11 +291,11 @@ static lib_bool vme_pending_flags(void)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_u8 code[3], bytes = 0u;
 
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF | VCPU_EFLAGS_VIP, enabled != 0u);
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP, enabled != 0u);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         before = fixture.cpu;
         if (prefixes & 1u) code[bytes++] = 0x66u;
@@ -322,7 +322,7 @@ static lib_bool vme_stack_priority(void)
         lib_u8 code[2], bytes = 0u;
 
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, 0u,
-            VCPU_EFLAGS_IF, LIB_TRUE);
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF, LIB_TRUE);
         fixture.cpu.data.ss.limit = 0u;
         if (wide) code[bytes++] = 0x66u;
         code[bytes++] = pop ? 0x9du : 0x9cu;
@@ -347,9 +347,9 @@ static lib_bool vme_int_redirect(void)
         lib_u8 code[4], bytes = 0u;
         lib_u32 flags, expected;
 
-        flags = VCPU_EFLAGS_CF | VCPU_EFLAGS_DF | VCPU_EFLAGS_TF |
-            (virtual_if ? VCPU_EFLAGS_VIF : 0u) |
-            (physical_if ? VCPU_EFLAGS_IF : 0u);
+        flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF |
+            (virtual_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            (physical_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
             flags, LIB_TRUE);
         fixture.cpu.data.cs.selector = 0x1000u;
@@ -364,11 +364,11 @@ static lib_bool vme_int_redirect(void)
         code[bytes++] = (lib_u8)vector;
         lib_memory_copy(fixture.memory + 0x10000u, code, bytes);
         image = (lib_u16)fixture.cpu.data.eflags;
-        if (iopl < 3u) image = (image & ~(VCPU_EFLAGS_IF | VCPU_EFLAGS_IOPL)) |
-            VCPU_EFLAGS_IOPL | (virtual_if ? VCPU_EFLAGS_IF : 0u);
+        if (iopl < 3u) image = (image & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL)) |
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | (virtual_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         expected = fixture.cpu.data.eflags &
-            ~(VCPU_EFLAGS_TF | (iopl == 3u ? VCPU_EFLAGS_IF : VCPU_EFLAGS_VIF));
-        x86_core_cpu_execution_refresh(&fixture.execution);
+            ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF | (iopl == 3u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF));
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.execution.stop_requested || fixture.fault.valid ||
             fixture.delivered_exception.valid ||
             fixture.cpu.data.eip != target[0] ||
@@ -395,7 +395,7 @@ static lib_bool vme_int_redirect(void)
         lib_u8 code[4], bytes = 0u;
 
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF, LIB_TRUE);
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF, LIB_TRUE);
         fixture.cpu.data.tr.limit = 0x9fu;
         lib_memory_copy(fixture.memory + 0x666u, &iomap_base, sizeof(iomap_base));
         fixture.memory[0x684u] = 2u;
@@ -422,13 +422,13 @@ static lib_bool vme_int_map_edges(void)
     for (lib_u8 iopl = 0u; iopl < 4u; ++iopl)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_u16 target[] = {0x1234u,0x1800u};
         lib_u8 code[4], bytes = 0u;
         lib_u16 frame[3];
 
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF, LIB_TRUE);
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF, LIB_TRUE);
         fixture.cpu.data.tr.limit = maps[map].base < 32u ? 0x9fu :
             (lib_u32)maps[map].base - 1u;
         lib_memory_copy(fixture.memory + 0x666u, &maps[map].base, sizeof(maps[map].base));
@@ -450,7 +450,7 @@ static lib_bool vme_int_map_edges(void)
         fixture.cpu.data.cs.selector = 0x1000u;
         fixture.cpu.data.cs.base = 0x10000u;
         lib_memory_copy(fixture.memory + 0x10000u, code, bytes);
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         after = fixture.cpu;
         lib_memory_copy(frame, fixture.memory + 0x7fau, sizeof(frame));
         if (fixture.execution.stop_requested || fixture.fault.valid || fixture.delivered_exception.valid ||
@@ -471,14 +471,14 @@ static lib_bool vme_int_stack_edges(void)
     for (lib_u8 iopl = 0u; iopl < 4u; ++iopl)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         lib_u8 code[4], bytes = 0u;
         const lib_u16 sp = stack_offsets[stack];
         const lib_bool denied = sp == 1u || sp == 3u || sp == 5u;
         lib_u16 ip, cs, flags;
 
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF, LIB_TRUE);
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF, LIB_TRUE);
         fixture.cpu.data.tr.limit = 0x9fu;
         fixture.cpu.data.esp = 0xa5a50000u | sp;
         lib_memory_copy(fixture.memory + 0x666u, &iomap_base, sizeof(iomap_base));
@@ -493,7 +493,7 @@ static lib_bool vme_int_stack_edges(void)
                 lib_c_printf("entry esp=%x mask=%x code=%x terminal=%x shutdown=%u\n",
                     fixture.cpu.data.esp, fixture.delivered_exception.exception_mask,
                     fixture.delivered_exception.exception_code, fixture.fault.exception_mask,
-                    x86_core_cpu_is_shutdown(&fixture.execution));
+                    x86_core_soft_cpu_is_shutdown(&fixture.execution));
                 return LIB_FALSE;
             }
             continue;
@@ -524,14 +524,14 @@ static lib_bool vme_int_protected_routes(void)
     for (lib_u8 kind = 0u; kind < 3u; ++kind)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_u8 vector = kind == 0u ? 0x21u : (kind == 1u ? 3u : 4u);
         const lib_u16 iomap_base = 0xa0u;
         lib_u8 gate[] = {0u, 3u, 8u, 0u, 0u, 0xeeu, 0u, 0u};
         lib_u8 code[4], bytes = 0u;
         lib_u32 frame[9];
-        const lib_u32 flags = VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF |
-            (kind == 2u ? VCPU_EFLAGS_OF : 0u);
+        const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF |
+            (kind == 2u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u);
         lib_u32 oldflags;
 
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, 3u,
@@ -552,7 +552,7 @@ static lib_bool vme_int_protected_routes(void)
             fixture.fault.valid || fixture.delivered_exception.valid ||
             after.data.eip != 0x300u || after.data.cs.selector != 8u ||
             after.data.esp != 0x1000u - sizeof(frame) ||
-            (after.data.eflags & (VCPU_EFLAGS_VM | VCPU_EFLAGS_IF)) != 0u)
+            (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) != 0u)
             return LIB_FALSE;
         lib_memory_copy(frame, fixture.memory + after.data.esp, sizeof(frame));
         if (frame[0] != bytes || frame[1] != 0u || frame[2] != oldflags ||
@@ -583,22 +583,22 @@ static lib_bool vme_hardware_routes(void)
     for (lib_u8 virtual_pending = 0u; virtual_pending < 2u; ++virtual_pending)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32) {
         cpu_instruction_fixture fixture;
-        x86_core_cpu_bus_provider bus = cpu_instruction_bus;
+        x86_core_soft_cpu_bus_provider bus = cpu_instruction_bus;
         const lib_u8 vector = nmi ? 2u : 0x21u;
         const lib_u8 gate[] = {0u, 3u, 8u, 0u, 0u, 0x8eu, 0u, 0u};
         const lib_u16 iomap_base = 0xa0u;
         const lib_u16 real_target[] = {0x1234u, 0x1800u};
         const lib_bool delivered = nmi || physical_if;
         lib_u32 frame[9];
-        t_cpu before;
+        x86_core_soft_cpu_registers before;
 
         /* Inconsistent eligible VIF/VIP faults before instruction completion;
          * vme_pending_flags owns that class, not successful hardware entry. */
         if (iopl < 3u && virtual_if && virtual_pending) continue;
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
-            (physical_if ? VCPU_EFLAGS_IF : 0u) |
-                (virtual_if ? VCPU_EFLAGS_VIF : 0u) |
-                (virtual_pending ? VCPU_EFLAGS_VIP : 0u), LIB_TRUE);
+            (physical_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u) |
+                (virtual_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+                (virtual_pending ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u), LIB_TRUE);
         fixture.cpu.data.cs.selector = 0x1000u;
         fixture.cpu.data.cs.base = 0x10000u;
         fixture.cpu.data.cs.seg.exec.defsize = code32;
@@ -613,12 +613,12 @@ static lib_bool vme_hardware_routes(void)
         bus.interrupt_pending = nmi ? cpu_instruction_interrupt_pending : vme_hardware_pending;
         bus.acknowledge_interrupt = vme_hardware_acknowledge;
         fixture.execution.bus = &bus;
-        if (nmi && !x86_core_cpu_request_nmi(&fixture.execution)) return LIB_FALSE;
+        if (nmi && !x86_core_soft_cpu_request_nmi(&fixture.execution)) return LIB_FALSE;
         before = fixture.cpu;
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.execution.stop_requested || fixture.fault.valid ||
             fixture.delivered_exception.valid ||
-            fixture.cpu.data.cr4 != VCPU_CR4_VME) return LIB_FALSE;
+            fixture.cpu.data.cr4 != X86_CORE_SOFT_CPU_VCPU_CR4_VME) return LIB_FALSE;
         if (!delivered) {
             if (fixture.cpu.data.eip != 1u || fixture.cpu.data.esp != before.data.esp ||
                 fixture.cpu.data.eflags != before.data.eflags || fixture.writes != 0u)
@@ -627,7 +627,7 @@ static lib_bool vme_hardware_routes(void)
         }
         if (fixture.cpu.data.eip != 0x300u || fixture.cpu.data.cs.selector != 8u ||
             fixture.cpu.data.esp != 0x1000u - sizeof(frame) ||
-            (fixture.cpu.data.eflags & (VCPU_EFLAGS_VM | VCPU_EFLAGS_IF)) != 0u)
+            (fixture.cpu.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF)) != 0u)
             return LIB_FALSE;
         lib_memory_copy(frame, fixture.memory + fixture.cpu.data.esp, sizeof(frame));
         if (frame[0] != 1u || frame[1] != before.data.cs.selector ||
@@ -645,7 +645,7 @@ static lib_bool vme_int_paging(void)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 failure = 0u; failure < 6u; ++failure) {
         cpu_instruction_fixture fixture;
-        t_cpu before;
+        x86_core_soft_cpu_registers before;
         const lib_u32 pde = 0x2007u;
         lib_u32 pages[32] = {0};
         const lib_u16 iomap_base = 0x1a0u;
@@ -662,7 +662,7 @@ static lib_bool vme_int_paging(void)
         lib_u16 guest_frame[3], image;
 
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF, LIB_TRUE);
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF, LIB_TRUE);
         fixture.cpu.data.cs.selector = 0x1000u;
         fixture.cpu.data.cs.base = 0x10000u;
         fixture.cpu.data.ss.selector = 0x200u;
@@ -700,19 +700,19 @@ static lib_bool vme_int_paging(void)
         lib_memory_copy(fixture.memory + 0x4000u, code, bytes);
         flags = fixture.cpu.data.eflags;
         before = fixture.cpu;
-        x86_core_cpu_execution_refresh(&fixture.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.execution.stop_requested || fixture.fault.valid) return LIB_FALSE;
         for (lib_u8 reg = 0u; reg < 8u; ++reg)
             if (reg != 4u && *cpu_instruction_gpr(&fixture.cpu, reg) != *cpu_instruction_gpr(&before, reg))
                 return LIB_FALSE;
         image = (lib_u16)flags;
-        if (iopl < 3u) image |= VCPU_EFLAGS_IOPL;
+        if (iopl < 3u) image |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
         if (failure == 0u) {
             lib_memory_copy(guest_frame, fixture.memory + 0x57fau, sizeof(guest_frame));
             if (fixture.delivered_exception.valid || fixture.cpu.data.eip != target[0] ||
                 fixture.cpu.data.cs.selector != target[1] || fixture.cpu.data.esp != 0x7fau ||
                 fixture.cpu.data.eflags != (flags &
-                    ~(iopl == 3u ? VCPU_EFLAGS_IF : VCPU_EFLAGS_VIF)) ||
+                    ~(iopl == 3u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF)) ||
                 guest_frame[0] != bytes || guest_frame[1] != 0x1000u || guest_frame[2] != image)
                 return LIB_FALSE;
         } else {
@@ -747,7 +747,7 @@ static lib_bool vme_int_paging(void)
             }
             lib_memory_copy(frame, fixture.memory + 0xa7d8u, sizeof(frame));
             if (frame[0] != fault_code[failure] || frame[1] != 0u ||
-                frame[2] != 0x1000u || frame[3] != (flags | VCPU_EFLAGS_RF) ||
+                frame[2] != 0x1000u || frame[3] != (flags | X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF) ||
                 frame[4] != guest_sp || frame[5] != 0x200u ||
                 frame[6] != before.data.es.selector || frame[7] != before.data.ds.selector ||
                 frame[8] != before.data.fs.selector || frame[9] != before.data.gs.selector)
@@ -799,7 +799,7 @@ static lib_status vme_failure_write(void *opaque, lib_u32 address, const void *s
 
 static lib_bool vme_int_provider_failures(void)
 {
-    const x86_core_cpu_bus_provider bus = {
+    const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = vme_failure_read, .write_memory = vme_failure_write,
         .interrupt_pending = cpu_instruction_interrupt_pending,
         .special_cycle = cpu_instruction_special_cycle,
@@ -819,14 +819,14 @@ static lib_bool vme_int_provider_failures(void)
     for (lib_u8 iopl = 0u; iopl < 4u; ++iopl)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
         vme_failure_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         const lib_u16 iomap_base = 0xa0u;
         const lib_u16 target[] = {0x1234u, 0x1800u};
         lib_u16 observed[3], expected[3] = {0xa5a5u, 0xa5a5u, 0xa5a5u};
         lib_u8 code[4], bytes = 0u;
 
         vme_prepare(&fixture.instruction, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF, LIB_TRUE);
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF, LIB_TRUE);
         fixture.instruction.execution.bus = &bus;
         fixture.instruction.execution.bus_context = &fixture;
         fixture.instruction.cpu.data.tr.limit = 0x9fu;
@@ -843,7 +843,7 @@ static lib_bool vme_int_provider_failures(void)
         code[bytes++] = 0x21u;
         before = fixture.instruction.cpu;
         if (failures[failure].accepted >= 1u)
-            expected[2] = (lib_u16)(before.data.flags | (iopl < 3u ? VCPU_EFLAGS_IOPL : 0u));
+            expected[2] = (lib_u16)(before.data.flags | (iopl < 3u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : 0u));
         if (failures[failure].accepted >= 2u) expected[1] = before.data.cs.selector;
         if (failures[failure].accepted >= 3u) expected[0] = bytes;
         if (cpu_instruction_run(&fixture.instruction, code, bytes, &after) != LIB_STATUS_INTERNAL_ERROR ||
@@ -867,15 +867,15 @@ static lib_bool vme_int_map_guards(void)
         lib_u8 type;
         lib_bool valid;
     } guards[] = {
-        {0x66u,0xa0u,VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_TRUE},
-        {0x83u,0xa0u,VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_TRUE},
-        {0x9fu,0u,VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_TRUE},
-        {0x9fu,1u,VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_TRUE},
-        {0x9fu,0xa0u,VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_FALSE},
-        {0x9fu,0xa0u,VCPU_DESC_SYS_TYPE_TSS_16_BUSY,LIB_TRUE},
-        {0x9fu,0xa0u,VCPU_DESC_SYS_TYPE_TSS_32_AVL,LIB_TRUE}
+        {0x66u,0xa0u,X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_TRUE},
+        {0x83u,0xa0u,X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_TRUE},
+        {0x9fu,0u,X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_TRUE},
+        {0x9fu,1u,X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_TRUE},
+        {0x9fu,0xa0u,X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY,LIB_FALSE},
+        {0x9fu,0xa0u,X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_16_BUSY,LIB_TRUE},
+        {0x9fu,0xa0u,X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_AVL,LIB_TRUE}
     };
-    const x86_core_cpu_bus_provider bus = {
+    const x86_core_soft_cpu_bus_provider bus = {
         .read_memory = vme_failure_read, .write_memory = vme_failure_write,
         .interrupt_pending = cpu_instruction_interrupt_pending,
         .special_cycle = cpu_instruction_special_cycle,
@@ -889,11 +889,11 @@ static lib_bool vme_int_map_guards(void)
     for (lib_u8 denied_stack = 0u; denied_stack < 2u; ++denied_stack)
     for (lib_u8 access = 0u; access < 2u; ++access) {
         vme_failure_fixture fixture;
-        t_cpu before, after;
+        x86_core_soft_cpu_registers before, after;
         lib_u8 code[4], bytes = 0u;
 
         vme_prepare(&fixture.instruction, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
-            VCPU_EFLAGS_IF | VCPU_EFLAGS_VIF, LIB_TRUE);
+            X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF, LIB_TRUE);
         fixture.instruction.execution.bus = &bus;
         fixture.instruction.execution.bus_context = &fixture;
         fixture.instruction.cpu.data.tr.limit = guards[guard].limit;
@@ -911,10 +911,10 @@ static lib_bool vme_int_map_guards(void)
         if (prefixes & 2u) code[bytes++] = 0x67u;
         code[bytes++] = 0xcdu;
         code[bytes++] = 0x21u;
-        if (!guards[guard].valid || guards[guard].type != VCPU_DESC_SYS_TYPE_TSS_32_BUSY) {
+        if (!guards[guard].valid || guards[guard].type != X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY) {
             before = fixture.instruction.cpu;
             if (cpu_instruction_run(&fixture.instruction, code, bytes, &after) != LIB_STATUS_OK ||
-                !x86_core_cpu_is_shutdown(&fixture.instruction.execution) ||
+                !x86_core_soft_cpu_is_shutdown(&fixture.instruction.execution) ||
                 fixture.instruction.fault.valid || !fixture.instruction.delivered_exception.valid ||
                 fixture.instruction.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
                 fixture.instruction.delivered_exception.exception_code != 0u ||
@@ -925,7 +925,7 @@ static lib_bool vme_int_map_guards(void)
                 lib_c_fprintf(lib_c_stderr,
                     "VME TSS guard: row=%u iopl=%u prefix=%u shutdown=%u stop=%u fault=%x delivered=%x writes=%u failures=%u stack=%u diff=%d\n",
                     (lib_u32)guard, (lib_u32)iopl, (lib_u32)prefixes,
-                    x86_core_cpu_is_shutdown(&fixture.instruction.execution),
+                    x86_core_soft_cpu_is_shutdown(&fixture.instruction.execution),
                     fixture.instruction.execution.stop_requested,
                     fixture.instruction.fault.exception_mask,
                     fixture.instruction.delivered_exception.exception_mask,
@@ -953,9 +953,9 @@ static lib_bool vme_iret_monitor_fault(void)
     for (lib_u8 denied_stack = 0u; denied_stack < 2u; ++denied_stack) {
         cpu_instruction_fixture fixture;
         lib_u8 code[3], bytes = 0u;
-        const lib_u32 flags = VCPU_EFLAGS_IF |
-            ((virtual_flags & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((virtual_flags & 2u) ? VCPU_EFLAGS_VIP : 0u);
+        const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+            ((virtual_flags & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((virtual_flags & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
 
         vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX, iopl,
             flags, enabled != 0u);
@@ -977,13 +977,13 @@ static lib_bool vme_iret_protected_flags(void)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_bool wide = code32 != ((prefixes & 1u) != 0u);
-        const lib_u32 old_virtual = ((old_bits & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((old_bits & 2u) ? VCPU_EFLAGS_VIP : 0u);
-        const lib_u32 new_virtual = ((new_bits & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((new_bits & 2u) ? VCPU_EFLAGS_VIP : 0u);
-        const lib_u32 flags = 2u | VCPU_EFLAGS_IOPL | new_virtual;
+        const lib_u32 old_virtual = ((old_bits & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((old_bits & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
+        const lib_u32 new_virtual = ((new_bits & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((new_bits & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
+        const lib_u32 flags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | new_virtual;
         const lib_u32 frame32[] = {0x123u,(lib_u32)(8u | cpl),flags};
         const lib_u16 frame16[] = {0x123u,(lib_u16)(8u | cpl),(lib_u16)flags};
         lib_u8 code[3], bytes = 0u;
@@ -991,7 +991,7 @@ static lib_bool vme_iret_protected_flags(void)
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_prepare_protected_exception(&fixture, cpl);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
-        fixture.cpu.data.eflags = 2u | VCPU_EFLAGS_IOPL | VCPU_EFLAGS_IF | old_virtual;
+        fixture.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | old_virtual;
         lib_memory_copy(fixture.memory + 0x800u,
             wide ? (const void *)frame32 : (const void *)frame16,
             wide ? sizeof(frame32) : sizeof(frame16));
@@ -1002,7 +1002,7 @@ static lib_bool vme_iret_protected_flags(void)
             fixture.fault.valid || fixture.delivered_exception.valid ||
             after.data.eip != 0x123u || after.data.cs.selector != (8u | cpl) ||
             after.data.esp != 0x800u + (wide ? 12u : 6u) ||
-            after.data.eflags != (2u | VCPU_EFLAGS_IOPL |
+            after.data.eflags != (2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL |
                 (wide && cpl == 0u ? new_virtual : old_virtual))) {
             lib_c_printf("IRET virtual flags cpl=%u old=%u new=%u code=%u prefix=%u flags=%x ip=%x\n",
                 cpl, old_bits, new_bits, code32, prefixes, after.data.eflags, after.data.eip);
@@ -1020,11 +1020,11 @@ static lib_bool vme_iret_enters_vm86(void)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 address32 = 0u; address32 < 2u; ++address32) {
         cpu_instruction_fixture fixture;
-        t_cpu before, after;
-        const lib_u32 flags = 2u | VCPU_EFLAGS_VM | VCPU_EFLAGS_IF |
+        x86_core_soft_cpu_registers before, after;
+        const lib_u32 flags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
             ((lib_u32)iopl << 12u) |
-            ((new_bits & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((new_bits & 2u) ? VCPU_EFLAGS_VIP : 0u);
+            ((new_bits & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((new_bits & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
         const lib_u32 frame[] = {0x123u,0x1000u,flags,0xa5a50800u,
             0x2000u,0x3000u,0x4000u,0x5000u,0x6000u};
         lib_u8 code[3], bytes = 0u;
@@ -1032,9 +1032,9 @@ static lib_bool vme_iret_enters_vm86(void)
         cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         cpu_instruction_prepare_protected_exception(&fixture, 0u);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
-        fixture.cpu.data.eflags |= ((old_bits & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((old_bits & 2u) ? VCPU_EFLAGS_VIP : 0u);
-        fixture.cpu.data.cr4 = VCPU_CR4_VME;
+        fixture.cpu.data.eflags |= ((old_bits & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((old_bits & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
+        fixture.cpu.data.cr4 = X86_CORE_SOFT_CPU_VCPU_CR4_VME;
         lib_memory_copy(fixture.memory + 0x800u, frame, sizeof(frame));
         if (!code32) code[bytes++] = 0x66u;
         if (address32) code[bytes++] = 0x67u;
@@ -1064,18 +1064,18 @@ static lib_bool vme_iret_preserves_virtual_flags(void)
     for (lib_u8 vm86 = 0u; vm86 < 2u; ++vm86)
     for (lib_u8 virtual_flags = 0u; virtual_flags < 4u; ++virtual_flags) {
         cpu_instruction_fixture fixture;
-        t_cpu after;
+        x86_core_soft_cpu_registers after;
         const lib_u8 code[] = {0x66u, 0xcfu};
-        const lib_u32 bits = ((virtual_flags & 1u) ? VCPU_EFLAGS_VIF : 0u) |
-            ((virtual_flags & 2u) ? VCPU_EFLAGS_VIP : 0u);
-        const lib_u32 frame[] = {0x123u, 0u, 0x402u | VCPU_EFLAGS_VM |
-            ((VCPU_EFLAGS_VIF | VCPU_EFLAGS_VIP) ^ bits)};
+        const lib_u32 bits = ((virtual_flags & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF : 0u) |
+            ((virtual_flags & 2u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
+        const lib_u32 frame[] = {0x123u, 0u, 0x402u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM |
+            ((X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP) ^ bits)};
 
         if (vm86) vme_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
-            3u, VCPU_EFLAGS_IF | bits, LIB_TRUE);
+            3u, X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | bits, LIB_TRUE);
         else {
             cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-            fixture.cpu.data.eflags = 2u | VCPU_EFLAGS_IF | bits;
+            fixture.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | bits;
         }
         fixture.cpu.data.esp = 0x800u;
         lib_memory_copy(fixture.memory + 0x800u, frame, sizeof(frame));
@@ -1083,7 +1083,7 @@ static lib_bool vme_iret_preserves_virtual_flags(void)
             fixture.fault.valid || fixture.delivered_exception.valid ||
             after.data.eip != 0x123u || after.data.esp != 0x80cu ||
             after.data.eflags != (0x402u | bits |
-                (vm86 ? VCPU_EFLAGS_VM | VCPU_EFLAGS_IOPL : 0u)))
+                (vm86 ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : 0u)))
             return LIB_FALSE;
     }
     return LIB_TRUE;

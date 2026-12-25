@@ -29,7 +29,7 @@ static void v30_nominal_prepare(v30_memory_fixture *fixture)
 static lib_i32 v30_nominal_result(const v30_memory_fixture *fixture,
     lib_u64 ticks, lib_u32 form, lib_bool odd, x86_core_base_cpu_retirement_timing_origin origin)
 {
-    const x86_core_cpu_timing_result result=x86_core_cpu_capture_timing(&fixture->bus.execution);
+    const x86_core_soft_cpu_timing_result result=x86_core_soft_cpu_capture_timing(&fixture->bus.execution);
     const lib_bool allocated=ticks != 0u;
     const lib_u32 expected_form=allocated ? form : X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
     const lib_u32 fetch=fixture->bus.instructions.data.timing_fetch_bus_ticks;
@@ -40,7 +40,7 @@ static lib_i32 v30_nominal_result(const v30_memory_fixture *fixture,
         ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD) != 0u) != odd ||
         ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_MODRM) != 0u) !=
             (allocated && (form & 0x100u) != 0u) ||
-        x86_core_cpu_timing_maximum_ticks(X86_CORE_BASE_CPU_PROFILE_V30,LIB_NULL)) {
+        x86_core_soft_cpu_timing_maximum_ticks(X86_CORE_BASE_CPU_PROFILE_V30,LIB_NULL)) {
         lib_c_printf("V30:NOMINAL-TRANSFER:FAIL opcode=%02x ticks=%llu/%llu origin=%u form=%x/%x inputs=%x\n",
             fixture->bus.instructions.data.opcodes[0],result.ticks,ticks,
             (lib_u32)result.retirement_origin,result.form_id,expected_form,result.formula_inputs);
@@ -95,7 +95,7 @@ static lib_i32 v30_nominal_modrm(lib_u32 *count)
                         if (row->width==2u) code[size++]=0x79u;
                     }
                     lib_memory_copy(fixture.memory+0x80100u,code,size);
-                    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                     lib_u64 ticks=memory ? row->memory_ticks : row->register_ticks;
                     const lib_bool odd=memory && (offset&1u) && row->odd_ticks;
                     if (odd) ticks+=row->odd_ticks;
@@ -125,12 +125,12 @@ static lib_i32 v30_nominal_direct(lib_u32 *count)
             lib_memory_copy(fixture.memory+0x80100u,code,sizeof(code));
             fixture.memory[0x10000u+offsets[address]]=0x56u;
             fixture.memory[0x10001u+offsets[address]]=0x78u;
-            x86_core_cpu_instruction_lexeme lexeme;
-            const x86_core_cpu_timing_result before=x86_core_cpu_capture_timing(&fixture.bus.execution);
-            if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) || !lexeme.available ||
+            x86_core_soft_cpu_instruction_lexeme lexeme;
+            const x86_core_soft_cpu_timing_result before=x86_core_soft_cpu_capture_timing(&fixture.bus.execution);
+            if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) || !lexeme.available ||
                 lib_memory_compare(&before,&fixture.bus.execution.timing_result,sizeof(before)) ||
                 fixture.reads || fixture.writes) return 1;
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             lib_u64 ticks=opcode>=0xb0u && opcode<=0xbfu ? 4u : opcode==0x9fu ? 2u :
                 opcode==0xd7u ? 9u : 3u;
             const lib_bool direct=opcode>=0xa0u && opcode<=0xa3u;
@@ -157,7 +157,7 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
     for (lib_size item=0u; item < sizeof(cases)/sizeof(cases[0]); ++item) {
         v30_nominal_prepare(&fixture);
         lib_memory_copy(fixture.memory+0x80100u,cases[item].code,sizeof(cases[item].code));
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
             v30_nominal_result(&fixture,cases[item].ticks,cases[item].code[1],LIB_FALSE,item<2u ?
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
@@ -173,10 +173,10 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
     lib_memory_copy(fixture.memory+0x80100u,(const lib_u8[]){0x0fu,0xffu,0x40u},3u);
     lib_memory_copy(fixture.memory+0x100u,(const lib_u8[]){0x00u,0x02u,0x00u,0x80u},4u);
     fixture.memory[0x80200u]=0x90u; /* 8080 SUB B, not native XCH AW,AW. */
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
-        fixture.bus.cpu.data.eflags & X86_CPU_NEC_PSW_MD ||
+        fixture.bus.cpu.data.eflags & X86_CORE_SOFT_CPU_NEC_PSW_MD ||
         v30_memory_check_nominal(&fixture,4u,0x01000090u,X86_CORE_BASE_CPU_TIMING_INPUT_MODE,
             X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_EMULATION_L2)) {
         lib_c_printf("V30:NOMINAL-TRANSFER:MODE stop=%u fault=%u pc=%x cs=%x flags=%x\n",
@@ -192,7 +192,7 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
     for (lib_size item=0u; item < sizeof(transfers)/sizeof(transfers[0]); ++item) {
         v30_nominal_prepare(&fixture);
         lib_memory_copy(fixture.memory+0x80100u,transfers[item],4u);
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || !fixture.bus.execution.timing_result.ticks) {
             lib_c_printf("V30:NOMINAL-TRANSFER:BASELINE item=%u stop=%u ticks=%llu\n",
                 (lib_u32)item,fixture.bus.execution.stop_requested,fixture.bus.execution.timing_result.ticks);
@@ -206,7 +206,7 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
                 if (!kind) fixture.fail_fetch=part;
                 else if (kind==1u) fixture.fail_read=part;
                 else fixture.fail_write=part;
-                x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                 if (!fixture.bus.execution.stop_requested || fixture.bus.faults!=1u ||
                     fixture.bus.execution.completed_observation_valid ||
                     fixture.bus.execution.timing_result.ticks ||
@@ -229,7 +229,7 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
     const lib_u64 clocks[]={4u,5u,2u};
     const lib_u32 forms[]={0xb0u,0x90u,0x9fu};
     for (lib_u8 step=0u; step < 3u; ++step) {
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested ||
             v30_nominal_result(&fixture,clocks[step],forms[step],LIB_FALSE,step==1u ?
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
@@ -237,7 +237,7 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
         ++*count;
     }
     fixture.fail_read=fixture.reads+1u;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (!fixture.bus.execution.stop_requested || fixture.bus.faults!=1u ||
         fixture.bus.execution.completed_observation_valid ||
         fixture.bus.execution.timing_result.ticks ||
@@ -252,8 +252,8 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
         cpu_bus_fixture original;
         cpu_bus_prepare(&original,intel[item]);
         original.memory[0x100u]=0x90u;
-        x86_core_cpu_execution_refresh(&original.execution);
-        const x86_core_cpu_timing_result result=x86_core_cpu_capture_timing(&original.execution);
+        x86_core_soft_cpu_execution_refresh(&original.execution);
+        const x86_core_soft_cpu_timing_result result=x86_core_soft_cpu_capture_timing(&original.execution);
         if (original.execution.stop_requested || !result.ticks ||
             result.retirement_origin==X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE) return 1;
         ++*count;
@@ -316,12 +316,12 @@ static lib_i32 v30_nominal_prefixes(void)
                     fixture.bus.cpu.data.eip=wrap ? 0xfffeu : 0x100u;
                     for (lib_u16 index=0u; index<length+rows[row].bytes; ++index)
                         fixture.memory[0x80000u+(lib_u16)(fixture.bus.cpu.data.eip+index)]=code[index];
-                    const t_cpu before=fixture.bus.cpu;
-                    x86_core_cpu_execution_refresh(&fixture.bus.execution);
-                    const x86_core_cpu_timing_result timing=x86_core_cpu_capture_timing(&fixture.bus.execution);
+                    const x86_core_soft_cpu_registers before=fixture.bus.cpu;
+                    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
+                    const x86_core_soft_cpu_timing_result timing=x86_core_soft_cpu_capture_timing(&fixture.bus.execution);
                     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.invalid ||
                         fixture.observations || !fixture.bus.execution.completed_observation_valid ||
-                        v30_timing_check(&fixture.bus.execution,(x86_core_cpu_timing_result){
+                        v30_timing_check(&fixture.bus.execution,(x86_core_soft_cpu_timing_result){
                             .ticks=rows[row].clocks+2u*length,.key_id=rows[row].key,
                             .form_id=rows[row].key,.formula_inputs=inputs,.retirement_origin=origin},
                             fixture.bus.instructions.data.timing_fetch_bus_ticks)) {
@@ -341,7 +341,7 @@ static lib_i32 v30_nominal_prefixes(void)
                             if (kind==0u) fixture.fail_fetch=ordinal;
                             else if (kind==1u) fixture.fail_read=ordinal;
                             else fixture.fail_write=ordinal;
-                            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+                            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
                             if (!fixture.bus.execution.stop_requested || fixture.bus.faults!=1u ||
                                 fixture.bus.execution.completed_observation_valid ||
                                 fixture.bus.execution.timing_result.ticks ||

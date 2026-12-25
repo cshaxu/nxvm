@@ -149,7 +149,7 @@ static lib_i32 lifecycle_cpu_port_boundaries(lib_bool sx)
                 if (bytes == 4u) code[length++] = 0x66u;
                 code[length++] = (write ? 0xeeu : 0xecu) + (bytes != 1u);
                 failed |= x86_core_base_machine_memory_write(machine, 0xffff0u, code, length) != LIB_STATUS_OK ||
-                    x86_core_cpu_debug_patch_registers(machine->executor_cpu_execution, &registers) != LIB_STATUS_OK;
+                    x86_core_soft_cpu_debug_patch_registers(machine->executor_cpu_execution, &registers) != LIB_STATUS_OK;
                 failed |= x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
                     &result) != LIB_STATUS_OK || result.executed != 1u;
                 /* NOP warms the actual prefetch queue. Admission failure must
@@ -166,7 +166,7 @@ static lib_i32 lifecycle_cpu_port_boundaries(lib_bool sx)
                     (x86_core_base_machine_run_budget){1u,0u}, &result);
                 failed |= run_status != (outcome == 0u ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR) ||
                     result.executed != (outcome == 0u ? 1u : 0u);
-                failed |= x86_core_cpu_debug_read_register(machine->executor_cpu_execution,
+                failed |= x86_core_soft_cpu_debug_read_register(machine->executor_cpu_execution,
                     X86_CORE_BASE_CPU_DEBUG_EAX, &value) != LIB_STATUS_OK ||
                     value != (outcome == 0u && !write ?
                         (0xabcdef01u & ~mask) | (0x12345678u & mask) : 0xabcdef01u);
@@ -244,9 +244,9 @@ static lib_i32 lifecycle_cpu_memory_boundaries(void)
                     X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, 0u, 0u, 0u) != LIB_STATUS_OK;
                 probe.count = 0u;
             }
-            status = write ? x86_core_machine_cpu_bus.write_memory(machine,
+            status = write ? x86_core_soft_machine_cpu_bus.write_memory(machine,
                 0x80000u, &value, 1u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) :
-                x86_core_machine_cpu_bus.read_memory(machine, 0x80000u, &value, 1u,
+                x86_core_soft_machine_cpu_bus.read_memory(machine, 0x80000u, &value, 1u,
                     X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u);
             failed |= status != (outcome == 0u ? LIB_STATUS_OK :
                 outcome == 1u ? LIB_STATUS_IO_ERROR : LIB_STATUS_INVALID_ARGUMENT);
@@ -273,10 +273,10 @@ static lib_i32 lifecycle_cpu_memory_boundaries(void)
     if (!failed) {
         lib_u8 value = 0u;
         probe = (lifecycle_probe){ .memory_value = 0x7eu };
-        failed |= x86_core_machine_cpu_bus.read_memory(machine, 0x80000u, &value, 1u,
+        failed |= x86_core_soft_machine_cpu_bus.read_memory(machine, 0x80000u, &value, 1u,
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_TRUE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             value != 0x7eu || probe.count != 0u || probe.transfers != 0u;
-        x86_core_machine_cpu_bus.extension_command(machine, 0xd9u, 0xe8u);
+        x86_core_soft_machine_cpu_bus.extension_command(machine, 0xd9u, 0xe8u);
         failed |= probe.count != 2u ||
             probe.events[0].type != X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN ||
             probe.events[1].type != X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_COMMIT ||
@@ -285,7 +285,7 @@ static lib_i32 lifecycle_cpu_memory_boundaries(void)
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, 0u, 0u, 0u) != LIB_STATUS_OK;
         probe.count = 0u;
-        x86_core_machine_cpu_bus.extension_command(machine, 0xd9u, 0xe8u);
+        x86_core_soft_machine_cpu_bus.extension_command(machine, 0xd9u, 0xe8u);
         failed |= probe.count != 0u ||
             machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA;
         x86_core_base_machine_transaction_cancel(&machine->transaction);
@@ -341,21 +341,21 @@ static lib_i32 lifecycle_interrupt_boundary(void)
         x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         x86_core_base_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK ||
-        !x86_core_machine_cpu_bus.interrupt_pending(machine) ||
+        !x86_core_soft_machine_cpu_bus.interrupt_pending(machine) ||
         x86_core_base_machine_transaction_begin(&machine->transaction,
             X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA,
             X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, 0u, 0u, 0u) != LIB_STATUS_OK)
         goto done;
     probe.trace.count = 0u;
-    failed = x86_core_machine_cpu_bus.acknowledge_interrupt(machine, &vector) !=
+    failed = x86_core_soft_machine_cpu_bus.acknowledge_interrupt(machine, &vector) !=
             LIB_STATUS_INVALID_ARGUMENT || vector != 0xffu || probe.trace.count != 0u ||
         machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA ||
-        !x86_core_machine_cpu_bus.interrupt_pending(machine) || probe.acknowledgements != 0u;
+        !x86_core_soft_machine_cpu_bus.interrupt_pending(machine) || probe.acknowledgements != 0u;
     x86_core_base_machine_transaction_cancel(&machine->transaction);
     probe.trace.count = 0u;
-    failed |= x86_core_machine_cpu_bus.acknowledge_interrupt(machine, &vector) != LIB_STATUS_OK ||
+    failed |= x86_core_soft_machine_cpu_bus.acknowledge_interrupt(machine, &vector) != LIB_STATUS_OK ||
         vector != 0x2eu || probe.trace.count != 2u || probe.acknowledgements != 1u ||
-        x86_core_machine_cpu_bus.interrupt_pending(machine) ||
+        x86_core_soft_machine_cpu_bus.interrupt_pending(machine) ||
         probe.trace.events[0].type != X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN ||
         probe.trace.events[1].type != X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_COMMIT ||
         probe.trace.events[1].value != 0x2eu ||

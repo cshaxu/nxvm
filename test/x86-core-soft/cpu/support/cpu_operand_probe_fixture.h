@@ -32,7 +32,7 @@ static lib_status cpu_operand_probe_write(void *opaque, lib_u32 address,
         bytes, provenance, cache_control);
 }
 
-static const x86_core_cpu_bus_provider cpu_operand_probe_bus = {
+static const x86_core_soft_cpu_bus_provider cpu_operand_probe_bus = {
     .read_memory = cpu_operand_probe_read,
     .write_memory = cpu_operand_probe_write,
     .interrupt_pending = cpu_instruction_interrupt_pending

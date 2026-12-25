@@ -21,9 +21,9 @@ static preview_publication preview_capture_publication(const x86_core_base_machi
 }
 
 static lib_bool preview_lexeme(x86_core_base_machine_context *machine,
-    x86_core_cpu_instruction_lexeme *lexeme)
+    x86_core_soft_cpu_instruction_lexeme *lexeme)
 {
-    return x86_core_cpu_execution_preview_lexeme(machine->executor_cpu_execution,
+    return x86_core_soft_cpu_execution_preview_lexeme(machine->executor_cpu_execution,
         lexeme);
 }
 
@@ -51,9 +51,9 @@ static lib_i32 preview_expect(const lib_u8 *bytes,
     lib_u8 code_32, lib_u8 expected_bytes,
     lib_u8 expected_components)
 {
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
-    return x86_core_cpu_instruction_lexeme_scan(bytes, available_bytes,
+    return x86_core_soft_cpu_instruction_lexeme_scan(bytes, available_bytes,
         profile, code_32, &lexeme) && lexeme.available &&
         lexeme.byte_count == expected_bytes &&
         lexeme.component_count == expected_components;
@@ -481,13 +481,13 @@ static lib_i32 preview_test_group2_immediate_profiles(void)
     for (extension = 0u; extension != 8u; ++extension) {
         const lib_u8 code[] = {opcode,
             (lib_u8)((extension << 3u) | 0xc0u), 1u};
-        x86_core_cpu_instruction_lexeme lexeme;
-        if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code),
+        x86_core_soft_cpu_instruction_lexeme lexeme;
+        if (x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code),
             X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) ||
             lexeme.available) return 0;
         for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile) {
             if (extension == 6u && profiles[profile] != X86_CORE_BASE_CPU_PROFILE_80486SX) {
-                if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code),
+                if (x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code),
                         profiles[profile], LIB_FALSE, &lexeme) || lexeme.available)
                     return 0;
             } else if (!preview_expect(code, sizeof(code), profiles[profile],
@@ -629,7 +629,7 @@ static lib_i32 preview_test_rm_immediate_mov_profiles(void)
     };
     static const lib_u8 mov8_memory[] = {0xc6u, 0x06u, 0u, 0x20u, 0x5au};
     static const lib_u8 mov16_memory[] = {0xc7u, 0x06u, 0u, 0x20u, 0x34u, 0x12u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile) {
@@ -641,7 +641,7 @@ static lib_i32 preview_test_rm_immediate_mov_profiles(void)
                 profiles[profile], LIB_FALSE, 3u, 3u) ||
             !preview_expect((const lib_u8[]){0xc7u, 0xc0u, 0x34u, 0x12u},
                 4u, profiles[profile], LIB_FALSE, 4u, 3u) ||
-            x86_core_cpu_instruction_lexeme_scan(
+            x86_core_soft_cpu_instruction_lexeme_scan(
                 (const lib_u8[]){0xc6u, 0xc8u, 0x5au}, 3u,
                 profiles[profile], LIB_FALSE, &lexeme) || lexeme.available) return 0;
     }
@@ -661,7 +661,7 @@ static lib_i32 preview_test_shared_prefix_profiles(void)
     static const lib_u8 repeat_prefixes[] = {0xf2u, 0xf3u};
     static const lib_u8 size_prefixes[] = {0x66u, 0x67u};
     static const lib_u8 locked_add[] = {0xf0u, 0x01u, 0x06u, 0u, 0x20u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 prefix;
 
@@ -676,11 +676,11 @@ static lib_i32 preview_test_shared_prefix_profiles(void)
     }
     for (profile = 0u; profile != 3u; ++profile) {
         for (prefix = 0u; prefix != sizeof(size_prefixes); ++prefix)
-            if (x86_core_cpu_instruction_lexeme_scan(
+            if (x86_core_soft_cpu_instruction_lexeme_scan(
                     (const lib_u8[]){size_prefixes[prefix], 0x8bu, 0xc1u},
                     3u, profiles[profile], LIB_FALSE, &lexeme) || lexeme.available)
                 return 0;
-        if (x86_core_cpu_instruction_lexeme_scan(locked_add, sizeof(locked_add),
+        if (x86_core_soft_cpu_instruction_lexeme_scan(locked_add, sizeof(locked_add),
                 profiles[profile], LIB_FALSE, &lexeme) || lexeme.available) return 0;
     }
     return preview_expect((const lib_u8[]){0x64u, 0x8au, 0x06u, 0u, 0x20u},
@@ -691,7 +691,7 @@ static lib_i32 preview_test_shared_prefix_profiles(void)
         X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE, 3u, 3u) &&
         preview_expect((const lib_u8[]){0x67u, 0x8bu, 0x46u, 0x10u}, 4u,
         X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE, 4u, 4u) &&
-        !x86_core_cpu_instruction_lexeme_scan(locked_add, sizeof(locked_add),
+        !x86_core_soft_cpu_instruction_lexeme_scan(locked_add, sizeof(locked_add),
             X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE, &lexeme) && !lexeme.available;
 }
 static lib_i32 preview_test_primary_alu_profiles(void)
@@ -800,14 +800,14 @@ static lib_i32 preview_test_near_jcc_profiles(void)
         X86_CORE_BASE_CPU_PROFILE_80186,
         X86_CORE_BASE_CPU_PROFILE_80286
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 opcode;
 
     for (profile = 0u; profile < sizeof(unavailable_profiles) /
         sizeof(unavailable_profiles[0]); ++profile)
     for (opcode = 0x80u; opcode != 0x90u; ++opcode)
-        if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){
+        if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){
                 0x0fu, opcode, 0u, 0u }, 4u, unavailable_profiles[profile],
                 LIB_FALSE, &lexeme) || lexeme.available) return 0;
     for (opcode = 0x80u; opcode != 0x90u; ++opcode) {
@@ -832,14 +832,14 @@ static lib_i32 preview_test_setcc_profiles(void)
     static const x86_core_base_cpu_profile unavailable_profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 opcode;
 
     for (profile = 0u; profile < sizeof(unavailable_profiles) /
         sizeof(unavailable_profiles[0]); ++profile)
     for (opcode = 0x90u; opcode != 0xa0u; ++opcode)
-        if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){
+        if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){
                 0x0fu, opcode, 0xc0u }, 3u, unavailable_profiles[profile],
                 LIB_FALSE, &lexeme) || lexeme.available) return 0;
     for (opcode = 0x90u; opcode != 0xa0u; ++opcode)
@@ -863,7 +863,7 @@ static lib_i32 preview_test_bit_test_profiles(void)
         X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 opcodes[] = {0xa3u, 0xabu, 0xb3u, 0xbbu};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 index;
     lib_u8 extension;
@@ -871,7 +871,7 @@ static lib_i32 preview_test_bit_test_profiles(void)
     for (profile = 0u; profile < sizeof(unavailable_profiles) /
         sizeof(unavailable_profiles[0]); ++profile)
     for (index = 0u; index < sizeof(opcodes); ++index)
-        if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){
+        if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){
                 0x0fu, opcodes[index], 0xc8u }, 3u, unavailable_profiles[profile],
                 LIB_FALSE, &lexeme) || lexeme.available) return 0;
     for (index = 0u; index < sizeof(opcodes); ++index)
@@ -884,7 +884,7 @@ static lib_i32 preview_test_bit_test_profiles(void)
         const lib_u8 ba[] = {0x0fu, 0xbau,
             (lib_u8)(0xc0u | (extension << 3u)), 0x1fu};
         const lib_u8 valid = extension >= 4u;
-        if (valid != (x86_core_cpu_instruction_lexeme_scan(ba, sizeof(ba),
+        if (valid != (x86_core_soft_cpu_instruction_lexeme_scan(ba, sizeof(ba),
             X86_CORE_BASE_CPU_PROFILE_80386, LIB_FALSE, &lexeme) && lexeme.available))
             return 0;
         if (valid && !preview_expect(ba, sizeof(ba), X86_CORE_BASE_CPU_PROFILE_80386,
@@ -909,13 +909,13 @@ static lib_i32 preview_test_double_shift_profiles(void)
     };
     static const lib_u8 immediate[] = {0xa4u, 0xacu};
     static const lib_u8 cl[] = {0xa5u, 0xadu};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 index;
 
     for (profile = 0u; profile < sizeof(unavailable) / sizeof(unavailable[0]); ++profile)
     for (index = 0u; index < sizeof(immediate); ++index)
-        if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){
+        if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){
                 0x0fu, immediate[index], 0xc8u, 1u }, 4u, unavailable[profile],
                 LIB_FALSE, &lexeme) || lexeme.available) return 0;
     for (index = 0u; index < sizeof(immediate); ++index)
@@ -940,13 +940,13 @@ static lib_i32 preview_test_bit_scan_profiles(void)
         X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 opcodes[] = {0xbcu, 0xbdu};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 index;
 
     for (profile = 0u; profile < sizeof(unavailable) / sizeof(unavailable[0]); ++profile)
     for (index = 0u; index < sizeof(opcodes); ++index)
-        if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){
+        if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){
                 0x0fu, opcodes[index], 0xc8u }, 3u, unavailable[profile],
                 LIB_FALSE, &lexeme) || lexeme.available) return 0;
     for (index = 0u; index < sizeof(opcodes); ++index)
@@ -967,10 +967,10 @@ static lib_i32 preview_test_movx_profiles(void)
 {
     static const x86_core_base_cpu_profile unavailable[] = {X86_CORE_BASE_CPU_PROFILE_80186,X86_CORE_BASE_CPU_PROFILE_80286};
     static const lib_u8 opcodes[] = {0xb6u,0xb7u,0xbeu,0xbfu};
-    x86_core_cpu_instruction_lexeme lexeme; lib_u8 profile,index;
+    x86_core_soft_cpu_instruction_lexeme lexeme; lib_u8 profile,index;
     for(profile=0u;profile<sizeof(unavailable)/sizeof(unavailable[0]);++profile)
     for(index=0u;index<sizeof(opcodes);++index)
-        if(x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,opcodes[index],0xc8u},3u,unavailable[profile],LIB_FALSE,&lexeme)||lexeme.available)return 0;
+        if(x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,opcodes[index],0xc8u},3u,unavailable[profile],LIB_FALSE,&lexeme)||lexeme.available)return 0;
     for(index=0u;index<sizeof(opcodes);++index)
         if(!preview_expect((const lib_u8[]){0x0fu,opcodes[index],0xc8u},3u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,3u,3u)||!preview_expect((const lib_u8[]){0x0fu,opcodes[index],0x0eu,0x34u,0x12u},5u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,5u,4u))return 0;
     return preview_expect((const lib_u8[]){0x66u,0x0fu,0xb7u,0xc8u},4u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,4u,4u)&&preview_expect((const lib_u8[]){0x67u,0x0fu,0xbeu,0x05u,0x78u,0x56u,0x34u,0x12u},8u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,8u,5u)&&preview_expect((const lib_u8[]){0x66u,0x67u,0x0fu,0xbfu,0x05u,0x78u,0x56u,0x34u,0x12u},9u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,9u,6u);
@@ -978,9 +978,9 @@ static lib_i32 preview_test_movx_profiles(void)
 static lib_i32 preview_test_imul2_profiles(void)
 {
     static const x86_core_base_cpu_profile unavailable[] = {X86_CORE_BASE_CPU_PROFILE_80186,X86_CORE_BASE_CPU_PROFILE_80286};
-    x86_core_cpu_instruction_lexeme lexeme; lib_u8 profile;
+    x86_core_soft_cpu_instruction_lexeme lexeme; lib_u8 profile;
     for(profile=0u;profile<sizeof(unavailable)/sizeof(unavailable[0]);++profile)
-        if(x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,0xafu,0xc8u},3u,unavailable[profile],LIB_FALSE,&lexeme)||lexeme.available)return 0;
+        if(x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,0xafu,0xc8u},3u,unavailable[profile],LIB_FALSE,&lexeme)||lexeme.available)return 0;
     return preview_expect((const lib_u8[]){0x0fu,0xafu,0xc8u},3u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,3u,3u)&&preview_expect((const lib_u8[]){0x0fu,0xafu,0x0eu,0x34u,0x12u},5u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,5u,4u)&&preview_expect((const lib_u8[]){0x66u,0x0fu,0xafu,0xc8u},4u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,4u,4u)&&preview_expect((const lib_u8[]){0x67u,0x0fu,0xafu,0x05u,0x78u,0x56u,0x34u,0x12u},8u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,8u,5u)&&preview_expect((const lib_u8[]){0x66u,0x67u,0x0fu,0xafu,0x05u,0x78u,0x56u,0x34u,0x12u},9u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,9u,6u);
 }
 static lib_i32 preview_test_system_selector_group_profiles(void)
@@ -988,7 +988,7 @@ static lib_i32 preview_test_system_selector_group_profiles(void)
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 extension;
 
@@ -998,14 +998,14 @@ static lib_i32 preview_test_system_selector_group_profiles(void)
                     (lib_u8)(0xc0u | (extension << 3u))}, 3u,
                     profiles[profile], LIB_FALSE, 3u, 3u)) return 0;
         for (extension = 6u; extension < 8u; ++extension)
-            if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+            if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                     0x00u, (lib_u8)(extension << 3u)}, 3u,
                     profiles[profile], LIB_FALSE, &lexeme) || lexeme.available ||
-                x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+                x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                     0x00u, (lib_u8)((extension << 3u) | 6u), 0u, 0u}, 5u,
                     profiles[profile], LIB_FALSE, &lexeme) || lexeme.available) return 0;
     }
-    return x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+    return x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
             0x00u, 0xc0u}, 3u, X86_CORE_BASE_CPU_PROFILE_80186, LIB_FALSE,
             &lexeme) == LIB_FALSE && !lexeme.available;
 }
@@ -1016,13 +1016,13 @@ static lib_i32 preview_test_system_group_profiles(void)
     };
     static const lib_u8 legal_memory[] = {0x0fu, 0x01u, 0x06u, 0u, 0x20u};
     static const lib_u8 legal_register[] = {0x0fu, 0x01u, 0xe0u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 extension;
 
     if (!preview_expect((const lib_u8[]){0x0fu}, 1u,
             X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, 1u, 1u) ||
-        x86_core_cpu_instruction_lexeme_scan(legal_memory, sizeof(legal_memory),
+        x86_core_soft_cpu_instruction_lexeme_scan(legal_memory, sizeof(legal_memory),
             X86_CORE_BASE_CPU_PROFILE_80186, LIB_FALSE, &lexeme) || lexeme.available)
         return 0;
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
@@ -1033,10 +1033,10 @@ static lib_i32 preview_test_system_group_profiles(void)
                 3u, profiles[profile], LIB_FALSE, 3u, 3u)) return 0;
     for (extension = 5u; extension < 8u; extension += 2u)
         for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
-            if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+            if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                     0x01u, (lib_u8)(extension << 3u)}, 3u,
                     profiles[profile], LIB_FALSE, &lexeme) || lexeme.available ||
-                x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+                x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                     0x01u, (lib_u8)((extension << 3u) | 6u), 0u, 0u}, 5u,
                     profiles[profile], LIB_FALSE, &lexeme) || lexeme.available) return 0;
     return preview_expect((const lib_u8[]){0x66u, 0x0fu, 0x01u,
@@ -1051,14 +1051,14 @@ static lib_i32 preview_test_test_mov_profiles(void)
         X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 opcodes[] = {0x24u, 0x26u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 opcode;
     lib_u8 index;
 
     for (profile = 0u; profile < sizeof(unavailable) / sizeof(unavailable[0]); ++profile)
         for (opcode = 0u; opcode < sizeof(opcodes); ++opcode)
-            if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+            if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                     opcodes[opcode], 0xf0u}, 3u, unavailable[profile], LIB_TRUE,
                     &lexeme) || lexeme.available) return 0;
     for (opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
@@ -1067,11 +1067,11 @@ static lib_i32 preview_test_test_mov_profiles(void)
                     (lib_u8)(0xc0u | (index << 3u))}, 3u,
                     X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, 3u, 3u)) return 0;
         for (index = 0u; index < 6u; ++index)
-            if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+            if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                     opcodes[opcode], (lib_u8)(0xc0u | (index << 3u))},
                     3u, X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, &lexeme) ||
                     lexeme.available) return 0;
-        if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+        if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                 opcodes[opcode], 0x06u, 0u, 0x20u}, 5u,
                 X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE, &lexeme) || lexeme.available)
             return 0;
@@ -1089,13 +1089,13 @@ static lib_i32 preview_test_lss_lfs_lgs_profiles(void)
         X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 opcodes[] = {0xb2u, 0xb4u, 0xb5u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 opcode;
 
     for (profile = 0u; profile < sizeof(unavailable) / sizeof(unavailable[0]); ++profile)
         for (opcode = 0u; opcode < sizeof(opcodes); ++opcode)
-            if (x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+            if (x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                     opcodes[opcode], 0x06u, 0u, 0x20u}, 5u,
                     unavailable[profile], LIB_FALSE, &lexeme) || lexeme.available)
                 return 0;
@@ -1103,7 +1103,7 @@ static lib_i32 preview_test_lss_lfs_lgs_profiles(void)
         if (!preview_expect((const lib_u8[]){0x0fu, opcodes[opcode],
                     0x06u, 0u, 0x20u}, 5u, X86_CORE_BASE_CPU_PROFILE_80386,
                     LIB_FALSE, 5u, 4u) ||
-                x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
+                x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,
                     opcodes[opcode], 0xc0u}, 3u, X86_CORE_BASE_CPU_PROFILE_80386,
                     LIB_FALSE, &lexeme) || lexeme.available)
             return 0;
@@ -1121,10 +1121,10 @@ static lib_i32 preview_test_debug_mov_profiles(void)
 {
     static const x86_core_base_cpu_profile unavailable[]={X86_CORE_BASE_CPU_PROFILE_80186,X86_CORE_BASE_CPU_PROFILE_80286};
     static const lib_u8 opcodes[]={0x21u,0x23u},valid[]={0u,1u,2u,3u,6u,7u};
-    x86_core_cpu_instruction_lexeme lexeme;lib_u8 p,o,i;
-    for(p=0u;p<sizeof(unavailable)/sizeof(unavailable[0]);++p)for(o=0u;o<sizeof(opcodes);++o)if(x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,opcodes[o],0xc0u},3u,unavailable[p],LIB_FALSE,&lexeme)||lexeme.available)return 0;
-    for(o=0u;o<sizeof(opcodes);++o){for(i=0u;i<sizeof(valid);++i)if(!preview_expect((const lib_u8[]){0x0fu,opcodes[o],(lib_u8)(0xc0u|(valid[i]<<3u))},3u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_TRUE,3u,3u))return 0;for(i=4u;i<6u;++i)if(x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,opcodes[o],(lib_u8)(0xc0u|(i<<3u))},3u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_TRUE,&lexeme)||lexeme.available)return 0;}
-    return !(x86_core_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,0x21u,0x00u},3u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_TRUE,&lexeme)||lexeme.available);
+    x86_core_soft_cpu_instruction_lexeme lexeme;lib_u8 p,o,i;
+    for(p=0u;p<sizeof(unavailable)/sizeof(unavailable[0]);++p)for(o=0u;o<sizeof(opcodes);++o)if(x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,opcodes[o],0xc0u},3u,unavailable[p],LIB_FALSE,&lexeme)||lexeme.available)return 0;
+    for(o=0u;o<sizeof(opcodes);++o){for(i=0u;i<sizeof(valid);++i)if(!preview_expect((const lib_u8[]){0x0fu,opcodes[o],(lib_u8)(0xc0u|(valid[i]<<3u))},3u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_TRUE,3u,3u))return 0;for(i=4u;i<6u;++i)if(x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,opcodes[o],(lib_u8)(0xc0u|(i<<3u))},3u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_TRUE,&lexeme)||lexeme.available)return 0;}
+    return !(x86_core_soft_cpu_instruction_lexeme_scan((const lib_u8[]){0x0fu,0x21u,0x00u},3u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_TRUE,&lexeme)||lexeme.available);
 }
 static lib_i32 preview_test_short_jcc_profiles(void)
 {
@@ -1180,12 +1180,12 @@ static lib_i32 preview_test_string_io_profiles(void)
         X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
         X86_CORE_BASE_CPU_PROFILE_80386
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
     lib_u8 opcode;
 
     for (opcode = 0x6cu; opcode != 0x70u; ++opcode)
-        if (x86_core_cpu_instruction_lexeme_scan(&opcode, 1u,
+        if (x86_core_soft_cpu_instruction_lexeme_scan(&opcode, 1u,
                 X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) ||
             lexeme.available) return 0;
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
@@ -1210,12 +1210,12 @@ static lib_i32 preview_test_push_immediate_profiles(void)
     };
     static const lib_u8 push_iw[] = { 0x68u, 0x34u, 0x12u };
     static const lib_u8 push_ib[] = { 0x6au, 0x80u };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 profile;
 
-    if (x86_core_cpu_instruction_lexeme_scan(push_iw, sizeof(push_iw),
+    if (x86_core_soft_cpu_instruction_lexeme_scan(push_iw, sizeof(push_iw),
             X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) ||
-        lexeme.available || x86_core_cpu_instruction_lexeme_scan(push_ib,
+        lexeme.available || x86_core_soft_cpu_instruction_lexeme_scan(push_ib,
             sizeof(push_ib), X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE,
             &lexeme) || lexeme.available) return 0;
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
@@ -1295,9 +1295,9 @@ static lib_i32 preview_test_lar_lsl_profiles(void)
 {
     static const lib_u8 lar[] = {0x0fu,0x02u,0xc1u};
     static const lib_u8 lsl[] = {0x0fu,0x03u,0xc1u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
-    if (x86_core_cpu_instruction_lexeme_scan(lar,3u,
+    if (x86_core_soft_cpu_instruction_lexeme_scan(lar,3u,
         X86_CORE_BASE_CPU_PROFILE_80186,LIB_FALSE,&lexeme) || lexeme.available)
         return 0;
     return preview_expect(lar,3u,X86_CORE_BASE_CPU_PROFILE_80286,LIB_FALSE,3u,3u) &&
@@ -1309,9 +1309,9 @@ static lib_i32 preview_test_pusha_popa_profiles(void)
 {
     static const lib_u8 pusha[] = {0x60u};
     static const lib_u8 popa[] = {0x61u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
-    if (x86_core_cpu_instruction_lexeme_scan(pusha,1u,X86_CORE_BASE_CPU_PROFILE_8086,LIB_FALSE,&lexeme)||lexeme.available||x86_core_cpu_instruction_lexeme_scan(popa,1u,X86_CORE_BASE_CPU_PROFILE_8086,LIB_FALSE,&lexeme)||lexeme.available) return 0;
+    if (x86_core_soft_cpu_instruction_lexeme_scan(pusha,1u,X86_CORE_BASE_CPU_PROFILE_8086,LIB_FALSE,&lexeme)||lexeme.available||x86_core_soft_cpu_instruction_lexeme_scan(popa,1u,X86_CORE_BASE_CPU_PROFILE_8086,LIB_FALSE,&lexeme)||lexeme.available) return 0;
     return preview_expect(pusha,1u,X86_CORE_BASE_CPU_PROFILE_80186,LIB_FALSE,1u,1u)&&preview_expect(popa,1u,X86_CORE_BASE_CPU_PROFILE_80186,LIB_FALSE,1u,1u)&&preview_expect(pusha,1u,X86_CORE_BASE_CPU_PROFILE_80286,LIB_FALSE,1u,1u)&&preview_expect(popa,1u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,1u,1u)&&preview_expect((const lib_u8[]){0x66u,0x60u},2u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,2u,2u)&&preview_expect((const lib_u8[]){0x66u,0x61u},2u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,2u,2u);
 }
 
@@ -1319,18 +1319,18 @@ static lib_i32 preview_test_imul_immediate_profiles(void)
 {
     static const lib_u8 iw[] = {0x69u,0xc1u,0xfeu,0xffu};
     static const lib_u8 ib[] = {0x6bu,0xc1u,0xfeu};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
-    if (x86_core_cpu_instruction_lexeme_scan(iw,sizeof(iw),X86_CORE_BASE_CPU_PROFILE_8086,LIB_FALSE,&lexeme)||lexeme.available||x86_core_cpu_instruction_lexeme_scan(ib,sizeof(ib),X86_CORE_BASE_CPU_PROFILE_8086,LIB_FALSE,&lexeme)||lexeme.available) return 0;
+    if (x86_core_soft_cpu_instruction_lexeme_scan(iw,sizeof(iw),X86_CORE_BASE_CPU_PROFILE_8086,LIB_FALSE,&lexeme)||lexeme.available||x86_core_soft_cpu_instruction_lexeme_scan(ib,sizeof(ib),X86_CORE_BASE_CPU_PROFILE_8086,LIB_FALSE,&lexeme)||lexeme.available) return 0;
     return preview_expect(iw,sizeof(iw),X86_CORE_BASE_CPU_PROFILE_80186,LIB_FALSE,4u,3u)&&preview_expect(ib,sizeof(ib),X86_CORE_BASE_CPU_PROFILE_80186,LIB_FALSE,3u,3u)&&preview_expect(iw,sizeof(iw),X86_CORE_BASE_CPU_PROFILE_80286,LIB_FALSE,4u,3u)&&preview_expect(ib,sizeof(ib),X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,3u,3u)&&preview_expect((const lib_u8[]){0x66u,0x69u,0xc1u,0xfeu,0xffu,0xffu,0xffu},7u,X86_CORE_BASE_CPU_PROFILE_80386,LIB_FALSE,7u,4u);
 }
 
 static lib_i32 preview_test_bound_profiles(void)
 {
     static const lib_u8 bound[] = {0x62u, 0x06u, 0u, 0x20u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
-    if (x86_core_cpu_instruction_lexeme_scan(bound, sizeof(bound),
+    if (x86_core_soft_cpu_instruction_lexeme_scan(bound, sizeof(bound),
         X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) || lexeme.available)
         return 0;
     return preview_expect(bound, sizeof(bound), X86_CORE_BASE_CPU_PROFILE_80186,
@@ -1344,11 +1344,11 @@ static lib_i32 preview_test_bound_profiles(void)
 static lib_i32 preview_test_arpl_profiles(void)
 {
     static const lib_u8 arpl[] = {0x63u, 0xc0u};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
-    if (x86_core_cpu_instruction_lexeme_scan(arpl, sizeof(arpl),
+    if (x86_core_soft_cpu_instruction_lexeme_scan(arpl, sizeof(arpl),
         X86_CORE_BASE_CPU_PROFILE_8086, LIB_FALSE, &lexeme) || lexeme.available ||
-        x86_core_cpu_instruction_lexeme_scan(arpl, sizeof(arpl),
+        x86_core_soft_cpu_instruction_lexeme_scan(arpl, sizeof(arpl),
         X86_CORE_BASE_CPU_PROFILE_80186, LIB_FALSE, &lexeme) || lexeme.available)
         return 0;
     return preview_expect(arpl, sizeof(arpl), X86_CORE_BASE_CPU_PROFILE_80286,
@@ -1431,7 +1431,7 @@ static lib_i32 preview_test_group3_profiles(void)
         lib_u8 f7[] = { 0xf7u,
             (lib_u8)((extension << 3u) | 0xc0u),
             0x78u, 0x56u, 0x34u, 0x12u };
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         const lib_u8 operand_bytes = profiles[profile_index] >=
             X86_CORE_BASE_CPU_PROFILE_80386 ? 4u : 2u;
         const lib_u8 code_32 = profiles[profile_index] >=
@@ -1440,9 +1440,9 @@ static lib_i32 preview_test_group3_profiles(void)
             profiles[profile_index] != X86_CORE_BASE_CPU_PROFILE_80486SX;
 
         if (invalid) {
-            if (x86_core_cpu_instruction_lexeme_scan(f6, sizeof(f6),
+            if (x86_core_soft_cpu_instruction_lexeme_scan(f6, sizeof(f6),
                 profiles[profile_index], code_32, &lexeme) || lexeme.available ||
-                x86_core_cpu_instruction_lexeme_scan(f7, sizeof(f7),
+                x86_core_soft_cpu_instruction_lexeme_scan(f7, sizeof(f7),
                 profiles[profile_index], code_32, &lexeme) || lexeme.available)
                 return 0;
         } else if (!preview_expect(f6, sizeof(f6), profiles[profile_index],
@@ -1471,18 +1471,18 @@ static lib_i32 preview_test_group45_profiles(void)
             (lib_u8)((extension << 3u) | 0xc0u) };
         lib_u8 ff_memory[] = { 0xffu,
             (lib_u8)((extension << 3u) | 0x06u), 0u, 0x40u };
-        x86_core_cpu_instruction_lexeme lexeme;
+        x86_core_soft_cpu_instruction_lexeme lexeme;
         const lib_u8 fe_valid = extension <= 1u;
         const lib_u8 ff_register_valid = extension <= 2u || extension == 4u ||
             extension == 6u;
         const lib_u8 ff_memory_valid = extension <= 6u;
 
-        if (fe_valid != (x86_core_cpu_instruction_lexeme_scan(fe, sizeof(fe),
+        if (fe_valid != (x86_core_soft_cpu_instruction_lexeme_scan(fe, sizeof(fe),
             profiles[profile_index], LIB_FALSE, &lexeme) && lexeme.available) ||
-            ff_register_valid != (x86_core_cpu_instruction_lexeme_scan(ff_register,
+            ff_register_valid != (x86_core_soft_cpu_instruction_lexeme_scan(ff_register,
             sizeof(ff_register), profiles[profile_index], LIB_FALSE, &lexeme) &&
             lexeme.available) || ff_memory_valid !=
-            (x86_core_cpu_instruction_lexeme_scan(ff_memory, sizeof(ff_memory),
+            (x86_core_soft_cpu_instruction_lexeme_scan(ff_memory, sizeof(ff_memory),
             profiles[profile_index], LIB_FALSE, &lexeme) && lexeme.available)) return 0;
         if (fe_valid && !preview_expect(fe, sizeof(fe), profiles[profile_index],
             LIB_FALSE, 2u, 2u)) return 0;
@@ -1499,18 +1499,18 @@ static lib_i32 preview_test_unavailable(void)
     static const lib_u8 legacy_operand_prefix[] = { 0x66u, 0x90u };
     static const lib_u8 invalid_opcode[] = { 0xd6u };
     static const lib_u8 locked_nop[] = { 0xf0u, 0x90u };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
 
-    return !x86_core_cpu_instruction_lexeme_scan(truncated,
+    return !x86_core_soft_cpu_instruction_lexeme_scan(truncated,
             sizeof(truncated), X86_CORE_BASE_CPU_PROFILE_80386, LIB_TRUE,
             &lexeme) && !lexeme.available &&
-        !x86_core_cpu_instruction_lexeme_scan(legacy_operand_prefix,
+        !x86_core_soft_cpu_instruction_lexeme_scan(legacy_operand_prefix,
             sizeof(legacy_operand_prefix), X86_CORE_BASE_CPU_PROFILE_80286,
             LIB_FALSE, &lexeme) && !lexeme.available &&
-        !x86_core_cpu_instruction_lexeme_scan(invalid_opcode,
+        !x86_core_soft_cpu_instruction_lexeme_scan(invalid_opcode,
             sizeof(invalid_opcode), X86_CORE_BASE_CPU_PROFILE_80386,
             LIB_TRUE, &lexeme) && !lexeme.available &&
-        !x86_core_cpu_instruction_lexeme_scan(locked_nop,
+        !x86_core_soft_cpu_instruction_lexeme_scan(locked_nop,
             sizeof(locked_nop), X86_CORE_BASE_CPU_PROFILE_80386,
             LIB_TRUE, &lexeme) && !lexeme.available;
 }
@@ -1522,7 +1522,7 @@ static lib_i32 preview_test_cpu_fetch_nonpublication(void)
         .memory_bytes = 16u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     x86_core_base_machine_observation before = { 0 };
     x86_core_base_machine_observation after = { 0 };
     x86_core_base_machine_context *machine = LIB_NULL;
@@ -1576,7 +1576,7 @@ static lib_i32 preview_test_limited_fetch_nonpublication(void)
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     x86_core_base_cpu_state cpu;
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     x86_core_base_machine_observation before = { 0 };
     x86_core_base_machine_observation after = { 0 };
     x86_core_base_machine_context *machine = LIB_NULL;
@@ -1650,7 +1650,7 @@ static lib_i32 preview_test_taken_jcc_target(void)
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     x86_core_base_machine_observation before = { 0 };
     x86_core_base_machine_observation after = { 0 };
     x86_core_base_machine_run_result result;
@@ -1698,7 +1698,7 @@ static lib_i32 preview_test_taken_near_jcc_target(void)
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
     const x86_core_base_machine_run_budget budget = { 1u, 0u };
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     x86_core_base_machine_observation before = { 0 };
     x86_core_base_machine_observation after = { 0 };
     x86_core_base_machine_run_result result;
@@ -1744,14 +1744,14 @@ static lib_i32 preview_test_cr_mov_mod_quirk(void)
         .memory_bytes = 16u * 1024u * 1024u,
         .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .cpu_80386_cr_mov_ignores_mod=LIB_TRUE};
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     x86_core_base_machine_context *machine=LIB_NULL; lib_u8 index;
     lib_i32 failed=preview_machine_create(&config,&machine)!=LIB_STATUS_OK||
         machine==LIB_NULL||
         x86_core_base_machine_freeze_execution_providers(machine)!=LIB_STATUS_OK||
         x86_core_base_machine_reset(machine)!=LIB_STATUS_OK;
     for(index=0u;!failed&&index<2u;++index) {
-        failed|=x86_core_cpu_instruction_lexeme_scan(programs[index],7u,
+        failed|=x86_core_soft_cpu_instruction_lexeme_scan(programs[index],7u,
             X86_CORE_BASE_CPU_PROFILE_80386,LIB_TRUE,&lexeme)||
             x86_core_base_machine_memory_write(machine,PREVIEW_RESET_PHYSICAL,programs[index],7u)!=LIB_STATUS_OK||
             !preview_lexeme(machine,&lexeme)||

@@ -230,9 +230,9 @@ static lib_i32 fpu_interface_mf(void)
                 sizeof(handler_segment)) != LIB_STATUS_OK ||
             x86_core_base_machine_memory_write(state.machine, handler_offset, handler,
                 sizeof(handler)) != LIB_STATUS_OK;
-        x86_fpu_load_control_word(state.machine->fpu, 0x037eu);
-        failed |= x86_fpu_store_m32(state.machine->fpu, &(lib_u32){0}) !=
-            X86_FPU_EXECUTE_COMPLETED || !x86_fpu_wait_pending(state.machine->fpu);
+        x86_core_soft_fpu_load_control_word(state.machine->fpu, 0x037eu);
+        failed |= x86_core_soft_fpu_store_m32(state.machine->fpu, &(lib_u32){0}) !=
+            X86_CORE_SOFT_FPU_EXECUTE_COMPLETED || !x86_core_soft_fpu_wait_pending(state.machine->fpu);
         before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= !fpu_interface_run(&state, wait, sizeof(wait), &after,
             &diagnostic, &status) || status != LIB_STATUS_OK ||
@@ -309,7 +309,7 @@ static lib_i32 fpu_interface_handoff(x86_core_base_cpu_profile cpu,
         if (!failed) failed |= status != LIB_STATUS_OK || diagnostic.first_fault.valid ||
             after.eip != sizeof(fadd_wait) - 1u ||
             after.eax != before.eax || after.ebx != before.ebx ||
-            x86_fpu_ticks_until_completion(state.machine->fpu,
+            x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                 &(lib_u64){0}) != LIB_STATUS_OK ||
             state.machine->transaction.address != fadd_wait[0] ||
             state.machine->transaction.value != fadd_wait[1] ||
@@ -319,16 +319,16 @@ static lib_i32 fpu_interface_handoff(x86_core_base_cpu_profile cpu,
             &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             result.executed != 1u ||
-            x86_fpu_ticks_until_completion(state.machine->fpu,
+            x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                 &(lib_u64){0}) != LIB_STATUS_OK;
         for (attempts = 0u; !failed && attempts != 64u &&
-                x86_fpu_ticks_until_completion(state.machine->fpu,
+                x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                     &(lib_u64){0u}) == LIB_STATUS_OK; ++attempts) {
             advanced = LIB_FALSE;
             failed |= x86_core_base_machine_advance_to_next_deadline(state.machine,
                 &advanced) != LIB_STATUS_OK || !advanced;
         }
-        failed |= x86_fpu_ticks_until_completion(state.machine->fpu,
+        failed |= x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
             &(lib_u64){0}) != LIB_STATUS_INVALID_STATE;
     }
     x86_core_base_machine_destroy(state.machine);
@@ -349,14 +349,14 @@ static lib_i32 fpu_interface_deadline(x86_core_base_cpu_profile cpu,
             sizeof(fadd)) != LIB_STATUS_OK ||
             x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){1u, 0u},
                 &(x86_core_base_machine_run_result){0}) != LIB_STATUS_OK ||
-            x86_fpu_ticks_until_completion(state.machine->fpu,
+            x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                 &(lib_u64){0}) != LIB_STATUS_OK ||
             x86_core_base_machine_capture_time_observation(state.machine, &observation) !=
                 LIB_STATUS_OK || !observation.next_deadline_valid ||
             observation.next_deadline_tick <= observation.elapsed_ticks ||
             x86_core_base_machine_advance_to_next_deadline(state.machine, &advanced) !=
                 LIB_STATUS_OK || !advanced ||
-            x86_fpu_ticks_until_completion(state.machine->fpu,
+            x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                 &(lib_u64){0}) != LIB_STATUS_INVALID_STATE;
     }
     x86_core_base_machine_destroy(state.machine);
@@ -381,7 +381,7 @@ static lib_i32 fpu_interface_80286_esc_restart(void)
             x86_core_base_machine_run(state.machine, (x86_core_base_machine_run_budget){1u, 0u},
                 &result) != LIB_STATUS_OK || result.executed != 1u ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
-            x86_fpu_ticks_until_completion(state.machine->fpu,
+            x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                 &(lib_u64){0}) != LIB_STATUS_OK;
         after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= after.eip != 2u;
@@ -395,7 +395,7 @@ static lib_i32 fpu_interface_80286_esc_restart(void)
             failed |= after.eip != 2u;
         }
         for (attempts = 0u; !failed && attempts != 64u &&
-                x86_fpu_ticks_until_completion(state.machine->fpu,
+                x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                     &(lib_u64){0u}) == LIB_STATUS_OK; ++attempts) {
             advanced = LIB_FALSE;
             failed |= x86_core_base_machine_advance_to_next_deadline(state.machine,
@@ -412,7 +412,7 @@ static lib_i32 fpu_interface_80286_esc_restart(void)
         }
         if (!failed) {
             result = (x86_core_base_machine_run_result){0};
-            failed |= x86_fpu_ticks_until_completion(state.machine->fpu,
+            failed |= x86_core_soft_fpu_ticks_until_completion(state.machine->fpu,
                 &(lib_u64){0}) != LIB_STATUS_INVALID_STATE ||
                 x86_core_base_machine_run(state.machine,
                     (x86_core_base_machine_run_budget){1u, 0u}, &result) != LIB_STATUS_OK ||

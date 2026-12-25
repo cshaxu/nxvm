@@ -22,22 +22,22 @@ typedef struct v30_segment_transfer {
     lib_bool write;
 } v30_segment_transfer;
 
-static lib_u16 *v30_segment_gpr(t_cpu *cpu, lib_u8 index)
+static lib_u16 *v30_segment_gpr(x86_core_soft_cpu_registers *cpu, lib_u8 index)
 {
     lib_u16 *registers[]={&cpu->data.ax,&cpu->data.cx,&cpu->data.dx,&cpu->data.bx,
         &cpu->data.sp,&cpu->data.bp,&cpu->data.si,&cpu->data.di};
     return registers[index];
 }
 
-static t_cpu_data_sreg *v30_segment_register(t_cpu *cpu, lib_u8 index)
+static x86_core_soft_cpu_data_sreg *v30_segment_register(x86_core_soft_cpu_registers *cpu, lib_u8 index)
 {
-    t_cpu_data_sreg *registers[]={&cpu->data.es,&cpu->data.cs,&cpu->data.ss,&cpu->data.ds};
+    x86_core_soft_cpu_data_sreg *registers[]={&cpu->data.es,&cpu->data.cs,&cpu->data.ss,&cpu->data.ds};
     return registers[index];
 }
 
 static void v30_segment_prepare(v30_memory_fixture *fixture, const v30_segment_case *item)
 {
-    static const x86_core_cpu_bus_provider provider={
+    static const x86_core_soft_cpu_bus_provider provider={
         .read_memory=v30_memory_read, .write_memory=v30_memory_write,
         .interrupt_pending=cpu_bus_pending, .acknowledge_interrupt=cpu_bus_acknowledge};
     v30_memory_prepare(fixture);
@@ -50,8 +50,8 @@ static void v30_segment_prepare(v30_memory_fixture *fixture, const v30_segment_c
     fixture->bus.cpu.data.ebp=0x66660000u+item->bp;
     fixture->bus.cpu.data.esi=0x77776789u;
     fixture->bus.cpu.data.edi=0x8888789au;
-    fixture->bus.cpu.data.eflags |= VCPU_EFLAGS_CF | VCPU_EFLAGS_PF | VCPU_EFLAGS_AF |
-        VCPU_EFLAGS_ZF | VCPU_EFLAGS_SF | VCPU_EFLAGS_DF | VCPU_EFLAGS_OF;
+    fixture->bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
+        X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     const lib_u32 address=item->operation==V30_SEGMENT_POP ? 0x20000u+item->sp : item->address;
     if (item->operation==V30_SEGMENT_POP || item->operation==V30_SEGMENT_LOAD_MEMORY)
         lib_memory_copy(fixture->memory+address,&item->selector,2u);
@@ -69,9 +69,9 @@ static lib_bool v30_segment_inhibits(const v30_segment_case *item)
 }
 
 /* The input operation, not production decoding, selects the independent result. */
-static v30_segment_transfer v30_segment_expect(t_cpu *cpu, const v30_segment_case *item)
+static v30_segment_transfer v30_segment_expect(x86_core_soft_cpu_registers *cpu, const v30_segment_case *item)
 {
-    t_cpu_data_sreg *segment=v30_segment_register(cpu,item->segment);
+    x86_core_soft_cpu_data_sreg *segment=v30_segment_register(cpu,item->segment);
     v30_segment_transfer transfer={.address=item->address,.value=segment->selector};
     switch (item->operation) {
     case V30_SEGMENT_STORE_REG: *v30_segment_gpr(cpu,item->reg)=transfer.value; break;
@@ -120,9 +120,9 @@ static lib_i32 v30_segment_records(const v30_memory_fixture *fixture, lib_u8 *me
         const lib_bool accepted=++part!=failure;
         if (offset>=bytes || (failure && part>failure) || record->address!=address+offset ||
             record->bytes!=width || record->write!=write || record->accepted!=accepted ||
-            fixture->phases[2u*part-2u]!=X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
-            fixture->phases[2u*part-1u]!=(accepted ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
-                X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
+            fixture->phases[2u*part-2u]!=X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_BEGIN ||
+            fixture->phases[2u*part-1u]!=(accepted ? X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_COMMIT :
+                X86_CORE_SOFT_CPU_EXTERNAL_CYCLE_PHASE_CANCEL)) return 1;
         if (write && accepted)
             for (lib_u8 byte=0u; byte<width; ++byte)
                 memory[address+offset+byte]=(lib_u8)(value>>((offset+byte)*8u));
@@ -138,23 +138,23 @@ static lib_i32 v30_segment_check(const v30_segment_case *item)
 {
     static v30_memory_fixture fixture;
     static lib_u8 memory[0x100000u];
-    x86_core_cpu_instruction_lexeme lexeme;
+    x86_core_soft_cpu_instruction_lexeme lexeme;
     v30_segment_prepare(&fixture,item);
-    const t_cpu before=fixture.bus.cpu;
-    t_cpu after=before;
+    const x86_core_soft_cpu_registers before=fixture.bus.cpu;
+    x86_core_soft_cpu_registers after=before;
     lib_memory_copy(memory,fixture.memory,sizeof(memory));
     const v30_segment_transfer transfer=v30_segment_expect(&after,item);
-    if (!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
+    if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
         lexeme.byte_count!=item->bytes || fixture.reads || fixture.writes ||
-        fixture.bus.execution.interrupt_shadow!=CPU_INTERRUPT_SHADOW_NONE ||
+        fixture.bus.execution.interrupt_shadow!=X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
         lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))!=0) return 1;
     fixture.record_count=fixture.observations=0u;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (item->operation==V30_SEGMENT_PUSH || item->operation==V30_SEGMENT_POP) {
         const lib_bool unprefixed=item->bytes==1u;
         const lib_u64 clocks=8u+4u*(item->sp & 1u)+(unprefixed ? 0u : 2u);
         const lib_u32 form=clocks ? item->code[!unprefixed] : X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
-        if (v30_timing_check(&fixture.bus.execution,(x86_core_cpu_timing_result){
+        if (v30_timing_check(&fixture.bus.execution,(x86_core_soft_cpu_timing_result){
             .ticks=clocks,.form_id=form,.key_id=form,
             .formula_inputs=(unprefixed ? 0u : X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE) | (clocks ?
                 X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY | ((item->sp & 1u) ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u) : 0u),
@@ -165,7 +165,7 @@ static lib_i32 v30_segment_check(const v30_segment_case *item)
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         lib_memory_compare(&fixture.bus.cpu,&after,sizeof(after))!=0 ||
         fixture.bus.execution.interrupt_shadow!=(v30_segment_inhibits(item) ?
-            CPU_INTERRUPT_SHADOW_SEGMENT : CPU_INTERRUPT_SHADOW_NONE) ||
+            X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_SEGMENT : X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE) ||
         v30_segment_records(&fixture,memory,transfer.address,transfer.bytes,transfer.write,transfer.value,0u)) {
         lib_c_printf("V30:SEGMENT-RESULT:%u:%u:%u:%u\n",
             item->operation,item->segment,item->reg,fixture.bus.execution.interrupt_shadow);
@@ -177,11 +177,11 @@ static lib_i32 v30_segment_check(const v30_segment_case *item)
         lib_memory_copy(memory,fixture.memory,sizeof(memory));
         if (transfer.write) fixture.fail_write=part;
         else fixture.fail_read=part;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.bus.delivered_exceptions ||
             fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
             fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
-            fixture.bus.execution.interrupt_shadow!=CPU_INTERRUPT_SHADOW_NONE ||
+            fixture.bus.execution.interrupt_shadow!=X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
             lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))!=0 ||
             v30_segment_records(&fixture,memory,transfer.address,transfer.bytes,
                 transfer.write,transfer.value,part)) return 1;
@@ -207,26 +207,26 @@ static lib_i32 v30_segment_interrupt(const v30_segment_case *item, lib_u8 event)
     static v30_memory_fixture fixture;
     const lib_bool nmi=event==1u, trap=event==2u;
     v30_segment_prepare(&fixture,item);
-    fixture.bus.cpu.data.eflags|=VCPU_EFLAGS_IF;
-    if (trap) fixture.bus.cpu.data.eflags|=VCPU_EFLAGS_TF;
+    fixture.bus.cpu.data.eflags|=X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
+    if (trap) fixture.bus.cpu.data.eflags|=X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF;
     const lib_u16 flags=(lib_u16)fixture.bus.cpu.data.eflags;
-    t_cpu after=fixture.bus.cpu;
+    x86_core_soft_cpu_registers after=fixture.bus.cpu;
     (void)v30_segment_expect(&after,item);
     const lib_u16 sp=after.data.sp;
     const lib_u8 vector=trap ? 1u : nmi ? 2u : 0x30u;
     lib_memory_copy(fixture.memory+4u*vector,(const lib_u8[]){0u,2u,0u,0x90u},4u);
     fixture.memory[0x90200u]=0xcfu;
     if (nmi) {
-        if (!x86_core_cpu_request_nmi(&fixture.bus.execution)) return 1;
+        if (!x86_core_soft_cpu_request_nmi(&fixture.bus.execution)) return 1;
     } else if (!trap) fixture.bus.interrupt=LIB_TRUE;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     const lib_bool inhibits=v30_segment_inhibits(item);
     if (inhibits) {
         if (fixture.bus.execution.stop_requested ||
             lib_memory_compare(&fixture.bus.cpu,&after,sizeof(after))!=0 || fixture.bus.acknowledgements ||
             fixture.bus.delivered_exceptions ||
             fixture.bus.execution.nmi_pending!=nmi) return 1;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     }
     const lib_u16 ip=(lib_u16)(0x100u+item->bytes+inhibits);
     if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cs.selector!=0x9000u ||
@@ -240,7 +240,7 @@ static lib_i32 v30_segment_interrupt(const v30_segment_case *item, lib_u8 event)
             fixture.bus.acknowledgements,fixture.bus.delivered_exceptions,flags);
         return 1;
     }
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     const lib_bool failed=fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cs.selector!=0x8000u ||
         fixture.bus.cpu.data.eip!=ip || fixture.bus.cpu.data.sp!=sp ||
         (lib_u16)fixture.bus.cpu.data.eflags!=flags || fixture.bus.execution.nmi_pending ||
@@ -355,39 +355,39 @@ static lib_i32 v30_segment_chain_and_reset(void)
         .code={0x8eu,0xc0u},.bytes=2u,.segment=0u,.sp=0x700u,.bp=0x600u};
     for (lib_u8 nmi=0u; nmi<2u; ++nmi) {
         v30_segment_prepare(&fixture,&item);
-        fixture.bus.cpu.data.eflags|=VCPU_EFLAGS_IF;
+        fixture.bus.cpu.data.eflags|=X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         const lib_u16 flags=(lib_u16)fixture.bus.cpu.data.eflags;
         lib_memory_copy(fixture.memory+0x80100u,(const lib_u8[]){0x8eu,0xc0u,0x8eu,0xd8u,0x17u,0x90u},6u);
         lib_memory_copy(fixture.memory+0x20700u,(const lib_u8[]){0x67u,0x45u},2u);
         lib_memory_copy(fixture.memory+(nmi ? 8u : 0xc0u),(const lib_u8[]){0u,2u,0u,0x90u},4u);
         fixture.memory[0x90200u]=0xcfu;
         if (nmi) {
-            if (!x86_core_cpu_request_nmi(&fixture.bus.execution)) return 1;
+            if (!x86_core_soft_cpu_request_nmi(&fixture.bus.execution)) return 1;
         } else fixture.bus.interrupt=LIB_TRUE;
         static const lib_u16 pcs[]={0x102u,0x104u,0x105u};
         for (lib_u8 step=0u; step<sizeof(pcs)/sizeof(pcs[0]); ++step) {
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
             if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cs.selector!=0x8000u ||
                 fixture.bus.cpu.data.eip!=pcs[step] || fixture.bus.acknowledgements ||
-                fixture.bus.execution.interrupt_shadow!=CPU_INTERRUPT_SHADOW_SEGMENT) return 1;
+                fixture.bus.execution.interrupt_shadow!=X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_SEGMENT) return 1;
         }
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cs.selector!=0x9000u ||
             fixture.bus.cpu.data.eip!=0x200u || fixture.bus.cpu.data.sp!=0x6fcu ||
             fixture.bus.cpu.data.ss.selector!=0x4567u ||
             !v30_segment_frame(&fixture,0x106u,flags)) return 1;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cs.selector!=0x8000u ||
             fixture.bus.cpu.data.eip!=0x106u || fixture.bus.cpu.data.sp!=0x702u) return 1;
     }
     v30_segment_prepare(&fixture,&item);
-    if (!x86_core_cpu_request_nmi(&fixture.bus.execution)) return 1;
-    x86_core_cpu_execution_refresh(&fixture.bus.execution);
+    if (!x86_core_soft_cpu_request_nmi(&fixture.bus.execution)) return 1;
+    x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (!fixture.bus.execution.nmi_pending ||
-        fixture.bus.execution.interrupt_shadow!=CPU_INTERRUPT_SHADOW_SEGMENT) return 1;
-    x86_core_cpu_execution_reset(&fixture.bus.execution);
+        fixture.bus.execution.interrupt_shadow!=X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_SEGMENT) return 1;
+    x86_core_soft_cpu_execution_reset(&fixture.bus.execution);
     return fixture.bus.execution.nmi_pending || fixture.bus.execution.debug_trap_pending ||
-        fixture.bus.execution.interrupt_shadow!=CPU_INTERRUPT_SHADOW_NONE;
+        fixture.bus.execution.interrupt_shadow!=X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE;
 }
 
 static lib_i32 v30_segment_masks(void)
@@ -397,31 +397,31 @@ static lib_i32 v30_segment_masks(void)
         .code={0x8eu,0xc0u},.bytes=2u,.segment=0u,.sp=0x700u,.bp=0x600u};
     for (lib_u8 nmi=0u; nmi<2u; ++nmi) {
         v30_segment_prepare(&fixture,&item);
-        const lib_u16 flags=(lib_u16)(fixture.bus.cpu.data.eflags | (nmi ? 0u : VCPU_EFLAGS_IF));
+        const lib_u16 flags=(lib_u16)(fixture.bus.cpu.data.eflags | (nmi ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF));
         lib_memory_copy(fixture.memory+0x80100u,(const lib_u8[]){0x8eu,0xc0u,0x90u,0xfbu,0x90u},5u);
         lib_memory_copy(fixture.memory+(nmi ? 8u : 0xc0u),(const lib_u8[]){0u,2u,0u,0x90u},4u);
         fixture.memory[0x90200u]=0xcfu;
         if (nmi) {
-            if (!x86_core_cpu_request_nmi(&fixture.bus.execution)) return 1;
+            if (!x86_core_soft_cpu_request_nmi(&fixture.bus.execution)) return 1;
         } else fixture.bus.interrupt=LIB_TRUE;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cs.selector!=0x8000u ||
             fixture.bus.cpu.data.eip!=0x102u || fixture.bus.acknowledgements) return 1;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (!nmi) {
             if (fixture.bus.cpu.data.cs.selector!=0x8000u || fixture.bus.cpu.data.eip!=0x103u ||
                 !fixture.bus.interrupt || fixture.bus.acknowledgements) return 1;
-            x86_core_cpu_execution_refresh(&fixture.bus.execution); /* Actual STI, still no INT. */
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution); /* Actual STI, still no INT. */
             if (fixture.bus.cpu.data.cs.selector!=0x8000u || fixture.bus.cpu.data.eip!=0x104u ||
-                fixture.bus.acknowledgements || fixture.bus.execution.interrupt_shadow!=CPU_INTERRUPT_SHADOW_INTR)
+                fixture.bus.acknowledgements || fixture.bus.execution.interrupt_shadow!=X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_INTR)
                 return 1;
-            x86_core_cpu_execution_refresh(&fixture.bus.execution);
+            x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         }
         const lib_u16 ip=nmi ? 0x103u : 0x105u;
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cs.selector!=0x9000u ||
             fixture.bus.cpu.data.eip!=0x200u || !v30_segment_frame(&fixture,ip,flags) ||
             fixture.bus.acknowledgements!=(lib_u32)!nmi) return 1;
-        x86_core_cpu_execution_refresh(&fixture.bus.execution);
+        x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cs.selector!=0x8000u ||
             fixture.bus.cpu.data.eip!=ip || fixture.bus.cpu.data.sp!=0x700u ||
             (lib_u16)fixture.bus.cpu.data.eflags!=flags) return 1;

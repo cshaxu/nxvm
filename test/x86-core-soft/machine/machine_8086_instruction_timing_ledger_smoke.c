@@ -422,8 +422,8 @@ static lib_i32 timing_8086_test_wait_ticks(void)
 
     if (!failed) {
         failed |= !timing_8086_load(machine, wait, sizeof(wait)) ||
-            (x86_fpu_begin_command(machine->fpu, 0xdbu, 0xe3u), 0) ||
-            (x86_fpu_advance(machine->fpu, 2u), 0) ||
+            (x86_core_soft_fpu_begin_command(machine->fpu, 0xdbu, 0xe3u), 0) ||
+            (x86_core_soft_fpu_advance(machine->fpu, 2u), 0) ||
             x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
                 &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
@@ -431,13 +431,13 @@ static lib_i32 timing_8086_test_wait_ticks(void)
             result.elapsed_ticks != 3u || state.advanced_ticks != 3u;
     }
     for (attempts = 0u; !failed && attempts != 8u &&
-            x86_core_cpu_is_halted(machine->executor_cpu_execution); ++attempts) {
+            x86_core_soft_cpu_is_halted(machine->executor_cpu_execution); ++attempts) {
         advanced = LIB_FALSE;
         failed |= x86_core_base_machine_advance_to_next_deadline(machine, &advanced) !=
             LIB_STATUS_OK || !advanced;
     }
-    failed |= x86_core_cpu_is_halted(machine->executor_cpu_execution) ||
-        x86_fpu_ticks_until_completion(machine->fpu, &(lib_u64){0}) !=
+    failed |= x86_core_soft_cpu_is_halted(machine->executor_cpu_execution) ||
+        x86_core_soft_fpu_ticks_until_completion(machine->fpu, &(lib_u64){0}) !=
             LIB_STATUS_INVALID_STATE;
     x86_core_base_machine_destroy(machine);
     return failed;
