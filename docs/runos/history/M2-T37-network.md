@@ -83,3 +83,67 @@ identify AMDPCN.SYS on CD for a specific board. These leads do not
 prove PCI installation across versions or NT4 Workstation.
 [Oracle's virtual NIC guidance](https://docs.oracle.com/en/virtualization/virtualbox/7.1/user/networkingdetails.html)
 also distinguishes the XP and Vista Intel models.
+
+## S3 Selection and architecture
+
+1. Keep one stable RTL8139 for M2. It has the strongest installed evidence
+   across the three current disks and a Windows 7 model match. No RunNet.
+   Require fresh setup and packet tests before promising automatic install.
+2. Prioritize a PCnet PCI study for 95 and 98 if those targets proceed.
+   Check early NT against actual installation media first. Keep 82557C
+   as an alternative only if one hardware model from 98 to 7 is required.
+   That path needs a faithful board, SCB, CU/RU lists, EEPROM, PHY and
+   interrupts. It still misses 95 and does not prove early NT.
+3. Defer gigabit emulation until packet measurements identify a device
+   bottleneck. Intel 1004 and 100E would split the target matrix. No
+   adapter name or nominal link rate proves data-plane performance.
+
+### Product choices
+
+- Off means omit the PCI function and its resources at construction.
+  Suitable for offline applications and mounted optical installation.
+  Local loopback can still exist. Ordinary remote Winsock and LAN games
+  need a network path. File exchange can be a separate product feature.
+- Isolated remains the default. Link down models carrier loss on an
+  enumerated device. Preserve the existing local peer and its DHCP
+  policy only here. Do not export the XP NetBIOS workaround onto a LAN.
+- Opt-in outbound NAT uses one stable guest NIC and the host route per
+  new flow. Host Wi-Fi, Ethernet and VPN can change behind it. A route
+  change may break existing flows. No layer-two discovery promise.
+- Optional later per-interface mode enumerates selected host interfaces
+  at power-on, zero to PCI resource capacity. Expose independent guest
+  MACs, bindings and leases. Bind by stable interface identity, resolve
+  live index and routes on change. No fallback to an unrelated interface
+  on loss. Restore carrier on reconnect. Report excess devices before
+  boot. Defer PCI hotplug. No host MAC cloning, copied PCI IDs, radio
+  controls, exclusive assignment, bridging or VHD-based model selection.
+
+### Fast path and proof
+
+Board owns register and descriptor behavior. Machine owns DMA completion,
+IRQ order and guest-visible state. Host transport owns sockets, route and
+readiness. Reuse the existing service boundary. Async workers must never
+retain guest pointers. Bound frame queues, signal on readiness, drain
+within budget, cancel and quiesce before reset or destruction. Keep the
+isolated path synchronous. Add a second backend only at actual demand.
+
+In board/net.c each transmit currently yields the budget. machine/driver.c
+services it before reentry. A synchronous peer can reuse the same packet.
+Receive includes a header, FCS and up to two ring pieces. The bitwise
+FCS costs 12,112 bit iterations for 1,514 input bytes. At a hypothetical
+100 Mbit/s wire rate with 1,538 bytes per frame including gaps, this is
+about 8,127 frames/s and 98 million bit iterations/s. Minimum frames
+would need about 149 thousand packets/s. These are workload estimates.
+There is no measured external throughput yet. Do not batch submissions
+by delaying a single pending register or drop FCS to improve a score.
+
+Measure exits, yields, DMA segments, CRC CPU, IRQs and queue depth per
+delivered packet. Check independent RX without TX, four transmit slots,
+masking, overflow, wrap, link loss, suspend, stale completion and resets.
+Only then consider table CRC, descriptor batching or fewer wakeups.
+Compare small and full frames, one-way and duplex TCP/UDP, DNS, loss,
+p50/p95/p99 latency and CPU per MiB on controlled endpoints. Recheck
+cold boot, early and settled shutdown, idle, handles and offline operation.
+No emulator timing, source, ABI, media or product artifact changed.
+The research slot was verified empty after disposal of temporary metadata
+and probes. S1 through S3 finish selection only. T37 stays open.

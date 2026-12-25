@@ -149,6 +149,8 @@ S1 closed on [zero-adapter evidence](../history/M2-T37-network.md#s1-zero-adapte
 
 S2 closed on [driver matrix](../history/M2-T37-network.md#s2-driver-matrix). Continue S3 architecture.
 
+S3 closed on [network selection](../history/M2-T37-network.md#s3-selection-and-architecture). T37 remains open. No active S. Await owner review before implementation.
+
 ## Earlier deliveries
 
 | Task | Disposition |

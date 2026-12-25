@@ -17,6 +17,13 @@ S1 no-device behavior and wait attribution. S2 native driver matrix by edition.
 S3 performance model, selection and product boundary. No implementation
 until owner review. Retain zero, one and multiple interfaces as design cases.
 
+## Selection for review
+
+[Evidence and design](../history/M2-T37-network.md#s3-selection-and-architecture)
+retain RTL8139 and the isolated default. Add explicit hardware omission
+and optional routed NAT. Defer multiple bound adapters and legacy NICs
+until their resource, compatibility and performance gates are met.
+
 ## Candidate sequence after selection
 
 1. Audit register, reset, filtering, DMA and IRQ behavior, including
