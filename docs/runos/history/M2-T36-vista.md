@@ -1654,3 +1654,95 @@ Keep the joint gate and performance holds.
 | Exit Criteria | Separate service impact from driver activity and preserve S3 through S5 gates. |
 | Original Owner Request | Overlay 内允许临时服务诊断。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S32 Vista cache driver execution
+
+P1 60298bd28f. Visible Vista Ultimate RTM x86 Overlay, S27 release
+objects with private instrumentation only. No service changes or
+comparison to an old executable. Used the owner-provided installed
+system locally. No third-party implementation imported.
+
+The driver times a compression operation, not a wait loop. At the
+observed ecache image RVAs 3722 and 3787, a pair of performance
+counter reads brackets a critical region, exclusive push lock,
+internal block encoder and unlock. If output length is at least
+input length the driver counts a rejection and bypasses the second
+query. Otherwise it accumulates microseconds and byte counts.
+This is consistent with Microsoft's [description of ecache](https://download.microsoft.com/documents/uk/technet/downloads/technetmagazine/24_32_inwinkernel_desfin.pdf).
+It does not identify the cache hit rate or prove where every page
+originated. [ReadyBoot](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/xperf/readyboot-analysis)
+can cache boot reads in RAM. S31 separately excluded a running
+ReadyBoost service as a prerequisite.
+
+All 1369 sampled successful ends reported 4096 input bytes. Sum of
+returned lengths 3022740, mean 2208 bytes (53.91%). Same caller RVA
+cae1. Last observed successful input counter 367177728 bytes or
+89643 pages, about 350.17 MiB. Last low time word 1109989 us.
+These are snapshots, not an exact window delta. Do not infer disk
+throughput or equate driver time to wall time.
+
+Sampled roughly one in 128 PM returns with the next native
+entry, first 20 s. Resolve stack top and bounded EBP chain. Require
+the same SP and caller frame for block attribution. 355795 PM reads,
+2608 sampled adjacent pairs and 118 broken by other exit reasons.
+QPC surrounds only the next VP call. Counter deltas bracket that call
+across reentry, so are indicative, not a per-instruction trace.
+Each row below averaged exactly one I/O intercept per pair.
+
+| Pair | Samples | VP wall us | TotalRuntime us | HypervisorRuntime us | I/O intercept us | Wall less total us |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Compression begin to successful end | 698 | 31.93 | 25.93 | 3.77 | 3.64 | 6.00 |
+| Successful end to next begin | 673 | 13.52 | 7.14 | 3.96 | 3.62 | 6.38 |
+| NT QPC site to itself | 435 | 42.61 | 35.91 | 3.97 | 3.68 | 6.69 |
+
+All block pairs matched stack and frame. Only 33 NT pairs did.
+The 18.41 us extra wall time on the first leg tracks 18.79 us extra
+VP runtime with nearly unchanged interception. Under inclusive runtime
+accounting the first leg has roughly 22.17 us of non-hypervisor work.
+These [WHP counters](https://learn.microsoft.com/en-us/virtualization/api/hypervisor-platform/funcs/whvgetvirtualprocessorcounters)
+are not additive. Wall remainder includes scheduling and boundary cost,
+not proven removable overhead. No intervening native disk exit in the
+paired intervals. Do not project pair means onto rejected blocks.
+
+A separate light trace recorded 357354 adjacent native PM reads.
+357206 guest dispatch deltas equalled the preceding published service
+interval vs 8778 matching the current one (matches can overlap).
+The port contract uses committed time at dispatch. WHP completes
+the transfer before publishing its interval. Thus guest microsecond
+statistics can primarily reflect the preceding leg. Do not give PM
+its own clock or advance IRQs across uncommitted instructions.
+VP calls total 9.135159 s in 9.744109 s between successive VP returns.
+The previous tail, scheduling and entry contribute about 609 ms.
+Current return to service recording totalled 141.684 ms. Endpoint
+sets differ at run boundaries, so their difference is approximate.
+
+First strict probe compile rejected an unused variable. Removed it.
+Four distinct checks (pair counters, call path, block sizes, timing)
+opened Start after 25 s, menu markers after 100.9/82.4/100.4/84.3 ms.
+X at 60 s to exit zero 6.807/6.538/6.777/5.996 s. Diagnostic overhead
+precludes acceptance credit. Eight checks: no new runtime checks,
+layer changes, duplicates, production branches or readability changes.
+Measured guest and host cost separately. No test duplication, ABI or
+lifecycle change. Zero product and test lines. No speedup claimed.
+Keep joint verification. Cleaned all private material after exit.
+
+## S32 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S31 0734e8f68b. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Identify the work timed by ecache, partition guest, WHP and host costs and select safe optimizations. |
+| Non-goals | No change to original disk, boot driver, clock or product configuration. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Sample call pairs, device activity, counters and timing on visible Vista RTM. |
+| Expected Markers | Timer callers, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | Vista installed disk Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Account for measured work with confidence limits and preserve S3 through S5 gates. |
+| Original Owner Request | 查清 ecache.sys 的实际计算与虚拟化开销，每个 S 实测并归因。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
