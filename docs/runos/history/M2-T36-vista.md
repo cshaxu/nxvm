@@ -3029,3 +3029,50 @@ Historical S47 7.006 s preceded persistent hardware setup and remains
 unrecovered. No host or addon source change, no new release claim.
 Probes exited, 11,717,813 temporary bytes removed, slot verified empty.
 O free 281.81 GiB. S49 remains open.
+
+### S49 release and outstanding startup budget
+
+After the owner directed continuation following the isolated DHCP
+proposal, P3 a33fc0641b implemented it on that peer only. This affects
+NetBIOS availability on that link, not the adapter identity. No guest
+image, clock, service, policy file or firmware changes. The private
+parser checks both class 60 (MSFT 5.0) and request list 55 (43).
+Offer and ACK carry the vendor option only for matched clients. The
+existing NIC ring test also checks both unmatched cases and suffix.
+No claim of compatibility for other networks or untested clients.
+
+RunOS full run-79c9a79d-cf86-4b13-a957-e543b7ee6594: 30 passed
+including all 21 integrations, 42.474 s wall, 5.948 build, 24.755 tests.
+Initial review rejected an empty index. Staged exactly six paths and
+reviewed against the same receipt. Preview 856488 bytes, SHA-256
+e7e9845e854025a9a212908d16540a2b1379d7c99ab3a2f755f6b3c90f6743c9.
+RunOS C net +12, matching test net +7, no shared or ABI change.
+One bounded option scan and existing reply buffer, no new worker,
+dispatch layer or persistent state. Vendor policy stays with the peer.
+
+Serial visible release cold boots with installed disks in Overlay,
+real Start frames inspected, X after 20 s from bar. Seconds from
+process creation except X to exit. All processes exited zero.
+
+| Case | Bar | Start | X | X to exit | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| XP PCscsi with DVD | 13.990 | 14.071 | 34.046 | 5.027 | 39.073 |
+| XP after virtual DVD detach | 10.429 | 10.533 | 30.483 | 4.035 | 34.518 |
+| Vista RTM LSI with DVD | 17.339 | 17.686 | 37.359 | 5.671 | 43.030 |
+
+XP with media recovered 8.971 s from S48, consistent with the
+registration trace. Shutdown was 0.893 s slower than S48, within
+the observed diagnostic range but unresolved. After detach the drive
+letter briefly remained visible without backing, then disappeared.
+The original DVD was restored and verified before Vista. No inference
+of exclusive device service time from the 3.538 s Start difference.
+XP installed hash unchanged from S48. Cleanup removed 5,776,931 bytes,
+slot empty and O free 281.80 GiB.
+
+Keep S49 open. Even after detach XP missed S47 Start by 3.527 s.
+The installed driver explicitly sleeps after successful autoload.
+Do not suppress normal driver waits, hide optical hardware or revert
+PnP. Vista S47 Start was 14.478 s with different host conditions,
+so the new 17.686 s cannot establish non-regression. Further work
+needs to separate common host overhead from driver and address
+acquisition waits. Do not claim a new performance baseline.
