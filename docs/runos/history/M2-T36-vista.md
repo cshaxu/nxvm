@@ -2303,3 +2303,59 @@ qualification receipts and build caches. O free 282.31 GiB.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 查清 LogonUI 轮询和虚拟化开销，逐 S 实测。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S42 RTC delivery latency
+
+P1 7a251fd82f. Instrumented current release objects on the installed
+RTM Overlay. Sampled timer arm, callback, VP returns, settlement,
+periodic edges and actual PF read-clear in memory before writing
+logs at exit. First event was settlement, not VP entry. All reported
+intervals below are differences. 67269 records, below 120000 capacity.
+
+2637 fast edges, 60 merged. Median edge to read-clear 83.4 us.
+Of 35 execution merges, 33 shared a slice with the preceding edge.
+32 followed a VP run over 1 ms ending within 100 us of the merge.
+Median preceding recorded VP span 2.829 ms. Delayed callbacks were
+observed but not proof that the timer alone caused every long run.
+Of 25 host settlement merges, 20 followed budgets below 100 us.
+Guest interrupt time rose 15391.602 ms in 15450.735 ms across the
+sampled boot and desktop. Roughly 59 ms lost, consistent with 60
+merged fast periods. No evidence of seconds of additional drift.
+
+Private candidate extended a short post-edge wake to 100 us only
+when at least that much Machine time remained. 67246 records,
+50/2611 merged, 32 execution and 18 settlement. Two settlement
+merges followed sub-100 us budgets. Net difference under 10 ms of
+clock time, no demonstrated process speedup. Do not extend deadlines,
+queue duplicate IRQs or add a special threshold to production.
+
+| Vista from creation, s | Taskbar | Start | CPU to bar | X to exit zero |
+| --- | ---: | ---: | ---: | ---: |
+| Attribution | 14.752 | 15.133 | 14.109 | 11.719 |
+| Wake candidate | 14.891 | 15.694 | 14.016 | 11.594 |
+
+Visible desktop, X 20 s after bar. No historical run. Private link
+and run only, retained S41 qualification. No product or test line,
+ABI, guard, layer, complexity, duplication or naming changes. Removed
+owned probes and records after exit. S3 through S5 remain open.
+
+## S42 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S41 f85a07a7f1. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Attribute residual periodic edge merges to wake, VP and acknowledgement timing. Retain justified optimizations only. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista installed Overlay with release objects and audit for login phase attribution, clocks and interrupt delivery. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 继续查清并优化可避免的虚拟化开销，逐 S 实测。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
