@@ -513,3 +513,32 @@ Vista taskbar and shutdown fell 3.637 and 1.635 s against S5. S5 also
 exercised resizing. T30 used different desktop observation. These are
 single samples with different workloads. No per-stage speedup inferred.
 Hold performance approval pending attribution of NT5 differences.
+
+### S14 XP shutdown attribution
+
+One diagnostic XP Overlay boot after waiting for concurrent work.
+Only the slot-local VHD object logged sector numbers and QPC timestamps
+in memory. Same HDD-first order, visible desktop, X eight seconds after
+Start. No release replacement or control group. Taskbar 6.951 s, Start
+7.379 s, X 15.426 s, normal exit 20.654 s. The 5.228 s shutdown includes
+diagnostic dump overhead. Do not substitute this for Release performance.
+
+* X to exit used 3.016 process CPU seconds and 1568 process reads
+  (28496896 bytes). Guest VHD reads covered 30014 sectors, 28871 distinct,
+  with 13770 writes. All 604 read window fills returned in 28.085 ms
+  combined (0.54% of shutdown). This excludes guest computation, virtual
+  controller processing, writes and time outside the backing read call.
+* Read-only NTFS extent lookup on the logical volume at sector 3277323,
+  4096-byte clusters, maps cluster 126971 for 4897 clusters to
+  WINDOWS/Driver Cache/i386/sp3.cab. Exclude sectors written in Overlay
+  from file attribution. This access began 400 ms BEFORE X, read 13952
+  sectors before and 17408 after X (58.0% of shutdown read sectors),
+  ending at X +502 ms. Its 272 post-X fills took 11.137 ms.
+  Update-related DLL and database reads also occurred. Sector positions
+  alone cannot identify a service or prove a shutdown dependency.
+* The scan overlaps X. Process reads are not guest request volume.
+  Neither the previous 7.821 s sample nor the T30 measurements contain
+  sector timelines. The additional 2.856 s remains unattributed.
+  No further cache or policy change justified from this trace. Keep
+  performance approval open. Removed 7290311 bytes including raw trace
+  after aggregation. Empty slot confirmed. O free 282.38 GiB.
