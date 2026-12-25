@@ -31,7 +31,7 @@ endif()
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/test-results")
 add_executable(machine-8086-timing-manifest-runner
     ${NXVM_TEST_ROOT}/board-base/qualification/machine_8086_timing_manifest_runner.c)
-target_link_libraries(machine-8086-timing-manifest-runner PRIVATE x86-core-machine)
+target_link_libraries(machine-8086-timing-manifest-runner PRIVATE x86-core-soft)
 target_compile_definitions(machine-8086-timing-manifest-runner PRIVATE
     PROJECT_TEST_8086_RESULTS_PATH="${CMAKE_BINARY_DIR}/generated/test-results/8086-timing-results.json"
     PROJECT_TEST_8086_DECODER_INVENTORY_PATH="${CMAKE_BINARY_DIR}/generated/test-results/8086-decoder-inventory.json")
@@ -40,7 +40,7 @@ target_include_directories(machine-8086-timing-manifest-runner PRIVATE "${CMAKE_
 
 add_executable(machine-8088-timing-manifest-runner
     ${NXVM_TEST_ROOT}/board-base/qualification/machine_8086_timing_manifest_runner.c)
-target_link_libraries(machine-8088-timing-manifest-runner PRIVATE x86-core-machine)
+target_link_libraries(machine-8088-timing-manifest-runner PRIVATE x86-core-soft)
 target_compile_definitions(machine-8088-timing-manifest-runner PRIVATE
     NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_CPU_PROFILE=X86_CORE_BASE_CPU_PROFILE_8088
     NXVM_HARDWARE_TEST_BOARD_BASE_QUALIFICATION_TIMING_MANIFEST_CONFIG_PROFILE_NAME="8088"
@@ -52,7 +52,7 @@ target_include_directories(machine-8088-timing-manifest-runner PRIVATE "${CMAKE_
 
 add_executable(machine-80186-timing-manifest-runner
     ${NXVM_TEST_ROOT}/board-base/qualification/machine_80186_timing_manifest_runner.c)
-target_link_libraries(machine-80186-timing-manifest-runner PRIVATE x86-core-machine)
+target_link_libraries(machine-80186-timing-manifest-runner PRIVATE x86-core-soft)
 target_compile_definitions(machine-80186-timing-manifest-runner PRIVATE
     PROJECT_TEST_80186_RESULTS_PATH="${CMAKE_BINARY_DIR}/generated/test-results/80186-timing-results.json")
 add_dependencies(machine-80186-timing-manifest-runner cpu-timing-manifest-catalog)
@@ -60,7 +60,7 @@ target_include_directories(machine-80186-timing-manifest-runner PRIVATE "${CMAKE
 
 add_executable(machine-80286-timing-manifest-runner
     ${NXVM_TEST_ROOT}/board-base/qualification/machine_80286_timing_manifest_runner.c)
-target_link_libraries(machine-80286-timing-manifest-runner PRIVATE nxvm-hardware-board-base x86-core-machine)
+target_link_libraries(machine-80286-timing-manifest-runner PRIVATE nxvm-hardware-board-base x86-core-soft)
 target_compile_definitions(machine-80286-timing-manifest-runner PRIVATE
     PROJECT_TEST_80286_RESULTS_PATH="${CMAKE_BINARY_DIR}/generated/test-results/80286-timing-results.json")
 add_dependencies(machine-80286-timing-manifest-runner cpu-timing-manifest-catalog)
@@ -68,7 +68,7 @@ target_include_directories(machine-80286-timing-manifest-runner PRIVATE "${CMAKE
 
 add_executable(machine-80386-timing-manifest-runner
     ${NXVM_TEST_ROOT}/board-base/qualification/machine_80386_timing_manifest_runner.c)
-target_link_libraries(machine-80386-timing-manifest-runner PRIVATE nxvm-hardware-board-base-observable x86-core-machine-observable)
+target_link_libraries(machine-80386-timing-manifest-runner PRIVATE nxvm-hardware-board-base-observable x86-core-soft-observable)
 target_compile_definitions(machine-80386-timing-manifest-runner PRIVATE
     PROJECT_TEST_80386_RESULTS_PATH="${CMAKE_BINARY_DIR}/generated/test-results/80386-timing-results.json")
 add_dependencies(machine-80386-timing-manifest-runner cpu-timing-manifest-catalog)

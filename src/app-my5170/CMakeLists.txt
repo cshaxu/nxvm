@@ -4,7 +4,7 @@ set(MY5170_MACHINE_SOURCES
     src/app-my5170/machine_plan.c)
 add_library(app-my5170-machine STATIC ${MY5170_MACHINE_SOURCES})
 target_include_directories(app-my5170-machine PUBLIC "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(app-my5170-machine PUBLIC nxvm-machine nxvm-hardware-wd1003 nxvm-hardware-cga nxvm-hardware-board-base x86-core-machine)
+target_link_libraries(app-my5170-machine PUBLIC nxvm-machine nxvm-hardware-wd1003 nxvm-hardware-cga nxvm-hardware-board-base x86-core-soft)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(app-my5170-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()

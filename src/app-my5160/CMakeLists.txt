@@ -6,7 +6,7 @@ set(MY5160_MACHINE_SOURCES
     src/app-my5160/machine_plan.c)
 add_library(app-my5160-machine STATIC ${MY5160_MACHINE_SOURCES})
 target_include_directories(app-my5160-machine PUBLIC "${CMAKE_SOURCE_DIR}/src")
-target_link_libraries(app-my5160-machine PUBLIC nxvm-machine nxvm-hardware-xt-binding nxvm-hardware-xebec nxvm-hardware-cga nxvm-hardware-board-base x86-core-machine)
+target_link_libraries(app-my5160-machine PUBLIC nxvm-machine nxvm-hardware-xt-binding nxvm-hardware-xebec nxvm-hardware-cga nxvm-hardware-board-base x86-core-soft)
 if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
     target_compile_options(app-my5160-machine PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()

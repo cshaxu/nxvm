@@ -1512,7 +1512,7 @@ function(add_current_vm_artifact target version)
     nxvm_product_add_product(${target} "$<TARGET_OBJECTS:app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry>"
         "${PROJECT_ARTIFACT_ARCHITECTURE}" app-${NXVM_PRODUCT_ARTIFACT_NAME}-binding app-${NXVM_PRODUCT_ARTIFACT_NAME}-firmware)
     set_target_properties(${target} PROPERTIES OUTPUT_NAME "${pc_prefix}vm-${pc_product_target_version}")
-    x86_core_select_machine(${target} x86-core-machine)
+    x86_core_select_machine(${target} x86-core-soft)
     if(REPOSITORY_BUILD_WHP AND NXVM_PRODUCT_MACHINE_KEY STREQUAL "default")
         nxvm_product_add_product(${target}-whp "$<TARGET_OBJECTS:app-${NXVM_PRODUCT_ARTIFACT_NAME}-entry>"
             x64 app-${NXVM_PRODUCT_ARTIFACT_NAME}-binding app-${NXVM_PRODUCT_ARTIFACT_NAME}-firmware)
@@ -1625,8 +1625,8 @@ if(REPOSITORY_BUILD_WHP AND MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
             target_link_options(${probe} PRIVATE
                 LINKER:--wrap=WHvMapGpaRange LINKER:--wrap=WHvRunVirtualProcessor)
         else()
-            target_link_libraries(${probe} PRIVATE x86-core-machine)
-            x86_core_select_machine(${probe} x86-core-machine)
+            target_link_libraries(${probe} PRIVATE x86-core-soft)
+            x86_core_select_machine(${probe} x86-core-soft)
         endif()
         list(APPEND PROJECT_UNIT_TEST_AUXILIARY_TESTS ${probe})
         list(APPEND diagnostic_display_tests ${probe})
@@ -2269,7 +2269,7 @@ set(PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS
     nxvm-product
     ibmpc-product
     nxvm-hardware-board-base
-    x86-core-machine
+    x86-core-soft
     x86-core-soft-cpu
     emulator-machine
     x86-debug-xasm32
