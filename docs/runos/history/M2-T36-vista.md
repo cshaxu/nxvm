@@ -2359,3 +2359,55 @@ owned probes and records after exit. S3 through S5 remain open.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 继续查清并优化可避免的虚拟化开销，逐 S 实测。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S43 Power handoff attribution
+
+P1 997775e52a. Current Release objects with QPC at button latch,
+PM status acknowledgement and guest SLP_EN write. Visible serial
+installed Overlays, normal boot, Ctrl+Esc at taskbar, X about 20 s
+after bar. No old build. All three wrote type 5 (ACPI S5) and exited
+zero. A guest S5 proves a power request, not internal flush policy.
+
+| Diagnostic | Bar s | Start s | X s | X to latch ms | Latch to ACK ms | ACK to S5 ms | S5 to exit ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win2000 | 11.774 | 11.824 | 31.895 | 0.560 | 0.221 | 201.100 | 159.619 |
+| XP | 6.582 | 6.680 | 26.659 | 0.719 | 0.295 | 7406.682 | 185.404 |
+| Vista | 15.043 | 15.493 | 35.105 | 1.153 | 0.149 | 12228.938 | 163.460 |
+
+Confirms the short SP2 X interval is reproducible and guest-driven.
+Vista vs XP X to exit gap 4.801 s. ACK to S5 difference 4.822 s.
+The button and teardown do not account for the delay. Do not hide
+it by changing dwell or stopping the VM at ACK.
+
+Quarter-second VP buckets fully inside the shutdown interval:
+XP 7 s, 6.105 s VP wall, 1.401 s total runtime. Vista 12 s, 11.182 s
+VP wall, 0.985 s total runtime including 0.317 s hypervisor. Vista
+VP seconds 38.25 to 42.25 each used only 18 to 21 ms total runtime
+per second, with 68 to 72 interrupts. VP wall includes idle waiting.
+The guest can still depend on an emulated device while idle. Do not
+attribute the wait to a particular service without a live trace.
+
+Private probe only. No new guards, layers, duplication, complexity,
+names, ABI or production/test lines. S41 gate retained without rerun.
+Owned files removed after normal exits. S3 through S5 remain open.
+
+## S43 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S42 472f851394. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Separate button acknowledgement, guest power-off and host teardown on three systems. Retain justified optimizations only. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure SP2, Win2000, XP and Vista in installed Overlay with release objects and trace actual guest shutdown requests. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 继续查清并优化可避免的虚拟化开销，逐 S 实测。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
