@@ -1746,3 +1746,61 @@ Keep joint verification. Cleaned all private material after exit.
 | Exit Criteria | Account for measured work with confidence limits and preserve S3 through S5 gates. |
 | Original Owner Request | 查清 ecache.sys 的实际计算与虚拟化开销，每个 S 实测并归因。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S33 VP reentry cost
+
+P1 1b7f80aa54. Visible installed Vista RTM Overlay with 11 QPC
+boundaries across consecutive PM exits in the first 20 s. Corrected a
+private probe declaration before execution. No old control or warmup.
+
+| Stage after previous VP return | Same budget ms | Partition transition ms |
+| --- | ---: | ---: |
+| Deadline teardown, parity and observation | 49.0 | 0.46 |
+| Exit completion and service end timestamp | 107.3 | 1.13 |
+| Service conversion and result | 33.2 | 0.24 |
+| Publish device time | 178.2 | 3.51 |
+| Budget handoff and intervening host work | 18.3 | 133.26 |
+| Bus checks and dispatch | 18.3 | 0.14 |
+| Determine next deadline | 45.0 | 0.53 |
+| Service start, management and map revision | 34.9 | 0.26 |
+| Interrupt checks | 21.1 | 0.53 |
+| Store continuation check and flush | 26.0 | 0.25 |
+| Arm VP deadline and enter | 43.2 | 0.41 |
+
+358630 same-budget pairs cost 574.42 ms. 1912 crossing partition
+time transitions include application work. Intervening host work is
+not all partition suspension. Probe overhead included. Do not subtract
+different samples to price it. The largest normal stage advances the
+clock, arbitration and devices. Deadline selection ahead of VP execution
+cannot replace selection after I/O has changed device state. The live
+deadline lock protects cancellation, while the partition clock must
+stop for out-of-budget work. No safe redundant operation established.
+Removing the entire measured gap would still miss XP parity.
+
+Menu probe after 25 s took 101.9 ms, X at 60.012 s to exit zero
+5.952 s. No cold-start credit. Eight checks: unchanged guards,
+layering, implementation count, complexity and naming. Costs measured
+without additional acceptance runs. Production, tests, ABI, lifetimes
+and assets unchanged. Cleaned owned files after exit. Keep the S27
+preview and defer joint acceptance until implementation completes.
+
+## S33 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S32 40292a9173. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Partition reentry work between PM exits and remove demonstrated avoidable cost. |
+| Non-goals | No changes to guest clock, device order or installed system. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | WHP execution and matched tests if justified. No ABI change. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure wake, device publication, interrupt and reentry stages on visible Vista RTM. |
+| Expected Markers | Timer callers, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | Vista installed disk Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Decide reentry changes with confidence limits and preserve S3 through S5 gates. |
+| Original Owner Request | 查清 ecache.sys 的实际计算与虚拟化开销，每个 S 实测并归因。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
