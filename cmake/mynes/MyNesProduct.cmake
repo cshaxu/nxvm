@@ -28,9 +28,9 @@ if(MSVC)
 else()
     set(MYNES_TEST_ASSERTIONS -UNDEBUG)
 endif()
-add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/unit/core" test-app-mynes-unit-core)
-add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/unit/machine" test-app-mynes-unit-machine)
-add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/unit/product" test-app-mynes-unit-product)
+add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/core" test-app-mynes-core)
+add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/machine" test-app-mynes-machine)
+add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/product" test-app-mynes-product)
 add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/integration" test-app-mynes-integration)
 add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/diagnostic" test-app-mynes-diagnostic)
 
@@ -39,9 +39,9 @@ add_subdirectory("${CMAKE_SOURCE_DIR}/test/app-mynes/diagnostic" test-app-mynes-
 # cases.
 add_custom_target(app-mynes-test-unit-binaries)
 foreach(mynes_test_directory IN ITEMS
-    "${CMAKE_SOURCE_DIR}/test/app-mynes/unit/core"
-    "${CMAKE_SOURCE_DIR}/test/app-mynes/unit/machine"
-    "${CMAKE_SOURCE_DIR}/test/app-mynes/unit/product")
+    "${CMAKE_SOURCE_DIR}/test/app-mynes/core"
+    "${CMAKE_SOURCE_DIR}/test/app-mynes/machine"
+    "${CMAKE_SOURCE_DIR}/test/app-mynes/product")
     get_property(mynes_test_targets DIRECTORY "${mynes_test_directory}"
         PROPERTY BUILDSYSTEM_TARGETS)
     add_dependencies(app-mynes-test-unit-binaries ${mynes_test_targets})

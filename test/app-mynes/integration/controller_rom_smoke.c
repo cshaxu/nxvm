@@ -1,12 +1,12 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 
-#include "../unit/machine/rom_fixture_interface.h"
+#include "../machine/rom_fixture_interface.h"
 #include "lib/storage/file_interface.h"
 
-#define FIXTURE_PATH "mynes-controller-rom-fixture.nes"
+#define APP_MYNES_TEST_INTEGRATION_FIXTURE_PATH "mynes-controller-rom-fixture.nes"
 
-static void write_fixture(void)
+static void app_mynes_test_integration_write_fixture(void)
 {
     lib_u8 bytes[16u + 16384u];
     lib_storage_file_writer *writer = LIB_NULL;
@@ -27,7 +27,7 @@ static void write_fixture(void)
     bytes[4] = 1u;
     lib_memory_copy(bytes + 16u, program, sizeof(program));
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open(APP_MYNES_TEST_INTEGRATION_FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
@@ -35,34 +35,34 @@ static void write_fixture(void)
 
 int main(void)
 {
-    machine_driver *driver = LIB_NULL;
+    app_mynes_machine_driver *driver = LIB_NULL;
     kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 1u };
     lib_u32 index;
     lib_u8 button;
 
-    write_fixture();
-    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
+    app_mynes_test_integration_write_fixture();
+    lib_test_assert(app_mynes_machine_driver_create(&driver, &(app_mynes_machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(app_mynes_machine_driver_set_media(driver, APP_MYNES_TEST_INTEGRATION_FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
-    machine_driver_deliver_input(driver, &input);
-    for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(core_machine_peek(test_driver_core(driver), 0u, 1u, &button) == LIB_STATUS_OK);
+    app_mynes_machine_driver_deliver_input(driver, &input);
+    for (index = 0u; index < 16u; ++index) lib_test_assert(app_mynes_machine_driver_run(driver));
+    lib_test_assert(app_mynes_core_machine_peek(app_mynes_test_machine_driver_core(driver), 0u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 1u);
     input.data.key.pressed = 0u;
-    machine_driver_deliver_input(driver, &input);
-    for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(core_machine_peek(test_driver_core(driver), 0u, 1u, &button) == LIB_STATUS_OK);
+    app_mynes_machine_driver_deliver_input(driver, &input);
+    for (index = 0u; index < 16u; ++index) lib_test_assert(app_mynes_machine_driver_run(driver));
+    lib_test_assert(app_mynes_core_machine_peek(app_mynes_test_machine_driver_core(driver), 0u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 0u);
     input.data.key.key = LIB_KEY_ENTER; input.data.key.pressed = 1u;
-    machine_driver_deliver_input(driver, &input);
-    for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(core_machine_peek(test_driver_core(driver), 3u, 1u, &button) == LIB_STATUS_OK);
+    app_mynes_machine_driver_deliver_input(driver, &input);
+    for (index = 0u; index < 16u; ++index) lib_test_assert(app_mynes_machine_driver_run(driver));
+    lib_test_assert(app_mynes_core_machine_peek(app_mynes_test_machine_driver_core(driver), 3u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 1u);
     input.data.key.pressed = 0u;
-    machine_driver_deliver_input(driver, &input);
-    for (index = 0u; index < 16u; ++index) lib_test_assert(machine_driver_run(driver));
-    lib_test_assert(core_machine_peek(test_driver_core(driver), 3u, 1u, &button) == LIB_STATUS_OK);
+    app_mynes_machine_driver_deliver_input(driver, &input);
+    for (index = 0u; index < 16u; ++index) lib_test_assert(app_mynes_machine_driver_run(driver));
+    lib_test_assert(app_mynes_core_machine_peek(app_mynes_test_machine_driver_core(driver), 3u, 1u, &button) == LIB_STATUS_OK);
     lib_test_assert((button & 1u) == 0u);
-    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(app_mynes_machine_driver_destroy(driver) == LIB_STATUS_OK);
     return 0;
 }

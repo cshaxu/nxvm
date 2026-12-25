@@ -4,28 +4,28 @@
 #include "lib/storage/file_interface.h"
 #include <stdlib.h>
 
-#include "../unit/machine/rom_fixture_interface.h"
+#include "../machine/rom_fixture_interface.h"
 
-static lib_bool frame_produced;
+static lib_bool app_mynes_test_diagnostic_frame_produced;
 
-static void check_output(machine_driver *driver, lib_u8 mapper, lib_bool text_output, lib_u32 slice)
+static void app_mynes_test_diagnostic_check_output(app_mynes_machine_driver *driver, lib_u8 mapper, lib_bool text_output, lib_u32 slice)
 {
     static kvm_types_window_frame_storage frame;
-    const core_machine *machine = test_driver_core(driver);
+    const app_mynes_core_machine *machine = app_mynes_test_machine_driver_core(driver);
 
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK);
-    lib_test_assert(frame_produced && (frame.frame.graphics != LIB_NULL) == !text_output);
+    lib_test_assert(app_mynes_machine_driver_copy_frame(driver, &frame, &app_mynes_test_diagnostic_frame_produced) == LIB_STATUS_OK);
+    lib_test_assert(app_mynes_test_diagnostic_frame_produced && (frame.frame.graphics != LIB_NULL) == !text_output);
     if (text_output)
         lib_test_assert(frame.data.text->text_columns == 80u && frame.data.text->text_rows == 25u);
     else
         lib_test_assert(frame.data.graphics->width == 256u && frame.data.graphics->height == 240u);
-    const core_observation state = test_core_state(machine);
-    const test_core_counters counters = test_core_read_counters(machine);
+    const app_mynes_core_observation state = app_mynes_test_core_state(machine);
+    const app_mynes_test_core_counters counters = app_mynes_test_core_read_counters(machine);
     lib_c_printf("mapper=%u frame=%s slices=%u instructions=%llu frames=%u pcm=%u queued=%u dropped=%llu trap=%d reason=%u pc=%04x address=%04x opcode=%02x\n", mapper,
         text_output ? "text" : "graphics",
         slice, (unsigned long long)state.instructions,
         counters.frames, counters.samples,
-        test_driver_audio_queued(driver),
+        app_mynes_test_machine_driver_audio_queued(driver),
         (unsigned long long)counters.dropped,
         state.trap_valid, state.trap_reason,
         state.pc, state.trap_address,
@@ -33,9 +33,9 @@ static void check_output(machine_driver *driver, lib_u8 mapper, lib_bool text_ou
     lib_test_assert(!state.trap_valid);
 }
 
-static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
+static void app_mynes_test_diagnostic_probe(const char *path, lib_u8 mapper, lib_bool text_output)
 {
-    machine_driver *driver = LIB_NULL;
+    app_mynes_machine_driver *driver = LIB_NULL;
     const char *limit_text = getenv("MYNES_OWNER_SLICES");
     lib_u32 limit = 20000u;
     lib_u32 slice;
@@ -45,43 +45,43 @@ static void probe(const char *path, lib_u8 mapper, lib_bool text_output)
         lib_test_assert(value != 0u && value <= LIB_UINT32_MAX);
         limit = (lib_u32)value;
     }
-    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    lib_test_assert(machine_driver_set_media(driver, path, LIB_STORAGE_MEDIUM_READONLY));
-    core_machine *machine = test_driver_core(driver);
-    lib_test_assert(machine != LIB_NULL && test_core_mapper(machine) == mapper);
-    machine_driver_set_turbo(driver, LIB_TRUE);
-    machine_driver_set_heartbeat(driver, LIB_TRUE);
+    lib_test_assert(app_mynes_machine_driver_create(&driver, &(app_mynes_machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(app_mynes_machine_driver_set_media(driver, path, LIB_STORAGE_MEDIUM_READONLY));
+    app_mynes_core_machine *machine = app_mynes_test_machine_driver_core(driver);
+    lib_test_assert(machine != LIB_NULL && app_mynes_test_core_mapper(machine) == mapper);
+    app_mynes_machine_driver_set_turbo(driver, LIB_TRUE);
+    app_mynes_machine_driver_set_heartbeat(driver, LIB_TRUE);
     emulator_machine_driver execution;
-    lib_test_assert(machine_driver_make_driver(driver, &execution) == LIB_STATUS_OK);
+    lib_test_assert(app_mynes_machine_driver_make_driver(driver, &execution) == LIB_STATUS_OK);
     for (slice = 0u; slice < limit; ++slice) {
-        lib_test_assert(machine_driver_run(driver));
+        lib_test_assert(app_mynes_machine_driver_run(driver));
         lib_test_assert(!execution.take_debug_stop(execution.context));
     }
-    check_output(driver, mapper, LIB_FALSE, slice);
+    app_mynes_test_diagnostic_check_output(driver, mapper, LIB_FALSE, slice);
     if (text_output) {
         /* Borrow the same PPU revision. Only the running driver owns the machine. */
-        machine_driver *text = test_conversion_create(machine, LIB_TRUE);
-        check_output(text, mapper, LIB_TRUE, slice);
+        app_mynes_machine_driver *text = app_mynes_test_machine_conversion_create(machine, LIB_TRUE);
+        app_mynes_test_diagnostic_check_output(text, mapper, LIB_TRUE, slice);
         lib_release(text);
     }
-    machine_driver_set_heartbeat(driver, LIB_FALSE);
-    lib_test_assert(test_driver_audio_queued(driver) == 0u);
-    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    app_mynes_machine_driver_set_heartbeat(driver, LIB_FALSE);
+    lib_test_assert(app_mynes_test_machine_driver_audio_queued(driver) == 0u);
+    lib_test_assert(app_mynes_machine_driver_destroy(driver) == LIB_STATUS_OK);
 }
 
-static void owner_local_header_load(void)
+static void app_mynes_test_diagnostic_owner_local_header_load(void)
 {
     const char *path = getenv("MYNES_OWNER_MMC1_ROM");
-    core_machine *machine = LIB_NULL;
-    core_machine_options options = { 0 };
+    app_mynes_core_machine *machine = LIB_NULL;
+    app_mynes_core_machine_options options = { 0 };
     void *bytes = LIB_NULL;
     lib_size byte_count = 0u;
 
     if (path == LIB_NULL || path[0] == '\0') return;
     lib_test_assert(lib_storage_file_read_owned(path, 65552u, &bytes, &byte_count) == LIB_STATUS_OK);
-    lib_test_assert(core_machine_create(&machine, bytes, byte_count, &options) == LIB_STATUS_OK);
-    test_core_check_mmc1(machine);
-    core_machine_destroy(machine);
+    lib_test_assert(app_mynes_core_machine_create(&machine, bytes, byte_count, &options) == LIB_STATUS_OK);
+    app_mynes_test_core_check_mmc1(machine);
+    app_mynes_core_machine_destroy(machine);
     lib_release(bytes);
 }
 
@@ -102,11 +102,11 @@ int main(void)
     lib_bool text = getenv("MYNES_OWNER_TEXT_FRAMES") != LIB_NULL;
     lib_bool ran = LIB_FALSE;
 
-    owner_local_header_load();
+    app_mynes_test_diagnostic_owner_local_header_load();
     for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
         const char *path = getenv(cases[index].variable);
         if (path == LIB_NULL || path[0] == '\0') continue;
-        probe(path, cases[index].mapper, text);
+        app_mynes_test_diagnostic_probe(path, cases[index].mapper, text);
         ran = LIB_TRUE;
     }
     if (!ran) lib_c_fprintf(lib_c_stderr, "Supply a MYNES_OWNER_*_ROM path.\n");

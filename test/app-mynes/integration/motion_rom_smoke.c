@@ -4,11 +4,11 @@
 #include "video_rom_fixture.h"
 #include "lib/storage/file_interface.h"
 
-static lib_bool frame_produced;
+static lib_bool app_mynes_test_integration_frame_produced;
 
-#define FIXTURE_PATH "mynes-motion-rom-fixture.nes"
+#define APP_MYNES_TEST_INTEGRATION_FIXTURE_PATH "mynes-motion-rom-fixture.nes"
 
-static void write_fixture(void)
+static void app_mynes_test_integration_write_fixture(void)
 {
     lib_u8 bytes[16u + 16384u];
     lib_u8 program[1024];
@@ -22,53 +22,53 @@ static void write_fixture(void)
     /* The program owns every byte: tile zero is palette color one, tile one
      * is palette color two, and sprite tile one uses sprite palette color one.
      * A changes scroll X from zero to eight and moves the sprite from X=0 to 16. */
-    emit(program, &size, 0x78u);
-    load_store(program, &size, 0u, 0x2000u);
-    ppu_address(program, &size, 0x3f00u);
-    load_store(program, &size, 0x0fu, 0x2007u);
-    load_store(program, &size, 0x21u, 0x2007u);
-    load_store(program, &size, 0x22u, 0x2007u);
-    load_store(program, &size, 0x23u, 0x2007u);
-    ppu_address(program, &size, 0x3f11u);
-    load_store(program, &size, 0x19u, 0x2007u);
-    ppu_address(program, &size, 0x0000u);
-    for (index = 0u; index < 8u; ++index) load_store(program, &size, 0xffu, 0x2007u);
-    for (index = 0u; index < 8u; ++index) load_store(program, &size, 0u, 0x2007u);
-    ppu_address(program, &size, 0x0010u);
-    for (index = 0u; index < 8u; ++index) load_store(program, &size, 0u, 0x2007u);
-    for (index = 0u; index < 8u; ++index) load_store(program, &size, 0xffu, 0x2007u);
-    ppu_address(program, &size, 0x2000u);
-    load_store(program, &size, 0u, 0x2007u);
-    load_store(program, &size, 1u, 0x2007u);
-    load_store(program, &size, 0u, 0x2003u);
-    load_store(program, &size, 0u, 0x2004u);
-    load_store(program, &size, 0u, 0x2004u);
+    app_mynes_test_integration_emit(program, &size, 0x78u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2000u);
+    app_mynes_test_integration_ppu_address(program, &size, 0x3f00u);
+    app_mynes_test_integration_load_store(program, &size, 0x0fu, 0x2007u);
+    app_mynes_test_integration_load_store(program, &size, 0x21u, 0x2007u);
+    app_mynes_test_integration_load_store(program, &size, 0x22u, 0x2007u);
+    app_mynes_test_integration_load_store(program, &size, 0x23u, 0x2007u);
+    app_mynes_test_integration_ppu_address(program, &size, 0x3f11u);
+    app_mynes_test_integration_load_store(program, &size, 0x19u, 0x2007u);
+    app_mynes_test_integration_ppu_address(program, &size, 0x0000u);
+    for (index = 0u; index < 8u; ++index) app_mynes_test_integration_load_store(program, &size, 0xffu, 0x2007u);
+    for (index = 0u; index < 8u; ++index) app_mynes_test_integration_load_store(program, &size, 0u, 0x2007u);
+    app_mynes_test_integration_ppu_address(program, &size, 0x0010u);
+    for (index = 0u; index < 8u; ++index) app_mynes_test_integration_load_store(program, &size, 0u, 0x2007u);
+    for (index = 0u; index < 8u; ++index) app_mynes_test_integration_load_store(program, &size, 0xffu, 0x2007u);
+    app_mynes_test_integration_ppu_address(program, &size, 0x2000u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2007u);
+    app_mynes_test_integration_load_store(program, &size, 1u, 0x2007u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2003u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2004u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2004u);
     for (index = 1u; index < 64u; ++index) {
-        load_store(program, &size, (lib_u8)(index * 4u), 0x2003u);
-        load_store(program, &size, 20u, 0x2004u);
+        app_mynes_test_integration_load_store(program, &size, (lib_u8)(index * 4u), 0x2003u);
+        app_mynes_test_integration_load_store(program, &size, 20u, 0x2004u);
     }
-    load_store(program, &size, 0u, 0x2004u);
-    load_store(program, &size, 0u, 0x2004u);
-    load_store(program, &size, 0x1eu, 0x2001u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2004u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2004u);
+    app_mynes_test_integration_load_store(program, &size, 0x1eu, 0x2001u);
     loop = size;
-    load_store(program, &size, 1u, 0x4016u);
-    load_store(program, &size, 0u, 0x4016u);
-    emit(program, &size, 0xadu); emit(program, &size, 0x16u); emit(program, &size, 0x40u);
-    emit(program, &size, 0x29u); emit(program, &size, 1u);
-    branch = size; emit(program, &size, 0xf0u); emit(program, &size, 0u);
-    load_store(program, &size, 8u, 0x2005u);
-    load_store(program, &size, 0u, 0x2005u);
-    load_store(program, &size, 3u, 0x2003u);
-    load_store(program, &size, 16u, 0x2004u);
-    emit(program, &size, 0x4cu); emit(program, &size, (lib_u8)loop);
-    emit(program, &size, (lib_u8)(0x80u + (loop >> 8u)));
+    app_mynes_test_integration_load_store(program, &size, 1u, 0x4016u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x4016u);
+    app_mynes_test_integration_emit(program, &size, 0xadu); app_mynes_test_integration_emit(program, &size, 0x16u); app_mynes_test_integration_emit(program, &size, 0x40u);
+    app_mynes_test_integration_emit(program, &size, 0x29u); app_mynes_test_integration_emit(program, &size, 1u);
+    branch = size; app_mynes_test_integration_emit(program, &size, 0xf0u); app_mynes_test_integration_emit(program, &size, 0u);
+    app_mynes_test_integration_load_store(program, &size, 8u, 0x2005u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2005u);
+    app_mynes_test_integration_load_store(program, &size, 3u, 0x2003u);
+    app_mynes_test_integration_load_store(program, &size, 16u, 0x2004u);
+    app_mynes_test_integration_emit(program, &size, 0x4cu); app_mynes_test_integration_emit(program, &size, (lib_u8)loop);
+    app_mynes_test_integration_emit(program, &size, (lib_u8)(0x80u + (loop >> 8u)));
     idle = size;
-    load_store(program, &size, 0u, 0x2005u);
-    load_store(program, &size, 0u, 0x2005u);
-    load_store(program, &size, 3u, 0x2003u);
-    load_store(program, &size, 0u, 0x2004u);
-    emit(program, &size, 0x4cu); emit(program, &size, (lib_u8)loop);
-    emit(program, &size, (lib_u8)(0x80u + (loop >> 8u)));
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2005u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2005u);
+    app_mynes_test_integration_load_store(program, &size, 3u, 0x2003u);
+    app_mynes_test_integration_load_store(program, &size, 0u, 0x2004u);
+    app_mynes_test_integration_emit(program, &size, 0x4cu); app_mynes_test_integration_emit(program, &size, (lib_u8)loop);
+    app_mynes_test_integration_emit(program, &size, (lib_u8)(0x80u + (loop >> 8u)));
     program[branch + 1u] = (lib_u8)(idle - (branch + 2u));
 
     lib_memory_set(bytes, 0, sizeof(bytes));
@@ -76,55 +76,55 @@ static void write_fixture(void)
     bytes[4] = 1u;
     lib_memory_copy(bytes + 16u, program, size);
     bytes[16u + 0x3ffcu] = 0u; bytes[16u + 0x3ffdu] = 0x80u;
-    lib_test_assert(lib_storage_file_writer_open(FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
+    lib_test_assert(lib_storage_file_writer_open(APP_MYNES_TEST_INTEGRATION_FIXTURE_PATH, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &writer) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_write(writer, bytes, sizeof(bytes)) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
 }
 
-static void prove_console(void)
+static void app_mynes_test_integration_prove_console(void)
 {
-    machine_driver *driver = LIB_NULL;
+    app_mynes_machine_driver *driver = LIB_NULL;
     static kvm_types_window_frame_storage frame;
     kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 2u };
     kvm_types_text_cell idle;
 
-    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { .text_output = LIB_TRUE }) ==
+    lib_test_assert(app_mynes_machine_driver_create(&driver, &(app_mynes_machine_driver_options) { .text_output = LIB_TRUE }) ==
         LIB_STATUS_OK);
-    lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
-    run_frame(driver);
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK && !frame.frame.graphics);
+    lib_test_assert(app_mynes_machine_driver_set_media(driver, APP_MYNES_TEST_INTEGRATION_FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
+    app_mynes_test_integration_run_frame(driver);
+    lib_test_assert(app_mynes_machine_driver_copy_frame(driver, &frame, &app_mynes_test_integration_frame_produced) == LIB_STATUS_OK && !frame.frame.graphics);
     idle = frame.data.text->cells[7u];
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
-    machine_driver_deliver_input(driver, &input);
-    run_fresh_frames(driver, 2u);
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK && !frame.frame.graphics);
+    app_mynes_machine_driver_deliver_input(driver, &input);
+    app_mynes_test_integration_run_fresh_frames(driver, 2u);
+    lib_test_assert(app_mynes_machine_driver_copy_frame(driver, &frame, &app_mynes_test_integration_frame_produced) == LIB_STATUS_OK && !frame.frame.graphics);
     lib_test_assert(frame.data.text->cells[7u] != idle);
-    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
+    lib_test_assert(app_mynes_machine_driver_destroy(driver) == LIB_STATUS_OK);
 }
 
 int main(void)
 {
-    machine_driver *driver = LIB_NULL;
+    app_mynes_machine_driver *driver = LIB_NULL;
     static kvm_types_window_frame_storage frame;
     kvm_types_input_event input = { .type = KVM_TYPES_EVENT_KEY, .origin.identity = 1u };
 
-    write_fixture();
-    lib_test_assert(machine_driver_create(&driver, &(machine_driver_options) { 0 }) == LIB_STATUS_OK);
-    lib_test_assert(machine_driver_set_media(driver, FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
-    run_frame(driver);
-    run_fresh_frames(driver, 2u);
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
-    lib_test_assert(rgb_at(&frame, 0u, 1u) == 0x388700u);
-    lib_test_assert(rgb_at(&frame, 8u, 1u) == 0x9290ffu);
+    app_mynes_test_integration_write_fixture();
+    lib_test_assert(app_mynes_machine_driver_create(&driver, &(app_mynes_machine_driver_options) { 0 }) == LIB_STATUS_OK);
+    lib_test_assert(app_mynes_machine_driver_set_media(driver, APP_MYNES_TEST_INTEGRATION_FIXTURE_PATH, LIB_STORAGE_MEDIUM_READONLY));
+    app_mynes_test_integration_run_frame(driver);
+    app_mynes_test_integration_run_fresh_frames(driver, 2u);
+    lib_test_assert(app_mynes_machine_driver_copy_frame(driver, &frame, &app_mynes_test_integration_frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
+    lib_test_assert(app_mynes_test_integration_rgb_at(&frame, 0u, 1u) == 0x388700u);
+    lib_test_assert(app_mynes_test_integration_rgb_at(&frame, 8u, 1u) == 0x9290ffu);
     input.data.key.key = 'K'; input.data.key.pressed = 1u;
-    machine_driver_deliver_input(driver, &input);
-    run_fresh_frames(driver, 2u);
-    lib_test_assert(!test_core_state(test_driver_core(driver)).trap_valid);
-    lib_test_assert(machine_driver_copy_frame(driver, &frame, &frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
-    lib_test_assert(rgb_at(&frame, 0u, 1u) == 0x9290ffu);
-    lib_test_assert(rgb_at(&frame, 16u, 1u) == 0x388700u);
-    lib_test_assert(machine_driver_destroy(driver) == LIB_STATUS_OK);
-    prove_console();
+    app_mynes_machine_driver_deliver_input(driver, &input);
+    app_mynes_test_integration_run_fresh_frames(driver, 2u);
+    lib_test_assert(!app_mynes_test_core_state(app_mynes_test_machine_driver_core(driver)).trap_valid);
+    lib_test_assert(app_mynes_machine_driver_copy_frame(driver, &frame, &app_mynes_test_integration_frame_produced) == LIB_STATUS_OK && frame.frame.graphics);
+    lib_test_assert(app_mynes_test_integration_rgb_at(&frame, 0u, 1u) == 0x9290ffu);
+    lib_test_assert(app_mynes_test_integration_rgb_at(&frame, 16u, 1u) == 0x388700u);
+    lib_test_assert(app_mynes_machine_driver_destroy(driver) == LIB_STATUS_OK);
+    app_mynes_test_integration_prove_console();
     return 0;
 }

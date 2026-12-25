@@ -8,7 +8,7 @@
  * instruction, then read its completed process CPU counters. The JS caller
  * runs this fixture under headless-run, which owns the deadline and job tree.
  * A 64-bit fixture can measure either executable width. */
-static wchar_t *quote_argument(wchar_t *out, const wchar_t *argument)
+static wchar_t *app_mynes_test_diagnostic_quote_argument(wchar_t *out, const wchar_t *argument)
 {
     lib_size slashes = 0u;
 
@@ -29,7 +29,7 @@ static wchar_t *quote_argument(wchar_t *out, const wchar_t *argument)
     return out;
 }
 
-static HANDLE inherited_stream(DWORD identifier)
+static HANDLE app_mynes_test_diagnostic_inherited_stream(DWORD identifier)
 {
     HANDLE copy = NULL;
     const HANDLE process = GetCurrentProcess();
@@ -75,14 +75,14 @@ int wmain(int argc, wchar_t **argv)
     if (capacity > sizeof(command) / sizeof(command[0])) return 125;
     for (int index = 3; index < argc; ++index) {
         if (index != 3) *cursor++ = L' ';
-        cursor = quote_argument(cursor, argv[index]);
+        cursor = app_mynes_test_diagnostic_quote_argument(cursor, argv[index]);
     }
     *cursor = L'\0';
     startup.cb = sizeof(startup);
     startup.dwFlags = STARTF_USESTDHANDLES;
-    startup.hStdInput = inherited_stream(STD_INPUT_HANDLE);
-    startup.hStdOutput = inherited_stream(STD_OUTPUT_HANDLE);
-    startup.hStdError = inherited_stream(STD_ERROR_HANDLE);
+    startup.hStdInput = app_mynes_test_diagnostic_inherited_stream(STD_INPUT_HANDLE);
+    startup.hStdOutput = app_mynes_test_diagnostic_inherited_stream(STD_OUTPUT_HANDLE);
+    startup.hStdError = app_mynes_test_diagnostic_inherited_stream(STD_ERROR_HANDLE);
     if (!startup.hStdInput || !startup.hStdOutput || !startup.hStdError) goto fail;
     metrics = CreateFileW(argv[2], GENERIC_WRITE, 0u, NULL, CREATE_NEW,
         FILE_ATTRIBUTE_NORMAL, NULL);
