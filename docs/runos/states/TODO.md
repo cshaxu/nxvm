@@ -2,12 +2,18 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **T38 installed startup.** [No-disc NAT release](../history/M2-T38-startup.md#s5-results)
+  missed 10/7/10 s. Trace NT5 pre-register time (7.336/4.286 s in S3),
+  guest wake sites between PHY queries, XP shell variance and Vista
+  service, disk and VP scheduling against ARP and Explorer on the same
+  clock. Recheck Vista exit spread. Neither observed address probes
+  nor silent intervals establish blocking. Do not shorten guest delays.
 - **T37 network limits.** [Measurements](../history/M2-T37-network.md#release-observations)
   cover installed x86 systems and local IPv4 sockets. Before extending
   beyond explicit source binding, exercise simultaneous guests, second
   outbound route, host loss and reconnect, backlog, long flows, CPU and
   latency tails. [S10](../history/M2-T37-network.md#cold-timings) measured cold Start after persistent PnP.
-  Retain slower XP and Vista Start observations for the next timing audit.
+  Retain slower XP and Vista Start observations alongside the T38 findings.
 - **T36 accepted performance gaps.** [Closure](../history/M2-T36-vista.md#t36-closure)
   accepts current results without XP parity. On next network or storage
   change record media, driver state, cold Start, X dwell and exit together.

@@ -248,3 +248,110 @@ host network bottleneck established. Retain the simpler IRQ ownership.
 | Exit Criteria | Measure the declared scope. Preserve guest semantics. Disclose residuals. |
 | Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
 | Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
+
+## S5 results
+
+P1 ff1ac2d985. Joint S2 through S5 Windows RunOS qualification
+run-249e613f-57bc-406d-a33b-2ec444d4e903 on the T37 installed baseline.
+Publication run-95f11385-fa75-426a-90a7-803e1d18782a. SHA-256
+0066361dfee32756e9acd36ae57c748a91593d5b74ef083f7202bd0f6a6d08be,
+859851 bytes, unchanged size. Build 6.102 s, tests 25.117, publication
+0.024, total 43.245. Eight unit/link cases, one check, 21 integrations.
+
+Installed windowed Overlay, one Intel NAT, normal boot, PCscsi for NT5
+and LSI for Vista. No optical device or test floppy. Matched binary,
+firmware and NAT provider. Visible verified Start and X after 20 s
+from taskbar. Seconds from launch except exit relative to X.
+
+| Guest | Window | Bar | Start | X | Exit after X | Total | Start delta vs Td S3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 3.493 | 12.9314 | 13.0495 | 32.9629 | 0.2617 | 33.2246 | -1.3465 |
+| XP | 1.391 | 10.6240 | 10.7404 | 30.6419 | 4.0737 | 34.7156 | +1.3084 |
+| Vista | 0.995 | 16.5460 | 16.9094 | 36.5641 | 5.3260 | 41.8901 | -0.1246 |
+
+Separate connectivity checks with the same release and boot path.
+Process CPU seconds (kernel plus user at menu, no hypervisor cost
+inference) and Start sampled before commands. Desktop use changes
+shutdown workload. Do not pool X times with the idle sample above.
+
+| Guest | Bar | Start | CPU | X | Total | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| XP | 9.1101 | 9.2762 | 7.0469 | 29.1294 | 32.3662 | lease and DNS |
+| 2000 | 13.6152 | 13.7332 | 9.0781 | 33.6384 | 33.8441 | prematurely shutting down, invalid network and X |
+| Vista | 15.1418 | 15.6257 | 15.2344 | 35.1445 | 40.4136 | lease and DNS |
+| 2000 | 12.7978 | 12.9147 | 8.7812 | 32.8033 | 33.1684 | covered by welcome |
+| 2000 | 12.7504 | 12.8621 | 8.8906 | 32.7691 | 33.0712 | still covered |
+| 2000 | 13.1244 | 13.2411 | 9.4062 | 33.1475 | 33.4445 | lease and DNS |
+
+All exited zero. Removed Alt+F4, delayed command entry, then matched
+10.0.2.15 in ipconfig and the Addresses line of nslookup example.com
+via 10.0.2.3 using conditional echo markers outside the occluded area.
+Forward lookup succeeded despite missing server reverse name on NT5.
+No additional build or second delivery. No historical control run.
+
+#### M2 T38 S5 Installed release and joint qualification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T38 S4. |
+| Admission And Approval | Owner approved S2 through closure, per-stage measurement, one final Windows delivery. |
+| Objective | Qualify the cumulative IRQ change, measure installed Start and X, review actual costs and document remaining gaps. |
+| Non-goals | No driver or service changes, optical optimization, or historical reruns. |
+| Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
+| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
+| Files And ABI Surface | P1 admission, evidence by stage, implementation by owner where justified. RunOS and affected Core only. No ABI change. |
+| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
+| Verification | Affected installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
+| Expected Markers | First access, initialization, packets, taskbar and menu. |
+| Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
+| Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
+| Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
+| Exit Criteria | Measure the declared scope. Preserve guest semantics. Disclose residuals. |
+| Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
+| Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
+
+### Eight-gate review against the parent of 729c173757
+
+1. Performance. Installed operational work fell by at least 4683 PIC
+   evaluations on the observed Vista write stream. S3 traces contain
+   4614 serial writes each plus 435/370 non-IRQ MDI writes on 2000/XP.
+   These would avoid 5049/4984 evaluations for identical traffic. The
+   device-level reduction is established. No repeatable whole-boot win
+   established, see S5. Keep the event ownership fix, no timing workaround.
+2. Complexity. Manual C rule on the x64 release path. Intel write
+   16 to 17 (one decision to distinguish SCB writes), MDI 10 to 10,
+   combined decisions 24 to 25. File peak remains 17. Machine net
+   test 3 to 3, new MDI test 2 including one short circuit, file peak 8.
+3. Cohesion. Board net owns cause, acknowledgement and mask. No new
+   state or files. Reset already updates the line.
+4. Simplicity. Production +12/-5, tests +17/-0. Removed unconditional
+   IRQ recalculation. No extra validation, dispatch, fast-path duplicate
+   or error policy. Existing BAR access and pending work rules stand.
+5. Layers. No new edge, include, ABI, Core or PIC change. Both access
+   routes still reach the Intel owner. No changes to ten frozen trees.
+6. Coverage. Existing machine BAR test exercises MDI completion, serial
+   and polling reads with a pending interrupt and write-one acknowledgement.
+   No duplicate registration. 30/30, zero skipped or failed in the gate.
+7. Efficiency. Private cached build, single gate, one inventory reuse,
+   parallel test batches then serial guest work. No other App or old
+   control. The failed manual network observation alone required recovery.
+8. Consistency. Both MMIO and port writes share the existing path.
+   Reset, mask, explicit MDI request, receive and completion still own
+   their transitions. No NIC-specific logic moved into shared mechanisms.
+
+## T38 closure
+
+S5 P2 8d75ea1267 includes the S3 production and test work qualified
+through S5. Review run-178196ab-9e41-42cc-bff3-7c22a39f4072.
+S1 through S5 complete for the measured device scope. No claim of
+meeting 10/7/10 or of a causal seconds-level gain. Primary Starts
+miss by 3.050/3.740/6.909 s. Across all visually checked pre-command
+Starts the observed ranges are 12.862–13.733, 9.276–10.740 and
+15.626–16.909 s (5/2/2 observations, medians 13.050/10.008/16.268).
+No percentile inference. XP straddled the previous observation. Vista X
+was 0.399 s slower in the idle sample. Neither difference is explained
+by NIC register cost. Retain as [open measurements](../states/TODO.md).
+No waiting policy or service adjustments. The bounded result is reduced
+host work per installed boot with full connectivity, not general startup
+parity. All probes exited. Original DVD restored by volume identity.
+Owned slot empty, six disks, O free 279.26 GiB. Keep receipts and caches.

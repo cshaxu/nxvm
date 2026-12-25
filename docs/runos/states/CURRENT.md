@@ -137,32 +137,13 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T38 S5 Installed release and joint qualification
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after T38 S4. |
-| Admission And Approval | Owner approved S2 through closure, per-stage measurement, one final Windows delivery. |
-| Objective | Qualify the cumulative IRQ change, measure installed Start and X, review actual costs and document remaining gaps. |
-| Non-goals | No driver or service changes, optical optimization, or historical reruns. |
-| Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
-| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
-| Files And ABI Surface | P1 admission, evidence by stage, implementation by owner where justified. RunOS and affected Core only. No ABI change. |
-| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
-| Verification | Affected installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
-| Expected Markers | First access, initialization, packets, taskbar and menu. |
-| Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
-| Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
-| Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
-| Exit Criteria | Measure the declared scope. Preserve guest semantics. Disclose residuals. |
-| Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
-| Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
+No active T or S. T38 closed.
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
-| T38 S4 | [S4 evidence](../history/M2-T38-startup.md#s4-results). S5 active. |
+| T38 | [Closed after S5 P2 8d75ea1267](../history/M2-T38-startup.md#t38-closure). Startup targets remain open. |
 | T37 | [Closed after S10 P2 1ba947df50](../history/M2-T37-network.md#s10-closure). Intel and opt-in NAT. No active S. |
 | T36 | [Closed on S49 P5](../history/M2-T36-vista.md#t36-closure). S3–S5 and S49 accepted with debt. |
 | T36 S49 | [XP Welcome and published measurements](../history/M2-T36-vista.md#s49-release-and-outstanding-startup-budget) through 0dee73d9b2. |
