@@ -2771,3 +2771,149 @@ preview +512 bytes. All owned processes exited. Verified slot cleanup
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 彻底查清 LogonUI、SLsvc 和 Explorer 等待依赖及 VP 内差额，保留已有收益，实测归因并优化。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S47 Shell visibility and XP latency
+
+P1 26db4e8c22. Visible Windows desktop, serial Overlay measurements.
+S46 boot to Start was 8.455/15.872 s XP/Vista, X to exit 7.531/5.409.
+No old binary rerun. Distinguish the following guest tick values from
+process creation, particularly across reboots.
+
+### Who makes the Vista desktop visible
+
+A temporary service started an observer in the interactive session.
+Out-of-context accessibility events provide origin thread and event
+time, not just callback dispatch time. Match against thread ownership,
+shell handles, input desktop name and guest pixels. Use sparse writes
+to align with host frame captures. Winlogon and Explorer are separate
+participants. The S46 WaitMessage sites need not unblock together.
+
+* First observation: Shell_TrayWnd created at 6.890 guest seconds,
+  shown at 7.125 by TID 1708. Progman appeared at 7.265 on TID 1652.
+  EVENT_SYSTEM_DESKTOPSWITCH at 10.687, Default at 10.703.
+* Next observation: tray show at 7.968. Desktop switch emitted at
+  11.265 by winlogon.exe PID 516 TID 520. Default observed at 11.296,
+  guest button pixels by 11.312. SLsvc still had only 15 CPU ms at
+  11.703, reaching 827 ms by 12.687. Its later CPU burst cannot be a
+  prerequisite for this switch. This does not exclude scheduling
+  competition. Observer setup missing GDI linkage was excluded.
+* Geometry pass: switch at 10.656, button on the 800x600 desktop at
+  10.750. Taskbar was below the 664x521 client. Guest switched to
+  664x521 by 12.781 and Button returned by 13.562. Host first
+  positive frame 55.015 s after launch vs switch marker 52.176 s.
+  The logged 680x521 host sample includes horizontal window borders.
+
+### One login retry
+
+The existing helper requested 664x521 at 10.468 s. Failure -1 at
+10.546, desktop switch 10.640, retry 13.203, success 13.953.
+This puts 2.563 s between the switch and the next request. The
+two-second timeout is a lower bound on scheduled retry latency.
+Register the desktop-switch hook before the first login request,
+unhook immediately on success or after the one bounded wait.
+Dispatch on the same thread. Keep stop and fresh size precedence
+and the existing timeout for absent events. No polling, hidden
+window, OS guess or change to persistent desktop settings.
+
+With the event path, first rejection at 10.453, switch 10.562,
+retry 10.625, success 11.343, Button 11.734. Failure to retry
+2.657 to 0.172 s, switch to retry 2.563 to 0.063 s. These are
+distinct Overlay diagnostic traces with instrumented writes, not
+release speedups. Uninstrumented helper copied and verified inside
+Overlay before normal restart. Host saw the fitted taskbar at
+52.613 s in that process, X 69.482, exit 75.375. Do not label
+reboot times cold launches. The default build slot had the older
+helper, so explicitly cross-built the kit with runvbe.cmake in
+the private slot. Windows GUI subsystem remains 5.00. The added
+User32 imports are SetWinEventHook and UnhookWinEvent. No new
+DLL, shared contract or VM device. SDK target exposes the event ID.
+[WinEvent dispatch](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwineventhook).
+
+
+### XP workload rather than an RTC assumption
+
+Private release-object probes, no guest observer in the first run.
+Initial probe compilation failed on misleading indentation and a
+missing VHD object, corrected in the private build. No failed build
+contributed timings. XP bar 7.201 s, Start 7.266 s, X 27.286 s,
+exit 36.096 s. Zero visits to the new POPF comparison, 172 word
+PUSHF candidates over the lifetime. 139053 VP calls to the rounded
+bar vs 140492 in S46 sampling. VP wall 3788 ms, runtime 3110,
+between calls 2212. Do not infer that every prior slow sample had
+these costs. X to latch 0.696 ms, ACK another 0.224 ms, ACK to S5
+8611 ms, S5 to exit 198 ms. Shutdown included about 7.436 s VP
+wall vs 1.644 runtime with 1195 HLT intercepts. XP startup spread
+predates the S46 change. No evidence of a new second in flags handling.
+
+XP service enumeration stopped with error 1115 about 5.22 s after
+X. Separate process observation found Explorer gone +2.263 s,
+spoolsv gone +5.399 s, wuauclt gone +6.499 s, exit +8.085 s.
+Services and System together gained around two CPU seconds near X.
+Cancellation samples in 7515xxxx match the Cabinet.dll mapping
+in services.exe, not proof of the owner of each individual sample.
+
+Read-only partition extent lookup against actual VHD requests in a
+separate launch without diagnostic floppy identified driver.cab
+on the NTFS partition, not the FAT installation source. 7296 sectors
+early and 107136 more (52.31 MiB) after VP second 22. Cold Start
+7.146 s, X to exit 8.111 s. SetupAPI observation on another launch
+showed installation of the PCI controllers, NIC and optical device.
+Optical finished at guest 22.392 s. USB root hub selection at 22.782,
+install files 24.755, copy 26.938, completion 27.339. Do not charge
+the archive scan to the DVD. Extended dwell 44 s excluded.
+
+Normal restart within one Overlay kept device installation state.
+First boot 114432 driver.cab sectors, second boot zero. Post-restart
+bar 69.416 s from process creation, Start 69.513, X 89.501, exit
+94.539. X interval 5.038 s, same 20 s dwell, 3.073 s below the
+8.111 s trace. Not a cold boot or a controlled assignment of all
+3.073 s to one device. Repeated PnP work is real. Preserve devices,
+normal driver selection, timeout and shutdown. Separate installed
+state qualification from Overlay first discovery. No XP persistence
+in this delivery. No claim about the exact extra 1.019 s in S46.
+
+### Published outcomes
+
+P2 25cd7ae02b. RunOS only run-403c2324-bed6-425b-9715-fd08ae9e9257
+30 passed including all 21 integrations, 46.807 s wall (13.135 build,
+22.699 tests). Preview hash
+3ba7297ff9ce582be2007c05ceb0ae3366bb710f8a5aabec2eb714dbcae01ebd.
+Installed disks unchanged, no floppy, so these measure the existing
+guest helpers. Both Start frames inspected and both exits zero.
+
+| OS | Bar | Start | X | X to exit | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| XP | 6.908 | 7.006 | 26.954 | 7.530 | 34.484 |
+| Vista | 14.312 | 14.478 | 34.369 | 5.576 | 39.945 |
+
+Startup difference still 7.472 s. Keep T36 performance open.
+Guest-only C +22/-6, host unchanged, EXE unchanged size 856488.
+Review: single retry and no redundant checks, login state private
+to helper, existing wait reused, one event callback, explicit ordering,
+timings above, guest evidence separate from host suite, no public ABI
+or frozen changes. Owned probes exited. Removed 61555710 bytes and
+verified slot. O free 281.91 GiB. Retain only the current guest kit
+in build/current/runos/runvbe for hand testing until superseded.
+RunGuest SHA-256
+9eb7567712abe76f2a4a06b6c6958ad41a8535eeb9ca5cdbc79942b72f3c5291.
+
+## S47 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S46 5895b0623d. |
+| Admission And Approval | Owner approves tracing the final shell transition and XP timing, with disposable Overlay observation. |
+| Objective | Relate Vista taskbar creation and visibility to the input desktop and login processes. Attribute XP startup and shutdown variation, retain S46 and optimize proven costs. |
+| Non-goals | No original disk, login, animation, clock or licensing changes. No old controls. |
+| Reference Baseline | [S46](../history/M2-T36-vista.md#s46-vista-login-waits-and-vp-residual). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private measurement, RunOS or affected WHP path and corresponding tests if justified. No ABI change planned. P1 admission, owner fixes, evidence. |
+| Applicable Rules | S3 through S5 reading set and source policy. |
+| Verification | Serial installed XP and Vista RTM Overlay, measure cold launch and X separately. Reuse unchanged release gate. |
+| Expected Markers | Taskbar, interactive Start, X and successful exit. Separate guest restart from release data. |
+| Asset Needs | Installed disks read-only with Overlay, visible desktop, O floor 275 GiB. |
+| Reporting Requirements | Attribute observed time, preserve negative evidence, review quality and size. |
+| Stop Conditions | Unsafe input, low space, unknown ownership or regression. |
+| Exit Criteria | Identify actionable costs, measure outcomes, record unresolved bounds without relaxing T36 gates. |
+| Original Owner Request | 彻查 Explorer 桌面就绪消息与 XP 启停退化，保留已有收益并实测归因。 |
+| Similar-Issue Sweep | Session switches, frame delivery, timers, I/O completion and S5. |
