@@ -172,8 +172,8 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     if(project_cpu_fixture_lifecycle_cpu_source STREQUAL
             "cpu/cpu_eflags_local_smoke.c")
         if(NOT content MATCHES "support/cpu_bus_fixture[.]h" OR
-            NOT content MATCHES "cpu_bus_prepare" OR
-            content MATCHES "core_machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
+            NOT content MATCHES "x86_core_soft_test_cpu_support_bus_prepare" OR
+            content MATCHES "core_(base_)?machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
             message(FATAL_ERROR "CPU-local FLAGS test must use its chip fixture without board lifecycle")
         endif()
         return()
@@ -181,7 +181,7 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     if(project_cpu_fixture_lifecycle_cpu_source IN_LIST
             project_cpu_fixture_lifecycle_descriptor_query_fixture_sources)
         if(NOT content MATCHES "support/cpu_descriptor_query_fixture[.]h" OR
-            content MATCHES "core_machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
+            content MATCHES "core_(base_)?machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
             message(FATAL_ERROR "CPU-local descriptor-query test must use only its instruction fixture: ${source}")
         endif()
         return()
@@ -189,8 +189,8 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     if(project_cpu_fixture_lifecycle_cpu_source IN_LIST
             project_cpu_fixture_lifecycle_protected_cpu_fixture_sources)
         if(NOT content MATCHES "support/cpu_protected_fixture[.]h" OR
-            NOT content MATCHES "cpu_protected_prepare" OR
-            content MATCHES "core_machine_(create|bind_execution_provider|freeze_execution_providers)[ \t]*\\(")
+            NOT content MATCHES "x86_core_soft_test_cpu_support_protected_prepare_(far|data)" OR
+            content MATCHES "core_(base_)?machine_(create|bind_execution_provider|freeze_execution_providers)[ \t]*\\(")
             message(FATAL_ERROR "CPU-local protected test must use only its protected instruction fixture: ${source}")
         endif()
         return()
@@ -198,8 +198,8 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     if(project_cpu_fixture_lifecycle_cpu_source IN_LIST
             project_cpu_fixture_lifecycle_outer_return_cpu_fixture_sources)
         if(NOT content MATCHES "support/cpu_outer_return_fixture[.]h" OR
-            NOT content MATCHES "cpu_outer_return_prepare[ \t\r\n]*\\(" OR
-            content MATCHES "core_machine_(create|bind_execution_provider|freeze_execution_providers)[ \t]*\\(")
+            NOT content MATCHES "x86_core_soft_test_cpu_support_outer_return_prepare[ \t\r\n]*\\(" OR
+            content MATCHES "core_(base_)?machine_(create|bind_execution_provider|freeze_execution_providers)[ \t]*\\(")
             message(FATAL_ERROR "CPU-local outer-return test must use its outer-return fixture: ${source}")
         endif()
         return()
@@ -207,8 +207,8 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     if(project_cpu_fixture_lifecycle_cpu_source IN_LIST
             project_cpu_fixture_lifecycle_cpu_instruction_fixture_sources)
         if(NOT content MATCHES "support/cpu_instruction_fixture[.]h" OR
-            NOT content MATCHES "cpu_instruction_prepare[ \\t\\r\\n]*\\(" OR
-            content MATCHES "core_machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
+            NOT content MATCHES "x86_core_soft_test_cpu_support_instruction_prepare[ \\t\\r\\n]*\\(" OR
+            content MATCHES "core_(base_)?machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
             message(FATAL_ERROR "CPU-local table-register test must use only its instruction fixture: ${source}")
         endif()
         return()
@@ -216,8 +216,8 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     if(project_cpu_fixture_lifecycle_cpu_source IN_LIST
             project_cpu_fixture_lifecycle_task_switch16_cpu_fixture_sources)
         if(NOT content MATCHES "support/cpu_task_switch16_fixture[.]h" OR
-            NOT content MATCHES "cpu_task16_prepare[ \\t\\r\\n]*\\(" OR
-            content MATCHES "core_machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
+            NOT content MATCHES "x86_core_soft_test_cpu_support_task16_prepare[ \\t\\r\\n]*\\(" OR
+            content MATCHES "core_(base_)?machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
             message(FATAL_ERROR "CPU-local task-switch test must use only its task-switch fixture: ${source}")
         endif()
         return()
@@ -225,8 +225,8 @@ function(project_cpu_fixture_lifecycle_require_shared_lifecycle source)
     if(project_cpu_fixture_lifecycle_cpu_source IN_LIST
             project_cpu_fixture_lifecycle_task_switch32_cpu_fixture_sources)
         if(NOT content MATCHES "support/cpu_instruction_fixture[.]h" OR
-            NOT content MATCHES "cpu_instruction_prepare[ \\t\\r\\n]*\\(" OR
-            content MATCHES "core_machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
+            NOT content MATCHES "x86_core_soft_test_cpu_support_instruction_prepare[ \\t\\r\\n]*\\(" OR
+            content MATCHES "core_(base_)?machine_(create|bind_execution_provider|freeze_execution_providers)[ \\t]*\\(")
             message(FATAL_ERROR "CPU-local TSS32 state test must use its instruction fixture without board lifecycle: ${source}")
         endif()
         return()

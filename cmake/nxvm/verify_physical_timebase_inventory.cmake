@@ -15,7 +15,7 @@ foreach(path IN ITEMS "${machine}" "${board_advance}" "${machine_model}" "${mach
 endforeach()
 file(READ "${machine}" machine_text)
 file(READ "${PROJECT_SOURCE_DIR}/test/x86-core-soft/machine/support/deterministic_time.h" fixture_text)
-if(machine_text MATCHES "x86_core_machine_advance_time" OR NOT fixture_text MATCHES "test_x86_core_machine_advance_time")
+if(machine_text MATCHES "x86_core_machine_advance_time" OR NOT fixture_text MATCHES "x86_core_soft_test_machine_support_advance_time")
     message(FATAL_ERROR "Deterministic advancement belongs to the Soft test fixture")
 endif()
 file(READ "${board_advance}" board_advance_text)

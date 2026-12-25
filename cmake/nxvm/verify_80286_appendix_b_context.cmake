@@ -28,7 +28,7 @@ foreach(symbol_pair IN ITEMS "x86_core_soft_cpu_80286_source_instruction_cost|co
     descriptor_timing_require("${machine_text}" "${token}")
     descriptor_timing_require("${evidence_text}" "${historical_token}")
 endforeach()
-foreach(token IN ITEMS "timing_80286_lsl" "timing_80286_lar" "timing_80286_table_control" "timing_80286_ldt_task_registers")
+foreach(token IN ITEMS "x86_core_soft_test_machine_timing_80286_lsl" "x86_core_soft_test_machine_timing_80286_lar" "x86_core_soft_test_machine_timing_80286_table_control" "x86_core_soft_test_machine_timing_80286_ldt_task_registers")
     descriptor_timing_require("${smoke_text}" "${token}")
 endforeach()
 descriptor_timing_require("${evidence_text}" "M5:T388:S6:80286-APPENDIX-B-CONTEXT:OK")
