@@ -1,22 +1,22 @@
 #include "lib/types/memory_interface.h"
 #include "app-myraidenii/machine/audio_interface.h"
 
-struct myraidenii_machine_audio {
-    myraidenii_core_board *board;
+struct app_myraidenii_machine_audio {
+    app_myraidenii_core_board *board;
     lib_audio_pcm_stream *stream;
     lib_i16 staging[LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION *
-        MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+        APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
     lib_u32 read;
     lib_u32 count;
 };
 
 /* Drain any retained suffix before borrowing the next board block. This
  * leaves at most one contiguous submission pending, even after backpressure. */
-static lib_status myraidenii_machine_audio_submit(myraidenii_machine_audio *audio)
+static lib_status app_myraidenii_machine_audio_submit(app_myraidenii_machine_audio *audio)
 {
     lib_u32 accepted;
     lib_status status = lib_audio_pcm_stream_enqueue(audio->stream,
-        audio->staging + audio->read * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS,
+        audio->staging + audio->read * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS,
         audio->count, &accepted);
 
     audio->read += accepted;
@@ -25,10 +25,10 @@ static lib_status myraidenii_machine_audio_submit(myraidenii_machine_audio *audi
     return audio->count == 0u ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED;
 }
 
-lib_status myraidenii_machine_audio_create(myraidenii_core_board *board,
-    lib_audio_pcm_stream *stream, myraidenii_machine_audio **out_audio)
+lib_status app_myraidenii_machine_audio_create(app_myraidenii_core_board *board,
+    lib_audio_pcm_stream *stream, app_myraidenii_machine_audio **out_audio)
 {
-    myraidenii_machine_audio *audio;
+    app_myraidenii_machine_audio *audio;
 
     if (out_audio == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_audio = LIB_NULL;
@@ -41,7 +41,7 @@ lib_status myraidenii_machine_audio_create(myraidenii_core_board *board,
     return LIB_STATUS_OK;
 }
 
-lib_status myraidenii_machine_audio_drain(myraidenii_machine_audio *audio)
+lib_status app_myraidenii_machine_audio_drain(app_myraidenii_machine_audio *audio)
 {
     lib_u32 frames;
     lib_u64 dropped;
@@ -49,10 +49,10 @@ lib_status myraidenii_machine_audio_drain(myraidenii_machine_audio *audio)
 
     if (audio == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     if (audio->count != 0u) {
-        status = myraidenii_machine_audio_submit(audio);
+        status = app_myraidenii_machine_audio_submit(audio);
         if (status != LIB_STATUS_OK) return status;
     }
-    status = myraidenii_core_board_pcm_copy(audio->board, audio->staging,
+    status = app_myraidenii_core_board_pcm_copy(audio->board, audio->staging,
         LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION, &frames, &dropped);
     if (status != LIB_STATUS_OK || audio->stream == LIB_NULL) return status;
     /* Waiting for host capacity cannot recover a board overrun. */
@@ -60,13 +60,13 @@ lib_status myraidenii_machine_audio_drain(myraidenii_machine_audio *audio)
     if (frames == 0u) return LIB_STATUS_OK;
     audio->read = 0u;
     audio->count = frames;
-    return myraidenii_machine_audio_submit(audio);
+    return app_myraidenii_machine_audio_submit(audio);
 }
 
-lib_status myraidenii_machine_audio_clear(myraidenii_machine_audio *audio)
+lib_status app_myraidenii_machine_audio_clear(app_myraidenii_machine_audio *audio)
 {
     lib_i16 discarded[LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION *
-        MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+        APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
     lib_u32 frames;
     lib_u64 dropped;
     lib_status status;
@@ -76,7 +76,7 @@ lib_status myraidenii_machine_audio_clear(myraidenii_machine_audio *audio)
         lib_audio_pcm_stream_clear(audio->stream);
     if (status != LIB_STATUS_OK) return status;
     do {
-        status = myraidenii_core_board_pcm_copy(audio->board, discarded,
+        status = app_myraidenii_core_board_pcm_copy(audio->board, discarded,
             LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION, &frames, &dropped);
         if (status != LIB_STATUS_OK) return status;
     } while (frames == LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION);
@@ -85,7 +85,7 @@ lib_status myraidenii_machine_audio_clear(myraidenii_machine_audio *audio)
     return LIB_STATUS_OK;
 }
 
-void myraidenii_machine_audio_destroy(myraidenii_machine_audio *audio)
+void app_myraidenii_machine_audio_destroy(app_myraidenii_machine_audio *audio)
 {
     lib_release(audio);
 }

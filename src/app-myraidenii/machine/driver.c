@@ -12,13 +12,13 @@ enum {
      * It matches the bounded direct selected-set route, keeping control turns
      * below one observed host-frame interval without polling every 256
      * instructions. */
-    MYRAIDENII_MACHINE_RUN_INSTRUCTION_QUANTUM = 4096u
+    APP_MYRAIDENII_MACHINE_RUN_INSTRUCTION_QUANTUM = 4096u
 };
 
-struct myraidenii_machine {
-    myraidenii_core_board *board;
+struct app_myraidenii_machine_context {
+    app_myraidenii_core_board *board;
     lib_audio_pcm_stream *stream;
-    myraidenii_machine_audio *audio;
+    app_myraidenii_machine_audio *audio;
     emulator_machine_executor_callback executor_callback;
     void *executor_context;
     lib_atomic_i32 stop_requested;
@@ -29,19 +29,19 @@ struct myraidenii_machine {
     lib_u64 pacing_host_ms;
     lib_u64 pacing_guest_ticks;
     lib_bool pacing_ready;
-    lib_u32 native_pixels[MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS];
+    lib_u32 native_pixels[APP_MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS];
 };
 
 /* Bound only the no-audio fallback; the stream already supplies backpressure.
  * Guest time remains owned exclusively by Core. */
-static lib_status myraidenii_machine_pace(myraidenii_machine *machine,
+static lib_status app_myraidenii_machine_pace(app_myraidenii_machine_context *machine,
     lib_bool *out_ready)
 {
     x86_core_base_machine_time_observation observation;
     lib_u64 now, elapsed, whole, remainder, due;
 
     *out_ready = LIB_FALSE;
-    if (x86_core_base_machine_capture_time_observation(myraidenii_core_board_machine_get(machine->board),
+    if (x86_core_base_machine_capture_time_observation(app_myraidenii_core_board_machine_get(machine->board),
             &observation) != LIB_STATUS_OK ||
         !observation.pacing_time_available || observation.pacing_ticks_per_second == 0u ||
         observation.pacing_ticks_per_second > LIB_UINT64_MAX / 1000u ||
@@ -75,19 +75,19 @@ static lib_status myraidenii_machine_pace(myraidenii_machine *machine,
     return LIB_STATUS_OK;
 }
 
-static void myraidenii_machine_fail(myraidenii_machine *machine)
+static void app_myraidenii_machine_fail(app_myraidenii_machine_context *machine)
 {
     if (machine != LIB_NULL)
         lib_atomic_i32_store_explicit(&machine->failed, 1, LIB_MEMORY_ORDER_SEQ_CST);
 }
 
-static lib_bool myraidenii_machine_reset(void *context)
+static lib_bool app_myraidenii_machine_reset(void *context)
 {
-    myraidenii_machine *machine = context;
+    app_myraidenii_machine_context *machine = context;
 
-    if (machine == LIB_NULL || myraidenii_machine_audio_clear(machine->audio) != LIB_STATUS_OK ||
-        x86_core_base_machine_reset(myraidenii_core_board_machine_get(machine->board)) != LIB_STATUS_OK) {
-        myraidenii_machine_fail(machine);
+    if (machine == LIB_NULL || app_myraidenii_machine_audio_clear(machine->audio) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(app_myraidenii_core_board_machine_get(machine->board)) != LIB_STATUS_OK) {
+        app_myraidenii_machine_fail(machine);
         return LIB_FALSE;
     }
     machine->frame_vblank = LIB_UINT64_MAX;
@@ -96,9 +96,9 @@ static lib_bool myraidenii_machine_reset(void *context)
     return LIB_TRUE;
 }
 
-static lib_bool myraidenii_machine_run(void *context)
+static lib_bool app_myraidenii_machine_run(void *context)
 {
-    myraidenii_machine *machine = context;
+    app_myraidenii_machine_context *machine = context;
     x86_core_base_machine_run_result result;
     lib_status status;
 
@@ -111,22 +111,22 @@ static lib_bool myraidenii_machine_run(void *context)
         return LIB_TRUE;
     if (machine->stream == LIB_NULL) {
         lib_bool ready;
-        status = myraidenii_machine_pace(machine, &ready);
+        status = app_myraidenii_machine_pace(machine, &ready);
         if (status != LIB_STATUS_OK) {
-            myraidenii_machine_fail(machine);
+            app_myraidenii_machine_fail(machine);
             return LIB_FALSE;
         }
         if (!ready) return LIB_TRUE;
     }
-    status = x86_core_base_machine_run(myraidenii_core_board_machine_get(machine->board),
-        (x86_core_base_machine_run_budget){ MYRAIDENII_MACHINE_RUN_INSTRUCTION_QUANTUM, 0u },
+    status = x86_core_base_machine_run(app_myraidenii_core_board_machine_get(machine->board),
+        (x86_core_base_machine_run_budget){ APP_MYRAIDENII_MACHINE_RUN_INSTRUCTION_QUANTUM, 0u },
         &result);
     if (status != LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
-        myraidenii_machine_fail(machine);
+        app_myraidenii_machine_fail(machine);
         return LIB_FALSE;
     }
     if (result.reason == X86_CORE_BASE_MACHINE_STOP_REQUESTED) return LIB_TRUE;
-    status = myraidenii_machine_audio_drain(machine->audio);
+    status = app_myraidenii_machine_audio_drain(machine->audio);
     if (status == LIB_STATUS_LIMIT_EXCEEDED) {
         if (lib_atomic_i32_exchange_explicit(&machine->wake_requested, 0,
                 LIB_MEMORY_ORDER_SEQ_CST) != 0) return LIB_TRUE;
@@ -139,15 +139,15 @@ static lib_bool myraidenii_machine_run(void *context)
                 LIB_MEMORY_ORDER_SEQ_CST) != 0) return LIB_TRUE;
     }
     if (status != LIB_STATUS_OK) {
-        myraidenii_machine_fail(machine);
+        app_myraidenii_machine_fail(machine);
         return LIB_FALSE;
     }
     if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
         lib_u8 advanced = LIB_FALSE;
 
-        if (x86_core_base_machine_advance_to_next_deadline(myraidenii_core_board_machine_get(machine->board),
+        if (x86_core_base_machine_advance_to_next_deadline(app_myraidenii_core_board_machine_get(machine->board),
                 &advanced) != LIB_STATUS_OK) {
-            myraidenii_machine_fail(machine);
+            app_myraidenii_machine_fail(machine);
             return LIB_FALSE;
         }
         if (advanced == LIB_FALSE) lib_base_sync_yield();
@@ -157,20 +157,20 @@ static lib_bool myraidenii_machine_run(void *context)
     return LIB_TRUE;
 }
 
-static void myraidenii_machine_request_stop(void *context)
+static void app_myraidenii_machine_request_stop(void *context)
 {
-    myraidenii_machine *machine = context;
+    app_myraidenii_machine_context *machine = context;
 
     if (machine == LIB_NULL) return;
     lib_atomic_i32_store_explicit(&machine->stop_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
-    (void)x86_core_base_machine_request_stop(myraidenii_core_board_machine_get(machine->board));
+    (void)x86_core_base_machine_request_stop(app_myraidenii_core_board_machine_get(machine->board));
     if (machine->stream != LIB_NULL)
         (void)lib_audio_pcm_stream_cancel_wait(machine->stream);
 }
 
-static void myraidenii_machine_request_wake(void *context)
+static void app_myraidenii_machine_request_wake(void *context)
 {
-    myraidenii_machine *machine = context;
+    app_myraidenii_machine_context *machine = context;
 
     if (machine == LIB_NULL) return;
     lib_atomic_i32_store_explicit(&machine->wake_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
@@ -178,27 +178,27 @@ static void myraidenii_machine_request_wake(void *context)
         (void)lib_audio_pcm_stream_cancel_wait(machine->stream);
 }
 
-static void myraidenii_machine_set_heartbeat(void *context, lib_bool enabled)
+static void app_myraidenii_machine_set_heartbeat(void *context, lib_bool enabled)
 {
-    myraidenii_machine *machine = context;
+    app_myraidenii_machine_context *machine = context;
     lib_status status = LIB_STATUS_OK;
 
     if (machine == LIB_NULL) return;
     machine->pacing_ready = LIB_FALSE;
     if (enabled == LIB_FALSE) {
-        status = myraidenii_machine_audio_clear(machine->audio);
+        status = app_myraidenii_machine_audio_clear(machine->audio);
         if (status == LIB_STATUS_OK && machine->stream != LIB_NULL)
             status = lib_audio_pcm_stream_set_active(machine->stream, LIB_FALSE);
     } else if (machine->stream != LIB_NULL) {
         status = lib_audio_pcm_stream_set_active(machine->stream, LIB_TRUE);
     }
-    if (status != LIB_STATUS_OK) myraidenii_machine_fail(machine);
+    if (status != LIB_STATUS_OK) app_myraidenii_machine_fail(machine);
 }
 
-static void myraidenii_machine_set_executor_callback(void *context,
+static void app_myraidenii_machine_set_executor_callback(void *context,
     emulator_machine_executor_callback callback, void *callback_context)
 {
-    myraidenii_machine *machine = context;
+    app_myraidenii_machine_context *machine = context;
 
     if (machine == LIB_NULL) return;
     machine->executor_callback = callback;
@@ -208,91 +208,91 @@ static void myraidenii_machine_set_executor_callback(void *context,
 /* Host-key policy (L1), shared by delivery and resume reconciliation. */
 static const struct {
     lib_key key;
-    myraidenii_core_board_control control;
-} myraidenii_machine_controls[] = {
-    { LIB_KEY_UP, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_UP },
-    { LIB_KEY_DOWN, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_DOWN },
-    { LIB_KEY_LEFT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_LEFT },
-    { LIB_KEY_RIGHT, MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_RIGHT },
-    { 'Z', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_BUTTON_1 },
-    { 'X', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_BUTTON_2 },
-    { 'W', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_UP },
-    { 'S', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_DOWN },
-    { 'A', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_LEFT },
-    { 'D', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_RIGHT },
-    { 'J', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_BUTTON_1 },
-    { 'K', MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_BUTTON_2 },
-    { '1', MYRAIDENII_CORE_BOARD_CONTROL_START_1 },
-    { '2', MYRAIDENII_CORE_BOARD_CONTROL_START_2 },
-    { '5', MYRAIDENII_CORE_BOARD_CONTROL_COIN_1 },
-    { '6', MYRAIDENII_CORE_BOARD_CONTROL_COIN_2 },
-    { LIB_KEY_F2, MYRAIDENII_CORE_BOARD_CONTROL_SERVICE }
+    app_myraidenii_core_board_control control;
+} app_myraidenii_machine_controls[] = {
+    { LIB_KEY_UP, APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_UP },
+    { LIB_KEY_DOWN, APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_DOWN },
+    { LIB_KEY_LEFT, APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_LEFT },
+    { LIB_KEY_RIGHT, APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_RIGHT },
+    { 'Z', APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_BUTTON_1 },
+    { 'X', APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_1_BUTTON_2 },
+    { 'W', APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_UP },
+    { 'S', APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_DOWN },
+    { 'A', APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_LEFT },
+    { 'D', APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_RIGHT },
+    { 'J', APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_BUTTON_1 },
+    { 'K', APP_MYRAIDENII_CORE_BOARD_CONTROL_PLAYER_2_BUTTON_2 },
+    { '1', APP_MYRAIDENII_CORE_BOARD_CONTROL_START_1 },
+    { '2', APP_MYRAIDENII_CORE_BOARD_CONTROL_START_2 },
+    { '5', APP_MYRAIDENII_CORE_BOARD_CONTROL_COIN_1 },
+    { '6', APP_MYRAIDENII_CORE_BOARD_CONTROL_COIN_2 },
+    { LIB_KEY_F2, APP_MYRAIDENII_CORE_BOARD_CONTROL_SERVICE }
 };
 
-lib_bool myraidenii_machine_release_inputs(emulator_machine *machine)
+lib_bool app_myraidenii_machine_release_inputs(emulator_machine *machine)
 {
     kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY };
     if (machine == LIB_NULL) return LIB_FALSE;
-    for (lib_size i = 0; i < sizeof(myraidenii_machine_controls) / sizeof(myraidenii_machine_controls[0]); ++i) {
-        event.data.key.key = myraidenii_machine_controls[i].key;
+    for (lib_size i = 0; i < sizeof(app_myraidenii_machine_controls) / sizeof(app_myraidenii_machine_controls[0]); ++i) {
+        event.data.key.key = app_myraidenii_machine_controls[i].key;
         if (emulator_machine_enqueue_input(machine, &event) != LIB_STATUS_OK) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool myraidenii_machine_control_for_key(lib_key key,
-    myraidenii_core_board_control *out_control)
+static lib_bool app_myraidenii_machine_control_for_key(lib_key key,
+    app_myraidenii_core_board_control *out_control)
 {
     if (out_control == LIB_NULL) return LIB_FALSE;
-    for (lib_size i = 0; i < sizeof(myraidenii_machine_controls) / sizeof(myraidenii_machine_controls[0]); ++i) {
-        if (myraidenii_machine_controls[i].key == key) {
-            *out_control = myraidenii_machine_controls[i].control;
+    for (lib_size i = 0; i < sizeof(app_myraidenii_machine_controls) / sizeof(app_myraidenii_machine_controls[0]); ++i) {
+        if (app_myraidenii_machine_controls[i].key == key) {
+            *out_control = app_myraidenii_machine_controls[i].control;
             return LIB_TRUE;
         }
     }
     return LIB_FALSE;
 }
 
-static void myraidenii_machine_deliver_input(void *context, const kvm_types_input_event *event)
+static void app_myraidenii_machine_deliver_input(void *context, const kvm_types_input_event *event)
 {
-    myraidenii_machine *machine = context;
-    myraidenii_core_board_control control;
+    app_myraidenii_machine_context *machine = context;
+    app_myraidenii_core_board_control control;
 
     if (machine == LIB_NULL || event == LIB_NULL || event->type != KVM_TYPES_EVENT_KEY ||
-        !myraidenii_machine_control_for_key(event->data.key.key, &control)) return;
-    if (myraidenii_core_board_set_control(machine->board, control,
+        !app_myraidenii_machine_control_for_key(event->data.key.key, &control)) return;
+    if (app_myraidenii_core_board_set_control(machine->board, control,
         event->data.key.pressed) != LIB_STATUS_OK)
-        myraidenii_machine_fail(machine);
+        app_myraidenii_machine_fail(machine);
 }
 
-static lib_status myraidenii_machine_copy_frame(void *context,
+static lib_status app_myraidenii_machine_copy_frame(void *context,
     kvm_types_window_frame_storage *out_frame,
     lib_bool *out_produced)
 {
-    myraidenii_machine *machine = context;
-    myraidenii_core_board_video_observation observation;
+    app_myraidenii_machine_context *machine = context;
+    app_myraidenii_core_board_video_observation observation;
     kvm_types_window_graphics_frame *graphics;
     lib_status status;
 
     if (out_produced == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_produced = LIB_FALSE;
     if (machine == LIB_NULL || out_frame == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = myraidenii_core_board_video_observation_get(machine->board, &observation);
+    status = app_myraidenii_core_board_video_observation_get(machine->board, &observation);
     if (status != LIB_STATUS_OK) return status;
     if (machine->frame_vblank == observation.vblank_events) return LIB_STATUS_OK;
-    status = myraidenii_core_board_frame_copy(machine->board, machine->native_pixels,
-        MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS);
+    status = app_myraidenii_core_board_frame_copy(machine->board, machine->native_pixels,
+        APP_MYRAIDENII_CORE_GRAPHICS_FRAME_PIXELS);
     if (status != LIB_STATUS_OK) return status;
     status = kvm_base_window_frame_prepare_graphics(out_frame,
-        MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT, MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH,
-        MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT);
+        APP_MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT, APP_MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH,
+        APP_MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT);
     if (status != LIB_STATUS_OK) return status;
     graphics = out_frame->data.graphics;
-    for (lib_u32 y = 0u; y < MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT; ++y) {
-        for (lib_u32 x = 0u; x < MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH; ++x) {
-            graphics->pixels[(MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH - 1u - x) *
-                MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT + y] =
-                machine->native_pixels[y * MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH + x];
+    for (lib_u32 y = 0u; y < APP_MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT; ++y) {
+        for (lib_u32 x = 0u; x < APP_MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH; ++x) {
+            graphics->pixels[(APP_MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH - 1u - x) *
+                APP_MYRAIDENII_CORE_GRAPHICS_FRAME_HEIGHT + y] =
+                machine->native_pixels[y * APP_MYRAIDENII_CORE_GRAPHICS_FRAME_WIDTH + x];
         }
     }
     machine->frame_vblank = observation.vblank_events;
@@ -301,15 +301,15 @@ static lib_status myraidenii_machine_copy_frame(void *context,
     return LIB_STATUS_OK;
 }
 
-lib_status myraidenii_machine_create(myraidenii_core_board *board, lib_audio_pcm_stream *stream,
-    myraidenii_machine **out_machine)
+lib_status app_myraidenii_machine_create(app_myraidenii_core_board *board, lib_audio_pcm_stream *stream,
+    app_myraidenii_machine_context **out_machine)
 {
-    myraidenii_machine *machine;
+    app_myraidenii_machine_context *machine;
     lib_status status;
 
     if (out_machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_machine = LIB_NULL;
-    if (board == LIB_NULL || myraidenii_core_board_machine_get(board) == LIB_NULL)
+    if (board == LIB_NULL || app_myraidenii_core_board_machine_get(board) == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     machine = lib_allocate_zero(1u, sizeof(*machine));
     if (machine == LIB_NULL) return LIB_STATUS_NO_MEMORY;
@@ -318,7 +318,7 @@ lib_status myraidenii_machine_create(myraidenii_core_board *board, lib_audio_pcm
     lib_atomic_i32_initialize(&machine->stop_requested, 0);
     lib_atomic_i32_initialize(&machine->wake_requested, 0);
     lib_atomic_i32_initialize(&machine->failed, 0);
-    status = myraidenii_machine_audio_create(board, stream, &machine->audio);
+    status = app_myraidenii_machine_audio_create(board, stream, &machine->audio);
     if (status != LIB_STATUS_OK) {
         lib_release(machine);
         return status;
@@ -328,25 +328,25 @@ lib_status myraidenii_machine_create(myraidenii_core_board *board, lib_audio_pcm
     return LIB_STATUS_OK;
 }
 
-lib_status myraidenii_machine_driver_get(myraidenii_machine *machine,
+lib_status app_myraidenii_machine_driver_get(app_myraidenii_machine_context *machine,
     emulator_machine_driver *out_driver)
 {
     if (machine == LIB_NULL || out_driver == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_driver = (emulator_machine_driver) {
         .context = machine,
-        .reset = myraidenii_machine_reset,
-        .run = myraidenii_machine_run,
-        .request_stop = myraidenii_machine_request_stop,
-        .request_wake = myraidenii_machine_request_wake,
-        .set_heartbeat = myraidenii_machine_set_heartbeat,
-        .set_executor_callback = myraidenii_machine_set_executor_callback,
-        .deliver_input = myraidenii_machine_deliver_input,
-        .copy_frame = myraidenii_machine_copy_frame
+        .reset = app_myraidenii_machine_reset,
+        .run = app_myraidenii_machine_run,
+        .request_stop = app_myraidenii_machine_request_stop,
+        .request_wake = app_myraidenii_machine_request_wake,
+        .set_heartbeat = app_myraidenii_machine_set_heartbeat,
+        .set_executor_callback = app_myraidenii_machine_set_executor_callback,
+        .deliver_input = app_myraidenii_machine_deliver_input,
+        .copy_frame = app_myraidenii_machine_copy_frame
     };
     return LIB_STATUS_OK;
 }
 
-lib_status myraidenii_machine_destroy(myraidenii_machine **machine)
+lib_status app_myraidenii_machine_destroy(app_myraidenii_machine_context **machine)
 {
     lib_status status;
 
@@ -356,7 +356,7 @@ lib_status myraidenii_machine_destroy(myraidenii_machine **machine)
         status = lib_audio_pcm_stream_destroy(&(*machine)->stream);
         if (status != LIB_STATUS_OK) return status;
     }
-    myraidenii_machine_audio_destroy((*machine)->audio);
+    app_myraidenii_machine_audio_destroy((*machine)->audio);
     lib_release(*machine);
     *machine = LIB_NULL;
     return LIB_STATUS_OK;

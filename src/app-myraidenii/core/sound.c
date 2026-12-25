@@ -3,48 +3,48 @@
 #include <math.h>
 
 enum {
-    MYRAIDENII_CORE_SOUND_FIXED_ROM_BYTES = 0x2000u,
-    MYRAIDENII_CORE_SOUND_RAM_START = 0x2000u,
-    MYRAIDENII_CORE_SOUND_RAM_BYTES = 0x0800u,
-    MYRAIDENII_CORE_SOUND_BANK_START = 0x8000u,
-    MYRAIDENII_CORE_SOUND_BANK_BYTES = 0x8000u,
-    MYRAIDENII_CORE_SOUND_COMMAND_ACKNOWLEDGE = 0x4000u,
-    MYRAIDENII_CORE_SOUND_INTERRUPT_ACKNOWLEDGE = 0x4001u,
-    MYRAIDENII_CORE_SOUND_RST10_ACKNOWLEDGE = 0x4002u,
-    MYRAIDENII_CORE_SOUND_RST18_ACKNOWLEDGE = 0x4003u,
-    MYRAIDENII_CORE_SOUND_NO_DEVICE = 0x4004u,
-    MYRAIDENII_CORE_SOUND_COMMAND_0 = 0x4010u,
-    MYRAIDENII_CORE_SOUND_COMMAND_1 = 0x4011u,
-    MYRAIDENII_CORE_SOUND_RESPONSE_PENDING = 0x4012u,
-    MYRAIDENII_CORE_SOUND_COIN = 0x4013u,
-    MYRAIDENII_CORE_SOUND_RESPONSE_0 = 0x4018u,
-    MYRAIDENII_CORE_SOUND_RESPONSE_1 = 0x4019u,
-    MYRAIDENII_CORE_SOUND_BANK = 0x401au,
-    MYRAIDENII_CORE_SOUND_COIN_OUTPUT = 0x401bu,
-    MYRAIDENII_CORE_SOUND_YM_ADDRESS = 0x4008u,
-    MYRAIDENII_CORE_SOUND_YM_DATA = 0x4009u,
-    MYRAIDENII_CORE_SOUND_OKI_1 = 0x6000u,
-    MYRAIDENII_CORE_SOUND_OKI_2 = 0x6002u,
-    MYRAIDENII_CORE_SOUND_YM_TIMER_A_TICKS = 64u,
-    MYRAIDENII_CORE_SOUND_YM_TIMER_B_TICKS = 1024u,
-    MYRAIDENII_CORE_SOUND_OKI_NIBBLE_TICKS = 462u,
-    MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT = 4u,
-    MYRAIDENII_CORE_SOUND_OKI_VOLUME_STEPS = 9u,
-    MYRAIDENII_CORE_SOUND_OKI_VOLUME_SCALE = 4096u,
-    MYRAIDENII_CORE_SOUND_OKI_VOLUME_RATIO = 181u,
-    MYRAIDENII_CORE_SOUND_OKI_ADPCM_MAX_STEP = 48u,
-    MYRAIDENII_CORE_SOUND_PCM_TICKS_NUMERATOR =
-        8u * MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE,
-    MYRAIDENII_CORE_SOUND_MAX_IMPLEMENTED_TICKS = 23u,
-    MYRAIDENII_CORE_SOUND_FLAG_CARRY = 0x01u,
-    MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT = 0x02u,
-    MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW = 0x04u,
-    MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY = 0x10u,
-    MYRAIDENII_CORE_SOUND_FLAG_ZERO = 0x40u,
-    MYRAIDENII_CORE_SOUND_FLAG_SIGN = 0x80u
+    APP_MYRAIDENII_CORE_SOUND_FIXED_ROM_BYTES = 0x2000u,
+    APP_MYRAIDENII_CORE_SOUND_RAM_START = 0x2000u,
+    APP_MYRAIDENII_CORE_SOUND_RAM_BYTES = 0x0800u,
+    APP_MYRAIDENII_CORE_SOUND_BANK_START = 0x8000u,
+    APP_MYRAIDENII_CORE_SOUND_BANK_BYTES = 0x8000u,
+    APP_MYRAIDENII_CORE_SOUND_COMMAND_ACKNOWLEDGE = 0x4000u,
+    APP_MYRAIDENII_CORE_SOUND_INTERRUPT_ACKNOWLEDGE = 0x4001u,
+    APP_MYRAIDENII_CORE_SOUND_RST10_ACKNOWLEDGE = 0x4002u,
+    APP_MYRAIDENII_CORE_SOUND_RST18_ACKNOWLEDGE = 0x4003u,
+    APP_MYRAIDENII_CORE_SOUND_NO_DEVICE = 0x4004u,
+    APP_MYRAIDENII_CORE_SOUND_COMMAND_0 = 0x4010u,
+    APP_MYRAIDENII_CORE_SOUND_COMMAND_1 = 0x4011u,
+    APP_MYRAIDENII_CORE_SOUND_RESPONSE_PENDING = 0x4012u,
+    APP_MYRAIDENII_CORE_SOUND_COIN = 0x4013u,
+    APP_MYRAIDENII_CORE_SOUND_RESPONSE_0 = 0x4018u,
+    APP_MYRAIDENII_CORE_SOUND_RESPONSE_1 = 0x4019u,
+    APP_MYRAIDENII_CORE_SOUND_BANK = 0x401au,
+    APP_MYRAIDENII_CORE_SOUND_COIN_OUTPUT = 0x401bu,
+    APP_MYRAIDENII_CORE_SOUND_YM_ADDRESS = 0x4008u,
+    APP_MYRAIDENII_CORE_SOUND_YM_DATA = 0x4009u,
+    APP_MYRAIDENII_CORE_SOUND_OKI_1 = 0x6000u,
+    APP_MYRAIDENII_CORE_SOUND_OKI_2 = 0x6002u,
+    APP_MYRAIDENII_CORE_SOUND_YM_TIMER_A_TICKS = 64u,
+    APP_MYRAIDENII_CORE_SOUND_YM_TIMER_B_TICKS = 1024u,
+    APP_MYRAIDENII_CORE_SOUND_OKI_NIBBLE_TICKS = 462u,
+    APP_MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT = 4u,
+    APP_MYRAIDENII_CORE_SOUND_OKI_VOLUME_STEPS = 9u,
+    APP_MYRAIDENII_CORE_SOUND_OKI_VOLUME_SCALE = 4096u,
+    APP_MYRAIDENII_CORE_SOUND_OKI_VOLUME_RATIO = 181u,
+    APP_MYRAIDENII_CORE_SOUND_OKI_ADPCM_MAX_STEP = 48u,
+    APP_MYRAIDENII_CORE_SOUND_PCM_TICKS_NUMERATOR =
+        8u * APP_MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE,
+    APP_MYRAIDENII_CORE_SOUND_MAX_IMPLEMENTED_TICKS = 23u,
+    APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY = 0x01u,
+    APP_MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT = 0x02u,
+    APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW = 0x04u,
+    APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY = 0x10u,
+    APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO = 0x40u,
+    APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN = 0x80u
 };
 
-typedef struct myraidenii_core_sound_ym {
+typedef struct app_myraidenii_core_sound_ym {
     lib_u8 address;
     lib_u8 registers[256u];
     lib_u8 status;
@@ -64,9 +64,9 @@ typedef struct myraidenii_core_sound_ym {
     lib_u8 lfo_pm_depth;
     lib_u8 lfo_noise_bin;
     lib_u8 lfo_noise_sample;
-} myraidenii_core_sound_ym;
+} app_myraidenii_core_sound_ym;
 
-typedef struct myraidenii_core_sound_oki_voice {
+typedef struct app_myraidenii_core_sound_oki_voice {
     lib_u32 position;
     lib_u32 end;
     lib_bool high_nibble;
@@ -74,23 +74,23 @@ typedef struct myraidenii_core_sound_oki_voice {
     lib_u8 volume;
     lib_u8 step;
     lib_i16 signal;
-} myraidenii_core_sound_oki_voice;
+} app_myraidenii_core_sound_oki_voice;
 
-typedef struct myraidenii_core_sound_oki {
+typedef struct app_myraidenii_core_sound_oki {
     lib_u8 *samples;
     lib_size samples_bytes;
     lib_u8 pending_sample;
     lib_u64 nibble_phase;
     lib_bool has_pending_sample;
-    myraidenii_core_sound_oki_voice voices[MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT];
-} myraidenii_core_sound_oki;
+    app_myraidenii_core_sound_oki_voice voices[APP_MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT];
+} app_myraidenii_core_sound_oki;
 
-struct myraidenii_core_sound {
-    myraidenii_core_sound_transport transport;
+struct app_myraidenii_core_sound {
+    app_myraidenii_core_sound_transport transport;
     lib_u8 *program;
     lib_size program_bytes;
-    myraidenii_core_sound_ym ym;
-    myraidenii_core_sound_oki oki[2u];
+    app_myraidenii_core_sound_ym ym;
+    app_myraidenii_core_sound_oki oki[2u];
     lib_u64 z80_ticks;
     lib_u64 z80_phase;
     lib_u64 available_ticks;
@@ -98,8 +98,8 @@ struct myraidenii_core_sound {
     lib_u64 pcm_dropped_frames;
     lib_u32 pcm_read;
     lib_u32 pcm_count;
-    lib_i16 pcm_samples[MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY *
-        MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+    lib_i16 pcm_samples[APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY *
+        APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
     lib_u16 pc;
     lib_u16 sp;
     lib_u8 a;
@@ -127,12 +127,12 @@ struct myraidenii_core_sound {
     lib_bool transport_in_service;
     lib_bool ym_in_service;
     lib_bool halted;
-    myraidenii_core_sound_observation observation;
-    lib_u8 ram[MYRAIDENII_CORE_SOUND_RAM_BYTES];
+    app_myraidenii_core_sound_observation observation;
+    lib_u8 ram[APP_MYRAIDENII_CORE_SOUND_RAM_BYTES];
 };
 
-static lib_bool myraidenii_core_sound_transport_valid(
-    const myraidenii_core_sound_transport *transport)
+static lib_bool app_myraidenii_core_sound_transport_valid(
+    const app_myraidenii_core_sound_transport *transport)
 {
     return transport != LIB_NULL && transport->command_get != LIB_NULL &&
         transport->response_is_pending != LIB_NULL &&
@@ -142,26 +142,26 @@ static lib_bool myraidenii_core_sound_transport_valid(
         transport->response_set != LIB_NULL && transport->coin_get != LIB_NULL;
 }
 
-static lib_bool myraidenii_core_sound_image_valid(const lib_u8 *image,
+static lib_bool app_myraidenii_core_sound_image_valid(const lib_u8 *image,
     lib_size image_bytes)
 {
     return (image == LIB_NULL && image_bytes == 0u) ||
-        (image != LIB_NULL && image_bytes == MYRAIDENII_CORE_SOUND_SAMPLE_BYTES);
+        (image != LIB_NULL && image_bytes == APP_MYRAIDENII_CORE_SOUND_SAMPLE_BYTES);
 }
 
-static lib_status myraidenii_core_sound_unsupported(myraidenii_core_sound *sound,
-    myraidenii_core_sound_unsupported_category category)
+static lib_status app_myraidenii_core_sound_unsupported(app_myraidenii_core_sound *sound,
+    app_myraidenii_core_sound_unsupported_category category)
 {
     sound->observation.unsupported_category = (lib_u8)category;
     return LIB_STATUS_UNSUPPORTED;
 }
 
-static lib_status myraidenii_core_sound_image_copy(const lib_u8 *source,
+static lib_status app_myraidenii_core_sound_image_copy(const lib_u8 *source,
     lib_size source_bytes, lib_u8 **out_copy)
 {
     lib_u8 *copy;
 
-    if (out_copy == LIB_NULL || !myraidenii_core_sound_image_valid(source, source_bytes))
+    if (out_copy == LIB_NULL || !app_myraidenii_core_sound_image_valid(source, source_bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_copy = LIB_NULL;
     if (source_bytes == 0u) return LIB_STATUS_OK;
@@ -172,35 +172,35 @@ static lib_status myraidenii_core_sound_image_copy(const lib_u8 *source,
     return LIB_STATUS_OK;
 }
 
-static lib_u32 myraidenii_core_sound_ym_timer_a_period(
-    const myraidenii_core_sound_ym *ym)
+static lib_u32 app_myraidenii_core_sound_ym_timer_a_period(
+    const app_myraidenii_core_sound_ym *ym)
 {
     const lib_u16 value = (lib_u16)(((lib_u16)ym->registers[0x10u] << 2u) |
         (ym->registers[0x11u] & 3u));
 
-    return (1024u - value) * MYRAIDENII_CORE_SOUND_YM_TIMER_A_TICKS;
+    return (1024u - value) * APP_MYRAIDENII_CORE_SOUND_YM_TIMER_A_TICKS;
 }
 
-static lib_u32 myraidenii_core_sound_ym_timer_b_period(
-    const myraidenii_core_sound_ym *ym)
+static lib_u32 app_myraidenii_core_sound_ym_timer_b_period(
+    const app_myraidenii_core_sound_ym *ym)
 {
-    return (256u - ym->registers[0x12u]) * MYRAIDENII_CORE_SOUND_YM_TIMER_B_TICKS;
+    return (256u - ym->registers[0x12u]) * APP_MYRAIDENII_CORE_SOUND_YM_TIMER_B_TICKS;
 }
 
-static lib_bool myraidenii_core_sound_ym_irq_pending(
-    const myraidenii_core_sound_ym *ym)
+static lib_bool app_myraidenii_core_sound_ym_irq_pending(
+    const app_myraidenii_core_sound_ym *ym)
 {
     return (ym->status & 3u) != 0u;
 }
 
-static void myraidenii_core_sound_ym_advance(myraidenii_core_sound_ym *ym,
+static void app_myraidenii_core_sound_ym_advance(app_myraidenii_core_sound_ym *ym,
     lib_u64 ticks)
 {
     const lib_u8 control = ym->registers[0x14u];
     lib_u32 period;
 
     if ((control & 1u) != 0u) {
-        period = myraidenii_core_sound_ym_timer_a_period(ym);
+        period = app_myraidenii_core_sound_ym_timer_a_period(ym);
         ym->timer_a_phase += ticks;
         if (ym->timer_a_phase >= period) {
             ym->timer_a_phase %= period;
@@ -209,7 +209,7 @@ static void myraidenii_core_sound_ym_advance(myraidenii_core_sound_ym *ym,
         }
     }
     if ((control & 2u) != 0u) {
-        period = myraidenii_core_sound_ym_timer_b_period(ym);
+        period = app_myraidenii_core_sound_ym_timer_b_period(ym);
         ym->timer_b_phase += ticks;
         if (ym->timer_b_phase >= period) {
             ym->timer_b_phase %= period;
@@ -218,13 +218,13 @@ static void myraidenii_core_sound_ym_advance(myraidenii_core_sound_ym *ym,
     }
 }
 
-static lib_u8 myraidenii_core_sound_ym_slot(lib_u8 channel, lib_u8 op)
+static lib_u8 app_myraidenii_core_sound_ym_slot(lib_u8 channel, lib_u8 op)
 {
     return (lib_u8)((((op & 1u) << 1u) | ((op & 2u) >> 1u)) * 8u + channel);
 }
 
-static lib_u8 myraidenii_core_sound_ym_effective_rate(
-    const myraidenii_core_sound_ym *ym, lib_u8 channel, lib_u8 slot, lib_u8 base)
+static lib_u8 app_myraidenii_core_sound_ym_effective_rate(
+    const app_myraidenii_core_sound_ym *ym, lib_u8 channel, lib_u8 slot, lib_u8 base)
 {
     const lib_u8 keycode = (ym->registers[0x28u + channel] & 0x7fu) >> 2u;
     const lib_u8 key_scale = ym->registers[0x80u + slot] >> 6u;
@@ -233,7 +233,7 @@ static lib_u8 myraidenii_core_sound_ym_effective_rate(
     return base == 0u ? 0u : rate > 63u ? 63u : rate;
 }
 
-static void myraidenii_core_sound_ym_key_transition(myraidenii_core_sound_ym *ym,
+static void app_myraidenii_core_sound_ym_key_transition(app_myraidenii_core_sound_ym *ym,
     lib_u8 channel, lib_u8 before, lib_u8 after)
 {
     const lib_u8 changed = before ^ after;
@@ -242,29 +242,29 @@ static void myraidenii_core_sound_ym_key_transition(myraidenii_core_sound_ym *ym
         const lib_u8 bit = (lib_u8)(1u << op);
         if ((changed & bit) == 0u) continue;
         if ((after & bit) != 0u) {
-            const lib_u8 slot = myraidenii_core_sound_ym_slot(channel, op);
+            const lib_u8 slot = app_myraidenii_core_sound_ym_slot(channel, op);
             const lib_u8 attack = ym->registers[0x80u + slot] & 31u;
 
             ym->output_phase[channel][op] = 0u;
             ym->envelope[channel][op] = 1u;
-            if (myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
+            if (app_myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
                     (lib_u8)(2u * attack)) >= 62u)
                 ym->level[channel][op] = 1.0;
         } else ym->envelope[channel][op] = 4u;
     }
 }
 
-static lib_status myraidenii_core_sound_ym_write(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_ym_write(app_myraidenii_core_sound *sound,
     lib_u16 address, lib_u8 value)
 {
-    myraidenii_core_sound_ym *ym = &sound->ym;
+    app_myraidenii_core_sound_ym *ym = &sound->ym;
 
-    if (address == MYRAIDENII_CORE_SOUND_YM_ADDRESS) {
+    if (address == APP_MYRAIDENII_CORE_SOUND_YM_ADDRESS) {
         ym->address = value;
         ++sound->observation.ym_address_writes;
         return LIB_STATUS_OK;
     }
-    if (address != MYRAIDENII_CORE_SOUND_YM_DATA) return LIB_STATUS_UNSUPPORTED;
+    if (address != APP_MYRAIDENII_CORE_SOUND_YM_DATA) return LIB_STATUS_UNSUPPORTED;
     ++sound->observation.ym_data_writes;
     ym->registers[ym->address] = value;
     if (ym->address == 8u) {
@@ -272,7 +272,7 @@ static lib_status myraidenii_core_sound_ym_write(myraidenii_core_sound *sound,
         const lib_u8 keys = (value >> 3u) & 0x0fu;
         const lib_u8 csm = ym->csm_active ? 0x0fu : 0u;
 
-        myraidenii_core_sound_ym_key_transition(ym, channel,
+        app_myraidenii_core_sound_ym_key_transition(ym, channel,
             ym->operator_keys[channel] | csm, keys | csm);
         ym->operator_keys[channel] = keys;
     } else if (ym->address == 0x19u) {
@@ -287,19 +287,19 @@ static lib_status myraidenii_core_sound_ym_write(myraidenii_core_sound *sound,
     return LIB_STATUS_OK;
 }
 
-static lib_status myraidenii_core_sound_ym_read(const myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_ym_read(const app_myraidenii_core_sound *sound,
     lib_u16 address, lib_u8 *out_value)
 {
     if (out_value == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    if (address != MYRAIDENII_CORE_SOUND_YM_ADDRESS &&
-        address != MYRAIDENII_CORE_SOUND_YM_DATA)
+    if (address != APP_MYRAIDENII_CORE_SOUND_YM_ADDRESS &&
+        address != APP_MYRAIDENII_CORE_SOUND_YM_DATA)
         return LIB_STATUS_UNSUPPORTED;
     *out_value = sound->ym.status;
     return LIB_STATUS_OK;
 }
 
-static lib_status myraidenii_core_sound_oki_sample_bounds(
-    const myraidenii_core_sound_oki *oki, lib_u8 sample, lib_u32 *out_start,
+static lib_status app_myraidenii_core_sound_oki_sample_bounds(
+    const app_myraidenii_core_sound_oki *oki, lib_u8 sample, lib_u32 *out_start,
     lib_u32 *out_end)
 {
     const lib_size table = (lib_size)sample * 8u;
@@ -319,13 +319,13 @@ static lib_status myraidenii_core_sound_oki_sample_bounds(
     return LIB_STATUS_OK;
 }
 
-static lib_u8 myraidenii_core_sound_oki_status(
-    const myraidenii_core_sound_oki *oki)
+static lib_u8 app_myraidenii_core_sound_oki_status(
+    const app_myraidenii_core_sound_oki *oki)
 {
     /* L2: the inspected OKIM6295 reference returns high status bits set. */
     lib_u8 status = 0xf0u;
 
-    for (lib_u8 index = 0u; index < MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT; ++index) {
+    for (lib_u8 index = 0u; index < APP_MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT; ++index) {
         if (oki->voices[index].active) status |= (lib_u8)(1u << index);
     }
     return status;
@@ -333,20 +333,20 @@ static lib_u8 myraidenii_core_sound_oki_status(
 
 /* Nine nominal attenuation steps are followed by silent volume codes.
  * The fixed-point ratio for the audible steps is an L1 approximation. */
-static lib_u32 myraidenii_core_sound_oki_volume_scale(lib_u8 volume)
+static lib_u32 app_myraidenii_core_sound_oki_volume_scale(lib_u8 volume)
 {
-    lib_u32 scale = MYRAIDENII_CORE_SOUND_OKI_VOLUME_SCALE;
+    lib_u32 scale = APP_MYRAIDENII_CORE_SOUND_OKI_VOLUME_SCALE;
 
-    if (volume >= MYRAIDENII_CORE_SOUND_OKI_VOLUME_STEPS) return 0u;
+    if (volume >= APP_MYRAIDENII_CORE_SOUND_OKI_VOLUME_STEPS) return 0u;
     for (lib_u8 index = 0u; index < volume; ++index)
-        scale = (scale * MYRAIDENII_CORE_SOUND_OKI_VOLUME_RATIO + 128u) / 256u;
+        scale = (scale * APP_MYRAIDENII_CORE_SOUND_OKI_VOLUME_RATIO + 128u) / 256u;
     return scale;
 }
 
-static lib_status myraidenii_core_sound_oki_write(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_oki_write(app_myraidenii_core_sound *sound,
     lib_u8 device, lib_u8 value)
 {
-    myraidenii_core_sound_oki *oki;
+    app_myraidenii_core_sound_oki *oki;
     lib_u32 start;
     lib_u32 end;
     lib_status status;
@@ -365,7 +365,7 @@ static lib_status myraidenii_core_sound_oki_write(myraidenii_core_sound *sound,
 
         if (voices == 0u) ++sound->observation.oki_ignored_controls[device];
         else ++sound->observation.oki_stops[device];
-        for (lib_u8 index = 0u; index < MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT; ++index) {
+        for (lib_u8 index = 0u; index < APP_MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT; ++index) {
             if ((voices & (lib_u8)(1u << index)) != 0u)
                 oki->voices[index].active = LIB_FALSE;
         }
@@ -376,14 +376,14 @@ static lib_status myraidenii_core_sound_oki_write(myraidenii_core_sound *sound,
         oki->has_pending_sample = LIB_FALSE;
         return LIB_STATUS_OK;
     }
-    status = myraidenii_core_sound_oki_sample_bounds(oki, oki->pending_sample,
+    status = app_myraidenii_core_sound_oki_sample_bounds(oki, oki->pending_sample,
         &start, &end);
     if (status != LIB_STATUS_OK) {
         ++sound->observation.oki_rejected_selections[device];
         return status;
     }
     ++sound->observation.oki_voice_selections[device];
-    for (lib_u8 index = 0u; index < MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT; ++index) {
+    for (lib_u8 index = 0u; index < APP_MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT; ++index) {
         if ((value & (lib_u8)(0x10u << index)) != 0u &&
             !oki->voices[index].active) {
             oki->voices[index].position = start;
@@ -402,7 +402,7 @@ static lib_status myraidenii_core_sound_oki_write(myraidenii_core_sound *sound,
 
 /* This is an independently written L2 state model of the published OKI ADPCM
  * behavior. It derives its magnitude instead of retaining an imported table. */
-static lib_u32 myraidenii_core_sound_oki_step_magnitude(lib_u8 step)
+static lib_u32 app_myraidenii_core_sound_oki_step_magnitude(lib_u8 step)
 {
     lib_u64 magnitude = (lib_u64)16u << 32u;
 
@@ -411,10 +411,10 @@ static lib_u32 myraidenii_core_sound_oki_step_magnitude(lib_u8 step)
     return (lib_u32)(magnitude >> 32u);
 }
 
-static void myraidenii_core_sound_oki_decode(myraidenii_core_sound_oki_voice *voice,
+static void app_myraidenii_core_sound_oki_decode(app_myraidenii_core_sound_oki_voice *voice,
     lib_u8 nibble)
 {
-    const lib_u32 magnitude = myraidenii_core_sound_oki_step_magnitude(voice->step);
+    const lib_u32 magnitude = app_myraidenii_core_sound_oki_step_magnitude(voice->step);
     lib_i32 difference = (lib_i32)(magnitude >> 3u);
     lib_i32 signal;
     lib_u8 low = nibble & 7u;
@@ -430,28 +430,28 @@ static void myraidenii_core_sound_oki_decode(myraidenii_core_sound_oki_voice *vo
         if (voice->step != 0u) --voice->step;
     } else {
         voice->step = (lib_u8)(voice->step + 2u * (low - 3u));
-        if (voice->step > MYRAIDENII_CORE_SOUND_OKI_ADPCM_MAX_STEP)
-            voice->step = MYRAIDENII_CORE_SOUND_OKI_ADPCM_MAX_STEP;
+        if (voice->step > APP_MYRAIDENII_CORE_SOUND_OKI_ADPCM_MAX_STEP)
+            voice->step = APP_MYRAIDENII_CORE_SOUND_OKI_ADPCM_MAX_STEP;
     }
 }
 
-static void myraidenii_core_sound_oki_advance(myraidenii_core_sound_oki *oki,
+static void app_myraidenii_core_sound_oki_advance(app_myraidenii_core_sound_oki *oki,
     lib_u64 ticks)
 {
     lib_u64 nibbles;
 
     oki->nibble_phase += ticks;
-    nibbles = oki->nibble_phase / MYRAIDENII_CORE_SOUND_OKI_NIBBLE_TICKS;
-    oki->nibble_phase %= MYRAIDENII_CORE_SOUND_OKI_NIBBLE_TICKS;
-    for (lib_u8 index = 0u; index < MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT; ++index) {
-        myraidenii_core_sound_oki_voice *voice = &oki->voices[index];
+    nibbles = oki->nibble_phase / APP_MYRAIDENII_CORE_SOUND_OKI_NIBBLE_TICKS;
+    oki->nibble_phase %= APP_MYRAIDENII_CORE_SOUND_OKI_NIBBLE_TICKS;
+    for (lib_u8 index = 0u; index < APP_MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT; ++index) {
+        app_myraidenii_core_sound_oki_voice *voice = &oki->voices[index];
 
         if (!voice->active || nibbles == 0u) continue;
         for (lib_u64 consumed = 0u; consumed < nibbles && voice->active; ++consumed) {
             const lib_u8 byte = oki->samples[voice->position];
             const lib_u8 nibble = voice->high_nibble ? byte >> 4u : byte & 0x0fu;
 
-            myraidenii_core_sound_oki_decode(voice, nibble);
+            app_myraidenii_core_sound_oki_decode(voice, nibble);
             if (voice->high_nibble) {
                 voice->high_nibble = LIB_FALSE;
             } else if (voice->position == voice->end) {
@@ -464,15 +464,15 @@ static void myraidenii_core_sound_oki_advance(myraidenii_core_sound_oki *oki,
     }
 }
 
-static void myraidenii_core_sound_devices_advance(myraidenii_core_sound *sound,
+static void app_myraidenii_core_sound_devices_advance(app_myraidenii_core_sound *sound,
     lib_u64 ticks)
 {
-    myraidenii_core_sound_ym_advance(&sound->ym, ticks);
-    myraidenii_core_sound_oki_advance(&sound->oki[0u], ticks);
-    myraidenii_core_sound_oki_advance(&sound->oki[1u], ticks);
+    app_myraidenii_core_sound_ym_advance(&sound->ym, ticks);
+    app_myraidenii_core_sound_oki_advance(&sound->oki[0u], ticks);
+    app_myraidenii_core_sound_oki_advance(&sound->oki[1u], ticks);
 }
 
-static void myraidenii_core_sound_pcm_drop(myraidenii_core_sound *sound,
+static void app_myraidenii_core_sound_pcm_drop(app_myraidenii_core_sound *sound,
     lib_u64 frames)
 {
     if (LIB_UINT64_MAX - sound->pcm_dropped_frames < frames)
@@ -482,7 +482,7 @@ static void myraidenii_core_sound_pcm_drop(myraidenii_core_sound *sound,
 
 /* Independently constructed L1 approximation: equal-tempered pitch and
  * continuous envelopes are not the OPM's quantized phase/envelope tables. */
-static double myraidenii_core_sound_ym_frequency(const myraidenii_core_sound_ym *ym,
+static double app_myraidenii_core_sound_ym_frequency(const app_myraidenii_core_sound_ym *ym,
     lib_u8 channel)
 {
     const lib_u8 code = ym->registers[0x28u + channel] & 0x7fu;
@@ -498,14 +498,14 @@ static double myraidenii_core_sound_ym_frequency(const myraidenii_core_sound_ym 
         64.0) * 0.0594630943592953);
 }
 
-static double myraidenii_core_sound_ym_operator(myraidenii_core_sound_ym *ym,
+static double app_myraidenii_core_sound_ym_operator(app_myraidenii_core_sound_ym *ym,
     lib_u8 channel, lib_u8 op, double frequency, double modulation, double lfo_am)
 {
     /* Nominal DT2 offsets are 0, 600, 781 and 950 cents. */
     static const double detune2_ratio[4u] = {
         1.0, 1.4142135623730951, 1.5700748447110506, 1.731073122012286
     };
-    const lib_u8 slot = myraidenii_core_sound_ym_slot(channel, op);
+    const lib_u8 slot = app_myraidenii_core_sound_ym_slot(channel, op);
     const lib_u8 multiple = ym->registers[0x40u + slot] & 15u;
     const lib_u8 detune = (ym->registers[0x40u + slot] >> 4u) & 7u;
     const lib_u8 keycode = (ym->registers[0x28u + channel] & 0x7fu) >> 2u;
@@ -515,13 +515,13 @@ static double myraidenii_core_sound_ym_operator(myraidenii_core_sound_ym *ym,
     const lib_u8 sustain_rate = ym->registers[0xc0u + slot] & 31u;
     const lib_u8 sustain = ym->registers[0xe0u + slot] >> 4u;
     const lib_u8 release = ym->registers[0xe0u + slot] & 15u;
-    const double attack_rate = myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
+    const double attack_rate = app_myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
         (lib_u8)(2u * attack)) / 2.0;
-    const double decay_rate = myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
+    const double decay_rate = app_myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
         (lib_u8)(2u * decay)) / 2.0;
-    const double sustain_adjusted = myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
+    const double sustain_adjusted = app_myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
         (lib_u8)(2u * sustain_rate)) / 2.0;
-    const double release_rate = myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
+    const double release_rate = app_myraidenii_core_sound_ym_effective_rate(ym, channel, slot,
         (lib_u8)(4u * release + 2u)) / 4.0;
     double *level = &ym->level[channel][op];
     lib_u8 *stage = &ym->envelope[channel][op];
@@ -568,7 +568,7 @@ static double myraidenii_core_sound_ym_operator(myraidenii_core_sound_ym *ym,
     }
     step = frequency *
         (multiple == 0u ? 0.5 : (double)multiple) /
-        MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE;
+        APP_MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE;
     while (step >= 1.0) step -= 1.0;
     ym->output_phase[channel][op] += (lib_u32)(step * 4294967296.0);
     if (channel == 7u && op == 3u && (ym->registers[0x0fu] & 0x80u) != 0u)
@@ -577,7 +577,7 @@ static double myraidenii_core_sound_ym_operator(myraidenii_core_sound_ym *ym,
         (6.283185307179586 / 4294967296.0) + modulation) * *level * gain;
 }
 
-static double myraidenii_core_sound_ym_channel(myraidenii_core_sound_ym *ym,
+static double app_myraidenii_core_sound_ym_channel(app_myraidenii_core_sound_ym *ym,
     lib_u8 channel, double lfo_am, double lfo_pm)
 {
     static const double pm_cents[8u] = {0.0, 5.0, 10.0, 20.0, 50.0, 100.0, 400.0, 700.0};
@@ -593,40 +593,40 @@ static double myraidenii_core_sound_ym_channel(myraidenii_core_sound_ym *ym,
     if (ym->envelope[channel][0u] == 0u && ym->envelope[channel][1u] == 0u &&
         ym->envelope[channel][2u] == 0u && ym->envelope[channel][3u] == 0u)
         return 0.0;
-    frequency = myraidenii_core_sound_ym_frequency(ym, channel);
+    frequency = app_myraidenii_core_sound_ym_frequency(ym, channel);
     frequency *= 1.0 + exponent * (1.0 + exponent * (0.5 + exponent *
         (1.0 / 6.0 + exponent / 24.0)));
     lfo_am *= am_sensitivity == 0u ? 0.0 :
         (double)(1u << (am_sensitivity - 1u)) * (double)ym->lfo_am_depth *
         (23.9 / (127.0 * 0.75));
-    a = myraidenii_core_sound_ym_operator(ym, channel, 0u, frequency,
+    a = app_myraidenii_core_sound_ym_operator(ym, channel, 0u, frequency,
         ym->feedback[channel] * (double)((control >> 3u) & 7u) / 4.0, lfo_am);
     ym->feedback[channel] = a;
-    b = myraidenii_core_sound_ym_operator(ym, channel, 1u, frequency,
+    b = app_myraidenii_core_sound_ym_operator(ym, channel, 1u, frequency,
         (algorithm == 0u || algorithm == 3u || algorithm == 4u ||
          algorithm == 5u || algorithm == 6u) ? a * 4.0 : 0.0, lfo_am);
     input = algorithm == 0u || algorithm == 2u ? b :
         algorithm == 1u ? a + b : algorithm == 5u ? a : 0.0;
-    c = myraidenii_core_sound_ym_operator(ym, channel, 2u, frequency, input * 4.0, lfo_am);
+    c = app_myraidenii_core_sound_ym_operator(ym, channel, 2u, frequency, input * 4.0, lfo_am);
     input = algorithm == 0u || algorithm == 1u || algorithm == 4u ? c :
         algorithm == 2u ? a + c : algorithm == 3u ? b + c :
         algorithm == 5u ? a : 0.0;
-    d = myraidenii_core_sound_ym_operator(ym, channel, 3u, frequency, input * 4.0, lfo_am);
+    d = app_myraidenii_core_sound_ym_operator(ym, channel, 3u, frequency, input * 4.0, lfo_am);
     if (algorithm == 4u) return b + d;
     if (algorithm == 5u || algorithm == 6u) return b + c + d;
     if (algorithm == 7u) return a + b + c + d;
     return d;
 }
 
-static void myraidenii_core_sound_pcm_mix(myraidenii_core_sound *sound,
+static void app_myraidenii_core_sound_pcm_mix(app_myraidenii_core_sound *sound,
     lib_i16 *out_left, lib_i16 *out_right)
 {
     lib_i32 left = 0, right = 0;
-    myraidenii_core_sound_ym *ym = &sound->ym;
+    app_myraidenii_core_sound_ym *ym = &sound->ym;
     const lib_u8 lfo_rate = ym->registers[0x18u];
     const lib_u8 lfo_wave = ym->registers[0x1bu] & 3u;
     const lib_u64 noise_period = (lib_u64)8u * 32u *
-        (32u - (ym->registers[0x0fu] & 31u)) * MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE;
+        (32u - (ym->registers[0x0fu] & 31u)) * APP_MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE;
     double lfo_am, lfo_pm;
 
     /* CSM is a short independent key source; the existing PCM rate bounds
@@ -634,7 +634,7 @@ static void myraidenii_core_sound_pcm_mix(myraidenii_core_sound *sound,
     if (ym->csm_active != ym->csm_pending) {
         for (lib_u8 channel = 0u; channel < 8u; ++channel) {
             const lib_u8 keys = ym->operator_keys[channel];
-            myraidenii_core_sound_ym_key_transition(ym, channel,
+            app_myraidenii_core_sound_ym_key_transition(ym, channel,
                 keys | (ym->csm_active ? 0x0fu : 0u),
                 keys | (ym->csm_pending ? 0x0fu : 0u));
         }
@@ -644,7 +644,7 @@ static void myraidenii_core_sound_pcm_mix(myraidenii_core_sound *sound,
 
     /* L1 noise spectrum: deterministic Galois generator at the nominal
      * register-selected rate, not the OPM's exact internal noise sequence. */
-    ym->noise_phase += MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
+    ym->noise_phase += APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
     while (ym->noise_phase >= noise_period) {
         const lib_u32 high = ym->noise_state & 0x10000u;
         ym->noise_phase -= noise_period;
@@ -653,9 +653,9 @@ static void myraidenii_core_sound_pcm_mix(myraidenii_core_sound *sound,
     /* L1 continuous approximation of the OPM's quantized LFO. */
     if ((ym->registers[1u] & 2u) != 0u) ym->lfo_phase = 0.0;
     else {
-        ym->lfo_phase += ((double)MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR / 8.0 / 64.0) *
+        ym->lfo_phase += ((double)APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR / 8.0 / 64.0) *
             (double)(16u + (lfo_rate & 15u)) * (double)(1u << (lfo_rate >> 4u)) /
-            (1073741824.0 * MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE);
+            (1073741824.0 * APP_MYRAIDENII_CORE_AUDIO_PCM_SAMPLE_RATE);
         if (ym->lfo_phase >= 1.0) ym->lfo_phase -= 1.0;
     }
     if (lfo_wave == 0u) {
@@ -679,19 +679,19 @@ static void myraidenii_core_sound_pcm_mix(myraidenii_core_sound *sound,
     }
 
     for (lib_u8 index = 0u; index < 8u; ++index) {
-        const lib_i32 sample = (lib_i32)(myraidenii_core_sound_ym_channel(ym, index, lfo_am, lfo_pm) * 1024.0);
+        const lib_i32 sample = (lib_i32)(app_myraidenii_core_sound_ym_channel(ym, index, lfo_am, lfo_pm) * 1024.0);
         if ((ym->registers[0x20u + index] & 0x40u) != 0u) left += sample;
         if ((ym->registers[0x20u + index] & 0x80u) != 0u) right += sample;
     }
     for (lib_u8 device = 0u; device < 2u; ++device) {
-        const myraidenii_core_sound_oki *oki = &sound->oki[device];
+        const app_myraidenii_core_sound_oki *oki = &sound->oki[device];
 
-        for (lib_u8 index = 0u; index < MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT;
+        for (lib_u8 index = 0u; index < APP_MYRAIDENII_CORE_SOUND_OKI_VOICE_COUNT;
             ++index) {
-            const myraidenii_core_sound_oki_voice *voice = &oki->voices[index];
+            const app_myraidenii_core_sound_oki_voice *voice = &oki->voices[index];
             if (!voice->active || voice->position >= oki->samples_bytes) continue;
             const lib_i32 sample = (lib_i32)voice->signal *
-                (lib_i32)myraidenii_core_sound_oki_volume_scale(voice->volume) / 8;
+                (lib_i32)app_myraidenii_core_sound_oki_volume_scale(voice->volume) / 8;
             left += sample;
             right += sample;
         }
@@ -704,80 +704,80 @@ static void myraidenii_core_sound_pcm_mix(myraidenii_core_sound *sound,
     *out_right = (lib_i16)right;
 }
 
-static void myraidenii_core_sound_pcm_enqueue(myraidenii_core_sound *sound,
+static void app_myraidenii_core_sound_pcm_enqueue(app_myraidenii_core_sound *sound,
     lib_i16 left, lib_i16 right)
 {
     lib_u32 write;
 
     if (left != 0 || right != 0) ++sound->observation.pcm_nonzero_frames;
 
-    if (sound->pcm_count == MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY) {
+    if (sound->pcm_count == APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY) {
         sound->pcm_read = (sound->pcm_read + 1u) %
-            MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
-        myraidenii_core_sound_pcm_drop(sound, 1u);
+            APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
+        app_myraidenii_core_sound_pcm_drop(sound, 1u);
     } else ++sound->pcm_count;
     write = (sound->pcm_read + sound->pcm_count - 1u) %
-        MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
-    sound->pcm_samples[write * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] = left;
-    sound->pcm_samples[write * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS + 1u] = right;
+        APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
+    sound->pcm_samples[write * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] = left;
+    sound->pcm_samples[write * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS + 1u] = right;
 }
 
-static lib_status myraidenii_core_sound_pcm_advance(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_pcm_advance(app_myraidenii_core_sound *sound,
     lib_u64 z80_ticks)
 {
-    lib_u64 whole = z80_ticks / MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
-    lib_u64 remainder = z80_ticks % MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
+    lib_u64 whole = z80_ticks / APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
+    lib_u64 remainder = z80_ticks % APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
     lib_u64 frames;
     lib_u64 phase;
 
-    if (whole > LIB_UINT64_MAX / MYRAIDENII_CORE_SOUND_PCM_TICKS_NUMERATOR)
+    if (whole > LIB_UINT64_MAX / APP_MYRAIDENII_CORE_SOUND_PCM_TICKS_NUMERATOR)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    frames = whole * MYRAIDENII_CORE_SOUND_PCM_TICKS_NUMERATOR;
-    phase = remainder * MYRAIDENII_CORE_SOUND_PCM_TICKS_NUMERATOR + sound->pcm_phase;
+    frames = whole * APP_MYRAIDENII_CORE_SOUND_PCM_TICKS_NUMERATOR;
+    phase = remainder * APP_MYRAIDENII_CORE_SOUND_PCM_TICKS_NUMERATOR + sound->pcm_phase;
     if (frames > LIB_UINT64_MAX -
-            phase / MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR)
+            phase / APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    frames += phase / MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
-    sound->pcm_phase = phase % MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
-    if (frames > MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY) {
-        myraidenii_core_sound_pcm_drop(sound, sound->pcm_count +
-            frames - MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY);
+    frames += phase / APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
+    sound->pcm_phase = phase % APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
+    if (frames > APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY) {
+        app_myraidenii_core_sound_pcm_drop(sound, sound->pcm_count +
+            frames - APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY);
         sound->pcm_read = 0u;
         sound->pcm_count = 0u;
         /* This large advance occurs only without a sound program; no guest
          * register writes or keyed operators are possible in that mode. */
-        frames = MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
+        frames = APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
     }
     while (frames != 0u) {
         lib_i16 left, right;
 
-        myraidenii_core_sound_pcm_mix(sound, &left, &right);
-        myraidenii_core_sound_pcm_enqueue(sound, left, right);
+        app_myraidenii_core_sound_pcm_mix(sound, &left, &right);
+        app_myraidenii_core_sound_pcm_enqueue(sound, left, right);
         --frames;
     }
     return LIB_STATUS_OK;
 }
 
-static lib_status myraidenii_core_sound_time_advance(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_time_advance(app_myraidenii_core_sound *sound,
     lib_u64 z80_ticks)
 {
-    myraidenii_core_sound_devices_advance(sound, z80_ticks);
-    return myraidenii_core_sound_pcm_advance(sound, z80_ticks);
+    app_myraidenii_core_sound_devices_advance(sound, z80_ticks);
+    return app_myraidenii_core_sound_pcm_advance(sound, z80_ticks);
 }
 
-static lib_u16 myraidenii_core_sound_hl(const myraidenii_core_sound *sound)
+static lib_u16 app_myraidenii_core_sound_hl(const app_myraidenii_core_sound *sound)
 {
     return (lib_u16)((lib_u16)sound->h << 8u | sound->l);
 }
 
-static void myraidenii_core_sound_hl_set(myraidenii_core_sound *sound,
+static void app_myraidenii_core_sound_hl_set(app_myraidenii_core_sound *sound,
     lib_u16 value)
 {
     sound->h = (lib_u8)(value >> 8u);
     sound->l = (lib_u8)value;
 }
 
-static lib_bool myraidenii_core_sound_even_parity(lib_u8 value)
+static lib_bool app_myraidenii_core_sound_even_parity(lib_u8 value)
 {
     value ^= (lib_u8)(value >> 4u);
     value ^= (lib_u8)(value >> 2u);
@@ -785,31 +785,31 @@ static lib_bool myraidenii_core_sound_even_parity(lib_u8 value)
     return (value & 1u) == 0u;
 }
 
-static void myraidenii_core_sound_flags_logic(myraidenii_core_sound *sound,
+static void app_myraidenii_core_sound_flags_logic(app_myraidenii_core_sound *sound,
     lib_u8 value, lib_bool half_carry)
 {
-    sound->f = (value & MYRAIDENII_CORE_SOUND_FLAG_SIGN) |
-        (value == 0u ? MYRAIDENII_CORE_SOUND_FLAG_ZERO : 0u) |
-        (myraidenii_core_sound_even_parity(value) ?
-            MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
-        (half_carry ? MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u);
+    sound->f = (value & APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN) |
+        (value == 0u ? APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO : 0u) |
+        (app_myraidenii_core_sound_even_parity(value) ?
+            APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
+        (half_carry ? APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u);
 }
 
-static void myraidenii_core_sound_flags_accumulator_rotate(
-    myraidenii_core_sound *sound, lib_bool carry)
+static void app_myraidenii_core_sound_flags_accumulator_rotate(
+    app_myraidenii_core_sound *sound, lib_bool carry)
 {
-    sound->f = (sound->f & (MYRAIDENII_CORE_SOUND_FLAG_SIGN |
-        MYRAIDENII_CORE_SOUND_FLAG_ZERO |
-        MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW)) |
-        (carry ? MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
+    sound->f = (sound->f & (APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN |
+        APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO |
+        APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW)) |
+        (carry ? APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
 }
 
-static void myraidenii_core_sound_decimal_adjust(myraidenii_core_sound *sound)
+static void app_myraidenii_core_sound_decimal_adjust(app_myraidenii_core_sound *sound)
 {
     const lib_u8 original = sound->a;
-    const lib_bool subtract = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT) != 0u;
-    const lib_bool half_carry = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY) != 0u;
-    lib_bool carry = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
+    const lib_bool subtract = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT) != 0u;
+    const lib_bool half_carry = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY) != 0u;
+    lib_bool carry = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
     lib_u8 adjustment = 0u;
 
     if (subtract) {
@@ -824,50 +824,50 @@ static void myraidenii_core_sound_decimal_adjust(myraidenii_core_sound *sound)
         }
         sound->a = (lib_u8)(sound->a + adjustment);
     }
-    sound->f = (sound->a & MYRAIDENII_CORE_SOUND_FLAG_SIGN) |
-        (sound->a == 0u ? MYRAIDENII_CORE_SOUND_FLAG_ZERO : 0u) |
-        (myraidenii_core_sound_even_parity(sound->a) ?
-            MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
+    sound->f = (sound->a & APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN) |
+        (sound->a == 0u ? APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO : 0u) |
+        (app_myraidenii_core_sound_even_parity(sound->a) ?
+            APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
         (((original ^ sound->a ^ adjustment) & 0x10u) != 0u ?
-            MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u) |
-        (subtract ? MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT : 0u) |
-        (carry ? MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
+            APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u) |
+        (subtract ? APP_MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT : 0u) |
+        (carry ? APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
 }
 
-static lib_u8 myraidenii_core_sound_add8(myraidenii_core_sound *sound,
+static lib_u8 app_myraidenii_core_sound_add8(app_myraidenii_core_sound *sound,
     lib_u8 left, lib_u8 right, lib_u8 carry)
 {
     const lib_u16 sum = (lib_u16)left + right + carry;
     const lib_u8 result = (lib_u8)sum;
 
-    sound->f = (result & MYRAIDENII_CORE_SOUND_FLAG_SIGN) |
-        (result == 0u ? MYRAIDENII_CORE_SOUND_FLAG_ZERO : 0u) |
+    sound->f = (result & APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN) |
+        (result == 0u ? APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO : 0u) |
         (((left ^ result) & (right ^ result) & 0x80u) != 0u ?
-            MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
         (((left & 0x0fu) + (right & 0x0fu) + carry) > 0x0fu ?
-            MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u) |
-        (sum > 0xffu ? MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
+            APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u) |
+        (sum > 0xffu ? APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
     return result;
 }
 
-static lib_u8 myraidenii_core_sound_sub8(myraidenii_core_sound *sound,
+static lib_u8 app_myraidenii_core_sound_sub8(app_myraidenii_core_sound *sound,
     lib_u8 left, lib_u8 right, lib_u8 carry)
 {
     const lib_i16 difference = (lib_i16)left - right - carry;
     const lib_u8 result = (lib_u8)difference;
 
-    sound->f = (result & MYRAIDENII_CORE_SOUND_FLAG_SIGN) |
-        (result == 0u ? MYRAIDENII_CORE_SOUND_FLAG_ZERO : 0u) |
+    sound->f = (result & APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN) |
+        (result == 0u ? APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO : 0u) |
         (((left ^ right) & (left ^ result) & 0x80u) != 0u ?
-            MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
         ((lib_i16)(left & 0x0fu) - (lib_i16)(right & 0x0fu) - carry < 0 ?
-            MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u) |
-        MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT |
-        (difference < 0 ? MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
+            APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u) |
+        APP_MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT |
+        (difference < 0 ? APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
     return result;
 }
 
-static lib_u16 myraidenii_core_sound_add16(myraidenii_core_sound *sound,
+static lib_u16 app_myraidenii_core_sound_add16(app_myraidenii_core_sound *sound,
     lib_u16 left, lib_u16 right, lib_u8 carry, lib_bool subtract,
     lib_bool full_flags)
 {
@@ -877,99 +877,99 @@ static lib_u16 myraidenii_core_sound_add16(myraidenii_core_sound *sound,
     lib_u8 flags;
 
     if (!subtract) {
-        flags = full_flags ? 0u : sound->f & (MYRAIDENII_CORE_SOUND_FLAG_SIGN |
-            MYRAIDENII_CORE_SOUND_FLAG_ZERO |
-            MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW);
+        flags = full_flags ? 0u : sound->f & (APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW);
         if (full_flags && (value & 0x8000u) != 0u)
-            flags |= MYRAIDENII_CORE_SOUND_FLAG_SIGN;
+            flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN;
         if (full_flags && value == 0u)
-            flags |= MYRAIDENII_CORE_SOUND_FLAG_ZERO;
+            flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO;
         if (full_flags && ((~(left ^ right) & (left ^ value) & 0x8000u) != 0u))
-            flags |= MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW;
+            flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW;
         if ((lib_u32)(left & 0x0fffu) + (right & 0x0fffu) + carry > 0x0fffu)
-            flags |= MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY;
-        if (result > 0xffff) flags |= MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+            flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY;
+        if (result > 0xffff) flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
         sound->f = flags;
         return value;
     }
-    flags = MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT;
-    if (value & 0x8000u) flags |= MYRAIDENII_CORE_SOUND_FLAG_SIGN;
-    if (value == 0u) flags |= MYRAIDENII_CORE_SOUND_FLAG_ZERO;
+    flags = APP_MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT;
+    if (value & 0x8000u) flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN;
+    if (value == 0u) flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO;
     if (((left ^ right) & (left ^ value) & 0x8000u) != 0u)
-        flags |= MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW;
+        flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW;
     if ((lib_i32)(left & 0x0fffu) - (lib_i32)(right & 0x0fffu) -
         (lib_i32)carry < 0)
-        flags |= MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY;
-    if (result < 0) flags |= MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+        flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY;
+    if (result < 0) flags |= APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
     sound->f = flags;
     return value;
 }
 
-static void myraidenii_core_sound_accumulator_operation(
-    myraidenii_core_sound *sound, lib_u8 operation, lib_u8 value)
+static void app_myraidenii_core_sound_accumulator_operation(
+    app_myraidenii_core_sound *sound, lib_u8 operation, lib_u8 value)
 {
     const lib_u8 carry =
-        (sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
+        (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
 
     switch (operation) {
-    case 0u: sound->a = myraidenii_core_sound_add8(sound, sound->a, value, 0u); break;
-    case 1u: sound->a = myraidenii_core_sound_add8(sound, sound->a, value, carry); break;
-    case 2u: sound->a = myraidenii_core_sound_sub8(sound, sound->a, value, 0u); break;
-    case 3u: sound->a = myraidenii_core_sound_sub8(sound, sound->a, value, carry); break;
-    case 4u: sound->a &= value; myraidenii_core_sound_flags_logic(sound, sound->a, LIB_TRUE); break;
-    case 5u: sound->a ^= value; myraidenii_core_sound_flags_logic(sound, sound->a, LIB_FALSE); break;
-    case 6u: sound->a |= value; myraidenii_core_sound_flags_logic(sound, sound->a, LIB_FALSE); break;
-    default: (void)myraidenii_core_sound_sub8(sound, sound->a, value, 0u); break;
+    case 0u: sound->a = app_myraidenii_core_sound_add8(sound, sound->a, value, 0u); break;
+    case 1u: sound->a = app_myraidenii_core_sound_add8(sound, sound->a, value, carry); break;
+    case 2u: sound->a = app_myraidenii_core_sound_sub8(sound, sound->a, value, 0u); break;
+    case 3u: sound->a = app_myraidenii_core_sound_sub8(sound, sound->a, value, carry); break;
+    case 4u: sound->a &= value; app_myraidenii_core_sound_flags_logic(sound, sound->a, LIB_TRUE); break;
+    case 5u: sound->a ^= value; app_myraidenii_core_sound_flags_logic(sound, sound->a, LIB_FALSE); break;
+    case 6u: sound->a |= value; app_myraidenii_core_sound_flags_logic(sound, sound->a, LIB_FALSE); break;
+    default: (void)app_myraidenii_core_sound_sub8(sound, sound->a, value, 0u); break;
     }
 }
 
-static lib_status myraidenii_core_sound_read(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_read(app_myraidenii_core_sound *sound,
     lib_u16 address, lib_u8 *out_value)
 {
     lib_size index;
     lib_status status;
 
-    if (address < MYRAIDENII_CORE_SOUND_FIXED_ROM_BYTES) {
+    if (address < APP_MYRAIDENII_CORE_SOUND_FIXED_ROM_BYTES) {
         *out_value = address < sound->program_bytes ? sound->program[address] : 0xffu;
         return LIB_STATUS_OK;
     }
-    if (address >= MYRAIDENII_CORE_SOUND_RAM_START &&
-        address - MYRAIDENII_CORE_SOUND_RAM_START < MYRAIDENII_CORE_SOUND_RAM_BYTES) {
-        *out_value = sound->ram[address - MYRAIDENII_CORE_SOUND_RAM_START];
+    if (address >= APP_MYRAIDENII_CORE_SOUND_RAM_START &&
+        address - APP_MYRAIDENII_CORE_SOUND_RAM_START < APP_MYRAIDENII_CORE_SOUND_RAM_BYTES) {
+        *out_value = sound->ram[address - APP_MYRAIDENII_CORE_SOUND_RAM_START];
         return LIB_STATUS_OK;
     }
-    if (address >= MYRAIDENII_CORE_SOUND_BANK_START) {
+    if (address >= APP_MYRAIDENII_CORE_SOUND_BANK_START) {
         index = (lib_size)(1u - (sound->bank & 1u)) *
-            MYRAIDENII_CORE_SOUND_BANK_BYTES +
-            (address - MYRAIDENII_CORE_SOUND_BANK_START);
+            APP_MYRAIDENII_CORE_SOUND_BANK_BYTES +
+            (address - APP_MYRAIDENII_CORE_SOUND_BANK_START);
         *out_value = index < sound->program_bytes ? sound->program[index] : 0xffu;
         return LIB_STATUS_OK;
     }
-    if (address == MYRAIDENII_CORE_SOUND_YM_ADDRESS ||
-        address == MYRAIDENII_CORE_SOUND_YM_DATA)
-        return myraidenii_core_sound_ym_read(sound, address, out_value);
-    if (address == MYRAIDENII_CORE_SOUND_OKI_1)
+    if (address == APP_MYRAIDENII_CORE_SOUND_YM_ADDRESS ||
+        address == APP_MYRAIDENII_CORE_SOUND_YM_DATA)
+        return app_myraidenii_core_sound_ym_read(sound, address, out_value);
+    if (address == APP_MYRAIDENII_CORE_SOUND_OKI_1)
     {
-        *out_value = myraidenii_core_sound_oki_status(&sound->oki[0u]);
+        *out_value = app_myraidenii_core_sound_oki_status(&sound->oki[0u]);
         return LIB_STATUS_OK;
     }
-    if (address == MYRAIDENII_CORE_SOUND_OKI_2) {
-        *out_value = myraidenii_core_sound_oki_status(&sound->oki[1u]);
+    if (address == APP_MYRAIDENII_CORE_SOUND_OKI_2) {
+        *out_value = app_myraidenii_core_sound_oki_status(&sound->oki[1u]);
         return LIB_STATUS_OK;
     }
-    if (address == MYRAIDENII_CORE_SOUND_NO_DEVICE) {
+    if (address == APP_MYRAIDENII_CORE_SOUND_NO_DEVICE) {
         *out_value = 0xffu;
         return LIB_STATUS_OK;
     }
     switch (address) {
-    case MYRAIDENII_CORE_SOUND_COMMAND_0:
-    case MYRAIDENII_CORE_SOUND_COMMAND_1:
-        index = address - MYRAIDENII_CORE_SOUND_COMMAND_0;
+    case APP_MYRAIDENII_CORE_SOUND_COMMAND_0:
+    case APP_MYRAIDENII_CORE_SOUND_COMMAND_1:
+        index = address - APP_MYRAIDENII_CORE_SOUND_COMMAND_0;
         status = sound->transport.command_get(sound->transport.context,
             (lib_u8)index, out_value);
         if (status == LIB_STATUS_OK) ++sound->observation.transport_command_reads[index];
         return status;
-    case MYRAIDENII_CORE_SOUND_RESPONSE_PENDING: {
+    case APP_MYRAIDENII_CORE_SOUND_RESPONSE_PENDING: {
         lib_bool pending;
         lib_status status = sound->transport.response_is_pending(
             sound->transport.context, &pending);
@@ -978,84 +978,84 @@ static lib_status myraidenii_core_sound_read(myraidenii_core_sound *sound,
         *out_value = pending ? 1u : 0u;
         return LIB_STATUS_OK;
     }
-    case MYRAIDENII_CORE_SOUND_COIN:
+    case APP_MYRAIDENII_CORE_SOUND_COIN:
         return sound->transport.coin_get(sound->transport.context, out_value);
     default:
-        return myraidenii_core_sound_unsupported(sound,
-            MYRAIDENII_CORE_SOUND_UNSUPPORTED_MAP);
+        return app_myraidenii_core_sound_unsupported(sound,
+            APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_MAP);
     }
 }
 
-static lib_status myraidenii_core_sound_write(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_write(app_myraidenii_core_sound *sound,
     lib_u16 address, lib_u8 value)
 {
     lib_status status;
 
-    if (address >= MYRAIDENII_CORE_SOUND_RAM_START &&
-        address - MYRAIDENII_CORE_SOUND_RAM_START < MYRAIDENII_CORE_SOUND_RAM_BYTES) {
-        sound->ram[address - MYRAIDENII_CORE_SOUND_RAM_START] = value;
+    if (address >= APP_MYRAIDENII_CORE_SOUND_RAM_START &&
+        address - APP_MYRAIDENII_CORE_SOUND_RAM_START < APP_MYRAIDENII_CORE_SOUND_RAM_BYTES) {
+        sound->ram[address - APP_MYRAIDENII_CORE_SOUND_RAM_START] = value;
         return LIB_STATUS_OK;
     }
-    if (address == MYRAIDENII_CORE_SOUND_YM_ADDRESS ||
-        address == MYRAIDENII_CORE_SOUND_YM_DATA)
-        return myraidenii_core_sound_ym_write(sound, address, value);
-    if (address == MYRAIDENII_CORE_SOUND_OKI_1)
-        return myraidenii_core_sound_oki_write(sound, 0u, value);
-    if (address == MYRAIDENII_CORE_SOUND_OKI_2)
-        return myraidenii_core_sound_oki_write(sound, 1u, value);
-    if (address == MYRAIDENII_CORE_SOUND_NO_DEVICE) return LIB_STATUS_OK;
+    if (address == APP_MYRAIDENII_CORE_SOUND_YM_ADDRESS ||
+        address == APP_MYRAIDENII_CORE_SOUND_YM_DATA)
+        return app_myraidenii_core_sound_ym_write(sound, address, value);
+    if (address == APP_MYRAIDENII_CORE_SOUND_OKI_1)
+        return app_myraidenii_core_sound_oki_write(sound, 0u, value);
+    if (address == APP_MYRAIDENII_CORE_SOUND_OKI_2)
+        return app_myraidenii_core_sound_oki_write(sound, 1u, value);
+    if (address == APP_MYRAIDENII_CORE_SOUND_NO_DEVICE) return LIB_STATUS_OK;
     switch (address) {
-    case MYRAIDENII_CORE_SOUND_COMMAND_ACKNOWLEDGE:
+    case APP_MYRAIDENII_CORE_SOUND_COMMAND_ACKNOWLEDGE:
         status = sound->transport.command_acknowledge(sound->transport.context);
         if (status == LIB_STATUS_OK) ++sound->observation.transport_command_acknowledgements;
         return status;
-    case MYRAIDENII_CORE_SOUND_INTERRUPT_ACKNOWLEDGE:
-    case MYRAIDENII_CORE_SOUND_RST18_ACKNOWLEDGE:
+    case APP_MYRAIDENII_CORE_SOUND_INTERRUPT_ACKNOWLEDGE:
+    case APP_MYRAIDENII_CORE_SOUND_RST18_ACKNOWLEDGE:
         sound->transport_in_service = LIB_FALSE;
         return LIB_STATUS_OK;
-    case MYRAIDENII_CORE_SOUND_RST10_ACKNOWLEDGE:
+    case APP_MYRAIDENII_CORE_SOUND_RST10_ACKNOWLEDGE:
         sound->ym_in_service = LIB_FALSE;
         return LIB_STATUS_OK;
-    case MYRAIDENII_CORE_SOUND_RESPONSE_0:
+    case APP_MYRAIDENII_CORE_SOUND_RESPONSE_0:
         return sound->transport.response_set(sound->transport.context, 0u, value);
-    case MYRAIDENII_CORE_SOUND_RESPONSE_1:
+    case APP_MYRAIDENII_CORE_SOUND_RESPONSE_1:
         return sound->transport.response_set(sound->transport.context, 1u, value);
-    case MYRAIDENII_CORE_SOUND_BANK:
+    case APP_MYRAIDENII_CORE_SOUND_BANK:
         /* The selected L2 map gives this byte one bank-select owner. */
         sound->bank = value;
         return LIB_STATUS_OK;
-    case MYRAIDENII_CORE_SOUND_COIN_OUTPUT:
+    case APP_MYRAIDENII_CORE_SOUND_COIN_OUTPUT:
         return LIB_STATUS_OK;
     default:
-        return myraidenii_core_sound_unsupported(sound,
-            MYRAIDENII_CORE_SOUND_UNSUPPORTED_MAP);
+        return app_myraidenii_core_sound_unsupported(sound,
+            APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_MAP);
     }
 }
 
-static lib_status myraidenii_core_sound_fetch(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_fetch(app_myraidenii_core_sound *sound,
     lib_u8 *out_value)
 {
-    lib_status status = myraidenii_core_sound_read(sound, sound->pc, out_value);
+    lib_status status = app_myraidenii_core_sound_read(sound, sound->pc, out_value);
 
     if (status == LIB_STATUS_OK) ++sound->pc;
     return status;
 }
 
-static lib_status myraidenii_core_sound_fetch_word(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_fetch_word(app_myraidenii_core_sound *sound,
     lib_u16 *out_value)
 {
     lib_u8 low;
     lib_u8 high;
-    lib_status status = myraidenii_core_sound_fetch(sound, &low);
+    lib_status status = app_myraidenii_core_sound_fetch(sound, &low);
 
     if (status != LIB_STATUS_OK) return status;
-    status = myraidenii_core_sound_fetch(sound, &high);
+    status = app_myraidenii_core_sound_fetch(sound, &high);
     if (status != LIB_STATUS_OK) return status;
     *out_value = (lib_u16)((lib_u16)high << 8u | low);
     return LIB_STATUS_OK;
 }
 
-static lib_status myraidenii_core_sound_register_get(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_register_get(app_myraidenii_core_sound *sound,
     lib_u8 code, lib_u8 *out_value)
 {
     switch (code) {
@@ -1065,13 +1065,13 @@ static lib_status myraidenii_core_sound_register_get(myraidenii_core_sound *soun
     case 3u: *out_value = sound->e; return LIB_STATUS_OK;
     case 4u: *out_value = sound->h; return LIB_STATUS_OK;
     case 5u: *out_value = sound->l; return LIB_STATUS_OK;
-    case 6u: return myraidenii_core_sound_read(sound,
-        myraidenii_core_sound_hl(sound), out_value);
+    case 6u: return app_myraidenii_core_sound_read(sound,
+        app_myraidenii_core_sound_hl(sound), out_value);
     default: *out_value = sound->a; return LIB_STATUS_OK;
     }
 }
 
-static lib_status myraidenii_core_sound_register_set(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_register_set(app_myraidenii_core_sound *sound,
     lib_u8 code, lib_u8 value)
 {
     switch (code) {
@@ -1081,60 +1081,60 @@ static lib_status myraidenii_core_sound_register_set(myraidenii_core_sound *soun
     case 3u: sound->e = value; return LIB_STATUS_OK;
     case 4u: sound->h = value; return LIB_STATUS_OK;
     case 5u: sound->l = value; return LIB_STATUS_OK;
-    case 6u: return myraidenii_core_sound_write(sound,
-        myraidenii_core_sound_hl(sound), value);
+    case 6u: return app_myraidenii_core_sound_write(sound,
+        app_myraidenii_core_sound_hl(sound), value);
     default: sound->a = value; return LIB_STATUS_OK;
     }
 }
 
-static lib_u16 myraidenii_core_sound_pair_get(const myraidenii_core_sound *sound,
+static lib_u16 app_myraidenii_core_sound_pair_get(const app_myraidenii_core_sound *sound,
     lib_u8 code)
 {
     switch (code) {
     case 0u: return (lib_u16)((lib_u16)sound->b << 8u | sound->c);
     case 1u: return (lib_u16)((lib_u16)sound->d << 8u | sound->e);
-    case 2u: return myraidenii_core_sound_hl(sound);
+    case 2u: return app_myraidenii_core_sound_hl(sound);
     default: return sound->sp;
     }
 }
 
-static void myraidenii_core_sound_pair_set(myraidenii_core_sound *sound,
+static void app_myraidenii_core_sound_pair_set(app_myraidenii_core_sound *sound,
     lib_u8 code, lib_u16 value)
 {
     switch (code) {
     case 0u: sound->b = (lib_u8)(value >> 8u); sound->c = (lib_u8)value; break;
     case 1u: sound->d = (lib_u8)(value >> 8u); sound->e = (lib_u8)value; break;
-    case 2u: myraidenii_core_sound_hl_set(sound, value); break;
+    case 2u: app_myraidenii_core_sound_hl_set(sound, value); break;
     default: sound->sp = value; break;
     }
 }
 
-static lib_u16 myraidenii_core_sound_stack_pair_get(const myraidenii_core_sound *sound,
+static lib_u16 app_myraidenii_core_sound_stack_pair_get(const app_myraidenii_core_sound *sound,
     lib_u8 code)
 {
-    if (code != 3u) return myraidenii_core_sound_pair_get(sound, code);
+    if (code != 3u) return app_myraidenii_core_sound_pair_get(sound, code);
     return (lib_u16)((lib_u16)sound->a << 8u | sound->f);
 }
 
-static void myraidenii_core_sound_stack_pair_set(myraidenii_core_sound *sound,
+static void app_myraidenii_core_sound_stack_pair_set(app_myraidenii_core_sound *sound,
     lib_u8 code, lib_u16 value)
 {
     if (code != 3u) {
-        myraidenii_core_sound_pair_set(sound, code, value);
+        app_myraidenii_core_sound_pair_set(sound, code, value);
         return;
     }
     sound->a = (lib_u8)(value >> 8u);
     sound->f = (lib_u8)value;
 }
 
-static lib_bool myraidenii_core_sound_condition(const myraidenii_core_sound *sound,
+static lib_bool app_myraidenii_core_sound_condition(const app_myraidenii_core_sound *sound,
     lib_u8 code)
 {
-    const lib_bool zero = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_ZERO) != 0u;
-    const lib_bool carry = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
+    const lib_bool zero = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO) != 0u;
+    const lib_bool carry = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
     const lib_bool parity =
-        (sound->f & MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW) != 0u;
-    const lib_bool sign = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_SIGN) != 0u;
+        (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW) != 0u;
+    const lib_bool sign = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN) != 0u;
 
     switch (code & 7u) {
     case 0u: return !zero;
@@ -1148,35 +1148,35 @@ static lib_bool myraidenii_core_sound_condition(const myraidenii_core_sound *sou
     }
 }
 
-static lib_status myraidenii_core_sound_push(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_push(app_myraidenii_core_sound *sound,
     lib_u16 value)
 {
     lib_status status;
 
     sound->sp = (lib_u16)(sound->sp - 1u);
-    status = myraidenii_core_sound_write(sound, sound->sp, (lib_u8)(value >> 8u));
+    status = app_myraidenii_core_sound_write(sound, sound->sp, (lib_u8)(value >> 8u));
     if (status != LIB_STATUS_OK) return status;
     sound->sp = (lib_u16)(sound->sp - 1u);
-    return myraidenii_core_sound_write(sound, sound->sp, (lib_u8)value);
+    return app_myraidenii_core_sound_write(sound, sound->sp, (lib_u8)value);
 }
 
-static lib_status myraidenii_core_sound_pop(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_pop(app_myraidenii_core_sound *sound,
     lib_u16 *out_value)
 {
     lib_u8 low;
     lib_u8 high;
-    lib_status status = myraidenii_core_sound_read(sound, sound->sp, &low);
+    lib_status status = app_myraidenii_core_sound_read(sound, sound->sp, &low);
 
     if (status != LIB_STATUS_OK) return status;
     sound->sp = (lib_u16)(sound->sp + 1u);
-    status = myraidenii_core_sound_read(sound, sound->sp, &high);
+    status = app_myraidenii_core_sound_read(sound, sound->sp, &high);
     if (status != LIB_STATUS_OK) return status;
     sound->sp = (lib_u16)(sound->sp + 1u);
     *out_value = (lib_u16)((lib_u16)high << 8u | low);
     return LIB_STATUS_OK;
 }
 
-static void myraidenii_core_sound_exchange_registers(myraidenii_core_sound *sound)
+static void app_myraidenii_core_sound_exchange_registers(app_myraidenii_core_sound *sound)
 {
     lib_u8 value;
 
@@ -1188,13 +1188,13 @@ static void myraidenii_core_sound_exchange_registers(myraidenii_core_sound *soun
     value = sound->l; sound->l = sound->alternate_l; sound->alternate_l = value;
 }
 
-static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_execute(app_myraidenii_core_sound *sound,
     lib_u8 *out_ticks);
 
-static lib_status myraidenii_core_sound_bit_transform(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_bit_transform(app_myraidenii_core_sound *sound,
     lib_u8 operation, lib_u8 value, lib_u8 *out_result)
 {
-    const lib_u8 carry = sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+    const lib_u8 carry = sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
     lib_u8 result;
 
     switch (operation) {
@@ -1206,43 +1206,43 @@ static lib_status myraidenii_core_sound_bit_transform(myraidenii_core_sound *sou
     case 5u: result = (lib_u8)((value >> 1u) | (value & 0x80u)); break;
     case 6u: result = (lib_u8)((value << 1u) | 1u); break;
     case 7u: result = (lib_u8)(value >> 1u); break;
-    default: return myraidenii_core_sound_unsupported(sound,
-        MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER);
+    default: return app_myraidenii_core_sound_unsupported(sound,
+        APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER);
     }
-    myraidenii_core_sound_flags_logic(sound, result, LIB_FALSE);
+    app_myraidenii_core_sound_flags_logic(sound, result, LIB_FALSE);
     if ((value & (operation == 1u ? 1u : 0x80u)) != 0u)
-        sound->f |= MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+        sound->f |= APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
     *out_result = result;
     return LIB_STATUS_OK;
 }
 
-static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_execute_indexed(app_myraidenii_core_sound *sound,
     lib_u16 *index, lib_u8 *out_ticks)
 {
     lib_u8 opcode;
     lib_u8 displacement;
     lib_u8 value;
     lib_u16 word;
-    lib_status status = myraidenii_core_sound_fetch(sound, &opcode);
+    lib_status status = app_myraidenii_core_sound_fetch(sound, &opcode);
 
     if (status != LIB_STATUS_OK) return status;
     if (opcode == 0xcbu) {
-        status = myraidenii_core_sound_fetch(sound, &displacement);
+        status = app_myraidenii_core_sound_fetch(sound, &displacement);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_fetch(sound, &opcode);
+        status = app_myraidenii_core_sound_fetch(sound, &opcode);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_read(sound,
+        status = app_myraidenii_core_sound_read(sound,
             (lib_u16)(*index + (lib_i8)displacement), &value);
         if (status != LIB_STATUS_OK) return status;
         if ((opcode & 0xc0u) == 0u) {
-            status = myraidenii_core_sound_bit_transform(sound,
+            status = app_myraidenii_core_sound_bit_transform(sound,
                 (lib_u8)((opcode >> 3u) & 7u), value, &value);
             if (status != LIB_STATUS_OK) return status;
-            status = myraidenii_core_sound_write(sound,
+            status = app_myraidenii_core_sound_write(sound,
                 (lib_u16)(*index + (lib_i8)displacement), value);
             if (status != LIB_STATUS_OK) return status;
             if ((opcode & 7u) != 6u) {
-                status = myraidenii_core_sound_register_set(sound,
+                status = app_myraidenii_core_sound_register_set(sound,
                     (lib_u8)(opcode & 7u), value);
                 if (status != LIB_STATUS_OK) return status;
             }
@@ -1253,12 +1253,12 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
             const lib_u8 mask = (lib_u8)(1u << ((opcode >> 3u) & 7u));
             const lib_bool set = (value & mask) != 0u;
 
-            sound->f = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY) |
-                MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY |
-                (!set ? MYRAIDENII_CORE_SOUND_FLAG_ZERO |
-                    MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
+            sound->f = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) |
+                APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY |
+                (!set ? APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO |
+                    APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
                 (((opcode >> 3u) & 7u) == 7u && set ?
-                    MYRAIDENII_CORE_SOUND_FLAG_SIGN : 0u);
+                    APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN : 0u);
             *out_ticks = 20u;
             return LIB_STATUS_OK;
         }
@@ -1267,53 +1267,53 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
 
             value = (opcode & 0xc0u) == 0x80u ?
                 (lib_u8)(value & (lib_u8)~mask) : (lib_u8)(value | mask);
-            status = myraidenii_core_sound_write(sound,
+            status = app_myraidenii_core_sound_write(sound,
                 (lib_u16)(*index + (lib_i8)displacement), value);
             if (status != LIB_STATUS_OK) return status;
             if ((opcode & 7u) != 6u) {
-                status = myraidenii_core_sound_register_set(sound,
+                status = app_myraidenii_core_sound_register_set(sound,
                     (lib_u8)(opcode & 7u), value);
                 if (status != LIB_STATUS_OK) return status;
             }
             *out_ticks = 23u;
             return LIB_STATUS_OK;
         }
-        return myraidenii_core_sound_unsupported(sound,
-            MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER);
+        return app_myraidenii_core_sound_unsupported(sound,
+            APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER);
     }
     if ((opcode & 0xc7u) == 0x46u && opcode != 0x76u) {
-        status = myraidenii_core_sound_fetch(sound, &displacement);
+        status = app_myraidenii_core_sound_fetch(sound, &displacement);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_read(sound,
+        status = app_myraidenii_core_sound_read(sound,
             (lib_u16)(*index + (lib_i8)displacement), &value);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_register_set(sound,
+        status = app_myraidenii_core_sound_register_set(sound,
             (lib_u8)((opcode >> 3u) & 7u), value);
         *out_ticks = 19u;
         return status;
     }
     if ((opcode & 0xf8u) == 0x70u && opcode != 0x76u) {
-        status = myraidenii_core_sound_fetch(sound, &displacement);
+        status = app_myraidenii_core_sound_fetch(sound, &displacement);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_register_get(sound, (lib_u8)(opcode & 7u), &value);
+        status = app_myraidenii_core_sound_register_get(sound, (lib_u8)(opcode & 7u), &value);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_write(sound,
+        status = app_myraidenii_core_sound_write(sound,
             (lib_u16)(*index + (lib_i8)displacement), value);
         *out_ticks = 19u;
         return status;
     }
     if (opcode == 0x36u) {
-        status = myraidenii_core_sound_fetch(sound, &displacement);
+        status = app_myraidenii_core_sound_fetch(sound, &displacement);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_write(sound,
+        status = app_myraidenii_core_sound_write(sound,
             (lib_u16)(*index + (lib_i8)displacement), value);
         *out_ticks = 19u;
         return status;
     }
     if (opcode == 0x26u || opcode == 0x2eu) {
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status != LIB_STATUS_OK) return status;
         if (opcode == 0x26u)
             *index = (lib_u16)((*index & 0x00ffu) | (lib_u16)value << 8u);
@@ -1324,12 +1324,12 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
     }
     if (opcode == 0x24u || opcode == 0x25u || opcode == 0x2cu || opcode == 0x2du) {
         const lib_bool subtract = (opcode & 1u) != 0u;
-        const lib_u8 carry = sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+        const lib_u8 carry = sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
 
         value = (opcode & 8u) == 0u ? (lib_u8)(*index >> 8u) : (lib_u8)*index;
-        value = subtract ? myraidenii_core_sound_sub8(sound, value, 1u, 0u) :
-            myraidenii_core_sound_add8(sound, value, 1u, 0u);
-        sound->f = (sound->f & (lib_u8)~MYRAIDENII_CORE_SOUND_FLAG_CARRY) | carry;
+        value = subtract ? app_myraidenii_core_sound_sub8(sound, value, 1u, 0u) :
+            app_myraidenii_core_sound_add8(sound, value, 1u, 0u);
+        sound->f = (sound->f & (lib_u8)~APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) | carry;
         if ((opcode & 8u) == 0u)
             *index = (lib_u16)((*index & 0x00ffu) | (lib_u16)value << 8u);
         else
@@ -1339,17 +1339,17 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
     }
     if (opcode == 0x34u || opcode == 0x35u) {
         const lib_bool subtract = opcode == 0x35u;
-        const lib_u8 carry = sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+        const lib_u8 carry = sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
 
-        status = myraidenii_core_sound_fetch(sound, &displacement);
+        status = app_myraidenii_core_sound_fetch(sound, &displacement);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_read(sound,
+        status = app_myraidenii_core_sound_read(sound,
             (lib_u16)(*index + (lib_i8)displacement), &value);
         if (status != LIB_STATUS_OK) return status;
-        value = subtract ? myraidenii_core_sound_sub8(sound, value, 1u, 0u) :
-            myraidenii_core_sound_add8(sound, value, 1u, 0u);
-        sound->f = (sound->f & (lib_u8)~MYRAIDENII_CORE_SOUND_FLAG_CARRY) | carry;
-        status = myraidenii_core_sound_write(sound,
+        value = subtract ? app_myraidenii_core_sound_sub8(sound, value, 1u, 0u) :
+            app_myraidenii_core_sound_add8(sound, value, 1u, 0u);
+        sound->f = (sound->f & (lib_u8)~APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) | carry;
+        status = app_myraidenii_core_sound_write(sound,
             (lib_u16)(*index + (lib_i8)displacement), value);
         *out_ticks = 23u;
         return status;
@@ -1363,7 +1363,7 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
         if (source == 4u) value = (lib_u8)(*index >> 8u);
         else if (source == 5u) value = (lib_u8)*index;
         else {
-            status = myraidenii_core_sound_register_get(sound, source, &value);
+            status = app_myraidenii_core_sound_register_get(sound, source, &value);
             if (status != LIB_STATUS_OK) return status;
         }
         if (destination == 4u)
@@ -1371,7 +1371,7 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
         else if (destination == 5u)
             *index = (lib_u16)((*index & 0xff00u) | value);
         else {
-            status = myraidenii_core_sound_register_set(sound, destination, value);
+            status = app_myraidenii_core_sound_register_set(sound, destination, value);
             if (status != LIB_STATUS_OK) return status;
         }
         *out_ticks = 8u;
@@ -1380,7 +1380,7 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
     if (opcode >= 0x80u && opcode <= 0xbfu && ((opcode & 7u) == 4u ||
         (opcode & 7u) == 5u)) {
         value = (opcode & 7u) == 4u ? (lib_u8)(*index >> 8u) : (lib_u8)*index;
-        myraidenii_core_sound_accumulator_operation(sound,
+        app_myraidenii_core_sound_accumulator_operation(sound,
             (lib_u8)((opcode >> 3u) & 7u), value);
         *out_ticks = 8u;
         return LIB_STATUS_OK;
@@ -1388,12 +1388,12 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
     if ((opcode & 0xc7u) == 0x86u) {
         const lib_u8 operation = (lib_u8)((opcode >> 3u) & 7u);
 
-        status = myraidenii_core_sound_fetch(sound, &displacement);
+        status = app_myraidenii_core_sound_fetch(sound, &displacement);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_read(sound,
+        status = app_myraidenii_core_sound_read(sound,
             (lib_u16)(*index + (lib_i8)displacement), &value);
         if (status != LIB_STATUS_OK) return status;
-        myraidenii_core_sound_accumulator_operation(sound, operation, value);
+        app_myraidenii_core_sound_accumulator_operation(sound, operation, value);
         *out_ticks = 19u;
         return LIB_STATUS_OK;
     }
@@ -1403,34 +1403,34 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
     case 0x29u:
     case 0x39u:
         word = opcode == 0x29u ? *index :
-            myraidenii_core_sound_pair_get(sound, (lib_u8)((opcode >> 4u) & 3u));
-        *index = myraidenii_core_sound_add16(sound, *index, word, 0u, LIB_FALSE,
+            app_myraidenii_core_sound_pair_get(sound, (lib_u8)((opcode >> 4u) & 3u));
+        *index = app_myraidenii_core_sound_add16(sound, *index, word, 0u, LIB_FALSE,
             LIB_FALSE);
         *out_ticks = 15u;
         return LIB_STATUS_OK;
     case 0x21u:
-        status = myraidenii_core_sound_fetch_word(sound, index);
+        status = app_myraidenii_core_sound_fetch_word(sound, index);
         *out_ticks = 14u;
         return status;
     case 0x22u:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_write(sound, word, (lib_u8)*index);
+        status = app_myraidenii_core_sound_write(sound, word, (lib_u8)*index);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_write(sound, (lib_u16)(word + 1u),
+            status = app_myraidenii_core_sound_write(sound, (lib_u16)(word + 1u),
                 (lib_u8)(*index >> 8u));
         *out_ticks = 20u;
         return status;
     case 0x2au:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status != LIB_STATUS_OK) return status;
         {
             lib_u8 low;
             lib_u8 high;
 
-            status = myraidenii_core_sound_read(sound, word, &low);
+            status = app_myraidenii_core_sound_read(sound, word, &low);
             if (status == LIB_STATUS_OK)
-                status = myraidenii_core_sound_read(sound, (lib_u16)(word + 1u), &high);
+                status = app_myraidenii_core_sound_read(sound, (lib_u16)(word + 1u), &high);
             if (status == LIB_STATUS_OK)
                 *index = (lib_u16)((lib_u16)high << 8u | low);
         }
@@ -1439,60 +1439,60 @@ static lib_status myraidenii_core_sound_execute_indexed(myraidenii_core_sound *s
     case 0x23u: ++*index; *out_ticks = 10u; return LIB_STATUS_OK;
     case 0x2bu: --*index; *out_ticks = 10u; return LIB_STATUS_OK;
     case 0xe1u:
-        status = myraidenii_core_sound_pop(sound, index);
+        status = app_myraidenii_core_sound_pop(sound, index);
         *out_ticks = 14u;
         return status;
     case 0xe3u:
-        status = myraidenii_core_sound_pop(sound, &word);
+        status = app_myraidenii_core_sound_pop(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_push(sound, *index);
+        status = app_myraidenii_core_sound_push(sound, *index);
         if (status == LIB_STATUS_OK) *index = word;
         *out_ticks = 23u;
         return status;
     case 0xe5u:
-        status = myraidenii_core_sound_push(sound, *index);
+        status = app_myraidenii_core_sound_push(sound, *index);
         *out_ticks = 15u;
         return status;
     case 0xe9u: sound->pc = *index; *out_ticks = 8u; return LIB_STATUS_OK;
     case 0xf9u: sound->sp = *index; *out_ticks = 10u; return LIB_STATUS_OK;
     default:
         --sound->pc;
-        status = myraidenii_core_sound_execute(sound, out_ticks);
+        status = app_myraidenii_core_sound_execute(sound, out_ticks);
         if (status == LIB_STATUS_OK) *out_ticks = (lib_u8)(*out_ticks + 4u);
         return status;
     }
 }
 
-static lib_status myraidenii_core_sound_decimal_rotate(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_decimal_rotate(app_myraidenii_core_sound *sound,
     lib_bool left)
 {
     lib_u8 value;
     lib_u8 accumulator;
-    const lib_u8 carry = sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY;
-    lib_status status = myraidenii_core_sound_read(sound,
-        myraidenii_core_sound_hl(sound), &value);
+    const lib_u8 carry = sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+    lib_status status = app_myraidenii_core_sound_read(sound,
+        app_myraidenii_core_sound_hl(sound), &value);
 
     if (status != LIB_STATUS_OK) return status;
     accumulator = left ? (lib_u8)((sound->a & 0xf0u) | (value >> 4u)) :
         (lib_u8)((sound->a & 0xf0u) | (value & 0x0fu));
     value = left ? (lib_u8)((value << 4u) | (sound->a & 0x0fu)) :
         (lib_u8)((sound->a << 4u) | (value >> 4u));
-    status = myraidenii_core_sound_write(sound, myraidenii_core_sound_hl(sound), value);
+    status = app_myraidenii_core_sound_write(sound, app_myraidenii_core_sound_hl(sound), value);
     if (status != LIB_STATUS_OK) return status;
     sound->a = accumulator;
-    myraidenii_core_sound_flags_logic(sound, sound->a, LIB_FALSE);
+    app_myraidenii_core_sound_flags_logic(sound, sound->a, LIB_FALSE);
     sound->f |= carry;
     return LIB_STATUS_OK;
 }
 
-static lib_status myraidenii_core_sound_execute_extended(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_execute_extended(app_myraidenii_core_sound *sound,
     lib_u8 *out_ticks)
 {
     lib_u8 opcode;
     lib_u8 low;
     lib_u8 high;
     lib_u16 word;
-    lib_status status = myraidenii_core_sound_fetch(sound, &opcode);
+    lib_status status = app_myraidenii_core_sound_fetch(sound, &opcode);
 
     if (status != LIB_STATUS_OK) return status;
     switch (opcode) {
@@ -1515,7 +1515,7 @@ static lib_status myraidenii_core_sound_execute_extended(myraidenii_core_sound *
         return LIB_STATUS_OK;
     case 0x45u:
     case 0x4du:
-        status = myraidenii_core_sound_pop(sound, &sound->pc);
+        status = app_myraidenii_core_sound_pop(sound, &sound->pc);
         if (status == LIB_STATUS_OK) sound->interrupt_enable = LIB_TRUE;
         *out_ticks = 14u;
         return status;
@@ -1527,15 +1527,15 @@ static lib_status myraidenii_core_sound_execute_extended(myraidenii_core_sound *
     case 0x6cu:
     case 0x74u:
     case 0x7cu:
-        sound->a = myraidenii_core_sound_sub8(sound, 0u, sound->a, 0u);
+        sound->a = app_myraidenii_core_sound_sub8(sound, 0u, sound->a, 0u);
         *out_ticks = 8u;
         return LIB_STATUS_OK;
     case 0x67u:
-        status = myraidenii_core_sound_decimal_rotate(sound, LIB_FALSE);
+        status = app_myraidenii_core_sound_decimal_rotate(sound, LIB_FALSE);
         *out_ticks = 18u;
         return status;
     case 0x6fu:
-        status = myraidenii_core_sound_decimal_rotate(sound, LIB_TRUE);
+        status = app_myraidenii_core_sound_decimal_rotate(sound, LIB_TRUE);
         *out_ticks = 18u;
         return status;
     case 0x4au:
@@ -1549,10 +1549,10 @@ static lib_status myraidenii_core_sound_execute_extended(myraidenii_core_sound *
         const lib_bool subtract = (opcode & 0xcfu) == 0x42u;
         const lib_u8 pair = (lib_u8)((opcode >> 4u) & 3u);
 
-        myraidenii_core_sound_hl_set(sound,
-            myraidenii_core_sound_add16(sound, myraidenii_core_sound_hl(sound),
-                myraidenii_core_sound_pair_get(sound, pair),
-                (sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u, subtract,
+        app_myraidenii_core_sound_hl_set(sound,
+            app_myraidenii_core_sound_add16(sound, app_myraidenii_core_sound_hl(sound),
+                app_myraidenii_core_sound_pair_get(sound, pair),
+                (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u, subtract,
                 LIB_TRUE));
         *out_ticks = 15u;
         return LIB_STATUS_OK;
@@ -1563,13 +1563,13 @@ static lib_status myraidenii_core_sound_execute_extended(myraidenii_core_sound *
     case 0x73u: {
         const lib_u8 pair = (lib_u8)((opcode >> 4u) & 3u);
 
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_write(sound, word,
-            (lib_u8)myraidenii_core_sound_pair_get(sound, pair));
+        status = app_myraidenii_core_sound_write(sound, word,
+            (lib_u8)app_myraidenii_core_sound_pair_get(sound, pair));
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_write(sound, (lib_u16)(word + 1u),
-                (lib_u8)(myraidenii_core_sound_pair_get(sound, pair) >> 8u));
+            status = app_myraidenii_core_sound_write(sound, (lib_u16)(word + 1u),
+                (lib_u8)(app_myraidenii_core_sound_pair_get(sound, pair) >> 8u));
         *out_ticks = 20u;
         return status;
     }
@@ -1579,29 +1579,29 @@ static lib_status myraidenii_core_sound_execute_extended(myraidenii_core_sound *
     case 0x7bu: {
         const lib_u8 pair = (lib_u8)((opcode >> 4u) & 3u);
 
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_read(sound, word, &low);
+        status = app_myraidenii_core_sound_read(sound, word, &low);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_read(sound, (lib_u16)(word + 1u), &high);
+            status = app_myraidenii_core_sound_read(sound, (lib_u16)(word + 1u), &high);
         if (status == LIB_STATUS_OK)
-            myraidenii_core_sound_pair_set(sound, pair,
+            app_myraidenii_core_sound_pair_set(sound, pair,
                 (lib_u16)((lib_u16)high << 8u | low));
         *out_ticks = 20u;
         return status;
     }
     case 0xb0u:
-        status = myraidenii_core_sound_read(sound, myraidenii_core_sound_hl(sound), &low);
+        status = app_myraidenii_core_sound_read(sound, app_myraidenii_core_sound_hl(sound), &low);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_write(sound,
+        status = app_myraidenii_core_sound_write(sound,
             (lib_u16)((lib_u16)sound->d << 8u | sound->e), low);
         if (status != LIB_STATUS_OK) return status;
-        myraidenii_core_sound_hl_set(sound,
-            (lib_u16)(myraidenii_core_sound_hl(sound) + 1u));
-        myraidenii_core_sound_pair_set(sound, 1u,
-            (lib_u16)(myraidenii_core_sound_pair_get(sound, 1u) + 1u));
-        word = (lib_u16)(myraidenii_core_sound_pair_get(sound, 0u) - 1u);
-        myraidenii_core_sound_pair_set(sound, 0u, word);
+        app_myraidenii_core_sound_hl_set(sound,
+            (lib_u16)(app_myraidenii_core_sound_hl(sound) + 1u));
+        app_myraidenii_core_sound_pair_set(sound, 1u,
+            (lib_u16)(app_myraidenii_core_sound_pair_get(sound, 1u) + 1u));
+        word = (lib_u16)(app_myraidenii_core_sound_pair_get(sound, 0u) - 1u);
+        app_myraidenii_core_sound_pair_set(sound, 0u, word);
         if (word != 0u) {
             sound->pc = (lib_u16)(sound->pc - 2u);
             *out_ticks = 21u;
@@ -1609,32 +1609,32 @@ static lib_status myraidenii_core_sound_execute_extended(myraidenii_core_sound *
             *out_ticks = 16u;
         }
         return LIB_STATUS_OK;
-    default: return myraidenii_core_sound_unsupported(sound,
-        MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER);
+    default: return app_myraidenii_core_sound_unsupported(sound,
+        APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER);
     }
 }
 
-static lib_status myraidenii_core_sound_execute_bit(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_execute_bit(app_myraidenii_core_sound *sound,
     lib_u8 *out_ticks)
 {
     lib_u8 opcode;
     lib_u8 value;
     lib_u8 result;
-    const lib_u8 carry = sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY;
-    lib_status status = myraidenii_core_sound_fetch(sound, &opcode);
+    const lib_u8 carry = sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+    lib_status status = app_myraidenii_core_sound_fetch(sound, &opcode);
 
     if (status != LIB_STATUS_OK) return status;
-    status = myraidenii_core_sound_register_get(sound, (lib_u8)(opcode & 7u), &value);
+    status = app_myraidenii_core_sound_register_get(sound, (lib_u8)(opcode & 7u), &value);
     if (status != LIB_STATUS_OK) return status;
     if ((opcode & 0xc0u) == 0x40u) {
         const lib_u8 mask = (lib_u8)(1u << ((opcode >> 3u) & 7u));
         const lib_bool set = (value & mask) != 0u;
 
-        sound->f = carry | MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY |
-            (!set ? MYRAIDENII_CORE_SOUND_FLAG_ZERO |
-                MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
+        sound->f = carry | APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY |
+            (!set ? APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO |
+                APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW : 0u) |
             (((opcode >> 3u) & 7u) == 7u && set ?
-                MYRAIDENII_CORE_SOUND_FLAG_SIGN : 0u);
+                APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN : 0u);
         *out_ticks = (opcode & 7u) == 6u ? 12u : 8u;
         return LIB_STATUS_OK;
     }
@@ -1644,17 +1644,17 @@ static lib_status myraidenii_core_sound_execute_bit(myraidenii_core_sound *sound
         result = (opcode & 0xc0u) == 0x80u ?
             (lib_u8)(value & (lib_u8)~mask) : (lib_u8)(value | mask);
     } else {
-        status = myraidenii_core_sound_bit_transform(sound,
+        status = app_myraidenii_core_sound_bit_transform(sound,
             (lib_u8)((opcode >> 3u) & 7u), value, &result);
         if (status != LIB_STATUS_OK) return status;
     }
-    status = myraidenii_core_sound_register_set(sound, (lib_u8)(opcode & 7u), result);
+    status = app_myraidenii_core_sound_register_set(sound, (lib_u8)(opcode & 7u), result);
     *out_ticks = (opcode & 7u) == 6u ? 15u : 8u;
     return status;
 }
 
-static lib_status myraidenii_core_sound_interrupt_accept(
-    myraidenii_core_sound *sound, lib_u8 *out_ticks)
+static lib_status app_myraidenii_core_sound_interrupt_accept(
+    app_myraidenii_core_sound *sound, lib_u8 *out_ticks)
 {
     lib_bool transport_pending;
     lib_bool ym_pending;
@@ -1664,7 +1664,7 @@ static lib_status myraidenii_core_sound_interrupt_accept(
     status = sound->transport.interrupt_is_pending(sound->transport.context,
         &transport_pending);
     if (status != LIB_STATUS_OK) return status;
-    ym_pending = myraidenii_core_sound_ym_irq_pending(&sound->ym);
+    ym_pending = app_myraidenii_core_sound_ym_irq_pending(&sound->ym);
     if (!sound->interrupt_enable || sound->interrupt_enable_delay != 0u ||
         sound->interrupt_mode != 0u)
         return LIB_STATUS_UNSUPPORTED;
@@ -1673,7 +1673,7 @@ static lib_status myraidenii_core_sound_interrupt_accept(
     else return LIB_STATUS_UNSUPPORTED;
     sound->halted = LIB_FALSE;
     sound->interrupt_enable = LIB_FALSE;
-    status = myraidenii_core_sound_push(sound, sound->pc);
+    status = app_myraidenii_core_sound_push(sound, sound->pc);
     if (status != LIB_STATUS_OK) return status;
     sound->pc = vector;
     if (vector == 0x0018u) {
@@ -1686,7 +1686,7 @@ static lib_status myraidenii_core_sound_interrupt_accept(
     return LIB_STATUS_OK;
 }
 
-static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
+static lib_status app_myraidenii_core_sound_execute(app_myraidenii_core_sound *sound,
     lib_u8 *out_ticks)
 {
     lib_u8 opcode;
@@ -1694,7 +1694,7 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
     lib_u16 word;
     lib_status status;
 
-    status = myraidenii_core_sound_interrupt_accept(sound, out_ticks);
+    status = app_myraidenii_core_sound_interrupt_accept(sound, out_ticks);
     if (status != LIB_STATUS_UNSUPPORTED) return status;
     if (sound->interrupt_enable_delay != 0u) {
         --sound->interrupt_enable_delay;
@@ -1704,19 +1704,19 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     }
-    status = myraidenii_core_sound_fetch(sound, &opcode);
+    status = app_myraidenii_core_sound_fetch(sound, &opcode);
     if (status != LIB_STATUS_OK) return status;
     if (opcode == 0xddu) {
-        return myraidenii_core_sound_execute_indexed(sound, &sound->ix, out_ticks);
+        return app_myraidenii_core_sound_execute_indexed(sound, &sound->ix, out_ticks);
     }
     if (opcode == 0xfdu) {
-        return myraidenii_core_sound_execute_indexed(sound, &sound->iy, out_ticks);
+        return app_myraidenii_core_sound_execute_indexed(sound, &sound->iy, out_ticks);
     }
     if (opcode == 0xedu) {
-        return myraidenii_core_sound_execute_extended(sound, out_ticks);
+        return app_myraidenii_core_sound_execute_extended(sound, out_ticks);
     }
     if (opcode == 0xcbu) {
-        return myraidenii_core_sound_execute_bit(sound, out_ticks);
+        return app_myraidenii_core_sound_execute_bit(sound, out_ticks);
     }
     if ((opcode & 0xc0u) == 0x40u) {
         if (opcode == 0x76u) {
@@ -1724,51 +1724,51 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
             *out_ticks = 4u;
             return LIB_STATUS_OK;
         }
-        status = myraidenii_core_sound_register_get(sound, (lib_u8)(opcode & 7u), &value);
+        status = app_myraidenii_core_sound_register_get(sound, (lib_u8)(opcode & 7u), &value);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_register_set(sound,
+        status = app_myraidenii_core_sound_register_set(sound,
             (lib_u8)((opcode >> 3u) & 7u), value);
         *out_ticks = ((opcode & 7u) == 6u || ((opcode >> 3u) & 7u) == 6u) ? 7u : 4u;
         return status;
     }
     if ((opcode & 0xc7u) == 0x06u) {
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_register_set(sound,
+        status = app_myraidenii_core_sound_register_set(sound,
             (lib_u8)((opcode >> 3u) & 7u), value);
         *out_ticks = ((opcode >> 3u) & 7u) == 6u ? 10u : 7u;
         return status;
     }
     if ((opcode & 0xcfu) == 0x01u) {
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status == LIB_STATUS_OK)
-            myraidenii_core_sound_pair_set(sound, (lib_u8)((opcode >> 4u) & 3u), word);
+            app_myraidenii_core_sound_pair_set(sound, (lib_u8)((opcode >> 4u) & 3u), word);
         *out_ticks = 10u;
         return status;
     }
     if ((opcode & 0xcfu) == 0x03u) {
         const lib_u8 pair = (lib_u8)((opcode >> 4u) & 3u);
 
-        myraidenii_core_sound_pair_set(sound, pair,
-            (lib_u16)(myraidenii_core_sound_pair_get(sound, pair) + 1u));
+        app_myraidenii_core_sound_pair_set(sound, pair,
+            (lib_u16)(app_myraidenii_core_sound_pair_get(sound, pair) + 1u));
         *out_ticks = 6u;
         return LIB_STATUS_OK;
     }
     if ((opcode & 0xcfu) == 0x0bu) {
         const lib_u8 pair = (lib_u8)((opcode >> 4u) & 3u);
 
-        myraidenii_core_sound_pair_set(sound, pair,
-            (lib_u16)(myraidenii_core_sound_pair_get(sound, pair) - 1u));
+        app_myraidenii_core_sound_pair_set(sound, pair,
+            (lib_u16)(app_myraidenii_core_sound_pair_get(sound, pair) - 1u));
         *out_ticks = 6u;
         return LIB_STATUS_OK;
     }
     if ((opcode & 0xcfu) == 0x09u) {
-        const lib_u16 left = myraidenii_core_sound_hl(sound);
-        const lib_u16 right = myraidenii_core_sound_pair_get(sound,
+        const lib_u16 left = app_myraidenii_core_sound_hl(sound);
+        const lib_u16 right = app_myraidenii_core_sound_pair_get(sound,
             (lib_u8)((opcode >> 4u) & 3u));
 
-        myraidenii_core_sound_hl_set(sound,
-            myraidenii_core_sound_add16(sound, left, right, 0u, LIB_FALSE,
+        app_myraidenii_core_sound_hl_set(sound,
+            app_myraidenii_core_sound_add16(sound, left, right, 0u, LIB_FALSE,
                 LIB_FALSE));
         *out_ticks = 11u;
         return LIB_STATUS_OK;
@@ -1776,71 +1776,71 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
     if ((opcode & 0xc7u) == 0x04u || (opcode & 0xc7u) == 0x05u) {
         const lib_u8 code = (lib_u8)((opcode >> 3u) & 7u);
         const lib_bool subtract = (opcode & 1u) != 0u;
-        const lib_u8 carry = sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+        const lib_u8 carry = sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
 
-        status = myraidenii_core_sound_register_get(sound, code, &value);
+        status = app_myraidenii_core_sound_register_get(sound, code, &value);
         if (status != LIB_STATUS_OK) return status;
-        value = subtract ? myraidenii_core_sound_sub8(sound, value, 1u, 0u) :
-            myraidenii_core_sound_add8(sound, value, 1u, 0u);
-        sound->f = (sound->f & (lib_u8)~MYRAIDENII_CORE_SOUND_FLAG_CARRY) | carry;
-        status = myraidenii_core_sound_register_set(sound, code, value);
+        value = subtract ? app_myraidenii_core_sound_sub8(sound, value, 1u, 0u) :
+            app_myraidenii_core_sound_add8(sound, value, 1u, 0u);
+        sound->f = (sound->f & (lib_u8)~APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) | carry;
+        status = app_myraidenii_core_sound_register_set(sound, code, value);
         *out_ticks = code == 6u ? 11u : 4u;
         return status;
     }
     if ((opcode & 0xc0u) == 0x80u) {
         const lib_u8 operation = (lib_u8)((opcode >> 3u) & 7u);
 
-        status = myraidenii_core_sound_register_get(sound, (lib_u8)(opcode & 7u), &value);
+        status = app_myraidenii_core_sound_register_get(sound, (lib_u8)(opcode & 7u), &value);
         if (status != LIB_STATUS_OK) return status;
-        myraidenii_core_sound_accumulator_operation(sound, operation, value);
+        app_myraidenii_core_sound_accumulator_operation(sound, operation, value);
         *out_ticks = (opcode & 7u) == 6u ? 7u : 4u;
         return LIB_STATUS_OK;
     }
     if ((opcode & 0xcfu) == 0xc1u) {
-        status = myraidenii_core_sound_pop(sound, &word);
+        status = app_myraidenii_core_sound_pop(sound, &word);
         if (status == LIB_STATUS_OK)
-            myraidenii_core_sound_stack_pair_set(sound,
+            app_myraidenii_core_sound_stack_pair_set(sound,
                 (lib_u8)((opcode >> 4u) & 3u), word);
         *out_ticks = 10u;
         return status;
     }
     if ((opcode & 0xcfu) == 0xc5u) {
-        status = myraidenii_core_sound_push(sound,
-            myraidenii_core_sound_stack_pair_get(sound,
+        status = app_myraidenii_core_sound_push(sound,
+            app_myraidenii_core_sound_stack_pair_get(sound,
                 (lib_u8)((opcode >> 4u) & 3u)));
         *out_ticks = 11u;
         return status;
     }
     if ((opcode & 0xc7u) == 0xc2u) {
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status == LIB_STATUS_OK &&
-            myraidenii_core_sound_condition(sound, (lib_u8)((opcode >> 3u) & 7u)))
+            app_myraidenii_core_sound_condition(sound, (lib_u8)((opcode >> 3u) & 7u)))
             sound->pc = word;
         *out_ticks = 10u;
         return status;
     }
     if ((opcode & 0xc7u) == 0xc4u) {
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        if (!myraidenii_core_sound_condition(sound, (lib_u8)((opcode >> 3u) & 7u))) {
+        if (!app_myraidenii_core_sound_condition(sound, (lib_u8)((opcode >> 3u) & 7u))) {
             *out_ticks = 10u;
             return LIB_STATUS_OK;
         }
-        status = myraidenii_core_sound_push(sound, sound->pc);
+        status = app_myraidenii_core_sound_push(sound, sound->pc);
         if (status == LIB_STATUS_OK) sound->pc = word;
         *out_ticks = 17u;
         return status;
     }
     if ((opcode & 0xc7u) == 0xc6u) {
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status != LIB_STATUS_OK) return status;
-        myraidenii_core_sound_accumulator_operation(sound,
+        app_myraidenii_core_sound_accumulator_operation(sound,
             (lib_u8)((opcode >> 3u) & 7u), value);
         *out_ticks = 7u;
         return LIB_STATUS_OK;
     }
     if ((opcode & 0xc7u) == 0xc7u) {
-        status = myraidenii_core_sound_push(sound, sound->pc);
+        status = app_myraidenii_core_sound_push(sound, sound->pc);
         if (status == LIB_STATUS_OK) sound->pc = (lib_u16)(opcode & 0x38u);
         *out_ticks = 11u;
         return status;
@@ -1848,7 +1848,7 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
     switch (opcode) {
     case 0x00u: *out_ticks = 4u; return LIB_STATUS_OK;
     case 0x02u:
-        status = myraidenii_core_sound_write(sound,
+        status = app_myraidenii_core_sound_write(sound,
             (lib_u16)((lib_u16)sound->b << 8u | sound->c), sound->a);
         *out_ticks = 7u;
         return status;
@@ -1858,43 +1858,43 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0x0au:
-        status = myraidenii_core_sound_read(sound,
+        status = app_myraidenii_core_sound_read(sound,
             (lib_u16)((lib_u16)sound->b << 8u | sound->c), &sound->a);
         *out_ticks = 7u;
         return status;
     case 0x17u: {
         const lib_bool carry = (sound->a & 0x80u) != 0u;
 
-        value = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
+        value = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
         sound->a = (lib_u8)((sound->a << 1u) | value);
-        myraidenii_core_sound_flags_accumulator_rotate(sound, carry);
+        app_myraidenii_core_sound_flags_accumulator_rotate(sound, carry);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     }
     case 0x12u:
-        status = myraidenii_core_sound_write(sound,
+        status = app_myraidenii_core_sound_write(sound,
             (lib_u16)((lib_u16)sound->d << 8u | sound->e), sound->a);
         *out_ticks = 7u;
         return status;
     case 0x1au:
-        status = myraidenii_core_sound_read(sound,
+        status = app_myraidenii_core_sound_read(sound,
             (lib_u16)((lib_u16)sound->d << 8u | sound->e), &sound->a);
         *out_ticks = 7u;
         return status;
     case 0x07u:
         value = (sound->a & 0x80u) != 0u;
         sound->a = (lib_u8)((sound->a << 1u) | value);
-        myraidenii_core_sound_flags_accumulator_rotate(sound, value != 0u);
+        app_myraidenii_core_sound_flags_accumulator_rotate(sound, value != 0u);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0x0fu:
         value = sound->a & 1u;
         sound->a = (lib_u8)((sound->a >> 1u) | (value << 7u));
-        myraidenii_core_sound_flags_accumulator_rotate(sound, value != 0u);
+        app_myraidenii_core_sound_flags_accumulator_rotate(sound, value != 0u);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0x10u:
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status != LIB_STATUS_OK) return status;
         --sound->b;
         if (sound->b != 0u) {
@@ -1905,33 +1905,33 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
         }
         return LIB_STATUS_OK;
     case 0x01u:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         sound->b = (lib_u8)(word >> 8u); sound->c = (lib_u8)word;
         *out_ticks = 10u;
         return status;
     case 0x06u:
-        status = myraidenii_core_sound_fetch(sound, &sound->b);
+        status = app_myraidenii_core_sound_fetch(sound, &sound->b);
         *out_ticks = 7u;
         return status;
     case 0x0eu:
-        status = myraidenii_core_sound_fetch(sound, &sound->c);
+        status = app_myraidenii_core_sound_fetch(sound, &sound->c);
         *out_ticks = 7u;
         return status;
     case 0x11u:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         sound->d = (lib_u8)(word >> 8u); sound->e = (lib_u8)word;
         *out_ticks = 10u;
         return status;
     case 0x16u:
-        status = myraidenii_core_sound_fetch(sound, &sound->d);
+        status = app_myraidenii_core_sound_fetch(sound, &sound->d);
         *out_ticks = 7u;
         return status;
     case 0x1eu:
-        status = myraidenii_core_sound_fetch(sound, &sound->e);
+        status = app_myraidenii_core_sound_fetch(sound, &sound->e);
         *out_ticks = 7u;
         return status;
     case 0x18u:
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status == LIB_STATUS_OK) sound->pc = (lib_u16)(sound->pc + (lib_i8)value);
         *out_ticks = 12u;
         return status;
@@ -1939,9 +1939,9 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
     case 0x28u:
     case 0x30u:
     case 0x38u:
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status != LIB_STATUS_OK) return status;
-        if (myraidenii_core_sound_condition(sound, (lib_u8)((opcode >> 3u) & 3u))) {
+        if (app_myraidenii_core_sound_condition(sound, (lib_u8)((opcode >> 3u) & 3u))) {
             sound->pc = (lib_u16)(sound->pc + (lib_i8)value);
             *out_ticks = 12u;
         } else {
@@ -1949,92 +1949,92 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
         }
         return LIB_STATUS_OK;
     case 0x21u:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
-        if (status == LIB_STATUS_OK) myraidenii_core_sound_hl_set(sound, word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
+        if (status == LIB_STATUS_OK) app_myraidenii_core_sound_hl_set(sound, word);
         *out_ticks = 10u;
         return status;
     case 0x26u:
-        status = myraidenii_core_sound_fetch(sound, &sound->h);
+        status = app_myraidenii_core_sound_fetch(sound, &sound->h);
         *out_ticks = 7u;
         return status;
     case 0x2eu:
-        status = myraidenii_core_sound_fetch(sound, &sound->l);
+        status = app_myraidenii_core_sound_fetch(sound, &sound->l);
         *out_ticks = 7u;
         return status;
     case 0x31u:
-        status = myraidenii_core_sound_fetch_word(sound, &sound->sp);
+        status = app_myraidenii_core_sound_fetch_word(sound, &sound->sp);
         *out_ticks = 10u;
         return status;
     case 0x2fu:
         sound->a = (lib_u8)~sound->a;
-        sound->f |= MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY |
-            MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT;
+        sound->f |= APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT;
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0x1fu: {
         const lib_bool carry = (sound->a & 1u) != 0u;
 
-        value = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
+        value = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
         sound->a = (lib_u8)((sound->a >> 1u) | (value << 7u));
-        myraidenii_core_sound_flags_accumulator_rotate(sound, carry);
+        app_myraidenii_core_sound_flags_accumulator_rotate(sound, carry);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     }
     case 0x27u:
-        myraidenii_core_sound_decimal_adjust(sound);
+        app_myraidenii_core_sound_decimal_adjust(sound);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0x22u:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_write(sound, word, sound->l);
+        status = app_myraidenii_core_sound_write(sound, word, sound->l);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_write(sound, (lib_u16)(word + 1u), sound->h);
+            status = app_myraidenii_core_sound_write(sound, (lib_u16)(word + 1u), sound->h);
         *out_ticks = 16u;
         return status;
     case 0x2au:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_read(sound, word, &sound->l);
+        status = app_myraidenii_core_sound_read(sound, word, &sound->l);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_read(sound, (lib_u16)(word + 1u), &sound->h);
+            status = app_myraidenii_core_sound_read(sound, (lib_u16)(word + 1u), &sound->h);
         *out_ticks = 16u;
         return status;
     case 0x32u:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_write(sound, word, sound->a);
+            status = app_myraidenii_core_sound_write(sound, word, sound->a);
         *out_ticks = 13u;
         return status;
     case 0x36u:
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_write(sound, myraidenii_core_sound_hl(sound), value);
+            status = app_myraidenii_core_sound_write(sound, app_myraidenii_core_sound_hl(sound), value);
         *out_ticks = 10u;
         return status;
     case 0x3au:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_read(sound, word, &sound->a);
+            status = app_myraidenii_core_sound_read(sound, word, &sound->a);
         *out_ticks = 13u;
         return status;
     case 0x3eu:
-        status = myraidenii_core_sound_fetch(sound, &sound->a);
+        status = app_myraidenii_core_sound_fetch(sound, &sound->a);
         *out_ticks = 7u;
         return status;
     case 0x37u:
-        sound->f = (sound->f & (lib_u8)~(MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY |
-            MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT | MYRAIDENII_CORE_SOUND_FLAG_CARRY)) |
-            MYRAIDENII_CORE_SOUND_FLAG_CARRY;
+        sound->f = (sound->f & (lib_u8)~(APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_SUBTRACT | APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY)) |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY;
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0x3fu:
-        value = (sound->f & MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
-        sound->f = (sound->f & (MYRAIDENII_CORE_SOUND_FLAG_SIGN |
-            MYRAIDENII_CORE_SOUND_FLAG_ZERO |
-            MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW)) |
-            (value ? MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u) |
-            (!value ? MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
+        value = (sound->f & APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY) != 0u;
+        sound->f = (sound->f & (APP_MYRAIDENII_CORE_SOUND_FLAG_SIGN |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_ZERO |
+            APP_MYRAIDENII_CORE_SOUND_FLAG_PARITY_OVERFLOW)) |
+            (value ? APP_MYRAIDENII_CORE_SOUND_FLAG_HALF_CARRY : 0u) |
+            (!value ? APP_MYRAIDENII_CORE_SOUND_FLAG_CARRY : 0u);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0x76u:
@@ -2051,12 +2051,12 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0x7eu:
-        status = myraidenii_core_sound_read(sound, myraidenii_core_sound_hl(sound), &sound->a);
+        status = app_myraidenii_core_sound_read(sound, app_myraidenii_core_sound_hl(sound), &sound->a);
         *out_ticks = 7u;
         return status;
     case 0xafu:
         sound->a = 0u;
-        myraidenii_core_sound_flags_logic(sound, sound->a, LIB_FALSE);
+        app_myraidenii_core_sound_flags_logic(sound, sound->a, LIB_FALSE);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0xc0u:
@@ -2067,89 +2067,89 @@ static lib_status myraidenii_core_sound_execute(myraidenii_core_sound *sound,
     case 0xe8u:
     case 0xf0u:
     case 0xf8u:
-        if (!myraidenii_core_sound_condition(sound, (lib_u8)((opcode >> 3u) & 7u))) {
+        if (!app_myraidenii_core_sound_condition(sound, (lib_u8)((opcode >> 3u) & 7u))) {
             *out_ticks = 5u;
             return LIB_STATUS_OK;
         }
-        status = myraidenii_core_sound_pop(sound, &sound->pc);
+        status = app_myraidenii_core_sound_pop(sound, &sound->pc);
         *out_ticks = 11u;
         return status;
     case 0xc3u:
-        status = myraidenii_core_sound_fetch_word(sound, &sound->pc);
+        status = app_myraidenii_core_sound_fetch_word(sound, &sound->pc);
         *out_ticks = 10u;
         return status;
     case 0xc9u:
-        status = myraidenii_core_sound_pop(sound, &sound->pc);
+        status = app_myraidenii_core_sound_pop(sound, &sound->pc);
         *out_ticks = 10u;
         return status;
     case 0xcdu:
-        status = myraidenii_core_sound_fetch_word(sound, &word);
+        status = app_myraidenii_core_sound_fetch_word(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_push(sound, sound->pc);
+        status = app_myraidenii_core_sound_push(sound, sound->pc);
         if (status == LIB_STATUS_OK) sound->pc = word;
         *out_ticks = 17u;
         return status;
     case 0xd9u:
-        myraidenii_core_sound_exchange_registers(sound);
+        app_myraidenii_core_sound_exchange_registers(sound);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0xe3u:
-        status = myraidenii_core_sound_pop(sound, &word);
+        status = app_myraidenii_core_sound_pop(sound, &word);
         if (status != LIB_STATUS_OK) return status;
-        status = myraidenii_core_sound_push(sound, myraidenii_core_sound_hl(sound));
-        if (status == LIB_STATUS_OK) myraidenii_core_sound_hl_set(sound, word);
+        status = app_myraidenii_core_sound_push(sound, app_myraidenii_core_sound_hl(sound));
+        if (status == LIB_STATUS_OK) app_myraidenii_core_sound_hl_set(sound, word);
         *out_ticks = 19u;
         return status;
     case 0xebu:
-        word = myraidenii_core_sound_hl(sound);
-        myraidenii_core_sound_hl_set(sound,
+        word = app_myraidenii_core_sound_hl(sound);
+        app_myraidenii_core_sound_hl_set(sound,
             (lib_u16)((lib_u16)sound->d << 8u | sound->e));
         sound->d = (lib_u8)(word >> 8u);
         sound->e = (lib_u8)word;
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0xe9u:
-        sound->pc = myraidenii_core_sound_hl(sound);
+        sound->pc = app_myraidenii_core_sound_hl(sound);
         *out_ticks = 4u;
         return LIB_STATUS_OK;
     case 0xf9u:
-        sound->sp = myraidenii_core_sound_hl(sound);
+        sound->sp = app_myraidenii_core_sound_hl(sound);
         *out_ticks = 6u;
         return LIB_STATUS_OK;
     case 0xd3u:
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_write(sound,
+            status = app_myraidenii_core_sound_write(sound,
                 (lib_u16)((lib_u16)sound->a << 8u | value), sound->a);
         *out_ticks = 11u;
         return status;
     case 0xdbu:
-        status = myraidenii_core_sound_fetch(sound, &value);
+        status = app_myraidenii_core_sound_fetch(sound, &value);
         if (status == LIB_STATUS_OK)
-            status = myraidenii_core_sound_read(sound,
+            status = app_myraidenii_core_sound_read(sound,
                 (lib_u16)((lib_u16)sound->a << 8u | value), &sound->a);
         *out_ticks = 11u;
         return status;
     default:
-        return myraidenii_core_sound_unsupported(sound,
-            MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER);
+        return app_myraidenii_core_sound_unsupported(sound,
+            APP_MYRAIDENII_CORE_SOUND_UNSUPPORTED_DECODER);
     }
 }
 
-lib_status myraidenii_core_sound_create(
-    const myraidenii_core_sound_config *config, myraidenii_core_sound **out_sound)
+lib_status app_myraidenii_core_sound_create(
+    const app_myraidenii_core_sound_config *config, app_myraidenii_core_sound **out_sound)
 {
-    myraidenii_core_sound *sound;
+    app_myraidenii_core_sound *sound;
     lib_status status;
 
     if (out_sound == LIB_NULL || config == LIB_NULL ||
-        !myraidenii_core_sound_transport_valid(&config->transport) ||
+        !app_myraidenii_core_sound_transport_valid(&config->transport) ||
         (config->program == LIB_NULL && config->program_bytes != 0u) ||
         (config->program != LIB_NULL &&
-            config->program_bytes < MYRAIDENII_CORE_SOUND_FIXED_ROM_BYTES) ||
-        !myraidenii_core_sound_image_valid(config->samples_1,
+            config->program_bytes < APP_MYRAIDENII_CORE_SOUND_FIXED_ROM_BYTES) ||
+        !app_myraidenii_core_sound_image_valid(config->samples_1,
             config->samples_1_bytes) ||
-        !myraidenii_core_sound_image_valid(config->samples_2,
+        !app_myraidenii_core_sound_image_valid(config->samples_2,
             config->samples_2_bytes))
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_sound = LIB_NULL;
@@ -2165,11 +2165,11 @@ lib_status myraidenii_core_sound_create(
         }
         lib_memory_copy(sound->program, config->program, sound->program_bytes);
     }
-    status = myraidenii_core_sound_image_copy(config->samples_1,
+    status = app_myraidenii_core_sound_image_copy(config->samples_1,
         config->samples_1_bytes, &sound->oki[0u].samples);
     if (status == LIB_STATUS_OK) {
         sound->oki[0u].samples_bytes = config->samples_1_bytes;
-        status = myraidenii_core_sound_image_copy(config->samples_2,
+        status = app_myraidenii_core_sound_image_copy(config->samples_2,
             config->samples_2_bytes, &sound->oki[1u].samples);
         sound->oki[1u].samples_bytes = config->samples_2_bytes;
     }
@@ -2179,12 +2179,12 @@ lib_status myraidenii_core_sound_create(
         lib_release(sound);
         return status;
     }
-    myraidenii_core_sound_reset(sound);
+    app_myraidenii_core_sound_reset(sound);
     *out_sound = sound;
     return LIB_STATUS_OK;
 }
 
-void myraidenii_core_sound_destroy(myraidenii_core_sound *sound)
+void app_myraidenii_core_sound_destroy(app_myraidenii_core_sound *sound)
 {
     if (sound == LIB_NULL) return;
     lib_release(sound->oki[0u].samples);
@@ -2193,7 +2193,7 @@ void myraidenii_core_sound_destroy(myraidenii_core_sound *sound)
     lib_release(sound);
 }
 
-void myraidenii_core_sound_reset(myraidenii_core_sound *sound)
+void app_myraidenii_core_sound_reset(app_myraidenii_core_sound *sound)
 {
     if (sound != LIB_NULL) {
         sound->z80_ticks = 0u;
@@ -2233,15 +2233,15 @@ void myraidenii_core_sound_reset(myraidenii_core_sound *sound)
     }
 }
 
-lib_status myraidenii_core_sound_observation_get(const myraidenii_core_sound *sound,
-    myraidenii_core_sound_observation *out_observation)
+lib_status app_myraidenii_core_sound_observation_get(const app_myraidenii_core_sound *sound,
+    app_myraidenii_core_sound_observation *out_observation)
 {
     if (sound == LIB_NULL || out_observation == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_observation = sound->observation;
     return LIB_STATUS_OK;
 }
 
-lib_status myraidenii_core_sound_advance(myraidenii_core_sound *sound,
+lib_status app_myraidenii_core_sound_advance(app_myraidenii_core_sound *sound,
     lib_u64 board_ticks)
 {
     lib_u64 source_whole;
@@ -2251,38 +2251,38 @@ lib_status myraidenii_core_sound_advance(myraidenii_core_sound *sound,
     lib_status status;
 
     if (sound == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    source_whole = board_ticks / MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR;
-    source_remainder = board_ticks % MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR;
-    if (source_whole > LIB_UINT64_MAX / MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR)
+    source_whole = board_ticks / APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR;
+    source_remainder = board_ticks % APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR;
+    if (source_whole > LIB_UINT64_MAX / APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    delivered = source_whole * MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
-    phase = source_remainder * MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR + sound->z80_phase;
+    delivered = source_whole * APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR;
+    phase = source_remainder * APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_NUMERATOR + sound->z80_phase;
     if (delivered > LIB_UINT64_MAX -
-            phase / MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR)
+            phase / APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    delivered += phase / MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR;
+    delivered += phase / APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR;
     if (sound->z80_ticks > LIB_UINT64_MAX - delivered ||
         sound->available_ticks > LIB_UINT64_MAX - delivered)
         return LIB_STATUS_LIMIT_EXCEEDED;
     sound->z80_ticks += delivered;
     sound->available_ticks += delivered;
-    sound->z80_phase = phase % MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR;
+    sound->z80_phase = phase % APP_MYRAIDENII_CORE_SOUND_Z80_CLOCK_DENOMINATOR;
     if (sound->program == LIB_NULL) {
-        return myraidenii_core_sound_time_advance(sound, delivered);
+        return app_myraidenii_core_sound_time_advance(sound, delivered);
     }
-    while (sound->available_ticks >= MYRAIDENII_CORE_SOUND_MAX_IMPLEMENTED_TICKS) {
+    while (sound->available_ticks >= APP_MYRAIDENII_CORE_SOUND_MAX_IMPLEMENTED_TICKS) {
         lib_u8 ticks;
 
-        status = myraidenii_core_sound_execute(sound, &ticks);
+        status = app_myraidenii_core_sound_execute(sound, &ticks);
         if (status != LIB_STATUS_OK) return status;
         sound->available_ticks -= ticks;
-        status = myraidenii_core_sound_time_advance(sound, ticks);
+        status = app_myraidenii_core_sound_time_advance(sound, ticks);
         if (status != LIB_STATUS_OK) return status;
     }
     return LIB_STATUS_OK;
 }
 
-lib_status myraidenii_core_sound_pcm_copy(myraidenii_core_sound *sound,
+lib_status app_myraidenii_core_sound_pcm_copy(app_myraidenii_core_sound *sound,
     lib_i16 *out_samples, lib_u32 out_frame_capacity, lib_u32 *out_frames,
     lib_u64 *out_dropped_frames)
 {
@@ -2295,15 +2295,15 @@ lib_status myraidenii_core_sound_pcm_copy(myraidenii_core_sound *sound,
         out_frame_capacity;
     for (lib_u32 index = 0u; index < frames; ++index) {
         const lib_u32 source = (sound->pcm_read + index) %
-            MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
+            APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
 
-        out_samples[index * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] =
-            sound->pcm_samples[source * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
-        out_samples[index * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS + 1u] =
-            sound->pcm_samples[source * MYRAIDENII_CORE_AUDIO_PCM_CHANNELS + 1u];
+        out_samples[index * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS] =
+            sound->pcm_samples[source * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS];
+        out_samples[index * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS + 1u] =
+            sound->pcm_samples[source * APP_MYRAIDENII_CORE_AUDIO_PCM_CHANNELS + 1u];
     }
     sound->pcm_read = (sound->pcm_read + frames) %
-        MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
+        APP_MYRAIDENII_CORE_SOUND_PCM_FRAME_CAPACITY;
     sound->pcm_count -= frames;
     *out_frames = frames;
     *out_dropped_frames = sound->pcm_dropped_frames;

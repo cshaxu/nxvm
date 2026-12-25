@@ -6,12 +6,12 @@
 #include "app-myraidenii/core/board_interface.h"
 #include "app-myraidenii/machine/image_hash.h"
 
-typedef struct myraidenii_machine_image_identity {
+typedef struct app_myraidenii_machine_image_identity {
     lib_size bytes;
     const char *sha256;
-} myraidenii_machine_image_identity;
+} app_myraidenii_machine_image_identity;
 
-static const myraidenii_machine_image_identity myraidenii_machine_image_identities[] = {
+static const app_myraidenii_machine_image_identity app_myraidenii_machine_image_identities[] = {
     {524288u, "90bb05525c1529b97c359deb47305e8e25ee9de8d7c951b0be0b5587c89354ec"},
     {524288u, "c0a6e9a660843851f1cfbcfa84977f82f69a2fd7a4b28b7561c692389d4577b7"},
     {65536u, "53d1070d7de94bee906ec9ded0a5a2417cab881f802ea5bb718133276fbbfd67"},
@@ -26,24 +26,24 @@ static const myraidenii_machine_image_identity myraidenii_machine_image_identiti
     {262144u, "fcf0b840286763ca2be60bf5231b3d5dc03a569c41bd0ac82d257bb582995c88"}
 };
 
-struct myraidenii_machine_images {
-    void *bytes[MYRAIDENII_MACHINE_IMAGE_COUNT];
-    myraidenii_core_board_graphics_images graphics;
+struct app_myraidenii_machine_images {
+    void *bytes[APP_MYRAIDENII_MACHINE_IMAGE_COUNT];
+    app_myraidenii_core_board_graphics_images graphics;
 };
 
-static lib_bool myraidenii_machine_path_absolute(const char *path)
+static lib_bool app_myraidenii_machine_path_absolute(const char *path)
 {
     return path[0] == '/' || path[0] == '\\' || path[1] == ':';
 }
 
-static lib_status myraidenii_machine_image_path(const char *base, const char *path,
+static lib_status app_myraidenii_machine_image_path(const char *base, const char *path,
     char output[1024])
 {
     lib_size base_length, path_length;
     if (path == LIB_NULL || path[0] == '\0')
         return LIB_STATUS_INVALID_ARGUMENT;
     path_length = lib_text_length(path);
-    if (myraidenii_machine_path_absolute(path)) {
+    if (app_myraidenii_machine_path_absolute(path)) {
         if (path_length >= 1024u) return LIB_STATUS_LIMIT_EXCEEDED;
         lib_memory_copy(output, path, path_length + 1u);
         return LIB_STATUS_OK;
@@ -58,7 +58,7 @@ static lib_status myraidenii_machine_image_path(const char *base, const char *pa
     return LIB_STATUS_OK;
 }
 
-static lib_bool myraidenii_machine_image_digest_matches(const lib_u8 digest[32], const char *hex)
+static lib_bool app_myraidenii_machine_image_digest_matches(const lib_u8 digest[32], const char *hex)
 {
     static const char digits[] = "0123456789abcdef";
     for (lib_size index = 0u; index < 32u; ++index) {
@@ -69,71 +69,71 @@ static lib_bool myraidenii_machine_image_digest_matches(const lib_u8 digest[32],
     return hex[64u] == '\0';
 }
 
-void myraidenii_machine_images_destroy(myraidenii_machine_images *images)
+void app_myraidenii_machine_images_destroy(app_myraidenii_machine_images *images)
 {
     if (images == LIB_NULL) return;
-    for (lib_size index = 0u; index < MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
+    for (lib_size index = 0u; index < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
         lib_release(images->bytes[index]);
     lib_release(images);
 }
 
-lib_status myraidenii_machine_images_load(const char *base_directory,
-    const char *const image_paths[MYRAIDENII_MACHINE_IMAGE_COUNT], myraidenii_machine_images **out_images)
+lib_status app_myraidenii_machine_images_load(const char *base_directory,
+    const char *const image_paths[APP_MYRAIDENII_MACHINE_IMAGE_COUNT], app_myraidenii_machine_images **out_images)
 {
-    myraidenii_machine_images *images;
+    app_myraidenii_machine_images *images;
     if (out_images == LIB_NULL || base_directory == LIB_NULL || image_paths == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_images = LIB_NULL;
     images = lib_allocate_zero(1u, sizeof(*images));
     if (images == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    for (lib_size index = 0u; index < MYRAIDENII_MACHINE_IMAGE_COUNT; ++index) {
+    for (lib_size index = 0u; index < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++index) {
         char path[1024];
         lib_size count = 0u;
         lib_u8 digest[32];
-        lib_status status = myraidenii_machine_image_path(base_directory,
+        lib_status status = app_myraidenii_machine_image_path(base_directory,
             image_paths[index], path);
         if (status == LIB_STATUS_OK)
             status = lib_storage_file_read_owned(path,
-                myraidenii_machine_image_identities[index].bytes,
+                app_myraidenii_machine_image_identities[index].bytes,
                 &images->bytes[index], &count);
         if (status != LIB_STATUS_OK ||
-            count != myraidenii_machine_image_identities[index].bytes) {
-            myraidenii_machine_images_destroy(images);
+            count != app_myraidenii_machine_image_identities[index].bytes) {
+            app_myraidenii_machine_images_destroy(images);
             return status == LIB_STATUS_OK ? LIB_STATUS_INVALID_ARGUMENT : status;
         }
-        myraidenii_machine_image_sha256(images->bytes[index], count, digest);
-        if (!myraidenii_machine_image_digest_matches(digest,
-                myraidenii_machine_image_identities[index].sha256)) {
-            myraidenii_machine_images_destroy(images);
+        app_myraidenii_machine_image_sha256(images->bytes[index], count, digest);
+        if (!app_myraidenii_machine_image_digest_matches(digest,
+                app_myraidenii_machine_image_identities[index].sha256)) {
+            app_myraidenii_machine_images_destroy(images);
             return LIB_STATUS_INVALID_ARGUMENT;
         }
     }
-    images->graphics = (myraidenii_core_board_graphics_images){
-        images->bytes[MYRAIDENII_MACHINE_IMAGE_CHARACTERS],
-        images->bytes[MYRAIDENII_MACHINE_IMAGE_BACKGROUND_1],
-        images->bytes[MYRAIDENII_MACHINE_IMAGE_BACKGROUND_2],
-        images->bytes[MYRAIDENII_MACHINE_IMAGE_SPRITES_1],
-        images->bytes[MYRAIDENII_MACHINE_IMAGE_SPRITES_2],
-        images->bytes[MYRAIDENII_MACHINE_IMAGE_SPRITES_3],
-        images->bytes[MYRAIDENII_MACHINE_IMAGE_SPRITES_4]};
+    images->graphics = (app_myraidenii_core_board_graphics_images){
+        images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_CHARACTERS],
+        images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_BACKGROUND_1],
+        images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_BACKGROUND_2],
+        images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_SPRITES_1],
+        images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_SPRITES_2],
+        images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_SPRITES_3],
+        images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_SPRITES_4]};
     *out_images = images;
     return LIB_STATUS_OK;
 }
 
-lib_status myraidenii_machine_images_board_config(const myraidenii_machine_images *images,
-    myraidenii_core_board_config *out_config)
+lib_status app_myraidenii_machine_images_board_config(const app_myraidenii_machine_images *images,
+    app_myraidenii_core_board_config *out_config)
 {
     if (images == LIB_NULL || out_config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *out_config = (myraidenii_core_board_config){
-        .program_even = images->bytes[MYRAIDENII_MACHINE_IMAGE_PROGRAM_EVEN],
-        .program_odd = images->bytes[MYRAIDENII_MACHINE_IMAGE_PROGRAM_ODD],
-        .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES,
+    *out_config = (app_myraidenii_core_board_config){
+        .program_even = images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_PROGRAM_EVEN],
+        .program_odd = images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_PROGRAM_ODD],
+        .program_lane_bytes = APP_MYRAIDENII_CORE_PROGRAM_LANE_BYTES,
         .graphics_images = &images->graphics,
-        .sound_program = images->bytes[MYRAIDENII_MACHINE_IMAGE_SOUND_PROGRAM],
-        .sound_program_bytes = myraidenii_machine_image_identities[MYRAIDENII_MACHINE_IMAGE_SOUND_PROGRAM].bytes,
-        .sound_samples_1 = images->bytes[MYRAIDENII_MACHINE_IMAGE_SAMPLES_1],
-        .sound_samples_1_bytes = myraidenii_machine_image_identities[MYRAIDENII_MACHINE_IMAGE_SAMPLES_1].bytes,
-        .sound_samples_2 = images->bytes[MYRAIDENII_MACHINE_IMAGE_SAMPLES_2],
-        .sound_samples_2_bytes = myraidenii_machine_image_identities[MYRAIDENII_MACHINE_IMAGE_SAMPLES_2].bytes};
+        .sound_program = images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_SOUND_PROGRAM],
+        .sound_program_bytes = app_myraidenii_machine_image_identities[APP_MYRAIDENII_MACHINE_IMAGE_SOUND_PROGRAM].bytes,
+        .sound_samples_1 = images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_SAMPLES_1],
+        .sound_samples_1_bytes = app_myraidenii_machine_image_identities[APP_MYRAIDENII_MACHINE_IMAGE_SAMPLES_1].bytes,
+        .sound_samples_2 = images->bytes[APP_MYRAIDENII_MACHINE_IMAGE_SAMPLES_2],
+        .sound_samples_2_bytes = app_myraidenii_machine_image_identities[APP_MYRAIDENII_MACHINE_IMAGE_SAMPLES_2].bytes};
     return LIB_STATUS_OK;
 }

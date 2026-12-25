@@ -4,8 +4,8 @@
 
 int main(int argc, char **argv)
 {
-    myraidenii_product_config config;
-    lib_status status = myraidenii_product_config_load((lib_i32)argc, argv, &config);
+    app_myraidenii_product_config config;
+    lib_status status = app_myraidenii_product_config_load((lib_i32)argc, argv, &config);
 
     if (status != LIB_STATUS_OK) {
         if (status == LIB_STATUS_INVALID_ARGUMENT)
@@ -14,5 +14,5 @@ int main(int argc, char **argv)
             lib_c_fprintf(lib_c_stderr, "Cannot read myraidenii.ini (status %d).\n", (int)status);
         return 2;
     }
-    return (int)myraidenii_product_run(&config, __DATE__ " " __TIME__);
+    return (int)app_myraidenii_product_run(&config, __DATE__ " " __TIME__);
 }
