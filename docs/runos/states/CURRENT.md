@@ -234,6 +234,27 @@ complete local attribution for both new samples. XP variance moves to
 
 [S6 through S15 main integration](../history/M2-T36-vista.md#s15-main-integration) passed Windows Medium through P9. P10 records the handoff. Performance holds remain open.
 
+### M2 T36 S16 through S20 execution balance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S15 in the isolated worktree, rebased onto 31d2dd292b. |
+| Admission And Approval | Owner approved S16 through S20 as one implementation window and one joint qualification. |
+| Objective | S16 isolate histories, S17 cost attribution, S18 select return to WHP, S19 IDE handoff, S20 verify cumulative behavior. |
+| Non-goals | No guest changes, permanent disk writes, control group, unrestricted integration, main-tree overwrite or parity by exit count. |
+| Reference Baseline | [S14](../history/M2-T36-vista.md#s14-installed-system-evidence) and [S15](../history/M2-T36-vista.md#s15-xp-shutdown-attribution), original build identities. |
+| Candidate Proposal | [Execution plan](../proposals/m2-vista.md#post-s15-execution-plan). |
+| Files And ABI Surface | WHP private store, matching tests and manifests, RunOS disk boot and monitor fixtures. RunOS Board and Machine only for demonstrated overhead. No public ABI. |
+| Applicable Rules | Same reading set as S12 through S14 with current shared rules. Attribute implementation and evidence separately. |
+| Verification | Complete code before one impact-selected Windows gate. RunOS integrations only. Serial visible Overlay, disk first. |
+| Expected Markers | Conflict isolation, retry, phase changes, correct interrupt and transfer boundaries, three interactive menus and X through S5. |
+| Asset Needs | Installed SP2, XP and Vista RTM. Keep 275 GiB free on O. |
+| Reporting Requirements | Report histories, cost distribution, VM exits, CPU and wall time, code size, gate scope and limits. |
+| Stop Conditions | Unsafe transfer, lost ownership, disk budget, failed checkpoints or unexplained regression. |
+| Exit Criteria | Resolve each candidate on evidence. Keep unresolved performance gates open and distinguish branch qualification from master delivery. |
+| Original Owner Request | 动态平衡 VM Exit 和连续软件执行，先整体完成再一次验收，三系统实测。 |
+| Similar-Issue Sweep | PIO and MMIO, real and protected modes, PAE and legacy, reset, collisions, phase changes, lost progress and DMA handoff. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
