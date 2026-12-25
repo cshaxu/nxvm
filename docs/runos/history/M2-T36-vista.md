@@ -2511,3 +2511,125 @@ cleared and verified after exit, 282.25 GiB free.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 彻底查清 Vista 关机四秒等待，优化可避免开销并实测归因。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S45 Vista startup gap attribution
+
+P1 bce156eb45. The S44 Start gap was 8.276 s. No trace in that
+release sample can retrospectively identify each millisecond. Use
+the same current Release objects with private host QPC, WHP runtime,
+device scopes and periodic user image observations on both installed
+Overlays. Visible desktop, normal animation and serial cold launches.
+First frame reader sampled the bottom of a 680 by 560 rectangle past
+the valid 521 rows. Exclude its late closes and missing menu markers.
+Those first probes still show 3.968/10.678 s VP calls to approximate
+desktop boundaries and 1.233/1.459 s successful software continuation
+(XP/Vista). Corrected the capture and verified both Start images.
+
+| Current diagnostic, seconds | XP | Vista | Difference |
+| --- | ---: | ---: | ---: |
+| Process to first VP | 1.113 | 1.008 | -0.105 |
+| First sampled user image | 5.354 | 6.256 | 0.902 |
+| First LogonUI observation | 6.106 | 7.405 | 1.299 |
+| First Explorer observation | 6.272 | 9.125 | 2.853 |
+| Taskbar | 7.209 | 14.254 | 7.045 |
+| Process CPU to taskbar | 6.344 | 13.313 | 6.969 |
+| Open Start | 7.311 | 14.490 | 7.179 |
+| X after about 20 s at desktop | 27.262 | 34.309 | 7.047 |
+| X to exit zero | 7.648 | 5.606 | -2.042 |
+
+Image observations sample user-mode returns at most once per 8 ms.
+They bound presence, not creation time or a CPU percentage. The
+Explorer-to-bar interval differs by 4.192 s. Explorer and LogonUI
+overlap. Vista second 10 had 64 LogonUI and 16 Explorer observations,
+second 11 had 65 and 8 respectively. Second 13 had 35 SLsvc samples.
+Do not turn these counts into a service delay.
+
+### Non-overlapping time accounting
+
+Nearest quarter-second windows from first VP (6.00 and 13.25 s).
+Sum call durations separately from gaps. Difference successive WHP
+runtime counters, treating HypervisorRuntime as included in TotalRuntime.
+Do not add I/O counters on top. Rounding, first return and slice
+boundaries limit precision.
+
+| Seconds to taskbar | XP | Vista | Difference |
+| --- | ---: | ---: | ---: |
+| Before VP | 1.113 | 1.008 | -0.105 |
+| TotalRuntime less hypervisor | 2.148 | 6.810 | 4.662 |
+| HypervisorRuntime | 0.837 | 1.391 | 0.554 |
+| VP wall less TotalRuntime | 0.730 | 1.538 | 0.808 |
+| Between VP calls | 2.285 | 3.512 | 1.227 |
+| Boundary correction | 0.096 | -0.005 | -0.101 |
+
+The first runtime row includes stalls. VP wall residual can include
+waiting, scheduling and transitions. It cannot be called pure exit
+cost. 138245 vs 234771 returns. Vista's first 2.5 VP seconds on the
+initial probe saw 133421 control register intercepts vs 9453 on XP,
+yet VP calls there took 1.409 vs 1.573 s. Count alone is misleading.
+
+Within the gaps, successful continuation 1233/1436 ms for
+460475/615975 transfers (2.68/2.33 us), misses 17/37 ms,
+partition resume and suspend 152/455 ms, deadline arm and drain
+38/87 ms, settle 6/13 ms, IDE 151/254 ms, exit completion 62/137 ms,
+store flush 30/14 ms, remainder including scheduling and observation
+596/1079 ms. C224 led Vista gaps but includes continuation and DMA.
+Retain S29 pricing, S38 read policy and fresh PAE checks.
+
+
+### Guest attribution and candidate
+
+Temporary Overlay diagnostics only. A read at guest 26.36 s
+included 4.530 s Explorer CPU, already contaminated by post-desktop
+work. Boot event 100 was still instance 4 at both 26 and 64 s,
+so exclude its device timing. The first observer started too late
+at guest tick 16.468 s. In a separate Overlay restart only the
+observer joined the Base start group. Sampled process accounting
+from guest tick 4.812 s every roughly 170 ms, writing after 19 s.
+Never count the restart or extended dwell as release performance.
+
+System already had 2.734 s CPU by guest second 6. LogonUI reached
+2.280 s CPU (0.546 user and 1.734 kernel) at 10.171 s, consistent
+with S41 active animation waits. Explorer had 0.827 s by 9 s and
+did not advance through 11.546 s. SLsvc advanced from 0.015 s to
+0.843 s between ticks 10.515 and 11.546 s. Explorer then resumed.
+These are guest CPU charges, not additive host delays or proof of
+a specific blocking dependency. Preserve login, services and clock.
+
+A private candidate delayed explicit partition resume for ready
+continuations until after interrupt handling. Native entry then
+covered 7628 invalidated candidates. Only 411 explicit resumes
+remained (7.710 ms), but suspension cost 388.993 ms. Bar 16.207 s,
+Start 16.623 s, X 36.229 s and normal exit 41.170 s. No evidence
+of end-to-end savings or equivalent APIC clock exposure. Discarded.
+No causal regression claim from differing runs. S44 remains the
+published preview. No parity claim or change to S3 through S5.
+
+No retained production or test lines, new guards, dependencies,
+layers, duplicate implementations, complexity, terminology or ABI.
+Serial measurements above. Unchanged S44 EXE hash verified, reuse
+the S44 gate without rerunning it. All observed VMs exited zero.
+Only the owned slot cleaned and verified, six disks intact by
+inventory, 282.23 GiB free. Startup attribution is bounded, not
+complete per instruction. Keep the unresolved VP wall residual and
+the interval from Explorer observation to first usable desktop open.
+
+## S45 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S44 8a719026e4. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Partition the S44 8.276 s Vista vs XP Start gap. Optimize proven host costs while preserving shutdown gains. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista RTM in installed Overlay with release objects and compare XP and Vista milestones and shutdown. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 彻底查清 Vista 启动比 XP 慢的八秒，保留已有收益，实测并优化。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |

@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S45 Vista startup gap attribution
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S44 8a719026e4. |
-| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
-| Objective | Partition the S44 8.276 s Vista vs XP Start gap. Optimize proven host costs while preserving shutdown gains. |
-| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
-| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
-| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
-| Verification | Measure Vista RTM in installed Overlay with release objects and compare XP and Vista milestones and shutdown. |
-| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
-| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
-| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
-| Stop Conditions | Unsafe input, media risk or invalid observation. |
-| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
-| Original Owner Request | 彻底查清 Vista 启动比 XP 慢的八秒，保留已有收益，实测并优化。 |
-| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S45 | [Vista startup attribution](../history/M2-T36-vista.md#s45-vista-startup-gap-attribution) after bce156eb45. |
 | T36 S44 | [Vista shutdown attribution](../history/M2-T36-vista.md#s44-vista-shutdown-wait-attribution) after 39c4557903. |
 | T36 S43 | [Power handoff](../history/M2-T36-vista.md#s43-power-handoff-attribution) after 997775e52a. |
 | T36 S42 | [Periodic edge latency](../history/M2-T36-vista.md#s42-rtc-delivery-latency) after 7a251fd82f. |
