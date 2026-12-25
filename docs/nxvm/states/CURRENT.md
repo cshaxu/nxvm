@@ -94,6 +94,16 @@ shared src/test pairs. Retain PC product name alignment as a design option.
 No implementation, import, numeric allocation, build or publication.
 Review scope includes documentation gates, RunOS governance, LF and remote.
 
+## M5 Td S212 governance
+
+Identifier Mode: Governance after S211 at a454bc085e. Owner approved isolation
+of compiler feedback at 863d175678. P1 admission, P2 Shared execution
+policy, P3 NXVM toolchain instructions and governance review. Keep T613
+active. Its executor integrates build changes separately and owns release.
+Exclude PGO from ordinary builds, all delivery tiers and publication.
+Retain Release LTO and standalone experiments. Check four documentation
+guides, RunOS governance and actual diff. No product or artifact in Td.
+
 ## Active packet
 
 ### M5 T613 S4–S18 ownership and symmetry
