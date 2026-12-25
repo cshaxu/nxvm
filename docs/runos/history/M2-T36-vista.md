@@ -2633,3 +2633,141 @@ the interval from Explorer observation to first usable desktop open.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 彻底查清 Vista 启动比 XP 慢的八秒，保留已有收益，实测并优化。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S46 Vista login waits and VP residual
+
+P1 2cb9ea0eb7. S44 release objects with private instrumentation,
+installed XP SP3 and Vista RTM Overlays, visible serial runs. No old
+binary or disk edits. Use process creation to taskbar and Start, then
+X about 20 s after the bar until normal exit, seconds.
+
+### Guest dependency evidence
+
+Disposable service observer during an Overlay reboot only. Do not
+use setup, restart or the extended dwell for release timing. First
+automation missed setup after a mode change. First trace lost 907
+events. The next guest trace from tick 4.921 s recorded 26305 context
+switches with zero reported loss. No ReadyThread records. Correlation
+of ALPC sends and receives by message ID with sampled thread owners
+found no direct link among the three processes. Incomplete lifetime
+coverage, possible ID reuse, unresolved wait-chain owners and indirect
+signalling preclude ruling out all dependencies. A 2.274 s interval
+off CPU for the first Explorer thread is not a measured RPC delay.
+
+Separate stack observations resolved the system call return through
+USER32 WaitMessage +12 in two Explorer threads (1652 and 1708).
+Both sampled there at guest 7.578 s and again from 9.265 through
+12.218 s, not necessarily continuously. Explorer first seen 6.687 s,
+RunGuest already present 7.687 s. LogonUI accrued about 2.3 CPU s
+through 10.5 s, consistent with S41. SLsvc accrued 827 CPU ms in
+10.5 to 12 s while Explorer advanced 15 ms. Explorer accrued another
+606 ms in 12 to 13 s. Half-second bins charge deltas when observed,
+including gaps in the sampler. Both GUI threads were waiting for
+messages before the SLsvc burst. This disproves a strictly sequential
+startup model, not a possible later indirect dependency. Neither a
+sender for the final desktop transition nor a service lock was
+identified. Preserve authentication, animation and licensing.
+
+### VP wall accounting
+
+S45's 808 ms difference was an aggregate. At XP's 730 ms per
+138245 returns the extra 96526 returns explain 510 ms arithmetically,
+leaving 298 ms of mix and variation, not individually traceable.
+Sampling adjacent pairs every 43 calls to rounded taskbar boundaries
+gave XP/Vista 140492/231665 returns, VP wall 3956.7/9535.7 ms,
+runtime 3179.9/8117.6 ms and residual 776.8/1418.1 ms. Median raw
+call gaps 4.3/4.4 us, p90 6/6 and p99 33/32. Bar 7.297/14.190,
+Start 7.394/14.396 and X to exit 7.549/5.631.
+
+Full instrumentation reads counters around every call, perturbing the
+workload (98.5/162.7 ms counter probes). Bar 8.692/13.842, Start
+8.742/14.086 and X to exit 7.216/5.063. Sums in ms:
+
+| Component | XP | Vista |
+| --- | ---: | ---: |
+| VP call wall | 5077.2 | 9149.4 |
+| Runtime inside calls | 4035.0 | 7598.9 |
+| Ordinary raw gaps (136722 / 228757) | 788.2 | 1271.5 |
+| Cancel raw gaps (1043 / 2830) | 253.9 | 278.9 |
+| Subtract runtime credited between calls | 334.4 | 375.5 |
+| Net residual | 707.8 | 1174.9 |
+
+Extra ordinary volume at XP cost +530.6, rate -47.3, cancellations
++25.0, outside credit -41.1. CPU changes overlap those rows and
+account for 180.2/182.3 raw. WHP runtime also advanced between calls.
+Neither residual nor attribution to the ending port measures pure
+transition cost. No causal reassignment to the original 808 ms.
+
+
+### RTC continuation
+
+PM reads 11542/85431 had raw gaps 94.6/481.6 ms, RTC 6163/18514
+32.8/150.7 ms. 79865 Vista PM returns at 81bb41c0. Preserve S29
+through S32 clock and cache constraints. Private RTC trace (bar
+16.153, Start 16.554, exit in 4.793) found protected word PUSHF,
+POPF and a short jump between successive RTC operations. A private
+pair prototype reached 15.387/15.985/5.530. Discarded the special
+pair decoder. Use ordinary stack reads and writes in the existing
+grant journal, accept a word POPF only when the flags are identical.
+Otherwise WHP retains the instruction. No IP, OS or port-specific
+path. Existing debug, flat supervisor, mapping, alias, event and
+transaction boundaries remain.
+
+Four HAL sites 81ba477a/4782/478c/4794 each returned 3111 times
+in the exhaustive trace. Candidate port trace to bar saw
+3163/83/98/90 (3434 total). Normalized by the first site the group
+fell from 4 to 1.086 native returns, about 72.9% fewer. This is
+local coverage, not a whole-system speedup. Candidate diagnostic
+14.360/14.560/5.582. Different observation costs and endpoints
+preclude claiming wall savings from these probes.
+
+### Release and open questions
+
+P2 Shared 19f52c2966, P3 NXVM aa16d94436, P4 RunOS 997af7d797.
+Standalone WHP store test passed. One affected Windows full run
+run-7fe82c38-efd9-45c6-a182-229651bffc48 passed 35 cases including
+21 RunOS integrations. Wall 58.375 s, build 23.251 s, tests
+22.814 s. Owner review correctly rejected the pre-P2 parent.
+Continued from the verified push receipt without repeating tests.
+Published SHA-256
+d490614f883757848f25bf75c36e795bd97649684170b583c534d4a00999c99e.
+
+| Release | Bar | Start | X | X to exit | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| XP | 8.407 | 8.455 | 28.410 | 7.531 | 35.941 |
+| Vista | 15.621 | 15.872 | 35.677 | 5.409 | 41.086 |
+
+Both menus visually verified, normal exits zero. Compared to S44
+Start +1.019/+0.160 s and X interval +0.898/-0.139 s.
+Do not claim a global speedup or exclude regression from single
+observations. Preserve the XP variance investigation, unresolved
+indirect notification and host scheduling costs, and S3 to S5 gates.
+
+Quality review: necessary same-flags boundary only, private WHP
+ownership, shared decoder and journal reused, no new lifecycle or
+dispatch layer, named operand action, timings above, matched test
+covers word write and changed IF rollback, no public ABI or frozen
+change. WHP C and header +8/-3, test +18, App source unchanged,
+preview +512 bytes. All owned processes exited. Verified slot cleanup
+67720251 bytes, 282.09 GiB free, six disks by inventory.
+
+## S46 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S45 2675c15dc2. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Test the LogonUI, SLsvc and Explorer wait relationships and account for the S45 808 ms VP wall residual difference. Optimize proven host costs while preserving shutdown gains. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista RTM in installed Overlay with release objects and compare XP and Vista milestones and shutdown. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 彻底查清 LogonUI、SLsvc 和 Explorer 等待依赖及 VP 内差额，保留已有收益，实测归因并优化。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
