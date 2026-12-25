@@ -2975,3 +2975,57 @@ and checked slot, O free 281.87 GiB.
 | Exit Criteria | Identify actionable costs, measure outcomes, record unresolved bounds without relaxing T36 gates. |
 | Original Owner Request | 允许 XP 正常完成即插即用安装并持久化。 |
 | Similar-Issue Sweep | Session switches, frame delivery, timers, I/O completion and S5. |
+
+## S49 XP Welcome attribution
+
+Admission 50b0480fd7. S48 installed XP SP3, visible graphical cold
+boot, PCscsi, Overlay, Ctrl+Esc on bar, X after 20 s from bar. All
+processes exited zero. These are private diagnostics, not acceptance or
+old-release controls. S48 measured 23.042 s Start and 4.134 s shutdown.
+
+| Observation | Start s | X to exit s |
+| --- | ---: | ---: |
+| Transmit trace | 22.547 | 5.084 |
+| Isolated DHCP diagnostic | 13.612 | 3.153 |
+| With VP buckets | 11.499 | 4.025 |
+| With port source trace | 13.673 | 4.063 |
+| With PCscsi command trace | 11.488 | 4.068 |
+| No host DVD, same diagnostic | 10.341 | 4.042 |
+| With complete Ethernet register trace | 13.616 | 4.024 |
+
+At 10.644 s the guest sent DHCPREQUEST and the isolated peer returned
+a reply in the same transaction. ARP probes followed at 10.715, 10.844
+and 11.846 s. Twelve UDP/137 broadcast registrations (flags 0x2910)
+ran from 12.927 to 21.279 s about 750 ms apart, UDP/138 followed at
+22.031 and the taskbar at 22.447. No network round trip to the host.
+The private DHCP candidate kept the same suffix, address and isolation.
+First request at 10.671, last probe at 11.882, no UDP/137, bar at
+13.479. The 8.935 s Start difference matches the missing registration
+train. The diagnostic applied only to disposable boots. XP advertised
+MSFT 5.0 and requested option 43. Microsoft [MS-DHCPE 2.2.2.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpe/ef7676b1-5568-4afc-836a-7eca63a10a3a)
+suboption 1 value 2 disables NetBIOS over TCP/IP on that interface.
+That changes protocol availability and needs an explicit policy decision.
+Do not infer that all ARP time is blocking. In one trace Start preceded
+the last probe.
+
+Earlier driver delays are distinct from Welcome. The installed Microsoft
+RTL8139 driver read offset 5Ah, wrote 40h to 50h, immediately read
+the normal bank, then made no adapter access for 2.009 s. Read-only
+local import and call inspection confirms a 2,000,000 microsecond
+NdisMSleep in initialization. This is consistent with a driver delay,
+not a busy EEPROM. No guest code copied or changed.
+
+With the host virtual DVD present, XP issued controller reset and bus
+reset at 3.163 s. First selection at 6.306 s, no outstanding command
+for 3.142 s. Local amsint driver inspection identified reset notification
+to the port driver. This does not identify the exact kernel wait function.
+Later TEST UNIT READY at 8.308 and 9.310 completed successfully in
+about 1 ms each and continued periodically after login. Do not count
+the intervening seconds as device service time. Without the host DVD
+no PCscsi activity, DHCP at 7.176 instead of about 10.6 s. Original
+virtual DVD restored read-only and mount verified. Do not hide attached
+devices or accelerate guest clocks. No sum across unlike samples.
+Historical S47 7.006 s preceded persistent hardware setup and remains
+unrecovered. No host or addon source change, no new release claim.
+Probes exited, 11,717,813 temporary bytes removed, slot verified empty.
+O free 281.81 GiB. S49 remains open.
