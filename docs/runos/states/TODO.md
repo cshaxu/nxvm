@@ -2,6 +2,7 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **T36 intermittent integration failures.** [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) records control, graphics and PCI failures followed by an unchanged successful resume. On recurrence capture the first WHP HRESULT, reset transition and simultaneous host pressure. Keep original timeouts and distinguish PCI prompt loss from a proven VP failure.
 - **XP shutdown variance.** Owner deferred investigation after
   [S15](../history/M2-T36-vista.md#s15-xp-shutdown-attribution).
   [S20](../history/M2-T36-vista.md#s20-installed-systems-and-joint-gate)

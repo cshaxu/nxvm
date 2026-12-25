@@ -1041,3 +1041,156 @@ delivery. Shared tooling unchanged. Earlier T36 holds remain open.
 | Exit Criteria | P1 product, fixtures and evidence with verified release and remote. P2 governance closure. |
 | Original Owner Request | Keep shared components frozen and use common Monitor formatting. |
 | Similar-Issue Sweep | Check both adjacent files and every window matcher and startup assertion. |
+
+## S24 through S26 WHP decisions
+
+S24 P1 e0f82e37e3 admitted a single shared implementation window.
+The owner subsequently required individual performance attribution
+before one Windows gate. No historical executable ran. All stages
+used the same installed disks in serial Overlay on the visible desktop.
+No networking or changes to the guest, VHD or persistent profiles.
+
+### Measurement and attribution
+
+Private counters were compiled into the current x64 Release objects
+for the three affected WHP translation units. The S24 snapshot included
+the new cache identity (including stream identity), without a cold veto,
+with prior grant pricing. S25 added cold classification, a possible
+terminal veto and earlier stream retries. S26 removed the unused veto
+and priced protected scalar work across endpoints and paging modes.
+QPC brackets store_next, including its nested operations. VP calls include
+other return reasons, not just device exits. CPU totals below are process
+CPU, not VP wall time. Probes are diagnostic, not release builds.
+
+Start means visible Start menu response to Ctrl+Esc after the taskbar.
+Close means WM_CLOSE to normal process exit, requested eight seconds
+after Start or at 60 seconds from launch for Vista. Times in seconds.
+S20 is historical publication context with the same nominal milestones,
+not a controlled comparison. One valid sample per cell. No claim of
+statistical improvement.
+
+| Stage | System | Bar | Start | Close at | Close | CPU | VP calls | Continuation ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| S24 | SP2 | 12.661 | 12.692 | 20.701 | 0.424 | 11.234 | 144657 | 1432 |
+| S24 | XP | 7.000 | 7.083 | 15.094 | 8.866 | 13.969 | 256292 | 2194 |
+| S24 | Vista | 25.225 | 25.275 | 60.012 | 23.694 | 30.172 | 655264 | 2010 |
+| S25 | SP2 | 12.627 | 12.674 | 20.676 | 0.424 | 11.375 | 147390 | 1483 |
+| S25 | XP | 8.441 | 8.640 | 16.646 | 5.074 | 14.078 | 230953 | 2470 |
+| S25 | Vista | 25.889 | 26.236 | 60.010 | 23.418 | 37.969 | 924121 | 2294 |
+| S26 | SP2 | 13.452 | 13.504 | 21.518 | 0.373 | 12.172 | 150738 | 1375 |
+| S26 | XP | 7.339 | 7.389 | 15.394 | 8.023 | 14.672 | 254432 | 2252 |
+| S26 | Vista | 22.954 | 22.988 | 60.002 | 21.615 | 40.375 | 655555 | 1901 |
+
+S24 separates instruction and endpoint identities, retains two exact
+ways per set, folds high IP bits and shares a memory history across
+adjacent pixels. The previous shared REP and memory delays could
+suppress unrelated sites. A deterministic test puts three port identities
+in contention, then exercises REP and adjacent and distinct apertures.
+S24 origin misses / observations were 406/131789, 458/241871 and
+490/641345. Replacements of nonempty entries were 280, 331 and 363.
+Layout hits / attempts were 16851874/17705222, 8754361/9002245 and
+12657951/12846229. Replacement is not proof of harmful conflict.
+No matched historical count of lost probes or subtracted conflict time
+exists. Relative to S20, Start changed by -0.005, -0.777 and +0.250 s.
+
+S25 recognized VGA stores, indexed copies and string I/O as streams.
+The short retry path ran only 12, 1 and 2 times. A speculative check
+for HLT, IRET or INT3 beyond the exiting instruction never fired and
+was removed. Start changes from S24 were -0.018, +1.557 and +0.961 s.
+XP closed 3.792 s sooner but spent 276 ms more in continuation across
+the run. The different guest work and close timing do not establish
+a repeatable gain or a cause of the XP variance.
+
+S26 uses successful transfer count, attempted software steps and
+fresh walks as a cost proxy. It cannot price arbitrary VP residence
+as saved exit time. The ratio is inherited from the PAE model.
+It applies to protected scalar continuations including legacy paging
+and MMIO. Real mode, short pairs and dedicated copies retain separate
+bounds. A costly suffix yields at the best committed point. Penalty
+saturates and retries. No history survives executor reset.
+Grants reaching the scorer were 36474/25843/5218, of which 36/78/218
+started at MMIO. Learned cuts numbered 3151/14135/0. Penalty updates
+were 615/1119/1373. Successful continuations were 1317478/573210/643602
+of 1335742/596975/651684 attempts. Compared with S25, continuation
+fell 7.3/8.8/17.1 percent, while VP calls changed +3348/+23479/-268566.
+XP continuation still cost 58 ms more than S24. Vista Start and Close
+improved by 3.248 and 1.803 seconds from S25, but CPU rose by 2.406 s.
+Zero Vista tail cuts rule out attributing that gain to tail cuts.
+XP close varied by seconds even with similar total CPU. SP2 Start
+rose 830 ms despite lower measured continuation. These are unmatched
+single-run observations, not proof of sustained improvement or parity.
+Keep existing timing holds and network investigation separate.
+
+Two S24 captures timed out at 50 s due to DPI and occlusion. Both
+exited normally. Only failed captures were replaced. SP2 used logical
+window pixels and subsequent captures used PrintWindow client pixels.
+The S25 temporary counter needed braces under strict warnings. Fixture
+work exposed shared scheduling across independent cases, then a reset
+that discarded the learned port pair. Separate register seeding keeps
+pair learning and permission checks intact. A new MMIO assertion
+initially expected profit, but measured 21 steps plus three walks
+cost 213 units for two exits worth 192. Assert the one-probe loss.
+
+### Joint verification and eight checks
+
+1. Performance. See the three independent snapshots above. No parity
+   signoff. No speculative instruction boundary test remains.
+2. Complexity. Release C source, one plus decisions, ternaries and
+   short-circuit operators, before e01b44f8ad to S26. Production:
+   select_origin 5 to 5, probe_delay removed (4), store_observe 40 to
+   42 for stream classification, scalar_transfer 66 to 64, price_grant
+   14 to 20 for separate miss, stream and repayment cases, terminal
+   added 5, store_next 47 to 38, executor_reset 7 unchanged. Decode
+   layout changes only its hash. Test seed 2 unchanged, register_seed
+   added 1, immediate_ports 27 to 25, paired_ports 10 unchanged,
+   scalar 24 to 25 for measured loss, port_budget 50 unchanged,
+   origin_context added 5 and main 15 unchanged.
+3. Cohesion. Decode owns syntax, store owns selection and local learning,
+   executor clears histories. No new files or persisted policy.
+4. Simplicity. Shared C and headers +95/-83, tests +89/-28 excluding
+   manifests. RunOS App source and tests unchanged. One delay per origin
+   replaces three routes. The caller still owns safe entry, retirement,
+   bounds, device commit and propagation of failures.
+5. Dependency direction. No new imports, links or public types. No App
+   policy in the Core. No change to frozen roots, Soft or guest media.
+6. Ownership. Store smoke covers port collisions and replacement, memory
+   regions, stream identity, active interrupts,
+   costly tails, permissions and recovery. The gate ran 13 units, one
+   check and all 21 RunOS integrations. Other App integrations excluded.
+7. Efficiency. One delivery run-e669957a-d1da-48f0-8861-ebbc0c2f38f3
+   took 89.944 s including build 29.195 and publication 0.090.
+   Publication run-be45511f-d475-4112-bc23-68bac1f0e50f refreshed four
+   x64 receivers. Control saw Machine error, graphics reported status 5
+   at FFFFFFF0, PCI missed DOS after CF9. Unchanged resume
+   run-663bab55-248b-44ff-9672-d8fbc326c172 took 20.771 s, reused 30
+   passes and ran three failures plus two pending cases. No relaxed
+   timeouts. Track intermittent failures in [TODO](../states/TODO.md).
+   Diagnostic counters initially failed strict indentation. Scratch
+   removed 18571484 bytes, empty slot verified, over 282 GiB free.
+8. Symmetry. Port and memory hints share an origin and protected scalar
+   budget. The architectural pair fast path, bounded real mode and
+   proved copies keep their own retirement rules. No address permission
+   or data reuse on an origin hit. No added timer, thread or polling.
+
+Shared S26 P1 569d47bfcb, NXVM P2 b58b3661b3 and RunOS P3 f5f15c975a were pushed in order. RunOS PE 848628 to 848116 bytes. The first P2 review referenced the pre-P1 receipt and was refused. Continuing from the verified P1 push receipt preserved the exact delivery chain.
+
+### Admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S23 e01b44f8ad on master. |
+| Admission And Approval | Owner approved joint implementation and one Windows acceptance after code completion. |
+| Objective | S24 isolate conflict histories and improve indexing. S25 choose cold probes by access context. S26 learn profitable continuation length and retry from this boot. |
+| Non-goals | No networking, guest changes, new threads, cross-VP PAE permission reuse, persistent profiles or control group. |
+| Reference Baseline | [S20](../history/M2-T36-vista.md#s20-installed-systems-and-joint-gate) and S23. Prior holds remain open. |
+| Candidate Proposal | [Vista execution plan](../proposals/m2-vista.md#post-s15-execution-plan). |
+| Files And ABI Surface | WHP private store, scalar decoding, reset, corresponding tests and manifests. No public ABI. S24 P1 brief, Shared changes by stage, affected publications by owner and joint evidence. |
+| Applicable Rules | RunOS guide reading set, shared execution, architecture, coding and documentation, local media and performance rules. |
+| Verification | Windows affected products and units, RunOS integrations only. Serial visible installed Overlay cold Start, input and X to exit on all three. |
+| Expected Markers | High-bit diffusion, conflicting sites, phase changes, retry, no crossed device, paging, interrupt or reset boundaries. |
+| Asset Needs | Installed Win2000 SP2, XP SP3 and Vista RTM. Preserve 275 GiB free on O. |
+| Reporting Requirements | Costs, VM exits, policy use, code size, gate time, eight checks and limits. |
+| Stop Conditions | Incorrect retirement, unsafe media, failed verification, unexplained sustained regression. |
+| Exit Criteria | Prove isolation and bounded choices with actual feedback, prove installed interaction and disclose misses separately from parity. |
+| Original Owner Request | 先 Cache 再场景预判和启动内学习，整体完成后统一验收，三系统实测。 |
+| Similar-Issue Sweep | Port, string, memory, real and protected modes, page proof, changing code, replacement and cooldown. |
