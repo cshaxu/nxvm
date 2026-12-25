@@ -6,7 +6,7 @@
 #include "app-myraidenii/core/video.h"
 
 struct myraidenii_core_board {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     myraidenii_core_cop *cop;
     myraidenii_core_sprite_buffer *sprite_buffer;
     myraidenii_core_sound *sound;
@@ -155,7 +155,7 @@ static lib_bool myraidenii_core_board_graphics_images_complete(
 }
 
 static lib_status myraidenii_core_board_bank_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     const myraidenii_core_board *board = owner;
 
@@ -200,11 +200,11 @@ static lib_status myraidenii_core_board_bank_write(void *owner, lib_u32 physical
 }
 
 static lib_status myraidenii_core_board_select_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
     return physical == MYRAIDENII_CORE_PROGRAM_BANK_SELECT_ADDRESS && bytes == 1u &&
-        access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ?
+        access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ?
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
@@ -233,7 +233,7 @@ static lib_status myraidenii_core_board_select_write(void *owner, lib_u32 physic
 }
 
 static lib_status myraidenii_core_board_control_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)physical;
     (void)access;
@@ -243,7 +243,7 @@ static lib_status myraidenii_core_board_control_query(void *owner,
 }
 
 static void myraidenii_core_board_control_failure_note(myraidenii_core_board *board,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (board == LIB_NULL || board->control_failure.valid) return;
     board->control_failure.valid = LIB_TRUE;
@@ -253,7 +253,7 @@ static void myraidenii_core_board_control_failure_note(myraidenii_core_board *bo
 }
 
 static void myraidenii_core_board_provider_failure_note(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access,
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access,
     lib_status status)
 {
     myraidenii_core_board *board = owner;
@@ -272,7 +272,7 @@ static lib_status myraidenii_core_board_control_read(void *owner, lib_u32 physic
     myraidenii_core_board *board = owner;
 
     myraidenii_core_board_control_failure_note(board, physical, bytes,
-        X86_CORE_MACHINE_MEMORY_ACCESS_READ);
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ);
     (void)destination;
     (void)observe_only;
     return LIB_STATUS_INVALID_STATE;
@@ -284,7 +284,7 @@ static lib_status myraidenii_core_board_control_write(void *owner, lib_u32 physi
     myraidenii_core_board *board = owner;
 
     myraidenii_core_board_control_failure_note(board, physical, bytes,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE);
     (void)source;
     return LIB_STATUS_INVALID_STATE;
 }
@@ -332,10 +332,10 @@ static lib_bool myraidenii_core_board_selected_control_write_noop_covers(
 }
 
 static lib_status myraidenii_core_board_selected_control_write_noop_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
-    return access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE &&
+    return access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE &&
         myraidenii_core_board_selected_control_write_noop_contains(physical, bytes) ?
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
@@ -352,10 +352,10 @@ static lib_status myraidenii_core_board_selected_control_write_noop_write(void *
 }
 
 static lib_status myraidenii_core_board_sprite_flags_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
-    return access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE &&
+    return access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE &&
         myraidenii_core_board_range_contains(MYRAIDENII_CORE_SPRITE_FLAGS_START,
             MYRAIDENII_CORE_SPRITE_FLAGS_BYTES, physical, bytes) && bytes == 1u ?
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
@@ -364,13 +364,13 @@ static lib_status myraidenii_core_board_sprite_flags_query(void *owner,
 /* L2 Board ownership of the mapped tile-bank-2 register.  Rendering meaning
  * remains a future Video concern; this endpoint only preserves bus state. */
 static lib_status myraidenii_core_board_tile_bank_2_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
     return myraidenii_core_board_range_contains(MYRAIDENII_CORE_TILE_BANK_2_ADDRESS,
         MYRAIDENII_CORE_TILE_BANK_2_BYTES, physical, bytes) &&
-        (access == X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
-         access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+        (access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
+         access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
 static lib_status myraidenii_core_board_tile_bank_2_read(void *owner,
@@ -383,7 +383,7 @@ static lib_status myraidenii_core_board_tile_bank_2_read(void *owner,
     (void)observe_only;
     if (board == LIB_NULL || destination == 0u ||
         myraidenii_core_board_tile_bank_2_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     offset = (lib_size)(physical - MYRAIDENII_CORE_TILE_BANK_2_ADDRESS);
@@ -401,7 +401,7 @@ static lib_status myraidenii_core_board_tile_bank_2_write(void *owner,
 
     if (board == LIB_NULL || source == 0u ||
         myraidenii_core_board_tile_bank_2_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     offset = (lib_size)(physical - MYRAIDENII_CORE_TILE_BANK_2_ADDRESS);
@@ -432,11 +432,11 @@ static lib_bool myraidenii_core_board_sprite_protection_window_overlaps(
 }
 
 static lib_status myraidenii_core_board_tile_bank_01_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
     return physical == MYRAIDENII_CORE_TILE_BANK_01_ADDRESS && bytes == 1u &&
-        access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+        access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
 static lib_status myraidenii_core_board_tile_bank_01_read(void *owner,
@@ -457,7 +457,7 @@ static lib_status myraidenii_core_board_tile_bank_01_write(void *owner,
 
     if (board == LIB_NULL || source == 0u ||
         myraidenii_core_board_tile_bank_01_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     board->tile_bank_01 = *(const lib_u8 *)source;
@@ -465,11 +465,11 @@ static lib_status myraidenii_core_board_tile_bank_01_write(void *owner,
 }
 
 static lib_status myraidenii_core_board_tile_bank_01_noop_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
     return physical == MYRAIDENII_CORE_TILE_BANK_01_NOOP_ADDRESS && bytes == 1u &&
-        access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+        access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
 static lib_status myraidenii_core_board_tile_bank_01_noop_read(void *owner,
@@ -488,7 +488,7 @@ static lib_status myraidenii_core_board_tile_bank_01_noop_write(void *owner,
 {
     if (owner == LIB_NULL || source == 0u ||
         myraidenii_core_board_tile_bank_01_noop_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     return LIB_STATUS_OK;
@@ -541,7 +541,7 @@ static lib_status myraidenii_core_board_sprite_protection_latch_get(
 }
 
 static lib_status myraidenii_core_board_sprite_protection_latch_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     myraidenii_core_board *board = owner;
     lib_u16 *value;
@@ -554,13 +554,13 @@ static lib_status myraidenii_core_board_sprite_protection_latch_query(void *owne
         !myraidenii_core_board_range_contains(first,
             MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES, physical, bytes) ||
         (first == MYRAIDENII_CORE_SPRITE_PROTECTION_DESTINATION_OUTPUT_START &&
-         access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) ||
-        (access == X86_CORE_MACHINE_MEMORY_ACCESS_READ && !readable)) {
+         access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) ||
+        (access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ && !readable)) {
         return LIB_STATUS_UNSUPPORTED;
     }
     (void)value;
-    return access == X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
-        access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+    return access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
+        access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
 static lib_status myraidenii_core_board_sprite_protection_latch_read(void *owner,
@@ -574,7 +574,7 @@ static lib_status myraidenii_core_board_sprite_protection_latch_read(void *owner
     (void)observe_only;
     if (destination == 0u ||
         myraidenii_core_board_sprite_protection_latch_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
         myraidenii_core_board_sprite_protection_latch_get(board, physical, &value, &readable) !=
             LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -594,7 +594,7 @@ static lib_status myraidenii_core_board_sprite_protection_latch_write(void *owne
 
     if (source == 0u ||
         myraidenii_core_board_sprite_protection_latch_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK ||
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK ||
         myraidenii_core_board_sprite_protection_latch_get(board, physical, &value, &readable) !=
             LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -612,7 +612,7 @@ static lib_status myraidenii_core_board_sprite_protection_latch_write(void *owne
 }
 
 static lib_status myraidenii_core_board_sprite_ram_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)access;
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
@@ -629,7 +629,7 @@ static lib_status myraidenii_core_board_sprite_ram_read(void *owner, lib_u32 phy
     (void)observe_only;
     if (board == LIB_NULL || destination == 0u ||
         myraidenii_core_board_sprite_ram_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     return myraidenii_core_sprite_buffer_read(board->sprite_buffer,
@@ -643,7 +643,7 @@ static lib_status myraidenii_core_board_sprite_ram_write(void *owner, lib_u32 ph
 
     if (board == LIB_NULL || source == 0u ||
         myraidenii_core_board_sprite_ram_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     return myraidenii_core_sprite_buffer_write(board->sprite_buffer,
@@ -651,7 +651,7 @@ static lib_status myraidenii_core_board_sprite_ram_write(void *owner, lib_u32 ph
 }
 
 static lib_status myraidenii_core_board_sprite_latch_trigger_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)access;
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
@@ -679,7 +679,7 @@ static lib_status myraidenii_core_board_sprite_latch_trigger_write(void *owner,
 
     if (board == LIB_NULL || source == 0u ||
         myraidenii_core_board_sprite_latch_trigger_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     status = myraidenii_core_sprite_buffer_latch(board->sprite_buffer);
@@ -691,7 +691,7 @@ static lib_status myraidenii_core_board_sprite_latch_trigger_write(void *owner,
 /* L2 object ownership at the exact selected-set write. No object register
  * meaning, readback or frame effect is established yet. */
 static lib_status myraidenii_core_board_sprite_object_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
     return myraidenii_core_board_range_contains(MYRAIDENII_CORE_SPRITE_OBJECT_WRITE_START,
@@ -701,8 +701,8 @@ static lib_status myraidenii_core_board_sprite_object_query(void *owner,
         !myraidenii_core_board_range_contains(MYRAIDENII_CORE_SPRITE_LATCH_TRIGGER_START,
             MYRAIDENII_CORE_SPRITE_LATCH_TRIGGER_BYTES, physical, bytes) &&
         !myraidenii_core_board_sprite_protection_window_overlaps(physical, bytes) &&
-        (access == X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
-         access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+        (access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
+         access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
 static lib_status myraidenii_core_board_sprite_object_read(void *owner, lib_u32 physical,
@@ -710,7 +710,7 @@ static lib_status myraidenii_core_board_sprite_object_read(void *owner, lib_u32 
 {
     if (owner == LIB_NULL || destination == 0u ||
         myraidenii_core_board_sprite_object_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     (void)observe_only;
@@ -722,7 +722,7 @@ static lib_status myraidenii_core_board_sprite_object_write(void *owner,
 {
     if (owner == LIB_NULL || source == 0u ||
         myraidenii_core_board_sprite_object_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     return myraidenii_core_board_selected_control_write_noop_overlaps(physical, bytes) ?
@@ -755,14 +755,14 @@ static lib_status myraidenii_core_board_sprite_flags_write(void *owner, lib_u32 
 }
 
 static lib_status myraidenii_core_board_crtc_query(void *owner, lib_u32 physical,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
     if (!myraidenii_core_board_range_contains(MYRAIDENII_CORE_CRTC_START,
             MYRAIDENII_CORE_CRTC_BYTES, physical, bytes)) {
         return LIB_STATUS_UNSUPPORTED;
     }
-    if (access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE &&
+    if (access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE &&
         !myraidenii_core_board_range_contains(MYRAIDENII_CORE_CRTC_START,
             MYRAIDENII_CORE_CRTC_READABLE_BYTES, physical, bytes)) {
         return LIB_STATUS_UNSUPPORTED;
@@ -778,7 +778,7 @@ static lib_status myraidenii_core_board_crtc_read(void *owner, lib_u32 physical,
     (void)observe_only;
     if (board == LIB_NULL || destination == 0u ||
         myraidenii_core_board_crtc_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     for (lib_uptr index = 0u; index < bytes; ++index) {
@@ -798,7 +798,7 @@ static lib_status myraidenii_core_board_crtc_write(void *owner, lib_u32 physical
 
     if (board == LIB_NULL || source == 0u ||
         myraidenii_core_board_crtc_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
     for (lib_uptr index = 0u; index < bytes; ++index) {
@@ -812,10 +812,10 @@ static lib_status myraidenii_core_board_crtc_write(void *owner, lib_u32 physical
 }
 
 static lib_status myraidenii_core_board_sprite_protection_upload_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
-    return access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE &&
+    return access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE &&
         myraidenii_core_board_range_contains(MYRAIDENII_CORE_SPRITE_PROTECTION_UPLOAD_START,
             MYRAIDENII_CORE_SPRITE_PROTECTION_UPLOAD_BYTES, physical, bytes) ?
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
@@ -856,9 +856,9 @@ static lib_bool myraidenii_core_board_interrupt_pending(void *owner)
 
 static lib_status myraidenii_core_board_sprite_protection_word(
     myraidenii_core_board *board, lib_u32 physical,
-    x86_core_machine_memory_access access, lib_u16 *in_out_value)
+    x86_core_base_machine_memory_access access, lib_u16 *in_out_value)
 {
-    return x86_core_machine_dma_memory_cycle(board->machine, physical, 2u, 0u,
+    return x86_core_base_machine_dma_memory_cycle(board->machine, physical, 2u, 0u,
         access, in_out_value, LIB_NULL, LIB_NULL, board);
 }
 
@@ -887,24 +887,24 @@ static lib_status myraidenii_core_board_sprite_protection_service(
     }
     ++board->sprite_protection_observation.services;
     status = myraidenii_core_board_sprite_protection_word(board, source,
-        X86_CORE_MACHINE_MEMORY_ACCESS_READ, &source_flags);
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &source_flags);
     if (status == LIB_STATUS_OK) {
         status = myraidenii_core_board_sprite_protection_word(board,
             source + board->sprite_protection_offset,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &head_1);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &head_1);
     }
     if (status == LIB_STATUS_OK) {
         status = myraidenii_core_board_sprite_protection_word(board,
             source + board->sprite_protection_offset + 2u,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &head_2);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &head_2);
     }
     if (status == LIB_STATUS_OK) {
         status = myraidenii_core_board_sprite_protection_word(board, source + 6u,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &source_y);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &source_y);
     }
     if (status == LIB_STATUS_OK) {
         status = myraidenii_core_board_sprite_protection_word(board, source + 10u,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &source_x);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &source_x);
     }
     if (status != LIB_STATUS_OK) return status;
 
@@ -916,7 +916,7 @@ static lib_status myraidenii_core_board_sprite_protection_service(
         top > -height && top < 256 + height;
     source_flags = (lib_u16)((source_flags & (lib_u16)~1u) | (visible ? 1u : 0u));
     status = myraidenii_core_board_sprite_protection_word(board, source,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &source_flags);
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &source_flags);
     if (status != LIB_STATUS_OK) return status;
     if (!visible) {
         ++board->sprite_protection_observation.rejected;
@@ -924,25 +924,25 @@ static lib_status myraidenii_core_board_sprite_protection_service(
     }
 
     status = myraidenii_core_board_sprite_protection_word(board,
-        board->sprite_protection_destination, X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &head_1);
+        board->sprite_protection_destination, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &head_1);
     if (status == LIB_STATUS_OK) {
         status = myraidenii_core_board_sprite_protection_word(board,
             (lib_u16)(board->sprite_protection_destination + 2u),
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &head_2);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &head_2);
     }
     if (status == LIB_STATUS_OK) {
         lib_u16 value = (lib_u16)left;
 
         status = myraidenii_core_board_sprite_protection_word(board,
             (lib_u16)(board->sprite_protection_destination + 4u),
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &value);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &value);
     }
     if (status == LIB_STATUS_OK) {
         lib_u16 value = (lib_u16)top;
 
         status = myraidenii_core_board_sprite_protection_word(board,
             (lib_u16)(board->sprite_protection_destination + 6u),
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &value);
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &value);
     }
     if (status == LIB_STATUS_OK) {
         board->sprite_protection_destination =
@@ -953,7 +953,7 @@ static lib_status myraidenii_core_board_sprite_protection_service(
 }
 
 static void myraidenii_core_board_deadline(void *owner, lib_u64 now,
-    x86_core_machine_attachment_deadline_observation *out_observation)
+    x86_core_base_machine_attachment_deadline_observation *out_observation)
 {
     const myraidenii_core_board *board = owner;
 
@@ -971,13 +971,13 @@ static void myraidenii_core_board_advance(void *owner, lib_u64 ticks, lib_u64 du
         board->sprite_protection_pending = LIB_FALSE;
         status = myraidenii_core_board_sprite_protection_service(board);
         if (status != LIB_STATUS_OK) {
-            (void)x86_core_machine_report_fault(board->machine, (lib_u32)status);
+            (void)x86_core_base_machine_report_fault(board->machine, (lib_u32)status);
             return;
         }
     }
     status = myraidenii_core_sound_advance(board->sound, ticks);
     if (status != LIB_STATUS_OK) {
-        (void)x86_core_machine_report_fault(board->machine, (lib_u32)status);
+        (void)x86_core_base_machine_report_fault(board->machine, (lib_u32)status);
         return;
     }
     if (myraidenii_core_video_advance(&board->video, ticks)) {
@@ -991,7 +991,7 @@ static void myraidenii_core_board_advance(void *owner, lib_u64 ticks, lib_u64 du
     status = myraidenii_core_cop_advance(board->cop);
 
     if (status != LIB_STATUS_OK) {
-        (void)x86_core_machine_report_fault(board->machine, (lib_u32)status);
+        (void)x86_core_base_machine_report_fault(board->machine, (lib_u32)status);
     }
 }
 
@@ -1023,7 +1023,7 @@ static lib_status myraidenii_core_board_input_value(const myraidenii_core_board 
 }
 
 static lib_status myraidenii_core_board_input_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     lib_u16 value;
     lib_u32 first = physical & ~1u;
@@ -1068,11 +1068,11 @@ static lib_status myraidenii_core_board_input_write(void *owner, lib_u32 physica
 {
     (void)source;
     return myraidenii_core_board_input_query(owner, physical, bytes,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE);
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE);
 }
 
 static lib_status myraidenii_core_board_sound_query(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)access;
@@ -1091,7 +1091,7 @@ static lib_status myraidenii_core_board_sound_read(void *owner, lib_u32 physical
     (void)observe_only;
     if (board == LIB_NULL || destination == 0u ||
         myraidenii_core_board_sound_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
     for (lib_uptr index = 0u; index < bytes; ++index) {
         /* A1 mirrors the low lane; each latch occupies four physical bytes. */
         lib_u8 offset = (lib_u8)((physical + index - MYRAIDENII_CORE_SOUND_START) >> 2u);
@@ -1114,7 +1114,7 @@ static lib_status myraidenii_core_board_sound_write(void *owner, lib_u32 physica
 
     if (board == LIB_NULL || source == 0u ||
         myraidenii_core_board_sound_query(owner, physical, bytes,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) return LIB_STATUS_INVALID_ARGUMENT;
     for (lib_uptr index = 0u; index < bytes; ++index) {
         lib_u8 offset = (lib_u8)((physical + index - MYRAIDENII_CORE_SOUND_START) >> 2u);
 
@@ -1184,12 +1184,12 @@ static void myraidenii_core_board_finalize(void *owner)
 lib_status myraidenii_core_board_create(const myraidenii_core_board_config *config,
     myraidenii_core_board **out_board)
 {
-    const x86_core_machine_executor_config machine_config = {
+    const x86_core_base_machine_executor_config machine_config = {
         .memory_bytes = 0x100000u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_V30,
-        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 16000000u}
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_V30,
+        .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 16000000u}
     };
-    x86_core_machine_attachment attachment = {
+    x86_core_base_machine_attachment attachment = {
         .deadline = myraidenii_core_board_deadline,
         .before_internal_advance = myraidenii_core_board_advance,
         .interrupt_pending = myraidenii_core_board_interrupt_pending,
@@ -1197,73 +1197,73 @@ lib_status myraidenii_core_board_create(const myraidenii_core_board_config *conf
         .reset_devices = myraidenii_core_board_reset,
         .finalize_devices = myraidenii_core_board_finalize
     };
-    const x86_core_machine_memory_device_callbacks bank_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks bank_callbacks = {
         myraidenii_core_board_bank_read, myraidenii_core_board_bank_write,
         myraidenii_core_board_bank_query
     };
-    const x86_core_machine_memory_device_callbacks select_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks select_callbacks = {
         myraidenii_core_board_select_read, myraidenii_core_board_select_write,
         myraidenii_core_board_select_query
     };
-    const x86_core_machine_memory_device_callbacks input_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks input_callbacks = {
         myraidenii_core_board_input_read, myraidenii_core_board_input_write,
         myraidenii_core_board_input_query
     };
-    const x86_core_machine_memory_device_callbacks sound_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks sound_callbacks = {
         myraidenii_core_board_sound_read, myraidenii_core_board_sound_write,
         myraidenii_core_board_sound_query
     };
-    const x86_core_machine_memory_device_callbacks selected_control_write_noop_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks selected_control_write_noop_callbacks = {
         myraidenii_core_board_control_read, myraidenii_core_board_selected_control_write_noop_write,
         myraidenii_core_board_selected_control_write_noop_query
     };
-    const x86_core_machine_memory_device_callbacks sprite_flags_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks sprite_flags_callbacks = {
         myraidenii_core_board_sprite_flags_read, myraidenii_core_board_sprite_flags_write,
         myraidenii_core_board_sprite_flags_query
     };
-    const x86_core_machine_memory_device_callbacks tile_bank_2_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks tile_bank_2_callbacks = {
         myraidenii_core_board_tile_bank_2_read, myraidenii_core_board_tile_bank_2_write,
         myraidenii_core_board_tile_bank_2_query
     };
-    const x86_core_machine_memory_device_callbacks tile_bank_01_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks tile_bank_01_callbacks = {
         myraidenii_core_board_tile_bank_01_read, myraidenii_core_board_tile_bank_01_write,
         myraidenii_core_board_tile_bank_01_query
     };
-    const x86_core_machine_memory_device_callbacks tile_bank_01_noop_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks tile_bank_01_noop_callbacks = {
         myraidenii_core_board_tile_bank_01_noop_read,
         myraidenii_core_board_tile_bank_01_noop_write,
         myraidenii_core_board_tile_bank_01_noop_query
     };
-    const x86_core_machine_memory_device_callbacks sprite_protection_latch_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks sprite_protection_latch_callbacks = {
         myraidenii_core_board_sprite_protection_latch_read,
         myraidenii_core_board_sprite_protection_latch_write,
         myraidenii_core_board_sprite_protection_latch_query
     };
-    const x86_core_machine_memory_device_callbacks sprite_object_write_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks sprite_object_write_callbacks = {
         myraidenii_core_board_sprite_object_read, myraidenii_core_board_sprite_object_write,
         myraidenii_core_board_sprite_object_query
     };
-    const x86_core_machine_memory_device_callbacks sprite_ram_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks sprite_ram_callbacks = {
         myraidenii_core_board_sprite_ram_read, myraidenii_core_board_sprite_ram_write,
         myraidenii_core_board_sprite_ram_query
     };
-    const x86_core_machine_memory_device_callbacks sprite_latch_trigger_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks sprite_latch_trigger_callbacks = {
         myraidenii_core_board_sprite_latch_trigger_read,
         myraidenii_core_board_sprite_latch_trigger_write,
         myraidenii_core_board_sprite_latch_trigger_query
     };
-    const x86_core_machine_memory_device_callbacks crtc_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks crtc_callbacks = {
         myraidenii_core_board_crtc_read, myraidenii_core_board_crtc_write,
         myraidenii_core_board_crtc_query
     };
-    const x86_core_machine_memory_device_callbacks sprite_protection_upload_callbacks = {
+    const x86_core_base_machine_memory_device_callbacks sprite_protection_upload_callbacks = {
         myraidenii_core_board_sprite_protection_upload_read,
         myraidenii_core_board_sprite_protection_upload_write,
         myraidenii_core_board_sprite_protection_upload_query
     };
     myraidenii_core_board *board;
     myraidenii_core_sound_config sound_config;
-    x86_core_machine_memory_device_route routes[33] = {
+    x86_core_base_machine_memory_device_route routes[33] = {
         {.physical_start = MYRAIDENII_CORE_PROGRAM_WINDOW_START,
             .bytes = MYRAIDENII_CORE_PROGRAM_WINDOW_BYTES,
             .callbacks = bank_callbacks},
@@ -1271,118 +1271,118 @@ lib_status myraidenii_core_board_create(const myraidenii_core_board_config *conf
             .bytes = 1u, .callbacks = select_callbacks},
         {.physical_start = MYRAIDENII_CORE_SOUND_START,
             .bytes = MYRAIDENII_CORE_SOUND_BYTES, .callbacks = sound_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_DIP_SWITCHES_ADDRESS,
             .bytes = 2u, .callbacks = input_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_PLAYER_INPUTS_ADDRESS,
             .bytes = 2u, .callbacks = input_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SYSTEM_INPUTS_ADDRESS,
             .bytes = 2u, .callbacks = input_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_TILE_BANK_2_ADDRESS,
             .bytes = MYRAIDENII_CORE_TILE_BANK_2_BYTES, .callbacks = tile_bank_2_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_RAM_START,
             .bytes = MYRAIDENII_CORE_SPRITE_BUFFER_BYTES, .callbacks = sprite_ram_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_HOLE_START,
             .bytes = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_HOLE_BYTES,
             .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_CONSTANT_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_CONSTANT_BYTES,
             .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_OFFSET_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES,
             .callbacks = sprite_protection_latch_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_SOURCE_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES,
             .callbacks = sprite_protection_latch_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_DESTINATION_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES,
             .callbacks = sprite_protection_latch_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_X_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES,
             .callbacks = sprite_protection_latch_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_Y_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES,
             .callbacks = sprite_protection_latch_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_MAX_X_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES,
             .callbacks = sprite_protection_latch_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_SOURCE_LATCH_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES,
             .callbacks = sprite_protection_latch_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_DESTINATION_OUTPUT_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_LATCH_BYTES,
             .callbacks = sprite_protection_latch_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_0690,
             .bytes = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_BYTES,
             .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_0692,
             .bytes = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_BYTES,
             .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_0696,
             .bytes = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_BYTES,
             .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_069A,
             .bytes = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_BYTES,
             .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_069C,
             .bytes = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_BYTES,
             .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_NOOP_START,
             .bytes = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_NOOP_BYTES,
             .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SELECTED_CONTROL_WRITE_ADDRESS_06CA,
             .bytes = 1u, .callbacks = selected_control_write_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_FLAGS_START,
             .bytes = MYRAIDENII_CORE_SPRITE_FLAGS_BYTES,
             .callbacks = sprite_flags_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_TILE_BANK_01_ADDRESS,
             .bytes = 1u, .callbacks = tile_bank_01_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_TILE_BANK_01_NOOP_ADDRESS,
             .bytes = 1u, .callbacks = tile_bank_01_noop_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_LATCH_TRIGGER_START,
             .bytes = MYRAIDENII_CORE_SPRITE_LATCH_TRIGGER_BYTES,
             .callbacks = sprite_latch_trigger_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_OBJECT_WRITE_START,
             .bytes = MYRAIDENII_CORE_SPRITE_OBJECT_WRITE_BYTES,
             .callbacks = sprite_object_write_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_CRTC_START,
             .bytes = MYRAIDENII_CORE_CRTC_BYTES, .callbacks = crtc_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = MYRAIDENII_CORE_SPRITE_PROTECTION_UPLOAD_START,
             .bytes = MYRAIDENII_CORE_SPRITE_PROTECTION_UPLOAD_BYTES,
             .callbacks = sprite_protection_upload_callbacks,
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT},
         {.physical_start = 0x400u, .bytes = 0x400u,
             .callbacks = {myraidenii_core_board_control_read,
                 myraidenii_core_board_control_write, myraidenii_core_board_control_query},
-            .mode = X86_CORE_MACHINE_MEMORY_PROVIDER_FALLBACK}
+            .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_FALLBACK}
     };
     lib_size index;
     lib_status status;
@@ -1446,10 +1446,10 @@ lib_status myraidenii_core_board_create(const myraidenii_core_board_config *conf
         status = LIB_STATUS_OK;
     }
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_neutral_create(&machine_config, &board->machine);
+        status = x86_core_base_machine_neutral_create(&machine_config, &board->machine);
     if (status == LIB_STATUS_OK) {
         attachment.context = board;
-        status = x86_core_machine_bind_attachment(board->machine, &attachment);
+        status = x86_core_base_machine_bind_attachment(board->machine, &attachment);
     }
     if (status == LIB_STATUS_OK)
         status = myraidenii_core_cop_create(&board->video, &board->cop);
@@ -1458,18 +1458,18 @@ lib_status myraidenii_core_board_create(const myraidenii_core_board_config *conf
             routes[index].failure = myraidenii_core_board_provider_failure_note;
     }
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_install_memory_device_routes(board->machine, routes,
+        status = x86_core_base_machine_install_memory_device_routes(board->machine, routes,
             sizeof(routes) / sizeof(routes[0]), LIB_NULL, LIB_NULL, board);
     if (status == LIB_STATUS_OK)
         status = myraidenii_core_cop_install(board->cop, board->machine);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_register_immutable_rom_mapping(board->machine,
+        status = x86_core_base_machine_register_immutable_rom_mapping(board->machine,
             MYRAIDENII_CORE_STATIC_PROGRAM_START,
             board->program + MYRAIDENII_CORE_STATIC_PROGRAM_START,
             MYRAIDENII_CORE_STATIC_PROGRAM_BYTES);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_freeze_execution_providers(board->machine);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_reset(board->machine);
+        status = x86_core_base_machine_freeze_execution_providers(board->machine);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_reset(board->machine);
     if (status != LIB_STATUS_OK) {
         lib_status cleanup = myraidenii_core_board_destroy(board);
 
@@ -1486,7 +1486,7 @@ lib_status myraidenii_core_board_release_machine(myraidenii_core_board *board)
     lib_status status;
 
     if (board == LIB_NULL || board->machine == LIB_NULL) return LIB_STATUS_OK;
-    status = x86_core_machine_destroy(board->machine);
+    status = x86_core_base_machine_destroy(board->machine);
     if (status == LIB_STATUS_OK) board->machine = LIB_NULL;
     return status;
 }
@@ -1505,7 +1505,7 @@ lib_status myraidenii_core_board_destroy(myraidenii_core_board *board)
     return LIB_STATUS_OK;
 }
 
-x86_core_machine *myraidenii_core_board_machine_get(myraidenii_core_board *board)
+x86_core_base_machine_context *myraidenii_core_board_machine_get(myraidenii_core_board *board)
 {
     return board == LIB_NULL ? LIB_NULL : board->machine;
 }

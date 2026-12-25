@@ -37,11 +37,11 @@ struct myraidenii_machine {
 static lib_status myraidenii_machine_pace(myraidenii_machine *machine,
     lib_bool *out_ready)
 {
-    x86_core_machine_time_observation observation;
+    x86_core_base_machine_time_observation observation;
     lib_u64 now, elapsed, whole, remainder, due;
 
     *out_ready = LIB_FALSE;
-    if (x86_core_machine_capture_time_observation(myraidenii_core_board_machine_get(machine->board),
+    if (x86_core_base_machine_capture_time_observation(myraidenii_core_board_machine_get(machine->board),
             &observation) != LIB_STATUS_OK ||
         !observation.pacing_time_available || observation.pacing_ticks_per_second == 0u ||
         observation.pacing_ticks_per_second > LIB_UINT64_MAX / 1000u ||
@@ -86,7 +86,7 @@ static lib_bool myraidenii_machine_reset(void *context)
     myraidenii_machine *machine = context;
 
     if (machine == LIB_NULL || myraidenii_machine_audio_clear(machine->audio) != LIB_STATUS_OK ||
-        x86_core_machine_reset(myraidenii_core_board_machine_get(machine->board)) != LIB_STATUS_OK) {
+        x86_core_base_machine_reset(myraidenii_core_board_machine_get(machine->board)) != LIB_STATUS_OK) {
         myraidenii_machine_fail(machine);
         return LIB_FALSE;
     }
@@ -99,7 +99,7 @@ static lib_bool myraidenii_machine_reset(void *context)
 static lib_bool myraidenii_machine_run(void *context)
 {
     myraidenii_machine *machine = context;
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_result result;
     lib_status status;
 
     if (machine == LIB_NULL ||
@@ -118,14 +118,14 @@ static lib_bool myraidenii_machine_run(void *context)
         }
         if (!ready) return LIB_TRUE;
     }
-    status = x86_core_machine_run(myraidenii_core_board_machine_get(machine->board),
-        (x86_core_machine_run_budget){ MYRAIDENII_MACHINE_RUN_INSTRUCTION_QUANTUM, 0u },
+    status = x86_core_base_machine_run(myraidenii_core_board_machine_get(machine->board),
+        (x86_core_base_machine_run_budget){ MYRAIDENII_MACHINE_RUN_INSTRUCTION_QUANTUM, 0u },
         &result);
-    if (status != LIB_STATUS_OK || result.reason == X86_CORE_MACHINE_STOP_FAULT) {
+    if (status != LIB_STATUS_OK || result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT) {
         myraidenii_machine_fail(machine);
         return LIB_FALSE;
     }
-    if (result.reason == X86_CORE_MACHINE_STOP_REQUESTED) return LIB_TRUE;
+    if (result.reason == X86_CORE_BASE_MACHINE_STOP_REQUESTED) return LIB_TRUE;
     status = myraidenii_machine_audio_drain(machine->audio);
     if (status == LIB_STATUS_LIMIT_EXCEEDED) {
         if (lib_atomic_i32_exchange_explicit(&machine->wake_requested, 0,
@@ -142,10 +142,10 @@ static lib_bool myraidenii_machine_run(void *context)
         myraidenii_machine_fail(machine);
         return LIB_FALSE;
     }
-    if (result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+    if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
         lib_u8 advanced = LIB_FALSE;
 
-        if (x86_core_machine_advance_to_next_deadline(myraidenii_core_board_machine_get(machine->board),
+        if (x86_core_base_machine_advance_to_next_deadline(myraidenii_core_board_machine_get(machine->board),
                 &advanced) != LIB_STATUS_OK) {
             myraidenii_machine_fail(machine);
             return LIB_FALSE;
@@ -163,7 +163,7 @@ static void myraidenii_machine_request_stop(void *context)
 
     if (machine == LIB_NULL) return;
     lib_atomic_i32_store_explicit(&machine->stop_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
-    (void)x86_core_machine_request_stop(myraidenii_core_board_machine_get(machine->board));
+    (void)x86_core_base_machine_request_stop(myraidenii_core_board_machine_get(machine->board));
     if (machine->stream != LIB_NULL)
         (void)lib_audio_pcm_stream_cancel_wait(machine->stream);
 }

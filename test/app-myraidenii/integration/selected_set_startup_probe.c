@@ -174,12 +174,12 @@ int main(int argument_count, char **arguments)
     myraidenii_core_board *board = LIB_NULL;
     myraidenii_machine *machine_adapter = LIB_NULL;
     emulator_machine_driver driver = {0};
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u32 *pixels = LIB_NULL;
     lib_u64 instruction_budget;
     lib_u64 remaining;
     lib_u64 next_frame_sample;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_run_result result = {0};
     lib_status status;
     lib_bool terminal_fault = LIB_FALSE;
     lib_u64 frame_digest = 0u;
@@ -319,13 +319,13 @@ int main(int argument_count, char **arguments)
             }
         }
         if (status != LIB_STATUS_OK) break;
-        status = x86_core_machine_run(machine, (x86_core_machine_run_budget){quantum, 0u},
+        status = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){quantum, 0u},
             &result);
         terminal_fault = status == LIB_STATUS_INTERNAL_ERROR &&
-            result.reason == X86_CORE_MACHINE_STOP_FAULT;
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT;
         if ((!terminal_fault && status != LIB_STATUS_OK) || result.executed > remaining) break;
         remaining -= result.executed;
-        if (terminal_fault || result.reason != X86_CORE_MACHINE_STOP_BUDGET) break;
+        if (terminal_fault || result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET) break;
         if (result.executed == 0u) {
             status = LIB_STATUS_INTERNAL_ERROR;
             break;

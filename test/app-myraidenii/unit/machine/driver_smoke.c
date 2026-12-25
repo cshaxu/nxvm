@@ -45,11 +45,11 @@ void lib_base_sync_sleep_milliseconds(lib_u32 milliseconds)
     clock_ms += milliseconds;
 }
 
-lib_status x86_core_machine_capture_time_observation(const x86_core_machine *machine,
-    x86_core_machine_time_observation *observation)
+lib_status x86_core_base_machine_capture_time_observation(const x86_core_base_machine_context *machine,
+    x86_core_base_machine_time_observation *observation)
 {
     if (machine == LIB_NULL || observation == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *observation = (x86_core_machine_time_observation){
+    *observation = (x86_core_base_machine_time_observation){
         .elapsed_ticks = guest_ticks, .pacing_ticks_per_second = 16000000u,
         .pacing_time_available = LIB_TRUE };
     return LIB_STATUS_OK;
@@ -75,9 +75,9 @@ lib_status myraidenii_core_board_set_control(myraidenii_core_board *board,
     return LIB_STATUS_OK;
 }
 
-x86_core_machine *myraidenii_core_board_machine_get(myraidenii_core_board *board)
+x86_core_base_machine_context *myraidenii_core_board_machine_get(myraidenii_core_board *board)
 {
-    return board == LIB_NULL ? LIB_NULL : (x86_core_machine *)(lib_uptr)2u;
+    return board == LIB_NULL ? LIB_NULL : (x86_core_base_machine_context *)(lib_uptr)2u;
 }
 
 lib_status myraidenii_core_board_pcm_copy(myraidenii_core_board *board,
@@ -120,7 +120,7 @@ lib_status myraidenii_core_board_video_observation_get(const myraidenii_core_boa
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_reset(x86_core_machine *machine)
+lib_status x86_core_base_machine_reset(x86_core_base_machine_context *machine)
 {
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     ++reset_count;
@@ -128,25 +128,25 @@ lib_status x86_core_machine_reset(x86_core_machine *machine)
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_run(x86_core_machine *machine,
-    x86_core_machine_run_budget budget, x86_core_machine_run_result *result)
+lib_status x86_core_base_machine_run(x86_core_base_machine_context *machine,
+    x86_core_base_machine_run_budget budget, x86_core_base_machine_run_result *result)
 {
     if (machine == LIB_NULL || result == LIB_NULL || budget.instructions != 4096u || budget.ticks != 0u)
         return LIB_STATUS_INVALID_ARGUMENT;
     ++run_count;
     guest_ticks += 160000u;
-    *result = (x86_core_machine_run_result) { .reason = X86_CORE_MACHINE_STOP_BUDGET };
+    *result = (x86_core_base_machine_run_result) { .reason = X86_CORE_BASE_MACHINE_STOP_BUDGET };
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_request_stop(x86_core_machine *machine)
+lib_status x86_core_base_machine_request_stop(x86_core_base_machine_context *machine)
 {
     if (machine == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     ++stop_count;
     return LIB_STATUS_OK;
 }
 
-lib_status x86_core_machine_advance_to_next_deadline(x86_core_machine *machine,
+lib_status x86_core_base_machine_advance_to_next_deadline(x86_core_base_machine_context *machine,
     lib_u8 *out_advanced)
 {
     if (machine == LIB_NULL || out_advanced == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;

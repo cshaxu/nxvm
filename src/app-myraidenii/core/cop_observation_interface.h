@@ -57,7 +57,7 @@ typedef struct myraidenii_core_cop_provider_failure_observation {
     lib_bool valid;
     myraidenii_core_cop_register_role role;
     myraidenii_core_cop_command_admission command_admission;
-    x86_core_machine_memory_access access;
+    x86_core_base_machine_memory_access access;
     lib_status status;
 } myraidenii_core_cop_provider_failure_observation;
 

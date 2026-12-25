@@ -16,6 +16,6 @@ lib_status myraidenii_core_cop_failure_get(const myraidenii_core_cop *cop,
 lib_status myraidenii_core_cop_provider_failure_get(const myraidenii_core_cop *cop,
     myraidenii_core_cop_provider_failure_observation *out_observation);
 lib_status myraidenii_core_cop_install(myraidenii_core_cop *cop,
-    x86_core_machine *machine);
+    x86_core_base_machine_context *machine);
 
 #endif

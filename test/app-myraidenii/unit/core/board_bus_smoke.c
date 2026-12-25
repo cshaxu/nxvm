@@ -12,7 +12,7 @@ static lib_u8 program_odd[MYRAIDENII_CORE_PROGRAM_LANE_BYTES];
 /* COP failure matrices need arbitrary RAM beside its real register routes,
  * not fictitious RAM inside the selected Board's control window. */
 typedef struct cop_fixture {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     myraidenii_core_cop *cop;
     myraidenii_core_video video;
 } cop_fixture;
@@ -25,7 +25,7 @@ static void cop_fixture_advance(void *owner, lib_u64 ticks, lib_u64 due_tick)
     (void)ticks;
     (void)due_tick;
     if (status != LIB_STATUS_OK)
-        (void)x86_core_machine_report_fault(fixture->machine, (lib_u32)status);
+        (void)x86_core_base_machine_report_fault(fixture->machine, (lib_u32)status);
 }
 
 static void cop_fixture_reset(void *owner)
@@ -46,34 +46,34 @@ static void cop_fixture_finalize(void *owner)
 
 static void cop_fixture_destroy(cop_fixture *fixture)
 {
-    x86_core_machine_destroy(fixture->machine);
+    x86_core_base_machine_destroy(fixture->machine);
     myraidenii_core_cop_destroy(fixture->cop);
 }
 
 static lib_status cop_fixture_create(cop_fixture *fixture)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 0x100000u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_V30,
-        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 16000000u}
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_V30,
+        .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 16000000u}
     };
-    const x86_core_machine_attachment attachment = {
+    const x86_core_base_machine_attachment attachment = {
         .context = fixture,
         .before_internal_advance = cop_fixture_advance,
         .reset_devices = cop_fixture_reset,
         .finalize_devices = cop_fixture_finalize
     };
-    lib_status status = x86_core_machine_neutral_create(&config, &fixture->machine);
+    lib_status status = x86_core_base_machine_neutral_create(&config, &fixture->machine);
 
     if (status == LIB_STATUS_OK)
         status = myraidenii_core_cop_create(&fixture->video, &fixture->cop);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_bind_attachment(fixture->machine, &attachment);
+        status = x86_core_base_machine_bind_attachment(fixture->machine, &attachment);
     if (status == LIB_STATUS_OK)
         status = myraidenii_core_cop_install(fixture->cop, fixture->machine);
     if (status == LIB_STATUS_OK)
-        status = x86_core_machine_freeze_execution_providers(fixture->machine);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_reset(fixture->machine);
+        status = x86_core_base_machine_freeze_execution_providers(fixture->machine);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_reset(fixture->machine);
     if (status != LIB_STATUS_OK) cop_fixture_destroy(fixture);
     return status;
 }
@@ -202,9 +202,9 @@ static lib_i32 board_program_and_ram_routes(void)
     };
     const lib_u32 ram_addresses[] = {0x00000u, 0x00800u, 0x10000u, 0x1f000u};
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_memory_route route;
-    x86_core_cpu_profile profile;
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_memory_route route;
+    x86_core_base_cpu_profile profile;
     lib_u8 value[2] = {0u, 0u};
     lib_u8 write = 0x80u;
     lib_i32 failed = 1;
@@ -226,52 +226,52 @@ static lib_i32 board_program_and_ram_routes(void)
     program_odd[MYRAIDENII_CORE_PROGRAM_LANE_BYTES - 1u] = 0xffu;
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
-        x86_core_machine_get_cpu_profile(machine, &profile) != LIB_STATUS_OK ||
-        profile != X86_CORE_CPU_PROFILE_V30)
+        x86_core_base_machine_get_cpu_profile(machine, &profile) != LIB_STATUS_OK ||
+        profile != X86_CORE_BASE_CPU_PROFILE_V30)
         goto done;
 
-    if (x86_core_machine_memory_query(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
-            sizeof(value), X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
+    if (x86_core_base_machine_memory_query(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
+            sizeof(value), X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
             value, sizeof(value)) != LIB_STATUS_OK || value[0] != 0x20u || value[1] != 0x21u ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_STATIC_PROGRAM_START,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_STATIC_PROGRAM_START,
             value, sizeof(value)) != LIB_STATUS_OK || value[0] != 0x40u || value[1] != 0x41u ||
-        x86_core_machine_memory_read(machine, 0x3fffeu, value, sizeof(value)) !=
+        x86_core_base_machine_memory_read(machine, 0x3fffeu, value, sizeof(value)) !=
             LIB_STATUS_OK || value[0] != 0x30u || value[1] != 0x31u ||
-        x86_core_machine_memory_read(machine, 0xffffeu, value, sizeof(value)) !=
+        x86_core_base_machine_memory_read(machine, 0xffffeu, value, sizeof(value)) !=
             LIB_STATUS_OK || value[0] != 0xfeu || value[1] != 0xffu)
         goto done;
 
     value[0] = 0xa5u;
-    if (x86_core_machine_memory_write(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
+    if (x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
             value, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, MYRAIDENII_CORE_STATIC_PROGRAM_START,
+        x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_STATIC_PROGRAM_START,
             value, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
             value, 1u) != LIB_STATUS_OK || value[0] != 0x20u ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_STATIC_PROGRAM_START,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_STATIC_PROGRAM_START,
             value, 1u) != LIB_STATUS_OK || value[0] != 0x40u ||
-        x86_core_machine_memory_write(machine, MYRAIDENII_CORE_PROGRAM_BANK_SELECT_ADDRESS,
+        x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_PROGRAM_BANK_SELECT_ADDRESS,
             &write, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
             value, sizeof(value)) != LIB_STATUS_OK || value[0] != 0x10u || value[1] != 0x11u ||
-        x86_core_machine_memory_read(machine, 0x3fffeu, value, sizeof(value)) !=
+        x86_core_base_machine_memory_read(machine, 0x3fffeu, value, sizeof(value)) !=
             LIB_STATUS_OK || value[0] != 0x50u || value[1] != 0x51u)
         goto done;
 
     for (index = 0u; index < sizeof(ram_addresses) / sizeof(ram_addresses[0]); ++index) {
         write = (lib_u8)(0x30u + index);
-        if (x86_core_machine_memory_query(machine, ram_addresses[index], 1u,
-                X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
-            route != X86_CORE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
-            x86_core_machine_memory_write(machine, ram_addresses[index], &write, 1u) !=
-                LIB_STATUS_OK || x86_core_machine_memory_read(machine, ram_addresses[index],
+        if (x86_core_base_machine_memory_query(machine, ram_addresses[index], 1u,
+                X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
+            route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
+            x86_core_base_machine_memory_write(machine, ram_addresses[index], &write, 1u) !=
+                LIB_STATUS_OK || x86_core_base_machine_memory_read(machine, ram_addresses[index],
                 value, 1u) != LIB_STATUS_OK || value[0] != write)
             goto done;
     }
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_PROGRAM_WINDOW_START,
             value, sizeof(value)) != LIB_STATUS_OK || value[0] != 0x20u || value[1] != 0x21u)
         goto done;
     failed = 0;
@@ -290,10 +290,10 @@ static lib_i32 board_control_window(void)
         0x400u,0x426u,0x5ffu,0x7ffu
     };
     const lib_u8 data[8] = {0x11u,0x22u,0x33u,0x44u};
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     const lib_u8 guest[] = {0xb8u,1u,0u,0xa3u,0u,4u,0xf4u};
     const lib_u8 command_read_guest[] = {0xa1u,0u,5u,0xf4u};
@@ -305,9 +305,9 @@ static lib_i32 board_control_window(void)
     const lib_u8 unused_write_69a_guest[] = {0xb8u,1u,0u,0xa3u,0x9au,6u,0xf4u};
     const lib_u8 unused_write_69c_guest[] = {0xb8u,1u,0u,0xa3u,0x9cu,6u,0xf4u};
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_run_result result = {0};
-    x86_core_machine_memory_route route;
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_machine_memory_route route;
     myraidenii_core_cop_failure_observation cop_failure = {0};
     lib_u32 eax = 0u;
     lib_u8 value[8];
@@ -315,159 +315,159 @@ static lib_i32 board_control_window(void)
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK) return 1;
     machine = myraidenii_core_board_machine_get(board);
-    if (x86_core_machine_memory_read(machine, 0x500u, value, 2u) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_memory_read(machine, 0x500u, value, 2u) != LIB_STATUS_OK ||
         value[0] != 0u || value[1] != 0u ||
-        x86_core_machine_memory_inspect(machine, 0x504u, value, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x504u, value, 2u) != LIB_STATUS_OK ||
         value[0] != 0u || value[1] != 0u ||
         myraidenii_core_board_cop_failure_get(board, &cop_failure) != LIB_STATUS_OK ||
-        cop_failure.valid || x86_core_machine_memory_write(machine, 0x800u,
+        cop_failure.valid || x86_core_base_machine_memory_write(machine, 0x800u,
             command_read_guest, sizeof(command_read_guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){2u,0u},
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){2u,0u},
             &result) != LIB_STATUS_OK || result.executed != 2u ||
-        result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-        x86_core_machine_debug_read_register(machine, X86_CORE_CPU_DEBUG_EAX, &eax) !=
+        result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+        x86_core_base_machine_debug_read_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX, &eax) !=
             LIB_STATUS_OK || (eax & 0xffffu) != 0u ||
         myraidenii_core_board_cop_failure_get(board, &cop_failure) != LIB_STATUS_OK ||
-        cop_failure.valid || x86_core_machine_reset(machine) != LIB_STATUS_OK)
+        cop_failure.valid || x86_core_base_machine_reset(machine) != LIB_STATUS_OK)
         goto done;
     for (lib_u8 phase = 0u; phase < 2u; ++phase) {
-        if (phase != 0u && x86_core_machine_reset(machine) != LIB_STATUS_OK) goto done;
+        if (phase != 0u && x86_core_base_machine_reset(machine) != LIB_STATUS_OK) goto done;
         for (lib_u32 address = 0x400u; address < 0x800u; ++address) {
-            if (x86_core_machine_memory_query(machine, address, 1u,
-                    X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
-                route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-                x86_core_machine_memory_query(machine, address, 1u,
-                    X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
-                route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER)
+            if (x86_core_base_machine_memory_query(machine, address, 1u,
+                    X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
+                route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+                x86_core_base_machine_memory_query(machine, address, 1u,
+                    X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
+                route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER)
                 goto done;
         }
         for (lib_size index = 0u; index < sizeof(unmodelled) / sizeof(unmodelled[0]); ++index)
         for (lib_size width = 1u; width <= sizeof(value); width *= 2u) {
-            if (x86_core_machine_memory_read(machine, unmodelled[index], value, width) !=
+            if (x86_core_base_machine_memory_read(machine, unmodelled[index], value, width) !=
                     LIB_STATUS_INVALID_STATE ||
-                x86_core_machine_memory_inspect(machine, unmodelled[index], value, width) !=
+                x86_core_base_machine_memory_inspect(machine, unmodelled[index], value, width) !=
                     LIB_STATUS_INVALID_STATE ||
-                x86_core_machine_memory_write(machine, unmodelled[index], data, width) !=
+                x86_core_base_machine_memory_write(machine, unmodelled[index], data, width) !=
                     LIB_STATUS_INVALID_STATE)
                 goto done;
         }
         /* A broad fallback must not swallow two distinct valid register words. */
-        if (x86_core_machine_memory_write(machine, 0x4c0u, data, 4u) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(machine, 0x4c0u, value, 4u) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_memory_write(machine, 0x4c0u, data, 4u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x4c0u, value, 4u) != LIB_STATUS_OK ||
             lib_memory_compare(value, data, 4u) != 0 ||
-            x86_core_machine_memory_inspect(machine, 0x4c0u, value, 4u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_inspect(machine, 0x4c0u, value, 4u) != LIB_STATUS_OK ||
             lib_memory_compare(value, data, 4u) != 0 ||
-            x86_core_machine_memory_write(machine, 0x3ffu, data, 2u) != LIB_STATUS_INVALID_STATE ||
-            x86_core_machine_memory_inspect(machine, 0x3ffu, value, 1u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, 0x3ffu, data, 2u) != LIB_STATUS_INVALID_STATE ||
+            x86_core_base_machine_memory_inspect(machine, 0x3ffu, value, 1u) != LIB_STATUS_OK ||
             value[0] != data[0] ||
-            x86_core_machine_memory_write(machine, 0x800u, data + 2u, 1u) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x7ffu, data, 2u) != LIB_STATUS_INVALID_STATE ||
-            x86_core_machine_memory_inspect(machine, 0x800u, value, 1u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, 0x800u, data + 2u, 1u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, 0x7ffu, data, 2u) != LIB_STATUS_INVALID_STATE ||
+            x86_core_base_machine_memory_inspect(machine, 0x800u, value, 1u) != LIB_STATUS_OK ||
             value[0] != data[2])
             goto done;
     }
-    if (x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) ==
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_FAULT)
+    if (x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) ==
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, unused_write_guest,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, unused_write_guest,
             sizeof(unused_write_guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-        x86_core_machine_memory_write(machine, 0x43eu, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x43eu, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x43eu, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x43eu, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x6c8u, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6c8u, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6c9u, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6c9u, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6c8u, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6c8u, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x6cau, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6cau, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6cau, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6cau, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x696u, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x696u, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x697u, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x697u, data, 2u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x696u, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x696u, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x690u, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x690u, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x691u, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x691u, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x690u, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x690u, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x692u, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x692u, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x693u, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x693u, data, 2u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x692u, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x692u, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x69au, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x69au, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x69bu, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x69bu, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x69au, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x69au, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x69cu, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x69cu, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x69du, data, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x69du, data, 2u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x69cu, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x69cu, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x6ceu, data, 2u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6cfu, data, 2u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x6ceu, value, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6ceu, value, 1u) != LIB_STATUS_INVALID_STATE)
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+        x86_core_base_machine_memory_write(machine, 0x43eu, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x43eu, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x43eu, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x43eu, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x6c8u, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c8u, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c9u, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c9u, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6c8u, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6c8u, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x6cau, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6cau, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6cau, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6cau, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x696u, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x696u, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x697u, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x697u, data, 2u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_read(machine, 0x696u, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x696u, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x690u, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x690u, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x691u, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x691u, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x690u, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x690u, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x692u, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x692u, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x693u, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x693u, data, 2u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_read(machine, 0x692u, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x692u, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x69au, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x69au, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x69bu, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x69bu, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x69au, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x69au, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x69cu, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x69cu, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x69du, data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x69du, data, 2u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_read(machine, 0x69cu, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x69cu, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x6ceu, data, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6cfu, data, 2u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_read(machine, 0x6ceu, value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6ceu, value, 1u) != LIB_STATUS_INVALID_STATE)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, unused_write_word_guest,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, unused_write_word_guest,
             sizeof(unused_write_word_guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, unused_write_690_guest,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, unused_write_690_guest,
             sizeof(unused_write_690_guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, unused_write_696_guest,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, unused_write_696_guest,
             sizeof(unused_write_696_guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, unused_write_692_guest,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, unused_write_692_guest,
             sizeof(unused_write_692_guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, unused_write_69a_guest,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, unused_write_69a_guest,
             sizeof(unused_write_69a_guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, unused_write_69c_guest,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, unused_write_69c_guest,
             sizeof(unused_write_69c_guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
         goto done;
     failed = 0;
 done:
@@ -484,7 +484,7 @@ static lib_i32 board_control_failure_observation(void)
     myraidenii_core_board *board = LIB_NULL;
     myraidenii_core_board_control_failure_observation observation = {0};
     myraidenii_core_board_provider_failure_observation provider_failure = {0};
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u8 value = 0u;
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK) return 1;
@@ -494,28 +494,28 @@ static lib_i32 board_control_failure_observation(void)
         observation.valid ||
         myraidenii_core_board_provider_failure_get(board, &provider_failure) !=
             LIB_STATUS_OK || provider_failure.valid ||
-        x86_core_machine_memory_read(machine, 0x400u, &value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_read(machine, 0x400u, &value, 1u) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_control_failure_get(board, &observation) != LIB_STATUS_OK ||
         !observation.valid || observation.physical != 0x400u || observation.bytes != 1u ||
-        observation.access != X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
+        observation.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
         myraidenii_core_board_provider_failure_get(board, &provider_failure) !=
             LIB_STATUS_OK || !provider_failure.valid ||
-        provider_failure.access != X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
+        provider_failure.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
         provider_failure.status != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x400u, &value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x400u, &value, 1u) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_control_failure_get(board, &observation) != LIB_STATUS_OK ||
         observation.physical != 0x400u || observation.bytes != 1u ||
-        observation.access != X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        observation.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         myraidenii_core_board_control_failure_get(board, &observation) != LIB_STATUS_OK ||
         observation.valid ||
         myraidenii_core_board_provider_failure_get(board, &provider_failure) !=
             LIB_STATUS_OK || provider_failure.valid ||
-        x86_core_machine_memory_write(machine, 0x400u, &value, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x400u, &value, 1u) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_control_failure_get(board, &observation) != LIB_STATUS_OK ||
         !observation.valid || observation.physical != 0x400u || observation.bytes != 1u ||
-        observation.access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        observation.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         myraidenii_core_board_control_failure_get(board, &observation) != LIB_STATUS_OK ||
         observation.valid) {
         myraidenii_core_board_destroy(board);
@@ -532,7 +532,7 @@ static lib_i32 board_tile_bank_2(void)
         LIB_NULL, 0u, LIB_NULL, 0u, LIB_NULL, 0u
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     const lib_u8 low = 0x34u;
     const lib_u8 high = 0x12u;
     const lib_u8 word[2] = {0x78u,0x56u};
@@ -541,18 +541,18 @@ static lib_i32 board_tile_bank_2(void)
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
-        x86_core_machine_memory_read(machine, 0x470u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x470u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != 0u || actual[1] != 0u ||
-        x86_core_machine_memory_write(machine, 0x470u, &low, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x471u, &high, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_inspect(machine, 0x470u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x470u, &low, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x471u, &high, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x470u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != low || actual[1] != high ||
-        x86_core_machine_memory_write(machine, 0x470u, word, sizeof(word)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x470u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x470u, word, sizeof(word)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x470u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != word[0] || actual[1] != word[1] ||
-        x86_core_machine_memory_read(machine, 0x472u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x470u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x472u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x470u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != 0u || actual[1] != 0u) {
         goto done;
     }
@@ -569,21 +569,21 @@ static lib_i32 board_tile_bank_01(void)
         LIB_NULL, 0u, LIB_NULL, 0u, LIB_NULL, 0u
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     const lib_u8 value = 0x5au;
     lib_u8 actual = 0u;
     lib_i32 failed = 1;
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
-        x86_core_machine_memory_write(machine, 0x6ccu, &value, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6cdu, &value, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6ccu, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6cdu, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x6cau, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x6ceu, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6ccu, &value, 1u) != LIB_STATUS_OK) {
+        x86_core_base_machine_memory_write(machine, 0x6ccu, &value, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6cdu, &value, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6ccu, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6cdu, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_read(machine, 0x6cau, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_read(machine, 0x6ceu, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6ccu, &value, 1u) != LIB_STATUS_OK) {
         goto done;
     }
     failed = 0;
@@ -599,7 +599,7 @@ static lib_i32 board_sprite_protection_constant(void)
         LIB_NULL, 0u, LIB_NULL, 0u, LIB_NULL, 0u
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     const lib_u8 value = 0x5au;
     const lib_u8 word[2] = {0x5au,0xa5u};
     lib_u8 actual = 0u;
@@ -607,12 +607,12 @@ static lib_i32 board_sprite_protection_constant(void)
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
-        x86_core_machine_memory_write(machine, 0x6c4u, &value, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6c4u, word, sizeof(word)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6c5u, &value, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6c4u, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6c5u, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x6c5u, word, sizeof(word)) != LIB_STATUS_OK) {
+        x86_core_base_machine_memory_write(machine, 0x6c4u, &value, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c4u, word, sizeof(word)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c5u, &value, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6c4u, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6c5u, &actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x6c5u, word, sizeof(word)) != LIB_STATUS_OK) {
         goto done;
     }
     failed = 0;
@@ -628,7 +628,7 @@ static lib_i32 board_sprite_protection_latches(void)
         LIB_NULL, 0u, LIB_NULL, 0u, LIB_NULL, 0u
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     const lib_u8 offset[2] = {0x34u,0x12u};
     const lib_u8 source[2] = {0x78u,0x56u};
     const lib_u8 destination[2] = {0xbcu,0x9au};
@@ -642,48 +642,48 @@ static lib_i32 board_sprite_protection_latches(void)
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
-        x86_core_machine_memory_write(machine, 0x6c0u, offset, sizeof(offset)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6c3u, &high, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6c0u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c0u, offset, sizeof(offset)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c3u, &high, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6c0u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != offset[0] || actual[1] != offset[1] ||
-        x86_core_machine_memory_write(machine, 0x6c2u, source, sizeof(source)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6c3u, &high, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_inspect(machine, 0x6c2u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c2u, source, sizeof(source)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6c3u, &high, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x6c2u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != source[0] || actual[1] != high ||
-        x86_core_machine_memory_write(machine, 0x6c6u, destination, sizeof(destination)) !=
+        x86_core_base_machine_memory_write(machine, 0x6c6u, destination, sizeof(destination)) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6c6u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6c7u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x762u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6c6u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6c7u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_read(machine, 0x762u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != destination[0] || actual[1] != destination[1] ||
-        x86_core_machine_memory_inspect(machine, 0x763u, actual, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x763u, actual, 1u) != LIB_STATUS_OK ||
         actual[0] != destination[1] ||
-        x86_core_machine_memory_write(machine, 0x762u, sprite_x, sizeof(sprite_x)) !=
+        x86_core_base_machine_memory_write(machine, 0x762u, sprite_x, sizeof(sprite_x)) !=
             LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x6d8u, sprite_x, sizeof(sprite_x)) !=
+        x86_core_base_machine_memory_write(machine, 0x6d8u, sprite_x, sizeof(sprite_x)) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6dau, sprite_y, sizeof(sprite_y)) !=
+        x86_core_base_machine_memory_write(machine, 0x6dau, sprite_y, sizeof(sprite_y)) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6dcu, sprite_max_x,
+        x86_core_base_machine_memory_write(machine, 0x6dcu, sprite_max_x,
             sizeof(sprite_max_x)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6dcu, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6dcu, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != sprite_max_x[0] || actual[1] != sprite_max_x[1] ||
-        x86_core_machine_memory_inspect(machine, 0x6ddu, actual, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x6ddu, actual, 1u) != LIB_STATUS_OK ||
         actual[0] != sprite_max_x[1] ||
-        x86_core_machine_memory_write(machine, 0x6deu, sprite_source,
+        x86_core_base_machine_memory_write(machine, 0x6deu, sprite_source,
             sizeof(sprite_source)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6d8u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6dbu, actual, 1u) !=
+        x86_core_base_machine_memory_read(machine, 0x6d8u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6dbu, actual, 1u) !=
             LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x6deu, actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6c0u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6deu, actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6c0u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != 0u || actual[1] != 0u ||
-        x86_core_machine_memory_read(machine, 0x6c2u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6c2u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != 0u || actual[1] != 0u ||
-        x86_core_machine_memory_read(machine, 0x6dcu, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6dcu, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != 0u || actual[1] != 0u ||
-        x86_core_machine_memory_read(machine, 0x762u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x762u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != 0u || actual[1] != 0u) {
         goto done;
     }
@@ -701,29 +701,29 @@ static lib_i32 board_sprite_object_write_aperture(void)
     };
     myraidenii_core_board *board = LIB_NULL;
     myraidenii_core_board_control_failure_observation observation = {0};
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     const lib_u8 value = 0xa5u;
     const lib_u8 word[2] = {0xa5u,0x5au};
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK) return 1;
     machine = myraidenii_core_board_machine_get(board);
     if (machine == LIB_NULL ||
-        x86_core_machine_memory_write(machine, 0x650u, &value, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x658u, word, sizeof(word)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x65eu, &value, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x69eu, word, sizeof(word)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x650u, &value, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x658u, word, sizeof(word)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x65eu, &value, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x69eu, word, sizeof(word)) != LIB_STATUS_OK ||
         myraidenii_core_board_control_failure_get(board, &observation) != LIB_STATUS_OK ||
         observation.valid ||
-        x86_core_machine_memory_read(machine, 0x650u, &observation, 1u) !=
+        x86_core_base_machine_memory_read(machine, 0x650u, &observation, 1u) !=
             LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x658u, &observation, 1u) !=
+        x86_core_base_machine_memory_inspect(machine, 0x658u, &observation, 1u) !=
             LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x69fu, &observation, 1u) !=
+        x86_core_base_machine_memory_read(machine, 0x69fu, &observation, 1u) !=
             LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_control_failure_get(board, &observation) != LIB_STATUS_OK ||
         observation.valid ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x69fu, &value, 1u) != LIB_STATUS_OK) {
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x69fu, &value, 1u) != LIB_STATUS_OK) {
         myraidenii_core_board_destroy(board);
         return 1;
     }
@@ -738,8 +738,8 @@ static lib_i32 board_sprite_ram_and_latch_route(void)
         LIB_NULL, 0u, LIB_NULL, 0u, LIB_NULL, 0u
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_memory_route route;
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_memory_route route;
     myraidenii_core_board_video_observation observation = {0};
     const lib_u8 source[] = {0x11u,0x22u,0x33u,0x44u};
     lib_u8 actual[sizeof(source)] = {0};
@@ -748,26 +748,26 @@ static lib_i32 board_sprite_ram_and_latch_route(void)
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
-        x86_core_machine_memory_query(machine, 0x0c000u, sizeof(source),
-            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-        x86_core_machine_memory_write(machine, 0x0c000u, source, sizeof(source)) !=
+        x86_core_base_machine_memory_query(machine, 0x0c000u, sizeof(source),
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+        x86_core_base_machine_memory_write(machine, 0x0c000u, source, sizeof(source)) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x0c000u, actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x0c000u, actual, sizeof(actual)) !=
             LIB_STATUS_OK || lib_memory_compare(actual, source, sizeof(source)) != 0 ||
-        x86_core_machine_memory_query(machine, 0x068eu, 1u,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-        x86_core_machine_memory_write(machine, 0x068eu, &trigger, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x068fu, &trigger, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_query(machine, 0x068eu, 1u,
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+        x86_core_base_machine_memory_write(machine, 0x068eu, &trigger, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x068fu, &trigger, 1u) != LIB_STATUS_OK ||
         myraidenii_core_board_video_observation_get(board, &observation) != LIB_STATUS_OK ||
         observation.sprite_latch_events != 2u || observation.vblank_events != 0u ||
         observation.crtc_byte_writes != 0u || observation.sprite_flag_byte_writes != 0u ||
         observation.palette_commits != 0u || observation.tilemap_commits != 0u ||
-        x86_core_machine_memory_read(machine, 0x068eu, &trigger, 1u) !=
+        x86_core_base_machine_memory_read(machine, 0x068eu, &trigger, 1u) !=
             LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x0c000u, actual, sizeof(actual)) !=
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x0c000u, actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual[0] != 0u || actual[1] != 0u || actual[2] != 0u ||
         actual[3] != 0u ||
         myraidenii_core_board_video_observation_get(board, &observation) != LIB_STATUS_OK ||
@@ -787,21 +787,21 @@ static lib_i32 board_interrupt_input_and_sound_routes(void)
         .program_odd = program_odd,
         .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP),
-        .values = {[X86_CORE_CPU_DEBUG_CS] = 0x2000u,
-            [X86_CORE_CPU_DEBUG_EIP] = 0u, [X86_CORE_CPU_DEBUG_ESP] = 0x6000u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_CS] = 0x2000u,
+            [X86_CORE_BASE_CPU_DEBUG_EIP] = 0u, [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x6000u}
     };
     const lib_u8 guest[] = {0xfbu, 0xa1u, 0x40u, 0x07u, 0xa1u, 0x44u, 0x07u,
         0xa1u, 0x4cu, 0x07u, 0x90u, 0xf4u};
     const lib_u8 handler[] = {0x46u, 0xcfu};
     const lib_u8 vector[] = {0x00u, 0x02u, 0x00u, 0x20u};
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot cpu;
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot cpu;
     lib_u16 word = 0u;
     lib_u8 byte = 0u;
     lib_u8 coin = 0u;
@@ -817,22 +817,22 @@ static lib_i32 board_interrupt_input_and_sound_routes(void)
         (index & 1u ? program_odd : program_even)[0x10100u + index / 2u] = handler[index];
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, MYRAIDENII_CORE_MAIN_INTERRUPT_VECTOR * 4u,
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_MAIN_INTERRUPT_VECTOR * 4u,
             vector, sizeof(vector)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine,
-            (x86_core_machine_run_budget){6u, 0u}, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT || result.executed != 6u ||
+        x86_core_base_machine_debug_continue(machine,
+            (x86_core_base_machine_run_budget){6u, 0u}, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT || result.executed != 6u ||
         myraidenii_core_board_request_main_interrupt(board) != LIB_STATUS_OK ||
-        x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) !=
+        x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u}, &result) !=
             LIB_STATUS_OK || result.executed != 0u ||
-        x86_core_machine_debug_capture_cpu_snapshot(machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK ||
         cpu.cs.selector != 0x2000u || cpu.eip != 0x200u ||
-        x86_core_machine_run(machine, (x86_core_machine_run_budget){2u, 0u}, &result) !=
+        x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){2u, 0u}, &result) !=
             LIB_STATUS_OK || result.executed != 2u ||
-        x86_core_machine_debug_capture_cpu_snapshot(machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK || cpu.esi != 1u)
+        x86_core_base_machine_debug_capture_cpu_snapshot(machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK || cpu.esi != 1u)
         goto done;
 
     if (myraidenii_core_board_set_dip_switches(board, 0x5aa5u) != LIB_STATUS_OK ||
@@ -846,15 +846,15 @@ static lib_i32 board_interrupt_input_and_sound_routes(void)
             LIB_TRUE) != LIB_STATUS_OK ||
         myraidenii_core_board_set_control(board, MYRAIDENII_CORE_BOARD_CONTROL_COIN_2,
             LIB_TRUE) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_DIP_SWITCHES_ADDRESS, &word,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_DIP_SWITCHES_ADDRESS, &word,
             sizeof(word)) != LIB_STATUS_OK || word != 0x5aa5u ||
-        (word = 0u, x86_core_machine_memory_write(machine,
+        (word = 0u, x86_core_base_machine_memory_write(machine,
             MYRAIDENII_CORE_DIP_SWITCHES_ADDRESS, &word, sizeof(word)) != LIB_STATUS_OK) ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_DIP_SWITCHES_ADDRESS, &word,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_DIP_SWITCHES_ADDRESS, &word,
             sizeof(word)) != LIB_STATUS_OK || word != 0x5aa5u ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_PLAYER_INPUTS_ADDRESS, &word,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_PLAYER_INPUTS_ADDRESS, &word,
             sizeof(word)) != LIB_STATUS_OK || word != 0xdffeu ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_SYSTEM_INPUTS_ADDRESS, &word,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_SYSTEM_INPUTS_ADDRESS, &word,
             sizeof(word)) != LIB_STATUS_OK || word != 0xfff6u ||
         myraidenii_core_board_get_coin_inputs(board, &coin) != LIB_STATUS_OK || coin != 0xfdu ||
         myraidenii_core_board_input_observation_get(board, &input_observation) != LIB_STATUS_OK ||
@@ -867,45 +867,45 @@ static lib_i32 board_interrupt_input_and_sound_routes(void)
         goto done;
 
     byte = 0x12u;
-    if (x86_core_machine_memory_write(machine, MYRAIDENII_CORE_SOUND_START, &byte, 1u) !=
+    if (x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_SOUND_START, &byte, 1u) !=
             LIB_STATUS_OK || (byte = 0x34u,
-            x86_core_machine_memory_write(machine, MYRAIDENII_CORE_SOUND_START + 4u, &byte, 1u) !=
+            x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_SOUND_START + 4u, &byte, 1u) !=
                 LIB_STATUS_OK) || (byte = 0u,
-            x86_core_machine_memory_write(machine, MYRAIDENII_CORE_SOUND_START + 16u, &byte, 1u) !=
+            x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_SOUND_START + 16u, &byte, 1u) !=
                 LIB_STATUS_OK) ||
         myraidenii_core_board_sound_interrupt_is_pending(board, &sound_interrupt) != LIB_STATUS_OK ||
         !sound_interrupt || myraidenii_core_board_sound_interrupt_acknowledge(board) != LIB_STATUS_OK ||
         myraidenii_core_board_sound_interrupt_is_pending(board, &sound_interrupt) != LIB_STATUS_OK ||
         sound_interrupt || (byte = 0u,
-            x86_core_machine_memory_write(machine, MYRAIDENII_CORE_SOUND_START + 24u, &byte, 1u) !=
+            x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_SOUND_START + 24u, &byte, 1u) !=
                 LIB_STATUS_OK) ||
         myraidenii_core_board_sound_command_get(board, 0u, &byte) != LIB_STATUS_OK ||
         byte != 0x12u || myraidenii_core_board_sound_command_get(board, 1u, &byte) !=
             LIB_STATUS_OK || byte != 0x34u ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 20u, &byte, 1u) !=
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 20u, &byte, 1u) !=
             LIB_STATUS_OK || byte != 1u ||
         myraidenii_core_board_sound_command_acknowledge(board) != LIB_STATUS_OK ||
         myraidenii_core_board_sound_response_set(board, 0u, 0x56u) != LIB_STATUS_OK ||
         myraidenii_core_board_sound_response_set(board, 1u, 0x78u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 8u, &byte, 1u) !=
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 8u, &byte, 1u) !=
             LIB_STATUS_OK || byte != 0x56u ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 12u, &byte, 1u) !=
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 12u, &byte, 1u) !=
             LIB_STATUS_OK || byte != 0x78u ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 1u, &byte, 1u) !=
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 1u, &byte, 1u) !=
             LIB_STATUS_OK || byte != 0u ||
-        (byte = 0x9au, x86_core_machine_memory_write(machine,
+        (byte = 0x9au, x86_core_base_machine_memory_write(machine,
             MYRAIDENII_CORE_SOUND_START + 1u, &byte, 1u) != LIB_STATUS_OK) ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 8u, &byte, 1u) !=
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 8u, &byte, 1u) !=
             LIB_STATUS_OK || byte != 0x56u ||
         myraidenii_core_board_request_main_interrupt(board) != LIB_STATUS_OK ||
         myraidenii_core_board_sound_interrupt_is_pending(board, &sound_interrupt) != LIB_STATUS_OK ||
         sound_interrupt ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         myraidenii_core_board_sound_interrupt_is_pending(board, &sound_interrupt) != LIB_STATUS_OK ||
         sound_interrupt ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 20u, &byte, 1u) !=
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_SOUND_START + 20u, &byte, 1u) !=
             LIB_STATUS_OK || byte != 0u ||
-        x86_core_machine_memory_read(machine, MYRAIDENII_CORE_PLAYER_INPUTS_ADDRESS, &word,
+        x86_core_base_machine_memory_read(machine, MYRAIDENII_CORE_PLAYER_INPUTS_ADDRESS, &word,
             sizeof(word)) != LIB_STATUS_OK || word != 0xffffu)
         goto done;
     failed = 0;
@@ -928,14 +928,14 @@ static lib_i32 board_sound_handshake(void)
         .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES,
         .sound_program = sound_program, .sound_program_bytes = sizeof(sound_program)
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_CS] = 0u, [X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_CS] = 0u, [X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_run_result result;
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result;
     lib_i32 failed = 1;
     lib_u8 byte;
     lib_u16 word;
@@ -964,22 +964,22 @@ static lib_i32 board_sound_handshake(void)
         observation.unsupported_category != MYRAIDENII_CORE_SOUND_UNSUPPORTED_NONE)
         goto done;
     machine = myraidenii_core_board_machine_get(board);
-    if (x86_core_machine_memory_write(machine, 0x800u, loop, sizeof(loop)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK) goto done;
+    if (x86_core_base_machine_memory_write(machine, 0x800u, loop, sizeof(loop)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK) goto done;
     for (lib_size index = 0u; index < 4u; ++index) {
         if (myraidenii_core_board_sound_command_acknowledge(board) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){512u,0u}, &result) !=
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){512u,0u}, &result) !=
                 LIB_STATUS_OK ||
-            x86_core_machine_memory_read(machine, 0x708u, &byte, 1u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x708u, &byte, 1u) != LIB_STATUS_OK ||
             byte != 1u) goto done;
         word = 0xa55au;
-        if (x86_core_machine_memory_write(machine, publish_addresses[index], &word, 2u) !=
+        if (x86_core_base_machine_memory_write(machine, publish_addresses[index], &word, 2u) !=
                 LIB_STATUS_OK ||
-            x86_core_machine_memory_read(machine, 0x714u, &word, 2u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x714u, &word, 2u) != LIB_STATUS_OK ||
             word != 1u ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){512u,0u}, &result) !=
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){512u,0u}, &result) !=
                 LIB_STATUS_OK ||
-            x86_core_machine_memory_read(machine, 0x70au, &byte, 1u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x70au, &byte, 1u) != LIB_STATUS_OK ||
             byte != 0u) goto done;
     }
     if (myraidenii_core_board_sound_observation_get(board, &observation) != LIB_STATUS_OK ||
@@ -1001,7 +1001,7 @@ static lib_i32 board_sound_handshake(void)
         goto done;
     for (lib_u32 address = 0x700u; address < 0x708u; ++address) {
         word = (address & 1u) != 0u ? 0xa5u : 0x5au;
-        if (x86_core_machine_memory_write(machine, address, &word, 1u) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_memory_write(machine, address, &word, 1u) != LIB_STATUS_OK ||
             myraidenii_core_board_sound_command_get(board,
                 (lib_u8)((address - 0x700u) / 4u), &byte) != LIB_STATUS_OK ||
             byte != 0x5au) goto done;
@@ -1014,16 +1014,16 @@ static lib_i32 board_sound_handshake(void)
         const lib_u8 expected = (address & 1u) != 0u ? 0u :
             slot == 2u ? 0x56u : slot == 3u ? 0x78u : slot == 5u ? 1u : 0xffu;
 
-        if (x86_core_machine_memory_read(machine, address, &byte, 1u) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_memory_read(machine, address, &byte, 1u) != LIB_STATUS_OK ||
             byte != expected) goto done;
     }
     for (lib_u32 address = 0x710u; address < 0x714u; ++address) {
         if (myraidenii_core_board_sound_interrupt_acknowledge(board) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, address, &word, 1u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, address, &word, 1u) != LIB_STATUS_OK ||
             myraidenii_core_board_sound_interrupt_is_pending(board, &pending) != LIB_STATUS_OK ||
             pending != ((address & 1u) == 0u)) goto done;
     }
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         myraidenii_core_board_sound_observation_get(board, &observation) != LIB_STATUS_OK ||
         myraidenii_core_board_input_observation_get(board, &input_observation) != LIB_STATUS_OK ||
         input_observation.dip_reads != 0u || input_observation.player_reads != 0u ||
@@ -1063,33 +1063,33 @@ static lib_i32 board_reports_sound_unsupported_category(void)
         .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES,
         .sound_program = sound_program, .sound_program_bytes = sizeof(sound_program)
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_CS] = 0u, [X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_CS] = 0u, [X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     lib_i32 failed = 1;
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0u]); ++index) {
         myraidenii_core_board *board = LIB_NULL;
         myraidenii_core_board_sound_observation observation;
-        x86_core_machine *machine;
-        x86_core_machine_run_result result;
+        x86_core_base_machine_context *machine;
+        x86_core_base_machine_run_result result;
 
         lib_memory_set(sound_program, 0, sizeof(sound_program));
         lib_memory_copy(sound_program, cases[index].program, sizeof(cases[index].program));
         if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK) goto done;
         machine = myraidenii_core_board_machine_get(board);
-        if (x86_core_machine_memory_write(machine, 0x800u, loop, sizeof(loop)) != LIB_STATUS_OK ||
-            x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){512u, 0u}, &result) !=
-                LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
+        if (x86_core_base_machine_memory_write(machine, 0x800u, loop, sizeof(loop)) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){512u, 0u}, &result) !=
+                LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
             myraidenii_core_board_sound_observation_get(board, &observation) != LIB_STATUS_OK ||
             observation.unsupported_category != cases[index].category) {
             myraidenii_core_board_destroy(board);
             goto done;
         }
-        if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
             myraidenii_core_board_sound_observation_get(board, &observation) != LIB_STATUS_OK ||
             observation.unsupported_category != MYRAIDENII_CORE_SOUND_UNSUPPORTED_NONE) {
             myraidenii_core_board_destroy(board);
@@ -1184,7 +1184,7 @@ static lib_i32 board_video_crtc(void)
     const lib_u8 values[] = {0x12u,0x34u,0x56u,0x78u};
     myraidenii_core_board *board = LIB_NULL;
     myraidenii_core_board_video_observation observation = {0};
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u8 actual[sizeof(values)];
     lib_i32 failed = 1;
 
@@ -1213,23 +1213,23 @@ static lib_i32 board_video_crtc(void)
         myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK)
         return 1;
     machine = myraidenii_core_board_machine_get(board);
-    if (x86_core_machine_memory_write(machine, 0x600u, values, sizeof(values)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x600u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_memory_write(machine, 0x600u, values, sizeof(values)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x600u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         lib_memory_compare(actual, values, sizeof(values)) != 0 ||
-        x86_core_machine_memory_write(machine, 0x63fu, values, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x63fu, actual, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x63fu, values, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x63fu, actual, 1u) != LIB_STATUS_OK ||
         actual[0] != values[0] ||
-        x86_core_machine_memory_write(machine, 0x640u, values, sizeof(values)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x640u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x640u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x64fu, values, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x64fu, actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x640u, values, sizeof(values)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x640u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x640u, actual, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x64fu, values, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x64fu, actual, 1u) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_video_observation_get(board, &observation) != LIB_STATUS_OK ||
         observation.crtc_byte_writes != 10u || observation.vblank_events != 0u ||
         observation.sprite_flag_byte_writes != 0u || observation.sprite_latch_events != 0u ||
         observation.palette_commits != 0u || observation.tilemap_commits != 0u ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x600u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x600u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         actual[0] != 0u || actual[1] != 0u || actual[2] != 0u || actual[3] != 0u)
         goto done;
     if (myraidenii_core_board_video_observation_get(board, LIB_NULL) !=
@@ -1253,27 +1253,27 @@ static lib_i32 board_sprite_protection_upload(void)
     };
     const lib_u8 value[] = {0x11u,0x22u,0x33u,0x44u};
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u8 byte = 0u;
     lib_i32 failed = 1;
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK) return 1;
     machine = myraidenii_core_board_machine_get(board);
-    if (x86_core_machine_memory_write(machine, 0x6a0u, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6a0u, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6a0u, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x6a4u, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6acu, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x6acu, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x6acu, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x6a8u, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6b0u, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6b4u, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6b8u, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6bcu, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6a0u, value, sizeof(value)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6acu, value, sizeof(value)) != LIB_STATUS_OK) {
+    if (x86_core_base_machine_memory_write(machine, 0x6a0u, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6a0u, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6a0u, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x6a4u, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6acu, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x6acu, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_inspect(machine, 0x6acu, &byte, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x6a8u, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6b0u, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6b4u, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6b8u, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6bcu, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6a0u, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6acu, value, sizeof(value)) != LIB_STATUS_OK) {
         goto done;
     }
     failed = 0;
@@ -1282,28 +1282,28 @@ done:
     return failed;
 }
 
-static lib_i32 board_cop_random_result(x86_core_machine *machine, lib_u16 expected)
+static lib_i32 board_cop_random_result(x86_core_base_machine_context *machine, lib_u16 expected)
 {
     lib_u64 before, after;
     lib_u8 value[2];
 
-    if (x86_core_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK)
+    if (x86_core_base_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK)
         return 1;
     for (lib_u32 address = 0x5a0u; address < 0x5a8u; ++address) {
         const lib_u8 byte = (lib_u8)(expected >> ((address & 1u) * 8u));
 
-        if (x86_core_machine_memory_read(machine, address, value, 1u) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_memory_read(machine, address, value, 1u) != LIB_STATUS_OK ||
             value[0] != byte ||
-            x86_core_machine_memory_inspect(machine, address, value, 1u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_inspect(machine, address, value, 1u) != LIB_STATUS_OK ||
             value[0] != byte)
             return 1;
         if (address < 0x5a7u &&
-            (x86_core_machine_memory_read(machine, address, value, 2u) != LIB_STATUS_OK ||
+            (x86_core_base_machine_memory_read(machine, address, value, 2u) != LIB_STATUS_OK ||
              value[0] != byte || value[1] !=
                 (lib_u8)(expected >> (((address + 1u) & 1u) * 8u))))
             return 1;
     }
-    return x86_core_machine_get_elapsed_ticks(machine, &after) != LIB_STATUS_OK ||
+    return x86_core_base_machine_get_elapsed_ticks(machine, &after) != LIB_STATUS_OK ||
         before != after;
 }
 
@@ -1314,12 +1314,12 @@ static lib_i32 board_video_interrupts(void)
         .program_odd = program_odd,
         .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u,
-            [X86_CORE_CPU_DEBUG_ESP] = 0x6000u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u,
+            [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x6000u}
     };
     const lib_u8 guest[] = {0xfbu, 0xf4u, 0xebu, 0xfdu};
     const lib_u8 handler[] = {0xffu, 0x06u, 0x00u, 0x10u, 0xcfu};
@@ -1331,9 +1331,9 @@ static lib_i32 board_video_interrupts(void)
         {36864u,125u,16u,0u,0u}
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_run_result result;
-    x86_core_machine_time_observation time;
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result;
+    x86_core_base_machine_time_observation time;
     myraidenii_core_board_video_observation observation = {0};
     lib_u8 advanced;
     lib_u8 coin;
@@ -1342,14 +1342,14 @@ static lib_i32 board_video_interrupts(void)
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x900u, handler, sizeof(handler)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, MYRAIDENII_CORE_MAIN_INTERRUPT_VECTOR * 4u,
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x900u, handler, sizeof(handler)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, MYRAIDENII_CORE_MAIN_INTERRUPT_VECTOR * 4u,
             vector, sizeof(vector)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine,
-            (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+        x86_core_base_machine_debug_continue(machine,
+            (x86_core_base_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
         myraidenii_core_board_set_control(board, MYRAIDENII_CORE_BOARD_CONTROL_COIN_1,
             LIB_TRUE) != LIB_STATUS_OK ||
         myraidenii_core_board_set_control(board, MYRAIDENII_CORE_BOARD_CONTROL_COIN_2,
@@ -1363,17 +1363,17 @@ static lib_i32 board_video_interrupts(void)
     for (lib_u16 frame = 0u; frame < 3u; ++frame) {
         const lib_u64 edge = 245760u + (lib_u64)frame * 288768u;
 
-        if (x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
             !time.next_deadline_valid || time.next_deadline_tick != edge ||
             !time.pacing_time_available || time.pacing_ticks_per_second != 16000000u ||
             time.physical_time_available)
             goto done;
-        if (x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) !=
+        if (x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u}, &result) !=
                 LIB_STATUS_OK || result.executed != 0u || result.ticks != 0u ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
             !advanced ||
-            x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
+            x86_core_base_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
             time.elapsed_ticks != edge || time.next_deadline_tick != edge + 288768u ||
             myraidenii_core_board_get_coin_inputs(board, &coin) != LIB_STATUS_OK || coin != 0xfcu)
             goto done;
@@ -1381,18 +1381,18 @@ static lib_i32 board_video_interrupts(void)
         for (lib_size index = 0u; index < sizeof(limits) / sizeof(limits[0]); ++index) {
             const lib_u8 bytes[2] = {(lib_u8)limits[index], (lib_u8)(limits[index] >> 8u)};
 
-            if (x86_core_machine_memory_write(machine, 0x42cu, bytes, sizeof(bytes)) !=
+            if (x86_core_base_machine_memory_write(machine, 0x42cu, bytes, sizeof(bytes)) !=
                     LIB_STATUS_OK || board_cop_random_result(machine, random_results[frame][index]))
                 goto done;
         }
-        if (x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) !=
+        if (x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u}, &result) !=
                 LIB_STATUS_OK || result.executed != 0u ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){2u, 0u}, &result) !=
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){2u, 0u}, &result) !=
                 LIB_STATUS_OK || result.executed != 2u ||
-            x86_core_machine_memory_read(machine, 0x1000u, &count, sizeof(count)) !=
+            x86_core_base_machine_memory_read(machine, 0x1000u, &count, sizeof(count)) !=
                 LIB_STATUS_OK || count != frame + 1u ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){2u, 0u}, &result) !=
-                LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){2u, 0u}, &result) !=
+                LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
             goto done;
     }
     if (myraidenii_core_board_video_observation_get(board, &observation) != LIB_STATUS_OK ||
@@ -1400,7 +1400,7 @@ static lib_i32 board_video_interrupts(void)
         observation.sprite_flag_byte_writes != 0u || observation.sprite_latch_events != 0u ||
         observation.palette_commits != 0u || observation.tilemap_commits != 0u)
         goto done;
-    if (x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
         !advanced || myraidenii_core_board_get_coin_inputs(board, &coin) != LIB_STATUS_OK ||
         coin != 0xffu ||
         myraidenii_core_board_set_control(board, MYRAIDENII_CORE_BOARD_CONTROL_COIN_1,
@@ -1411,16 +1411,16 @@ static lib_i32 board_video_interrupts(void)
         myraidenii_core_board_set_control(board, MYRAIDENII_CORE_BOARD_CONTROL_COIN_1,
             LIB_TRUE) != LIB_STATUS_OK ||
         myraidenii_core_board_get_coin_inputs(board, &coin) != LIB_STATUS_OK || coin != 0xfeu ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         myraidenii_core_board_get_coin_inputs(board, &coin) != LIB_STATUS_OK || coin != 0xffu ||
-        x86_core_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
+        x86_core_base_machine_capture_time_observation(machine, &time) != LIB_STATUS_OK ||
         time.elapsed_ticks != 0u || !time.next_deadline_valid ||
         time.next_deadline_tick != 245760u ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine,
-            (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
-        result.executed != 2u || result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine,
+            (x86_core_base_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
+        result.executed != 2u || result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)
         goto done;
     if (myraidenii_core_board_video_observation_get(board, &observation) != LIB_STATUS_OK ||
         observation.vblank_events != 0u)
@@ -1448,20 +1448,20 @@ static lib_i32 board_cop_routes(void)
     } unmodelled[] = {
         {0x45au,4u}
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     const lib_u8 guest[] = {0xb8u,1u,0u,0xa3u,0xfcu,6u,0xf4u};
     const lib_u8 mode_bytes[] = {0x11u,0x22u};
     const lib_u8 configuration_write[] = {0xa5u, 0x5au};
     const lib_u8 command_write[] = {0x96u, 0x69u};
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_memory_route route;
-    x86_core_machine_run_result result = {0};
-    x86_core_machine_lifecycle lifecycle;
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_memory_route route;
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_machine_lifecycle lifecycle;
     myraidenii_core_cop_failure_observation cop_failure = {0};
     myraidenii_core_cop_provider_failure_observation cop_provider_failure = {0};
     lib_u8 value[2] = {0u, 0u};
@@ -1483,17 +1483,17 @@ static lib_i32 board_cop_routes(void)
         const lib_bool readable = configuration_addresses[index] == 0x47eu ||
             configuration_addresses[index] >= 0x4a0u;
 
-        if (x86_core_machine_memory_query(machine, configuration_addresses[index],
-                sizeof(configuration_write), X86_CORE_MACHINE_MEMORY_ACCESS_WRITE,
-                &route) != LIB_STATUS_OK || route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-            x86_core_machine_memory_write(machine, configuration_addresses[index],
+        if (x86_core_base_machine_memory_query(machine, configuration_addresses[index],
+                sizeof(configuration_write), X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE,
+                &route) != LIB_STATUS_OK || route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+            x86_core_base_machine_memory_write(machine, configuration_addresses[index],
                 configuration_write, sizeof(configuration_write)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, configuration_addresses[index],
+            x86_core_base_machine_memory_write(machine, configuration_addresses[index],
                 configuration_write, 1u) != LIB_STATUS_OK ||
-            x86_core_machine_memory_query(machine, configuration_addresses[index],
-                sizeof(value), X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
-            route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-            x86_core_machine_memory_read(machine, configuration_addresses[index], value,
+            x86_core_base_machine_memory_query(machine, configuration_addresses[index],
+                sizeof(value), X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
+            route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+            x86_core_base_machine_memory_read(machine, configuration_addresses[index], value,
                 sizeof(value)) != (readable ?
                     LIB_STATUS_OK : LIB_STATUS_INVALID_STATE) ||
             (readable &&
@@ -1504,30 +1504,30 @@ static lib_i32 board_cop_routes(void)
     if (myraidenii_core_board_cop_provider_failure_get(board, &cop_provider_failure) !=
             LIB_STATUS_OK || !cop_provider_failure.valid ||
         cop_provider_failure.role != MYRAIDENII_CORE_COP_CONFIG ||
-        cop_provider_failure.access != X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
+        cop_provider_failure.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
         cop_provider_failure.status != LIB_STATUS_INVALID_STATE)
         goto done;
 
-    if (x86_core_machine_memory_write(machine, 0x47eu, mode_bytes, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x47eu, value, 2u) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_memory_write(machine, 0x47eu, mode_bytes, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x47eu, value, 2u) != LIB_STATUS_OK ||
         value[0] != 0x11u || value[1] != 0x5au ||
-        x86_core_machine_memory_write(machine, 0x47fu, mode_bytes + 1u, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x47eu, value, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x47fu, mode_bytes + 1u, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x47eu, value, 2u) != LIB_STATUS_OK ||
         value[0] != 0x11u || value[1] != 0x22u ||
-        x86_core_machine_memory_inspect(machine, 0x47fu, value, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x47fu, value, 1u) != LIB_STATUS_OK ||
         value[0] != 0x22u)
         goto done;
-    if (x86_core_machine_memory_write(machine, 0x476u, (lib_u8[]){0xadu,0xdeu}, 2u) !=
+    if (x86_core_base_machine_memory_write(machine, 0x476u, (lib_u8[]){0xadu,0xdeu}, 2u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x47eu, (lib_u8[]){0x16u,0u}, 2u) !=
+        x86_core_base_machine_memory_write(machine, 0x47eu, (lib_u8[]){0x16u,0u}, 2u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x478u, (lib_u8[]){0x34u,0x12u}, 2u) !=
+        x86_core_base_machine_memory_write(machine, 0x478u, (lib_u8[]){0x34u,0x12u}, 2u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x47au, (lib_u8[]){0x78u,0x56u}, 2u) !=
+        x86_core_base_machine_memory_write(machine, 0x47au, (lib_u8[]){0x78u,0x56u}, 2u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x47cu, (lib_u8[]){0xbcu,0x9au}, 2u) !=
+        x86_core_base_machine_memory_write(machine, 0x47cu, (lib_u8[]){0xbcu,0x9au}, 2u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6fcu, (lib_u8[]){0u,0u}, 2u) !=
+        x86_core_base_machine_memory_write(machine, 0x6fcu, (lib_u8[]){0u,0u}, 2u) !=
             LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_cop_failure_get(board, &cop_failure) != LIB_STATUS_OK ||
         !cop_failure.valid || cop_failure.operation != MYRAIDENII_CORE_COP_OPERATION_DMA ||
@@ -1535,18 +1535,18 @@ static lib_i32 board_cop_routes(void)
         cop_failure.status != LIB_STATUS_INVALID_STATE || cop_failure.dma_source != 0x1234u ||
         cop_failure.dma_size != 0x5678u || cop_failure.dma_destination != 0x9abcu ||
         cop_failure.dma_relative != 0xdeadu ||
-        x86_core_machine_memory_write(machine, 0x47eu, (lib_u8[]){0x09u,0u}, 2u) !=
+        x86_core_base_machine_memory_write(machine, 0x47eu, (lib_u8[]){0x09u,0u}, 2u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6fcu, (lib_u8[]){0u,0u}, 2u) !=
-            LIB_STATUS_OK || x86_core_machine_reset(machine) !=
+        x86_core_base_machine_memory_write(machine, 0x6fcu, (lib_u8[]){0u,0u}, 2u) !=
+            LIB_STATUS_OK || x86_core_base_machine_reset(machine) !=
             LIB_STATUS_OK ||
         myraidenii_core_board_cop_failure_get(board, &cop_failure) != LIB_STATUS_OK ||
         cop_failure.valid || cop_failure.dma_source != 0u || cop_failure.dma_size != 0u ||
         cop_failure.dma_destination != 0u || cop_failure.dma_relative != 0u)
         goto done;
     for (lib_u8 phase = 0u; phase < 2u; ++phase) {
-        if (phase != 0u && (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(machine, 0x47eu, value, 2u) != LIB_STATUS_OK ||
+        if (phase != 0u && (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x47eu, value, 2u) != LIB_STATUS_OK ||
             value[0] != 0u || value[1] != 0u))
             goto done;
         for (index = 0u; index < sizeof(unmodelled) / sizeof(unmodelled[0]); ++index) {
@@ -1557,34 +1557,34 @@ static lib_i32 board_cop_routes(void)
                     const lib_u32 address = unmodelled[index].first + lane;
 
                     if (lane + width > unmodelled[index].bytes) continue;
-                    if (x86_core_machine_memory_query(machine, address, width,
-                            X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
-                        route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-                        x86_core_machine_memory_query(machine, address, width,
-                            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
-                        route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-                        x86_core_machine_memory_read(machine, address, value, width) !=
+                    if (x86_core_base_machine_memory_query(machine, address, width,
+                            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) != LIB_STATUS_OK ||
+                        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+                        x86_core_base_machine_memory_query(machine, address, width,
+                            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
+                        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+                        x86_core_base_machine_memory_read(machine, address, value, width) !=
                             LIB_STATUS_INVALID_STATE ||
-                        x86_core_machine_memory_inspect(machine, address, value, width) !=
+                        x86_core_base_machine_memory_inspect(machine, address, value, width) !=
                             LIB_STATUS_INVALID_STATE ||
-                        x86_core_machine_memory_write(machine, address, configuration_write, width) !=
+                        x86_core_base_machine_memory_write(machine, address, configuration_write, width) !=
                             LIB_STATUS_INVALID_STATE)
                         goto done;
                 }
             }
             if (unmodelled[index].bytes > sizeof(bulk) ||
-                x86_core_machine_memory_query(machine, unmodelled[index].first,
-                    unmodelled[index].bytes, X86_CORE_MACHINE_MEMORY_ACCESS_READ, &route) !=
-                    LIB_STATUS_OK || route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-                x86_core_machine_memory_read(machine, unmodelled[index].first, bulk,
+                x86_core_base_machine_memory_query(machine, unmodelled[index].first,
+                    unmodelled[index].bytes, X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &route) !=
+                    LIB_STATUS_OK || route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+                x86_core_base_machine_memory_read(machine, unmodelled[index].first, bulk,
                     unmodelled[index].bytes) != LIB_STATUS_INVALID_STATE ||
-                x86_core_machine_memory_inspect(machine, unmodelled[index].first, bulk,
+                x86_core_base_machine_memory_inspect(machine, unmodelled[index].first, bulk,
                     unmodelled[index].bytes) != LIB_STATUS_INVALID_STATE ||
-                x86_core_machine_memory_write(machine, unmodelled[index].first, bulk,
+                x86_core_base_machine_memory_write(machine, unmodelled[index].first, bulk,
                     unmodelled[index].bytes) != LIB_STATUS_INVALID_STATE ||
-                x86_core_machine_memory_write(machine, unmodelled[index].first - 1u, bulk, 3u) !=
+                x86_core_base_machine_memory_write(machine, unmodelled[index].first - 1u, bulk, 3u) !=
                     LIB_STATUS_INVALID_STATE ||
-                x86_core_machine_memory_inspect(machine, unmodelled[index].first - 1u,
+                x86_core_base_machine_memory_inspect(machine, unmodelled[index].first - 1u,
                     value, 1u) != LIB_STATUS_INVALID_STATE)
                 goto done;
         }
@@ -1593,35 +1593,35 @@ static lib_i32 board_cop_routes(void)
     if (myraidenii_core_board_cop_provider_failure_get(board, &cop_provider_failure) !=
             LIB_STATUS_OK || !cop_provider_failure.valid ||
         cop_provider_failure.role != MYRAIDENII_CORE_COP_UNMODELLED_REGISTER ||
-        cop_provider_failure.access != X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
+        cop_provider_failure.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
         cop_provider_failure.status != LIB_STATUS_INVALID_STATE)
         goto done;
 
-    if (x86_core_machine_memory_query(machine, 0x00426u, 1u,
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-        x86_core_machine_memory_query(machine, 0x00500u, sizeof(command_write),
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER ||
-        x86_core_machine_memory_write(machine, 0x00500u, command_write,
+    if (x86_core_base_machine_memory_query(machine, 0x00426u, 1u,
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+        x86_core_base_machine_memory_query(machine, 0x00500u, sizeof(command_write),
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER ||
+        x86_core_base_machine_memory_write(machine, 0x00500u, command_write,
             sizeof(command_write)) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x00500u, command_write, 1u) !=
+        x86_core_base_machine_memory_write(machine, 0x00500u, command_write, 1u) !=
             LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x00500u, value, sizeof(value)) !=
+        x86_core_base_machine_memory_read(machine, 0x00500u, value, sizeof(value)) !=
             LIB_STATUS_OK || value[0] != 0u || value[1] != 0u ||
-        x86_core_machine_memory_inspect(machine, 0x00500u, value, sizeof(value)) !=
+        x86_core_base_machine_memory_inspect(machine, 0x00500u, value, sizeof(value)) !=
             LIB_STATUS_OK || value[0] != 0u || value[1] != 0u ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_query(machine, 0x00428u, sizeof(value),
-            X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
-        route != X86_CORE_MACHINE_MEMORY_ROUTE_PROVIDER)
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_query(machine, 0x00428u, sizeof(value),
+            X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route) != LIB_STATUS_OK ||
+        route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER)
         goto done;
-    if (x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) ==
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
-        x86_core_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
-        lifecycle != X86_CORE_MACHINE_FAULTED)
+    if (x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) ==
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
+        x86_core_base_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
+        lifecycle != X86_CORE_BASE_MACHINE_FAULTED)
         goto done;
     failed = 0;
 done:
@@ -1629,12 +1629,12 @@ done:
     return failed;
 }
 
-static lib_status board_cop_word_write(x86_core_machine *machine,
+static lib_status board_cop_word_write(x86_core_base_machine_context *machine,
     lib_u32 address, lib_u16 value)
 {
     const lib_u8 bytes[2] = {(lib_u8)value, (lib_u8)(value >> 8u)};
 
-    return x86_core_machine_memory_write(machine, address, bytes, sizeof(bytes));
+    return x86_core_base_machine_memory_write(machine, address, bytes, sizeof(bytes));
 }
 
 static lib_i32 board_cop_command_admission(void)
@@ -1648,43 +1648,43 @@ static lib_i32 board_cop_command_admission(void)
     const lib_u8 unsupported_command[] = {0x96u, 0x69u};
     myraidenii_core_board *board = LIB_NULL;
     myraidenii_core_cop_provider_failure_observation observation = {0};
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_i32 failed = 1;
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK ||
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL)
         goto done;
-    if (x86_core_machine_memory_write(machine, 0x500u, supported_command, 1u) !=
+    if (x86_core_base_machine_memory_write(machine, 0x500u, supported_command, 1u) !=
             LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_cop_provider_failure_get(board, &observation) !=
             LIB_STATUS_OK || !observation.valid ||
         observation.role != MYRAIDENII_CORE_COP_COMMAND ||
         observation.command_admission !=
             MYRAIDENII_CORE_COP_COMMAND_ADMISSION_INVALID_REQUEST ||
-        observation.access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ||
+        observation.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ||
         observation.status != LIB_STATUS_INVALID_STATE)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x500u, unsupported_command,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x500u, unsupported_command,
             sizeof(unsupported_command)) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_cop_provider_failure_get(board, &observation) !=
             LIB_STATUS_OK || !observation.valid ||
         observation.role != MYRAIDENII_CORE_COP_COMMAND ||
         observation.command_admission !=
             MYRAIDENII_CORE_COP_COMMAND_ADMISSION_UNSUPPORTED ||
-        observation.access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ||
+        observation.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ||
         observation.status != LIB_STATUS_INVALID_STATE)
         goto done;
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x500u, supported_command,
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x500u, supported_command,
             sizeof(supported_command)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x500u, supported_command,
+        x86_core_base_machine_memory_write(machine, 0x500u, supported_command,
             sizeof(supported_command)) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_cop_provider_failure_get(board, &observation) !=
             LIB_STATUS_OK || !observation.valid ||
         observation.role != MYRAIDENII_CORE_COP_COMMAND ||
         observation.command_admission != MYRAIDENII_CORE_COP_COMMAND_ADMISSION_PENDING ||
-        observation.access != X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ||
+        observation.access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ||
         observation.status != LIB_STATUS_INVALID_STATE)
         goto done;
     failed = 0;
@@ -1698,7 +1698,7 @@ static lib_i32 board_cop_residual_compatibility(void)
     const lib_u16 commands[] = {0x1905u, 0x9100u, 0x9900u};
     const lib_u8 sentinel[] = {0xa5u,0x5au,0x3cu,0xc3u};
     cop_fixture fixture = {0};
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u8 actual[sizeof(sentinel)];
     lib_i32 failed = 1;
 
@@ -1707,19 +1707,19 @@ static lib_i32 board_cop_residual_compatibility(void)
     for (lib_size index = 0u; index < sizeof(commands) / sizeof(commands[0]); ++index) {
         if (board_cop_word_write(machine, 0x4a0u, 0x1122u) != LIB_STATUS_OK ||
             board_cop_word_write(machine, 0x4c0u, 0x3344u) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x2000u, sentinel, sizeof(sentinel)) !=
+            x86_core_base_machine_memory_write(machine, 0x2000u, sentinel, sizeof(sentinel)) !=
                 LIB_STATUS_OK ||
             board_cop_word_write(machine, 0x500u, commands[index]) != LIB_STATUS_OK ||
             board_cop_word_write(machine, 0x500u, commands[index]) != LIB_STATUS_INVALID_STATE ||
             myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(machine, 0x4a0u, actual, 2u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x4a0u, actual, 2u) != LIB_STATUS_OK ||
             actual[0] != 0x22u || actual[1] != 0x11u ||
-            x86_core_machine_memory_read(machine, 0x4c0u, actual, 2u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x4c0u, actual, 2u) != LIB_STATUS_OK ||
             actual[0] != 0x44u || actual[1] != 0x33u ||
-            x86_core_machine_memory_inspect(machine, 0x2000u, actual, sizeof(actual)) !=
+            x86_core_base_machine_memory_inspect(machine, 0x2000u, actual, sizeof(actual)) !=
                 LIB_STATUS_OK || lib_memory_compare(actual, sentinel, sizeof(actual)) != 0)
             goto done;
-        if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
             board_cop_word_write(machine, 0x500u, commands[index]) != LIB_STATUS_OK ||
             myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK)
             goto done;
@@ -1738,8 +1738,8 @@ static lib_i32 board_sprite_protection_trigger(void)
         .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_lifecycle lifecycle;
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_lifecycle lifecycle;
     myraidenii_core_board_sprite_protection_observation observation = {0};
     lib_u16 actual = 0u;
     lib_u8 trigger = 0u;
@@ -1760,20 +1760,20 @@ static lib_i32 board_sprite_protection_trigger(void)
         board_cop_word_write(machine, 0x6dau, 20u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6dcu, 320u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6deu, 0u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x762u, &actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x762u, &actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual != 0x2000u ||
-        x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
-        !advanced || x86_core_machine_memory_read(machine, 0x1000u, &actual,
+        x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+        !advanced || x86_core_base_machine_memory_read(machine, 0x1000u, &actual,
             sizeof(actual)) != LIB_STATUS_OK || actual != 0xa4a5u ||
-        x86_core_machine_memory_read(machine, 0x2000u, &actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x2000u, &actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual != 0x2133u ||
-        x86_core_machine_memory_read(machine, 0x2002u, &actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x2002u, &actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual != 0x8899u ||
-        x86_core_machine_memory_read(machine, 0x2004u, &actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x2004u, &actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual != 74u ||
-        x86_core_machine_memory_read(machine, 0x2006u, &actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x2006u, &actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual != 56u ||
-        x86_core_machine_memory_read(machine, 0x762u, &actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x762u, &actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual != 0x2008u ||
         myraidenii_core_board_sprite_protection_observation_get(board, &observation) !=
             LIB_STATUS_OK || observation.services != 1u || observation.accepted != 1u ||
@@ -1785,14 +1785,14 @@ static lib_i32 board_sprite_protection_trigger(void)
         board_cop_word_write(machine, 0x1006u, 0x8000u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x100au, 0x8000u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x2008u, 0x5a5au) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6deu, &trigger, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x6dfu, &trigger, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
-        !advanced || x86_core_machine_memory_read(machine, 0x1000u, &actual,
+        x86_core_base_machine_memory_write(machine, 0x6deu, &trigger, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x6dfu, &trigger, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+        !advanced || x86_core_base_machine_memory_read(machine, 0x1000u, &actual,
             sizeof(actual)) != LIB_STATUS_OK || actual != 0xa4a4u ||
-        x86_core_machine_memory_read(machine, 0x2008u, &actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x2008u, &actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual != 0x5a5au ||
-        x86_core_machine_memory_read(machine, 0x762u, &actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0x762u, &actual, sizeof(actual)) !=
             LIB_STATUS_OK || actual != 0x2008u ||
         myraidenii_core_board_sprite_protection_observation_get(board, &observation) !=
             LIB_STATUS_OK || observation.services != 2u || observation.accepted != 1u ||
@@ -1804,10 +1804,10 @@ static lib_i32 board_sprite_protection_trigger(void)
      * the deferred operation cannot claim a completed output descriptor. */
     if (board_cop_word_write(machine, 0x6c2u, 0x40u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6deu, 0u) != LIB_STATUS_OK ||
-        x86_core_machine_advance_to_next_deadline(machine, &advanced) !=
+        x86_core_base_machine_advance_to_next_deadline(machine, &advanced) !=
             LIB_STATUS_INTERNAL_ERROR || advanced ||
-        x86_core_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
-        lifecycle != X86_CORE_MACHINE_FAULTED) {
+        x86_core_base_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
+        lifecycle != X86_CORE_BASE_MACHINE_FAULTED) {
         goto done;
     }
     failed = 0;
@@ -1839,10 +1839,10 @@ static lib_i32 board_cop_transfers(void)
         {0x5205u, 0x102000u, 0x3000u, LIB_TRUE, LIB_FALSE},
         {0xf205u, LIB_UINT32_MAX - 3u, 0x3000u, LIB_TRUE, LIB_FALSE}
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     const lib_u8 source_data[] = {0x11u, 0x22u, 0x33u, 0x44u, 0x55u, 0x66u, 0x77u, 0x88u};
     const lib_u8 sentinel[] = {0xaau, 0xbbu, 0xccu, 0xddu};
@@ -1850,8 +1850,8 @@ static lib_i32 board_cop_transfers(void)
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
         cop_fixture fixture = {0};
-        x86_core_machine *machine;
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_context *machine;
+        x86_core_base_machine_run_result result = {0};
         lib_u8 guest[] = {0xb8u, (lib_u8)cases[index].command,
             (lib_u8)(cases[index].command >> 8u), 0xa3u,
             (lib_u8)((index % 3u) * 2u), 0x05u, 0xf4u};
@@ -1861,37 +1861,37 @@ static lib_i32 board_cop_transfers(void)
 
         if (cop_fixture_create(&fixture) != LIB_STATUS_OK) return 1;
         machine = fixture.machine;
-        if (x86_core_machine_memory_write(machine, 0x2000u, source_data,
+        if (x86_core_base_machine_memory_write(machine, 0x2000u, source_data,
                 sizeof(source_data)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x3000u, sentinel,
+            x86_core_base_machine_memory_write(machine, 0x3000u, sentinel,
                 sizeof(sentinel)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-            x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
             board_cop_word_write(machine, 0x4c0u, (lib_u16)cases[index].source) != LIB_STATUS_OK ||
             board_cop_word_write(machine, 0x4a0u, (lib_u16)(cases[index].source >> 16u)) !=
                 LIB_STATUS_OK ||
             board_cop_word_write(machine, cases[index].command == 0xf205u ? 0x4c4u : 0x4c2u,
                 (lib_u16)cases[index].destination) != LIB_STATUS_OK)
             goto done;
-        status = x86_core_machine_debug_continue(machine,
-            (x86_core_machine_run_budget){cases[index].failure ? 2u : 3u, 0u}, &result);
+        status = x86_core_base_machine_debug_continue(machine,
+            (x86_core_base_machine_run_budget){cases[index].failure ? 2u : 3u, 0u}, &result);
         if (cases[index].failure) {
-            x86_core_machine_lifecycle lifecycle;
+            x86_core_base_machine_lifecycle lifecycle;
 
-            if (status == LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
-                x86_core_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
-                lifecycle != X86_CORE_MACHINE_FAULTED)
+            if (status == LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
+                x86_core_base_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
+                lifecycle != X86_CORE_BASE_MACHINE_FAULTED)
                 goto done;
-            if (x86_core_machine_memory_inspect(machine, 0x3000u, actual, sizeof(actual)) !=
+            if (x86_core_base_machine_memory_inspect(machine, 0x3000u, actual, sizeof(actual)) !=
                     LIB_STATUS_OK || lib_memory_compare(actual, sentinel, sizeof(actual)) != 0)
                 goto done;
             if (cases[index].accepted_write_prefix &&
-                (x86_core_machine_memory_inspect(machine, 0x426u, actual, 2u) !=
+                (x86_core_base_machine_memory_inspect(machine, 0x426u, actual, 2u) !=
                     LIB_STATUS_OK || actual[0] != 0x11u || actual[1] != 0x22u))
                 goto done;
         } else if (status != LIB_STATUS_OK || result.executed != 3u ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            x86_core_machine_memory_inspect(machine, cases[index].destination,
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            x86_core_base_machine_memory_inspect(machine, cases[index].destination,
                 actual, sizeof(actual)) != LIB_STATUS_OK ||
             lib_memory_compare(actual, source_data + (cases[index].command == 0xf205u ? 4u : 0u),
                 sizeof(actual)) != 0) {
@@ -1913,16 +1913,16 @@ static lib_i32 board_cop_reset_and_admission(void)
         program_even, program_odd, MYRAIDENII_CORE_PROGRAM_LANE_BYTES, LIB_NULL,
         LIB_NULL, 0u, LIB_NULL, 0u, LIB_NULL, 0u
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     const lib_u8 guest[] = {0xb8u,0x05u,0x52u,0xa3u,4u,5u,0xf4u};
     const lib_u8 source[] = {0x12u,0x34u,0x56u,0x78u};
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result = {0};
     lib_u8 data = 0xabu;
     lib_u8 mode[2];
     lib_u8 actual[4];
@@ -1933,7 +1933,7 @@ static lib_i32 board_cop_reset_and_admission(void)
     machine = myraidenii_core_board_machine_get(board);
     if (board_cop_word_write(machine, 0x434u, 256u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x434u, 7u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x432u, &data, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x432u, &data, 1u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x500u, 0x5205u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x500u, 0x5205u) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_board_cop_failure_get(board, &failure) != LIB_STATUS_OK ||
@@ -1942,20 +1942,20 @@ static lib_i32 board_cop_reset_and_admission(void)
         failure.physical != 0x500u || failure.status != LIB_STATUS_INVALID_STATE ||
         board_cop_word_write(machine, 0x4c0u, 0x2000u) != LIB_STATUS_INVALID_STATE ||
         board_cop_word_write(machine, 0x47eu, 0xffffu) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x47eu, mode, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x47eu, mode, 2u) != LIB_STATUS_OK ||
         mode[0] != 0u || mode[1] != 0u ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x500u, 0x5205u) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x4c0u, 0x2000u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x4c2u, 0x3000u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x2000u, source, sizeof(source)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){3u,0u}, &result) !=
+        x86_core_base_machine_memory_write(machine, 0x2000u, source, sizeof(source)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){3u,0u}, &result) !=
             LIB_STATUS_OK || result.executed != 3u ||
-        result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-        x86_core_machine_memory_inspect(machine, 0x3000u, actual, sizeof(actual)) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+        x86_core_base_machine_memory_inspect(machine, 0x3000u, actual, sizeof(actual)) != LIB_STATUS_OK ||
         lib_memory_compare(actual, source, sizeof(actual)) != 0)
         goto done;
     failed = 0;
@@ -1964,7 +1964,7 @@ done:
     return failed;
 }
 
-static lib_status board_cop_dword_write(x86_core_machine *machine,
+static lib_status board_cop_dword_write(x86_core_base_machine_context *machine,
     lib_u32 address, lib_u32 value)
 {
     lib_status status = board_cop_word_write(machine, address, (lib_u16)value);
@@ -2016,10 +2016,10 @@ static lib_i32 board_cop_updates(void)
         {0x0205u,LIB_UINT32_MAX-2u,0u,0u,0u,0u,0u,LIB_TRUE,LIB_FALSE,LIB_FALSE},
         {0x0905u,0x102000u,0u,0u,0u,0u,0u,LIB_TRUE,LIB_FALSE,LIB_FALSE}
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     lib_i32 failures = 0;
 
@@ -2030,8 +2030,8 @@ static lib_i32 board_cop_updates(void)
         const lib_u32 position = secondary ? 16u : 4u;
         const lib_u32 increment = secondary ? 40u : 16u;
         cop_fixture fixture = {0};
-        x86_core_machine *machine;
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_context *machine;
+        x86_core_base_machine_run_result result = {0};
         const lib_u8 guest[] = {0xb8u, (lib_u8)cases[index].command,
             (lib_u8)(cases[index].command >> 8u), 0xa3u, (lib_u8)(slot * 2u), 5u, 0xf4u};
         lib_u8 data[4];
@@ -2055,31 +2055,31 @@ static lib_i32 board_cop_updates(void)
         if (board_cop_word_write(machine, 0x4a0u, (lib_u16)(cases[index].base >> 16u)) !=
                 LIB_STATUS_OK ||
             board_cop_word_write(machine, 0x4c0u, (lib_u16)cases[index].base) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-            x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK)
+            x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK)
             goto done;
-        status = x86_core_machine_debug_continue(machine,
-            (x86_core_machine_run_budget){cases[index].failure ? 2u : 3u, 0u}, &result);
+        status = x86_core_base_machine_debug_continue(machine,
+            (x86_core_base_machine_run_budget){cases[index].failure ? 2u : 3u, 0u}, &result);
         if (cases[index].failure) {
-            x86_core_machine_lifecycle lifecycle;
+            x86_core_base_machine_lifecycle lifecycle;
 
-            if (status != LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
-                x86_core_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
-                lifecycle != X86_CORE_MACHINE_FAULTED)
+            if (status != LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
+                x86_core_base_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
+                lifecycle != X86_CORE_BASE_MACHINE_FAULTED)
                 goto done;
         } else if (status != LIB_STATUS_OK || result.executed != 3u ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             goto done;
         }
         if (cases[index].inspect_position &&
-            (x86_core_machine_memory_inspect(machine, cases[index].base + position + slot * 4u,
+            (x86_core_base_machine_memory_inspect(machine, cases[index].base + position + slot * 4u,
                 data, sizeof(data)) != LIB_STATUS_OK ||
              ((lib_u32)data[0] | (lib_u32)data[1] << 8u | (lib_u32)data[2] << 16u |
                 (lib_u32)data[3] << 24u) != cases[index].expected))
             goto done;
         /* A refused auxiliary write must retain its old readback value. */
         if (cases[index].inspect_coordinate &&
-            (x86_core_machine_memory_inspect(machine, cases[index].base + 30u + slot * 4u,
+            (x86_core_base_machine_memory_inspect(machine, cases[index].base + 30u + slot * 4u,
                 data, cases[index].failure ? 2u : 4u) != LIB_STATUS_OK ||
              (lib_u16)(data[0] | (lib_u16)data[1] << 8u) != cases[index].expected_coordinate ||
              (!cases[index].failure && (data[2] != 0xa5u || data[3] != 0x5au))))
@@ -2094,7 +2094,7 @@ done:
     return failures != 0;
 }
 
-static lib_status board_cop_address_write(x86_core_machine *machine, lib_u8 index,
+static lib_status board_cop_address_write(x86_core_base_machine_context *machine, lib_u8 index,
     lib_u32 value)
 {
     lib_status status = board_cop_word_write(machine, 0x4a0u + index * 2u,
@@ -2104,9 +2104,9 @@ static lib_status board_cop_address_write(x86_core_machine *machine, lib_u8 inde
         (lib_u16)value) : status;
 }
 
-static lib_status board_cop_run_commands(x86_core_machine *machine,
+static lib_status board_cop_run_commands(x86_core_base_machine_context *machine,
     const lib_u16 *commands, lib_u8 count, lib_u8 port,
-    x86_core_machine_run_result *result);
+    x86_core_base_machine_run_result *result);
 
 static lib_i32 board_cop_offset_add(void)
 {
@@ -2114,8 +2114,8 @@ static lib_i32 board_cop_offset_add(void)
     const lib_u32 primary = 0x2000u, secondary = 0x2400u;
     lib_i32 failed = 1;
     cop_fixture fixture = {0};
-    x86_core_machine *machine;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result = {0};
     lib_u8 actual[4];
 
     if (cop_fixture_create(&fixture) != LIB_STATUS_OK) return 1;
@@ -2140,18 +2140,18 @@ static lib_i32 board_cop_offset_add(void)
             goto done;
         if (board_cop_run_commands(machine, &command, 1u, slot, &result) != LIB_STATUS_OK ||
             result.executed != 2u ||
-            x86_core_machine_memory_inspect(machine, primary + 6u + slot * 4u,
+            x86_core_base_machine_memory_inspect(machine, primary + 6u + slot * 4u,
                 actual, sizeof(actual)) != LIB_STATUS_OK ||
             ((lib_u32)actual[0] | (lib_u32)actual[1] << 8u | (lib_u32)actual[2] << 16u |
                 (lib_u32)actual[3] << 24u) != first_expected ||
-            x86_core_machine_memory_inspect(machine, primary + 0x1eu + slot * 4u,
+            x86_core_base_machine_memory_inspect(machine, primary + 0x1eu + slot * 4u,
                 actual, sizeof(actual)) != LIB_STATUS_OK ||
             ((lib_u32)actual[0] | (lib_u32)actual[1] << 8u | (lib_u32)actual[2] << 16u |
                 (lib_u32)actual[3] << 24u) != second_expected)
             goto done;
     }
 
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_address_write(machine, 0u, primary) != LIB_STATUS_OK ||
         board_cop_address_write(machine, 1u, primary - 24u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, primary + 6u, 2u) != LIB_STATUS_OK ||
@@ -2159,38 +2159,38 @@ static lib_i32 board_cop_offset_add(void)
         board_cop_word_write(machine, 0x500u, command) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x500u, command) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, primary + 6u, actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, primary + 6u, actual, sizeof(actual)) !=
             LIB_STATUS_OK ||
         ((lib_u32)actual[0] | (lib_u32)actual[1] << 8u | (lib_u32)actual[2] << 16u |
             (lib_u32)actual[3] << 24u) != 4u ||
-        x86_core_machine_memory_read(machine, primary + 0x1eu, actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, primary + 0x1eu, actual, sizeof(actual)) !=
             LIB_STATUS_OK ||
         ((lib_u32)actual[0] | (lib_u32)actual[1] << 8u | (lib_u32)actual[2] << 16u |
             (lib_u32)actual[3] << 24u) != 3u)
         goto done;
 
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x500u, command) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK)
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK)
         goto done;
     if (board_cop_address_write(machine, 0u, primary) != LIB_STATUS_OK) goto done;
     if (board_cop_address_write(machine, 1u, LIB_UINT32_MAX - 0x1du) != LIB_STATUS_OK) goto done;
     if (board_cop_word_write(machine, primary + 6u, 0xa5a5u) != LIB_STATUS_OK) goto done;
     if (board_cop_word_write(machine, primary + 0x1eu, 0x5a5au) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, primary + 6u, actual, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, primary + 6u, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != 0xa5u || actual[1] != 0xa5u) goto done;
-    if (x86_core_machine_memory_read(machine, 0x4a2u, actual, 2u) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_memory_read(machine, 0x4a2u, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != 0xffu || actual[1] != 0xffu ||
-        x86_core_machine_memory_read(machine, 0x4c2u, actual, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x4c2u, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != 0xe2u || actual[1] != 0xffu ||
         board_cop_word_write(machine, 0x500u, command) != LIB_STATUS_OK) goto done;
     if (myraidenii_core_cop_advance(fixture.cop) == LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, primary + 6u, actual, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, primary + 6u, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != 0xa5u || actual[1] != 0xa5u) goto done;
-    if (x86_core_machine_memory_read(machine, primary + 0x1eu, actual, 2u) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_memory_read(machine, primary + 0x1eu, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != 0x5au || actual[1] != 0x5au) goto done;
 
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_address_write(machine, 0u, 0xfffe0u) != LIB_STATUS_OK ||
         board_cop_address_write(machine, 1u, secondary) != LIB_STATUS_OK ||
         board_cop_word_write(machine, secondary + 0x1eu, 2u) != LIB_STATUS_OK ||
@@ -2198,12 +2198,12 @@ static lib_i32 board_cop_offset_add(void)
         board_cop_word_write(machine, 0xffffeu, 1u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x500u, command) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) == LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0xfffe6u, actual, sizeof(actual)) !=
+        x86_core_base_machine_memory_read(machine, 0xfffe6u, actual, sizeof(actual)) !=
             LIB_STATUS_OK ||
         ((lib_u32)actual[0] | (lib_u32)actual[1] << 8u | (lib_u32)actual[2] << 16u |
             (lib_u32)actual[3] << 24u) != 0x10001u ||
         /* The first dword lane commits before the second crosses installed RAM. */
-        x86_core_machine_memory_read(machine, 0xffffeu, actual, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0xffffeu, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != 3u || actual[1] != 0u)
         goto done;
 
@@ -2213,14 +2213,14 @@ done:
     return failed;
 }
 
-static lib_status board_cop_run_commands(x86_core_machine *machine,
+static lib_status board_cop_run_commands(x86_core_base_machine_context *machine,
     const lib_u16 *commands, lib_u8 count, lib_u8 port,
-    x86_core_machine_run_result *result)
+    x86_core_base_machine_run_result *result)
 {
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     lib_u8 guest[24];
     lib_status status;
@@ -2232,10 +2232,10 @@ static lib_status board_cop_run_commands(x86_core_machine *machine,
 
         lib_memory_copy(guest + index * 6u, instruction, sizeof(instruction));
     }
-    status = x86_core_machine_memory_write(machine, 0x800u, guest, count * 6u);
-    if (status == LIB_STATUS_OK) status = x86_core_machine_debug_patch_registers(machine, &entry);
-    return status == LIB_STATUS_OK ? x86_core_machine_debug_continue(machine,
-        (x86_core_machine_run_budget){count * 2u, 0u}, result) : status;
+    status = x86_core_base_machine_memory_write(machine, 0x800u, guest, count * 6u);
+    if (status == LIB_STATUS_OK) status = x86_core_base_machine_debug_patch_registers(machine, &entry);
+    return status == LIB_STATUS_OK ? x86_core_base_machine_debug_continue(machine,
+        (x86_core_base_machine_run_budget){count * 2u, 0u}, result) : status;
 }
 
 static lib_i32 board_cop_angle_approach(void)
@@ -2277,8 +2277,8 @@ static lib_i32 board_cop_angle_approach(void)
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
     for (lib_u8 port = 0u; port < (cases[index].failure ? 1u : 3u); ++port) {
         cop_fixture fixture = {0};
-        x86_core_machine *machine;
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_context *machine;
+        x86_core_base_machine_run_result result = {0};
         lib_u8 angle[] = {cases[index].angle,0x5au};
         const lib_size angle_bytes = cases[index].base == 0xfffcbu ? 1u : 2u;
         lib_u8 actual[2];
@@ -2296,27 +2296,27 @@ static lib_i32 board_cop_angle_approach(void)
         if (cases[index].base < 0x100000u &&
             (board_cop_word_write(machine, cases[index].base, cases[index].flags) !=
                 LIB_STATUS_OK ||
-             x86_core_machine_memory_write(machine, cases[index].base + 0x34u,
+             x86_core_base_machine_memory_write(machine, cases[index].base + 0x34u,
                 angle, angle_bytes) != LIB_STATUS_OK))
             goto done;
         status = board_cop_run_commands(machine, &command, 1u, port, &result);
         if (cases[index].failure) {
-            x86_core_machine_lifecycle lifecycle;
+            x86_core_base_machine_lifecycle lifecycle;
 
-            if (status == LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
-                x86_core_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
-                lifecycle != X86_CORE_MACHINE_FAULTED)
+            if (status == LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
+                x86_core_base_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
+                lifecycle != X86_CORE_BASE_MACHINE_FAULTED)
                 goto done;
         } else if (status != LIB_STATUS_OK || result.executed != 2u) {
             goto done;
         }
         if (cases[index].inspect_flags &&
-            (x86_core_machine_memory_inspect(machine, cases[index].base, actual, 2u) !=
+            (x86_core_base_machine_memory_inspect(machine, cases[index].base, actual, 2u) !=
                 LIB_STATUS_OK ||
              (lib_u16)(actual[0] | (lib_u16)actual[1] << 8u) != cases[index].expected_flags))
             goto done;
         if (cases[index].inspect_angle &&
-            (x86_core_machine_memory_inspect(machine, cases[index].base + 0x34u,
+            (x86_core_base_machine_memory_inspect(machine, cases[index].base + 0x34u,
                 actual, angle_bytes) != LIB_STATUS_OK || actual[0] != cases[index].next ||
              (angle_bytes == 2u && actual[1] != 0x5au)))
             goto done;
@@ -2337,8 +2337,8 @@ done:
     const lib_u8 angle[] = {250u,0x5au};
     const lib_u8 target = 5u, step = 4u;
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result = {0};
     lib_u8 actual[2];
     lib_i32 failed = 1;
 
@@ -2346,33 +2346,33 @@ done:
     machine = myraidenii_core_board_machine_get(board);
     if (board_cop_word_write(machine, 0x4c0u, 0x2000u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x2000u, 0xa5a5u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x2034u, angle, sizeof(angle)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x2034u, angle, sizeof(angle)) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x41cu, 0xabffu) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x41cu, &target, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x41cu, &target, 1u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x41eu, 0xcd00u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x41eu, &step, 1u) != LIB_STATUS_OK)
+        x86_core_base_machine_memory_write(machine, 0x41eu, &step, 1u) != LIB_STATUS_OK)
         goto board_done;
     for (lib_u8 port = 0u; port < 3u; ++port) {
         if (board_cop_run_commands(machine, &command, 1u, port, &result) != LIB_STATUS_OK ||
-            x86_core_machine_memory_inspect(machine, 0x2034u, actual, 2u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_inspect(machine, 0x2034u, actual, 2u) != LIB_STATUS_OK ||
             actual[0] != next[port] || actual[1] != 0x5au ||
-            x86_core_machine_memory_inspect(machine, 0x2000u, actual, 2u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_inspect(machine, 0x2000u, actual, 2u) != LIB_STATUS_OK ||
             actual[0] != (port == 2u ? 0xa5u : 0xa1u) || actual[1] != 0xa5u)
             goto board_done;
     }
     if (board_cop_word_write(machine, 0x500u, command) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x41cu, 0u) != LIB_STATUS_INVALID_STATE ||
         board_cop_word_write(machine, 0x41eu, 0u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_read(machine, 0x5b0u, actual, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x5b0u, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != 0u || actual[1] != 0u ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x500u, command) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x4c0u, 0x2000u) != LIB_STATUS_OK ||
         board_cop_run_commands(machine, &command, 1u, 0u, &result) != LIB_STATUS_OK ||
-        x86_core_machine_memory_inspect(machine, 0x2000u, actual, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x2000u, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != 4u || actual[1] != 0u ||
-        x86_core_machine_memory_inspect(machine, 0x2034u, actual, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x2034u, actual, 1u) != LIB_STATUS_OK ||
         actual[0] != 0u)
         goto board_done;
     failed = 0;
@@ -2381,22 +2381,22 @@ board_done:
     return failed;
 }
 
-static lib_i32 board_cop_numeric_result(x86_core_machine *machine,
+static lib_i32 board_cop_numeric_result(x86_core_base_machine_context *machine,
     const lib_u16 expected[3])
 {
     lib_u8 bytes[6], observed[6], byte;
-    x86_core_machine_lifecycle lifecycle;
+    x86_core_base_machine_lifecycle lifecycle;
 
-    if (x86_core_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
-        x86_core_machine_memory_inspect(machine, 0x5b0u, bytes, sizeof(bytes)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x5b0u, observed, sizeof(observed)) !=
-            (lifecycle == X86_CORE_MACHINE_FAULTED ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK) ||
-        (lifecycle != X86_CORE_MACHINE_FAULTED &&
+    if (x86_core_base_machine_get_lifecycle(machine, &lifecycle) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x5b0u, bytes, sizeof(bytes)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x5b0u, observed, sizeof(observed)) !=
+            (lifecycle == X86_CORE_BASE_MACHINE_FAULTED ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK) ||
+        (lifecycle != X86_CORE_BASE_MACHINE_FAULTED &&
          lib_memory_compare(bytes, observed, sizeof(bytes)) != 0))
         return 1;
     for (lib_u8 index = 0u; index < 6u; ++index) {
         if (bytes[index] != (lib_u8)(expected[index / 2u] >> ((index & 1u) * 8u)) ||
-            x86_core_machine_memory_inspect(machine, 0x5b0u + index, &byte, 1u) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_inspect(machine, 0x5b0u + index, &byte, 1u) != LIB_STATUS_OK ||
             byte != bytes[index]) {
             lib_c_printf("COP:NUMERIC-RESULT:FAIL byte=%u actual=%u expected=%u\n",
                 (lib_u32)index, (lib_u32)bytes[index],
@@ -2407,11 +2407,11 @@ static lib_i32 board_cop_numeric_result(x86_core_machine *machine,
     return 0;
 }
 
-static lib_status board_cop_numeric_seed(x86_core_machine *machine)
+static lib_status board_cop_numeric_seed(x86_core_base_machine_context *machine)
 {
     const lib_u16 commands[] = {0x130eu,0x2208u,0x338eu,0x3bb0u,0x42c2u,
         0x4aa0u,0x6200u,0x8100u,0x8900u};
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_run_result result = {0};
 
     if (board_cop_word_write(machine, 0x4c0u, 0x2000u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x4c2u, 0x2100u) != LIB_STATUS_OK ||
@@ -2484,16 +2484,16 @@ static lib_i32 board_cop_numeric_vectors(void)
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
     for (lib_u8 port = 0u; port < 3u; ++port) {
         cop_fixture fixture = {0};
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_run_result result = {0};
         lib_u8 actual[4], sentinel[] = {0xa5u,0x5au,0x69u,0x96u};
         lib_i32 failed = 1;
 
         if (cop_fixture_create(&fixture) != LIB_STATUS_OK) return 1;
-        x86_core_machine *machine = fixture.machine;
+        x86_core_base_machine_context *machine = fixture.machine;
         if (board_cop_numeric_seed(machine) != LIB_STATUS_OK ||
             board_cop_numeric_result(machine, (lib_u16[3]){7u,5u,32u}) ||
             board_cop_word_write(machine, 0x444u, 0xabc0u | cases[index].scale) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x2000u + cases[index].offset,
+            x86_core_base_machine_memory_write(machine, 0x2000u + cases[index].offset,
                 sentinel, 4u) != LIB_STATUS_OK)
             goto done;
         if (cases[index].command == 0x130eu || cases[index].command == 0x138eu ||
@@ -2524,13 +2524,13 @@ static lib_i32 board_cop_numeric_vectors(void)
         }
         if (board_cop_run_commands(machine, &cases[index].command, 1u, port, &result) != LIB_STATUS_OK ||
             result.executed != 2u || board_cop_numeric_result(machine, cases[index].expected) ||
-            x86_core_machine_memory_inspect(machine, 0x2000u + cases[index].offset,
+            x86_core_base_machine_memory_inspect(machine, 0x2000u + cases[index].offset,
                 actual, cases[index].bytes) != LIB_STATUS_OK)
             goto done;
         for (lib_u8 byte = 0u; byte < cases[index].bytes; ++byte)
             if (actual[byte] != (lib_u8)(cases[index].output >> (byte * 8u))) goto done;
         if (cases[index].bytes == 2u &&
-            (x86_core_machine_memory_inspect(machine, 0x2002u + cases[index].offset,
+            (x86_core_base_machine_memory_inspect(machine, 0x2002u + cases[index].offset,
                 actual, 2u) != LIB_STATUS_OK ||
              (lib_u16)(actual[0] | (lib_u16)actual[1] << 8u) !=
                 (cases[index].command == 0x4aa0u ? (lib_u16)cases[index].x : 0x9669u)))
@@ -2593,12 +2593,12 @@ static lib_i32 board_cop_numeric_failures(void)
         const lib_u16 prior[3] = {7u,5u,32u};
         const lib_u16 zero_divide = 0x42c2u;
         cop_fixture fixture = {0};
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_run_result result = {0};
         lib_u8 actual[4];
         lib_i32 failed = 1;
 
         if (cop_fixture_create(&fixture) != LIB_STATUS_OK) return 1;
-        x86_core_machine *machine = fixture.machine;
+        x86_core_base_machine_context *machine = fixture.machine;
         if (board_cop_numeric_seed(machine) != LIB_STATUS_OK ||
             board_cop_run_commands(machine, &zero_divide, 1u, 0u, &result) != LIB_STATUS_OK ||
             board_cop_numeric_result(machine, (lib_u16[3]){0x8007u,5u,32u}) ||
@@ -2616,11 +2616,11 @@ static lib_i32 board_cop_numeric_failures(void)
                 goto done;
         }
         if (board_cop_run_commands(machine, &command, 1u, (lib_u8)(index % 3u), &result) ==
-                LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
+                LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
             board_cop_numeric_result(machine, input_failure ? prior : writes[row].expected))
             goto done;
         if (!input_failure && writes[row].bytes != 0u) {
-            if (x86_core_machine_memory_inspect(machine, writes[row].inspect, actual,
+            if (x86_core_base_machine_memory_inspect(machine, writes[row].inspect, actual,
                     writes[row].bytes) != LIB_STATUS_OK)
                 goto done;
             for (lib_u8 byte = 0u; byte < writes[row].bytes; ++byte)
@@ -2646,12 +2646,12 @@ static lib_i32 board_cop_numeric_chain(void)
     const lib_u8 guest_results[] = {0xa1u,0xb0u,5u,0xa3u,0u,0x30u,
         0xa1u,0xb2u,5u,0xa3u,2u,0x30u,0xa1u,0xb4u,5u,0xa3u,4u,0x30u};
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_run_result result = {0};
     lib_u8 actual[2];
     lib_i32 failed = 1;
 
     if (myraidenii_core_board_create(&config, &board) != LIB_STATUS_OK) return 1;
-    x86_core_machine *machine = myraidenii_core_board_machine_get(board);
+    x86_core_base_machine_context *machine = myraidenii_core_board_machine_get(board);
     if (board_cop_numeric_seed(machine) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x2012u, 1u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x2016u, 1u) != LIB_STATUS_OK)
@@ -2670,26 +2670,26 @@ static lib_i32 board_cop_numeric_chain(void)
         board_cop_word_write(machine, 0x2036u, 1u) != LIB_STATUS_OK ||
         board_cop_run_commands(machine, (lib_u16[2]){0x3bb0u,0x42c2u}, 2u, 0u, &result) != LIB_STATUS_OK ||
         board_cop_numeric_result(machine, (lib_u16[3]){7u,46340u,32u}) ||
-        x86_core_machine_memory_inspect(machine, 0x2038u, actual, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x2038u, actual, 2u) != LIB_STATUS_OK ||
         (lib_u16)(actual[0] | (lib_u16)actual[1] << 8u) != 41088u)
         goto done;
-    if (x86_core_machine_memory_write(machine, 0x800u, guest_results, sizeof(guest_results)) !=
+    if (x86_core_base_machine_memory_write(machine, 0x800u, guest_results, sizeof(guest_results)) !=
             LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &(x86_core_cpu_debug_register_patch){
-            .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-            .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}}) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){6u,0u}, &result) !=
+        x86_core_base_machine_debug_patch_registers(machine, &(x86_core_base_cpu_debug_register_patch){
+            .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+            .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}}) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){6u,0u}, &result) !=
             LIB_STATUS_OK || result.executed != 6u)
         goto done;
     for (lib_u8 index = 0u; index < 3u; ++index) {
         const lib_u16 expected[] = {7u,46340u,32u};
 
-        if (x86_core_machine_memory_inspect(machine, 0x3000u + index * 2u, actual, 2u) !=
+        if (x86_core_base_machine_memory_inspect(machine, 0x3000u + index * 2u, actual, 2u) !=
                 LIB_STATUS_OK || (lib_u16)(actual[0] | (lib_u16)actual[1] << 8u) != expected[index])
             goto done;
     }
     for (lib_u8 index = 0u; index < 6u; ++index)
-        if (x86_core_machine_memory_write(machine, 0x5b0u + index, actual, 1u) !=
+        if (x86_core_base_machine_memory_write(machine, 0x5b0u + index, actual, 1u) !=
                 LIB_STATUS_INVALID_STATE ||
             (index % 2u == 0u && board_cop_word_write(machine, 0x5b0u + index, 0xffffu) !=
                 LIB_STATUS_INVALID_STATE))
@@ -2699,10 +2699,10 @@ static lib_i32 board_cop_numeric_chain(void)
         board_cop_word_write(machine, 0x500u, 0x130eu) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x444u, 3u) != LIB_STATUS_INVALID_STATE ||
         board_cop_numeric_result(machine, (lib_u16[3]){0x8007u,46340u,32u}) ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_numeric_result(machine, (lib_u16[3]){0u,0u,0u}) ||
         board_cop_word_write(machine, 0x500u, 0x130eu) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x12u, 1u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x16u, 1u) != LIB_STATUS_OK ||
         board_cop_run_commands(machine, chain + 1u, 1u, 0u, &result) != LIB_STATUS_OK ||
@@ -2716,21 +2716,21 @@ done:
     return failed;
 }
 
-static lib_i32 board_cop_collision_result(x86_core_machine *machine,
+static lib_i32 board_cop_collision_result(x86_core_base_machine_context *machine,
     const lib_u16 expected[5])
 {
     lib_u8 bytes[2];
 
     for (lib_u8 index = 0u; index < 5u; ++index) {
-        if (x86_core_machine_memory_inspect(machine, 0x580u + index * 2u,
+        if (x86_core_base_machine_memory_inspect(machine, 0x580u + index * 2u,
                 bytes, sizeof(bytes)) != LIB_STATUS_OK ||
             (lib_u16)(bytes[0] | (lib_u16)bytes[1] << 8u) != expected[index])
             return 1;
     }
-    if (x86_core_machine_memory_inspect(machine, 0x589u, bytes, 1u) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_memory_inspect(machine, 0x589u, bytes, 1u) != LIB_STATUS_OK ||
         bytes[0] != (lib_u8)(expected[0] >> 8u))
         return 1;
-    return x86_core_machine_memory_inspect(machine, 0x587u, bytes, sizeof(bytes)) !=
+    return x86_core_base_machine_memory_inspect(machine, 0x587u, bytes, sizeof(bytes)) !=
         LIB_STATUS_OK || bytes[0] != (lib_u8)(expected[3] >> 8u) ||
         bytes[1] != (lib_u8)expected[0];
 }
@@ -2769,8 +2769,8 @@ static lib_i32 board_cop_collisions(void)
         const lib_size vector = failure ? 0u : index;
         const lib_u32 high_base = index == 1u ? 0x10000u : 0u;
         cop_fixture fixture = {0};
-        x86_core_machine *machine;
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_context *machine;
+        x86_core_base_machine_run_result result = {0};
         lib_status status;
         lib_i32 failed = 1;
 
@@ -2827,7 +2827,7 @@ static lib_i32 board_cop_collisions(void)
                     goto done;
             }
             status = board_cop_run_commands(machine, &command, 1u, 0u, &result);
-            if (status != LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
+            if (status != LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
                 board_cop_collision_result(machine, cases[0].expected))
                 goto done;
         } else if (index == 0u) {
@@ -2846,10 +2846,10 @@ static lib_i32 board_cop_collisions(void)
             if (board_cop_collision_result(machine, (lib_u16[5]){0u,15u,0xfffbu,0xfffbu,0u}) ||
                 board_cop_run_commands(machine, commands + 2u, 1u, 0u, &result) != LIB_STATUS_OK ||
                 board_cop_collision_result(machine, changed) ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
                 board_cop_collision_result(machine, zero) ||
                 board_cop_word_write(machine, 0x500u, commands[0]) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK)
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK)
                 goto done;
             for (lib_u8 alternate = 0u; alternate < 3u; ++alternate) {
                 const lib_u16 unsupported[] = {0xa180u,0xa980u,0xb080u};
@@ -2881,15 +2881,15 @@ done:
     return failures != 0;
 }
 
-static lib_i32 board_cop_decimal_result(x86_core_machine *machine, const char expected[10])
+static lib_i32 board_cop_decimal_result(x86_core_base_machine_context *machine, const char expected[10])
 {
     lib_u8 actual[2];
 
     for (lib_u8 index = 0u; index < 10u; ++index) {
-        if (x86_core_machine_memory_read(machine, 0x590u + index, actual, 1u) != LIB_STATUS_OK ||
+        if (x86_core_base_machine_memory_read(machine, 0x590u + index, actual, 1u) != LIB_STATUS_OK ||
             actual[0] != (lib_u8)expected[index])
             return 1;
-        if (index < 9u && (x86_core_machine_memory_inspect(machine, 0x590u + index,
+        if (index < 9u && (x86_core_base_machine_memory_inspect(machine, 0x590u + index,
                 actual, 2u) != LIB_STATUS_OK || actual[0] != (lib_u8)expected[index] ||
                 actual[1] != (lib_u8)expected[index + 1u]))
             return 1;
@@ -2915,10 +2915,10 @@ static lib_i32 board_cop_decimal(void)
         program_even, program_odd, MYRAIDENII_CORE_PROGRAM_LANE_BYTES, LIB_NULL,
         LIB_NULL, 0u, LIB_NULL, 0u, LIB_NULL, 0u
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     const lib_u8 guest[] = {
         0xb8u,3u,0u, 0xa3u,0x24u,4u, 0xb8u,0x78u,0x56u, 0xa3u,0x20u,4u,
@@ -2931,8 +2931,8 @@ static lib_i32 board_cop_decimal(void)
     const lib_u8 mode_bytes[] = {3u,0u,1u};
     const char lane_digits[][10] = {"021      ","63122    ","8000343  ","698914503"};
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result = {0};
     lib_u8 actual[2];
     lib_i32 failed = 1;
 
@@ -2956,19 +2956,19 @@ static lib_i32 board_cop_decimal(void)
         board_cop_decimal_result(machine, "100000000") ||
         board_cop_word_write(machine, 0x422u, 0u) != LIB_STATUS_OK ||
         board_cop_decimal_result(machine, "1        ") ||
-        x86_core_machine_memory_write(machine, 0x424u, mode_bytes, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x425u, mode_bytes + 1u, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x424u, mode_bytes, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x425u, mode_bytes + 1u, 1u) != LIB_STATUS_OK ||
         board_cop_decimal_result(machine, "1        ") ||
         board_cop_word_write(machine, 0x420u, 1u) != LIB_STATUS_OK ||
         board_cop_decimal_result(machine, "100000000") ||
-        x86_core_machine_memory_write(machine, 0x425u, mode_bytes + 2u, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x425u, mode_bytes + 2u, 1u) != LIB_STATUS_OK ||
         board_cop_decimal_result(machine, "100000000") ||
         board_cop_word_write(machine, 0x422u, 0u) != LIB_STATUS_OK ||
         board_cop_decimal_result(machine, "1        ") ||
         board_cop_dword_write(machine, 0x420u, 0u) != LIB_STATUS_OK)
         goto done;
     for (lib_u8 index = 0u; index < sizeof(lanes); ++index) {
-        if (x86_core_machine_memory_write(machine, 0x420u + index, &lanes[index], 1u) !=
+        if (x86_core_base_machine_memory_write(machine, 0x420u + index, &lanes[index], 1u) !=
                 LIB_STATUS_OK || board_cop_decimal_result(machine, lane_digits[index]))
             goto done;
     }
@@ -2977,9 +2977,9 @@ static lib_i32 board_cop_decimal(void)
         board_cop_collision_result(machine, collision_empty))
         goto done;
     for (lib_u8 index = 0u; index < 3u; ++index) {
-        if (x86_core_machine_memory_read(machine, 0x420u + index * 2u, actual, 2u) !=
+        if (x86_core_base_machine_memory_read(machine, 0x420u + index * 2u, actual, 2u) !=
                 LIB_STATUS_INVALID_STATE ||
-            x86_core_machine_memory_inspect(machine, 0x420u + index * 2u, actual, 2u) !=
+            x86_core_base_machine_memory_inspect(machine, 0x420u + index * 2u, actual, 2u) !=
                 LIB_STATUS_INVALID_STATE)
             goto done;
     }
@@ -2987,21 +2987,21 @@ static lib_i32 board_cop_decimal(void)
         if (board_cop_word_write(machine, 0x590u + index * 2u, 0xffffu) != LIB_STATUS_INVALID_STATE)
             goto done;
     }
-    if (x86_core_machine_memory_write(machine, 0x599u, lanes, 1u) != LIB_STATUS_INVALID_STATE ||
+    if (x86_core_base_machine_memory_write(machine, 0x599u, lanes, 1u) != LIB_STATUS_INVALID_STATE ||
         board_cop_decimal_result(machine, "466864513") ||
-        x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine, (x86_core_machine_run_budget){9u,0u}, &result) !=
+        x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine, (x86_core_base_machine_run_budget){9u,0u}, &result) !=
             LIB_STATUS_OK || result.executed != 9u ||
-        result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
         board_cop_decimal_result(machine, "698914503") ||
-        x86_core_machine_memory_inspect(machine, 0x3000u, actual, 2u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_inspect(machine, 0x3000u, actual, 2u) != LIB_STATUS_OK ||
         actual[0] != '6' || actual[1] != '9' ||
         board_cop_word_write(machine, 0x500u, 0x5205u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x420u, 1u) != LIB_STATUS_INVALID_STATE ||
         board_cop_word_write(machine, 0x424u, 0u) != LIB_STATUS_INVALID_STATE ||
         board_cop_decimal_result(machine, "698914503") ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_decimal_result(machine, empty) ||
         board_cop_word_write(machine, 0x420u, 0u) != LIB_STATUS_OK ||
         board_cop_decimal_result(machine, "0        "))
@@ -3021,16 +3021,16 @@ static lib_i32 board_cop_random(void)
         .program_odd = program_odd,
         .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x800u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x800u}
     };
     const lib_u8 guest[] = {0x90u, 0x90u, 0xa1u, 0xa4u, 0x05u, 0xa3u, 0x00u, 0x30u};
     const lib_u8 low = 0u, high = 1u;
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *machine;
-    x86_core_machine_run_result result = {0};
+    x86_core_base_machine_context *machine;
+    x86_core_base_machine_run_result result = {0};
     lib_u64 before;
     lib_u8 value[2];
     lib_i32 failed = 1;
@@ -3039,31 +3039,31 @@ static lib_i32 board_cop_random(void)
         (machine = myraidenii_core_board_machine_get(board)) == LIB_NULL ||
         board_cop_random_result(machine, 0u) ||
         board_cop_word_write(machine, 0x42cu, 65535u) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine,
-            (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x800u, guest, sizeof(guest)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine,
+            (x86_core_base_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
         result.executed != 2u ||
-        x86_core_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
+        x86_core_base_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
         before == 0u ||
-        x86_core_machine_debug_continue(machine,
-            (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine,
+            (x86_core_base_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
         result.executed != 2u ||
-        x86_core_machine_memory_read(machine, 0x3000u, value, sizeof(value)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x3000u, value, sizeof(value)) != LIB_STATUS_OK ||
         (lib_u16)(value[0] | (lib_u16)value[1] << 8u) != (lib_u16)before)
         goto done;
 
-    if (x86_core_machine_memory_write(machine, 0x42cu, &low, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x42du, &high, 1u) != LIB_STATUS_OK ||
-        x86_core_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_memory_write(machine, 0x42cu, &low, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x42du, &high, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
         board_cop_random_result(machine, (lib_u16)(before % 257u)) ||
-        x86_core_machine_memory_read(machine, 0x42cu, value, sizeof(value)) !=
+        x86_core_base_machine_memory_read(machine, 0x42cu, value, sizeof(value)) !=
             LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_inspect(machine, 0x42cu, value, sizeof(value)) !=
+        x86_core_base_machine_memory_inspect(machine, 0x42cu, value, sizeof(value)) !=
             LIB_STATUS_INVALID_STATE)
         goto done;
     for (lib_u32 address = 0x5a0u; address < 0x5a8u; ++address) {
-        if (x86_core_machine_memory_write(machine, address, &high, 1u) !=
+        if (x86_core_base_machine_memory_write(machine, address, &high, 1u) !=
                 LIB_STATUS_INVALID_STATE ||
             ((address & 1u) == 0u && board_cop_word_write(machine, address, 1u) !=
                 LIB_STATUS_INVALID_STATE))
@@ -3071,14 +3071,14 @@ static lib_i32 board_cop_random(void)
     }
     if (board_cop_word_write(machine, 0x500u, 0x5205u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x42cu, 0u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x42du, &low, 1u) != LIB_STATUS_INVALID_STATE ||
+        x86_core_base_machine_memory_write(machine, 0x42du, &low, 1u) != LIB_STATUS_INVALID_STATE ||
         board_cop_random_result(machine, (lib_u16)(before % 257u)) ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_debug_continue(machine,
-            (x86_core_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_continue(machine,
+            (x86_core_base_machine_run_budget){2u, 0u}, &result) != LIB_STATUS_OK ||
         result.executed != 2u ||
-        x86_core_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
+        x86_core_base_machine_get_elapsed_ticks(machine, &before) != LIB_STATUS_OK ||
         before == 0u ||
         board_cop_random_result(machine, 0u))
         goto done;
@@ -3090,7 +3090,7 @@ done:
     return failed;
 }
 
-static lib_status board_cop_dma_context_write(x86_core_machine *machine, lib_u16 mode,
+static lib_status board_cop_dma_context_write(x86_core_base_machine_context *machine, lib_u16 mode,
     lib_u16 source, lib_u16 size, lib_u16 destination)
 {
     lib_status status = board_cop_word_write(machine, 0x47eu, mode);
@@ -3104,7 +3104,7 @@ static lib_status board_cop_dma_context_write(x86_core_machine *machine, lib_u16
 static lib_i32 board_cop_dma_and_sort(void)
 {
     cop_fixture fixture = {0};
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u8 source[224];
     lib_u8 actual[224];
     const lib_u8 fill[] = {0x44u,0x33u,0x22u,0x11u};
@@ -3125,40 +3125,40 @@ static lib_i32 board_cop_dma_and_sort(void)
 
     /* Each mode owns its own byte-merged setup, not a flat register mirror. */
     if (board_cop_word_write(machine, 0x47eu, 0x009u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x478u, (lib_u8[]){0x80u}, 1u) !=
+        x86_core_base_machine_memory_write(machine, 0x478u, (lib_u8[]){0x80u}, 1u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x479u, (lib_u8[]){0u}, 1u) !=
+        x86_core_base_machine_memory_write(machine, 0x479u, (lib_u8[]){0u}, 1u) !=
             LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x47au, 0x201u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x47cu, 0x100u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x2000u, source, 64u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x4000u, (lib_u8[64]){0}, 64u) !=
+        x86_core_base_machine_memory_write(machine, 0x2000u, source, 64u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x4000u, (lib_u8[64]){0}, 64u) !=
             LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x478u, 0u) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x4000u, actual, 64u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x4000u, actual, 64u) != LIB_STATUS_OK ||
         lib_memory_compare(actual, source, 64u) != 0)
         goto done;
 
     if (board_cop_dma_context_write(machine, 0x00eu, 0x081u, 0x206u, 0x102u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x2040u, source + 64u, 128u) !=
+        x86_core_base_machine_memory_write(machine, 0x2040u, source + 64u, 128u) !=
             LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x4080u, actual, 96u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x4080u, actual, 96u) != LIB_STATUS_OK ||
         lib_memory_compare(actual, source + 64u, 96u) != 0 ||
         board_cop_word_write(machine, 0x47eu, 0x009u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x4000u, actual, 64u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x4000u, actual, 64u) != LIB_STATUS_OK ||
         lib_memory_compare(actual, source, 64u) != 0)
         goto done;
 
     for (lib_size index = 0u; index < MYRAIDENII_CORE_VIDEO_TILEMAP_WORDS; ++index)
         tilemap[index] = (lib_u16)(index ^ 0x3c3cu);
-    if (x86_core_machine_memory_write(machine, 0x0cfc0u, (const lib_u8 *)tilemap,
+    if (x86_core_base_machine_memory_write(machine, 0x0cfc0u, (const lib_u8 *)tilemap,
             sizeof(tilemap)) != LIB_STATUS_OK ||
         board_cop_dma_context_write(machine, 0x014u, 0x033fu, 0x027bu, 0xfffeu) !=
             LIB_STATUS_OK ||
@@ -3183,14 +3183,14 @@ static lib_i32 board_cop_dma_and_sort(void)
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) == LIB_STATUS_OK ||
         fixture.video.tilemap[1u] != tilemap[1u] ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK || fixture.video.tilemap_commits != 0u ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK || fixture.video.tilemap_commits != 0u ||
         fixture.video.tilemap[0u] != 0u ||
         fixture.video.tilemap[MYRAIDENII_CORE_VIDEO_TILEMAP_WORDS - 1u] != 0u)
         goto done;
 
     for (lib_size index = 0u; index < MYRAIDENII_CORE_VIDEO_PALETTE_WORDS; ++index)
         palette[index] = (lib_u16)(index ^ 0x5a5au);
-    if (x86_core_machine_memory_write(machine, 0x1f000u, (const lib_u8 *)palette,
+    if (x86_core_base_machine_memory_write(machine, 0x1f000u, (const lib_u8 *)palette,
             sizeof(palette)) != LIB_STATUS_OK ||
         board_cop_dma_context_write(machine, 0x015u, 0x07c0u, 0x00ffu, 0u) !=
             LIB_STATUS_OK ||
@@ -3208,39 +3208,39 @@ static lib_i32 board_cop_dma_and_sort(void)
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) == LIB_STATUS_OK ||
         fixture.video.palette[1u] != palette[1u] ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK || fixture.video.palette_commits != 0u ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK || fixture.video.palette_commits != 0u ||
         fixture.video.palette[0u] != 0u ||
         fixture.video.palette[MYRAIDENII_CORE_VIDEO_PALETTE_WORDS - 1u] != 0u)
         goto done;
 
     if (board_cop_word_write(machine, 0x47eu, 0x200u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x478u, 1u) != LIB_STATUS_INVALID_STATE ||
-        x86_core_machine_memory_write(machine, 0x6fcu, (lib_u8[]){0u}, 1u) !=
+        x86_core_base_machine_memory_write(machine, 0x6fcu, (lib_u8[]){0u}, 1u) !=
             LIB_STATUS_INVALID_STATE ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_INVALID_STATE ||
         board_cop_dma_context_write(machine, 0x009u, 0x080u, 1u, 1u) != LIB_STATUS_OK ||
-        value[0] != 0u || x86_core_machine_memory_write(machine, 0x40u,
+        value[0] != 0u || x86_core_base_machine_memory_write(machine, 0x40u,
             (lib_u8[]){0xa5u}, 1u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x40u, value, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x40u, value, 1u) != LIB_STATUS_OK ||
         value[0] != 0xa5u ||
         board_cop_dma_context_write(machine, 0x009u, 0u, 0u, 0x100u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x4000u, (lib_u8[]){0xa5u}, 1u) !=
+        x86_core_base_machine_memory_write(machine, 0x4000u, (lib_u8[]){0xa5u}, 1u) !=
             LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) == LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x4000u, actual, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x4000u, actual, 1u) != LIB_STATUS_OK ||
         actual[0] != 0xa5u)
         goto done;
 
     if (board_cop_dma_context_write(machine, 0x009u, 0x080u, 260u, 0x081u) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x2000u, source, 96u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x2000u, source, 96u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x2040u, actual, 96u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x2040u, actual, 96u) != LIB_STATUS_OK ||
         lib_memory_compare(actual, source, 64u) != 0 ||
         lib_memory_compare(actual + 64u, source, 32u) != 0)
         goto done;
@@ -3251,23 +3251,23 @@ static lib_i32 board_cop_dma_and_sort(void)
             LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x4800u, actual, 32u) != LIB_STATUS_OK)
+        x86_core_base_machine_memory_read(machine, 0x4800u, actual, 32u) != LIB_STATUS_OK)
         goto done;
     for (lib_size index = 0u; index < 32u; ++index)
         if (actual[index] != fill[index % sizeof(fill)]) goto done;
     if (board_cop_dma_context_write(machine, 0x118u, 0x140u, 0u, 0u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x5000u, actual, 32u) != LIB_STATUS_OK)
+        x86_core_base_machine_memory_read(machine, 0x5000u, actual, 32u) != LIB_STATUS_OK)
         goto done;
     for (lib_size index = 0u; index < 32u; ++index)
         if (actual[index] != fill[index % sizeof(fill)]) goto done;
-    if (x86_core_machine_memory_write(machine, 0x5000u, (lib_u8[]){0xa5u}, 1u) !=
+    if (x86_core_base_machine_memory_write(machine, 0x5000u, (lib_u8[]){0xa5u}, 1u) !=
             LIB_STATUS_OK ||
         board_cop_dma_context_write(machine, 0x118u, 0x140u, 0u, 1u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x5000u, actual, 1u) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_read(machine, 0x5000u, actual, 1u) != LIB_STATUS_OK ||
         actual[0u] != 0xa5u)
         goto done;
     if (myraidenii_core_cop_failure_get(fixture.cop, &failure) != LIB_STATUS_OK ||
@@ -3282,7 +3282,7 @@ static lib_i32 board_cop_dma_and_sort(void)
         board_cop_word_write(machine, 0x452u, 0x3000u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x454u, 0u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x456u, 0x3200u) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x3200u, offsets, sizeof(offsets)) !=
+        x86_core_base_machine_memory_write(machine, 0x3200u, offsets, sizeof(offsets)) !=
             LIB_STATUS_OK)
         goto done;
     for (lib_size index = 0u; index < sizeof(offsets) / sizeof(offsets[0]); ++index) {
@@ -3290,7 +3290,7 @@ static lib_i32 board_cop_dma_and_sort(void)
         const lib_u8 key[4] = {(lib_u8)key_value, (lib_u8)(key_value >> 8u),
             (lib_u8)(key_value >> 16u), (lib_u8)(key_value >> 24u)};
 
-        if (x86_core_machine_memory_write(machine, 0x3000u + offsets[index], key,
+        if (x86_core_base_machine_memory_write(machine, 0x3000u + offsets[index], key,
                 sizeof(key)) != LIB_STATUS_OK)
             goto done;
     }
@@ -3298,22 +3298,22 @@ static lib_i32 board_cop_dma_and_sort(void)
         board_cop_word_write(machine, 0x6feu, 4u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x450u, 1u) != LIB_STATUS_INVALID_STATE ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x3200u, actual, sizeof(offsets)) !=
+        x86_core_base_machine_memory_read(machine, 0x3200u, actual, sizeof(offsets)) !=
             LIB_STATUS_OK || lib_memory_compare(actual, ascending, sizeof(ascending)) != 0 ||
         board_cop_word_write(machine, 0x458u, 2u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6feu, 4u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x3200u, actual, sizeof(offsets)) !=
+        x86_core_base_machine_memory_read(machine, 0x3200u, actual, sizeof(offsets)) !=
             LIB_STATUS_OK || lib_memory_compare(actual, descending, sizeof(descending)) != 0 ||
         board_cop_word_write(machine, 0x458u, 0u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6feu, 4u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK ||
-        x86_core_machine_memory_read(machine, 0x3200u, actual, sizeof(offsets)) !=
+        x86_core_base_machine_memory_read(machine, 0x3200u, actual, sizeof(offsets)) !=
             LIB_STATUS_OK || lib_memory_compare(actual, descending, sizeof(descending)) != 0 ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_dma_context_write(machine, 0x00eu, 0xffffu, 0u, 0u) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x47eu, 0x00eu) != LIB_STATUS_OK ||
         board_cop_word_write(machine, 0x6fcu, 0u) != LIB_STATUS_OK ||
         myraidenii_core_cop_advance(fixture.cop) != LIB_STATUS_OK)

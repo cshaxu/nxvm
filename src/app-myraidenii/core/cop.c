@@ -77,7 +77,7 @@ typedef struct myraidenii_core_cop_sort_entry {
 } myraidenii_core_cop_sort_entry;
 
 struct myraidenii_core_cop {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     myraidenii_core_video *video;
     lib_u8 registers[MYRAIDENII_CORE_COP_STORAGE_BYTES];
     myraidenii_core_cop_collision collision[2];
@@ -173,7 +173,7 @@ static void myraidenii_core_cop_pending_clear(myraidenii_core_cop *cop)
 }
 
 static void myraidenii_core_cop_provider_failure_note(void *owner,
-    lib_u32 physical, lib_uptr bytes, x86_core_machine_memory_access access,
+    lib_u32 physical, lib_uptr bytes, x86_core_base_machine_memory_access access,
     lib_status status)
 {
     myraidenii_core_cop *cop = owner;
@@ -225,7 +225,7 @@ static const myraidenii_core_cop_range *myraidenii_core_cop_range_find(lib_u32 p
 }
 
 static lib_status myraidenii_core_cop_query(void *owner, lib_u32 physical,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)access;
     if (owner == LIB_NULL) return LIB_STATUS_INTERNAL_ERROR;
@@ -251,7 +251,7 @@ static lib_status myraidenii_core_cop_read(void *owner, lib_u32 physical,
     }
     if (range->role == MYRAIDENII_CORE_COP_RANDOM) {
         lib_u64 now;
-        const lib_status status = x86_core_machine_get_callback_ticks(cop->machine, &now);
+        const lib_status status = x86_core_base_machine_get_callback_ticks(cop->machine, &now);
         lib_u32 divisor = (lib_u32)myraidenii_core_cop_word(cop, 0x42cu) + 1u;
         lib_u16 value;
 
@@ -480,9 +480,9 @@ static lib_status myraidenii_core_cop_memory(myraidenii_core_cop *cop,
             myraidenii_core_cop_note_failure(cop, LIB_STATUS_INVALID_ARGUMENT, address);
             return LIB_STATUS_INVALID_ARGUMENT;
         }
-        status = x86_core_machine_dma_memory_cycle(cop->machine, address + index,
-            width, 0u, write ? X86_CORE_MACHINE_MEMORY_ACCESS_WRITE :
-                X86_CORE_MACHINE_MEMORY_ACCESS_READ, &lane, LIB_NULL, LIB_NULL, cop);
+        status = x86_core_base_machine_dma_memory_cycle(cop->machine, address + index,
+            width, 0u, write ? X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE :
+                X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &lane, LIB_NULL, LIB_NULL, cop);
         if (status != LIB_STATUS_OK) {
             myraidenii_core_cop_note_failure(cop, status, address + index);
             return status;
@@ -1017,14 +1017,14 @@ lib_status myraidenii_core_cop_provider_failure_get(const myraidenii_core_cop *c
 }
 
 lib_status myraidenii_core_cop_install(myraidenii_core_cop *cop,
-    x86_core_machine *machine)
+    x86_core_base_machine_context *machine)
 {
-    const x86_core_machine_memory_device_callbacks callbacks = {
+    const x86_core_base_machine_memory_device_callbacks callbacks = {
         myraidenii_core_cop_read,
         myraidenii_core_cop_write,
         myraidenii_core_cop_query
     };
-    x86_core_machine_memory_device_route routes[
+    x86_core_base_machine_memory_device_route routes[
         sizeof(myraidenii_core_cop_ranges) / sizeof(myraidenii_core_cop_ranges[0])];
     lib_size index;
 
@@ -1033,10 +1033,10 @@ lib_status myraidenii_core_cop_install(myraidenii_core_cop *cop,
         routes[index].physical_start = myraidenii_core_cop_ranges[index].physical_start;
         routes[index].bytes = myraidenii_core_cop_ranges[index].bytes;
         routes[index].callbacks = callbacks;
-        routes[index].mode = X86_CORE_MACHINE_MEMORY_PROVIDER_REPLACEMENT;
+        routes[index].mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_REPLACEMENT;
         routes[index].failure = myraidenii_core_cop_provider_failure_note;
     }
-    lib_status status = x86_core_machine_install_memory_device_routes(machine, routes,
+    lib_status status = x86_core_base_machine_install_memory_device_routes(machine, routes,
         sizeof(routes) / sizeof(routes[0]), LIB_NULL, LIB_NULL, cop);
 
     if (status == LIB_STATUS_OK) cop->machine = machine;

@@ -4,7 +4,7 @@ if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
     app_myraidenii_test_register_unit(app-myraidenii-test-core-release release_smoke.c
         app-myraidenii-core myraidenii.core/release-smoke)
     target_link_options(app-myraidenii-test-core-release PRIVATE
-        LINKER:--wrap=x86_core_machine_destroy LINKER:--wrap=x86_core_machine_reset)
+        LINKER:--wrap=x86_core_base_machine_destroy LINKER:--wrap=x86_core_base_machine_reset)
 endif()
 app_myraidenii_test_register_unit(app-myraidenii-test-core-graphics graphics_smoke.c
     app-myraidenii-core myraidenii.core/graphics-smoke)

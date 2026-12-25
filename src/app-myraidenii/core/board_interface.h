@@ -83,14 +83,14 @@ typedef struct myraidenii_core_board_control_failure_observation {
     lib_bool valid;
     lib_u32 physical;
     lib_u8 bytes;
-    x86_core_machine_memory_access access;
+    x86_core_base_machine_memory_access access;
 } myraidenii_core_board_control_failure_observation;
 
 /* Reset clears this aggregate. It identifies a terminal failure from a
  * Board-owned Core route without retaining guest addresses or payload. */
 typedef struct myraidenii_core_board_provider_failure_observation {
     lib_bool valid;
-    x86_core_machine_memory_access access;
+    x86_core_base_machine_memory_access access;
     lib_status status;
 } myraidenii_core_board_provider_failure_observation;
 
@@ -152,7 +152,7 @@ lib_status myraidenii_core_board_release_machine(myraidenii_core_board *board);
 lib_status myraidenii_core_board_destroy(myraidenii_core_board *board);
 
 /* Composition-time borrowed Core executor. The board retains ownership. */
-x86_core_machine *myraidenii_core_board_machine_get(myraidenii_core_board *board);
+x86_core_base_machine_context *myraidenii_core_board_machine_get(myraidenii_core_board *board);
 
 /* Reset clears this COP-owned observation. Board exposes it for integration
  * diagnostics without exposing guest payload or execution internals. */

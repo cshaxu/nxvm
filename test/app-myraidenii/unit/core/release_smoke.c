@@ -8,20 +8,20 @@ static lib_bool fail_reset;
 static lib_bool fail_release;
 static lib_u32 releases;
 
-lib_status __real_x86_core_machine_reset(x86_core_machine *machine);
-lib_status __real_x86_core_machine_destroy(x86_core_machine *machine);
+lib_status __real_x86_core_base_machine_reset(x86_core_base_machine_context *machine);
+lib_status __real_x86_core_base_machine_destroy(x86_core_base_machine_context *machine);
 
-lib_status __wrap_x86_core_machine_reset(x86_core_machine *machine)
+lib_status __wrap_x86_core_base_machine_reset(x86_core_base_machine_context *machine)
 {
     if (fail_reset) return LIB_STATUS_INTERNAL_ERROR;
-    return __real_x86_core_machine_reset(machine);
+    return __real_x86_core_base_machine_reset(machine);
 }
 
-lib_status __wrap_x86_core_machine_destroy(x86_core_machine *machine)
+lib_status __wrap_x86_core_base_machine_destroy(x86_core_base_machine_context *machine)
 {
     if (fail_release) return LIB_STATUS_IO_ERROR;
     ++releases;
-    return __real_x86_core_machine_destroy(machine);
+    return __real_x86_core_base_machine_destroy(machine);
 }
 
 int main(void)
@@ -32,7 +32,7 @@ int main(void)
         .program_lane_bytes = MYRAIDENII_CORE_PROGRAM_LANE_BYTES
     };
     myraidenii_core_board *board = LIB_NULL;
-    x86_core_machine *borrowed;
+    x86_core_base_machine_context *borrowed;
 
     fail_reset = fail_release = LIB_TRUE;
     lib_test_assert(myraidenii_core_board_create(&config, &board) == LIB_STATUS_IO_ERROR);
