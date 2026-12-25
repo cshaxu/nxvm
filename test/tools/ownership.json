@@ -146,6 +146,7 @@
     "test/app-runos/integration/machine/cleanup.c function __wrap_WHvCreateVirtualProcessor",
     "test/app-runos/integration/machine/cleanup.c function __wrap_WHvDeletePartition",
     "test/app-runos/integration/product/native.c function wmain",
+    "test/app-runos/integration/product/no_optical.c function __wrap_runos_optical_discover",
     "test/app-runos/integration/storage/mount.c function wmain",
     "test/app-runos/storage/vhd.c function __real_fclose",
     "test/app-runos/storage/vhd.c function __real_fflush",
