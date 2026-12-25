@@ -229,8 +229,8 @@ unexplained cross-sample differences and the SP2 hold forward.
 No performance signoff from a diagnostic binary.
 
 [S15 findings](../history/M2-T36-vista.md#s15-xp-shutdown-attribution)
-complete local attribution for both new samples. The earlier NT5
-performance hold remains open. No production change.
+complete local attribution for both new samples. XP variance moves to
+[TODO](TODO.md) by owner direction. SP2 remains open. No production change.
 
 ## Earlier deliveries
 

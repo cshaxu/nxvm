@@ -2,6 +2,12 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **XP shutdown variance.** Owner deferred investigation after
+  [S15](../history/M2-T36-vista.md#s15-xp-shutdown-attribution).
+  No sustained regression established. S14 Release 7.821 s lacked a
+  trace. If it recurs, capture button delivery, VP residence, thread CPU,
+  IDE and port work on that slow sample. Separate early and settled X
+  from menu confirmation. No service change or extra baseline run.
 - **Shared CTest slots.** T35 S11 exposed stale x86-core-soft inventory
   pointers when selecting only the board contract. Distinguish valid
   generated targets from unknown files before switching graph selection
