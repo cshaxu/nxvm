@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S31 ReadyBoost attribution
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S30 8733b73c99. |
-| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
-| Objective | Test whether stopping ReadyBoost service changes ecache callers on reboot. |
-| Non-goals | No change to original disk, boot driver, clock or product configuration. |
-| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
-| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
-| Verification | Confirm service state, reboot and measure on visible Vista RTM. |
-| Expected Markers | Timer callers, desktop, X and exit. Never credit restart as cold boot. |
-| Asset Needs | Vista installed disk Overlay only. O floor 275 GiB. |
-| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
-| Stop Conditions | Unsafe input, media risk or invalid observation. |
-| Exit Criteria | Separate service impact from driver activity and preserve S3 through S5 gates. |
-| Original Owner Request | Overlay 内允许临时服务诊断。 |
-| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S31 | [ReadyBoost](../history/M2-T36-vista.md#s31-readyboost-attribution) after cbf5f8840d. Keep service settings. |
 | T36 S30 | [Scheduling and desktop](../history/M2-T36-vista.md#s30-scheduling-and-desktop-measurements) after aa43822521. Includes S29 supplemental attribution. |
 | T36 S29 | [Timer and IDE cost](../history/M2-T36-vista.md#s29-vista-timer-and-ide-cost-decision) after f3c2ec27e4. Retain existing policy. Vista RTM selected. |
 | T36 S28 | [Vista startup attribution](../history/M2-T36-vista.md#s28-vista-startup-attribution) closed after 04f4236ca4. S3 through S5 remain open. |

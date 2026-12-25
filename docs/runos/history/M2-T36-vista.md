@@ -1597,3 +1597,60 @@ work. Cleaned owned temporary probes after exit. O above 282 GiB.
 | Exit Criteria | Attribute overhead and decide changes on real evidence. Preserve performance gates. |
 | Original Owner Request | 聚焦 Vista，每个 S 实测与归因。 |
 | Similar-Issue Sweep | Halt, writing, reset, stale callbacks, paused state. |
+
+## S31 ReadyBoost attribution
+
+P1 cbf5f8840d. Owner authorized service diagnosis on disposable Overlay.
+One visible installed Vista RTM session with reset-aware S30 probe.
+Initially EMDMgmt ran as a shared process and ecache as a kernel
+driver. Changed only EMDMgmt startup to disabled in Overlay. After
+a normal reboot the desktop returned and service queries confirmed
+EMDMgmt stopped (1077) while ecache was running. No driver changes.
+
+| First 20 s of VP execution | Initial | Reboot |
+| --- | ---: | ---: |
+| HAL PM returns | 345637 | 359459 |
+| Consecutive PM returns | 338809 | 352132 |
+| VP wall seconds in those calls | 8.988 | 8.905 |
+| ecache endpoint samples | 507/835 | 509/856 |
+| Estimated seconds to ecache sites | 5.472 | 5.439 |
+| Estimated seconds to kernel QPC site | 3.071 | 3.041 |
+
+Reused S30 strata and matching addresses across reset. The two dominant
+ecache sites still accounted for 195 and 175 samples after reboot.
+The user-mode service need not be running for this pattern. Neither
+the 83 ms interval difference nor 33 ms endpoint difference proves
+a gain. Keep the service. This does not isolate driver work from
+normal guest work or measure the effect of changing a boot filter.
+Screenshot observations established both desktops. The coarse bar
+detector failed to timestamp them. No cold boot credit. X at about
+154.85 s to normal process completion 5.12 s including observation
+granularity. No old binary or permanent service edits.
+
+Review: no new guards, dependency changes, duplicate implementation,
+production complexity or readability delta. Measured workload with
+the same probe across reset, separate from tests. No API, clock,
+lifecycle or original disk changes. Zero source or test line changes,
+no separate product build. Removed owned slot outputs after exit.
+Keep the joint gate and performance holds.
+
+## S31 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S30 8733b73c99. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Test whether stopping ReadyBoost service changes ecache callers on reboot. |
+| Non-goals | No change to original disk, boot driver, clock or product configuration. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Confirm service state, reboot and measure on visible Vista RTM. |
+| Expected Markers | Timer callers, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | Vista installed disk Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Separate service impact from driver activity and preserve S3 through S5 gates. |
+| Original Owner Request | Overlay 内允许临时服务诊断。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
