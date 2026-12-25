@@ -268,6 +268,27 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
+### M2 T36 S47 Shell visibility and XP latency
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S46 5895b0623d. |
+| Admission And Approval | Owner approves tracing the final shell transition and XP timing, with disposable Overlay observation. |
+| Objective | Relate Vista taskbar creation and visibility to the input desktop and login processes. Attribute XP startup and shutdown variation, retain S46 and optimize proven costs. |
+| Non-goals | No original disk, login, animation, clock or licensing changes. No old controls. |
+| Reference Baseline | [S46](../history/M2-T36-vista.md#s46-vista-login-waits-and-vp-residual). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private measurement, RunOS or affected WHP path and corresponding tests if justified. No ABI change planned. P1 admission, owner fixes, evidence. |
+| Applicable Rules | S3 through S5 reading set and source policy. |
+| Verification | Serial installed XP and Vista RTM Overlay, measure cold launch and X separately. Reuse unchanged release gate. |
+| Expected Markers | Taskbar, interactive Start, X and successful exit. Separate guest restart from release data. |
+| Asset Needs | Installed disks read-only with Overlay, visible desktop, O floor 275 GiB. |
+| Reporting Requirements | Attribute observed time, preserve negative evidence, review quality and size. |
+| Stop Conditions | Unsafe input, low space, unknown ownership or regression. |
+| Exit Criteria | Identify actionable costs, measure outcomes, record unresolved bounds without relaxing T36 gates. |
+| Original Owner Request | 彻查 Explorer 桌面就绪消息与 XP 启停退化，保留已有收益并实测归因。 |
+| Similar-Issue Sweep | Session switches, frame delivery, timers, I/O completion and S5. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
