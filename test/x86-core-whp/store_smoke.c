@@ -107,19 +107,9 @@ static lib_bool x86_core_whp_test_next(x86_core_whp_store *store, x86_core_base_
     return hit;
 }
 
-static void x86_core_whp_test_seed(x86_core_whp_store *store)
+static void x86_core_whp_test_register_seed(void)
 {
-    WHV_RUN_VP_EXIT_CONTEXT event = {0};
-    event.ExitReason = WHvRunVpExitReasonMemoryAccess;
-    event.VpContext.Cs.Attributes = 0xc09bu;
-    event.VpContext.Cs.Limit = LIB_UINT32_MAX;
-    event.VpContext.Rip = 0x107u;
-    event.MemoryAccess.AccessInfo.AccessType = WHvMemoryAccessWrite;
-    event.MemoryAccess.AccessInfo.GpaUnmapped = 1u;
-    event.MemoryAccess.Gpa = x86_core_whp_test_address = 0xa0000u;
-    event.MemoryAccess.InstructionByteCount = 2u;
-    event.MemoryAccess.InstructionBytes[0] = 0x88u;
-    event.MemoryAccess.InstructionBytes[1] = x86_core_whp_test_general ? 0x07u : 0x19u;
+    x86_core_whp_test_address = 0xa0000u;
     x86_core_whp_test_transfers = 0u;
     x86_core_whp_test_registers[0].Reg64 = 32u;
     x86_core_whp_test_registers[1].Reg64 = x86_core_whp_test_address;
@@ -135,6 +125,24 @@ static void x86_core_whp_test_seed(x86_core_whp_store *store)
     x86_core_whp_test_registers[18] = x86_core_whp_test_registers[10];
     x86_core_whp_test_registers[15].Reg64 = 0x80010011u;
     x86_core_whp_test_registers[16].Reg64 = 0x2000u;
+}
+
+static void x86_core_whp_test_seed(x86_core_whp_store *store)
+{
+    WHV_RUN_VP_EXIT_CONTEXT event = {0};
+    event.ExitReason = WHvRunVpExitReasonMemoryAccess;
+    event.VpContext.Cs.Attributes = 0xc09bu;
+    event.VpContext.Cs.Limit = LIB_UINT32_MAX;
+    event.VpContext.Rip = 0x107u;
+    event.MemoryAccess.AccessInfo.AccessType = WHvMemoryAccessWrite;
+    event.MemoryAccess.AccessInfo.GpaUnmapped = 1u;
+    x86_core_whp_test_register_seed();
+    event.MemoryAccess.Gpa = x86_core_whp_test_address;
+    event.MemoryAccess.InstructionByteCount = 2u;
+    event.MemoryAccess.InstructionBytes[0] = 0x88u;
+    event.MemoryAccess.InstructionBytes[1] = x86_core_whp_test_general ? 0x07u : 0x19u;
+    /* Independent workloads share IP 107h, but not retry history. */
+    lib_memory_set(store->origin, 0, sizeof(store->origin));
     x86_core_whp_store_observe(store, &event);
     lib_test_assert(store->remaining);
 }
@@ -196,7 +204,7 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
         0xe4,0x21,0xe6,0xa1,0xe4,0x21,0x66,0xe7,0x80,0x66,0xe5,0x81,0xe7,0xcf,0xe5,0xff,0xf4
     };
     const x86_core_base_port_bus ports = {x86_core_whp_test_immediate_io, x86_core_whp_test_immediate_complete};
-    x86_core_whp_store store = {.bus = &ports, .defer_port = 127u};
+    x86_core_whp_store store = {.bus = &ports};
     x86_core_whp_test_seed(&store);
     x86_core_whp_test_completions = 0u;
     lib_memory_copy(ram + 0x107u, code, sizeof(code));
@@ -220,7 +228,7 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
     }
     lib_test_assert(!x86_core_whp_test_next(&store, map) && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 == 0x117u && x86_core_whp_test_transfers == x86_core_whp_test_completions);
     /* HLT terminates a productive chain without penalizing its start. */
-    lib_test_assert(!store.delay[store.site] && store.defer_port == 127u);
+    lib_test_assert(!store.origin[store.site].delay);
     const lib_u32 proven = x86_core_whp_test_fetches;
     /* The same OUT helper also starts chains. A different accumulator
      * at this exact return PC must not inherit the learned stop. */
@@ -242,7 +250,7 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
         x86_core_whp_test_transfers == x86_core_whp_test_completions && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 == 0x117u);
     x86_core_whp_store_observe(&store, &event);
     lib_test_assert(store.remaining && !x86_core_whp_test_next(&store, map));
-    lib_test_assert(x86_core_whp_test_fetches == proven && !store.delay[store.site]);
+    lib_test_assert(x86_core_whp_test_fetches == proven && !store.origin[store.site].delay);
     /* Only a second cold miss suppresses the next entry. Change CR0.WP
      * and require fresh execution permission despite identical PTEs. */
     x86_core_whp_test_registers[X86_CORE_WHP_CR0].Reg32 ^= 0x10000u;
@@ -251,14 +259,16 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
     lib_test_assert(store.remaining && !x86_core_whp_test_next(&store, map) && x86_core_whp_test_fetches == proven + 1u);
     x86_core_whp_test_deny_execute = LIB_FALSE;
     x86_core_whp_test_registers[X86_CORE_WHP_CR0].Reg32 ^= 0x10000u;
-    lib_test_assert(store.delay[store.site] && store.defer_port == 127u);
+    lib_test_assert(store.origin[store.site].delay);
     /* Same hint slot, distinct port. Do not suppress this probe. */
     const lib_u8 site = store.site;
-    event.IoPortAccess.PortNumber = 0xa1u;
-    event.IoPortAccess.InstructionBytes[1] = 0xa1u;
+    event.IoPortAccess.PortNumber = 0x5au;
+    event.IoPortAccess.InstructionBytes[1] = 0x5au;
     x86_core_whp_store_observe(&store, &event);
-    lib_test_assert(store.site != site && store.remaining && !store.delay[store.site]);
-    store.origin[store.site].tail_delay = 7u;
+    lib_test_assert(store.site != site && store.remaining && !store.origin[store.site].delay);
+    const lib_u8 victim = store.site;
+    lib_test_assert((site ^ victim) == 1u);
+    store.origin[victim].tail_delay = 7u;
     /* Both WP states can retain independent proofs for this page. */
     x86_core_whp_test_registers[X86_CORE_WHP_CR0].Reg32 ^= 0x10000u;
     lib_test_assert(!x86_core_whp_test_next(&store, map) && x86_core_whp_test_fetches == proven + 2u);
@@ -272,9 +282,9 @@ static void x86_core_whp_test_immediate_ports(x86_core_base_machine_memory_map *
     x86_core_whp_store_observe(&store, &event);
     lib_test_assert(store.remaining && !x86_core_whp_test_next(&store, map) && x86_core_whp_test_fetches == proven + 2u);
     /* A third port evicts the less recent history, including its tail. */
-    event.IoPortAccess.PortNumber = 0x61u;
+    event.IoPortAccess.PortNumber = 0x78u;
     x86_core_whp_store_observe(&store, &event);
-    lib_test_assert(store.site != site && !store.origin[store.site].tail_delay && store.remaining);
+    lib_test_assert(store.site == victim && !store.origin[store.site].tail_delay && store.remaining);
     x86_core_whp_test_completions = 0u;
 }
 
@@ -299,7 +309,7 @@ static void x86_core_whp_test_paired_ports(x86_core_base_machine_memory_map *map
     static const lib_u8 code[] = {0xe6,0x21,0x8a,0xc4,0xe6,0xa1,0xf4};
     lib_memory_copy(ram + 0x107u, code, sizeof(code));
     for (lib_u32 i = 0; i < 3u; ++i) {
-        x86_core_whp_test_seed(&s);
+        x86_core_whp_test_register_seed();
         x86_core_whp_test_completions = 0u;
         x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = event.VpContext.Rip;
         x86_core_whp_test_registers[2].Reg64 = 0x7612u;
@@ -486,6 +496,8 @@ static void x86_core_whp_test_scalar(x86_core_whp_store *store, x86_core_base_ma
     lib_test_assert(!x86_core_whp_test_next(store, map) && x86_core_whp_test_transfers == 2u && x86_core_whp_test_registers[1].Reg32 == 1u);
     lib_test_assert(x86_core_whp_test_registers[8].Reg32 == 0x109u && x86_core_whp_test_registers[6].Reg32 == 0x4002u);
 
+    /* Two transfers cost three walks and 21 steps. Skip one probe. */
+    lib_test_assert(store->walks == 3u && store->steps == 21u && store->origin[store->site].delay == 1u);
     x86_core_whp_test_seed(store);
     x86_core_whp_test_registers[7].Reg64 = x86_core_whp_test_address + 1u;
     x86_core_whp_test_registers[0].Reg64 = 90u;
@@ -515,7 +527,7 @@ static void x86_core_whp_test_scalar(x86_core_whp_store *store, x86_core_base_ma
     lib_test_assert(x86_core_whp_test_next(store, map) && x86_core_whp_test_completions == 1u && ram[0x4003u] == 0x69u);
     lib_test_assert(x86_core_whp_test_registers[8].Reg32 == 0x10bu && !x86_core_whp_test_registers[1].Reg32);
     ram[0x10bu] = 0xf4u;
-    lib_test_assert(!x86_core_whp_test_next(store, map) && !store->defer_probe && store->defer_port);
+    lib_test_assert(!x86_core_whp_test_next(store, map) && store->origin[store->site].delay == 7u);
     x86_core_whp_store_observe(store, &event);
     lib_test_assert(!store->remaining && x86_core_whp_test_completions == 1u);
     /* Resume after a complete REP INSW. A RAM adjustment before IN DX
@@ -1114,6 +1126,54 @@ static void x86_core_whp_test_segmented(x86_core_base_machine_memory_map *map, l
     lib_test_assert(ram[0x4033u] == 0u && x86_core_whp_test_sample == 0x1cu);
 }
 
+static void x86_core_whp_test_origin_context(void)
+{
+    const x86_core_base_port_bus ports = {x86_core_whp_test_input, x86_core_whp_test_complete};
+    x86_core_whp_store s = {.bus = &ports};
+    WHV_RUN_VP_EXIT_CONTEXT e = {0};
+    e.VpContext.Cs.Attributes = 0xc09bu;
+    e.VpContext.Cs.Limit = LIB_UINT32_MAX;
+    e.VpContext.Rip = 0x81bb41aau;
+    e.ExitReason = WHvRunVpExitReasonX64IoPortAccess;
+    e.IoPortAccess.AccessInfo.AccessSize = 1u;
+    for (lib_u32 i = 0u; i < 6u; ++i) {
+        e.IoPortAccess.PortNumber = (lib_u16)(0xc022u + (i % 3u) * 256u);
+        x86_core_whp_store_observe(&s, &e);
+        if (i < 3u) s.origin[s.site].delay = (lib_u16)(i + 1u);
+        else lib_test_assert(!s.remaining && s.origin[s.site].delay == i - 3u);
+    }
+    e.IoPortAccess.AccessInfo.StringOp = e.IoPortAccess.AccessInfo.RepPrefix = 1u;
+    x86_core_whp_store_observe(&s, &e);
+    lib_test_assert(s.remaining);
+    s.origin[s.site].delay = 7u;
+    e.IoPortAccess.PortNumber = 0xc122u;
+    x86_core_whp_store_observe(&s, &e);
+    lib_test_assert(s.remaining);
+
+    e.ExitReason = WHvRunVpExitReasonMemoryAccess;
+    e.MemoryAccess = (WHV_MEMORY_ACCESS_CONTEXT){0};
+    e.MemoryAccess.AccessInfo.GpaUnmapped = 1u;
+    e.MemoryAccess.AccessInfo.AccessType = WHvMemoryAccessWrite;
+    e.MemoryAccess.InstructionByteCount = 1u;
+    e.MemoryAccess.InstructionBytes[0] = 0xaau;
+    e.MemoryAccess.Gpa = 0xa0000u;
+    x86_core_whp_store_observe(&s, &e);
+    lib_test_assert(s.remaining);
+    s.origin[s.site].delay = 7u;
+    e.MemoryAccess.Gpa = 0xb0000u;
+    x86_core_whp_store_observe(&s, &e);
+    lib_test_assert(s.remaining);
+    e.MemoryAccess.Gpa = 0xa0100u;
+    x86_core_whp_store_observe(&s, &e);
+    lib_test_assert(!s.remaining);
+    e.MemoryAccess.Gpa = 0xb0000u;
+    x86_core_whp_store_observe(&s, &e);
+    lib_test_assert(s.remaining && s.stream);
+    e.VpContext.ExecutionState.InterruptShadow = 1u;
+    x86_core_whp_store_observe(&s, &e);
+    lib_test_assert(!s.remaining);
+}
+
 static void x86_core_whp_test_layout_identity(void)
 {
     x86_core_whp_store s = {0};
@@ -1202,7 +1262,7 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
         const lib_u16 delays[] = {127u,255u,511u,1023u,2047u,4095u,4095u};
         for (lib_u32 i = 0; i < sizeof(delays) / sizeof(delays[0]); ++i) {
             if (i) lib_test_assert(!x86_core_whp_test_next(&s, map));
-            lib_test_assert(s.steps == limit && s.walks == 1u && s.delay[s.site] == delays[i]);
+            lib_test_assert(s.steps == limit && s.walks == 1u && s.origin[s.site].delay == delays[i]);
             for (lib_u32 j = 0; j < delays[i]; ++j) {
                 x86_core_whp_store_observe(&s, &event);
                 lib_test_assert(!s.remaining);
@@ -1230,7 +1290,7 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     origin->cooldown = 1u;
     lib_test_assert(!x86_core_whp_test_next(&s, map) && !origin->cooldown && !s.remaining);
     lib_test_assert(x86_core_whp_test_transfers == 4u && x86_core_whp_test_completions == 4u && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg32 == origin->costly_ip);
-    lib_test_assert(!s.delay[s.site]);
+    lib_test_assert(!s.origin[s.site].delay);
 
     /* The same long prefix with only one transfer loses. Back off
      * exponentially, then recover when several short transfers return. */
@@ -1241,7 +1301,7 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
         lib_test_assert(x86_core_whp_test_next(&s, map));
         if (s.remaining) lib_test_assert(!x86_core_whp_test_next(&s, map));
         const lib_u32 skip = round ? 3u : 1u;
-        lib_test_assert(s.delay[s.site] == skip && origin->penalty == skip);
+        lib_test_assert(s.origin[s.site].delay == skip && origin->penalty == skip);
         for (lib_u32 i = 0u; i < skip; ++i) {
             x86_core_whp_store_observe(&s, &event);
             lib_test_assert(!s.remaining);
@@ -1253,7 +1313,7 @@ static void x86_core_whp_test_port_budget(x86_core_base_machine_memory_map *map,
     x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x201u;
     x86_core_whp_store_observe(&s, &event);
     for (lib_u32 i = 0u; i < 3u; ++i) lib_test_assert(x86_core_whp_test_next(&s, map));
-    lib_test_assert(!x86_core_whp_test_next(&s, map) && !origin->penalty && !s.delay[s.site]);
+    lib_test_assert(!x86_core_whp_test_next(&s, map) && !origin->penalty && !s.origin[s.site].delay);
     lib_test_assert(x86_core_whp_test_transfers == 9u && x86_core_whp_test_completions == 9u);
 
     /* Eight new PAE proofs after a productive prefix. The first pass
@@ -1418,6 +1478,7 @@ int main(void)
     x86_core_whp_test_real_outputs(map, (lib_u8 *)ram);
     x86_core_whp_test_scalar(&store, map, (lib_u8 *)ram);
     x86_core_whp_test_calculations();
+    x86_core_whp_test_origin_context();
     x86_core_whp_test_layout_identity();
     x86_core_whp_test_string_matrix();
     x86_core_whp_test_cursor(&store, map, ram);

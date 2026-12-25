@@ -224,30 +224,21 @@ static lib_bool x86_core_whp_memory_candidate(const WHV_MEMORY_ACCESS_CONTEXT *m
     return LIB_TRUE;
 }
 
-/* Independent of optional lookahead bytes. A collision can only change
- * when to try the next grant. REP and memory have separate histories. */
-static lib_u16 *x86_core_whp_probe_delay(x86_core_whp_store *s)
-{
-    if (!s->port) return &s->defer_probe;
-    return s->scalar_port || s->real_dx ? &s->delay[s->site] : &s->defer_port;
-}
-
-/* Interleaved polling loops can hash to the same set. Keep both
- * histories, replacing only the less recently used one on a miss. */
-static lib_u8 x86_core_whp_select_origin(x86_core_whp_store *s, lib_u16 port)
+/* Index by the entire IP and endpoint. A mismatch loses scheduling
+ * history only. Never consult a hint to authorize an operand. */
+static lib_u8 x86_core_whp_select_origin(x86_core_whp_store *s, lib_u32 context)
 {
     const lib_u32 ip = s->instruction;
-    const lib_u32 set = (ip ^ (ip >> 7u) ^ port) & 63u;
+    const lib_u32 set = ((ip ^ (ip >> 16u) ^ context) * 2654435761u) >> 26u;
     lib_u8 site = (lib_u8)(2u * set + s->recent[set]);
     const x86_core_whp_origin *first = &s->origin[site];
-    if (first->ip == ip && first->port == port) return site;
+    if (first->ip == ip && first->context == context) return site;
 
     site ^= 1u;
     s->recent[set] ^= 1u;
     x86_core_whp_origin *other = &s->origin[site];
-    if (other->ip != ip || other->port != port) {
-        s->delay[site] = 0u;
-        *other = (x86_core_whp_origin){.ip = ip, .port = port};
+    if (other->ip != ip || other->context != context) {
+        *other = (x86_core_whp_origin){.ip = ip, .context = context};
     }
     return site;
 }
@@ -268,8 +259,10 @@ void x86_core_whp_store_observe(x86_core_whp_store *store, const WHV_RUN_VP_EXIT
     store->code_base = (lib_u32)vp->Cs.Base;
     store->instruction = store->code_base + (lib_u32)vp->Rip;
     store->width = 0u;
+    store->stream = LIB_FALSE;
     store->port = event->ExitReason == WHvRunVpExitReasonX64IoPortAccess;
     store->scalar_port = store->real_dx = LIB_FALSE;
+    lib_u32 context;
     if (store->port) {
         const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
         if (!store->bus) return;
@@ -287,8 +280,9 @@ void x86_core_whp_store_observe(x86_core_whp_store *store, const WHV_RUN_VP_EXIT
             if (vp->ExecutionState.EferLma) return;
             store->scalar_port = LIB_TRUE;
         }
-        if (store->scalar_port || store->real_dx)
-            store->site = x86_core_whp_select_origin(store, io->PortNumber);
+        store->stream = io->AccessInfo.StringOp;
+        context = io->PortNumber | (io->AccessInfo.IsWrite << 16u) |
+            (io->AccessInfo.StringOp << 17u) | (io->AccessInfo.AccessSize << 18u);
         store->destination = io->PortNumber;
     } else {
         const WHV_MEMORY_ACCESS_CONTEXT *memory = &event->MemoryAccess;
@@ -296,13 +290,19 @@ void x86_core_whp_store_observe(x86_core_whp_store *store, const WHV_RUN_VP_EXIT
             !memory->AccessInfo.GpaUnmapped || memory->Gpa > LIB_UINT32_MAX ||
             !x86_core_whp_memory_candidate(memory, store->real)) return;
         store->destination = (lib_u32)memory->Gpa;
+        /* Keep adjacent pixels together, separate apertures and directions. */
+        context = (store->destination >> 16u) | (memory->AccessInfo.AccessType << 16u) | (1u << 22u);
         if (!store->real && memory->AccessInfo.AccessType == WHvMemoryAccessWrite && x86_core_base_cpu_address_offset(vp->Rip) <= 4090u)
             store->width = x86_core_whp_fast_width(memory->InstructionBytes, memory->InstructionByteCount);
+        const lib_u8 op = memory->InstructionBytes[0];
+        store->stream = store->width || op == 0xf3u || (op & 0xfeu) == 0xa4u || (op & 0xfeu) == 0xaau;
+        if (store->stream) context |= 1u << 21u;
         if (store->width) lib_memory_copy(store->loop, memory->InstructionBytes, store->width);
     }
     /* Back off expensive VP state reads after a failed continuation,
      * never device transfers. A mode change can only delay speculation. */
-    lib_u16 *delay = x86_core_whp_probe_delay(store);
+    store->site = x86_core_whp_select_origin(store, context | ((lib_u32)store->real << 23u));
+    lib_u16 *delay = &store->origin[store->site].delay;
     if ((!store->real || store->real_dx) && *delay && *delay != X86_CORE_WHP_PAIR_HINT) {
         --*delay;
         return;
@@ -1308,16 +1308,16 @@ static lib_status x86_core_whp_scalar_transfer(x86_core_whp_store *s, WHV_PARTIT
         for (lib_u8 j = locked && updates[0].value == after ? 1u : 0u; j < count; ++j)
             if (updates[j].bytes == 4u) lib_memory_copy(updates[j].data, &updates[j].value, 4u);
             else lib_memory_copy(updates[j].data, &updates[j].value, updates[j].bytes);
-        if (s->scalar_port) s->steps += attempts;
+        s->steps += attempts;
         if (s->scalar_port && s->partial && op.action == X86_CORE_WHP_OPERAND_IMMEDIATE_PORT && !count && attempts <= 4u)
-            *x86_core_whp_probe_delay(s) = X86_CORE_WHP_PAIR_HINT;
+            s->origin[s->site].delay = X86_CORE_WHP_PAIR_HINT;
         return x86_core_whp_commit_operand(s, partition, devices, owner, &op, destination, completed);
     }
-    if (s->scalar_port) s->steps += attempts;
+    s->steps += attempts;
     return LIB_STATUS_OK;
 }
 
-/* A long PAE prefix can end with a single transfer requiring many
+/* A long scalar prefix can end with a single transfer requiring many
  * fresh walks. Hand that tail back before decoding it on repeat visits.
  * This is a cost hint only. The committed cursor still owns the next IP. */
 static lib_bool x86_core_whp_costly_tail(x86_core_whp_origin *origin, lib_u32 ip, lib_u32 available)
@@ -1360,24 +1360,58 @@ static void x86_core_whp_price_prefix(x86_core_whp_store *s, lib_u32 done)
     }
 }
 
-/* Keep a profitable prefix eligible when the tail alone lost. */
+/* Score only the extra work after native retirement. Successful grants
+ * earn a short grace period for an occasional miss. Losing origins
+ * yield to hardware with bounded retries even in a long phase. */
 static void x86_core_whp_price_grant(x86_core_whp_store *s, lib_u32 done)
 {
     x86_core_whp_origin *origin = &s->origin[s->site];
-    if (!done) *x86_core_whp_probe_delay(s) = s->real_dx ? 3u : 127u;
-    if (!s->scalar_port || !(s->registers[X86_CORE_WHP_CR4].Reg32 & 0x20u) || *x86_core_whp_probe_delay(s) == X86_CORE_WHP_PAIR_HINT)
-        return;
+    if (origin->delay == X86_CORE_WHP_PAIR_HINT) return;
     const lib_u32 work = x86_core_whp_work(s);
-    const lib_u32 budget = done * X86_CORE_WHP_EXIT_STEPS;
-    if (done ? (work <= budget || (s->credit && origin->cooldown)) : work <= 2u * X86_CORE_WHP_WALK_STEPS) {
-        origin->penalty = 0u;
+    if (s->stream && s->port && done < 8u) {
+        origin->delay = 7u;
         return;
     }
-    const lib_u16 limit = done ? 127u : 4095u;
-    if (!done && origin->penalty < 127u) origin->penalty = 127u;
-    else if (origin->penalty < limit) origin->penalty = (lib_u16)(2u * origin->penalty + 1u);
-    else origin->penalty = limit;
-    *x86_core_whp_probe_delay(s) = origin->penalty;
+    if (done && (work <= done * X86_CORE_WHP_EXIT_STEPS || (s->credit && origin->cooldown))) {
+        origin->penalty = 0u;
+        origin->productive = LIB_TRUE;
+        return;
+    }
+    if (!done && origin->productive) {
+        origin->productive = LIB_FALSE;
+        return;
+    }
+    /* A stream can resume at the next scanline or REP. Retry early.
+     * Price costly failed searches separately from isolated stops. */
+    const lib_u16 retry = s->stream ? 7u : 127u;
+    if (!done && !s->stream && work <= 2u * X86_CORE_WHP_WALK_STEPS) {
+        origin->penalty = 0u;
+        origin->delay = retry;
+        return;
+    }
+    const lib_u16 limit = done || s->stream ? 127u : 4095u;
+    const lib_u32 next = 2u * origin->penalty + 1u;
+    origin->penalty = (lib_u16)(next > limit ? limit : next);
+    if (!done && origin->penalty < retry) origin->penalty = retry;
+    origin->delay = origin->penalty;
+}
+
+/* The cursor is the last committed transfer even when the following
+ * search failed. A learned terminal never skips a device operation. */
+static lib_bool x86_core_whp_terminal(x86_core_whp_store *s, lib_bool completed)
+{
+    x86_core_whp_origin *origin = &s->origin[s->site];
+    const lib_u32 ip = s->code_base + s->committed[X86_CORE_WHP_IP].Reg32;
+    if (!completed) {
+        origin->tail_ip = ip;
+        origin->tail_accumulator = s->committed[0].Reg32;
+        origin->tail_delay = 7u;
+        return LIB_FALSE;
+    }
+    if (!origin->tail_delay || origin->tail_ip != ip ||
+        origin->tail_accumulator != s->committed[0].Reg32) return LIB_FALSE;
+    --origin->tail_delay;
+    return LIB_TRUE;
 }
 
 lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HANDLE partition,
@@ -1386,64 +1420,45 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
     const lib_u32 available = store->remaining;
     store->remaining = 0u;
     if (available == X86_CORE_WHP_STORE_LIMIT) store->walks = 0u;
-    if (available == X86_CORE_WHP_STORE_LIMIT && store->scalar_port && store->partial && *x86_core_whp_probe_delay(store) == X86_CORE_WHP_PAIR_HINT) {
+    if (available == X86_CORE_WHP_STORE_LIMIT && store->scalar_port && store->partial && store->origin[store->site].delay == X86_CORE_WHP_PAIR_HINT) {
         x86_core_whp_operand op = {0};
         if (!x86_core_whp_short_operand(store, partition, map, &op)) {
-            *x86_core_whp_probe_delay(store) = 127u;
+            store->origin[store->site].delay = 127u;
             return LIB_STATUS_OK;
         }
         store->kind = X86_CORE_WHP_STORE_PAIR;
         return x86_core_whp_commit_operand(store, partition, devices, owner, &op, LIB_NULL, completed);
     }
     if (available == X86_CORE_WHP_STORE_LIMIT ? !x86_core_whp_begin_store(store, partition, map) : !x86_core_whp_still_valid(store, map)) {
-        if (store->scalar_port || store->real_dx) *x86_core_whp_probe_delay(store) = 127u;
+        if (store->scalar_port || store->real_dx) store->origin[store->site].delay = 127u;
         return LIB_STATUS_OK;
     }
     x86_core_whp_origin *origin = &store->origin[store->site];
-    const lib_bool price = store->scalar_port &&
-        (store->registers[X86_CORE_WHP_CR4].Reg32 & 0x20u);
-    const lib_u32 cursor = store->committed[X86_CORE_WHP_IP].Reg32;
-    if (price && available != X86_CORE_WHP_STORE_LIMIT && x86_core_whp_costly_tail(origin, cursor, available)) {
-        x86_core_whp_price_grant(store, X86_CORE_WHP_STORE_LIMIT - available);
+    const lib_bool scalar = store->kind == X86_CORE_WHP_STORE_SCALAR;
+    const lib_bool price = scalar && !store->real;
+    const lib_u32 done = X86_CORE_WHP_STORE_LIMIT - available;
+    if (price && done && x86_core_whp_costly_tail(origin, store->committed[X86_CORE_WHP_IP].Reg32, available)) {
+        x86_core_whp_price_grant(store, done);
         return LIB_STATUS_OK;
     }
-    lib_status status = store->kind == X86_CORE_WHP_STORE_SCALAR ?
+    lib_status status = scalar ?
         x86_core_whp_scalar_transfer(store, partition, map, devices, owner, completed) :
         x86_core_whp_store_transfer(store, map, devices, owner, completed);
-    if (price && *completed) x86_core_whp_price_prefix(store, X86_CORE_WHP_STORE_LIMIT - available + 1u);
-    /* An OUT helper may both start a productive chain and end another.
-     * Preserve that prefix. A cold miss keeps the original backoff. */
-    if (store->real_dx || store->scalar_port) {
-        if (!*completed && available == X86_CORE_WHP_STORE_LIMIT) {
-            if (store->scalar_port && origin->productive)
-                origin->productive = LIB_FALSE;
-            else
-                x86_core_whp_price_grant(store, 0u);
-        } else {
-            const lib_u32 ip = store->code_base + store->committed[X86_CORE_WHP_IP].Reg32;
-            if (*completed && store->scalar_port) origin->productive = LIB_TRUE;
-            if (!*completed) {
-                if (store->scalar_port) x86_core_whp_price_grant(store, X86_CORE_WHP_STORE_LIMIT - available);
-                origin->tail_ip = ip;
-                origin->tail_accumulator = store->committed[0].Reg32;
-                origin->tail_delay = 7u;
-            } else if (origin->tail_delay && origin->tail_ip == ip &&
-                origin->tail_accumulator == store->committed[0].Reg32) {
-                if (store->scalar_port) x86_core_whp_price_grant(store, X86_CORE_WHP_STORE_LIMIT - available + 1u);
-                --origin->tail_delay;
-                return status;
-            }
-        }
-    } else if (!*completed && available > X86_CORE_WHP_STORE_LIMIT - 8u && !store->real &&
-            (store->port || (store->registers[X86_CORE_WHP_CR4].Reg32 & 0x20u))) {
-        *x86_core_whp_probe_delay(store) = 127u;
+    if (status != LIB_STATUS_OK) return status;
+    if (price && *completed) x86_core_whp_price_prefix(store, done + 1u);
+    if (!*completed) {
+        if (price) x86_core_whp_price_grant(store, done);
+        if (store->real_dx && !done) origin->delay = 3u;
+        if (done && (store->scalar_port || store->real_dx)) x86_core_whp_terminal(store, LIB_FALSE);
+        return status;
     }
-    if (*completed) {
-        const lib_bool extended = !store->real && store->kind == X86_CORE_WHP_STORE_SCALAR;
-        if (store->real && store->port && store->after_ins) return status;
-        if (store->scalar_port && available < X86_CORE_WHP_STORE_LIMIT && *x86_core_whp_probe_delay(store) == X86_CORE_WHP_PAIR_HINT)
-            *x86_core_whp_probe_delay(store) = 0u;
-        store->remaining = !extended && available == X86_CORE_WHP_STORE_LIMIT ? 62u : available - 1u;
+    if ((store->scalar_port || store->real_dx) && x86_core_whp_terminal(store, LIB_TRUE)) {
+        if (price) x86_core_whp_price_grant(store, done + 1u);
+        return status;
     }
+    if (store->real && store->port && store->after_ins) return status;
+    if (store->scalar_port && done && origin->delay == X86_CORE_WHP_PAIR_HINT)
+        origin->delay = 0u;
+    store->remaining = !price && !done ? 62u : available - 1u;
     return status;
 }

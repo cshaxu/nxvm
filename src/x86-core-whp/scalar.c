@@ -573,7 +573,7 @@ static const x86_core_base_cpu_decode_instruction *x86_core_whp_decode_layout(x8
     lib_bool real, x86_core_base_cpu_decode_instruction *d)
 {
     const lib_u32 ip = s->registers[X86_CORE_WHP_IP].Reg32;
-    const lib_u32 key = (ip ^ (ip >> 8u)) & 255u;
+    const lib_u32 key = ((ip ^ (ip >> 16u)) * 2654435761u) >> 24u;
     x86_core_whp_layout *pair = s->layouts[key].slot;
     lib_u8 *recent = &s->layouts[key].recent;
     lib_u64 bytes = 0u;
