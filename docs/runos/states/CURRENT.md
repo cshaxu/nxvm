@@ -268,6 +268,27 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
+### M2 T36 S41 Vista login polling
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S40 37a4183a6a. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Resolve LogonUI wait semantics, virtual time and interrupt costs. Retain justified optimizations only. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista installed Overlay with release objects and audit for login phase attribution, clocks and interrupt delivery. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 查清 LogonUI 轮询和虚拟化开销，逐 S 实测。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
