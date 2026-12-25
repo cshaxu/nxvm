@@ -67,7 +67,9 @@ lib_status app_runos_machine_settle(app_runos_machine_engine *engine)
     x86_core_base_machine_time_observation time;
     lib_status status = x86_core_base_machine_capture_time_observation(engine->core, &time);
     if (status != LIB_STATUS_OK) return status;
-    if (time.next_deadline_valid && time.next_deadline_tick <= clock->target_ticks) {
+    if (app_runos_machine_deadline_crossed(clock, time.elapsed_ticks)) {
+        engine->halted = LIB_FALSE;
+    } else if (time.next_deadline_valid && time.next_deadline_tick <= clock->target_ticks) {
         lib_u8 advanced;
         status = x86_core_base_machine_advance_to_next_deadline(engine->core, &advanced);
         if (status != LIB_STATUS_OK) return status;
@@ -78,6 +80,7 @@ lib_status app_runos_machine_settle(app_runos_machine_engine *engine)
         if (status != LIB_STATUS_OK) return status;
     }
 
+    clock->device_deadline = time.next_deadline_valid ? time.next_deadline_tick : 0u;
     clock->wait_us = APP_RUNOS_MACHINE_MAX_WAIT_MS * 1000u;
     if (!time.next_deadline_valid) return LIB_STATUS_OK;
     if (time.next_deadline_tick <= clock->target_ticks) {

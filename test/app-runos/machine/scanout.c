@@ -67,6 +67,18 @@ static void app_runos_test_machine_viewport(void)
     lib_test_assert(app_runos_machine_viewport_ready(&clock, LIB_TRUE));
 }
 
+static void app_runos_test_machine_deadline(void)
+{
+    app_runos_machine_heartbeat clock = {0};
+    lib_test_assert(!app_runos_machine_deadline_crossed(&clock, 1000u));
+    clock.device_deadline = 1000u;
+    lib_test_assert(!app_runos_machine_deadline_crossed(&clock, 999u));
+    lib_test_assert(app_runos_machine_deadline_crossed(&clock, 1000u));
+    lib_test_assert(app_runos_machine_deadline_crossed(&clock, 1200u));
+    clock.device_deadline = 2000u;
+    lib_test_assert(!app_runos_machine_deadline_crossed(&clock, 1200u));
+}
+
 static void app_runos_test_machine_pacing(void)
 {
     app_runos_machine_heartbeat clock = {.wait_us = 10000u};
@@ -110,6 +122,7 @@ int main(void)
 {
     app_runos_test_machine_handoff();
     app_runos_test_machine_viewport();
+    app_runos_test_machine_deadline();
     app_runos_test_machine_pacing();
     app_runos_test_machine_keyboard_pacing();
     kvm_base_frame_exchange *frames;

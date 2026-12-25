@@ -21,6 +21,7 @@ typedef struct app_runos_machine_heartbeat {
     lib_u64 anchor;
     lib_u64 active_counts;
     lib_u64 target_ticks;
+    lib_u64 device_deadline;
     lib_u64 next_video;
     lib_u64 viewport_due;
     lib_u64 vga_retry;
@@ -33,6 +34,14 @@ typedef struct app_runos_machine_heartbeat {
     lib_bool enabled;
     lib_status status;
 } app_runos_machine_heartbeat;
+
+/* A slice can publish an edge before host settlement. Leave its
+ * successor for the next slice so the guest can acknowledge the IRQ. */
+static inline lib_bool app_runos_machine_deadline_crossed(const app_runos_machine_heartbeat *clock,
+    lib_u64 elapsed_ticks)
+{
+    return clock->device_deadline && elapsed_ticks >= clock->device_deadline;
+}
 
 /* Private driver state. Stop, boot status and wake cross executor ownership. */
 typedef struct app_runos_machine_engine {
