@@ -2,6 +2,12 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **T37 network limits.** [Measurements](../history/M2-T37-network.md#release-observations)
+  cover installed x86 systems and local IPv4 sockets. Before extending
+  beyond explicit source binding, exercise simultaneous guests, second
+  outbound route, host loss and reconnect, backlog, long flows, CPU and
+  latency tails. Measure cold timing after normal PnP persistence if
+  authorized. No permanent guest changes in T37.
 - **T36 accepted performance gaps.** [Closure](../history/M2-T36-vista.md#t36-closure)
   accepts current results without XP parity. On next network or storage
   change record media, driver state, cold Start, X dwell and exit together.

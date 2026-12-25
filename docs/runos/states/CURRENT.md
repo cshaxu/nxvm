@@ -122,60 +122,11 @@ No technical admission, product change or external connectivity. Require
 document checks, diff and verified push. Resume T36 performance.
 Closed on this planning delivery. No technical number reserved.
 
-## Active packet
-
-### M2 T37 S4 to S9 Intel network delivery
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S3 at 6393ce6c6e. |
-| Admission And Approval | Owner selects Intel 82557C first and authorizes continuous implementation and one joint Windows acceptance after code completion. |
-| Objective | S4 board selection, S5 controller, S6 native binding, S7 routed transport, S8 adapter mapping, S9 measurements and conditional retirement. |
-| Non-goals | No guest network driver, VHD guessing, host adapter seizure or unrequested inbound exposure. |
-| Reference Baseline | [Selection](../history/M2-T37-network.md#s3-selection-and-architecture). |
-| Candidate Proposal | [Network](../proposals/m2-network.md). |
-| Files And ABI Surface | Private RunOS Board, Machine, host, product, corresponding tests, build, docs and preview. No frozen changes. P1 scope then split evidence, implementation and release by owner. |
-| Applicable Rules | Same reading set as S1 including source policy, execution, architecture, coding, performance and verification. |
-| Verification | Targeted development probes before joint RunOS Large. Three installed Overlay guests. |
-| Expected Markers | Inbox driver, IP lease, DMA, IRQ, actual host transfers, timing and reset. |
-| Asset Needs | Six existing media, no disk changes. Maintain 275 GiB free. |
-| Reporting Requirements | Per-OS evidence, limitations, performance, size, eight gates and delivery. |
-| Stop Conditions | Unsafe media, space or invalid delivery. Keep RTL until replacement proven. |
-| Exit Criteria | Reliable native networking on 2000 SP2, XP SP3 and Vista RTM, measured performance, publication and remote verification. |
-| Original Owner Request | 优先采用Intel 82557C，先整体code complete再统一验收一次。 |
-| Similar-Issue Sweep | Driver revisions, reset, backpressure, link loss, route and instance isolation. |
-
-### M2 T37 S1 to S3 Network selection
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New S1 after T36 closure 9c076e0c04. Continuations S2 and S3 approved together, in order. |
-| Admission And Approval | Owner authorizes research and architecture only through S3. Report before implementation. |
-| Objective | S1 assess no NIC and Vista service timing. S2 inventory native driver matches by edition and bus. S3 choose a compatible fast path and define ownership. |
-| Non-goals | No production changes, driver installation, forwarding, raw host disks, fallback by OS or VHD, or external connectivity. |
-| Reference Baseline | [T36 closure](../history/M2-T36-vista.md#t36-closure), a33fc0641b technical release. |
-| Candidate Proposal | [Network](../proposals/m2-network.md). |
-| Files And ABI Surface | RunOS documents and temporary private observation only. No ABI or release inputs. P1 admit, evidence and selection by stage. |
-| Applicable Rules | RunOS guide reading set, source and media policy, execution, documentation, architecture, coding, hardware, components and performance. |
-| Verification | Reuse S27 and S49, visible Vista RTM Overlay without NIC if useful, inspect local media metadata read-only and compare data paths. Check docs, links, diff and remote. |
-| Expected Markers | Separate driver match, installation and traffic. Distinguish no PCI device, link down, isolated and routed networks. |
-| Asset Needs | Owner media. Existing 15 GiB Vista exception continues for read-only Overlay. No guest disk writes. O floor 275 GiB. |
-| Reporting Requirements | Per-stage observations, time, uncertainty, decision, unresolved cells. No synthetic throughput claims. |
-| Stop Conditions | Unsafe media, low space, unknown ownership, or implementation beyond design. |
-| Exit Criteria | Findings for S1, reproducible family matrix for S2, ranked architecture and acceptance plan for S3. Keep T open. |
-| Original Owner Request | 深入调研无网卡方案和各版本 Windows 原生网卡驱动覆盖，兼顾免驱、兼容性和性能，完成选型和架构设计后汇报。 |
-| Similar-Issue Sweep | Legacy bus, disconnected adapters, multi-NIC routing, reset, service and shutdown effects. |
-
-S1 closed on [zero-adapter evidence](../history/M2-T37-network.md#s1-zero-adapters). Continue S2 driver inventory.
-
-S2 closed on [driver matrix](../history/M2-T37-network.md#s2-driver-matrix). Continue S3 architecture.
-
-S3 closed on [network selection](../history/M2-T37-network.md#s3-selection-and-architecture). T37 remains open. No active S. Await owner review before implementation.
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T37 | [Closed after S9 P1 1aef1cc583](../history/M2-T37-network.md#t37-closure). Intel and opt-in NAT. No active S. |
 | T36 | [Closed on S49 P5](../history/M2-T36-vista.md#t36-closure). S3–S5 and S49 accepted with debt. |
 | T36 S49 | [XP Welcome and published measurements](../history/M2-T36-vista.md#s49-release-and-outstanding-startup-budget) through 0dee73d9b2. |
 | T36 S48 | [XP device persistence](../history/M2-T36-vista.md#s48-xp-device-persistence) after f14e994618. |
