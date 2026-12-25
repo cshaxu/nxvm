@@ -1,7 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "app-mypc110/product_binding_interface.h"
-#include "../unit/product_fixture_interface.h"
+#include "../product_fixture_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "app-mypc110/pc110_clock_interface.h"
 #include "app-mypc110/pc110_firmware_interface.h"

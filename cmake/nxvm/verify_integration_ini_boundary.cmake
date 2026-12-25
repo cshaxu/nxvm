@@ -33,16 +33,17 @@ if(NOT probe MATCHES "test_console_open\\(&child, argv\\[1\\], argv\\[2\\]\\)" O
     message(FATAL_ERROR "Deployed probe must launch the real product beside its INI.")
 endif()
 file(GLOB_RECURSE unit_sources
-    "${PROJECT_SOURCE_DIR}/test/app-nxvm/unit/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-nxvm/unit/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-nxvm/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-nxvm/*.h"
     "${PROJECT_SOURCE_DIR}/test/nxvm-machine/runtime/*.c"
     "${PROJECT_SOURCE_DIR}/test/nxvm-machine/runtime/*.h"
     "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-base/*.c"
     "${PROJECT_SOURCE_DIR}/test/nxvm-hardware/board-base/*.h"
-    "${PROJECT_SOURCE_DIR}/test/app-my5160/unit/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-my5160/unit/*.h"
-    "${PROJECT_SOURCE_DIR}/test/app-my5170/unit/*.c"
-    "${PROJECT_SOURCE_DIR}/test/app-my5170/unit/*.h")
+    "${PROJECT_SOURCE_DIR}/test/app-my5160/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-my5160/*.h"
+    "${PROJECT_SOURCE_DIR}/test/app-my5170/*.c"
+    "${PROJECT_SOURCE_DIR}/test/app-my5170/*.h")
+list(FILTER unit_sources EXCLUDE REGEX "/test/app-[^/]+/(integration|support|diagnostic)/")
 foreach(source IN LISTS unit_sources)
     file(READ "${source}" text)
     if(text MATCHES "GetFileAttributesA|CopyFileA|CreateFile")

@@ -1,4 +1,4 @@
-add_executable(app-myob300-test-board unit/board_smoke.c)
+add_executable(app-myob300-test-board board_smoke.c)
 target_link_libraries(app-myob300-test-board PRIVATE app-myob300-board app-myob300-machine)
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(app-myob300-test-board PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)

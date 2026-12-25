@@ -39,10 +39,10 @@ add_custom_command(OUTPUT "${nxvm_test_firmware_source}"
 add_library(nxvm-test-firmware OBJECT "${nxvm_test_firmware_source}")
 target_link_libraries(nxvm-test-firmware PRIVATE app-nxvm-machine)
 add_executable(app-nxvm-test-firmware-floppy
-    test/app-nxvm/unit/firmware/floppy_smoke.c)
+    test/app-nxvm/firmware/floppy_smoke.c)
 target_link_libraries(app-nxvm-test-firmware-floppy PRIVATE app-nxvm-machine nxvm-test-firmware)
 add_executable(app-nxvm-test-firmware-text-cursor
-    test/app-nxvm/unit/firmware/text_cursor_smoke.c)
+    test/app-nxvm/firmware/text_cursor_smoke.c)
 target_link_libraries(app-nxvm-test-firmware-text-cursor PRIVATE nxvm-test-session app-nxvm-machine nxvm-test-firmware)
 add_custom_command(OUTPUT "${nxvm_test_firmware_rom}"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_BINARY_DIR}/generated"
@@ -61,16 +61,16 @@ add_custom_command(OUTPUT "${nxvm_default_firmware_rom}"
 
 set(PROJECT_PROBE_DIR "${CMAKE_BINARY_DIR}/probes")
 add_executable(app-nxvm-test-machine-config
-    test/app-nxvm/unit/machine_config_smoke.c)
+    test/app-nxvm/machine_config_smoke.c)
 target_link_libraries(app-nxvm-test-machine-config PRIVATE app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-pcat-topology
-    test/app-nxvm/unit/nxvm_pcat_topology_smoke.c)
+    test/app-nxvm/nxvm_pcat_topology_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-pcat-topology PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-pcat-composition
-    test/app-nxvm/unit/nxvm_pcat_composition_smoke.c)
+    test/app-nxvm/nxvm_pcat_composition_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-pcat-composition PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-my5170-test-machine-composition
-    test/app-my5170/unit/machine_composition_smoke.c)
+    test/app-my5170/machine_composition_smoke.c)
 target_link_libraries(app-my5170-test-machine-composition PRIVATE nxvm-test-session app-my5170-machine)
 add_executable(nxvm-product-test-integration-product-ini-identity
     test/nxvm-product/integration/product_ini_identity_smoke.c
@@ -92,35 +92,35 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(app-my5170-test-machine-clock-contract
-    test/app-my5170/unit/machine_clock_contract_smoke.c)
+    test/app-my5170/machine_clock_contract_smoke.c)
 target_sources(app-my5170-test-machine-clock-contract PRIVATE
     $<TARGET_OBJECTS:pc-fixture-support>
     $<TARGET_OBJECTS:pc-fixture-kbc>
     $<TARGET_OBJECTS:pc-fixture-at-state>)
 target_link_libraries(app-my5170-test-machine-clock-contract PRIVATE nxvm-test-session app-my5170-machine)
 add_executable(app-my5170-test-machine-video-topology
-    test/app-my5170/unit/machine_video_topology_smoke.c)
+    test/app-my5170/machine_video_topology_smoke.c)
 target_link_libraries(app-my5170-test-machine-video-topology PRIVATE nxvm-test-session app-my5170-machine)
 target_sources(app-my5170-test-machine-video-topology PRIVATE
     $<TARGET_OBJECTS:board-fixture-composition>
     $<TARGET_OBJECTS:pc-fixture-board-video>)
 add_executable(app-nxvm-test-nxvm-ega-topology
-    test/app-nxvm/unit/nxvm_ega_topology_smoke.c)
+    test/app-nxvm/nxvm_ega_topology_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-ega-topology PRIVATE nxvm-test-session app-nxvm-machine)
 target_sources(app-nxvm-test-nxvm-ega-topology PRIVATE
     $<TARGET_OBJECTS:board-fixture-composition>
     $<TARGET_OBJECTS:pc-fixture-board-video>)
 add_executable(app-my5170-test-machine-firmware-fdc-topology
-    test/app-my5170/unit/machine_firmware_fdc_topology_smoke.c)
+    test/app-my5170/machine_firmware_fdc_topology_smoke.c)
 target_link_libraries(app-my5170-test-machine-firmware-fdc-topology PRIVATE nxvm-test-session app-my5170-machine)
-add_executable(app-nxvm-test-nxvm-hdc-port test/app-nxvm/unit/nxvm_hdc_port_smoke.c)
+add_executable(app-nxvm-test-nxvm-hdc-port test/app-nxvm/nxvm_hdc_port_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-hdc-port PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-machine-apply
-    test/app-nxvm/unit/machine_apply_smoke.c)
+    test/app-nxvm/machine_apply_smoke.c)
 target_link_libraries(app-nxvm-test-machine-apply PRIVATE nxvm-test-session app-nxvm-machine)
 
 add_executable(app-nxvm-test-machine-rom-materialization
-    test/app-nxvm/unit/machine_rom_materialization_smoke.c)
+    test/app-nxvm/machine_rom_materialization_smoke.c)
 target_link_libraries(app-nxvm-test-machine-rom-materialization PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-my5170-test-integration-my5170-console-lifecycle
     test/app-my5170/integration/my5170_console_lifecycle_smoke.c
@@ -147,28 +147,28 @@ if(WIN32)
         target_link_options(app-nxvm-test-diagnostic-product-private-desktop PRIVATE -municode)
     endif()
 endif()
-add_executable(app-nxvm-test-nxvm-machine test/app-nxvm/unit/nxvm_machine_smoke.c)
+add_executable(app-nxvm-test-nxvm-machine test/app-nxvm/nxvm_machine_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-machine PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-initialization-atomicity
-    test/app-nxvm/unit/nxvm_initialization_atomicity_smoke.c)
+    test/app-nxvm/nxvm_initialization_atomicity_smoke.c)
 target_sources(app-nxvm-test-nxvm-initialization-atomicity PRIVATE
     $<TARGET_OBJECTS:pc-fixture-support>)
 target_link_libraries(app-nxvm-test-nxvm-initialization-atomicity PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-machine-media-lifecycle
-    test/app-nxvm/unit/nxvm_machine_media_lifecycle_smoke.c)
+    test/app-nxvm/nxvm_machine_media_lifecycle_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-machine-media-lifecycle PRIVATE nxvm-test-session app-nxvm-machine lib-storage)
 add_executable(app-nxvm-test-nxvm-machine-speed-policy
-    test/app-nxvm/unit/nxvm_machine_speed_policy_smoke.c
+    test/app-nxvm/nxvm_machine_speed_policy_smoke.c
     test/nxvm-machine/runtime/support/machine_speed_policy_checks.c)
 target_link_libraries(app-nxvm-test-nxvm-machine-speed-policy PRIVATE app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-dma-deadline
-    test/app-nxvm/unit/nxvm_dma_deadline_smoke.c)
+    test/app-nxvm/nxvm_dma_deadline_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-dma-deadline PRIVATE app-nxvm-machine)
 add_executable(app-my5170-test-machine-dma-deadline
-    test/app-my5170/unit/machine_dma_deadline_smoke.c)
+    test/app-my5170/machine_dma_deadline_smoke.c)
 target_link_libraries(app-my5170-test-machine-dma-deadline PRIVATE app-my5170-machine)
 add_executable(app-my5160-test-machine-dma-deadline
-    test/app-my5160/unit/machine_dma_deadline_smoke.c)
+    test/app-my5160/machine_dma_deadline_smoke.c)
 target_link_libraries(app-my5160-test-machine-dma-deadline PRIVATE app-my5160-machine)
 foreach(target IN ITEMS
     app-nxvm-test-nxvm-dma-deadline
@@ -177,14 +177,14 @@ foreach(target IN ITEMS
     target_sources(${target} PRIVATE $<TARGET_OBJECTS:pc-fixture-support>)
 endforeach()
 add_executable(app-nxvm-test-machine-plan
-    test/app-nxvm/unit/machine_plan_smoke.c)
+    test/app-nxvm/machine_plan_smoke.c)
 target_link_libraries(app-nxvm-test-machine-plan PRIVATE app-nxvm-machine)
 add_executable(app-my5170-test-machine-plan
-    test/app-my5170/unit/machine_plan_smoke.c)
+    test/app-my5170/machine_plan_smoke.c)
 target_link_libraries(app-my5170-test-machine-plan PRIVATE
     app-my5170-machine)
 add_executable(app-my5160-test-machine
-    test/app-my5160/unit/machine_smoke.c)
+    test/app-my5160/machine_smoke.c)
 target_sources(app-my5160-test-machine PRIVATE
     $<TARGET_OBJECTS:pc-fixture-support>
     $<TARGET_OBJECTS:pc-fixture-controller>)
@@ -408,12 +408,12 @@ endif()
 
 
 add_executable(app-nxvm-test-nxvm-keyboard-host-ingress
-    test/app-nxvm/unit/nxvm_keyboard_host_ingress_smoke.c
+    test/app-nxvm/nxvm_keyboard_host_ingress_smoke.c
 )
 target_link_libraries(app-nxvm-test-nxvm-keyboard-host-ingress PRIVATE
     nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-host-cancellation
-    test/app-nxvm/unit/nxvm_host_cancellation_smoke.c
+    test/app-nxvm/nxvm_host_cancellation_smoke.c
 )
 target_link_libraries(app-nxvm-test-nxvm-host-cancellation PRIVATE
     nxvm-test-session app-nxvm-machine)
@@ -444,7 +444,7 @@ endfunction()
 pc_product_binding()
 
 add_executable(app-nxvm-test-nxvm-kbc-aux-guest
-    test/app-nxvm/unit/nxvm_kbc_aux_guest_smoke.c
+    test/app-nxvm/nxvm_kbc_aux_guest_smoke.c
 )
 target_link_libraries(app-nxvm-test-nxvm-kbc-aux-guest PRIVATE nxvm-test-session app-nxvm-machine)
 test_fixture_object(nxvm-product-test-integration-session-ini-status test/nxvm-product/integration/session_ini_status_smoke.c nxvm-test-session)
@@ -556,11 +556,11 @@ endfunction()
 pc_boot_matrix()
 
 add_executable(app-nxvm-test-nxvm-ega-controller-system
-    test/app-nxvm/unit/nxvm_ega_controller_system_smoke.c
+    test/app-nxvm/nxvm_ega_controller_system_smoke.c
 )
 target_link_libraries(app-nxvm-test-nxvm-ega-controller-system PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-display-composition
-    test/app-nxvm/unit/nxvm_display_composition_smoke.c
+    test/app-nxvm/nxvm_display_composition_smoke.c
     test/nxvm-machine/runtime/support/display_composition_checks.c
 )
 target_link_libraries(app-nxvm-test-nxvm-display-composition PRIVATE nxvm-test-capture nxvm-test-session app-nxvm-machine)
@@ -569,14 +569,14 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
         -Wall -Wextra -Wpedantic -Werror)
 endif()
 add_executable(app-nxvm-test-nxvm-ega-sequencer-system
-    test/app-nxvm/unit/nxvm_ega_sequencer_system_smoke.c
+    test/app-nxvm/nxvm_ega_sequencer_system_smoke.c
 )
 target_link_libraries(app-nxvm-test-nxvm-ega-sequencer-system PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-cga-graphics-system
-    test/app-nxvm/unit/nxvm_cga_graphics_system_smoke.c)
+    test/app-nxvm/nxvm_cga_graphics_system_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-cga-graphics-system PRIVATE nxvm-hardware-cga nxvm-test-session app-nxvm-machine)
 
-add_executable(app-nxvm-test-nxvm-cmos-rtc-port test/app-nxvm/unit/nxvm_cmos_rtc_port_smoke.c)
+add_executable(app-nxvm-test-nxvm-cmos-rtc-port test/app-nxvm/nxvm_cmos_rtc_port_smoke.c)
 target_sources(app-nxvm-test-nxvm-cmos-rtc-port PRIVATE $<TARGET_OBJECTS:pc-fixture-cmos>)
 target_sources(app-nxvm-test-machine-apply PRIVATE
     $<TARGET_OBJECTS:pc-fixture-support>
@@ -595,14 +595,14 @@ target_sources(app-my5170-test-machine-composition PRIVATE
 target_sources(app-my5170-test-machine-firmware-fdc-topology PRIVATE
     $<TARGET_OBJECTS:board-fixture-composition>
     $<TARGET_OBJECTS:pc-fixture-support>)
-add_executable(app-nxvm-test-nxvm-pcat-ownership test/app-nxvm/unit/nxvm_pcat_ownership_smoke.c)
+add_executable(app-nxvm-test-nxvm-pcat-ownership test/app-nxvm/nxvm_pcat_ownership_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-pcat-ownership PRIVATE nxvm-test-session app-nxvm-machine)
-add_executable(app-nxvm-test-nxvm-fdc-authority test/app-nxvm/unit/nxvm_fdc_authority_smoke.c)
+add_executable(app-nxvm-test-nxvm-fdc-authority test/app-nxvm/nxvm_fdc_authority_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-fdc-authority PRIVATE nxvm-test-session app-nxvm-machine)
-add_executable(app-nxvm-test-nxvm-fdc-port test/app-nxvm/unit/nxvm_fdc_port_smoke.c)
+add_executable(app-nxvm-test-nxvm-fdc-port test/app-nxvm/nxvm_fdc_port_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-fdc-port PRIVATE nxvm-test-session app-nxvm-machine lib-storage)
 add_executable(app-nxvm-test-nxvm-fdc-read-track
-    test/app-nxvm/unit/nxvm_fdc_read_track_smoke.c)
+    test/app-nxvm/nxvm_fdc_read_track_smoke.c)
 target_link_libraries(app-nxvm-test-nxvm-fdc-read-track PRIVATE nxvm-test-session app-nxvm-machine)
 foreach(_controller_composition_target IN ITEMS app-nxvm-test-nxvm-fdc-authority
         app-nxvm-test-nxvm-fdc-port app-nxvm-test-nxvm-fdc-read-track app-nxvm-test-nxvm-hdc-port)
@@ -610,19 +610,19 @@ foreach(_controller_composition_target IN ITEMS app-nxvm-test-nxvm-fdc-authority
         $<TARGET_OBJECTS:pc-fixture-controller>)
 endforeach()
 add_executable(app-nxvm-test-nxvm-runner-display-cadence
-    test/app-nxvm/unit/nxvm_runner_display_cadence_smoke.c
+    test/app-nxvm/nxvm_runner_display_cadence_smoke.c
     test/nxvm-machine/runtime/support/runner_display_cadence_checks.c)
 target_link_libraries(app-nxvm-test-nxvm-runner-display-cadence PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-console-pause-resume
-    test/app-nxvm/unit/nxvm_console_pause_resume_smoke.c
+    test/app-nxvm/nxvm_console_pause_resume_smoke.c
     test/nxvm-machine/runtime/support/console_pause_resume_checks.c)
 target_link_libraries(app-nxvm-test-nxvm-console-pause-resume PRIVATE nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-fault-outcome-runner
-    test/app-nxvm/unit/nxvm_fault_outcome_runner_smoke.c
+    test/app-nxvm/nxvm_fault_outcome_runner_smoke.c
     test/nxvm-machine/runtime/support/fault_outcome_runner_checks.c)
 target_link_libraries(app-nxvm-test-nxvm-fault-outcome-runner PRIVATE app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-runner-error-propagation
-    test/app-nxvm/unit/nxvm_runner_error_propagation_smoke.c
+    test/app-nxvm/nxvm_runner_error_propagation_smoke.c
     test/nxvm-machine/runtime/support/runner_error_propagation_checks.c
     test/nxvm-machine/runtime/support/runner_failure_fixture.c)
 target_link_libraries(app-nxvm-test-nxvm-runner-error-propagation PRIVATE nxvm-test-session app-nxvm-machine)
@@ -634,12 +634,12 @@ add_custom_target(core-machine-lifecycle-ownership-closure
     COMMAND ${CMAKE_COMMAND} -DPROJECT_SOURCE_DIR=${CMAKE_SOURCE_DIR}
         -P ${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_core_lifecycle_ownership.cmake)
 add_executable(app-nxvm-test-nxvm-two-session-isolation
-    test/app-nxvm/unit/nxvm_two_session_isolation_smoke.c
+    test/app-nxvm/nxvm_two_session_isolation_smoke.c
     $<TARGET_OBJECTS:pc-fixture-support>)
 target_link_libraries(app-nxvm-test-nxvm-two-session-isolation PRIVATE
     nxvm-test-session app-nxvm-machine)
 add_executable(app-nxvm-test-nxvm-x86-debug-mapping
-    test/app-nxvm/unit/nxvm_x86_debug_mapping_smoke.c
+    test/app-nxvm/nxvm_x86_debug_mapping_smoke.c
     test/nxvm-machine/runtime/support/x86_debug_mapping_checks.c
 )
 target_link_libraries(app-nxvm-test-nxvm-x86-debug-mapping PRIVATE nxvm-test-session
@@ -647,7 +647,7 @@ target_link_libraries(app-nxvm-test-nxvm-x86-debug-mapping PRIVATE nxvm-test-ses
 )
 
 add_executable(app-nxvm-test-nxvm-core-executor-storage
-    test/app-nxvm/unit/nxvm_core_executor_storage_smoke.c
+    test/app-nxvm/nxvm_core_executor_storage_smoke.c
 )
 target_link_libraries(app-nxvm-test-nxvm-core-executor-storage PRIVATE
     nxvm-test-session app-nxvm-machine)
@@ -1433,13 +1433,13 @@ endforeach()
 owner_test(nxvm unit.nxvm-firmware-embedding "${CMAKE_COMMAND}"
         "-DWORK=${CMAKE_BINARY_DIR}/test/nxvm-firmware-embedding"
         "-DEMBED_SCRIPT=${CMAKE_SOURCE_DIR}/src/nxvm-product/composition/embed_firmware.cmake"
-        -P "${CMAKE_SOURCE_DIR}/test/app-nxvm/unit/firmware/firmware_embedding.cmake")
+        -P "${CMAKE_SOURCE_DIR}/test/app-nxvm/firmware/firmware_embedding.cmake")
 owner_properties(unit.nxvm-firmware-embedding PROPERTIES LABELS "unit;app-nxvm")
 owner_test(nxvm unit.nxvm-firmware-build "${CMAKE_COMMAND}"
         "-DBUILDER=$<TARGET_FILE:nxvm-firmware-build>"
         "-DSOURCE=${CMAKE_SOURCE_DIR}/src/app-nxvm/firmware"
         "-DWORK=${CMAKE_BINARY_DIR}/test/nxvm-firmware-build"
-        -P "${CMAKE_SOURCE_DIR}/test/app-nxvm/unit/firmware/firmware_build.cmake")
+        -P "${CMAKE_SOURCE_DIR}/test/app-nxvm/firmware/firmware_build.cmake")
 owner_properties(unit.nxvm-firmware-build PROPERTIES LABELS "unit;app-nxvm" TIMEOUT 30)
 # Fixed-write unit smokes need an owned build-tree directory so CTest jobs
 # cannot contribute fixture state to another smoke.

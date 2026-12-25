@@ -5,7 +5,7 @@
 #include "lib/audio/pcm/stream_interface.h"
 #include "ibmpc-product/entry_interface.h"
 #include "app-mypc110/product_binding_interface.h"
-#include "../unit/product_fixture_interface.h"
+#include "../product_fixture_interface.h"
 #include "app-mypc110/pc110_plan_interface.h"
 #include "lib/types/test_interface.h"
 #include "lib/types/file_interface.h"
