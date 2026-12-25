@@ -104,6 +104,8 @@ Exclude PGO from ordinary builds, all delivery tiers and publication.
 Retain Release LTO and standalone experiments. Check four documentation
 guides, RunOS governance and actual diff. No product or artifact in Td.
 
+Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/operations/build/toolchain.md#core-compiler-feedback) records the standalone route. Product rebuild and delivery remain with T613.
+
 ## Active packet
 
 ### M5 T613 S4–S18 ownership and symmetry

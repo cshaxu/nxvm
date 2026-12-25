@@ -49,32 +49,19 @@ configuration, not a second source or product route.
 
 ## Core compiler feedback
 
-Windows GCC Ninja Release can use profile-guided optimization for the CPU
-instruction and Machine memory compilation units. Configure both normal Release
-trees first. Train each architecture with its own compiler and the synthetic
-repository workload using CMake.
+Ordinary Windows builds, all three delivery tiers and published EXEs use
+Release LTO where supported, without PGO. Reconfigure existing trees before
+using them. The old REPOSITORY_CORE_PGO_DIRECTORY setting is discarded.
+Never copy a trained build or counters into the product trees.
 
-```cmd
-cmake "-DTREE=build/.ninja/gcc-x64-release" "-DDESTINATION=build/.ninja/gcc-x64-release/core-pgo" -P tools/shared/train_core_pgo.cmake
-cmake "-DTREE=build/.ninja/gcc-x86-release" "-DDESTINATION=build/.ninja/gcc-x86-release/core-pgo" -P tools/shared/train_core_pgo.cmake
-cmake -S . -B build/.ninja/gcc-x64-release "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=%CD%/build/.ninja/gcc-x64-release/core-pgo"
-cmake -S . -B build/.ninja/gcc-x86-release "-DREPOSITORY_CORE_PGO_DIRECTORY:PATH=%CD%/build/.ninja/gcc-x86-release/core-pgo"
-tools\build.cmd all --no-pause
-```
+Run the optional GCC experiment from the repository root. Use a fresh
+destination for each run. For x86 use i686-w64-mingw32-gcc and a different
+tree under build/.ninja/experiments. The script builds Core only, trains the two
+objects, then checks the profile-use workload in scratch space. Only the
+counters survive. The experiment is independent of release qualification.
 
-The [build entry](../../../../../tools/README.md#windows-root-verification)
-reuses the configured trees and their selected profile directories.
-Set `REPOSITORY_CORE_PGO_DIRECTORY` to an empty value for ordinary Release.
-Refresh counters after a compiler or Core input change by configuring ordinary
-Release and training into a fresh directory in the same tree. The training tool
-accepts a new destination only. The usual build-tree cleanup procedure owns
-obsolete counters. Keep generated counters local to their build tree.
-
-The compiler rejects missing or unusable profiles. Ninja tracks each counter as
-an input and reuses the compiled object when the inputs remain unchanged. The
-current ccache bypasses the two profile-guided commands. The observable Machine
-test target keeps its ordinary compiler flags. Continue to qualify both widths
-and all receivers before publication.
+    cmake -S . -B build/.ninja/experiments/x64 -G Ninja -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release -DREPOSITORY_COMMON_ONLY=ON -DREPOSITORY_PRODUCTS_ONLY=ON
+    cmake -DTREE=build/.ninja/experiments/x64 -DDESTINATION=build/.ninja/experiments/x64/counters -P tools/shared/train_core_pgo.cmake
 
 Each fixed App's owner INI sits beside its EXE under `assets/<app>/`, not a
 profile subdirectory. Product builds never rewrite it; media paths resolve
