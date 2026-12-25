@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S35 Vista ReadyBoot cold start
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S34 3903394be3. |
-| Admission And Approval | Owner permits only UseReadyBoot=0 on installed Vista with rollback to 1 absent benefit. |
-| Objective | Measure cold desktop benefit and distinguish guest configuration from product speed. |
-| Non-goals | No other settings, disk copies, service or driver changes. |
-| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
-| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
-| Verification | Verify original value and media, use Direct for persistence then visible Overlay cold boot with S27 preview. |
-| Expected Markers | Taskbar and Start, desktop, X and exit. Never credit restart as cold boot. |
-| Asset Needs | Installed Vista only. O floor 275 GiB. |
-| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
-| Stop Conditions | Unsafe input, media risk or invalid observation. |
-| Exit Criteria | Verify persistence, compare historical performance and restore if ineffective. Retain S3 through S5 gates. |
-| Original Owner Request | 允许原盘只改这一项，实测无收益就还原。 |
-| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S35 | [ReadyBoot cold start](../history/M2-T36-vista.md#s35-vista-readyboot-cold-start) after d048d25d63. |
 | T36 S34 | [ReadyBoot](../history/M2-T36-vista.md#s34-vista-boot-prefetch-attribution) after 51fbfff13f. |
 | T36 S33 | [Reentry](../history/M2-T36-vista.md#s33-vp-reentry-cost) after 1b7f80aa54. |
 | T36 S32 | [Cache execution](../history/M2-T36-vista.md#s32-vista-cache-driver-execution) after 60298bd28f. Guest page compression and host overhead separated. |

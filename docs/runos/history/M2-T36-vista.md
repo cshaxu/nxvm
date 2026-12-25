@@ -1864,3 +1864,65 @@ private files after exit. No change to default product policy.
 | Exit Criteria | Classify cache contribution without permanent changes and preserve S3 through S5 gates. |
 | Original Owner Request | Overlay 内允许临时诊断，每个 S 实测并归因。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S35 Vista ReadyBoot cold start
+
+P1 d048d25d63. Owner approved setting only Ecache Parameters
+UseReadyBoot to zero on the installed Vista disk, with rollback to one
+without measured benefit. No backup. Matched the S27 installed preview
+SHA-256 d8117eda38f91a05560c00fa2d136ca06639281dc91d91831914820bdb46ba42.
+Visible Vista Ultimate RTM x86, LSI, HDD first and normal animation.
+
+Direct launch showed the original DWORD 1. Set 0, read it back and
+closed via X to exit zero in 5.132 s after extended interaction.
+Do not use this launch for performance. DPI-aware capture received
+996x781 for 664x521 valid pixels and missed the taskbar. One capture
+reader also raced an in-progress write. Corrected private measurement
+coordinates for the cold Overlay process. No guest display changes.
+
+| Cold marker | Seconds from process creation | Process CPU s |
+| --- | ---: | ---: |
+| Taskbar image and Ctrl+Esc | 15.214 | 14.484 |
+| Start panel visible | 15.798 | 15.063 |
+| X | 60.045 | 23.875 |
+| Exit zero | 65.880 | 25.797 |
+
+Reviewed actual Start menu, initially blank program pane. Entries
+painted by follow-up about 0.8 s later. Queried the DWORD again
+after cold boot and confirmed zero. X to exit 5.835 s. Keep the
+setting. S34 isolated the workload, this cold measurement beats
+the S2 19.367 s taskbar by 4.153 s and S26 22.954 s by 7.740 s.
+Different revisions and guest states preclude assigning those deltas
+solely to this setting. S27 menu by 25.456 s was an upper bound.
+S27 shutdown 6.113 s and total CPU 31.547 s at similar X timing
+included different interaction. No controlled speedup or product
+code gain claimed. XP targets missed by 8.087 and 1.869 s.
+This guest setting is not an installer change or a RunOS default.
+
+Review: no new guards, layering changes, parallel implementations,
+branch or readability changes. Recorded performance, used existing
+release and avoided duplicate suite runs. No product, ABI, test or
+lifecycle changes. Release build cost zero. One installed Vista
+setting retained. Verified process exit and cleared private slot.
+O above 282 GiB. Other five disks unchanged by this task.
+
+## S35 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S34 3903394be3. |
+| Admission And Approval | Owner permits only UseReadyBoot=0 on installed Vista with rollback to 1 absent benefit. |
+| Objective | Measure cold desktop benefit and distinguish guest configuration from product speed. |
+| Non-goals | No other settings, disk copies, service or driver changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Verify original value and media, use Direct for persistence then visible Overlay cold boot with S27 preview. |
+| Expected Markers | Taskbar and Start, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | Installed Vista only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Verify persistence, compare historical performance and restore if ineffective. Retain S3 through S5 gates. |
+| Original Owner Request | 允许原盘只改这一项，实测无收益就还原。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
