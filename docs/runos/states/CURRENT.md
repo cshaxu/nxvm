@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S40 Vista startup memory
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S39 a56b53bae5. |
-| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
-| Objective | Quantify RAM allocation, zeroing and mapping before first VP. Retain justified optimizations only. |
-| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
-| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private instrumentation, Core memory initialization and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
-| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
-| Verification | Measure Vista installed Overlay with release objects and audit for read and write correctness. |
-| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
-| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
-| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
-| Stop Conditions | Unsafe input, media risk or invalid observation. |
-| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
-| Original Owner Request | 继续，距离 XP 还有 8 秒。 |
-| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S40 | [Memory preparation](../history/M2-T36-vista.md#s40-vista-startup-memory) after 48149e9ece. |
 | T36 S39 | [VP residency](../history/M2-T36-vista.md#s39-vista-vp-residency) after a3736c0bbc. |
 | T36 S38 | [VHD demand](../history/M2-T36-vista.md#s38-vista-storage-demand) after 4d26971c33. |
 | T36 S37 | [Startup attribution](../history/M2-T36-vista.md#s37-post-readyboot-startup-attribution) after 1caabe2fb5. |

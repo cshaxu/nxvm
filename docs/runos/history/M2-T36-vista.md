@@ -2158,3 +2158,45 @@ No suite repeated. S27 preview and S3 through S5 holds remain.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 继续，距离 XP 还有 8 秒。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S40 Vista startup memory
+
+P1 48149e9ece. Fixed omitted driver object in private link before
+launch. Vista installed Overlay, first allocation 759.322 ms after
+creation. Zero-initialized 1 GiB allocation call 0.033 ms. One cold
+reset clear 169.295 ms. Six WHP mappings 25.098 ms, population
+120.269 ms. VP entered at 1101.092 ms. Taskbar 15.545 s, CPU
+14.500 s, Start 16.178 s, X 35.595 s, normal exit 47.031 s.
+
+A startup-only diagnostic ended before Machine session entry.
+Main first marker at 761.815 ms, media probe at 765.907,
+machine creation at 766.857, VHD open at 769.282, before session
+at 769.366. Do not attribute pre-main cost of a newly linked probe
+to release application logic. No evidence for removing a clear.
+Physical writes before initial reset are possible via attachment.
+Preserve first reset and population to avoid deferred page faults.
+
+No product/test, ABI, validation, layering, naming, duplication or
+complexity delta. No suite repeated. Removed private files. Keep S27
+preview and S3 through S5 performance holds.
+
+## S40 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S39 a56b53bae5. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Quantify RAM allocation, zeroing and mapping before first VP. Retain justified optimizations only. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, Core memory initialization and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista installed Overlay with release objects and audit for read and write correctness. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 继续，距离 XP 还有 8 秒。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
