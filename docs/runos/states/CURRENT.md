@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S29 Vista timer and IDE performance
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S28 59ae13fb0c. |
-| Admission And Approval | Owner approves performance work through T36, per-stage installed measurements and one joint gate. |
-| Objective | Identify PM timer return patterns and IDE grant costs, remove demonstrated overhead. |
-| Non-goals | No old control, guest clock distortion, service edits, host networking or guest-specific execution. |
-| Reference Baseline | [S28](../history/M2-T36-vista.md#s28-vista-startup-attribution). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | RunOS machine, WHP execution and matched tests as supported by evidence. No public ABI. P1 admission, implementation by owner, joint publication and evidence. |
-| Applicable Rules | S3 to S5 authorities, coding, execution, source and performance rules. |
-| Verification | Visible installed Vista Overlay per S, then one affected Windows gate, RunOS integrations only and installed regression. |
-| Expected Markers | Timer intervals, costs per grant, real Start, normal X to exit. |
-| Asset Needs | Installed disks, O floor 275 GiB. |
-| Reporting Requirements | Speed, attribution, eight checks, size and gate cost. |
-| Stop Conditions | Unsafe speculation, clock changes, media risk, failed checkpoints. |
-| Exit Criteria | Account for timer hot sites and IDE service cost, retain only supported optimizations. Preserve S3 through S5 gates. |
-| Original Owner Request | 每个S实测性能归因，不跑对照组，统一验收。 |
-| Similar-Issue Sweep | Read and write, halted and active, timer rollover, interrupt boundaries, NT5. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S29 | [Timer and IDE cost](../history/M2-T36-vista.md#s29-vista-timer-and-ide-cost-decision) after f3c2ec27e4. Retain existing policy. Vista RTM selected. |
 | T36 S28 | [Vista startup attribution](../history/M2-T36-vista.md#s28-vista-startup-attribution) closed after 04f4236ca4. S3 through S5 remain open. |
 | T36 S27 | [Isolated Ethernet](../history/M2-T36-vista.md#s27-isolated-ethernet) closed after 33b70b786d. Vista early shutdown improved. S3-S5 remain open. |
 | T36 S24-S26 | [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) closed after f5f15c975a. Independent diagnostic results, joint Windows gate and timing holds recorded. |
@@ -300,7 +280,7 @@ signoff. Main integration is complete. S3 through S5 remain open.
 | T36 S22 | [Shared services](../history/M2-T36-vista.md#s22-shared-services) passed Windows delivery. Earlier holds remain open. |
 | T36 S21 | [S21 display and controls](../history/M2-T36-vista.md#s21-standard-pc-hotkeys-and-display) passed Windows RunOS acceptance. Prior T36 holds remain open. |
 | T36 S2 | [Vista adaptive display](../history/M2-T36-vista.md#s2-vista-rtm-runvbe-and-runguest) delivered through c8a6730c38. T36 open, no active S. |
-| T36 S1 | [Vista Ultimate RTM](../history/M2-T36-vista.md) installed and booted from disk alone. SP2 and default resolution gates remain open. |
+| T36 S1 | [Vista Ultimate RTM](../history/M2-T36-vista.md) installed and booted from disk alone. S29 selected RTM. Default resolution remains open. |
 | T35 | [M2 optical throughput](../history/M2-T35-throughput.md) closed on S23 b2f34bbf7f after T612 S3 handback by owner direction. Historical spike not uniquely attributable, 500 MiB/s missed. |
 | M1 T29 | [Milestone acceptance](../history/M1-T29-acceptance.md) S1 closed after c4737b8659. |
 | M1 T28 | [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) closed after c90b9dde9a. [Paired NT5 performance](../history/M1-T28-performance.md#t28-disposition) S1 closed after ca966cea5b. |

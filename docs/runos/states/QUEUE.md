@@ -130,7 +130,7 @@ Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-
 
 Closed T28 with [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) after S1 [paired performance](../history/M1-T28-performance.md#t28-disposition). Carry the timing limits to acceptance.
 
-Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T30 S1 [window close](../history/M2-T30-close.md) closed. S2 synchronized receivers closed at technical delivery d127c6c63b. [T31 host optical](../history/M2-T31-optical.md) closed. Use only 32-bit x86 Vista SP2 and Windows 7 SP1 guests.
+Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T30 S1 [window close](../history/M2-T30-close.md) closed. S2 synchronized receivers closed at technical delivery d127c6c63b. [T31 host optical](../history/M2-T31-optical.md) closed. Use only 32-bit x86 Vista Ultimate RTM and Windows 7 SP1 guests.
 
 ## M2 implementation
 
@@ -154,7 +154,7 @@ T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened after S
 
 ## M2 active task
 
-T36 [Vista installation](../proposals/m2-vista.md) [S1](../history/M2-T36-vista.md) passed RTM installation and detached boot. S2 passed RunVBE and RunGuest on RTM. S3 shutdown, S4 startup and S5 desktop share one final RunOS verification. Preserve SP2, recovery and default resolution qualification.
+T36 [Vista installation](../proposals/m2-vista.md) [S1](../history/M2-T36-vista.md) passed RTM installation and detached boot. S2 passed RunVBE and RunGuest on RTM. S3 shutdown, S4 startup and S5 desktop share one final RunOS verification. Owner selected Vista Ultimate RTM x86 for T36. Keep recovery and default resolution qualification. No Vista service pack required.
 S6 through S20 are integrated on master. S21 through S23 closed separately. [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) delivered cache isolation, context selection and boot-local learning. [S27](../history/M2-T36-vista.md#s27-isolated-ethernet) closed with isolated Ethernet and Vista service attribution. [Joint gate](../history/M2-T36-vista.md#s20-review-and-disposition) passed functionally. [S28](../history/M2-T36-vista.md#s28-vista-startup-attribution) measured PM timer and IDE submission intervals. Performance approval remains open. See the [post-S15 plan](../proposals/m2-vista.md#post-s15-execution-plan) for S16 through S20. XP early shutdown variance recurred, Win2000 timing remains open.
 
 ## M2 next independent task

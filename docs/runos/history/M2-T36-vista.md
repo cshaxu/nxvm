@@ -1392,3 +1392,61 @@ slot after both processes exited and verified free space above 275 GiB.
 | Exit Criteria | Account for startup spans and prioritize by measured overhead. |
 | Original Owner Request | 本T回来继续做性能任务，重点是解决vista。 |
 | Similar-Issue Sweep | PIO, MMIO, waiting, grants and reset. |
+
+## S29 Vista timer and IDE cost decision
+
+P1 f3c2ec27e4. Owner selected Ultimate x86 RTM build 6000 for T36.
+No Vista service pack gate or install. Preserve original observations,
+recovery, default-mode and performance gates. Windows 2000 SP2 unchanged.
+
+Visible Overlay, HDD first, bound NIC. Temporary x64 Release objects
+only. Same first 20 VP seconds as S28. Clock 10 MHz. No old product.
+First pass: 538847 returns including 366223 PM reads. 353296 PM reads
+immediately followed another timer exit (no intervening VP exit).
+120375 of those calls ran 5 to under 10 us and 77751 ran 10 to under
+15 us. Consecutive exits do not prove a spin loop. Vista uses a platform
+counter for [QPC](https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps).
+Keep every timer read, rollover and interrupt visible. PM post-return
+696.6 ms, VP ending there 9399.9 ms including guest computation.
+At 60.008 s X to exit 5.681 s.
+
+C224 first continuation 9786 successes in 711.1 ms, 35 steps and nine
+WHP translations each. The remaining seven transfers required no new
+translations in those samples. Three sampled submissions each touched
+nine distinct 4 KiB frames. Keep the PAE hidden-root restriction.
+Sampled path exit at 60.010 s took 5.940 s. Separate WHP counters at
+20 s: runtime 12.110 s, hypervisor runtime 2.661 s, I/O intercept
+time 2.289 s. Do not sum overlapping counters. Store invalidation
+ended 9613 live C224 grants with 76586 completed transactions. X took
+6.504 s. Corrected the diagnostic SDK struct spelling before execution.
+
+Candidate priced interrupt-truncated scalar grants and raised walk
+weight from 64 to 80. C224 post-return 1799.8 to 33.5 ms, but other
+non-PM gaps reached 3142.3 ms and total VP returns reached 611962.
+PM returns 362629. X at 60.003 s took 6.358 s. This moves work to
+hardware without establishing better end-to-end time. Discarded the
+candidate. No production delta or new public contract. Do not claim
+parity or treat a narrower attribution bucket as speedup.
+
+Private slot verified empty. Over 282 GiB free. Keep S27 preview.
+
+### S29 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S28 59ae13fb0c. |
+| Admission And Approval | Owner approves performance work through T36, per-stage installed measurements and one joint gate. Vista RTM only, no SP2 requirement. |
+| Objective | Identify PM timer return patterns and IDE grant costs, remove demonstrated overhead. |
+| Non-goals | No old control, guest clock distortion, service edits, host networking or guest-specific execution. |
+| Reference Baseline | [S28](../history/M2-T36-vista.md#s28-vista-startup-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | RunOS machine, WHP execution and matched tests as supported by evidence. No public ABI. P1 admission, implementation by owner, joint publication and evidence. |
+| Applicable Rules | S3 to S5 authorities, coding, execution, source and performance rules. |
+| Verification | Visible installed Vista Overlay per S, then one affected Windows gate, RunOS integrations only and installed regression. |
+| Expected Markers | Timer intervals, costs per grant, real Start, normal X to exit. |
+| Asset Needs | Installed disks, O floor 275 GiB. |
+| Reporting Requirements | Speed, attribution, eight checks, size and gate cost. |
+| Stop Conditions | Unsafe speculation, clock changes, media risk, failed checkpoints. |
+| Exit Criteria | Account for timer hot sites and IDE service cost, retain only supported optimizations. Preserve S3 through S5 gates. |
+| Original Owner Request | 每个S实测性能归因，不跑对照组，统一验收。 |
+| Similar-Issue Sweep | Read and write, halted and active, timer rollover, interrupt boundaries, NT5. |

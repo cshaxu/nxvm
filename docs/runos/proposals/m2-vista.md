@@ -1,5 +1,9 @@
 # Vista installation
 
+At S29 the owner confirmed Ultimate x86 RTM build 6000 as the T36
+acceptance target. No Vista service pack installation or qualification.
+Keep Windows 2000 SP2 regression and all other gates.
+
 Use [display gates](../etc/display-firmware.md#vista-and-windows-7) and [media policy](../etc/operations/policy/source-policy.md#local-test-disks).
 
 ### M2 T36 S1 Vista installation
@@ -103,5 +107,5 @@ review. Stop on invalid state, unaccounted regression or an unsafe
 measurement. Retain S3 through S5 targets of 7.127 s taskbar, 3.966 s
 X to exit, 80 ms resize, 30 ms menu and 2% idle. Investigate Vista
 service startup overlap separately from execution cost. Do not alter
-services or delay X to obtain a pass. Recovery, SP2 and default mode
+services or delay X to obtain a pass. Recovery and default mode
 remain separate T36 obligations if still unverified after S20.
