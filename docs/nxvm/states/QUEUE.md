@@ -122,7 +122,7 @@ Preserve the Soft acceptance criteria.
 
 ## Pending M5 product work
 
-Owner selected the [shared refresh](../proposals/m5-softpc-refresh.md) ahead of queued work.
+[T614 S1](../history/M5-T614-softpc-refresh.md) delivered the [shared refresh](../proposals/m5-softpc-refresh.md).
 
 [T613 S1–S18](../history/M5-T613-class-b.md#s18-windows-large) completed Windows Large ahead of queued work.
 
