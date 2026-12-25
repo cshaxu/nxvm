@@ -1804,3 +1804,63 @@ preview and defer joint acceptance until implementation completes.
 | Exit Criteria | Decide reentry changes with confidence limits and preserve S3 through S5 gates. |
 | Original Owner Request | 查清 ecache.sys 的实际计算与虚拟化开销，每个 S 实测并归因。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S34 Vista boot prefetch attribution
+
+P1 51fbfff13f. One disposable Vista Ultimate x86 RTM Overlay session,
+two sequential reboots on visible desktop. SysMain initially running.
+No old executable. Initial private launch command exceeded CMD length.
+Split compilation and launch without dropping any checks. The first
+UAC prompt needed reopening. Read settings back after changes.
+
+| First 20 s from first VP entry | Initial | Boot prefetch bit cleared | Original prefetch, UseReadyBoot off |
+| --- | ---: | ---: | ---: |
+| EnablePrefetcher | 3 | 1 | 3 |
+| EnableSuperfetch | 3 | 3 | 3 |
+| HAL PM reads | 357584 | 362202 | 132232 |
+| Consecutive PM | 350236 | 355640 | 125580 |
+| Consecutive VP seconds | 8.837 | 8.782 | 5.803 |
+| Encoder sites in sampled stacks | 378/853 | 384/847 | 0/428 |
+| Whole VP I/O intercepts | 532064 | 541185 | 307471 |
+| I/O intercept seconds | 2.295 | 2.219 | 1.491 |
+| HypervisorRuntime seconds | 2.622 | 2.507 | 1.828 |
+
+The installed Ecache parameters included a volume-specific binary plan,
+memory cache size and UseReadyBoot=1. Changed that switch to 0 after
+restoring EnablePrefetcher. The post-reboot query showed 0 with ecache
+still RUNNING. S31 stopping the ReadyBoost service did not remove these
+sites. The kernel ReadyBoot cache explains the compression work.
+The last two windows differ by 229970 HAL reads, 2.980 s of consecutive
+VP time and 0.728 s of I/O interception. These intervals overlap.
+No claim that total boot improves by their sum or that savings persist
+on different media. [ReadyBoot](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/xperf/readyboot-analysis)
+is designed to trade RAM and computation for fewer slow reads.
+
+Desktop returned after each reset. The fixed-size taskbar marker did
+not reliably follow the changing window. No cold boot or menu credit.
+X after extended inspection to normal process end about 5.47 s.
+No product or test lines changed. No new checks, layers, duplicate
+implementation, complexity or naming changes. Measured per-stage cost,
+no duplicate acceptance. Original disk and ABI unchanged. Removed
+private files after exit. No change to default product policy.
+
+## S34 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S33 fde93b99c1. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Separate Vista boot prefetch from ordinary disk traffic and measure the effect on page compression. |
+| Non-goals | No change to original disk, boot driver, clock or product configuration. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Inspect current policy and service state, reboot in Overlay and measure on visible Vista RTM. |
+| Expected Markers | Timer callers, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | Vista installed disk Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Classify cache contribution without permanent changes and preserve S3 through S5 gates. |
+| Original Owner Request | Overlay 内允许临时诊断，每个 S 实测并归因。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
