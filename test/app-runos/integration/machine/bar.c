@@ -195,6 +195,31 @@ static void app_runos_test_integration_machine_check_transfer(app_runos_board_pc
     nxvm_hardware_board_base_pic_irq_source_assert(device->interrupt);
 }
 
+/* Follow ARP in the same RX ring. Exercise both OFFER and ACK via real DMA. */
+static void app_runos_test_integration_machine_lease(app_runos_board_pci_bus *bus, app_runos_board_net *net)
+{
+    lib_u8 packet[286] = {
+        255,255,255,255,255,255, 2,0x52,0x55,0x4e,0x4f,0x53, 8,0,
+        0x45,0,1,16,0,0,0,0,64,17,0x79,0xde,0,0,0,0,255,255,255,255,
+        0,68,0,67,0,252,0,0, 1,1,6,
+        [278] = 99,130,83,99, 53,1,1,255
+    };
+    app_runos_board_pci_bar *bar = &net->pci.bars[0];
+    lib_u32 address = 0x40000u + 68u;
+    for (lib_u8 kind = 1; kind <= 3; kind += 2) {
+        packet[284] = kind;
+        lib_test_assert(x86_core_base_machine_memory_write(bus->core, 0x30000, packet, sizeof(packet)) == LIB_STATUS_OK);
+        lib_test_assert(bar->ports.write(net, 0x10, 4, sizeof(packet)) == LIB_STATUS_OK);
+        app_runos_board_net_service(net);
+        lib_u8 reply[350];
+        lib_test_assert(x86_core_base_machine_memory_read(bus->core, address, reply, sizeof(reply)) == LIB_STATUS_OK);
+        lib_test_assert(reply[2] == 90 && reply[3] == 1 && reply[288] == (kind == 1 ? 2 : 5));
+        lib_test_assert(reply[307] == 15 && reply[308] == 10 && reply[319] == 255);
+        lib_test_assert(!lib_memory_compare(reply + 309, "runos.test", 10));
+        address += 352;
+    }
+}
+
 static void app_runos_test_integration_machine_net(app_runos_board_pci_bus *bus, app_runos_board_net *net)
 {
     static const lib_u8 arp[60] = {
@@ -232,6 +257,7 @@ static void app_runos_test_integration_machine_net(app_runos_board_pci_bus *bus,
     lib_test_assert(bar->ports.read(net, 0x37, 0, &value) == LIB_STATUS_OK && (value & 1));
     lib_test_assert(bar->ports.write(net, 0x3e, 2, 5) == LIB_STATUS_OK);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(net->pci.interrupt));
+    app_runos_test_integration_machine_lease(bus, net);
     app_runos_board_net_reset(net);
 }
 

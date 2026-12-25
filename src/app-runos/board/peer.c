@@ -32,7 +32,9 @@ static lib_size app_runos_board_lease(lib_u8 *ip, lib_size bytes)
     /* BOOTP fixed block, magic cookie, bounded DHCP option list. */
     lib_u8 *boot = ip + 28;
     static const lib_u8 options[] = {
-        53,1,2, 54,4,10,0,2,2, 51,4,0,1,81,128, 1,4,255,255,255,0, 255
+        53,1,2, 54,4,10,0,2,2, 51,4,0,1,81,128, 1,4,255,255,255,0,
+        /* A stable connection suffix scopes discovery to this isolated link. */
+        15,10,'r','u','n','o','s','.','t','e','s','t', 255
     };
     static const lib_u8 cookie[] = {99,130,83,99};
     if (bytes < 268 || ip[20] || ip[21] != 68 || ip[22] || ip[23] != 67 ||
