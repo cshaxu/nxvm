@@ -155,7 +155,7 @@
     "test/app-runos/integration/machine/control.c function app_runos_test_storage_check_optical_window",
     "test/app-runos/integration/product/monitor.c function app_runos_firmware_install",
     "test/app-runos/integration/product/monitor.c function app_runos_firmware_report",
-    "test/app-runos/integration/product/monitor.c function app_runos_firmware_vga_font16",
+    "test/app-runos/integration/product/monitor.c function app_runos_firmware_prepare",
     "test/app-runos/integration/product/native.c function wmain",
     "test/app-runos/integration/product/native.c macro _WIN32_WINNT",
     "test/app-runos/integration/product/no_optical.c function __wrap_app_runos_storage_optical_discover",
