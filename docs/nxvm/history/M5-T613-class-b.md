@@ -439,3 +439,38 @@ owner against the second Small receipt.
    test allocators and contract implementations. No Base entries pending.
 
 S11 Small complete. S12 covers software CPU and its consumers.
+
+## S12 Software CPU audit
+
+From 08bc96227f. P1–P8 through c78aefe0ea, P9–P15 through 420759b773,
+then P16–P22 through f5cdee7666 under the last Small receipt.
+
+1. No new execution branches or timing table walks. Trained both Windows
+   widths on the renamed target and final instruction handlers with
+   missing-profile and coverage-mismatch errors enabled. No throughput claim.
+2. Static estimate unchanged for 861 functions at 8346 and 2303 test
+   functions at 33870. Peaks 377 in primary instruction cost and 173 in
+   cache task timing. Preserve explicit opcode and cost cases.
+3. Root implementation is x86-core-soft, observation variant uses its
+   suffix. Keep the final-link machine API independent of implementation.
+4. Removed the empty path marker and the static void disguise. Production
+   26935 to 26896 lines. Tests stable at 86481. No timing policy change.
+5. Migrated FPU, CPU, Machine, generated handlers, manifests, PGO training,
+   negative probes, software/WHP symbol checks and consumer targets together.
+   Verified two test-only substitutions in preprocessed CPU interfaces.
+6. Restored the bus timing test path after a type collision. Fixed negative
+   fixture strings. Eight boundary and decoder checks passed. Fixed field
+   collisions after run-95e17043-0632-4dbe-9a35-5f71e637de01 and reran
+   SMM, prefetch and transaction tests 3/3. Fixed protected fixture checks
+   after run-97c76811-9d02-4c9f-b0bc-4957bc1eae67. Both widths passed
+   the 44-owner check. S11 test names retained, x64 195 and x86 194.
+7. Windows Small passed run-c87feecd-8053-4d51-9f84-c257f2cbce6e
+   207.972 s, run-e3069043-2b53-41f6-905d-162de0c042b0 555.671 s and
+   run-a9aea65d-85a1-48d3-92e8-16ccb0506634 129.494 s after cached
+   rebuild. No Linux build. Integration at S18.
+8. Retired 1455 production and 3141 test inventory rows. Reviewed C linkage,
+   48 conditional and 14 string handlers. GCC preprocessing exposed four
+   declarations after macro calls. Added a negative pair and verified
+   generated and following names. No software CPU entries pending.
+
+S12 Small complete. S13 covers WHP and its consumers.
