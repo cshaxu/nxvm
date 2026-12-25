@@ -27,20 +27,20 @@ static void v30_nominal_prepare(v30_memory_fixture *fixture)
 }
 
 static lib_i32 v30_nominal_result(const v30_memory_fixture *fixture,
-    lib_u64 ticks, lib_u32 form, lib_bool odd, x86_core_cpu_retirement_timing_origin origin)
+    lib_u64 ticks, lib_u32 form, lib_bool odd, x86_core_base_cpu_retirement_timing_origin origin)
 {
     const x86_core_cpu_timing_result result=x86_core_cpu_capture_timing(&fixture->bus.execution);
     const lib_bool allocated=ticks != 0u;
-    const lib_u32 expected_form=allocated ? form : X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
+    const lib_u32 expected_form=allocated ? form : X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
     const lib_u32 fetch=fixture->bus.instructions.data.timing_fetch_bus_ticks;
     if (result.source_timing_unallocated || result.ticks != ticks+fetch || result.event_ticks ||
         result.key_id != expected_form || result.form_id != expected_form ||
-        result.retirement_origin != (fetch ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_ELAPSED_L2 : origin) ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_FETCH)!=0u)!=(fetch!=0u) ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_ODD_WORD) != 0u) != odd ||
-        ((result.formula_inputs & X86_CORE_CPU_TIMING_INPUT_MODRM) != 0u) !=
+        result.retirement_origin != (fetch ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_ELAPSED_L2 : origin) ||
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_FETCH)!=0u)!=(fetch!=0u) ||
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD) != 0u) != odd ||
+        ((result.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_MODRM) != 0u) !=
             (allocated && (form & 0x100u) != 0u) ||
-        x86_core_cpu_timing_maximum_ticks(X86_CORE_CPU_PROFILE_V30,LIB_NULL)) {
+        x86_core_cpu_timing_maximum_ticks(X86_CORE_BASE_CPU_PROFILE_V30,LIB_NULL)) {
         lib_c_printf("V30:NOMINAL-TRANSFER:FAIL opcode=%02x ticks=%llu/%llu origin=%u form=%x/%x inputs=%x\n",
             fixture->bus.instructions.data.opcodes[0],result.ticks,ticks,
             (lib_u32)result.retirement_origin,result.form_id,expected_form,result.formula_inputs);
@@ -104,8 +104,8 @@ static lib_i32 v30_nominal_modrm(lib_u32 *count)
                         !fixture.bus.execution.completed_observation_valid ||
                         v30_nominal_result(&fixture,ticks,row->opcode | (memory ? 0x100u : 0u),
                             odd,!memory && (row->opcode==0xc6u || row->opcode==0xc7u) ?
-                                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
-                                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) return 1;
+                                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
+                                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) return 1;
                     ++*count;
                 }
     return 0;
@@ -139,7 +139,7 @@ static lib_i32 v30_nominal_direct(lib_u32 *count)
             if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.invalid ||
                 !fixture.bus.execution.completed_observation_valid ||
                 v30_nominal_result(&fixture,ticks,opcode,odd,
-                    X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) return 1;
+                    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) return 1;
             ++*count;
         }
     }
@@ -160,8 +160,8 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
         x86_core_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
             v30_nominal_result(&fixture,cases[item].ticks,cases[item].code[1],LIB_FALSE,item<2u ?
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) {
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) {
             lib_c_printf("V30:NOMINAL-TRANSFER:EXCLUDED item=%u stop=%u faults=%u\n",
                 (lib_u32)item,fixture.bus.execution.stop_requested,fixture.bus.faults);
             return 1;
@@ -177,8 +177,8 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
     x86_core_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
         fixture.bus.cpu.data.eflags & X86_CPU_NEC_PSW_MD ||
-        v30_memory_check_nominal(&fixture,4u,0x01000090u,X86_CORE_CPU_TIMING_INPUT_MODE,
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_EMULATION_L2)) {
+        v30_memory_check_nominal(&fixture,4u,0x01000090u,X86_CORE_BASE_CPU_TIMING_INPUT_MODE,
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_EMULATION_L2)) {
         lib_c_printf("V30:NOMINAL-TRANSFER:MODE stop=%u fault=%u pc=%x cs=%x flags=%x\n",
             fixture.bus.execution.stop_requested,fixture.bus.faults,fixture.bus.cpu.data.eip,
             fixture.bus.cpu.data.cs.selector,fixture.bus.cpu.data.eflags);
@@ -210,7 +210,7 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
                 if (!fixture.bus.execution.stop_requested || fixture.bus.faults!=1u ||
                     fixture.bus.execution.completed_observation_valid ||
                     fixture.bus.execution.timing_result.ticks ||
-                    fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED)
+                    fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED)
                 {
                     lib_c_printf("V30:NOMINAL-TRANSFER:REFUSAL item=%u kind=%u part=%u stop=%u faults=%u complete=%u ticks=%llu origin=%u\n",
                         (lib_u32)item,kind,part,fixture.bus.execution.stop_requested,fixture.bus.faults,
@@ -232,8 +232,8 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
         x86_core_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested ||
             v30_nominal_result(&fixture,clocks[step],forms[step],LIB_FALSE,step==1u ?
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) return 1;
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) return 1;
         ++*count;
     }
     fixture.fail_read=fixture.reads+1u;
@@ -241,13 +241,13 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
     if (!fixture.bus.execution.stop_requested || fixture.bus.faults!=1u ||
         fixture.bus.execution.completed_observation_valid ||
         fixture.bus.execution.timing_result.ticks ||
-        fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED)
+        fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED)
         return 1;
     ++*count;
 
-    static const x86_core_cpu_profile intel[]={X86_CORE_CPU_PROFILE_8086,X86_CORE_CPU_PROFILE_8088,
-        X86_CORE_CPU_PROFILE_80186,X86_CORE_CPU_PROFILE_80286,X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX};
+    static const x86_core_base_cpu_profile intel[]={X86_CORE_BASE_CPU_PROFILE_8086,X86_CORE_BASE_CPU_PROFILE_8088,
+        X86_CORE_BASE_CPU_PROFILE_80186,X86_CORE_BASE_CPU_PROFILE_80286,X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX};
     for (lib_size item=0u; item < sizeof(intel)/sizeof(intel[0]); ++item) {
         cpu_bus_fixture original;
         cpu_bus_prepare(&original,intel[item]);
@@ -255,7 +255,7 @@ static lib_i32 v30_nominal_boundaries(lib_u32 *count)
         x86_core_cpu_execution_refresh(&original.execution);
         const x86_core_cpu_timing_result result=x86_core_cpu_capture_timing(&original.execution);
         if (original.execution.stop_requested || !result.ticks ||
-            result.retirement_origin==X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE) return 1;
+            result.retirement_origin==X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE) return 1;
         ++*count;
     }
     return 0;
@@ -267,25 +267,25 @@ static lib_i32 v30_nominal_prefixes(void)
     static const struct {
         lib_u8 code[4], bytes;
         lib_u32 clocks, key, inputs;
-        x86_core_cpu_retirement_timing_origin origin;
+        x86_core_base_cpu_retirement_timing_origin origin;
     } rows[] = {
-        {{0x8bu,0x07u},2u,11u,0x18bu,X86_CORE_CPU_TIMING_INPUT_MODRM | X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0xb8u,0x34u,0x12u},3u,4u,0xb8u,0u,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0xa1u,0x01u,0x03u},3u,14u,0xa1u,X86_CORE_CPU_TIMING_INPUT_ODD_WORD,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0x83u,0xc0u,0x01u},3u,4u,0x83u,0u,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0xf7u,0xc0u,0x34u,0x12u},4u,4u,0xf7u,0u,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0xc1u,0xe0u,0x03u},3u,10u,0x8c1u,X86_CORE_CPU_TIMING_INPUT_SIZE,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0x87u,0x07u},2u,16u,0x187u,X86_CORE_CPU_TIMING_INPUT_MODRM | X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0x99u},1u,5u,0x99u,0u,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
-        {{0x0fu,0x39u,0xc1u,0u},4u,87u,0x39000fu,X86_CORE_CPU_TIMING_INPUT_MEMORY,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
-        {{0xf7u,0xe3u},2u,30u,0x8f7u,X86_CORE_CPU_TIMING_INPUT_SIZE,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
-        {{0xc8u,0u,0u,1u},4u,19u,0xc8u,X86_CORE_CPU_TIMING_INPUT_MEMORY | X86_CORE_CPU_TIMING_INPUT_SIZE,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL},
-        {{0x74u,2u},2u,4u,0x74u,X86_CORE_CPU_TIMING_INPUT_CONTROL | X86_CORE_CPU_TIMING_INPUT_BRANCH,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0x75u,2u},2u,14u,0x75u,X86_CORE_CPU_TIMING_INPUT_CONTROL | X86_CORE_CPU_TIMING_INPUT_BRANCH | X86_CORE_CPU_TIMING_INPUT_BRANCH_TAKEN,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0xe3u,2u},2u,13u,0xe3u,X86_CORE_CPU_TIMING_INPUT_CONTROL | X86_CORE_CPU_TIMING_INPUT_BRANCH | X86_CORE_CPU_TIMING_INPUT_BRANCH_TAKEN,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0xd4u,10u},2u,15u,0xd4u,0u,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0x66u,0xc0u},2u,2u,0x66u,0u,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
-        {{0x0fu,0x10u,0xc0u},3u,3u,0x10000fu,0u,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE}
+        {{0x8bu,0x07u},2u,11u,0x18bu,X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0xb8u,0x34u,0x12u},3u,4u,0xb8u,0u,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0xa1u,0x01u,0x03u},3u,14u,0xa1u,X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0x83u,0xc0u,0x01u},3u,4u,0x83u,0u,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0xf7u,0xc0u,0x34u,0x12u},4u,4u,0xf7u,0u,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0xc1u,0xe0u,0x03u},3u,10u,0x8c1u,X86_CORE_BASE_CPU_TIMING_INPUT_SIZE,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0x87u,0x07u},2u,16u,0x187u,X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0x99u},1u,5u,0x99u,0u,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
+        {{0x0fu,0x39u,0xc1u,0u},4u,87u,0x39000fu,X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
+        {{0xf7u,0xe3u},2u,30u,0x8f7u,X86_CORE_BASE_CPU_TIMING_INPUT_SIZE,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC},
+        {{0xc8u,0u,0u,1u},4u,19u,0xc8u,X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY | X86_CORE_BASE_CPU_TIMING_INPUT_SIZE,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL},
+        {{0x74u,2u},2u,4u,0x74u,X86_CORE_BASE_CPU_TIMING_INPUT_CONTROL | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0x75u,2u},2u,14u,0x75u,X86_CORE_BASE_CPU_TIMING_INPUT_CONTROL | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH_TAKEN,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0xe3u,2u},2u,13u,0xe3u,X86_CORE_BASE_CPU_TIMING_INPUT_CONTROL | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH_TAKEN,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0xd4u,10u},2u,15u,0xd4u,0u,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0x66u,0xc0u},2u,2u,0x66u,0u,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        {{0x0fu,0x10u,0xc0u},3u,3u,0x10000fu,0u,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE}
     };
     static const lib_u8 prefixes[]={0x26u,0x2eu,0x36u,0x3eu,0xf0u,0xf2u,0xf3u};
     static const lib_u16 lengths[]={1u,2u,3u,14u,15u,16u,31u,255u,256u};
@@ -300,15 +300,15 @@ static lib_i32 v30_nominal_prefixes(void)
                     lib_u8 code[260];
                     lib_u16 value=sequence;
                     lib_u32 inputs=rows[row].inputs;
-                    x86_core_cpu_retirement_timing_origin origin=rows[row].origin;
+                    x86_core_base_cpu_retirement_timing_origin origin=rows[row].origin;
                     for (lib_u16 index=0u; index<length; ++index) {
                         /* Put the varied suffix after long diagnostic-only prefixes. */
                         code[index]=index+3u<length ? 0x26u : prefixes[value%7u];
                         if (index+3u>=length) value/=7u;
-                        if (code[index]==0xf0u) inputs|=X86_CORE_CPU_TIMING_INPUT_LOCK;
+                        if (code[index]==0xf0u) inputs|=X86_CORE_BASE_CPU_TIMING_INPUT_LOCK;
                         else if (code[index]==0xf2u || code[index]==0xf3u)
-                            origin=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
-                        else inputs|=X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE;
+                            origin=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
+                        else inputs|=X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE;
                     }
                     lib_memory_copy(code+length,rows[row].code,rows[row].bytes);
                     v30_nominal_prepare(&fixture);
@@ -346,7 +346,7 @@ static lib_i32 v30_nominal_prefixes(void)
                                 fixture.bus.execution.completed_observation_valid ||
                                 fixture.bus.execution.timing_result.ticks ||
                                 fixture.bus.execution.timing_result.retirement_origin!=
-                                    X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                                    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) return 1;
                         }
                 }
@@ -357,8 +357,8 @@ static lib_i32 v30_nominal_prefixes(void)
 
 lib_i32 main(void)
 {
-    _Static_assert(X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL==14 &&
-        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE==15,
+    _Static_assert(X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL==14 &&
+        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE==15,
         "Existing timing origins must not move");
     lib_u32 cases=0u;
     if (v30_nominal_modrm(&cases)) {

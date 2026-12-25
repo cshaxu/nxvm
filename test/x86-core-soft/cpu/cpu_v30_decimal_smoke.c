@@ -70,7 +70,7 @@ static lib_bool v30_decimal_no_data(const v30_memory_fixture *fixture, lib_bool 
     if (fixture->invalid || fixture->reads || fixture->writes || fixture->phase_count) return LIB_FALSE;
     for (lib_u32 index = 0u; index < fixture->record_count; ++index) {
         const v30_memory_record *record = &fixture->records[index];
-        if (record->write || record->provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA ||
+        if (record->write || record->provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA ||
             (preview && !record->observe)) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -108,12 +108,12 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
     static const lib_u8 nominal[] = {3u,7u,15u,7u,3u,7u};
     const lib_u64 clocks = nominal[operation] ? nominal[operation] + (prefix ? 2u : 0u) : 0u;
     const lib_u32 form = clocks ? fixture.memory[0x80000u+(lib_u16)(before.data.eip+(prefix != 0u))] :
-        X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
+        X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
     if (v30_timing_check(&fixture.bus.execution,(x86_core_cpu_timing_result){
         .ticks=clocks,.form_id=form,.key_id=form,
-        .formula_inputs=clocks && prefix ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u,
-        .retirement_origin=clocks ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
+        .formula_inputs=clocks && prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u,
+        .retirement_origin=clocks ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
         fixture.bus.instructions.data.timing_fetch_bus_ticks) || fixture.observations) return 1;
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         fixture.bus.instruction_count != 1u ||
@@ -143,7 +143,7 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
                 /* Entry diagnostics also observe a failed fetch; they are not retirement. */
                 if (!fixture.bus.execution.stop_requested || !fixture.bus.faults ||
                     fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                    fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                    fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                     fixture.bus.instruction_count != 1u) {
                     lib_c_printf("V30:DECIMAL:FETCH op=%u prefix=%u wrap=%u part=%u observations=%u\n",
                         operation,prefix,wrap,part,fixture.bus.instruction_count);

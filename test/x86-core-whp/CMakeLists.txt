@@ -31,8 +31,8 @@ if(MINGW AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
         LINKER:--wrap=whp_run_scheduled)
     lib_test_register(x86-core-whp integration/cleanup x86-core-whp lib-base)
     target_link_options(x86-core-whp-test-integration-cleanup PRIVATE
-        LINKER:--wrap=x86_core_executor_create LINKER:--wrap=x86_core_executor_destroy
-        LINKER:--wrap=x86_core_executor_capture_state)
+        LINKER:--wrap=x86_core_base_executor_create LINKER:--wrap=x86_core_base_executor_destroy
+        LINKER:--wrap=x86_core_base_executor_capture_state)
 endif()
 shared_register_machine_contract(x86-core-whp x86-core-whp)
 shared_verify_test_registration(x86-core-whp)

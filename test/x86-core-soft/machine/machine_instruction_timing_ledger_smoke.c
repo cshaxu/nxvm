@@ -7,13 +7,13 @@
 #include "support/memory_alias_fixture.h"
 #include "support/exception_fixture.h"
 
-static lib_bool timing_ledger_bind_freeze_reset(x86_core_machine *machine,
-    const x86_core_machine_execution_provider *provider, void *owner)
+static lib_bool timing_ledger_bind_freeze_reset(x86_core_base_machine_context *machine,
+    const x86_core_base_machine_execution_provider *provider, void *owner)
 {
-    return x86_core_machine_bind_execution_provider(machine, provider, owner) ==
+    return x86_core_base_machine_bind_execution_provider(machine, provider, owner) ==
             LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(machine) == LIB_STATUS_OK;
+        x86_core_base_machine_freeze_execution_providers(machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_reset(machine) == LIB_STATUS_OK;
 }
 
 #define TIMING_LEDGER_RESET_LINEAR 0xfffffff0u
@@ -54,7 +54,7 @@ static lib_status timing_ledger_port_write(void *owner,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_port_provider timing_ledger_port_provider = {
+static const x86_core_base_machine_port_provider timing_ledger_port_provider = {
     timing_ledger_port_read,
     timing_ledger_port_write
 };
@@ -74,18 +74,18 @@ static void timing_ledger_execution_advance(void *opaque,
     if (state != LIB_NULL) state->advanced_ticks += elapsed_ticks;
 }
 
-static const x86_core_machine_execution_provider timing_ledger_execution_provider = {
+static const x86_core_base_machine_execution_provider timing_ledger_execution_provider = {
     timing_ledger_execution_reset,
     timing_ledger_execution_advance
 };
 
 typedef struct timing_ledger_qualification_probe {
-    x86_core_machine_retirement_eligibility_key key;
+    x86_core_base_machine_retirement_eligibility_key key;
     lib_u8 captured;
 } timing_ledger_qualification_probe;
 
 static void timing_ledger_qualification_record(void *context,
-    const x86_core_machine_retirement_observation *observation)
+    const x86_core_base_machine_retirement_observation *observation)
 {
     timing_ledger_qualification_probe *probe =
         (timing_ledger_qualification_probe *)context;
@@ -95,65 +95,65 @@ static void timing_ledger_qualification_record(void *context,
         probe->captured = LIB_TRUE;
     }
 }
-static lib_i32 timing_ledger_prepare(x86_core_machine **out_machine,
+static lib_i32 timing_ledger_prepare(x86_core_base_machine_context **out_machine,
     timing_ledger_state *state)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
 
     if (out_machine == LIB_NULL || state == LIB_NULL ||
-        x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
         test_x86_core_machine_fixture_register_reset_mapping(machine,
             TIMING_LEDGER_RESET_LINEAR, TIMING_LEDGER_RESET_PHYSICAL,
             TIMING_LEDGER_WINDOW_BYTES) != LIB_STATUS_OK ||
-        x86_core_machine_install_port_provider(machine, 0x00e0u, 0x00e0u,
+        x86_core_base_machine_install_port_provider(machine, 0x00e0u, 0x00e0u,
             &timing_ledger_port_provider, state) != LIB_STATUS_OK ||
         test_x86_core_exception_block_vector(machine, 6u, state) != LIB_STATUS_OK ||
         !timing_ledger_bind_freeze_reset(machine,
             &timing_ledger_execution_provider, state)) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 0;
     }
     *out_machine = machine;
     return 1;
 }
 
-static lib_i32 timing_ledger_real_entry(x86_core_machine *machine)
+static lib_i32 timing_ledger_real_entry(x86_core_base_machine_context *machine)
 {
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x0200u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x0200u}
     };
-    return x86_core_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK;
+    return x86_core_base_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK;
 }
 
-static lib_i32 timing_ledger_load(x86_core_machine *machine,
+static lib_i32 timing_ledger_load(x86_core_base_machine_context *machine,
     const lib_u8 *program, lib_size program_bytes)
 {
     return machine != LIB_NULL && program != LIB_NULL &&
-        x86_core_machine_reset(machine) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, TIMING_LEDGER_RESET_LINEAR, program,
+        x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_memory_write(machine, TIMING_LEDGER_RESET_LINEAR, program,
             program_bytes) == LIB_STATUS_OK;
 }
 
-static lib_i32 timing_ledger_execute(x86_core_machine *machine,
+static lib_i32 timing_ledger_execute(x86_core_base_machine_context *machine,
     lib_u64 instructions, lib_u64 expected_ticks,
     timing_ledger_state *state)
 {
-    const x86_core_machine_run_budget budget = { instructions, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = { instructions, 0u };
+    x86_core_base_machine_run_result result;
 
     return machine != LIB_NULL && state != LIB_NULL &&
-        x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_BUDGET &&
+        x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET &&
         result.executed == instructions && result.ticks == expected_ticks &&
         result.elapsed_ticks == expected_ticks &&
         state->advanced_ticks == expected_ticks;
@@ -164,12 +164,12 @@ static lib_i32 timing_ledger_case(const lib_u8 *program,
     lib_u64 expected_ticks)
 {
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !timing_ledger_prepare(&machine, &state) ||
         !timing_ledger_load(machine, program, program_bytes) ||
         !timing_ledger_execute(machine, instructions, expected_ticks, &state);
 
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -207,25 +207,25 @@ static lib_i32 timing_ledger_test_baseline(void)
 }
 
 static lib_i32 timing_ledger_capture_qualification(const lib_u8 *program,
-    lib_size program_bytes, x86_core_machine_retirement_eligibility_key *out_key)
+    lib_size program_bytes, x86_core_base_machine_retirement_eligibility_key *out_key)
 {
     timing_ledger_state state = { 0u, 0u, 0u };
     timing_ledger_qualification_probe probe = { { 0 }, LIB_FALSE };
-    const x86_core_machine_retirement_observation_provider provider = {
+    const x86_core_base_machine_retirement_observation_provider provider = {
         timing_ledger_qualification_record, &probe
     };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
-    x86_core_machine *machine = LIB_NULL;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = out_key == LIB_NULL || !timing_ledger_prepare(&machine, &state) ||
-        x86_core_machine_set_retirement_observation_provider(machine, &provider) !=
+        x86_core_base_machine_set_retirement_observation_provider(machine, &provider) !=
             LIB_STATUS_OK || !timing_ledger_load(machine, program, program_bytes) ||
-        x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 1u ||
+        x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 1u ||
         !probe.captured;
 
     if (!failed) *out_key = probe.key;
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -233,20 +233,20 @@ static lib_i32 timing_ledger_physical_case(const lib_u8 *program,
     lib_size program_bytes, lib_status expected_status,
     lib_u64 expected_ticks)
 {
-    x86_core_machine_retirement_eligibility_key entry = { 0 };
-    const x86_core_machine_retirement_qualification_descriptor qualification = {
+    x86_core_base_machine_retirement_eligibility_key entry = { 0 };
+    const x86_core_base_machine_retirement_qualification_descriptor qualification = {
         &entry, 1u
     };
-    x86_core_machine_executor_config config = {
+    x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .time_axis = { X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL, 8000000u },
-        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .time_axis = { X86_CORE_BASE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL, 8000000u },
+        .retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL
     };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = 0;
 
     if (expected_status == LIB_STATUS_OK) {
@@ -254,7 +254,7 @@ static lib_i32 timing_ledger_physical_case(const lib_u8 *program,
         config.retirement_qualification = &qualification;
     }
     if (failed) return 1;
-    failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+    failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
         test_x86_core_machine_fixture_register_reset_mapping(machine,
             TIMING_LEDGER_RESET_LINEAR, TIMING_LEDGER_RESET_PHYSICAL,
@@ -262,20 +262,20 @@ static lib_i32 timing_ledger_physical_case(const lib_u8 *program,
         !timing_ledger_bind_freeze_reset(machine,
             &timing_ledger_execution_provider, &state) ||
         !timing_ledger_load(machine, program, program_bytes) ||
-        x86_core_machine_run(machine, budget, &result) != expected_status;
+        x86_core_base_machine_run(machine, budget, &result) != expected_status;
 
     if (!failed && expected_status == LIB_STATUS_OK) {
-        failed |= result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        failed |= result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
             result.executed != 1u || result.ticks != expected_ticks ||
             result.elapsed_ticks != expected_ticks ||
             state.advanced_ticks != expected_ticks;
     }
     if (!failed && expected_status == LIB_STATUS_INTERNAL_ERROR) {
-        failed |= result.reason != X86_CORE_MACHINE_STOP_FAULT ||
+        failed |= result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
             result.executed != 0u || result.ticks != 0u ||
             result.elapsed_ticks != 0u || state.advanced_ticks != 0u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 static lib_i32 timing_ledger_physical_protected_mov_sreg_memory(void)
@@ -300,45 +300,45 @@ static lib_i32 timing_ledger_physical_protected_mov_sreg_memory(void)
     };
     static const lib_u8 program[] = { 0x8eu, 0x1eu, 0x00u, 0x10u };
     static const lib_u8 selector[] = { 0x30u, 0x00u };
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_u64 elapsed_before = 0u;
-    lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+    lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
         !timing_ledger_bind_freeze_reset(machine,
             &timing_ledger_execution_provider, &state) ||
         !timing_ledger_real_entry(machine) ||
-        x86_core_machine_memory_write(machine, 0x0100u, gdt_pointer,
+        x86_core_base_machine_memory_write(machine, 0x0100u, gdt_pointer,
             sizeof(gdt_pointer)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x0300u, gdt, sizeof(gdt)) !=
+        x86_core_base_machine_memory_write(machine, 0x0300u, gdt, sizeof(gdt)) !=
             LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x0200u, boot, sizeof(boot)) !=
+        x86_core_base_machine_memory_write(machine, 0x0200u, boot, sizeof(boot)) !=
             LIB_STATUS_OK ||
-        x86_core_machine_run(machine, (x86_core_machine_run_budget){10u, 0u},
+        x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){10u, 0u},
             &result) != LIB_STATUS_OK || result.reason !=
-            X86_CORE_MACHINE_STOP_BUDGET;
+            X86_CORE_BASE_MACHINE_STOP_BUDGET;
 
     if (!failed) {
-        failed |= x86_core_machine_memory_write(machine, 0x4000u, selector,
+        failed |= x86_core_base_machine_memory_write(machine, 0x4000u, selector,
             sizeof(selector)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x2000u, program,
+            x86_core_base_machine_memory_write(machine, 0x2000u, program,
                 sizeof(program)) != LIB_STATUS_OK;
     }
     if (!failed) {
         elapsed_before = machine->elapsed_ticks;
         state.advanced_ticks = 0u;
-        failed |= x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 1u ||
+        failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 1u ||
             result.ticks != 19u || result.elapsed_ticks != elapsed_before + 19u ||
             state.advanced_ticks != 19u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 static lib_i32 timing_ledger_physical_far_jmp_memory(lib_i32 protected_mode)
@@ -348,17 +348,17 @@ static lib_i32 timing_ledger_physical_far_jmp_memory(lib_i32 protected_mode)
     };
     static const lib_u8 pointer[] = { 0xfeu, 0xffu, 0x00u, 0xf0u };
     static const lib_u8 target[] = { 0x90u };
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .time_axis = { X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL, 8000000u },
-        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .time_axis = { X86_CORE_BASE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL, 8000000u },
+        .retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL
     };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+    x86_core_base_machine_context *machine = LIB_NULL;
+    lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
         test_x86_core_machine_fixture_register_reset_mapping(machine,
             TIMING_LEDGER_RESET_LINEAR, TIMING_LEDGER_RESET_PHYSICAL,
@@ -366,25 +366,25 @@ static lib_i32 timing_ledger_physical_far_jmp_memory(lib_i32 protected_mode)
         !timing_ledger_bind_freeze_reset(machine,
             &timing_ledger_execution_provider, &state) ||
         !timing_ledger_load(machine, instruction, sizeof(instruction)) ||
-        x86_core_machine_memory_write(machine, TIMING_LEDGER_RESET_LINEAR + 6u,
+        x86_core_base_machine_memory_write(machine, TIMING_LEDGER_RESET_LINEAR + 6u,
             pointer, sizeof(pointer)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, TIMING_LEDGER_RESET_LINEAR + 14u,
+        x86_core_base_machine_memory_write(machine, TIMING_LEDGER_RESET_LINEAR + 14u,
             target, sizeof(target)) != LIB_STATUS_OK;
 
     if (!failed && protected_mode) {
-        failed = !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_CR0, 0u, 1u);
+        failed = !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_CR0, 0u, 1u);
     }
     if (!failed) {
-        failed |= x86_core_machine_run(machine, budget, &result) !=
+        failed |= x86_core_base_machine_run(machine, budget, &result) !=
                 (protected_mode ? LIB_STATUS_OK : LIB_STATUS_INTERNAL_ERROR) ||
-            result.reason != (protected_mode ? X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT :
-                X86_CORE_MACHINE_STOP_FAULT) ||
-            (protected_mode && result.detail != VCPUINS_EXCEPT_SHUTDOWN) ||
+            result.reason != (protected_mode ? X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT :
+                X86_CORE_BASE_MACHINE_STOP_FAULT) ||
+            (protected_mode && result.detail != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN) ||
             result.executed != 0u ||
             result.ticks != 0u || result.elapsed_ticks != 0u ||
             state.advanced_ticks != 0u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 static lib_i32 timing_ledger_physical_protected_far_jmp_memory(void)
@@ -407,46 +407,46 @@ static lib_i32 timing_ledger_physical_protected_far_jmp_memory(void)
     };
     static const lib_u8 pointer[] = { 0x28u, 0u, 0x08u, 0u };
     static const lib_u8 target[] = { 0x90u };
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    const x86_core_machine_run_budget setup_budget = { 10u, 0u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget setup_budget = { 10u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_u64 elapsed_before = 0u;
-    lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+    lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
         !timing_ledger_bind_freeze_reset(machine,
             &timing_ledger_execution_provider, &state) ||
         !timing_ledger_real_entry(machine) ||
-        x86_core_machine_memory_write(machine, 0x0100u, gdt_pointer,
+        x86_core_base_machine_memory_write(machine, 0x0100u, gdt_pointer,
             sizeof(gdt_pointer)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x0300u, gdt, sizeof(gdt)) !=
-            LIB_STATUS_OK || x86_core_machine_memory_write(machine, 0x0200u, real_code,
+        x86_core_base_machine_memory_write(machine, 0x0300u, gdt, sizeof(gdt)) !=
+            LIB_STATUS_OK || x86_core_base_machine_memory_write(machine, 0x0200u, real_code,
             sizeof(real_code)) != LIB_STATUS_OK ||
-        x86_core_machine_run(machine, setup_budget, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET;
+        x86_core_base_machine_run(machine, setup_budget, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET;
     if (!failed) {
-        failed |= x86_core_machine_memory_write(machine, 0x2000u, instruction,
+        failed |= x86_core_base_machine_memory_write(machine, 0x2000u, instruction,
             sizeof(instruction)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x201fu, pointer,
+            x86_core_base_machine_memory_write(machine, 0x201fu, pointer,
                 sizeof(pointer)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x2028u, target,
+            x86_core_base_machine_memory_write(machine, 0x2028u, target,
                 sizeof(target)) != LIB_STATUS_OK;
     }
     if (!failed) {
-        machine->retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL;
+        machine->retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL;
         elapsed_before = machine->elapsed_ticks;
         state.advanced_ticks = 0u;
-        failed |= x86_core_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR ||
-            result.reason != X86_CORE_MACHINE_STOP_FAULT || result.executed != 0u ||
+        failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT || result.executed != 0u ||
             result.ticks != 0u || result.elapsed_ticks != elapsed_before ||
             state.advanced_ticks != 0u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 static lib_i32 timing_ledger_test_physical_classifier_boundary(void)
@@ -515,32 +515,32 @@ static lib_i32 timing_ledger_test_memory(void)
     static const lib_u8 moffs_write[] = { 0xa3u, 0x00u, 0x10u };
     const lib_u16 value = 0x5aa5u;
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !timing_ledger_prepare(&machine, &state);
 
     if (!failed) {
         failed |= !timing_ledger_load(machine, mov_read, sizeof(mov_read)) ||
-            x86_core_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) !=
+            x86_core_base_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) !=
                 LIB_STATUS_OK || !timing_ledger_execute(machine, 1u, 4u, &state) ||
-            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, value);
+            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 0xffffu, value);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, mov_write, sizeof(mov_write)) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, value) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 0xffffu, value) ||
             !timing_ledger_execute(machine, 1u, 2u, &state);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, moffs_read, sizeof(moffs_read)) ||
-            x86_core_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) !=
+            x86_core_base_machine_memory_write(machine, 0x1000u, &value, sizeof(value)) !=
                 LIB_STATUS_OK || !timing_ledger_execute(machine, 1u, 4u, &state) ||
-            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_CPU_DEBUG_EAX, 0xffffu, value);
+            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EAX, 0xffffu, value);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, moffs_write, sizeof(moffs_write)) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EAX, 0xffffu, value) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX, 0xffffu, value) ||
             !timing_ledger_execute(machine, 1u, 2u, &state);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -551,7 +551,7 @@ static lib_i32 timing_ledger_test_ports(void)
     static const lib_u8 in_dx[] = { 0xecu };
     static const lib_u8 out_dx[] = { 0xeeu };
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !timing_ledger_prepare(&machine, &state);
 
     if (!failed) {
@@ -565,15 +565,15 @@ static lib_i32 timing_ledger_test_ports(void)
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, in_dx, sizeof(in_dx)) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EDX, 0xffffu, 0x00e0u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX, 0xffffu, 0x00e0u) ||
             !timing_ledger_execute(machine, 1u, 13u, &state) || state.reads != 2u;
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, out_dx, sizeof(out_dx)) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EDX, 0xffffu, 0x00e0u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDX, 0xffffu, 0x00e0u) ||
             !timing_ledger_execute(machine, 1u, 11u, &state) || state.writes != 2u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -584,31 +584,31 @@ static lib_i32 timing_ledger_test_jcc_and_repeat(void)
     static const lib_u8 rep_movsb[] = { 0xf3u, 0xa4u };
     static const lib_u8 source[] = { 0x11u, 0x22u, 0x33u };
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !timing_ledger_prepare(&machine, &state);
 
     if (!failed) {
         failed |= !timing_ledger_load(machine, taken, sizeof(taken)) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EFLAGS,
-                0u, X86_CORE_CPU_DEBUG_EFLAGS_ZF) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+                0u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF) ||
             !timing_ledger_execute(machine, 1u, 8u, &state);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, not_taken, sizeof(not_taken)) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EFLAGS,
-                0u, X86_CORE_CPU_DEBUG_EFLAGS_ZF) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
+                0u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF) ||
             !timing_ledger_execute(machine, 1u, 3u, &state);
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, rep_movsb, sizeof(rep_movsb)) ||
-            x86_core_machine_memory_write(machine, 0x1000u, source, sizeof(source)) !=
+            x86_core_base_machine_memory_write(machine, 0x1000u, source, sizeof(source)) !=
                 LIB_STATUS_OK ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_ECX, 0xffffu, 3u) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_ESI, 0xffffu, 0x1000u) ||
-            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_CPU_DEBUG_EDI, 0xffffu, 0x1100u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 0xffffu, 3u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_ESI, 0xffffu, 0x1000u) ||
+            !test_x86_core_machine_fixture_patch_register(machine, X86_CORE_BASE_CPU_DEBUG_EDI, 0xffffu, 0x1100u) ||
             !timing_ledger_execute(machine, 3u, 17u, &state);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -617,9 +617,9 @@ static lib_i32 timing_ledger_test_unavailable_and_fault(void)
     static const lib_u8 rol_register_one[] = { 0xd0u, 0xc0u };
     static const lib_u8 fault[] = { 0xf0u, 0x90u };
     timing_ledger_state state = { 0u, 0u, 0u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
-    x86_core_machine *machine = LIB_NULL;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !timing_ledger_prepare(&machine, &state);
 
     if (!failed) {
@@ -629,38 +629,38 @@ static lib_i32 timing_ledger_test_unavailable_and_fault(void)
     }
     if (!failed) {
         failed |= !timing_ledger_load(machine, fault, sizeof(fault)) ||
-            x86_core_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR ||
-            result.reason != X86_CORE_MACHINE_STOP_FAULT || result.executed != 0u ||
+            x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT || result.executed != 0u ||
             result.ticks != 0u || result.elapsed_ticks != 0u ||
             state.advanced_ticks != 0u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
 static lib_i32 timing_ledger_test_budget_overflow_and_reset(void)
 {
     static const lib_u8 nop[] = { 0x90u };
-    const x86_core_machine_run_budget insufficient = { 1u, 105u };
-    const x86_core_machine_run_budget sufficient = { 1u, 106u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget insufficient = { 1u, 105u };
+    const x86_core_base_machine_run_budget sufficient = { 1u, 106u };
+    x86_core_base_machine_run_result result;
     timing_ledger_state state = { 0u, 0u, 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !timing_ledger_prepare(&machine, &state) ||
         !timing_ledger_load(machine, nop, sizeof(nop));
 
     if (!failed) {
-        failed |= x86_core_machine_run(machine, insufficient, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 0u ||
+        failed |= x86_core_base_machine_run(machine, insufficient, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 0u ||
             result.ticks != 0u || result.elapsed_ticks != 0u ||
-            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_CPU_DEBUG_EIP, 0xffffffffu, 0xfff0u) || state.advanced_ticks != 0u;
+            !test_x86_core_machine_fixture_register_matches(machine, X86_CORE_BASE_CPU_DEBUG_EIP, 0xffffffffu, 0xfff0u) || state.advanced_ticks != 0u;
     }
     if (!failed) {
-        failed |= x86_core_machine_run(machine, sufficient, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 1u ||
+        failed |= x86_core_base_machine_run(machine, sufficient, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 1u ||
             result.ticks != 3u || result.elapsed_ticks != 3u ||
-            state.advanced_ticks != 3u || x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-            x86_core_machine_get_elapsed_ticks(machine, &result.elapsed_ticks) !=
+            state.advanced_ticks != 3u || x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_get_elapsed_ticks(machine, &result.elapsed_ticks) !=
                 LIB_STATUS_OK || result.elapsed_ticks != 0u ||
             !timing_ledger_load(machine, nop, sizeof(nop)) ||
             !timing_ledger_execute(machine, 1u, 3u, &state);
@@ -671,41 +671,41 @@ static lib_i32 timing_ledger_test_budget_overflow_and_reset(void)
     if (!failed) {
         machine->elapsed_ticks = LIB_UINT64_MAX - 2u;
         state.advanced_ticks = 0u;
-        failed |= x86_core_machine_run(machine, sufficient, &result) != LIB_STATUS_INTERNAL_ERROR ||
-            result.reason != X86_CORE_MACHINE_STOP_FAULT || result.executed != 0u ||
+        failed |= x86_core_base_machine_run(machine, sufficient, &result) != LIB_STATUS_INTERNAL_ERROR ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT || result.executed != 0u ||
             result.ticks != 0u || result.elapsed_ticks != LIB_UINT64_MAX - 2u ||
             machine->elapsed_ticks != LIB_UINT64_MAX - 2u || state.advanced_ticks != 0u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
 static lib_i32 timing_ledger_test_compatibility_is_not_source_truth(void)
 {
     static const lib_u8 prefixed_nop[] = { 0x26u, 0x90u };
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
         .ticks_per_instruction = 10u,
         .instruction_timing = { 10u, 2u, 7u, 3u, 5u, 4u }
     };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
-    x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
+    x86_core_base_machine_context *machine = LIB_NULL;
+    lib_i32 failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
         machine == LIB_NULL ||
         test_x86_core_machine_fixture_register_reset_mapping(machine,
             TIMING_LEDGER_RESET_LINEAR, TIMING_LEDGER_RESET_PHYSICAL,
             TIMING_LEDGER_WINDOW_BYTES) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, TIMING_LEDGER_RESET_LINEAR,
+        x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, TIMING_LEDGER_RESET_LINEAR,
             prefixed_nop, sizeof(prefixed_nop)) != LIB_STATUS_OK ||
-        x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 1u ||
+        x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 1u ||
         result.ticks != 3u || result.elapsed_ticks != 3u;
 
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 

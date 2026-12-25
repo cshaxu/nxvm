@@ -39,7 +39,7 @@ HRESULT WINAPI __wrap_WHvUnmapGpaRange(WHV_PARTITION_HANDLE partition,
 }
 
 static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)address;
@@ -62,14 +62,14 @@ static lib_status write_window(void *owner, lib_u32 address, lib_uptr source, li
     return LIB_STATUS_OK;
 }
 
-static lib_status run(x86_core_executor *executor)
+static lib_status run(x86_core_base_executor *executor)
 {
-    x86_core_run_result result;
+    x86_core_base_run_result result;
     do {
-        const lib_status status = x86_core_executor_run(executor, 1000u, &result);
+        const lib_status status = x86_core_base_executor_run(executor, 1000u, &result);
         if (status != LIB_STATUS_OK) return status;
-    } while (result.reason == X86_CORE_EXIT_CANCELLED);
-    lib_test_assert(result.reason == X86_CORE_EXIT_HALT_MASKED);
+    } while (result.reason == X86_CORE_BASE_EXIT_CANCELLED);
+    lib_test_assert(result.reason == X86_CORE_BASE_EXIT_HALT_MASKED);
     return LIB_STATUS_OK;
 }
 
@@ -79,60 +79,60 @@ int main(void)
     const lib_u32 bytes = 4u * 1024u * 1024u;
     /* Read both neighbors, store their sum at 7000h and halt. */
     const lib_u8 code[] = {0xa0,0xff,0x3f,0x02,0x06,0,0x60,0xa2,0,0x70,0xf4};
-    const x86_core_machine_memory_device_route window = {
+    const x86_core_base_machine_memory_device_route window = {
         0x4000u, 8192u, {read_window, write_window, query},
-        X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
-    x86_core_memory_map *map = x86_core_memory_map_create(bytes,
-        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL};
+    x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(bytes,
+        (x86_core_base_machine_address_decode){0}, LIB_NULL, LIB_NULL);
     lib_test_assert(map != LIB_NULL);
-    lib_u8 *ram = lib_uptr_to_pointer(x86_core_memory_map_storage(map).backing);
+    lib_u8 *ram = lib_uptr_to_pointer(x86_core_base_machine_memory_map_storage(map).backing);
     lib_memory_copy(ram, code, sizeof(code));
     ram[bytes - 1u] = 0x5au;
     ram[0x3fffu] = 12u;
     ram[0x6000u] = 17u;
-    lib_test_assert(x86_core_memory_map_install(map, &window, 1u, LIB_NULL,
+    lib_test_assert(x86_core_base_machine_memory_map_install(map, &window, 1u, LIB_NULL,
         LIB_NULL, ram) == LIB_STATUS_OK);
-    x86_core_machine_memory_freeze_mappings(map);
-    const x86_core_plan plan = {.memory = map, .owner = ram, .ticks_per_second = 10000000u};
-    x86_core_executor *executor;
-    lib_test_assert(x86_core_executor_create(&plan, &executor) == LIB_STATUS_OK);
+    x86_core_base_machine_memory_freeze_mappings(map);
+    const x86_core_base_plan plan = {.memory = map, .owner = ram, .ticks_per_second = 10000000u};
+    x86_core_base_executor *executor;
+    lib_test_assert(x86_core_base_executor_create(&plan, &executor) == LIB_STATUS_OK);
     lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
     lib_test_assert(mapped == bytes - window.bytes && unmapped == 0u);
 
     lib_u32 previous;
     lib_size size;
     mapped = 0u;
-    lib_test_assert(x86_core_memory_map_move(map, ram, 0u, 0u, &previous, &size) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_map_move(map, ram, 0u, 0u, &previous, &size) == LIB_STATUS_OK);
     fail_map = LIB_TRUE;
     lib_test_assert(run(executor) == LIB_STATUS_IO_ERROR && !fail_map);
-    lib_test_assert(x86_core_executor_reset(executor) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_reset(executor) == LIB_STATUS_OK);
     ram[0x7000u] = 0u;
     lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
     lib_test_assert(mapped == window.bytes && unmapped == 0u);
 
     mapped = 0u;
-    lib_test_assert(x86_core_memory_map_move(map, ram, window.physical_start,
+    lib_test_assert(x86_core_base_machine_memory_map_move(map, ram, window.physical_start,
         window.bytes, &previous, &size) == LIB_STATUS_OK);
     fail_unmap = LIB_TRUE;
     lib_test_assert(run(executor) == LIB_STATUS_IO_ERROR && !fail_unmap);
-    lib_test_assert(x86_core_executor_reset(executor) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_reset(executor) == LIB_STATUS_OK);
     ram[0x7000u] = 0u;
     lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
     lib_test_assert(unmapped == window.bytes && mapped == 0u);
     /* Move the hole forward. Closing the old hole succeeds before the
      * new withdrawal fails. Reset must not map the filled gap twice. */
     unmapped = 0u;
-    lib_test_assert(x86_core_memory_map_move(map, ram, 0x8000u,
+    lib_test_assert(x86_core_base_machine_memory_map_move(map, ram, 0x8000u,
         window.bytes, &previous, &size) == LIB_STATUS_OK);
     fail_unmap = LIB_TRUE;
     lib_test_assert(run(executor) == LIB_STATUS_IO_ERROR && !fail_unmap);
     lib_test_assert(mapped == window.bytes && unmapped == 0u);
-    lib_test_assert(x86_core_executor_reset(executor) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_reset(executor) == LIB_STATUS_OK);
     ram[0x7000u] = 0u;
     lib_test_assert(run(executor) == LIB_STATUS_OK && ram[0x7000u] == 29u);
     lib_test_assert(mapped == window.bytes && unmapped == window.bytes);
     lib_test_assert(ram[bytes - 1u] == 0x5au);
-    lib_test_assert(x86_core_executor_destroy(executor) == LIB_STATUS_OK);
-    x86_core_memory_map_destroy(map);
+    lib_test_assert(x86_core_base_executor_destroy(executor) == LIB_STATUS_OK);
+    x86_core_base_machine_memory_map_destroy(map);
     return 0;
 }

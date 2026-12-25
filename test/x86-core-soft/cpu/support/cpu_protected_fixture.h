@@ -43,7 +43,7 @@ static inline void cpu_protected_set_data(t_cpu_data_sreg *segment,
 }
 
 static inline void cpu_protected_prepare_far(cpu_instruction_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -58,7 +58,7 @@ static inline void cpu_protected_prepare_far(cpu_instruction_fixture *fixture,
 
     cpu_instruction_prepare(fixture, profile);
     lib_memory_copy(fixture->memory + CPU_PROTECTED_GDT_BASE, gdt, sizeof(gdt));
-    fixture->cpu.data.cr0 |= VCPU_CR0_PE;
+    fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     fixture->cpu.data.gdtr.flagValid = LIB_TRUE;
     fixture->cpu.data.gdtr.sregtype = SREG_GDTR;
     fixture->cpu.data.gdtr.base = CPU_PROTECTED_GDT_BASE;
@@ -74,7 +74,7 @@ static inline void cpu_protected_prepare_far(cpu_instruction_fixture *fixture,
 }
 
 static inline void cpu_protected_prepare_data(cpu_instruction_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -85,7 +85,7 @@ static inline void cpu_protected_prepare_data(cpu_instruction_fixture *fixture,
 
     cpu_instruction_prepare(fixture, profile);
     lib_memory_copy(fixture->memory + CPU_PROTECTED_GDT_BASE, gdt, sizeof(gdt));
-    fixture->cpu.data.cr0 |= VCPU_CR0_PE;
+    fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     fixture->cpu.data.gdtr.flagValid = LIB_TRUE;
     fixture->cpu.data.gdtr.sregtype = SREG_GDTR;
     fixture->cpu.data.gdtr.base = CPU_PROTECTED_GDT_BASE;
@@ -114,7 +114,7 @@ static inline lib_bool cpu_protected_shutdown(cpu_instruction_fixture *fixture,
     return x86_core_cpu_is_shutdown(&fixture->execution) &&
         !fixture->execution.stop_requested && !fixture->fault.valid &&
         fixture->delivered_exception.valid &&
-        fixture->delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        fixture->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == before->data.eip && after.data.esp == before->data.esp &&
         after.data.eflags == before->data.eflags;
 }

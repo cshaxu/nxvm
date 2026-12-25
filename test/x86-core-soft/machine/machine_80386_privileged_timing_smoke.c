@@ -35,11 +35,11 @@ static void secondary_privileged_timing_advance(void *opaque, lib_u64 ticks)
     if (state != LIB_NULL) state->advanced_ticks += ticks;
 }
 
-static const x86_core_machine_execution_provider secondary_privileged_timing_execution = {
+static const x86_core_base_machine_execution_provider secondary_privileged_timing_execution = {
     secondary_privileged_timing_reset, secondary_privileged_timing_advance
 };
 
-static lib_i32 secondary_privileged_timing_enter_protected(x86_core_machine *machine,
+static lib_i32 secondary_privileged_timing_enter_protected(x86_core_base_machine_context *machine,
     lib_u64 *out_setup_ticks)
 {
     static const lib_u8 gdt[] = {
@@ -54,25 +54,25 @@ static lib_i32 secondary_privileged_timing_enter_protected(x86_core_machine *mac
         0xb8u, 0x10u, 0x00u, 0x8eu, 0xd8u, 0x8eu, 0xd0u,
         0xeau, 0x00u, 0x00u, 0x08u, 0x00u
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x0200u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x0200u}
     };
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot snapshot = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
 
-    if (x86_core_machine_memory_write(machine, 0x0300u, gdt, sizeof(gdt)) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x0100u, pointer, sizeof(pointer)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x0200u, setup, sizeof(setup)) != LIB_STATUS_OK ||
-        x86_core_machine_run(machine, (x86_core_machine_run_budget){7u, 0u}, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 7u ||
-        x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
+    if (x86_core_base_machine_memory_write(machine, 0x0300u, gdt, sizeof(gdt)) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x0100u, pointer, sizeof(pointer)) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, 0x0200u, setup, sizeof(setup)) != LIB_STATUS_OK ||
+        x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){7u, 0u}, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 7u ||
+        x86_core_base_machine_debug_capture_cpu_snapshot(machine, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
             &snapshot) != LIB_STATUS_OK ||
-        (snapshot.cr0 & VCPU_CR0_PE) == 0u || snapshot.cs.selector != 8u ||
+        (snapshot.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u || snapshot.cs.selector != 8u ||
         snapshot.cs.base != 0u || snapshot.cs.limit != 0xffffu || snapshot.cs.dpl != 0u ||
         snapshot.ds.selector != 0x10u || snapshot.ds.base != 0u ||
         snapshot.ds.limit != 0xffffu || snapshot.ds.dpl != 0u ||
@@ -90,56 +90,56 @@ static lib_i32 secondary_privileged_timing_enter_protected(x86_core_machine *mac
     return 1;
 }
 
-static lib_i32 secondary_privileged_timing_prepare(x86_core_machine **out_machine, secondary_privileged_timing_state *state)
+static lib_i32 secondary_privileged_timing_prepare(x86_core_base_machine_context **out_machine, secondary_privileged_timing_state *state)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    const x86_core_machine_memory_alias_config aliases[] = {
+    const x86_core_base_machine_memory_alias_config aliases[] = {
         {SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR, SECONDARY_PRIVILEGED_TIMING_RESET_PHYSICAL, 16u},
         {SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, 64u},
         {SECONDARY_PRIVILEGED_TIMING_DATA, SECONDARY_PRIVILEGED_TIMING_DATA, 64u}
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
 
     if (out_machine == LIB_NULL || state == LIB_NULL ||
-        x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        x86_core_machine_install_memory_aliases(machine, aliases,
+        x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_install_memory_aliases(machine, aliases,
             sizeof(aliases) / sizeof(aliases[0]), LIB_FALSE) != LIB_STATUS_OK ||
         test_x86_core_exception_block_vector(machine, 6u, state) != LIB_STATUS_OK ||
-        x86_core_machine_bind_execution_provider(machine, &secondary_privileged_timing_execution, state) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_bind_execution_provider(machine, &secondary_privileged_timing_execution, state) != LIB_STATUS_OK ||
+        x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK) {
+        x86_core_base_machine_destroy(machine);
         return 0;
     }
     *out_machine = machine;
     return 1;
 }
 
-static lib_i32 secondary_privileged_timing_run(x86_core_machine *machine, secondary_privileged_timing_state *state,
+static lib_i32 secondary_privileged_timing_run(x86_core_base_machine_context *machine, secondary_privileged_timing_state *state,
     const secondary_privileged_timing_row *row)
 {
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     lib_u64 data = 0x8877665544332211ull;
     lib_status status;
     lib_u64 setup_ticks;
 
     if (machine == LIB_NULL || state == LIB_NULL || row == LIB_NULL ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, row->program,
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_CODE_LINEAR, row->program,
             row->program_bytes) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_DATA, &data, sizeof(data)) !=
+        x86_core_base_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_DATA, &data, sizeof(data)) !=
             LIB_STATUS_OK) return 0;
     if (!secondary_privileged_timing_enter_protected(machine, &setup_ticks) ||
         state->advanced_ticks != setup_ticks ||
-        x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_EAX,
+        x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_EAX,
             row->eax) != LIB_STATUS_OK) return 0;
-    status = x86_core_machine_run(machine, budget, &result);
+    status = x86_core_base_machine_run(machine, budget, &result);
     return status == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 1u &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET && result.executed == 1u &&
         result.ticks == row->ticks && result.elapsed_ticks == setup_ticks + row->ticks &&
         state->advanced_ticks == setup_ticks + row->ticks;
 }
@@ -173,7 +173,7 @@ static lib_i32 secondary_privileged_timing_test_fixed_real_rows(void)
         { push_fs, sizeof(push_fs), 2u, 0u }
     };
     secondary_privileged_timing_state state = { 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_size index;
     lib_i32 failed = !secondary_privileged_timing_prepare(&machine, &state);
 
@@ -183,30 +183,30 @@ static lib_i32 secondary_privileged_timing_test_fixed_real_rows(void)
             failed = 1;
         }
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
 static lib_i32 secondary_privileged_timing_test_rejected_lock(void)
 {
     static const lib_u8 locked_clts[] = { 0xf0u, 0x0fu, 0x06u };
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     secondary_privileged_timing_state state = { 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !secondary_privileged_timing_prepare(&machine, &state);
 
     /* REAL_UD_TERMINAL_IVT_REJECT: the vector route fails without retirement. */
-    if (!failed && x86_core_machine_reset(machine) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR, locked_clts,
+    if (!failed && x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_memory_write(machine, SECONDARY_PRIVILEGED_TIMING_RESET_LINEAR, locked_clts,
             sizeof(locked_clts)) == LIB_STATUS_OK) {
-        failed |= x86_core_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR ||
+        failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_INTERNAL_ERROR ||
             result.executed != 0u || result.ticks != 0u ||
             state.advanced_ticks != 0u;
     } else {
         failed = 1;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 

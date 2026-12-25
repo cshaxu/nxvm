@@ -13,7 +13,7 @@ typedef struct cpu_stack_probe_fixture {
 
 static lib_status cpu_stack_probe_read(void *opaque, lib_u32 address,
     void *destination, lib_u8 bytes,
-    x86_core_cpu_memory_access_provenance provenance,
+    x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     cpu_stack_probe_fixture *fixture = opaque;
@@ -28,7 +28,7 @@ static lib_status cpu_stack_probe_read(void *opaque, lib_u32 address,
 
 static lib_status cpu_stack_probe_write(void *opaque, lib_u32 address,
     const void *source, lib_u8 bytes,
-    x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     cpu_stack_probe_fixture *fixture = opaque;
     if (address >= fixture->frame_base &&

@@ -28,9 +28,9 @@ typedef struct cpu_port_instruction_fixture {
 
 static inline lib_u64 cpu_port_cycle_wait(void *opaque,
     x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address,
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address,
     lib_u8 bytes, lib_u8 write,
-    x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_memory_access_provenance provenance)
 {
     cpu_port_instruction_fixture *fixture = opaque;
 
@@ -38,7 +38,7 @@ static inline lib_u64 cpu_port_cycle_wait(void *opaque,
     (void)bytes;
     (void)write;
     (void)provenance;
-    if (space == X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT) {
+    if (space == X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT) {
         if (phase == X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN) {
             ++fixture->cycle_begins;
             fixture->cycle_order_error |= fixture->transfer_count != fixture->complete_count;
@@ -103,7 +103,7 @@ static inline lib_status cpu_port_cache_query(void *opaque, lib_u32 address,
 }
 
 static void cpu_port_prepare(cpu_port_instruction_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     lib_memory_set(fixture, 0, sizeof(*fixture));
     cpu_instruction_prepare_with_bus(&fixture->instruction, profile,

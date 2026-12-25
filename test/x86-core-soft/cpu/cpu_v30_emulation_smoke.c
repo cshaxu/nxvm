@@ -2,8 +2,8 @@
 #include "support/cpu_v30_memory_fixture.h"
 #include "lib/types/file_interface.h"
 
-_Static_assert(X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE==15 &&
-    X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_EMULATION_L2==16,
+_Static_assert(X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE==15 &&
+    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_EMULATION_L2==16,
     "Append the compatibility model without moving existing origins");
 
 typedef enum emulation_operation {
@@ -68,13 +68,13 @@ static void emulation_complete(void *opaque, lib_u16 port, lib_u8 bytes, lib_boo
 }
 
 static lib_u64 emulation_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     emulation_fixture *fixture = opaque;
-    if (space == X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT) {
+    if (space == X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT) {
         fixture->ram.invalid |= address != fixture->port || bytes != 1u ||
-            write != fixture->port_write || provenance != X86_CORE_CPU_MEMORY_ACCESS_DATA ||
+            write != fixture->port_write || provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA ||
             phase != (fixture->port_phases == 0u ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN :
                 fixture->port_failed ? X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_CANCEL :
                     X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_COMMIT);
@@ -400,11 +400,11 @@ static lib_i32 emulation_nominal(const emulation_fixture *fixture, const t_cpu *
     if (operation==RET && opcode!=0xc9u) clocks=taken ? 11u : 5u;
     if (operation==CALL && !taken) clocks=11u;
     return v30_memory_check_nominal(&fixture->ram,clocks,0x01000000u | opcode,
-        X86_CORE_CPU_TIMING_INPUT_MODE |
-        (plan->count ? X86_CORE_CPU_TIMING_INPUT_MEMORY : 0u) |
-        (control ? X86_CORE_CPU_TIMING_INPUT_CONTROL | X86_CORE_CPU_TIMING_INPUT_BRANCH : 0u) |
-        (taken ? X86_CORE_CPU_TIMING_INPUT_BRANCH_TAKEN : 0u),
-        X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_EMULATION_L2);
+        X86_CORE_BASE_CPU_TIMING_INPUT_MODE |
+        (plan->count ? X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY : 0u) |
+        (control ? X86_CORE_BASE_CPU_TIMING_INPUT_CONTROL | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH : 0u) |
+        (taken ? X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH_TAKEN : 0u),
+        X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_EMULATION_L2);
 }
 
 static lib_i32 emulation_check(emulation_fixture *fixture, lib_u8 opcode,

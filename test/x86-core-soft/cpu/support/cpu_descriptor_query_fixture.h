@@ -21,7 +21,7 @@ static inline lib_i32 cpu_descriptor_query_execute(
 }
 
 static inline lib_i32 cpu_descriptor_query_boot_protected(
-    cpu_instruction_fixture *fixture, x86_core_cpu_profile profile)
+    cpu_instruction_fixture *fixture, x86_core_base_cpu_profile profile)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -56,7 +56,7 @@ static inline void cpu_descriptor_query_enter_protected(
 {
     t_cpu *cpu = &fixture->cpu;
 
-    cpu->data.cr0 |= VCPU_CR0_PE;
+    cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.cs.selector = (lib_u16)(0x0008u | cpl);
     cpu->data.cs.dpl = cpl;
     cpu->data.cs.base = 0u;
@@ -109,8 +109,8 @@ static inline lib_i32 cpu_descriptor_query_fault(
 {
     t_cpu after;
 
-    if ((fixture->cpu.data.cr0 & VCPU_CR0_PE) == 0u) {
-        if (exception != VCPUINS_EXCEPT_UD) return LIB_FALSE;
+    if ((fixture->cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PE) == 0u) {
+        if (exception != X86_CORE_BASE_VCPUINS_EXCEPT_UD) return LIB_FALSE;
         return cpu_instruction_expect_real_fault(fixture, code, bytes, 6u);
     }
     /* The protected fixture deliberately supplies no IDT. A failed first
@@ -119,7 +119,7 @@ static inline lib_i32 cpu_descriptor_query_fault(
         x86_core_cpu_is_shutdown(&fixture->execution) &&
         !fixture->execution.stop_requested && !fixture->fault.valid &&
         fixture->delivered_exception.valid &&
-        fixture->delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        fixture->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         fixture->delivered_exception.exception_code == 0u;
 }
 

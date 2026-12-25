@@ -10,8 +10,8 @@ typedef struct v30_elapsed_fixture {
 } v30_elapsed_fixture;
 
 static lib_u64 v30_elapsed_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     v30_elapsed_fixture *fixture=opaque;
     (void)space; (void)address; (void)bytes; (void)write; (void)provenance;
@@ -53,7 +53,7 @@ static lib_u64 v30_elapsed_service(const v30_elapsed_fixture *fixture,
     for (lib_u32 index=first; index < fixture->memory.record_count; ++index) {
         const v30_memory_record *record=&fixture->memory.records[index];
         if (record->accepted && !record->observe &&
-            (!fetch_only || record->provenance != X86_CORE_CPU_MEMORY_ACCESS_DATA))
+            (!fetch_only || record->provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA))
             clocks+=4u;
     }
     return clocks;
@@ -66,9 +66,9 @@ static lib_i32 v30_elapsed_expect(const v30_elapsed_fixture *fixture,
         &fixture->memory.bus.execution);
     if (actual.ticks != ticks || actual.event_ticks != events ||
         (ticks && (actual.source_timing_unallocated || actual.retirement_origin !=
-            ((actual.formula_inputs & X86_CORE_CPU_TIMING_INPUT_FETCH) ?
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_ELAPSED_L2 :
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)))) {
+            ((actual.formula_inputs & X86_CORE_BASE_CPU_TIMING_INPUT_FETCH) ?
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_ELAPSED_L2 :
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)))) {
         lib_c_printf("V30:ELAPSED:TIME ticks=%llu/%llu events=%llu/%llu origin=%u\n",
             actual.ticks,ticks,actual.event_ticks,events,(lib_u32)actual.retirement_origin);
         return 1;
@@ -93,7 +93,7 @@ static lib_i32 v30_elapsed_fetch(void)
             if (fixture.memory.bus.execution.stop_requested || fixture.memory.invalid ||
                 fixture.memory.bus.instructions.data.timing_fetch_bus_ticks!=fetch ||
                 ((fixture.memory.bus.execution.timing_result.formula_inputs &
-                    X86_CORE_CPU_TIMING_INPUT_FETCH)!=0u)!=(fetch!=0u) ||
+                    X86_CORE_BASE_CPU_TIMING_INPUT_FETCH)!=0u)!=(fetch!=0u) ||
                 v30_elapsed_expect(&fixture,3u+fetch,0u)) return 1;
             total+=3u+fetch;
         }
@@ -218,7 +218,7 @@ static lib_i32 v30_elapsed_preview_and_overflow(void)
         fixture.memory.memory[0x80100u]=0x9bu;
         fixture.blocked=LIB_TRUE;
         fixture.memory.fail_observe=fail ? 2u : 0u;
-        const x86_core_cpu_execution_context before=fixture.memory.bus.execution;
+        const x86_core_base_machine_cpu_execution_context before=fixture.memory.bus.execution;
         const t_cpu cpu=fixture.memory.bus.cpu;
         const t_cpuins instruction=fixture.memory.bus.instructions;
         x86_core_cpu_instruction_lexeme lexeme;

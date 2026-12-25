@@ -89,30 +89,30 @@ static lib_i32 v30_entry_timing(const v30_memory_fixture *fixture, const v30_ent
 {
     static const lib_u8 opcodes[] = {0xccu,0xcdu,0xceu,0x62u,0xcfu};
     lib_u64 clocks = 0u;
-    lib_u32 key = X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED, inputs = 0u;
-    x86_core_cpu_retirement_timing_origin origin = X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;
+    lib_u32 key = X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED, inputs = 0u;
+    x86_core_base_cpu_retirement_timing_origin origin = X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;
     const lib_bool stack_odd = (before->data.sp & 1u) != 0u;
     key = opcodes[item->operation];
-    origin = X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE;
-    inputs = X86_CORE_CPU_TIMING_INPUT_CONTROL | X86_CORE_CPU_TIMING_INPUT_BRANCH;
-    if (taken || item->operation == V30_ENTRY_RETURN) inputs |= X86_CORE_CPU_TIMING_INPUT_BRANCH_TAKEN;
+    origin = X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE;
+    inputs = X86_CORE_BASE_CPU_TIMING_INPUT_CONTROL | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH;
+    if (taken || item->operation == V30_ENTRY_RETURN) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH_TAKEN;
     if (item->operation == V30_ENTRY_BOUNDS) {
         const lib_bool operand_odd = (v30_entry_address(before,item) & 1u) != 0u;
         clocks = taken ? (operand_odd || stack_odd ? 76u : 56u) : operand_odd ? 26u : 18u;
         key |= 0x100u;
-        inputs |= X86_CORE_CPU_TIMING_INPUT_MODRM | X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
-        if (operand_odd || (taken && stack_odd)) inputs |= X86_CORE_CPU_TIMING_INPUT_ODD_WORD;
-        origin = X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
+        inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
+        if (operand_odd || (taken && stack_odd)) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD;
+        origin = X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
     } else if (item->operation == V30_ENTRY_OVERFLOW && !taken) {
         clocks = 3u;
-        origin = X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
+        origin = X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
     } else {
         clocks = (item->operation == V30_ENTRY_RETURN ? 27u : item->operation == V30_ENTRY_OVERFLOW ? 40u : 38u) +
             (stack_odd ? 12u : 0u);
-        if (stack_odd) inputs |= X86_CORE_CPU_TIMING_INPUT_ODD_WORD;
+        if (stack_odd) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD;
     }
-    if (item->operation != V30_ENTRY_OVERFLOW || taken) inputs |= X86_CORE_CPU_TIMING_INPUT_MEMORY;
-    if (item->prefix) { clocks+=2u; inputs|=X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE; }
+    if (item->operation != V30_ENTRY_OVERFLOW || taken) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY;
+    if (item->prefix) { clocks+=2u; inputs|=X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE; }
     return v30_memory_check_nominal(fixture,clocks,key,inputs,origin);
 }
 
@@ -168,7 +168,7 @@ static lib_i32 v30_entry_check(const v30_entry_case *item, lib_bool deep)
             lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) return 1;
         for (lib_u32 index = 0u; index < fixture.record_count; ++index)
             if (!fixture.records[index].observe ||
-                fixture.records[index].provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) return 1;
+                fixture.records[index].provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) return 1;
         observations = fixture.observations;
         fixture.record_count = fixture.observations = 0u;
     }
@@ -177,7 +177,7 @@ static lib_i32 v30_entry_check(const v30_entry_case *item, lib_bool deep)
     const lib_bool diagnostic = taken && item->operation == V30_ENTRY_BOUNDS;
     if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
         fixture.bus.delivered_exceptions != (lib_u32)diagnostic ||
-        (diagnostic && fixture.bus.delivered_exception.exception_mask != VCPUINS_EXCEPT_BR) ||
+        (diagnostic && fixture.bus.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_BR) ||
         fixture.bus.instruction_count != 1u || v30_memory_check_completion(&fixture,LIB_TRUE,LIB_FALSE) ||
         fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
         lib_memory_compare(&fixture.bus.cpu,&expected,sizeof(expected)) || v30_memory_check_plan(&fixture,&plan,LIB_FALSE)) {
@@ -211,7 +211,7 @@ static lib_i32 v30_entry_check(const v30_entry_case *item, lib_bool deep)
                 x86_core_cpu_execution_refresh(&fixture.bus.execution);
                 if (!fixture.bus.execution.stop_requested || !fixture.bus.faults ||
                     fixture.bus.execution.timing_result.ticks ||
-                    fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                    fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                     v30_memory_check_completion(&fixture,LIB_FALSE,LIB_FALSE)) return 1;
             }
             if (fixture.bus.delivered_exceptions || fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||

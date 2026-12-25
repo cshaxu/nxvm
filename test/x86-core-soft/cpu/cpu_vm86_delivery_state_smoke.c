@@ -13,7 +13,7 @@
 
 /* Full cached CPU rollback belongs to the CPU owner, not the PC board. */
 static lib_i32 vm86_delivery_prepare(cpu_instruction_fixture *state,
-    x86_core_cpu_profile profile, lib_u8 vector)
+    x86_core_base_cpu_profile profile, lib_u8 vector)
 {
     static const lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0, 0xffu,0xffu,0,0x20u,0,0x9au,0x40u,0,
@@ -35,8 +35,8 @@ static lib_i32 vm86_delivery_prepare(cpu_instruction_fixture *state,
     lib_memory_copy(state->memory + VM86_TSS_BASE, tss, sizeof(tss));
     state->memory[VM86_HANDLER_BASE] = 0xf4u;
     cpu = &state->cpu;
-    cpu->data.cr0 = VCPU_CR0_PE;
-    cpu->data.eflags = 2u | X86_CORE_CPU_DEBUG_EFLAGS_VM | X86_CORE_CPU_DEBUG_EFLAGS_IF;
+    cpu->data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
+    cpu->data.eflags = 2u | X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF;
     cpu->data.idtr.flagValid = LIB_TRUE; cpu->data.idtr.sregtype = SREG_IDTR;
     cpu->data.idtr.base = VM86_IDT_BASE; cpu->data.idtr.limit = sizeof(idt) - 1u;
     cpu->data.gdtr.flagValid = LIB_TRUE; cpu->data.gdtr.sregtype = SREG_GDTR;
@@ -76,11 +76,11 @@ static lib_i32 vm86_delivery_expect_prepublication(cpu_instruction_fixture *stat
     return x86_core_cpu_is_shutdown(&state->execution) &&
         !state->execution.stop_requested && !state->fault.valid &&
         state->delivered_exception.valid &&
-        state->delivered_exception.exception_mask == VCPUINS_EXCEPT_SHUTDOWN &&
+        state->delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         lib_memory_compare(&before, &after, sizeof(before)) == 0 &&
         lib_memory_compare(stack_before, stack_after, sizeof(stack_before)) == 0;
 }
-static lib_i32 vm86_delivery_invalid_gate(x86_core_cpu_profile profile)
+static lib_i32 vm86_delivery_invalid_gate(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
@@ -90,7 +90,7 @@ static lib_i32 vm86_delivery_invalid_gate(x86_core_cpu_profile profile)
     }
     return !failed;
 }
-static lib_i32 vm86_delivery_bad_gate_access(x86_core_cpu_profile profile, lib_u8 access)
+static lib_i32 vm86_delivery_bad_gate_access(x86_core_base_cpu_profile profile, lib_u8 access)
 {
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
@@ -100,7 +100,7 @@ static lib_i32 vm86_delivery_bad_gate_access(x86_core_cpu_profile profile, lib_u
     }
     return !failed;
 }
-static lib_i32 vm86_delivery_invalid_tss(x86_core_cpu_profile profile)
+static lib_i32 vm86_delivery_invalid_tss(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
@@ -109,7 +109,7 @@ static lib_i32 vm86_delivery_invalid_tss(x86_core_cpu_profile profile)
     }
     return !failed;
 }
-static lib_i32 vm86_delivery_bad_tss(x86_core_cpu_profile profile, lib_i32 short_tss)
+static lib_i32 vm86_delivery_bad_tss(x86_core_base_cpu_profile profile, lib_i32 short_tss)
 {
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
     if (!failed) {
@@ -119,7 +119,7 @@ static lib_i32 vm86_delivery_bad_tss(x86_core_cpu_profile profile, lib_i32 short
     }
     return !failed;
 }
-static lib_i32 vm86_delivery_invalid_ss0(x86_core_cpu_profile profile)
+static lib_i32 vm86_delivery_invalid_ss0(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture state; lib_u16 ss0 = 0u;
     lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
@@ -129,7 +129,7 @@ static lib_i32 vm86_delivery_invalid_ss0(x86_core_cpu_profile profile)
     }
     return !failed;
 }
-static lib_i32 vm86_delivery_bad_ss0(x86_core_cpu_profile profile, lib_u16 ss0, lib_u8 access,
+static lib_i32 vm86_delivery_bad_ss0(x86_core_base_cpu_profile profile, lib_u16 ss0, lib_u8 access,
     lib_u32 esp0)
 {
     cpu_instruction_fixture state; lib_i32 failed = !vm86_delivery_prepare(&state, profile, 6u);
@@ -142,7 +142,7 @@ static lib_i32 vm86_delivery_bad_ss0(x86_core_cpu_profile profile, lib_u16 ss0, 
     }
     return !failed;
 }
-static lib_i32 vm86_delivery_short_stack(x86_core_cpu_profile profile)
+static lib_i32 vm86_delivery_short_stack(x86_core_base_cpu_profile profile)
 {
     cpu_instruction_fixture state; lib_u8 limit_lo = 0x1fu;
     lib_u8 limit_hi = 0u; lib_u8 flags = 0x40u;
@@ -160,7 +160,7 @@ static lib_i32 vm86_delivery_short_stack(x86_core_cpu_profile profile)
     return !failed;
 }
 
-static lib_bool vm86_state_delivery(x86_core_cpu_profile profile, lib_u8 vector, const lib_u8 *code,
+static lib_bool vm86_state_delivery(x86_core_base_cpu_profile profile, lib_u8 vector, const lib_u8 *code,
     lib_u8 bytes, lib_bool trap, lib_bool breakpoint)
 {
     cpu_instruction_fixture state;
@@ -168,7 +168,7 @@ static lib_bool vm86_state_delivery(x86_core_cpu_profile profile, lib_u8 vector,
     const lib_bool error_frame = vector == 13u;
     if (!vm86_delivery_prepare(&state, profile, vector)) return LIB_FALSE;
     lib_memory_copy(state.memory + 0x2000u, code, bytes);
-    if (vector == 7u) state.cpu.data.cr0 |= VCPU_CR0_EM;
+    if (vector == 7u) state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_EM;
     if (trap) state.cpu.data.eflags |= VCPU_EFLAGS_TF;
     if (breakpoint) {
         state.cpu.data.dr0 = 0x2000u;
@@ -203,7 +203,7 @@ static lib_bool vm86_state_delivery(x86_core_cpu_profile profile, lib_u8 vector,
         frame[error_frame ? 9u : 8u] == 0x700u;
 }
 
-static lib_bool vm86_state_nmi(x86_core_cpu_profile profile, lib_bool masked)
+static lib_bool vm86_state_nmi(x86_core_base_cpu_profile profile, lib_bool masked)
 {
     cpu_instruction_fixture state;
     const lib_u8 nop = 0x90u;
@@ -237,10 +237,10 @@ static lib_status vm86_irq_acknowledge(void *opaque, lib_u8 *vector)
     return LIB_STATUS_OK;
 }
 
-static lib_bool vm86_state_irq(x86_core_cpu_profile profile)
+static lib_bool vm86_state_irq(x86_core_base_cpu_profile profile)
 {
     vm86_irq_state state;
-    const x86_core_cpu_instruction_timing timing = {.base_ticks = 1u};
+    const x86_core_base_cpu_instruction_timing timing = {.base_ticks = 1u};
     const x86_core_cpu_bus_provider bus = {
         .read_memory = cpu_instruction_read,
         .write_memory = cpu_instruction_write,
@@ -259,8 +259,8 @@ static lib_bool vm86_state_irq(x86_core_cpu_profile profile)
     x86_core_cpu_execution_context_initialize(&fixture->execution,
         &fixture->cpu, &fixture->instructions, &bus, &state);
     x86_core_cpu_execution_context_bind_profiles(&fixture->execution,
-        profile, X86_FPU_PROFILE_NONE, LIB_FALSE,
-        X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
+        profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
+        X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
     x86_core_cpu_execution_context_bind_diagnostic_provider(&fixture->execution,
         &cpu_instruction_diagnostics, fixture);
     x86_core_cpu_execution_refresh(&fixture->execution);
@@ -279,15 +279,15 @@ static lib_bool vm86_state_irq(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     static const lib_u8 ud[] = {0x0fu,0x0bu};
     static const lib_u8 gp[] = {0xfau};
     static const lib_u8 nm[] = {0xd8u,0xc0u};
     static const lib_u8 nop[] = {0x90u};
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        const x86_core_cpu_profile profile = profiles[index];
+        const x86_core_base_cpu_profile profile = profiles[index];
 
         if (!vm86_state_irq(profile) || !vm86_state_nmi(profile, LIB_FALSE) ||
             !vm86_state_nmi(profile, LIB_TRUE) ||

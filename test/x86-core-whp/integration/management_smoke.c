@@ -13,7 +13,7 @@ typedef struct receiver {
     void *allocation;
     lib_u32 reads, writes, transitions;
     scenario mode;
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_bool active, switched;
 } receiver;
 
@@ -56,8 +56,8 @@ static lib_status select_bank(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 v
 static lib_status dma_read(receiver *test)
 {
     lib_u16 value = 0u;
-    return x86_core_machine_dma_memory_cycle(test->machine, 0x500u, 1u, 2u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_READ, &value, LIB_NULL, LIB_NULL, LIB_NULL);
+    return x86_core_base_machine_dma_memory_cycle(test->machine, 0x500u, 1u, 2u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ, &value, LIB_NULL, LIB_NULL, LIB_NULL);
 }
 
 static lib_status save(void *owner, lib_u32 address, const void *source, lib_u8 bytes)
@@ -84,7 +84,7 @@ static lib_status restore(void *owner, lib_u32 address, void *destination, lib_u
     return LIB_STATUS_OK;
 }
 
-static void install_protected_entry(x86_core_machine *machine)
+static void install_protected_entry(x86_core_base_machine_context *machine)
 {
     /* 16-bit protected code at base 60000h and data at zero. The resumed
      * guest publishes both the edited AX and CR0 to ordinary RAM. */
@@ -102,39 +102,39 @@ static void install_protected_entry(x86_core_machine *machine)
         0xb8, 0x10, 0, 0x8e, 0xd8, 0x8e, 0xd0, 0xb8, 0x34, 0x12,
         0xf4, 0xa3, 0, 5, 0x0f, 0x20, 0xc0, 0xa3, 2, 5, 0xf4
     };
-    lib_test_assert(x86_core_machine_memory_write(machine, 0x600u, descriptors,
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0x600u, descriptors,
         sizeof(descriptors)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(machine, 0x60200u, entry,
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0x60200u, entry,
         sizeof(entry)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(machine, 0x60240u, body,
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0x60240u, body,
         sizeof(body)) == LIB_STATUS_OK);
 }
 
 static void check_pulse(scenario mode)
 {
     receiver test = {.mode = mode};
-    test.bank = x86_core_memory_allocate_pages(0x20000u, &test.allocation);
+    test.bank = x86_core_base_machine_memory_allocate_pages(0x20000u, &test.allocation);
     lib_test_assert(test.bank != LIB_NULL);
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 0x200000u,
         .address_decode = {0u, LIB_UINT32_MAX, 0u},
-        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 20000000u},
-        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
-        .service_reset = X86_CORE_MACHINE_SERVICE_RESET_24,
-        .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE |
-            X86_CORE_MACHINE_CAP_SXLV_EXTERNAL_SMI
+        .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 20000000u},
+        .retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
+        .service_reset = X86_CORE_BASE_MACHINE_SERVICE_RESET_24,
+        .required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE |
+            X86_CORE_BASE_MACHINE_CAP_SXLV_EXTERNAL_SMI
     };
-    x86_core_machine *machine = LIB_NULL;
-    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
+    x86_core_base_machine_context *machine = LIB_NULL;
+    lib_test_assert(x86_core_base_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
     test.machine = machine;
-    const x86_core_machine_attachment attachment = {
+    const x86_core_base_machine_attachment attachment = {
         .context = &test, .finalize_devices = release,
         .system_management_active = management, .smm_window = window,
         .read_smm_memory = restore, .write_smm_memory = save
     };
-    lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
-    const x86_core_machine_port_provider provider = {.write = select_bank};
-    lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
+    lib_test_assert(x86_core_base_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
+    const x86_core_base_machine_port_provider provider = {.write = select_bank};
+    lib_test_assert(x86_core_base_machine_install_port_provider(machine, 0x80u, 0x80u,
         &provider, &test) == LIB_STATUS_OK);
     lib_u8 image[4096] = {0};
     const lib_u8 jump[] = {0xea, 0, 2, 0, 0x60};
@@ -153,22 +153,22 @@ static void check_pulse(scenario mode)
     lib_memory_copy(test.bank + 0x10202u, handler, sizeof(handler));
     if (mode == UNKNOWN_OPCODE) test.bank[0x10202u + sizeof(handler) - 1u] = 0x0bu;
     test.bank[0xccu] = 0xabu;
-    lib_test_assert(x86_core_machine_register_immutable_rom_mapping(machine,
+    lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping(machine,
         0xf0000u, image, sizeof(image)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_register_immutable_rom_mapping_reset_window(
+    lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping_reset_window(
         machine, 0xf0000u, 0xfff000u, 4096u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(machine, 0x60200u, code,
+    lib_test_assert(x86_core_base_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0x60200u, code,
         sizeof(code)) == LIB_STATUS_OK);
     if (mode == PROTECTED_RETURN) install_protected_entry(machine);
-    x86_core_machine_run_result result;
-    const x86_core_machine_run_budget budget = {.ticks = 20000000u};
-    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK);
-    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
-    lib_test_assert(x86_core_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK);
-    lib_status status = x86_core_machine_run(machine, budget, &result);
+    x86_core_base_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = {.ticks = 20000000u};
+    lib_test_assert(x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+    lib_test_assert(x86_core_base_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK);
+    lib_status status = x86_core_base_machine_run(machine, budget, &result);
     lib_test_assert(dma_read(&test) == LIB_STATUS_OK);
     lib_test_assert(test.bank[0xccu] == 0xabu);
     lib_test_assert(test.writes == (mode == SAVE_ERROR ? 103u : 122u));
@@ -176,14 +176,14 @@ static void check_pulse(scenario mode)
         lib_test_assert(status == (mode == SAVE_ERROR ? LIB_STATUS_IO_ERROR :
             LIB_STATUS_UNSUPPORTED));
         lib_test_assert(!test.switched && test.active && test.reads == 0u &&
-            result.reason == X86_CORE_MACHINE_STOP_FAULT);
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT);
         /* Reset must withdraw the private view before the next reset fetch.
          * No byte in the abandoned handler may execute on the new VP. */
-        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK && !test.active);
-        lib_test_assert(x86_core_machine_memory_write(machine, 0x60200u, code,
+        lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK && !test.active);
+        lib_test_assert(x86_core_base_machine_memory_write(machine, 0x60200u, code,
             sizeof(code)) == LIB_STATUS_OK);
-        lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
-            result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT && !test.switched);
+        lib_test_assert(x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+            result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT && !test.switched);
     } else if (mode == UNKNOWN_OPCODE) {
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED && test.reads == 0u);
     } else if (mode == RESTORE_ERROR) {
@@ -191,30 +191,30 @@ static void check_pulse(scenario mode)
     } else {
         lib_test_assert(status == LIB_STATUS_OK && test.reads == 122u && !test.active);
         lib_u16 value = 0u;
-        lib_test_assert(x86_core_machine_memory_read(machine, 0x500u, &value, 2u) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_read(machine, 0x500u, &value, 2u) == LIB_STATUS_OK);
         lib_test_assert(value == 0x5aa5u);
         if (mode == PROTECTED_RETURN) {
-            lib_test_assert(x86_core_machine_memory_read(machine, 0x502u, &value, 2u) ==
+            lib_test_assert(x86_core_base_machine_memory_read(machine, 0x502u, &value, 2u) ==
                 LIB_STATUS_OK && (value & 1u) != 0u);
         }
         lib_test_assert(test.bank[0x28u] == 0xa5u && test.bank[-0x10000 + 0x28] == 0x34u);
     }
     lib_test_assert(test.switched == (mode != SAVE_ERROR && mode != MISALIGNED_BANK));
-    lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(test.transitions == 2u && test.allocation == LIB_NULL);
 }
 
-static lib_status pulse(x86_core_machine *machine, x86_core_machine_run_result *result)
+static lib_status pulse(x86_core_base_machine_context *machine, x86_core_base_machine_run_result *result)
 {
-    lib_test_assert(x86_core_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK);
-    return x86_core_machine_run(machine, (x86_core_machine_run_budget){.ticks = 33000000u}, result);
+    lib_test_assert(x86_core_base_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK);
+    return x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){.ticks = 33000000u}, result);
 }
 
-static lib_u32 read_value(x86_core_machine *machine, lib_u32 address)
+static lib_u32 read_value(x86_core_base_machine_context *machine, lib_u32 address)
 {
     lib_u32 value = 0u;
-    lib_test_assert(x86_core_machine_memory_read(machine, address, &value, 4u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_read(machine, address, &value, 4u) == LIB_STATUS_OK);
     return value;
 }
 
@@ -228,14 +228,14 @@ static lib_status trigger_smi(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 v
     receiver *test = owner;
     lib_test_assert(!test->active && port == 0x80u && bytes == 1u && value == 0x34u);
     if (++test->writes == 1u) {
-        lib_test_assert(x86_core_machine_set_smi(test->machine, LIB_TRUE) == LIB_STATUS_OK);
-        lib_test_assert(x86_core_machine_set_smi(test->machine, LIB_FALSE) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_set_smi(test->machine, LIB_TRUE) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_set_smi(test->machine, LIB_FALSE) == LIB_STATUS_OK);
     }
     return LIB_STATUS_OK;
 }
 
 static lib_status sx_query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)address;
@@ -266,7 +266,7 @@ static lib_status sx_read(void *owner, lib_u32 address, lib_uptr destination,
     return ++test->reads == 43u ? LIB_STATUS_IO_ERROR : LIB_STATUS_UNSUPPORTED;
 }
 
-static void check_sx_registers(x86_core_machine *machine, x86_core_machine_run_result *result)
+static void check_sx_registers(x86_core_base_machine_context *machine, x86_core_base_machine_run_result *result)
 {
     /* Read into EAX and EDX before writing from ECX and EBX.
      * RSM re-enters the halted caller. A second pulse sees the latches. */
@@ -277,19 +277,19 @@ static void check_sx_registers(x86_core_machine *machine, x86_core_machine_run_r
         0x66,0xbb,0xff,0xff,0x78,0x56, 0x0f,0x26,0xfb,
         0x0f,0xaa
     };
-    lib_test_assert(x86_core_machine_memory_write(machine, 0x38000u, save, sizeof(save)) ==
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0x38000u, save, sizeof(save)) ==
         LIB_STATUS_OK);
     lib_test_assert(pulse(machine, result) == LIB_STATUS_OK &&
-        result->reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        result->reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
         read_value(machine, 0x600u) == 0u && read_value(machine, 0x604u) == 0u);
     lib_test_assert(pulse(machine, result) == LIB_STATUS_OK &&
         read_value(machine, 0x600u) == 0x341237e0u &&
         read_value(machine, 0x604u) == 0x5678fc1cu);
     /* A processor reset keeps RAM but clears both test registers. */
-    x86_core_machine_signal_processor_reset(machine);
-    lib_test_assert(x86_core_machine_run(machine,
-        (x86_core_machine_run_budget){.ticks = 33000000u}, result) == LIB_STATUS_OK &&
-        result->reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+    x86_core_base_machine_signal_processor_reset(machine);
+    lib_test_assert(x86_core_base_machine_run(machine,
+        (x86_core_base_machine_run_budget){.ticks = 33000000u}, result) == LIB_STATUS_OK &&
+        result->reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
         read_value(machine, 0x600u) == 0x341237e0u &&
         read_value(machine, 0x604u) == 0x5678fc1cu);
     lib_test_assert(pulse(machine, result) == LIB_STATUS_OK &&
@@ -299,34 +299,34 @@ static void check_sx_registers(x86_core_machine *machine, x86_core_machine_run_r
         if (!i) invalid[2] = 1; /* TLB lookup */
         else if (i == 1u) invalid[3] = 8; /* valid entry */
         else invalid[8] = 0xe8; /* TR5 */
-        lib_test_assert(x86_core_machine_memory_write(machine, 0x38000u, invalid,
+        lib_test_assert(x86_core_base_machine_memory_write(machine, 0x38000u, invalid,
             sizeof(invalid)) == LIB_STATUS_OK);
         lib_test_assert(pulse(machine, result) == LIB_STATUS_UNSUPPORTED &&
-            result->reason == X86_CORE_MACHINE_STOP_FAULT);
-        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
+            result->reason == X86_CORE_BASE_MACHINE_STOP_FAULT);
+        lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
     }
 }
 
 static void check_sx(sx_case mode)
 {
     receiver test = {0};
-    x86_core_machine_executor_config config = {
+    x86_core_base_machine_executor_config config = {
         .memory_bytes = 0x200000u, .address_decode = {0u, LIB_UINT32_MAX, 0u},
-        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 33000000u},
-        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
-        .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE |
-            X86_CORE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_MACHINE_CAP_STOP_CLOCK
+        .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 33000000u},
+        .retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
+        .required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE |
+            X86_CORE_BASE_MACHINE_CAP_SX_EXTERNAL_SMI | X86_CORE_BASE_MACHINE_CAP_STOP_CLOCK
     };
-    x86_core_machine *machine = LIB_NULL;
-    config.service_reset = X86_CORE_MACHINE_SERVICE_RESET_32;
-    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
+    x86_core_base_machine_context *machine = LIB_NULL;
+    config.service_reset = X86_CORE_BASE_MACHINE_SERVICE_RESET_32;
+    lib_test_assert(x86_core_base_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
     test.machine = machine;
-    const x86_core_machine_attachment attachment = {
+    const x86_core_base_machine_attachment attachment = {
         .context = &test, .finalize_devices = release, .system_management_active = management
     };
-    lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
-    const x86_core_machine_port_provider port = {.write = trigger_smi};
-    lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
+    lib_test_assert(x86_core_base_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
+    const x86_core_base_machine_port_provider port = {.write = trigger_smi};
+    lib_test_assert(x86_core_base_machine_install_port_provider(machine, 0x80u, 0x80u,
         &port, &test) == LIB_STATUS_OK);
     lib_u8 rom[4096] = {[0xff0] = 0xea,0,2,0,0x60};
     const lib_u8 code[] = {0xfa,0xb8,0x34,0x12,0xf4,0xa3,0,5,0xf4,0xa3,2,5,0xf4};
@@ -342,12 +342,12 @@ static void check_sx(sx_case mode)
     if (fail_transfer) {
         /* Observe all dwords via normal physical decode. The handler
          * performs no memory operation of its own before RSM. */
-        const x86_core_machine_memory_device_route route = {
+        const x86_core_base_machine_memory_device_route route = {
             0x3fe00u, 512u, {sx_read, sx_write, sx_query},
-            X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
+            X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
         };
         test.mode = mode == SX_SAVE_ERROR ? SAVE_ERROR : RESTORE_ERROR;
-        lib_test_assert(x86_core_machine_install_memory_device_routes(machine, &route,
+        lib_test_assert(x86_core_base_machine_install_memory_device_routes(machine, &route,
             1u, LIB_NULL, LIB_NULL, &test) == LIB_STATUS_OK);
         handler[0] = 0x0f;
         handler[1] = 0xaa;
@@ -355,33 +355,33 @@ static void check_sx(sx_case mode)
     if (mode == SX_HALT) handler[12] = 1;
     if (mode == SX_INVALID_BASE) handler[20] = 1;
     if (mode == SX_WRONG_RETURN) handler[25] = 7;
-    lib_test_assert(x86_core_machine_register_immutable_rom_mapping(machine,
+    lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping(machine,
         0xf0000u, rom, sizeof(rom)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_register_immutable_rom_mapping_reset_window(
+    lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping_reset_window(
         machine, 0xf0000u, 0xfffff000u, 4096u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(machine, 0x60200u, code,
+    lib_test_assert(x86_core_base_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0x60200u, code,
         sizeof(code)) == LIB_STATUS_OK);
     lib_u32 ds = LIB_UINT32_MAX;
-    lib_test_assert(x86_core_machine_debug_read_register(machine, X86_CORE_CPU_DEBUG_DS,
+    lib_test_assert(x86_core_base_machine_debug_read_register(machine, X86_CORE_BASE_CPU_DEBUG_DS,
         &ds) == LIB_STATUS_OK && ds == 0u);
     if (mode == SX_PROTECTED) install_protected_entry(machine);
-    lib_test_assert(x86_core_machine_memory_write(machine, 0x38000u, handler,
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0x38000u, handler,
         sizeof(handler)) == LIB_STATUS_OK);
     handler[5] = 0x46;
-    lib_test_assert(x86_core_machine_memory_write(machine, 0x48000u, handler,
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0x48000u, handler,
         sizeof(handler)) == LIB_STATUS_OK);
-    x86_core_machine_run_result result;
-    const x86_core_machine_run_budget budget = {.ticks = 33000000u};
-    lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
-    lib_test_assert(x86_core_machine_debug_read_register(machine, X86_CORE_CPU_DEBUG_DS,
+    x86_core_base_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = {.ticks = 33000000u};
+    lib_test_assert(x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+    lib_test_assert(x86_core_base_machine_debug_read_register(machine, X86_CORE_BASE_CPU_DEBUG_DS,
         &ds) == LIB_STATUS_OK && ds == (mode == SX_PROTECTED ? 0x10u : 0u));
     if (mode == SX_TEST_REGISTERS) {
         check_sx_registers(machine, &result);
         lib_test_assert(!test.active && test.transitions == 12u);
-        lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
         return;
     }
     if (mode == SX_RETRY) {
@@ -394,37 +394,37 @@ static void check_sx(sx_case mode)
             0x2e,0xc7,6,0,0xff,0xff,0,
             0x2e,0xc7,6,0x0c,0xff,0x12,0x34,0x0f,0xaa
         };
-        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
-        lib_test_assert(x86_core_machine_memory_write(machine, 0x60200u, output,
+        lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_write(machine, 0x60200u, output,
             sizeof(output)) == LIB_STATUS_OK);
-        lib_test_assert(x86_core_machine_memory_write(machine, 0x38000u, retry,
+        lib_test_assert(x86_core_base_machine_memory_write(machine, 0x38000u, retry,
             sizeof(retry)) == LIB_STATUS_OK);
-        lib_test_assert(x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
-            result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+        lib_test_assert(x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+            result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
         lib_test_assert(test.writes == 2u && !test.active && test.transitions == 2u);
         lib_test_assert(read_value(machine, 0x3ff10u) == 0x207u &&
             read_value(machine, 0x500u) == 0x3412u);
-        lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
         return;
     }
     const lib_status status = pulse(machine, &result);
     if (fail_transfer) {
         lib_test_assert(status == LIB_STATUS_IO_ERROR && test.active &&
-            result.reason == X86_CORE_MACHINE_STOP_FAULT);
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT);
         lib_test_assert(test.writes == (mode == SX_SAVE_ERROR ? 37u : 128u) &&
             test.reads == (mode == SX_SAVE_ERROR ? 0u : 43u));
         lib_test_assert(dma_read(&test) == LIB_STATUS_OK);
-        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK && !test.active);
+        lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK && !test.active);
     } else if (mode == SX_INVALID_BASE || mode == SX_WRONG_RETURN) {
         lib_test_assert(status == LIB_STATUS_UNSUPPORTED && test.active &&
-            result.reason == X86_CORE_MACHINE_STOP_FAULT);
-        lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK && !test.active);
+            result.reason == X86_CORE_BASE_MACHINE_STOP_FAULT);
+        lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK && !test.active);
     } else {
         lib_test_assert(status == LIB_STATUS_OK && !test.active &&
-            result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+            result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
         lib_test_assert(read_value(machine, 0x3fefcu) == 0x30000u);
         lib_test_assert(read_value(machine, 0x3fff0u) == (mode == SX_PROTECTED ? 0x24bu : 0x205u));
-        lib_test_assert(x86_core_machine_debug_read_register(machine, X86_CORE_CPU_DEBUG_DS,
+        lib_test_assert(x86_core_base_machine_debug_read_register(machine, X86_CORE_BASE_CPU_DEBUG_DS,
             &ds) == LIB_STATUS_OK && ds == (mode == SX_PROTECTED ? 0x10u : 0u));
         const lib_u32 marker = read_value(machine, 0x500u);
         if (mode == SX_HALT) lib_test_assert(marker == 0u && result.linear_pc == 0x60205u);
@@ -436,7 +436,7 @@ static void check_sx(sx_case mode)
                 read_value(machine, 0x4fff0u) == 0x209u);
         }
     }
-    lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK);
     lib_test_assert(test.transitions == (mode == SX_REAL ? 4u : 2u));
 }
 

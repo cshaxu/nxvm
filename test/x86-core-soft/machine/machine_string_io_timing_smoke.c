@@ -60,7 +60,7 @@ static lib_status string_io_timing_port_write(void *owner, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_port_provider string_io_timing_ports = {
+static const x86_core_base_machine_port_provider string_io_timing_ports = {
     string_io_timing_port_read, string_io_timing_port_write
 };
 
@@ -78,96 +78,96 @@ static void string_io_timing_advance(void *opaque, lib_u64 ticks)
     if (state != LIB_NULL) state->advanced_ticks += ticks;
 }
 
-static const x86_core_machine_execution_provider string_io_timing_execution = {
+static const x86_core_base_machine_execution_provider string_io_timing_execution = {
     string_io_timing_reset, string_io_timing_advance
 };
 
-static lib_i32 string_io_timing_prepare(x86_core_cpu_profile profile,
-    x86_core_machine **out_machine, string_io_timing_state *state)
+static lib_i32 string_io_timing_prepare(x86_core_base_cpu_profile profile,
+    x86_core_base_machine_context **out_machine, string_io_timing_state *state)
 {
-    const x86_core_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = profile };
-    const lib_u32 reset_linear = profile <= X86_CORE_CPU_PROFILE_80186 ?
-        0x000ffff0u : profile == X86_CORE_CPU_PROFILE_80286 ?
+    const x86_core_base_machine_executor_config config = { .memory_bytes = 16u * 1024u * 1024u, .cpu_profile = profile };
+    const lib_u32 reset_linear = profile <= X86_CORE_BASE_CPU_PROFILE_80186 ?
+        0x000ffff0u : profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
         0x00fffff0u : STRING_IO_TIMING_RESET_LINEAR;
-    const x86_core_machine_memory_alias_config aliases[] = {
+    const x86_core_base_machine_memory_alias_config aliases[] = {
         {STRING_IO_TIMING_RESET_LINEAR, STRING_IO_TIMING_RESET_PHYSICAL, 16u},
         {0x00001000u, 0x00001000u, 64u}
     };
-    const x86_core_machine_memory_alias_config narrow_reset = {
+    const x86_core_base_machine_memory_alias_config narrow_reset = {
         reset_linear, STRING_IO_TIMING_RESET_PHYSICAL, 16u
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
 
     if (out_machine == LIB_NULL || state == LIB_NULL ||
-        x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        x86_core_machine_install_memory_aliases(machine, aliases,
+        x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_install_memory_aliases(machine, aliases,
             sizeof(aliases) / sizeof(aliases[0]), LIB_FALSE) != LIB_STATUS_OK ||
         (reset_linear != STRING_IO_TIMING_RESET_LINEAR &&
-            x86_core_machine_install_memory_aliases(machine, &narrow_reset, 1u,
+            x86_core_base_machine_install_memory_aliases(machine, &narrow_reset, 1u,
                 LIB_FALSE) != LIB_STATUS_OK) ||
-        x86_core_machine_install_port_provider(machine, STRING_IO_TIMING_PORT, STRING_IO_TIMING_PORT,
+        x86_core_base_machine_install_port_provider(machine, STRING_IO_TIMING_PORT, STRING_IO_TIMING_PORT,
             &string_io_timing_ports, state) != LIB_STATUS_OK ||
-        x86_core_machine_bind_execution_provider(machine, &string_io_timing_execution,
+        x86_core_base_machine_bind_execution_provider(machine, &string_io_timing_execution,
             state) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK) {
+        x86_core_base_machine_destroy(machine);
         return 0;
     }
     *out_machine = machine;
     return 1;
 }
 
-static lib_i32 string_io_timing_load(x86_core_machine *machine,
+static lib_i32 string_io_timing_load(x86_core_base_machine_context *machine,
     const lib_u8 *program, lib_size program_bytes)
 {
     static const lib_u8 source[] = { 0x11u, 0x22u, 0x33u };
     static const lib_u8 compare[] = { 0x11u, 0x44u, 0x33u };
 
     if (machine == LIB_NULL || program == LIB_NULL ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, STRING_IO_TIMING_RESET_LINEAR, program,
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, STRING_IO_TIMING_RESET_LINEAR, program,
             program_bytes) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x00001000u, source,
+        x86_core_base_machine_memory_write(machine, 0x00001000u, source,
             sizeof(source)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x00001100u, compare,
+        x86_core_base_machine_memory_write(machine, 0x00001100u, compare,
             sizeof(compare)) != LIB_STATUS_OK) {
         return 0;
     }
-    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ESI, 0x1000u);
-    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDI, 0x1100u);
-    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDX, STRING_IO_TIMING_PORT);
-    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 0x0011u);
+    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ESI, 0x1000u);
+    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EDI, 0x1100u);
+    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EDX, STRING_IO_TIMING_PORT);
+    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EAX, 0x0011u);
     return 1;
 }
 
-static lib_i32 string_io_timing_enter_mode(x86_core_machine *machine,
+static lib_i32 string_io_timing_enter_mode(x86_core_base_machine_context *machine,
     string_io_timing_state *state, lib_i32 mode, const lib_u8 *program, lib_size bytes)
 {
     if (!test_x86_core_80386_enter_port_mode(machine, mode, program, bytes, 0u,
             &state->setup_ticks) || state->advanced_ticks != state->setup_ticks)
         return 0;
-    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ESI, 0x1000u);
-    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDI, 0x1100u);
-    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDX, STRING_IO_TIMING_PORT);
-    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 0x0011u);
+    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ESI, 0x1000u);
+    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EDI, 0x1100u);
+    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EDX, STRING_IO_TIMING_PORT);
+    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EAX, 0x0011u);
     return 1;
 }
 
-static lib_i32 string_io_timing_run(x86_core_machine *machine, string_io_timing_state *state,
+static lib_i32 string_io_timing_run(x86_core_base_machine_context *machine, string_io_timing_state *state,
     lib_u64 instructions, lib_u64 ticks)
 {
-    const x86_core_machine_run_budget budget = { instructions, 0u };
-    x86_core_machine_run_result result;
-    lib_status status = x86_core_machine_run(machine, budget, &result);
+    const x86_core_base_machine_run_budget budget = { instructions, 0u };
+    x86_core_base_machine_run_result result;
+    lib_status status = x86_core_base_machine_run(machine, budget, &result);
     return status == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_BUDGET &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET &&
         result.executed == instructions && result.ticks == ticks &&
         result.elapsed_ticks == state->setup_ticks + ticks &&
         state->advanced_ticks == state->setup_ticks + ticks;
 }
 
-static lib_i32 string_io_timing_test_primitives(x86_core_cpu_profile profile,
+static lib_i32 string_io_timing_test_primitives(x86_core_base_cpu_profile profile,
     lib_u32 profile_index)
 {
     static const string_io_timing_string_row rows[] = {
@@ -178,7 +178,7 @@ static lib_i32 string_io_timing_test_primitives(x86_core_cpu_profile profile,
         { 0xaeu, { 15u, 15u, 7u, 7u } }
     };
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_size index;
     lib_i32 failed = !string_io_timing_prepare(profile, &machine, &state);
 
@@ -186,11 +186,11 @@ static lib_i32 string_io_timing_test_primitives(x86_core_cpu_profile profile,
         failed |= !string_io_timing_load(machine, &rows[index].opcode, 1u) ||
             !string_io_timing_run(machine, &state, 1u, rows[index].ticks[profile_index]);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 string_io_timing_test_port_primitives(x86_core_cpu_profile profile,
+static lib_i32 string_io_timing_test_port_primitives(x86_core_base_cpu_profile profile,
     lib_u32 profile_index)
 {
     static const string_io_timing_string_row rows[] = {
@@ -198,7 +198,7 @@ static lib_i32 string_io_timing_test_port_primitives(x86_core_cpu_profile profil
         { 0x6eu, { 0u, 14u, 5u, 12u } }
     };
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_size index;
     lib_i32 failed = !string_io_timing_prepare(profile, &machine, &state);
 
@@ -210,17 +210,17 @@ static lib_i32 string_io_timing_test_port_primitives(x86_core_cpu_profile profil
             (rows[index].opcode == 0x6cu ? state.reads != 1u ||
                 state.writes != 0u : state.reads != 0u || state.writes != 1u);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 string_io_timing_test_rep_movs(x86_core_cpu_profile profile,
+static lib_i32 string_io_timing_test_rep_movs(x86_core_base_cpu_profile profile,
     lib_u64 setup, lib_u64 iteration)
 {
     static const lib_u8 program[] = { 0xf3u, 0xa4u };
     static const lib_u32 counts[] = { 0u, 1u, 3u };
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_size index;
     lib_i32 failed = !string_io_timing_prepare(profile, &machine, &state);
 
@@ -229,26 +229,26 @@ static lib_i32 string_io_timing_test_rep_movs(x86_core_cpu_profile profile,
         lib_u64 ticks = setup + iteration * counts[index];
 
         failed |= !string_io_timing_load(machine, program, sizeof(program));
-        if (!failed) test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, (lib_u16)counts[index]);
+        if (!failed) test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, (lib_u16)counts[index]);
         if (!failed) failed |= !string_io_timing_run(machine, &state, instructions, ticks);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 string_io_timing_test_rep_cmps_stop(x86_core_cpu_profile profile,
+static lib_i32 string_io_timing_test_rep_cmps_stop(x86_core_base_cpu_profile profile,
     lib_u64 setup, lib_u64 iteration)
 {
     static const lib_u8 program[] = { 0xf3u, 0xa6u };
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !string_io_timing_prepare(profile, &machine, &state);
 
     if (!failed) failed |= !string_io_timing_load(machine, program, sizeof(program)) ||
-        (test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 3u), 0) ||
+        (test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 3u), 0) ||
         !string_io_timing_run(machine, &state, 2u, setup + 2u * iteration) ||
-        (lib_u16)test_x86_core_machine_fixture_read_register(machine, X86_CORE_CPU_DEBUG_ECX) != 1u;
-    x86_core_machine_destroy(machine);
+        (lib_u16)test_x86_core_machine_fixture_read_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX) != 1u;
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -256,7 +256,7 @@ static lib_i32 string_io_timing_test_rep_cmps_stop(x86_core_cpu_profile profile,
  * separately-owned early-stop proof above.  Exercising zero, first, and
  * continuation retirement for every form keeps the source formulas coupled
  * to the stateful publisher rather than to one MOVSB representative. */
-static lib_i32 string_io_timing_test_rep_basic_strings(x86_core_cpu_profile profile,
+static lib_i32 string_io_timing_test_rep_basic_strings(x86_core_base_cpu_profile profile,
     lib_u32 profile_index)
 {
     static const string_io_timing_repeat_row rows[] = {
@@ -267,14 +267,14 @@ static lib_i32 string_io_timing_test_rep_basic_strings(x86_core_cpu_profile prof
     };
     static const lib_u32 counts[] = { 0u, 1u, 3u };
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_size row;
     lib_size count;
     lib_i32 failed = !string_io_timing_prepare(profile, &machine, &state);
 
     for (row = 0u; !failed && row < sizeof(rows) / sizeof(rows[0]); ++row) {
         /* Appendix B has no selected 80286 REP LODS formula. */
-        if (profile == X86_CORE_CPU_PROFILE_80286 &&
+        if (profile == X86_CORE_BASE_CPU_PROFILE_80286 &&
             rows[row].opcode == 0xacu) continue;
         for (count = 0u; !failed && count < sizeof(counts) / sizeof(counts[0]);
             ++count) {
@@ -287,21 +287,21 @@ static lib_i32 string_io_timing_test_rep_basic_strings(x86_core_cpu_profile prof
 
             failed |= !string_io_timing_load(machine, program, sizeof(program));
             if (!failed) {
-                test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, (lib_u16)counts[count]);
+                test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, (lib_u16)counts[count]);
                 if (rows[row].opcode == 0xaeu) {
-                    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EDI, 0x1000u);
-                    test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_EAX, 0u);
+                    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EDI, 0x1000u);
+                    test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_EAX, 0u);
                 }
             }
             if (!failed) failed |= !string_io_timing_run(machine, &state, instructions,
                 ticks);
         }
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
-static lib_i32 string_io_timing_test_rep_port_strings(x86_core_cpu_profile profile,
+static lib_i32 string_io_timing_test_rep_port_strings(x86_core_base_cpu_profile profile,
     lib_u32 profile_index)
 {
     static const lib_u8 opcodes[] = { 0x6cu, 0x6eu };
@@ -313,7 +313,7 @@ static lib_i32 string_io_timing_test_rep_port_strings(x86_core_cpu_profile profi
     };
     static const lib_u32 counts[] = { 0u, 1u, 3u };
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_size opcode;
     lib_size count;
     lib_i32 failed = !string_io_timing_prepare(profile, &machine, &state);
@@ -331,14 +331,14 @@ static lib_i32 string_io_timing_test_rep_port_strings(x86_core_cpu_profile profi
             failed |= !string_io_timing_load(machine, program, sizeof(program));
             if (!failed) {
                 state.input = 0x5au;
-                test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, (lib_u16)counts[count]);
+                test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, (lib_u16)counts[count]);
             }
             if (!failed) failed |= !string_io_timing_run(machine, &state, instructions,
                 ticks) || (opcodes[opcode] == 0x6cu ?
                     state.reads != counts[count] : state.writes != counts[count]);
         }
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -346,17 +346,17 @@ static lib_i32 string_io_timing_test_rep_ins_80386(void)
 {
     static const lib_u8 program[] = { 0xf3u, 0x6cu };
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !string_io_timing_prepare(X86_CORE_CPU_PROFILE_80386, &machine,
+    x86_core_base_machine_context *machine = LIB_NULL;
+    lib_i32 failed = !string_io_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine,
         &state);
 
     if (!failed) failed |= !string_io_timing_load(machine, program, sizeof(program));
     if (!failed) {
         state.input = 0x5au;
-        test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 3u);
+        test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 3u);
         failed |= !string_io_timing_run(machine, &state, 3u, 31u) || state.reads != 3u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -365,8 +365,8 @@ static lib_i32 string_io_timing_test_ordinary_io_80386(void)
     static const lib_u8 input[] = { 0x66u, 0xe5u, STRING_IO_TIMING_PORT };
     static const lib_u8 output[] = { 0x67u, 0xeeu };
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !string_io_timing_prepare(X86_CORE_CPU_PROFILE_80386, &machine,
+    x86_core_base_machine_context *machine = LIB_NULL;
+    lib_i32 failed = !string_io_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine,
         &state);
 
     if (!failed) failed |= !string_io_timing_load(machine, input, sizeof(input));
@@ -377,7 +377,7 @@ static lib_i32 string_io_timing_test_ordinary_io_80386(void)
     if (!failed) failed |= !string_io_timing_load(machine, output, sizeof(output));
     if (!failed) failed |= !string_io_timing_run(machine, &state, 1u, 11u) ||
         state.writes != 1u;
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -391,8 +391,8 @@ static lib_i32 string_io_timing_test_80386_string_port_modes(void)
 
     for (mode = 0; mode != 3; ++mode) {
         string_io_timing_state state;
-        x86_core_machine *machine = LIB_NULL;
-        lib_i32 failed = !string_io_timing_prepare(X86_CORE_CPU_PROFILE_80386,
+        x86_core_base_machine_context *machine = LIB_NULL;
+        lib_i32 failed = !string_io_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386,
             &machine, &state) || !string_io_timing_load(machine, input, sizeof(input));
 
         if (!failed) failed |= !string_io_timing_enter_mode(machine, &state, mode,
@@ -407,7 +407,7 @@ static lib_i32 string_io_timing_test_80386_string_port_modes(void)
             output, sizeof(output));
         if (!failed) failed |= !string_io_timing_run(machine, &state, 1u,
             output_ticks[mode]) || state.reads != 0u || state.writes != 1u;
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed) return 1;
     }
     return 0;
@@ -416,55 +416,55 @@ static lib_i32 string_io_timing_test_80386_string_port_modes(void)
 static lib_i32 string_io_timing_test_80186_preflight(void)
 {
     static const lib_u8 program[] = { 0xf3u, 0xa6u };
-    const x86_core_machine_run_budget insufficient = { 1u, 26u };
-    const x86_core_machine_run_budget sufficient = { 1u, 27u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget insufficient = { 1u, 26u };
+    const x86_core_base_machine_run_budget sufficient = { 1u, 27u };
+    x86_core_base_machine_run_result result;
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !string_io_timing_prepare(X86_CORE_CPU_PROFILE_80186, &machine,
+    x86_core_base_machine_context *machine = LIB_NULL;
+    lib_i32 failed = !string_io_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80186, &machine,
         &state) || !string_io_timing_load(machine, program, sizeof(program));
 
-    if (!failed) test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 1u);
+    if (!failed) test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 1u);
     if (!failed) {
-        failed |= x86_core_machine_run(machine, insufficient, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        failed |= x86_core_base_machine_run(machine, insufficient, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
             result.executed != 0u || result.ticks != 0u ||
             result.elapsed_ticks != 0u || state.advanced_ticks != 0u;
     }
     if (!failed) {
-        failed |= x86_core_machine_run(machine, sufficient, &result) !=
-            LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
+        failed |= x86_core_base_machine_run(machine, sufficient, &result) !=
+            LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
             result.executed != 1u || result.ticks != 27u ||
             result.elapsed_ticks != 27u || state.advanced_ticks != 27u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
 static lib_i32 string_io_timing_test_repeat_continuation_reset(void)
 {
     static const lib_u8 program[] = { 0xf3u, 0xa4u };
-    const x86_core_machine_run_budget one = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget one = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !string_io_timing_prepare(X86_CORE_CPU_PROFILE_80386, &machine,
+    x86_core_base_machine_context *machine = LIB_NULL;
+    lib_i32 failed = !string_io_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine,
         &state) || !string_io_timing_load(machine, program, sizeof(program));
 
-    if (!failed) test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 3u);
+    if (!failed) test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 3u);
     if (!failed) failed |= !string_io_timing_run(machine, &state, 1u, 9u);
     if (!failed) {
-        failed |= x86_core_machine_run(machine, one, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 1u ||
+        failed |= x86_core_base_machine_run(machine, one, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 1u ||
             result.ticks != 4u || result.elapsed_ticks != 13u ||
             state.advanced_ticks != 13u;
     }
     if (!failed) failed |= !string_io_timing_load(machine, program, sizeof(program));
     if (!failed) {
-        test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 3u);
+        test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 3u);
         failed |= !string_io_timing_run(machine, &state, 1u, 9u);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -474,11 +474,11 @@ static lib_i32 string_io_timing_test_80386_attributes_and_failure(void)
     static const lib_u8 address_size[] = { 0x67u, 0xa4u };
     static const lib_u8 repne_cmps[] = { 0xf2u, 0xa6u };
     static const lib_u8 input[] = { 0x6cu };
-    const x86_core_machine_run_budget one = { 1u, 0u };
-    x86_core_machine_run_result result;
+    const x86_core_base_machine_run_budget one = { 1u, 0u };
+    x86_core_base_machine_run_result result;
     string_io_timing_state state;
-    x86_core_machine *machine = LIB_NULL;
-    lib_i32 failed = !string_io_timing_prepare(X86_CORE_CPU_PROFILE_80386, &machine,
+    x86_core_base_machine_context *machine = LIB_NULL;
+    lib_i32 failed = !string_io_timing_prepare(X86_CORE_BASE_CPU_PROFILE_80386, &machine,
         &state);
 
     if (!failed) failed |= !string_io_timing_load(machine, operand_size,
@@ -488,50 +488,50 @@ static lib_i32 string_io_timing_test_80386_attributes_and_failure(void)
     if (!failed) failed |= !string_io_timing_load(machine, repne_cmps,
         sizeof(repne_cmps));
     if (!failed) {
-        test_x86_core_machine_fixture_write_word(machine, X86_CORE_CPU_DEBUG_ECX, 3u);
+        test_x86_core_machine_fixture_write_word(machine, X86_CORE_BASE_CPU_DEBUG_ECX, 3u);
         failed |= !string_io_timing_run(machine, &state, 1u, 14u) ||
-            (lib_u16)test_x86_core_machine_fixture_read_register(machine, X86_CORE_CPU_DEBUG_ECX) != 2u;
+            (lib_u16)test_x86_core_machine_fixture_read_register(machine, X86_CORE_BASE_CPU_DEBUG_ECX) != 2u;
     }
     if (!failed) failed |= !string_io_timing_load(machine, input, sizeof(input));
     if (!failed) {
         state.fail_reads = LIB_TRUE;
-        failed |= x86_core_machine_run(machine, one, &result) != LIB_STATUS_INTERNAL_ERROR ||
-            result.reason != X86_CORE_MACHINE_STOP_FAULT || result.executed != 0u ||
+        failed |= x86_core_base_machine_run(machine, one, &result) != LIB_STATUS_INTERNAL_ERROR ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT || result.executed != 0u ||
             result.ticks != 0u || result.elapsed_ticks != 0u ||
             state.advanced_ticks != 0u || state.reads != 0u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
 lib_i32 main(void)
 {
-    if (string_io_timing_test_primitives(X86_CORE_CPU_PROFILE_8086, 0u) ||
-        string_io_timing_test_primitives(X86_CORE_CPU_PROFILE_80186, 1u) ||
-        string_io_timing_test_primitives(X86_CORE_CPU_PROFILE_80286, 2u) ||
-        string_io_timing_test_primitives(X86_CORE_CPU_PROFILE_80386, 3u)) return 1;
-    if (string_io_timing_test_port_primitives(X86_CORE_CPU_PROFILE_80186, 1u) ||
-        string_io_timing_test_port_primitives(X86_CORE_CPU_PROFILE_80286, 2u) ||
-        string_io_timing_test_port_primitives(X86_CORE_CPU_PROFILE_80386, 3u)) {
+    if (string_io_timing_test_primitives(X86_CORE_BASE_CPU_PROFILE_8086, 0u) ||
+        string_io_timing_test_primitives(X86_CORE_BASE_CPU_PROFILE_80186, 1u) ||
+        string_io_timing_test_primitives(X86_CORE_BASE_CPU_PROFILE_80286, 2u) ||
+        string_io_timing_test_primitives(X86_CORE_BASE_CPU_PROFILE_80386, 3u)) return 1;
+    if (string_io_timing_test_port_primitives(X86_CORE_BASE_CPU_PROFILE_80186, 1u) ||
+        string_io_timing_test_port_primitives(X86_CORE_BASE_CPU_PROFILE_80286, 2u) ||
+        string_io_timing_test_port_primitives(X86_CORE_BASE_CPU_PROFILE_80386, 3u)) {
         return 2;
     }
-    if (string_io_timing_test_rep_movs(X86_CORE_CPU_PROFILE_8086, 9u, 17u) ||
-        string_io_timing_test_rep_movs(X86_CORE_CPU_PROFILE_80186, 8u, 8u) ||
-        string_io_timing_test_rep_movs(X86_CORE_CPU_PROFILE_80286, 5u, 4u) ||
-        string_io_timing_test_rep_movs(X86_CORE_CPU_PROFILE_80386, 5u, 4u)) return 3;
-    if (string_io_timing_test_rep_basic_strings(X86_CORE_CPU_PROFILE_8086, 0u) ||
-        string_io_timing_test_rep_basic_strings(X86_CORE_CPU_PROFILE_80186, 1u) ||
-        string_io_timing_test_rep_basic_strings(X86_CORE_CPU_PROFILE_80286, 2u) ||
-        string_io_timing_test_rep_basic_strings(X86_CORE_CPU_PROFILE_80386, 3u) ||
-        string_io_timing_test_rep_port_strings(X86_CORE_CPU_PROFILE_80186, 1u) ||
-        string_io_timing_test_rep_port_strings(X86_CORE_CPU_PROFILE_80286, 2u) ||
-        string_io_timing_test_rep_port_strings(X86_CORE_CPU_PROFILE_80386, 3u)) {
+    if (string_io_timing_test_rep_movs(X86_CORE_BASE_CPU_PROFILE_8086, 9u, 17u) ||
+        string_io_timing_test_rep_movs(X86_CORE_BASE_CPU_PROFILE_80186, 8u, 8u) ||
+        string_io_timing_test_rep_movs(X86_CORE_BASE_CPU_PROFILE_80286, 5u, 4u) ||
+        string_io_timing_test_rep_movs(X86_CORE_BASE_CPU_PROFILE_80386, 5u, 4u)) return 3;
+    if (string_io_timing_test_rep_basic_strings(X86_CORE_BASE_CPU_PROFILE_8086, 0u) ||
+        string_io_timing_test_rep_basic_strings(X86_CORE_BASE_CPU_PROFILE_80186, 1u) ||
+        string_io_timing_test_rep_basic_strings(X86_CORE_BASE_CPU_PROFILE_80286, 2u) ||
+        string_io_timing_test_rep_basic_strings(X86_CORE_BASE_CPU_PROFILE_80386, 3u) ||
+        string_io_timing_test_rep_port_strings(X86_CORE_BASE_CPU_PROFILE_80186, 1u) ||
+        string_io_timing_test_rep_port_strings(X86_CORE_BASE_CPU_PROFILE_80286, 2u) ||
+        string_io_timing_test_rep_port_strings(X86_CORE_BASE_CPU_PROFILE_80386, 3u)) {
         return 4;
     }
-    if (string_io_timing_test_rep_cmps_stop(X86_CORE_CPU_PROFILE_8086, 9u, 22u) ||
-        string_io_timing_test_rep_cmps_stop(X86_CORE_CPU_PROFILE_80186, 5u, 22u) ||
-        string_io_timing_test_rep_cmps_stop(X86_CORE_CPU_PROFILE_80286, 5u, 9u) ||
-        string_io_timing_test_rep_cmps_stop(X86_CORE_CPU_PROFILE_80386, 5u, 9u)) return 5;
+    if (string_io_timing_test_rep_cmps_stop(X86_CORE_BASE_CPU_PROFILE_8086, 9u, 22u) ||
+        string_io_timing_test_rep_cmps_stop(X86_CORE_BASE_CPU_PROFILE_80186, 5u, 22u) ||
+        string_io_timing_test_rep_cmps_stop(X86_CORE_BASE_CPU_PROFILE_80286, 5u, 9u) ||
+        string_io_timing_test_rep_cmps_stop(X86_CORE_BASE_CPU_PROFILE_80386, 5u, 9u)) return 5;
     if (string_io_timing_test_rep_ins_80386() || string_io_timing_test_ordinary_io_80386() ||
         string_io_timing_test_80386_string_port_modes() ||
         string_io_timing_test_80186_preflight() ||

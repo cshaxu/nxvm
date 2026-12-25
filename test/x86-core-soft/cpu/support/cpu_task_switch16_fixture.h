@@ -300,7 +300,7 @@ static inline void cpu_task16_configure(cpu_instruction_fixture *fixture,
     }
     lib_memory_copy(fixture->memory + CPU_TASK16_CODE_BASE, source,
         source_bytes);
-    cpu->data.cr0 |= VCPU_CR0_PE;
+    cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.gdtr.flagValid = LIB_TRUE;
     cpu->data.gdtr.sregtype = SREG_GDTR;
     cpu->data.gdtr.base = CPU_TASK16_GDT_BASE;
@@ -335,7 +335,7 @@ static inline void cpu_task16_configure(cpu_instruction_fixture *fixture,
 }
 
 static inline void cpu_task16_prepare(cpu_instruction_fixture *fixture,
-    x86_core_cpu_profile profile, cpu_task16_case test_case)
+    x86_core_base_cpu_profile profile, cpu_task16_case test_case)
 {
     cpu_instruction_prepare(fixture, profile);
     cpu_task16_configure(fixture, test_case);

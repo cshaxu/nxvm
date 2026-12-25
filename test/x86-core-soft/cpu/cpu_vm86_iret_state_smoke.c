@@ -24,11 +24,11 @@ static lib_status vm86_iret_run(vm86_iret_state *state, lib_u32 instructions)
 }
 
 static lib_i32 vm86_iret_prepare(vm86_iret_state *state,
-    x86_core_cpu_profile profile, const lib_u8 *instruction, lib_u8 bytes,
+    x86_core_base_cpu_profile profile, const lib_u8 *instruction, lib_u8 bytes,
     lib_u32 stack_limit)
 {
     const lib_u32 frame[9u] = {
-        0x00000010u, 0xa5a50200u, X86_CORE_CPU_DEBUG_EFLAGS_VM | X86_CORE_CPU_DEBUG_EFLAGS_IF,
+        0x00000010u, 0xa5a50200u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF,
         0x00001234u, 0xb6b60300u, 0xc7c70500u, 0xd8d80400u,
         0xe9e90600u, 0xfafa0700u
     };
@@ -43,8 +43,8 @@ static lib_i32 vm86_iret_prepare(vm86_iret_state *state,
             sizeof(frame)) != LIB_STATUS_OK)
         return 0;
     cpu = &state->cpu;
-    cpu->data.cr0 = VCPU_CR0_PE;
-    cpu->data.eflags = 2u | X86_CORE_CPU_DEBUG_EFLAGS_IF;
+    cpu->data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
+    cpu->data.eflags = 2u | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF;
     cpu->data.cs.flagValid = LIB_TRUE; cpu->data.cs.selector = 0x0008u;
     cpu->data.cs.sregtype = SREG_CODE; cpu->data.cs.base = VM86_IRET_CODE;
     cpu->data.cs.limit = 0x0000ffffu; cpu->data.cs.dpl = 0u;
@@ -70,7 +70,7 @@ static lib_i32 vm86_iret_cache(const t_cpu_data_sreg *sreg,
             !sreg->seg.data.expdown && sreg->seg.data.writable);
 }
 
-static lib_i32 vm86_iret_success(x86_core_cpu_profile profile, const lib_u8 *instruction,
+static lib_i32 vm86_iret_success(x86_core_base_cpu_profile profile, const lib_u8 *instruction,
     lib_u8 bytes)
 {
     vm86_iret_state state;
@@ -81,7 +81,7 @@ static lib_i32 vm86_iret_success(x86_core_cpu_profile profile, const lib_u8 *ins
         failed |= vm86_iret_run(&state, 2u) != LIB_STATUS_OK ||
             state.fault.valid ||
             state.cpu.data.eflags !=
-                (X86_CORE_CPU_DEBUG_EFLAGS_VM | X86_CORE_CPU_DEBUG_EFLAGS_IF | 0x02u) ||
+                (X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM | X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | 0x02u) ||
             state.cpu.data.eip != 0x0011u ||
             state.cpu.data.esp != 0x00001234u ||
             !vm86_iret_cache(&state.cpu.data.cs, 0x0200u, SREG_CODE) ||
@@ -94,7 +94,7 @@ static lib_i32 vm86_iret_success(x86_core_cpu_profile profile, const lib_u8 *ins
     return !failed;
 }
 
-static lib_i32 vm86_iret_stack_atomic(x86_core_cpu_profile profile)
+static lib_i32 vm86_iret_stack_atomic(x86_core_base_cpu_profile profile)
 {
     vm86_iret_state state; t_cpu before, after;
     lib_u8 frame_before[36], frame_after[36];
@@ -110,14 +110,14 @@ static lib_i32 vm86_iret_stack_atomic(x86_core_cpu_profile profile)
         failed |= !x86_core_cpu_is_shutdown(&state.execution) ||
             state.execution.stop_requested || state.fault.valid ||
             !state.delivered_exception.valid ||
-            state.delivered_exception.exception_mask != VCPUINS_EXCEPT_SHUTDOWN ||
+            state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             lib_memory_compare(&before, &after, sizeof(before)) != 0 ||
             lib_memory_compare(frame_before, frame_after, sizeof(frame_before)) != 0;
     }
     return !failed;
 }
 
-static lib_i32 vm86_iret_paging_success(x86_core_cpu_profile profile)
+static lib_i32 vm86_iret_paging_success(x86_core_base_cpu_profile profile)
 {
     vm86_iret_state state;
     lib_i32 failed = !vm86_iret_prepare(&state, profile, (const lib_u8[]){ 0xcfu },
@@ -133,13 +133,13 @@ static lib_i32 vm86_iret_paging_success(x86_core_cpu_profile profile)
             !vm86_iret_write_u32(&state, VM86_IRET_PAGE_TABLE + 8u * 4u,
                 0x8000u | VM86_IRET_PAGE_FLAGS);
         state.cpu.data.cr3 = VM86_IRET_PAGE_DIRECTORY;
-        state.cpu.data.cr0 |= VCPU_CR0_PG;
+        state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
         failed |= vm86_iret_run(&state, 2u) != LIB_STATUS_OK ||
             state.fault.valid ||
             state.cpu.data.cr3 != VM86_IRET_PAGE_DIRECTORY ||
             state.cpu.data.eip != 0x0011u ||
             state.cpu.data.esp != 0x00001234u ||
-            !(state.cpu.data.eflags & X86_CORE_CPU_DEBUG_EFLAGS_VM) || !vm86_iret_cache(
+            !(state.cpu.data.eflags & X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM) || !vm86_iret_cache(
                 &state.cpu.data.cs, 0x0200u, SREG_CODE) ||
             !vm86_iret_cache(&state.cpu.data.ss, 0x0300u,
                 SREG_STACK);
@@ -147,7 +147,7 @@ static lib_i32 vm86_iret_paging_success(x86_core_cpu_profile profile)
     return !failed;
 }
 
-static lib_bool vm86_iret_flags_matrix(x86_core_cpu_profile profile)
+static lib_bool vm86_iret_flags_matrix(x86_core_base_cpu_profile profile)
 {
     lib_u8 wide, old_rf, new_rf;
 
@@ -163,7 +163,7 @@ static lib_bool vm86_iret_flags_matrix(x86_core_cpu_profile profile)
             ((wide ? new_rf : old_rf) ? VCPU_EFLAGS_RF : 0u);
 
         cpu_instruction_prepare(&state, profile);
-        state.cpu.data.cr0 |= VCPU_CR0_PE;
+        state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.cpu.data.cs.selector = 0x0200u;
         state.cpu.data.cs.base = 0x2000u;
         state.cpu.data.cs.dpl = 3u;
@@ -189,8 +189,8 @@ static lib_bool vm86_iret_flags_matrix(x86_core_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
         if (!vm86_iret_flags_matrix(profiles[index]) ||

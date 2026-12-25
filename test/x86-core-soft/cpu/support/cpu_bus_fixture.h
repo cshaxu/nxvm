@@ -8,7 +8,7 @@
 typedef struct cpu_bus_fixture {
     t_cpu cpu;
     t_cpuins instructions;
-    x86_core_cpu_execution_context execution;
+    x86_core_base_machine_cpu_execution_context execution;
     lib_u8 memory[2048];
     lib_u32 last_address;
     lib_u32 port_value;
@@ -17,11 +17,11 @@ typedef struct cpu_bus_fixture {
     lib_u32 completions;
     lib_u32 acknowledgements;
     lib_u32 interrupt_queries;
-    x86_core_cpu_state write_cpu;
+    x86_core_base_cpu_state write_cpu;
     lib_u32 writes;
-    x86_core_cpu_fault_snapshot fault;
+    x86_core_base_cpu_fault_snapshot fault;
     lib_u32 faults;
-    x86_core_cpu_fault_snapshot delivered_exception;
+    x86_core_base_cpu_fault_snapshot delivered_exception;
     lib_u32 delivered_exceptions;
     x86_core_cpu_instruction_observation instruction;
     lib_u32 instruction_count;
@@ -34,7 +34,7 @@ typedef struct cpu_bus_fixture {
 } cpu_bus_fixture;
 
 static lib_status cpu_bus_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     (void)cache_control;
@@ -52,7 +52,7 @@ static lib_status cpu_bus_read(void *opaque, lib_u32 address, void *destination,
 }
 
 static lib_status cpu_bus_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     (void)cache_control;
     cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
@@ -125,7 +125,7 @@ static void cpu_bus_extension(void *opaque, lib_u8 opcode, lib_u8 modrm)
 }
 
 static inline lib_status cpu_bus_special_cycle(void *opaque,
-    x86_core_cpu_special_cycle cycle, lib_bool *acknowledged)
+    x86_core_base_cpu_special_cycle cycle, lib_bool *acknowledged)
 {
     (void)opaque;
     (void)cycle;
@@ -134,7 +134,7 @@ static inline lib_status cpu_bus_special_cycle(void *opaque,
 }
 
 static inline void cpu_bus_cancel_special_cycle(void *opaque,
-    x86_core_cpu_special_cycle cycle)
+    x86_core_base_cpu_special_cycle cycle)
 {
     (void)opaque;
     (void)cycle;
@@ -152,7 +152,7 @@ static const x86_core_cpu_bus_provider cpu_bus_provider = {
 };
 
 static void cpu_bus_fault(void *opaque,
-    const x86_core_cpu_fault_snapshot *snapshot)
+    const x86_core_base_cpu_fault_snapshot *snapshot)
 {
     cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
 
@@ -161,7 +161,7 @@ static void cpu_bus_fault(void *opaque,
 }
 
 static void cpu_bus_delivered_exception(void *opaque,
-    const x86_core_cpu_fault_snapshot *snapshot)
+    const x86_core_base_cpu_fault_snapshot *snapshot)
 {
     cpu_bus_fixture *fixture = (cpu_bus_fixture *)opaque;
 
@@ -185,16 +185,16 @@ static const x86_core_cpu_execution_diagnostic_provider cpu_bus_diagnostics = {
 };
 
 static void cpu_bus_prepare(cpu_bus_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
-    const x86_core_cpu_instruction_timing timing = { .base_ticks = 1u };
+    const x86_core_base_cpu_instruction_timing timing = { .base_ticks = 1u };
 
     lib_memory_set(fixture, 0, sizeof(*fixture));
     x86_core_cpu_execution_context_initialize(&fixture->execution,
         &fixture->cpu, &fixture->instructions, &cpu_bus_provider, fixture);
     x86_core_cpu_execution_context_bind_profiles(&fixture->execution,
-        profile, X86_FPU_PROFILE_NONE, LIB_FALSE,
-        X86_CORE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
+        profile, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
+        X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
     x86_core_cpu_state_initialize(&fixture->execution);
     x86_core_cpu_state_reset(&fixture->execution);
     x86_core_cpu_execution_context_bind_diagnostic_provider(

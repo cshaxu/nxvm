@@ -12,7 +12,7 @@ typedef struct v30_memory_record {
     lib_u32 address;
     lib_u8 bytes;
     lib_bool write, observe, accepted;
-    x86_core_cpu_memory_access_provenance provenance;
+    x86_core_base_cpu_memory_access_provenance provenance;
 } v30_memory_record;
 
 typedef struct v30_memory_fixture {
@@ -28,11 +28,11 @@ typedef struct v30_memory_fixture {
 
 static lib_status v30_memory_transfer(v30_memory_fixture *fixture, lib_u32 address,
     void *data, lib_u8 bytes, lib_bool write, lib_bool observe,
-    x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_memory_access_provenance provenance)
 {
     const lib_bool refused = observe ? ++fixture->observations == fixture->fail_observe :
         write ? ++fixture->writes == fixture->fail_write :
-        provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA ? ++fixture->reads == fixture->fail_read :
+        provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA ? ++fixture->reads == fixture->fail_read :
         ++fixture->fetches == fixture->fail_fetch;
     if (fixture->record_count >= CPU_V30_MEMORY_RECORD_CAPACITY || bytes == 0u || bytes > 2u ||
         (bytes == 2u && (address & 1u)) || address + bytes > sizeof(fixture->memory)) {
@@ -48,7 +48,7 @@ static lib_status v30_memory_transfer(v30_memory_fixture *fixture, lib_u32 addre
 }
 
 static lib_status v30_memory_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     (void)reset_fetch;
@@ -58,7 +58,7 @@ static lib_status v30_memory_read(void *opaque, lib_u32 address, void *destinati
 }
 
 static lib_status v30_memory_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     (void)cache_control;
     return v30_memory_transfer(opaque, address, (void *)source, bytes,
@@ -66,15 +66,15 @@ static lib_status v30_memory_write(void *opaque, lib_u32 address, const void *so
 }
 
 static lib_u64 v30_memory_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     v30_memory_fixture *fixture = opaque;
     (void)address;
     (void)bytes;
     (void)write;
-    if (space != X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) fixture->invalid = LIB_TRUE;
-    if (provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) {
+    if (space != X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY) fixture->invalid = LIB_TRUE;
+    if (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) {
         if (fixture->phase_count >= 2u * CPU_V30_MEMORY_RECORD_CAPACITY) fixture->invalid = LIB_TRUE;
         else fixture->phases[fixture->phase_count++] = phase;
     }
@@ -95,20 +95,20 @@ static void v30_memory_restart(v30_memory_fixture *fixture)
      * provider pointers point back into the live bus. Keep only the immutable
      * V30 opcode traits from a completed vector. Restore all dynamic state,
      * including TLB, cache, observation counters and injected failures. */
-    x86_core_cpu_execution_context *execution = &fixture->bus.execution;
+    x86_core_base_machine_cpu_execution_context *execution = &fixture->bus.execution;
     if (fixture->initial_bus.execution.bus_context == fixture &&
         execution->primary_opcode_traits_valid &&
-        execution->primary_opcode_profile == X86_CORE_CPU_PROFILE_V30) {
+        execution->primary_opcode_profile == X86_CORE_BASE_CPU_PROFILE_V30) {
         const lib_size start = lib_offsetof(cpu_bus_fixture, execution) +
-            lib_offsetof(x86_core_cpu_execution_context, primary_opcode_profile);
+            lib_offsetof(x86_core_base_machine_cpu_execution_context, primary_opcode_profile);
         const lib_size end = lib_offsetof(cpu_bus_fixture, execution) +
-            lib_offsetof(x86_core_cpu_execution_context, tlb);
+            lib_offsetof(x86_core_base_machine_cpu_execution_context, tlb);
         lib_memory_copy(&fixture->bus, &fixture->initial_bus, start);
         lib_memory_copy((lib_u8 *)&fixture->bus + end,
             (const lib_u8 *)&fixture->initial_bus + end, sizeof(fixture->bus) - end);
         return;
     }
-    cpu_bus_prepare(&fixture->bus, X86_CORE_CPU_PROFILE_V30);
+    cpu_bus_prepare(&fixture->bus, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture->bus.execution.bus = &provider;
     fixture->bus.execution.bus_context = fixture;
     fixture->bus.cpu.data.cs.base = 0x80000u;
@@ -166,7 +166,7 @@ static inline lib_i32 v30_memory_check_plan(const v30_memory_fixture *fixture,
     lib_bool refused = LIB_FALSE;
     for (lib_u32 index = 0u; index < fixture->record_count; ++index) {
         const v30_memory_record *record = &fixture->records[index];
-        if (record->observe || record->provenance != X86_CORE_CPU_MEMORY_ACCESS_DATA) continue;
+        if (record->observe || record->provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) continue;
         if (refused || used >= plan->count) return 1;
         const v30_memory_expected_transfer *transfer = &plan->transfers[used];
         const lib_u32 ordinal = transfer->write ? ++writes : ++reads;
@@ -203,7 +203,7 @@ static inline lib_i32 v30_memory_check_plan(const v30_memory_fixture *fixture,
 static inline lib_i32 v30_memory_check_completion(v30_memory_fixture *fixture,
     lib_bool completed, lib_bool event_only)
 {
-    x86_core_cpu_execution_context *execution = &fixture->bus.execution;
+    x86_core_base_machine_cpu_execution_context *execution = &fixture->bus.execution;
     const lib_bool delivered = x86_core_cpu_execution_consume_instruction_fault_delivery(execution);
     const lib_bool consumed = x86_core_cpu_execution_consume_instruction_fault_delivery(execution);
     if (execution->completed_observation_valid != completed || delivered != event_only || consumed ||
@@ -218,7 +218,7 @@ static inline lib_i32 v30_memory_check_completion(v30_memory_fixture *fixture,
 
 /* Preserve the independent nominal oracle at the actual execution seam. */
 static inline lib_i32 v30_memory_check_nominal(const v30_memory_fixture *fixture,
-    lib_u64 ticks, lib_u32 key, lib_u32 inputs, x86_core_cpu_retirement_timing_origin origin)
+    lib_u64 ticks, lib_u32 key, lib_u32 inputs, x86_core_base_cpu_retirement_timing_origin origin)
 {
     const x86_core_cpu_timing_result actual = x86_core_cpu_capture_timing(&fixture->bus.execution);
     if (v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){

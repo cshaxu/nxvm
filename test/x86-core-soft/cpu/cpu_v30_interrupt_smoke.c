@@ -415,21 +415,21 @@ static void v30_interrupt_inject(v30_interrupt_arrival *fixture, lib_u8 point)
 }
 
 static lib_status v30_interrupt_arrival_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     v30_interrupt_arrival *fixture=opaque;
     const lib_status status=v30_memory_read(&fixture->memory,address,destination,bytes,
         provenance,observe_only,reset_fetch,cache_control);
     if (status==LIB_STATUS_OK && !observe_only) {
-        if (provenance!=X86_CORE_CPU_MEMORY_ACCESS_DATA) v30_interrupt_inject(fixture,0u);
+        if (provenance!=X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) v30_interrupt_inject(fixture,0u);
         else v30_interrupt_inject(fixture,address<0x400u ? 3u : 1u);
     }
     return status;
 }
 
 static lib_status v30_interrupt_arrival_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     v30_interrupt_arrival *fixture=opaque;
     const lib_status status=v30_memory_write(&fixture->memory,address,source,bytes,

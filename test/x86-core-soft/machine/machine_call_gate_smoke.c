@@ -13,31 +13,31 @@
 #define CALL_GATE_USER_DATA_BASE 0x5000u
 
 typedef struct call_gate_machine {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
 } call_gate_machine;
 
 static lib_i32 call_gate_prepare(call_gate_machine *state)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80286,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80286,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
 
     if (state == LIB_NULL) return 0;
     lib_memory_set(state, 0, sizeof(*state));
-    if (x86_core_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK) return 0;
-    if (x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(state->machine,
-            &(x86_core_cpu_debug_register_patch){
-                .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+    if (x86_core_base_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK) return 0;
+    if (x86_core_base_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(state->machine,
+            &(x86_core_base_cpu_debug_register_patch){
+                .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
             }) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(state->machine);
+        x86_core_base_machine_destroy(state->machine);
         state->machine = LIB_NULL;
         return 0;
     }
@@ -47,7 +47,7 @@ static lib_i32 call_gate_prepare(call_gate_machine *state)
 static lib_i32 call_gate_write(call_gate_machine *machine, lib_u32 address,
     const lib_u8 *bytes, lib_size count)
 {
-    return x86_core_machine_memory_write(machine->machine, address, bytes, count) ==
+    return x86_core_base_machine_memory_write(machine->machine, address, bytes, count) ==
         LIB_STATUS_OK;
 }
 
@@ -111,27 +111,27 @@ static lib_i32 call_gate_install(call_gate_machine *state)
 int main(void)
 {
     call_gate_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_diagnostic diagnostic = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_diagnostic diagnostic = {0};
     lib_u16 markers[2] = {0u, 0u};
-    const x86_core_machine_run_budget budget = { 1024u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1024u, 0u };
     lib_i32 failed = !call_gate_prepare(&state);
 
     if (!failed) {
         failed |= !call_gate_install(&state);
-        failed |= x86_core_machine_run(state.machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET;
-        failed |= x86_core_machine_memory_read(state.machine, CALL_GATE_USER_DATA_BASE,
+        failed |= x86_core_base_machine_run(state.machine, budget, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET;
+        failed |= x86_core_base_machine_memory_read(state.machine, CALL_GATE_USER_DATA_BASE,
             markers, sizeof(markers)) != LIB_STATUS_OK || markers[0] != 0x1111u ||
             markers[1] != 0x2222u;
-        failed |= x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
+        failed |= x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
             LIB_STATUS_OK || diagnostic.first_fault.valid ||
             diagnostic.last_delivered_exception.valid ||
             diagnostic.delivered_exception_count != 0u;
         if (failed) {
-            x86_core_cpu_debug_cpu_snapshot snapshot = {0};
-            (void)x86_core_machine_debug_capture_cpu_snapshot(state.machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot);
+            x86_core_base_cpu_debug_cpu_snapshot snapshot = {0};
+            (void)x86_core_base_machine_debug_capture_cpu_snapshot(state.machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot);
             lib_c_fprintf(lib_c_stderr,
                 "call-gate result=%u markers=%04x/%04x fault=%d mask=%08x code=%08x pc=%04x:%08x cs=%04x sp=%04x\n",
                 (unsigned)result.reason, markers[0], markers[1],
@@ -142,7 +142,7 @@ int main(void)
                 (lib_u16)snapshot.esp);
         }
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     if (failed) return 1;
     lib_c_printf("CALL-GATE-16:OK\n");
     return 0;

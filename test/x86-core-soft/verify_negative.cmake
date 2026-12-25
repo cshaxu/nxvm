@@ -19,9 +19,9 @@ endfunction()
 x86_core_soft_test_expect_rejected("#include \"outer/probe_interface.h\"\n" "Forbidden x86-core-soft include")
 x86_core_soft_test_expect_rejected("void *p = malloc(1);\n" "Raw CRT/platform")
 x86_core_soft_test_expect_rejected("void *p = NULL;\n" "Raw CRT/platform")
-x86_core_soft_test_expect_rejected("void probe(void) { if (context->cpu_profile >= X86_CORE_CPU_PROFILE_80386) { _adv; } else { _adv; } }\n"
+x86_core_soft_test_expect_rejected("void probe(void) { if (context->cpu_profile >= X86_CORE_BASE_CPU_PROFILE_80386) { _adv; } else { _adv; } }\n"
     "Redundant CPU advancement branch")
-x86_core_soft_test_expect_rejected("void probe(void) { if (profile >= X86_CORE_CPU_PROFILE_80386) return; }\n"
+x86_core_soft_test_expect_rejected("void probe(void) { if (profile >= X86_CORE_BASE_CPU_PROFILE_80386) return; }\n"
     "CPU profile ordinal is not a capability")
 x86_core_soft_test_expect_rejected("#include \"x86-core-base/machine/machine_interface.h\"\n"
     "CPU/FPU cannot depend on Machine")

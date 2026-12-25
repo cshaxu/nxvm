@@ -22,7 +22,7 @@ typedef struct v30_port_fixture {
 } v30_port_fixture;
 
 static lib_status v30_port_read(void *opaque, lib_u32 address, void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe, lib_bool reset_fetch, lib_u8 cache_control)
 {
     v30_port_fixture *fixture = opaque;
@@ -31,9 +31,9 @@ static lib_status v30_port_read(void *opaque, lib_u32 address, void *data,
     if (observe) ++fixture->bus.observations;
     if (address >= sizeof(fixture->memory) || bytes > sizeof(fixture->memory) - address)
         return LIB_STATUS_IO_ERROR;
-    if (!observe && provenance != X86_CORE_CPU_MEMORY_ACCESS_DATA &&
+    if (!observe && provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA &&
         ++fixture->fetches == fixture->fail_fetch) return LIB_STATUS_IO_ERROR;
-    if (!observe && provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) {
+    if (!observe && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) {
         fixture->last_read = address;
         if (++fixture->reads == fixture->fail_read) return LIB_STATUS_IO_ERROR;
     }
@@ -42,7 +42,7 @@ static lib_status v30_port_read(void *opaque, lib_u32 address, void *data,
 }
 
 static lib_status v30_port_write(void *opaque, lib_u32 address, const void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     v30_port_fixture *fixture = opaque;
     (void)provenance;
@@ -89,12 +89,12 @@ static void v30_port_complete(void *opaque, lib_u16 port, lib_u8 bytes, lib_bool
 }
 
 static lib_u64 v30_port_cycle(void *opaque, x86_core_cpu_external_cycle_phase phase,
-    x86_core_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
-    lib_u8 write, x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
+    lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
     v30_port_fixture *fixture = opaque;
     (void)provenance;
-    if (space != X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_PORT) return 0u;
+    if (space != X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_PORT) return 0u;
     if (fixture->phase_count >= 64u) { fixture->invalid = LIB_TRUE; return 0u; }
     fixture->phases[fixture->phase_count++] = phase;
     if (phase != X86_CORE_CPU_EXTERNAL_CYCLE_PHASE_BEGIN) {
@@ -115,7 +115,7 @@ static void v30_port_prepare(v30_port_fixture *fixture)
         .interrupt_pending = cpu_bus_pending, .acknowledge_interrupt = cpu_bus_acknowledge
     };
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    cpu_bus_prepare(&fixture->bus, X86_CORE_CPU_PROFILE_V30);
+    cpu_bus_prepare(&fixture->bus, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture->bus.execution.bus = &provider;
     fixture->bus.execution.bus_context = fixture;
     fixture->bus.cpu.data.ds.base = 0x10000u;
@@ -176,7 +176,7 @@ static lib_i32 v30_port_scalars(void)
                 (width == 2u ? (lib_u32)fixture.ports[(lib_u16)(port + 1u)] << 8u : 0u);
             lib_memory_copy(fixture.memory + 0x100u, code, size);
             x86_core_cpu_instruction_lexeme lexeme;
-            const lib_bool previewable=size<=X86_CORE_CPU_DIAGNOSTIC_BYTES;
+            const lib_bool previewable=size<=X86_CORE_BASE_CPU_DIAGNOSTIC_BYTES;
             if (!!x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution, &lexeme)!=previewable ||
                 lexeme.byte_count != (previewable ? size : 0u) || fixture.transfers || fixture.fetches ||
                 lib_memory_compare(&fixture.bus.cpu, &before, sizeof(before)) != 0) {
@@ -187,14 +187,14 @@ static lib_i32 v30_port_scalars(void)
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             const lib_bool odd=width==2u && (port & 1u);
             const lib_u64 clocks=(form<2u ? 9u : 8u)+(odd ? 4u : 0u)+2u*lengths[prefix];
-            const lib_u32 key=clocks ? opcodes[form] : X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
+            const lib_u32 key=clocks ? opcodes[form] : X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
             const x86_core_cpu_timing_result timing=x86_core_cpu_capture_timing(&fixture.bus.execution);
             if (v30_timing_check(&fixture.bus.execution,(x86_core_cpu_timing_result){
                 .ticks=clocks,.form_id=key,.key_id=key,
-                .formula_inputs=(prefix ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
-                    (clocks && odd ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u),
-                .retirement_origin=clocks ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
-                    X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
+                .formula_inputs=(prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
+                    (clocks && odd ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u),
+                .retirement_origin=clocks ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
+                    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
                 fixture.bus.instructions.data.timing_fetch_bus_ticks)) {
                 lib_c_printf("V30:PORT-NOMINAL:op=%02x prefix=%u port=%04x clocks=%llu/%llu inputs=%x\n",
                     opcodes[form],(lib_u32)prefix,port,timing.ticks,clocks,timing.formula_inputs);
@@ -228,7 +228,7 @@ static lib_i32 v30_port_scalars(void)
                 x86_core_cpu_execution_refresh(&fixture.bus.execution);
                 if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.transfers ||
                     fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                    fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                    fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                     lib_memory_compare(&fixture.bus.cpu,&initial,sizeof(initial))) {
                     lib_c_printf("V30:PORT-FETCH:op=%02x prefix=%u fetch=%u/%u actual=%u stop=%u\n",
                         opcodes[form],(lib_u32)prefix,fetch,fetches,fixture.fetches,fixture.bus.execution.stop_requested);
@@ -253,8 +253,8 @@ static lib_i32 v30_port_strings(void)
                     const lib_bool repeat=control>=4u || (control & 1u)!=0u;
                     const lib_bool locked=control>=4u ? control==5u : (control & 2u)!=0u;
                     const lib_u8 repeat_index=control>=4u ? 2u : (lib_u8)repeat;
-                    const lib_u32 inputs=(segment ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
-                        (locked ? X86_CORE_CPU_TIMING_INPUT_LOCK : 0u);
+                    const lib_u32 inputs=(segment ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
+                        (locked ? X86_CORE_BASE_CPU_TIMING_INPUT_LOCK : 0u);
                     const lib_bool write = (opcode & 2u) != 0u;
                     const lib_u8 width = (opcode & 1u) + 1u;
                     const lib_bool direction = (mode & 4u) != 0u;
@@ -332,7 +332,7 @@ static lib_i32 v30_port_failures(void)
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || fixture.bus.delivered_exceptions ||
                 fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 fixture.bus.cpu.data.eip != before.data.eip || fixture.bus.cpu.data.eax != before.data.eax ||
                 fixture.bus.cpu.data.esi != before.data.esi || fixture.bus.cpu.data.edi != before.data.edi ||
                 fixture.bus.cpu.data.ecx != before.data.ecx || fixture.writes ||
@@ -353,7 +353,7 @@ static lib_i32 v30_port_failures(void)
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || fixture.bus.cpu.data.cx != 3u ||
                 fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 fixture.bus.cpu.data.eip != 0x100u || fixture.bus.cpu.data.si != 0xffffu ||
                 fixture.bus.cpu.data.di != 0xffffu || fixture.bus.delivered_exceptions ||
                 (write ? fixture.reads : fixture.writes) != stage ||
@@ -371,8 +371,8 @@ static lib_i32 v30_port_repeat_and_entry(void)
         const lib_u8 opcode=0x6cu+(form & 3u);
         const lib_bool additional=(form & 4u)!=0u;
         const lib_u8 bytes=additional ? 4u : 2u;
-        const lib_u32 inputs=additional ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
-            X86_CORE_CPU_TIMING_INPUT_LOCK : 0u;
+        const lib_u32 inputs=additional ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE |
+            X86_CORE_BASE_CPU_TIMING_INPUT_LOCK : 0u;
         const lib_u8 code[] = {0xf0u,0x3eu,0xf3u,opcode};
         v30_port_prepare(&fixture);
         fixture.bus.cpu.data.cx = 0u;
@@ -393,7 +393,7 @@ static lib_i32 v30_port_repeat_and_entry(void)
             if (!fixture.bus.execution.stop_requested || fixture.bus.cpu.data.eip != 0x100u ||
                 fixture.transfers || fixture.reads || fixture.writes ||
                 x86_core_cpu_instruction_lexeme_scan(rejected, sizeof(rejected),
-                    X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
+                    X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
         }
         for (lib_u8 nmi = 0u; nmi < 2u; ++nmi) {
             v30_port_prepare(&fixture);

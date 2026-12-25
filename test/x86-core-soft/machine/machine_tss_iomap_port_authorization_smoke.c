@@ -31,7 +31,7 @@ typedef struct iomap_port_state {
 } iomap_port_state;
 
 typedef struct iomap_machine {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     iomap_port_state port;
 } iomap_machine;
 
@@ -61,41 +61,41 @@ static lib_status iomap_port_write(void *opaque, lib_u16 port,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_port_provider iomap_port_provider = {
+static const x86_core_base_machine_port_provider iomap_port_provider = {
     iomap_port_read, iomap_port_write
 };
 
-static lib_i32 iomap_prepare(iomap_machine *state, x86_core_cpu_profile profile)
+static lib_i32 iomap_prepare(iomap_machine *state, x86_core_base_cpu_profile profile)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
 
     if (state == LIB_NULL) return 0;
     lib_memory_set(state, 0, sizeof(*state));
-    if (x86_core_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK) return 0;
-    if (x86_core_machine_install_port_provider(state->machine, 0x00e0u, 0x00e1u,
+    if (x86_core_base_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK) return 0;
+    if (x86_core_base_machine_install_port_provider(state->machine, 0x00e0u, 0x00e1u,
             &iomap_port_provider, &state->port) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(state->machine,
-            &(x86_core_cpu_debug_register_patch){
-                .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+        x86_core_base_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(state->machine,
+            &(x86_core_base_cpu_debug_register_patch){
+                .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
             }) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(state->machine);
+        x86_core_base_machine_destroy(state->machine);
         state->machine = LIB_NULL;
         return 0;
     }
     return 1;
 }
 
-static lib_i32 iomap_install(iomap_machine *state, x86_core_cpu_profile profile,
+static lib_i32 iomap_install(iomap_machine *state, x86_core_base_cpu_profile profile,
     iomap_case test_case)
 {
     static const lib_u8 gdt_pointer[] = { 0x2fu,0,0,3,0,0 };
@@ -179,7 +179,7 @@ static lib_i32 iomap_install(iomap_machine *state, x86_core_cpu_profile profile,
     default:
         break;
     }
-    if (profile == X86_CORE_CPU_PROFILE_80286) {
+    if (profile == X86_CORE_BASE_CPU_PROFILE_80286) {
         lib_u16 sp0 = 0x9000u;
 
         gdt[45] = 0x81u;
@@ -212,13 +212,13 @@ static lib_i32 iomap_install(iomap_machine *state, x86_core_cpu_profile profile,
         test_x86_core_machine_fixture_write_bytes(state->machine, USER_CODE_BASE, user_code, user_code_bytes);
 }
 
-static lib_i32 iomap_run_case(x86_core_cpu_profile profile, iomap_case test_case)
+static lib_i32 iomap_run_case(x86_core_base_cpu_profile profile, iomap_case test_case)
 {
     iomap_machine state;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_diagnostic diagnostic = {0};
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_diagnostic diagnostic = {0};
     lib_u16 marker[3] = {0u, 0u, 0u};
-    const x86_core_machine_run_budget budget = { 1024u, 0u };
+    const x86_core_base_machine_run_budget budget = { 1024u, 0u };
     lib_i32 failed = !iomap_prepare(&state, profile);
     lib_i32 denied = test_case == IOMAP_CASE_DENY_IN ||
         test_case == IOMAP_CASE_DENY_OUT ||
@@ -227,16 +227,16 @@ static lib_i32 iomap_run_case(x86_core_cpu_profile profile, iomap_case test_case
     if (!failed) {
         failed |= !iomap_install(&state, profile, test_case) ||
             test_x86_core_machine_fixture_run_after_delivery(state.machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            x86_core_machine_memory_read(state.machine, USER_DATA_BASE, marker,
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            x86_core_base_machine_memory_read(state.machine, USER_DATA_BASE, marker,
                 sizeof(marker)) != LIB_STATUS_OK ||
-            x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
+            x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) !=
                 LIB_STATUS_OK;
         if (!failed && denied) {
             failed |= state.port.reads != 0u || state.port.writes != 0u ||
                 marker[2] != 0x3333u || diagnostic.first_fault.valid ||
                 !diagnostic.last_delivered_exception.valid ||
-                !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_GP)) != 0u) ||
+                !(((diagnostic.last_delivered_exception.exception_mask) & (X86_CORE_BASE_VCPUINS_EXCEPT_GP)) != 0u) ||
                 diagnostic.last_delivered_exception.exception_code != 0u;
         } else if (!failed) {
             failed |= state.port.reads != 1u || state.port.writes != 1u ||
@@ -255,7 +255,7 @@ static lib_i32 iomap_run_case(x86_core_cpu_profile profile, iomap_case test_case
                 diagnostic.last_delivered_exception.exception_code);
         }
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return failed;
 }
 
@@ -263,16 +263,16 @@ int main(void)
 {
     lib_i32 failed = 0;
 
-    failed |= iomap_run_case(X86_CORE_CPU_PROFILE_80386, IOMAP_CASE_ALLOW);
-    failed |= iomap_run_case(X86_CORE_CPU_PROFILE_80386, IOMAP_CASE_DENY_IN);
-    failed |= iomap_run_case(X86_CORE_CPU_PROFILE_80386, IOMAP_CASE_DENY_OUT);
-    failed |= iomap_run_case(X86_CORE_CPU_PROFILE_80386,
+    failed |= iomap_run_case(X86_CORE_BASE_CPU_PROFILE_80386, IOMAP_CASE_ALLOW);
+    failed |= iomap_run_case(X86_CORE_BASE_CPU_PROFILE_80386, IOMAP_CASE_DENY_IN);
+    failed |= iomap_run_case(X86_CORE_BASE_CPU_PROFILE_80386, IOMAP_CASE_DENY_OUT);
+    failed |= iomap_run_case(X86_CORE_BASE_CPU_PROFILE_80386,
         IOMAP_CASE_TRUNCATED_WORD);
-    failed |= iomap_run_case(X86_CORE_CPU_PROFILE_80386,
+    failed |= iomap_run_case(X86_CORE_BASE_CPU_PROFILE_80386,
         IOMAP_CASE_IOPL_BYPASS);
-    failed |= iomap_run_case(X86_CORE_CPU_PROFILE_80286,
+    failed |= iomap_run_case(X86_CORE_BASE_CPU_PROFILE_80286,
         IOMAP_CASE_IOPL_BYPASS);
-    failed |= iomap_run_case(X86_CORE_CPU_PROFILE_80286,
+    failed |= iomap_run_case(X86_CORE_BASE_CPU_PROFILE_80286,
         IOMAP_CASE_DENY_IN);
     if (failed) return 1;
     lib_c_printf("TSS-IOMAP:CORPUS:OK\n");

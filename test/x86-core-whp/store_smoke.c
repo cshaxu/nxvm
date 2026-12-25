@@ -90,9 +90,9 @@ static lib_status memory(void *owner, lib_u32 gpa, lib_u8 bytes, lib_bool write,
     return LIB_STATUS_OK;
 }
 
-static lib_bool next(whp_store *store, x86_core_memory_map *map)
+static lib_bool next(whp_store *store, x86_core_base_machine_memory_map *map)
 {
-    const x86_core_devices bus = {.memory = memory};
+    const x86_core_base_devices bus = {.memory = memory};
     lib_bool hit = LIB_FALSE;
     lib_test_assert(whp_store_next(store, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
     lib_test_assert(whp_store_flush(store, LIB_NULL) == LIB_STATUS_OK);
@@ -182,12 +182,12 @@ static void immediate_complete(void *owner, lib_u16 port, lib_u8 bytes, lib_bool
     lib_test_assert(port == immediate[i].port && bytes == immediate[i].bytes && write == immediate[i].write);
 }
 
-static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
+static void immediate_ports(x86_core_base_machine_memory_map *map, lib_u8 *ram)
 {
     static const lib_u8 code[] = {
         0xe4,0x21,0xe6,0xa1,0xe4,0x21,0x66,0xe7,0x80,0x66,0xe5,0x81,0xe7,0xcf,0xe5,0xff,0xf4
     };
-    const x86_core_port_bus ports = {immediate_io, immediate_complete};
+    const x86_core_base_port_bus ports = {immediate_io, immediate_complete};
     whp_store store = {.bus = &ports, .defer_port = 127u};
     seed(&store);
     completions = 0u;
@@ -261,9 +261,9 @@ static void immediate_ports(x86_core_memory_map *map, lib_u8 *ram)
     completions = 0u;
 }
 
-static void paired_ports(x86_core_memory_map *map, lib_u8 *ram)
+static void paired_ports(x86_core_base_machine_memory_map *map, lib_u8 *ram)
 {
-    const x86_core_port_bus ports = {immediate_io, immediate_complete};
+    const x86_core_base_port_bus ports = {immediate_io, immediate_complete};
     whp_store s = {.bus = &ports};
     WHV_RUN_VP_EXIT_CONTEXT event = {0};
     event.ExitReason = WHvRunVpExitReasonX64IoPortAccess;
@@ -306,9 +306,9 @@ static lib_status poll_input(void *owner, lib_u16 port, lib_u8 bytes, lib_bool w
     return status;
 }
 
-static void polling(x86_core_memory_map *map, lib_u8 *ram)
+static void polling(x86_core_base_machine_memory_map *map, lib_u8 *ram)
 {
-    const x86_core_port_bus ports = {poll_input, complete};
+    const x86_core_base_port_bus ports = {poll_input, complete};
     whp_store store = {.bus = &ports};
     seed(&store);
     completions = 0u;
@@ -346,9 +346,9 @@ static lib_bool read_words(void *owner, lib_u16 port, lib_u32 gpa, lib_u32 count
     return accept_words;
 }
 
-static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
+static void real_outputs(x86_core_base_machine_memory_map *map, lib_u8 *ram)
 {
-    const x86_core_port_bus ports = {immediate_io, immediate_complete};
+    const x86_core_base_port_bus ports = {immediate_io, immediate_complete};
     whp_store store = {.bus = &ports};
     seed(&store);
     completions = 0u;
@@ -374,7 +374,7 @@ static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
     lib_test_assert(!next(&store, map) && transfers == 1u);
     /* DX may address a high status port. Read it again on each
      * loop iteration, and commit the taken branch only with the read. */
-    const x86_core_port_bus reads = {input, complete};
+    const x86_core_base_port_bus reads = {input, complete};
     store.bus = &reads;
     event.IoPortAccess.AccessInfo.IsWrite = 0u;
     event.IoPortAccess.PortNumber = 0x310u;
@@ -448,7 +448,7 @@ static void real_outputs(x86_core_memory_map *map, lib_u8 *ram)
     completions = 0u;
 }
 
-static void scalar(whp_store *store, x86_core_memory_map *map, lib_u8 *ram)
+static void scalar(whp_store *store, x86_core_base_machine_memory_map *map, lib_u8 *ram)
 {
     /* INC ESI/EDI, DEC ECX, JNZ load, MOV AL,[ESI], XOR AL,BL,
      * SHL AL,1, MOV [EDI],AL. A miss must discard the staged tail. */
@@ -480,7 +480,7 @@ static void scalar(whp_store *store, x86_core_memory_map *map, lib_u8 *ram)
     ram[0x10au] = 0xf4u;
     lib_test_assert(!next(store, map) && transfers == 1u && registers[1].Reg32 == 1u);
 
-    const x86_core_port_bus ports = {input, complete};
+    const x86_core_base_port_bus ports = {input, complete};
     WHV_RUN_VP_EXIT_CONTEXT event = {0};
     event.ExitReason = WHvRunVpExitReasonX64IoPortAccess;
     event.VpContext.Cs.Attributes = 0xc09bu;
@@ -675,18 +675,18 @@ static lib_status record(void *owner, lib_u32 gpa, lib_u8 bytes, lib_bool write,
     return LIB_STATUS_OK;
 }
 
-static lib_bool resume(whp_store *s, x86_core_memory_map *map)
+static lib_bool resume(whp_store *s, x86_core_base_machine_memory_map *map)
 {
-    const x86_core_devices bus = {.memory = record};
+    const x86_core_base_devices bus = {.memory = record};
     lib_bool hit = LIB_FALSE;
     lib_test_assert(whp_store_next(s, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
     lib_test_assert(whp_store_flush(s, LIB_NULL) == LIB_STATUS_OK);
     return hit;
 }
 
-static void local_apic(x86_core_memory_map *map, lib_u32 *ram)
+static void local_apic(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
-    const x86_core_port_bus ports = {input, complete};
+    const x86_core_base_port_bus ports = {input, complete};
     /* INC EAX, then MOV EAX,[EDI] or MOV [EDI],EAX through a TPR alias. */
     lib_u8 *code = (lib_u8 *)ram + 0x109u;
     lib_u32 *pte = ram + 0x3000u / 4u + 5u;
@@ -709,7 +709,7 @@ static void local_apic(x86_core_memory_map *map, lib_u32 *ram)
     *pte = saved;
 }
 
-static void helper(x86_core_memory_map *map, lib_u32 *ram)
+static void helper(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* PUSH [arg], CALL across page, MOV [EDI],AL. The helper reads
      * the low half of a staged DWORD and returns after an IN. */
@@ -717,7 +717,7 @@ static void helper(x86_core_memory_map *map, lib_u32 *ram)
         0xff,0x35,0,0x40,0,0, 0xe8,0xec,0x0e,0,0, 0x88,0x07
     };
     static const lib_u8 body[] = {0x66,0x8b,0x54,0x24,4,0xec,0xc2,4,0};
-    const x86_core_port_bus ports = {input, complete};
+    const x86_core_base_port_bus ports = {input, complete};
     whp_store s = {.bus = &ports};
     lib_memory_copy((lib_u8 *)ram + 0x109u, call, sizeof(call));
     lib_memory_copy((lib_u8 *)ram + 0x1000u, body, sizeof(body));
@@ -749,7 +749,7 @@ static void helper(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(registers[IP].Reg32 == 0x116u && registers[4].Reg32 == 0x4100u);
 }
 
-static void overlap(x86_core_memory_map *map, lib_u32 *ram)
+static void overlap(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* DWORD store, interior byte replacement, carry through that byte,
      * read back and publish only if the final MMIO write is reached. */
@@ -777,7 +777,7 @@ static void overlap(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(ram[0x4000u / 4u] == 0x1122561eu);
 }
 
-static void exchange_add(x86_core_memory_map *map, lib_u32 *ram)
+static void exchange_add(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* XADD [ECX],EAX must remain speculative until the MMIO store. */
     const lib_u8 code[] = {0x0f,0xc1,0x01,0xf4,0x07};
@@ -798,7 +798,7 @@ static void exchange_add(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(registers[FLAGS].Reg32 & 1u);
 }
 
-static void memory_product(x86_core_memory_map *map, lib_u32 *ram)
+static void memory_product(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* CLI, DIV [ESI], IMUL EAX,[ESI], MOV [EDI],AL. Divide errors must
      * leave IF and the dividend intact for native replay. */
@@ -819,7 +819,7 @@ static void memory_product(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(registers[2].Reg32 == 2u && !(registers[FLAGS].Reg32 & 0x200u));
 }
 
-static void extension_jump(x86_core_memory_map *map, lib_u32 *ram)
+static void extension_jump(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* MOVZX CX,[disp32], MOVSX EDX,CL, JMP [disp32], JMP ESI.
      * A jump into unavailable memory must roll back all four. */
@@ -845,13 +845,13 @@ static void extension_jump(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(registers[2].Reg32 == 0xffffff80u && registers[FLAGS].Reg32 == 0x203u);
 }
 
-static void indirect(x86_core_memory_map *map, lib_u32 *ram)
+static void indirect(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     static const lib_u8 call[] = {
         0xf0,0x09,0x54,0x24,4, 0xff,0x15,0,0x40,0,0, 0x88,0x07
     };
     static const lib_u8 body[] = {0xec,0xc3};
-    const x86_core_port_bus ports = {input, complete};
+    const x86_core_base_port_bus ports = {input, complete};
     whp_store s = {.bus = &ports};
     lib_memory_copy((lib_u8 *)ram + 0x109u, call, sizeof(call));
     lib_memory_copy((lib_u8 *)ram + 0x1000u, body, sizeof(body));
@@ -890,7 +890,7 @@ static void indirect(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(registers[4].Reg32 == 0x4100u);
 }
 
-static void split_helper(x86_core_memory_map *map, lib_u32 *ram)
+static void split_helper(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* Write a byte, push its containing DWORD and call through a
      * dispatch table. The target jumps to a third code page. */
@@ -899,7 +899,7 @@ static void split_helper(x86_core_memory_map *map, lib_u32 *ram)
     };
     static const lib_u8 jump[] = {0xe9,0xfb,0x6f,0,0};
     static const lib_u8 body[] = {0x66,0x8b,0x54,0x24,4,0xec,0xc2,4,0};
-    const x86_core_port_bus ports = {input, complete};
+    const x86_core_base_port_bus ports = {input, complete};
     whp_store s = {.bus = &ports};
     lib_memory_copy((lib_u8 *)ram + 0x109u, call, sizeof(call));
     lib_memory_copy((lib_u8 *)ram + 0x1000u, jump, sizeof(jump));
@@ -921,7 +921,7 @@ static void split_helper(x86_core_memory_map *map, lib_u32 *ram)
     ram[0x3020u / 4u] = 0u;
 }
 
-static void boundary(x86_core_memory_map *map, lib_u32 *ram)
+static void boundary(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* JMP to a short conditional branch split across two pages.
      * Two changes of the same local must forward into MOVZX. */
@@ -942,7 +942,7 @@ static void boundary(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(!resume(&s, map) && !transfers && registers[IP].Reg32 == 0x109u);
     ram[0x3004u / 4u] = 0x1023u;
     seed(&s);
-    const x86_core_devices bus = {.memory = record};
+    const x86_core_base_devices bus = {.memory = record};
     lib_bool hit = LIB_FALSE;
     lib_test_assert(whp_store_next(&s, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
     lib_test_assert(hit && transfers == 1u && sample == 0x24u && s.dirty);
@@ -954,7 +954,7 @@ static void boundary(x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(registers[0].Reg32 == 0x24u && ram[0x4000u / 4u] == 0x1124u);
 }
 
-static void cursor(whp_store *s, x86_core_memory_map *map, lib_u32 *ram)
+static void cursor(whp_store *s, x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* INC [cursor], MOV ECX,[cursor], MOV AL,[attribute], MOV [ECX],AL */
     static const lib_u8 code[] = {
@@ -994,7 +994,7 @@ static void cursor(whp_store *s, x86_core_memory_map *map, lib_u32 *ram)
     lib_test_assert(!(registers[FLAGS].Reg32 & 64u));
 }
 
-static void segmented(x86_core_memory_map *map, lib_u8 *ram)
+static void segmented(x86_core_base_machine_memory_map *map, lib_u8 *ram)
 {
     WHV_RUN_VP_EXIT_CONTEXT event = {0};
     whp_store store = {0};
@@ -1108,9 +1108,9 @@ static void layout_identity(void)
     lib_test_assert(v[0].Reg32 == 0x20003u);
 }
 
-static void port_budget(x86_core_memory_map *map, lib_u8 *ram, lib_bool real)
+static void port_budget(x86_core_base_machine_memory_map *map, lib_u8 *ram, lib_bool real)
 {
-    const x86_core_port_bus bus = {input, complete};
+    const x86_core_base_port_bus bus = {input, complete};
     whp_store s = {.bus = &bus};
     seed(&s);
     WHV_RUN_VP_EXIT_CONTEXT event = {0};
@@ -1200,7 +1200,7 @@ static void port_budget(x86_core_memory_map *map, lib_u8 *ram, lib_bool real)
     lib_memory_set(ram + 0x7040u, 0, 64u);
 }
 
-static void pae(x86_core_memory_map *map, lib_u32 *ram)
+static void pae(x86_core_base_machine_memory_map *map, lib_u32 *ram)
 {
     /* Non-page-aligned PDPT, low identity pages, then a 2 MiB leaf. */
     const lib_u32 top = 0x5020u / 4u;
@@ -1249,11 +1249,11 @@ int main(void)
         0x8b,0x4d,0x10,0x8a,0x19,0x23,0xda,0x88,0x19,0x83,0xc1,0x50,
         0x48,0x89,0x4d,0x10,0x75,0xee
     };
-    x86_core_memory_map *map = x86_core_memory_map_create(65536u,
-        (x86_core_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
+    x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(65536u,
+        (x86_core_base_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
     lib_test_assert(map);
-    x86_core_machine_memory_freeze_mappings(map);
-    lib_u32 *ram = lib_uptr_to_pointer(x86_core_memory_map_storage(map).backing);
+    x86_core_base_machine_memory_freeze_mappings(map);
+    lib_u32 *ram = lib_uptr_to_pointer(x86_core_base_machine_memory_map_storage(map).backing);
     ram[0x2000u / 4u] = 0x3023u;
     ram[0x3000u / 4u] = 0x23u;
     ram[0x3000u / 4u + 4u] = 0x4063u;
@@ -1314,6 +1314,6 @@ int main(void)
     split_helper(map, ram);
     boundary(map, ram);
     segmented(map, (lib_u8 *)ram);
-    x86_core_memory_map_destroy(map);
+    x86_core_base_machine_memory_map_destroy(map);
     return 0;
 }

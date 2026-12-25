@@ -14,7 +14,7 @@ typedef struct xchg_vector {
     lib_u32 ecx_after;
 } xchg_vector;
 
-static lib_i32 xchg_test_real(x86_core_cpu_profile profile)
+static lib_i32 xchg_test_real(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 r8[] = { 0x86u, 0xc1u };
     static const lib_u8 m8[] = { 0x86u, 0x06u, 0x00u, 0x10u };
@@ -53,14 +53,14 @@ static lib_i32 xchg_test_real(x86_core_cpu_profile profile)
         state.cpu.data.esi = 0x00001000u;
         state.cpu.data.eflags = VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF;
         if (vectors[form].memory_width != 0u)
-            failed |= cpu_instruction_write(&state, vectors[form].memory_address, &vectors[form].memory_before, vectors[form].memory_width, X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            failed |= cpu_instruction_write(&state, vectors[form].memory_address, &vectors[form].memory_before, vectors[form].memory_width, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
         failed |= cpu_instruction_run(&state, vectors[form].code, vectors[form].bytes, &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != vectors[form].bytes ||
             after.data.eax != vectors[form].eax_after ||
             after.data.ecx != vectors[form].ecx_after ||
             after.data.eflags != (VCPU_EFLAGS_CF | VCPU_EFLAGS_ZF);
         if (vectors[form].memory_width != 0u)
-            failed |= cpu_instruction_read(&state, vectors[form].memory_address, &memory_after, vectors[form].memory_width, X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+            failed |= cpu_instruction_read(&state, vectors[form].memory_address, &memory_after, vectors[form].memory_width, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                 memory_after != vectors[form].memory_after;
         if (failed)
             return 0;
@@ -70,8 +70,8 @@ static lib_i32 xchg_test_real(x86_core_cpu_profile profile)
 
 static lib_i32 xchg_test_profiles_and_lock(void)
 {
-    static const x86_core_cpu_profile profiles[] = { X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286 };
+    static const x86_core_base_cpu_profile profiles[] = { X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286 };
     static const lib_u8 prefixes[][4] = { {0x66u,0x87u,0xc1u,0u},
         {0x67u,0x87u,0xc1u,0u}, {0x66u,0x67u,0x87u,0xc1u} };
     lib_u8 profile, form;
@@ -93,10 +93,10 @@ static lib_i32 xchg_test_profiles_and_lock(void)
 
 static lib_i32 xchg_test_legacy_default16(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     static const lib_u8 register_code[] = { 0x87u, 0xc1u };
     static const lib_u8 memory_code[] = { 0x87u, 0x06u, 0x00u, 0x10u };
@@ -124,7 +124,7 @@ static lib_i32 xchg_test_legacy_default16(void)
         state.cpu.data.eip = 0u;
         state.cpu.data.eax = 0xaabb3344u;
         state.cpu.data.ecx = 0x55667788u;
-        failed |= cpu_instruction_write(&state, 0x1000u, &memory, sizeof(memory), X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+        failed |= cpu_instruction_write(&state, 0x1000u, &memory, sizeof(memory), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
             cpu_instruction_run(&state, memory_code, sizeof(memory_code), &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != 4u ||
             after.data.eax != 0xaabb7788u ||
@@ -137,7 +137,7 @@ static lib_i32 xchg_test_legacy_default16(void)
     return 1;
 }
 
-static lib_i32 xchg_test_lock(x86_core_cpu_profile profile)
+static lib_i32 xchg_test_lock(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 plain_code[] = {0x87u,0x06u,0x00u,0x10u};
     static const lib_u8 memory_code[] = {0xf0u,0x87u,0x06u,0x00u,0x10u};
@@ -149,14 +149,14 @@ static lib_i32 xchg_test_lock(x86_core_cpu_profile profile)
     cpu_instruction_prepare(&state, profile);
     state.cpu.data.eax = 0xaabb3344u;
     if (cpu_instruction_write(&state, 0x1000u, &memory, 2u,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
         cpu_instruction_run(&state, plain_code, sizeof(plain_code), &after) != LIB_STATUS_OK)
         return 0;
     state.cpu.data.eip = 0u;
     state.cpu.data.eax = 0xaabb3344u;
     memory = 0x7788u;
     if (cpu_instruction_write(&state, 0x1000u, &memory, 2u,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
         cpu_instruction_run(&state, memory_code, sizeof(memory_code), &after) != LIB_STATUS_OK ||
         after.data.eax != 0xaabb7788u) return 0;
     state.cpu.data.eip = 0u;
@@ -197,12 +197,12 @@ static lib_i32 xchg_acc_nonparticipants_equal(const t_cpu *before,
 
 static lib_i32 xchg_test_accumulator(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_u8 profile;
     lib_u8 opcode;
@@ -280,10 +280,10 @@ static lib_i32 xchg_test_accumulator(void)
 
 static lib_i32 xchg_test_accumulator_reject(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_80186,
-        X86_CORE_CPU_PROFILE_80286
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_80186,
+        X86_CORE_BASE_CPU_PROFILE_80286
     };
     lib_u8 profile;
     lib_u8 opcode;
@@ -308,7 +308,7 @@ static lib_i32 xchg_test_accumulator_reject(void)
     return 1;
 }
 
-static lib_i32 xchg_test_accumulator_lock(x86_core_cpu_profile profile)
+static lib_i32 xchg_test_accumulator_lock(x86_core_base_cpu_profile profile)
 {
     lib_u8 opcode;
 
@@ -327,7 +327,7 @@ static lib_i32 xchg_test_accumulator_lock(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 xchg_test_accumulator_386_boundaries(x86_core_cpu_profile profile)
+static lib_i32 xchg_test_accumulator_386_boundaries(x86_core_base_cpu_profile profile)
 {
     lib_u8 opcode;
 
@@ -394,8 +394,8 @@ static lib_i32 xchg_test_accumulator_386_boundaries(x86_core_cpu_profile profile
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);

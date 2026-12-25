@@ -56,11 +56,11 @@ static lib_bool xadd_register_forms(lib_bool code32)
                     lib_u8 code[4], bytes = 0u;
                     lib_u32 old_source, old_destination;
 
-                    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                     fixture.cpu.data.cs.seg.exec.defsize = code32;
                     fixture.cpu.data.eflags = 0x8d7u;
-                    fixture.cpu.data.cr0 |= (vector & 1u ? VCPU_CR0_EM : 0u) |
-                        (vector & 2u ? VCPU_CR0_TS : 0u);
+                    fixture.cpu.data.cr0 |= (vector & 1u ? X86_CORE_BASE_VCPU_CR0_EM : 0u) |
+                        (vector & 2u ? X86_CORE_BASE_VCPU_CR0_TS : 0u);
                     for (lib_u8 reg = 0u; reg != 8u; ++reg)
                         *cpu_instruction_gpr(&fixture.cpu, reg) = 0xaabbccddu;
                     xadd_set_operand(&fixture.cpu, destination, width, 1u);
@@ -103,7 +103,7 @@ static lib_bool xadd_memory_forms(lib_bool code32)
                     lib_u32 memory = 0u;
                     x86_core_cpu_instruction_lexeme lexeme;
 
-                    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+                    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                     fixture.cpu.data.cs.seg.exec.defsize = code32;
                     fixture.cpu.data.eflags = 0x8d7u;
                     xadd_set_operand(&fixture.cpu, source, width, 1u);
@@ -124,11 +124,11 @@ static lib_bool xadd_memory_forms(lib_bool code32)
                     expected.data.eip = bytes;
                     if (!locked) {
                         if (!x86_core_cpu_instruction_lexeme_scan(code, bytes,
-                                X86_CORE_CPU_PROFILE_80486SX, code32, &lexeme) ||
+                                X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
                             lexeme.byte_count != bytes) return LIB_FALSE;
                         for (lib_u8 available = 0u; available < bytes; ++available) {
                             if (x86_core_cpu_instruction_lexeme_scan(code, available,
-                                    X86_CORE_CPU_PROFILE_80486SX, code32, &lexeme))
+                                    X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme))
                                 return LIB_FALSE;
                         }
                     }
@@ -155,8 +155,8 @@ static lib_bool xadd_address_alias(void)
         t_cpu expected, after;
         lib_u32 memory = 7u;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
-        fixture.cpu.data.cr0 |= VCPU_CR0_PE;
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         fixture.cpu.data.cs.dpl = mode == 0u ? 0u : 3u;
         fixture.cpu.data.ds.dpl = fixture.cpu.data.cs.dpl;
         fixture.cpu.data.ss.dpl = fixture.cpu.data.cs.dpl;
@@ -196,16 +196,16 @@ static lib_bool xadd_rejected_forms(void)
                 X86_CORE_CPU_INSTRUCTION_0F, opcode, 0xc0u);
         x86_core_cpu_instruction_lexeme lexeme;
 
-        if (!metadata.valid || metadata.minimum_cpu != X86_CORE_CPU_PROFILE_80486SX)
+        if (!metadata.valid || metadata.minimum_cpu != X86_CORE_BASE_CPU_PROFILE_80486SX)
             return LIB_FALSE;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (!cpu_instruction_expect_real_fault(&fixture, locked, sizeof(locked), 6u))
             return LIB_FALSE;
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         if (!cpu_instruction_expect_real_fault(&fixture, plain, sizeof(plain), 6u))
             return LIB_FALSE;
-        for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_8086;
-            profile <= X86_CORE_CPU_PROFILE_80386; ++profile) {
+        for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
+            profile <= X86_CORE_BASE_CPU_PROFILE_80386; ++profile) {
             if (x86_core_cpu_instruction_lexeme_scan(plain, sizeof(plain),
                     profile, LIB_FALSE, &lexeme) &&
                 lexeme.byte_count == sizeof(plain)) return LIB_FALSE;
@@ -223,7 +223,7 @@ typedef struct xadd_failure_fixture {
 } xadd_failure_fixture;
 
 static lib_status xadd_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     xadd_failure_fixture *fixture = opaque;
@@ -238,7 +238,7 @@ static lib_status xadd_read(void *opaque, lib_u32 address, void *destination,
 }
 
 static lib_status xadd_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     xadd_failure_fixture *fixture = opaque;
 
@@ -266,7 +266,7 @@ static lib_bool xadd_bus_failures(void)
         lib_u32 memory = 7u;
 
         cpu_instruction_prepare_with_bus(&fixture.instruction,
-            X86_CORE_CPU_PROFILE_80486SX, &bus, &fixture);
+            X86_CORE_BASE_CPU_PROFILE_80486SX, &bus, &fixture);
         fixture.fail_at = failure < sizeof(code) ? failure : 0x100u;
         fixture.failures = 0u;
         fixture.fail_write = failure == sizeof(code) + 1u;
@@ -278,7 +278,7 @@ static lib_bool xadd_bus_failures(void)
         (void)cpu_instruction_run(&fixture.instruction, code, sizeof(code), &after);
         lib_memory_copy(&memory, fixture.instruction.memory + 0x100u, sizeof(memory));
         if (fixture.failures == 0u || !fixture.instruction.fault.valid ||
-            fixture.instruction.fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            fixture.instruction.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             lib_memory_compare(&before, &after, sizeof(before)) != 0 ||
             fixture.instruction.writes != 0u || memory != 7u) {
             lib_c_fprintf(lib_c_stderr, "XADD failure=%u injected=%u mask=%x writes=%u\n",
@@ -312,8 +312,8 @@ static lib_bool xadd_protection_failures(void)
         const lib_u32 directory = 0x11007u;
         lib_u32 frame[4], memory = 7u;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80486SX);
-        fixture.cpu.data.cr0 = VCPU_CR0_PE;
+        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        fixture.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
         fixture.cpu.data.cs.selector = 0x0bu;
         fixture.cpu.data.ss.selector = 0x13u;
         fixture.cpu.data.ds.selector = 0x13u;
@@ -335,7 +335,7 @@ static lib_bool xadd_protection_failures(void)
         if (scenario == 1u) fixture.cpu.data.ds.limit = 0x1001u;
         if (scenario == 2u) fixture.cpu.data.ss.limit = 0x1001u;
         if (page) {
-            fixture.cpu.data.cr0 |= VCPU_CR0_PG;
+            fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
             fixture.cpu.data.cr3 = 0x10000u;
             lib_memory_copy(fixture.memory + 0x10000u, &directory, sizeof(directory));
             for (lib_u32 index = 0u; index != 128u; ++index) {

@@ -12,26 +12,26 @@
 #define TEST_SOURCE 0x0001fffcu
 #define TEST_DESTINATION 0x0002fffcu
 
-static lib_i32 real_mode_386_prepare(x86_core_machine **out_machine)
+static lib_i32 real_mode_386_prepare(x86_core_base_machine_context **out_machine)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
         .ticks_per_instruction = 1u
     };
     static const lib_u8 reset_jump[] = {0xeau, 0x00u, 0x00u, 0x00u, 0x00u};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
 
-    if (out_machine == LIB_NULL || x86_core_machine_neutral_create(&config, &machine) !=
+    if (out_machine == LIB_NULL || x86_core_base_machine_neutral_create(&config, &machine) !=
             LIB_STATUS_OK || test_x86_core_machine_fixture_register_reset_mapping(
             machine, TEST_RESET_LINEAR,
             TEST_RESET_PHYSICAL, TEST_RESET_WINDOW) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, TEST_RESET_LINEAR, reset_jump,
+        x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, TEST_RESET_LINEAR, reset_jump,
             sizeof(reset_jump)) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 0;
     }
     *out_machine = machine;
@@ -56,33 +56,33 @@ lib_i32 main(void)
     };
     static const lib_u8 source[] = {0x41u, 0x42u, 0x43u, 0x44u};
     lib_u8 destination[sizeof(source)] = {0};
-    x86_core_cpu_state state;
-    x86_core_cpu_debug_cpu_snapshot snapshot;
-    x86_core_cpu_diagnostic diagnostic;
-    x86_core_machine_run_result result;
-    const x86_core_machine_run_budget budget = {256u, 0u};
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_cpu_state state;
+    x86_core_base_cpu_debug_cpu_snapshot snapshot;
+    x86_core_base_cpu_diagnostic diagnostic;
+    x86_core_base_machine_run_result result;
+    const x86_core_base_machine_run_budget budget = {256u, 0u};
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_i32 failed = !real_mode_386_prepare(&machine);
 
     if (!failed) {
-        failed |= x86_core_machine_memory_write(machine, 0u, program,
+        failed |= x86_core_base_machine_memory_write(machine, 0u, program,
             sizeof(program)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, TEST_SOURCE, source,
+            x86_core_base_machine_memory_write(machine, TEST_SOURCE, source,
             sizeof(source)) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
-            x86_core_machine_memory_read(machine, TEST_DESTINATION, destination,
+            x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
+            x86_core_base_machine_memory_read(machine, TEST_DESTINATION, destination,
             sizeof(destination)) != LIB_STATUS_OK ||
-            x86_core_machine_debug_read_cpu(machine, &state) != LIB_STATUS_OK ||
-            x86_core_machine_debug_capture_cpu_snapshot(machine,
-                X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
-            x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_read_cpu(machine, &state) != LIB_STATUS_OK ||
+            x86_core_base_machine_debug_capture_cpu_snapshot(machine,
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+            x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
             diagnostic.first_fault.valid ||
             lib_memory_compare(destination, source, sizeof(source)) != 0 ||
             state.eip == 0u || snapshot.esi != 0x10000u ||
             snapshot.edi != 0x10000u || snapshot.ecx != 0u;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     if (failed) return 1;
     lib_c_printf("REAL-MODE-386-ADDR32:OK\n");
     return 0;

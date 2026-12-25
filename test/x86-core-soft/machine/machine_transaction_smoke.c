@@ -8,23 +8,23 @@
 #include "x86-core-soft/machine/machine.h"
 
 typedef struct transaction_probe {
-    x86_core_machine_trace_event events[256];
+    x86_core_base_machine_trace_event events[256];
     lib_u32 count;
     lib_u32 port_value;
 } transaction_probe;
 
 typedef struct transaction_state_probe {
-    const x86_core_machine_transaction_state *state;
+    const x86_core_base_machine_transaction_state *state;
     lib_bool stale_at_begin;
     lib_u32 begin_count;
     lib_u32 commit_count;
     lib_u32 cancel_count;
-    x86_core_machine_transaction_owner owner;
-    x86_core_machine_transaction_kind kind;
+    x86_core_base_machine_transaction_owner owner;
+    x86_core_base_machine_transaction_kind kind;
 } transaction_state_probe;
 
 typedef struct dma_cycle_probe {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u32 before_count;
     lib_u32 after_count;
     lib_u32 failed_write_count;
@@ -38,7 +38,7 @@ static void dma_cycle_before(void *owner, lib_u8 channel, lib_u16 *value)
     (void)channel;
     ++probe->before_count;
     probe->begin_seen_before_device =
-        probe->machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_DMA;
+        probe->machine->transaction.owner == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA;
     *value = 0x66u;
 }
 
@@ -49,7 +49,7 @@ static void dma_cycle_after(void *owner, lib_u8 channel, lib_u16 *value)
     (void)channel;
     ++probe->after_count;
     probe->memory_seen_before_device =
-        x86_core_machine_memory_inspect(probe->machine,
+        x86_core_base_machine_memory_inspect(probe->machine,
             0x11235u, (void *)&observed, 1u) == LIB_STATUS_OK &&
         observed == (lib_u8)*value;
 }
@@ -64,14 +64,14 @@ static lib_status dma_cycle_failing_write(void *owner, lib_u32 physical,
 }
 
 static lib_status dma_cycle_failing_query(void *owner, lib_u32 physical,
-    lib_uptr bytes, x86_core_machine_memory_access access)
+    lib_uptr bytes, x86_core_base_machine_memory_access access)
 {
     (void)owner; (void)physical; (void)bytes; (void)access;
     return LIB_STATUS_OK;
 }
 
 static void transaction_trace(void *opaque,
-    const x86_core_machine_trace_event *event)
+    const x86_core_base_machine_trace_event *event)
 {
     transaction_probe *probe = (transaction_probe *)opaque;
 
@@ -106,8 +106,8 @@ static lib_status transaction_port_write(void *opaque,
 }
 
 static void transaction_state_trace(void *opaque,
-    x86_core_machine_transaction_owner owner, x86_core_machine_transaction_kind kind,
-    x86_core_machine_transaction_phase phase, lib_u32 address,
+    x86_core_base_machine_transaction_owner owner, x86_core_base_machine_transaction_kind kind,
+    x86_core_base_machine_transaction_phase phase, lib_u32 address,
     lib_u32 value, lib_u32 detail)
 {
     transaction_state_probe *probe = (transaction_state_probe *)opaque;
@@ -118,13 +118,13 @@ static void transaction_state_trace(void *opaque,
     if (probe == LIB_NULL) return;
     probe->owner = owner;
     probe->kind = kind;
-    if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_BEGIN) {
+    if (phase == X86_CORE_BASE_MACHINE_TRANSACTION_PHASE_BEGIN) {
         ++probe->begin_count;
         if (probe->state != LIB_NULL)
             probe->stale_at_begin = probe->state->bus_invalidation_seen;
     }
-    if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_COMMIT) ++probe->commit_count;
-    if (phase == X86_CORE_MACHINE_TRANSACTION_PHASE_CANCEL) ++probe->cancel_count;
+    if (phase == X86_CORE_BASE_MACHINE_TRANSACTION_PHASE_COMMIT) ++probe->commit_count;
+    if (phase == X86_CORE_BASE_MACHINE_TRANSACTION_PHASE_CANCEL) ++probe->cancel_count;
 }
 
 static lib_i32 transaction_has_pair(const transaction_probe *probe,
@@ -146,16 +146,16 @@ static lib_i32 transaction_has_pair(const transaction_probe *probe,
 }
 
 static lib_i32 transaction_has_provenance_pair(const transaction_probe *probe,
-    x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_memory_access_provenance provenance)
 {
     lib_u32 index;
 
     for (index = 0u; index + 1u < probe->count; ++index) {
-        if (probe->events[index].type == X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN &&
-            probe->events[index + 1u].type == X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT &&
-            (probe->events[index].detail & 0xffu) == X86_CORE_MACHINE_TRANSACTION_OWNER_CPU &&
+        if (probe->events[index].type == X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN &&
+            probe->events[index + 1u].type == X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_COMMIT &&
+            (probe->events[index].detail & 0xffu) == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU &&
             ((probe->events[index].detail >> 8u) & 0xffu) ==
-                X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ &&
+                X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_READ &&
             (probe->events[index].detail >> 16u) == provenance) return 1;
     }
     return 0;
@@ -168,12 +168,12 @@ static lib_i32 transaction_has_port_write_value(const transaction_probe *probe,
 
     if (probe == LIB_NULL) return 0;
     for (index = 0u; index < probe->count; ++index) {
-        const x86_core_machine_trace_event *event = &probe->events[index];
+        const x86_core_base_machine_trace_event *event = &probe->events[index];
 
-        if (event->type == X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN &&
-            (event->detail & 0xffu) == X86_CORE_MACHINE_TRANSACTION_OWNER_CPU &&
+        if (event->type == X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN &&
+            (event->detail & 0xffu) == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU &&
             ((event->detail >> 8u) & 0xffu) ==
-                X86_CORE_MACHINE_TRANSACTION_CPU_PORT_WRITE &&
+                X86_CORE_BASE_MACHINE_TRANSACTION_CPU_PORT_WRITE &&
             event->address == port && event->value == value) return 1;
     }
     return 0;
@@ -181,7 +181,7 @@ static lib_i32 transaction_has_port_write_value(const transaction_probe *probe,
 
 static lib_i32 transaction_find_external_cycle(const transaction_probe *probe,
     lib_u32 type,
-    x86_core_cpu_memory_access_provenance provenance,
+    x86_core_base_cpu_memory_access_provenance provenance,
     lib_u32 *out_index)
 {
     lib_u32 index;
@@ -198,7 +198,7 @@ static lib_i32 transaction_find_external_cycle(const transaction_probe *probe,
 }
 static lib_u32 transaction_count_external_cycles(
     const transaction_probe *probe, lib_u32 type,
-    x86_core_cpu_memory_access_provenance provenance)
+    x86_core_base_cpu_memory_access_provenance provenance)
 {
     lib_u32 index;
     lib_u32 count = 0u;
@@ -213,7 +213,7 @@ static lib_u32 transaction_count_external_cycles(
 
 lib_i32 main(void)
 {
-    static const x86_core_machine_port_provider port_provider = {
+    static const x86_core_base_machine_port_provider port_provider = {
         transaction_port_read, transaction_port_write
     };
     static const lib_u8 code[] = {
@@ -223,18 +223,18 @@ lib_i32 main(void)
     static const lib_u8 reset_code[] = {
         0xb0u, 0x6cu, 0xe6u, 0xe0u, 0xf4u
     };
-    x86_core_machine *machine = LIB_NULL;
-    const x86_core_machine_executor_config config = {
+    x86_core_base_machine_context *machine = LIB_NULL;
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    x86_core_machine_trace_provider trace;
-    x86_core_machine_run_budget budget = {5u, 0u};
-    x86_core_machine_run_result result;
+    x86_core_base_machine_trace_provider trace;
+    x86_core_base_machine_run_budget budget = {5u, 0u};
+    x86_core_base_machine_run_result result;
     transaction_probe probe = {{{0}}, 0u, 0u};
     lib_u8 data = 0x3cu;
-    x86_core_machine dma_machine = {0};
-    x86_core_machine_transaction_state transaction = {0};
+    x86_core_base_machine_context dma_machine = {0};
+    x86_core_base_machine_transaction_state transaction = {0};
     transaction_state_probe state_probe = {0};
     dma_cycle_probe dma_probe = {0};
     lib_u16 cycle_value = 0u;
@@ -244,131 +244,131 @@ lib_i32 main(void)
 
     trace.callback = transaction_trace;
     trace.context = &probe;
-    if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
+    if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) return 1;
     failed |= test_x86_core_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
         0x000ffff0u, 16u) != LIB_STATUS_OK;
-    failed |= x86_core_machine_install_port_provider(machine, 0x00e0u, 0x00e0u,
+    failed |= x86_core_base_machine_install_port_provider(machine, 0x00e0u, 0x00e0u,
         &port_provider, &probe) != LIB_STATUS_OK;
-    failed |= x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
-    failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_write(machine, 0x000ffff0u, code, sizeof(code)) !=
+    failed |= x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_memory_write(machine, 0x000ffff0u, code, sizeof(code)) !=
         LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_write(machine, 0x10u, &data, 1u) != LIB_STATUS_OK;
-    failed |= x86_core_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK;
-    failed |= x86_core_machine_run(machine, budget, &result) != LIB_STATUS_OK;
-    if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
+    failed |= x86_core_base_machine_memory_write(machine, 0x10u, &data, 1u) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_set_trace_provider(machine, &trace) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_run(machine, budget, &result) != LIB_STATUS_OK;
+    if (!failed) failed |= result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
     failed |= probe.port_value != 0x5au;
-    failed |= !transaction_has_pair(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
-        X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
-        X86_CORE_MACHINE_TRANSACTION_OWNER_CPU,
-        X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_READ);
-    failed |= !transaction_has_pair(&probe, X86_CORE_MACHINE_TRACE_TRANSACTION_BEGIN,
-        X86_CORE_MACHINE_TRACE_TRANSACTION_COMMIT,
-        X86_CORE_MACHINE_TRANSACTION_OWNER_CPU,
-        X86_CORE_MACHINE_TRANSACTION_CPU_PORT_WRITE);
+    failed |= !transaction_has_pair(&probe, X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN,
+        X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_COMMIT,
+        X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU,
+        X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_READ);
+    failed |= !transaction_has_pair(&probe, X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_BEGIN,
+        X86_CORE_BASE_MACHINE_TRACE_TRANSACTION_COMMIT,
+        X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU,
+        X86_CORE_BASE_MACHINE_TRANSACTION_CPU_PORT_WRITE);
     failed |= !transaction_has_port_write_value(&probe, 0x00e0u, 0x5au);
     failed |= !transaction_find_external_cycle(&probe,
-        X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN,
-        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, &external_begin);
+        X86_CORE_BASE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN,
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, &external_begin);
     failed |= !transaction_find_external_cycle(&probe,
-        X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_COMMIT,
-        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, &external_commit);
+        X86_CORE_BASE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_COMMIT,
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH, &external_commit);
     failed |= external_begin >= external_commit;
     /* Reset CS ends at FFFF. The branch starts a second window, clamped at
      * that limit; it must not publish a wrapped tail outside the segment. */
     failed |= transaction_count_external_cycles(&probe,
-        X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN,
-        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
+        X86_CORE_BASE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN,
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
     failed |= transaction_count_external_cycles(&probe,
-        X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_COMMIT,
-        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
+        X86_CORE_BASE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_COMMIT,
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 2u;
     failed |= !transaction_has_provenance_pair(&probe,
-        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH);
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH);
     failed |= transaction_has_provenance_pair(&probe,
-        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH);
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH);
     failed |= !transaction_has_provenance_pair(&probe,
-        X86_CORE_CPU_MEMORY_ACCESS_DATA);
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA);
 
     probe.count = 0u;
-    failed |= x86_core_machine_reset(machine) != LIB_STATUS_OK;
-    failed |= x86_core_machine_memory_write(machine, 0x000ffff0u, reset_code,
+    failed |= x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_memory_write(machine, 0x000ffff0u, reset_code,
         sizeof(reset_code)) != LIB_STATUS_OK;
-    failed |= x86_core_machine_run(machine, (x86_core_machine_run_budget){3u, 0u},
+    failed |= x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){3u, 0u},
         &result) != LIB_STATUS_OK;
-    if (!failed) failed |= result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
+    if (!failed) failed |= result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
     failed |= probe.port_value != 0x6cu;
     failed |= transaction_count_external_cycles(&probe,
-        X86_CORE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN,
-        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 1u;
-    x86_core_machine_transaction_bind_trace(&transaction, transaction_state_trace,
+        X86_CORE_BASE_MACHINE_TRACE_CPU_EXTERNAL_CYCLE_BEGIN,
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) != 1u;
+    x86_core_base_machine_transaction_bind_trace(&transaction, transaction_state_trace,
         &state_probe);
-    failed |= x86_core_machine_transaction_begin(&transaction,
-        X86_CORE_MACHINE_TRANSACTION_OWNER_DMA,
-        X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, 0x11234u, 1u, 2u) !=
+    failed |= x86_core_base_machine_transaction_begin(&transaction,
+        X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA,
+        X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE, 0x11234u, 1u, 2u) !=
         LIB_STATUS_OK;
-    x86_core_machine_transaction_reset(&transaction);
-    failed |= transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
+    x86_core_base_machine_transaction_reset(&transaction);
+    failed |= transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE ||
         transaction.committed_count != 0u || transaction.cancelled_count != 0u;
     failed |= state_probe.begin_count != 1u || state_probe.cancel_count != 1u ||
         state_probe.commit_count != 0u ||
-        state_probe.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_DMA ||
-        state_probe.kind != X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;
+        state_probe.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA ||
+        state_probe.kind != X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;
 
-    dma_machine.lifecycle = X86_CORE_MACHINE_INITIALIZED;
-    dma_machine.executor_memory = x86_core_memory_map_create(2u * 1024u * 1024u,
-        (x86_core_machine_address_decode){0}, LIB_NULL, LIB_NULL);
+    dma_machine.lifecycle = X86_CORE_BASE_MACHINE_INITIALIZED;
+    dma_machine.executor_memory = x86_core_base_machine_memory_map_create(2u * 1024u * 1024u,
+        (x86_core_base_machine_address_decode){0}, LIB_NULL, LIB_NULL);
     if (dma_machine.executor_memory == LIB_NULL) return 1;
     lib_memory_set(&state_probe, 0, sizeof(state_probe));
     state_probe.state = &dma_machine.transaction;
     dma_machine.transaction.bus_invalidation_seen = LIB_TRUE;
-    x86_core_machine_transaction_bind_trace(&dma_machine.transaction, transaction_state_trace,
+    x86_core_base_machine_transaction_bind_trace(&dma_machine.transaction, transaction_state_trace,
         &state_probe);
     /* Board tests drive the real 8237A. Here the same public memory-cycle
      * operation establishes a completed transaction before failure assays. */
     cycle_value = 0xa5u;
-    failed |= x86_core_machine_dma_memory_cycle(&dma_machine, 0x11234u, 1u, 2u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
+    failed |= x86_core_base_machine_dma_memory_cycle(&dma_machine, 0x11234u, 1u, 2u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
         LIB_NULL, LIB_NULL, LIB_NULL) != LIB_STATUS_OK;
     cycle_value = 0u;
-    failed |= dma_machine.transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
+    failed |= dma_machine.transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE ||
         dma_machine.transaction.committed_count != 1u;
     failed |= state_probe.begin_count != 1u || state_probe.commit_count != 1u ||
         state_probe.stale_at_begin ||
         state_probe.cancel_count != 0u ||
-        state_probe.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_DMA ||
-        state_probe.kind != X86_CORE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;
-    failed |= x86_core_machine_memory_read_physical(dma_machine.executor_memory, 0x11234u,
+        state_probe.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA ||
+        state_probe.kind != X86_CORE_BASE_MACHINE_TRANSACTION_DMA_MEMORY_WRITE;
+    failed |= x86_core_base_machine_memory_read_physical(dma_machine.executor_memory, 0x11234u,
         (lib_uptr)&data, 1u, LIB_TRUE) != LIB_STATUS_OK || data != 0xa5u;
 
     dma_probe.machine = &dma_machine;
-    failed |= x86_core_machine_dma_memory_cycle(&dma_machine, 0x200000u, 1u, 2u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
+    failed |= x86_core_base_machine_dma_memory_cycle(&dma_machine, 0x200000u, 1u, 2u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
         dma_cycle_before, dma_cycle_after, &dma_probe) == LIB_STATUS_OK;
     failed |= dma_probe.before_count != 0u || dma_probe.after_count != 0u ||
         dma_machine.transaction.committed_count != 1u ||
         dma_machine.transaction.cancelled_count != 0u;
-    failed |= x86_core_machine_dma_memory_cycle(&dma_machine, 0x11235u, 1u, 2u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
+    failed |= x86_core_base_machine_dma_memory_cycle(&dma_machine, 0x11235u, 1u, 2u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
         dma_cycle_before, dma_cycle_after, &dma_probe) != LIB_STATUS_OK;
     failed |= dma_probe.before_count != 1u || dma_probe.after_count != 1u ||
         !dma_probe.begin_seen_before_device ||
         !dma_probe.memory_seen_before_device ||
         dma_machine.transaction.committed_count != 2u;
-    failed |= x86_core_machine_install_memory_device_routes(&dma_machine,
-            &(const x86_core_machine_memory_device_route){0x11240u, 1u,
+    failed |= x86_core_base_machine_install_memory_device_routes(&dma_machine,
+            &(const x86_core_base_machine_memory_device_route){0x11240u, 1u,
                 {test_x86_core_exception_read, dma_cycle_failing_write, dma_cycle_failing_query},
-                X86_CORE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, 1u, LIB_NULL, LIB_NULL, &dma_probe) != LIB_STATUS_OK;
-    failed |= x86_core_machine_dma_memory_cycle(&dma_machine, 0x11240u, 1u, 2u,
-        X86_CORE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
+                X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL}, 1u, LIB_NULL, LIB_NULL, &dma_probe) != LIB_STATUS_OK;
+    failed |= x86_core_base_machine_dma_memory_cycle(&dma_machine, 0x11240u, 1u, 2u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &cycle_value,
         dma_cycle_before, dma_cycle_after, &dma_probe) != LIB_STATUS_IO_ERROR;
     failed |= dma_probe.before_count != 2u || dma_probe.after_count != 1u ||
         dma_probe.failed_write_count != 1u ||
-        dma_machine.transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
+        dma_machine.transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE ||
         dma_machine.transaction.committed_count != 2u ||
         dma_machine.transaction.cancelled_count != 1u;
 
-    x86_core_memory_map_destroy(dma_machine.executor_memory);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_memory_map_destroy(dma_machine.executor_memory);
+    x86_core_base_machine_destroy(machine);
     if (failed != 0) return 1;
     lib_c_printf("TRANSACTION:OK\n");
     lib_c_printf("CPU-MEMORY-PROVENANCE:OK\n");

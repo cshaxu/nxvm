@@ -12,12 +12,12 @@ typedef struct v30_shift_fixture {
 } v30_shift_fixture;
 
 static lib_status v30_shift_read(void *opaque, lib_u32 address, void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe, lib_bool reset_fetch, lib_u8 cache_control)
 {
     v30_shift_fixture *fixture = opaque;
     if (observe) ++fixture->observations;
-    if (!observe && provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) {
+    if (!observe && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) {
         if (fixture->reads >= 2u) { fixture->invalid = LIB_TRUE; return LIB_STATUS_IO_ERROR; }
         fixture->read_address[fixture->reads] = address;
         fixture->read_bytes[fixture->reads++] = bytes;
@@ -27,7 +27,7 @@ static lib_status v30_shift_read(void *opaque, lib_u32 address, void *data,
 }
 
 static lib_status v30_shift_write(void *opaque, lib_u32 address, const void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     v30_shift_fixture *fixture = opaque;
     if (fixture->writes >= 2u) { fixture->invalid = LIB_TRUE; return LIB_STATUS_IO_ERROR; }
@@ -37,7 +37,7 @@ static lib_status v30_shift_write(void *opaque, lib_u32 address, const void *dat
     return cpu_instruction_write(opaque, address, data, bytes, provenance, cache_control);
 }
 
-static void v30_shift_prepare(v30_shift_fixture *fixture, x86_core_cpu_profile profile)
+static void v30_shift_prepare(v30_shift_fixture *fixture, x86_core_base_cpu_profile profile)
 {
     static const x86_core_cpu_bus_provider provider = {
         .read_memory = v30_shift_read, .write_memory = v30_shift_write,
@@ -108,7 +108,7 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
     const lib_bool memory = destination >= 8u;
     const lib_u32 address = bases[segment] + (destination == 8u ? 0x400u : 0xffffu);
     const lib_u8 bits = width * 8u;
-    v30_shift_prepare(&fixture, X86_CORE_CPU_PROFILE_V30);
+    v30_shift_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture.instruction.cpu.data.ds.base = 0x10000u;
     fixture.instruction.cpu.data.es.base = 0x20000u;
     fixture.instruction.cpu.data.ss.base = 0x30000u;
@@ -154,15 +154,15 @@ static lib_i32 v30_shift_case(lib_u8 operation, lib_u8 width, lib_u8 form,
     const lib_u64 clocks = (form == 0u ? (memory ? 16u : 2u) :
         (memory ? 19u : 7u) + actual_count) + (odd ? 8u : 0u) + (segment ? 2u : 0u);
     const lib_u32 key = clocks ? code[segment != 0u] | (memory ? 0x100u : 0u) | ((lib_u32)operation << 9u) :
-        X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
-    const lib_u32 inputs = clocks ? (segment ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) | (form ? X86_CORE_CPU_TIMING_INPUT_SIZE : 0u) |
-        (memory ? X86_CORE_CPU_TIMING_INPUT_MODRM | X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS : 0u) |
-        (odd ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u) : 0u;
+        X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
+    const lib_u32 inputs = clocks ? (segment ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) | (form ? X86_CORE_BASE_CPU_TIMING_INPUT_SIZE : 0u) |
+        (memory ? X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS : 0u) |
+        (odd ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u) : 0u;
     const x86_core_cpu_timing_result timing = x86_core_cpu_capture_timing(&fixture.instruction.execution);
     if (v30_timing_check(&fixture.instruction.execution,(x86_core_cpu_timing_result){
         .ticks=clocks,.form_id=key,.key_id=key,.formula_inputs=inputs,
-        .retirement_origin=clocks ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
+        .retirement_origin=clocks ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
         fixture.instruction.instructions.data.timing_fetch_bus_ticks) || fixture.observations) {
         lib_c_printf("V30:NOMINAL-SHIFT:FAIL op=%u form=%u width=%u dest=%u count=%u/%u segment=%u ticks=%llu/%llu\n",
             operation,form,width,destination,count,actual_count,segment,timing.ticks,clocks);
@@ -222,7 +222,7 @@ static lib_i32 v30_shift_failures(void)
                     for (lib_u8 stage = 1u; stage <= width; ++stage) {
                         const lib_u8 code[] = {(lib_u8)((form == 0u ? 0xd0u : form == 1u ? 0xd2u : 0xc0u) + width - 1u),
                             (lib_u8)((operations[op] << 3u) | 6u),0xffu,0xffu,33u};
-                        v30_shift_prepare(&fixture, X86_CORE_CPU_PROFILE_V30);
+                        v30_shift_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
                         fixture.instruction.cpu.data.cl = 33u;
                         const lib_u16 value = 0x8001u;
                         lib_memory_copy(fixture.instruction.memory + 0xffffu, &value, width);
@@ -240,7 +240,7 @@ static lib_i32 v30_shift_failures(void)
                             fixture.instruction.execution.completed_observation_valid ||
                             fixture.instruction.execution.timing_result.ticks ||
                             fixture.instruction.execution.timing_result.retirement_origin !=
-                                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                             fixture.instruction.delivered_exception.valid ||
                             lib_memory_compare(&fixture.instruction.cpu, &before, sizeof(before)) != 0 ||
                             (write ? fixture.writes : fixture.reads) != stage ||
@@ -257,18 +257,18 @@ static lib_i32 v30_shift_rejection_and_intel(void)
     for (lib_u8 form = 0u; form < 3u; ++form)
         for (lib_u8 width = 1u; width <= 2u; ++width) {
             const lib_u8 code[] = {(lib_u8)((form == 0u ? 0xd0u : form == 1u ? 0xd2u : 0xc0u) + width - 1u),0xf0u,33u};
-            v30_shift_prepare(&fixture, X86_CORE_CPU_PROFILE_V30);
+            v30_shift_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
             x86_core_cpu_instruction_lexeme lexeme;
             lib_memory_copy(fixture.instruction.memory, code, sizeof(code));
             x86_core_cpu_execution_refresh(&fixture.instruction.execution);
             if (!fixture.instruction.execution.stop_requested || fixture.reads || fixture.writes ||
                 fixture.instruction.cpu.data.eip || fixture.instruction.delivered_exception.valid ||
-                x86_core_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_CPU_PROFILE_V30,
+                x86_core_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_BASE_CPU_PROFILE_V30,
                     LIB_FALSE, &lexeme)) return 1;
         }
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_8086, X86_CORE_CPU_PROFILE_80186, X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
         const lib_u8 code[] = {0xd3u,0xe0u};

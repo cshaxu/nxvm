@@ -9,7 +9,7 @@ static lib_i32 v30_memory_data_records(const v30_memory_fixture *fixture,
     lib_u32 part = 0u;
     for (lib_u32 item = 0u; item < fixture->record_count; ++item) {
         const v30_memory_record *record = &fixture->records[item];
-        if (record->observe || record->provenance != X86_CORE_CPU_MEMORY_ACCESS_DATA) continue;
+        if (record->observe || record->provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) continue;
         const lib_u32 address = (start + done) % 0x100000u;
         const lib_u8 width = done + 2u <= bytes && (address % 2u) == 0u ? 2u : 1u;
         ++part;
@@ -95,7 +95,7 @@ static lib_i32 v30_memory_pair_and_stack(void)
         fixture.reads != 4u || fixture.writes || fixture.invalid) return 1;
     for (lib_u32 item = 0u, data = 0u; item < fixture.record_count; ++item) {
         const v30_memory_record *record = &fixture.records[item];
-        if (record->provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) {
+        if (record->provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) {
             if (record->address != 0x1ffffu + data || record->bytes != 1u) return 1;
             ++data;
         }
@@ -252,7 +252,7 @@ static lib_i32 v30_memory_fetch_records(const v30_memory_fixture *fixture,
 {
     for (lib_u32 item = 0u; item < fixture->record_count; ++item) {
         const v30_memory_record *record = &fixture->records[item];
-        if (record->provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) continue;
+        if (record->provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) continue;
         const lib_u32 offset = (record->address - base) & 0xfffffu;
         if (record->write || offset + record->bytes > 0x10000u) return 1;
     }
@@ -366,7 +366,7 @@ static lib_i32 v30_memory_fetch_cache_and_failures(void)
             fixture.bus.cpu.data.ax != 0x1234u || !(fixture.bus.cpu.data.eflags & VCPU_EFLAGS_ZF) ||
             !fixture.fetches || v30_memory_fetch_records(&fixture, bases[base])) return 1;
         for (lib_u32 item = 0u; item < fixture.record_count; ++item)
-            if (fixture.records[item].provenance == X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) return 1;
+            if (fixture.records[item].provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH) return 1;
         x86_core_cpu_execution_refresh(&fixture.bus.execution);
         if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.eip != 3u ||
             v30_memory_fetch_records(&fixture, bases[base])) return 1;
@@ -396,11 +396,11 @@ static lib_i32 v30_memory_fetch_cache_and_failures(void)
                     x86_core_cpu_execution_refresh(&fixture.bus.execution);
                     if (!fixture.bus.execution.stop_requested || !fixture.bus.faults ||
                         fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                        fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                        fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                         fixture.fetches != part) return 1;
                 }
                 if (fixture.reads || fixture.writes || fixture.bus.delivered_exceptions ||
-                    fixture.bus.execution.memory_access_provenance != X86_CORE_CPU_MEMORY_ACCESS_DATA ||
+                    fixture.bus.execution.memory_access_provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA ||
                     lib_memory_compare(&fixture.bus.cpu, &before, sizeof(before)) != 0 ||
                     v30_memory_fetch_records(&fixture, bases[base])) return 1;
                 for (lib_u32 item = 0u; item < fixture.record_count; ++item)

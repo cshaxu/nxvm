@@ -12,7 +12,7 @@ enum workload { INTEGER, SEQUENTIAL, RANDOM_RAM, PAGED, LINEAR, PORTS, STRINGS, 
 enum layer { RAW, EXECUTOR, MACHINE, BOARD };
 
 typedef struct sample {
-    x86_core_memory_map *map;
+    x86_core_base_machine_memory_map *map;
     lib_u32 reads;
     lib_u32 writes;
     lib_u32 completed;
@@ -152,13 +152,13 @@ static void complete(void *owner, lib_u16 port, lib_u8 width, lib_bool write)
 }
 
 static lib_status query(void *owner, lib_u32 address, lib_uptr bytes,
-    x86_core_machine_memory_access access)
+    x86_core_base_machine_memory_access access)
 {
     (void)owner;
     (void)address;
     (void)bytes;
-    return access == X86_CORE_MACHINE_MEMORY_ACCESS_READ ||
-        access == X86_CORE_MACHINE_MEMORY_ACCESS_WRITE ?
+    return access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
+        access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE ?
         LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
@@ -184,17 +184,17 @@ static lib_status store(void *owner, lib_u32 address, lib_uptr source, lib_uptr 
     return LIB_STATUS_OK;
 }
 
-static const x86_core_machine_memory_device_route overlay = {
-    0x4000u, 8192u, {read_device, store, query}, X86_CORE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
+static const x86_core_base_machine_memory_device_route overlay = {
+    0x4000u, 8192u, {read_device, store, query}, X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY, LIB_NULL
 };
 
 static lib_status memory(void *owner, lib_u32 address, lib_u8 bytes,
     lib_bool write, lib_u8 *data)
 {
     sample *s = owner;
-    if (!write) return x86_core_machine_memory_read_physical(s->map, address,
+    if (!write) return x86_core_base_machine_memory_read_physical(s->map, address,
         lib_pointer_to_uptr(data), bytes, LIB_TRUE);
-    return x86_core_machine_memory_write_physical(s->map, address,
+    return x86_core_base_machine_memory_write_physical(s->map, address,
         lib_pointer_to_uptr(data), bytes, LIB_TRUE);
 }
 
@@ -230,26 +230,26 @@ static lib_u64 raw(sample *s, lib_u8 *ram)
 
 static lib_u64 execute(sample *s, enum workload work)
 {
-    x86_core_executor *vp;
-    const x86_core_plan plan = {.memory = s->map, .ip = 0x80u, .owner = s,
+    x86_core_base_executor *vp;
+    const x86_core_base_plan plan = {.memory = s->map, .ip = 0x80u, .owner = s,
         .ticks_per_second = 10000000u, .ports = {transfer, complete}, .devices.memory = memory};
-    x86_core_run_result result;
+    x86_core_base_run_result result;
     const lib_u64 setup = counter();
-    lib_test_assert(x86_core_executor_create(&plan, &vp) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_create(&plan, &vp) == LIB_STATUS_OK);
     do {
-        lib_test_assert(x86_core_executor_run(vp, 1000u, &result) == LIB_STATUS_OK);
-    } while (result.reason == X86_CORE_EXIT_CANCELLED);
-    lib_test_assert(result.reason == X86_CORE_EXIT_HALT_MASKED);
+        lib_test_assert(x86_core_base_executor_run(vp, 1000u, &result) == LIB_STATUS_OK);
+    } while (result.reason == X86_CORE_BASE_EXIT_CANCELLED);
+    lib_test_assert(result.reason == X86_CORE_BASE_EXIT_HALT_MASKED);
     s->setup = counter() - setup;
     const lib_u64 start = counter();
-    lib_test_assert(x86_core_executor_signal_nmi(vp) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_signal_nmi(vp) == LIB_STATUS_OK);
     do {
-        lib_test_assert(x86_core_executor_run(vp, 1000u, &result) == LIB_STATUS_OK);
-    } while (result.reason == X86_CORE_EXIT_TRANSFER || result.reason == X86_CORE_EXIT_CANCELLED);
+        lib_test_assert(x86_core_base_executor_run(vp, 1000u, &result) == LIB_STATUS_OK);
+    } while (result.reason == X86_CORE_BASE_EXIT_TRANSFER || result.reason == X86_CORE_BASE_EXIT_CANCELLED);
     const lib_u64 elapsed = counter() - start;
-    lib_test_assert(result.reason == X86_CORE_EXIT_HALT_MASKED);
+    lib_test_assert(result.reason == X86_CORE_BASE_EXIT_HALT_MASKED);
     if (work == PORTS || work == STRINGS) lib_test_assert(s->completed == 4096u);
-    lib_test_assert(x86_core_executor_destroy(vp) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_destroy(vp) == LIB_STATUS_OK);
     return elapsed;
 }
 
@@ -259,7 +259,7 @@ static void release(void *owner)
 }
 
 static void deadline(void *owner, lib_u64 now,
-    x86_core_machine_attachment_deadline_observation *out)
+    x86_core_base_machine_attachment_deadline_observation *out)
 {
     (void)owner;
     out->source_ticks = 2500u - now % 2500u;
@@ -292,73 +292,73 @@ static lib_u8 acknowledge(void *owner)
 
 static lib_u64 run_machine(sample *s, enum workload work, lib_bool board, lib_u8 *ram)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 65536u, .address_decode = {0u, LIB_UINT32_MAX, 0u},
-        .retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
-        .required_capabilities = X86_CORE_MACHINE_CAP_HOST_SERVICE,
-        .time_axis = {X86_CORE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 10000000u}
+        .retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE,
+        .required_capabilities = X86_CORE_BASE_MACHINE_CAP_HOST_SERVICE,
+        .time_axis = {X86_CORE_BASE_MACHINE_TIME_AXIS_MACRO_PROPORTIONAL, 10000000u}
     };
-    const x86_core_machine_attachment attachment = {
+    const x86_core_base_machine_attachment attachment = {
         .context = s, .finalize_devices = release, .deadline = deadline,
         .after_internal_advance = advance,
         .interrupt_pending = pending, .interrupt_acknowledge = acknowledge
     };
-    const x86_core_machine_port_provider ports = {.read = input, .write = output};
+    const x86_core_base_machine_port_provider ports = {.read = input, .write = output};
     const lib_u8 jump[] = {0xea,0x80,0,0,0};
     lib_u8 image[4096] = {0};
     lib_memory_copy(image + 0xff0u, jump, sizeof(jump));
-    x86_core_machine *machine;
-    lib_test_assert(x86_core_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
+    x86_core_base_machine_context *machine;
+    lib_test_assert(x86_core_base_machine_neutral_create(&config, &machine) == LIB_STATUS_OK);
     if (board)
-        lib_test_assert(x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK);
     if (work == PORTS || work == STRINGS)
-        lib_test_assert(x86_core_machine_install_port_provider(machine, 0x80u, 0x80u,
+        lib_test_assert(x86_core_base_machine_install_port_provider(machine, 0x80u, 0x80u,
             &ports, s) == LIB_STATUS_OK);
     if (work == MMIO || work == LOAD_WORDS || work == REMAP)
-        lib_test_assert(x86_core_machine_install_memory_device_routes(machine, &overlay,
+        lib_test_assert(x86_core_base_machine_install_memory_device_routes(machine, &overlay,
             1u, LIB_NULL, LIB_NULL, s) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_register_immutable_rom_mapping(machine,
+    lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping(machine,
         0xf0000u, image, sizeof(image)) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_register_immutable_rom_mapping_reset_window(machine,
+    lib_test_assert(x86_core_base_machine_register_immutable_rom_mapping_reset_window(machine,
         0xf0000u, 0xfffff000u, 4096u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_reset(machine) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_memory_write(machine, 0u, ram, 0x3000u) == LIB_STATUS_OK);
-    x86_core_machine_run_result result;
+    lib_test_assert(x86_core_base_machine_freeze_execution_providers(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_reset(machine) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(machine, 0u, ram, 0x3000u) == LIB_STATUS_OK);
+    x86_core_base_machine_run_result result;
     const lib_u64 setup = counter();
-    lib_test_assert(x86_core_machine_run(machine,
-        (x86_core_machine_run_budget){.ticks = 100000000u}, &result) == LIB_STATUS_OK);
-    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+    lib_test_assert(x86_core_base_machine_run(machine,
+        (x86_core_base_machine_run_budget){.ticks = 100000000u}, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     s->setup = counter() - setup;
     const lib_u64 prior = s->elapsed;
     s->edges = 0u;
     const lib_u64 start = counter();
     if (work == REMAP)
-        lib_test_assert(x86_core_machine_set_memory_device_range(machine, s, 0u, 0u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_signal_nmi(machine));
-    lib_test_assert(x86_core_machine_run(machine,
-        (x86_core_machine_run_budget){.ticks = 100000000u}, &result) == LIB_STATUS_OK);
-    lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
+        lib_test_assert(x86_core_base_machine_set_memory_device_range(machine, s, 0u, 0u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_signal_nmi(machine));
+    lib_test_assert(x86_core_base_machine_run(machine,
+        (x86_core_base_machine_run_budget){.ticks = 100000000u}, &result) == LIB_STATUS_OK);
+    lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     if (board) lib_test_assert(s->elapsed == prior + result.ticks);
     if (work == IRQ) {
         for (lib_u32 i = 0u; i < 32u; ++i) {
             lib_u8 advanced;
             s->armed = LIB_TRUE;
-            lib_test_assert(x86_core_machine_advance_to_next_deadline(machine, &advanced) ==
+            lib_test_assert(x86_core_base_machine_advance_to_next_deadline(machine, &advanced) ==
                 LIB_STATUS_OK && advanced && s->pending);
             s->armed = LIB_FALSE;
-            lib_test_assert(x86_core_machine_run(machine,
-                (x86_core_machine_run_budget){.ticks = 100000000u}, &result) == LIB_STATUS_OK);
-            lib_test_assert(result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+            lib_test_assert(x86_core_base_machine_run(machine,
+                (x86_core_base_machine_run_budget){.ticks = 100000000u}, &result) == LIB_STATUS_OK);
+            lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
                 s->acknowledged == i + 1u);
         }
     }
     const lib_u64 elapsed = counter() - start;
     if (work == LOAD_WORDS)
-        lib_test_assert(x86_core_machine_memory_read(machine, 0u, ram, 0x3000u) == LIB_STATUS_OK);
+        lib_test_assert(x86_core_base_machine_memory_read(machine, 0u, ram, 0x3000u) == LIB_STATUS_OK);
     else if (work != MMIO)
-        lib_test_assert(x86_core_machine_memory_read(machine, 0u, ram, 0x8000u) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_machine_destroy(machine) == LIB_STATUS_OK && s->released == board);
+        lib_test_assert(x86_core_base_machine_memory_read(machine, 0u, ram, 0x8000u) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_destroy(machine) == LIB_STATUS_OK && s->released == board);
     return elapsed;
 }
 
@@ -368,20 +368,20 @@ static void measure(enum layer layer, enum workload work)
     lib_u8 image[65536] = {0};
     lib_u8 *ram = image;
     if (layer <= EXECUTOR) {
-        s.map = x86_core_memory_map_create(sizeof(image),
-            (x86_core_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
+        s.map = x86_core_base_machine_memory_map_create(sizeof(image),
+            (x86_core_base_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
         lib_test_assert(s.map != LIB_NULL);
         if (work == MMIO || work == LOAD_WORDS)
-            lib_test_assert(x86_core_memory_map_install(s.map, &overlay, 1u,
+            lib_test_assert(x86_core_base_machine_memory_map_install(s.map, &overlay, 1u,
                 LIB_NULL, LIB_NULL, &s) == LIB_STATUS_OK);
-        x86_core_machine_memory_freeze_mappings(s.map);
-        ram = lib_uptr_to_pointer(x86_core_memory_map_storage(s.map).backing);
+        x86_core_base_machine_memory_freeze_mappings(s.map);
+        ram = lib_uptr_to_pointer(x86_core_base_machine_memory_map_storage(s.map).backing);
     }
     prepare(ram, work);
     const lib_u64 elapsed = layer == RAW ? raw(&s, ram) :
         layer == EXECUTOR ? execute(&s, work) : run_machine(&s, work, layer == BOARD, ram);
     verify(&s, work, ram);
-    if (s.map != LIB_NULL) x86_core_memory_map_destroy(s.map);
+    if (s.map != LIB_NULL) x86_core_base_machine_memory_map_destroy(s.map);
     lib_c_printf("%u,%u,%llu,%llu,%u,%u,%u,%u\n", (lib_u32)work, (lib_u32)layer,
         s.setup, elapsed, s.reads, s.writes, s.stores, s.edges);
 }

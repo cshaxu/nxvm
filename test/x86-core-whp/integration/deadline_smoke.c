@@ -36,17 +36,17 @@ static void complete(void *context, lib_u16 port, lib_u8 width, lib_bool write)
 
 /* Synthetic exit, real VP registers. Cancellation must preserve the
  * trap and pending IRQ. Only the instruction shadow is consumed. */
-static void check_interrupted_port(x86_core_executor *vp, lib_bool in_shadow)
+static void check_interrupted_port(x86_core_base_executor *vp, lib_bool in_shadow)
 {
     shadow = in_shadow;
     writes = completions = 0u;
-    x86_core_run_result out;
+    x86_core_base_run_result out;
     action = PORT_EXIT;
-    lib_test_assert(x86_core_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
-    lib_test_assert(out.reason == X86_CORE_EXIT_TRANSFER);
+    lib_test_assert(x86_core_base_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
+    lib_test_assert(out.reason == X86_CORE_BASE_EXIT_TRANSFER);
     action = PASS;
-    lib_test_assert(x86_core_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
-    lib_test_assert(out.reason == X86_CORE_EXIT_CANCELLED);
+    lib_test_assert(x86_core_base_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
+    lib_test_assert(out.reason == X86_CORE_BASE_EXIT_CANCELLED);
     const WHV_REGISTER_NAME ids[] = {WHvRegisterInterruptState,
         WHvRegisterPendingInterruption, WHvRegisterPendingEvent, WHvX64RegisterRip};
     WHV_REGISTER_VALUE v[4];
@@ -176,47 +176,47 @@ HRESULT WINAPI __wrap_WHvRunVirtualProcessor(WHV_PARTITION_HANDLE vm, UINT32 id,
 
 int main(void)
 {
-    x86_core_memory_map *map = x86_core_memory_map_create(4096u,
-        (x86_core_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
+    x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(4096u,
+        (x86_core_base_machine_address_decode){0u, LIB_UINT32_MAX, 0u}, LIB_NULL, LIB_NULL);
     lib_test_assert(map != LIB_NULL);
-    x86_core_machine_memory_freeze_mappings(map);
-    lib_u8 *ram = lib_uptr_to_pointer(x86_core_memory_map_storage(map).backing);
+    x86_core_base_machine_memory_freeze_mappings(map);
+    lib_u8 *ram = lib_uptr_to_pointer(x86_core_base_machine_memory_map_storage(map).backing);
     ram[0] = 0xf4u;
-    const x86_core_plan plan = {.memory = map, .ticks_per_second = 10000000u,
+    const x86_core_base_plan plan = {.memory = map, .ticks_per_second = 10000000u,
         .ports = {write_byte, complete}};
-    x86_core_executor *vp;
-    x86_core_run_result out;
-    lib_test_assert(x86_core_executor_create(&plan, &vp) == LIB_STATUS_OK);
-    lib_test_assert(x86_core_executor_run(vp, 100u, &out) == LIB_STATUS_OK);
+    x86_core_base_executor *vp;
+    x86_core_base_run_result out;
+    lib_test_assert(x86_core_base_executor_create(&plan, &vp) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_run(vp, 100u, &out) == LIB_STATUS_OK);
     lib_test_assert(due == 1000u && arms == 1u && !drains);
     now = 100u;
     action = EARLY;
-    lib_test_assert(x86_core_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
     lib_test_assert(now == 1000u && due == 5100u && arms == 2u && !kicks);
     action = EXPIRE;
-    lib_test_assert(x86_core_executor_run(vp, 10u, &out) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_run(vp, 10u, &out) == LIB_STATUS_OK);
     lib_test_assert(now == 1100u && !due && arms == 3u && kicks == 1u);
     action = PASS;
-    lib_test_assert(x86_core_executor_run(vp, LIB_UINT32_MAX, &out) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_run(vp, LIB_UINT32_MAX, &out) == LIB_STATUS_OK);
     lib_test_assert(due == now + (lib_u64)LIB_UINT32_MAX * 10u);
     now = due;
     fire();
     lib_test_assert(!due && kicks == 1u);
     action = FAIL_KICK;
-    lib_test_assert(x86_core_executor_run(vp, 1u, &out) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(kicks == 2u && x86_core_executor_reset(vp) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_run(vp, 1u, &out) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(kicks == 2u && x86_core_base_executor_reset(vp) == LIB_STATUS_OK);
     check_interrupted_port(vp, LIB_TRUE);
-    lib_test_assert(x86_core_executor_reset(vp) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_reset(vp) == LIB_STATUS_OK);
     check_interrupted_port(vp, LIB_FALSE);
-    lib_test_assert(x86_core_executor_reset(vp) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_reset(vp) == LIB_STATUS_OK);
     action = HALT;
-    lib_test_assert(x86_core_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
-    lib_test_assert(out.reason == X86_CORE_EXIT_HALT_MASKED && due);
+    lib_test_assert(x86_core_base_executor_run(vp, 500u, &out) == LIB_STATUS_OK);
+    lib_test_assert(out.reason == X86_CORE_BASE_EXIT_HALT_MASKED && due);
     reject_delete = LIB_TRUE;
-    lib_test_assert(x86_core_executor_destroy(vp) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(x86_core_base_executor_destroy(vp) == LIB_STATUS_IO_ERROR);
     reject_delete = LIB_FALSE;
-    lib_test_assert(x86_core_executor_destroy(vp) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_executor_destroy(vp) == LIB_STATUS_OK);
     lib_test_assert(!owner && kicks == 2u && drains == 5u);
-    x86_core_memory_map_destroy(map);
+    x86_core_base_machine_memory_map_destroy(map);
     return 0;
 }

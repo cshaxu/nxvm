@@ -11,7 +11,7 @@ typedef struct cpu_operand_probe_fixture {
 
 static lib_status cpu_operand_probe_read(void *opaque, lib_u32 address,
     void *destination, lib_u8 bytes,
-    x86_core_cpu_memory_access_provenance provenance,
+    x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     cpu_operand_probe_fixture *fixture = (cpu_operand_probe_fixture *)opaque;
@@ -23,7 +23,7 @@ static lib_status cpu_operand_probe_read(void *opaque, lib_u32 address,
 
 static lib_status cpu_operand_probe_write(void *opaque, lib_u32 address,
     const void *source, lib_u8 bytes,
-    x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     cpu_operand_probe_fixture *fixture = (cpu_operand_probe_fixture *)opaque;
 
@@ -39,7 +39,7 @@ static const x86_core_cpu_bus_provider cpu_operand_probe_bus = {
 };
 
 static void cpu_operand_probe_prepare(cpu_operand_probe_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_prepare(&fixture->instruction, profile);
     fixture->operand_reads = 0u;

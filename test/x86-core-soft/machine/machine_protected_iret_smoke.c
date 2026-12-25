@@ -20,24 +20,24 @@ typedef enum iret_negative {
 } iret_negative;
 
 typedef struct iret_machine {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
 } iret_machine;
 
 static lib_i32 iret_write(iret_machine *state, lib_u32 address,
     const void *data, lib_size bytes)
 {
     return state != LIB_NULL && state->machine != LIB_NULL &&
-        x86_core_machine_memory_write(state->machine, address, data, bytes) ==
+        x86_core_base_machine_memory_write(state->machine, address, data, bytes) ==
             LIB_STATUS_OK;
 }
 
 static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     lib_i32 small_stack, lib_i32 conforming, lib_i32 user_cpl)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     lib_u8 gdt[] = {
         0,0,0,0,0,0,0,0,
@@ -50,13 +50,13 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
         0xb8u,0x10u,0,0x8eu,0xd8u,0x8eu,0xc0u,0xbcu,0,0,
         0x8eu,0xd0u,0xeau,0,4,8,0
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x700u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x700u}
     };
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_result result;
 
     if (state == LIB_NULL) return 0;
     lib_memory_set(state, 0, sizeof(*state));
@@ -64,15 +64,15 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     if (negative == IRET_NEGATIVE_STACK_LIMIT) {
         gdt[16u] = 1u; gdt[17u] = 0u; gdt[22u] = 0x40u;
     }
-    if (x86_core_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(state->machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(state->machine, &entry) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_neutral_create(&config, &state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_freeze_execution_providers(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(state->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(state->machine, &entry) != LIB_STATUS_OK ||
         !iret_write(state, IRET_GDT_BASE, gdt, sizeof(gdt)) ||
         !iret_write(state, 0x100u, pointers, sizeof(pointers)) ||
         !iret_write(state, 0x700u, setup, sizeof(setup)) ||
-        x86_core_machine_run(state->machine, (x86_core_machine_run_budget){9u,0u}, &result) != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 9u) return 0;
+        x86_core_base_machine_run(state->machine, (x86_core_base_machine_run_budget){9u,0u}, &result) != LIB_STATUS_OK ||
+        result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 9u) return 0;
     if (negative == IRET_NEGATIVE_NONPRESENT) gdt[13u] &= 0x7fu;
     if (conforming) gdt[13u] = 0x9eu;
     if (negative == IRET_NEGATIVE_CODE_TYPE) gdt[13u] = 0x92u;
@@ -80,21 +80,21 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
     if (negative == IRET_NEGATIVE_LIMIT) { gdt[8u] = 0u; gdt[9u] = 0u; }
     if (user_cpl) { gdt[13u] = 0xfau; gdt[21u] = 0xf2u; }
     if (!iret_write(state, IRET_GDT_BASE, gdt, sizeof(gdt))) return 0;
-    test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_ESP,
+    test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_ESP,
         user_cpl ? 0x9000u : small_stack ? 0x18000u : IRET_STACK);
     if (user_cpl) {
         static const lib_u8 transfer = 0xcfu;
         const lib_u32 frame[] = {0u,0x0bu,2u,IRET_STACK,0x13u};
         if (!iret_write(state, 0x2400u, &transfer, sizeof(transfer)) ||
             !iret_write(state, 0x9000u, frame, sizeof(frame)) ||
-            x86_core_machine_run(state->machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 1u) return 0;
+            x86_core_base_machine_run(state->machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 1u) return 0;
     } else {
-        test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EIP, 0u);
+        test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EIP, 0u);
     }
-    test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_CPU_DEBUG_EFLAGS,
+    test_x86_core_machine_fixture_write_register(state->machine, X86_CORE_BASE_CPU_DEBUG_EFLAGS,
         user_cpl ? 2u : 0x202u);
-    const x86_core_cpu_debug_cpu_snapshot snapshot = test_x86_core_machine_fixture_capture_cpu(state->machine);
+    const x86_core_base_cpu_debug_cpu_snapshot snapshot = test_x86_core_machine_fixture_capture_cpu(state->machine);
     return snapshot.cs.selector == (user_cpl ? 0x0bu : 8u) &&
         snapshot.cs.base == IRET_CODE_BASE && snapshot.cs.defsize &&
         snapshot.ss.selector == (user_cpl ? 0x13u : 0x10u) &&
@@ -103,28 +103,28 @@ static lib_i32 iret_prepare(iret_machine *state, iret_negative negative,
 }
 
 static lib_i32 iret_run(iret_machine *state, lib_i32 expect_shutdown,
-    x86_core_cpu_debug_cpu_snapshot *after,
-    x86_core_cpu_diagnostic *diagnostic)
+    x86_core_base_cpu_debug_cpu_snapshot *after,
+    x86_core_base_cpu_diagnostic *diagnostic)
 {
-    const x86_core_machine_run_budget budget = {16u, 0u};
-    x86_core_machine_run_result result;
-    lib_status status = x86_core_machine_run(state->machine, budget, &result);
+    const x86_core_base_machine_run_budget budget = {16u, 0u};
+    x86_core_base_machine_run_result result;
+    lib_status status = x86_core_base_machine_run(state->machine, budget, &result);
 
-    if (x86_core_machine_get_cpu_diagnostic(state->machine, diagnostic) !=
+    if (x86_core_base_machine_get_cpu_diagnostic(state->machine, diagnostic) !=
         LIB_STATUS_OK) return 0;
     *after = test_x86_core_machine_fixture_capture_cpu(state->machine);
     return expect_shutdown ? status == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
-        result.detail == VCPUINS_EXCEPT_SHUTDOWN : status == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
+        result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&
+        result.detail == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN : status == LIB_STATUS_OK &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
 }
 
 static lib_i32 iret_test_success(lib_u8 prefix, lib_i32 operand16,
     lib_i32 small_stack, lib_i32 conforming)
 {
     iret_machine state;
-    x86_core_cpu_diagnostic diagnostic;
-    x86_core_cpu_debug_cpu_snapshot after;
+    x86_core_base_cpu_diagnostic diagnostic;
+    x86_core_base_cpu_debug_cpu_snapshot after;
     lib_u8 code[] = { prefix, 0xcfu, 0xf4u };
     lib_u32 frame32[] = { prefix ? 2u : 1u, 0x0008u, 0x00000203u };
     lib_u16 frame16[] = { 2u, 0x0008u, 0x0203u };
@@ -143,16 +143,16 @@ static lib_i32 iret_test_success(lib_u8 prefix, lib_i32 operand16,
             after.eip != (prefix ? 3u : 2u) || after.esp != expected_esp ||
             after.cs.selector != 0x0008u || after.eflags != 0x00000203u;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return !failed;
 }
 
 static lib_i32 iret_test_failure(iret_negative negative)
 {
     iret_machine state;
-    x86_core_cpu_diagnostic diagnostic;
-    x86_core_cpu_debug_cpu_snapshot before;
-    x86_core_cpu_debug_cpu_snapshot after;
+    x86_core_base_cpu_diagnostic diagnostic;
+    x86_core_base_cpu_debug_cpu_snapshot before;
+    x86_core_base_cpu_debug_cpu_snapshot after;
     lib_u8 program[] = {0xcfu,0xf4u};
     lib_u32 frame[] = { negative == IRET_NEGATIVE_LIMIT ? 1u : 1u,
         0x0008u, 0x00000203u };
@@ -164,12 +164,12 @@ static lib_i32 iret_test_failure(iret_negative negative)
         before = test_x86_core_machine_fixture_capture_cpu(state.machine);
         failed |= !iret_write(&state, IRET_CODE_BASE, program, sizeof(program)) ||
             !iret_write(&state, IRET_STACK, frame, sizeof(frame)) ||
-            x86_core_machine_memory_inspect(state.machine,
+            x86_core_base_machine_memory_inspect(state.machine,
                 IRET_CODE_ACCESS, (void *)lib_pointer_to_uptr(&(access_before)), 1u) != LIB_STATUS_OK ||
             !iret_run(&state, 1, &after, &diagnostic) ||
             diagnostic.first_fault.valid || !diagnostic.last_delivered_exception.valid ||
-            !(((diagnostic.last_delivered_exception.exception_mask) & (VCPUINS_EXCEPT_SHUTDOWN)) != 0u) ||
-            x86_core_machine_memory_inspect(state.machine,
+            !(((diagnostic.last_delivered_exception.exception_mask) & (X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN)) != 0u) ||
+            x86_core_base_machine_memory_inspect(state.machine,
                 IRET_CODE_ACCESS, (void *)lib_pointer_to_uptr(&(access_after)), 1u) != LIB_STATUS_OK ||
             after.eip != before.eip || after.esp != before.esp ||
             after.eflags != before.eflags ||
@@ -177,17 +177,17 @@ static lib_i32 iret_test_failure(iret_negative negative)
             lib_memory_compare(&after.ss, &before.ss, sizeof(before.ss)) != 0 ||
             access_after != access_before;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return !failed;
 }
 
 static lib_i32 iret_test_user_flags(void)
 {
-    const x86_core_machine_run_budget budget = {1u, 0u};
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic;
+    const x86_core_base_machine_run_budget budget = {1u, 0u};
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic;
     iret_machine state;
-    x86_core_cpu_debug_cpu_snapshot after;
+    x86_core_base_cpu_debug_cpu_snapshot after;
     lib_u8 program[] = {0xcfu,0x90u};
     lib_u32 frame[] = {1u,0x000bu,0x00013203u};
     lib_i32 failed = !iret_prepare(&state, IRET_NEGATIVE_NONE, 0, 0, 1);
@@ -195,15 +195,15 @@ static lib_i32 iret_test_user_flags(void)
     if (!failed) {
         failed |= !iret_write(&state, IRET_CODE_BASE, program, sizeof(program)) ||
             !iret_write(&state, IRET_STACK, frame, sizeof(frame)) ||
-            x86_core_machine_run(state.machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-            x86_core_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK;
+            x86_core_base_machine_run(state.machine, budget, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+            x86_core_base_machine_get_cpu_diagnostic(state.machine, &diagnostic) != LIB_STATUS_OK;
         after = test_x86_core_machine_fixture_capture_cpu(state.machine);
         if (!failed) failed |= diagnostic.first_fault.valid || after.eip != 1u ||
             after.esp != IRET_STACK + 12u || after.cs.selector != 0x000bu ||
             after.eflags != 0x00010003u;
     }
-    x86_core_machine_destroy(state.machine);
+    x86_core_base_machine_destroy(state.machine);
     return !failed;
 }
 

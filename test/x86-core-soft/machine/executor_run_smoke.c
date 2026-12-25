@@ -11,60 +11,60 @@
 
 static lib_bool executor_sx_fpu_interface(void)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     const lib_u16 vector[] = {0x0100u,0u};
     const lib_u8 hlt = 0xf4u;
 
     for (lib_u8 controls = 0u; controls < 16u; ++controls)
     for (lib_u8 operation = 0u; operation < 9u; ++operation) {
-        x86_core_machine *machine = LIB_NULL;
-        x86_core_machine_run_result result;
-        x86_core_cpu_diagnostic diagnostic;
-        x86_core_cpu_debug_cpu_snapshot before, after;
-        const lib_u32 cr0 = ((controls & 1u) ? VCPU_CR0_EM : 0u) |
-            ((controls & 2u) ? VCPU_CR0_TS : 0u) |
-            ((controls & 4u) ? VCPU_CR0_MP : 0u) |
-            ((controls & 8u) ? VCPU_CR0_NE : 0u);
+        x86_core_base_machine_context *machine = LIB_NULL;
+        x86_core_base_machine_run_result result;
+        x86_core_base_cpu_diagnostic diagnostic;
+        x86_core_base_cpu_debug_cpu_snapshot before, after;
+        const lib_u32 cr0 = ((controls & 1u) ? X86_CORE_BASE_VCPU_CR0_EM : 0u) |
+            ((controls & 2u) ? X86_CORE_BASE_VCPU_CR0_TS : 0u) |
+            ((controls & 4u) ? X86_CORE_BASE_VCPU_CR0_MP : 0u) |
+            ((controls & 8u) ? X86_CORE_BASE_VCPU_CR0_NE : 0u);
         const lib_bool nm = operation < 8u ? (controls & 3u) != 0u :
             (controls & 6u) == 6u;
         const lib_u8 code[] = {operation < 8u ? (lib_u8)(0xd8u + operation) : 0x9bu,
             operation < 8u ? 0xc0u : 0x90u, 0x90u};
         const lib_u32 next_eip = operation < 8u ? 2u : 1u;
-        const x86_core_cpu_debug_register_patch entry = {
-            .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-                X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-                X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-                X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-                X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-                X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
-                X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS) |
-                X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CR0),
-            .values = {[X86_CORE_CPU_DEBUG_ESP] = 0x8000u,
-                [X86_CORE_CPU_DEBUG_EFLAGS] = 2u, [X86_CORE_CPU_DEBUG_CR0] = cr0}
+        const x86_core_base_cpu_debug_register_patch entry = {
+            .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+                X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+                X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+                X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+                X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+                X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP) |
+                X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS) |
+                X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CR0),
+            .values = {[X86_CORE_BASE_CPU_DEBUG_ESP] = 0x8000u,
+                [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 2u, [X86_CORE_BASE_CPU_DEBUG_CR0] = cr0}
         };
         lib_u16 frame[3];
-        lib_bool failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+        lib_bool failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
         if (!failed) {
-            failed = x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK;
+            failed = x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
         }
         if (!failed) {
-            failed = x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0u, code, sizeof(code)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0x1cu, vector, sizeof(vector)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, vector[0], &hlt, sizeof(hlt)) != LIB_STATUS_OK ||
-                x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
+            failed = x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0u, code, sizeof(code)) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0x1cu, vector, sizeof(vector)) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, vector[0], &hlt, sizeof(hlt)) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_capture_cpu_snapshot(machine, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
                     &before) != LIB_STATUS_OK ||
-                x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
-                result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-                x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
-                x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
+                x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+                result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+                x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_capture_cpu_snapshot(machine, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
                     &after) != LIB_STATUS_OK;
         }
         if (!failed) {
@@ -75,19 +75,19 @@ static lib_bool executor_sx_fpu_interface(void)
                 after.edx != before.edx || after.ebp != before.ebp || after.esi != before.esi ||
                 after.edi != before.edi || after.eflags != before.eflags;
             if (!failed && nm) {
-                failed = diagnostic.last_delivered_exception.exception_mask != VCPUINS_EXCEPT_NM ||
-                    x86_core_machine_memory_read(machine, after.ss.base + (lib_u16)after.esp,
+                failed = diagnostic.last_delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_NM ||
+                    x86_core_base_machine_memory_read(machine, after.ss.base + (lib_u16)after.esp,
                         frame, sizeof(frame)) != LIB_STATUS_OK ||
                     frame[0] != 0u || frame[1] != before.cs.selector || frame[2] != before.eflags;
             }
         }
         if (!failed) {
-            failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
-                result.reason != (nm ? X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT : X86_CORE_MACHINE_STOP_BUDGET) ||
-                x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
+            failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+                result.reason != (nm ? X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT : X86_CORE_BASE_MACHINE_STOP_BUDGET) ||
+                x86_core_base_machine_debug_capture_cpu_snapshot(machine, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
                     &after) != LIB_STATUS_OK || after.eip != (nm ? vector[0] + 1u : next_eip + 1u);
         }
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed) {
             lib_c_fprintf(lib_c_stderr, "Core SX FPU delivery: controls=%u operation=%u\n",
                 (lib_u32)controls, (lib_u32)operation);
@@ -99,64 +99,64 @@ static lib_bool executor_sx_fpu_interface(void)
 
 static lib_bool executor_event_time(void)
 {
-    x86_core_machine_executor_config config = {
+    x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS),
-        .values = {[X86_CORE_CPU_DEBUG_ESP] = 0x8000u, [X86_CORE_CPU_DEBUG_EFLAGS] = 2u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_ESP] = 0x8000u, [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 2u}
     };
     const lib_u16 vector[] = {0x100u, 0u};
     const lib_u8 nop = 0x90u;
 
-    for (x86_core_cpu_profile profile = X86_CORE_CPU_PROFILE_80386;
-         profile <= X86_CORE_CPU_PROFILE_80486SX; ++profile)
+    for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80386;
+         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
     for (lib_u8 route = 0u; route < 3u; ++route) {
-        x86_core_machine *machine = LIB_NULL;
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_context *machine = LIB_NULL;
+        x86_core_base_machine_run_result result = {0};
         const lib_bool nmi = route == 1u;
         const lib_bool overflow = route == 2u;
         const lib_u8 code[] = {nmi ? 0x90u : 0x0fu, 0x0bu};
         /* Real SX reset disables caching: cold NOP 5 + NMI 31,
          * or the original uncached fault entry 33. */
-        const lib_u64 clocks = profile == X86_CORE_CPU_PROFILE_80486SX ?
+        const lib_u64 clocks = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
             (nmi ? 36u : 33u) : nmi ? 3u : 0u;
         const lib_u64 before = overflow ? LIB_UINT64_MAX - 25u : 0u;
         lib_status status = LIB_STATUS_INTERNAL_ERROR;
         lib_bool failed;
 
-        if (overflow && profile != X86_CORE_CPU_PROFILE_80486SX) continue;
+        if (overflow && profile != X86_CORE_BASE_CPU_PROFILE_80486SX) continue;
         config.cpu_profile = profile;
-        failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
         if (!failed) {
-            failed = x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-                x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0u, code, sizeof(code)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, nmi ? 8u : 24u, vector, sizeof(vector)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, vector[0], &nop, sizeof(nop)) != LIB_STATUS_OK;
+            failed = x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0u, code, sizeof(code)) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, nmi ? 8u : 24u, vector, sizeof(vector)) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, vector[0], &nop, sizeof(nop)) != LIB_STATUS_OK;
         }
         if (!failed) {
             machine->elapsed_ticks = before;
             failed = nmi && !x86_core_cpu_request_nmi(machine->executor_cpu_execution);
-            status = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result);
+            status = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u}, &result);
             failed = failed || status != (overflow ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) ||
                 result.executed != (nmi ? 1u : 0u) ||
-                result.reason != (overflow ? X86_CORE_MACHINE_STOP_FAULT : X86_CORE_MACHINE_STOP_BUDGET) ||
+                result.reason != (overflow ? X86_CORE_BASE_MACHINE_STOP_FAULT : X86_CORE_BASE_MACHINE_STOP_BUDGET) ||
                 result.ticks != (overflow ? 0u : clocks) ||
                 result.elapsed_ticks != (overflow ? before : clocks) ||
                 machine->elapsed_ticks != result.elapsed_ticks;
         }
         if (!failed && !overflow) {
-            failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u}, &result) != LIB_STATUS_OK ||
-                result.executed != 1u || result.ticks != (profile == X86_CORE_CPU_PROFILE_80486SX ? 5u : 3u) ||
+            failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u}, &result) != LIB_STATUS_OK ||
+                result.executed != 1u || result.ticks != (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 5u : 3u) ||
                 result.elapsed_ticks != clocks + result.ticks;
         }
         if (failed)
@@ -164,7 +164,7 @@ static lib_bool executor_event_time(void)
                 (lib_u32)profile, route, (lib_u32)status, result.executed, result.ticks, result.elapsed_ticks,
                 x86_core_cpu_capture_timing(machine->executor_cpu_execution).ticks,
                 x86_core_cpu_capture_timing(machine->executor_cpu_execution).event_ticks);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -196,38 +196,38 @@ static lib_status executor_entry_fault_memory(void *opaque, lib_u32 address,
 static lib_bool executor_sx_bounded_retirement(void)
 {
     const lib_u8 code[] = {0x90u, 0x90u};
-    const x86_core_machine_retirement_eligibility_key key = {
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .timing_origin = X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL,
+    const x86_core_base_machine_retirement_eligibility_key key = {
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .timing_origin = X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_80486_MODEL,
         .source_timing_form_id = 0x90u, .opcode = 0x90u,
-        .escape_opcode = X86_CORE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE,
-        .modrm_extension = X86_CORE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE,
-        .next_lexeme_components = X86_CORE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE
+        .escape_opcode = X86_CORE_BASE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE,
+        .modrm_extension = X86_CORE_BASE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE,
+        .next_lexeme_components = X86_CORE_BASE_MACHINE_RETIREMENT_CONTEXT_UNAVAILABLE
     };
-    const x86_core_machine_retirement_qualification_descriptor qualification = {&key, 1u};
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CR0),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x100u,
-            [X86_CORE_CPU_DEBUG_ESP] = 0x8000u, [X86_CORE_CPU_DEBUG_EFLAGS] = 2u,
-            [X86_CORE_CPU_DEBUG_CR0] = 0x60000010u}
+    const x86_core_base_machine_retirement_qualification_descriptor qualification = {&key, 1u};
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CR0),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x100u,
+            [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x8000u, [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 2u,
+            [X86_CORE_BASE_CPU_DEBUG_CR0] = 0x60000010u}
     };
 
     for (lib_u8 wait = 0u; wait <= 6u; wait += 3u)
     for (lib_u8 quantum = 1u; quantum <= 3u; ++quantum)
     for (lib_u8 mode = 0u; mode < 7u; ++mode) {
-        x86_core_machine_executor_config config = {.memory_bytes = 2u * 1024u * 1024u,
-            .cpu_profile = X86_CORE_CPU_PROFILE_80486SX, .fpu_profile = X86_FPU_PROFILE_NONE};
-        x86_core_machine *machine = LIB_NULL;
+        x86_core_base_machine_executor_config config = {.memory_bytes = 2u * 1024u * 1024u,
+            .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX, .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE};
+        x86_core_base_machine_context *machine = LIB_NULL;
         executor_entry_fault_probe probe = {0};
-        const x86_core_machine_attachment attachment = {.context = &probe,
+        const x86_core_base_machine_attachment attachment = {.context = &probe,
             .finalize_devices = executor_entry_fault_finalize,
             .memory_cache_control = executor_entry_fault_memory};
-        x86_core_machine_run_result result = {0};
+        x86_core_base_machine_run_result result = {0};
         const lib_u64 expected = 5u + wait;
         const lib_u64 initial = mode == 3u ? LIB_UINT64_MAX - expected + 1u : 0u;
         lib_u64 elapsed = 0u, retired = 0u;
@@ -235,82 +235,82 @@ static lib_bool executor_sx_bounded_retirement(void)
         lib_bool failed;
 
         if (mode == 1u || mode == 2u) {
-            config.time_axis = (x86_core_machine_time_axis){
-                X86_CORE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL, 25000000u};
-            config.retirement_time_contract = X86_CORE_MACHINE_RETIREMENT_TIME_PHYSICAL;
+            config.time_axis = (x86_core_base_machine_time_axis){
+                X86_CORE_BASE_MACHINE_TIME_AXIS_VERIFIED_PHYSICAL, 25000000u};
+            config.retirement_time_contract = X86_CORE_BASE_MACHINE_RETIREMENT_TIME_PHYSICAL;
             if (mode == 1u) config.retirement_qualification = &qualification;
         }
         config.transaction_contract.external_access_wait_windows[0] =
-            (x86_core_machine_external_access_wait_window){X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY,
+            (x86_core_base_machine_external_access_wait_window){X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY,
                 0x100u, 0x10fu, wait};
-        failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
-        if (!failed) failed = x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
-            x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-            x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-            x86_core_machine_reset(machine) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+        if (!failed) failed = x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
+            x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+            x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
         if (!failed) {
             failed = machine->maximum_instruction_ticks != 0u ||
-                x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0x100u, code, sizeof(code)) != LIB_STATUS_OK;
+                x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0x100u, code, sizeof(code)) != LIB_STATUS_OK;
             machine->elapsed_ticks = initial;
         }
         for (lib_u32 calls = 0u; !failed && retired == 0u && status == LIB_STATUS_OK &&
                 calls < 32u; ++calls) {
-            status = x86_core_machine_run(machine,
-                (x86_core_machine_run_budget){1u, quantum}, &result);
+            status = x86_core_base_machine_run(machine,
+                (x86_core_base_machine_run_budget){1u, quantum}, &result);
             elapsed += result.ticks;
             retired += result.executed;
             failed = result.ticks > quantum || result.elapsed_ticks != initial + elapsed ||
                 probe.fetches != 1u || probe.rejected != 0u;
             if (mode == 2u || mode == 3u) {
                 failed = failed || status != LIB_STATUS_INTERNAL_ERROR || elapsed != 0u ||
-                    retired != 0u || machine->lifecycle != X86_CORE_MACHINE_FAULTED;
+                    retired != 0u || machine->lifecycle != X86_CORE_BASE_MACHINE_FAULTED;
                 break;
             }
             failed = failed || status != LIB_STATUS_OK || result.ticks == 0u ||
-                result.reason != X86_CORE_MACHINE_STOP_BUDGET || elapsed > expected ||
+                result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || elapsed > expected ||
                 (elapsed < expected && retired != 0u);
             if (mode == 6u && retired == 0u) {
                 lib_u8 output = 0xa5u;
-                x86_core_cpu_debug_cpu_snapshot snapshot;
+                x86_core_base_cpu_debug_cpu_snapshot snapshot;
 
-                failed = failed || x86_core_machine_debug_capture_cpu_snapshot(machine,
-                        X86_CORE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
+                failed = failed || x86_core_base_machine_debug_capture_cpu_snapshot(machine,
+                        X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &snapshot) != LIB_STATUS_OK ||
                     snapshot.eip != 0x101u ||
-                    x86_core_machine_debug_patch_registers(machine, &entry) !=
+                    x86_core_base_machine_debug_patch_registers(machine, &entry) !=
                         LIB_STATUS_INVALID_STATE ||
-                    x86_core_machine_debug_read_linear(machine, 0x100u, &output, 1u) !=
+                    x86_core_base_machine_debug_read_linear(machine, 0x100u, &output, 1u) !=
                         LIB_STATUS_INVALID_STATE || output != 0xa5u ||
-                    x86_core_machine_debug_write_linear(machine, 0x100u, code, 1u) !=
+                    x86_core_base_machine_debug_write_linear(machine, 0x100u, code, 1u) !=
                         LIB_STATUS_INVALID_STATE ||
-                    x86_core_machine_debug_set_watchpoint(machine,
-                        X86_CORE_CPU_DEBUG_WATCH_EXECUTE, 0x101u) != LIB_STATUS_INVALID_STATE;
+                    x86_core_base_machine_debug_set_watchpoint(machine,
+                        X86_CORE_BASE_CPU_DEBUG_WATCH_EXECUTE, 0x101u) != LIB_STATUS_INVALID_STATE;
             }
             if (mode == 4u || mode == 5u) {
                 failed = failed || retired != 0u || !machine->cpu_retirement_wait_pending ||
-                    (mode == 4u ? x86_core_machine_reset(machine) :
-                        x86_core_machine_request_stop(machine)) != LIB_STATUS_OK;
+                    (mode == 4u ? x86_core_base_machine_reset(machine) :
+                        x86_core_base_machine_request_stop(machine)) != LIB_STATUS_OK;
                 if (!failed && mode == 5u)
-                    failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,1u},
-                            &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_REQUESTED ||
+                    failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,1u},
+                            &result) != LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_REQUESTED ||
                         result.ticks != 0u || result.executed != 0u;
                 failed = failed || machine->cpu_retirement_wait_pending || machine->elapsed_ticks != 0u;
                 break;
             }
         }
         if (mode < 2u || mode == 6u) failed = failed || elapsed != expected || retired != 1u ||
-            machine->cpu_retirement_wait_pending || x86_core_machine_linear_pc(machine) != 0x101u;
+            machine->cpu_retirement_wait_pending || x86_core_base_machine_linear_pc(machine) != 0x101u;
         if (!failed && mode == 6u) {
             lib_u8 output = 0u;
 
-            failed = x86_core_machine_debug_read_linear(machine, 0x100u, &output, 1u) !=
+            failed = x86_core_base_machine_debug_read_linear(machine, 0x100u, &output, 1u) !=
                 LIB_STATUS_OK || output != code[0];
         }
         if (failed) lib_c_fprintf(lib_c_stderr,
             "Core SX bounded: wait=%u quantum=%u mode=%u status=%u ticks=%llu retired=%llu fetches=%u\n",
             (lib_u32)wait, (lib_u32)quantum, (lib_u32)mode, (lib_u32)status,
             elapsed, retired, probe.fetches);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed || probe.finalized != 1u) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -318,77 +318,77 @@ static lib_bool executor_sx_bounded_retirement(void)
 
 static lib_bool executor_retired_before_entry_fault(void)
 {
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CR0),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x100u, [X86_CORE_CPU_DEBUG_ESP] = 0x8000u,
-            [X86_CORE_CPU_DEBUG_EFLAGS] = 2u, [X86_CORE_CPU_DEBUG_CR0] = 0x60000010u}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CR0),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x100u, [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x8000u,
+            [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 2u, [X86_CORE_BASE_CPU_DEBUG_CR0] = 0x60000010u}
     };
     const lib_u8 code[] = {0x90u, 0x90u};
 
     for (lib_u8 wait = 0u; wait <= 3u; wait += 3u)
     for (lib_u8 bounded = 0u; bounded < 2u; ++bounded) {
-        x86_core_machine_executor_config config = {.memory_bytes = 2u * 1024u * 1024u,
-            .cpu_profile = X86_CORE_CPU_PROFILE_80486SX, .fpu_profile = X86_FPU_PROFILE_NONE};
-        x86_core_machine *machine = LIB_NULL;
+        x86_core_base_machine_executor_config config = {.memory_bytes = 2u * 1024u * 1024u,
+            .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX, .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE};
+        x86_core_base_machine_context *machine = LIB_NULL;
         executor_entry_fault_probe probe = {0};
-        const x86_core_machine_attachment attachment = {.context = &probe,
+        const x86_core_base_machine_attachment attachment = {.context = &probe,
             .finalize_devices = executor_entry_fault_finalize,
             .memory_cache_control = executor_entry_fault_memory};
-        x86_core_machine_run_result result = {0};
-        x86_core_cpu_diagnostic diagnostic;
+        x86_core_base_machine_run_result result = {0};
+        x86_core_base_cpu_diagnostic diagnostic;
         lib_u64 ticks = 0u, retired = 0u;
         lib_status status = LIB_STATUS_OK;
         lib_bool failed;
 
         config.transaction_contract.external_access_wait_windows[0] =
-            (x86_core_machine_external_access_wait_window){X86_CORE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY,
+            (x86_core_base_machine_external_access_wait_window){X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY,
                 0x100u, 0x10fu, wait};
-        failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
         if (!failed) {
-            failed = x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
-                x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK;
+            failed = x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
+                x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
         }
         if (!failed) {
-            failed = x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0x100u, code, sizeof(code)) != LIB_STATUS_OK ||
+            failed = x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0x100u, code, sizeof(code)) != LIB_STATUS_OK ||
                 !x86_core_cpu_request_nmi(machine->executor_cpu_execution);
         }
         for (lib_u32 calls = 0u; !failed && status == LIB_STATUS_OK && calls < 128u; ++calls) {
-            status = x86_core_machine_run(machine,
-                (x86_core_machine_run_budget){1u, bounded ? 1u : 0u}, &result);
+            status = x86_core_base_machine_run(machine,
+                (x86_core_base_machine_run_budget){1u, bounded ? 1u : 0u}, &result);
             ticks += result.ticks;
             retired += result.executed;
             failed = result.elapsed_ticks != ticks || result.ticks > (bounded ? 1u : LIB_UINT64_MAX) ||
-                (status == LIB_STATUS_OK && (result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-                    machine->lifecycle != X86_CORE_MACHINE_PAUSED));
+                (status == LIB_STATUS_OK && (result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+                    machine->lifecycle != X86_CORE_BASE_MACHINE_PAUSED));
         }
         if (!failed) {
             /* Cold NOP (5), accepted entry writes (6), failed-entry setup (3).
              * The one original fetch owns its accepted wait; entry does not
              * speculatively fetch the interrupted next instruction. */
             const lib_u64 expected = 14u + wait;
-            failed = status != LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
+            failed = status != LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
                 retired != 1u || ticks != expected || probe.fetches != 1u || probe.rejected != 1u ||
-                machine->lifecycle != X86_CORE_MACHINE_FAULTED ||
-                x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
+                machine->lifecycle != X86_CORE_BASE_MACHINE_FAULTED ||
+                x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
                 !diagnostic.first_fault.valid || diagnostic.first_fault.point.eip != 0x101u ||
-                diagnostic.first_fault.exception_mask != VCPUINS_EXCEPT_CE ||
+                diagnostic.first_fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
                 diagnostic.first_fault.exception_code != 8u ||
-                x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,1u}, &result) !=
+                x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,1u}, &result) !=
                     LIB_STATUS_INTERNAL_ERROR || result.executed != 0u || result.ticks != 0u ||
                 result.elapsed_ticks != ticks || probe.rejected != 1u;
         }
         if (failed) lib_c_printf("Retired before entry fault: wait=%u bounded=%u status=%u ticks=%llu retired=%llu fetches=%u rejected=%u\n",
             (lib_u32)wait, (lib_u32)bounded, (lib_u32)status, ticks, retired,
             probe.fetches, probe.rejected);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed || probe.finalized != 1u) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -442,7 +442,7 @@ static lib_status executor_smm_memory_control(void *context, lib_u32 address,
 }
 
 static void executor_smm_deadline(void *owner, lib_u64 now,
-    x86_core_machine_attachment_deadline_observation *out)
+    x86_core_base_machine_attachment_deadline_observation *out)
 {
     const executor_smm_probe *probe = owner;
     if (probe->due_tick == 0u) return;
@@ -463,29 +463,29 @@ static void executor_smm_advance(void *owner, lib_u64 ticks, lib_u64 now)
     }
 }
 
-static lib_bool executor_smm_return_at(x86_core_machine *machine, lib_u32 base)
+static lib_bool executor_smm_return_at(x86_core_base_machine_context *machine, lib_u32 base)
 {
     const lib_u8 rsm[] = {0x0fu, 0xaau};
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_result result;
 
-    return x86_core_machine_memory_write(machine, base + 0x8000u, rsm,
+    return x86_core_base_machine_memory_write(machine, base + 0x8000u, rsm,
             sizeof(rsm)) == LIB_STATUS_OK &&
-        x86_core_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK &&
-        x86_core_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK &&
-        x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u},
+        x86_core_base_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK &&
+        x86_core_base_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK &&
+        x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
             &result) == LIB_STATUS_OK && result.executed == 0u &&
         result.linear_pc == base + 0x8000u &&
-        x86_core_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK &&
-        x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u},
+        x86_core_base_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK &&
+        x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
             &result) == LIB_STATUS_OK && result.executed == 1u;
 }
 
 static lib_bool executor_sx_soft_reset(void)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     const lib_u8 marker = 0x5au;
     /* Relocate through the architectural SMM save area, not CPU-private state. */
@@ -493,11 +493,11 @@ static lib_bool executor_sx_soft_reset(void)
         0x26u, 0x66u, 0x67u, 0xc7u, 0x05u, 0xf8u, 0xfeu, 0x03u, 0u,
         0u, 0u, 0x18u, 0u, 0x0fu, 0xaau
     };
-    x86_core_machine *machine = LIB_NULL;
-    x86_core_machine_run_result result;
+    x86_core_base_machine_context *machine = LIB_NULL;
+    x86_core_base_machine_run_result result;
     lib_u8 observed = 0u;
     executor_smm_probe probe = {0};
-    const x86_core_machine_attachment attachment = {
+    const x86_core_base_machine_attachment attachment = {
         .context = &probe,
         .finalize_devices = executor_smm_finalize,
         .deadline = executor_smm_deadline,
@@ -505,40 +505,40 @@ static lib_bool executor_sx_soft_reset(void)
     };
     lib_u8 advanced = LIB_FALSE;
     lib_u64 ticks;
-    lib_bool failed = x86_core_machine_signal_soft_processor_reset(LIB_NULL) !=
-        LIB_STATUS_INVALID_ARGUMENT || x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+    lib_bool failed = x86_core_base_machine_signal_soft_processor_reset(LIB_NULL) !=
+        LIB_STATUS_INVALID_ARGUMENT || x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) {
-        failed = x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
-            x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-            x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-            x86_core_machine_reset(machine) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
+            x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+            x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     }
     if (!failed) {
-        failed = x86_core_machine_debug_write_register(machine, X86_CORE_CPU_DEBUG_CR0,
-                VCPU_CR0_ET) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x38000u, relocate,
+        failed = x86_core_base_machine_debug_write_register(machine, X86_CORE_BASE_CPU_DEBUG_CR0,
+                X86_CORE_BASE_VCPU_CR0_ET) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, 0x38000u, relocate,
                 sizeof(relocate)) != LIB_STATUS_OK ||
-            x86_core_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u},
+            x86_core_base_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK ||
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
                 &result) != LIB_STATUS_OK || result.executed != 0u ||
             result.linear_pc != 0x38000u ||
-            x86_core_machine_set_smi(machine, LIB_FALSE) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){2u, 0u},
+            x86_core_base_machine_set_smi(machine, LIB_FALSE) != LIB_STATUS_OK ||
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){2u, 0u},
                 &result) != LIB_STATUS_OK || result.executed != 2u ||
             !executor_smm_return_at(machine, 0x180000u);
     }
     if (!failed) {
         ticks = machine->elapsed_ticks;
         probe.due_tick = ticks + 10u;
-        failed = x86_core_machine_memory_write(machine, 0x100u, &marker, sizeof(marker)) != LIB_STATUS_OK ||
-            x86_core_machine_signal_soft_processor_reset(machine) != LIB_STATUS_OK ||
+        failed = x86_core_base_machine_memory_write(machine, 0x100u, &marker, sizeof(marker)) != LIB_STATUS_OK ||
+            x86_core_base_machine_signal_soft_processor_reset(machine) != LIB_STATUS_OK ||
             probe.due_tick != ticks + 10u || probe.delivered_tick != 0u ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_RESET_REQUESTED || result.executed != 0u ||
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED || result.executed != 0u ||
             result.ticks != 0u || result.linear_pc != 0xfffffff0u ||
-            machine->elapsed_ticks != ticks || machine->lifecycle != X86_CORE_MACHINE_STOPPED ||
-            x86_core_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
+            machine->elapsed_ticks != ticks || machine->lifecycle != X86_CORE_BASE_MACHINE_STOPPED ||
+            x86_core_base_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
             observed != marker || !executor_smm_return_at(machine, 0x180000u);
     }
     if (!failed) {
@@ -550,17 +550,17 @@ static lib_bool executor_sx_soft_reset(void)
         probe.due_tick = ticks + 10u;
     }
     if (!failed) {
-        x86_core_machine_signal_processor_reset(machine);
-        failed = x86_core_machine_signal_soft_processor_reset(machine) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_RESET_REQUESTED || result.executed != 0u ||
+        x86_core_base_machine_signal_processor_reset(machine);
+        failed = x86_core_base_machine_signal_soft_processor_reset(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED || result.executed != 0u ||
             probe.due_tick != ticks + 10u || probe.delivered_tick != 0u ||
-            x86_core_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
+            x86_core_base_machine_advance_to_next_deadline(machine, &advanced) != LIB_STATUS_OK ||
             !advanced || probe.delivered_tick != ticks + 10u || probe.due_tick != 0u ||
-            x86_core_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
             observed != marker || !executor_smm_return_at(machine, 0x30000u);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return !failed;
 }
 
@@ -618,7 +618,7 @@ static lib_status executor_smm_memory_read(void *context, lib_u32 address,
     if (!observe_only && address == probe->fail_read && probe->fail_read != 0u)
         return LIB_STATUS_IO_ERROR;
     if (address == EXECUTOR_SMM_ORDINARY_RAM)
-        return X86_CORE_MACHINE_SMM_ROUTE_ORDINARY;
+        return X86_CORE_BASE_MACHINE_SMM_ROUTE_ORDINARY;
     if (address >= 0x60000u && address + bytes <= 0x60000u + sizeof(probe->image)) {
         lib_memory_copy(destination, probe->image + (address - 0x60000u), bytes);
     } else if (probe->active && address >= 0xfffff0u && address + bytes <= 0x1000000u) {
@@ -640,7 +640,7 @@ static lib_status executor_smm_memory_write(void *context, lib_u32 address,
     if (address == probe->fail_write && probe->fail_write != 0u)
         return LIB_STATUS_IO_ERROR;
     if (address == EXECUTOR_SMM_ORDINARY_RAM)
-        return X86_CORE_MACHINE_SMM_ROUTE_ORDINARY;
+        return X86_CORE_BASE_MACHINE_SMM_ROUTE_ORDINARY;
     if (address < 0x60000u || address + bytes > 0x60000u + sizeof(probe->image) ||
         (probe->active && address < 0x60100u && address + bytes > 0x600ccu))
         return LIB_STATUS_UNSUPPORTED;
@@ -662,39 +662,39 @@ static lib_status executor_smm_memory_port_write(void *context, lib_u16 port,
 
 static lib_bool executor_sxlv_smm_memory(void)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_AM386SXLV,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_AM386SXLV,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     const x86_core_cpu_bus_provider *bus = &x86_core_machine_cpu_bus;
-    const x86_core_cpu_memory_access_provenance smm_fetch =
-        X86_CORE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH | X86_CORE_CPU_MEMORY_ACCESS_SMM;
+    const x86_core_base_cpu_memory_access_provenance smm_fetch =
+        X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH | X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM;
     executor_smm_memory_probe probe = {0};
-    const x86_core_machine_attachment attachment = {
+    const x86_core_base_machine_attachment attachment = {
         .finalize_devices = executor_smm_memory_finalize,
         .context = &probe,
         .system_management_active = executor_smm_memory_active,
         .read_smm_memory = executor_smm_memory_read,
         .write_smm_memory = executor_smm_memory_write
     };
-    const x86_core_machine_port_route route = {
+    const x86_core_base_machine_port_route route = {
         .address = 0x42u, .write = executor_smm_memory_port_write, .owner = &probe
     };
     const lib_u8 ordinary = 0x21u, hidden = 0x43u;
     lib_u8 value = 0u;
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
 
-    if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK)
+    if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK)
         return LIB_FALSE;
     lib_bool passed =
         bus->write_memory(machine, 0x60000u, &hidden, 1u,
-            X86_CORE_CPU_MEMORY_ACCESS_SMM, 0u) == LIB_STATUS_UNSUPPORTED &&
-        x86_core_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK &&
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM, 0u) == LIB_STATUS_UNSUPPORTED &&
+        x86_core_base_machine_bind_attachment(machine, &attachment) == LIB_STATUS_OK &&
         bus->write_memory(machine, 0x60000u, &ordinary, 1u,
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK &&
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK &&
         bus->write_memory(machine, 0x60000u, &hidden, 1u,
-            X86_CORE_CPU_MEMORY_ACCESS_SMM, 0u) == LIB_STATUS_OK &&
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM, 0u) == LIB_STATUS_OK &&
         bus->read_memory(machine, 0x60000u, &value, 1u, smm_fetch,
             LIB_TRUE, LIB_FALSE, 0u) == LIB_STATUS_OK && value == hidden &&
         bus->read_memory(machine, 0x60000u, &value, 1u, smm_fetch,
@@ -702,100 +702,100 @@ static lib_bool executor_sxlv_smm_memory(void)
         bus->read_memory(machine, 0x60128u, &value, 1u, smm_fetch,
             LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_UNSUPPORTED &&
         bus->write_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &hidden, 1u,
-            X86_CORE_CPU_MEMORY_ACCESS_SMM, 0u) == LIB_STATUS_OK &&
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_SMM, 0u) == LIB_STATUS_OK &&
         bus->read_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &value, 1u,
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) ==
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) ==
                 LIB_STATUS_OK && value == hidden &&
         bus->write_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &ordinary, 1u,
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK &&
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK &&
         bus->read_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &value, 1u, smm_fetch,
             LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK && value == ordinary &&
         bus->read_memory(machine, EXECUTOR_SMM_ORDINARY_RAM, &value, 1u, smm_fetch,
             LIB_TRUE, LIB_FALSE, 0u) == LIB_STATUS_OK && value == ordinary &&
         bus->read_memory(machine, 0x60000u, &value, 1u,
-            X86_CORE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) ==
+            X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) ==
                 LIB_STATUS_OK && value == ordinary &&
         probe.reads == 1u && probe.observations == 1u &&
-        machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x100u,
-            [X86_CORE_CPU_DEBUG_EAX] = 0x87654300u}
+        machine->transaction.owner == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x100u,
+            [X86_CORE_BASE_CPU_DEBUG_EAX] = 0x87654300u}
     };
-    x86_core_machine_run_result run = {0};
+    x86_core_base_machine_run_result run = {0};
     probe.image[0xccu] = 0x5au;
     passed = passed &&
-        x86_core_machine_install_port_routes(machine, &route, 1u) == LIB_STATUS_OK &&
-        x86_core_machine_freeze_execution_providers(machine) == LIB_STATUS_OK &&
-        x86_core_machine_reset(machine) == LIB_STATUS_OK &&
-        x86_core_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, 0x60000u, &ordinary, sizeof(ordinary)) ==
+        x86_core_base_machine_install_port_routes(machine, &route, 1u) == LIB_STATUS_OK &&
+        x86_core_base_machine_freeze_execution_providers(machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK &&
+        x86_core_base_machine_memory_write(machine, 0x60000u, &ordinary, sizeof(ordinary)) ==
             LIB_STATUS_OK &&
-        x86_core_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK &&
-        x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &run) ==
+        x86_core_base_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK &&
+        x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &run) ==
             LIB_STATUS_OK && run.executed == 0u && run.linear_pc == 0xfffff0u &&
         probe.active && probe.writes == 123u && probe.image[0xccu] == 0x5au &&
-        x86_core_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK;
+        x86_core_base_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK;
     for (lib_u8 i = 0u; passed && i < 11u; ++i)
-        passed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u},
+        passed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
             &run) == LIB_STATUS_OK && run.executed == 1u;
-    x86_core_cpu_debug_cpu_snapshot snapshot;
+    x86_core_base_cpu_debug_cpu_snapshot snapshot;
     passed = passed && !probe.active && probe.writes == 126u && probe.port_writes == 1u &&
-        x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
+        x86_core_base_machine_debug_capture_cpu_snapshot(machine, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
             &snapshot) == LIB_STATUS_OK && snapshot.eip == 0x100u &&
         snapshot.eax == 0x87654321u;
-    passed = passed && x86_core_machine_memory_write(machine, 0x100u,
+    passed = passed && x86_core_base_machine_memory_write(machine, 0x100u,
         executor_smm_software, sizeof(executor_smm_software)) == LIB_STATUS_OK;
     for (lib_u8 i = 0u; passed && i < 4u; ++i)
-        passed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u},
+        passed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
             &run) == LIB_STATUS_OK && run.executed == 1u;
     passed = passed && probe.active && run.linear_pc == 0xfffff0u &&
         probe.image[0x2du] == 0x10u && probe.image[0x31u] == 0x10u;
     for (lib_u8 i = 0u; passed && i < 13u; ++i)
-        passed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u},
+        passed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
             &run) == LIB_STATUS_OK && run.executed == 1u;
     passed = passed && !probe.active && probe.port_writes == 2u &&
-        x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
+        x86_core_base_machine_debug_capture_cpu_snapshot(machine, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
             &snapshot) == LIB_STATUS_OK && snapshot.eip == 0x113u &&
         (snapshot.eax & 0x1000u) == 0u && (snapshot.ebx & 0x1000u) == 0u;
     for (lib_u8 restore = 0u; passed && restore < 2u; ++restore) {
         const lib_u32 fault_address = restore ? 0x60120u : 0x6000au;
 
-        passed = x86_core_machine_reset(machine) == LIB_STATUS_OK && !probe.active &&
-            x86_core_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK &&
-            x86_core_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK;
+        passed = x86_core_base_machine_reset(machine) == LIB_STATUS_OK && !probe.active &&
+            x86_core_base_machine_debug_patch_registers(machine, &entry) == LIB_STATUS_OK &&
+            x86_core_base_machine_set_smi(machine, LIB_TRUE) == LIB_STATUS_OK;
         probe.fail_read = restore ? fault_address : 0u;
         probe.fail_write = restore ? 0u : fault_address;
         if (restore && passed) {
             passed = x86_core_cpu_request_nmi(machine->executor_cpu_execution) &&
-                x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u},
+                x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
                 &run) == LIB_STATUS_OK && run.executed == 0u &&
                 run.linear_pc == 0xfffff0u &&
-                x86_core_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK;
+                x86_core_base_machine_set_smi(machine, LIB_FALSE) == LIB_STATUS_OK;
             for (lib_u8 i = 0u; passed && i < 10u; ++i)
-                passed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u},
+                passed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
                     &run) == LIB_STATUS_OK && run.executed == 1u;
         }
         const lib_u64 cancelled = machine->transaction.cancelled_count;
-        x86_core_cpu_diagnostic fault;
+        x86_core_base_cpu_diagnostic fault;
 
         passed = passed &&
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &run) ==
-                LIB_STATUS_INTERNAL_ERROR && run.reason == X86_CORE_MACHINE_STOP_FAULT &&
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &run) ==
+                LIB_STATUS_INTERNAL_ERROR && run.reason == X86_CORE_BASE_MACHINE_STOP_FAULT &&
             run.executed == 0u && probe.active &&
             run.linear_pc == (restore ? 0x21fu : 0x100u) &&
-            x86_core_machine_get_cpu_diagnostic(machine, &fault) == LIB_STATUS_OK &&
-            fault.first_fault.valid && fault.first_fault.exception_mask == VCPUINS_EXCEPT_CE &&
+            x86_core_base_machine_get_cpu_diagnostic(machine, &fault) == LIB_STATUS_OK &&
+            fault.first_fault.valid && fault.first_fault.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_CE &&
             fault.first_fault.exception_code == fault_address &&
-            machine->transaction.owner == X86_CORE_MACHINE_TRANSACTION_OWNER_NONE &&
+            machine->transaction.owner == X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE &&
             machine->transaction.cancelled_count == cancelled + 1u;
         probe.fail_read = probe.fail_write = 0u;
     }
     if (!passed) {
-        x86_core_cpu_diagnostic diagnostic = {0};
-        (void)x86_core_machine_get_cpu_diagnostic(machine, &diagnostic);
+        x86_core_base_cpu_diagnostic diagnostic = {0};
+        (void)x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic);
         const x86_core_cpu_timing_result timing =
             x86_core_cpu_capture_timing(machine->executor_cpu_execution);
         lib_c_fprintf(lib_c_stderr, "AMD SMM pc=%08x reason=%u detail=%08x executed=%llu writes=%u active=%u ticks=%llu events=%llu exception=%x/%x\n",
@@ -803,88 +803,88 @@ static lib_bool executor_sxlv_smm_memory(void)
             (lib_u32)probe.active, timing.ticks, timing.event_ticks,
             diagnostic.first_fault.exception_mask, diagnostic.first_fault.exception_code);
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return passed && !probe.active;
 }
 
 static lib_bool executor_sx_smm(void)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     const lib_u8 handler[] = {
         0x26u,0x66u,0x67u,0xc7u,0x05u,0xd0u,0xffu,0x03u,0u,0x78u,0x56u,0x34u,0x12u,
         0x0fu,0xaau
     };
     const lib_u8 nop = 0x90u;
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CR0),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x100u, [X86_CORE_CPU_DEBUG_ESP] = 0x8000u,
-            [X86_CORE_CPU_DEBUG_EFLAGS] = 2u,
-            [X86_CORE_CPU_DEBUG_CR0] = VCPU_CR0_ET | VCPU_CR0_CD | VCPU_CR0_NW}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CR0),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x100u, [X86_CORE_BASE_CPU_DEBUG_ESP] = 0x8000u,
+            [X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 2u,
+            [X86_CORE_BASE_CPU_DEBUG_CR0] = X86_CORE_BASE_VCPU_CR0_ET | X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW}
     };
     executor_smm_probe probe = {0};
-    const x86_core_machine_attachment attachment = {.context = &probe,
+    const x86_core_base_machine_attachment attachment = {.context = &probe,
         .finalize_devices = executor_smm_finalize,
         .system_management_active = executor_smm_active,
         .deadline = executor_smm_deadline,
         .before_internal_advance = executor_smm_advance};
-    x86_core_machine *machine = LIB_NULL;
-    x86_core_machine_run_result result = {0};
-    x86_core_cpu_debug_cpu_snapshot after;
+    x86_core_base_machine_context *machine = LIB_NULL;
+    x86_core_base_machine_run_result result = {0};
+    x86_core_base_cpu_debug_cpu_snapshot after;
     lib_u8 observed = 0u;
-    lib_bool failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+    lib_bool failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
     if (!failed) {
-        failed = x86_core_machine_set_smi(LIB_NULL, LIB_TRUE) != LIB_STATUS_INVALID_ARGUMENT ||
-            x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
-            x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-            x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-            x86_core_machine_reset(machine) != LIB_STATUS_OK;
+        failed = x86_core_base_machine_set_smi(LIB_NULL, LIB_TRUE) != LIB_STATUS_INVALID_ARGUMENT ||
+            x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
+            x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+            x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+            x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
     }
     if (!failed) {
         probe.due_tick = 150u;
-        failed = x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x38000u, handler, sizeof(handler)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(machine, 0x100u, &nop, sizeof(nop)) != LIB_STATUS_OK ||
-            x86_core_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,100u}, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 0u || result.ticks != 100u ||
+        failed = x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, 0x38000u, handler, sizeof(handler)) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_write(machine, 0x100u, &nop, sizeof(nop)) != LIB_STATUS_OK ||
+            x86_core_base_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK ||
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,100u}, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 0u || result.ticks != 100u ||
             !machine->cpu_retirement_wait_pending || machine->cpu_retirement_completion_ticks != 198u ||
             probe.delivered_tick != 0u || result.linear_pc != 0x38000u || !probe.active || probe.assertions != 1u ||
-            x86_core_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
+            x86_core_base_machine_memory_read(machine, 0x100u, &observed, sizeof(observed)) != LIB_STATUS_OK ||
             observed != nop;
     }
     for (lib_u8 slice = 0u; !failed && slice < 2u; ++slice) {
         const lib_u64 ticks = slice == 0u ? 100u : 98u;
 
-        failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,ticks}, &result) != LIB_STATUS_OK ||
-            result.executed != 0u || result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.ticks != ticks ||
+        failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,ticks}, &result) != LIB_STATUS_OK ||
+            result.executed != 0u || result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.ticks != ticks ||
             result.elapsed_ticks != (slice == 0u ? 200u : 298u) || probe.delivered_tick != 150u ||
             machine->cpu_retirement_wait_pending != (slice == 0u) ||
             machine->cpu_retirement_completion_ticks != (slice == 0u ? 98u : 0u) ||
             probe.assertions != 1u || result.linear_pc != 0x38000u;
     }
     for (lib_u8 instruction = 0u; !failed && instruction < 2u; ++instruction) {
-        failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
-            result.executed != 1u || result.reason != X86_CORE_MACHINE_STOP_BUDGET;
+        failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+            result.executed != 1u || result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET;
     }
     if (!failed) {
-        failed = x86_core_machine_debug_capture_cpu_snapshot(machine, X86_CORE_CPU_SNAPSHOT_CURRENT,
+        failed = x86_core_base_machine_debug_capture_cpu_snapshot(machine, X86_CORE_BASE_CPU_SNAPSHOT_CURRENT,
             &after) != LIB_STATUS_OK || after.eip != 0x100u || after.cs.base != 0u ||
             after.eax != 0x12345678u || probe.active || probe.releases != 1u ||
-            x86_core_machine_set_smi(machine, LIB_FALSE) != LIB_STATUS_OK ||
-            x86_core_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK ||
-            x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+            x86_core_base_machine_set_smi(machine, LIB_FALSE) != LIB_STATUS_OK ||
+            x86_core_base_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK ||
+            x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
             result.executed != 0u || !probe.active;
     }
     if (failed && machine != LIB_NULL)
@@ -894,122 +894,122 @@ static lib_bool executor_sx_smm(void)
             result.executed, result.ticks, result.elapsed_ticks, result.linear_pc,
             (lib_u32)machine->cpu_retirement_wait_pending, machine->cpu_retirement_completion_ticks,
             probe.delivered_tick, (lib_u32)probe.active, probe.assertions);
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return !failed && probe.finalized == 1u && probe.assertions == 2u &&
         probe.releases == 2u && !probe.bad_order;
 }
 
 static lib_bool executor_sx_smm_fault(void)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
-        .cpu_profile = X86_CORE_CPU_PROFILE_80486SX,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80486SX,
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
     const lib_u8 rsm[] = {0x0fu,0xaau};
     const lib_u32 positions[] = {2u,127u};
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CR0),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x100u,
-            [X86_CORE_CPU_DEBUG_CR0] = VCPU_CR0_ET | VCPU_CR0_CD | VCPU_CR0_NW}
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CR0),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x100u,
+            [X86_CORE_BASE_CPU_DEBUG_CR0] = X86_CORE_BASE_VCPU_CR0_ET | X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW}
     };
 
     for (lib_u8 bounded = 0u; bounded < 3u; ++bounded)
     for (lib_u8 restore = 0u; restore < 2u; ++restore)
     for (lib_size index = 0u; index < sizeof(positions) / sizeof(positions[0]); ++index) {
         executor_smm_probe probe = {.fail_restore = restore != 0u};
-        const x86_core_machine_attachment attachment = {.context = &probe,
+        const x86_core_base_machine_attachment attachment = {.context = &probe,
             .finalize_devices = executor_smm_finalize,
             .system_management_active = executor_smm_active,
             .memory_cache_control = executor_smm_memory_control,
             .deadline = executor_smm_deadline,
             .before_internal_advance = executor_smm_advance};
-        x86_core_machine *machine = LIB_NULL;
-        x86_core_machine_run_result result = {0};
-        x86_core_cpu_diagnostic diagnostic = {0};
-        x86_core_cpu_debug_cpu_snapshot before = {0}, after = {0};
+        x86_core_base_machine_context *machine = LIB_NULL;
+        x86_core_base_machine_run_result result = {0};
+        x86_core_base_cpu_diagnostic diagnostic = {0};
+        x86_core_base_cpu_debug_cpu_snapshot before = {0}, after = {0};
         lib_status run_status = LIB_STATUS_OK;
         lib_u8 image[512], observed[4];
         lib_u64 cancelled = 0u;
         lib_u64 before_ticks = 0u;
         const lib_u64 prefix_ticks = (restore ? 5u : 42u) + 2u * (positions[index] - 1u);
         const lib_bool reset_prefix = bounded == 2u;
-        lib_bool failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+        lib_bool failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
         lib_memory_set(image, 0xa5u, sizeof(image));
         if (!failed) {
-            failed = x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
-                x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK;
+            failed = x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
+                x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
         }
         if (!failed) {
-            failed = x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0x38000u, rsm, sizeof(rsm)) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0x3fe00u, image, sizeof(image)) != LIB_STATUS_OK ||
-                x86_core_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK;
+            failed = x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0x38000u, rsm, sizeof(rsm)) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0x3fe00u, image, sizeof(image)) != LIB_STATUS_OK ||
+                x86_core_base_machine_set_smi(machine, LIB_TRUE) != LIB_STATUS_OK;
         }
         if (!failed && restore != 0u) {
-            failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
-                result.reason != X86_CORE_MACHINE_STOP_BUDGET || result.executed != 0u || !probe.active;
+            failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+                result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET || result.executed != 0u || !probe.active;
         }
         if (!failed) {
             probe.fail_transfer = positions[index];
             cancelled = machine->transaction.cancelled_count;
             before_ticks = machine->elapsed_ticks;
             probe.due_tick = before_ticks + prefix_ticks / 2u;
-            failed = x86_core_machine_debug_capture_cpu_snapshot(machine,
-                    X86_CORE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
+            failed = x86_core_base_machine_debug_capture_cpu_snapshot(machine,
+                    X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &before) != LIB_STATUS_OK;
             const lib_u64 calls = reset_prefix ? 1u : bounded ? prefix_ticks : 1u;
 
             for (lib_u64 step = 0u; !failed && step < calls; ++step) {
                 const lib_bool final = !reset_prefix && step + 1u == calls;
 
-                run_status = x86_core_machine_run(machine,
-                    (x86_core_machine_run_budget){1u,bounded ? 1u : 0u}, &result);
+                run_status = x86_core_base_machine_run(machine,
+                    (x86_core_base_machine_run_budget){1u,bounded ? 1u : 0u}, &result);
                 failed = run_status != (final ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) ||
-                    result.reason != (final ? X86_CORE_MACHINE_STOP_FAULT : X86_CORE_MACHINE_STOP_BUDGET) ||
+                    result.reason != (final ? X86_CORE_BASE_MACHINE_STOP_FAULT : X86_CORE_BASE_MACHINE_STOP_BUDGET) ||
                     result.executed != 0u || result.ticks != (bounded ? 1u : prefix_ticks) ||
                     result.elapsed_ticks != before_ticks + (bounded ? step + 1u : prefix_ticks) ||
-                    machine->lifecycle != (final ? X86_CORE_MACHINE_FAULTED : X86_CORE_MACHINE_PAUSED);
+                    machine->lifecycle != (final ? X86_CORE_BASE_MACHINE_FAULTED : X86_CORE_BASE_MACHINE_PAUSED);
             }
             failed = failed || probe.delivered_tick != (reset_prefix ? 0u : before_ticks + prefix_ticks / 2u) ||
                 probe.transfers != positions[index] || probe.bad_order || !probe.active ||
-                x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
+                x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
                 !diagnostic.first_fault.valid ||
-                diagnostic.first_fault.exception_mask != VCPUINS_EXCEPT_CE ||
+                diagnostic.first_fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
                 diagnostic.first_fault.exception_code != 0x40000u - positions[index] * 4u ||
-                x86_core_machine_debug_capture_cpu_snapshot(machine,
-                    X86_CORE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_capture_cpu_snapshot(machine,
+                    X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &after) != LIB_STATUS_OK ||
                 lib_memory_compare(&before, &after, sizeof(before)) ||
-                machine->transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE ||
+                machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE ||
                 machine->transaction.cancelled_count != cancelled + 1u;
         }
         if (!failed && reset_prefix) {
             const lib_u8 nop = 0x90u;
 
-            if (restore) failed = x86_core_machine_signal_soft_processor_reset(machine) != LIB_STATUS_OK;
-            else x86_core_machine_signal_processor_reset(machine);
-            failed = failed || x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,1u},
-                    &result) != LIB_STATUS_OK || result.reason != X86_CORE_MACHINE_STOP_RESET_REQUESTED ||
+            if (restore) failed = x86_core_base_machine_signal_soft_processor_reset(machine) != LIB_STATUS_OK;
+            else x86_core_base_machine_signal_processor_reset(machine);
+            failed = failed || x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,1u},
+                    &result) != LIB_STATUS_OK || result.reason != X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED ||
                 result.executed != 0u || result.ticks != 0u || machine->fault_detail != 0u ||
                 machine->cpu_retirement_wait_pending || result.elapsed_ticks != before_ticks + 1u ||
                 probe.due_tick != before_ticks + prefix_ticks / 2u ||
-                x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
+                x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
                 !diagnostic.first_fault.valid ||
-                x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0x100u, &nop, sizeof(nop)) != LIB_STATUS_OK ||
-                x86_core_machine_set_smi(machine, LIB_FALSE) != LIB_STATUS_OK ||
-                x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0x100u, &nop, sizeof(nop)) != LIB_STATUS_OK ||
+                x86_core_base_machine_set_smi(machine, LIB_FALSE) != LIB_STATUS_OK ||
+                x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u}, &result) != LIB_STATUS_OK ||
                 result.executed != 1u || machine->fault_detail != 0u ||
                 probe.transfers != positions[index] || probe.active;
         }
         if (!failed && !reset_prefix) {
-            x86_core_machine_run_result repeated = {0};
+            x86_core_base_machine_run_result repeated = {0};
 
-            failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u,1u},
+            failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,1u},
                     &repeated) != LIB_STATUS_INTERNAL_ERROR || repeated.executed != 0u || repeated.ticks != 0u ||
                 repeated.elapsed_ticks != before_ticks + prefix_ticks ||
                 probe.transfers != positions[index] || machine->transaction.cancelled_count != cancelled + 1u;
@@ -1019,14 +1019,14 @@ static lib_bool executor_sx_smm_fault(void)
 
             /* The first save write is committed even though a later cycle
              * fails; the rejected write retains the original RAM bytes. */
-            failed = x86_core_machine_memory_inspect(machine, 0x3fffcu, observed, sizeof(observed)) !=
+            failed = x86_core_base_machine_memory_inspect(machine, 0x3fffcu, observed, sizeof(observed)) !=
                     LIB_STATUS_OK || lib_memory_compare(observed, cr0, sizeof(cr0)) ||
-                x86_core_machine_memory_inspect(machine, 0x40000u - positions[index] * 4u,
+                x86_core_base_machine_memory_inspect(machine, 0x40000u - positions[index] * 4u,
                     observed, sizeof(observed)) != LIB_STATUS_OK ||
                 lib_memory_compare(observed, image, sizeof(observed));
         }
         if (failed && machine != LIB_NULL) {
-            (void)x86_core_machine_get_cpu_diagnostic(machine, &diagnostic);
+            (void)x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic);
             lib_c_fprintf(lib_c_stderr,
                 "Core SMM fault detail: status=%u reason=%u retired=%llu ticks=%llu expected=%llu active=%u bad=%u "
                 "mask=%08x code=%08x cancelled=%llu/%llu\n",
@@ -1037,7 +1037,7 @@ static lib_bool executor_sx_smm_fault(void)
                 (unsigned long long)machine->transaction.cancelled_count,
                 (unsigned long long)cancelled);
         }
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed || probe.active || probe.assertions != 1u || probe.releases != 1u ||
             probe.finalized != 1u || probe.bad_order) {
             lib_c_fprintf(lib_c_stderr, "Core SMM fault: restore=%u cycle=%u transfers=%u\n",
@@ -1049,7 +1049,7 @@ static lib_bool executor_sx_smm_fault(void)
 }
 
 typedef struct executor_dma_probe {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_u64 granted_ticks;
     lib_bool locked;
     lib_bool bad_grant;
@@ -1074,17 +1074,17 @@ static lib_bool executor_dma_request(void *context)
 static void executor_dma_advance(void *context, lib_u64 ticks)
 {
     executor_dma_probe *probe = context;
-    const x86_core_machine_transaction_state *transaction = &probe->machine->transaction;
+    const x86_core_base_machine_transaction_state *transaction = &probe->machine->transaction;
 
     if (probe->locked) {
-        if (transaction->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_CPU ||
-            transaction->kind != X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK ||
+        if (transaction->owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU ||
+            transaction->kind != X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK ||
             transaction->hold_acknowledged) probe->bad_grant = LIB_TRUE;
         return;
     }
-    if (transaction->hold_owner != X86_CORE_MACHINE_TRANSACTION_OWNER_DMA ||
+    if (transaction->hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_DMA ||
         !transaction->hold_acknowledged ||
-        transaction->owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE) {
+        transaction->owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE) {
         probe->bad_grant = LIB_TRUE;
         return;
     }
@@ -1099,58 +1099,58 @@ static void executor_dma_finalize(void *context)
 {
     executor_dma_probe *probe = context;
 
-    if (probe->machine->transaction.hold_owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE)
+    if (probe->machine->transaction.hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE)
         probe->bad_grant = LIB_TRUE;
 }
 
 static lib_bool executor_dma_hold(void)
 {
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_AM386SXLV, X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_AM386SXLV, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
     for (lib_u32 wait = 0u; wait < 2u; ++wait) {
-        const x86_core_machine_executor_config config = {
+        const x86_core_base_machine_executor_config config = {
             .memory_bytes = (2u * 1024u * 1024u),
             .cpu_profile = profiles[profile],
-            .fpu_profile = X86_FPU_PROFILE_NONE,
+            .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE,
             .transaction_contract = {.dma_cycle_wait_quanta = wait,
                 .cpu_prefetch_reservation_enabled = LIB_TRUE,
                 .dma_cycle_bus_ready_gate_enabled = wait != 0u}
         };
         executor_dma_probe probe = {.requested = LIB_TRUE};
-        const x86_core_machine_attachment attachment = {.context = &probe,
+        const x86_core_base_machine_attachment attachment = {.context = &probe,
             .dma_ticks = executor_dma_ticks, .dma_request = executor_dma_request,
             .dma_advance = executor_dma_advance, .finalize_devices = executor_dma_finalize};
-        x86_core_machine *machine = LIB_NULL;
+        x86_core_base_machine_context *machine = LIB_NULL;
         lib_u64 before = 0u;
         const char *stage = "create";
-        lib_bool failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+        lib_bool failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
         probe.machine = machine;
         if (!failed) {
             stage = "bind-reset";
-            failed = x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
-                x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK;
+            failed = x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
+                x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK;
         }
         if (!failed) {
             stage = "grant";
 
             failed = test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != (wait != 0u ? 2u : 4u) ||
-                machine->transaction.hold_owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
+                machine->transaction.hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
         }
         if (!failed && wait != 0u) {
             stage = "ready";
             before = probe.granted_ticks;
-            failed = x86_core_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
+            failed = x86_core_base_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
                 test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before || machine->dma_cycle_wait_remaining != 0u ||
-                x86_core_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
+                x86_core_base_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
                 test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 probe.granted_ticks != before || machine->dma_cycle_wait_remaining != 1u ||
                 test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
@@ -1168,23 +1168,23 @@ static lib_bool executor_dma_hold(void)
             stage = "lock";
             before = probe.granted_ticks;
             probe.locked = LIB_TRUE;
-            failed = x86_core_machine_transaction_begin(&machine->transaction,
-                X86_CORE_MACHINE_TRANSACTION_OWNER_CPU, X86_CORE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK,
+            failed = x86_core_base_machine_transaction_begin(&machine->transaction,
+                X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU, X86_CORE_BASE_MACHINE_TRANSACTION_CPU_MEMORY_LOCK,
                 0x100u, 0u, 0u) != LIB_STATUS_OK ||
                 test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != before ||
-                machine->transaction.owner != X86_CORE_MACHINE_TRANSACTION_OWNER_CPU;
-            x86_core_machine_transaction_commit(&machine->transaction);
+                machine->transaction.owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_CPU;
+            x86_core_base_machine_transaction_commit(&machine->transaction);
             probe.locked = LIB_FALSE;
             failed = failed || test_x86_core_machine_advance_time(machine, 4u) != LIB_STATUS_OK ||
                 probe.bad_grant || probe.granted_ticks != before + (wait != 0u ? 2u : 4u) ||
-                machine->transaction.hold_owner != X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
+                machine->transaction.hold_owner != X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
         }
         if (!failed && wait != 0u) {
             stage = "reset-wait";
             failed = test_x86_core_machine_advance_time(machine, 1u) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 0u;
         }
         if (!failed && wait != 0u) {
@@ -1200,13 +1200,13 @@ static lib_bool executor_dma_hold(void)
             const lib_u32 idle = probe.request_observations;
             probe.requested = LIB_TRUE;
             probe.request_observations = 0u;
-            failed = failed || x86_core_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
+            failed = failed || x86_core_base_machine_set_dma_bus_ready(machine, LIB_FALSE) != LIB_STATUS_OK ||
                 test_x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 1u || probe.granted_ticks != before;
             const lib_u32 blocked = probe.request_observations;
             probe.clear_after_grant = LIB_TRUE;
             probe.request_observations = 0u;
-            failed = failed || x86_core_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
+            failed = failed || x86_core_base_machine_set_dma_bus_ready(machine, LIB_TRUE) != LIB_STATUS_OK ||
                 test_x86_core_machine_advance_time(machine, interval) != LIB_STATUS_OK ||
                 machine->dma_cycle_wait_remaining != 0u || probe.granted_ticks != before + 1u ||
                 probe.requested || probe.bad_grant;
@@ -1215,7 +1215,7 @@ static lib_bool executor_dma_hold(void)
             failed = failed || idle != 1u || blocked != 2u ||
                 probe.request_observations != 3u;
         }
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         failed = failed || probe.bad_grant;
         if (failed) {
             lib_c_fprintf(lib_c_stderr,
@@ -1256,22 +1256,22 @@ static lib_status executor_locked_port_write(void *opaque, lib_u16 port,
 
 static lib_bool executor_locked_ports(void)
 {
-    const x86_core_machine_executor_config config={.memory_bytes=2u*1024u*1024u,
-        .cpu_profile=X86_CORE_CPU_PROFILE_80386,.fpu_profile=X86_FPU_PROFILE_NONE};
+    const x86_core_base_machine_executor_config config={.memory_bytes=2u*1024u*1024u,
+        .cpu_profile=X86_CORE_BASE_CPU_PROFILE_80386,.fpu_profile=X86_CORE_BASE_FPU_PROFILE_NONE};
     for (lib_u8 locked=0u; locked<2u; ++locked)
     for (lib_u8 write=0u; write<2u; ++write)
     for (lib_u8 bytes=1u; bytes<=4u; bytes*=2u)
     for (lib_u8 fail=0u; fail<=bytes; ++fail) {
-        x86_core_machine *machine=LIB_NULL;
+        x86_core_base_machine_context *machine=LIB_NULL;
         executor_locked_port_probe probe={.fail=fail};
-        const x86_core_machine_port_route route={.address=0x1234u,
+        const x86_core_base_machine_port_route route={.address=0x1234u,
             .read=executor_locked_port_read,.write=executor_locked_port_write,
             .owner=&probe,.byte_lane_end=0x1238u};
-        if (x86_core_machine_neutral_create(&config,&machine)!=LIB_STATUS_OK) return LIB_FALSE;
-        lib_bool failed=x86_core_machine_install_port_routes(machine,&route,1u)!=LIB_STATUS_OK;
+        if (x86_core_base_machine_neutral_create(&config,&machine)!=LIB_STATUS_OK) return LIB_FALSE;
+        lib_bool failed=x86_core_base_machine_install_port_routes(machine,&route,1u)!=LIB_STATUS_OK;
         if (!failed && locked)
             failed=x86_core_machine_cpu_bus.begin_memory_lock(machine)!=LIB_STATUS_OK;
-        const x86_core_machine_transaction_state before=machine->transaction;
+        const x86_core_base_machine_transaction_state before=machine->transaction;
         lib_u32 value=0x44332211u;
         if (!failed) {
             const lib_status status=x86_core_machine_cpu_bus.ports.transfer(machine,0x1234u,
@@ -1307,9 +1307,9 @@ static lib_bool executor_locked_ports(void)
                 failed=failed || lib_memory_compare(&before,&machine->transaction,sizeof(before));
                 x86_core_machine_cpu_bus.complete_memory_lock(machine,fail==0u);
             }
-            failed=failed || machine->transaction.owner!=X86_CORE_MACHINE_TRANSACTION_OWNER_NONE;
+            failed=failed || machine->transaction.owner!=X86_CORE_BASE_MACHINE_TRANSACTION_OWNER_NONE;
         }
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed) {
             lib_c_printf("CORE:LOCKED-PORT:FAIL lock=%u write=%u bytes=%u fail=%u calls=%u\n",
                 locked,write,bytes,fail,probe.calls);
@@ -1321,7 +1321,7 @@ static lib_bool executor_locked_ports(void)
 }
 
 typedef struct executor_callback_fault_probe {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
     lib_bool reported;
     lib_u32 finalized;
 } executor_callback_fault_probe;
@@ -1332,7 +1332,7 @@ static void executor_callback_fault_advance(void *owner, lib_u64 ticks, lib_u64 
     (void)ticks;
     (void)due;
     if (!probe->reported) {
-        probe->reported = x86_core_machine_report_fault(probe->machine,
+        probe->reported = x86_core_base_machine_report_fault(probe->machine,
             0x53524331u) == LIB_STATUS_OK;
     }
 }
@@ -1344,49 +1344,49 @@ static void executor_callback_fault_finalize(void *owner)
 
 static lib_bool executor_callback_fault(void)
 {
-    const x86_core_machine_executor_config config = {.memory_bytes = 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_V30, .fpu_profile = X86_FPU_PROFILE_NONE};
-    const x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP),
-        .values = {[X86_CORE_CPU_DEBUG_EIP] = 0x1000u}
+    const x86_core_base_machine_executor_config config = {.memory_bytes = 1024u * 1024u,
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_V30, .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE};
+    const x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP),
+        .values = {[X86_CORE_BASE_CPU_DEBUG_EIP] = 0x1000u}
     };
     const lib_u8 nop = 0x90u;
 
     for (lib_u8 phase = 0u; phase < 2u; ++phase)
     for (lib_u8 bounded = 0u; bounded < 2u; ++bounded) {
-        x86_core_machine *machine = LIB_NULL;
+        x86_core_base_machine_context *machine = LIB_NULL;
         executor_callback_fault_probe probe = {0};
-        const x86_core_machine_attachment attachment = {.context = &probe,
+        const x86_core_base_machine_attachment attachment = {.context = &probe,
             .finalize_devices = executor_callback_fault_finalize,
             .before_internal_advance = phase == 0u ? executor_callback_fault_advance : LIB_NULL,
             .after_internal_advance = phase == 1u ? executor_callback_fault_advance : LIB_NULL};
-        x86_core_machine_run_result result = {0};
-        x86_core_machine_observation observation;
-        lib_bool failed = x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
+        x86_core_base_machine_run_result result = {0};
+        x86_core_base_machine_observation observation;
+        lib_bool failed = x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK;
 
         probe.machine = machine;
         if (!failed) {
-            failed = x86_core_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
-                x86_core_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
-                x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-                x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-                x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
-                x86_core_machine_memory_write(machine, 0x1000u, &nop, sizeof(nop)) != LIB_STATUS_OK ||
-                x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, bounded ? 1u : 0u},
+            failed = x86_core_base_machine_bind_attachment(machine, &attachment) != LIB_STATUS_OK ||
+                x86_core_base_machine_bind_execution_provider(machine, LIB_NULL, LIB_NULL) != LIB_STATUS_OK ||
+                x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+                x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK ||
+                x86_core_base_machine_memory_write(machine, 0x1000u, &nop, sizeof(nop)) != LIB_STATUS_OK ||
+                x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, bounded ? 1u : 0u},
                     &result) != LIB_STATUS_INTERNAL_ERROR || !probe.reported ||
-                x86_core_machine_capture_observation(machine, &observation) != LIB_STATUS_OK ||
-                observation.lifecycle != X86_CORE_MACHINE_FAULTED ||
-                result.reason != X86_CORE_MACHINE_STOP_FAULT || result.detail != 0x53524331u ||
+                x86_core_base_machine_capture_observation(machine, &observation) != LIB_STATUS_OK ||
+                observation.lifecycle != X86_CORE_BASE_MACHINE_FAULTED ||
+                result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT || result.detail != 0x53524331u ||
                 result.ticks == 0u || result.elapsed_ticks != result.ticks ||
                 result.elapsed_ticks != observation.elapsed_ticks;
         }
         if (!failed) {
-            failed = x86_core_machine_run(machine, (x86_core_machine_run_budget){1u, 0u},
-                &result) != LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_MACHINE_STOP_FAULT ||
+            failed = x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u, 0u},
+                &result) != LIB_STATUS_INTERNAL_ERROR || result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT ||
                 result.detail != 0x53524331u || result.ticks != 0u;
         }
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         if (failed || probe.finalized != 1u) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -1394,14 +1394,14 @@ static lib_bool executor_callback_fault(void)
 
 lib_i32 main(void)
 {
-    x86_core_machine_executor_config config = { .cpu_profile = X86_CORE_CPU_PROFILE_80386, .memory_bytes = 16u * 1024u * 1024u };
-    x86_core_machine_run_budget budget = {1u, 0u};
-    const x86_core_machine_run_budget alu_budget = {2u, 0u};
-    x86_core_machine_run_result result;
-    x86_core_machine_observation observation;
+    x86_core_base_machine_executor_config config = { .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386, .memory_bytes = 16u * 1024u * 1024u };
+    x86_core_base_machine_run_budget budget = {1u, 0u};
+    const x86_core_base_machine_run_budget alu_budget = {2u, 0u};
+    x86_core_base_machine_run_result result;
+    x86_core_base_machine_observation observation;
     lib_status status;
-    x86_core_machine *machine = LIB_NULL;
-    const x86_core_cpu_execution_context *cpu;
+    x86_core_base_machine_context *machine = LIB_NULL;
+    const x86_core_base_machine_cpu_execution_context *cpu;
     const lib_u8 program[] = {0x90u, 0xf4u};
     const lib_u8 register_or_program[] = {
         0xbau, 0x00u, 0x03u, /* mov dx, 0300h */
@@ -1431,60 +1431,60 @@ lib_i32 main(void)
         }
     }
     if (failed) return 1;
-    if (x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(machine);
+    if (x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK) {
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
     cpu = machine->executor_cpu_execution;
     if (cpu == LIB_NULL) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
     if (test_x86_core_machine_fixture_register_reset_mapping(machine, 0xfffffff0u,
             0x000ffff0u, 16u) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         machine->executor_cpu_execution != cpu) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
-    if (x86_core_machine_memory_write(machine, 0xfffffff0u, program, sizeof(program)) !=
+    if (x86_core_base_machine_memory_write(machine, 0xfffffff0u, program, sizeof(program)) !=
         LIB_STATUS_OK) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
-    status = x86_core_machine_run(machine, budget, &result);
+    status = x86_core_base_machine_run(machine, budget, &result);
     if (status != LIB_STATUS_OK || result.executed != 1u ||
-        result.reason != X86_CORE_MACHINE_STOP_BUDGET) {
+        result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET) {
         lib_c_fprintf(lib_c_stderr,
             "CORE-EXECUTOR-RUN:FAIL status=%d executed=%llu reason=%d\n",
             (lib_i32)status,
             (unsigned long long)result.executed, (lib_i32)result.reason);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
-    if (x86_core_machine_reset(machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
         machine->executor_cpu_execution != cpu ||
-        x86_core_machine_memory_write(machine, 0xfffffff0u, register_or_program,
+        x86_core_base_machine_memory_write(machine, 0xfffffff0u, register_or_program,
             sizeof(register_or_program)) != LIB_STATUS_OK ||
-        x86_core_machine_run(machine, alu_budget, &result) != LIB_STATUS_OK ||
-        result.executed != 2u || result.reason != X86_CORE_MACHINE_STOP_BUDGET ||
-        x86_core_machine_capture_observation(machine, &observation) != LIB_STATUS_OK ||
+        x86_core_base_machine_run(machine, alu_budget, &result) != LIB_STATUS_OK ||
+        result.executed != 2u || result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
+        x86_core_base_machine_capture_observation(machine, &observation) != LIB_STATUS_OK ||
         observation.cpu.eip != 0x0000fff5u) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
-    status = x86_core_machine_run(machine, budget, &result);
+    status = x86_core_base_machine_run(machine, budget, &result);
     if (status != LIB_STATUS_OK ||
-        result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
+        result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
         lib_c_fprintf(lib_c_stderr,
             "CORE-EXECUTOR-WAIT:FAIL status=%d executed=%llu reason=%d\n",
             (lib_i32)status, (unsigned long long)result.executed,
             (lib_i32)result.reason);
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_destroy(machine);
         return 1;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     lib_c_printf("%s\n", "CORE-EXECUTOR-RUN:OK");
     return 0;
 }

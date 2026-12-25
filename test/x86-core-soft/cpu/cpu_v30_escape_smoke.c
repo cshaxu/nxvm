@@ -62,11 +62,11 @@ static lib_i32 v30_escape_execute(const v30_escape_case *item, lib_bool deep)
         code[byte]=fixture.memory[0x80000u+(lib_u16)(before.data.eip+byte)];
     x86_core_cpu_instruction_lexeme lexeme;
     const lib_bool available=item->prefix!=0xf0u;
-    if (x86_core_cpu_instruction_lexeme_scan(code,size,X86_CORE_CPU_PROFILE_V30,
+    if (x86_core_cpu_instruction_lexeme_scan(code,size,X86_CORE_BASE_CPU_PROFILE_V30,
             LIB_FALSE,&lexeme)!=available ||
         (available && lexeme.byte_count!=size)) return 1;
     for (lib_u8 length=0u; length<size; ++length)
-        if (x86_core_cpu_instruction_lexeme_scan(code,length,X86_CORE_CPU_PROFILE_V30,
+        if (x86_core_cpu_instruction_lexeme_scan(code,length,X86_CORE_BASE_CPU_PROFILE_V30,
                 LIB_FALSE,&lexeme)) return 1;
     if (x86_core_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme)!=available ||
         (available && lexeme.byte_count!=size) || fixture.reads || fixture.writes ||
@@ -80,17 +80,17 @@ static lib_i32 v30_escape_execute(const v30_escape_case *item, lib_bool deep)
     const lib_bool memory=item->modrm<0xc0u;
     const lib_bool odd=memory && (plan.transfers[0].address&1u);
     const lib_u64 ticks=(memory ? odd ? 15u : 11u : 2u)+(item->prefix ? 2u : 0u);
-    const lib_u32 inputs=(memory ? X86_CORE_CPU_TIMING_INPUT_MODRM |
-        X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS : 0u) |
-        (odd ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u) |
-        (item->prefix==0xf0u ? X86_CORE_CPU_TIMING_INPUT_LOCK :
-            item->prefix ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u);
+    const lib_u32 inputs=(memory ? X86_CORE_BASE_CPU_TIMING_INPUT_MODRM |
+        X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS : 0u) |
+        (odd ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u) |
+        (item->prefix==0xf0u ? X86_CORE_BASE_CPU_TIMING_INPUT_LOCK :
+            item->prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u);
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         !fixture.bus.execution.completed_observation_valid || fixture.observations ||
         lib_memory_compare(&fixture.bus.cpu,&expected,sizeof(expected)) ||
         v30_memory_check_plan(&fixture,&plan,LIB_FALSE) ||
         v30_memory_check_nominal(&fixture,ticks,item->opcode|(memory ? 0x100u : 0u),
-            inputs,X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) {
+            inputs,X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) {
         lib_c_printf("V30:ESCAPE:RESULT op=%02x modrm=%02x prefix=%02x odd=%u wrap=%u reads=%u\n",
             item->opcode,item->modrm,item->prefix,item->odd,item->wrap,fixture.reads);
         return 1;
@@ -144,9 +144,9 @@ static lib_i32 v30_escape_matrix(void)
 
 static lib_i32 v30_escape_profile_contrast(void)
 {
-    static const x86_core_cpu_profile profiles[]={X86_CORE_CPU_PROFILE_8086,
-        X86_CORE_CPU_PROFILE_8088,X86_CORE_CPU_PROFILE_80186,X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386,X86_CORE_CPU_PROFILE_80486SX};
+    static const x86_core_base_cpu_profile profiles[]={X86_CORE_BASE_CPU_PROFILE_8086,
+        X86_CORE_BASE_CPU_PROFILE_8088,X86_CORE_BASE_CPU_PROFILE_80186,X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386,X86_CORE_BASE_CPU_PROFILE_80486SX};
     for (lib_size profile=0u; profile<sizeof(profiles)/sizeof(profiles[0]); ++profile)
     for (lib_u8 opcode=0x66u; opcode<=0x67u; ++opcode) {
         const lib_u8 code[]={opcode,0x90u,0u,0u};
@@ -154,9 +154,9 @@ static lib_i32 v30_escape_profile_contrast(void)
         const lib_bool intel_size=profile>=4u;
         if (x86_core_cpu_instruction_lexeme_scan(code,2u,profiles[profile],LIB_FALSE,&lexeme)!=intel_size ||
             (intel_size && lexeme.byte_count!=2u) ||
-            x86_core_cpu_instruction_lexeme_scan(code,3u,X86_CORE_CPU_PROFILE_V30,
+            x86_core_cpu_instruction_lexeme_scan(code,3u,X86_CORE_BASE_CPU_PROFILE_V30,
                 LIB_FALSE,&lexeme) ||
-            !x86_core_cpu_instruction_lexeme_scan(code,4u,X86_CORE_CPU_PROFILE_V30,
+            !x86_core_cpu_instruction_lexeme_scan(code,4u,X86_CORE_BASE_CPU_PROFILE_V30,
                 LIB_FALSE,&lexeme) || lexeme.byte_count!=4u) return 1;
     }
     /* A native HALT has a known initial cost, not an emulation or idle clock. */
@@ -174,8 +174,8 @@ static lib_i32 v30_escape_profile_contrast(void)
         if (fixture.bus.execution.stop_requested || !fixture.bus.execution.completed_observation_valid ||
             lib_memory_compare(&expected,&fixture.bus.cpu,sizeof(expected)) || fixture.reads || fixture.writes ||
             v30_memory_check_nominal(&fixture,prefix ? 4u : 2u,0xf4u,prefix==1u ?
-                X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : prefix==2u ? X86_CORE_CPU_TIMING_INPUT_LOCK : 0u,
-                X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) return 1;
+                X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : prefix==2u ? X86_CORE_BASE_CPU_TIMING_INPUT_LOCK : 0u,
+                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE)) return 1;
     }
     return 0;
 }

@@ -38,70 +38,70 @@ static void secondary_integer_timing_advance(void *opaque, lib_u64 ticks)
     if (state != LIB_NULL) state->advanced_ticks += ticks;
 }
 
-static const x86_core_machine_execution_provider secondary_integer_timing_execution = {
+static const x86_core_base_machine_execution_provider secondary_integer_timing_execution = {
     secondary_integer_timing_reset, secondary_integer_timing_advance
 };
 
-static lib_i32 secondary_integer_timing_prepare(x86_core_machine **out_machine, secondary_integer_timing_state *state)
+static lib_i32 secondary_integer_timing_prepare(x86_core_base_machine_context **out_machine, secondary_integer_timing_state *state)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .cpu_profile = X86_CORE_CPU_PROFILE_80386
+        .cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386
     };
-    const x86_core_machine_memory_alias_config aliases[] = {
+    const x86_core_base_machine_memory_alias_config aliases[] = {
         { SECONDARY_INTEGER_TIMING_RESET_LINEAR, SECONDARY_INTEGER_TIMING_RESET_PHYSICAL, 16u },
         { SECONDARY_INTEGER_TIMING_DATA, SECONDARY_INTEGER_TIMING_DATA, 64u },
         { 0x2000u, 0x2000u, 64u }
     };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
 
     if (out_machine == LIB_NULL || state == LIB_NULL ||
-        x86_core_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
-        x86_core_machine_install_memory_aliases(machine, aliases,
+        x86_core_base_machine_neutral_create(&config, &machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_install_memory_aliases(machine, aliases,
             sizeof(aliases) / sizeof(aliases[0]), LIB_FALSE) != LIB_STATUS_OK ||
         test_x86_core_exception_block_vector(machine, 6u, state) != LIB_STATUS_OK ||
-        x86_core_machine_bind_execution_provider(machine, &secondary_integer_timing_execution,
+        x86_core_base_machine_bind_execution_provider(machine, &secondary_integer_timing_execution,
             state) != LIB_STATUS_OK ||
-        x86_core_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(machine);
+        x86_core_base_machine_freeze_execution_providers(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK) {
+        x86_core_base_machine_destroy(machine);
         return 0;
     }
     *out_machine = machine;
     return 1;
 }
 
-static lib_i32 secondary_integer_timing_run(x86_core_machine *machine, secondary_integer_timing_state *state,
+static lib_i32 secondary_integer_timing_run(x86_core_base_machine_context *machine, secondary_integer_timing_state *state,
     const secondary_integer_timing_row *row)
 {
-    const x86_core_machine_run_budget budget = { 1u, 0u };
-    x86_core_machine_run_result result;
-    x86_core_cpu_debug_register_patch entry = {
-        .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EFLAGS) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EAX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ECX) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ESI) |
-            X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_FS)
+    const x86_core_base_machine_run_budget budget = { 1u, 0u };
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_debug_register_patch entry = {
+        .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ECX) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ESI) |
+            X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_FS)
     };
 
     if (machine == LIB_NULL || state == LIB_NULL || row == LIB_NULL ||
-        x86_core_machine_reset(machine) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, SECONDARY_INTEGER_TIMING_RESET_LINEAR, row->program,
+        x86_core_base_machine_reset(machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_write(machine, SECONDARY_INTEGER_TIMING_RESET_LINEAR, row->program,
             row->program_bytes) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, SECONDARY_INTEGER_TIMING_DATA, &row->memory,
+        x86_core_base_machine_memory_write(machine, SECONDARY_INTEGER_TIMING_DATA, &row->memory,
             sizeof(row->memory)) != LIB_STATUS_OK ||
-        x86_core_machine_memory_write(machine, 0x00002000u, &row->memory,
+        x86_core_base_machine_memory_write(machine, 0x00002000u, &row->memory,
             sizeof(row->memory)) != LIB_STATUS_OK) return 0;
-    entry.values[X86_CORE_CPU_DEBUG_EFLAGS] = row->eflags;
-    entry.values[X86_CORE_CPU_DEBUG_EAX] = row->eax;
-    entry.values[X86_CORE_CPU_DEBUG_ECX] = row->ecx;
-    entry.values[X86_CORE_CPU_DEBUG_ESI] = row->esi;
+    entry.values[X86_CORE_BASE_CPU_DEBUG_EFLAGS] = row->eflags;
+    entry.values[X86_CORE_BASE_CPU_DEBUG_EAX] = row->eax;
+    entry.values[X86_CORE_BASE_CPU_DEBUG_ECX] = row->ecx;
+    entry.values[X86_CORE_BASE_CPU_DEBUG_ESI] = row->esi;
     /* A real-mode selector supplies the same 1000h base through the owner. */
-    entry.values[X86_CORE_CPU_DEBUG_FS] = SECONDARY_INTEGER_TIMING_DATA >> 4u;
-    if (x86_core_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK)
+    entry.values[X86_CORE_BASE_CPU_DEBUG_FS] = SECONDARY_INTEGER_TIMING_DATA >> 4u;
+    if (x86_core_base_machine_debug_patch_registers(machine, &entry) != LIB_STATUS_OK)
         return 0;
-    return x86_core_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
-        result.reason == X86_CORE_MACHINE_STOP_BUDGET && result.executed == 1u &&
+    return x86_core_base_machine_run(machine, budget, &result) == LIB_STATUS_OK &&
+        result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET && result.executed == 1u &&
         result.ticks == row->ticks && result.elapsed_ticks == row->ticks &&
         state->advanced_ticks == row->ticks;
 }
@@ -141,8 +141,8 @@ static lib_i32 secondary_integer_timing_test_secondary_rows(void)
         0x0fu, 0xafu, 0x0eu, 0u, 0x10u
     };
     static const secondary_integer_timing_row rows[] = {
-        { near_not_taken, sizeof(near_not_taken), 3u, X86_CORE_CPU_DEBUG_EFLAGS_ZF, 0u, 0u, 0u, 0u },
-        { near_taken, sizeof(near_taken), 9u, X86_CORE_CPU_DEBUG_EFLAGS_ZF, 0u, 0u, 0u, 0u },
+        { near_not_taken, sizeof(near_not_taken), 3u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF, 0u, 0u, 0u, 0u },
+        { near_taken, sizeof(near_taken), 9u, X86_CORE_BASE_CPU_DEBUG_EFLAGS_ZF, 0u, 0u, 0u, 0u },
         { bt_register, sizeof(bt_register), 3u, 0u, 1u, 0u, 0u, 0u },
         { bt_memory, sizeof(bt_memory), 12u, 0u, 0u, 0u, 0u, 1u },
         { bts_register, sizeof(bts_register), 6u, 0u, 1u, 0u, 0u, 0u },
@@ -159,7 +159,7 @@ static lib_i32 secondary_integer_timing_test_secondary_rows(void)
         { imul_memory, sizeof(imul_memory), 13u, 0u, 2u, 0u, 0u, 16u }
     };
     secondary_integer_timing_state state = { 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_size index;
     lib_i32 failed = !secondary_integer_timing_prepare(&machine, &state);
 
@@ -170,7 +170,7 @@ static lib_i32 secondary_integer_timing_test_secondary_rows(void)
             failed = 1;
         }
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 
@@ -189,45 +189,45 @@ static lib_i32 secondary_integer_timing_test_attributes_and_preflight(void)
         { locked_bts, sizeof(locked_bts), 13u, 0u, 0u, 0u, 0u, 1u },
         { bsr_zero, sizeof(bsr_zero), 105u, 0u, 0u, 0u, 0u, 0u }
     };
-    const x86_core_machine_run_budget insufficient = { 1u, 105u };
-    const x86_core_machine_run_budget sufficient = { 1u, 106u };
-    x86_core_machine_run_result result;
-    x86_core_cpu_diagnostic diagnostic = {0};
+    const x86_core_base_machine_run_budget insufficient = { 1u, 105u };
+    const x86_core_base_machine_run_budget sufficient = { 1u, 106u };
+    x86_core_base_machine_run_result result;
+    x86_core_base_cpu_diagnostic diagnostic = {0};
     secondary_integer_timing_state state = { 0u };
-    x86_core_machine *machine = LIB_NULL;
+    x86_core_base_machine_context *machine = LIB_NULL;
     lib_size index;
     lib_i32 failed = !secondary_integer_timing_prepare(&machine, &state);
 
     for (index = 0u; !failed && index < sizeof(rows) / sizeof(rows[0]); ++index) {
         failed |= !secondary_integer_timing_run(machine, &state, &rows[index]);
     }
-    if (!failed && x86_core_machine_reset(machine) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, SECONDARY_INTEGER_TIMING_RESET_LINEAR, bsr_zero,
+    if (!failed && x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_memory_write(machine, SECONDARY_INTEGER_TIMING_RESET_LINEAR, bsr_zero,
             sizeof(bsr_zero)) == LIB_STATUS_OK) {
-        failed |= x86_core_machine_run(machine, insufficient, &result) != LIB_STATUS_OK ||
+        failed |= x86_core_base_machine_run(machine, insufficient, &result) != LIB_STATUS_OK ||
             result.executed != 0u || result.ticks != 0u ||
-            x86_core_machine_run(machine, sufficient, &result) != LIB_STATUS_OK ||
+            x86_core_base_machine_run(machine, sufficient, &result) != LIB_STATUS_OK ||
             result.executed != 1u || result.ticks != 105u;
     } else {
         failed = 1;
     }
     /* REAL_UD_TERMINAL_IVT_REJECT: the host vector read fails; this
      * internal CE is not a successfully serviced or terminal guest UD. */
-    if (!failed && x86_core_machine_reset(machine) == LIB_STATUS_OK &&
-        x86_core_machine_memory_write(machine, SECONDARY_INTEGER_TIMING_RESET_LINEAR, illegal_lock,
+    if (!failed && x86_core_base_machine_reset(machine) == LIB_STATUS_OK &&
+        x86_core_base_machine_memory_write(machine, SECONDARY_INTEGER_TIMING_RESET_LINEAR, illegal_lock,
             sizeof(illegal_lock)) == LIB_STATUS_OK) {
-        failed |= x86_core_machine_run(machine, (x86_core_machine_run_budget){ 1u, 0u },
+        failed |= x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){ 1u, 0u },
             &result) != LIB_STATUS_INTERNAL_ERROR || result.executed != 0u ||
             result.ticks != 0u || state.advanced_ticks != 0u ||
-            result.reason != X86_CORE_MACHINE_STOP_FAULT || result.elapsed_ticks != 0u ||
-            x86_core_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_FAULT || result.elapsed_ticks != 0u ||
+            x86_core_base_machine_get_cpu_diagnostic(machine, &diagnostic) != LIB_STATUS_OK ||
             !diagnostic.first_fault.valid ||
-            diagnostic.first_fault.exception_mask != VCPUINS_EXCEPT_CE ||
+            diagnostic.first_fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             diagnostic.first_fault.exception_code != 6u * 4u;
     } else {
         failed = 1;
     }
-    x86_core_machine_destroy(machine);
+    x86_core_base_machine_destroy(machine);
     return failed;
 }
 

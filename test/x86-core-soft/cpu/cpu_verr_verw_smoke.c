@@ -6,7 +6,7 @@
 #define VERR_VERW_CPU_VERW_MODRM 0xe8u
 
 static void verr_verw_prepare(cpu_instruction_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_prepare(fixture, profile);
     cpu_descriptor_query_enter_protected(fixture, 0u);
@@ -15,7 +15,7 @@ static void verr_verw_prepare(cpu_instruction_fixture *fixture,
     fixture->memory[CPU_DESCRIPTOR_QUERY_GDT_ADDRESS + 0x20u + 5u] = 0x98u;
 }
 
-static lib_i32 verr_verw_run_case(x86_core_cpu_profile profile,
+static lib_i32 verr_verw_run_case(x86_core_base_cpu_profile profile,
     lib_u8 modrm, lib_u16 selector, lib_u8 expected_zf)
 {
     const lib_u8 code[] = {0x0fu, 0x00u, modrm, 0xf4u};
@@ -42,9 +42,9 @@ static lib_i32 verr_verw_test_outcomes(void)
     };
     static const lib_u8 expected_verr[] = {1u, 1u, 0u, 1u, 0u, 0u};
     static const lib_u8 expected_verw[] = {1u, 0u, 0u, 1u, 0u, 0u};
-    const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286, X86_CORE_CPU_PROFILE_80386,
-        X86_CORE_CPU_PROFILE_80486SX
+    const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
+        X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size profile;
     lib_size selector;
@@ -62,7 +62,7 @@ static lib_i32 verr_verw_test_outcomes(void)
     return 1;
 }
 
-static lib_i32 verr_verw_test_memory_and_prefix_forms(x86_core_cpu_profile profile)
+static lib_i32 verr_verw_test_memory_and_prefix_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][6] = {
         {0x0fu,0x00u,0x26u,0x00u,0x01u,0xf4u},
@@ -87,7 +87,7 @@ static lib_i32 verr_verw_test_memory_and_prefix_forms(x86_core_cpu_profile profi
     return 1;
 }
 
-static lib_i32 verr_verw_test_protected_memory_forms(x86_core_cpu_profile profile)
+static lib_i32 verr_verw_test_protected_memory_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 verr_code[] = {
         0x0fu,0x00u,0x26u,0x10u,0x00u,0xf4u
@@ -118,7 +118,7 @@ static lib_i32 verr_verw_test_protected_memory_forms(x86_core_cpu_profile profil
     return 1;
 }
 
-static lib_i32 verr_verw_test_rejection(x86_core_cpu_profile profile)
+static lib_i32 verr_verw_test_rejection(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 verr[] = {0x0fu, 0x00u, VERR_VERW_CPU_VERR_MODRM};
     static const lib_u8 lock_verw[] = {
@@ -126,20 +126,20 @@ static lib_i32 verr_verw_test_rejection(x86_core_cpu_profile profile)
     };
     cpu_instruction_fixture fixture;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_CPU_PROFILE_80186);
+    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80186);
     if (!cpu_descriptor_query_fault(&fixture, verr, sizeof(verr),
-            VCPUINS_EXCEPT_UD)) return 0;
+            X86_CORE_BASE_VCPUINS_EXCEPT_UD)) return 0;
     cpu_instruction_prepare(&fixture, profile);
     if (!cpu_descriptor_query_fault(&fixture, lock_verw, sizeof(lock_verw),
-            VCPUINS_EXCEPT_UD)) return 0;
+            X86_CORE_BASE_VCPUINS_EXCEPT_UD)) return 0;
     cpu_instruction_prepare(&fixture, profile);
-    fixture.cpu.data.cr0 |= VCPU_CR0_PE;
+    fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     fixture.cpu.data.eflags |= VCPU_EFLAGS_VM;
     return cpu_descriptor_query_fault(&fixture, verr, sizeof(verr),
-        VCPUINS_EXCEPT_UD);
+        X86_CORE_BASE_VCPUINS_EXCEPT_UD);
 }
 
-static lib_i32 verr_verw_test_source_limit(x86_core_cpu_profile profile)
+static lib_i32 verr_verw_test_source_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][5] = {
         {0x0fu,0x00u,0x26u,0x10u,0x00u},
@@ -159,7 +159,7 @@ static lib_i32 verr_verw_test_source_limit(x86_core_cpu_profile profile)
         before = fixture.cpu;
         lib_memory_copy(fixture.memory + 0x0010u, &selector, sizeof(selector));
         if (!cpu_descriptor_query_fault(&fixture, codes[index],
-                sizeof(codes[index]), VCPUINS_EXCEPT_DF) ||
+                sizeof(codes[index]), X86_CORE_BASE_VCPUINS_EXCEPT_DF) ||
             fixture.cpu.data.eax != before.data.eax ||
             fixture.cpu.data.eip != before.data.eip ||
             fixture.cpu.data.eflags != before.data.eflags) return 0;
@@ -167,7 +167,7 @@ static lib_i32 verr_verw_test_source_limit(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 verr_verw_test_ldt_selector(x86_core_cpu_profile profile)
+static lib_i32 verr_verw_test_ldt_selector(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 ldt_descriptor[] = {
         0xffu,0xffu,0x00u,0x70u,0x00u,0x92u,0x00u,0x00u
@@ -206,7 +206,7 @@ static lib_i32 verr_verw_test_ldt_selector(x86_core_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 verr_verw_test_type_presence_privilege(x86_core_cpu_profile profile)
+static lib_i32 verr_verw_test_type_presence_privilege(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[][7] = {
         {0x0fu,0x00u,VERR_VERW_CPU_VERR_MODRM,0xf4u},
@@ -269,9 +269,9 @@ static lib_i32 verr_verw_test_invalid_ldtr_is_negative(void)
         {0x0fu,0x00u,VERR_VERW_CPU_VERW_MODRM,0xf4u}
     };
     static const lib_u8 descriptor[] = {0xffu,0xffu,0,0,0,0x93u,0,0};
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80286,
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80286,
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
     lib_size profile_index;
     lib_size index;
@@ -300,7 +300,7 @@ static lib_i32 verr_verw_test_invalid_ldtr_is_negative(void)
     return 1;
 }
 
-static lib_i32 verr_verw_test_descriptor_bytes_unchanged(x86_core_cpu_profile profile)
+static lib_i32 verr_verw_test_descriptor_bytes_unchanged(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[][4] = {
         {0x0fu,0x00u,VERR_VERW_CPU_VERR_MODRM,0xf4u},
@@ -328,8 +328,8 @@ static lib_i32 verr_verw_test_descriptor_bytes_unchanged(x86_core_cpu_profile pr
 
 lib_i32 main(void)
 {
-    static const x86_core_cpu_profile profiles[] = {
-        X86_CORE_CPU_PROFILE_80386, X86_CORE_CPU_PROFILE_80486SX
+    static const x86_core_base_cpu_profile profiles[] = {
+        X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
     if (!verr_verw_test_outcomes() ||

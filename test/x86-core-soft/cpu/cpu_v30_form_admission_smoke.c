@@ -10,19 +10,19 @@ typedef struct v30_form_fixture {
 } v30_form_fixture;
 
 static lib_status v30_form_read(void *opaque, lib_u32 address, void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe, lib_bool reset_fetch, lib_u8 cache_control)
 {
     v30_form_fixture *fixture = opaque;
-    if (!observe && provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) ++fixture->reads;
-    if (fixture->refuse_code && provenance != X86_CORE_CPU_MEMORY_ACCESS_DATA &&
+    if (!observe && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) ++fixture->reads;
+    if (fixture->refuse_code && provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA &&
         address <= fixture->failed_code_address && fixture->failed_code_address - address < bytes)
         return LIB_STATUS_IO_ERROR;
     return cpu_instruction_read(opaque, address, data, bytes, provenance, observe, reset_fetch, cache_control);
 }
 
 static lib_status v30_form_write(void *opaque, lib_u32 address, const void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     ++((v30_form_fixture *)opaque)->writes;
     return cpu_instruction_write(opaque, address, data, bytes, provenance, cache_control);
@@ -47,7 +47,7 @@ static void v30_form_prepare(v30_form_fixture *fixture)
         .interrupt_pending = cpu_instruction_interrupt_pending
     };
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    cpu_instruction_prepare_with_bus(&fixture->instruction, X86_CORE_CPU_PROFILE_V30, &provider, fixture);
+    cpu_instruction_prepare_with_bus(&fixture->instruction, X86_CORE_BASE_CPU_PROFILE_V30, &provider, fixture);
     fixture->instruction.cpu.data.sp = 0x800u;
     fixture->instruction.cpu.data.ax = 1u;
     fixture->instruction.cpu.data.cx = 1u;
@@ -90,7 +90,7 @@ static lib_i32 v30_form_matrix(void)
                 code[start + 1u] = (lib_u8)form;
                 x86_core_cpu_instruction_lexeme lexeme;
                 const lib_bool expected = v30_form_expected(opcodes[op], (lib_u8)form);
-                if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_CPU_PROFILE_V30,
+                if (x86_core_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_BASE_CPU_PROFILE_V30,
                     LIB_FALSE, &lexeme) != expected) {
                     lib_c_printf("V30:FORM-SCAN:%02x:%02x\n",opcodes[op],form);
                     return 1;
@@ -146,9 +146,9 @@ static lib_i32 v30_form_witnesses(void)
         x86_core_cpu_instruction_lexeme lexeme;
         for (lib_size length = 0u; length < cases[item].size; ++length)
             if (x86_core_cpu_instruction_lexeme_scan(cases[item].code, length,
-                X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
+                X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
         if (!x86_core_cpu_instruction_lexeme_scan(cases[item].code, cases[item].size,
-            X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
+            X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
         v30_form_prepare(&fixture);
         fixture.instruction.memory[0x401u] = 2u;
         fixture.instruction.memory[0x800u] = 0x78u;
@@ -226,7 +226,7 @@ static lib_i32 v30_form_primary_slots(void)
         /* LOCK has real execution proof, but observational preview is unavailable. */
         const lib_bool previewable = defined && opcode != 0xf0u;
         if (!!x86_core_cpu_instruction_lexeme_scan(code,sizeof(code),
-                X86_CORE_CPU_PROFILE_V30,LIB_FALSE,&lexeme) != previewable) {
+                X86_CORE_BASE_CPU_PROFILE_V30,LIB_FALSE,&lexeme) != previewable) {
             lib_c_printf("V30:PRIMARY-SLOT:%02x\n",opcode);
             return 1;
         }
@@ -279,7 +279,7 @@ static lib_i32 v30_form_conversion_literals(void)
                     code[start] = opcode;
                     code[start+1u] = (lib_u8)literal;
                     if (!!x86_core_cpu_instruction_lexeme_scan(code,length,
-                            X86_CORE_CPU_PROFILE_V30,LIB_FALSE,&lexeme) != admitted) {
+                            X86_CORE_BASE_CPU_PROFILE_V30,LIB_FALSE,&lexeme) != admitted) {
                         lib_c_printf("V30:CONVERSION-LITERAL-SCAN:%02x:%02x\n",opcode,literal);
                         return 1;
                     }

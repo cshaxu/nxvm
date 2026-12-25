@@ -112,13 +112,13 @@ static void v30_stack_expect(v30_stack_model *model, const v30_stack_case *item)
 
 /* POPR must not touch the saved-SP slot, even when that address refuses reads. */
 static lib_status v30_stack_popr_read(void *opaque, lib_u32 address, void *data,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe, lib_bool reset_fetch, lib_u8 cache_control)
 {
     v30_memory_fixture *fixture=opaque;
     const t_cpu *before=&fixture->bus.instructions.data.oldcpu;
     const lib_u32 skipped=(before->data.ss.base+(lib_u16)(before->data.sp+6u)) & 0xfffffu;
-    if (!observe && provenance==X86_CORE_CPU_MEMORY_ACCESS_DATA)
+    if (!observe && provenance==X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA)
         for (lib_u8 byte=0u; byte<bytes; ++byte)
             if (address+byte==skipped || address+byte==((skipped+1u) & 0xfffffu))
                 return LIB_STATUS_IO_ERROR;
@@ -170,7 +170,7 @@ static lib_i32 v30_stack_records(const v30_memory_fixture *fixture,
     lib_bool refused=LIB_FALSE;
     for (lib_u32 record=0u; record<fixture->record_count; ++record) {
         const v30_memory_record *actual=&fixture->records[record];
-        if (actual->observe || actual->provenance!=X86_CORE_CPU_MEMORY_ACCESS_DATA) continue;
+        if (actual->observe || actual->provenance!=X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) continue;
         if (refused || word>=model->count) return 1;
         const v30_stack_word *expected=&model->words[word];
         const lib_u32 address=(expected->address+offset) & 0xfffffu;
@@ -215,7 +215,7 @@ static lib_i32 v30_stack_timing(const v30_memory_fixture *fixture, const v30_sta
         modeled=((item->address ^ item->sp) & 1u)!=0u;
         odd=((item->address | item->sp) & 1u)!=0u;
         clocks=(item->operation==V30_STACK_PUSH_MEMORY ? 18u : 17u)+(odd ? 8u : 0u);
-        inputs=X86_CORE_CPU_TIMING_INPUT_MODRM | X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
+        inputs=X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
         break;
     case V30_STACK_PUSH_ALL: clocks=odd ? 67u : 35u; break;
     case V30_STACK_POP_ALL: clocks=odd ? 75u : 43u; break;
@@ -223,23 +223,23 @@ static lib_i32 v30_stack_timing(const v30_memory_fixture *fixture, const v30_sta
         modeled=item->level==1u || (item->level>1u && ((item->sp ^ item->bp) & 1u));
         if (item->level>1u) odd=((item->sp | item->bp) & 1u)!=0u;
         clocks=item->level ? (odd ? 23u+16u*(item->level-1u) : 19u+8u*(item->level-1u)) : odd ? 16u : 12u;
-        inputs=X86_CORE_CPU_TIMING_INPUT_SIZE;
+        inputs=X86_CORE_BASE_CPU_TIMING_INPUT_SIZE;
         break;
     case V30_STACK_LEAVE: clocks=odd ? 10u : 6u; break;
     }
-    lib_u32 form=X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
+    lib_u32 form=X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
     if (clocks) {
-        if (prefix) { clocks+=2u; inputs|=X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE; }
-        inputs|=X86_CORE_CPU_TIMING_INPUT_MEMORY | (odd ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u);
+        if (prefix) { clocks+=2u; inputs|=X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE; }
+        inputs|=X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY | (odd ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u);
         form=opcode | (memory ? 0x100u : 0u);
         if (memory || alias) form|=((lib_u32)(item->code[1u+prefix]>>3u) & 7u)<<9u;
     }
     const x86_core_cpu_timing_result timing=x86_core_cpu_capture_timing(&fixture->bus.execution);
     if (v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){
         .ticks=clocks,.form_id=form,.key_id=form,.formula_inputs=inputs,
-        .retirement_origin=clocks ? (modeled ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE) :
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
+        .retirement_origin=clocks ? (modeled ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL :
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE) :
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED},
         fixture->bus.instructions.data.timing_fetch_bus_ticks) || fixture->observations) {
         lib_c_printf("V30:NOMINAL-STACK:FAIL op=%u sp=%04x bp=%04x level=%u ticks=%llu/%llu\n",
             item->operation,item->sp,item->bp,item->level,timing.ticks,clocks);
@@ -297,7 +297,7 @@ static lib_i32 v30_stack_check(const v30_stack_case *item, lib_bool failures, li
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.bus.delivered_exceptions ||
                 fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))!=0 ||
                 v30_stack_records(&fixture,&model,memory,LIB_TRUE)) {
                 lib_c_printf("V30:STACK-FAILURE:%u:%04x:%u:%u:%u\n",
@@ -312,7 +312,7 @@ static lib_i32 v30_stack_check(const v30_stack_case *item, lib_bool failures, li
         x86_core_cpu_execution_refresh(&fixture.bus.execution);
         if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.reads || fixture.writes ||
             fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-            fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+            fixture.bus.execution.timing_result.retirement_origin!=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
             lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) {
             lib_c_printf("V30:NOMINAL-STACK:FETCH op=%u opcode=%02x sp=%04x level=%u fetch=%u reads=%u writes=%u stop=%u\n",
                 item->operation,item->code[0],item->sp,item->level,fetch,fixture.reads,fixture.writes,

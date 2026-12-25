@@ -45,7 +45,7 @@ static inline void cpu_outer_return_configure(cpu_instruction_fixture *fixture)
     lib_memory_copy(fixture->memory + CPU_OUTER_TSS_BASE, tss, sizeof(tss));
     lib_memory_copy(fixture->memory + CPU_OUTER_KERNEL_BASE + 0x100u, handlers,
         sizeof(handlers));
-    cpu->data.cr0 |= VCPU_CR0_PE;
+    cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     cpu->data.gdtr.flagValid = LIB_TRUE;
     cpu->data.gdtr.sregtype = SREG_GDTR;
     cpu->data.gdtr.base = CPU_OUTER_GDT_BASE;
@@ -81,7 +81,7 @@ static inline void cpu_outer_return_configure(cpu_instruction_fixture *fixture)
 }
 
 static inline void cpu_outer_return_prepare(cpu_instruction_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
     cpu_instruction_prepare(fixture, profile);
     cpu_outer_return_configure(fixture);

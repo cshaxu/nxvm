@@ -118,22 +118,22 @@ static lib_i32 v30_software_nominal(const v30_memory_fixture *fixture,
         0xcf6u,0x162u,0xff000fu,0xed00edu,0xceu,0x162u};
     lib_u64 ticks = clocks[item->operation];
     lib_u32 inputs = 0u;
-    x86_core_cpu_retirement_timing_origin origin = X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;
+    x86_core_base_cpu_retirement_timing_origin origin = X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;
     if (ticks) {
         const lib_bool taken = item->operation <= V30_SOFTWARE_CALLN;
-        inputs = X86_CORE_CPU_TIMING_INPUT_CONTROL | X86_CORE_CPU_TIMING_INPUT_BRANCH;
-        if (taken) inputs |= X86_CORE_CPU_TIMING_INPUT_BRANCH_TAKEN;
-        if (item->operation != V30_SOFTWARE_OVERFLOW_CLEAR) inputs |= X86_CORE_CPU_TIMING_INPUT_MEMORY;
-        if (item->operation == V30_SOFTWARE_DIVIDE) inputs |= X86_CORE_CPU_TIMING_INPUT_SIZE;
+        inputs = X86_CORE_BASE_CPU_TIMING_INPUT_CONTROL | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH;
+        if (taken) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH_TAKEN;
+        if (item->operation != V30_SOFTWARE_OVERFLOW_CLEAR) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY;
+        if (item->operation == V30_SOFTWARE_DIVIDE) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_SIZE;
         if (item->operation == V30_SOFTWARE_INDEX || item->operation == V30_SOFTWARE_INDEX_VALID)
-            inputs |= X86_CORE_CPU_TIMING_INPUT_MODRM | X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
+            inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
         if (taken && (item->sp & 1u)) {
             ticks += item->operation == V30_SOFTWARE_CALLN || item->operation == V30_SOFTWARE_INDEX ? 20u : 12u;
-            inputs |= X86_CORE_CPU_TIMING_INPUT_ODD_WORD;
+            inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD;
         }
         origin = item->operation == V30_SOFTWARE_DIVIDE || item->operation == V30_SOFTWARE_INDEX ||
             item->operation >= V30_SOFTWARE_OVERFLOW_CLEAR ?
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL : X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE;
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL : X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE;
     }
     return v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){
         .ticks=ticks,.key_id=keys[item->operation],.form_id=keys[item->operation],
@@ -265,7 +265,7 @@ static lib_i32 v30_software_refusals(void)
                     x86_core_cpu_execution_refresh(&fixture.bus.execution);
                     if (!fixture.bus.execution.stop_requested || fixture.bus.faults != 1u ||
                         fixture.bus.execution.timing_result.ticks ||
-                        fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                        fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                         v30_memory_check_completion(&fixture,LIB_FALSE,LIB_FALSE) ||
                         fixture.bus.execution.instruction_software_entry ||
                         fixture.bus.acknowledgements || !fixture.bus.interrupt ||

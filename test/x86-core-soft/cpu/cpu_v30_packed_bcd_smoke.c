@@ -33,7 +33,7 @@ static void v30_bcd_fill(cpu_bus_fixture *fixture, lib_u8 prefix,
 static void v30_bcd_prepare(cpu_bus_fixture *fixture, lib_u8 digits,
     lib_bool direction)
 {
-    cpu_bus_prepare(fixture, X86_CORE_CPU_PROFILE_V30);
+    cpu_bus_prepare(fixture, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture->cpu.data.cx = 0xa500u | digits;
     fixture->cpu.data.si = 0x500u;
     fixture->cpu.data.di = 0x100u;
@@ -80,11 +80,11 @@ static lib_i32 v30_bcd_run(cpu_bus_fixture *fixture, lib_u8 opcode, lib_u8 prefi
         zero = zero && result == 0u;
         if (opcode != 0x26u) expected[destination_address] = result;
     }
-    if (!x86_core_cpu_instruction_lexeme_scan(code, size, X86_CORE_CPU_PROFILE_V30,
+    if (!x86_core_cpu_instruction_lexeme_scan(code, size, X86_CORE_BASE_CPU_PROFILE_V30,
         LIB_FALSE, &lexeme) || lexeme.byte_count != size) return 1;
     for (lib_u8 available = 0u; available < size; ++available)
         if (x86_core_cpu_instruction_lexeme_scan(code, available,
-            X86_CORE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
+            X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
     if (!x86_core_cpu_execution_preview_lexeme(&fixture->execution, &lexeme) ||
         lexeme.byte_count != size || fixture->writes != 0u) return 1;
     fixture->observations = 0u;
@@ -98,13 +98,13 @@ static lib_i32 v30_bcd_run(cpu_bus_fixture *fixture, lib_u8 opcode, lib_u8 prefi
     expected_cpu.data.eflags &= defined;
     const lib_u64 clocks = 7u + 19u * bytes + (prefix ? 2u : 0u);
     const lib_u32 key = clocks ? 0x0fu | ((lib_u32)opcode << 16u) :
-        X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
+        X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
     if (v30_timing_check(&fixture->execution,(x86_core_cpu_timing_result){
         .ticks=clocks,.form_id=key,.key_id=key,
-        .formula_inputs=clocks ? X86_CORE_CPU_TIMING_INPUT_MEMORY | X86_CORE_CPU_TIMING_INPUT_SIZE |
-            (prefix ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) : 0u,
-        .retirement_origin=odd ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC :
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
+        .formula_inputs=clocks ? X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY | X86_CORE_BASE_CPU_TIMING_INPUT_SIZE |
+            (prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) : 0u,
+        .retirement_origin=odd ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC :
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
         fixture->instructions.data.timing_fetch_bus_ticks) || fixture->observations) return 1;
     if (fixture->execution.stop_requested || fixture->faults || fixture->delivered_exceptions ||
         lib_memory_compare(&actual_cpu,&expected_cpu,sizeof(expected_cpu)) ||
@@ -240,18 +240,18 @@ typedef struct v30_bcd_failure_fixture {
 } v30_bcd_failure_fixture;
 
 static lib_status v30_bcd_read(void *opaque, lib_u32 address, void *destination,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance,
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     v30_bcd_failure_fixture *fixture = opaque;
-    if (provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA && !observe_only &&
+    if (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA && !observe_only &&
         ++fixture->reads == fixture->fail_read) return LIB_STATUS_IO_ERROR;
     return cpu_bus_read(&fixture->bus, address, destination, bytes, provenance,
         observe_only, reset_fetch, cache_control);
 }
 
 static lib_status v30_bcd_write(void *opaque, lib_u32 address, const void *source,
-    lib_u8 bytes, x86_core_cpu_memory_access_provenance provenance, lib_u8 cache_control)
+    lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     v30_bcd_failure_fixture *fixture = opaque;
     if (++fixture->writes == fixture->fail_write) return LIB_STATUS_IO_ERROR;
@@ -285,7 +285,7 @@ static lib_i32 v30_bcd_failures(void)
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || fixture.bus.faults != 1u ||
                 fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 fixture.bus.delivered_exceptions || fixture.bus.writes != accepted ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before)) ||
                 fixture.bus.cpu.data.eip != 0x100u || fixture.bus.cpu.data.cx != (0xa506u-odd) ||
@@ -319,7 +319,7 @@ static lib_i32 v30_bcd_failures(void)
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || fixture.bus.writes ||
                 fixture.bus.execution.completed_observation_valid || fixture.bus.execution.timing_result.ticks ||
-                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 fixture.bus.cpu.data.eip != 0x100u || fixture.bus.delivered_exceptions ||
                 fixture.reads != (variant >= 2u ? 2u : 0u)) return 1;
         }
@@ -365,7 +365,7 @@ static lib_i32 v30_bcd_invalid_digits(void)
                 fixture.bus.delivered_exceptions || fixture.bus.execution.completed_observation_valid ||
                 fixture.bus.execution.timing_result.ticks ||
                 fixture.bus.execution.timing_result.retirement_origin!=
-                    X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 fixture.reads!=2u*(position+1u) ||
                 fixture.writes!=(opcodes[op]==0x26u ? 0u : position) ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before)) ||

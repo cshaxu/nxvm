@@ -14,7 +14,7 @@
 #define KERNEL_BASE 0x2000u
 
 typedef struct task_switch_fixture {
-    x86_core_machine *machine;
+    x86_core_base_machine_context *machine;
 } task_switch_fixture;
 
 typedef enum task_switch_case {
@@ -40,29 +40,29 @@ typedef enum task_switch_case {
 } task_switch_case;
 
 static lib_i32 task_switch_prepare(task_switch_fixture *fixture,
-    x86_core_cpu_profile profile)
+    x86_core_base_cpu_profile profile)
 {
-    const x86_core_machine_executor_config config = {
+    const x86_core_base_machine_executor_config config = {
         .memory_bytes = (2u * 1024u * 1024u),
         .cpu_profile = profile,
-        .fpu_profile = X86_FPU_PROFILE_NONE
+        .fpu_profile = X86_CORE_BASE_FPU_PROFILE_NONE
     };
 
     if (fixture == LIB_NULL) return 0;
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    if (x86_core_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
+    if (x86_core_base_machine_neutral_create(&config, &fixture->machine) != LIB_STATUS_OK ||
         fixture->machine == LIB_NULL ||
-        x86_core_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
-        x86_core_machine_reset(fixture->machine) != LIB_STATUS_OK ||
-        x86_core_machine_debug_patch_registers(fixture->machine,
-            &(x86_core_cpu_debug_register_patch){
-                .mask = X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_CS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_DS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_ES) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_SS) |
-                    X86_CORE_CPU_DEBUG_REGISTER_MASK(X86_CORE_CPU_DEBUG_EIP)
+        x86_core_base_machine_freeze_execution_providers(fixture->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_reset(fixture->machine) != LIB_STATUS_OK ||
+        x86_core_base_machine_debug_patch_registers(fixture->machine,
+            &(x86_core_base_cpu_debug_register_patch){
+                .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ES) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
+                    X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP)
             }) != LIB_STATUS_OK) {
-        x86_core_machine_destroy(fixture->machine);
+        x86_core_base_machine_destroy(fixture->machine);
         fixture->machine = LIB_NULL;
         return 0;
     }
@@ -327,7 +327,7 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(lib_u8 nested,
     lib_u8 task_gate, lib_u8 task_return)
 {
     task_switch_fixture fixture;
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_result result;
     task_switch_smoke_tss32_state target = {
         .eip = 0x100u, .eflags = 0x2u, .eax = 0xa1a12222u,
         .ecx = 0xc1c13333u, .edx = 0xd1d14444u, .ebx = 0xb1b15555u,
@@ -340,9 +340,9 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(lib_u8 nested,
     static const lib_u8 iret[] = { 0xcfu, 0xf4u };
     lib_u16 saved_ldtr = 0xffffu;
     lib_u8 busy[2] = {0u, 0u};
-    x86_core_cpu_debug_cpu_snapshot cpu = {0};
-    const x86_core_machine_run_budget budget = {128u, 0u};
-    lib_i32 failed = !task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+    x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
+    const x86_core_base_machine_run_budget budget = {128u, 0u};
+    lib_i32 failed = !task_switch_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (!failed) {
         failed |= !task_switch_install(&fixture, nested ?
@@ -350,16 +350,16 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(lib_u8 nested,
                 TASK_SWITCH_CASE_CALL_SUCCESS) : TASK_SWITCH_CASE_SUCCESS) ||
             !test_x86_core_machine_fixture_write_bytes(fixture.machine, GDT_BASE + 0x30u, descriptor,
                 sizeof(descriptor)) ||
-            x86_core_machine_memory_write(fixture.machine, TASK_B_BASE + 0x1cu,
+            x86_core_base_machine_memory_write(fixture.machine, TASK_B_BASE + 0x1cu,
                 &target, sizeof(target)) != LIB_STATUS_OK ||
             (task_return && (!test_x86_core_machine_fixture_write_bytes(fixture.machine, KERNEL_BASE + 0x100u,
                 iret, sizeof(iret)) || !test_x86_core_machine_fixture_write_bytes(fixture.machine,
                 KERNEL_BASE + 8u, &iret[1], 1u))) ||
-            x86_core_machine_run(fixture.machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
+            x86_core_base_machine_run(fixture.machine, budget, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
         if (failed) goto done;
-        failed |= x86_core_machine_debug_capture_cpu_snapshot(fixture.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
+        failed |= x86_core_base_machine_debug_capture_cpu_snapshot(fixture.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (failed) goto done;
         failed |= cpu.tr.selector != (task_return ? 0x28u : 0x30u) ||
             cpu.tr.type != (task_return ? 0x03u : 0x0bu) || cpu.eax !=
@@ -375,19 +375,19 @@ static lib_i32 task_switch_expect_cross_width_16_to_32(lib_u8 nested,
                 (task_return ? 0u : 0x10u) ||
             cpu.gs.selector != (task_return ? 0u : 0x10u) ||
             cpu.ldtr.selector != 0u ||
-            !(((cpu.cr0) & (VCPU_CR0_TS)) != 0u) ||
-            x86_core_machine_memory_read(fixture.machine, TASK_A_BASE + 0x2au,
+            !(((cpu.cr0) & (X86_CORE_BASE_VCPU_CR0_TS)) != 0u) ||
+            x86_core_base_machine_memory_read(fixture.machine, TASK_A_BASE + 0x2au,
                 &saved_ldtr, sizeof(saved_ldtr)) != LIB_STATUS_OK ||
-            saved_ldtr != 0u || x86_core_machine_memory_read(fixture.machine,
+            saved_ldtr != 0u || x86_core_base_machine_memory_read(fixture.machine,
                 GDT_BASE + 0x2du, &busy[0], 1u) != LIB_STATUS_OK ||
-            x86_core_machine_memory_read(fixture.machine, GDT_BASE + 0x35u,
+            x86_core_base_machine_memory_read(fixture.machine, GDT_BASE + 0x35u,
                 &busy[1], 1u) != LIB_STATUS_OK ||
             busy[0] != (task_return ? 0x83u : nested ? 0x83u : 0x81u) ||
             busy[1] != (task_return ? 0x89u : 0x8bu) ||
-            (!task_return && nested && !(((cpu.eflags) & (X86_CORE_CPU_DEBUG_EFLAGS_NT)) != 0u));
+            (!task_return && nested && !(((cpu.eflags) & (X86_CORE_BASE_CPU_DEBUG_EFLAGS_NT)) != 0u));
     }
 done:
-    x86_core_machine_destroy(fixture.machine);
+    x86_core_base_machine_destroy(fixture.machine);
     return failed;
 }
 
@@ -416,7 +416,7 @@ static lib_i32 task_switch_expect_cross_width_32_to_16(lib_u8 nested,
     lib_u8 task_gate, lib_u8 task_return)
 {
     task_switch_fixture fixture;
-    x86_core_machine_run_result result;
+    x86_core_base_machine_run_result result;
     task_switch_smoke_tss32_state outgoing;
     task_switch_smoke_tss16_state target = {
         .ip = 0x100u, .flags = 0x2u, .ax = 0x2222u, .cx = 0x3333u,
@@ -453,9 +453,9 @@ static lib_i32 task_switch_expect_cross_width_32_to_16(lib_u8 nested,
         0xeau,0u,0u,0x30u,0u, 0xf4u
     };
     lib_u8 busy[2] = {0u, 0u};
-    x86_core_cpu_debug_cpu_snapshot cpu = {0};
-    const x86_core_machine_run_budget budget = {128u, 0u};
-    lib_i32 failed = !task_switch_prepare(&fixture, X86_CORE_CPU_PROFILE_80386);
+    x86_core_base_cpu_debug_cpu_snapshot cpu = {0};
+    const x86_core_base_machine_run_budget budget = {128u, 0u};
+    lib_i32 failed = !task_switch_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
 
     if (nested) source[48] = 0x9au;
     if (task_gate) source[51] = 0x38u;
@@ -467,19 +467,19 @@ static lib_i32 task_switch_expect_cross_width_32_to_16(lib_u8 nested,
                 KERNEL_BASE, source, sizeof(source)) || !test_x86_core_machine_fixture_write_bytes(
                 fixture.machine, KERNEL_BASE + 0x100u, task_return ? target_iret :
                 target_halt, task_return ? sizeof(target_iret) : sizeof(target_halt)) ||
-            x86_core_machine_memory_write(fixture.machine, TASK_A_BASE + 0x1cu,
+            x86_core_base_machine_memory_write(fixture.machine, TASK_A_BASE + 0x1cu,
                 &(task_switch_smoke_tss32_state){
                     .eip = 0u, .eflags = 0x2u, .esp = 0x00008000u,
                     .es = {0x10u,0u}, .cs = {0x08u,0u}, .ss = {0x10u,0u},
                     .ds = {0x10u,0u}, .fs = {0x10u,0u}, .gs = {0x10u,0u}
                 }, sizeof(task_switch_smoke_tss32_state)) != LIB_STATUS_OK ||
-            x86_core_machine_memory_write(fixture.machine, TASK_B_BASE + 0x0eu,
+            x86_core_base_machine_memory_write(fixture.machine, TASK_B_BASE + 0x0eu,
                 &target, sizeof(target)) != LIB_STATUS_OK ||
-            x86_core_machine_run(fixture.machine, budget, &result) != LIB_STATUS_OK ||
-            result.reason != X86_CORE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
+            x86_core_base_machine_run(fixture.machine, budget, &result) != LIB_STATUS_OK ||
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT;
         if (failed) goto done;
-        failed |= x86_core_machine_debug_capture_cpu_snapshot(fixture.machine,
-            X86_CORE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
+        failed |= x86_core_base_machine_debug_capture_cpu_snapshot(fixture.machine,
+            X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &cpu) != LIB_STATUS_OK;
         if (failed) goto done;
         failed |= cpu.tr.selector != (task_return ? 0x28u : 0x30u) ||
             cpu.eax != (task_return ? 0x11111111u : 0xffff2222u) ||
@@ -490,18 +490,18 @@ static lib_i32 task_switch_expect_cross_width_32_to_16(lib_u8 nested,
             cpu.ebp != (task_return ? 0x66666666u : 0xffff6666u) ||
             cpu.esi != (task_return ? 0x77777777u : 0xffff7777u) ||
             cpu.edi != (task_return ? 0x88888888u : 0xffff8888u) ||
-            x86_core_machine_memory_read(fixture.machine, TASK_A_BASE + 0x1cu,
+            x86_core_base_machine_memory_read(fixture.machine, TASK_A_BASE + 0x1cu,
                 &outgoing, sizeof(outgoing)) != LIB_STATUS_OK ||
             (!task_return && (outgoing.eax != 0x11111111u ||
                 outgoing.ldtr.selector != 0u)) ||
-            x86_core_machine_memory_read(fixture.machine, GDT_BASE + 0x2du,
-                &busy[0], 1u) != LIB_STATUS_OK || x86_core_machine_memory_read(
+            x86_core_base_machine_memory_read(fixture.machine, GDT_BASE + 0x2du,
+                &busy[0], 1u) != LIB_STATUS_OK || x86_core_base_machine_memory_read(
                 fixture.machine, GDT_BASE + 0x35u, &busy[1], 1u) != LIB_STATUS_OK ||
             (!task_return && (busy[0] != (nested ? 0x8bu : 0x89u) ||
                 busy[1] != 0x83u));
     }
 done:
-    x86_core_machine_destroy(fixture.machine);
+    x86_core_base_machine_destroy(fixture.machine);
     return failed;
 }
 

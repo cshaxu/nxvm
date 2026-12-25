@@ -110,7 +110,7 @@ static lib_i32 v30_transfer_records(const v30_memory_fixture *fixture,
     lib_bool refused=LIB_FALSE;
     for (lib_u32 index=0u; index<fixture->record_count; ++index) {
         const v30_memory_record *record=&fixture->records[index];
-        if (record->observe || record->provenance!=X86_CORE_CPU_MEMORY_ACCESS_DATA) continue;
+        if (record->observe || record->provenance!=X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) continue;
         const lib_bool write=!v30_transfer_reads(item) || read_bytes==item->width;
         const lib_u32 offset=write ? write_bytes : read_bytes;
         const lib_u8 width=item->width==2u && offset==0u && !(item->address & 1u) ? 2u : 1u;

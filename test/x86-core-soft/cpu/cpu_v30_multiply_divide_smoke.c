@@ -143,33 +143,33 @@ static lib_i32 v30_multiply_timing(const v30_memory_fixture *fixture,
     const lib_bool odd = memory && item->width == 2u && (address & 1u);
     const lib_u8 opcode = item->operation >= V30_MULTIPLY_IMMEDIATE_BYTE ?
         (item->operation == V30_MULTIPLY_IMMEDIATE_BYTE ? 0x6bu : 0x69u) : 0xf5u+item->width;
-    lib_u32 key = X86_CORE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED, inputs = 0u;
+    lib_u32 key = X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED, inputs = 0u;
     lib_u64 expected = 0u;
-    x86_core_cpu_retirement_timing_origin origin = X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;
+    x86_core_base_cpu_retirement_timing_origin origin = X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED;
     if (trap) {
         const lib_bool stack_odd=(fixture->bus.instructions.data.oldcpu.data.sp & 1u)!=0u;
         expected=(item->operation==V30_DIVIDE_UNSIGNED ? 45u : 55u) +
             (memory ? 6u : 0u) + (odd ? 4u : 0u) + (stack_odd ? 12u : 0u) +
             (item->prefix ? 2u : 0u);
         key=opcode | (memory ? 0x100u : 0u) | ((lib_u32)(item->operation+4u) << 9u);
-        inputs=X86_CORE_CPU_TIMING_INPUT_SIZE | X86_CORE_CPU_TIMING_INPUT_MEMORY |
-            X86_CORE_CPU_TIMING_INPUT_CONTROL | X86_CORE_CPU_TIMING_INPUT_BRANCH |
-            X86_CORE_CPU_TIMING_INPUT_BRANCH_TAKEN |
-            (item->prefix ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
-            (memory ? X86_CORE_CPU_TIMING_INPUT_MODRM | X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS : 0u) |
-            (odd || stack_odd ? X86_CORE_CPU_TIMING_INPUT_ODD_WORD : 0u);
-        origin=X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
+        inputs=X86_CORE_BASE_CPU_TIMING_INPUT_SIZE | X86_CORE_BASE_CPU_TIMING_INPUT_MEMORY |
+            X86_CORE_BASE_CPU_TIMING_INPUT_CONTROL | X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH |
+            X86_CORE_BASE_CPU_TIMING_INPUT_BRANCH_TAKEN |
+            (item->prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u) |
+            (memory ? X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS : 0u) |
+            (odd || stack_odd ? X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD : 0u);
+        origin=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_CONTROL_MODEL;
     } else {
         expected = clocks[item->operation][item->width - 1u][memory ? (odd ? 2u : 1u) : 0u] +
             (item->prefix ? 2u : 0u);
         key = opcode | (memory ? 0x100u : 0u);
         if (item->operation < V30_MULTIPLY_IMMEDIATE_BYTE) key |= (lib_u32)(item->operation+4u) << 9u;
-        inputs = X86_CORE_CPU_TIMING_INPUT_SIZE |
-            (item->prefix ? X86_CORE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u);
-        if (memory) inputs |= X86_CORE_CPU_TIMING_INPUT_MODRM | X86_CORE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
-        if (odd) inputs |= X86_CORE_CPU_TIMING_INPUT_ODD_WORD;
-        origin = item->operation == V30_DIVIDE_UNSIGNED ? X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
-            X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
+        inputs = X86_CORE_BASE_CPU_TIMING_INPUT_SIZE |
+            (item->prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u);
+        if (memory) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_MODRM | X86_CORE_BASE_CPU_TIMING_INPUT_EFFECTIVE_ADDRESS;
+        if (odd) inputs |= X86_CORE_BASE_CPU_TIMING_INPUT_ODD_WORD;
+        origin = item->operation == V30_DIVIDE_UNSIGNED ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
+            X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
     }
     if (v30_timing_check(&fixture->bus.execution,(x86_core_cpu_timing_result){
         .ticks=expected,.key_id=key,.form_id=key,.formula_inputs=inputs,
@@ -223,7 +223,7 @@ static lib_i32 v30_multiply_check(const v30_multiply_case *item, lib_bool deep)
         }
         for (lib_u32 index = 0u; index < fixture.record_count; ++index)
             if (!fixture.records[index].observe ||
-                fixture.records[index].provenance == X86_CORE_CPU_MEMORY_ACCESS_DATA) return 1;
+                fixture.records[index].provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) return 1;
         fixture.record_count = fixture.observations = 0u;
     }
     x86_core_cpu_execution_refresh(&fixture.bus.execution);
@@ -233,7 +233,7 @@ static lib_i32 v30_multiply_check(const v30_multiply_case *item, lib_bool deep)
     expected.data.eflags &= defined;
     if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
         fixture.bus.delivered_exceptions != (lib_u32)trap ||
-        (trap && fixture.bus.delivered_exception.exception_mask != VCPUINS_EXCEPT_DE) ||
+        (trap && fixture.bus.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_DE) ||
         fixture.bus.instruction_count != 1u || v30_memory_check_completion(&fixture,LIB_TRUE,LIB_FALSE) ||
         lib_memory_compare(&actual,&expected,sizeof(actual)) ||
         v30_memory_check_plan(&fixture,&plan,LIB_FALSE)) {
@@ -271,7 +271,7 @@ static lib_i32 v30_multiply_check(const v30_multiply_case *item, lib_bool deep)
             x86_core_cpu_execution_refresh(&fixture.bus.execution);
             if (!fixture.bus.execution.stop_requested || !fixture.bus.faults || fixture.bus.delivered_exceptions ||
                 fixture.bus.execution.timing_result.ticks ||
-                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
+                fixture.bus.execution.timing_result.retirement_origin != X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_UNATTRIBUTED ||
                 v30_memory_check_completion(&fixture,LIB_FALSE,LIB_FALSE) ||
                 fixture.bus.execution.interrupt_shadow != CPU_INTERRUPT_SHADOW_NONE ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before)) ||
