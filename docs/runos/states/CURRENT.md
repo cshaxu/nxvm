@@ -214,6 +214,20 @@ explicit in the report. S3 through S5 stay open.
 records local functional success. Performance approval remains on hold
 for SP2 timing and XP shutdown differences. No main integration.
 
+### M2 T36 S15 XP shutdown attribution
+
+Continuation from ebaf4307ba on the isolated side branch by owner
+approval. Use the S12 through S14 reading set, safety and ownership
+rules. Diagnose early and settled desktop shutdown on the installed
+XP Overlay via the same X and real S5 path. Record VP residence, exits,
+port distribution, software continuation, IDE service and halted waits
+without double counting. Keep instrumentation local to the leased slot.
+No guest, official binary, shared API, boot policy or service changes.
+No control run. Stop on interference, low space or failed checkpoints.
+P1 admission and P2 evidence. Attribute only measured intervals, carry
+unexplained cross-sample differences and the SP2 hold forward.
+No performance signoff from a diagnostic binary.
+
 ## Earlier deliveries
 
 | Task | Disposition |
