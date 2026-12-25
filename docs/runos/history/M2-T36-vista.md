@@ -2200,3 +2200,106 @@ preview and S3 through S5 performance holds.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 继续，距离 XP 还有 8 秒。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S41 Vista login waits and clock delivery
+
+P1 2006a4b5f1. Visible installed RTM x86 Overlay. Local inspection
+of the owner's Vista guest only. No imported code or media. Time
+from process creation to taskbar, first menu change and X to normal
+exit, seconds. Private probes are separate observations.
+
+| Diagnostic | Bar | Menu | X to exit |
+| --- | ---: | ---: | ---: |
+| Call path | 17.495 | 17.775 | 10.135 |
+| Live animation objects | 15.975 | 16.307 | 10.899 |
+| RTC edge accounting | 16.066 | 16.566 | 10.897 |
+| Scheduling prototype | 16.741 | 17.175 | 10.329 |
+
+The first probe also spent 1.443 s in IDE service including idle
+checks in its first 20 s. Do not compare it as a release benchmark.
+AuthUI +32270 returns from MsgWaitForMultipleObjectsEx with an
+infinite requested wait. DUser +845a takes the minimum callback
+deadline. Its timer uses GetTickCount. The shorter wait at +848d
+can expire and dispatch work at +84ca, then repeat without returning
+to AuthUI. At +8962 the animation divides elapsed ticks by duration
+and 1000. All 67 in-range samples had 0.5 seconds duration and zero
+frame interval. Start ticks 7656, 8156, 8656, 9156, 9656 ms. First
+to last sampled evaluation spanned VP 8.951 to 11.593 s. This explains
+zero-time waits during five consecutive half-second intervals. It
+does not establish that every iteration is on the boot critical path,
+or that there is a fixed three-second sleep.
+
+VP seconds 9 to 12 in the live-object probe included 2.442 s VP
+wall (2.215 s total runtime, 0.243 s hypervisor), 0.558 s outside
+and 2435 interrupts. Resume and suspend calls took about 97 ms
+combined. These overlap the wall intervals. They are not a direct
+measurement of lost guest clock time.
+
+RTC diagnostic sampled across nearest canceled returns. In 3030.791
+ms there were 2431 periodic edges at 1024 Hz and 42 at 64 Hz. 163
+arrived with PF already set. The unmerged intervals predict 2871.094
+ms and shared interrupt time advanced 2870.117 ms. The difference
+is one fast tick. Reads of register C acknowledge the latched flags,
+not an interrupt count. Across the fast phase 189/2751 edges merged.
+Never queue replacement interrupts or advance beyond real time.
+
+A VP slice can already cross a deadline before host settlement.
+Remember the last valid device deadline per Machine. On crossing,
+give the VP another opportunity instead of immediately advancing
+to the following due edge. Reset clears the clock. The trial had
+96/2642 merged fast edges (3.63%, previously 6.87%), 62 at host
+settlement and 34 during execution. In 2997.392 ms the guest clock
+advanced 2908.203 ms. This improves observed clock fidelity, not a
+claim of repeatable startup gain. Execution can still exceed its
+deadline and the guest can delay acknowledgement. Holding device
+time until an IRQ is serviced would break masked interrupts.
+
+### S41 qualification
+
+P2 81ac620fc5, P3 57ceae13ce. RunOS 0.1.0018 preview SHA-256
+5f35c318c8fffe602a99bc842f407e7ad112f4f6365f9031cc381465159cafa6.
+App delivery run-c8f5e354-36c0-4d9e-addb-3c5cad8782f0 took 53.045 s
+including build 15.915 s and tests 24.871 s, all 21 integrations.
+First commit command failed argument/review validation before commit.
+Reused reviewed tree with explicit argv. Accepted push receipt
+run-d9f8ad17-f146-4411-8a1c-9a95d144c69d.
+
+Same release bytes, serial installed Overlays. Visible menus confirmed.
+Times in seconds, X about 20 s after taskbar, not a settled shutdown.
+
+| System | Taskbar | CPU to bar | Start | X | X to exit zero |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Windows 2000 | 12.708 | 8.672 | 12.792 | 33.011 | 0.361 |
+| XP | 7.462 | 6.375 | 7.543 | 27.521 | 6.101 |
+| Vista RTM | 15.321 | 14.703 | 15.689 | 35.677 | 10.732 |
+
+X measures process exit only. No claim that SP2 flushed all services
+in 361 ms. Vista Start gap 8.146 s. Keep S3 through S5 open.
+
+Review: no redundant guard or delivery, App-only dependency, one
+clock owner, one new decision on settlement, named deadline in ticks,
+measured intervals and costs, matched Machine boundary assertions,
+no shared or guest interface change. Production +13/-1 lines, tests
++13. Removed owned probes, logs and captures after exit. Retain
+qualification receipts and build caches. O free 282.31 GiB.
+
+## S41 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S40 37a4183a6a. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Resolve LogonUI wait semantics, virtual time and interrupt costs. Retain justified optimizations only. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista installed Overlay with release objects and audit for login phase attribution, clocks and interrupt delivery. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 查清 LogonUI 轮询和虚拟化开销，逐 S 实测。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
