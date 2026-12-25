@@ -122,6 +122,19 @@ No technical admission, product change or external connectivity. Require
 document checks, diff and verified push. Resume T36 performance.
 Closed on this planning delivery. No technical number reserved.
 
+## M2 Td S3 installed guest performance baseline
+
+Identifier Mode: Governance after M2 Td S2. At cad5f1ce4e the owner
+selected no mounted DVD and one NAT adapter for subsequent benchmarks.
+P1 records the [performance rule](../design/PERFORMANCE.md) and observed
+cold timings. Keep optical and network functionality checks independent.
+Review T36, T37, reading set, media policy, execution, scope and evidence.
+No implementation, ABI, default configuration, preview or queue change.
+Stop on ambiguous media or ownership. Require documentation gates, RunOS
+check, diff and actual remote verification.
+Reviewed the network delivery, performance evidence, links and unchanged
+queue. Closed with this documentation delivery.
+
 ## Earlier deliveries
 
 | Task | Disposition |

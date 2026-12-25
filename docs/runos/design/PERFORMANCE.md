@@ -53,6 +53,65 @@ median and spread. Compare uninstrumented release runs with counters off
 before attributing gains. Never combine historical standard-speed scores
 and unrestricted throughput in one ranking.
 
+### Installed Windows cold boot and shutdown
+
+For subsequent RunOS installed-system performance measurements use the
+system VHD in Overlay with **no mounted host optical media and one Intel
+adapter in network=nat**. Check actual host mounts and NAT availability.
+Record any physical drive still enumerated. Do not silently substitute an
+isolated link, a missing NIC or a mounted DVD. Keep the normal boot path,
+graphics and automatic logon. No diagnostic floppy. This measurement rule
+does not change product defaults, network isolation requirements for
+other tests, or optical, installation and network acceptance coverage.
+
+Run one visible release guest at a time. Measure from process creation to
+taskbar and first verified Start menu frame after Ctrl+Esc. Dismiss Start.
+Send window close 20 seconds after taskbar. Report the actual close time,
+close to normal process exit and total. List other dwell times, media,
+network and boot orders separately. Exclude occluded or unrelated frames
+from timing and disclose the failed attempt. Keep the selected controller,
+guest disk version and release identity alongside the result.
+
+M2 Td S3 observations on release 45a31823511a9816a1b890c8a11352ae8b6990e317c6513c2d2d5bcd83512c8f
+with [T37 installed disks](../history/M2-T37-network.md#network-and-persistence).
+One valid sample each, seconds, no median or speedup guarantee. PCscsi on NT5,
+LSI on Vista RTM. Windowed 664 by 521, about 25 ms polling. Default boot
+order. X to exit excludes the desktop dwell.
+
+| Installed guest | Taskbar | Start | X | X to exit | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2000 SP2 | 14.301 | 14.396 | 34.308 | 0.261 | 34.570 |
+| XP SP3 | 9.306 | 9.432 | 29.333 | 4.114 | 33.447 |
+| Vista RTM | 16.715 | 17.034 | 36.725 | 4.927 | 41.651 |
+
+With GRMSXVOL_CN_DVD present, same NAT and default boot order,
+Start took 21.299, 16.547 and 20.395 s respectively. Keeping the DVD
+and selecting HDD first gave 16.910, 12.490 and 16.034 s. Two XP
+captures (no DVD and HDD first) missed the menu due to occlusion and
+were replaced. HDD first and subsequent diagnostics used client
+PrintWindow instead of screen pixels. The first graphics window
+appeared about four seconds later with DVD first across all three.
+The remaining NT5 gap is consistent with the prior SCSI reset trace.
+No attribution to exact driver wait time from elapsed time alone.
+
+Diagnostic only, seconds to Start / seconds from X to exit, same order
+of guests. No optical change during the tabulated observations.
+
+| Media and network | 2000 | XP | Vista |
+| --- | ---: | ---: | ---: |
+| No DVD, isolated | 13.243 / 0.258 | 9.352 / 4.131 | 15.060 / 5.082 |
+| No DVD, no adapter | 12.565 / 0.278 | 6.968 / 4.121 | 13.813 / 38.606 |
+| DVD, NAT | 21.299 / 0.457 | 16.547 / 5.079 | 20.395 / 6.870 |
+| DVD, HDD first, NAT | 16.910 / 0.282 | 12.490 / 4.119 | 16.034 / 5.662 |
+| DVD, isolated | 21.145 / 0.316 | 17.209 / 5.127 | 18.701 / 5.479 |
+| DVD, no adapter | 20.402 / 0.318 | 13.820 / 4.135 | 19.781 / 36.457 |
+
+First Vista no-adapter observation 13.508 / 39.081 included host DVD
+restoration during shutdown. The table uses a separate all-unmounted run.
+Do not optimize Vista startup by removing its NIC.
+
+### Workload measurements
+
 | Workload | Record alongside elapsed time and host CPU time |
 | --- | --- |
 | Reset to POST, firmware disk read and first prompt | Guest markers, disk bytes, VP entries, exits by reason, IRQs and map changes |
