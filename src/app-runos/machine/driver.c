@@ -89,6 +89,16 @@ static lib_bool app_runos_machine_failed(app_runos_machine_engine *engine, const
 
 enum { APP_RUNOS_MACHINE_BUTTON_OFF, APP_RUNOS_MACHINE_BUTTON_READY, APP_RUNOS_MACHINE_BUTTON_PENDING, APP_RUNOS_MACHINE_BUTTON_SENT };
 
+static lib_status app_runos_machine_reset_devices(app_runos_machine_engine *engine)
+{
+    app_runos_board_display_reset(&engine->display);
+    if (engine->scsi) app_runos_board_scsi_reset(engine->scsi);
+    if (engine->net.bus) app_runos_board_net_reset(&engine->net);
+    if (engine->usb) app_runos_board_ohci_reset(engine->usb);
+    app_runos_board_ide_reset(&engine->ide);
+    return app_runos_board_pci_reset(&engine->pci);
+}
+
 static lib_bool app_runos_machine_reset(void *context)
 {
     app_runos_machine_engine *engine = context;
@@ -98,11 +108,7 @@ static lib_bool app_runos_machine_reset(void *context)
     engine->indexed_frame = LIB_FALSE;
     kvm_base_window_frame_release(&engine->previous);
     engine->clock = (app_runos_machine_heartbeat){0};
-    app_runos_board_display_reset(&engine->display);
-    if (engine->scsi) app_runos_board_scsi_reset(engine->scsi);
-    if (engine->usb) app_runos_board_ohci_reset(engine->usb);
-    app_runos_board_ide_reset(&engine->ide);
-    lib_status status = app_runos_board_pci_reset(&engine->pci);
+    lib_status status = app_runos_machine_reset_devices(engine);
     if (status != LIB_STATUS_OK) return app_runos_machine_failed(engine, "PCI reset", status, LIB_NULL);
     engine->halted = LIB_FALSE;
     status = x86_core_base_machine_reset(engine->core);
@@ -208,11 +214,7 @@ static lib_bool app_runos_machine_run(void *context)
          * cold-reset the board. Start the new clock without resetting twice. */
         if (status == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_REQUESTED) {
             lib_atomic_i32_store_explicit(&engine->button, APP_RUNOS_MACHINE_BUTTON_OFF, LIB_MEMORY_ORDER_RELEASE);
-            app_runos_board_display_reset(&engine->display);
-            if (engine->scsi) app_runos_board_scsi_reset(engine->scsi);
-            if (engine->usb) app_runos_board_ohci_reset(engine->usb);
-            app_runos_board_ide_reset(&engine->ide);
-            const lib_status pci = app_runos_board_pci_reset(&engine->pci);
+            const lib_status pci = app_runos_machine_reset_devices(engine);
             if (pci != LIB_STATUS_OK) return app_runos_machine_failed(engine, "CF9 PCI", pci, &result);
             engine->indexed_frame = LIB_FALSE;
             kvm_base_window_frame_release(&engine->previous);
@@ -241,6 +243,10 @@ static lib_bool app_runos_machine_run(void *context)
     }
     const lib_status settled = app_runos_machine_settle(engine);
     if (settled != LIB_STATUS_OK) return app_runos_machine_failed(engine, "settle", settled, LIB_NULL);
+    if (engine->net.pending) {
+        app_runos_board_net_service(&engine->net);
+        engine->halted = LIB_FALSE;
+    }
     if (app_runos_board_ide_service(&engine->ide, engine->board)) engine->halted = LIB_FALSE;
     app_runos_board_scsi *scsi = engine->scsi;
     if (scsi && app_runos_board_scsi_service(scsi)) engine->halted = LIB_FALSE;

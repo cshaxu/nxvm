@@ -18,7 +18,7 @@ if(REPOSITORY_BUILD_WHP)
     app_runos_objects(scanout machine/scanout.c)
     app_runos_objects(probe machine/probe.c)
     app_runos_objects(power board/power.c board/ports.c)
-    app_runos_objects(bus board/pci.c board/transfer.c board/bar.c)
+    app_runos_objects(bus board/pci.c board/transfer.c board/bar.c board/net.c board/peer.c)
     app_runos_objects(display board/display.c)
     app_runos_objects(control board/input.c machine/console.c
         board/ide.c board/optical_pci.c board/ohci.c storage/optical.c machine/driver.c machine/heartbeat.c)

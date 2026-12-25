@@ -203,13 +203,15 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
     engine.pci.power = power;
     engine.pci.core = *core;
     if (power) {
+        lib_status attached = app_runos_board_net_install(&engine.net, &engine.pci);
+        if (attached != LIB_STATUS_OK) return attached;
         engine.usb = &usb;
         if (cd)
             for (lib_size i = 0; i < cd->units; ++i)
                 usb.fixed[usb.fixed_count++] = &cd->drives[i];
         if (scsi) {
             engine.scsi = scsi;
-            lib_status attached = app_runos_board_scsi_install(scsi, &engine.pci);
+            attached = app_runos_board_scsi_install(scsi, &engine.pci);
             if (attached != LIB_STATUS_OK) return attached;
             for (lib_size i = 0; i < scsi->units; ++i)
                 usb.fixed[usb.fixed_count++] = &scsi->drives[i];

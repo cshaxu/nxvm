@@ -106,10 +106,11 @@ static void app_runos_test_integration_firmware_verify_acpi(x86_core_base_machin
     lib_test_assert((data[pos - 2u] & 0xc0u) == 0x40u);
     const lib_u32 bytes = (data[pos - 2u] & 15u) + 16u * data[pos - 1u];
     lib_test_assert(pos - 2u + bytes == length);
-    const lib_u8 routing[] = {'_','P','R','T',0x12,38,3,0x12,11,4,
+    const lib_u8 routing[] = {'_','P','R','T',0x12,50,4,0x12,11,4,
         0x0c,255,255,3,0,0,0,0x0a,APP_RUNOS_BOARD_DISPLAY_IRQ,
         0x12,11,4,0x0c,255,255,5,0,0,0,0x0a,APP_RUNOS_BOARD_USB_IRQ,
-        0x12,11,4,0x0c,255,255,6,0,0,0,0x0a,APP_RUNOS_BOARD_SCSI_IRQ};
+        0x12,11,4,0x0c,255,255,6,0,0,0,0x0a,APP_RUNOS_BOARD_SCSI_IRQ,
+        0x12,11,4,0x0c,255,255,8,0,0,0,0x0a,APP_RUNOS_BOARD_NET_IRQ};
     lib_u32 at = 36;
     while (at + sizeof(routing) <= app_runos_test_integration_firmware_word32(data + 4) &&
         lib_memory_compare(data + at, routing, sizeof(routing))) ++at;

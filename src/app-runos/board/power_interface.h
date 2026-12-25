@@ -5,6 +5,7 @@
 
 #define APP_RUNOS_BOARD_PM_BASE 0x600u
 #define APP_RUNOS_BOARD_SCI_IRQ 9u
+#define APP_RUNOS_BOARD_NET_IRQ 3u
 #define APP_RUNOS_BOARD_SCSI_IRQ 5u
 #define APP_RUNOS_BOARD_USB_IRQ 10u
 #define APP_RUNOS_BOARD_DISPLAY_IRQ 11u
@@ -25,6 +26,7 @@ typedef struct app_runos_board_power {
     nxvm_hardware_board_base_pic_irq_source *display_irq;
     nxvm_hardware_board_base_pic_irq_source *usb_irq;
     nxvm_hardware_board_base_pic_irq_source *scsi_irq;
+    nxvm_hardware_board_base_pic_irq_source *net_irq;
     lib_u64 rollover;
     lib_u16 status;
     lib_u16 enabled;
