@@ -2283,7 +2283,7 @@ set(PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS
     nxvm-product-exact
     nxvm-machine
     x86-core-base)
-foreach(product_dependency IN ITEMS app-nxvm-service x86-core-whp x86-core-base-untrained)
+foreach(product_dependency IN ITEMS app-nxvm-service x86-core-whp)
     if(TARGET ${product_dependency})
         list(APPEND PROJECT_DIRECT_COMPILATION_PRODUCTION_TARGETS ${product_dependency})
     endif()
