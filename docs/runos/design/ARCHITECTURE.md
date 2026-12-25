@@ -184,6 +184,9 @@ board uses PCI bus-master checks, updates the receive ring and raises
 the interrupt before guest re-entry. Both reset paths discard pending
 work. No host adapter, socket, forwarding, worker or guest service hook.
 The private peer answers DHCP, ARP and IPv4 echo on one isolated link.
+Only this peer offers the MS-DHCPE 2.2.2.1 disable-NetBIOS suboption
+when the vendor class is MSFT 5.0 and the parameter list requests 43.
+Keep that choice out of the NIC, forwarding and future bridged networks.
 See the [S27 evidence](../history/M2-T36-vista.md#s27-isolated-ethernet).
 
 ## Storage boundary

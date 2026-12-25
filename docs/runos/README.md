@@ -46,6 +46,10 @@ The ACPI profile exposes an RTL8139-compatible PCI adapter. Allow
 Windows to finish device installation. In a guest command prompt use
 `ipconfig` and `ping 10.0.2.2`. Expect 10.0.2.15/24 and echo replies.
 There is no default gateway, DNS, LAN bridge or Internet access.
+The isolated DHCP peer asks clients identifying as `MSFT 5.0` and
+requesting option 43 to disable NetBIOS over TCP/IP on this link.
+There are no other hosts to register names with. This setting affects
+legacy name discovery on the isolated interface only.
 An Overlay discards first-time driver installation at exit.
 
 ## Host optical drives

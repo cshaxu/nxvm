@@ -13,18 +13,24 @@ static lib_u16 app_runos_board_checksum(const lib_u8 *data, lib_size size)
     return (lib_u16)~sum;
 }
 
-static lib_u8 app_runos_board_discover(const lib_u8 *p, lib_size size)
+static lib_u8 app_runos_board_discover(const lib_u8 *p, lib_size size, lib_bool *disable_netbios)
 {
+    lib_u8 kind = 0;
+    lib_bool microsoft = LIB_FALSE, requested = LIB_FALSE;
     for (lib_size i = 0; i < size;) {
         const lib_u8 type = p[i++];
         if (!type) continue;
-        if (type == 255u || i == size) break;
+        if (type == 255u) break;
+        if (i == size) return 0;
         const lib_u8 bytes = p[i++];
-        if (bytes > size - i) break;
-        if (type == 53u && bytes == 1u) return p[i];
+        if (bytes > size - i) return 0;
+        if (type == 53u && bytes == 1u) kind = p[i];
+        if (type == 60u) microsoft = bytes == 8 && !lib_memory_compare(p + i, "MSFT 5.0", 8);
+        if (type == 55u) requested = lib_memory_find(p + i, 43, bytes) != LIB_NULL;
         i += bytes;
     }
-    return 0;
+    *disable_netbios = microsoft && requested;
+    return kind;
 }
 
 static lib_size app_runos_board_lease(lib_u8 *ip, lib_size bytes)
@@ -39,7 +45,8 @@ static lib_size app_runos_board_lease(lib_u8 *ip, lib_size bytes)
     static const lib_u8 cookie[] = {99,130,83,99};
     if (bytes < 268 || ip[20] || ip[21] != 68 || ip[22] || ip[23] != 67 ||
         boot[0] != 1 || lib_memory_compare(boot + 236, cookie, 4)) return 0;
-    const lib_u8 kind = app_runos_board_discover(boot + 240, bytes - 268);
+    lib_bool disable_netbios;
+    const lib_u8 kind = app_runos_board_discover(boot + 240, bytes - 268, &disable_netbios);
     if (kind != 1 && kind != 3) return 0;
     lib_memory_set(ip + 16, 255, 4);
     ip[21] = 67; ip[23] = 68;
@@ -52,6 +59,11 @@ static lib_size app_runos_board_lease(lib_u8 *ip, lib_size bytes)
     lib_memory_set(boot + 44, 0, 192);
     lib_memory_set(boot + 240, 0, 60);
     lib_memory_copy(boot + 240, options, sizeof(options));
+    if (disable_netbios) {
+        /* MS-DHCPE 2.2.2.1: no NetBIOS peers on this point-to-point link. */
+        static const lib_u8 vendor[] = {43,6,1,4,0,0,0,2,255};
+        lib_memory_copy(boot + 240 + sizeof(options) - 1, vendor, sizeof(vendor));
+    }
     if (kind == 3) boot[242] = 5;
     return 328;
 }

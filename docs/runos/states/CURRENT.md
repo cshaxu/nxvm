@@ -275,7 +275,7 @@ signoff. Main integration is complete. S3 through S5 remain open.
 | Identifier Mode | Continuation after S48 6de6687fe8. |
 | Admission And Approval | Owner approves diagnosing and fixing the XP Welcome delay while preserving shutdown gains. |
 | Objective | Attribute the new XP Welcome wait and recover cold startup without disabling installed devices. |
-| Non-goals | No other disk, service, policy, login, animation, clock or licensing changes. No old controls. |
+| Non-goals | Isolated DHCP option 43 after S49 P2 review and owner continuation. No disk, service, persistent guest policy, login, animation, clock or licensing changes. No old controls. |
 | Reference Baseline | [S48](../history/M2-T36-vista.md#s48-xp-device-persistence). |
 | Candidate Proposal | [Vista](../proposals/m2-vista.md). |
 | Files And ABI Surface | RunOS Board and relevant tests if justified. P1 admission, correction, evidence. No public ABI changes. |
