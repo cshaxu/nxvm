@@ -614,3 +614,34 @@ Rechecked S4 through S15 Small receipts and the frozen upstream pairs.
 S16 complete. Owner requested a pause before S17. No RunOS source,
 test or packet edits in S15 or S16. Shared checks caused all receivers
 to be republished. No Linux build. S18 unrestricted Large remains open.
+
+## S17 RunOS review
+
+From a4f56cbe20. Owner resumed the series after the isolated worktree
+and master matched. RunOS session idle. No edits to the side checkout.
+
+1. Preserved WHP pacing, IRQ and IDE transfer logic. No additional
+   copies or performance claim. Identical SHA-256 for the five Windows
+   add-on outputs including the driver, utility, test, INF and image.
+2. Static estimates unchanged for 277 production functions (1384 total,
+   45 peak in disk_value) and 126 test functions (700 total, 31 peak
+   in switch_view). Preserve configuration and real UI error cases.
+3. Qualified Board, Firmware, Machine, Product, Storage and guest add-on
+   owners. Retained driver entry, freestanding starts and Windows macros.
+4. C/header totals unchanged at 5525 and 2662 lines. No compatibility
+   layer. Retained the existing direct unit and scenario directories.
+5. Kept optical wrapper and firmware substitutions exact. Updated BAR
+   payload emission and VHD fault selector with their consumers.
+6. Syntax probes found IRQ and two field name collisions. Corrected
+   all 54 compilation entries. Link failure run-86be6ea7-b646-4cdb-95ea-82b6ff7e54f2
+   exposed the shared optical window check. Bound the Machine caller to
+   Storage. Control, service, monitor and POST links passed.
+7. Small run-b0a4b8f4-2d94-4ea7-a488-398096181c65 passed in 103.017 s
+   (17.649 build, 72.983 tests). Same 1619 names across 38 inventories.
+   Verified 18 installed digests. No Linux products.
+8. Retired 594 production and 157 test inventory entries. Both target
+   graphs and ownership scan passed. Pending inventory empty.
+
+S17 complete. S18 covers cumulative Windows Large. Owner approved a
+temporary main checkout hold on the RunOS packet for that gate only,
+with exact restoration afterwards. T36 status remains open.
