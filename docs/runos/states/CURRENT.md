@@ -139,6 +139,9 @@ queue. Closed with this documentation delivery.
 
 ### M2 T38 S6 installed boot critical path
 
+P2 f2abef6e1f passed [functional delivery](../history/M2-T38-startup.md#s6-interim-release).
+S6 and T38 remain open for guest wait attribution. No startup parity claim.
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Corrective after T38 S5 P3 406417a8e3. No successor. |

@@ -490,3 +490,70 @@ after drain and interrupted direct wait. At most one removed syscall
 per entry. An unobserved timer can expire once while paused, cannot
 wake the VP or signal the separate control event and is closed on
 destruction. Preserve the no-timer fallback and the Core deadline.
+
+### Interpreting the XP split
+
+| Probe | Explorer first s | Start s | RunGuest first s | Idle bins after Explorer | VP calls ms after Explorer | WHP runtime delta ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 6c | 7.00 | 10.642 | 10.40 | 270 | 3339 | 754 |
+| 6d | 6.67 | 7.038 | 6.83 | 9 | 301 | 208 |
+| 6e | 7.02 | 10.611 | 10.39 | 272 | 3289 | 718 |
+| 6f | 6.59 | 9.270 | 9.02 | 182 | 2429 | 708 |
+| 6h | 6.72 | 10.299 | 10.11 | 281 | 3292 | 671 |
+
+From 6d to 6c, 0.33 s of the 3.604 s difference precedes the
+first Explorer sample. Of the later 3.274 s, approximately 2.49 s
+is additional VP call wall time outside counted runtime. This
+correlates with Idle, but does not identify the waking thread.
+RunGuest appears late too. Windows 2000 differs: first Explorer at
+13.21/13.08/12.83/12.82 s in 6c/d/f/h, consistently about 2.9 s
+after DHCP. Vista first Explorer 9.20/8.89/9.03/8.99 s in 6c/d/e/f,
+with several seconds of actual overlapping work before the taskbar.
+These are scheduling samples, not Windows service start events.
+
+### S6 interim release
+
+P2 f2abef6e1f. Same T37 S10 installed disks, PCscsi for 2000 and XP,
+LSI for Vista. Intel NAT, no optical media, Overlay. Verified identical
+published executable, ROMs and six network libraries in the visible
+measurement slot. Ctrl+Esc, captured menus checked visually, Escape,
+WM_CLOSE 20 s after taskbar. All exited zero. Seconds from creation
+except X to exit. CPU is process kernel plus user at menu, not VP cost.
+
+| Guest | Window | Taskbar | Start | CPU | X | X to exit | Total | Start vs S5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 3.652 | 13.1407 | 13.2542 | 9.3594 | 33.1714 | 0.2200 | 33.3914 | +0.2047 |
+| XP | 1.261 | 10.4906 | 10.6063 | 7.2656 | 30.5018 | 4.1011 | 34.6029 | -0.1341 |
+| Vista | 0.932 | 16.3186 | 16.7355 | 16.2812 | 36.3221 | 5.1609 | 41.4830 | -0.1739 |
+
+One RunOS Large run-43eece9d-a42c-4ff6-825b-c402c9643681.
+Publication run-c7b5e368-52ff-422f-a3e6-ed6c96929f9b, review
+run-940b54e9-a4f1-4e4c-bc92-9159d97adb50. SHA-256
+3421f1b338cd45f9dc980975ab564f6a5714fa0aad0cc187bb53734fc21e9f6e.
+Owned probe files removed, slot verified empty, six VHDs unchanged
+by Overlay, original DVD restored by volume label and serial. O free
+277.99 GiB. No retained test disks or trace snapshots.
+
+### S6 interim review
+
+1. Performance. Removes two cancellation sites, no demonstrated material
+   startup gain. S5 deviations within historical spread. No acceptance
+   of the 3.254/3.606/6.736 s gaps to 10/7/10.
+2. Complexity. C decisions including short-circuit terms. Wait halted
+   5 to 4, drain 1 unchanged, arm 2 unchanged. No new state.
+3. Ownership. The executor owns both timer waits and callback drain.
+4. Simplicity. Driver +2/-2, two comment lines replace two calls.
+   No helper or extra polling. EXE 859643 bytes, down 208.
+5. Boundaries. Same ABI and dependencies, no Core or frozen edits.
+6. Coverage. Existing control lifecycle integration exercises busy VP,
+   HLT, pause, reset and destruction. 30 passed including 21 integrations.
+7. Efficiency. One inventory reuse, 6.215 s build, 0.021 publication,
+   24.573 testing, 42.716 total. No other App or old control run.
+8. Consistency. Busy and halted paths both arm before observation.
+   The no-timer path is unchanged.
+
+T38 remains open. The current probes cannot identify which sleeping
+thread is unblocked or how much of the overlapping Vista work gates
+visibility. Next evidence requires wait and wake correlation across
+the NT5 service and shell boundary, plus a Vista scheduler trace tied
+to first visible taskbar. A fast diagnostic menu is not release parity.
