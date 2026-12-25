@@ -1,12 +1,12 @@
 #include "driver_interface.h"
 #include "lib/types/win32/clock_interface.h"
 
-#define TICKS_PER_SECOND 1000000000u
-#define TICKS_PER_MS 1000000u
+#define APP_RUNOS_MACHINE_TICKS_PER_SECOND 1000000000u
+#define APP_RUNOS_MACHINE_TICKS_PER_MS 1000000u
 
 /* Measure total unpaused time from one epoch, including fractions across
  * pauses. Service already published by the Machine consumes this same time. */
-static lib_status sample_host(runos_heartbeat *clock)
+static lib_status app_runos_machine_sample_host(app_runos_machine_heartbeat *clock)
 {
     lib_win32_counter value;
     if (!lib_win32_query_performance_counter(&value)) return LIB_STATUS_IO_ERROR;
@@ -15,14 +15,14 @@ static lib_status sample_host(runos_heartbeat *clock)
         clock->active_counts += now - clock->anchor;
         const lib_u64 seconds = clock->active_counts / clock->frequency;
         const lib_u64 fraction = clock->active_counts % clock->frequency;
-        clock->target_ticks = seconds * TICKS_PER_SECOND +
-            fraction * TICKS_PER_SECOND / clock->frequency;
+        clock->target_ticks = seconds * APP_RUNOS_MACHINE_TICKS_PER_SECOND +
+            fraction * APP_RUNOS_MACHINE_TICKS_PER_SECOND / clock->frequency;
     }
     clock->anchor = now;
     return LIB_STATUS_OK;
 }
 
-lib_u64 runos_process_time_100ns(void)
+lib_u64 app_runos_machine_process_time_100ns(void)
 {
     FILETIME created, exited, kernel, user;
     if (!GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user))
@@ -31,7 +31,7 @@ lib_u64 runos_process_time_100ns(void)
         (((lib_u64)user.dwHighDateTime << 32) | user.dwLowDateTime);
 }
 
-void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled)
+void app_runos_machine_heartbeat_set(app_runos_machine_heartbeat *clock, lib_bool enabled)
 {
     if (clock->status != LIB_STATUS_OK || enabled == clock->enabled) return;
     if (!clock->frequency) {
@@ -41,14 +41,14 @@ void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled)
             return;
         }
         clock->frequency = (lib_u64)frequency.QuadPart;
-        if (clock->frequency > LIB_UINT64_MAX / TICKS_PER_SECOND) {
+        if (clock->frequency > LIB_UINT64_MAX / APP_RUNOS_MACHINE_TICKS_PER_SECOND) {
             clock->status = LIB_STATUS_LIMIT_EXCEEDED;
             return;
         }
     }
-    clock->status = sample_host(clock);
+    clock->status = app_runos_machine_sample_host(clock);
     /* Sample accounting only on transitions, never on a VM exit. */
-    const lib_u64 cpu = runos_process_time_100ns();
+    const lib_u64 cpu = app_runos_machine_process_time_100ns();
     if (cpu == LIB_UINT64_MAX) clock->cpu_unavailable = LIB_TRUE;
     else if (enabled) clock->cpu_anchor = cpu;
     else if (!clock->cpu_unavailable) clock->cpu_active += cpu - clock->cpu_anchor;
@@ -57,11 +57,11 @@ void runos_heartbeat_set(runos_heartbeat *clock, lib_bool enabled)
 
 /* Re-enter the VP between due edges so the guest can acknowledge an IRQ
  * before a second edge arrives. Never advance beyond unpaused host time. */
-lib_status runos_settle(runos_engine *engine)
+lib_status app_runos_machine_settle(app_runos_machine_engine *engine)
 {
-    runos_heartbeat *clock = &engine->clock;
+    app_runos_machine_heartbeat *clock = &engine->clock;
     if (clock->status != LIB_STATUS_OK || !clock->enabled) return clock->status;
-    clock->status = sample_host(clock);
+    clock->status = app_runos_machine_sample_host(clock);
     if (clock->status != LIB_STATUS_OK) return clock->status;
 
     x86_core_base_machine_time_observation time;
@@ -78,7 +78,7 @@ lib_status runos_settle(runos_engine *engine)
         if (status != LIB_STATUS_OK) return status;
     }
 
-    clock->wait_us = RUNOS_MAX_WAIT_MS * 1000u;
+    clock->wait_us = APP_RUNOS_MACHINE_MAX_WAIT_MS * 1000u;
     if (!time.next_deadline_valid) return LIB_STATUS_OK;
     if (time.next_deadline_tick <= clock->target_ticks) {
         /* One short VP opportunity before servicing the overdue edge. */
@@ -86,7 +86,7 @@ lib_status runos_settle(runos_engine *engine)
         return LIB_STATUS_OK;
     }
     const lib_u64 delay = time.next_deadline_tick - clock->target_ticks;
-    if (delay < RUNOS_MAX_WAIT_MS * TICKS_PER_MS)
+    if (delay < APP_RUNOS_MACHINE_MAX_WAIT_MS * APP_RUNOS_MACHINE_TICKS_PER_MS)
         clock->wait_us = (lib_u32)((delay + 999u) / 1000u);
     return LIB_STATUS_OK;
 }

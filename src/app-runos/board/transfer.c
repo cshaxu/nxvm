@@ -3,15 +3,15 @@
 
 /* SeaBIOS allocates OHCI queues and MPT replies in writable E-segment shadow
  * RAM. Restrict this extra extent to the corresponding endpoints. */
-static lib_status authorize(const runos_pci_bus *bus, const runos_pci_function *device,
+static lib_status app_runos_board_authorize(const app_runos_board_pci_bus *bus, const app_runos_board_pci_function *device,
     lib_u32 address, lib_size bytes, x86_core_base_machine_memory_access access)
 {
     if (!(device->command & 4u)) return LIB_STATUS_INVALID_STATE;
-    if (address >= RUNOS_MEMORY_BYTES || bytes > RUNOS_MEMORY_BYTES - address)
+    if (address >= APP_RUNOS_BOARD_MEMORY_BYTES || bytes > APP_RUNOS_BOARD_MEMORY_BYTES - address)
         return LIB_STATUS_UNSUPPORTED;
     if (address < 0x100000u && address + bytes > 0xa0000u &&
         !((device == bus->slots[5] || (device == bus->slots[6] && device->identity == 0x00301000u)) &&
-            address >= RUNOS_BIOS_BASE && address + bytes <= 0xf0000u))
+            address >= APP_RUNOS_BOARD_BIOS_BASE && address + bytes <= 0xf0000u))
         return LIB_STATUS_UNSUPPORTED;
 
     lib_u32 mask;
@@ -26,7 +26,7 @@ static lib_status authorize(const runos_pci_bus *bus, const runos_pci_function *
     return LIB_STATUS_OK;
 }
 
-static lib_status copy_ram(const runos_pci_bus *bus, lib_u32 address, void *buffer,
+static lib_status app_runos_board_copy_ram(const app_runos_board_pci_bus *bus, lib_u32 address, void *buffer,
     lib_size bytes, x86_core_base_machine_memory_access access)
 {
     if (access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE)
@@ -34,30 +34,30 @@ static lib_status copy_ram(const runos_pci_bus *bus, lib_u32 address, void *buff
     return x86_core_base_machine_memory_read(bus->core, address, buffer, bytes);
 }
 
-lib_status runos_pci_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
+lib_status app_runos_board_pci_transfer(const app_runos_board_pci_bus *bus, const app_runos_board_pci_function *device,
     lib_u32 address, void *buffer, lib_size bytes, x86_core_base_machine_memory_access access)
 {
-    lib_status status = authorize(bus, device, address, bytes, access);
+    lib_status status = app_runos_board_authorize(bus, device, address, bytes, access);
     if (status != LIB_STATUS_OK) return status;
-    return copy_ram(bus, address, buffer, bytes, access);
+    return app_runos_board_copy_ram(bus, address, buffer, bytes, access);
 }
 
-typedef struct runos_prd {
+typedef struct app_runos_board_prd {
     lib_u32 address, bytes;
-} runos_prd;
+} app_runos_board_prd;
 
 /* Caller keeps the machine stopped through preflight and copy. Snapshot
  * every entry before touching a destination that might alias the table. */
-static lib_status describe(const runos_pci_bus *bus, const runos_pci_function *device,
+static lib_status app_runos_board_describe(const app_runos_board_pci_bus *bus, const app_runos_board_pci_function *device,
     lib_u32 table, lib_u32 remaining, x86_core_base_machine_memory_access access,
-    runos_prd *spans)
+    app_runos_board_prd *spans)
 {
-    runos_prd *previous = LIB_NULL;
+    app_runos_board_prd *previous = LIB_NULL;
     lib_u32 room = 0x10000u - (table & 0xffffu);
     if (table & 3u) return LIB_STATUS_INVALID_ARGUMENT;
     while (room >= 8u) {
         lib_u32 entry[2];
-        lib_status status = runos_pci_transfer(bus, device, table, entry, sizeof(entry),
+        lib_status status = app_runos_board_pci_transfer(bus, device, table, entry, sizeof(entry),
             X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ);
         if (status != LIB_STATUS_OK) return status;
 
@@ -66,7 +66,7 @@ static lib_status describe(const runos_pci_bus *bus, const runos_pci_function *d
         if ((entry[0] & 3u) || (entry[1] & 0x7fff0001u) ||
             (entry[0] & 0xffffu) + bytes > 0x10000u || bytes > remaining)
             return LIB_STATUS_INVALID_ARGUMENT;
-        status = authorize(bus, device, entry[0], bytes, access);
+        status = app_runos_board_authorize(bus, device, entry[0], bytes, access);
         if (status != LIB_STATUS_OK) return status;
         /* Each PRD obeys its own 64 KiB boundary. Only combine adjacent
          * ordinary RAM after both ranges passed device authorization. */
@@ -74,7 +74,7 @@ static lib_status describe(const runos_pci_bus *bus, const runos_pci_function *d
             previous->bytes += bytes;
         else {
             previous = spans++;
-            *previous = (runos_prd){entry[0], bytes};
+            *previous = (app_runos_board_prd){entry[0], bytes};
         }
         remaining -= bytes;
         if (entry[1] & 0x80000000u)
@@ -86,15 +86,15 @@ static lib_status describe(const runos_pci_bus *bus, const runos_pci_function *d
     return LIB_STATUS_INVALID_ARGUMENT;
 }
 
-lib_status runos_ide_transfer(const runos_pci_bus *bus, const runos_pci_function *device,
+lib_status app_runos_board_ide_transfer(const app_runos_board_pci_bus *bus, const app_runos_board_pci_function *device,
     lib_u32 table, lib_u8 *buffer, lib_u32 bytes, x86_core_base_machine_memory_access access)
 {
-    runos_prd spans[0x10000u / 8u];
-    lib_status status = describe(bus, device, table, bytes, access, spans);
+    app_runos_board_prd spans[0x10000u / 8u];
+    lib_status status = app_runos_board_describe(bus, device, table, bytes, access, spans);
     if (status != LIB_STATUS_OK) return status;
     for (lib_size i = 0; bytes; ++i) {
-        const runos_prd span = spans[i];
-        status = copy_ram(bus, span.address, buffer, span.bytes, access);
+        const app_runos_board_prd span = spans[i];
+        status = app_runos_board_copy_ram(bus, span.address, buffer, span.bytes, access);
         if (status != LIB_STATUS_OK) return status;
         buffer += span.bytes;
         bytes -= span.bytes;

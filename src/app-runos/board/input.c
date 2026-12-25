@@ -2,7 +2,7 @@
 #include "nxvm-hardware/adapter/keyboard_mapper_interface.h"
 #include "nxvm-hardware/adapter/mouse_mapper_interface.h"
 
-lib_status runos_input(nxvm_hardware_board_base_state *board, const kvm_types_input_event *event)
+lib_status app_runos_board_input(nxvm_hardware_board_base_state *board, const kvm_types_input_event *event)
 {
     if (event->type == KVM_TYPES_EVENT_KEY) {
         lib_u8 scan_set;

@@ -3,13 +3,13 @@
 
 /* The display DPC runs at DISPATCH_LEVEL. Only a change queues passive
  * work. The single display publishes the latest value, never a backlog. */
-static PDRIVER_OBJECT driver;
-static volatile LONG latest;
-static volatile LONG pending;
+static PDRIVER_OBJECT app_runos_addon_winnt_driver;
+static volatile LONG app_runos_addon_winnt_latest;
+static volatile LONG app_runos_addon_winnt_pending;
 
 /* RunGuest owns the local endpoint. Keep the system thread's handle
  * only for this write so a login or helper restart needs no cleanup. */
-static BOOLEAN deliver(LONG size)
+static BOOLEAN app_runos_addon_winnt_deliver(LONG size)
 {
     UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\Device\\Mailslot\\RunVBE.Viewport");
     OBJECT_ATTRIBUTES attributes;
@@ -24,7 +24,7 @@ static BOOLEAN deliver(LONG size)
 }
 
 /* Remember the last size before login and serve older registry listeners. */
-static VOID remember(LONG size)
+static VOID app_runos_addon_winnt_remember(LONG size)
 {
     UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\RunVBE\\Viewport");
     UNICODE_STRING name = RTL_CONSTANT_STRING(L"Size");
@@ -38,7 +38,7 @@ static VOID remember(LONG size)
     }
 }
 
-static VOID NTAPI publish(PDEVICE_OBJECT device, PVOID context)
+static VOID NTAPI app_runos_addon_winnt_publish(PDEVICE_OBJECT device, PVOID context)
 {
     /* Only the pending worker owns this flag. Once the listener takes
      * over, retire the bootstrap hint so a restart cannot replay it. */
@@ -47,32 +47,32 @@ static VOID NTAPI publish(PDEVICE_OBJECT device, PVOID context)
     (void)device;
     IoFreeWorkItem(context);
     do {
-        size = latest;
-        if (!deliver(size)) {
-            remember(size);
+        size = app_runos_addon_winnt_latest;
+        if (!app_runos_addon_winnt_deliver(size)) {
+            app_runos_addon_winnt_remember(size);
             remembered = size != 0;
         } else if (remembered) {
-            remember(0);
+            app_runos_addon_winnt_remember(0);
             remembered = FALSE;
         }
-        InterlockedExchange(&pending, 0);
-    } while (latest != size && !InterlockedExchange(&pending, 1));
+        InterlockedExchange(&app_runos_addon_winnt_pending, 0);
+    } while (app_runos_addon_winnt_latest != size && !InterlockedExchange(&app_runos_addon_winnt_pending, 1));
 }
 
-VOID runvbe_attach(PVOID object)
+VOID app_runos_addon_winnt_attach(PVOID object)
 {
-    driver = object;
+    app_runos_addon_winnt_driver = object;
 }
 
-BOOLEAN runvbe_notify(ULONG size)
+BOOLEAN app_runos_addon_winnt_notify(ULONG size)
 {
-    InterlockedExchange(&latest, (LONG)size);
-    if (InterlockedExchange(&pending, 1)) return TRUE;
-    PIO_WORKITEM item = IoAllocateWorkItem(driver->DeviceObject);
+    InterlockedExchange(&app_runos_addon_winnt_latest, (LONG)size);
+    if (InterlockedExchange(&app_runos_addon_winnt_pending, 1)) return TRUE;
+    PIO_WORKITEM item = IoAllocateWorkItem(app_runos_addon_winnt_driver->DeviceObject);
     if (!item) {
-        InterlockedExchange(&pending, 0);
+        InterlockedExchange(&app_runos_addon_winnt_pending, 0);
         return FALSE;
     }
-    IoQueueWorkItem(item, publish, DelayedWorkQueue, item);
+    IoQueueWorkItem(item, app_runos_addon_winnt_publish, DelayedWorkQueue, item);
     return TRUE;
 }

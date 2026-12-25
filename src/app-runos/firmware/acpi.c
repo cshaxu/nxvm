@@ -7,35 +7,35 @@
 /* ACPI 1.0 throughout. The Windows 2000 HAL copies the entire FADT
  * into its fixed legacy layout. CF9 remains a hardware reset port.
  * SeaBIOS owns allocation and pointer relocation. FACS is 64-byte aligned. */
-enum { FACS = 0, RSDT = 64, FADT = RSDT + 44, MADT = FADT + 116, DSDT = MADT + 84 };
-static const char root_name[] = "etc/acpi/rsdp";
-#define TABLES "etc/acpi/tables"
+enum { APP_RUNOS_FIRMWARE_FACS = 0, APP_RUNOS_FIRMWARE_RSDT = 64, APP_RUNOS_FIRMWARE_FADT = APP_RUNOS_FIRMWARE_RSDT + 44, APP_RUNOS_FIRMWARE_MADT = APP_RUNOS_FIRMWARE_FADT + 116, APP_RUNOS_FIRMWARE_DSDT = APP_RUNOS_FIRMWARE_MADT + 84 };
+static const char app_runos_firmware_root_name[] = "etc/acpi/rsdp";
+#define APP_RUNOS_FIRMWARE_TABLES "etc/acpi/tables"
 
-static lib_u8 root[20] = "RSD PTR ";
-static lib_u8 commands[12][128];
-static lib_size count;
+static lib_u8 app_runos_firmware_root[20] = "RSD PTR ";
+static lib_u8 app_runos_firmware_commands[12][128];
+static lib_size app_runos_firmware_count;
 
-static void put(lib_u8 *at, lib_u32 value)
+static void app_runos_firmware_put(lib_u8 *at, lib_u32 value)
 {
     lib_memory_copy(at, &value, 4u);
 }
 
-static void header(lib_u8 *at, const char *name, lib_u32 length, lib_u8 revision)
+static void app_runos_firmware_header(lib_u8 *at, const char *name, lib_u32 length, lib_u8 revision)
 {
     lib_memory_copy(at, name, 4u);
-    put(at + 4, length);
+    app_runos_firmware_put(at + 4, length);
     at[8] = revision;
     lib_memory_copy(at + 10, "RUNOS RUNOSPC ", 14u);
-    put(at + 24, 1u);
+    app_runos_firmware_put(at + 24, 1u);
     lib_memory_copy(at + 28, "RNOS", 4u);
-    put(at + 32, 1u);
+    app_runos_firmware_put(at + 32, 1u);
 }
 
 /* AML: S5, IMCR handoff, one processor and the PCI root. IDE uses
  * compatibility IRQ14. Display INTA routes to a fixed GSI. */
-static const lib_u8 aml[] = {
+static const lib_u8 app_runos_firmware_aml[] = {
     /* Name (_S5, Package (4) { 5, 0, 0, 0 }) */
-    0x08,'_','S','5','_', 0x12,7,4, 0x0a,RUNOS_S5_TYPE,0,0,0,
+    0x08,'_','S','5','_', 0x12,7,4, 0x0a,APP_RUNOS_BOARD_S5_TYPE,0,0,0,
     /* OperationRegion (IMCR, SystemIO, 0x22, 2) */
     0x5b,0x80,'I','M','C','R', 1,0x0a,0x22,0x0a,2,
     /* Field (IMCR, ByteAcc, NoLock, Preserve) { INDX, 8, DATA, 8 } */
@@ -50,9 +50,9 @@ static const lib_u8 aml[] = {
     8,'_','H','I','D',0x0c,0x41,0xd0,0x0a,3,
     8,'_','U','I','D',0, 8,'_','B','B','N',0,
     /* _PRT: slots 3, 5 and 6, all functions, INTA, hardwired GSI. */
-    8,'_','P','R','T', 0x12,38,3, 0x12,11,4,0x0c,255,255,3,0,0,0,0x0a,RUNOS_DISPLAY_IRQ,
-    0x12,11,4,0x0c,255,255,5,0,0,0,0x0a,RUNOS_USB_IRQ,
-    0x12,11,4,0x0c,255,255,6,0,0,0,0x0a,RUNOS_SCSI_IRQ,
+    8,'_','P','R','T', 0x12,38,3, 0x12,11,4,0x0c,255,255,3,0,0,0,0x0a,APP_RUNOS_BOARD_DISPLAY_IRQ,
+    0x12,11,4,0x0c,255,255,5,0,0,0,0x0a,APP_RUNOS_BOARD_USB_IRQ,
+    0x12,11,4,0x0c,255,255,6,0,0,0,0x0a,APP_RUNOS_BOARD_SCSI_IRQ,
     /* _CRS: bus zero, CF8 configuration, legacy I/O (including IDE)
      * and VGA, PCI I/O C000-CFFF and memory 80000000-FEBFFFFF. */
     8,'_','C','R','S',0x11,0x42,7,0x0a,110,
@@ -81,7 +81,7 @@ static const lib_u8 aml[] = {
 };
 /* Reopen _SB.PCI0.ISA0 only when the optional drive is installed.
  * PNP0700, 3F0-3F5 and 3F7, IRQ6 and DMA2. _FDE lists one drive. */
-static const lib_u8 floppy[] = {
+static const lib_u8 app_runos_firmware_floppy[] = {
     0x10,0x40,6, 0x2f,3,'_','S','B','_','P','C','I','0','I','S','A','0',
     0x5b,0x82,0x4e,4,'F','D','C','0', 8,'_','H','I','D',0x0c,0x41,0xd0,7,0,
     8,'_','C','R','S',0x11,27,10,24,
@@ -89,99 +89,99 @@ static const lib_u8 floppy[] = {
     0x22,64,0, 0x2a,4,0, 0x79,0,
     8,'_','F','D','E',0x11,23,10,20, 1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
 };
-static lib_u8 tables[DSDT + 36 + sizeof(aml) + sizeof(floppy)];
+static lib_u8 app_runos_firmware_tables[APP_RUNOS_FIRMWARE_DSDT + 36 + sizeof(app_runos_firmware_aml) + sizeof(app_runos_firmware_floppy)];
 
-static lib_u8 *command(lib_u8 op, const char *file)
+static lib_u8 *app_runos_firmware_command(lib_u8 op, const char *file)
 {
-    lib_u8 *entry = commands[count++];
+    lib_u8 *entry = app_runos_firmware_commands[app_runos_firmware_count++];
     entry[0] = op;
     lib_memory_copy(entry + 4, file, lib_text_length(file));
     return entry;
 }
 
-static void allocate(const char *file, lib_u8 alignment, lib_u8 zone)
+static void app_runos_firmware_allocate(const char *file, lib_u8 alignment, lib_u8 zone)
 {
-    lib_u8 *entry = command(1, file);
+    lib_u8 *entry = app_runos_firmware_command(1, file);
     entry[60] = alignment;
     entry[64] = zone;
 }
 
-static void relocate(lib_u8 *data, const char *file, lib_u32 offset, lib_u32 target)
+static void app_runos_firmware_relocate(lib_u8 *data, const char *file, lib_u32 offset, lib_u32 target)
 {
-    put(data + offset, target);
-    lib_u8 *entry = command(2, file);
-    lib_memory_copy(entry + 60, TABLES, sizeof(TABLES));
-    put(entry + 116, offset);
+    app_runos_firmware_put(data + offset, target);
+    lib_u8 *entry = app_runos_firmware_command(2, file);
+    lib_memory_copy(entry + 60, APP_RUNOS_FIRMWARE_TABLES, sizeof(APP_RUNOS_FIRMWARE_TABLES));
+    app_runos_firmware_put(entry + 116, offset);
     entry[120] = 4u;
 }
 
-static void checksum(const char *file, lib_u32 offset, lib_u32 start, lib_u32 size)
+static void app_runos_firmware_checksum(const char *file, lib_u32 offset, lib_u32 start, lib_u32 size)
 {
-    lib_u8 *entry = command(3, file);
-    put(entry + 60, offset);
-    put(entry + 64, start);
-    put(entry + 68, size);
+    lib_u8 *entry = app_runos_firmware_command(3, file);
+    app_runos_firmware_put(entry + 60, offset);
+    app_runos_firmware_put(entry + 64, start);
+    app_runos_firmware_put(entry + 68, size);
 }
 
-static void fixed_description(void)
+static void app_runos_firmware_fixed_description(void)
 {
-    lib_u8 *f = tables + FADT;
-    header(f, "FACP", 116, 1);
-    relocate(tables, TABLES, FADT + 36, FACS);
-    relocate(tables, TABLES, FADT + 40, DSDT);
-    f[46] = RUNOS_SCI_IRQ;
-    put(f + 56, RUNOS_PM_BASE);
-    put(f + 64, RUNOS_PM_BASE + 4u);
-    put(f + 76, RUNOS_PM_BASE + 8u);
+    lib_u8 *f = app_runos_firmware_tables + APP_RUNOS_FIRMWARE_FADT;
+    app_runos_firmware_header(f, "FACP", 116, 1);
+    app_runos_firmware_relocate(app_runos_firmware_tables, APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_FADT + 36, APP_RUNOS_FIRMWARE_FACS);
+    app_runos_firmware_relocate(app_runos_firmware_tables, APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_FADT + 40, APP_RUNOS_FIRMWARE_DSDT);
+    f[46] = APP_RUNOS_BOARD_SCI_IRQ;
+    app_runos_firmware_put(f + 56, APP_RUNOS_BOARD_PM_BASE);
+    app_runos_firmware_put(f + 64, APP_RUNOS_BOARD_PM_BASE + 4u);
+    app_runos_firmware_put(f + 76, APP_RUNOS_BOARD_PM_BASE + 8u);
     f[88] = 4u;
     f[89] = 2u;
     f[91] = 4u;
     /* No C2/C3. RTC century and WBINVD. */
-    put(f + 96, 0xffffffffu);
+    app_runos_firmware_put(f + 96, 0xffffffffu);
     f[108] = 0x32u;
-    put(f + 112, 1u);
+    app_runos_firmware_put(f + 112, 1u);
 }
 
-static void interrupts(void)
+static void app_runos_firmware_interrupts(void)
 {
     static const lib_u8 entries[] = {
         0,8,0,0,1,0,0,0,                 /* enabled local APIC */
         1,12,1,0,0,0,0xc0,0xfe,0,0,0,0,  /* I/O APIC, GSI base zero */
         2,10,0,0,2,0,0,0,0,0,             /* timer on INTIN2 */
-        2,10,0,RUNOS_SCI_IRQ,RUNOS_SCI_IRQ,0,0,0,15,0 /* active low, level */
+        2,10,0,APP_RUNOS_BOARD_SCI_IRQ,APP_RUNOS_BOARD_SCI_IRQ,0,0,0,15,0 /* active low, level */
     };
-    header(tables + MADT, "APIC", 44u + sizeof(entries), 1);
-    put(tables + MADT + 36, 0xfee00000u);
-    put(tables + MADT + 40, 1u);
-    lib_memory_copy(tables + MADT + 44, entries, sizeof(entries));
+    app_runos_firmware_header(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_MADT, "APIC", 44u + sizeof(entries), 1);
+    app_runos_firmware_put(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_MADT + 36, 0xfee00000u);
+    app_runos_firmware_put(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_MADT + 40, 1u);
+    lib_memory_copy(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_MADT + 44, entries, sizeof(entries));
 }
 
-lib_status runos_acpi_install(lib_bool kit)
+lib_status app_runos_firmware_acpi_install(lib_bool kit)
 {
-    count = 0u;
-    allocate(root_name, 16, 2);
-    allocate(TABLES, 64, 1);
-    lib_memory_copy(root + 9, "RUNOS ", 6u);
-    relocate(root, root_name, 16, RSDT);
-    lib_memory_copy(tables + FACS, "FACS", 4u);
-    put(tables + FACS + 4, 64u);
-    tables[FACS + 32] = 1u;
-    header(tables + RSDT, "RSDT", 44, 1);
-    relocate(tables, TABLES, RSDT + 36, FADT);
-    relocate(tables, TABLES, RSDT + 40, MADT);
-    fixed_description();
-    interrupts();
-    const lib_u32 length = 36u + sizeof(aml) + (kit ? sizeof(floppy) : 0u);
-    header(tables + DSDT, "DSDT", length, 1);
-    lib_memory_copy(tables + DSDT + 36, aml, sizeof(aml));
-    if (kit) lib_memory_copy(tables + DSDT + 36 + sizeof(aml), floppy, sizeof(floppy));
-    checksum(root_name, 8, 0, 20);
-    checksum(TABLES, RSDT + 9, RSDT, 44);
-    checksum(TABLES, FADT + 9, FADT, 116);
-    checksum(TABLES, MADT + 9, MADT, 84);
-    checksum(TABLES, DSDT + 9, DSDT, length);
-    lib_status status = runos_fwcfg_add_file(root_name, root, sizeof(root));
-    if (status == LIB_STATUS_OK) status = runos_fwcfg_add_file(TABLES, tables, DSDT + length);
+    app_runos_firmware_count = 0u;
+    app_runos_firmware_allocate(app_runos_firmware_root_name, 16, 2);
+    app_runos_firmware_allocate(APP_RUNOS_FIRMWARE_TABLES, 64, 1);
+    lib_memory_copy(app_runos_firmware_root + 9, "RUNOS ", 6u);
+    app_runos_firmware_relocate(app_runos_firmware_root, app_runos_firmware_root_name, 16, APP_RUNOS_FIRMWARE_RSDT);
+    lib_memory_copy(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_FACS, "FACS", 4u);
+    app_runos_firmware_put(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_FACS + 4, 64u);
+    app_runos_firmware_tables[APP_RUNOS_FIRMWARE_FACS + 32] = 1u;
+    app_runos_firmware_header(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_RSDT, "RSDT", 44, 1);
+    app_runos_firmware_relocate(app_runos_firmware_tables, APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_RSDT + 36, APP_RUNOS_FIRMWARE_FADT);
+    app_runos_firmware_relocate(app_runos_firmware_tables, APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_RSDT + 40, APP_RUNOS_FIRMWARE_MADT);
+    app_runos_firmware_fixed_description();
+    app_runos_firmware_interrupts();
+    const lib_u32 length = 36u + sizeof(app_runos_firmware_aml) + (kit ? sizeof(app_runos_firmware_floppy) : 0u);
+    app_runos_firmware_header(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_DSDT, "DSDT", length, 1);
+    lib_memory_copy(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_DSDT + 36, app_runos_firmware_aml, sizeof(app_runos_firmware_aml));
+    if (kit) lib_memory_copy(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_DSDT + 36 + sizeof(app_runos_firmware_aml), app_runos_firmware_floppy, sizeof(app_runos_firmware_floppy));
+    app_runos_firmware_checksum(app_runos_firmware_root_name, 8, 0, 20);
+    app_runos_firmware_checksum(APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_RSDT + 9, APP_RUNOS_FIRMWARE_RSDT, 44);
+    app_runos_firmware_checksum(APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_FADT + 9, APP_RUNOS_FIRMWARE_FADT, 116);
+    app_runos_firmware_checksum(APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_MADT + 9, APP_RUNOS_FIRMWARE_MADT, 84);
+    app_runos_firmware_checksum(APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_DSDT + 9, APP_RUNOS_FIRMWARE_DSDT, length);
+    lib_status status = app_runos_firmware_fwcfg_add_file(app_runos_firmware_root_name, app_runos_firmware_root, sizeof(app_runos_firmware_root));
+    if (status == LIB_STATUS_OK) status = app_runos_firmware_fwcfg_add_file(APP_RUNOS_FIRMWARE_TABLES, app_runos_firmware_tables, APP_RUNOS_FIRMWARE_DSDT + length);
     if (status != LIB_STATUS_OK) return status;
-    return runos_fwcfg_add_file("etc/table-loader", commands[0], sizeof(commands));
+    return app_runos_firmware_fwcfg_add_file("etc/table-loader", app_runos_firmware_commands[0], sizeof(app_runos_firmware_commands));
 }

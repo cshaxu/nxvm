@@ -8,9 +8,9 @@
 /* SeaVGABIOS mode 3 drives nine dots per cell, including the line graphics
  * extension. Publish the actual 720x400 indexed raster through normal VGA
  * frame conversion. Console continues to consume the original cells. */
-static void mode3_pixels(nxvm_hardware_chips_video_snapshot *screen)
+static void app_runos_machine_mode3_pixels(nxvm_hardware_chips_video_snapshot *screen)
 {
-    const lib_u8 *font = runos_vga_font16();
+    const lib_u8 *font = app_runos_firmware_vga_font16();
     screen->kind = NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT_PIXELS;
     screen->pixel_width = screen->columns * 9u;
     screen->pixel_height = screen->rows * 16u;
@@ -33,7 +33,7 @@ static void mode3_pixels(nxvm_hardware_chips_video_snapshot *screen)
     }
 }
 
-static lib_bool indexed_current(runos_engine *engine, lib_bool window)
+static lib_bool app_runos_machine_indexed_current(app_runos_machine_engine *engine, lib_bool window)
 {
     nxvm_hardware_chips_video_snapshot_observation observation;
     return engine->indexed_window == window &&
@@ -42,7 +42,7 @@ static lib_bool indexed_current(runos_engine *engine, lib_bool window)
         !observation.capture_required;
 }
 
-static void remember_indexed(runos_engine *engine, lib_bool view)
+static void app_runos_machine_remember_indexed(app_runos_machine_engine *engine, lib_bool view)
 {
     nxvm_hardware_chips_video_snapshot_observation observation;
     if (nxvm_hardware_board_base_observe_display_snapshot(engine->board, LIB_FALSE, 0u,
@@ -52,7 +52,7 @@ static void remember_indexed(runos_engine *engine, lib_bool view)
     engine->indexed_window = view;
 }
 
-static lib_status frame_error(runos_engine *engine, const char *stage, lib_status status)
+static lib_status app_runos_machine_frame_error(app_runos_machine_engine *engine, const char *stage, lib_status status)
 {
     (void)lib_c_snprintf(engine->failure, sizeof(engine->failure),
         "%s status %d mode %08X pitch %u origin %u after linear %d",
@@ -62,27 +62,27 @@ static lib_status frame_error(runos_engine *engine, const char *stage, lib_statu
 }
 
 /* The executor owns the snapshot. Native presentation includes cursor changes. */
-lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
+lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_storage *window,
     lib_bool *produced)
 {
     static nxvm_hardware_chips_video_snapshot snapshot;
-    runos_engine *engine = context;
+    app_runos_machine_engine *engine = context;
     *produced = LIB_FALSE;
     const lib_bool retrace = engine->clock.target_ticks >= engine->clock.next_video;
-    if (!runos_frame_due(&engine->clock, engine->display.chip.period)) return LIB_STATUS_OK;
+    if (!app_runos_machine_frame_due(&engine->clock, engine->display.chip.period)) return LIB_STATUS_OK;
     if (retrace) nxvm_hardware_chips_svga_retrace(&engine->display.chip);
     nxvm_hardware_chips_svga_raster raster;
-    if (engine->host && runos_display_raster(&engine->display, &raster)) {
+    if (engine->host && app_runos_board_display_raster(&engine->display, &raster)) {
         engine->clock.vga_retry = 0;
         engine->indexed_frame = LIB_FALSE;
         if (raster.palette) {
             const lib_status copy = nxvm_hardware_board_base_copy_vga_palette(engine->board,
                 engine->display.palette);
-            if (copy != LIB_STATUS_OK) return frame_error(engine, "palette", copy);
+            if (copy != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "palette", copy);
         }
-        lib_status status = runos_scanout(&engine->previous,
+        lib_status status = app_runos_machine_scanout(&engine->previous,
             window, &raster, produced);
-        if (status != LIB_STATUS_OK) return frame_error(engine, "scanout", status);
+        if (status != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "scanout", status);
         engine->linear_presented = LIB_TRUE;
         return status;
     }
@@ -91,32 +91,32 @@ lib_status runos_capture(void *context, kvm_types_window_frame_storage *window,
     const lib_bool view = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE) ||
         engine->display.armed;
     const lib_bool refresh = engine->indexed_frame;
-    if (refresh && indexed_current(engine, view)) return LIB_STATUS_OK;
+    if (refresh && app_runos_machine_indexed_current(engine, view)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_FALSE;
     lib_status status = nxvm_hardware_board_base_capture_display_snapshot(engine->board, &snapshot);
-    if (runos_vga_transition(&engine->clock, status)) return LIB_STATUS_OK;
-    if (status != LIB_STATUS_OK) return frame_error(engine, "VGA snapshot", status);
+    if (app_runos_machine_vga_transition(&engine->clock, status)) return LIB_STATUS_OK;
+    if (status != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "VGA snapshot", status);
     const lib_bool pixels = engine->host && snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT &&
         snapshot.columns == 80u && snapshot.rows == 25u && view;
     if (!refresh && !engine->linear_presented && pixels == engine->window_presented && !snapshot.buffer_changed && !(engine->host && snapshot.cursor_changed))
         return LIB_STATUS_OK;
     if (!engine->host && snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) return LIB_STATUS_OK;
-    if (pixels) mode3_pixels(&snapshot);
+    if (pixels) app_runos_machine_mode3_pixels(&snapshot);
     status = nxvm_hardware_adapter_frame_from_display(&snapshot, 0u, window);
     if (status == LIB_STATUS_OK) {
         if (engine->host && (snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_PLANAR16 ||
                 snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_VGA_320X200X256))
-            remember_indexed(engine, view);
+            app_runos_machine_remember_indexed(engine, view);
         engine->window_presented = pixels;
         if (engine->linear_presented) kvm_base_window_frame_release(&engine->previous);
         engine->linear_presented = LIB_FALSE;
     }
-    else return frame_error(engine, "VGA frame", status);
+    else return app_runos_machine_frame_error(engine, "VGA frame", status);
     *produced = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
-void runos_print_frame(void *context, const kvm_types_window_frame *frame)
+void app_runos_machine_print_frame(void *context, const kvm_types_window_frame *frame)
 {
     (void)context;
     if (!frame->text) return; /* The pipe reports text, never graphics. */

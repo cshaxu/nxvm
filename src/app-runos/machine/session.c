@@ -7,11 +7,11 @@
 #include "../board/input_interface.h"
 #include "lib/types/file_interface.h"
 
-static void notify_transition(void *context, emulator_machine_state state, lib_u32 generation)
+static void app_runos_machine_notify_transition(void *context, emulator_machine_state state, lib_u32 generation)
 {
-    runos_engine *engine = context;
+    app_runos_machine_engine *engine = context;
     if (state == EMULATOR_MACHINE_STOPPED && engine->power && engine->power->shutdown) {
-        lib_c_printf("%s power off\n", runos_power_reason(engine->power));
+        lib_c_printf("%s power off\n", app_runos_board_power_reason(engine->power));
         lib_c_fflush(lib_c_stdout);
     }
     (void)generation;
@@ -19,7 +19,7 @@ static void notify_transition(void *context, emulator_machine_state state, lib_u
     (void)lib_base_sync_event_signal(engine->transition);
 }
 
-static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulator_machine_state wanted)
+static lib_status app_runos_machine_wait_for(emulator_machine *host, app_runos_machine_engine *engine, emulator_machine_state wanted)
 {
     for (lib_u32 i = 0; i < 2000u; ++i) {
         const emulator_machine_state state = emulator_machine_state_get(host);
@@ -35,7 +35,7 @@ static lib_status wait_for(emulator_machine *host, runos_engine *engine, emulato
     return LIB_STATUS_LIMIT_EXCEEDED;
 }
 
-static lib_status report(runos_engine *engine, const char *label)
+static lib_status app_runos_machine_report(app_runos_machine_engine *engine, const char *label)
 {
     x86_core_base_machine_context *core = engine->core;
     x86_core_base_cpu_state cpu;
@@ -45,15 +45,15 @@ static lib_status report(runos_engine *engine, const char *label)
     if (status != LIB_STATUS_OK) return status;
     lib_c_printf("%s EIP=%08X CS=%04X halted=%u ticks=%llu\n", label,
         (unsigned)cpu.eip, (unsigned)cpu.cs, (unsigned)cpu.halted, ticks);
-    status = runos_firmware_report(core, ticks);
+    status = app_runos_firmware_report(core, ticks);
     if (status != LIB_STATUS_OK) return status;
     char text[256];
-    status = runos_speed(engine, text, sizeof(text));
+    status = app_runos_machine_speed(engine, text, sizeof(text));
     if (status == LIB_STATUS_OK) lib_c_printf("%s", text);
     return status;
 }
 
-lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity)
+lib_status app_runos_machine_speed(const app_runos_machine_engine *engine, char *text, lib_size capacity)
 {
     const lib_u64 active = engine->clock.target_ticks;
     text[0] = 0;
@@ -74,16 +74,16 @@ lib_status runos_speed(const runos_engine *engine, char *text, lib_size capacity
     return LIB_STATUS_OK;
 }
 
-#define LINE_LIMIT 24u
+#define APP_RUNOS_MACHINE_LINE_LIMIT 24u
 
-static lib_i32 read_command(char line[LINE_LIMIT + 1u])
+static lib_i32 app_runos_machine_read_command(char line[APP_RUNOS_MACHINE_LINE_LIMIT + 1u])
 {
     lib_i32 command = getchar();
     if (command == LIB_C_EOF || command == '\n') return command;
     lib_size length = 0;
     lib_i32 c;
     while ((c = getchar()) != '\n' && c != LIB_C_EOF)
-        if (command == ':' && length < LINE_LIMIT && c != 0 &&
+        if (command == ':' && length < APP_RUNOS_MACHINE_LINE_LIMIT && c != 0 &&
             lib_text_find_character("abcdefghijklmnopqrstuvwxyz0123456789 ./->", c))
             line[length++] = (char)c;
         else command = 0;
@@ -91,19 +91,19 @@ static lib_i32 read_command(char line[LINE_LIMIT + 1u])
     return command;
 }
 
-static void deliver(void *context, const kvm_types_input_event *event)
+static void app_runos_machine_deliver(void *context, const kvm_types_input_event *event)
 {
-    runos_engine *engine = context;
+    app_runos_machine_engine *engine = context;
     if (engine->clock.status == LIB_STATUS_OK)
-        engine->clock.status = runos_input(engine->board, event);
-    if (event->type == KVM_TYPES_EVENT_KEY && runos_display_active(&engine->display))
-        runos_key_activity(&engine->clock);
+        engine->clock.status = app_runos_board_input(engine->board, event);
+    if (event->type == KVM_TYPES_EVENT_KEY && app_runos_board_display_active(&engine->display))
+        app_runos_machine_key_activity(&engine->clock);
     /* The first capture may precede the guest processing IRQ12. */
     if (event->type == KVM_TYPES_EVENT_MOUSE && event->data.mouse.relative)
         engine->clock.motion_frames = 2u;
 }
 
-static lib_status key_event(emulator_machine *host, lib_key key, lib_bool down)
+static lib_status app_runos_machine_key_event(emulator_machine *host, lib_key key, lib_bool down)
 {
     const kvm_types_input_event event = {
         .type = KVM_TYPES_EVENT_KEY, .data.key = {.key = key, .pressed = down}
@@ -111,30 +111,30 @@ static lib_status key_event(emulator_machine *host, lib_key key, lib_bool down)
     return emulator_machine_enqueue_input(host, &event);
 }
 
-static lib_status tap(emulator_machine *host, lib_key key)
+static lib_status app_runos_machine_tap(emulator_machine *host, lib_key key)
 {
-    lib_status status = key_event(host, key, LIB_TRUE);
+    lib_status status = app_runos_machine_key_event(host, key, LIB_TRUE);
     if (status != LIB_STATUS_OK) return status;
-    return key_event(host, key, LIB_FALSE);
+    return app_runos_machine_key_event(host, key, LIB_FALSE);
 }
 
-static lib_status send_line(emulator_machine *host, const char *text)
+static lib_status app_runos_machine_send_line(emulator_machine *host, const char *text)
 {
     for (; *text; ++text) {
         lib_status status;
         if (*text == '>') {
-            status = key_event(host, LIB_KEY_SHIFT, LIB_TRUE);
-            if (status == LIB_STATUS_OK) status = tap(host, '.');
-            if (status == LIB_STATUS_OK) status = key_event(host, LIB_KEY_SHIFT, LIB_FALSE);
-        } else status = tap(host, (lib_key)*text);
+            status = app_runos_machine_key_event(host, LIB_KEY_SHIFT, LIB_TRUE);
+            if (status == LIB_STATUS_OK) status = app_runos_machine_tap(host, '.');
+            if (status == LIB_STATUS_OK) status = app_runos_machine_key_event(host, LIB_KEY_SHIFT, LIB_FALSE);
+        } else status = app_runos_machine_tap(host, (lib_key)*text);
         if (status != LIB_STATUS_OK) return status;
         /* Space synthetic keystrokes for the finite keyboard serial FIFO. */
         lib_base_sync_sleep_milliseconds(25u);
     }
-    return tap(host, LIB_KEY_ENTER);
+    return app_runos_machine_tap(host, LIB_KEY_ENTER);
 }
 
-static lib_status send_input(emulator_machine *host, lib_i32 command, const char *line)
+static lib_status app_runos_machine_send_input(emulator_machine *host, lib_i32 command, const char *line)
 {
     if (command == 'm') {
         const kvm_types_input_event motion = {
@@ -142,32 +142,32 @@ static lib_status send_input(emulator_machine *host, lib_i32 command, const char
         };
         return emulator_machine_enqueue_input(host, &motion);
     }
-    if (command == ':') return send_line(host, line);
-    return tap(host, command == 'a' ? 'a' : LIB_KEY_ENTER);
+    if (command == ':') return app_runos_machine_send_line(host, line);
+    return app_runos_machine_tap(host, command == 'a' ? 'a' : LIB_KEY_ENTER);
 }
 
-static lib_status interact(emulator_machine *host, runos_engine *engine)
+static lib_status app_runos_machine_interact(emulator_machine *host, app_runos_machine_engine *engine)
 {
     if (!emulator_machine_start(host)) return LIB_STATUS_INVALID_STATE;
     emulator_machine_state target = EMULATOR_MACHINE_RUNNING;
     const char *label = "Running";
     for (;;) {
-        lib_status status = wait_for(host, engine, target);
+        lib_status status = app_runos_machine_wait_for(host, engine, target);
         if (status != LIB_STATUS_OK) return status;
         if (target == EMULATOR_MACHINE_RUNNING) lib_c_printf("%s\n", label);
-        else status = report(engine, label);
+        else status = app_runos_machine_report(engine, label);
         lib_c_fflush(lib_c_stdout);
         if (status != LIB_STATUS_OK || target == EMULATOR_MACHINE_STOPPED) return status;
 
-        char line[LINE_LIMIT + 1u];
-        lib_i32 command = read_command(line);
+        char line[APP_RUNOS_MACHINE_LINE_LIMIT + 1u];
+        lib_i32 command = app_runos_machine_read_command(line);
         while ((command == ':' && target == EMULATOR_MACHINE_RUNNING) ||
             command == '\n' || command == 'a' || command == 'm') {
-            status = send_input(host, command, line);
+            status = app_runos_machine_send_input(host, command, line);
             if (status != LIB_STATUS_OK) return status;
             lib_c_printf("Queued %s\n", command == 'm' ? "mouse motion" : "key");
             lib_c_fflush(lib_c_stdout);
-            command = read_command(line);
+            command = app_runos_machine_read_command(line);
         }
         if (command == LIB_C_EOF || command == 'q') {
             if (!emulator_machine_stop(host)) return LIB_STATUS_INVALID_STATE;
@@ -189,13 +189,13 @@ static lib_status interact(emulator_machine *host, runos_engine *engine)
     }
 }
 
-lib_status runos_session(x86_core_base_machine_context **core, nxvm_hardware_board_base_state *board,
-    lib_bool has_disk, runos_atapi *cd, runos_scsi *scsi,
-    lib_bool kit, runos_power *power, const runos_boot_order *order, runos_presenter present)
+lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_hardware_board_base_state *board,
+    lib_bool has_disk, app_runos_board_atapi *cd, app_runos_board_scsi *scsi,
+    lib_bool kit, app_runos_board_power *power, const app_runos_board_boot_order *order, app_runos_machine_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
-    static runos_engine engine;
-    static runos_ohci usb;
+    static app_runos_machine_engine engine;
+    static app_runos_board_ohci usb;
     static _Alignas(4096) lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_BYTES / sizeof(lib_u32)];
     engine.core = *core;
     engine.board = board;
@@ -211,46 +211,46 @@ lib_status runos_session(x86_core_base_machine_context **core, nxvm_hardware_boa
                 usb.fixed[usb.fixed_count++] = &cd->drives[i];
         if (scsi) {
             engine.scsi = scsi;
-            lib_status attached = runos_scsi_install(scsi, &engine.pci);
+            lib_status attached = app_runos_board_scsi_install(scsi, &engine.pci);
             if (attached != LIB_STATUS_OK) return attached;
             for (lib_size i = 0; i < scsi->units; ++i)
                 usb.fixed[usb.fixed_count++] = &scsi->drives[i];
         }
     }
     lib_atomic_i32_initialize(&engine.stop, 0);
-    lib_status status = runos_pc_install_reset_control(*core);
+    lib_status status = app_runos_board_pc_install_reset_control(*core);
     if (status == LIB_STATUS_OK)
-        status = runos_display_install(*core, &engine.pci, &engine.display, pixels);
+        status = app_runos_board_display_install(*core, &engine.pci, &engine.display, pixels);
     if (status == LIB_STATUS_OK && (has_disk || cd))
-        status = runos_ide_attach(*core, &engine.pci, &engine.ide);
+        status = app_runos_board_ide_attach(*core, &engine.pci, &engine.ide);
     if (status == LIB_STATUS_OK && engine.usb)
-        status = runos_ohci_install(&engine.pci, engine.usb);
+        status = app_runos_board_ohci_install(&engine.pci, engine.usb);
     if (status == LIB_STATUS_OK)
-        status = runos_pci_install(*core, &engine.pci);
-    const runos_boot_targets targets = {
+        status = app_runos_board_pci_install(*core, &engine.pci);
+    const app_runos_board_boot_targets targets = {
         *order, cd ? cd->units : 0, scsi ? scsi->units : 0, engine.usb != LIB_NULL, has_disk
     };
     if (status == LIB_STATUS_OK)
-        status = runos_firmware_install(*core, !present, power != LIB_NULL, kit, &targets);
+        status = app_runos_firmware_install(*core, !present, power != LIB_NULL, kit, &targets);
     if (status == LIB_STATUS_OK) status = x86_core_base_machine_freeze_execution_providers(*core);
-    if (status == LIB_STATUS_OK) status = runos_wake_create(&engine);
+    if (status == LIB_STATUS_OK) status = app_runos_machine_wake_create(&engine);
     if (status != LIB_STATUS_OK) {
-        runos_ohci_close(&usb);
+        app_runos_board_ohci_close(&usb);
         return status;
     }
-    emulator_machine_driver driver = runos_driver(&engine);
-    driver.deliver_input = deliver;
-    driver.copy_frame = runos_capture;
+    emulator_machine_driver driver = app_runos_machine_driver(&engine);
+    driver.deliver_input = app_runos_machine_deliver;
+    driver.copy_frame = app_runos_machine_capture;
     if (present) {
         status = present(&engine, driver);
         if (engine.host) *core = LIB_NULL;
         else {
-            runos_ohci_close(&usb);
-            runos_wake_destroy(&engine);
+            app_runos_board_ohci_close(&usb);
+            app_runos_machine_wake_destroy(&engine);
         }
         return status;
     }
-    driver.frame_published = runos_print_frame;
+    driver.frame_published = app_runos_machine_print_frame;
     emulator_machine *host;
     status = lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &engine.transition);
     kvm_base_publisher publisher;
@@ -260,10 +260,10 @@ lib_status runos_session(x86_core_base_machine_context **core, nxvm_hardware_boa
         if (status != LIB_STATUS_OK) kvm_base_publisher_dispose(&publisher);
     }
     if (status == LIB_STATUS_OK) {
-        emulator_machine_set_state_sink(host, notify_transition, &engine);
+        emulator_machine_set_state_sink(host, app_runos_machine_notify_transition, &engine);
         lib_c_printf("Commands (press Enter): prefix : for guest line (24 chars), blank sends Enter, a send A, m move mouse, p pause + stats, r resume, b reboot, q quit.\n");
         engine.host = host;
-        status = interact(host, &engine);
+        status = app_runos_machine_interact(host, &engine);
         const lib_status joined = emulator_machine_destroy(host);
         if (joined != LIB_STATUS_OK) {
             *core = LIB_NULL;
@@ -273,7 +273,7 @@ lib_status runos_session(x86_core_base_machine_context **core, nxvm_hardware_boa
         kvm_base_publisher_dispose(&publisher);
     }
     lib_base_sync_event_destroy(engine.transition);
-    runos_ohci_close(&usb);
-    runos_wake_destroy(&engine);
+    app_runos_board_ohci_close(&usb);
+    app_runos_machine_wake_destroy(&engine);
     return status;
 }

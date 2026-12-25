@@ -8,20 +8,20 @@
 #include "profile_interface.h"
 #include "video.h"
 
-#define RTC_HZ 32768u
+#define APP_RUNOS_BOARD_RTC_HZ 32768u
 
-static lib_u8 packed_bcd(lib_u16 value)
+static lib_u8 app_runos_board_packed_bcd(lib_u16 value)
 {
     return (lib_u8)((value / 10u) * 16u + value % 10u);
 }
 
-static void configure_kit(nxvm_hardware_board_base_plan_topology *topology, nxvm_hardware_board_base_media_registry *media)
+static void app_runos_board_configure_kit(nxvm_hardware_board_base_plan_topology *topology, nxvm_hardware_board_base_media_registry *media)
 {
     nxvm_hardware_board_base_media_info info;
     nxvm_hardware_board_base_media_result result;
-    if (nxvm_hardware_board_base_media_query(media, RUNOS_KIT_ID, &info, &result) != LIB_STATUS_OK) return;
+    if (nxvm_hardware_board_base_media_query(media, APP_RUNOS_BOARD_KIT_ID, &info, &result) != LIB_STATUS_OK) return;
     topology->fdc_drives = (nxvm_hardware_board_base_fdc_drive_bindings){
-        .media_id = {RUNOS_KIT_ID}, .installed_mask = 1u, .double_sided_mask = 1u,
+        .media_id = {APP_RUNOS_BOARD_KIT_ID}, .installed_mask = 1u, .double_sided_mask = 1u,
         .cylinder_count = {80u}, .channel = nxvm_hardware_board_base_floppy_channel_get(NXVM_HARDWARE_BOARD_BASE_FLOPPY_35_1440K)
     };
     nxvm_hardware_board_base_rtc_cmos_config *rtc = &topology->rtc_cmos;
@@ -29,31 +29,31 @@ static void configure_kit(nxvm_hardware_board_base_plan_topology *topology, nxvm
     rtc->defaults[rtc->default_count++] = (nxvm_hardware_board_base_rtc_default_byte){0x14u, 0x07u};
 }
 
-static lib_status seed_clock(nxvm_hardware_board_base_state *board, const runos_calendar *local)
+static lib_status app_runos_board_seed_clock(nxvm_hardware_board_base_state *board, const app_runos_board_calendar *local)
 {
     /* Preserve alarms and the power-on 24-hour BCD control registers. */
     lib_u8 rtc[NXVM_HARDWARE_CHIPS_RTC146818_REG_D + 1u];
     lib_status status = nxvm_hardware_board_base_capture_rtc(board, rtc, sizeof(rtc));
     if (status != LIB_STATUS_OK) return status;
-    rtc[NXVM_HARDWARE_CHIPS_RTC146818_SECOND] = packed_bcd(local->second);
-    rtc[NXVM_HARDWARE_CHIPS_RTC146818_MINUTE] = packed_bcd(local->minute);
-    rtc[NXVM_HARDWARE_CHIPS_RTC146818_HOUR] = packed_bcd(local->hour);
-    rtc[NXVM_HARDWARE_CHIPS_RTC146818_DAY_WEEK] = packed_bcd(local->weekday);
-    rtc[NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH] = packed_bcd(local->day);
-    rtc[NXVM_HARDWARE_CHIPS_RTC146818_MONTH] = packed_bcd(local->month);
-    rtc[NXVM_HARDWARE_CHIPS_RTC146818_YEAR] = packed_bcd(local->year % 100u);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_SECOND] = app_runos_board_packed_bcd(local->second);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_MINUTE] = app_runos_board_packed_bcd(local->minute);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_HOUR] = app_runos_board_packed_bcd(local->hour);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_DAY_WEEK] = app_runos_board_packed_bcd(local->weekday);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_DAY_MONTH] = app_runos_board_packed_bcd(local->day);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_MONTH] = app_runos_board_packed_bcd(local->month);
+    rtc[NXVM_HARDWARE_CHIPS_RTC146818_YEAR] = app_runos_board_packed_bcd(local->year % 100u);
     return nxvm_hardware_board_base_restore_rtc(board, rtc, sizeof(rtc));
 }
 
-lib_status runos_pc_create(x86_core_base_machine_context **out, nxvm_hardware_board_base_state **board,
-    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const runos_calendar *local,
-    runos_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq)
+lib_status app_runos_board_pc_create(x86_core_base_machine_context **out, nxvm_hardware_board_base_state **board,
+    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const app_runos_board_calendar *local,
+    app_runos_board_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq)
 {
     /* CMOS advertises 640 KiB conventional RAM, the
      * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
     nxvm_hardware_board_base_plan_topology topology = {
         .display_present = LIB_TRUE,
-        .display = runos_video,
+        .display = app_runos_board_video,
         /* Port B and PIT/speaker wiring only, without RAM parity monitoring. */
         .planar_parity_present = LIB_TRUE,
         .planar_parity = {.port = NXVM_HARDWARE_BOARD_BASE_PC_AT_PORT_B},
@@ -63,22 +63,22 @@ lib_status runos_pc_create(x86_core_base_machine_context **out, nxvm_hardware_bo
         .fdc = {
             .dor_port = 0x3f2u, .status_port = 0x3f4u, .data_port = 0x3f5u,
             .direction_port = 0x3f7u, .control_port = 0x3f7u,
-            .irq = RUNOS_FDC_IRQ, .dma_channel = RUNOS_FDC_DMA,
+            .irq = APP_RUNOS_BOARD_FDC_IRQ, .dma_channel = APP_RUNOS_BOARD_FDC_DMA,
             .ready_mask = 0x0fu, .dor_readable = LIB_TRUE,
             .model = NXVM_HARDWARE_CHIPS_FDC8272_MODEL_SMC_FDC37C665IR,
-            .clock_ticks_per_second = RUNOS_TICKS_PER_SECOND
+            .clock_ticks_per_second = APP_RUNOS_BOARD_TICKS_PER_SECOND
         },
         .dma_present = LIB_TRUE,
         .dma = {
-            .fdc_channel = media ? RUNOS_FDC_DMA : NXVM_HARDWARE_BOARD_BASE_DMA_FDC_CHANNEL_UNBOUND,
+            .fdc_channel = media ? APP_RUNOS_BOARD_FDC_DMA : NXVM_HARDWARE_BOARD_BASE_DMA_FDC_CHANNEL_UNBOUND,
             .controller_count = NXVM_HARDWARE_BOARD_BASE_DMA_CONTROLLER_COUNT,
-            .cascade_channel = RUNOS_DMA_CASCADE,
+            .cascade_channel = APP_RUNOS_BOARD_DMA_CASCADE,
             .refresh_disconnected = LIB_TRUE
         },
         .rtc_cmos_present = LIB_TRUE,
         .rtc_cmos = {
             .index_port = 0x70u, .data_port = 0x71u, .irq = 8u, .nmi_mask_bit = 0x80u,
-            .ticks_per_second = RTC_HZ,
+            .ticks_per_second = APP_RUNOS_BOARD_RTC_HZ,
             .extended_registers = LIB_TRUE,
             .defaults = {
                 {NXVM_HARDWARE_BOARD_BASE_RTC_BASEMEM_LSB, 0x80u},
@@ -86,30 +86,30 @@ lib_status runos_pc_create(x86_core_base_machine_context **out, nxvm_hardware_bo
                 {NXVM_HARDWARE_BOARD_BASE_RTC_EXTMEM_LSB, 0xffu},
                 {NXVM_HARDWARE_BOARD_BASE_RTC_EXTMEM_MSB, 0xffu},
                 {0x30u, 0xffu}, {0x31u, 0xffu},
-                {0x32u, packed_bcd(local->year / 100u)},
-                {0x34u, (lib_u8)RUNOS_CMOS_ABOVE_16M},
-                {0x35u, (lib_u8)(RUNOS_CMOS_ABOVE_16M >> 8)}
+                {0x32u, app_runos_board_packed_bcd(local->year / 100u)},
+                {0x34u, (lib_u8)APP_RUNOS_BOARD_CMOS_ABOVE_16M},
+                {0x35u, (lib_u8)(APP_RUNOS_BOARD_CMOS_ABOVE_16M >> 8)}
             },
             .default_count = 9u,
             .derive_configuration_checksum = LIB_TRUE
         }
     };
     if (media) {
-        runos_ata_configure(&topology, sectors);
-        configure_kit(&topology, media);
+        app_runos_board_ata_configure(&topology, sectors);
+        app_runos_board_configure_kit(&topology, media);
     }
-    const lib_u32 hz = (lib_u32)runos_profile.time_axis.ticks_per_second;
+    const lib_u32 hz = (lib_u32)app_runos_board_profile.time_axis.ticks_per_second;
     const nxvm_hardware_board_base_config config = {
-        .memory_bytes = runos_profile.memory_bytes,
-        .retirement_time_contract = runos_profile.retirement_time_contract,
-        .required_capabilities = runos_profile.required_capabilities |
+        .memory_bytes = app_runos_board_profile.memory_bytes,
+        .retirement_time_contract = app_runos_board_profile.retirement_time_contract,
+        .required_capabilities = app_runos_board_profile.required_capabilities |
             X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC,
-        .service_reset = runos_profile.service_reset,
-        .protected_data_reload_policy = runos_profile.protected_data_reload_policy,
-        .time_axis = runos_profile.time_axis,
+        .service_reset = app_runos_board_profile.service_reset,
+        .protected_data_reload_policy = app_runos_board_profile.protected_data_reload_policy,
+        .time_axis = app_runos_board_profile.time_axis,
         .clock_plan = {
-            .vadp = {RUNOS_VIDEO_DOT_HZ, hz, 0u},
-            .pit = {1193182u, hz, 0u}, .rtc = {RTC_HZ, hz, 0u},
+            .vadp = {APP_RUNOS_BOARD_VIDEO_DOT_HZ, hz, 0u},
+            .pit = {1193182u, hz, 0u}, .rtc = {APP_RUNOS_BOARD_RTC_HZ, hz, 0u},
             .dma = {4772728u, hz, 0u}, .kbc = {1000000u, hz, 0u}
         },
         .pic_topology = NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED,
@@ -129,19 +129,19 @@ lib_status runos_pc_create(x86_core_base_machine_context **out, nxvm_hardware_bo
     lib_status status = nxvm_hardware_board_base_plan_create(&config, &plan);
     if (status != LIB_STATUS_OK) return status;
     status = nxvm_hardware_board_base_plan_set_topology(plan, &topology);
-    runos_profile_inputs inputs = {power, optical_irq};
+    app_runos_board_profile_inputs inputs = {power, optical_irq};
     if (status == LIB_STATUS_OK && (power || optical_irq))
-        status = nxvm_hardware_board_base_plan_bind_profile_factory(plan, runos_profile_bind, &inputs);
-    if (status == LIB_STATUS_OK && media) status = runos_ata_attach(plan, media);
+        status = nxvm_hardware_board_base_plan_bind_profile_factory(plan, app_runos_board_profile_bind, &inputs);
+    if (status == LIB_STATUS_OK && media) status = app_runos_board_ata_attach(plan, media);
     if (status == LIB_STATUS_OK) status = nxvm_hardware_board_base_create_from_plan(plan, out, board);
     nxvm_hardware_board_base_plan_destroy(plan);
-    if (status == LIB_STATUS_OK) status = seed_clock(*board, local);
+    if (status == LIB_STATUS_OK) status = app_runos_board_seed_clock(*board, local);
     return status;
 }
 
 /* The reset control register shares the PCI configuration address range.
  * Only a byte system-reset command ends the current Machine generation. */
-static lib_status reset_control(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+static lib_status app_runos_board_reset_control(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
     (void)port;
     if (bytes != 1u || !(value & 4u)) return LIB_STATUS_OK;
@@ -152,10 +152,10 @@ static lib_status reset_control(void *owner, lib_u16 port, lib_u8 bytes, lib_u32
     return x86_core_base_machine_request_stop(owner);
 }
 
-lib_status runos_pc_install_reset_control(x86_core_base_machine_context *core)
+lib_status app_runos_board_pc_install_reset_control(x86_core_base_machine_context *core)
 {
     const x86_core_base_machine_port_route route = {
-        .address = 0xcf9u, .write = reset_control, .owner = core
+        .address = 0xcf9u, .write = app_runos_board_reset_control, .owner = core
     };
     return x86_core_base_machine_install_port_routes(core, &route, 1u);
 }

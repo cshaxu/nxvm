@@ -2,9 +2,9 @@
 #include <windows.h>
 #include "../common/vbe.h"
 
-static LONG resize(DWORD size)
+static LONG app_runos_addon_winnt_resize(DWORD size)
 {
-    size = runvbe_size(size);
+    size = app_runos_addon_common_size(size);
     DEVMODEW mode = {.dmSize = sizeof(mode)};
     if (!EnumDisplaySettingsW(NULL, ENUM_CURRENT_SETTINGS, &mode))
         return DISP_CHANGE_FAILED;
@@ -37,7 +37,7 @@ static LONG resize(DWORD size)
 
 /* Only the system worker publishes sizes. Do not accept commands from
  * other interactive sessions or remote mailslot writers. */
-static HANDLE open_slot(void)
+static HANDLE app_runos_addon_winnt_open_slot(void)
 {
     SID system = {SID_REVISION, 1, {SECURITY_NT_AUTHORITY}, {SECURITY_LOCAL_SYSTEM_RID}};
     struct {
@@ -56,7 +56,7 @@ static HANDLE open_slot(void)
 }
 
 /* Registration precedes the snapshot so login cannot lose an update. */
-static DWORD bootstrap(HKEY key, HANDLE changed, DWORD *size)
+static DWORD app_runos_addon_winnt_bootstrap(HKEY key, HANDLE changed, DWORD *size)
 {
     LONG rc = RegNotifyChangeKeyValue(key, FALSE, REG_NOTIFY_CHANGE_LAST_SET, changed, TRUE);
     if (rc) return rc;
@@ -68,7 +68,7 @@ static DWORD bootstrap(HKEY key, HANDLE changed, DWORD *size)
 
 /* A thread using User32 must remain dispatchable during display changes
  * and logoff. Sent messages must not extend the single login retry. */
-static DWORD wait_update(const HANDLE events[3], BOOL retry)
+static DWORD app_runos_addon_winnt_wait_update(const HANDLE events[3], BOOL retry)
 {
     DWORD start = retry ? GetTickCount() : 0;
     DWORD timeout = retry ? 2000 : INFINITE;
@@ -87,13 +87,13 @@ static DWORD wait_update(const HANDLE events[3], BOOL retry)
 
 /* Drain already queued sizes, leaving one read armed across the mode
  * change. The registry remains available to older display drivers. */
-static DWORD follow(HKEY key, HANDLE slot, HANDLE stop)
+static DWORD app_runos_addon_winnt_follow(HKEY key, HANDLE slot, HANDLE stop)
 {
     OVERLAPPED input = { .hEvent = CreateEventW(NULL, TRUE, FALSE, NULL) };
     HANDLE changed = CreateEventW(NULL, FALSE, FALSE, NULL);
     if (!input.hEvent || !changed) return GetLastError();
     HANDLE events[] = {stop, changed, input.hEvent};
-    DWORD size, queued, bytes, rc = bootstrap(key, changed, &size);
+    DWORD size, queued, bytes, rc = app_runos_addon_winnt_bootstrap(key, changed, &size);
     if (rc) return rc;
     BOOL login = size != 0;
     for (;;) {
@@ -106,15 +106,15 @@ static DWORD follow(HKEY key, HANDLE slot, HANDLE stop)
         for (;;) {
             /* Vista can reject the initial mode while the desktop starts.
              * Give that hint one retry. Stop and newer sizes preempt it. */
-            LONG result = size ? resize(size) : DISP_CHANGE_SUCCESSFUL;
+            LONG result = size ? app_runos_addon_winnt_resize(size) : DISP_CHANGE_SUCCESSFUL;
             BOOL retry = login && result == DISP_CHANGE_FAILED;
             login = FALSE;
             if (result && !retry) OutputDebugStringW(L"RunGuest: mode change failed\n");
-            DWORD event = wait_update(events, retry);
+            DWORD event = app_runos_addon_winnt_wait_update(events, retry);
             if (event == WAIT_TIMEOUT) continue;
             if (event == WAIT_OBJECT_0 + 2) break;
             if (event == WAIT_OBJECT_0 + 1) {
-                rc = bootstrap(key, changed, &size);
+                rc = app_runos_addon_winnt_bootstrap(key, changed, &size);
                 if (!rc) continue;
             } else rc = event == WAIT_OBJECT_0 ? 0 : GetLastError();
             CancelIo(slot);
@@ -137,6 +137,6 @@ void WINAPI start(void)
     HKEY key;
     LONG rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunVBE\\Viewport", 0, KEY_READ, &key);
     if (rc) ExitProcess(rc);
-    HANDLE slot = open_slot();
-    ExitProcess(slot == INVALID_HANDLE_VALUE ? GetLastError() : follow(key, slot, stop));
+    HANDLE slot = app_runos_addon_winnt_open_slot();
+    ExitProcess(slot == INVALID_HANDLE_VALUE ? GetLastError() : app_runos_addon_winnt_follow(key, slot, stop));
 }

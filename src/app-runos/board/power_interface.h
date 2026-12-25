@@ -1,26 +1,26 @@
-#ifndef RUNOS_POWER_INTERFACE_H
-#define RUNOS_POWER_INTERFACE_H
+#ifndef APP_RUNOS_BOARD_POWER_INTERFACE_H
+#define APP_RUNOS_BOARD_POWER_INTERFACE_H
 
 #include "ports_interface.h"
 
-#define RUNOS_PM_BASE 0x600u
-#define RUNOS_SCI_IRQ 9u
-#define RUNOS_SCSI_IRQ 5u
-#define RUNOS_USB_IRQ 10u
-#define RUNOS_DISPLAY_IRQ 11u
-#define RUNOS_S5_TYPE 5u
+#define APP_RUNOS_BOARD_PM_BASE 0x600u
+#define APP_RUNOS_BOARD_SCI_IRQ 9u
+#define APP_RUNOS_BOARD_SCSI_IRQ 5u
+#define APP_RUNOS_BOARD_USB_IRQ 10u
+#define APP_RUNOS_BOARD_DISPLAY_IRQ 11u
+#define APP_RUNOS_BOARD_S5_TYPE 5u
 
-typedef enum runos_shutdown {
-    RUNOS_POWER_ON,
-    RUNOS_POWER_S5,
-    RUNOS_POWER_APM
-} runos_shutdown;
+typedef enum app_runos_board_shutdown {
+    APP_RUNOS_BOARD_POWER_ON,
+    APP_RUNOS_BOARD_POWER_S5,
+    APP_RUNOS_BOARD_POWER_APM
+} app_runos_board_shutdown;
 
 /* The engine retains this state through board teardown. Only the
  * Machine thread updates events. The monitor reads the power latch after stop. */
-typedef struct runos_power {
+typedef struct app_runos_board_power {
     x86_core_base_machine_context *core;
-    runos_ports *ports;
+    app_runos_board_ports *ports;
     nxvm_hardware_board_base_pic_irq_source *sci;
     nxvm_hardware_board_base_pic_irq_source *display_irq;
     nxvm_hardware_board_base_pic_irq_source *usb_irq;
@@ -30,25 +30,25 @@ typedef struct runos_power {
     lib_u16 enabled;
     lib_u16 control;
     lib_bool decode;
-    runos_shutdown shutdown;
-} runos_power;
+    app_runos_board_shutdown shutdown;
+} app_runos_board_power;
 
-static inline const char *runos_power_reason(const runos_power *power)
+static inline const char *app_runos_board_power_reason(const app_runos_board_power *power)
 {
-    return power->shutdown == RUNOS_POWER_APM ? "APM" : "ACPI S5";
+    return power->shutdown == APP_RUNOS_BOARD_POWER_APM ? "APM" : "ACPI S5";
 }
 
-typedef struct runos_profile_inputs {
-    runos_power *power;
+typedef struct app_runos_board_profile_inputs {
+    app_runos_board_power *power;
     nxvm_hardware_board_base_pic_irq_source **optical;
-} runos_profile_inputs;
+} app_runos_board_profile_inputs;
 
-lib_status runos_profile_bind(const nxvm_hardware_board_base_profile_services *services,
+lib_status app_runos_board_profile_bind(const nxvm_hardware_board_base_profile_services *services,
     void *context, nxvm_hardware_board_base_profile_binding *binding);
-lib_status runos_power_bind(const nxvm_hardware_board_base_profile_services *services,
+lib_status app_runos_board_power_bind(const nxvm_hardware_board_base_profile_services *services,
     void *context, nxvm_hardware_board_base_profile_binding *binding);
-lib_bool runos_power_button_enabled(const runos_power *power);
-lib_bool runos_power_button_pending(const runos_power *power);
-void runos_power_button(runos_power *power);
+lib_bool app_runos_board_power_button_enabled(const app_runos_board_power *power);
+lib_bool app_runos_board_power_button_pending(const app_runos_board_power *power);
+void app_runos_board_power_button(app_runos_board_power *power);
 
 #endif

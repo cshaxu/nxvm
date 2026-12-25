@@ -2,20 +2,20 @@
 #include "power_interface.h"
 #include "resources_interface.h"
 
-#define PCI_ADDRESS 0xcf8u
-#define PCI_DATA 0xcfcu
-#define PCI_ENABLE 0x80000000u
+#define APP_RUNOS_BOARD_PCI_ADDRESS 0xcf8u
+#define APP_RUNOS_BOARD_PCI_DATA 0xcfcu
+#define APP_RUNOS_BOARD_PCI_ENABLE 0x80000000u
 
-lib_status runos_pci_reset(runos_pci_bus *bus)
+lib_status app_runos_board_pci_reset(app_runos_board_pci_bus *bus)
 {
     bus->address = 0u;
     if (bus->power) bus->power->decode = LIB_FALSE;
-    for (runos_pci_bar *bar = bus->resources; bar; bar = bar->next) {
-        const lib_status status = runos_pci_move(bus, bar, 0u, 0u);
+    for (app_runos_board_pci_bar *bar = bus->resources; bar; bar = bar->next) {
+        const lib_status status = app_runos_board_pci_move(bus, bar, 0u, 0u);
         if (status != LIB_STATUS_OK) return status;
     }
     for (lib_u32 index = 0; index < 32u; ++index) {
-        runos_pci_function *device = bus->slots[index];
+        app_runos_board_pci_function *device = bus->slots[index];
         if (!device) continue;
         device->cache_line = 0u;
         /* Fixed primary compatibility channel, Interrupt Line is metadata. */
@@ -26,23 +26,23 @@ lib_status runos_pci_reset(runos_pci_bus *bus)
     return LIB_STATUS_OK;
 }
 
-static runos_pci_function *selected(const runos_pci_bus *bus)
+static app_runos_board_pci_function *app_runos_board_selected(const app_runos_board_pci_bus *bus)
 {
-    if ((bus->address & 0x80ff0700u) != PCI_ENABLE) return LIB_NULL;
+    if ((bus->address & 0x80ff0700u) != APP_RUNOS_BOARD_PCI_ENABLE) return LIB_NULL;
     return bus->slots[(bus->address >> 11u) & 31u];
 }
 
-static lib_u32 configuration(const runos_pci_bus *bus, lib_u32 offset)
+static lib_u32 app_runos_board_configuration(const app_runos_board_pci_bus *bus, lib_u32 offset)
 {
-    const runos_pci_function *device = selected(bus);
+    const app_runos_board_pci_function *device = app_runos_board_selected(bus);
     if (!device) return LIB_UINT32_MAX;
     if (offset >= 0x10u && offset < 0x28u) {
-        const runos_pci_bar *bar = &device->bars[(offset - 0x10u) / 4u];
+        const app_runos_board_pci_bar *bar = &device->bars[(offset - 0x10u) / 4u];
         return bar->base | (bar->io ? 1u : bar->prefetch ? 8u : 0u);
     }
     /* PIIX4 PM subset. The fixed PMBASE must match the FADT. */
     if (device == &bus->fixed[3]) {
-        if (offset == 0x40u) return RUNOS_PM_BASE | 1u;
+        if (offset == 0x40u) return APP_RUNOS_BOARD_PM_BASE | 1u;
         if (offset == 0x80u) return bus->power->decode;
     }
     switch (offset) {
@@ -55,65 +55,65 @@ static lib_u32 configuration(const runos_pci_bus *bus, lib_u32 offset)
     }
 }
 
-static lib_status set_command(runos_pci_bus *bus, runos_pci_function *device, lib_u8 command)
+static lib_status app_runos_board_set_command(app_runos_board_pci_bus *bus, app_runos_board_pci_function *device, lib_u8 command)
 {
     lib_u8 supported = device->master_capable ? 4u : 0u;
     for (lib_u32 i = 0; i < 6u; ++i) {
-        runos_pci_bar *bar = &device->bars[i];
+        app_runos_board_pci_bar *bar = &device->bars[i];
         if (!bar->bytes) continue;
         supported |= bar->io ? 1u : 2u;
-        const lib_status status = runos_pci_move(bus, bar, bar->base, command);
+        const lib_status status = app_runos_board_pci_move(bus, bar, bar->base, command);
         if (status != LIB_STATUS_OK) return status;
     }
     device->command = command & supported;
     return LIB_STATUS_OK;
 }
 
-static lib_status write_data(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+static lib_status app_runos_board_write_data(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
-    runos_pci_bus *bus = owner;
-    runos_pci_function *device = selected(bus);
+    app_runos_board_pci_bus *bus = owner;
+    app_runos_board_pci_function *device = app_runos_board_selected(bus);
     const lib_u32 offset = bus->address & 0xfcu;
-    const lib_u32 lane = port - PCI_DATA;
+    const lib_u32 lane = port - APP_RUNOS_BOARD_PCI_DATA;
     if (!device || lane + bytes > 4u) return LIB_STATUS_OK;
     if (offset >= 0x10u && offset < 0x28u) {
-        runos_pci_bar *bar = &device->bars[(offset - 0x10u) / 4u];
+        app_runos_board_pci_bar *bar = &device->bars[(offset - 0x10u) / 4u];
         const lib_u32 mask = (LIB_UINT32_MAX >> (32u - bytes * 8u)) << (lane * 8u);
         const lib_u32 merged = (bar->base & ~mask) | ((value << (lane * 8u)) & mask);
-        return runos_pci_move(bus, bar, merged, device->command);
+        return app_runos_board_pci_move(bus, bar, merged, device->command);
     }
     if (lane) return LIB_STATUS_OK;
     if (device == &bus->fixed[3] && offset == 0x80u) bus->power->decode = value & 1u;
-    if (offset == 0x04u) return set_command(bus, device, (lib_u8)value);
+    if (offset == 0x04u) return app_runos_board_set_command(bus, device, (lib_u8)value);
     if (offset == 0x0cu) device->cache_line = (lib_u8)value;
     if (offset == 0x3cu && device->wired_irq) device->line = (lib_u8)value;
     return LIB_STATUS_OK;
 }
 
-static lib_status read_lane(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
+static lib_status app_runos_board_read_lane(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
 {
-    const runos_pci_bus *bus = owner;
-    const lib_u32 word = port < PCI_DATA ? bus->address : configuration(bus, bus->address & 0xfcu);
+    const app_runos_board_pci_bus *bus = owner;
+    const lib_u32 word = port < APP_RUNOS_BOARD_PCI_DATA ? bus->address : app_runos_board_configuration(bus, bus->address & 0xfcu);
     (void)tick;
     *value = (word >> ((port & 3u) * 8u)) & 0xffu;
     return LIB_STATUS_OK;
 }
 
-static lib_status select_address(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
+static lib_status app_runos_board_select_address(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
-    runos_pci_bus *bus = owner;
+    app_runos_board_pci_bus *bus = owner;
     (void)port;
     if (bytes == 4u) bus->address = value & 0x80fffffcu;
     return LIB_STATUS_OK;
 }
 
-static void collect_resources(runos_pci_bus *bus)
+static void app_runos_board_collect_resources(app_runos_board_pci_bus *bus)
 {
     bus->resources = LIB_NULL;
     for (lib_u32 i = 0; i < 32u; ++i) {
         if (!bus->slots[i]) continue;
         for (lib_u32 j = 0; j < 6u; ++j) {
-            runos_pci_bar *bar = &bus->slots[i]->bars[j];
+            app_runos_board_pci_bar *bar = &bus->slots[i]->bars[j];
             if (!bar->bytes) continue;
             bar->next = bus->resources;
             bus->resources = bar;
@@ -121,7 +121,7 @@ static void collect_resources(runos_pci_bus *bus)
     }
 }
 
-lib_status runos_pci_install(x86_core_base_machine_context *core, runos_pci_bus *bus)
+lib_status app_runos_board_pci_install(x86_core_base_machine_context *core, app_runos_board_pci_bus *bus)
 {
     bus->core = core;
     bus->fixed[0].identity = 0x00015255u;
@@ -133,29 +133,29 @@ lib_status runos_pci_install(x86_core_base_machine_context *core, runos_pci_bus 
     if (bus->power) {
         bus->fixed[3].identity = 0x71138086u;
         bus->fixed[3].class_revision = 0x06800003u;
-        bus->fixed[3].wired_irq = RUNOS_SCI_IRQ;
+        bus->fixed[3].wired_irq = APP_RUNOS_BOARD_SCI_IRQ;
         bus->slots[4] = &bus->fixed[3];
     }
-    collect_resources(bus);
-    lib_status status = runos_pci_reset(bus);
+    app_runos_board_collect_resources(bus);
+    lib_status status = app_runos_board_pci_reset(bus);
     if (status != LIB_STATUS_OK) return status;
-    status = runos_pci_ports(bus);
+    status = app_runos_board_pci_ports(bus);
     if (status != LIB_STATUS_OK) return status;
 
     /* Split reads only. CF8 dword writes must not reach the CF9 reset port. */
     x86_core_base_machine_port_route routes[13] = {0};
     for (lib_u16 i = 0; i < 8u; ++i) {
-        routes[i].address = (lib_u16)(PCI_ADDRESS + i);
+        routes[i].address = (lib_u16)(APP_RUNOS_BOARD_PCI_ADDRESS + i);
         routes[i].owner = bus;
-        routes[i].read = read_lane;
-        routes[i].byte_lane_end = i < 4u ? PCI_DATA : PCI_DATA + 4u;
+        routes[i].read = app_runos_board_read_lane;
+        routes[i].byte_lane_end = i < 4u ? APP_RUNOS_BOARD_PCI_DATA : APP_RUNOS_BOARD_PCI_DATA + 4u;
     }
     routes[8] = (x86_core_base_machine_port_route){
-        .address = PCI_ADDRESS, .owner = bus, .write = select_address
+        .address = APP_RUNOS_BOARD_PCI_ADDRESS, .owner = bus, .write = app_runos_board_select_address
     };
     for (lib_u16 i = 0; i < 4u; ++i)
         routes[9u + i] = (x86_core_base_machine_port_route){
-            .address = (lib_u16)(PCI_DATA + i), .owner = bus, .write = write_data
+            .address = (lib_u16)(APP_RUNOS_BOARD_PCI_DATA + i), .owner = bus, .write = app_runos_board_write_data
         };
     return x86_core_base_machine_install_port_routes(core, routes, 13u);
 }

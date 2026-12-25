@@ -1,27 +1,27 @@
-#ifndef RUNOS_OPTICAL_PCI_INTERFACE_H
-#define RUNOS_OPTICAL_PCI_INTERFACE_H
+#ifndef APP_RUNOS_BOARD_OPTICAL_PCI_INTERFACE_H
+#define APP_RUNOS_BOARD_OPTICAL_PCI_INTERFACE_H
 
 #include "pci_interface.h"
 #include "../storage/optical_interface.h"
 
-typedef struct runos_optical_pci {
-    runos_pci_bus *bus;
-    runos_pci_function pci;
-    runos_optical *single_target;
-} runos_optical_pci;
+typedef struct app_runos_board_optical_pci {
+    app_runos_board_pci_bus *bus;
+    app_runos_board_pci_function pci;
+    app_runos_storage_optical *single_target;
+} app_runos_board_optical_pci;
 
-typedef struct runos_scsi {
-    runos_optical_pci endpoint;
+typedef struct app_runos_board_scsi {
+    app_runos_board_optical_pci endpoint;
     lib_bool lsi;
     nxvm_hardware_chips_optical_mpt *mpt;
     nxvm_hardware_chips_optical_scsi *chip;
-    runos_optical drives[NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
+    app_runos_storage_optical drives[NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
     lib_size units;
-} runos_scsi;
+} app_runos_board_scsi;
 
-nxvm_hardware_chips_optical_bus runos_optical_bus_bind(runos_optical_pci *endpoint, runos_pci_bus *bus);
-lib_bool runos_scsi_service(runos_scsi *s);
-void runos_scsi_reset(runos_scsi *s);
-lib_status runos_scsi_install(runos_scsi *s, runos_pci_bus *bus);
+nxvm_hardware_chips_optical_bus app_runos_board_optical_bus_bind(app_runos_board_optical_pci *endpoint, app_runos_board_pci_bus *bus);
+lib_bool app_runos_board_scsi_service(app_runos_board_scsi *s);
+void app_runos_board_scsi_reset(app_runos_board_scsi *s);
+lib_status app_runos_board_scsi_install(app_runos_board_scsi *s, app_runos_board_pci_bus *bus);
 
 #endif

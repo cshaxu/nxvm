@@ -7,7 +7,7 @@
 #include "lib/types/file_interface.h"
 #include "ibmpc-product/hotkey_interface.h"
 
-static const emulator_product_help_row hotkeys[] = {
+static const emulator_product_help_row app_runos_product_hotkeys[] = {
     {"Ctrl+Alt+P", "pause or resume"},
     {"Ctrl+Alt+F", "toggle fullscreen (Window only)"},
     {"Ctrl+Alt+I", "switch Console / Window"},
@@ -16,17 +16,17 @@ static const emulator_product_help_row hotkeys[] = {
 };
 
 /* The UI borrows this page for the lifetime of the product session. */
-static char window_help[EMULATOR_SESSION_TEXT_CAPACITY];
-static const char *hotkey_help;
+static char app_runos_product_window_help[EMULATOR_SESSION_TEXT_CAPACITY];
+static const char *app_runos_product_hotkey_help;
 
-static void start_guest(void *context, emulator_session_command_result *out)
+static void app_runos_product_start_guest(void *context, emulator_session_command_result *out)
 {
     (void)emulator_product_monitor_request_lifecycle(context,
         EMULATOR_PRODUCT_MONITOR_COMMAND_START, EMULATOR_SESSION_MACHINE_STOPPED, out);
-    out->detail = hotkey_help;
+    out->detail = app_runos_product_hotkey_help;
 }
 
-static void submit(void *context, emulator_session_machine_state state,
+static void app_runos_product_submit(void *context, emulator_session_machine_state state,
     const char *line, emulator_session_command_result *out)
 {
     if (lib_text_compare(line, "r") == 0) line = "resume";
@@ -35,29 +35,29 @@ static void submit(void *context, emulator_session_machine_state state,
     emulator_product_monitor_provider_submit_line(context, state, line, out);
 }
 
-static emulator_session_request handle_window_close(void *context)
+static emulator_session_request app_runos_product_handle_window_close(void *context)
 {
     const emulator_product_monitor_provider *monitor = context;
-    return runos_request_power_button(monitor->context)
+    return app_runos_machine_request_power_button(monitor->context)
         ? EMULATOR_SESSION_REQUEST_NONE
         : EMULATOR_SESSION_REQUEST_PAUSE;
 }
 
-static void note_viewport(void *context, const kvm_types_window_viewport *viewport)
+static void app_runos_product_note_viewport(void *context, const kvm_types_window_viewport *viewport)
 {
     const emulator_product_monitor_provider *monitor = context;
-    runos_engine *engine = monitor->context;
+    app_runos_machine_engine *engine = monitor->context;
     const lib_u32 width = viewport->width > NXVM_HARDWARE_CHIPS_SVGA_WIDTH ? NXVM_HARDWARE_CHIPS_SVGA_WIDTH : viewport->width;
     const lib_u32 height = viewport->height > NXVM_HARDWARE_CHIPS_SVGA_HEIGHT ? NXVM_HARDWARE_CHIPS_SVGA_HEIGHT : viewport->height;
     if (width && height)
-        runos_request_viewport(engine, width | (height << 16) | 0x80000000u);
+        app_runos_machine_request_viewport(engine, width | (height << 16) | 0x80000000u);
 }
 
-static lib_bool handle_hotkey(void *context, emulator_session_machine_state state,
+static lib_bool app_runos_product_handle_hotkey(void *context, emulator_session_machine_state state,
     const lib_u8 *identifier, emulator_session_command_result *out)
 {
     const emulator_product_monitor_provider *monitor = context;
-    runos_engine *engine = monitor->context;
+    app_runos_machine_engine *engine = monitor->context;
     if (lib_text_compare((const char *)identifier, "switch-display") == 0) {
         /* The session is the only writer. Capture consumes the preference. */
         const lib_i32 current = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_RELAXED);
@@ -74,13 +74,13 @@ static lib_bool handle_hotkey(void *context, emulator_session_machine_state stat
         EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, state, out);
 }
 
-static void note_runtime(void *context, emulator_session_machine_state prior,
+static void app_runos_product_note_runtime(void *context, emulator_session_machine_state prior,
     emulator_session_machine_state completed, emulator_session_command_result *out)
 {
     if (completed == EMULATOR_SESSION_MACHINE_RUNNING) return;
     emulator_product_monitor_provider_note_runtime(context, prior, completed, out);
     const emulator_product_monitor_provider *monitor = context;
-    runos_engine *engine = monitor->context;
+    app_runos_machine_engine *engine = monitor->context;
     if (completed == EMULATOR_SESSION_MACHINE_ERROR && engine->failure[0])
         (void)lib_c_snprintf(out->text, sizeof(out->text), "Machine error. %s\n", engine->failure);
     if (completed == EMULATOR_SESSION_MACHINE_STOPPED && engine->power && engine->power->shutdown) {
@@ -93,51 +93,51 @@ static void note_runtime(void *context, emulator_session_machine_state prior,
     const lib_size used = lib_text_length(out->text);
     char *stats = out->text + used;
     const lib_size available = sizeof(out->text) - used;
-    if (runos_speed(monitor->context, stats, available) != LIB_STATUS_OK)
+    if (app_runos_machine_speed(monitor->context, stats, available) != LIB_STATUS_OK)
         (void)lib_c_snprintf(stats, available, "Timing unavailable.\n");
 }
 
-lib_status runos_configure(void *context, emulator_machine *machine,
+lib_status app_runos_product_configure(void *context, emulator_machine *machine,
     emulator_session_options *session)
 {
     /* The single product session borrows this provider until teardown. */
     static emulator_product_monitor_provider monitor;
     monitor.context = context;
-    monitor.hotkeys = (emulator_product_help_map){hotkeys, sizeof(hotkeys) / sizeof(hotkeys[0])};
+    monitor.hotkeys = (emulator_product_help_map){app_runos_product_hotkeys, sizeof(app_runos_product_hotkeys) / sizeof(app_runos_product_hotkeys[0])};
     (void)machine;
     *session = (emulator_session_options){
         .command = {
             .context = &monitor,
-            .open = start_guest,
+            .open = app_runos_product_start_guest,
             .reject_line = emulator_product_monitor_provider_reject_line,
-            .submit_line = submit,
-            .note_runtime = note_runtime,
-            .handle_window_close = handle_window_close,
-            .note_viewport = note_viewport,
-            .handle_hotkey = handle_hotkey
+            .submit_line = app_runos_product_submit,
+            .note_runtime = app_runos_product_note_runtime,
+            .handle_window_close = app_runos_product_handle_window_close,
+            .note_viewport = app_runos_product_note_viewport,
+            .handle_hotkey = app_runos_product_handle_hotkey
         }
     };
 
     emulator_session_presentation_options *out = &session->presentation;
-    const runos_engine *engine = context;
+    const app_runos_machine_engine *engine = context;
     out->kvm.full_screen = lib_atomic_i32_load_explicit(&engine->window, LIB_MEMORY_ORDER_ACQUIRE);
     out->kvm.window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     out->kvm.window.keep_mouse_capture_on_unfocus = LIB_TRUE;
     out->running_window_title = "RunOS";
     out->paused_window_title = "RunOS (paused)";
-    const lib_i32 header = lib_c_snprintf(window_help, sizeof(window_help),
-        "%s\n\nBuilt on %s\n\n", runos_identity.banner, runos_identity.build_timestamp);
-    if (header < 0 || (lib_size)header >= sizeof(window_help)) return LIB_STATUS_LIMIT_EXCEEDED;
+    const lib_i32 header = lib_c_snprintf(app_runos_product_window_help, sizeof(app_runos_product_window_help),
+        "%s\n\nBuilt on %s\n\n", app_runos_product_info.banner, app_runos_product_info.build_timestamp);
+    if (header < 0 || (lib_size)header >= sizeof(app_runos_product_window_help)) return LIB_STATUS_LIMIT_EXCEEDED;
     lib_size used = (lib_size)header;
-    hotkey_help = window_help + used;
-    for (lib_size i = 0; i < sizeof(hotkeys) / sizeof(hotkeys[0]); ++i) {
-        const lib_size room = sizeof(window_help) - used;
-        const lib_i32 n = lib_c_snprintf(window_help + used, room,
-            "%s  %s\n", hotkeys[i].key, hotkeys[i].description);
+    app_runos_product_hotkey_help = app_runos_product_window_help + used;
+    for (lib_size i = 0; i < sizeof(app_runos_product_hotkeys) / sizeof(app_runos_product_hotkeys[0]); ++i) {
+        const lib_size room = sizeof(app_runos_product_window_help) - used;
+        const lib_i32 n = lib_c_snprintf(app_runos_product_window_help + used, room,
+            "%s  %s\n", app_runos_product_hotkeys[i].key, app_runos_product_hotkeys[i].description);
         if (n < 0 || (lib_size)n >= room) return LIB_STATUS_LIMIT_EXCEEDED;
         used += (lib_size)n;
     }
-    out->graphics_console_status_text = window_help;
+    out->graphics_console_status_text = app_runos_product_window_help;
     static const kvm_base_hotkey_registration bindings[] = {
         {'P', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "pause-toggle", LIB_FALSE},
         {'I', LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT, "switch-display", LIB_TRUE},

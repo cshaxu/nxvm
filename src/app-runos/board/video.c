@@ -2,7 +2,7 @@
 
 /* The single VGA aperture owns both A000 font uploads and B800 text.
  * Reset requests map 3 with planes 0 and 1 enabled for text. */
-const nxvm_hardware_board_base_display_config runos_video = {
+const nxvm_hardware_board_base_display_config app_runos_board_video = {
     /* Approximate mode 3 retrace with the adapter's three frame phases. */
     .text_timing = {720u * 400u, 900u * 447u - 720u * 400u, 900u * 2u},
     .ega_present = LIB_TRUE,

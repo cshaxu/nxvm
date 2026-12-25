@@ -1,18 +1,18 @@
-#ifndef RUNOS_PRODUCT_CONFIG_H
-#define RUNOS_PRODUCT_CONFIG_H
+#ifndef APP_RUNOS_PRODUCT_CONFIG_H
+#define APP_RUNOS_PRODUCT_CONFIG_H
 
 #include "../board/boot_order_interface.h"
 #include "lib/storage/medium_interface.h"
 
-typedef struct runos_config {
+typedef struct app_runos_product_config {
     lib_storage_medium_mode mode;
-    runos_boot_order order;
+    app_runos_board_boot_order order;
     lib_bool acpi, initial_full_screen;
-    enum { RUNOS_SCSI_UNSET, RUNOS_SCSI_PCSCSI, RUNOS_SCSI_LSI } controller;
-} runos_config;
+    enum { APP_RUNOS_PRODUCT_SCSI_UNSET, APP_RUNOS_PRODUCT_SCSI_PCSCSI, APP_RUNOS_PRODUCT_SCSI_LSI } controller;
+} app_runos_product_config;
 
 /* Startup only. Empty UTF-8 output on success selects diskless boot. */
-lib_status runos_config_disk(char *path, lib_size capacity, runos_config *config);
-lib_status runos_config_kit(lib_u8 **out);
+lib_status app_runos_product_config_disk(char *path, lib_size capacity, app_runos_product_config *config);
+lib_status app_runos_product_config_kit(lib_u8 **out);
 
 #endif

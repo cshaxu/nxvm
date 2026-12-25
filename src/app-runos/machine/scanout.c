@@ -2,11 +2,11 @@
 #include "driver_interface.h"
 #include <emmintrin.h>
 
-enum { KEY_SAMPLE_NS = 4000000u, KEY_WINDOW_NS = 32000000u };
+enum { APP_RUNOS_MACHINE_KEY_SAMPLE_NS = 4000000u, APP_RUNOS_MACHINE_KEY_WINDOW_NS = 32000000u };
 
 /* A register sequence can straddle scanout. Require a decodable raster
  * at the next vertical boundary, even when input requests extra samples. */
-lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture)
+lib_bool app_runos_machine_vga_transition(app_runos_machine_heartbeat *clock, lib_status capture)
 {
     if (capture != LIB_STATUS_UNSUPPORTED) {
         clock->vga_retry = 0;
@@ -18,7 +18,7 @@ lib_bool runos_vga_transition(runos_heartbeat *clock, lib_status capture)
 
 /* The window commits a size at the end of a drag. Notify immediately,
  * then fold a burst into one trailing update per frame. */
-lib_bool runos_viewport_ready(runos_heartbeat *clock, lib_bool changed)
+lib_bool app_runos_machine_viewport_ready(app_runos_machine_heartbeat *clock, lib_bool changed)
 {
     if (!changed || clock->target_ticks < clock->viewport_due) return LIB_FALSE;
     clock->viewport_due = clock->target_ticks + NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS;
@@ -27,21 +27,21 @@ lib_bool runos_viewport_ready(runos_heartbeat *clock, lib_bool changed)
 
 /* Settlement precedes input. Revisit the new serial deadline and sample
  * the linear display for two frames without resetting the raster phase. */
-void runos_key_activity(runos_heartbeat *clock)
+void app_runos_machine_key_activity(app_runos_machine_heartbeat *clock)
 {
     if (clock->wait_us > 1000u) clock->wait_us = 1000u;
     if (clock->target_ticks >= clock->key_until)
-        clock->next_key_frame = clock->target_ticks + KEY_SAMPLE_NS;
-    clock->key_until = clock->target_ticks + KEY_WINDOW_NS;
+        clock->next_key_frame = clock->target_ticks + APP_RUNOS_MACHINE_KEY_SAMPLE_NS;
+    clock->key_until = clock->target_ticks + APP_RUNOS_MACHINE_KEY_WINDOW_NS;
 }
 
 /* Follow the original phase. A late sample consumes all missed slots,
  * but publishes at most one frame. The clock is paused with the VP. */
-lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period)
+lib_bool app_runos_machine_frame_due(app_runos_machine_heartbeat *clock, lib_u32 period)
 {
     const lib_bool key = clock->target_ticks < clock->key_until &&
         clock->target_ticks >= clock->next_key_frame;
-    if (key) clock->next_key_frame = clock->target_ticks + KEY_SAMPLE_NS;
+    if (key) clock->next_key_frame = clock->target_ticks + APP_RUNOS_MACHINE_KEY_SAMPLE_NS;
     if (clock->target_ticks < clock->next_video) return key;
     const lib_u64 late = clock->target_ticks - clock->next_video;
     clock->next_video = clock->target_ticks + period - late % period;
@@ -49,7 +49,7 @@ lib_bool runos_frame_due(runos_heartbeat *clock, lib_u32 period)
     return LIB_TRUE;
 }
 
-lib_u32 runos_frame_wait_us(const runos_heartbeat *clock)
+lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock)
 {
     lib_u64 next = clock->target_ticks + clock->wait_us * 1000u;
     if (clock->viewport_due > clock->target_ticks && clock->viewport_due < next) next = clock->viewport_due;
@@ -60,7 +60,7 @@ lib_u32 runos_frame_wait_us(const runos_heartbeat *clock)
     return (lib_u32)((next - clock->target_ticks + 999u) / 1000u);
 }
 
-static lib_u32 rgb565(const nxvm_hardware_chips_svga_raster *view, lib_size index)
+static lib_u32 app_runos_machine_rgb565(const nxvm_hardware_chips_svga_raster *view, lib_size index)
 {
     lib_u16 v;
     lib_memory_copy(&v, (const lib_u8 *)view->pixels + index * 2u, 2u);
@@ -71,7 +71,7 @@ static lib_u32 rgb565(const nxvm_hardware_chips_svga_raster *view, lib_size inde
 /* x64 SSE2. For 5-bit channels 255/31 = 8 + 7/31, for 6-bit
  * 255/63 = 4 + 1/21. Rounded-up Q16 fractions give the exact floor
  * over each finite input range. Compare or write the same eight pixels. */
-static lib_bool packed_row(const nxvm_hardware_chips_svga_raster *view, lib_size start,
+static lib_bool app_runos_machine_packed_row(const nxvm_hardware_chips_svga_raster *view, lib_size start,
     const lib_u32 *previous, lib_u32 *output)
 {
     const lib_u8 *data = (const lib_u8 *)view->pixels + start * 2u;
@@ -100,7 +100,7 @@ static lib_bool packed_row(const nxvm_hardware_chips_svga_raster *view, lib_size
         }
     }
     for (; x < view->width; ++x) {
-        const lib_u32 color = rgb565(view, start + x);
+        const lib_u32 color = app_runos_machine_rgb565(view, start + x);
         if (previous) {
             if (previous[x] != color) return LIB_FALSE;
         } else output[x] = color;
@@ -108,7 +108,7 @@ static lib_bool packed_row(const nxvm_hardware_chips_svga_raster *view, lib_size
     return LIB_TRUE;
 }
 
-static lib_bool same_row(const nxvm_hardware_chips_svga_raster *view, lib_size y, const lib_u32 *row)
+static lib_bool app_runos_machine_same_row(const nxvm_hardware_chips_svga_raster *view, lib_size y, const lib_u32 *row)
 {
     const lib_size start = y * view->stride;
     if (view->palette) {
@@ -117,21 +117,21 @@ static lib_bool same_row(const nxvm_hardware_chips_svga_raster *view, lib_size y
             if (row[x] != view->palette[indices[x]]) return LIB_FALSE;
         return LIB_TRUE;
     }
-    if (view->format == 16u) return packed_row(view, start, row, LIB_NULL);
+    if (view->format == 16u) return app_runos_machine_packed_row(view, start, row, LIB_NULL);
     lib_u32 difference = 0;
     for (lib_size x = 0; x < view->width; ++x)
         difference |= ((const lib_u32 *)view->pixels)[start + x] ^ row[x];
     return !(difference & 0xffffffu);
 }
 
-lib_status runos_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
+lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
     const nxvm_hardware_chips_svga_raster *view, lib_bool *produced)
 {
     *produced = LIB_FALSE;
     const kvm_types_window_graphics_frame *image = previous->frame.graphics;
     const lib_bool resize = !image || image->width != view->width || image->height != view->height;
     for (lib_size y = 0; y < view->height; ++y) {
-        if (!resize && same_row(view, y, image->pixels + y * image->stride)) continue;
+        if (!resize && app_runos_machine_same_row(view, y, image->pixels + y * image->stride)) continue;
         if (!*produced) {
             lib_status status = kvm_base_window_frame_prepare_graphics(writer,
                 view->width, view->height, view->width);
@@ -149,7 +149,7 @@ lib_status runos_scanout(kvm_types_window_frame_storage *previous, kvm_types_win
             for (lib_size x = 0; x < view->width; ++x) row[x] = view->palette[indices[x]];
         } else if (view->format == 16u) {
             const lib_size start = y * view->stride;
-            (void)packed_row(view, start, LIB_NULL, row);
+            (void)app_runos_machine_packed_row(view, start, LIB_NULL, row);
         } else {
             const lib_u32 *source = (const lib_u32 *)view->pixels + y * view->stride;
             for (lib_size x = 0; x < view->width; ++x) row[x] = source[x] & 0xffffffu;
