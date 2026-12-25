@@ -1926,3 +1926,53 @@ O above 282 GiB. Other five disks unchanged by this task.
 | Exit Criteria | Verify persistence, compare historical performance and restore if ineffective. Retain S3 through S5 gates. |
 | Original Owner Request | 允许原盘只改这一项，实测无收益就还原。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S36 Vista display recovery
+
+P1 0d91cdd45f. S27 preview, normal visible desktop, Vista Ultimate
+RTM x86 installed disk Overlay only. Initial F8 delivery did not catch
+the boot menu. Normal taskbar 15.538 s at 14.406 CPU seconds, Start
+panel 16.104 s at 14.969 CPU seconds, populated entries confirmed
+about 800 ms later. Consistent with S35. No new control or old binary.
+
+Enabled advanced options only in the disposable boot entry. Selected
+the visible 640x480 low-resolution video choice from the Chinese menu.
+Confirmed centered 640x480 image in the 664x521 area with margins,
+taskbar, populated Start via Ctrl+Esc and Escape. Recovery stayed
+low-resolution. No manual display change. Deleted the temporary boot
+option, confirmed success, restarted and observed the normal desktop
+fill the viewport. Restart command to normal taskbar about 19.715 s
+including previous shutdown. Recovery selection to menu input 25.556 s
+includes human observation. Neither duration counts as a cold boot.
+
+Normal X 18.362 s after the restored taskbar took 12.921 s to exit
+zero, including 2.031 CPU seconds. This follows two reboots and earlier
+shutdown than S35. Retain the slow result. Neither a matched shutdown
+comparison nor a demonstrated cause. No original disk writes. This
+covers low-resolution display recovery, not Windows RE or Safe Mode.
+
+No product guards, layers, duplication, complexity, naming, tests or
+lifecycle changes. Measured timing, reused preview with no rebuild,
+zero source and test delta. Removed private work after exit. Preserve
+default inbox display and performance holds.
+
+## S36 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S35 0aaf9e434b. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Verify visible low resolution startup and return to normal display. |
+| Non-goals | No change to original disk, boot driver, clock or product configuration. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Use the guest recovery menu in disposable Overlay, inspect pixels and input, then resume normal boot. |
+| Expected Markers | Recovery choice, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | Vista installed disk Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Confirm recovery and normal mode without persistent changes. Preserve performance gates. |
+| Original Owner Request | 持续执行 T36，每个 S 实测并归因。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
