@@ -268,6 +268,27 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
+### M2 T36 S34 Vista boot prefetch attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S33 fde93b99c1. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Separate Vista boot prefetch from ordinary disk traffic and measure the effect on page compression. |
+| Non-goals | No change to original disk, boot driver, clock or product configuration. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Inspect current policy and service state, reboot in Overlay and measure on visible Vista RTM. |
+| Expected Markers | Timer callers, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | Vista installed disk Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Classify cache contribution without permanent changes and preserve S3 through S5 gates. |
+| Original Owner Request | Overlay 内允许临时诊断，每个 S 实测并归因。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
 ## Earlier deliveries
 
 | Task | Disposition |
