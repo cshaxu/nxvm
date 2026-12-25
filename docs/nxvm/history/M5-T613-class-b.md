@@ -500,3 +500,39 @@ From b861c71f89. P1–P5 through 32d1b36813 verified against the Windows Small r
    integration paths, store fixture, manifests and stable selectors.
 
 S13 Small complete. S14 covers the five traditional PC Apps.
+
+## S14 traditional PC App audit
+
+From 863d175678. All three Windows Small rounds passed after corrections.
+
+1. Firmware generated for both widths matched ten prior byte counts and
+   SHA-256 values across default, XT, AT, DSTN and test inputs. No speed claim.
+2. Static functions / summed complexity / peak remained unchanged.
+
+   | App | Production | Tests |
+   | --- | --- | --- |
+   | NXVM | 12/80/25 | 278/2873/119 |
+   | My5160 | 7/39/15 | 9/153/70 |
+   | My5170 | 7/56/37 | 23/270/84 |
+   | MyPC110 | 151/976/33 | 82/2446/617 |
+   | MyOB300 | 76/343/20 | 41/275/40 |
+
+3. Moved 57 tracked test files to their owners. Kept diagnostics, support
+   and integration outside unit discovery. Preserved selectors.
+4. Removed redundant unit path segments. Kept distinct hardware cases
+   including long PC110 test sequences. No new runtime wrappers.
+5. Link failure run-4bfc610e-c4ba-4204-a51e-2f8555d37e51 identified
+   the shared pc-session-ini binding. Restored vm_app_machine for NXVM,
+   My5160 and My5170. Checked six declarations and targeted linking.
+6. Audio failure run-d43a38ee-e646-4f09-8b0f-84d5c9f32963 exposed
+   seven renamed Lib substitutions. Restored and registered each exact
+   binding. MyPC110 audio passed on both widths. All 38 inventories
+   retained the same 1619 names as S13.
+7. Paths run-0734b8ec-7721-490a-8fe0-20048324ae13 took 148.227 s,
+   production run-b0ac6784-b2b0-41b2-a4d4-2309181f8ea0 took 134.602 s
+   and fixtures run-ad26c06a-3f96-4811-814f-16af72c938b2 took 134.719 s.
+8. Retired 664 production and 518 test inventory entries. Qualified
+   generated firmware, App configuration, test and diagnostic symbols.
+
+S14 App scope delivered. Owner requested separate T613 delivery parts
+for the Td S212 compiler policy before S15. Integration remains S18.

@@ -149,8 +149,8 @@ single mixed-family fixture live in `test/nxvm-machine/runtime/composition` and
 `test/nxvm-hardware/board-base/composition`.
 The former helper-only `device` and `byob` roots are retired. Do not create
 empty future-profile directories. Retained
-NXVM composition/configuration tests live directly in `test/app-nxvm/unit/`;
-firmware tests remain in `test/app-nxvm/unit/firmware/`. All other NXVM unit tests are direct children of `test/app-nxvm/unit/`. CPU, chip, execution-Core and board-timing tests
+NXVM composition/configuration tests live directly in `test/app-nxvm/`.
+Firmware tests mirror `test/app-nxvm/firmware/`. CPU, chip, execution-Core and board-timing tests
 live under their owners: peripheral chip tests in `test/nxvm-hardware/chips`, CPU/FPU
 and neutral execution tests in `test/x86-core-soft`, and remaining board tests in
 `test/nxvm-hardware`, preserving all CPU models. `test/x86-debug` covers
