@@ -120,3 +120,45 @@ cleanup, documentation checks and verified remote required for P2.
 | Exit Criteria | Explain covered intervals without assigning unknown time to a device. Leave T open. |
 | Original Owner Request | 仔细调研，给出时间拆解、归因和后续行动。 |
 | Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
+
+## S2 results
+
+Admission e112b67b9f. Temporary WHP and Intel probes, same images and
+single NAT, no DVD. Measured consecutive EEPROM gaps under 1 ms, retaining
+longer gaps in the full span. VP includes guest instructions, host waiting
+and transitions. Other time includes handling, dispatch and sampling.
+
+| Guest | Start s | X to exit s | Full span ms | Short gaps ms | VP ms | Other ms | VP returns | Dominant 608h site |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 13.582 | 0.305 | 809.85 | 717.39 | 606.19 | 111.20 | 44526 | 38269 |
+| XP | 9.513 | 4.134 | 734.19 | 688.65 | 573.92 | 114.73 | 44978 | 38728 |
+| Vista | 15.601 | 4.948 | 252.64 | 237.36 | 160.60 | 76.76 | 17016 | 10939 |
+
+6111 accesses each. Median low to high write interval 153/145/36 us,
+representative 9/9/2 native PM reads. Dominant PM call intervals total
+540/507/98 ms. Function time for EEPROM itself 0.552/0.638/0.594 ms.
+PHY address 1 status queries 243/169/22, plus a 31-address scan on each.
+Driver writes control 3100 once. The device sets completion synchronously.
+Do not remove PHY reads or replay a stale PM result. Trace guest-visible
+PM time and progress next. No production edits or timing gain claimed.
+All three Start frames confirmed, all exits zero. Joint gate remains S5.
+#### M2 T38 S2 EEPROM and PHY execution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after T38 S1 P2 db47f2f859. |
+| Admission And Approval | Owner approved S2 through closure, per-stage measurement, one final Windows delivery. |
+| Objective | Resolve serial reads, PHY activity, native exits and available execution savings. |
+| Non-goals | No driver or service changes, optical optimization, or historical reruns. |
+| Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
+| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
+| Files And ABI Surface | P1 admission, evidence by stage, implementation by owner where justified. RunOS and affected Core only. No ABI change. |
+| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
+| Verification | Three installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
+| Expected Markers | First access, initialization, packets, taskbar and menu. |
+| Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
+| Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
+| Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
+| Exit Criteria | Partition serial activity and gate changes on measured opportunity. Continue through S5. |
+| Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
+| Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |

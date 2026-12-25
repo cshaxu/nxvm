@@ -137,24 +137,24 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T38 S2 EEPROM and PHY execution
+### M2 T38 S3 NT5 clock and login investigation
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after T38 S1 P2 db47f2f859. |
+| Identifier Mode | Continuation after T38 S2. |
 | Admission And Approval | Owner approved S2 through closure, per-stage measurement, one final Windows delivery. |
-| Objective | Resolve serial reads, PHY activity, native exits and available execution savings. |
+| Objective | Measure PM timer progress, guest control flow and NT5 login. Reduce demonstrated overhead. |
 | Non-goals | No driver or service changes, optical optimization, or historical reruns. |
 | Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
 | Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
 | Files And ABI Surface | P1 admission, evidence by stage, implementation by owner where justified. RunOS and affected Core only. No ABI change. |
 | Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
-| Verification | Three installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
+| Verification | Affected installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
 | Expected Markers | First access, initialization, packets, taskbar and menu. |
 | Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
 | Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
 | Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
-| Exit Criteria | Partition serial activity and gate changes on measured opportunity. Continue through S5. |
+| Exit Criteria | Measure the declared scope. Preserve guest semantics. Disclose residuals. |
 | Original Owner Request | 优先解决 EEPROM 和 PHY，每个 S 实测归因，无盘单网卡 NAT，统一验收。 |
 | Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
 
@@ -162,7 +162,7 @@ queue. Closed with this documentation delivery.
 
 | Task | Disposition |
 | --- | --- |
-| T38 S1 | [Attribution](../history/M2-T38-startup.md#s1-attribution) complete. S2 active. |
+| T38 S2 | [S2 evidence](../history/M2-T38-startup.md#s2-results). S3 active. |
 | T37 | [Closed after S10 P2 1ba947df50](../history/M2-T37-network.md#s10-closure). Intel and opt-in NAT. No active S. |
 | T36 | [Closed on S49 P5](../history/M2-T36-vista.md#t36-closure). S3–S5 and S49 accepted with debt. |
 | T36 S49 | [XP Welcome and published measurements](../history/M2-T36-vista.md#s49-release-and-outstanding-startup-budget) through 0dee73d9b2. |
