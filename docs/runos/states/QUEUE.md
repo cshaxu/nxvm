@@ -159,7 +159,7 @@ S6 through S20 are integrated on master. S21 through S23 closed separately. [S24
 
 ## M2 active task
 
-T37 [Network adapter productization](../proposals/m2-network.md) follows T36 before Windows 7. [S1–S3 selection](../history/M2-T37-network.md#s3-selection-and-architecture) complete. T37 open pending review.
+T37 [Network adapter productization](../proposals/m2-network.md) follows T36 before Windows 7. [S1–S3 selection](../history/M2-T37-network.md#s3-selection-and-architecture) complete. S4–S9 Intel implementation active.
 
 ## Later work
 

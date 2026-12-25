@@ -124,6 +124,27 @@ Closed on this planning delivery. No technical number reserved.
 
 ## Active packet
 
+### M2 T37 S4 to S9 Intel network delivery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S3 at 6393ce6c6e. |
+| Admission And Approval | Owner selects Intel 82557C first and authorizes continuous implementation and one joint Windows acceptance after code completion. |
+| Objective | S4 board selection, S5 controller, S6 native binding, S7 routed transport, S8 adapter mapping, S9 measurements and conditional retirement. |
+| Non-goals | No guest network driver, VHD guessing, host adapter seizure or unrequested inbound exposure. |
+| Reference Baseline | [Selection](../history/M2-T37-network.md#s3-selection-and-architecture). |
+| Candidate Proposal | [Network](../proposals/m2-network.md). |
+| Files And ABI Surface | Private RunOS Board, Machine, host, product, corresponding tests, build, docs and preview. No frozen changes. P1 scope then split evidence, implementation and release by owner. |
+| Applicable Rules | Same reading set as S1 including source policy, execution, architecture, coding, performance and verification. |
+| Verification | Targeted development probes before joint RunOS Large. Three installed Overlay guests. |
+| Expected Markers | Inbox driver, IP lease, DMA, IRQ, actual host transfers, timing and reset. |
+| Asset Needs | Six existing media, no disk changes. Maintain 275 GiB free. |
+| Reporting Requirements | Per-OS evidence, limitations, performance, size, eight gates and delivery. |
+| Stop Conditions | Unsafe media, space or invalid delivery. Keep RTL until replacement proven. |
+| Exit Criteria | Reliable native networking on 2000 SP2, XP SP3 and Vista RTM, measured performance, publication and remote verification. |
+| Original Owner Request | 优先采用Intel 82557C，先整体code complete再统一验收一次。 |
+| Similar-Issue Sweep | Driver revisions, reset, backpressure, link loss, route and instance isolation. |
+
 ### M2 T37 S1 to S3 Network selection
 
 | Field | Required record |

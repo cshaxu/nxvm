@@ -24,7 +24,14 @@ retain RTL8139 and the isolated default. Add explicit hardware omission
 and optional routed NAT. Defer multiple bound adapters and legacy NICs
 until their resource, compatibility and performance gates are met.
 
-## Candidate sequence after selection
+## Approved continuation
+
+S4 supersedes the initial ranking. Select Intel 82557C first. S5 models
+SCB, CU/RU, EEPROM, PHY and IRQ. S6 verifies inbox drivers. S7 adds
+outbound networking. S8 covers multiple interfaces. S9 measures traffic
+and retires RTL8139 only after the replacement passes. Joint acceptance.
+
+## Implementation checks
 
 1. Audit register, reset, filtering, DMA and IRQ behavior, including
    receive wrap, link change, suspend, cancellation and recovery.
