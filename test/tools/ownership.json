@@ -210,11 +210,11 @@
     ],
     "test/app-my5160": [
       8,
-      "31753d5f374e8a571940b57079d40ca943d7f5855f573665ac9a362d50d75650"
+      "3cbece724672a243c06a112960821352c05d2df95474b30adfe32342d2ec0e61"
     ],
     "test/app-my5170": [
       16,
-      "0c1d34ab3bc940705b913f4b8d116e84ef82e4558657d840ddc4909a9a0cd47e"
+      "499ee3ae2dc171b25d7cc2b6e8d66b69d9972ba0cbb479dc533fbbc851f97a4f"
     ],
     "test/app-mynes": [
       283,
@@ -222,11 +222,11 @@
     ],
     "test/app-myob300": [
       45,
-      "d7f66002c389d0cb6fc571daa4a063e1211888b5b365460f24f2d6a8d9ca7070"
+      "a7c07a9f01be2237d13a7061c524480b0a26c987e9443a6c79e291056f5cbe6d"
     ],
     "test/app-mypc110": [
       110,
-      "570ed0ff67f08c3685388e1e5bc642f32fb0d2f5526073c03f85a8f4228bcdbd"
+      "6d6f2c315464b5ef3a67d01625325607c7e9b8931c02d229ae68ff25440f90ab"
     ],
     "test/app-myraidenii": [
       278,
@@ -234,7 +234,7 @@
     ],
     "test/app-nxvm": [
       339,
-      "dcdfcff06dfbcc0f8ca8d611d8e4068b417fcab4d101171c036d4d2211f420df"
+      "62d622d0eba2a0a0c5da048b55ce9cd97c98839ac58cfc0c44f66fc2bb2a779d"
     ],
     "test/app-runos": [
       157,
