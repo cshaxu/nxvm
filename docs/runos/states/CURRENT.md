@@ -140,7 +140,9 @@ queue. Closed with this documentation delivery.
 ### M2 T38 S6 installed boot critical path
 
 P2 f2abef6e1f passed [functional delivery](../history/M2-T38-startup.md#s6-interim-release).
-S6 and T38 remain open for guest wait attribution. No startup parity claim.
+P4 [wait correlation](../history/M2-T38-startup.md#s6-wait-correlation)
+traces XP shell activation to a queued service request. S6 and T38 remain
+open. No stable overlap, new host fix or startup parity claim.
 
 | Field | Required record |
 | --- | --- |

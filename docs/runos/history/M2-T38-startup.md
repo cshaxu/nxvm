@@ -557,3 +557,180 @@ thread is unblocked or how much of the overlapping Vista work gates
 visibility. Next evidence requires wait and wake correlation across
 the NT5 service and shell boundary, plus a Vista scheduler trace tied
 to first visible taskbar. A fast diagnostic menu is not release parity.
+
+### S6 wait correlation
+
+Current P2 code with private, read-only diagnostics only. Same no-media
+NAT Overlay and visible desktop. QPC seconds from process launch for
+taskbar and interactive Start. Packet and thread timestamps below use
+milliseconds from the first observed VP return. Add origin to compare.
+Samples of guest dispatcher state are at least 34 ms apart, only on
+kernel exits. A new object or state bounds a transition, not its exact
+time. Candidate module offsets on the saved stack are not an unwind or
+evidence of the owner of an unnamed event. No code, identifiers from
+guest data files or memory snapshots retained.
+
+W1 located scheduling gaps. W2 added stack attribution. Discard W1
+Windows 2000 thread layout and keep XP W2's 5.002 s origin outlier.
+W3 checked wait objects and timer due times. W4 added sibling tracking
+but could miss workers while the process slept. W5 still depended on
+the initially sampled thread. W6 onward enumerate the XP process list
+of threads while the main thread sleeps and cross-check thread IDs.
+Probe cost includes work after Start, cannot be subtracted from Start.
+An initial probe build failed on an incomplete type before guest launch.
+
+| Probe | Guest | Origin ms | Taskbar s | Start s | CPU s | X to exit s | Probe ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| W1 | XP | 1078.6 | 10.5863 | 10.7016 | 7.2812 | 4.1135 | 297 |
+| W1 | 2000 | 581.0 | 13.6829 | 13.7955 | 9.1406 | 0.3395 | 308 |
+| W1 | Vista | 601.3 | 15.6537 | 15.9698 | 15.4531 | 4.9961 | 417 |
+| W2 | XP | 5002.3 | 14.5756 | 14.6935 | 7.4844 | 5.0401 | 264 |
+| W2 | 2000 | 967.1 | 12.9783 | 13.0941 | 8.7812 | 0.2866 | 263 |
+| W2 | Vista | 988.5 | 15.8565 | 16.3191 | 15.3438 | 4.9300 | 416 |
+| W3 | XP | 701.5 | 10.0321 | 10.1488 | 7.2500 | 4.1098 | 283 |
+| W3 | 2000 | 570.3 | 13.4769 | 13.5943 | 9.5469 | 0.2919 | 241 |
+| W3 | Vista | 980.7 | 15.7292 | 15.9944 | 15.3594 | 5.2644 | 449 |
+| W4 | XP | 703.1 | 9.1353 | 9.2530 | 7.3125 | 4.1117 | 251 |
+| W4 | Vista | 604.4 | 15.2250 | 15.8387 | 15.6094 | 4.9402 | 346 |
+| W5 | XP | 671.3 | 10.0058 | 10.1245 | 7.0938 | 4.1023 | 231 |
+| W6 | XP | 646.3 | 6.9077 | 7.0262 | 6.4688 | 4.1321 | 332 |
+| W7 | XP | 613.3 | 7.0952 | 7.2162 | 6.5625 | 3.9658 | 326 |
+| W8 | XP | 628.0 | 10.2789 | 10.3968 | 7.5625 | 4.0898 | 312 |
+| W9 | XP | 658.5 | 10.2799 | 10.3987 | 7.5312 | 4.0575 | 382 |
+| W10 | XP | 679.6 | 10.2943 | 10.4147 | 7.6562 | 4.0837 | 411 |
+| W11 | XP | 688.1 | 10.4076 | 10.5246 | 7.5469 | 4.0599 | 421 |
+| W12 | XP | 657.2 | 10.2165 | 10.3329 | 7.4219 | 4.1050 | 427 |
+| W13 | XP | 677.6 | 10.2276 | 10.3485 | 7.5938 | 4.0534 | 476 |
+| W14 | XP | 683.4 | 10.3590 | 10.5323 | 7.7344 | 4.0257 | 541 |
+
+#### Win2000
+
+W3 Winlogon TID 140 passed LSA and service-control event waits by
+9428 and entered DelayExecution with 469 ms remaining before DHCP at
+9581. Then 9909, 10409, 10909, 11411 show the same Winlogon +99b0
+candidate and renewed timers with 489 ms remaining. At 11925 it waits
+on an event with WINMM on the stack, not a 30 s elapsed delay. RPC at
+12437, Explorer sampled at 12519, taskbar 12907. Last address probe
+10811. Thus 2.497 s of repeated half-second sleep observations overlap
+the address check. No proof of the Winlogon predicate or that removing
+a network transaction would cancel those sleeps.
+
+#### XP
+
+W6 and W7 had Start before the third local ARP probe, before the
+first DNS transaction. In W6 Explorer 1524 first sampled at 5983,
+local reply wait at 6029, ready at 6065, message wait at 6100.
+The menu was open by 6380, last probe 6761, DNS 8047. W7 first Explorer
+6126, message wait 6228, menu by 6603, last probe 6854, DNS 8132.
+The long gap is not a mandatory gate on usable IP connectivity.
+
+W8 first Explorer 6129 just after DHCP 6100. TID 1396 at 6178 waited
+on two synchronization events including its later message event.
+Thread 1444 waited for messages, 1464 on a queue and 1468 on an LPC
+reply with RPCRT4 and OLE32 stack candidates. All nine were already
+present. No corresponding worker delay can be inferred from W4's late
+first sightings. At 9366 thread 1468 was terminated, 1396 and 1444
+had advanced. Last address probe 7930, first DNS 9257 to 9311. The
+3.188 s interval spans both network checks and local COM work.
+
+W9 sampled the pending LPC message ID against valid received IDs in
+the guest service processes. Read the actual server name from the
+process record, not the shared scratch formatting label. Eight samples
+6327 through 9171 show the same chain. Explorer 1472 (849) to svchost
+924 (850) to svchost 1000 (852) to services 796. RPCSS on the middle
+stacks, ADVAPI32 on the second, SCM on the last. The last TID waits on
+the same unnamed synchronization event each time. DNS answered at 9131,
+40 ms before the last blocked sample. At 9258 the worker was terminated
+and the main wait had changed. The 2844 ms between matching samples is
+inside the 3204 ms main-thread observation, not additive. This suggests
+[service serialization](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/nf-winsvc-startservicew)
+and does not prove ownership of the synchronization event.
+
+W10 replicated messages 849/850/852 through different threads.
+At 7254 ms the final RPC recipient 1004 and two other SCM handlers
+780 and 808 all waited on the same synchronization event. SCM 656
+was waiting on a different notification event with a timeout, and
+a separate PnP thread waited on SC_AutoStartComplete. The network
+service threads were not the direct recipient of Explorer's request.
+
+W11 restricted service identification to an allowlist of system
+service names. The recipient of Explorer 1476 via RPCSS 924 and 1000
+was 1384. Three stack references in that SCM handler consistently
+identified ShellHWDetection. At 6647 it and TermService's handler
+804 shared the same event. DHCP exchange 6042, RPC chain seen 6317
+through 9161, DNS answer 9262, ShellHWDetection handler still blocked
+at 9361. At 9432 worker terminated and main thread changed wait, by
+9467 the latter had reached its normal message wait. The implicated
+request is shell hardware detection, not a DHCP call by the shell.
+
+W12/W13 correlated the same service requests with sampled SCM records
+for a fixed list of Windows services. Interpret the contiguous type,
+[state](https://learn.microsoft.com/en-us/windows/win32/api/winsvc/ns-winsvc-service_status),
+controls, exit codes, checkpoint and wait hint together, not a single
+value. These are inferred private layouts for this XP image, not an
+SCM API trace. W12 at 6059 Dhcp already running, ShellHWDetection
+and LanmanWorkstation stopped. Between 6609 and 8762 ShellHWDetection
+running but its caller still queued, LanmanWorkstation start pending.
+At 9163 Workstation running, worker terminated by 9293. W13 at 6002
+same starting states, 6242 through 8616 Workstation pending, 8850
+running. SharedAccess was also pending at 9085. Worker terminated and
+main advanced by 9216 **before** first DNS request 9282. A DNS reply
+cannot be the universal wakeup. Neither the whole queue nor the time
+after Workstation started can be charged to that one service.
+
+W14 sampled earlier and more frequently. At 6089 ShellHWDetection
+was stopped. Explorer entered its two-event wait by 6194. By 6222
+ShellHWDetection was running. Its request was still in the chain.
+Workstation was pending at 6356 through 8950. At 9081 and 9221 it
+was running with Netman pending. By 9357 Netman was running and at
+9388 the shell worker was terminated. From the first wait to this
+transition 3194 ms comprise 162 ms up to first observed Workstation
+pending, 2594 ms between pending observations, 131 ms transition
+uncertainty and 307 ms remaining. These partitions describe the
+observed timeline, not exclusive CPU costs. The inner 2594 ms are
+81% of this interval. They are not a projected host saving.
+
+The best explanation is ordering. If the shell issues a start while
+the automatic startup queue is busy it can remain queued even after
+the target is running. Otherwise it can enter the message loop before
+address validation ends. W6 and W7 show the second behavior, not the
+exact service order. The kernel event owner was not exposed. No proof
+of a single universal blocker or a deterministic threshold.
+
+#### Vista
+
+W4 Explorer 1648 first seen at 8746 after DHCP 8194. By 10614 it
+reached a message wait after several local RPC and ready/running
+transitions. Next observed running at 12836. First DNS request
+12856, response 12904. Taskbar 14621, another 1717 ms later. The
+third address probe at 10697 overlaps Explorer. This is compatible
+with a functioning message pump before address readiness. It does
+not prove the shell was visible then, nor that DNS accounts for the
+remaining time. W3 also has different waiting threads in the same
+process. Do not use the longest wait of a secondary thread as
+elapsed desktop delay.
+
+#### S6 decision
+
+The host supplies a response in the same millisecond on the traced
+XP paths. Do not delay link up, reorder guest services, force static
+addressing, suppress probes or target timing windows in guest code.
+None would establish stable parallelism under the selected contract.
+A service-start trace with an independently identified database holder
+on the fast and slow paths is needed before changing guest policy.
+Win2000 still needs the predicate behind Winlogon's periodic checks.
+Vista needs a message-to-visible-frame correlation beyond the first
+pump. No new production fix or speedup established here. Keep S6 open.
+
+All listed guests exited zero. The scope since P3 is evidence only.
+Reuse the single P2 RunOS gate for unchanged production inputs, with
+document checks for this update. No app, test, release, guest media,
+ABI, complexity, dependencies or frozen tree changes. No older control.
+Research reference for XP
+[thread](https://www.vergiliusproject.com/kernels/x86/windows-xp/sp3/_ETHREAD)
+and [process](https://www.vergiliusproject.com/kernels/x86/windows-xp/sp3/_KPROCESS)
+layouts. No external source added.
+
+Original DVD volume and serial verified after restoring its drive.
+Owned slot empty, six VHD names intact, O free 276.76 GiB at cleanup.
+Published executable SHA-256 matches P2.
