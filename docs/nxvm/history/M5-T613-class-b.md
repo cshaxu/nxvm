@@ -536,3 +536,23 @@ From 863d175678. All three Windows Small rounds passed after corrections.
 
 S14 App scope delivered. Owner requested separate T613 delivery parts
 for the Td S212 compiler policy before S15. Integration remains S18.
+
+## S14 compiler policy delivery
+
+After e2e3ca02e8, applied Td S212 through 31d2dd292b and verified the
+nine-file transfer against SHA-256
+97B6C259FBB760E570AA7C0DCC7EA2EB52AAFE0CAD356C6ED2393F908DAC3B3A.
+P20 removes ordinary feedback and duplicate Core builds. P21 adjusts
+the NXVM dependency. P22 through P25 publish the four owner groups.
+
+Both release caches originally selected training data. After regeneration
+both caches omitted the selector. Both Ninja graphs and compilation
+databases retained LTO and contained no PGO options. Profile injection
+and training in either production tree failed as expected. Publication
+positive and negative tests passed. Standalone training remains separate.
+No user counters were removed.
+
+Windows Small run-2b1f63f8-e536-46c8-97b1-d47bb479caec passed in
+641.966 s including build 478.578 and tests 147.320. Verified 18 candidate
+and installed SHA-256 pairs against the receipt. No Linux products.
+S14 complete. S15 covers MyNES.
