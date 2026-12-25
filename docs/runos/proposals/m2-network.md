@@ -1,6 +1,6 @@
 # Network adapter productization
 
-First independent M2 candidate after [Vista](m2-vista.md). Allocate its
+First independent M2 candidate after [Vista](../history/M2-T36-vista-proposal.md). Allocate its
 T identifier at admission. Keep [S27](../history/M2-T36-vista.md#s27-isolated-ethernet)
 as the isolated baseline. No forwarding work in T36.
 

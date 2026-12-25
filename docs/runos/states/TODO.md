@@ -2,6 +2,21 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **T36 accepted performance gaps.** [Closure](../history/M2-T36-vista.md#t36-closure)
+  accepts current results without XP parity. On next network or storage
+  change record media, driver state, cold Start, X dwell and exit together.
+  XP 14.071/5.027 s with DVD and 10.533/4.035 s after detach versus
+  7.006 s Start before device persistence. Separate the RTL8139 driver
+  sleep, address probing and SCSI reset interval. Keep installed devices.
+  Vista RTM with DVD 17.686/5.671 s. S47 14.478/5.576 s was not matched.
+  Retain S36 slow post-recovery exit and the Win2000 SP2 variance below.
+- **T36 display and interaction.** S1 observed inbox 800x600x32, not an
+  automatic higher resolution guarantee. S36 covers 640x480 recovery,
+  not Safe Mode. For the next display qualification check clean defaults,
+  final pixels after resize, real input and idle against S3–S5 goals
+  (80 ms resize, 30 ms menu, 2% of one core). S30 measured a taskbar
+  marker. S47 login retry tested in Overlay only. Do not assume persistent
+  deployment. Keep host and ReadyBoot tuning separate.
 - **T36 intermittent integration failures.** [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) records control, graphics and PCI failures followed by an unchanged successful resume. On recurrence capture the first WHP HRESULT, reset transition and simultaneous host pressure. Keep original timeouts and distinguish PCI prompt loss from a proven VP failure.
 - **XP shutdown variance.** Owner deferred investigation after
   [S15](../history/M2-T36-vista.md#s15-xp-shutdown-attribution).

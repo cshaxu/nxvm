@@ -106,7 +106,7 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 2. [T33 shared optical devices and storage controllers](../history/M2-T33-storage.md) in x86-nxvm with host mapping in RunOS.
 3. [T34 optical boot and handoff](../history/M2-T34-boot.md) across ATAPI, PCscsi, LSI MPT and USB OHCI.
 4. [T35 host optical throughput](../history/M2-T35-throughput.md) on the Windows optical device path.
-5. Vista Ultimate RTM x86 installation, inbox first desktop, boot and recovery.
+5. [Vista Ultimate RTM x86](../history/M2-T36-vista.md#t36-closure) closed as T36 with measured performance accepted and residuals recorded.
 6. [Network adapter productization](../proposals/m2-network.md) with host route following and isolated operation.
 7. Windows 7 SP1 installation, inbox first desktop, boot and recovery.
 8. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).

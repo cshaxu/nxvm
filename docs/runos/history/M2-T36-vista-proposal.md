@@ -29,7 +29,7 @@ Use [display gates](../etc/display-firmware.md#vista-and-windows-7) and [media p
 
 ## Post-S15 execution plan
 
-S16 through S20 admitted together after S15. The [active packet](../states/CURRENT.md#active-packet)
+S16 through S20 admitted together after S15. The [archived briefs](M2-T36-vista.md#archived-briefs)
 still owns S3 through S5. Rebase of the isolated branch onto 31d2dd292b
 does not publish an executable. Earlier measurements and commit names
 refer to the original builds. After rebase S6 WHP is 7ccb8a38b5, S10

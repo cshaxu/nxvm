@@ -109,7 +109,9 @@ WinPE command 0.703 s on release. T35 closed at S22 after acd0fd32aa. Vista load
 500 MiB/s challenge missed. See T35 for release command timings.
 
 T35 reopened at S23. Delivered after 49edbd5cbf and paused for NXVM handoff.
-No active S. See T35 for remaining attribution limits and throughput gap.
+See T35 for remaining attribution limits and throughput gap.
+
+T36 [Vista RTM](../history/M2-T36-vista.md#t36-closure) closed after 0dee73d9b2 by owner acceptance. No active RunOS task. See [Queue](QUEUE.md).
 
 ## M2 Td S2 network queue
 
@@ -120,179 +122,12 @@ No technical admission, product change or external connectivity. Require
 document checks, diff and verified push. Resume T36 performance.
 Closed on this planning delivery. No technical number reserved.
 
-## Active packet
-
-### M2 T36 S3 Vista shutdown, S4 startup and S5 desktop
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation from T36 S2 287082a755. |
-| Admission And Approval | Owner approves S3 through S5 together before one RunOS qualification. No control group. |
-| Objective | S3 trace X to power and exit. S4 trace startup. S5 trace desktop, input, idle and resize. Remove proven host overhead. |
-| Non-goals | No guest service changes, forced power cuts, hidden animation, clock tricks, HAL changes or SP2 credit. |
-| Reference Baseline | Same preview S2. Vista bar 19.367 s, X 17.987 s. XP 7.127 s and 3.966 s. |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | RunOS Machine, Board, display and matching tests as indicated. No ABI change planned. P1 admit, correction by owner, joint evidence. |
-| Applicable Rules | Guide reading set, execution, documentation, architecture, coding, source policy and display firmware gates. |
-| Verification | One published Windows RunOS gate after code completion. Serial visible Vista Overlay. Keep failed trials. |
-| Expected Markers | Taskbar then real Start, close through S5 and exit zero. Resize and input reach the desktop. |
-| Asset Needs | Existing Vista disk only, 275 GiB O floor. |
-| Reporting Requirements | Attribute spans, compare with XP, record workload, release hash, scope and eight checks. |
-| Stop Conditions | Unknown writes, low space, scope conflict, unverified correctness or regression. |
-| Exit Criteria | XP parity for startup and close separately. Seek 80 ms resize, 30 ms menu and 2% idle. Report misses explicitly. |
-| Original Owner Request | 开关机性能不低于 XP，先整体完成再联合验收，不跑对照组。 |
-| Similar-Issue Sweep | Check reset, partial I/O, halt, IRQ, time, guest waits and NT5 compatibility. |
-
-P2 bbd6be47ae delivered the viewport and message changes.
-[Joint measurements](../history/M2-T36-vista.md#published-measurements)
-failed XP parity. S3 through S5 remain open. Trace guest service waits
-and device startup before repeating performance measurements.
-
-### M2 T36 S6 WHP continuation cost
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation, isolated side worktree at d50abd0661. S3 through S5 remain open. |
-| Admission And Approval | Owner requested local implementation and validation for later main integration. |
-| Objective | Separate competing scalar histories and price actual page walks and failed execution. |
-| Non-goals | No release overwrite, guest change, control run or XP parity claim. |
-| Reference Baseline | Vista Overlay trace with 3392.133 ms in continuation and 341352 translations. |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private WHP store and matching tests. P1 admission, P2 Shared, P3 evidence. |
-| Applicable Rules | Same reading set and safety gates as S3 through S5. |
-| Verification | Targeted Windows WHP tests and one visible Vista Overlay diagnostic. Joint release gate remains with main. |
-| Expected Markers | Independent histories, bounded retry, real desktop and normal exit. |
-| Asset Needs | Existing Vista disk, Overlay only. Keep 275 GiB free. |
-| Reporting Requirements | Count software work, walks, failures, throughput and eight checks. |
-| Stop Conditions | Interference, unsafe writes, functional failures or unexplained regression. |
-| Exit Criteria | Preserve transfer semantics and show lower wasted work with measured evidence. |
-| Original Owner Request | Isolate software execution improvements and decisions in a separate worktree. |
-| Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
-
-[S6 local evidence](../history/M2-T36-vista.md#s6-isolated-whp-continuation-evidence)
-records the tested candidate. Main integration is recorded below.
-
-### M2 T36 S7 through S11 WHP continuation efficiency
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation, isolated side worktree at 594edb69b7. S3 through S5 remain open. |
-| Admission And Approval | Owner requested local implementation and validation for later main integration. |
-| Objective | S7 reduce scalar work, S8 review PAE reuse, S9 improve transaction locality, S10 adapt WHP return decisions, S11 measure together. |
-| Non-goals | No release overwrite, guest change, control run or XP parity claim. |
-| Reference Baseline | Vista Overlay trace with 2732.238 ms in continuation and 179374 translations. |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private WHP store and matching tests. Local admission, Shared implementation by scope and joint evidence. |
-| Applicable Rules | Same reading set and safety gates as S3 through S5. |
-| Verification | After all code changes, targeted Windows WHP tests and one visible Vista Overlay diagnostic. Joint release gate remains with main. |
-| Expected Markers | Independent histories, bounded retry, real desktop and normal exit. |
-| Asset Needs | Existing Vista disk, Overlay only. Keep 275 GiB free. |
-| Reporting Requirements | Count software work, walks, failures, throughput and eight checks. |
-| Stop Conditions | Interference, unsafe writes, functional failures or unexplained regression. |
-| Exit Criteria | Preserve transfer semantics and show lower wasted work with measured evidence. |
-| Original Owner Request | Optimize the execution engine first, then make dynamic cost decisions. One combined verification. |
-| Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
-
-[S7 through S11 local qualification](../history/M2-T36-vista.md#s7-through-s11-joint-local-qualification)
-is complete on the isolated branch. See main integration below.
-The IDE post-exit interval and three missed challenges remain
-explicit in the report. S3 through S5 stay open.
-
-### M2 T36 S12 through S14 WHP and installed-system verification
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation, isolated side worktree at babea143d3. S3 through S5 remain open. |
-| Admission And Approval | Owner requested local implementation and validation for later main integration. |
-| Objective | S12 reduce software and PAE overhead, S13 inspect DMA handoff and pricing, S14 verify three installed systems. |
-| Non-goals | No release overwrite, guest change, control run or XP parity claim. |
-| Reference Baseline | S11 trace and T28, T30 and T36 published system records. |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | WHP, RunOS storage and matched tests as supported by evidence. Local admission, Shared implementation by scope and joint evidence. |
-| Applicable Rules | Same reading set and safety gates as S3 through S5. |
-| Verification | After all code changes, targeted Windows WHP tests and serial visible Win2000, XP and Vista Overlay Release boots. Joint release gate remains with main. |
-| Expected Markers | Independent histories, bounded retry, real desktop and normal exit. |
-| Asset Needs | Existing installed disks, Overlay only. Keep 275 GiB free. |
-| Reporting Requirements | Record startup, interactive Start, X to exit, CPU and uncertainty. |
-| Stop Conditions | Interference, unsafe writes, functional failures or unexplained regression. |
-| Exit Criteria | Preserve transfer semantics. Hold performance signoff on unexplained regression. |
-| Original Owner Request | S12 through S14, no control group, verify all three after code completion. |
-| Similar-Issue Sweep | Check collisions, reset, productive prefixes, tail failures and retry. |
-
-[S14 installed-system evidence](../history/M2-T36-vista.md#s14-installed-system-evidence)
-records local functional success. Performance approval remains on hold
-for SP2 timing and XP shutdown differences. See main integration below.
-
-### M2 T36 S15 XP shutdown attribution
-
-Continuation from ebaf4307ba on the isolated side branch by owner
-approval. Use the S12 through S14 reading set, safety and ownership
-rules. Diagnose early and settled desktop shutdown on the installed
-XP Overlay via the same X and real S5 path. Record VP residence, exits,
-port distribution, software continuation, IDE service and halted waits
-without double counting. Keep instrumentation local to the leased slot.
-No guest, official binary, shared API, boot policy or service changes.
-No control run. Stop on interference, low space or failed checkpoints.
-P1 admission and P2 evidence. Attribute only measured intervals, carry
-unexplained cross-sample differences and the SP2 hold forward.
-No performance signoff from a diagnostic binary.
-
-[S15 findings](../history/M2-T36-vista.md#s15-xp-shutdown-attribution)
-complete local attribution for both new samples. XP variance moves to
-[TODO](TODO.md) by owner direction. SP2 remains open. No production change.
-
-[S6 through S15 main integration](../history/M2-T36-vista.md#s15-main-integration) passed Windows Medium through P9. P10 records the handoff. Performance holds remain open.
-
-### M2 T36 S16 through S20 execution balance
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S15 in the isolated worktree, rebased onto 31d2dd292b. |
-| Admission And Approval | Owner approved S16 through S20 as one implementation window and one joint qualification. |
-| Objective | S16 isolate histories, S17 cost attribution, S18 select return to WHP, S19 IDE handoff, S20 verify cumulative behavior. |
-| Non-goals | No guest changes, permanent disk writes, control group, unrestricted integration, main-tree overwrite or parity by exit count. |
-| Reference Baseline | [S14](../history/M2-T36-vista.md#s14-installed-system-evidence) and [S15](../history/M2-T36-vista.md#s15-xp-shutdown-attribution), original build identities. |
-| Candidate Proposal | [Execution plan](../proposals/m2-vista.md#post-s15-execution-plan). |
-| Files And ABI Surface | WHP private store, matching tests and manifests, RunOS disk boot and monitor fixtures. RunOS Board and Machine only for demonstrated overhead. No public ABI. |
-| Applicable Rules | Same reading set as S12 through S14 with current shared rules. Attribute implementation and evidence separately. |
-| Verification | Complete code before one impact-selected Windows gate. RunOS integrations only. Serial visible Overlay, disk first. |
-| Expected Markers | Conflict isolation, retry, phase changes, correct interrupt and transfer boundaries, three interactive menus and X through S5. |
-| Asset Needs | Installed SP2, XP and Vista RTM. Keep 275 GiB free on O. |
-| Reporting Requirements | Report histories, cost distribution, VM exits, CPU and wall time, code size, gate scope and limits. |
-| Stop Conditions | Unsafe transfer, lost ownership, disk budget, failed checkpoints or unexplained regression. |
-| Exit Criteria | Resolve each candidate on evidence. Keep unresolved performance gates open and distinguish branch qualification from master delivery. |
-| Original Owner Request | 动态平衡 VM Exit 和连续软件执行，先整体完成再一次验收，三系统实测。 |
-| Similar-Issue Sweep | PIO and MMIO, real and protected modes, PAE and legacy, reset, collisions, phase changes, lost progress and DMA handoff. |
-
-[S20 branch results](../history/M2-T36-vista.md#s16-through-s20-execution-balance)
-record local implementation and functional acceptance. Hold performance
-signoff. Main integration is complete. S3 through S5 remain open.
-
-### M2 T36 S49 XP Welcome regression
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S48 6de6687fe8. |
-| Admission And Approval | Owner approves diagnosing and fixing the XP Welcome delay while preserving shutdown gains. |
-| Objective | Attribute the new XP Welcome wait and recover cold startup without disabling installed devices. |
-| Non-goals | Isolated DHCP option 43 after S49 P2 review and owner continuation. No disk, service, persistent guest policy, login, animation, clock or licensing changes. No old controls. |
-| Reference Baseline | [S48](../history/M2-T36-vista.md#s48-xp-device-persistence). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | RunOS Board and relevant tests if justified. P1 admission, correction, evidence. No public ABI changes. |
-| Applicable Rules | S3 through S5 reading set and source policy. |
-| Verification | Installed XP Overlay, measure cold launch and X separately. RunOS full gate after code completion. |
-| Expected Markers | Taskbar, interactive Start, X and successful exit. Separate guest restart from release data. |
-| Asset Needs | Installed disks Overlay only, visible desktop, O floor 275 GiB. |
-| Reporting Requirements | Attribute observed time, preserve negative evidence, review quality and size. |
-| Stop Conditions | Unsafe input, low space, unknown ownership or regression. |
-| Exit Criteria | Identify actionable costs, measure outcomes, record unresolved bounds without relaxing T36 gates. |
-| Original Owner Request | 查清 XP Welcome 等待，恢复启动性能并保留关机收益。 |
-| Similar-Issue Sweep | Session switches, frame delivery, timers, I/O completion and S5. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 | [Closed on S49 P5](../history/M2-T36-vista.md#t36-closure). S3–S5 and S49 accepted with debt. |
+| T36 S49 | [XP Welcome and published measurements](../history/M2-T36-vista.md#s49-release-and-outstanding-startup-budget) through 0dee73d9b2. |
 | T36 S48 | [XP device persistence](../history/M2-T36-vista.md#s48-xp-device-persistence) after f14e994618. |
 | T36 S47 | [Shell visibility and XP latency](../history/M2-T36-vista.md#s47-shell-visibility-and-xp-latency) after 25cd7ae02b. |
 | T36 S46 | [Vista login waits and VP residual](../history/M2-T36-vista.md#s46-vista-login-waits-and-vp-residual) after 2cb9ea0eb7. |
