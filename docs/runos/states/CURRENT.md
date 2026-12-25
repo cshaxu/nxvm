@@ -147,6 +147,8 @@ Closed on this planning delivery. No technical number reserved.
 
 S1 closed on [zero-adapter evidence](../history/M2-T37-network.md#s1-zero-adapters). Continue S2 driver inventory.
 
+S2 closed on [driver matrix](../history/M2-T37-network.md#s2-driver-matrix). Continue S3 architecture.
+
 ## Earlier deliveries
 
 | Task | Disposition |
