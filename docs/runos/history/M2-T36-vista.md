@@ -1976,3 +1976,79 @@ default inbox display and performance holds.
 | Exit Criteria | Confirm recovery and normal mode without persistent changes. Preserve performance gates. |
 | Original Owner Request | 持续执行 T36，每个 S 实测并归因。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S37 Post ReadyBoot startup attribution
+
+P1 1caabe2fb5. Same private x64 release probe on XP then Vista RTM,
+visible desktop, HDD first, PCscsi and LSI respectively, installed
+Overlay only. No old version. Verified both Start images. Initial
+window was 664x521. X 20 s after taskbar in each session.
+
+| From process creation, s | XP | Vista |
+| --- | ---: | ---: |
+| First VP entry | 1.482 | 1.005 |
+| First captured window | 2.178 | 1.423 |
+| Taskbar | 7.389 | 15.303 |
+| CPU to taskbar | 6.250 | 14.453 |
+| Start panel | 7.438 | 15.804 |
+| X | 27.438 | 35.353 |
+| X to exit zero | 8.674 | 11.510 |
+| Total process CPU | 16.359 | 22.938 |
+
+Quarter second buckets from first VP. Nearest boundaries at 6.00 s
+and 14.25 s, respectively +93 and -48 ms vs taskbar. Attribute
+VP calls at entry and gaps at preceding exit. Counter snapshots at
+bucket crossings. Not exact cutoffs, and counters overlap.
+
+| Startup observation | XP | Vista |
+| --- | ---: | ---: |
+| Native returns | 140965 | 246118 |
+| VP wall seconds | 3.870 | 10.675 |
+| Intervening wall seconds | 2.132 | 3.575 |
+| TotalRuntime seconds | 3.143 | 8.960 |
+| HypervisorRuntime seconds | 0.824 | 1.484 |
+| I/O intercept seconds | 0.748 | 1.173 |
+| Nested page fault intercepts | 1783 | 17431 |
+| Control register intercepts | 12556 | 125802 |
+
+The 7.914 s taskbar gap is approximately -0.477 s before first VP,
++6.805 s in VP calls and +1.443 s between them, with about 0.14 s
+boundary error. Under inclusive accounting about 5.16 s more VP
+runtime outside the hypervisor. Guest workload and memory stalls are
+not separable from that counter. Avoid calling all VP wall time guest
+compute. Vista reached large-area painting at 13.467 s vs 6.355 s
+by coarse 500 ms samples. Vista had 7402 C224 returns followed by
+1.413 s outside VP, including 1.202 s between VP seconds 2.50 and
+9.25. Canceled VP calls themselves spanned 4.590 s including normal
+execution. First 20 s IDE service (different desktop exposure)
+235/374 ms. The HDC dispatches records but the VHD has a 64-sector
+read window and Overlay combines untouched pages. Measure actual
+use before choosing a change. The Vista shutdown interval contains
+about 9 s inside VP calls ending with cancellation, including blocked
+time. No claim of shutdown regression from comparing with S35.
+
+No production guards, layers, duplication, complexity or naming
+delta. Recorded timing with matched instrumentation, no duplicated
+suite. Zero product, test and ABI changes. Both VMs exited normally.
+Removed owned files. Keep S27 preview and S3 through S5 holds.
+
+## S37 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S36 af6bc0142f. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Separate the remaining Vista startup gap by VP, host work, device activity and desktop milestones. |
+| Non-goals | No change to original disk, boot driver, clock or product configuration. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Serial installed XP and Vista Overlay on the visible desktop with identical current instrumentation. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 继续，距离 XP 还有 8 秒。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |

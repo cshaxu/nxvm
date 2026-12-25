@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S37 Post-ReadyBoot XP and Vista cost
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S36 af6bc0142f. |
-| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
-| Objective | Separate the remaining Vista startup gap by VP, host work, device activity and desktop milestones. |
-| Non-goals | No change to original disk, boot driver, clock or product configuration. |
-| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private instrumentation and documentation only. P1 admit, P2 findings. |
-| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
-| Verification | Serial installed XP and Vista Overlay on the visible desktop with identical current instrumentation. |
-| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
-| Asset Needs | XP and Vista installed disks Overlay only. O floor 275 GiB. |
-| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
-| Stop Conditions | Unsafe input, media risk or invalid observation. |
-| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
-| Original Owner Request | 继续，距离 XP 还有 8 秒。 |
-| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S37 | [Startup attribution](../history/M2-T36-vista.md#s37-post-readyboot-startup-attribution) after 1caabe2fb5. |
 | T36 S36 | [Display recovery](../history/M2-T36-vista.md#s36-vista-display-recovery) after 0d91cdd45f. |
 | T36 S35 | [ReadyBoot cold start](../history/M2-T36-vista.md#s35-vista-readyboot-cold-start) after d048d25d63. |
 | T36 S34 | [ReadyBoot](../history/M2-T36-vista.md#s34-vista-boot-prefetch-attribution) after 51fbfff13f. |
