@@ -8,7 +8,7 @@ Mounted media penalties are accepted outside the baseline.
 
 1. S1 attribute device initialization, register activity, service cost,
    wire events and Start using private diagnostics and existing timings.
-2. S2 check DHCP, ARP, NetBIOS, DNS and route readiness against traces.
+2. S2 partition EEPROM and PHY execution, then check DHCP, ARP, NetBIOS, DNS and route readiness against traces.
 3. S3 isolate NT5 driver and login waits. Change only proved host costs.
 4. S4 isolate Vista service dependencies and preserve fast shutdown.
 5. S5 review remaining execution costs and qualify cumulative changes.
