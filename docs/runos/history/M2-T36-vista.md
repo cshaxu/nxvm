@@ -1194,3 +1194,119 @@ Shared S26 P1 569d47bfcb, NXVM P2 b58b3661b3 and RunOS P3 f5f15c975a were pushed
 | Exit Criteria | Prove isolation and bounded choices with actual feedback, prove installed interaction and disclose misses separately from parity. |
 | Original Owner Request | 先 Cache 再场景预判和启动内学习，整体完成后统一验收，三系统实测。 |
 | Similar-Issue Sweep | Port, string, memory, real and protected modes, page proof, changing code, replacement and cooldown. |
+
+## S27 isolated Ethernet
+
+See the [board contract](../design/ARCHITECTURE.md#isolated-ethernet).
+
+S27 P1 e2f32508e3. The Realtek RTL8139C(L) data sheet rev 1.6,
+register table and transmit summary, informed the device interface.
+No code, driver or binaries were imported. Default ACPI only. This is
+an isolated DHCP, ARP and echo peer, not transparent host networking.
+The fixed locally administered MAC and private address are scoped to a
+single Machine. No host NIC enumeration or host route is involved.
+
+### Service attribution
+
+S3 saw Workstation pending during shutdown and PolicyAgent and other
+services starting afterwards. S26 exited 21.615 s after X at 60 s.
+On first detection an earlier probe still took 23.135 s after X at 60 s.
+NetBT, MRxSmb and browser driver presence alone did not clear the wait.
+The first Vista driver probe assigned itself 169.254 and ping failed.
+Corrected PHY offsets, the autoload bit, transmit summary and DMA
+service boundary. SP2 had stalled after one echo and XP polled 50h.
+Both now complete four echo exchanges. SP2 Getting Started partly
+obscured CMD, so also checked four matched 74-byte requests and replies.
+XP showed four replies and zero loss. Both used Overlay.
+
+With the corrected model on first Vista detection the service queried
+at about 36 s was START_PENDING (snapshot at 77.634 s). No NIC register
+access until 79.437 s. First two DHCP exchanges completed by 79.547 s.
+The next service query showed RUNNING. Windows identified RTL8139/810x,
+got 10.0.2.15 and received four replies without loss. X at 118 s took
+5.357 s. Under standing Vista disk authorization let the inbox driver
+bind permanently after this Overlay pass. Four replies again, X at
+118 s took 5.527 s. Neither late close counts as a performance win.
+
+On the bound disk in Overlay the first register access came at 12.047 s,
+DHCP reply at 14.937 s, Workstation and PolicyAgent RUNNING by 35.010
+and 37.472 s. Two replies, X at 60.010 s to exit 5.647 s. This places
+the large wait before a usable network binding and in service startup
+overlapping early shutdown. A newly exposed device alone did not help.
+No guest service, shutdown policy or time modification. This does not
+identify a private Windows wait function or isolate DHCP from link
+availability. First installation lost to Overlay can repeat the delay.
+
+### Installed preview
+
+P2 33b70b786d. SHA-256 d8117eda38f91a05560c00fa2d136ca06639281dc91d91831914820bdb46ba42.
+Seconds from process creation except X to exit. CPU is total process CPU.
+Serial visible Windows desktop, Overlay, no old executable.
+
+| Guest | Start | X | X to exit | End | CPU |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SP2 | 12.181 | 20.191 | 2.988 | 23.179 | 10.516 |
+| XP | 6.976 | 14.990 | 5.618 | 20.608 | 10.828 |
+| Vista | ambiguous | 60.007 | 6.420 | 66.427 | 31.313 |
+| Vista menu correction | by 25.456 | 60.014 | 6.113 | 66.126 | 31.547 |
+
+Vista Welcome Center obscured the first 22.337 s difference marker.
+A width-based retry missed the still-small desktop and timed out at
+50 s, guest exited normally. Waited until 25 s before sending Ctrl+Esc
+at 25.156 s. Screenshot confirmed menu at 25.456 and entries 620 ms
+later. Upper bound only. Both matched shutdown windows saved over
+15 s from S26. SP2 was slower than 0.373 s at early close despite
+0.283 s after the separate packet exercise at 49.294 s. First PnP
+overlap possible, no steady-state conclusion. XP variance still open.
+No S3-S5 parity signoff. Verified empty scratch slot, 282.37 GiB free.
+
+### Eight checks
+
+1. Serial installed tests and attribution above. No historical executable.
+2. Manual C decisions per CODING including short-circuits, x64 Release.
+   Across changed functions 106 to 202 decisions, max 44 to 43.
+   Machine reset 5 to 3, run 44 to 43, session 29 to 30, power bind
+   8 to 9. New reset_devices 4. Shared device reset removes duplicated
+   branches. Installation, IRQ and TX service require new decisions.
+   New board functions (app_runos_board_ omitted): reg 1, net_irq 2,
+   net_reset 1, fcs 4, ring_mask 1, available_rx 1, receive 11,
+   transmit 6, net_service 1, tx_summary 2, net_read 4, net_write 17,
+   net_query 5, net_load 1, net_store 1, net_install 2. Register side
+   effects and ring wrap require the dispatch and DMA checks. New peer
+   protocol checks: checksum 3, discover 8, lease 11, echo 5, ipv4 12,
+   peer 9. Firmware verify_acpi 19 unchanged, machine_check_bar 7
+   unchanged, new machine_net 9 for observable device states.
+3. Device owns registers and DMA. Private peer owns protocol replies.
+4. Source including build +400/-15, tests +51/-3. PE 848116 to 855976
+   bytes. No shared ABI, worker, polling or additional dependency.
+5. Machine to board to existing PCI, PIC and Core interfaces only.
+6. Added real PCI identification and AML routing to existing cases.
+   Targeted bar passed including blocked master, reload, DMA and IRQ.
+7. One Windows delivery run-015fe8c6-82fa-47e7-a1bc-9d1266b616d0
+   took 77.141 s, build 31.634, publication 0.028, tests 31.429.
+   Four slots, reused inventory. One check, eight units including links,
+   21 RunOS integrations. No failures or other product rebuilds.
+   Publication run-aa2bcfea-db06-4f10-982c-9d5f85cff07d.
+8. Same register paths on both BARs, IRQ matches ACPI, CF9 and ordinary
+   reset discard pending work. Frozen components unchanged.
+
+### S27 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S26 8fc8d9d7ba. |
+| Admission And Approval | Owner requests virtual Ethernet, Vista attribution and installed tests with one final gate. |
+| Objective | Establish native guest adapter, real packet exchange with an isolated peer and correlate Workstation state with X to exit. |
+| Non-goals | No bridge, host traffic, disabled services, guest timing edits, old executable or control group. |
+| Reference Baseline | [S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) and S3 guest trace. |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | RunOS board, machine, firmware, matching tests and build. P1 admission, P2 implementation and preview, P3 evidence. No shared ABI. |
+| Applicable Rules | RunOS guide reading set, execution, architecture, coding, documentation, media and performance rules. |
+| Verification | Targeted packet and reset checks then Windows RunOS delivery. Visible serial Overlay on SP2, XP and Vista. |
+| Expected Markers | PnP, address, echo, service transition, Start and X to exit. |
+| Asset Needs | Use existing media. After Overlay validates the adapter, persist only native Vista PnP under standing owner permission for the Vista disk. No backups. Preserve 275 GiB free. |
+| Reporting Requirements | Eight gates, code size, timings and attribution limits. |
+| Stop Conditions | Unsafe DMA, unauthorized media writes, broken guest or gate. |
+| Exit Criteria | Three guest checks and evidence distinguishing network effects from service backlog. |
+| Original Owner Request | 查清 Vista 网络服务与关机慢的根因，完成虚拟网卡实现。 |
+| Similar-Issue Sweep | IRQ ownership, DMA bounds, cold and warm reset, link and guest discovery. |

@@ -9,8 +9,8 @@
   shows recurrence at 8.942 s early versus 4.415 s later. Instrumented
   X reached the machine in 4.13 ms and exited after 5.240 s, leaving the
   slow interval unexplained. Capture the slow case itself before causal
-  attribution. Keep Vista Workstation start backlog distinct from the
-  unproven missing-NIC explanation. No service change or control run.
+  attribution.
+- **SP2 early shutdown.** [S27](../history/M2-T36-vista.md#s27-isolated-ethernet) took 2.988 s versus 0.373 s at S26. Check first PnP overlap on a slow sample before attributing it to networking. Leave installed SP2 unchanged. Vista requires a persisted adapter binding to avoid repeated first-install backlog.
 - **Shared CTest slots.** T35 S11 exposed stale x86-core-soft inventory
   pointers when selecting only the board contract. Distinguish valid
   generated targets from unknown files before switching graph selection

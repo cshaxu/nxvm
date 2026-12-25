@@ -175,6 +175,17 @@ linear pixels and revokes mappings, Emulator presents completed frames.
 Keep register effects and bank changes observable. See the
 [service plan](../history/M1-T25-native-proposal.md#t25-remaining-sequence).
 
+## Isolated Ethernet
+
+The ACPI board wires PCI 00:08.0 (10EC:8139, INTA, IRQ3) to the PIC
+and describes the same route in _PRT. Port and memory BARs share one
+register bank. A transmit descriptor yields to Machine before DMA. The
+board uses PCI bus-master checks, updates the receive ring and raises
+the interrupt before guest re-entry. Both reset paths discard pending
+work. No host adapter, socket, forwarding, worker or guest service hook.
+The private peer answers DHCP, ARP and IPv4 echo on one isolated link.
+See the [S27 evidence](../history/M2-T36-vista.md#s27-isolated-ethernet).
+
 ## Storage boundary
 
 For fixed VHD validate footer cookie, type, checksum, declared size,

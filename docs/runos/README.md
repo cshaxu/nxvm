@@ -40,6 +40,14 @@ acceptance. Track replacements in Git. Record the unchanged verified hash
 if inputs are unchanged. Never substitute a test harness. This preview
 is separate from the 17 formal artifacts. Keep the task audit at T closure.
 
+## Isolated Ethernet
+
+The ACPI profile exposes an RTL8139-compatible PCI adapter. Allow
+Windows to finish device installation. In a guest command prompt use
+`ipconfig` and `ping 10.0.2.2`. Expect 10.0.2.15/24 and echo replies.
+There is no default gateway, DNS, LAN bridge or Internet access.
+An Overlay discards first-time driver installation at exit.
+
 ## Host optical drives
 
 Only use trusted media. The guest can automatically run software from any

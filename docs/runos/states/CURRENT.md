@@ -259,31 +259,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S27 network and shutdown
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S26 8fc8d9d7ba. |
-| Admission And Approval | Owner requests virtual Ethernet, Vista attribution and installed tests with one final gate. |
-| Objective | Establish native guest adapter, real packet exchange with an isolated peer and correlate Workstation state with X to exit. |
-| Non-goals | No bridge, host traffic, disabled services, guest timing edits, old executable or control group. |
-| Reference Baseline | [S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) and S3 guest trace. |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | RunOS board, machine, firmware, matching tests and build. P1 admission, P2 implementation and preview, P3 evidence. No shared ABI. |
-| Applicable Rules | RunOS guide reading set, execution, architecture, coding, documentation, media and performance rules. |
-| Verification | Targeted packet and reset checks then Windows RunOS delivery. Visible serial Overlay on SP2, XP and Vista. |
-| Expected Markers | PnP, address, echo, service transition, Start and X to exit. |
-| Asset Needs | Existing installed media, no backup, preserve 275 GiB free. |
-| Reporting Requirements | Eight gates, code size, timings and attribution limits. |
-| Stop Conditions | Unsafe DMA, media writes, broken guest or gate. |
-| Exit Criteria | Three guest checks and evidence distinguishing network effects from service backlog. |
-| Original Owner Request | 查清 Vista 网络服务与关机慢的根因，完成虚拟网卡实现。 |
-| Similar-Issue Sweep | IRQ ownership, DMA bounds, cold and warm reset, link and guest discovery. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S27 | [Isolated Ethernet](../history/M2-T36-vista.md#s27-isolated-ethernet) closed after 33b70b786d. Vista early shutdown improved. S3-S5 remain open. |
 | T36 S24-S26 | [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) closed after f5f15c975a. Independent diagnostic results, joint Windows gate and timing holds recorded. |
 | T36 S23 | [Storage and Monitor](../history/M2-T36-vista.md#s23-storage-and-monitor-verification) closed after f36004667e. Earlier holds remain open. |
 | T36 S22 | [Shared services](../history/M2-T36-vista.md#s22-shared-services) passed Windows delivery. Earlier holds remain open. |
