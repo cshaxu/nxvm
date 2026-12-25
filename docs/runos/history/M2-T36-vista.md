@@ -2411,3 +2411,103 @@ Owned files removed after normal exits. S3 through S5 remain open.
 | Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
 | Original Owner Request | 继续查清并优化可避免的虚拟化开销，逐 S 实测。 |
 | Similar-Issue Sweep | Startup, steady desktop and shutdown. |
+
+## S44 Vista shutdown wait attribution
+
+P1 9fc935e509. Follow S43 with the installed Vista RTM Overlay on
+the visible desktop. No historical build. Private QPC markers at
+button, ACK and S5, guest service transitions, thread activity and
+outgoing packet metadata. The temporary observer accepts neither
+preshutdown nor shutdown. It and the diagnostic floppy are absent
+from the release measurement. No original media changes.
+
+### Which service
+
+A late setup trial was unsuitable for early timing. One harness
+returned STILL_ACTIVE before process completion. Wait for the
+process handle before reading exit status. Ordinary enumeration
+and even previously opened service queries return 1115 during
+shutdown. A run with preopened process handles saw PolicyAgent,
+licensing, spooler and Defender processes gone by X+1.79 s and
+SearchIndexer by 2.45 s. The observer was alive past 8.54 s.
+
+Subscribe before shutdown. Only gpsvc returned a successful
+stopped notification at 1.425 s. Ordinary service callbacks with
+error 1115 are timing clues, not proof of STOPPED. Search at
+2.393 s, then IP Helper at 7.028 s. The service manager thread
+woke roughly every half second until 7.14 s. Sending a separate
+STOP to IP Helper before X put it in STOP_PENDING with a 30 s
+hint. A longer diagnostic observed actual STOPPED 15.166 s
+after STOP. Never count shifting that wait before X as a gain.
+
+### Isolated LAN discovery
+
+With no service intervention, Vista repeatedly queried ISATAP.
+Two dual-stack LLMNR rounds, then at about 310 ms three NetBIOS
+name queries at 750 ms spacing. The last rounds began at X-0.418,
++2.146 and +4.707 s. Last transmission +6.519 s, expected timeout
++7.269 s, IP Helper callback +7.289 s. Search exited at +2.378 s.
+The apparent quiet interval was the tail of name discovery in
+progress. X to exit 9.971 s, latch to S5 9.759 s. The original
+S43 sample lacks packet traces so its exact split is unknowable.
+
+A private suffix plus DNS diagnostic reached exit in 4.963 s.
+Discard the responder. DHCP option 15 alone (runos.test) left one
+observed LLMNR/NetBIOS train starting 10.078 s before X and no
+ISATAP retry during shutdown. IP Helper callback +1.644 s, Search
+gone +2.325 s, S5 +5.163 s from latch and exit +5.350 s from X.
+No claim that all Vista lookups disappear. No host resolver,
+gateway, server, traffic forwarding, special name reply or
+service policy change. Revisit suffix ownership with future NAT.
+
+### Release
+
+Visible desktop, serial installed Overlays, normal graphical boot,
+Ctrl+Esc at bar, X about 20 s after bar. All exited zero.
+
+| System | Bar s | Start s | X s | X to exit s | Total s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vista RTM | 15.197 | 15.712 | 35.231 | 5.548 | 40.778 |
+| XP | 7.152 | 7.436 | 27.251 | 6.633 | 33.884 |
+| Windows 2000 | 13.483 | 13.534 | 33.534 | 0.372 | 33.906 |
+
+Vista X interval 6.846 s shorter than the S43 diagnostic,
+not a controlled speedup. No startup gain claimed. All three
+Start samples slower than S43 by 0.219/0.756/1.710 s respectively.
+Different instrumentation and one sample each. Keep startup
+variance and the T performance gate open.
+
+P2 e175310221, P3 39c4557903. RunOS only,
+run-318b1eca-507c-4157-b3da-e2ce2c3e9763, 30 cases including
+21 integrations, 39.632 s wall (5.506 build, 22.824 tests).
+Preview SHA-256
+1915a37a8c882be58b2e6fcf5cdc5a7a88b328e6fe5e4b8c6633f5e550c8eada.
+
+Review: no new defensive checks or production branches, DHCP
+belongs to the private board peer, one shared lease option,
+literal wire data with rationale, existing code and naming,
+measured above, same BAR fixture checks offer and ACK via DMA
+without rebuilding the peer, no ABI change or external dependency.
+Production +3/-1, test +26, EXE unchanged in size. Owned slot
+cleared and verified after exit, 282.25 GiB free.
+
+## S44 admission packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S43 76b14b7efb. |
+| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
+| Objective | Identify the quiet interval between button acknowledgement and Vista S5, trace service and device dependencies. Retain justified optimizations only. |
+| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
+| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
+| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
+| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
+| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
+| Verification | Measure Vista RTM in installed Overlay with release objects and trace actual guest shutdown requests. |
+| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
+| Asset Needs | Vista installed disks Overlay only. O floor 275 GiB. |
+| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
+| Stop Conditions | Unsafe input, media risk or invalid observation. |
+| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
+| Original Owner Request | 彻底查清 Vista 关机四秒等待，优化可避免开销并实测归因。 |
+| Similar-Issue Sweep | Startup, steady desktop and shutdown. |

@@ -268,31 +268,11 @@ complete local attribution for both new samples. XP variance moves to
 record local implementation and functional acceptance. Hold performance
 signoff. Main integration is complete. S3 through S5 remain open.
 
-### M2 T36 S44 Vista shutdown wait attribution
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S43 76b14b7efb. |
-| Admission And Approval | Owner permits temporary service diagnosis inside disposable Vista Overlay. |
-| Objective | Identify the quiet interval between button acknowledgement and Vista S5, trace service and device dependencies. Retain justified optimizations only. |
-| Non-goals | No original disk changes, write back, new cache layer or clock changes. |
-| Reference Baseline | [S30](../history/M2-T36-vista.md#s29-supplemental-pm-timer-attribution). |
-| Candidate Proposal | [Vista](../proposals/m2-vista.md). |
-| Files And ABI Surface | Private instrumentation, RunOS timing and matched tests if justified. No public ABI. P1 admit, changes by owner and evidence. |
-| Applicable Rules | S3 through S5 authorities, execution, source and media rules. |
-| Verification | Measure Vista RTM in installed Overlay with release objects and trace actual guest shutdown requests. |
-| Expected Markers | Guest startup phases, desktop, X and exit. Never credit restart as cold boot. |
-| Asset Needs | Vista installed disks Overlay only. O floor 275 GiB. |
-| Reporting Requirements | Timing, attribution, eight checks, code delta and limits. |
-| Stop Conditions | Unsafe input, media risk or invalid observation. |
-| Exit Criteria | Identify actionable causes with matched markers. Preserve performance gates. |
-| Original Owner Request | 彻底查清 Vista 关机四秒等待，优化可避免开销并实测归因。 |
-| Similar-Issue Sweep | Startup, steady desktop and shutdown. |
-
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T36 S44 | [Vista shutdown attribution](../history/M2-T36-vista.md#s44-vista-shutdown-wait-attribution) after 39c4557903. |
 | T36 S43 | [Power handoff](../history/M2-T36-vista.md#s43-power-handoff-attribution) after 997775e52a. |
 | T36 S42 | [Periodic edge latency](../history/M2-T36-vista.md#s42-rtc-delivery-latency) after 7a251fd82f. |
 | T36 S41 | [Login waits and RTC](../history/M2-T36-vista.md#s41-vista-login-waits-and-clock-delivery) after 57ceae13ce. |
