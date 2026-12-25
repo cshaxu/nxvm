@@ -155,7 +155,7 @@ T35 [guest optical throughput](../history/M2-T35-throughput.md) reopened after S
 ## M2 active task
 
 T36 [Vista installation](../proposals/m2-vista.md) [S1](../history/M2-T36-vista.md) passed RTM installation and detached boot. S2 passed RunVBE and RunGuest on RTM. S3 shutdown, S4 startup and S5 desktop share one final RunOS verification. Preserve SP2, recovery and default resolution qualification.
-S6 through S20 are integrated on master. S21 through S23 closed separately. [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) delivered cache isolation, context selection and boot-local learning. No follow-up admitted. [Joint gate](../history/M2-T36-vista.md#s20-review-and-disposition) passed functionally. Performance approval remains open. See the [post-S15 plan](../proposals/m2-vista.md#post-s15-execution-plan) for S16 through S20. XP early shutdown variance recurred, Win2000 timing remains open.
+S6 through S20 are integrated on master. S21 through S23 closed separately. [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) delivered cache isolation, context selection and boot-local learning. S27 active for virtual Ethernet and Vista shutdown attribution. [Joint gate](../history/M2-T36-vista.md#s20-review-and-disposition) passed functionally. Performance approval remains open. See the [post-S15 plan](../proposals/m2-vista.md#post-s15-execution-plan) for S16 through S20. XP early shutdown variance recurred, Win2000 timing remains open.
 
 ## Later work
 
