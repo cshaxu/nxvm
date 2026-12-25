@@ -2,22 +2,22 @@
 #include "support/cpu_bus_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct cpu_bus_reset_case {
+typedef struct x86_core_soft_test_cpu_bus_reset_case {
     x86_core_base_cpu_profile profile;
     lib_u32 code_base;
     lib_u32 first_fetch;
-} cpu_bus_reset_case;
+} x86_core_soft_test_cpu_bus_reset_case;
 
-static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
+static lib_i32 x86_core_soft_test_cpu_bus_cases(const x86_core_soft_test_cpu_bus_reset_case *reset)
 {
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     x86_core_soft_cpu_instruction_lexeme lexeme;
     lib_u8 value = 0x5au;
     lib_u32 expected_address = reset->profile <= X86_CORE_BASE_CPU_PROFILE_80186 ?
         0x00023456u : reset->profile == X86_CORE_BASE_CPU_PROFILE_80286 ?
         0x00223456u : 0x01223456u;
 
-    cpu_bus_prepare(&fixture, reset->profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, reset->profile);
     if (x86_core_soft_cpu_write_linear(&fixture.execution, 0x01223456u, &value, 1u) ||
         fixture.last_address != expected_address) return 1;
     value = 0u;
@@ -65,7 +65,7 @@ static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
 
     /* A synchronous write observer sees the consumed operand's PC, not the
      * previous instruction or its entry PC. The copy outlives this callback. */
-    cpu_bus_prepare(&fixture, reset->profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, reset->profile);
     fixture.memory[0x100u] = 0xa3u;
     fixture.memory[0x101u] = 0x00u;
     fixture.memory[0x102u] = 0x04u;
@@ -83,7 +83,7 @@ static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
             lib_u32 offset = 0x100u;
             lib_u32 mask = bytes == 1u ? 0xffu : bytes == 2u ? 0xffffu : LIB_UINT32_MAX;
 
-            cpu_bus_prepare(&fixture, reset->profile);
+            x86_core_soft_test_cpu_support_bus_prepare(&fixture, reset->profile);
             if (bytes == 4u) fixture.memory[offset++] = 0x66u;
             fixture.memory[offset] = write ? (bytes == 1u ? 0xeeu : 0xefu) :
                 (bytes == 1u ? 0xecu : 0xedu);
@@ -109,7 +109,7 @@ static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
             }
 
             /* A rejected transfer must not publish an operand or completion. */
-            cpu_bus_prepare(&fixture, reset->profile);
+            x86_core_soft_test_cpu_support_bus_prepare(&fixture, reset->profile);
             if (bytes == 4u) fixture.memory[0x100u] = 0x66u;
             fixture.memory[offset] = write ? (bytes == 1u ? 0xeeu : 0xefu) :
                 (bytes == 1u ? 0xecu : 0xedu);
@@ -128,7 +128,7 @@ static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
             if (fixture.fault.eax != 0x76543210u) return 1;
         }
     }
-    cpu_bus_prepare(&fixture, reset->profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, reset->profile);
     fixture.memory[0x100u] = 0x90u;
     fixture.memory[0xc1u] = 0x02u;
     fixture.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
@@ -144,7 +144,7 @@ static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
         lib_memory_copy(&flags, fixture.memory + 0x6feu, sizeof(flags));
         if (flags != expected || (fixture.cpu.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) != 0u)
             return 1;
-        cpu_bus_prepare(&fixture, reset->profile);
+        x86_core_soft_test_cpu_support_bus_prepare(&fixture, reset->profile);
         fixture.memory[0x100u] = 0xcdu;
         fixture.memory[0x101u] = 0x30u;
         fixture.memory[0xc1u] = 0x02u;
@@ -155,7 +155,7 @@ static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
             fixture.cpu.data.sp != 0x6fau || fixture.acknowledgements != 0u ||
             fixture.faults != 0u) return 1;
     }
-    cpu_bus_prepare(&fixture, reset->profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, reset->profile);
     fixture.memory[0x100u] = 0x90u;
     fixture.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     fixture.interrupt = LIB_TRUE;
@@ -171,7 +171,7 @@ static lib_i32 cpu_bus_cases(const cpu_bus_reset_case *reset)
     return !x86_core_soft_cpu_read_linear(&fixture.execution, 0x100u, &value, 1u);
 }
 
-static lib_i32 cpu_bus_legacy_repeat_interrupt_resume(void)
+static lib_i32 x86_core_soft_test_cpu_bus_legacy_repeat_interrupt_resume(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086,
@@ -181,12 +181,12 @@ static lib_i32 cpu_bus_legacy_repeat_interrupt_resume(void)
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index)
         for (lib_u8 nmi = 0u; nmi != 2u; ++nmi) {
-            cpu_bus_fixture fixture;
+            x86_core_soft_test_cpu_support_bus_fixture fixture;
             lib_u16 return_ip = 0u;
             const lib_u16 expected = profiles[index] <= X86_CORE_BASE_CPU_PROFILE_8088 ?
                 0x101u : 0x100u;
 
-            cpu_bus_prepare(&fixture, profiles[index]);
+            x86_core_soft_test_cpu_support_bus_prepare(&fixture, profiles[index]);
             fixture.memory[0x100u] = 0x2eu;
             fixture.memory[0x101u] = 0xf3u;
             fixture.memory[0x102u] = 0xa4u;
@@ -212,7 +212,7 @@ static lib_i32 cpu_bus_legacy_repeat_interrupt_resume(void)
 
 lib_i32 main(void)
 {
-    static const cpu_bus_reset_case cases[] = {
+    static const x86_core_soft_test_cpu_bus_reset_case cases[] = {
         {X86_CORE_BASE_CPU_PROFILE_8086, 0x000ffff0u, 0x000ffff0u},
         {X86_CORE_BASE_CPU_PROFILE_8088, 0x000ffff0u, 0x000ffff0u},
         {X86_CORE_BASE_CPU_PROFILE_80186, 0x000ffff0u, 0x000ffff0u},
@@ -222,8 +222,8 @@ lib_i32 main(void)
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
-        if (cpu_bus_cases(&cases[index])) return 1;
-    if (cpu_bus_legacy_repeat_interrupt_resume()) return 1;
+        if (x86_core_soft_test_cpu_bus_cases(&cases[index])) return 1;
+    if (x86_core_soft_test_cpu_bus_legacy_repeat_interrupt_resume()) return 1;
     lib_c_printf("%s\n", "CPU-EXECUTION-BUS:OK");
     return 0;
 }

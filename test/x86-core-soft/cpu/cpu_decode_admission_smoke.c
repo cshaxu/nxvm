@@ -2,8 +2,8 @@
 #include "support/cpu_bus_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct decode_fixture {
-    cpu_bus_fixture bus;
+typedef struct x86_core_soft_test_cpu_decode_fixture {
+    x86_core_soft_test_cpu_support_bus_fixture bus;
     lib_u32 fail_address;
     lib_u32 required_reads;
     lib_u32 data_reads;
@@ -12,13 +12,13 @@ typedef struct decode_fixture {
     lib_u32 injected_address;
     lib_bool fail_required;
     lib_bool fail_prefetch;
-} decode_fixture;
+} x86_core_soft_test_cpu_decode_fixture;
 
-static lib_status decode_read(void *opaque, lib_u32 address, void *destination,
+static lib_status x86_core_soft_test_cpu_decode_read(void *opaque, lib_u32 address, void *destination,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
-    decode_fixture *fixture = (decode_fixture *)opaque;
+    x86_core_soft_test_cpu_decode_fixture *fixture = (x86_core_soft_test_cpu_decode_fixture *)opaque;
 
     if (!observe_only) {
         if (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
@@ -38,27 +38,27 @@ static lib_status decode_read(void *opaque, lib_u32 address, void *destination,
                 ++fixture->operand_reads;
         }
     }
-    return cpu_bus_read(&fixture->bus, address, destination, bytes, provenance,
+    return x86_core_soft_test_cpu_support_bus_read(&fixture->bus, address, destination, bytes, provenance,
         observe_only, reset_fetch, cache_control);
 }
 
-static const x86_core_soft_cpu_bus_provider decode_provider = {
-    .read_memory = decode_read,
-    .write_memory = cpu_bus_write,
-    .ports = {cpu_bus_port, cpu_bus_complete},
-    .interrupt_pending = cpu_bus_pending,
-    .acknowledge_interrupt = cpu_bus_acknowledge,
-    .extension_command = cpu_bus_extension,
-    .special_cycle = cpu_bus_special_cycle,
-    .cancel_special_cycle = cpu_bus_cancel_special_cycle
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_decode_provider = {
+    .read_memory = x86_core_soft_test_cpu_decode_read,
+    .write_memory = x86_core_soft_test_cpu_support_bus_write,
+    .ports = {x86_core_soft_test_cpu_support_bus_port, x86_core_soft_test_cpu_support_bus_complete},
+    .interrupt_pending = x86_core_soft_test_cpu_support_bus_pending,
+    .acknowledge_interrupt = x86_core_soft_test_cpu_support_bus_acknowledge,
+    .extension_command = x86_core_soft_test_cpu_support_bus_extension,
+    .special_cycle = x86_core_soft_test_cpu_support_bus_special_cycle,
+    .cancel_special_cycle = x86_core_soft_test_cpu_support_bus_cancel_special_cycle
 };
 
-static void decode_prepare(decode_fixture *fixture,
+static void x86_core_soft_test_cpu_decode_prepare(x86_core_soft_test_cpu_decode_fixture *fixture,
     x86_core_base_cpu_profile profile)
 {
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    cpu_bus_prepare(&fixture->bus, profile);
-    fixture->bus.execution.bus = &decode_provider;
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture->bus, profile);
+    fixture->bus.execution.bus = &x86_core_soft_test_cpu_decode_provider;
     fixture->bus.execution.bus_context = fixture;
     fixture->bus.cpu.data.idtr.limit = 0u;
 }
@@ -66,7 +66,7 @@ static void decode_prepare(decode_fixture *fixture,
 /* These decode cases deliberately leave protected-mode exception delivery
  * unconfigured. The CPU keeps source classification internally, but its
  * observable terminal result is resident shutdown, not a host fault. */
-static lib_bool decode_expect_shutdown(const decode_fixture *fixture, lib_u32 eip)
+static lib_bool x86_core_soft_test_cpu_decode_expect_shutdown(const x86_core_soft_test_cpu_decode_fixture *fixture, lib_u32 eip)
 {
     return x86_core_soft_cpu_is_shutdown(&fixture->bus.execution) &&
         !fixture->bus.execution.stop_requested && fixture->bus.faults == 0u &&
@@ -76,7 +76,7 @@ static lib_bool decode_expect_shutdown(const decode_fixture *fixture, lib_u32 ei
 
 /* One table covers the complete unchecked-call class and each required suffix
  * byte. Providers distinguish failed fetch from any dependent operand effect. */
-static lib_i32 decode_failed_suffixes(void)
+static lib_i32 x86_core_soft_test_cpu_decode_failed_suffixes(void)
 {
     static const struct {
         const char *name;
@@ -119,10 +119,10 @@ static lib_i32 decode_failed_suffixes(void)
             if (cases[index].requires_386 &&
                 profile < X86_CORE_BASE_CPU_PROFILE_80386) continue;
             for (lib_u8 fail_byte = 1u; fail_byte < cases[index].bytes; ++fail_byte) {
-                decode_fixture fixture;
+                x86_core_soft_test_cpu_decode_fixture fixture;
                 x86_core_soft_cpu_registers before;
 
-                decode_prepare(&fixture, profile);
+                x86_core_soft_test_cpu_decode_prepare(&fixture, profile);
                 fixture.bus.execution.prefetch_capacity = 1u;
                 fixture.fail_required = LIB_TRUE;
                 fixture.fail_address = fixture.bus.cpu.data.eip + fail_byte;
@@ -147,7 +147,7 @@ static lib_i32 decode_failed_suffixes(void)
     return 0;
 }
 
-static lib_i32 decode_family_lengths(void)
+static lib_i32 x86_core_soft_test_cpu_decode_family_lengths(void)
 {
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
@@ -156,18 +156,18 @@ static lib_i32 decode_family_lengths(void)
 
         for (lib_u8 over = 0u; over != 2u; ++over) {
             for (lib_u8 cached = 0u; cached != 2u; ++cached) {
-                decode_fixture fixture;
+                x86_core_soft_test_cpu_decode_fixture fixture;
                 lib_u8 bytes = legal_bytes + over;
                 lib_u32 start;
                 lib_bool rejected = over && profile >= X86_CORE_BASE_CPU_PROFILE_80286;
 
-                decode_prepare(&fixture, profile);
+                x86_core_soft_test_cpu_decode_prepare(&fixture, profile);
                 start = fixture.bus.cpu.data.eip;
                 if (!cached) fixture.bus.execution.prefetch_capacity = 1u;
                 lib_memory_set(fixture.bus.memory + start, 0x26u, bytes - 1u);
                 fixture.bus.memory[start + bytes - 1u] = 0x90u;
                 x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
-                if ((rejected && !decode_expect_shutdown(&fixture, start)) ||
+                if ((rejected && !x86_core_soft_test_cpu_decode_expect_shutdown(&fixture, start)) ||
                     (!rejected && (fixture.bus.instructions.data.except != 0u ||
                         fixture.bus.faults != 0u || fixture.bus.cpu.data.eip != start + bytes))) {
                     lib_c_printf("decode length: profile=%u bytes=%u cached=%u mask=%u\n",
@@ -181,14 +181,14 @@ static lib_i32 decode_family_lengths(void)
     return 0;
 }
 
-static lib_i32 decode_endpoint_publication(void)
+static lib_i32 x86_core_soft_test_cpu_decode_endpoint_publication(void)
 {
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
-        decode_fixture fixture;
+        x86_core_soft_test_cpu_decode_fixture fixture;
         lib_u32 next = profile >= X86_CORE_BASE_CPU_PROFILE_80286 ? 0x10000u : 0u;
 
-        decode_prepare(&fixture, profile);
+        x86_core_soft_test_cpu_decode_prepare(&fixture, profile);
         fixture.bus.cpu.data.eip = 0xffffu;
         fixture.bus.memory[0x7ffu] = 0x90u;
         /* NOP must not validate a pointer that it never dereferences. */
@@ -197,13 +197,13 @@ static lib_i32 decode_endpoint_publication(void)
         if (fixture.bus.faults || fixture.bus.cpu.data.eip != next) return 1;
         if (profile >= X86_CORE_BASE_CPU_PROFILE_80286) {
             x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
-            if (!decode_expect_shutdown(&fixture, next)) return 1;
+            if (!x86_core_soft_test_cpu_decode_expect_shutdown(&fixture, next)) return 1;
         }
     }
     return 0;
 }
 
-static lib_i32 decode_component_lengths(void)
+static lib_i32 x86_core_soft_test_cpu_decode_component_lengths(void)
 {
     static const struct {
         lib_u8 code[9];
@@ -225,18 +225,18 @@ static lib_i32 decode_component_lengths(void)
             if (cases[index].later && profile < X86_CORE_BASE_CPU_PROFILE_80386)
                 continue;
             for (lib_u8 over = 0u; over != 2u; ++over) {
-                decode_fixture fixture;
+                x86_core_soft_test_cpu_decode_fixture fixture;
                 lib_u8 prefixes = limit + over - cases[index].bytes;
                 lib_bool rejected = over != 0u;
                 lib_u32 start;
 
-                decode_prepare(&fixture, profile);
+                x86_core_soft_test_cpu_decode_prepare(&fixture, profile);
                 start = fixture.bus.cpu.data.eip;
                 lib_memory_set(fixture.bus.memory + start, 0x26u, prefixes);
                 lib_memory_copy(fixture.bus.memory + start + prefixes,
                     cases[index].code, cases[index].bytes);
                 x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
-                if ((rejected && (!decode_expect_shutdown(&fixture, start) ||
+                if ((rejected && (!x86_core_soft_test_cpu_decode_expect_shutdown(&fixture, start) ||
                     fixture.data_reads || fixture.bus.writes)) ||
                     (!rejected && (fixture.bus.instructions.data.except != 0u ||
                         fixture.bus.cpu.data.eip != start + limit))) return 1;
@@ -246,13 +246,13 @@ static lib_i32 decode_component_lengths(void)
     return 0;
 }
 
-static lib_i32 decode_wrapped_immediate(void)
+static lib_i32 x86_core_soft_test_cpu_decode_wrapped_immediate(void)
 {
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_8086;
         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile) {
-        decode_fixture fixture;
+        x86_core_soft_test_cpu_decode_fixture fixture;
 
-        decode_prepare(&fixture, profile);
+        x86_core_soft_test_cpu_decode_prepare(&fixture, profile);
         fixture.bus.cpu.data.eip = 0xffffu;
         fixture.bus.memory[0x7ffu] = 0xb8u;
         fixture.bus.memory[0u] = 0x34u;
@@ -264,25 +264,25 @@ static lib_i32 decode_wrapped_immediate(void)
                 fixture.bus.instructions.data.oplen != 3u ||
                 lib_memory_compare(fixture.bus.instructions.data.opcodes,
                     (const lib_u8[]){0xb8u,0x34u,0x12u}, 3u)) return 1;
-        } else if (!decode_expect_shutdown(&fixture, 0xffffu) ||
+        } else if (!x86_core_soft_test_cpu_decode_expect_shutdown(&fixture, 0xffffu) ||
             fixture.bus.cpu.data.ax != 0x3210u) return 1;
     }
     return 0;
 }
 
-typedef struct decode_paging_fixture {
-    decode_fixture decode;
+typedef struct x86_core_soft_test_cpu_decode_paging_fixture {
+    x86_core_soft_test_cpu_decode_fixture decode;
     lib_u8 memory[0x5000];
     lib_u32 runtime_page_one_reads;
-} decode_paging_fixture;
+} x86_core_soft_test_cpu_decode_paging_fixture;
 
-static lib_status decode_paging_read(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_cpu_decode_paging_read(void *opaque, lib_u32 address,
     void *destination, lib_u8 bytes,
     x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     (void)cache_control;
-    decode_paging_fixture *fixture = (decode_paging_fixture *)opaque;
+    x86_core_soft_test_cpu_decode_paging_fixture *fixture = (x86_core_soft_test_cpu_decode_paging_fixture *)opaque;
 
     (void)reset_fetch;
     if ((lib_u64)address + bytes > sizeof(fixture->memory))
@@ -294,12 +294,12 @@ static lib_status decode_paging_read(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static lib_status decode_paging_write(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_cpu_decode_paging_write(void *opaque, lib_u32 address,
     const void *source, lib_u8 bytes,
     x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     (void)cache_control;
-    decode_paging_fixture *fixture = (decode_paging_fixture *)opaque;
+    x86_core_soft_test_cpu_decode_paging_fixture *fixture = (x86_core_soft_test_cpu_decode_paging_fixture *)opaque;
 
     (void)provenance;
     if ((lib_u64)address + bytes > sizeof(fixture->memory))
@@ -308,22 +308,22 @@ static lib_status decode_paging_write(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_soft_cpu_bus_provider decode_paging_provider = {
-    .read_memory = decode_paging_read,
-    .write_memory = decode_paging_write,
-    .ports = {cpu_bus_port, cpu_bus_complete},
-    .interrupt_pending = cpu_bus_pending,
-    .acknowledge_interrupt = cpu_bus_acknowledge,
-    .extension_command = cpu_bus_extension,
-    .special_cycle = cpu_bus_special_cycle,
-    .cancel_special_cycle = cpu_bus_cancel_special_cycle
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_decode_paging_provider = {
+    .read_memory = x86_core_soft_test_cpu_decode_paging_read,
+    .write_memory = x86_core_soft_test_cpu_decode_paging_write,
+    .ports = {x86_core_soft_test_cpu_support_bus_port, x86_core_soft_test_cpu_support_bus_complete},
+    .interrupt_pending = x86_core_soft_test_cpu_support_bus_pending,
+    .acknowledge_interrupt = x86_core_soft_test_cpu_support_bus_acknowledge,
+    .extension_command = x86_core_soft_test_cpu_support_bus_extension,
+    .special_cycle = x86_core_soft_test_cpu_support_bus_special_cycle,
+    .cancel_special_cycle = x86_core_soft_test_cpu_support_bus_cancel_special_cycle
 };
 
-static lib_i32 decode_page_boundary(void)
+static lib_i32 x86_core_soft_test_cpu_decode_page_boundary(void)
 {
     for (lib_u8 immediate = 0u; immediate != 2u; ++immediate) {
         for (lib_u8 mapped = 0u; mapped != 2u; ++mapped) {
-            decode_paging_fixture fixture;
+            x86_core_soft_test_cpu_decode_paging_fixture fixture;
             x86_core_soft_cpu_instruction_lexeme lexeme;
             lib_u32 pde = 0x2007u;
             lib_u32 ptes[] = {0x3007u, mapped ? 0x4007u : 0u};
@@ -331,8 +331,8 @@ static lib_i32 decode_page_boundary(void)
             lib_u8 before_tables[0x1008];
 
             lib_memory_set(&fixture, 0, sizeof(fixture));
-            decode_prepare(&fixture.decode, X86_CORE_BASE_CPU_PROFILE_80386);
-            fixture.decode.bus.execution.bus = &decode_paging_provider;
+            x86_core_soft_test_cpu_decode_prepare(&fixture.decode, X86_CORE_BASE_CPU_PROFILE_80386);
+            fixture.decode.bus.execution.bus = &x86_core_soft_test_cpu_decode_paging_provider;
             fixture.decode.bus.execution.bus_context = &fixture;
             fixture.decode.bus.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
             fixture.decode.bus.cpu.data.cr3 = 0x1000u;
@@ -351,7 +351,7 @@ static lib_i32 decode_page_boundary(void)
                     sizeof(before_tables))) return 1;
             x86_core_soft_cpu_execution_refresh(&fixture.decode.bus.execution);
             if (immediate && !mapped) {
-                if (!decode_expect_shutdown(&fixture.decode, 0xfffu) ||
+                if (!x86_core_soft_test_cpu_decode_expect_shutdown(&fixture.decode, 0xfffu) ||
                     fixture.decode.bus.cpu.data.cr2 != 0x1000u ||
                     fixture.decode.bus.cpu.data.eip != 0xfffu) return 1;
             } else if (fixture.decode.bus.faults ||
@@ -363,7 +363,7 @@ static lib_i32 decode_page_boundary(void)
     return 0;
 }
 
-static lib_i32 decode_privileged_operands(void)
+static lib_i32 x86_core_soft_test_cpu_decode_privileged_operands(void)
 {
     static const lib_u8 forms[][5] = {
         {0x0fu,0x00u,0x16u,0x00u,0x04u}, /* LLDT */
@@ -377,11 +377,11 @@ static lib_i32 decode_privileged_operands(void)
         for (lib_size index = 0u; index < sizeof(forms) / sizeof(forms[0]); ++index) {
             for (lib_u8 mode = 0u; mode <
                 (profile >= X86_CORE_BASE_CPU_PROFILE_80386 ? 3u : 1u); ++mode) {
-                decode_fixture fixture;
+                x86_core_soft_test_cpu_decode_fixture fixture;
                 lib_u32 start;
                 lib_u32 entry;
 
-                decode_prepare(&fixture, profile);
+                x86_core_soft_test_cpu_decode_prepare(&fixture, profile);
                 entry = fixture.bus.cpu.data.eip;
                 fixture.bus.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE;
                 if (mode == 2u) fixture.bus.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM;
@@ -402,7 +402,7 @@ static lib_i32 decode_privileged_operands(void)
                 /* The deliberately invalid IDT rejects delivery. Operand reads
                     * must be absent before CPU-owned resident shutdown. */
                 if ((mode != 2u && fixture.data_reads != 0u) || fixture.operand_reads != 0u ||
-                    !decode_expect_shutdown(&fixture, entry) ||
+                    !x86_core_soft_test_cpu_decode_expect_shutdown(&fixture, entry) ||
                     fixture.bus.cpu.data.ldtr.selector != 0u ||
                     fixture.bus.cpu.data.tr.selector != 0u) {
                     lib_c_printf("privileged: profile=%u mode=%u form=%u reads=%u mask=%X\n",
@@ -416,7 +416,7 @@ static lib_i32 decode_privileged_operands(void)
     return 0;
 }
 
-static lib_i32 decode_sx_feature_fetch_failures(void)
+static lib_i32 x86_core_soft_test_cpu_decode_sx_feature_fetch_failures(void)
 {
     static const struct {
         const char *name;
@@ -476,10 +476,10 @@ static lib_i32 decode_sx_feature_fetch_failures(void)
             if (address32) { code[bytes++] = 0u; code[bytes++] = 0u; }
         }
         for (lib_u8 fail_byte = 0u; fail_byte < bytes; ++fail_byte) {
-            decode_fixture fixture;
+            x86_core_soft_test_cpu_decode_fixture fixture;
             x86_core_soft_cpu_registers before;
 
-            decode_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+            x86_core_soft_test_cpu_decode_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
             fixture.bus.execution.prefetch_capacity = 1u;
             if (mode != 0u) {
                 const lib_u8 cpl = mode == 5u ? 3u : (lib_u8)(mode - 1u);
@@ -508,7 +508,7 @@ static lib_i32 decode_sx_feature_fetch_failures(void)
                 fail_byte == bytes - 1u) {
                 if (fixture.injected != 0u || fixture.data_reads != 0u ||
                     fixture.bus.writes != 0u || fixture.bus.completions != 0u ||
-                    !decode_expect_shutdown(&fixture, before.data.eip) ||
+                    !x86_core_soft_test_cpu_decode_expect_shutdown(&fixture, before.data.eip) ||
                     lib_memory_compare(&before, &fixture.bus.cpu, sizeof(before)) != 0)
                     return 1;
                 continue;
@@ -535,12 +535,12 @@ static lib_i32 decode_sx_feature_fetch_failures(void)
     return 0;
 }
 
-static lib_i32 decode_initial_fetch_failure(void)
+static lib_i32 x86_core_soft_test_cpu_decode_initial_fetch_failure(void)
 {
-    decode_fixture fixture;
+    x86_core_soft_test_cpu_decode_fixture fixture;
     x86_core_soft_cpu_registers before;
 
-    decode_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
+    x86_core_soft_test_cpu_decode_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
     fixture.bus.fail_transfer = LIB_TRUE;
     fixture.bus.cpu.data.dr0 = fixture.bus.cpu.data.eip;
     fixture.bus.cpu.data.dr7 = 1u;
@@ -558,15 +558,15 @@ lib_i32 main(void)
         const char *name;
         lib_i32 (*run)(void);
     } cases[] = {
-        {"failed-suffixes", decode_failed_suffixes},
-        {"family-lengths", decode_family_lengths},
-        {"endpoint-publication", decode_endpoint_publication},
-        {"component-lengths", decode_component_lengths},
-        {"wrapped-immediate", decode_wrapped_immediate},
-        {"page-boundary", decode_page_boundary},
-        {"privileged-operands", decode_privileged_operands},
-        {"sx-feature-fetch-failures", decode_sx_feature_fetch_failures},
-        {"initial-fetch-failure", decode_initial_fetch_failure}
+        {"failed-suffixes", x86_core_soft_test_cpu_decode_failed_suffixes},
+        {"family-lengths", x86_core_soft_test_cpu_decode_family_lengths},
+        {"endpoint-publication", x86_core_soft_test_cpu_decode_endpoint_publication},
+        {"component-lengths", x86_core_soft_test_cpu_decode_component_lengths},
+        {"wrapped-immediate", x86_core_soft_test_cpu_decode_wrapped_immediate},
+        {"page-boundary", x86_core_soft_test_cpu_decode_page_boundary},
+        {"privileged-operands", x86_core_soft_test_cpu_decode_privileged_operands},
+        {"sx-feature-fetch-failures", x86_core_soft_test_cpu_decode_sx_feature_fetch_failures},
+        {"initial-fetch-failure", x86_core_soft_test_cpu_decode_initial_fetch_failure}
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {

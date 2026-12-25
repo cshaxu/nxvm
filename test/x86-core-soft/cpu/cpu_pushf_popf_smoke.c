@@ -2,7 +2,7 @@
 #include "lib/types/file_interface.h"
 #include "support/cpu_instruction_fixture.h"
 
-static lib_u16 pushf_real_flags_image(x86_core_base_cpu_profile profile,
+static lib_u16 x86_core_soft_test_cpu_pushf_real_flags_image(x86_core_base_cpu_profile profile,
     lib_u16 flags)
 {
     if (profile < X86_CORE_BASE_CPU_PROFILE_80286)
@@ -10,13 +10,13 @@ static lib_u16 pushf_real_flags_image(x86_core_base_cpu_profile profile,
     return (lib_u16)((flags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_RESERVED) | 0x02u);
 }
 
-static lib_u16 pushf_real_flags_known_mask(
+static lib_u16 x86_core_soft_test_cpu_pushf_real_flags_known_mask(
     x86_core_base_cpu_profile profile)
 {
     return profile < X86_CORE_BASE_CPU_PROFILE_80286 ? 0x0fd5u : 0x7fd5u;
 }
 
-static lib_i32 pushf_test_defaults(void)
+static lib_i32 x86_core_soft_test_cpu_pushf_test_defaults(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -31,40 +31,40 @@ static lib_i32 pushf_test_defaults(void)
     for (lib_size profile = 0u; profile < sizeof(profiles) /
         sizeof(profiles[0]); ++profile) {
         for (lib_size form = 0u; form < sizeof(opcodes); ++form) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after = {0};
             lib_u16 image = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
                 X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT |
                 0x8000u;
             lib_u16 observed = 0u;
-            lib_u16 mask = pushf_real_flags_known_mask(profiles[profile]);
+            lib_u16 mask = x86_core_soft_test_cpu_pushf_real_flags_known_mask(profiles[profile]);
 
             if (form == 0u && profiles[profile] < X86_CORE_BASE_CPU_PROFILE_80286)
                 mask |= 0xf000u;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.esp = 0x12348000u;
             state.cpu.data.eflags = flags;
             if (form != 0u) lib_memory_copy(state.memory + 0x8000u,
                 &image, sizeof(image));
             before = state.cpu;
-            if (!cpu_instruction_run_from_zero(&state, &opcodes[form], 1u, &after) ||
+            if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, &opcodes[form], 1u, &after) ||
                 after.data.eip != 1u ||
                 after.data.esp != (form == 0u ? 0x12347ffeu :
                     0x12348002u) ||
-                !cpu_instruction_gprs_except_esp_same(&before, &after) ||
-                !cpu_instruction_segments_same(&before, &after)) return 0;
+                !x86_core_soft_test_cpu_support_instruction_gprs_except_esp_same(&before, &after) ||
+                !x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after)) return 0;
             if (form == 0u) {
                 lib_memory_copy(&observed, state.memory + 0x7ffeu,
                     sizeof(observed));
                 if ((observed & mask) !=
-                    (pushf_real_flags_image(profiles[profile],
+                    (x86_core_soft_test_cpu_pushf_real_flags_image(profiles[profile],
                         (lib_u16)flags) & mask) ||
                     (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80386 &&
                         (observed & 0x8000u) != 0u)) return 0;
             } else if ((after.data.eflags & mask) !=
-                    (pushf_real_flags_image(profiles[profile],
+                    (x86_core_soft_test_cpu_pushf_real_flags_image(profiles[profile],
                         profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 ?
                             (lib_u16)((image & ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL |
                                 X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT)) | (flags &
@@ -77,24 +77,24 @@ static lib_i32 pushf_test_defaults(void)
     return 1;
 }
 
-static lib_i32 pushf_expect_ud(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_pushf_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.esp = 0x8000u;
-    return cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
+    return x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 6u);
 }
 
-static lib_i32 pushf_test_attributes(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_pushf_test_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 prefixes[][2] = {
         {0x66u,0u}, {0x67u,0u}, {0x66u,0x67u}
     };
     for (lib_u8 attribute = 0u; attribute != 3u; ++attribute) {
         for (lib_u8 opcode = 0x9cu; opcode <= 0x9du; ++opcode) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after = {0};
             lib_u8 code[] = {prefixes[attribute][0],opcode,0u};
@@ -108,19 +108,19 @@ static lib_i32 pushf_test_attributes(x86_core_base_cpu_profile profile)
                 code[1] = prefixes[attribute][1];
                 code[2] = opcode;
             }
-            cpu_instruction_prepare(&state, profile);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
             state.cpu.data.esp = 0x12348000u;
             state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
                 X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | 0x02u;
             if (opcode == 0x9du)
                 lib_memory_copy(state.memory + 0x8000u, &image, width);
             before = state.cpu;
-            if (!cpu_instruction_run_from_zero(&state, code, bytes, &after) ||
+            if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, code, bytes, &after) ||
                 after.data.eip != bytes || after.data.esp !=
                     (opcode == 0x9cu ? 0x12348000u - width :
                         0x12348000u + width) ||
-                !cpu_instruction_gprs_except_esp_same(&before, &after) ||
-                !cpu_instruction_segments_same(&before, &after)) return 0;
+                !x86_core_soft_test_cpu_support_instruction_gprs_except_esp_same(&before, &after) ||
+                !x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after)) return 0;
             if (opcode == 0x9cu) {
                 lib_memory_copy(&observed, state.memory +
                     ((0x12348000u - width) & 0xffffu), width);
@@ -145,7 +145,7 @@ static lib_i32 pushf_test_attributes(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 pushf_test_attribute_rejects(void)
+static lib_i32 x86_core_soft_test_cpu_pushf_test_attribute_rejects(void)
 {
     static const lib_u8 prefixes[][2] = {
         {0x66u,0u}, {0x67u,0u}, {0x66u,0x67u}
@@ -166,14 +166,14 @@ static lib_i32 pushf_test_attribute_rejects(void)
                     code[1] = prefixes[prefix][1];
                     code[2] = opcode;
                 }
-                if (!pushf_expect_ud(legacy[profile], code, bytes)) return 0;
+                if (!x86_core_soft_test_cpu_pushf_expect_ud(legacy[profile], code, bytes)) return 0;
             }
         }
     }
     return 1;
 }
 
-static lib_i32 pushf_test_lock(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_pushf_test_lock(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 prefixes[][2] = {
         {0u,0u}, {0x66u,0u}, {0x67u,0u}, {0x66u,0x67u}
@@ -193,14 +193,14 @@ static lib_i32 pushf_test_lock(x86_core_base_cpu_profile profile)
                 code[2] = prefixes[attribute][1];
                 code[3] = opcode;
             }
-            if (!pushf_expect_ud(profile, code,
+            if (!x86_core_soft_test_cpu_pushf_expect_ud(profile, code,
                 bytes)) return 0;
         }
     }
     return 1;
 }
 
-static lib_i32 pushf_test_legacy_forms(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_pushf_test_legacy_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][2] = {
         {0x9cu,0u}, {0x66u,0x9cu}, {0x9du,0u}, {0x66u,0x9du}
@@ -209,19 +209,19 @@ static lib_i32 pushf_test_legacy_forms(x86_core_base_cpu_profile profile)
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
 
     for (lib_u8 form = 0u; form != 4u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers after = {0};
         lib_u32 image = form < 2u ? 0u :
             X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         lib_u8 bytes = form == 1u || form == 3u ? 2u : 1u;
         lib_u8 width = form == 1u || form == 3u ? 4u : 2u;
 
-        cpu_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
         state.cpu.data.esp = 0x8000u;
         state.cpu.data.eflags = flags;
         if (form >= 2u)
             lib_memory_copy(state.memory + 0x8000u, &image, width);
-        if (!cpu_instruction_run_from_zero(&state, forms[form], bytes, &after) ||
+        if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, forms[form], bytes, &after) ||
             after.data.eip != bytes ||
             after.data.esp != 0x8000u + (form < 2u ?
                 (lib_u32)(0u - width) : width)) return 0;
@@ -245,10 +245,10 @@ static lib_i32 pushf_test_legacy_forms(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static void pushf_prepare_protected(cpu_instruction_fixture *state,
+static void x86_core_soft_test_cpu_pushf_prepare_protected(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
@@ -268,7 +268,7 @@ static void pushf_prepare_protected(cpu_instruction_fixture *state,
     state->cpu.data.esp = 0x8000u;
 }
 
-static lib_status pushf_protected_run(cpu_instruction_fixture *state,
+static lib_status x86_core_soft_test_cpu_pushf_protected_run(x86_core_soft_test_cpu_support_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(state->memory + state->cpu.data.cs.base, code, bytes);
@@ -278,12 +278,12 @@ static lib_status pushf_protected_run(cpu_instruction_fixture *state,
         LIB_STATUS_OK;
 }
 
-static lib_i32 pushf_test_protected_iopl(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_pushf_test_protected_iopl(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 popfw[] = {0x9du};
 
     for (lib_u8 pass = 0u; pass != 3u; ++pass) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers after = {0};
         const lib_u32 iopl = pass == 2u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : 0u;
         const lib_u32 image = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF |
@@ -291,12 +291,12 @@ static lib_i32 pushf_test_protected_iopl(x86_core_base_cpu_profile profile)
         const lib_u32 expected_if = pass == 1u ? 0u : X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         const lib_u32 expected_iopl = pass == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : iopl;
 
-        pushf_prepare_protected(&state, profile);
+        x86_core_soft_test_cpu_pushf_prepare_protected(&state, profile);
         state.cpu.data.cs.dpl = pass == 0u ? 0u : 3u;
         state.cpu.data.ss.dpl = state.cpu.data.cs.dpl;
         state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | iopl;
         lib_memory_copy(state.memory + 0xc000u, &image, 2u);
-        if (pushf_protected_run(&state, popfw, sizeof(popfw), &after) !=
+        if (x86_core_soft_test_cpu_pushf_protected_run(&state, popfw, sizeof(popfw), &after) !=
                 LIB_STATUS_OK || state.fault.valid ||
             (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) != expected_if ||
             (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL) != expected_iopl ||
@@ -311,29 +311,29 @@ static lib_i32 pushf_test_protected_iopl(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 pushf_test_stack_faults(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_pushf_test_stack_faults(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][2] = {{0x9cu,0u}, {0x66u,0x9du}};
 
     for (lib_u8 pass = 0u; pass != 2u; ++pass) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after = {0};
         lib_u32 image = X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         lib_u32 observed = 0u;
 
-        pushf_prepare_protected(&state, profile);
+        x86_core_soft_test_cpu_pushf_prepare_protected(&state, profile);
         state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         if (pass) state.cpu.data.ss.limit = 0x7fffu;
         else state.cpu.data.ss.seg.data.writable = LIB_FALSE;
         lib_memory_copy(state.memory + 0xc000u, &image, sizeof(image));
         before = state.cpu;
         if (!pass) {
-            if (pushf_protected_run(&state, forms[pass], 1u, &after) !=
+            if (x86_core_soft_test_cpu_pushf_protected_run(&state, forms[pass], 1u, &after) !=
                     LIB_STATUS_INTERNAL_ERROR || !state.fault.valid ||
                 after.data.eip != 0u || after.data.esp != 0x8000u ||
                 after.data.eflags != before.data.eflags) return 0;
-        } else if (pushf_protected_run(&state, forms[pass], 2u, &after) !=
+        } else if (x86_core_soft_test_cpu_pushf_protected_run(&state, forms[pass], 2u, &after) !=
                 LIB_STATUS_OK || !x86_core_soft_cpu_is_shutdown(&state.execution) ||
             state.execution.stop_requested || state.fault.valid ||
             !state.delivered_exception.valid ||
@@ -347,7 +347,7 @@ static lib_i32 pushf_test_stack_faults(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static void pushf_prepare_vm86(cpu_instruction_fixture *state,
+static void x86_core_soft_test_cpu_pushf_prepare_vm86(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile, lib_u32 flags)
 {
     static const lib_u8 gdt[] = {
@@ -358,7 +358,7 @@ static void pushf_prepare_vm86(cpu_instruction_fixture *state,
     const lib_u8 gate[] = {0u,1u,0x08u,0u,0u,0x8eu,0u,0u};
     lib_u8 tss[10] = {0};
 
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     tss[5] = 0x90u;
     tss[8] = 0x10u;
     lib_memory_copy(state->memory + 0x300u, gdt, sizeof(gdt));
@@ -397,7 +397,7 @@ static void pushf_prepare_vm86(cpu_instruction_fixture *state,
     state->cpu.data.eflags = flags;
 }
 
-static lib_i32 pushf_test_vm86(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_pushf_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][2] = {
         {0x9cu,0u}, {0x9du,0u}, {0x66u,0x9cu}, {0x66u,0x9du}
@@ -406,7 +406,7 @@ static lib_i32 pushf_test_vm86(x86_core_base_cpu_profile profile)
     for (lib_u8 form = 0u; form != 4u; ++form) {
         for (lib_u8 pass = 0u; pass != (form == 2u ? 1u : 4u);
             ++pass) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers after = {0};
             lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
                 (pass == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL :
@@ -417,11 +417,11 @@ static lib_i32 pushf_test_vm86(x86_core_base_cpu_profile profile)
             lib_u32 observed = 0u;
             lib_status status;
 
-            pushf_prepare_vm86(&state, profile, flags);
+            x86_core_soft_test_cpu_pushf_prepare_vm86(&state, profile, flags);
             if (form == 1u || form == 3u)
                 lib_memory_copy(state.memory + 0x8000u, &image,
                     form == 1u ? 2u : 4u);
-            status = cpu_instruction_run(&state, forms[form],
+            status = x86_core_soft_test_cpu_support_instruction_run(&state, forms[form],
                 form >= 2u ? 2u : 1u, &after);
             if (status != LIB_STATUS_OK || state.fault.valid) return 0;
             if (pass != 0u) {
@@ -460,7 +460,7 @@ static lib_i32 pushf_test_vm86(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_bool pushf_test_286_real_preservation(void)
+static lib_bool x86_core_soft_test_cpu_pushf_test_286_real_preservation(void)
 {
     const lib_u8 code[] = {0x9du};
     const lib_u32 privileged = X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
@@ -469,22 +469,22 @@ static lib_bool pushf_test_286_real_preservation(void)
 
     for (old_bits = 0u; old_bits < 8u; ++old_bits)
     for (popped_bits = 0u; popped_bits < 8u; ++popped_bits) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         const lib_u16 popped = (lib_u16)(((lib_u32)popped_bits << 12u) | 0x0cd5u);
         lib_u32 expected;
 
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
         state.cpu.data.eflags = ((lib_u32)old_bits << 12u) | 0x02u;
         state.cpu.data.sp = 0x8000u;
         before = state.cpu;
         expected = (before.data.eflags & privileged) | (popped & 0x0fd5u);
-        if (cpu_instruction_write(&state, 0x8000u, &popped, sizeof(popped),
+        if (x86_core_soft_test_cpu_support_instruction_write(&state, 0x8000u, &popped, sizeof(popped),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-            cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
+            x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
             state.fault.valid || (after.data.eflags & 0x7fd5u) != expected ||
             after.data.sp != 0x8002u || after.data.eip != 1u ||
-            !cpu_instruction_gprs_except_esp_same(&before, &after) || !cpu_instruction_segments_same(&before, &after)) {
+            !x86_core_soft_test_cpu_support_instruction_gprs_except_esp_same(&before, &after) || !x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after)) {
             lib_c_printf("286 real POPF old=%u popped=%u flags=%x expected=%x\n",
                 (unsigned)old_bits, (unsigned)popped_bits,
                 (unsigned)after.data.eflags, (unsigned)expected);
@@ -494,7 +494,7 @@ static lib_bool pushf_test_286_real_preservation(void)
     return passed;
 }
 
-static lib_bool pushf_test_protected_privilege_matrix(void)
+static lib_bool x86_core_soft_test_cpu_pushf_test_protected_privilege_matrix(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
@@ -512,14 +512,14 @@ static lib_bool pushf_test_protected_privilege_matrix(void)
     for (old_bits = 0u; old_bits < 8u; ++old_bits)
     for (popped_bits = 0u; popped_bits < 8u; ++popped_bits)
     for (if_bits = 0u; if_bits < 4u; ++if_bits) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         const lib_u8 width = form == 0u ? 2u : 4u;
         const lib_u32 popped = ((lib_u32)popped_bits << 12u) | 0x0cd5u |
             ((if_bits & 2u) != 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         lib_u32 expected;
 
-        pushf_prepare_protected(&state, profiles[profile]);
+        x86_core_soft_test_cpu_pushf_prepare_protected(&state, profiles[profile]);
         state.cpu.data.cs.dpl = cpl;
         state.cpu.data.cs.selector |= cpl;
         state.cpu.data.ss.dpl = cpl;
@@ -536,11 +536,11 @@ static lib_bool pushf_test_protected_privilege_matrix(void)
                 (before.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF);
         lib_memory_copy(state.memory + 0xc000u, &popped, width);
         ++cases[profile];
-        if (pushf_protected_run(&state, forms[form], form + 1u, &after) !=
+        if (x86_core_soft_test_cpu_pushf_protected_run(&state, forms[form], form + 1u, &after) !=
                 LIB_STATUS_OK || state.fault.valid ||
             (after.data.eflags & 0x7fd5u) != expected ||
             after.data.sp != 0x8000u + width || after.data.eip != form + 1u ||
-            !cpu_instruction_gprs_except_esp_same(&before, &after) || !cpu_instruction_segments_same(&before, &after))
+            !x86_core_soft_test_cpu_support_instruction_gprs_except_esp_same(&before, &after) || !x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after))
             ++failures[profile];
     }
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
@@ -552,7 +552,7 @@ static lib_bool pushf_test_protected_privilege_matrix(void)
     return LIB_TRUE;
 }
 
-static lib_bool pushf_test_starting_sp(void)
+static lib_bool x86_core_soft_test_cpu_pushf_test_starting_sp(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -564,7 +564,7 @@ static lib_bool pushf_test_starting_sp(void)
 
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
     for (start = 0u; start < sizeof(starts) / sizeof(starts[0]); ++start) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers after;
         const lib_u8 opcode = 0x9cu;
         const lib_bool shutdown = profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80286 &&
@@ -572,7 +572,7 @@ static lib_bool pushf_test_starting_sp(void)
         const lib_u16 expected_sp = (lib_u16)(starts[start] - 2u);
         lib_u16 image = 0u;
 
-        cpu_instruction_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
         state.cpu.data.sp = starts[start];
         state.cpu.data.eflags = 0x43u;
         state.cpu.data.cs.base = 0x2000u;
@@ -592,7 +592,7 @@ static lib_bool pushf_test_starting_sp(void)
                 state.memory + (lib_u16)(expected_sp + 1u), 1u);
             if (state.execution.stop_requested || state.fault.valid ||
                 after.data.eip != 1u || after.data.sp != expected_sp ||
-                image != pushf_real_flags_image(profiles[profile], 0x43u)) {
+                image != x86_core_soft_test_cpu_pushf_real_flags_image(profiles[profile], 0x43u)) {
                 lib_c_printf("PUSHF SP profile=%u start=%x stop=%u ip=%x sp=%x image=%x\n",
                     (unsigned)profiles[profile], starts[start],
                     state.execution.stop_requested, after.data.eip, after.data.sp, image);
@@ -608,21 +608,21 @@ int main(void)
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    if (!pushf_test_starting_sp()) return 1;
-    lib_bool real_ok = pushf_test_286_real_preservation();
-    lib_bool protected_ok = pushf_test_protected_privilege_matrix();
+    if (!x86_core_soft_test_cpu_pushf_test_starting_sp()) return 1;
+    lib_bool real_ok = x86_core_soft_test_cpu_pushf_test_286_real_preservation();
+    lib_bool protected_ok = x86_core_soft_test_cpu_pushf_test_protected_privilege_matrix();
 
     if (!real_ok || !protected_ok) return 1;
-    if (!pushf_test_defaults()) { lib_c_fprintf(lib_c_stderr, "%s", "defaults\n"); return 1; }
-    if (!pushf_test_attribute_rejects()) return 1;
+    if (!x86_core_soft_test_cpu_pushf_test_defaults()) { lib_c_fprintf(lib_c_stderr, "%s", "defaults\n"); return 1; }
+    if (!x86_core_soft_test_cpu_pushf_test_attribute_rejects()) return 1;
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
-        if (!pushf_test_attributes(profiles[profile]) ||
-            !pushf_test_lock(profiles[profile]) ||
-            !pushf_test_legacy_forms(profiles[profile]) ||
-            !pushf_test_protected_iopl(profiles[profile]) ||
-            !pushf_test_stack_faults(profiles[profile]) ||
-            !pushf_test_vm86(profiles[profile])) {
+        if (!x86_core_soft_test_cpu_pushf_test_attributes(profiles[profile]) ||
+            !x86_core_soft_test_cpu_pushf_test_lock(profiles[profile]) ||
+            !x86_core_soft_test_cpu_pushf_test_legacy_forms(profiles[profile]) ||
+            !x86_core_soft_test_cpu_pushf_test_protected_iopl(profiles[profile]) ||
+            !x86_core_soft_test_cpu_pushf_test_stack_faults(profiles[profile]) ||
+            !x86_core_soft_test_cpu_pushf_test_vm86(profiles[profile])) {
             lib_c_fprintf(lib_c_stderr, "PUSHF/POPF profile=%u\n",
                 (unsigned)profiles[profile]);
             return 1;

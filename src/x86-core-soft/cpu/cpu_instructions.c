@@ -9272,10 +9272,10 @@ static void name(x86_core_base_machine_cpu_execution_context *context) \
     } else x86_core_soft_cpu_undefined_opcode(context); \
 }
 
-X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(INSB, x86_core_soft_cpu_p_ins, 1)
-X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(INSW, x86_core_soft_cpu_p_ins, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE)
-X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(OUTSB, x86_core_soft_cpu_p_outs, 1)
-X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(OUTSW, x86_core_soft_cpu_p_outs, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE)
+X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(x86_core_soft_cpu_insb, x86_core_soft_cpu_p_ins, 1)
+X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(x86_core_soft_cpu_insw, x86_core_soft_cpu_p_ins, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE)
+X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(x86_core_soft_cpu_outsb, x86_core_soft_cpu_p_outs, 1)
+X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(x86_core_soft_cpu_outsw, x86_core_soft_cpu_p_outs, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE)
 #undef X86_CORE_SOFT_CPU_DEFINE_PORT_STRING
 
 /* One flag expression per condition. Expand at the original dispatch
@@ -9308,7 +9308,7 @@ static void x86_core_soft_cpu_j##name##_rel##form(x86_core_base_machine_cpu_exec
 
 X86_CORE_SOFT_CPU_CONDITIONS(X86_CORE_SOFT_CPU_DEFINE_JCC, 8)
 
-static void INS_80(x86_core_base_machine_cpu_execution_context *context)
+static void x86_core_soft_cpu_ins_80(x86_core_base_machine_cpu_execution_context *context)
 {
     X86_CORE_SOFT_CPU_ADV;
     X86_CORE_SOFT_CPU_TRACE_CHECK_RETURN(x86_core_soft_cpu_d_modrm(context, 0, 1));
@@ -10363,13 +10363,13 @@ static void name(x86_core_base_machine_cpu_execution_context *context) \
         repeat_condition, modern && X86_CORE_SOFT_CPU_GET_ADDRESS_SIZE == 4); \
 }
 
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(MOVSB, x86_core_soft_cpu_m_movs, 1, 1, LIB_TRUE)
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(MOVSW, x86_core_soft_cpu_m_movs, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE, 2, LIB_TRUE)
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(CMPSB, x86_core_soft_cpu_a_cmps, 8, 8,
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_movsb, x86_core_soft_cpu_m_movs, 1, 1, LIB_TRUE)
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_movsw, x86_core_soft_cpu_m_movs, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE, 2, LIB_TRUE)
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_cmpsb, x86_core_soft_cpu_a_cmps, 8, 8,
     x86_core_soft_cpu_e_compare_repeat_continues(context))
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(CMPSW, x86_core_soft_cpu_a_cmps, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE * 8, 16,
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_cmpsw, x86_core_soft_cpu_a_cmps, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE * 8, 16,
     x86_core_soft_cpu_e_compare_repeat_continues(context))
-static void TEST_AL_I8(x86_core_base_machine_cpu_execution_context *context)
+static void x86_core_soft_cpu_test_al_i8(x86_core_base_machine_cpu_execution_context *context)
 {
     X86_CORE_SOFT_CPU_TRACE_CHECK_RETURN(x86_core_soft_cpu_d_opcode_imm(context, 1));
     X86_CORE_SOFT_CPU_TRACE_CHECK_RETURN(x86_core_soft_cpu_a_test(context, X86_CORE_SOFT_CPU_STATE.data.al, X86_CORE_SOFT_CPU_INSTRUCTION_STATE.data.cimm, 8));
@@ -10401,17 +10401,17 @@ static void x86_core_soft_cpu_test_eax_i32(x86_core_base_machine_cpu_execution_c
         X86_CORE_SOFT_CPU_TRACE_CHECK_RETURN(x86_core_soft_cpu_a_test(context, X86_CORE_SOFT_CPU_STATE.data.ax, X86_CORE_SOFT_CPU_INSTRUCTION_STATE.data.cimm, 16));
     }
 }
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(STOSB, x86_core_soft_cpu_m_stos, 1, 1, LIB_TRUE)
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(STOSW, x86_core_soft_cpu_m_stos, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE, 2, LIB_TRUE)
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(LODSB, x86_core_soft_cpu_m_lods, 1, 1, LIB_TRUE)
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(LODSW, x86_core_soft_cpu_m_lods, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE, 2, LIB_TRUE)
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(SCASB, x86_core_soft_cpu_a_scas, 8, 8,
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_stosb, x86_core_soft_cpu_m_stos, 1, 1, LIB_TRUE)
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_stosw, x86_core_soft_cpu_m_stos, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE, 2, LIB_TRUE)
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_lodsb, x86_core_soft_cpu_m_lods, 1, 1, LIB_TRUE)
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_lodsw, x86_core_soft_cpu_m_lods, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE, 2, LIB_TRUE)
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_scasb, x86_core_soft_cpu_a_scas, 8, 8,
     x86_core_soft_cpu_e_compare_repeat_continues(context))
-X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(SCASW, x86_core_soft_cpu_a_scas, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE * 8, 16,
+X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING(x86_core_soft_cpu_scasw, x86_core_soft_cpu_a_scas, X86_CORE_SOFT_CPU_GET_OPERAND_SIZE * 8, 16,
     x86_core_soft_cpu_e_compare_repeat_continues(context))
 #undef X86_CORE_SOFT_CPU_DEFINE_MEMORY_STRING
 #undef X86_CORE_SOFT_CPU_STRING_ELEMENT
-static void MOV_AL_I8(x86_core_base_machine_cpu_execution_context *context)
+static void x86_core_soft_cpu_mov_al_i8(x86_core_base_machine_cpu_execution_context *context)
 {
     X86_CORE_SOFT_CPU_TRACE_CHECK_RETURN(x86_core_soft_cpu_d_opcode_imm(context, 1));
     X86_CORE_SOFT_CPU_WRITE_GPR8(al) = X86_CORE_SOFT_CPU_MASK_U8(X86_CORE_SOFT_CPU_INSTRUCTION_STATE.data.cimm);
@@ -13062,7 +13062,7 @@ X86_CORE_SOFT_CPU_CONDITIONS(X86_CORE_SOFT_CPU_DEFINE_SETCC, 8)
 #undef X86_CORE_SOFT_CPU_DEFINE_SETCC
 #undef X86_CORE_SOFT_CPU_CONDITIONS
 
-static void PUSH_FS(x86_core_base_machine_cpu_execution_context *context)
+static void x86_core_soft_cpu_push_fs(x86_core_base_machine_cpu_execution_context *context)
 {
     lib_u32 xs_sel;
     X86_CORE_SOFT_CPU_ADV;
@@ -14925,10 +14925,10 @@ static void x86_core_soft_cpu_dispatch_primary(x86_core_base_machine_cpu_executi
     case 0x69: x86_core_soft_cpu_imul_r32_rm32_i32(context); break;
     case 0x6a: x86_core_soft_cpu_push_i8(context); break;
     case 0x6b: x86_core_soft_cpu_imul_r32_rm32_i8(context); break;
-    case 0x6c: INSB(context); break;
-    case 0x6d: INSW(context); break;
-    case 0x6e: OUTSB(context); break;
-    case 0x6f: OUTSW(context); break;
+    case 0x6c: x86_core_soft_cpu_insb(context); break;
+    case 0x6d: x86_core_soft_cpu_insw(context); break;
+    case 0x6e: x86_core_soft_cpu_outsb(context); break;
+    case 0x6f: x86_core_soft_cpu_outsw(context); break;
     case 0x70: x86_core_soft_cpu_jo_rel8(context); break;
     case 0x71: x86_core_soft_cpu_jno_rel8(context); break;
     case 0x72: x86_core_soft_cpu_jc_rel8(context); break;
@@ -14945,7 +14945,7 @@ static void x86_core_soft_cpu_dispatch_primary(x86_core_base_machine_cpu_executi
     case 0x7d: x86_core_soft_cpu_jnl_rel8(context); break;
     case 0x7e: x86_core_soft_cpu_jng_rel8(context); break;
     case 0x7f: x86_core_soft_cpu_jg_rel8(context); break;
-    case 0x80: case 0x82: INS_80(context); break;
+    case 0x80: case 0x82: x86_core_soft_cpu_ins_80(context); break;
     case 0x81: x86_core_soft_cpu_ins_81(context); break;
     case 0x83: x86_core_soft_cpu_ins_83(context); break;
     case 0x84: x86_core_soft_cpu_test_rm8_r8(context); break;
@@ -14980,19 +14980,19 @@ static void x86_core_soft_cpu_dispatch_primary(x86_core_base_machine_cpu_executi
     case 0xa1: x86_core_soft_cpu_mov_eax_moffs32(context); break;
     case 0xa2: x86_core_soft_cpu_mov_moffs8_al(context); break;
     case 0xa3: x86_core_soft_cpu_mov_moffs32_eax(context); break;
-    case 0xa4: MOVSB(context); break;
-    case 0xa5: MOVSW(context); break;
-    case 0xa6: CMPSB(context); break;
-    case 0xa7: CMPSW(context); break;
-    case 0xa8: TEST_AL_I8(context); break;
+    case 0xa4: x86_core_soft_cpu_movsb(context); break;
+    case 0xa5: x86_core_soft_cpu_movsw(context); break;
+    case 0xa6: x86_core_soft_cpu_cmpsb(context); break;
+    case 0xa7: x86_core_soft_cpu_cmpsw(context); break;
+    case 0xa8: x86_core_soft_cpu_test_al_i8(context); break;
     case 0xa9: x86_core_soft_cpu_test_eax_i32(context); break;
-    case 0xaa: STOSB(context); break;
-    case 0xab: STOSW(context); break;
-    case 0xac: LODSB(context); break;
-    case 0xad: LODSW(context); break;
-    case 0xae: SCASB(context); break;
-    case 0xaf: SCASW(context); break;
-    case 0xb0: MOV_AL_I8(context); break;
+    case 0xaa: x86_core_soft_cpu_stosb(context); break;
+    case 0xab: x86_core_soft_cpu_stosw(context); break;
+    case 0xac: x86_core_soft_cpu_lodsb(context); break;
+    case 0xad: x86_core_soft_cpu_lodsw(context); break;
+    case 0xae: x86_core_soft_cpu_scasb(context); break;
+    case 0xaf: x86_core_soft_cpu_scasw(context); break;
+    case 0xb0: x86_core_soft_cpu_mov_al_i8(context); break;
     case 0xb1: x86_core_soft_cpu_mov_cl_i8(context); break;
     case 0xb2: x86_core_soft_cpu_mov_dl_i8(context); break;
     case 0xb3: x86_core_soft_cpu_mov_bl_i8(context); break;
@@ -15134,7 +15134,7 @@ static void x86_core_soft_cpu_dispatch_0f(x86_core_base_machine_cpu_execution_co
     case 0x9d: x86_core_soft_cpu_setnl_rm8(context); break;
     case 0x9e: x86_core_soft_cpu_setng_rm8(context); break;
     case 0x9f: x86_core_soft_cpu_setg_rm8(context); break;
-    case 0xa0: PUSH_FS(context); break;
+    case 0xa0: x86_core_soft_cpu_push_fs(context); break;
     case 0xa1: x86_core_soft_cpu_pop_fs(context); break;
     case 0xa2: x86_core_soft_cpu_cpuid(context); break;
     case 0xa3: x86_core_soft_cpu_bt_rm32_r32(context); break;

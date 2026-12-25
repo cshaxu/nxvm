@@ -3,13 +3,13 @@
 #include "lib/types/file_interface.h"
 
 /* NEC scalar decimal adjustment and documented radix-ten conversion. */
-typedef struct v30_decimal_adjustment {
+typedef struct x86_core_soft_test_cpu_v30_decimal_adjustment {
     lib_u8 byte;
     lib_bool auxiliary, carry;
-} v30_decimal_adjustment;
+} x86_core_soft_test_cpu_v30_decimal_adjustment;
 
-static lib_u16 v30_decimal_result(lib_u8 operation, lib_u16 input,
-    lib_u32 *flags, lib_u32 *defined, const v30_decimal_adjustment *packed)
+static lib_u16 x86_core_soft_test_cpu_v30_decimal_result(lib_u8 operation, lib_u16 input,
+    lib_u32 *flags, lib_u32 *defined, const x86_core_soft_test_cpu_v30_decimal_adjustment *packed)
 {
     const lib_u8 low = (lib_u8)input, high = (lib_u8)(input >> 8u);
     if (operation < 2u) {
@@ -40,7 +40,7 @@ static lib_u16 v30_decimal_result(lib_u8 operation, lib_u16 input,
     return result;
 }
 
-static lib_u32 v30_decimal_flags(lib_u8 seed)
+static lib_u32 x86_core_soft_test_cpu_v30_decimal_flags(lib_u8 seed)
 {
     static const lib_u32 bits[] = {X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF,
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF};
@@ -50,14 +50,14 @@ static lib_u32 v30_decimal_flags(lib_u8 seed)
     return flags;
 }
 
-static void v30_decimal_prepare(v30_memory_fixture *fixture, lib_u8 operation,
+static void x86_core_soft_test_cpu_v30_decimal_prepare(x86_core_soft_test_cpu_support_v30_memory_fixture *fixture, lib_u8 operation,
     lib_u16 input, lib_u8 seed, lib_u8 prefix, lib_bool wrap)
 {
     static const lib_u8 opcodes[] = {0x37u,0x3fu,0xd4u,0xd5u,0x27u,0x2fu};
     static const lib_u8 prefixes[] = {0u,0x26u,0x2eu,0x36u,0x3eu};
-    v30_memory_restart(fixture);
+    x86_core_soft_test_cpu_support_v30_memory_restart(fixture);
     fixture->bus.cpu.data.eax = 0x12340000u | input;
-    fixture->bus.cpu.data.eflags |= v30_decimal_flags(seed);
+    fixture->bus.cpu.data.eflags |= x86_core_soft_test_cpu_v30_decimal_flags(seed);
     fixture->bus.cpu.data.eip = wrap ? 0xffffu : 0x100u;
     lib_u16 offset = (lib_u16)fixture->bus.cpu.data.eip;
     if (prefix) fixture->memory[0x80000u + offset++] = prefixes[prefix];
@@ -65,34 +65,34 @@ static void v30_decimal_prepare(v30_memory_fixture *fixture, lib_u8 operation,
     if (operation == 2u || operation == 3u) fixture->memory[0x80000u + offset] = 10u;
 }
 
-static lib_bool v30_decimal_no_data(const v30_memory_fixture *fixture, lib_bool preview)
+static lib_bool x86_core_soft_test_cpu_v30_decimal_no_data(const x86_core_soft_test_cpu_support_v30_memory_fixture *fixture, lib_bool preview)
 {
     if (fixture->invalid || fixture->reads || fixture->writes || fixture->phase_count) return LIB_FALSE;
     for (lib_u32 index = 0u; index < fixture->record_count; ++index) {
-        const v30_memory_record *record = &fixture->records[index];
+        const x86_core_soft_test_cpu_support_v30_memory_record *record = &fixture->records[index];
         if (record->write || record->provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA ||
             (preview && !record->observe)) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
-    lib_u8 prefix, lib_bool wrap, lib_bool deep, const v30_decimal_adjustment *packed)
+static lib_i32 x86_core_soft_test_cpu_v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
+    lib_u8 prefix, lib_bool wrap, lib_bool deep, const x86_core_soft_test_cpu_v30_decimal_adjustment *packed)
 {
-    static v30_memory_fixture fixture;
+    static x86_core_soft_test_cpu_support_v30_memory_fixture fixture;
     const lib_u8 length = 1u + (operation == 2u || operation == 3u) + (prefix != 0u);
-    v30_decimal_prepare(&fixture,operation,input,seed,prefix,wrap);
+    x86_core_soft_test_cpu_v30_decimal_prepare(&fixture,operation,input,seed,prefix,wrap);
     const x86_core_soft_cpu_registers before = fixture.bus.cpu;
     x86_core_soft_cpu_registers expected = before;
     lib_u32 defined;
-    expected.data.ax = v30_decimal_result(operation,input,&expected.data.eflags,&defined,
+    expected.data.ax = x86_core_soft_test_cpu_v30_decimal_result(operation,input,&expected.data.eflags,&defined,
         packed);
     expected.data.eip = (lib_u16)(expected.data.eip + length);
     lib_u32 observations = 0u;
     if (deep) {
         x86_core_soft_cpu_instruction_lexeme lexeme;
         if (!x86_core_soft_cpu_execution_preview_lexeme(&fixture.bus.execution,&lexeme) ||
-            lexeme.byte_count != length || !v30_decimal_no_data(&fixture,LIB_TRUE) ||
+            lexeme.byte_count != length || !x86_core_soft_test_cpu_v30_decimal_no_data(&fixture,LIB_TRUE) ||
             fixture.fetches || lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) {
             lib_c_printf("V30:DECIMAL:PREVIEW op=%u prefix=%u wrap=%u bytes=%u/%u\n",
                 operation,prefix,wrap,lexeme.byte_count,length);
@@ -109,7 +109,7 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
     const lib_u64 clocks = nominal[operation] ? nominal[operation] + (prefix ? 2u : 0u) : 0u;
     const lib_u32 form = clocks ? fixture.memory[0x80000u+(lib_u16)(before.data.eip+(prefix != 0u))] :
         X86_CORE_BASE_CPU_RETIREMENT_SOURCE_FORM_UNATTRIBUTED;
-    if (v30_timing_check(&fixture.bus.execution,(x86_core_soft_cpu_timing_result){
+    if (x86_core_soft_test_cpu_support_v30_timing_check(&fixture.bus.execution,(x86_core_soft_cpu_timing_result){
         .ticks=clocks,.form_id=form,.key_id=form,
         .formula_inputs=clocks && prefix ? X86_CORE_BASE_CPU_TIMING_INPUT_SEGMENT_OVERRIDE : 0u,
         .retirement_origin=clocks ? X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE :
@@ -118,7 +118,7 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         fixture.bus.instruction_count != 1u ||
         fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
-        !v30_decimal_no_data(&fixture,LIB_FALSE) || lib_memory_compare(&actual,&expected,sizeof(actual))) {
+        !x86_core_soft_test_cpu_v30_decimal_no_data(&fixture,LIB_FALSE) || lib_memory_compare(&actual,&expected,sizeof(actual))) {
         lib_c_printf("V30:DECIMAL:FAIL op=%u ax=%04x seed=%u prefix=%u wrap=%u result=%08x/%08x flags=%08x/%08x\n",
             operation,input,seed,prefix,wrap,actual.data.eax,expected.data.eax,
             actual.data.eflags,expected.data.eflags);
@@ -127,7 +127,7 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
     const lib_u32 fetches = fixture.fetches;
     if (deep) for (lib_u8 preview = 0u; preview < 2u; ++preview)
         for (lib_u32 part = 1u; part <= (preview ? observations : fetches); ++part) {
-            v30_decimal_prepare(&fixture,operation,input,seed,prefix,wrap);
+            x86_core_soft_test_cpu_v30_decimal_prepare(&fixture,operation,input,seed,prefix,wrap);
             if (preview) {
                 x86_core_soft_cpu_instruction_lexeme lexeme;
                 fixture.fail_observe = part;
@@ -150,7 +150,7 @@ static lib_i32 v30_decimal_check(lib_u8 operation, lib_u16 input, lib_u8 seed,
                     return 1;
                 }
             }
-            if (!v30_decimal_no_data(&fixture,preview != 0u) || fixture.bus.delivered_exceptions ||
+            if (!x86_core_soft_test_cpu_v30_decimal_no_data(&fixture,preview != 0u) || fixture.bus.delivered_exceptions ||
                 fixture.bus.execution.interrupt_shadow != X86_CORE_SOFT_CPU_INTERRUPT_SHADOW_NONE ||
                 lib_memory_compare(&fixture.bus.cpu,&before,sizeof(before))) {
                 lib_c_printf("V30:DECIMAL:ROLLBACK op=%u prefix=%u wrap=%u preview=%u part=%u ip=%x/%x\n",
@@ -171,7 +171,7 @@ lib_i32 main(void)
             for (lib_u8 seed = 0u; seed < (operation < 2u ? 4u : 2u); ++seed) {
                 const lib_u8 flags = operation < 2u ?
                     (lib_u8)(((seed & 1u) ? 4u : 0u) | ((seed & 2u) ? 1u : 0u)) : seed ? 63u : 0u;
-                if (v30_decimal_check(operation,(lib_u16)input,flags,0u,LIB_FALSE,LIB_FALSE,
+                if (x86_core_soft_test_cpu_v30_decimal_check(operation,(lib_u16)input,flags,0u,LIB_FALSE,LIB_FALSE,
                     LIB_NULL)) return 1;
                 ++cases;
             }
@@ -180,7 +180,7 @@ lib_i32 main(void)
             for (lib_u8 seed = 0u; seed < 64u; ++seed)
                 for (lib_u8 value = 0u; value < sizeof(boundaries)/sizeof(boundaries[0]); ++value)
                     for (lib_u8 wrap = 0u; wrap < 2u; ++wrap) {
-                        if (v30_decimal_check(operation,boundaries[value],seed,prefix,wrap != 0u,LIB_TRUE,
+                        if (x86_core_soft_test_cpu_v30_decimal_check(operation,boundaries[value],seed,prefix,wrap != 0u,LIB_TRUE,
                             LIB_NULL)) return 1;
                         ++cases;
                     }
@@ -198,7 +198,7 @@ lib_i32 main(void)
                     const lib_i32 decimal = left + direction * (right + carry);
                     const lib_bool auxiliary = low < 0 || low >= 10;
                     const lib_u8 digits = (lib_u8)((decimal + 100) % 100);
-                    const v30_decimal_adjustment packed = {
+                    const x86_core_soft_test_cpu_v30_decimal_adjustment packed = {
                         .byte=(lib_u8)(16u*(digits/10u)+digits%10u),
                         .auxiliary=auxiliary,.carry=decimal<0 || decimal>=100
                     };
@@ -207,7 +207,7 @@ lib_i32 main(void)
                         (low < 0 || low > 15 ? 4u : 0u));
                     const lib_u16 input = (lib_u16)(256u * (lib_u8)(left * right + 0xa5) +
                         (lib_u8)binary);
-                    if (v30_decimal_check(operation,input,seed,0u,LIB_FALSE,LIB_FALSE,
+                    if (x86_core_soft_test_cpu_v30_decimal_check(operation,input,seed,0u,LIB_FALSE,LIB_FALSE,
                         &packed)) return 1;
                     ++packed_cases;
                     /* Carry, low correction, zero and wrap witnesses use every segment/fetch seam. */
@@ -215,7 +215,7 @@ lib_i32 main(void)
                         (right == 0 || right == 9 || right == 99))
                         for (lib_u8 prefix = 0u; prefix < 5u; ++prefix)
                             for (lib_u8 wrap = 0u; wrap < 2u; ++wrap) {
-                                if (v30_decimal_check(operation,input,seed,prefix,wrap != 0u,
+                                if (x86_core_soft_test_cpu_v30_decimal_check(operation,input,seed,prefix,wrap != 0u,
                                     LIB_TRUE,&packed)) return 1;
                                 ++packed_cases;
                             }
@@ -232,18 +232,18 @@ lib_i32 main(void)
                 const lib_i32 corrected=(lib_i32)low+direction*(auxiliary ? 6 : 0);
                 const lib_bool carry=(flags & 1u) || corrected<0 || corrected>255 ||
                     (lib_u8)corrected>0x9fu;
-                const v30_decimal_adjustment packed={
+                const x86_core_soft_test_cpu_v30_decimal_adjustment packed={
                     .byte=(lib_u8)(corrected+direction*(carry ? 0x60 : 0)),
                     .auxiliary=auxiliary,.carry=carry
                 };
-                if (v30_decimal_check(operation,(lib_u16)input,seed,0u,LIB_FALSE,
+                if (x86_core_soft_test_cpu_v30_decimal_check(operation,(lib_u16)input,seed,0u,LIB_FALSE,
                         LIB_FALSE,&packed)) return 1;
                 ++raw_cases;
                 /* Raw-input model boundaries also use the original failure checker. */
                 if ((input==0u || input==0xffffu || input==0x009au || input==0xfffau))
                     for (lib_u8 prefix=0u; prefix<5u; ++prefix)
                         for (lib_u8 wrap=0u; wrap<2u; ++wrap) {
-                            if (v30_decimal_check(operation,(lib_u16)input,seed,prefix,
+                            if (x86_core_soft_test_cpu_v30_decimal_check(operation,(lib_u16)input,seed,prefix,
                                     wrap!=0u,LIB_TRUE,&packed)) return 1;
                             ++raw_cases;
                         }

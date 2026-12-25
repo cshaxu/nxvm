@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid LGDT/LIDT stops at the CPU. */
-static void lgdt_lidt_image(lib_u8 image[6], lib_u16 limit, lib_u32 base)
+static void x86_core_soft_test_cpu_lgdt_lidt_image(lib_u8 image[6], lib_u16 limit, lib_u32 base)
 {
     image[0] = (lib_u8)limit;
     image[1] = (lib_u8)(limit >> 8u);
@@ -13,23 +13,23 @@ static void lgdt_lidt_image(lib_u8 image[6], lib_u16 limit, lib_u32 base)
     image[5] = (lib_u8)(base >> 24u);
 }
 
-static lib_i32 lgdt_lidt_case(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_lgdt_lidt_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_bool idt, lib_bool operand32)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     lib_u8 image[6];
     const lib_u16 limit = idt ? 0x1357u : 0x2468u;
     const lib_u32 base = idt ? 0x89abcdefu : 0x12345678u;
 
-    cpu_instruction_prepare(&state, profile);
-    lgdt_lidt_image(image, limit, base);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_lgdt_lidt_image(image, limit, base);
     lib_memory_copy(state.memory + 0x0200u, image, sizeof(image));
     state.cpu.data.eax = 0x11223344u;
     state.cpu.data.ecx = 0x55667788u;
     state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
     before = state.cpu;
-    if (!cpu_instruction_run_to_end(&state, code, bytes, &after)) return 0;
+    if (!x86_core_soft_test_cpu_support_instruction_run_to_end(&state, code, bytes, &after)) return 0;
     return (idt ? after.data.idtr.limit == limit &&
         after.data.idtr.base == (operand32 ? base : (base & 0x00ffffffu)) :
         after.data.gdtr.limit == limit &&
@@ -38,7 +38,7 @@ static lib_i32 lgdt_lidt_case(x86_core_base_cpu_profile profile,
         after.data.eflags == before.data.eflags;
 }
 
-static lib_i32 lgdt_lidt_test_values(void)
+static lib_i32 x86_core_soft_test_cpu_lgdt_lidt_test_values(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
@@ -81,14 +81,14 @@ static lib_i32 lgdt_lidt_test_values(void)
         const lib_size count = profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 ?
             2u : sizeof(forms) / sizeof(forms[0]);
         for (lib_size form = 0u; form < count; ++form) {
-            if (!lgdt_lidt_case(profiles[profile], forms[form].code,
+            if (!x86_core_soft_test_cpu_lgdt_lidt_case(profiles[profile], forms[form].code,
                 forms[form].bytes, forms[form].idt, forms[form].operand32)) return 0;
         }
     }
     return 1;
 }
 
-static lib_i32 lgdt_lidt_test_rejections(void)
+static lib_i32 x86_core_soft_test_cpu_lgdt_lidt_test_rejections(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
@@ -114,15 +114,15 @@ static lib_i32 lgdt_lidt_test_rejections(void)
         locked[3] |= table << 3u;
         operand[3] |= table << 3u;
         address[3] |= table << 3u;
-        if (!cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80186, low_code,
-                sizeof(low_code)) || !cpu_instruction_expect_ud(
+        if (!x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80186, low_code,
+                sizeof(low_code)) || !x86_core_soft_test_cpu_support_instruction_expect_ud(
                 X86_CORE_BASE_CPU_PROFILE_80286, operand, sizeof(operand)) ||
-            !cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, address,
+            !x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, address,
                 sizeof(address))) return 0;
         for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
-            if (!cpu_instruction_expect_ud(profiles[profile], direct, sizeof(direct)) ||
-                !cpu_instruction_expect_ud(profiles[profile], locked, sizeof(locked))) return 0;
+            if (!x86_core_soft_test_cpu_support_instruction_expect_ud(profiles[profile], direct, sizeof(direct)) ||
+                !x86_core_soft_test_cpu_support_instruction_expect_ud(profiles[profile], locked, sizeof(locked))) return 0;
         }
     }
     return 1;
@@ -130,7 +130,7 @@ static lib_i32 lgdt_lidt_test_rejections(void)
 
 lib_i32 main(void)
 {
-    if (!lgdt_lidt_test_values() || !lgdt_lidt_test_rejections()) {
+    if (!x86_core_soft_test_cpu_lgdt_lidt_test_values() || !x86_core_soft_test_cpu_lgdt_lidt_test_rejections()) {
         lib_c_fprintf(lib_c_stderr, "LGDT-LIDT CPU failed\n");
         return 1;
     }

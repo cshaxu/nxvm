@@ -2,59 +2,59 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct v30_form_fixture {
-    cpu_instruction_fixture instruction;
+typedef struct x86_core_soft_test_cpu_v30_form_fixture {
+    x86_core_soft_test_cpu_support_instruction_fixture instruction;
     lib_u32 reads, writes, ports;
     lib_u32 failed_code_address;
     lib_bool refuse_code;
-} v30_form_fixture;
+} x86_core_soft_test_cpu_v30_form_fixture;
 
-static lib_status v30_form_read(void *opaque, lib_u32 address, void *data,
+static lib_status x86_core_soft_test_cpu_v30_form_read(void *opaque, lib_u32 address, void *data,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe, lib_bool reset_fetch, lib_u8 cache_control)
 {
-    v30_form_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_form_fixture *fixture = opaque;
     if (!observe && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) ++fixture->reads;
     if (fixture->refuse_code && provenance != X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA &&
         address <= fixture->failed_code_address && fixture->failed_code_address - address < bytes)
         return LIB_STATUS_IO_ERROR;
-    return cpu_instruction_read(opaque, address, data, bytes, provenance, observe, reset_fetch, cache_control);
+    return x86_core_soft_test_cpu_support_instruction_read(opaque, address, data, bytes, provenance, observe, reset_fetch, cache_control);
 }
 
-static lib_status v30_form_write(void *opaque, lib_u32 address, const void *data,
+static lib_status x86_core_soft_test_cpu_v30_form_write(void *opaque, lib_u32 address, const void *data,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
-    ++((v30_form_fixture *)opaque)->writes;
-    return cpu_instruction_write(opaque, address, data, bytes, provenance, cache_control);
+    ++((x86_core_soft_test_cpu_v30_form_fixture *)opaque)->writes;
+    return x86_core_soft_test_cpu_support_instruction_write(opaque, address, data, bytes, provenance, cache_control);
 }
 
-static lib_status v30_form_port(void *opaque, lib_u16 port, lib_u8 bytes,
+static lib_status x86_core_soft_test_cpu_v30_form_port(void *opaque, lib_u16 port, lib_u8 bytes,
     lib_bool write, lib_u32 *value)
 {
     (void)port;
     (void)bytes;
     (void)write;
     (void)value;
-    ++((v30_form_fixture *)opaque)->ports;
+    ++((x86_core_soft_test_cpu_v30_form_fixture *)opaque)->ports;
     return LIB_STATUS_IO_ERROR;
 }
 
-static void v30_form_prepare(v30_form_fixture *fixture)
+static void x86_core_soft_test_cpu_v30_form_prepare(x86_core_soft_test_cpu_v30_form_fixture *fixture)
 {
     static const x86_core_soft_cpu_bus_provider provider = {
-        .read_memory = v30_form_read, .write_memory = v30_form_write,
-        .ports = {v30_form_port, LIB_NULL},
-        .interrupt_pending = cpu_instruction_interrupt_pending
+        .read_memory = x86_core_soft_test_cpu_v30_form_read, .write_memory = x86_core_soft_test_cpu_v30_form_write,
+        .ports = {x86_core_soft_test_cpu_v30_form_port, LIB_NULL},
+        .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending
     };
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    cpu_instruction_prepare_with_bus(&fixture->instruction, X86_CORE_BASE_CPU_PROFILE_V30, &provider, fixture);
+    x86_core_soft_test_cpu_support_instruction_prepare_with_bus(&fixture->instruction, X86_CORE_BASE_CPU_PROFILE_V30, &provider, fixture);
     fixture->instruction.cpu.data.sp = 0x800u;
     fixture->instruction.cpu.data.ax = 1u;
     fixture->instruction.cpu.data.cx = 1u;
 }
 
 /* Independent shape expectations from the documented native encoding fields. */
-static lib_bool v30_form_expected(lib_u8 opcode, lib_u8 modrm)
+static lib_bool x86_core_soft_test_cpu_v30_form_expected(lib_u8 opcode, lib_u8 modrm)
 {
     const lib_u8 operation = (modrm / 8u) % 8u;
     const lib_bool reg = modrm >= 0xc0u;
@@ -72,14 +72,14 @@ static lib_bool v30_form_expected(lib_u8 opcode, lib_u8 modrm)
     }
 }
 
-static lib_i32 v30_form_matrix(void)
+static lib_i32 x86_core_soft_test_cpu_v30_form_matrix(void)
 {
     static const lib_u8 opcodes[] = {
         0x62u,0x8cu,0x8du,0x8eu,0x8fu,0xc0u,0xc1u,0xc4u,0xc5u,0xc6u,0xc7u,
         0xd0u,0xd1u,0xd2u,0xd3u,0xf6u,0xf7u,0xfeu,0xffu
     };
     static const lib_u8 prefixes[] = {0u,0x26u,0x2eu,0x36u,0x3eu};
-    static v30_form_fixture fixture;
+    static x86_core_soft_test_cpu_v30_form_fixture fixture;
     for (lib_size op = 0u; op < sizeof(opcodes); ++op)
         for (lib_u16 form = 0u; form <= 255u; ++form)
             for (lib_u8 prefix = 0u; prefix < 5u; ++prefix) {
@@ -89,14 +89,14 @@ static lib_i32 v30_form_matrix(void)
                 code[start] = opcodes[op];
                 code[start + 1u] = (lib_u8)form;
                 x86_core_soft_cpu_instruction_lexeme lexeme;
-                const lib_bool expected = v30_form_expected(opcodes[op], (lib_u8)form);
+                const lib_bool expected = x86_core_soft_test_cpu_v30_form_expected(opcodes[op], (lib_u8)form);
                 if (x86_core_soft_cpu_instruction_lexeme_scan(code, sizeof(code), X86_CORE_BASE_CPU_PROFILE_V30,
                     LIB_FALSE, &lexeme) != expected) {
                     lib_c_printf("V30:FORM-SCAN:%02x:%02x\n",opcodes[op],form);
                     return 1;
                 }
                 if (expected) continue;
-                v30_form_prepare(&fixture);
+                x86_core_soft_test_cpu_v30_form_prepare(&fixture);
                 const x86_core_soft_cpu_registers before = fixture.instruction.cpu;
                 lib_memory_copy(fixture.instruction.memory, code, sizeof(code));
                 if (x86_core_soft_cpu_execution_preview_lexeme(&fixture.instruction.execution, &lexeme) ||
@@ -114,7 +114,7 @@ static lib_i32 v30_form_matrix(void)
     return 0;
 }
 
-static lib_i32 v30_form_witnesses(void)
+static lib_i32 x86_core_soft_test_cpu_v30_form_witnesses(void)
 {
     static const struct {
         lib_u8 code[6], size;
@@ -141,7 +141,7 @@ static lib_i32 v30_form_witnesses(void)
         {{0x8eu,0xd8u},2u,1u,0x200u,0x800u,2u},
         {{0x62u,0x06u,0u,4u},4u,1u,0u,0x800u,4u}
     };
-    static v30_form_fixture fixture;
+    static x86_core_soft_test_cpu_v30_form_fixture fixture;
     for (lib_size item = 0u; item < sizeof(cases) / sizeof(cases[0]); ++item) {
         x86_core_soft_cpu_instruction_lexeme lexeme;
         for (lib_size length = 0u; length < cases[item].size; ++length)
@@ -149,7 +149,7 @@ static lib_i32 v30_form_witnesses(void)
                 X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
         if (!x86_core_soft_cpu_instruction_lexeme_scan(cases[item].code, cases[item].size,
             X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
-        v30_form_prepare(&fixture);
+        x86_core_soft_test_cpu_v30_form_prepare(&fixture);
         fixture.instruction.memory[0x401u] = 2u;
         fixture.instruction.memory[0x800u] = 0x78u;
         fixture.instruction.memory[0x801u] = 0x56u;
@@ -171,13 +171,13 @@ static lib_i32 v30_form_witnesses(void)
     return 0;
 }
 
-static lib_i32 v30_form_fetch(void)
+static lib_i32 x86_core_soft_test_cpu_v30_form_fetch(void)
 {
-    static v30_form_fixture fixture;
+    static x86_core_soft_test_cpu_v30_form_fixture fixture;
     static const lib_u8 opcodes[] = {0xd1u,0xc7u,0xffu,0x8eu};
     static const lib_u8 invalid[] = {0x36u,0x0eu,0x3eu,0x0eu};
     for (lib_size item = 0u; item < sizeof(opcodes); ++item) {
-        v30_form_prepare(&fixture);
+        x86_core_soft_test_cpu_v30_form_prepare(&fixture);
         fixture.instruction.cpu.data.eip = 0xffffu;
         fixture.instruction.memory[0xffffu] = opcodes[item];
         fixture.instruction.memory[0u] = invalid[item];
@@ -188,7 +188,7 @@ static lib_i32 v30_form_fetch(void)
         if (!fixture.instruction.execution.stop_requested || fixture.reads || fixture.writes ||
             fixture.instruction.delivered_exception.valid ||
             lib_memory_compare(&fixture.instruction.cpu, &before, sizeof(before)) != 0) return 1;
-        v30_form_prepare(&fixture);
+        x86_core_soft_test_cpu_v30_form_prepare(&fixture);
         fixture.instruction.cpu.data.eip = 0xffffu;
         fixture.instruction.memory[0xffffu] = opcodes[item];
         fixture.instruction.memory[0u] = 6u;
@@ -198,7 +198,7 @@ static lib_i32 v30_form_fetch(void)
         if (!fixture.instruction.execution.stop_requested || fixture.instruction.cpu.data.eip != 0xffffu ||
             fixture.reads || fixture.writes || fixture.instruction.delivered_exception.valid) return 1;
     }
-    v30_form_prepare(&fixture);
+    x86_core_soft_test_cpu_v30_form_prepare(&fixture);
     fixture.instruction.cpu.data.eip = 0xffffu;
     fixture.instruction.memory[0xffffu] = 0xc7u;
     lib_memory_copy(fixture.instruction.memory, (const lib_u8[]){6u,0u,4u,0x34u,0x12u}, 5u);
@@ -209,10 +209,10 @@ static lib_i32 v30_form_fetch(void)
         fixture.instruction.cpu.data.eip != 5u || fixture.reads || fixture.writes != 1u;
 }
 
-static lib_i32 v30_form_primary_slots(void)
+static lib_i32 x86_core_soft_test_cpu_v30_form_primary_slots(void)
 {
     static const lib_u8 prefixes[]={0u,0x26u,0x2eu,0x36u,0x3eu};
-    static v30_form_fixture fixture;
+    static x86_core_soft_test_cpu_v30_form_fixture fixture;
     lib_u32 primary_slots = 0u;
 
     /* NEC instruction map: only 63/D6/F1 are undefined primary slots. */
@@ -233,7 +233,7 @@ static lib_i32 v30_form_primary_slots(void)
         if (defined) ++primary_slots;
         else for (lib_size prefix=0u; prefix<sizeof(prefixes); ++prefix)
             for (lib_u8 wrap=0u; wrap<2u; ++wrap) {
-                v30_form_prepare(&fixture);
+                x86_core_soft_test_cpu_v30_form_prepare(&fixture);
                 const lib_u16 pc=wrap ? 0xffffu : 0x100u;
                 fixture.instruction.cpu.data.eip=pc;
                 const x86_core_soft_cpu_registers before=fixture.instruction.cpu;
@@ -258,10 +258,10 @@ static lib_i32 v30_form_primary_slots(void)
     return 0;
 }
 
-static lib_i32 v30_form_conversion_literals(void)
+static lib_i32 x86_core_soft_test_cpu_v30_form_conversion_literals(void)
 {
     static const lib_u8 prefixes[] = {0u,0x26u,0x2eu,0x36u,0x3eu};
-    static v30_form_fixture fixture;
+    static x86_core_soft_test_cpu_v30_form_fixture fixture;
     lib_u32 cases = 0u;
 
     /* NEC CVTBD/CVTDB have a fixed 0A byte, not an arbitrary radix operand. */
@@ -283,7 +283,7 @@ static lib_i32 v30_form_conversion_literals(void)
                         lib_c_printf("V30:CONVERSION-LITERAL-SCAN:%02x:%02x\n",opcode,literal);
                         return 1;
                     }
-                    v30_form_prepare(&fixture);
+                    x86_core_soft_test_cpu_v30_form_prepare(&fixture);
                     fixture.instruction.cpu.data.eip = pc;
                     fixture.instruction.cpu.data.ax = 0x010fu;
                     for (lib_u8 byte = 0u; byte < length; ++byte)
@@ -319,11 +319,11 @@ static lib_i32 v30_form_conversion_literals(void)
 
 lib_i32 main(void)
 {
-    if (v30_form_matrix()) return 1;
-    if (v30_form_witnesses()) return 1;
-    if (v30_form_fetch()) { lib_c_printf("V30:FORM-FETCH:FAIL\n"); return 1; }
-    if (v30_form_primary_slots()) return 1;
-    if (v30_form_conversion_literals()) return 1;
+    if (x86_core_soft_test_cpu_v30_form_matrix()) return 1;
+    if (x86_core_soft_test_cpu_v30_form_witnesses()) return 1;
+    if (x86_core_soft_test_cpu_v30_form_fetch()) { lib_c_printf("V30:FORM-FETCH:FAIL\n"); return 1; }
+    if (x86_core_soft_test_cpu_v30_form_primary_slots()) return 1;
+    if (x86_core_soft_test_cpu_v30_form_conversion_literals()) return 1;
     lib_c_printf("V30:FORM-ADMISSION:OK\n");
     return 0;
 }

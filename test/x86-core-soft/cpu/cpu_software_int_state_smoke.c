@@ -2,14 +2,14 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct software_int_form {
+typedef struct x86_core_soft_test_cpu_software_int_form {
     lib_u8 vector;
     lib_u8 opcode[2];
     lib_u8 bytes;
     lib_i32 requires_overflow;
-} software_int_form;
+} x86_core_soft_test_cpu_software_int_form;
 
-static void software_int_state_seed(cpu_instruction_fixture *state, lib_u32 flags)
+static void x86_core_soft_test_cpu_software_int_state_seed(x86_core_soft_test_cpu_support_instruction_fixture *state, lib_u32 flags)
 {
     state->cpu.data.eax = 0xaabbccddu;
     state->cpu.data.ecx = 0x11223344u;
@@ -24,19 +24,19 @@ static void software_int_state_seed(cpu_instruction_fixture *state, lib_u32 flag
 
 /* REAL_UD_TERMINAL_CPU_OWNER: these negatives limit IDTR before any exception-frame
  * write. Only the CPU owner may seed that private architectural state. */
-static lib_bool software_int_state_reject(cpu_instruction_fixture *state,
+static lib_bool x86_core_soft_test_cpu_software_int_state_reject(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile, const lib_u8 *code, lib_u8 bytes)
 {
     x86_core_soft_cpu_registers before, after;
     lib_u8 stack_before[16], stack_after[16];
-    cpu_instruction_prepare(state, profile);
-    software_int_state_seed(state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_software_int_state_seed(state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF);
     state->cpu.data.idtr.limit = 0x17u;
     before = state->cpu;
     lib_memory_copy(stack_before, state->memory + 0x7ff0u, sizeof(stack_before));
     if (profile == X86_CORE_BASE_CPU_PROFILE_80186)
-        return cpu_instruction_expect_real_fault(state, code, bytes, 6u);
-    const lib_status status = cpu_instruction_run(state, code, bytes, &after);
+        return x86_core_soft_test_cpu_support_instruction_expect_real_fault(state, code, bytes, 6u);
+    const lib_status status = x86_core_soft_test_cpu_support_instruction_run(state, code, bytes, &after);
     lib_memory_copy(stack_after, state->memory + 0x7ff0u, sizeof(stack_after));
     if (profile >= X86_CORE_BASE_CPU_PROFILE_80286)
         return status == LIB_STATUS_OK && x86_core_soft_cpu_is_shutdown(&state->execution) &&
@@ -50,9 +50,9 @@ static lib_bool software_int_state_reject(cpu_instruction_fixture *state,
         lib_memory_compare(stack_before, stack_after, sizeof(stack_before)) == 0;
 }
 
-static lib_i32 software_int_test_rejections(void)
+static lib_i32 x86_core_soft_test_cpu_software_int_test_rejections(void)
 {
-    static const software_int_form forms[] = {
+    static const x86_core_soft_test_cpu_software_int_form forms[] = {
         { 0x03u, { 0xccu, 0u }, 1u, 0 },
         { 0x31u, { 0xcdu, 0x31u }, 2u, 0 },
         { 0x04u, { 0xceu, 0u }, 1u, 1 }
@@ -82,12 +82,12 @@ static lib_i32 software_int_test_rejections(void)
             lib_u8 form;
 
             for (form = 0u; form != sizeof(forms) / sizeof(forms[0]); ++form) {
-                cpu_instruction_fixture state;
+                x86_core_soft_test_cpu_support_instruction_fixture state;
                 const lib_u8 prefix_bytes = prefix == 2u ? 2u : 1u;
                 lib_u8 code[5] = {0};
                 lib_memory_copy(code, prefixes[prefix], prefix_bytes);
                 lib_memory_copy(code + prefix_bytes, forms[form].opcode, forms[form].bytes);
-                if (!software_int_state_reject(&state, legacy[profile], code,
+                if (!x86_core_soft_test_cpu_software_int_state_reject(&state, legacy[profile], code,
                         prefix_bytes + forms[form].bytes)) return 0;
             }
         }
@@ -97,28 +97,28 @@ static lib_i32 software_int_test_rejections(void)
         lib_u8 form;
 
         for (form = 0u; form != sizeof(forms) / sizeof(forms[0]); ++form) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             const lib_u8 prefix_bytes = profile == 0u ? 0u : profile == 3u ? 2u : 1u;
             lib_u8 code[5] = {0xf0u,0,0,0,0};
             if (profile != 0u) lib_memory_copy(code + 1u, prefixes[profile - 1u], prefix_bytes);
             lib_memory_copy(code + 1u + prefix_bytes, forms[form].opcode, forms[form].bytes);
-            if (!software_int_state_reject(&state, modern[cpu],
+            if (!x86_core_soft_test_cpu_software_int_state_reject(&state, modern[cpu],
                     code, 1u + prefix_bytes + forms[form].bytes)) return 0;
         }
     }
     return 1;
 }
 
-static lib_bool software_int_state_transfer(x86_core_base_cpu_profile profile,
-    const software_int_form *form, const lib_u8 *prefix, lib_u8 prefix_bytes)
+static lib_bool x86_core_soft_test_cpu_software_int_state_transfer(x86_core_base_cpu_profile profile,
+    const x86_core_soft_test_cpu_software_int_form *form, const lib_u8 *prefix, lib_u8 prefix_bytes)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before;
     const lib_u8 width = prefix_bytes != 0u && prefix[0] == 0x66u ? 4u : 2u;
     const lib_u16 offset = 0x100u, segment = 0u;
     lib_u32 frame[3] = {0u,0u,0u};
-    cpu_instruction_prepare(&state, profile);
-    software_int_state_seed(&state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_software_int_state_seed(&state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | 0x8000u);
     lib_memory_copy(state.memory, prefix, prefix_bytes);
     lib_memory_copy(state.memory + prefix_bytes, form->opcode, form->bytes);
@@ -152,13 +152,13 @@ static lib_bool software_int_state_transfer(x86_core_base_cpu_profile profile,
         lib_memory_compare(&after->data.gs, &before.data.gs, sizeof(before.data.gs)) == 0;
 }
 
-static lib_bool software_int_state_into_clear(x86_core_base_cpu_profile profile,
+static lib_bool x86_core_soft_test_cpu_software_int_state_into_clear(x86_core_base_cpu_profile profile,
     const lib_u8 *prefix, lib_u8 prefix_bytes)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before;
-    cpu_instruction_prepare(&state, profile);
-    software_int_state_seed(&state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_software_int_state_seed(&state, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF);
     lib_memory_copy(state.memory, prefix, prefix_bytes);
     state.memory[prefix_bytes] = 0xceu;
     state.memory[prefix_bytes + 1u] = 0xf4u;
@@ -171,7 +171,7 @@ static lib_bool software_int_state_into_clear(x86_core_base_cpu_profile profile,
         lib_memory_compare(&before, &state.cpu, sizeof(before)) == 0;
 }
 
-static lib_i32 software_int_state_real_forms(void)
+static lib_i32 x86_core_soft_test_cpu_software_int_state_real_forms(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086,
@@ -181,7 +181,7 @@ static lib_i32 software_int_state_real_forms(void)
         X86_CORE_BASE_CPU_PROFILE_80386,
         X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    static const software_int_form forms[] = {
+    static const x86_core_soft_test_cpu_software_int_form forms[] = {
         { 0x03u, { 0xccu, 0u }, 1u, 0 },
         { 0x31u, { 0xcdu, 0x31u }, 2u, 0 },
         { 0x04u, { 0xceu, 0u }, 1u, 1 }
@@ -199,11 +199,11 @@ static lib_i32 software_int_state_real_forms(void)
         lib_u8 form;
 
         for (form = 0u; form != sizeof(forms) / sizeof(forms[0]); ++form) {
-            if (!software_int_state_transfer(profiles[profile], &forms[form],
+            if (!x86_core_soft_test_cpu_software_int_state_transfer(profiles[profile], &forms[form],
                     no_prefix, 0u))
                 return 0;
         }
-        if (!software_int_state_into_clear(profiles[profile], no_prefix, 0u))
+        if (!x86_core_soft_test_cpu_software_int_state_into_clear(profiles[profile], no_prefix, 0u))
             return 0;
     }
     for (lib_size cpu = 0u; cpu < sizeof(profiles) / sizeof(profiles[0]); ++cpu) {
@@ -214,11 +214,11 @@ static lib_i32 software_int_state_real_forms(void)
             lib_u8 prefix_bytes = profile == 2u ? 2u : 1u;
 
             for (form = 0u; form != sizeof(forms) / sizeof(forms[0]); ++form) {
-                if (!software_int_state_transfer(profiles[cpu],
+                if (!x86_core_soft_test_cpu_software_int_state_transfer(profiles[cpu],
                     &forms[form], prefixes[profile], prefix_bytes))
                     return 0;
             }
-            if (!software_int_state_into_clear(profiles[cpu],
+            if (!x86_core_soft_test_cpu_software_int_state_into_clear(profiles[cpu],
                 prefixes[profile], prefix_bytes))
                 return 0;
         }
@@ -228,7 +228,7 @@ static lib_i32 software_int_state_real_forms(void)
 
 int main(void)
 {
-    if (!software_int_state_real_forms() || !software_int_test_rejections()) return 1;
+    if (!x86_core_soft_test_cpu_software_int_state_real_forms() || !x86_core_soft_test_cpu_software_int_test_rejections()) return 1;
     lib_c_printf("%s\n", "SOFTWARE-INT:CPU-ROLLBACK:OK");
     return 0;
 }

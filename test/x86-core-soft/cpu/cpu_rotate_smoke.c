@@ -4,29 +4,29 @@
 #include "x86-core-soft/cpu/cpu_timing.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: unsupported Group-2 forms are CPU-owned. */
 
-typedef cpu_instruction_fixture rotate_fixture;
+typedef x86_core_soft_test_cpu_support_instruction_fixture x86_core_soft_test_cpu_rotate_fixture;
 
-static lib_i32 rotate_run_cpu(rotate_fixture *state, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_rotate_run_cpu(x86_core_soft_test_cpu_rotate_fixture *state, const lib_u8 *code,
     lib_size bytes, lib_i32 fault, x86_core_soft_cpu_registers *after)
 {
     lib_status status;
 
     if (fault) state->cpu.data.idtr.limit = 0x17u;
-    status = cpu_instruction_run(state, code, (lib_u8)bytes, after);
+    status = x86_core_soft_test_cpu_support_instruction_run(state, code, (lib_u8)bytes, after);
 
     return status == (fault ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) &&
         state->fault.valid == (fault ? LIB_TRUE : LIB_FALSE);
 }
 
-static lib_u32 rotate_mask(lib_u8 width)
+static lib_u32 x86_core_soft_test_cpu_rotate_mask(lib_u8 width)
 {
     return width == 8u ? 0xffu : width == 16u ? 0xffffu : 0xffffffffu;
 }
 
-static lib_u32 rotate_result(lib_u8 operation, lib_u8 width, lib_u32 value,
+static lib_u32 x86_core_soft_test_cpu_rotate_result(lib_u8 operation, lib_u8 width, lib_u32 value,
     lib_u8 count, lib_u32 *carry, lib_u8 *effective)
 {
-    lib_u32 mask = rotate_mask(width);
+    lib_u32 mask = x86_core_soft_test_cpu_rotate_mask(width);
     lib_u8 index;
     value &= mask;
     count &= 0x1fu;
@@ -56,7 +56,7 @@ static lib_u32 rotate_result(lib_u8 operation, lib_u8 width, lib_u32 value,
     return value;
 }
 
-static lib_u32 rotate_overflow(lib_u8 operation, lib_u8 width, lib_u32 result,
+static lib_u32 x86_core_soft_test_cpu_rotate_overflow(lib_u8 operation, lib_u8 width, lib_u32 result,
     lib_u32 carry)
 {
     lib_u32 msb = (result >> (width - 1u)) & 1u;
@@ -65,7 +65,7 @@ static lib_u32 rotate_overflow(lib_u8 operation, lib_u8 width, lib_u32 result,
     return msb ^ carry;
 }
 
-static lib_i32 rotate_test_forms(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_forms(void)
 {
     const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
@@ -84,7 +84,7 @@ static lib_i32 rotate_test_forms(void)
         const lib_u32 source = 0x55667721u;
         lib_u32 carry = 1u;
         lib_u8 effective;
-        lib_u32 expected = rotate_result(operation, width, initial, count, &carry, &effective);
+        lib_u32 expected = x86_core_soft_test_cpu_rotate_result(operation, width, initial, count, &carry, &effective);
         lib_u32 expected_eax = width == 8u ? (initial & 0xffffff00u) | expected :
             width == 16u ? (initial & 0xffff0000u) | expected : expected;
         lib_u32 flag_mask = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
@@ -92,11 +92,11 @@ static lib_i32 rotate_test_forms(void)
         lib_u8 code[10] = { 0 };
         lib_size bytes = 0u;
         lib_u32 observed = 0u;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
         if (memory && width == 32u)
             code[bytes++] = 0x67u;
@@ -130,12 +130,12 @@ static lib_i32 rotate_test_forms(void)
         state.cpu.data.esi = 0x4000u;
         state.cpu.data.eflags = flags;
         if (memory)
-            failed |= cpu_instruction_write(&state, 0x4000u, &initial, width == 8u ? 1u : width == 16u ? 2u : 4u,
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x4000u, &initial, width == 8u ? 1u : width == 16u ? 2u : 4u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
-        failed |= !rotate_run_cpu(&state, code, bytes, 0, &after) ||
+        failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code, bytes, 0, &after) ||
             state.fault.valid;
         if (memory) {
-            failed |= cpu_instruction_read(&state, 0x4000u, &observed, width == 8u ? 1u : width == 16u ? 2u : 4u,
+            failed |= x86_core_soft_test_cpu_support_instruction_read(&state, 0x4000u, &observed, width == 8u ? 1u : width == 16u ? 2u : 4u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK;
         } else
             observed = after.data.eax;
@@ -143,7 +143,7 @@ static lib_i32 rotate_test_forms(void)
             (observed & 0xffffu) : observed) != expected ||
             (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) ||
             ((count & 0x1fu) == 1u && (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) !=
-                (rotate_overflow(operation, width, expected, carry) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u)) ||
+                (x86_core_soft_test_cpu_rotate_overflow(operation, width, expected, carry) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u)) ||
             (after.data.eflags & (flag_mask & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)) !=
                 (flags & (flag_mask & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF)) ||
             (memory ? after.data.eax != initial : after.data.eax != expected_eax) ||
@@ -155,7 +155,7 @@ static lib_i32 rotate_test_forms(void)
     return 1;
 }
 
-static lib_i32 rotate_test_count_zero(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_count_zero(void)
 {
     const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
@@ -169,11 +169,11 @@ static lib_i32 rotate_test_count_zero(void)
         const lib_u32 initial = 0x11223381u;
         lib_u8 code[5] = { 0 };
         lib_size bytes = 0u;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         if (width == 32u)
             code[bytes++] = 0x66u;
         code[bytes++] = cl ? (width == 8u ? 0xd2u : 0xd3u) : (width == 8u ? 0xc0u : 0xc1u);
@@ -183,7 +183,7 @@ static lib_i32 rotate_test_count_zero(void)
         state.cpu.data.eax = initial;
         state.cpu.data.ecx = 0x55667700u;
         state.cpu.data.eflags = flags;
-        failed |= !rotate_run_cpu(&state, code, bytes, 0, &after) ||
+        failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code, bytes, 0, &after) ||
             state.fault.valid || after.data.eax != initial ||
             after.data.ecx != 0x55667700u || after.data.eflags != flags ||
             after.data.eip != bytes;
@@ -194,7 +194,7 @@ static lib_i32 rotate_test_count_zero(void)
     return 1;
 }
 
-static lib_i32 rotate_test_non_one(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_non_one(void)
 {
     const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
@@ -206,7 +206,7 @@ static lib_i32 rotate_test_non_one(void)
         const lib_u32 initial = 0x11223381u;
         lib_u32 carry = 1u;
         lib_u8 effective;
-        lib_u32 expected = rotate_result(operation, width, initial, 2u, &carry, &effective);
+        lib_u32 expected = x86_core_soft_test_cpu_rotate_result(operation, width, initial, 2u, &carry, &effective);
         lib_u32 expected_eax = width == 8u ? (initial & 0xffffff00u) | expected :
             width == 16u ? (initial & 0xffff0000u) | expected : expected;
         lib_u8 code[] = {
@@ -216,14 +216,14 @@ static lib_i32 rotate_test_non_one(void)
             2u
         };
         const lib_u8 offset = width == 32u ? 0u : 1u;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = initial;
         state.cpu.data.eflags = flags;
-        failed |= !rotate_run_cpu(&state, code + offset, sizeof(code) - offset, 0,
+        failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code + offset, sizeof(code) - offset, 0,
             &after) || state.fault.valid || effective != 2u ||
             after.data.eax != expected_eax ||
             (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) ||
@@ -238,33 +238,33 @@ static lib_i32 rotate_test_non_one(void)
     return 1;
 }
 
-static lib_i32 rotate_test_profile(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_profile(void)
 {
     static const lib_u8 legacy[] = { 0xc0u, 0xc0u, 1u };
     static const lib_u8 rejected[] = { 0x66u, 0xd1u, 0xc0u };
-    rotate_fixture state;
+    x86_core_soft_test_cpu_rotate_fixture state;
     x86_core_soft_cpu_registers after;
 
     lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80186);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80186);
     state.cpu.data.eax = 0x11223381u;
     state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
-    failed |= !rotate_run_cpu(&state, legacy, sizeof(legacy), 0, &after) ||
+    failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, legacy, sizeof(legacy), 0, &after) ||
         state.fault.valid || (after.data.eax & 0xffu) != 3u;
 
     if (failed)
         return 0;
-    cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
         failed = 0;
     state.cpu.data.eax = 0x11223381u;
     state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
-    failed |= !cpu_instruction_expect_real_fault(&state, rejected,
+    failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, rejected,
         sizeof(rejected), 6u);
 
     return !failed;
 }
 
-static lib_bool rotate_test_count_boundaries(void)
+static lib_bool x86_core_soft_test_cpu_rotate_test_count_boundaries(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -284,11 +284,11 @@ static lib_bool rotate_test_count_boundaries(void)
         const lib_u8 count = x86_core_soft_cpu_profile_has_8086_semantics(profiles[p]) ?
             counts[c] : (lib_u8)(counts[c] & 31u);
         const lib_u8 steps = (lib_u8)(count % width);
-        const lib_u32 mask = rotate_mask(width);
+        const lib_u32 mask = x86_core_soft_test_cpu_rotate_mask(width);
         lib_u64 value = initial & mask;
         lib_u8 code[6], bytes = 0u;
         lib_u32 observed = 0u, expected_cf;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers after;
 
         if (steps != 0u)
@@ -301,17 +301,17 @@ static lib_bool rotate_test_count_boundaries(void)
         code[bytes++] = width == 8u ? 0xd2u : 0xd3u;
         code[bytes++] = (lib_u8)((direction << 3u) | (memory ? 0x06u : 0xc0u));
         if (memory) { code[bytes++] = 0u; code[bytes++] = 0x40u; }
-        cpu_instruction_prepare(&state, profiles[p]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[p]);
         state.cpu.data.eax = initial;
         state.cpu.data.ecx = counts[c];
         state.cpu.data.eflags = flags;
-        if (memory && cpu_instruction_write(&state, 0x4000u, &initial,
+        if (memory && x86_core_soft_test_cpu_support_instruction_write(&state, 0x4000u, &initial,
                 width / 8u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return LIB_FALSE;
-        if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
             state.fault.valid) return LIB_FALSE;
         if (memory) {
-            if (cpu_instruction_read(&state, 0x4000u, &observed, width / 8u,
+            if (x86_core_soft_test_cpu_support_instruction_read(&state, 0x4000u, &observed, width / 8u,
                     X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK) return LIB_FALSE;
         } else observed = after.data.eax;
@@ -320,17 +320,17 @@ static lib_bool rotate_test_count_boundaries(void)
             !(after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF) || state.instructions.data.opr2 != count ||
             (count == 0u && after.data.eflags != flags) ||
             (count == 1u && (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) !=
-                (rotate_overflow(direction, width, (lib_u32)value, expected_cf) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u)) ||
+                (x86_core_soft_test_cpu_rotate_overflow(direction, width, (lib_u32)value, expected_cf) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u)) ||
             (((state.instructions.data.udf & X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) != 0u) != (count > 1u)))
             return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_u32 shift_result(lib_u8 operation, lib_u8 width, lib_u32 value,
+static lib_u32 x86_core_soft_test_cpu_shift_result(lib_u8 operation, lib_u8 width, lib_u32 value,
     lib_u8 count, lib_u32 *carry)
 {
-    const lib_u32 mask = rotate_mask(width);
+    const lib_u32 mask = x86_core_soft_test_cpu_rotate_mask(width);
     lib_u8 index;
     value &= mask;
     count &= 0x1fu;
@@ -346,7 +346,7 @@ static lib_u32 shift_result(lib_u8 operation, lib_u8 width, lib_u32 value,
     return value;
 }
 
-static lib_i32 rotate_test_cl_count_profile_matrix(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_cl_count_profile_matrix(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -365,12 +365,12 @@ static lib_i32 rotate_test_cl_count_profile_matrix(void)
         lib_u8 index;
         lib_u32 value = 0x81u;
         lib_u32 carry = 1u;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, profiles[profile_index]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile_index]);
 
         state.cpu.data.eax = 0x11223381u;
         state.cpu.data.ecx = 0x55667721u;
@@ -391,11 +391,11 @@ static lib_i32 rotate_test_cl_count_profile_matrix(void)
             }
         }
         if (extension == 6u) {
-            failed |= !cpu_instruction_expect_real_fault(&state, code,
+            failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code,
                 sizeof(code), 6u);
             after = state.cpu;
         } else {
-            failed |= !rotate_run_cpu(&state, code, sizeof(code), 0, &after) || state.fault.valid || after.data.eip != sizeof(code) || (after.data.eax & 0xffu) != value || after.data.eax != ((before.data.eax & 0xffffff00u) | value) || after.data.ecx != before.data.ecx;
+            failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code, sizeof(code), 0, &after) || state.fault.valid || after.data.eip != sizeof(code) || (after.data.eax & 0xffu) != value || after.data.eax != ((before.data.eax & 0xffffff00u) | value) || after.data.ecx != before.data.ecx;
         }
 
         if (failed) {
@@ -411,7 +411,7 @@ static lib_i32 rotate_test_cl_count_profile_matrix(void)
     }
     return 1;
 }
-static lib_i32 rotate_test_shift_forms(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_shift_forms(void)
 {
     const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
@@ -428,7 +428,7 @@ static lib_i32 rotate_test_shift_forms(void)
         const lib_u32 initial = 0x11223381u;
         const lib_u32 source = 0x55667721u;
         lib_u32 carry = 1u;
-        lib_u32 expected = shift_result(operation, width, initial, count, &carry);
+        lib_u32 expected = x86_core_soft_test_cpu_shift_result(operation, width, initial, count, &carry);
         lib_u32 expected_eax = width == 8u ? (initial & 0xffffff00u) | expected :
             width == 16u ? (initial & 0xffff0000u) | expected : expected;
         lib_u32 flag_mask = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
@@ -436,14 +436,14 @@ static lib_i32 rotate_test_shift_forms(void)
         lib_u8 code[10] = { 0 };
         lib_size bytes = 0u;
         lib_u32 observed = 0u;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         if (expected & (1u << (width - 1u))) expected_flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
-        if ((expected & rotate_mask(width)) == 0u) expected_flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-        expected_flags |= cpu_instruction_parity_flag(expected);
+        if ((expected & x86_core_soft_test_cpu_rotate_mask(width)) == 0u) expected_flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
+        expected_flags |= x86_core_soft_test_cpu_support_instruction_parity_flag(expected);
         if (mode == 1u) {
             if (operation == 0u)
                 expected_flags |= ((expected >> (width - 1u)) & 1u) ^ carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u;
@@ -466,10 +466,10 @@ static lib_i32 rotate_test_shift_forms(void)
         state.cpu.data.ecx = source;
         state.cpu.data.esi = 0x4000u;
         state.cpu.data.eflags = flags;
-        if (memory) failed |= cpu_instruction_write(&state, 0x4000u, &initial, width == 8u ? 1u : width == 16u ? 2u : 4u,
+        if (memory) failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x4000u, &initial, width == 8u ? 1u : width == 16u ? 2u : 4u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
-        failed |= !rotate_run_cpu(&state, code, bytes, 0, &after) || state.fault.valid;
-        if (memory) failed |= cpu_instruction_read(&state, 0x4000u, &observed, width == 8u ? 1u : width == 16u ? 2u : 4u,
+        failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code, bytes, 0, &after) || state.fault.valid;
+        if (memory) failed |= x86_core_soft_test_cpu_support_instruction_read(&state, 0x4000u, &observed, width == 8u ? 1u : width == 16u ? 2u : 4u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK;
         else observed = after.data.eax;
         failed |= (width == 8u ? observed & 0xffu : width == 16u ? observed & 0xffffu : observed) != expected ||
@@ -482,7 +482,7 @@ static lib_i32 rotate_test_shift_forms(void)
     return 1;
 }
 
-static lib_i32 rotate_test_shift_boundaries(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_shift_boundaries(void)
 {
     const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
@@ -495,47 +495,47 @@ static lib_i32 rotate_test_shift_boundaries(void)
         lib_u8 code[] = { width == 32u ? 0x66u : 0u, width == 8u ? 0xc0u : 0xc1u,
             (lib_u8)((operation == 2u ? 7u : operation + 4u) << 3u) | 0xc0u, 0u };
         lib_u8 offset = width == 32u ? 0u : 1u;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = 0x11223381u;
         state.cpu.data.eflags = flags;
-        failed |= !rotate_run_cpu(&state, code + offset, sizeof(code) - offset, 0,
+        failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code + offset, sizeof(code) - offset, 0,
             &after) || after.data.eax != 0x11223381u ||
             after.data.eflags != flags || after.data.eip != sizeof(code) - offset;
 
         if (failed) return 0;
         {
             lib_u32 carry = 1u;
-            lib_u32 expected = shift_result(operation, width, 0x11223381u, 2u, &carry);
+            lib_u32 expected = x86_core_soft_test_cpu_shift_result(operation, width, 0x11223381u, 2u, &carry);
             lib_u32 expected_eax = width == 8u ? 0x11223300u | expected :
                 width == 16u ? 0x11220000u | expected : expected;
             code[sizeof(code) - 1u] = 2u;
-            cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         failed = 0;
             state.cpu.data.eax = 0x11223381u;
             state.cpu.data.eflags = flags;
-            failed |= !rotate_run_cpu(&state, code + offset, sizeof(code) - offset, 0,
+            failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code + offset, sizeof(code) - offset, 0,
                 &after) || after.data.eax != expected_eax ||
                 (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) ||
                 (after.data.eflags & (X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF)) !=
                 ((expected & (1u << (width - 1u)) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
-                ((expected & rotate_mask(width)) == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
-                cpu_instruction_parity_flag(expected));
+                ((expected & x86_core_soft_test_cpu_rotate_mask(width)) == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) |
+                x86_core_soft_test_cpu_support_instruction_parity_flag(expected));
 
             if (failed) return 0;
         }
     }
     {
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
 
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = 0x11223381u;
         state.cpu.data.eflags = flags;
-        failed |= !cpu_instruction_expect_real_fault(&state, undefined,
+        failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, undefined,
             sizeof(undefined), 6u);
 
         if (failed) return 0;
@@ -543,13 +543,13 @@ static lib_i32 rotate_test_shift_boundaries(void)
     return 1;
 }
 
-static lib_i32 rotate_test_shift_profile(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_shift_profile(void)
 {
     static const lib_u8 legacy[] = { 0xc0u, 0xe0u, 1u };
     static const lib_u8 rejected[] = { 0x66u, 0xd1u, 0xe0u };
     const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF;
     lib_u8 group;
-    rotate_fixture state;
+    x86_core_soft_test_cpu_rotate_fixture state;
     x86_core_soft_cpu_registers after;
 
     lib_i32 failed = 0;
@@ -561,21 +561,21 @@ static lib_i32 rotate_test_shift_profile(void)
             rejected[0], rejected[1], (lib_u8)((group == 2u ? 7u : group + 4u) << 3u) | 0xc0u
         };
         lib_u32 legacy_carry = 1u;
-        lib_u32 legacy_expected = shift_result(group, 8u, 0x81u, 1u, &legacy_carry);
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80186);
+        lib_u32 legacy_expected = x86_core_soft_test_cpu_shift_result(group, 8u, 0x81u, 1u, &legacy_carry);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80186);
         failed = 0;
         state.cpu.data.eax = 0x11223381u;
         state.cpu.data.eflags = flags;
-        failed |= !rotate_run_cpu(&state, legacy_code, sizeof(legacy_code), 0,
+        failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, legacy_code, sizeof(legacy_code), 0,
             &after) || state.fault.valid ||
             (after.data.eax & 0xffu) != legacy_expected;
 
         if (failed) return 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
         failed = 0;
         state.cpu.data.eax = 0x11223381u;
         state.cpu.data.eflags = flags;
-        failed |= !cpu_instruction_expect_real_fault(&state, rejected_code,
+        failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, rejected_code,
             sizeof(rejected_code), 6u);
 
         if (failed) return 0;
@@ -583,7 +583,7 @@ static lib_i32 rotate_test_shift_profile(void)
     return 1;
 }
 
-static lib_i32 rotate_test_8086_immediate_rejection(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_8086_immediate_rejection(void)
 {
     lib_u8 width;
     lib_u8 extension;
@@ -592,18 +592,18 @@ static lib_i32 rotate_test_8086_immediate_rejection(void)
     for (extension = 0u; extension != 8u; ++extension) {
         const lib_u8 code[] = {width == 0u ? 0xc0u : 0xc1u,
             (lib_u8)((extension << 3u) | 0xc0u), 1u};
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
 
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8086);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8086);
 
         state.cpu.data.eax = 0x11223381u;
         state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
             X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF;
         before = state.cpu;
-        failed |= !rotate_run_cpu(&state, code, sizeof(code), 1, &after) || !state.fault.valid || !X86_CORE_SOFT_CPU_BIT_IS_SET(
+        failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code, sizeof(code), 1, &after) || !state.fault.valid || !X86_CORE_SOFT_CPU_BIT_IS_SET(
             state.fault.exception_mask, X86_CORE_BASE_VCPUINS_EXCEPT_UD) ||
             after.data.eip != 0u || after.data.eax != before.data.eax ||
             after.data.ecx != before.data.ecx || after.data.eflags !=
@@ -614,7 +614,7 @@ static lib_i32 rotate_test_8086_immediate_rejection(void)
     }
     return 1;
 }
-static lib_i32 rotate_test_80186_immediate_extensions(void)
+static lib_i32 x86_core_soft_test_cpu_rotate_test_80186_immediate_extensions(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
@@ -637,7 +637,7 @@ static lib_i32 rotate_test_80186_immediate_extensions(void)
         lib_u32 expected = initial;
         lib_u32 carry = 1u;
         lib_u8 effective = 0u;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers after;
         x86_core_soft_cpu_instruction_lexeme lexeme;
         const x86_core_soft_cpu_instruction_metadata metadata =
@@ -656,25 +656,25 @@ static lib_i32 rotate_test_80186_immediate_extensions(void)
                 (lib_u32)profiles[profile], (lib_u32)opcode, (lib_u32)extension);
             return 0;
         }
-        cpu_instruction_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
 
         state.cpu.data.eax = initial;
         state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
             X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
         if (extension < 4u)
-            expected = rotate_result(extension, width, initial, 1u,
+            expected = x86_core_soft_test_cpu_rotate_result(extension, width, initial, 1u,
                 &carry, &effective);
         else if (extension == 4u || extension == 6u)
-            expected = shift_result(0u, width, initial, 1u, &carry);
+            expected = x86_core_soft_test_cpu_shift_result(0u, width, initial, 1u, &carry);
         else if (extension == 5u)
-            expected = shift_result(1u, width, initial, 1u, &carry);
+            expected = x86_core_soft_test_cpu_shift_result(1u, width, initial, 1u, &carry);
         else if (extension == 7u)
-            expected = shift_result(2u, width, initial, 1u, &carry);
+            expected = x86_core_soft_test_cpu_shift_result(2u, width, initial, 1u, &carry);
         if (extension == 6u && profiles[profile] != X86_CORE_BASE_CPU_PROFILE_80486SX) {
-            failed |= !cpu_instruction_expect_real_fault(&state, code,
+            failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code,
                 sizeof(code), 6u);
         } else {
-            failed |= !rotate_run_cpu(&state, code, sizeof(code), 0,
+            failed |= !x86_core_soft_test_cpu_rotate_run_cpu(&state, code, sizeof(code), 0,
                 &after) || state.fault.valid ||
                 after.data.eip != sizeof(code) ||
                 (width == 8u ? after.data.al : after.data.ax) !=
@@ -693,7 +693,7 @@ static lib_i32 rotate_test_80186_immediate_extensions(void)
 
 /* Intel count rules apply before reduction of the carry ring's loop steps.
  * The closed-form oracle rotates a width+1-bit value, not the CPU's loop. */
-static lib_bool rotate_test_carry_ring_boundaries(void)
+static lib_bool x86_core_soft_test_cpu_rotate_test_carry_ring_boundaries(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -717,7 +717,7 @@ static lib_bool rotate_test_carry_ring_boundaries(void)
         const lib_u8 count = x86_core_soft_cpu_profile_has_8086_semantics(profiles[profile]) ? counts[count_index] :
             (lib_u8)(counts[count_index] & 0x1fu);
         const lib_u8 steps = (lib_u8)(count % (width + 1u));
-        const lib_u32 mask = rotate_mask(width);
+        const lib_u32 mask = x86_core_soft_test_cpu_rotate_mask(width);
         const lib_u32 initial = 0x8123a581u;
         const lib_u32 flags = preserved | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
             (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u);
@@ -726,7 +726,7 @@ static lib_bool rotate_test_carry_ring_boundaries(void)
         lib_u8 code[7] = {0};
         lib_u8 bytes = 0u;
         lib_u32 observed = 0u, expected, expected_cf;
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers after;
 
         if (steps != 0u)
@@ -740,17 +740,17 @@ static lib_bool rotate_test_carry_ring_boundaries(void)
         code[bytes++] = (lib_u8)((direction ? 3u : 2u) << 3u) |
             (memory ? 0x06u : 0xc0u);
         if (memory) { code[bytes++] = 0u; code[bytes++] = 0x40u; }
-        cpu_instruction_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
         state.cpu.data.eax = initial;
         state.cpu.data.ecx = 0x55667700u | counts[count_index];
         state.cpu.data.eflags = flags;
-        if (memory && cpu_instruction_write(&state, 0x4000u, &initial,
+        if (memory && x86_core_soft_test_cpu_support_instruction_write(&state, 0x4000u, &initial,
                 width / 8u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return LIB_FALSE;
-        if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid) return LIB_FALSE;
         if (memory) {
-            if (cpu_instruction_read(&state, 0x4000u, &observed, width / 8u,
+            if (x86_core_soft_test_cpu_support_instruction_read(&state, 0x4000u, &observed, width / 8u,
                     X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK) return LIB_FALSE;
         } else observed = after.data.eax;
@@ -761,7 +761,7 @@ static lib_bool rotate_test_carry_ring_boundaries(void)
                 state.instructions.data.opr2 != count ||
                 (count == 0u && after.data.eflags != flags) ||
                 (count == 1u && (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) !=
-                    (rotate_overflow(direction ? 3u : 2u, width, expected,
+                    (x86_core_soft_test_cpu_rotate_overflow(direction ? 3u : 2u, width, expected,
                         expected_cf) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF : 0u)) ||
                 ((state.instructions.data.udf & X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) != 0u) !=
                     (count > 1u) ||
@@ -788,7 +788,7 @@ static lib_bool rotate_test_carry_ring_boundaries(void)
     return LIB_TRUE;
 }
 
-static lib_bool rotate_test_sar_extremes(void)
+static lib_bool x86_core_soft_test_cpu_rotate_test_sar_extremes(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -807,7 +807,7 @@ static lib_bool rotate_test_sar_extremes(void)
         const lib_u8 width = width_index == 0u ? 8u : width_index == 1u ? 16u : 32u;
         const lib_u8 count = x86_core_soft_cpu_profile_has_8086_semantics(profiles[profile]) ? counts[count_index] :
             (lib_u8)(counts[count_index] & 0x1fu);
-        const lib_u32 mask = rotate_mask(width);
+        const lib_u32 mask = x86_core_soft_test_cpu_rotate_mask(width);
         const lib_u32 sign = 1u << (width - 1u);
         const lib_u32 initial = negative ? mask - 2u : sign - 3u;
         /* Division with explicit floor is independent of the shift loop. */
@@ -815,31 +815,31 @@ static lib_bool rotate_test_sar_extremes(void)
         const lib_i64 divisor = 1ll << (count < width ? count : width);
         const lib_i64 quotient = value / divisor - (value < 0 && value % divisor != 0);
         const lib_u32 expected = (lib_u32)quotient & mask;
-        const lib_u32 result_flags = cpu_instruction_parity_flag(expected) |
+        const lib_u32 result_flags = x86_core_soft_test_cpu_support_instruction_parity_flag(expected) |
             (expected & sign ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
             (expected == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u);
         const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         lib_u8 code[6] = {0};
         lib_u8 bytes = 0u;
         lib_u32 observed = 0u;
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers after;
 
         if (width == 32u) code[bytes++] = 0x66u;
         code[bytes++] = width == 8u ? 0xd2u : 0xd3u;
         code[bytes++] = memory ? 0x3eu : 0xf8u;
         if (memory) { code[bytes++] = 0u; code[bytes++] = 0x40u; }
-        cpu_instruction_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
         state.cpu.data.eax = initial;
         state.cpu.data.ecx = counts[count_index];
         state.cpu.data.eflags = flags;
-        if (memory && cpu_instruction_write(&state, 0x4000u, &initial,
+        if (memory && x86_core_soft_test_cpu_support_instruction_write(&state, 0x4000u, &initial,
                 width / 8u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return LIB_FALSE;
-        if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid) return LIB_FALSE;
         if (memory) {
-            if (cpu_instruction_read(&state, 0x4000u, &observed, width / 8u,
+            if (x86_core_soft_test_cpu_support_instruction_read(&state, 0x4000u, &observed, width / 8u,
                     X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK) return LIB_FALSE;
         } else observed = after.data.eax;
@@ -859,7 +859,7 @@ static lib_bool rotate_test_sar_extremes(void)
     return LIB_TRUE;
 }
 
-static lib_bool rotate_test_sx_shl_aliases(void)
+static lib_bool x86_core_soft_test_cpu_rotate_test_sx_shl_aliases(void)
 {
     static const lib_u8 opcodes[] = {0xc0u, 0xc1u, 0xd0u, 0xd1u, 0xd2u, 0xd3u};
     static const lib_u8 counts[] = {0u, 1u, 2u, 7u, 15u, 31u, 32u, 33u, 255u};
@@ -872,7 +872,7 @@ static lib_bool rotate_test_sx_shl_aliases(void)
     for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode)
     for (lib_size count_index = 0u; count_index < sizeof(counts); ++count_index)
     for (lib_size value = 0u; value < sizeof(values) / sizeof(values[0]); ++value) {
-        rotate_fixture state;
+        x86_core_soft_test_cpu_rotate_fixture state;
         x86_core_soft_cpu_registers canonical;
         lib_u32 canonical_writes = 0u;
         lib_u8 code[9], bytes = 0u, modrm_index;
@@ -882,7 +882,7 @@ static lib_bool rotate_test_sx_shl_aliases(void)
             ((code32 != ((prefixes & 1u) != 0u)) ? 32u : 16u) : 8u;
         const lib_u8 count = implicit ? 1u : counts[count_index];
         const lib_u32 expected = (lib_u32)((lib_u64)values[value] << (count & 31u)) &
-            rotate_mask(width);
+            x86_core_soft_test_cpu_rotate_mask(width);
 
         if ((mode == 5u && code32) || (implicit && count_index != 0u)) continue;
         if (prefixes & 1u) code[bytes++] = 0x66u;
@@ -903,11 +903,11 @@ static lib_bool rotate_test_sx_shl_aliases(void)
 
             code[modrm_index] = (lib_u8)((code[modrm_index] & 0xc7u) |
                 (alias ? 0x30u : 0x20u));
-            cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80486SX);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80486SX);
             if (mode) {
                 const lib_u8 cpl = mode == 5u ? 3u : mode - 1u;
 
-                cpu_instruction_prepare_protected_exception(&state, mode == 5u ? 4u : cpl);
+                x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&state, mode == 5u ? 4u : cpl);
                 state.cpu.data.ds.selector = (lib_u16)(0x10u | cpl);
                 state.cpu.data.ds.dpl = cpl;
             }
@@ -916,12 +916,12 @@ static lib_bool rotate_test_sx_shl_aliases(void)
             state.cpu.data.ecx = 0x55667700u | count;
             state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF |
                 X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
-            if (memory && cpu_instruction_write(&state, 0x4000u, &values[value], width / 8u,
+            if (memory && x86_core_soft_test_cpu_support_instruction_write(&state, 0x4000u, &values[value], width / 8u,
                     X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK) return LIB_FALSE;
             if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                     X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
                 lexeme.byte_count != bytes ||
-                cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+                x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid || state.delivered_exception.valid) {
                 lib_c_printf("SHL alias admission: mode=%u code32=%u prefix=%u memory=%u opcode=%x count=%u alias=%u\n",
                     (lib_u32)mode, (lib_u32)code32, (lib_u32)prefixes, (lib_u32)memory,
@@ -929,10 +929,10 @@ static lib_bool rotate_test_sx_shl_aliases(void)
                 return LIB_FALSE;
             }
             if (memory) {
-                if (cpu_instruction_read(&state, 0x4000u, &observed, width / 8u,
+                if (x86_core_soft_test_cpu_support_instruction_read(&state, 0x4000u, &observed, width / 8u,
                         X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                         LIB_STATUS_OK) return LIB_FALSE;
-            } else observed = after.data.eax & rotate_mask(width);
+            } else observed = after.data.eax & x86_core_soft_test_cpu_rotate_mask(width);
             if (observed != expected || after.data.eip != bytes) return LIB_FALSE;
             if (!alias) {
                 canonical = after;
@@ -947,20 +947,20 @@ static lib_bool rotate_test_sx_shl_aliases(void)
 
 lib_i32 main(void)
 {
-    if (!rotate_test_sx_shl_aliases()) return 1;
-    if (!rotate_test_carry_ring_boundaries()) return 1;
-    if (!rotate_test_sar_extremes()) return 1;
-    if (!rotate_test_forms()) { lib_c_fprintf(lib_c_stderr, "forms\n"); return 1; }
-    if (!rotate_test_count_zero()) { lib_c_fprintf(lib_c_stderr, "zero\n"); return 1; }
-    if (!rotate_test_non_one()) { lib_c_fprintf(lib_c_stderr, "non-one\n"); return 1; }
-    if (!rotate_test_cl_count_profile_matrix()) { lib_c_fprintf(lib_c_stderr, "cl matrix\n"); return 1; }
-    if (!rotate_test_shift_forms()) { lib_c_fprintf(lib_c_stderr, "shift forms\n"); return 1; }
-    if (!rotate_test_shift_boundaries()) { lib_c_fprintf(lib_c_stderr, "shift boundaries\n"); return 1; }
-    if (!rotate_test_shift_profile()) { lib_c_fprintf(lib_c_stderr, "shift profile\n"); return 1; }
-    if (!rotate_test_8086_immediate_rejection()) { lib_c_fprintf(lib_c_stderr, "8086\n"); return 1; }
-    if (!rotate_test_80186_immediate_extensions()) { lib_c_fprintf(lib_c_stderr, "80186\n"); return 1; }
-    if (!rotate_test_profile()) { lib_c_fprintf(lib_c_stderr, "profile\n"); return 1; }
-    if (!rotate_test_count_boundaries()) { lib_c_fprintf(lib_c_stderr, "rotate boundaries\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_sx_shl_aliases()) return 1;
+    if (!x86_core_soft_test_cpu_rotate_test_carry_ring_boundaries()) return 1;
+    if (!x86_core_soft_test_cpu_rotate_test_sar_extremes()) return 1;
+    if (!x86_core_soft_test_cpu_rotate_test_forms()) { lib_c_fprintf(lib_c_stderr, "forms\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_count_zero()) { lib_c_fprintf(lib_c_stderr, "zero\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_non_one()) { lib_c_fprintf(lib_c_stderr, "non-one\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_cl_count_profile_matrix()) { lib_c_fprintf(lib_c_stderr, "cl matrix\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_shift_forms()) { lib_c_fprintf(lib_c_stderr, "shift forms\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_shift_boundaries()) { lib_c_fprintf(lib_c_stderr, "shift boundaries\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_shift_profile()) { lib_c_fprintf(lib_c_stderr, "shift profile\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_8086_immediate_rejection()) { lib_c_fprintf(lib_c_stderr, "8086\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_80186_immediate_extensions()) { lib_c_fprintf(lib_c_stderr, "80186\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_profile()) { lib_c_fprintf(lib_c_stderr, "profile\n"); return 1; }
+    if (!x86_core_soft_test_cpu_rotate_test_count_boundaries()) { lib_c_fprintf(lib_c_stderr, "rotate boundaries\n"); return 1; }
     lib_c_printf("ROTATE:OK\n");
     lib_c_printf("SHIFT:OK\n");
     lib_c_printf("GROUP2-CL-PROFILES:OK\n");

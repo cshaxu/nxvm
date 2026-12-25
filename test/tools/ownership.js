@@ -51,8 +51,7 @@ function declaration(head, emit) {
 
 function violations(file, source, bindings) {
     const [root, owner] = file.split('/');
-    const migrated = ['nxvm-product', 'nxvm-machine', 'nxvm-hardware', 'x86-core-base'].includes(owner) ||
-        (root === 'src' && owner === 'x86-core-soft');
+    const migrated = ['nxvm-product', 'nxvm-machine', 'nxvm-hardware', 'x86-core-base', 'x86-core-soft'].includes(owner);
     const path = migrated ? file.split('/').slice(2, -1) : [];
     const prefix = [owner, ...(root === 'test' ? ['test'] : []), ...path]
         .join('_').replaceAll('-', '_') + '_';
@@ -62,6 +61,12 @@ function violations(file, source, bindings) {
     if (migrated)
         source = source.replace(/^\s*#ifdef\s+__cplusplus\s+(?:extern\s+"C"\s*\{|\})\s*#endif\b/gm, '');
     if (migrated) source = source.replace(/^\s*_Static_assert\s*\([^;]*;/gm, '');
+    if (file === 'src/x86-core-soft/cpu/cpu_instructions.c') {
+        for (const [, name] of source.matchAll(/^\s*X86_CORE_SOFT_CPU_DEFINE_(?:PORT|MEMORY)_STRING\s*\(\s*(\w+)/gm))
+            if (!name.startsWith(prefix)) rows.push(file + ' function ' + name);
+        // Separate complete file-scope handler invocations from the next declaration.
+        source = source.replace(/^X86_CORE_SOFT_CPU_(?:DEFINE_(?:PORT|MEMORY)_STRING|CONDITIONS)\([^;{}]*?\)[ \t]*$/gm, ';');
+    }
     declarations(source, (kind, name) => {
         if (kind === 'function' && name === 'main') return;
         const key = [file, kind, name].join(' ');
@@ -116,6 +121,8 @@ const productProbe = 'test/nxvm-product/composition/demo.c';
 assert.equal(violations(productProbe, 'int nxvm_product_test_demo;', new Set()).length, 1);
 assert.equal(violations(productProbe, 'int nxvm_product_test_composition_demo;', new Set()).length, 0);
 
+assert.equal(violations('src/x86-core-soft/cpu/cpu_instructions.c',
+    'X86_CORE_SOFT_CPU_DEFINE_PORT_STRING(INSB, transfer, 1)\nstatic void bad(void) {}', new Set()).length, 2);
 const probe = 'test/app-demo/demo.c';
 const sample = 'static int old(void) { int local = 1; return local; }';
 assert.deepEqual(violations(probe, sample, new Set()), [probe + ' function old']);

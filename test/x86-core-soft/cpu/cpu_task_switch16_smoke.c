@@ -3,61 +3,61 @@
 #include "x86-core-soft/cpu/cpu_timing.h"
 #include "lib/types/file_interface.h"
 
-static lib_bool cpu_task16_expect_success(x86_core_base_cpu_profile profile,
-    cpu_task16_case test_case)
+static lib_bool x86_core_soft_test_cpu_task16_expect_success(x86_core_base_cpu_profile profile,
+    x86_core_soft_test_cpu_support_task16_case test_case)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
     lib_u16 marker = 0u;
 
-    cpu_task16_prepare(&fixture, profile, test_case);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, test_case);
     for (lib_u8 step = 0u; step < 8u; ++step) {
         x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (profile == X86_CORE_BASE_CPU_PROFILE_80486SX &&
             fixture.execution.instruction_task_switched &&
-            test_case != CPU_TASK16_INDIRECT) {
+            test_case != X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_INDIRECT) {
             lib_u64 ticks = 0u;
             lib_bool modeled = LIB_FALSE;
 
             /* E-8/E-9 transfer penalty 3 plus E-13 incoming TSS16 penalty 31. */
             if (!x86_core_soft_cpu_80486_memory_penalty(&fixture.execution,
                     &ticks, &modeled,
-                    cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                    x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                 ticks != 34u || !modeled) return LIB_FALSE;
         }
     }
     after = fixture.cpu;
-    lib_memory_copy(&marker, fixture.memory + CPU_TASK16_DATA_BASE,
+    lib_memory_copy(&marker, fixture.memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_DATA_BASE,
         sizeof(marker));
     if (!fixture.fault.valid && !fixture.delivered_exception.valid &&
         after.data.flagHalt && after.data.tr.selector == 0x30u &&
         after.data.ax == 0x2222u && marker == 0x2222u &&
-        (fixture.memory[CPU_TASK16_GDT_BASE + 0x2du] ==
-            ((test_case == CPU_TASK16_CALL || test_case == CPU_TASK16_GATE) ?
+        (fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x2du] ==
+            ((test_case == X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_CALL || test_case == X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GATE) ?
                 0x83u : 0x81u)) &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u &&
-        ((test_case != CPU_TASK16_CALL && test_case != CPU_TASK16_GATE) ||
-            (fixture.memory[CPU_TASK16_B_BASE] == 0x28u &&
-                fixture.memory[CPU_TASK16_B_BASE + 1u] == 0u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u] == 0x83u &&
+        ((test_case != X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_CALL && test_case != X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GATE) ||
+            (fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_B_BASE] == 0x28u &&
+                fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_B_BASE + 1u] == 0u &&
                 (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u))) return LIB_TRUE;
     lib_c_fprintf(lib_c_stderr, "task16 success profile=%u case=%u halt=%u tr=%04x ax=%04x marker=%04x fault=%u delivered=%u busy=%02x/%02x\n",
         (unsigned)profile, (unsigned)test_case, (unsigned)after.data.flagHalt,
         after.data.tr.selector, after.data.ax, marker, (unsigned)fixture.fault.valid,
         (unsigned)fixture.delivered_exception.valid,
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x2du],
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u]);
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x2du],
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u]);
     return LIB_FALSE;
 }
 
-static lib_bool cpu_task16_expect_fault(x86_core_base_cpu_profile profile,
-    cpu_task16_case test_case, lib_u32 mask, lib_u16 code)
+static lib_bool x86_core_soft_test_cpu_task16_expect_fault(x86_core_base_cpu_profile profile,
+    x86_core_soft_test_cpu_support_task16_case test_case, lib_u32 mask, lib_u16 code)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     const x86_core_base_cpu_fault_snapshot *snapshot;
 
-    cpu_task16_prepare(&fixture, profile, test_case);
-    cpu_task16_refresh(&fixture, 4u);
-    if (test_case == CPU_TASK16_LDT_NOT_PRESENT) {
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, test_case);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 4u);
+    if (test_case == X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_LDT_NOT_PRESENT) {
         if (!fixture.fault.valid && fixture.delivered_exception.valid &&
             (fixture.delivered_exception.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_NP) != 0u &&
             fixture.cpu.data.tr.selector == 0x48u) return LIB_TRUE;
@@ -82,13 +82,13 @@ static lib_bool cpu_task16_expect_fault(x86_core_base_cpu_profile profile,
     return LIB_FALSE;
 }
 
-static lib_bool cpu_task16_expect_ldt(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_task16_expect_ldt(x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_LDT);
-    cpu_task16_refresh(&fixture, 8u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_LDT);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 8u);
     after = fixture.cpu;
     return !fixture.fault.valid && after.data.flagHalt &&
         after.data.ldtr.flagValid && after.data.ldtr.selector == 0x40u &&
@@ -97,13 +97,13 @@ static lib_bool cpu_task16_expect_ldt(x86_core_base_cpu_profile profile)
         after.data.ds.selector == 0x14u && after.data.es.selector == 0x14u;
 }
 
-static lib_bool cpu_task16_expect_ring3(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_task16_expect_ring3(x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3);
-    cpu_task16_refresh(&fixture, 8u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_RING3);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 8u);
     after = fixture.cpu;
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         !after.data.flagHalt && after.data.tr.selector == 0x30u &&
@@ -112,33 +112,33 @@ static lib_bool cpu_task16_expect_ring3(x86_core_base_cpu_profile profile)
         after.data.es.selector == 0x5bu && after.data.ax == 0x2222u;
 }
 
-static lib_bool cpu_task16_expect_ring3_source_direct(
+static lib_bool x86_core_soft_test_cpu_task16_expect_ring3_source_direct(
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3_SOURCE_DIRECT);
-    cpu_task16_refresh(&fixture, 10u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_RING3_SOURCE_DIRECT);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 10u);
     after = fixture.cpu;
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         !after.data.flagHalt && after.data.tr.selector == 0x4bu &&
         after.data.cs.selector == 0x53u && after.data.cs.dpl == 3u &&
         after.data.ss.selector == 0x5bu && after.data.ds.selector == 0x5bu &&
         after.data.es.selector == 0x5bu && after.data.eip == 0x1a0u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x81u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe3u;
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u] == 0x81u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x4du] == 0xe3u;
 }
 
-static lib_bool cpu_task16_expect_ring3_source_call(
+static lib_bool x86_core_soft_test_cpu_task16_expect_ring3_source_call(
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
     lib_u16 backlink = 0u;
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3_SOURCE_CALL);
-    cpu_task16_refresh(&fixture, 10u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_RING3_SOURCE_CALL);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 10u);
     after = fixture.cpu;
     lib_memory_copy(&backlink, fixture.memory + 0x0800u, sizeof(backlink));
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
@@ -147,19 +147,19 @@ static lib_bool cpu_task16_expect_ring3_source_call(
         after.data.ss.selector == 0x5bu && after.data.ds.selector == 0x5bu &&
         after.data.es.selector == 0x5bu && after.data.eip == 0x1a0u &&
         (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u && backlink == 0x30u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe3u;
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u] == 0x83u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x4du] == 0xe3u;
 }
 
-static lib_bool cpu_task16_expect_ring3_source_gate_call(
+static lib_bool x86_core_soft_test_cpu_task16_expect_ring3_source_gate_call(
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
     lib_u16 backlink = 0u;
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3_SOURCE_GATE_CALL);
-    cpu_task16_refresh(&fixture, 10u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_RING3_SOURCE_GATE_CALL);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 10u);
     after = fixture.cpu;
     lib_memory_copy(&backlink, fixture.memory + 0x0800u, sizeof(backlink));
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
@@ -168,18 +168,18 @@ static lib_bool cpu_task16_expect_ring3_source_gate_call(
         after.data.ss.selector == 0x5bu && after.data.ds.selector == 0x5bu &&
         after.data.es.selector == 0x5bu && after.data.eip == 0x1a0u &&
         (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u && backlink == 0x30u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe3u;
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u] == 0x83u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x4du] == 0xe3u;
 }
 
-static lib_bool cpu_task16_expect_ring3_source_gate_jump(
+static lib_bool x86_core_soft_test_cpu_task16_expect_ring3_source_gate_jump(
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_RING3_SOURCE_GATE_JUMP);
-    cpu_task16_refresh(&fixture, 10u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_RING3_SOURCE_GATE_JUMP);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 10u);
     after = fixture.cpu;
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         !after.data.flagHalt && after.data.tr.selector == 0x48u &&
@@ -187,68 +187,68 @@ static lib_bool cpu_task16_expect_ring3_source_gate_jump(
         after.data.ss.selector == 0x5bu && after.data.ds.selector == 0x5bu &&
         after.data.es.selector == 0x5bu && after.data.eip == 0x1a0u &&
         (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) == 0u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x81u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe3u;
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u] == 0x81u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x4du] == 0xe3u;
 }
 
-static lib_bool cpu_task16_expect_ring3_source_gate_privilege(
+static lib_bool x86_core_soft_test_cpu_task16_expect_ring3_source_gate_privilege(
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
     lib_u8 step;
 
-    cpu_task16_prepare(&fixture, profile,
-        CPU_TASK16_RING3_SOURCE_GATE_PRIVILEGE);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile,
+        X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_RING3_SOURCE_GATE_PRIVILEGE);
     for (step = 0u; step < 10u && !fixture.delivered_exception.valid; ++step)
-        cpu_task16_refresh(&fixture, 1u);
+        x86_core_soft_test_cpu_support_task16_refresh(&fixture, 1u);
     after = fixture.cpu;
     return !fixture.fault.valid && fixture.delivered_exception.valid &&
         (fixture.delivered_exception.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_GP) != 0u &&
         after.data.tr.selector == 0x30u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x4du] == 0xe1u;
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u] == 0x83u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x4du] == 0xe1u;
 }
 
-static lib_bool cpu_task16_expect_readable_code_data(
+static lib_bool x86_core_soft_test_cpu_task16_expect_readable_code_data(
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_READABLE_CODE_DATA);
-    cpu_task16_refresh(&fixture, 8u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_READABLE_CODE_DATA);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 8u);
     after = fixture.cpu;
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         after.data.flagHalt && after.data.tr.selector == 0x30u &&
         after.data.es.selector == 0x08u && after.data.ds.selector == 0x08u;
 }
 
-static lib_bool cpu_task16_expect_nested_return(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_task16_expect_nested_return(x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_NESTED_RETURN);
-    cpu_task16_refresh(&fixture, 8u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_NESTED_RETURN);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 8u);
     after = fixture.cpu;
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         after.data.flagHalt && after.data.eip == 9u && after.data.tr.selector == 0x28u &&
         (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) == 0u &&
         after.data.eax == (profile >= X86_CORE_BASE_CPU_PROFILE_80386 ?
             0xffff1111u : 0x1111u) &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x2du] == 0x83u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x81u;
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x2du] == 0x83u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u] == 0x81u;
 }
 
-static lib_bool cpu_task16_expect_gate_rejection(
-    x86_core_base_cpu_profile profile, cpu_task16_case test_case, lib_u32 mask)
+static lib_bool x86_core_soft_test_cpu_task16_expect_gate_rejection(
+    x86_core_base_cpu_profile profile, x86_core_soft_test_cpu_support_task16_case test_case, lib_u32 mask)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     const x86_core_base_cpu_fault_snapshot *snapshot;
 
-    cpu_task16_prepare(&fixture, profile, test_case);
-    cpu_task16_refresh(&fixture, 4u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, test_case);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 4u);
     snapshot = fixture.fault.valid ? &fixture.fault : &fixture.delivered_exception;
     if (snapshot->valid && (snapshot->exception_mask & mask) != 0u &&
         fixture.cpu.data.tr.selector == 0x28u && fixture.cpu.data.ax == 0x1111u)
@@ -262,15 +262,15 @@ static lib_bool cpu_task16_expect_gate_rejection(
     return LIB_FALSE;
 }
 
-static lib_bool cpu_task16_expect_stack_limit(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_task16_expect_stack_limit(x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     const x86_core_base_cpu_fault_snapshot *snapshot;
     /* SS entry is absent and the same invalid stack cannot enter DF. */
     const lib_u32 expected = X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN;
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_STACK_LIMIT);
-    cpu_task16_refresh(&fixture, 4u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_STACK_LIMIT);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 4u);
     snapshot = fixture.fault.valid ? &fixture.fault : &fixture.delivered_exception;
     if (x86_core_soft_cpu_is_shutdown(&fixture.execution) && !fixture.fault.valid &&
         snapshot->valid && (snapshot->exception_mask & expected) != 0u &&
@@ -285,49 +285,49 @@ static lib_bool cpu_task16_expect_stack_limit(x86_core_base_cpu_profile profile)
     return LIB_FALSE;
 }
 
-static lib_bool cpu_task16_expect_idt_gate(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_task16_expect_idt_gate(x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
     lib_u16 marker = 0u;
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_IDT_GATE);
-    cpu_task16_refresh(&fixture, 8u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_IDT_GATE);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 8u);
     after = fixture.cpu;
-    lib_memory_copy(&marker, fixture.memory + CPU_TASK16_DATA_BASE,
+    lib_memory_copy(&marker, fixture.memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_DATA_BASE,
         sizeof(marker));
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
         after.data.flagHalt && after.data.eip == 0x107u &&
         after.data.tr.selector == 0x30u && marker == 0x2222u &&
         (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u &&
-        fixture.memory[CPU_TASK16_B_BASE] == 0x28u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x2du] == 0x83u &&
-        fixture.memory[CPU_TASK16_GDT_BASE + 0x35u] == 0x83u;
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_B_BASE] == 0x28u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x2du] == 0x83u &&
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GDT_BASE + 0x35u] == 0x83u;
 }
 
-static lib_bool cpu_task16_expect_double_fault_gate(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_task16_expect_double_fault_gate(x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
     lib_u16 marker = 0u;
 
-    cpu_task16_prepare(&fixture, profile, CPU_TASK16_DOUBLE_FAULT_GATE);
-    cpu_task16_refresh(&fixture, 8u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_DOUBLE_FAULT_GATE);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 8u);
     after = fixture.cpu;
-    lib_memory_copy(&marker, fixture.memory + CPU_TASK16_DATA_BASE,
+    lib_memory_copy(&marker, fixture.memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_DATA_BASE,
         sizeof(marker));
     return !fixture.fault.valid && fixture.delivered_exception.valid &&
         fixture.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_DF &&
         after.data.flagHalt && after.data.eip == 0x107u &&
         after.data.tr.selector == 0x30u && marker == 0x2222u &&
         (after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_NT) != 0u &&
-        fixture.memory[CPU_TASK16_B_BASE] == 0x28u;
+        fixture.memory[X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_B_BASE] == 0x28u;
 }
 
-static lib_bool cpu_task16_completion_flags(void)
+static lib_bool x86_core_soft_test_cpu_task16_completion_flags(void)
 {
-    static const cpu_task16_case cases[] = {CPU_TASK16_DIRECT, CPU_TASK16_CALL,
-        CPU_TASK16_GATE, CPU_TASK16_IDT_GATE};
+    static const x86_core_soft_test_cpu_support_task16_case cases[] = {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_DIRECT, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_CALL,
+        X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GATE, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_IDT_GATE};
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
         X86_CORE_BASE_CPU_PROFILE_80486SX
@@ -345,7 +345,7 @@ static lib_bool cpu_task16_completion_flags(void)
         (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ? 16u : 1u); ++upper)
     for (lib_u8 reserved = 0u; reserved <
         (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ? 2u : 1u); ++reserved) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_u16 incoming = (lib_u16)((reserved ? 0x8028u : 2u) |
             (new_tf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u));
         const lib_u32 high_flags = ((upper & 1u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC : 0u) |
@@ -354,16 +354,16 @@ static lib_bool cpu_task16_completion_flags(void)
             ((upper & 8u) ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VIP : 0u);
         lib_u16 saved_flags;
 
-        cpu_task16_prepare(&fixture, profiles[profile], cases[index]);
-        cpu_task16_refresh(&fixture, 1u);
+        x86_core_soft_test_cpu_support_task16_prepare(&fixture, profiles[profile], cases[index]);
+        x86_core_soft_test_cpu_support_task16_refresh(&fixture, 1u);
         fixture.cpu.data.eflags = 2u | (old_tf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u) |
             (old_rf ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF : 0u) | high_flags;
         fixture.cpu.data.cr4 = profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80486SX ?
             X86_CORE_SOFT_CPU_VCPU_CR4_VME : 0u;
-        lib_memory_copy(fixture.memory + CPU_TASK16_B_BASE + 0x10u,
+        lib_memory_copy(fixture.memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_B_BASE + 0x10u,
             &incoming, sizeof(incoming));
-        cpu_task16_refresh(&fixture, 1u);
-        lib_memory_copy(&saved_flags, fixture.memory + CPU_TASK16_A_BASE + 0x10u,
+        x86_core_soft_test_cpu_support_task16_refresh(&fixture, 1u);
+        lib_memory_copy(&saved_flags, fixture.memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_A_BASE + 0x10u,
             sizeof(saved_flags));
         if (fixture.execution.stop_requested || fixture.fault.valid ||
             fixture.delivered_exception.valid || fixture.execution.debug_trap_pending ||
@@ -377,42 +377,42 @@ static lib_bool cpu_task16_completion_flags(void)
     return LIB_TRUE;
 }
 
-static lib_bool cpu_task16_debug_local_enables(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_task16_debug_local_enables(x86_core_base_cpu_profile profile)
 {
     static const struct {
-        cpu_task16_case test_case;
+        x86_core_soft_test_cpu_support_task16_case test_case;
         lib_u16 task;
         lib_bool switched;
     } cases[] = {
-        {CPU_TASK16_DIRECT, 0x30u, LIB_TRUE},
-        {CPU_TASK16_INDIRECT, 0x30u, LIB_TRUE},
-        {CPU_TASK16_CALL, 0x30u, LIB_TRUE},
-        {CPU_TASK16_GATE, 0x30u, LIB_TRUE},
-        {CPU_TASK16_NESTED_RETURN, 0x28u, LIB_TRUE},
-        {CPU_TASK16_IDT_GATE, 0x30u, LIB_TRUE},
-        {CPU_TASK16_LDT_NOT_PRESENT, 0x48u, LIB_TRUE},
-        {CPU_TASK16_INVALID, 0x28u, LIB_FALSE},
-        {CPU_TASK16_NOT_PRESENT, 0x28u, LIB_FALSE},
-        {CPU_TASK16_BUSY, 0x28u, LIB_FALSE},
-        {CPU_TASK16_SHORT, 0x28u, LIB_FALSE}
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_DIRECT, 0x30u, LIB_TRUE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_INDIRECT, 0x30u, LIB_TRUE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_CALL, 0x30u, LIB_TRUE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GATE, 0x30u, LIB_TRUE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_NESTED_RETURN, 0x28u, LIB_TRUE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_IDT_GATE, 0x30u, LIB_TRUE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_LDT_NOT_PRESENT, 0x48u, LIB_TRUE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_INVALID, 0x28u, LIB_FALSE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_NOT_PRESENT, 0x28u, LIB_FALSE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_BUSY, 0x28u, LIB_FALSE},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_SHORT, 0x28u, LIB_FALSE}
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_u32 expected = cases[index].switched ? 0x4aau : 0x4ffu;
 
-        cpu_task16_prepare(&fixture, profile, cases[index].test_case);
+        x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, cases[index].test_case);
         fixture.cpu.data.dr0 = 0xfffffff0u;
         fixture.cpu.data.dr1 = 0xfffffff4u;
         fixture.cpu.data.dr2 = 0xfffffff8u;
         fixture.cpu.data.dr3 = 0xfffffffcu;
         fixture.cpu.data.dr7 = 0x4ffu;
-        if (cases[index].test_case == CPU_TASK16_NESTED_RETURN) {
-            cpu_task16_refresh(&fixture, 2u);
+        if (cases[index].test_case == X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_NESTED_RETURN) {
+            x86_core_soft_test_cpu_support_task16_refresh(&fixture, 2u);
             if (fixture.cpu.data.tr.selector != 0x30u) return LIB_FALSE;
             fixture.cpu.data.dr7 = 0x4ffu;
         }
-        cpu_task16_refresh(&fixture, 8u);
+        x86_core_soft_test_cpu_support_task16_refresh(&fixture, 8u);
         if (fixture.cpu.data.tr.selector != cases[index].task ||
             fixture.cpu.data.dr7 != expected ||
             fixture.cpu.data.dr0 != 0xfffffff0u ||
@@ -436,50 +436,50 @@ int main(void)
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
         X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    static const cpu_task16_case success[] = {
-        CPU_TASK16_DIRECT, CPU_TASK16_INDIRECT, CPU_TASK16_CALL, CPU_TASK16_GATE
+    static const x86_core_soft_test_cpu_support_task16_case success[] = {
+        X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_DIRECT, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_INDIRECT, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_CALL, X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GATE
     };
     static const struct {
-        cpu_task16_case test_case;
+        x86_core_soft_test_cpu_support_task16_case test_case;
         lib_u32 exception;
         lib_u16 error;
     } faults[] = {
-        {CPU_TASK16_INVALID,X86_CORE_BASE_VCPUINS_EXCEPT_GP,0x0040u},
-        {CPU_TASK16_NOT_PRESENT,X86_CORE_BASE_VCPUINS_EXCEPT_NP,0x0030u},
-        {CPU_TASK16_BUSY,X86_CORE_BASE_VCPUINS_EXCEPT_GP,0x0030u},
-        {CPU_TASK16_SHORT,X86_CORE_BASE_VCPUINS_EXCEPT_TS,0x0030u},
-        {CPU_TASK16_LDT_NOT_PRESENT,X86_CORE_BASE_VCPUINS_EXCEPT_NP,0x0040u}
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_INVALID,X86_CORE_BASE_VCPUINS_EXCEPT_GP,0x0040u},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_NOT_PRESENT,X86_CORE_BASE_VCPUINS_EXCEPT_NP,0x0030u},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_BUSY,X86_CORE_BASE_VCPUINS_EXCEPT_GP,0x0030u},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_SHORT,X86_CORE_BASE_VCPUINS_EXCEPT_TS,0x0030u},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_LDT_NOT_PRESENT,X86_CORE_BASE_VCPUINS_EXCEPT_NP,0x0040u}
     };
-    lib_bool failed = !cpu_task16_completion_flags();
+    lib_bool failed = !x86_core_soft_test_cpu_task16_completion_flags();
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
         const x86_core_base_cpu_profile profile = profiles[index];
 
         for (lib_size form = 0u; form < sizeof(success) / sizeof(success[0]); ++form)
-            failed |= !cpu_task16_expect_success(profile, success[form]);
-        failed |= !cpu_task16_expect_ldt(profile);
-        failed |= !cpu_task16_expect_ring3(profile);
-        failed |= !cpu_task16_expect_ring3_source_direct(profile);
-        failed |= !cpu_task16_expect_ring3_source_call(profile);
-        failed |= !cpu_task16_expect_ring3_source_gate_jump(profile);
-        failed |= !cpu_task16_expect_ring3_source_gate_privilege(profile);
-        failed |= !cpu_task16_expect_ring3_source_gate_call(profile);
-        failed |= !cpu_task16_expect_readable_code_data(profile);
-        failed |= !cpu_task16_expect_nested_return(profile);
-        failed |= !cpu_task16_expect_gate_rejection(profile,
-            CPU_TASK16_GATE_PRIVILEGE, X86_CORE_BASE_VCPUINS_EXCEPT_GP);
-        failed |= !cpu_task16_expect_gate_rejection(profile,
-            CPU_TASK16_GATE_NOT_PRESENT, X86_CORE_BASE_VCPUINS_EXCEPT_DF);
-        failed |= !cpu_task16_expect_stack_limit(profile);
-        failed |= !cpu_task16_expect_idt_gate(profile);
+            failed |= !x86_core_soft_test_cpu_task16_expect_success(profile, success[form]);
+        failed |= !x86_core_soft_test_cpu_task16_expect_ldt(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_ring3(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_ring3_source_direct(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_ring3_source_call(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_ring3_source_gate_jump(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_ring3_source_gate_privilege(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_ring3_source_gate_call(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_readable_code_data(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_nested_return(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_gate_rejection(profile,
+            X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GATE_PRIVILEGE, X86_CORE_BASE_VCPUINS_EXCEPT_GP);
+        failed |= !x86_core_soft_test_cpu_task16_expect_gate_rejection(profile,
+            X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_GATE_NOT_PRESENT, X86_CORE_BASE_VCPUINS_EXCEPT_DF);
+        failed |= !x86_core_soft_test_cpu_task16_expect_stack_limit(profile);
+        failed |= !x86_core_soft_test_cpu_task16_expect_idt_gate(profile);
         for (lib_size form = 0u; form < sizeof(faults) / sizeof(faults[0]); ++form)
-            failed |= !cpu_task16_expect_fault(profile, faults[form].test_case,
+            failed |= !x86_core_soft_test_cpu_task16_expect_fault(profile, faults[form].test_case,
                 faults[form].exception, faults[form].error);
         if (profile >= X86_CORE_BASE_CPU_PROFILE_80386) {
-            failed |= !cpu_task16_debug_local_enables(profile);
-            failed |= !cpu_task16_expect_double_fault_gate(profile);
-            failed |= !cpu_task16_expect_fault(profile,
-                CPU_TASK16_LOCK, X86_CORE_BASE_VCPUINS_EXCEPT_GP, 0x0033u);
+            failed |= !x86_core_soft_test_cpu_task16_debug_local_enables(profile);
+            failed |= !x86_core_soft_test_cpu_task16_expect_double_fault_gate(profile);
+            failed |= !x86_core_soft_test_cpu_task16_expect_fault(profile,
+                X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_LOCK, X86_CORE_BASE_VCPUINS_EXCEPT_GP, 0x0033u);
         }
     }
     if (failed) {

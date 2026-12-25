@@ -2,54 +2,54 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct alignment_fixture {
-    cpu_instruction_fixture instruction;
+typedef struct x86_core_soft_test_cpu_alignment_fixture {
+    x86_core_soft_test_cpu_support_instruction_fixture instruction;
     lib_u32 reads;
     lib_u32 writes;
     lib_u32 acknowledgements;
     lib_bool interrupt;
-} alignment_fixture;
+} x86_core_soft_test_cpu_alignment_fixture;
 
-static lib_status alignment_read(void *opaque, lib_u32 address, void *destination,
+static lib_status x86_core_soft_test_cpu_alignment_read(void *opaque, lib_u32 address, void *destination,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
-    alignment_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_alignment_fixture *fixture = opaque;
     if (address >= 0x9000u && address < 0xa000u) ++fixture->reads;
-    return cpu_instruction_read(&fixture->instruction, address, destination,
+    return x86_core_soft_test_cpu_support_instruction_read(&fixture->instruction, address, destination,
         bytes, provenance, observe_only, reset_fetch, cache_control);
 }
 
-static lib_status alignment_write(void *opaque, lib_u32 address, const void *source,
+static lib_status x86_core_soft_test_cpu_alignment_write(void *opaque, lib_u32 address, const void *source,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
-    alignment_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_alignment_fixture *fixture = opaque;
     if (address >= 0x9000u && address < 0xa000u) ++fixture->writes;
-    return cpu_instruction_write(&fixture->instruction, address, source, bytes, provenance, cache_control);
+    return x86_core_soft_test_cpu_support_instruction_write(&fixture->instruction, address, source, bytes, provenance, cache_control);
 }
 
-static lib_bool alignment_pending(void *opaque)
+static lib_bool x86_core_soft_test_cpu_alignment_pending(void *opaque)
 {
-    return ((alignment_fixture *)opaque)->interrupt;
+    return ((x86_core_soft_test_cpu_alignment_fixture *)opaque)->interrupt;
 }
 
-static lib_status alignment_acknowledge(void *opaque, lib_u8 *vector)
+static lib_status x86_core_soft_test_cpu_alignment_acknowledge(void *opaque, lib_u8 *vector)
 {
-    alignment_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_alignment_fixture *fixture = opaque;
     fixture->interrupt = LIB_FALSE;
     ++fixture->acknowledgements;
     *vector = 0x20u;
     return LIB_STATUS_OK;
 }
 
-static const x86_core_soft_cpu_bus_provider alignment_bus = {
-    .read_memory = alignment_read,
-    .write_memory = alignment_write,
-    .interrupt_pending = alignment_pending,
-    .acknowledge_interrupt = alignment_acknowledge
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_alignment_bus = {
+    .read_memory = x86_core_soft_test_cpu_alignment_read,
+    .write_memory = x86_core_soft_test_cpu_alignment_write,
+    .interrupt_pending = x86_core_soft_test_cpu_alignment_pending,
+    .acknowledge_interrupt = x86_core_soft_test_cpu_alignment_acknowledge
 };
 
-static void alignment_prepare(alignment_fixture *fixture, lib_bool vm86)
+static void x86_core_soft_test_cpu_alignment_prepare(x86_core_soft_test_cpu_alignment_fixture *fixture, lib_bool vm86)
 {
     static const lib_u8 descriptors[] = {
         0xffu,0xffu,0u,0u,0u,0x9bu,0u,0u,
@@ -60,12 +60,12 @@ static void alignment_prepare(alignment_fixture *fixture, lib_bool vm86)
     static const lib_u8 gate[] = {0u,1u,8u,0u,0u,0x8eu,0u,0u};
     const lib_u32 esp0 = 0x7000u;
     const lib_u16 ss0 = 0x10u;
-    cpu_instruction_fixture *instruction = &fixture->instruction;
+    x86_core_soft_test_cpu_support_instruction_fixture *instruction = &fixture->instruction;
     x86_core_soft_cpu_registers *cpu = &instruction->cpu;
 
     lib_memory_set(fixture, 0, sizeof(*fixture));
-    cpu_instruction_prepare_with_bus(instruction, X86_CORE_BASE_CPU_PROFILE_80486SX,
-        &alignment_bus, fixture);
+    x86_core_soft_test_cpu_support_instruction_prepare_with_bus(instruction, X86_CORE_BASE_CPU_PROFILE_80486SX,
+        &x86_core_soft_test_cpu_alignment_bus, fixture);
     cpu->data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_AM;
     cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF |
         (vm86 ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM : 0u);
@@ -96,15 +96,15 @@ static void alignment_prepare(alignment_fixture *fixture, lib_bool vm86)
     lib_memory_copy(instruction->memory + 0x6009u, &ss0, sizeof(ss0));
 }
 
-typedef struct alignment_form {
+typedef struct x86_core_soft_test_cpu_alignment_form {
     lib_u8 code[7u];
     lib_u8 bytes;
     lib_u8 displacement;
     lib_u8 width;
     lib_bool pseudo;
-} alignment_form;
+} x86_core_soft_test_cpu_alignment_form;
 
-static const alignment_form alignment_forms[] = {
+static const x86_core_soft_test_cpu_alignment_form x86_core_soft_test_cpu_alignment_forms[] = {
     {{0xa1u,0u,0x90u},3u,1u,2u,LIB_FALSE},
     {{0x66u,0xa1u,0u,0x90u},4u,2u,4u,LIB_FALSE},
     {{0x50u},1u,0u,2u,LIB_FALSE},
@@ -136,11 +136,11 @@ static const alignment_form alignment_forms[] = {
     {{0x66u,0xd9u,0x36u,0u,0x90u},5u,3u,4u,LIB_FALSE}
 };
 
-static lib_bool alignment_case(lib_size form, lib_u8 residue, lib_bool vm86)
+static lib_bool x86_core_soft_test_cpu_alignment_case(lib_size form, lib_u8 residue, lib_bool vm86)
 {
-    const alignment_form *definition = &alignment_forms[form];
-    alignment_fixture fixture;
-    cpu_instruction_fixture *instruction = &fixture.instruction;
+    const x86_core_soft_test_cpu_alignment_form *definition = &x86_core_soft_test_cpu_alignment_forms[form];
+    x86_core_soft_test_cpu_alignment_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture *instruction = &fixture.instruction;
     lib_u8 code[7u];
     lib_u8 before[8u];
     x86_core_soft_cpu_registers after;
@@ -151,7 +151,7 @@ static lib_bool alignment_case(lib_size form, lib_u8 residue, lib_bool vm86)
     const lib_bool fault = definition->pseudo ? (residue != 2u) :
         (residue & (definition->width - 1u)) != 0u;
 
-    alignment_prepare(&fixture, vm86);
+    x86_core_soft_test_cpu_alignment_prepare(&fixture, vm86);
     lib_memory_copy(code, definition->code, sizeof(code));
     if (definition->displacement != 0u) code[definition->displacement] = residue;
     instruction->cpu.data.esi = address;
@@ -161,7 +161,7 @@ static lib_bool alignment_case(lib_size form, lib_u8 residue, lib_bool vm86)
     if (opcode == 0xc5u)
         lib_memory_copy(instruction->memory + address + definition->width, &selector, 2u);
     lib_memory_copy(before, instruction->memory + address, sizeof(before));
-    if (cpu_instruction_run(instruction, code, definition->bytes, &after) != LIB_STATUS_OK ||
+    if (x86_core_soft_test_cpu_support_instruction_run(instruction, code, definition->bytes, &after) != LIB_STATUS_OK ||
         instruction->fault.valid || x86_core_soft_cpu_is_shutdown(&instruction->execution) ||
         instruction->delivered_exception.valid != fault)
         return LIB_FALSE;
@@ -176,11 +176,11 @@ static lib_bool alignment_case(lib_size form, lib_u8 residue, lib_bool vm86)
         lib_memory_compare(before, instruction->memory + address, sizeof(before)) == 0;
 }
 
-static lib_bool alignment_access_order(void)
+static lib_bool x86_core_soft_test_cpu_alignment_access_order(void)
 {
     for (lib_u8 scenario = 0u; scenario < 9u; ++scenario) {
-        alignment_fixture fixture;
-        cpu_instruction_fixture *instruction = &fixture.instruction;
+        x86_core_soft_test_cpu_alignment_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture *instruction = &fixture.instruction;
         const lib_bool pair = scenario >= 4u && scenario < 6u;
         const lib_u32 exception = scenario == 2u ? X86_CORE_BASE_VCPUINS_EXCEPT_GP :
             scenario == 1u || scenario == 3u ? X86_CORE_BASE_VCPUINS_EXCEPT_AC : X86_CORE_BASE_VCPUINS_EXCEPT_PF;
@@ -191,7 +191,7 @@ static lib_bool alignment_access_order(void)
         lib_u32 entry = 0x2007u;
         x86_core_soft_cpu_registers after;
 
-        alignment_prepare(&fixture, LIB_FALSE);
+        x86_core_soft_test_cpu_alignment_prepare(&fixture, LIB_FALSE);
         instruction->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
         instruction->cpu.data.cr3 = 0x1000u;
         instruction->cpu.data.esi = scenario == 2u ? 0x9001u : 0x9000u;
@@ -224,7 +224,7 @@ static lib_bool alignment_access_order(void)
             entry = (page << 12u) | (absent ? 0u : 7u);
             lib_memory_copy(instruction->memory + 0x2000u + page * 4u, &entry, 4u);
         }
-        if (cpu_instruction_run(instruction, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(instruction, code, bytes, &after) != LIB_STATUS_OK ||
             instruction->fault.valid || fixture.reads != 0u || fixture.writes != 0u ||
             instruction->delivered_exception.valid != (scenario != 6u))
             goto failed;
@@ -247,20 +247,20 @@ failed:
     return LIB_TRUE;
 }
 
-static lib_bool alignment_immediate_fetch_order(void)
+static lib_bool x86_core_soft_test_cpu_alignment_immediate_fetch_order(void)
 {
     static const lib_u8 opcodes[] = {0xc0u, 0xc1u, 0xa4u, 0xacu};
 
     for (lib_size form = 0u; form < sizeof(opcodes) / sizeof(opcodes[0]); ++form) {
-        alignment_fixture fixture;
-        cpu_instruction_fixture *instruction = &fixture.instruction;
+        x86_core_soft_test_cpu_alignment_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture *instruction = &fixture.instruction;
         lib_u8 code[6u] = {0u};
         lib_u8 bytes = 0u;
         lib_u32 entry = 0x2007u;
         x86_core_soft_cpu_registers after;
         const lib_bool extended = form >= 2u;
 
-        alignment_prepare(&fixture, LIB_FALSE);
+        x86_core_soft_test_cpu_alignment_prepare(&fixture, LIB_FALSE);
         instruction->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PG;
         instruction->cpu.data.cr3 = 0x1000u;
         if (extended) code[bytes++] = 0x0fu;
@@ -293,7 +293,7 @@ static lib_bool alignment_immediate_fetch_order(void)
     return LIB_TRUE;
 }
 
-static lib_bool alignment_system_references(void)
+static lib_bool x86_core_soft_test_cpu_alignment_system_references(void)
 {
     static const lib_u8 code[][5u] = {
         {0x90u}, {0x8eu,0xd8u}, {0x0fu,0x01u,0x16u,0x01u,0x90u}
@@ -302,9 +302,9 @@ static lib_bool alignment_system_references(void)
     static const lib_u8 table[] = {0x27u,0u,1u,0x40u,0u,0u};
 
     for (lib_u8 scenario = 0u; scenario < 3u; ++scenario) {
-        alignment_fixture fixture;
-        cpu_instruction_fixture *instruction = &fixture.instruction;
-        alignment_prepare(&fixture, LIB_FALSE);
+        x86_core_soft_test_cpu_alignment_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture *instruction = &fixture.instruction;
+        x86_core_soft_test_cpu_alignment_prepare(&fixture, LIB_FALSE);
         instruction->cpu.data.eip = 1u;
         instruction->cpu.data.eax = 0x23u;
         if (scenario == 2u) {
@@ -329,14 +329,14 @@ static lib_bool alignment_system_references(void)
     return LIB_TRUE;
 }
 
-static lib_bool alignment_same_level_interrupt(void)
+static lib_bool x86_core_soft_test_cpu_alignment_same_level_interrupt(void)
 {
     for (lib_u8 source = 0u; source < 4u; ++source)
     for (lib_u8 gate32 = 0u; gate32 < 2u; ++gate32)
     for (lib_u8 residue = 0u; residue < 4u; ++residue)
     for (lib_u8 enabled = 0u; enabled < 2u; ++enabled)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
-        alignment_fixture fixture;
+        x86_core_soft_test_cpu_alignment_fixture fixture;
         lib_u8 gate[] = {0u, 2u, 0x18u, 0u, 0u, gate32 ? 0xeeu : 0xe6u, 0u, 0u};
         lib_u8 code[4], bytes = 0u;
         lib_u32 frame[6], flags;
@@ -344,9 +344,9 @@ static lib_bool alignment_same_level_interrupt(void)
         const lib_u8 width = gate32 ? 4u : 2u;
         const lib_bool fault = enabled && (residue & (width - 1u)) != 0u;
         const lib_bool hardware = source >= 2u;
-        cpu_instruction_fixture *instruction = &fixture.instruction;
+        x86_core_soft_test_cpu_support_instruction_fixture *instruction = &fixture.instruction;
 
-        alignment_prepare(&fixture, LIB_FALSE);
+        x86_core_soft_test_cpu_alignment_prepare(&fixture, LIB_FALSE);
         instruction->cpu.data.eflags |= 2u;
         if (hardware) instruction->cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         if (!enabled) instruction->cpu.data.eflags &= ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_AC;
@@ -411,16 +411,16 @@ static lib_bool alignment_same_level_interrupt(void)
 
 int main(void)
 {
-    if (!alignment_same_level_interrupt()) {
+    if (!x86_core_soft_test_cpu_alignment_same_level_interrupt()) {
         lib_c_printf("Same-level interrupt alignment failed\n"); return 1;
     }
-    if (!alignment_system_references()) return 1;
-    if (!alignment_immediate_fetch_order()) return 1;
-    if (!alignment_access_order()) return 1;
-    for (lib_size form = 0u; form < sizeof(alignment_forms) / sizeof(alignment_forms[0]); ++form)
+    if (!x86_core_soft_test_cpu_alignment_system_references()) return 1;
+    if (!x86_core_soft_test_cpu_alignment_immediate_fetch_order()) return 1;
+    if (!x86_core_soft_test_cpu_alignment_access_order()) return 1;
+    for (lib_size form = 0u; form < sizeof(x86_core_soft_test_cpu_alignment_forms) / sizeof(x86_core_soft_test_cpu_alignment_forms[0]); ++form)
         for (lib_u8 residue = 0u; residue < 4u; ++residue)
             for (lib_u8 vm86 = 0u; vm86 < 2u; ++vm86)
-                if (!alignment_case(form, residue, vm86)) {
+                if (!x86_core_soft_test_cpu_alignment_case(form, residue, vm86)) {
                     lib_c_printf("CPU-ALIGNMENT-ACCESS form=%zu residue=%u vm86=%u\n",
                         form, residue, vm86);
                     return 1;

@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: STOS prefix rejection is CPU-owned. */
 
-static void stos_seed(cpu_instruction_fixture *state)
+static void x86_core_soft_test_cpu_stos_seed(x86_core_soft_test_cpu_support_instruction_fixture *state)
 {
     x86_core_soft_cpu_registers *cpu = &state->cpu;
 
@@ -16,7 +16,7 @@ static void stos_seed(cpu_instruction_fixture *state)
     cpu->data.fs.base = 0x40000u;
 }
 
-static lib_i32 stos_others_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
+static lib_i32 x86_core_soft_test_cpu_stos_others_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ecx == after->data.ecx &&
@@ -28,54 +28,54 @@ static lib_i32 stos_others_same(const x86_core_soft_cpu_registers *before, const
         before->data.eflags == after->data.eflags;
 }
 
-static lib_u32 stos_written(lib_u32 initial, lib_u8 width)
+static lib_u32 x86_core_soft_test_cpu_stos_written(lib_u32 initial, lib_u8 width)
 {
     if (width == 1u) return (initial & 0xffffff00u) | 0x44u;
     if (width == 2u) return (initial & 0xffff0000u) | 0x3344u;
     return 0xaabb3344u;
 }
 
-static lib_i32 stos_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_stos_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 bytes, lib_u8 width, lib_bool address32, lib_bool decrement)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     lib_u32 image = 0xa5a5a5a5u;
     lib_u32 index = address32 ? 0x1020u : 0x20u;
     lib_u32 destination = 0x20000u + index;
     lib_i32 failed;
 
-    cpu_instruction_prepare(&state, profile);
-    stos_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_stos_seed(&state);
     if (address32) state.cpu.data.edi = index;
     if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     lib_memory_copy(state.memory + destination, &image, width);
     before = state.cpu;
-    failed = cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+    failed = x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
         state.fault.valid || after.data.eip != bytes ||
-        !stos_others_same(&before, &after) ||
+        !x86_core_soft_test_cpu_stos_others_same(&before, &after) ||
         after.data.edi != (address32 ? index + (decrement ?
         -(lib_i32)width : width) : ((before.data.edi & 0xffff0000u) |
         (lib_u16)(index + (decrement ? -(lib_i32)width : width))));
     lib_memory_copy(&image, state.memory + destination, width);
     if (failed) lib_c_printf("STOS case code=%02x width=%u fault=%u\n",
         code[0], width, state.fault.valid);
-    return !failed && image == stos_written(0xa5a5a5a5u, width);
+    return !failed && image == x86_core_soft_test_cpu_stos_written(0xa5a5a5a5u, width);
 }
 
-static lib_i32 stos_rep_case(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_stos_rep_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_bool address32,
     lib_u8 count, lib_bool decrement)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     lib_u32 index = address32 ? 0x1020u : 0x20u;
     lib_u32 image, location;
     lib_u8 item, slots = count == 0u ? 1u : count;
     lib_i32 failed = 0;
 
-    cpu_instruction_prepare(&state, profile);
-    stos_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_stos_seed(&state);
     if (decrement) {
         index += (count - 1u) * width;
         state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
@@ -116,23 +116,23 @@ static lib_i32 stos_rep_case(x86_core_base_cpu_profile profile,
         image = 0xa5a5a5a5u;
         lib_memory_copy(&image, state.memory + location, width);
         failed |= image != (count == 0u ? 0xa5a5a5a5u :
-            stos_written(0xa5a5a5a5u, width));
+            x86_core_soft_test_cpu_stos_written(0xa5a5a5a5u, width));
     }
     if (failed) lib_c_printf("STOS REP code=%02x width=%u count=%u\n",
         code[0], width, count);
     return !failed;
 }
 
-static lib_i32 stos_expect_ud(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_stos_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     lib_u16 image = 0xa5a5u;
 
-    cpu_instruction_prepare(&state, profile);
-    stos_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_stos_seed(&state);
     lib_memory_copy(state.memory + 0x20020u, &image, sizeof(image));
-    if (!cpu_instruction_expect_real_fault(&state, code, bytes, 6u)) {
+    if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 6u)) {
         lib_c_printf("STOS UD profile=%u code=%02x fault=%u mask=%u eip=%u\n",
             profile, code[0], state.fault.valid,
             state.fault.exception_mask, state.cpu.data.eip);
@@ -142,7 +142,7 @@ static lib_i32 stos_expect_ud(x86_core_base_cpu_profile profile,
     return image == 0xa5a5u;
 }
 
-static lib_i32 stos_test_rejections(void)
+static lib_i32 x86_core_soft_test_cpu_stos_test_rejections(void)
 {
     static const lib_u8 codes[][5] = {
         {0x66u,0xaau}, {0x67u,0xabu}, {0x66u,0x67u,0xabu},
@@ -163,20 +163,20 @@ static lib_i32 stos_test_rejections(void)
 
     for (profile = 0u; profile != sizeof(legacy) / sizeof(legacy[0]); ++profile)
         for (form = 0u; form != 3u; ++form)
-            if (!stos_expect_ud(legacy[profile], codes[form], bytes[form]))
+            if (!x86_core_soft_test_cpu_stos_expect_ud(legacy[profile], codes[form], bytes[form]))
                 return 0;
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile)
         for (form = 3u; form != sizeof(bytes); ++form)
-            if (!stos_expect_ud(modern[profile],
+            if (!x86_core_soft_test_cpu_stos_expect_ud(modern[profile],
                 codes[form], bytes[form])) return 0;
     return 1;
 }
 
-static void stos_prepare_protected(cpu_instruction_fixture *state,
+static void x86_core_soft_test_cpu_stos_prepare_protected(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile, lib_u32 es_limit)
 {
-    cpu_instruction_prepare(state, profile);
-    stos_seed(state);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_stos_seed(state);
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
@@ -199,19 +199,19 @@ static void stos_prepare_protected(cpu_instruction_fixture *state,
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
 }
 
-static lib_i32 stos_test_protected(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_stos_test_protected(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][2] = {{0xaau, 0u}, {0x66u, 0xabu}};
     static const lib_u8 rep[] = {0xf3u, 0xaau};
     lib_u8 form;
 
     for (form = 0u; form != 2u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         lib_u32 image = 0xa5a5a5a5u;
         lib_u8 width = form == 0u ? 1u : 4u;
 
-        stos_prepare_protected(&state, profile, 0x0fu);
+        x86_core_soft_test_cpu_stos_prepare_protected(&state, profile, 0x0fu);
         state.cpu.data.edi = 0x10u;
         lib_memory_copy(state.memory + 0x3010u, &image, width);
         lib_memory_copy(state.memory + 0x2000u, codes[form],
@@ -221,7 +221,7 @@ static lib_i32 stos_test_protected(x86_core_base_cpu_profile profile)
         after = state.cpu;
         if (!x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
-            after.data.eip != 0u || !stos_others_same(&before, &after) ||
+            after.data.eip != 0u || !x86_core_soft_test_cpu_stos_others_same(&before, &after) ||
             after.data.edi != before.data.edi ||
             lib_memory_compare(&before.data.es, &after.data.es,
                 sizeof(before.data.es)) != 0 ||
@@ -229,11 +229,11 @@ static lib_i32 stos_test_protected(x86_core_base_cpu_profile profile)
             return 0;
     }
     {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         static const lib_u8 first = 0xa5u, second = 0xa5u;
 
-        stos_prepare_protected(&state, profile, 0x10u);
+        x86_core_soft_test_cpu_stos_prepare_protected(&state, profile, 0x10u);
         state.cpu.data.edi = 0x10u;
         state.cpu.data.ecx = 0x11220003u;
         state.memory[0x3010u] = first;
@@ -285,47 +285,47 @@ lib_i32 main(void)
     lib_u8 profile;
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
-        if (!stos_case(profiles[profile], &aa, 1u, 1u, LIB_FALSE, LIB_FALSE) ||
-            !stos_case(profiles[profile], &ab, 1u, 2u, LIB_FALSE, LIB_FALSE) ||
-            !stos_rep_case(profiles[profile], repb, 2u, 1u, LIB_FALSE, 0u,
-                LIB_FALSE) || !stos_rep_case(profiles[profile], repb, 2u,
+        if (!x86_core_soft_test_cpu_stos_case(profiles[profile], &aa, 1u, 1u, LIB_FALSE, LIB_FALSE) ||
+            !x86_core_soft_test_cpu_stos_case(profiles[profile], &ab, 1u, 2u, LIB_FALSE, LIB_FALSE) ||
+            !x86_core_soft_test_cpu_stos_rep_case(profiles[profile], repb, 2u, 1u, LIB_FALSE, 0u,
+                LIB_FALSE) || !x86_core_soft_test_cpu_stos_rep_case(profiles[profile], repb, 2u,
                 1u, LIB_FALSE, 1u, LIB_FALSE) ||
-            !stos_rep_case(profiles[profile], repw, 2u, 2u, LIB_FALSE, 3u,
+            !x86_core_soft_test_cpu_stos_rep_case(profiles[profile], repw, 2u, 2u, LIB_FALSE, 3u,
                 LIB_FALSE)) {
             lib_c_printf("STOS stage=profile profile=%u\n", profile);
             return 1;
         }
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile) {
-        if (!stos_case(modern[profile], dword, 2u, 4u,
-            LIB_FALSE, LIB_FALSE) || !stos_case(modern[profile],
+        if (!x86_core_soft_test_cpu_stos_case(modern[profile], dword, 2u, 4u,
+            LIB_FALSE, LIB_FALSE) || !x86_core_soft_test_cpu_stos_case(modern[profile],
             address, 2u, 1u, LIB_TRUE, LIB_FALSE) ||
-            !stos_case(modern[profile], both, 3u, 4u,
-            LIB_TRUE, LIB_FALSE) || !stos_case(modern[profile],
+            !x86_core_soft_test_cpu_stos_case(modern[profile], both, 3u, 4u,
+            LIB_TRUE, LIB_FALSE) || !x86_core_soft_test_cpu_stos_case(modern[profile],
             cs, 2u, 1u, LIB_FALSE, LIB_FALSE) ||
-            !stos_case(modern[profile], fs, 2u, 1u,
-            LIB_FALSE, LIB_FALSE) || !stos_case(modern[profile],
+            !x86_core_soft_test_cpu_stos_case(modern[profile], fs, 2u, 1u,
+            LIB_FALSE, LIB_FALSE) || !x86_core_soft_test_cpu_stos_case(modern[profile],
             &ab, 1u, 2u, LIB_FALSE, LIB_TRUE)) {
             lib_c_printf("STOS stage=attributes\n");
             return 1;
         }
-        if (!stos_rep_case(modern[profile], repd, 3u, 4u,
+        if (!x86_core_soft_test_cpu_stos_rep_case(modern[profile], repd, 3u, 4u,
             LIB_FALSE, 3u, LIB_FALSE) ||
-            !stos_rep_case(modern[profile], rep67, 3u, 1u,
+            !x86_core_soft_test_cpu_stos_rep_case(modern[profile], rep67, 3u, 1u,
             LIB_TRUE, 3u, LIB_FALSE) ||
-            !stos_rep_case(modern[profile], rep66_67, 4u, 4u,
+            !x86_core_soft_test_cpu_stos_rep_case(modern[profile], rep66_67, 4u, 4u,
             LIB_TRUE, 3u, LIB_FALSE) ||
-            !stos_rep_case(modern[profile], repw, 2u, 2u,
+            !x86_core_soft_test_cpu_stos_rep_case(modern[profile], repw, 2u, 2u,
             LIB_FALSE, 3u, LIB_TRUE)) {
             lib_c_printf("STOS stage=rep-attributes\n");
             return 1;
         }
     }
-    if (!stos_test_rejections()) {
+    if (!x86_core_soft_test_cpu_stos_test_rejections()) {
         lib_c_printf("STOS stage=rejections\n");
         return 1;
     }
-    if (!stos_test_protected(X86_CORE_BASE_CPU_PROFILE_80386) ||
-        !stos_test_protected(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
+    if (!x86_core_soft_test_cpu_stos_test_protected(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !x86_core_soft_test_cpu_stos_test_protected(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_printf("STOS stage=protected\n");
         return 1;
     }

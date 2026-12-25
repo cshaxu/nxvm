@@ -4,7 +4,7 @@
 
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid DTTR stops at the CPU. */
 /* DTTR instructions own descriptor interpretation; this fixture owns only CPU state. */
-static void dttr_prepare(cpu_instruction_fixture *state,
+static void x86_core_soft_test_cpu_dttr_prepare(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile)
 {
     static const lib_u8 gdt[] = {
@@ -15,7 +15,7 @@ static void dttr_prepare(cpu_instruction_fixture *state,
         0x67,0,0,0x60,0,0x89,0,0
     };
 
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
@@ -36,7 +36,7 @@ static void dttr_prepare(cpu_instruction_fixture *state,
         sizeof(gdt));
 }
 
-static lib_i32 dttr_run(cpu_instruction_fixture *state, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_dttr_run(x86_core_soft_test_cpu_support_instruction_fixture *state, const lib_u8 *code,
     lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_u8 steps;
@@ -50,7 +50,7 @@ static lib_i32 dttr_run(cpu_instruction_fixture *state, const lib_u8 *code,
         !state->fault.valid;
 }
 
-static lib_i32 dttr_test_registers(void)
+static lib_i32 x86_core_soft_test_cpu_dttr_test_registers(void)
 {
     static const lib_u8 lldt[] = {0xb8u,0x18u,0,0x0fu,0,0xd0u};
     static const lib_u8 sldt[] = {0x0fu,0,0xc0u};
@@ -63,35 +63,35 @@ static lib_i32 dttr_test_registers(void)
     lib_u8 profile;
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers after;
         lib_u8 access = 0u;
 
-        dttr_prepare(&state, profiles[profile]);
-        if (!dttr_run(&state, lldt, sizeof(lldt), &after) ||
+        x86_core_soft_test_cpu_dttr_prepare(&state, profiles[profile]);
+        if (!x86_core_soft_test_cpu_dttr_run(&state, lldt, sizeof(lldt), &after) ||
             after.data.ldtr.selector != 0x18u || after.data.eip != sizeof(lldt))
             return 0;
-        dttr_prepare(&state, profiles[profile]);
-        if (!dttr_run(&state, ltr, sizeof(ltr), &after) ||
+        x86_core_soft_test_cpu_dttr_prepare(&state, profiles[profile]);
+        if (!x86_core_soft_test_cpu_dttr_run(&state, ltr, sizeof(ltr), &after) ||
             after.data.tr.selector != 0x20u ||
             after.data.tr.sys.type != X86_CORE_SOFT_CPU_VCPU_DESC_SYS_TYPE_TSS_32_BUSY)
             return 0;
         access = state.memory[0x0300u + 4u * 8u + 5u];
         if (access != 0x8bu) return 0;
-        dttr_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_dttr_prepare(&state, profiles[profile]);
         state.cpu.data.eax = 0xa1a10018u;
-        if (!dttr_run(&state, sldt, sizeof(sldt), &after) ||
+        if (!x86_core_soft_test_cpu_dttr_run(&state, sldt, sizeof(sldt), &after) ||
             (lib_u16)after.data.eax != 0u || after.data.eip != sizeof(sldt))
             return 0;
-        dttr_prepare(&state, profiles[profile]);
-        if (!dttr_run(&state, str, sizeof(str), &after) ||
+        x86_core_soft_test_cpu_dttr_prepare(&state, profiles[profile]);
+        if (!x86_core_soft_test_cpu_dttr_run(&state, str, sizeof(str), &after) ||
             (lib_u16)after.data.eax != 0u || after.data.eip != sizeof(str))
             return 0;
     }
     return 1;
 }
 
-static lib_i32 dttr_test_memory_and_attributes(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_dttr_test_memory_and_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 sldt[] = {0xb8u,0x18u,0,0x0fu,0,0xd0u,
         0x0fu,0,0x06u,0,0x40u};
@@ -101,52 +101,52 @@ static lib_i32 dttr_test_memory_and_attributes(x86_core_base_cpu_profile profile
         {0x66u,0x67u,0x0fu,0,0xd0u,0}
     };
     static const lib_u8 attribute_bytes[] = {4u,4u,5u};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers after;
     lib_u16 selector = 0x20u;
     lib_u8 form;
 
-    dttr_prepare(&state, profile);
-    if (!dttr_run(&state, sldt, sizeof(sldt), &after)) return 0;
+    x86_core_soft_test_cpu_dttr_prepare(&state, profile);
+    if (!x86_core_soft_test_cpu_dttr_run(&state, sldt, sizeof(sldt), &after)) return 0;
     lib_memory_copy(&selector, state.memory + 0x4000u, sizeof(selector));
     if (selector != 0x18u) return 0;
     for (form = 0u; form != 3u; ++form) {
-        dttr_prepare(&state, profile);
+        x86_core_soft_test_cpu_dttr_prepare(&state, profile);
         state.cpu.data.eax = 0xa1a10018u;
-        if (!dttr_run(&state, attributes[form], attribute_bytes[form], &after) ||
+        if (!x86_core_soft_test_cpu_dttr_run(&state, attributes[form], attribute_bytes[form], &after) ||
             after.data.ldtr.selector != 0x18u ||
             after.data.eip != attribute_bytes[form]) return 0;
     }
-    dttr_prepare(&state, profile);
-    if (!dttr_run(&state, (const lib_u8[]){0xb8u,0,0,0x0fu,0,0xd0u},
+    x86_core_soft_test_cpu_dttr_prepare(&state, profile);
+    if (!x86_core_soft_test_cpu_dttr_run(&state, (const lib_u8[]){0xb8u,0,0,0x0fu,0,0xd0u},
             6u, &after) || after.data.ldtr.selector != 0u ||
         after.data.ldtr.flagValid) return 0;
     return 1;
 }
 
-static lib_i32 dttr_test_rejections(void)
+static lib_i32 x86_core_soft_test_cpu_dttr_test_rejections(void)
 {
     static const lib_u8 form[] = {0x0fu,0,0xc0u};
     static const lib_u8 lock[] = {0xf0u,0x0fu,0,0xc0u};
     static const lib_u8 prefix66[] = {0x66u,0x0fu,0,0xc0u};
     static const lib_u8 prefix67[] = {0x67u,0x0fu,0,0xc0u};
 
-    return cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80186, form, sizeof(form)) &&
-        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, form, sizeof(form)) &&
-        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80386, form, sizeof(form)) &&
-        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80386, lock, sizeof(lock)) &&
-        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80486SX, form, sizeof(form)) &&
-        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80486SX, lock, sizeof(lock)) &&
-        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, prefix66, sizeof(prefix66)) &&
-        cpu_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, prefix67, sizeof(prefix67));
+    return x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80186, form, sizeof(form)) &&
+        x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, form, sizeof(form)) &&
+        x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80386, form, sizeof(form)) &&
+        x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80386, lock, sizeof(lock)) &&
+        x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80486SX, form, sizeof(form)) &&
+        x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80486SX, lock, sizeof(lock)) &&
+        x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, prefix66, sizeof(prefix66)) &&
+        x86_core_soft_test_cpu_support_instruction_expect_ud(X86_CORE_BASE_CPU_PROFILE_80286, prefix67, sizeof(prefix67));
 }
 
 lib_i32 main(void)
 {
-    lib_i32 registers = dttr_test_registers();
-    lib_i32 forms = dttr_test_memory_and_attributes(X86_CORE_BASE_CPU_PROFILE_80386) &&
-        dttr_test_memory_and_attributes(X86_CORE_BASE_CPU_PROFILE_80486SX);
-    lib_i32 rejections = dttr_test_rejections();
+    lib_i32 registers = x86_core_soft_test_cpu_dttr_test_registers();
+    lib_i32 forms = x86_core_soft_test_cpu_dttr_test_memory_and_attributes(X86_CORE_BASE_CPU_PROFILE_80386) &&
+        x86_core_soft_test_cpu_dttr_test_memory_and_attributes(X86_CORE_BASE_CPU_PROFILE_80486SX);
+    lib_i32 rejections = x86_core_soft_test_cpu_dttr_test_rejections();
 
     if (!registers || !forms || !rejections) {
         lib_c_fprintf(lib_c_stderr, "DTTR CPU failed register=%d forms=%d reject=%d\n",

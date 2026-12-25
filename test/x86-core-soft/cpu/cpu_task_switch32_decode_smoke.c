@@ -2,17 +2,17 @@
 #include "support/cpu_task_switch16_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_bool cpu_task32_expect_decode(x86_core_base_cpu_profile profile,
-    cpu_task16_case test_case, lib_u16 expected_saved_ip)
+static lib_bool x86_core_soft_test_cpu_task32_expect_decode(x86_core_base_cpu_profile profile,
+    x86_core_soft_test_cpu_support_task16_case test_case, lib_u16 expected_saved_ip)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after = {0};
     lib_u16 saved_ip = 0u;
 
-    cpu_task16_prepare(&fixture, profile, test_case);
-    cpu_task16_refresh(&fixture, 8u);
+    x86_core_soft_test_cpu_support_task16_prepare(&fixture, profile, test_case);
+    x86_core_soft_test_cpu_support_task16_refresh(&fixture, 8u);
     after = fixture.cpu;
-    lib_memory_copy(&saved_ip, fixture.memory + CPU_TASK16_A_BASE + 0x0eu,
+    lib_memory_copy(&saved_ip, fixture.memory + X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_A_BASE + 0x0eu,
         sizeof(saved_ip));
     if (!fixture.fault.valid && !fixture.delivered_exception.valid &&
         after.data.flagHalt && after.data.tr.selector == 0x30u &&
@@ -29,13 +29,13 @@ static lib_bool cpu_task32_expect_decode(x86_core_base_cpu_profile profile,
 int main(void)
 {
     const struct {
-        cpu_task16_case test_case;
+        x86_core_soft_test_cpu_support_task16_case test_case;
         lib_u16 expected_saved_ip;
     } cases[] = {
-        {CPU_TASK16_OPERAND32, 0x000bu},
-        {CPU_TASK16_INDIRECT_OPERAND32, 0x0008u},
-        {CPU_TASK16_INDIRECT_ADDRESS32, 0x000au},
-        {CPU_TASK16_INDIRECT_OPERAND_ADDRESS32, 0x000bu}
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_OPERAND32, 0x000bu},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_INDIRECT_OPERAND32, 0x0008u},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_INDIRECT_ADDRESS32, 0x000au},
+        {X86_CORE_SOFT_TEST_CPU_SUPPORT_TASK16_INDIRECT_OPERAND_ADDRESS32, 0x000bu}
     };
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
@@ -44,7 +44,7 @@ int main(void)
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
         for (index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
-            if (!cpu_task32_expect_decode(profiles[profile], cases[index].test_case,
+            if (!x86_core_soft_test_cpu_task32_expect_decode(profiles[profile], cases[index].test_case,
                     cases[index].expected_saved_ip)) {
                 lib_c_fprintf(lib_c_stderr, "%s", "TASK32-DECODE:FAIL\n");
                 return 1;

@@ -9,15 +9,15 @@
 
 #include "support/cpu_bus_fixture.h"
 
-static lib_i32 cpu_debug_case(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_debug_case(x86_core_base_cpu_profile profile)
 {
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     x86_core_base_cpu_debug_cpu_snapshot snapshot;
     x86_core_base_cpu_debug_instruction_observation instruction;
     x86_core_base_cpu_debug_register_patch patch = {0};
     lib_u32 value;
 
-    cpu_bus_prepare(&fixture, profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, profile);
     patch.mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX) |
         X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_DS);
     patch.values[X86_CORE_BASE_CPU_DEBUG_EAX] = 0x12345678u;
@@ -78,7 +78,7 @@ lib_i32 main(void)
 
     for (lib_size index = 0u;
          index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        result |= cpu_debug_case(profiles[index]);
+        result |= x86_core_soft_test_cpu_debug_case(profiles[index]);
     }
 
     if (result != 0) return 1;

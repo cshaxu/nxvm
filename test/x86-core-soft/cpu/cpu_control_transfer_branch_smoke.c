@@ -2,18 +2,18 @@
 #include "lib/types/file_interface.h"
 #include "support/cpu_instruction_fixture.h"
 
-typedef struct control_transfer_jcc_case {
+typedef struct x86_core_soft_test_cpu_control_transfer_jcc_case {
     lib_u8 opcode;
     lib_u32 taken_flags;
-} control_transfer_jcc_case;
+} x86_core_soft_test_cpu_control_transfer_jcc_case;
 
-static lib_i32 control_transfer_test_short_jcc(void)
+static lib_i32 x86_core_soft_test_cpu_control_transfer_test_short_jcc(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
         X86_CORE_BASE_CPU_PROFILE_80286
     };
-    static const control_transfer_jcc_case cases[] = {
+    static const x86_core_soft_test_cpu_control_transfer_jcc_case cases[] = {
         {0x70u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF}, {0x71u,0u},
         {0x72u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF}, {0x73u,0u},
         {0x74u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF}, {0x75u,0u},
@@ -29,24 +29,24 @@ static lib_i32 control_transfer_test_short_jcc(void)
         for (lib_size form = 0u; form < sizeof(cases) / sizeof(cases[0]);
             ++form) {
             const lib_u8 code[] = { cases[form].opcode, 2u };
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.eax = 0x123456a5u;
             state.cpu.data.eflags = 0x00000002u | cases[form].taken_flags;
             before = state.cpu;
-            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
+            if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 4u || after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags) return 0;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.eax = 0x123456a5u;
             state.cpu.data.eflags = 0x00000002u |
                 cases[form ^ 1u].taken_flags;
             before = state.cpu;
-            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
+            if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 2u || after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags) return 0;
         }
@@ -54,7 +54,7 @@ static lib_i32 control_transfer_test_short_jcc(void)
     return 1;
 }
 
-static lib_i32 control_transfer_test_condition_matrix(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_control_transfer_test_condition_matrix(x86_core_base_cpu_profile profile)
 {
     for (lib_u32 context = 0u; context < 384u; ++context) {
         const lib_u8 mode = (lib_u8)(context % 6u);
@@ -64,12 +64,12 @@ static lib_i32 control_transfer_test_condition_matrix(x86_core_base_cpu_profile 
         const lib_bool backward = ((context / 96u) & 1u) != 0u;
         const lib_u32 origin = context >= 192u ? 0x10000u : 0u;
         const lib_bool operand32 = code32 != ((prefixes & 1u) != 0u);
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
 
         if (code32 && (mode == 0u || mode == 5u)) continue;
         if (origin != 0u && !code32) continue;
-        cpu_instruction_prepare(&state, profile);
-        if (mode != 0u) cpu_instruction_prepare_protected_exception(
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        if (mode != 0u) x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(
             &state, mode == 5u ? 4u : (lib_u8)(mode - 1u));
         state.cpu.data.cs.seg.exec.defsize = code32;
         if (origin != 0u) state.cpu.data.cs.limit = 0x1ffffu;
@@ -113,7 +113,7 @@ static lib_i32 control_transfer_test_condition_matrix(x86_core_base_cpu_profile 
             }
             lib_memory_copy(state.memory + origin, code, bytes);
             x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
-            if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+            if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid ||
                 state.delivered_exception.valid || state.writes != 0u ||
                 x86_core_soft_cpu_is_shutdown(&state.execution) ||
@@ -128,7 +128,7 @@ static lib_i32 control_transfer_test_condition_matrix(x86_core_base_cpu_profile 
     return 1;
 }
 
-static lib_i32 control_transfer_test_counter_matrix(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_control_transfer_test_counter_matrix(x86_core_base_cpu_profile profile)
 {
     static const lib_u32 counts[] = {0u,1u,2u,0xffffu,0x10000u,0xffffffffu,
         0xabcd0002u,0x12340002u};
@@ -141,12 +141,12 @@ static lib_i32 control_transfer_test_counter_matrix(x86_core_base_cpu_profile pr
         const lib_u32 origin = context >= 96u ? 0x10000u : 0u;
         const lib_bool address32 = code32 != ((prefixes & 2u) != 0u);
         const lib_bool operand32 = code32 != ((prefixes & 1u) != 0u);
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
 
         if (code32 && (mode == 0u || mode == 5u)) continue;
         if (origin != 0u && !code32) continue;
-        cpu_instruction_prepare(&state, profile);
-        if (mode != 0u) cpu_instruction_prepare_protected_exception(
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        if (mode != 0u) x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(
             &state, mode == 5u ? 4u : (lib_u8)(mode - 1u));
         state.cpu.data.cs.seg.exec.defsize = code32;
         if (origin != 0u) state.cpu.data.cs.limit = 0x1ffffu;
@@ -185,7 +185,7 @@ static lib_i32 control_transfer_test_counter_matrix(x86_core_base_cpu_profile pr
             }
             lib_memory_copy(state.memory + origin, code, bytes);
             x86_core_soft_cpu_execution_invalidate_prefetch(&state.execution);
-            if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+            if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid ||
                 state.delivered_exception.valid || state.writes != 0u ||
                 x86_core_soft_cpu_is_shutdown(&state.execution) ||
@@ -201,7 +201,7 @@ static lib_i32 control_transfer_test_counter_matrix(x86_core_base_cpu_profile pr
     return 1;
 }
 
-static lib_i32 control_transfer_test_zero_displacement_timing(void)
+static lib_i32 x86_core_soft_test_cpu_control_transfer_test_zero_displacement_timing(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -213,19 +213,19 @@ static lib_i32 control_transfer_test_zero_displacement_timing(void)
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_timing_result nonzero_timing;
         x86_core_soft_cpu_timing_result zero_timing;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&state, profiles[index]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[index]);
         state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-        if (!cpu_instruction_run_from_zero(&state, nonzero, sizeof(nonzero), &after)) return 0;
+        if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, nonzero, sizeof(nonzero), &after)) return 0;
         nonzero_timing = x86_core_soft_cpu_capture_timing(&state.execution);
         if (nonzero_timing.source_timing_unallocated || !nonzero_timing.ticks) return 0;
-        cpu_instruction_prepare(&state, profiles[index]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[index]);
         state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-        if (!cpu_instruction_run_from_zero(&state, zero, sizeof(zero), &after)) return 0;
+        if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, zero, sizeof(zero), &after)) return 0;
         zero_timing = x86_core_soft_cpu_capture_timing(&state.execution);
         if (zero_timing.source_timing_unallocated ||
             zero_timing.ticks != nonzero_timing.ticks) return 0;
@@ -233,7 +233,7 @@ static lib_i32 control_transfer_test_zero_displacement_timing(void)
     return 1;
 }
 
-static lib_i32 control_transfer_test_jumps(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_control_transfer_test_jumps(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code32_jumps[][6] = {
         { 0xebu,2u }, { 0xe9u,2u,0u,0u,0u },
@@ -243,18 +243,18 @@ static lib_i32 control_transfer_test_jumps(x86_core_base_cpu_profile profile)
 
     for (lib_size form = 0u; form < sizeof(code32_jumps) / sizeof(code32_jumps[0]);
         ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
         state.cpu.data.cs.seg.data.big = LIB_TRUE;
-        if (!cpu_instruction_run_from_zero(&state, code32_jumps[form], jump_sizes[form],
+        if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, code32_jumps[form], jump_sizes[form],
             &after) || after.data.eip != jump_sizes[form] + 2u) return 0;
     }
     return 1;
 }
 
-static lib_i32 control_transfer_test_loop_and_jcxz(void)
+static lib_i32 x86_core_soft_test_cpu_control_transfer_test_loop_and_jcxz(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -266,42 +266,42 @@ static lib_i32 control_transfer_test_loop_and_jcxz(void)
         ++profile) {
         for (lib_size opcode = 0u; opcode < sizeof(opcodes); ++opcode) {
             const lib_u8 code[] = { opcodes[opcode], 2u };
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after;
             const lib_u32 flags = 0x00000002u |
                 (opcodes[opcode] == 0xe1u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u);
 
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.ecx = 2u;
             state.cpu.data.eax = 0x123456a5u;
             state.cpu.data.eflags = flags;
             before = state.cpu;
-            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
+            if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 4u || after.data.ecx != 1u ||
                 after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags) return 0;
         }
         for (lib_size condition = 0u; condition != 2u; ++condition) {
             const lib_u8 code[] = { condition == 0u ? 0xe0u : 0xe1u, 2u };
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers after;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.ecx = 2u;
             state.cpu.data.eflags = 0x00000002u |
                 (condition == 0u ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u);
-            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
+            if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != 2u || after.data.ecx != 1u) return 0;
         }
         for (lib_u8 count = 0u; count != 2u; ++count) {
             const lib_u8 code[] = { 0xe3u,2u };
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers after;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.ecx = count;
-            if (!cpu_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
+            if (!x86_core_soft_test_cpu_support_instruction_run_from_zero(&state, code, sizeof(code), &after) ||
                 after.data.eip != (count == 0u ? 4u : 2u) ||
                 after.data.ecx != count) return 0;
         }
@@ -309,20 +309,20 @@ static lib_i32 control_transfer_test_loop_and_jcxz(void)
     return 1;
 }
 
-static lib_i32 control_transfer_expect_fault(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_control_transfer_expect_fault(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u32 flags, lib_u32 ecx)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.cs.seg.data.big = LIB_TRUE;
     state.cpu.data.cs.limit = 0x007fu;
     state.cpu.data.eflags = flags;
     state.cpu.data.ecx = ecx;
-    return cpu_instruction_expect_real_fault(&state, code, bytes, 13u);
+    return x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 13u);
 }
 
-static lib_i32 control_transfer_test_fault_atomicity_and_profile(void)
+static lib_i32 x86_core_soft_test_cpu_control_transfer_test_fault_atomicity_and_profile(void)
 {
     static const lib_u8 jcc_fault[] = { 0x74u,0x7fu };
     static const lib_u8 loop_fault[] = { 0xe2u,0x7fu };
@@ -333,16 +333,16 @@ static lib_i32 control_transfer_test_fault_atomicity_and_profile(void)
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
-        if (!control_transfer_expect_fault(profiles[index], jcc_fault,
+        if (!x86_core_soft_test_cpu_control_transfer_expect_fault(profiles[index], jcc_fault,
                 sizeof(jcc_fault), X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | 0x00000002u, 0u) ||
-            !control_transfer_expect_fault(profiles[index], loop_fault,
+            !x86_core_soft_test_cpu_control_transfer_expect_fault(profiles[index], loop_fault,
                 sizeof(loop_fault), 0x00000002u, 2u)) return 0;
     }
     {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
 
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
-        if (!cpu_instruction_expect_real_fault(&state, near_jcc, sizeof(near_jcc), 6u))
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
+        if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, near_jcc, sizeof(near_jcc), 6u))
             return 0;
     }
     return 1;
@@ -350,19 +350,19 @@ static lib_i32 control_transfer_test_fault_atomicity_and_profile(void)
 
 int main(void)
 {
-    if (!control_transfer_test_short_jcc()) goto fail_short_jcc;
-    if (!control_transfer_test_condition_matrix(X86_CORE_BASE_CPU_PROFILE_80386) ||
-        !control_transfer_test_condition_matrix(X86_CORE_BASE_CPU_PROFILE_80486SX))
+    if (!x86_core_soft_test_cpu_control_transfer_test_short_jcc()) goto fail_short_jcc;
+    if (!x86_core_soft_test_cpu_control_transfer_test_condition_matrix(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !x86_core_soft_test_cpu_control_transfer_test_condition_matrix(X86_CORE_BASE_CPU_PROFILE_80486SX))
         goto fail_near_jcc;
-    if (!control_transfer_test_counter_matrix(X86_CORE_BASE_CPU_PROFILE_80386) ||
-        !control_transfer_test_counter_matrix(X86_CORE_BASE_CPU_PROFILE_80486SX))
+    if (!x86_core_soft_test_cpu_control_transfer_test_counter_matrix(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !x86_core_soft_test_cpu_control_transfer_test_counter_matrix(X86_CORE_BASE_CPU_PROFILE_80486SX))
         goto fail_loop;
-    if (!control_transfer_test_zero_displacement_timing()) goto fail_short_jcc;
-    if (!control_transfer_test_jumps(X86_CORE_BASE_CPU_PROFILE_80386) ||
-        !control_transfer_test_jumps(X86_CORE_BASE_CPU_PROFILE_80486SX))
+    if (!x86_core_soft_test_cpu_control_transfer_test_zero_displacement_timing()) goto fail_short_jcc;
+    if (!x86_core_soft_test_cpu_control_transfer_test_jumps(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !x86_core_soft_test_cpu_control_transfer_test_jumps(X86_CORE_BASE_CPU_PROFILE_80486SX))
         goto fail_near_jcc;
-    if (!control_transfer_test_loop_and_jcxz()) goto fail_loop;
-    if (!control_transfer_test_fault_atomicity_and_profile()) goto fail_fault;
+    if (!x86_core_soft_test_cpu_control_transfer_test_loop_and_jcxz()) goto fail_loop;
+    if (!x86_core_soft_test_cpu_control_transfer_test_fault_atomicity_and_profile()) goto fail_fault;
     lib_c_printf("%s\n", "LOOP-JCXZ-PROFILES:OK");
     lib_c_printf("%s\n", "NEAR-JCC-PROFILES:OK");
     lib_c_printf("%s\n", "CPU-CONTROL-TRANSFER-BRANCH:OK");

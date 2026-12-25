@@ -3,17 +3,17 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct cpu_lifecycle_reset_case {
+typedef struct x86_core_soft_test_cpu_lifecycle_reset_case {
     x86_core_base_cpu_profile profile;
     lib_u32 code_base;
     lib_u32 first_fetch;
     lib_u16 selector;
     lib_u16 offset;
-} cpu_lifecycle_reset_case;
+} x86_core_soft_test_cpu_lifecycle_reset_case;
 
-static lib_i32 cpu_dispatch_binding_case(void)
+static lib_i32 x86_core_soft_test_cpu_dispatch_binding_case(void)
 {
-    static cpu_instruction_fixture fixture;
+    static x86_core_soft_test_cpu_support_instruction_fixture fixture;
     const x86_core_base_cpu_instruction_timing timing = {.base_ticks = 1u};
     static const lib_u32 expected_ip[2][2] = {{2u, 1u}, {0u, 4u}};
 
@@ -27,11 +27,11 @@ static lib_i32 cpu_dispatch_binding_case(void)
                 const lib_u8 code[] = {prefix, 0x90u, 0u};
                 x86_core_soft_cpu_registers after;
 
-                cpu_instruction_prepare(&fixture, first);
+                x86_core_soft_test_cpu_support_instruction_prepare(&fixture, first);
                 x86_core_soft_cpu_execution_context_bind_profiles(&fixture.execution,
                     second, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
                     X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
-                if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+                if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
                     after.data.eip != expected_ip[initial][rebound]) return 1;
             }
         }
@@ -42,28 +42,28 @@ static lib_i32 cpu_dispatch_binding_case(void)
 
         lib_memory_set(&fixture, 0u, sizeof(fixture));
         x86_core_soft_cpu_execution_context_initialize(&fixture.execution, &fixture.cpu,
-            &fixture.instructions, &cpu_instruction_bus, &fixture);
+            &fixture.instructions, &x86_core_soft_test_cpu_support_instruction_bus, &fixture);
         x86_core_soft_cpu_execution_context_bind_profiles(&fixture.execution,
             X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,
             X86_CORE_BASE_CPU_PROTECTED_DATA_RELOAD_STRICT, &timing);
         x86_core_soft_cpu_state_reset(&fixture.execution);
         x86_core_soft_cpu_execution_load_segment(&fixture.execution, &fixture.cpu.data.cs, 0u);
         fixture.cpu.data.eip = 0u;
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             after.data.eip != 0u) return 1;
     }
     return 0;
 }
 
-static lib_i32 cpu_timing_case(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_timing_case(x86_core_base_cpu_profile profile)
 {
-    cpu_bus_fixture first;
-    cpu_bus_fixture second;
+    x86_core_soft_test_cpu_support_bus_fixture first;
+    x86_core_soft_test_cpu_support_bus_fixture second;
     x86_core_soft_cpu_timing_result first_result;
     x86_core_soft_cpu_timing_result second_result;
 
-    cpu_bus_prepare(&first, profile);
-    cpu_bus_prepare(&second, profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&first, profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&second, profile);
     first.memory[0x100u] = second.memory[0x100u] = 0xf3u;
     first.memory[0x101u] = second.memory[0x101u] = 0xa4u;
     first.cpu.data.cx = second.cpu.data.cx = 2u;
@@ -91,14 +91,14 @@ static lib_i32 cpu_timing_case(x86_core_base_cpu_profile profile)
         second_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_FIRST;
 }
 
-static lib_i32 cpu_interrupt_timing_case(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_interrupt_timing_case(x86_core_base_cpu_profile profile)
 {
     for (lib_u8 kind = 0u; kind < 3u; ++kind) {
-        cpu_bus_fixture state;
+        x86_core_soft_test_cpu_support_bus_fixture state;
         x86_core_soft_cpu_timing_result before, after;
         const lib_u8 vector = kind == 0u ? 0x30u : kind == 1u ? 2u : 1u;
 
-        cpu_bus_prepare(&state, profile);
+        x86_core_soft_test_cpu_support_bus_prepare(&state, profile);
         lib_memory_set(state.memory + 0x100u, 0x90, 14u);
         /* The final byte of this prefetch is only a segment prefix. Interrupt
          * entry must not replace the completed NOP's timing with that byte. */
@@ -129,9 +129,9 @@ static lib_i32 cpu_interrupt_timing_case(x86_core_base_cpu_profile profile)
     return 0;
 }
 
-static lib_i32 cpu_execution_context_reset_case(
+static lib_i32 x86_core_soft_test_cpu_execution_context_reset_case(
     x86_core_base_machine_cpu_execution_context *context, x86_core_soft_cpu_registers *cpu,
-    const cpu_lifecycle_reset_case *test_case)
+    const x86_core_soft_test_cpu_lifecycle_reset_case *test_case)
 {
     const x86_core_base_cpu_instruction_timing timing = { .base_ticks = 1u };
 
@@ -152,7 +152,7 @@ static lib_i32 cpu_execution_context_reset_case(
          cpu->data.edx != 0x00000300u);
 }
 
-static lib_i32 cpu_instance_case(const cpu_lifecycle_reset_case *test_case)
+static lib_i32 x86_core_soft_test_cpu_instance_case(const x86_core_soft_test_cpu_lifecycle_reset_case *test_case)
 {
     x86_core_base_machine_cpu_execution_context *first = LIB_NULL;
     x86_core_base_machine_cpu_execution_context *second = LIB_NULL;
@@ -165,9 +165,9 @@ static lib_i32 cpu_instance_case(const cpu_lifecycle_reset_case *test_case)
     };
     lib_i32 failed = 0;
 
-    if (x86_core_soft_cpu_create(&cpu_bus_provider, LIB_NULL, &first) !=
+    if (x86_core_soft_cpu_create(&x86_core_soft_test_cpu_support_bus_provider, LIB_NULL, &first) !=
             LIB_STATUS_OK ||
-        x86_core_soft_cpu_create(&cpu_bus_provider, LIB_NULL, &second) !=
+        x86_core_soft_cpu_create(&x86_core_soft_test_cpu_support_bus_provider, LIB_NULL, &second) !=
             LIB_STATUS_OK) {
         x86_core_soft_cpu_destroy(second);
         x86_core_soft_cpu_destroy(first);
@@ -218,14 +218,14 @@ static lib_i32 cpu_instance_case(const cpu_lifecycle_reset_case *test_case)
     return failed;
 }
 
-static lib_i32 cpu_soft_reset_case(void)
+static lib_i32 x86_core_soft_test_cpu_soft_reset_case(void)
 {
     const x86_core_base_machine_cpu_execution_context empty = {0};
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     x86_core_base_machine_cpu_execution_context *context = &fixture.execution;
     x86_core_soft_cpu_registers before;
 
-    cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     context->smbase = 0x00180000u;
     fixture.cpu.data.eax = 0x12345678u;
     fixture.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_WP;
@@ -314,7 +314,7 @@ static lib_i32 cpu_soft_reset_case(void)
     return 0;
 }
 
-static lib_i32 cpu_context_isolation_case(void)
+static lib_i32 x86_core_soft_test_cpu_context_isolation_case(void)
 {
     x86_core_soft_cpu_registers first_cpu = {0};
     x86_core_soft_cpu_registers second_cpu = {0};
@@ -353,7 +353,7 @@ static lib_i32 cpu_context_isolation_case(void)
 
 lib_i32 main(void)
 {
-    static const cpu_lifecycle_reset_case reset_cases[] = {
+    static const x86_core_soft_test_cpu_lifecycle_reset_case reset_cases[] = {
         {X86_CORE_BASE_CPU_PROFILE_8086, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
         {X86_CORE_BASE_CPU_PROFILE_8088, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
         {X86_CORE_BASE_CPU_PROFILE_80186, 0x000ffff0u, 0x000ffff0u, 0xffffu, 0u},
@@ -363,19 +363,19 @@ lib_i32 main(void)
     x86_core_soft_cpu_registers cpu = {0};
     x86_core_soft_cpu_instruction instructions = {0};
     x86_core_base_machine_cpu_execution_context context = {0};
-    lib_i32 result = cpu_context_isolation_case() | cpu_soft_reset_case() |
-        cpu_dispatch_binding_case();
+    lib_i32 result = x86_core_soft_test_cpu_context_isolation_case() | x86_core_soft_test_cpu_soft_reset_case() |
+        x86_core_soft_test_cpu_dispatch_binding_case();
 
     x86_core_soft_cpu_execution_context_initialize(
         &context, &cpu, &instructions, LIB_NULL, LIB_NULL);
     x86_core_soft_cpu_state_initialize(&context);
     for (lib_size index = 0u;
          index < sizeof(reset_cases) / sizeof(reset_cases[0]); ++index) {
-        result |= cpu_execution_context_reset_case(&context, &cpu,
+        result |= x86_core_soft_test_cpu_execution_context_reset_case(&context, &cpu,
             &reset_cases[index]);
-        result |= cpu_timing_case(reset_cases[index].profile);
-        result |= cpu_interrupt_timing_case(reset_cases[index].profile);
-        result |= cpu_instance_case(&reset_cases[index]);
+        result |= x86_core_soft_test_cpu_timing_case(reset_cases[index].profile);
+        result |= x86_core_soft_test_cpu_interrupt_timing_case(reset_cases[index].profile);
+        result |= x86_core_soft_test_cpu_instance_case(&reset_cases[index]);
     }
     x86_core_soft_cpu_execution_finalize(&context);
     if (result != 0) return 1;

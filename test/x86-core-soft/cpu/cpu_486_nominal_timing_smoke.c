@@ -3,30 +3,30 @@
 #include "x86-core-soft/cpu/cpu_timing.h"
 #include "lib/types/file_interface.h"
 
-typedef struct nominal_case {
+typedef struct x86_core_soft_test_cpu_nominal_case {
     const char *name;
     lib_u8 code[8];
     lib_u8 bytes;
     lib_u64 ticks;
-} nominal_case;
+} x86_core_soft_test_cpu_nominal_case;
 
 /* The component terms have independent numerical vectors below. This checks
  * their real execution receiver, not a second instruction or selector. */
-static lib_bool selected_cost(const cpu_instruction_fixture *fixture)
+static lib_bool x86_core_soft_test_cpu_selected_cost(const x86_core_soft_test_cpu_support_instruction_fixture *fixture)
 {
     const x86_core_base_machine_cpu_execution_context *context = &fixture->execution;
     const x86_core_soft_cpu_timing_result result = x86_core_soft_cpu_capture_timing(context);
     lib_u64 nominal, memory, decode, total;
     lib_bool memory_model, decode_model, bus_model;
     const lib_bool original = x86_core_soft_cpu_80486_nominal_instruction_cost(context, &nominal,
-        cpu_instruction_fixture_prefixes(context));
+        x86_core_soft_test_cpu_support_instruction_fixture_prefixes(context));
 
     if ((!original && !x86_core_soft_cpu_80486_l2_instruction_cost(context, &nominal,
-        cpu_instruction_fixture_prefixes(context))) ||
+        x86_core_soft_test_cpu_support_instruction_fixture_prefixes(context))) ||
         !x86_core_soft_cpu_80486_memory_penalty(context, &memory, &memory_model,
-            cpu_instruction_fixture_prefixes(context)) ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(context)) ||
         !x86_core_soft_cpu_80486_decode_penalty(context, &decode, &decode_model,
-            cpu_instruction_fixture_prefixes(context)) ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(context)) ||
         nominal > LIB_UINT64_MAX - memory || nominal + memory > LIB_UINT64_MAX - decode ||
         !x86_core_soft_cpu_80486_bus_instruction_cost(context, nominal + memory + decode,
             &total, &bus_model)) return LIB_FALSE;
@@ -62,20 +62,20 @@ static lib_bool selected_cost(const cpu_instruction_fixture *fixture)
     return LIB_TRUE;
 }
 
-static lib_bool selected_lifetime(void)
+static lib_bool x86_core_soft_test_cpu_selected_lifetime(void)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     const lib_u8 code[] = {0x90u,0x90u};
     x86_core_soft_cpu_registers after;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     for (lib_u8 step = 0u; step < 2u; ++step) {
         if (step == 0u) {
-            if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK)
+            if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK)
                 return LIB_FALSE;
         } else x86_core_soft_cpu_execution_refresh(&fixture.execution);
         const x86_core_soft_cpu_timing_result timing = x86_core_soft_cpu_capture_timing(&fixture.execution);
-        if (!selected_cost(&fixture) || timing.ticks != (step ? 1u : 5u) ||
+        if (!x86_core_soft_test_cpu_selected_cost(&fixture) || timing.ticks != (step ? 1u : 5u) ||
             timing.formula_inputs != (step ? 0u :
                 X86_CORE_BASE_CPU_TIMING_INPUT_FETCH |
                     X86_CORE_BASE_CPU_TIMING_INPUT_BUS) ||
@@ -95,7 +95,7 @@ static lib_bool selected_lifetime(void)
 /* Independent expected cache-hit columns from Intel 1992 PRM E-3--E-13.
  * Actual execution supplies ModR/M, mode and operand state to the calculator.
  * These are nominal-only checks, not dynamic-penalty qualification. */
-static const nominal_case nominal_cases[] = {
+static const x86_core_soft_test_cpu_nominal_case x86_core_soft_test_cpu_nominal_cases[] = {
     {"ADD register", {0x00u, 0xc1u}, 2u, 1u},
     {"ADD memory destination", {0x00u, 0x06u, 0u, 0x20u}, 4u, 3u},
     {"ADD memory source", {0x02u, 0x06u, 0u, 0x20u}, 4u, 2u},
@@ -243,16 +243,16 @@ static const nominal_case nominal_cases[] = {
     {"BSWAP", {0x66u, 0x0fu, 0xc8u}, 3u, 1u}
 };
 
-static lib_bool nominal_execution(void)
+static lib_bool x86_core_soft_test_cpu_nominal_execution(void)
 {
-    for (lib_size index = 0u; index < sizeof(nominal_cases) / sizeof(nominal_cases[0]); ++index) {
-        const nominal_case *test = &nominal_cases[index];
-        cpu_instruction_fixture fixture;
+    for (lib_size index = 0u; index < sizeof(x86_core_soft_test_cpu_nominal_cases) / sizeof(x86_core_soft_test_cpu_nominal_cases[0]); ++index) {
+        const x86_core_soft_test_cpu_nominal_case *test = &x86_core_soft_test_cpu_nominal_cases[index];
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         x86_core_soft_cpu_timing_result before, after;
         x86_core_soft_cpu_registers cpu_after;
         lib_u64 ticks = LIB_UINT64_MAX;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esp = 0x6000u;
         fixture.cpu.data.ebp = 0x5000u;
         fixture.cpu.data.ebx = 0x2000u;
@@ -260,26 +260,26 @@ static lib_bool nominal_execution(void)
         fixture.cpu.data.edx = 0u;
         fixture.cpu.data.esi = 0x2000u;
         fixture.cpu.data.edi = 0x3000u;
-        if (cpu_instruction_run(&fixture, test->code, test->bytes, &cpu_after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, test->code, test->bytes, &cpu_after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid) {
             lib_c_fprintf(lib_c_stderr, "Nominal execution: %s\n", test->name);
             return LIB_FALSE;
         }
         before = x86_core_soft_cpu_capture_timing(&fixture.execution);
         if (!x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != test->ticks) {
             lib_c_fprintf(lib_c_stderr, "Nominal cost: %s expected=%llu actual=%llu\n",
                 test->name, test->ticks, ticks);
             return LIB_FALSE;
         }
-        if (!selected_cost(&fixture)) return LIB_FALSE;
+        if (!x86_core_soft_test_cpu_selected_cost(&fixture)) return LIB_FALSE;
         if (fixture.instructions.data.access_timing.data_misses == 0u &&
             fixture.instructions.data.access_timing.locked_reads == 0u) {
             lib_bool modeled = LIB_TRUE;
 
             if (!x86_core_soft_cpu_80486_memory_penalty(&fixture.execution, &ticks, &modeled,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                 ticks != 3u * (lib_u64)fixture.instructions.data.access_timing.unaligned_accesses || modeled) {
                 lib_c_fprintf(lib_c_stderr, "Zero data surcharge: %s\n", test->name);
                 return LIB_FALSE;
@@ -300,7 +300,7 @@ static lib_bool nominal_execution(void)
 /* E-4 gives the same row to all eight ALU operations except CMP's memory
  * destination. Exercise each encoding with real decode, including the SX 82
  * alias; operand/address overrides must not change the nominal subtotal. */
-static lib_bool nominal_alu_forms(void)
+static lib_bool x86_core_soft_test_cpu_nominal_alu_forms(void)
 {
     for (lib_u8 operation = 0u; operation < 8u; ++operation)
     for (lib_u8 size = 0u; size < 3u; ++size)
@@ -308,7 +308,7 @@ static lib_bool nominal_alu_forms(void)
     for (lib_u8 address32 = 0u; address32 < 2u; ++address32)
     for (lib_u8 memory = 0u; memory < 2u; ++memory)
     for (lib_u8 form = 0u; form < 6u; ++form) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[15], bytes = 0u;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
@@ -322,7 +322,7 @@ static lib_bool nominal_alu_forms(void)
 
         if ((accumulator && memory) || (form == 4u && !wide) ||
             (form == 5u && wide)) continue;
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.eax = 0x81u;
         fixture.cpu.data.ecx = 2u;
@@ -350,10 +350,10 @@ static lib_bool nominal_alu_forms(void)
                 for (lib_u8 byte = 1u; byte < operand_bytes; ++byte)
                     code[bytes++] = 0u;
         }
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != expected) {
             lib_c_fprintf(lib_c_stderr,
                 "ALU nominal operation=%u size=%u code32=%u address32=%u memory=%u form=%u ticks=%llu\n",
@@ -367,13 +367,13 @@ static lib_bool nominal_alu_forms(void)
 
 /* E-7 distinguishes taken/not-taken Jcc and true/false SETcc, with the
  * opposite SETcc clock ordering for register and memory destinations. */
-static lib_bool nominal_condition_forms(void)
+static lib_bool x86_core_soft_test_cpu_nominal_condition_forms(void)
 {
     for (lib_u8 flags = 0u; flags < 32u; ++flags)
     for (lib_u8 condition = 0u; condition < 16u; ++condition)
     for (lib_u8 form = 0u; form < 4u; ++form)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[8], bytes = 0u;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
@@ -392,7 +392,7 @@ static lib_bool nominal_condition_forms(void)
         const lib_u64 expected = form < 2u ? (taken ? 3u : 1u) :
             form == 2u ? (taken ? 4u : 3u) : (taken ? 3u : 4u);
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.eflags |= (carry ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : 0u) |
             (zero ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF : 0u) | (sign ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF : 0u) |
@@ -411,10 +411,10 @@ static lib_bool nominal_condition_forms(void)
             code[bytes++] = form == 2u ? 0xc0u : 0x06u;
             if (form == 3u) { code[bytes++] = 0u; code[bytes++] = 0x20u; }
         }
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != expected || (form < 2u && after.data.eip != bytes + taken)) {
             lib_c_fprintf(lib_c_stderr,
                 "Condition nominal flags=%u condition=%u form=%u code32=%u ticks=%llu\n",
@@ -428,7 +428,7 @@ static lib_bool nominal_condition_forms(void)
 
 /* E-12 query clocks do not depend on whether the selector is accepted.
  * Use real protected descriptors and both ModR/M storage forms. */
-static lib_bool nominal_protection_queries(void)
+static lib_bool x86_core_soft_test_cpu_nominal_protection_queries(void)
 {
     static const lib_u8 opcodes[] = {0x63u, 0x02u, 0x03u, 0x00u, 0x00u};
     static const lib_u8 fields[] = {1u, 1u, 1u, 4u, 5u};
@@ -439,14 +439,14 @@ static lib_bool nominal_protection_queries(void)
     for (lib_u8 memory = 0u; memory < 2u; ++memory)
     for (lib_u8 valid = 0u; valid < 2u; ++valid)
     for (lib_u8 form = 0u; form < sizeof(opcodes); ++form) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[8], bytes = 0u;
         const lib_u16 selector = valid ? (lib_u16)(0x10u | cpl) : 0u;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        cpu_instruction_prepare_protected_exception(&fixture, cpl);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&fixture, cpl);
         fixture.cpu.data.ds = fixture.cpu.data.ss;
         fixture.cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         fixture.memory[0x215u] |= (lib_u8)(cpl << 5u);
@@ -459,10 +459,10 @@ static lib_bool nominal_protection_queries(void)
         code[bytes++] = opcodes[form];
         code[bytes++] = (lib_u8)((fields[form] << 3u) | (memory ? 6u : 0xc0u));
         if (memory) { code[bytes++] = 0u; code[bytes++] = 0x20u; }
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != expected[form] || (form != 0u &&
                 ((after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) != 0u) != (valid != 0u))) {
             lib_c_fprintf(lib_c_stderr,
@@ -479,7 +479,7 @@ static lib_bool nominal_protection_queries(void)
 
             if (fixture.instructions.data.access_timing.missed_descriptors != (lib_u32)(form != 0u && valid) ||
                 !x86_core_soft_cpu_80486_memory_penalty(&fixture.execution, &ticks, &modeled,
-                    cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                    x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                 ticks != expected_penalty || modeled) return LIB_FALSE;
         }
     }
@@ -488,17 +488,17 @@ static lib_bool nominal_protection_queries(void)
 
 /* E-6 distinguishes CMPXCHG's memory result paths; a register-only witness
  * cannot qualify either of these two rows. */
-static lib_bool nominal_exchange_memory(void)
+static lib_bool x86_core_soft_test_cpu_nominal_exchange_memory(void)
 {
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 size = 0u; size < 3u; ++size)
     for (lib_u8 equal = 0u; equal < 2u; ++equal) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[8], bytes = 0u;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.eax = equal ? 7u : 8u;
         fixture.cpu.data.ecx = 9u;
@@ -510,10 +510,10 @@ static lib_bool nominal_exchange_memory(void)
         code[bytes++] = 0x0eu;
         code[bytes++] = 0u;
         code[bytes++] = 0x20u;
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != (equal ? 7u : 10u) ||
             ((after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) != 0u) != (equal != 0u) ||
             fixture.memory[0x2000u] != (equal ? 9u : 7u)) return LIB_FALSE;
@@ -523,9 +523,9 @@ static lib_bool nominal_exchange_memory(void)
 
 /* E-12 system rows, including successful null LLDT and available-TSS LTR.
  * The instruction itself performs descriptor validation and state updates. */
-static lib_bool nominal_system_forms(void)
+static lib_bool x86_core_soft_test_cpu_nominal_system_forms(void)
 {
-    static const nominal_case cases[] = {
+    static const x86_core_soft_test_cpu_nominal_case cases[] = {
         {"SLDT register", {0x0fu, 0x00u, 0xc0u}, 3u, 2u},
         {"SLDT memory", {0x0fu, 0x00u, 0x06u, 0u, 0x20u}, 5u, 3u},
         {"STR register", {0x0fu, 0x00u, 0xc8u}, 3u, 2u},
@@ -543,8 +543,8 @@ static lib_bool nominal_system_forms(void)
 
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_size row = 0u; row < sizeof(cases) / sizeof(cases[0]); ++row) {
-        cpu_instruction_fixture fixture;
-        const nominal_case *test = &cases[row];
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
+        const x86_core_soft_test_cpu_nominal_case *test = &cases[row];
         const lib_u8 tss[] = {0x67u, 0u, 0u, 6u, 0u, 0x89u, 0u, 0u};
         const lib_bool task = test->code[1] == 0u &&
             ((test->code[2] >> 3u) & 7u) == 3u;
@@ -552,8 +552,8 @@ static lib_bool nominal_system_forms(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        cpu_instruction_prepare_protected_exception(&fixture, 0u);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&fixture, 0u);
         fixture.cpu.data.ds = fixture.cpu.data.ss;
         fixture.cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         fixture.cpu.data.cs.seg.exec.defsize = code32;
@@ -564,10 +564,10 @@ static lib_bool nominal_system_forms(void)
         if (code32 && test->bytes == 5u) code[bytes++] = 0x67u;
         lib_memory_copy(code + bytes, test->code, test->bytes);
         bytes += test->bytes;
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != test->ticks) {
             lib_c_fprintf(lib_c_stderr, "System nominal %s code32=%u ticks=%llu\n",
                 test->name, (lib_u32)code32, ticks);
@@ -577,28 +577,28 @@ static lib_bool nominal_system_forms(void)
     return LIB_TRUE;
 }
 
-static lib_bool timing_prefix_penalties(void)
+static lib_bool x86_core_soft_test_cpu_timing_prefix_penalties(void)
 {
     static const lib_u8 prefixes[] = {0x26u, 0x2eu, 0x36u, 0x3eu,
         0x64u, 0x65u, 0x66u, 0x67u};
 
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u16 mask = 0u; mask < 256u; ++mask) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[9], bytes = 0u;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         for (lib_u8 index = 0u; index < sizeof(prefixes); ++index)
             if ((mask & (1u << index)) != 0u) code[bytes++] = prefixes[index];
         const lib_u64 expected = bytes;
         code[bytes++] = 0x90u;
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != expected) {
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != expected) {
             lib_c_fprintf(lib_c_stderr, "Prefix penalty code32=%u mask=%x ticks=%llu\n",
                 code32, mask, ticks);
             return LIB_FALSE;
@@ -606,7 +606,7 @@ static lib_bool timing_prefix_penalties(void)
     }
     for (lib_u8 kind = 0u; kind < 4u; ++kind)
     for (lib_u8 count = 0u; count < 15u; ++count) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[15];
         lib_u64 ticks = LIB_UINT64_MAX;
         lib_bool modeled = LIB_TRUE;
@@ -615,17 +615,17 @@ static lib_bool timing_prefix_penalties(void)
             (kind != 3u || count > 1u);
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esi = 0x2000u;
         fixture.cpu.data.edi = 0x3000u;
         fixture.cpu.data.ecx = 3u;
         for (lib_u8 index = 0u; index < count; ++index)
             code[index] = kind == 0u ? 0x2eu : kind == 3u || (index & 1u) ? 0xf3u : 0xf2u;
         code[count] = kind >= 2u ? 0xa4u : 0x90u;
-        if (cpu_instruction_run(&fixture, code, count + 1u, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, count + 1u, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, &modeled,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != count - (lib_u64)repeated || modeled != expected_model)
             return LIB_FALSE;
         if (repeated) {
@@ -633,16 +633,16 @@ static lib_bool timing_prefix_penalties(void)
             if (!fixture.execution.source_repeat_active || fixture.cpu.data.ecx != 1u ||
                 fixture.execution.timing_result.repeat_phase != X86_CORE_BASE_CPU_RETIREMENT_REPEAT_CONTINUATION ||
                 !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, &modeled,
-                    cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                    x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                 ticks != 0u || modeled != expected_model) return LIB_FALSE;
         }
     }
     return LIB_TRUE;
 }
 
-static lib_bool timing_decode_penalties(void)
+static lib_bool x86_core_soft_test_cpu_timing_decode_penalties(void)
 {
-    static const nominal_case cases[] = {
+    static const x86_core_soft_test_cpu_nominal_case cases[] = {
         {"base only immediate", {0xc6u, 0x04u, 1u}, 3u, 0u},
         {"displacement immediate", {0xc6u, 0x06u, 0u, 0x20u, 1u}, 5u, 1u},
         {"short displacement immediate", {0xc6u, 0x44u, 1u, 1u}, 4u, 1u},
@@ -658,18 +658,18 @@ static lib_bool timing_decode_penalties(void)
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        const nominal_case *test = &cases[index];
-        cpu_instruction_fixture fixture;
+        const x86_core_soft_test_cpu_nominal_case *test = &cases[index];
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.esp = 0x6000u;
         fixture.cpu.data.ebx = fixture.cpu.data.esi = 0x1000u;
-        if (cpu_instruction_run(&fixture, test->code, test->bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, test->code, test->bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != test->ticks) {
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != test->ticks) {
             lib_c_fprintf(lib_c_stderr, "Decode penalty %s: ticks=%llu\n", test->name, ticks);
             return LIB_FALSE;
         }
@@ -677,62 +677,62 @@ static lib_bool timing_decode_penalties(void)
         const x86_core_base_machine_cpu_execution_context before_execution = fixture.execution;
         const x86_core_soft_cpu_registers before_cpu = fixture.cpu;
         if (!x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             lib_memory_compare(&before_instructions, &fixture.instructions, sizeof(before_instructions)) ||
             lib_memory_compare(&before_execution, &fixture.execution, sizeof(before_execution)) ||
             lib_memory_compare(&before_cpu, &fixture.cpu, sizeof(before_cpu)))
             return LIB_FALSE;
     }
     for (lib_u8 form = 0u; form < 2u; ++form) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_u8 code[] = {0xf3u, form ? 0xf3u : 0x90u, 0xa4u};
         lib_u64 ticks = LIB_UINT64_MAX;
         lib_bool modeled = LIB_FALSE;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, &modeled,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != 1u || !modeled)
             return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool nominal_rejects_unowned(void)
+static lib_bool x86_core_soft_test_cpu_nominal_rejects_unowned(void)
 {
     const lib_u8 code[] = {0x90u};
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_soft_cpu_registers after;
     lib_u64 ticks = LIB_UINT64_MAX;
     lib_bool modeled = LIB_TRUE;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
-    if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
+    if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
         x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
         x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, &modeled,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
         ticks != LIB_UINT64_MAX || !modeled) return LIB_FALSE;
-    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     return !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-        cpu_instruction_fixture_prefixes(&fixture.execution)) &&
+        x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) &&
         !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) &&
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) &&
         ticks == LIB_UINT64_MAX &&
-        !x86_core_soft_cpu_80486_nominal_instruction_cost(LIB_NULL, &ticks, cpu_instruction_fixture_prefixes(LIB_NULL)) &&
+        !x86_core_soft_cpu_80486_nominal_instruction_cost(LIB_NULL, &ticks, x86_core_soft_test_cpu_support_instruction_fixture_prefixes(LIB_NULL)) &&
         !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, LIB_NULL,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) &&
-        !x86_core_soft_cpu_80486_decode_penalty(LIB_NULL, &ticks, LIB_NULL, cpu_instruction_fixture_prefixes(LIB_NULL)) &&
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) &&
+        !x86_core_soft_cpu_80486_decode_penalty(LIB_NULL, &ticks, LIB_NULL, x86_core_soft_test_cpu_support_instruction_fixture_prefixes(LIB_NULL)) &&
         !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, LIB_NULL, LIB_NULL,
-            cpu_instruction_fixture_prefixes(&fixture.execution));
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution));
 }
 
-static lib_bool nominal_modes(void)
+static lib_bool x86_core_soft_test_cpu_nominal_modes(void)
 {
-    static const nominal_case cases[] = {
+    static const x86_core_soft_test_cpu_nominal_case cases[] = {
         {"ADD", {0x01u, 0xc1u}, 2u, 1u},
         {"PUSH", {0x50u}, 1u, 1u},
         {"POP", {0x58u}, 1u, 1u},
@@ -747,8 +747,8 @@ static lib_bool nominal_modes(void)
     for (lib_u8 mode = 0u; mode != 6u; ++mode) {
         for (lib_u8 prefixes = 0u; prefixes != 8u; ++prefixes) {
             for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-                cpu_instruction_fixture fixture;
-                const nominal_case *test = &cases[index];
+                x86_core_soft_test_cpu_support_instruction_fixture fixture;
+                const x86_core_soft_test_cpu_nominal_case *test = &cases[index];
                 lib_u8 code[8], bytes = 0u;
                 const lib_bool protected_mode = mode != 0u && mode != 5u;
                 lib_u64 ticks = LIB_UINT64_MAX;
@@ -757,7 +757,7 @@ static lib_bool nominal_modes(void)
                     (protected_mode ? 6u : 9u) : test->ticks;
                 x86_core_soft_cpu_registers after;
 
-                cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+                x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                 fixture.cpu.data.cs.seg.exec.defsize = (prefixes & 4u) != 0u;
                 fixture.cpu.data.esp = 0x6000u;
                 fixture.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL;
@@ -775,10 +775,10 @@ static lib_bool nominal_modes(void)
                 if (prefixes & 2u) code[bytes++] = 0x67u;
                 lib_memory_copy(code + bytes, test->code, test->bytes);
                 bytes += test->bytes;
-                if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+                if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
                     fixture.fault.valid || fixture.delivered_exception.valid ||
                     !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                        cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                        x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                     ticks != expected) {
                     lib_c_fprintf(lib_c_stderr,
                         "Nominal mode: %s mode=%u prefixes=%u expected=%llu actual=%llu\n",
@@ -791,28 +791,28 @@ static lib_bool nominal_modes(void)
     return LIB_TRUE;
 }
 
-static lib_bool nominal_cpuid(void)
+static lib_bool x86_core_soft_test_cpu_nominal_cpuid(void)
 {
     static const lib_u32 leaves[] = {0u, 1u, 2u, 0x80000000u, LIB_UINT32_MAX};
     static const lib_u8 code[] = {0x0fu, 0xa2u};
 
     for (lib_size index = 0u; index < sizeof(leaves) / sizeof(leaves[0]); ++index) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = leaves[index];
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != (leaves[index] == 1u ? 14u : 9u)) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool nominal_bit_scan(void)
+static lib_bool x86_core_soft_test_cpu_nominal_bit_scan(void)
 {
     /* E-14 notes 12--15, evaluated independently for each set-bit position. */
     static const lib_u8 forward_ticks[32] = {
@@ -834,7 +834,7 @@ static lib_bool nominal_bit_scan(void)
                 const lib_u8 bits = dword ? 32u : 16u;
 
                 for (lib_u8 bit = 0u; bit <= bits; ++bit) {
-                    cpu_instruction_fixture fixture;
+                    x86_core_soft_test_cpu_support_instruction_fixture fixture;
                     lib_u8 code[6], bytes = 0u;
                     const lib_u32 value = bit == bits ? 0u : (lib_u32)1u << bit;
                     const lib_u64 expected = memory + (bit == bits ? 6u :
@@ -842,7 +842,7 @@ static lib_bool nominal_bit_scan(void)
                     lib_u64 ticks = LIB_UINT64_MAX;
                     x86_core_soft_cpu_registers after;
 
-                    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+                    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                     fixture.cpu.data.ecx = value;
                     lib_memory_copy(fixture.memory + 0x2000u, &value, sizeof(value));
                     if (dword) code[bytes++] = 0x66u;
@@ -853,10 +853,10 @@ static lib_bool nominal_bit_scan(void)
                         code[bytes++] = 0u;
                         code[bytes++] = 0x20u;
                     }
-                    if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+                    if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
                         fixture.fault.valid || fixture.delivered_exception.valid ||
                         !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                            cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                         ticks != expected) {
                         lib_c_fprintf(lib_c_stderr,
                             "Nominal scan: dword=%u memory=%u reverse=%u bit=%u expected=%llu actual=%llu\n",
@@ -870,7 +870,7 @@ static lib_bool nominal_bit_scan(void)
     return LIB_TRUE;
 }
 
-static lib_bool nominal_unsigned_multiply(void)
+static lib_bool x86_core_soft_test_cpu_nominal_unsigned_multiply(void)
 {
     static const struct {
         lib_u32 multiplier;
@@ -893,13 +893,13 @@ static lib_bool nominal_unsigned_multiply(void)
                         bytes == 2u ? LIB_UINT16_MAX : LIB_UINT32_MAX;
 
                     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-                        cpu_instruction_fixture fixture;
+                        x86_core_soft_test_cpu_support_instruction_fixture fixture;
                         lib_u8 code[10], length = 0u;
                         lib_u64 ticks = LIB_UINT64_MAX;
                         x86_core_soft_cpu_registers after;
 
                         if (cases[index].multiplier > mask) continue;
-                        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+                        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                         fixture.cpu.data.cs.seg.exec.defsize = code32;
                         fixture.cpu.data.eax = 3u;
                         fixture.cpu.data.ecx = cases[index].multiplier;
@@ -919,10 +919,10 @@ static lib_bool nominal_unsigned_multiply(void)
                                 code[length++] = 0u;
                             }
                         }
-                        if (cpu_instruction_run(&fixture, code, length, &after) != LIB_STATUS_OK ||
+                        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, length, &after) != LIB_STATUS_OK ||
                             fixture.fault.valid || fixture.delivered_exception.valid ||
                             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                             ticks != cases[index].ticks) {
                             lib_c_fprintf(lib_c_stderr,
                                 "Nominal MUL: bytes=%u code32=%u memory=%u address_prefix=%u m=%x ticks=%llu\n",
@@ -937,7 +937,7 @@ static lib_bool nominal_unsigned_multiply(void)
     return LIB_TRUE;
 }
 
-static lib_bool nominal_ports(void)
+static lib_bool x86_core_soft_test_cpu_nominal_ports(void)
 {
     static const struct {
         lib_u8 opcode;
@@ -959,7 +959,7 @@ static lib_bool nominal_ports(void)
                 const lib_bool string = cases[index].opcode < 0xe4u;
 
                 for (lib_u8 form = 0u; form != (string ? 4u : 1u); ++form) {
-                    cpu_port_instruction_fixture fixture;
+                    x86_core_soft_test_cpu_support_port_instruction_fixture fixture;
                     lib_u8 code[5], length = 0u;
                     const lib_u8 opcode = cases[index].opcode;
                     const lib_bool repeat = form != 0u;
@@ -968,7 +968,7 @@ static lib_bool nominal_ports(void)
                     lib_u64 ticks = LIB_UINT64_MAX;
                     x86_core_soft_cpu_registers after;
 
-                    cpu_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+                    x86_core_soft_test_cpu_support_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                     fixture.instruction.cpu.data.esp = 0x8000u;
                     fixture.instruction.cpu.data.edx = 0x20u;
                     fixture.instruction.cpu.data.esi = 0x2000u;
@@ -998,12 +998,12 @@ static lib_bool nominal_ports(void)
                     if (repeat) expected = opcode < 0x6eu ?
                         input_setup[mode] + (count ? 8u : 0u) :
                         output_setup[mode] + (count ? 5u : 0u);
-                    if (cpu_instruction_run(&fixture.instruction, code, length, &after) != LIB_STATUS_OK ||
+                    if (x86_core_soft_test_cpu_support_instruction_run(&fixture.instruction, code, length, &after) != LIB_STATUS_OK ||
                         fixture.instruction.fault.valid || fixture.instruction.delivered_exception.valid ||
                         fixture.transfer_count != (count ? 1u : 0u) ||
                         fixture.complete_count != fixture.transfer_count ||
                         !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.instruction.execution, &ticks,
-                            cpu_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
+                            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
                         ticks != expected) {
                         lib_c_fprintf(lib_c_stderr,
                             "Nominal port: mode=%u dword=%u opcode=%x form=%u expected=%llu actual=%llu exception=%x transfers=%u\n",
@@ -1019,7 +1019,7 @@ static lib_bool nominal_ports(void)
 
                         if (fixture.instruction.instructions.data.access_timing.data_misses != misses ||
                             !x86_core_soft_cpu_80486_memory_penalty(&fixture.instruction.execution, &ticks, &modeled,
-                                cpu_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
+                                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
                             ticks != 2u * (lib_u64)misses || modeled != (mode >= 2u))
                             return LIB_FALSE;
                     }
@@ -1030,7 +1030,7 @@ static lib_bool nominal_ports(void)
     return LIB_TRUE;
 }
 
-static lib_bool port_memory_timing(void)
+static lib_bool x86_core_soft_test_cpu_port_memory_timing(void)
 {
     static const lib_u8 opcodes[] = {0xe4u, 0xe5u, 0xe6u, 0xe7u, 0xecu, 0xedu,
         0xeeu, 0xefu, 0x6cu, 0x6du, 0x6eu, 0x6fu};
@@ -1040,7 +1040,7 @@ static lib_bool port_memory_timing(void)
     for (lib_u8 dword = 0u; dword < 2u; ++dword)
     for (lib_u8 warm = 0u; warm < 8u; ++warm)
     for (lib_u8 failure = 0u; failure < (warm == 0u ? 2u : 1u); ++failure) {
-        cpu_port_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_port_instruction_fixture fixture;
         const lib_u8 opcode = opcodes[row];
         const lib_u8 width = (opcode & 1u) == 0u ? 1u : dword ? 4u : 2u;
         const lib_u16 addresses[] = {0x666u, 0x68fu, 0x200fu};
@@ -1055,10 +1055,10 @@ static lib_bool port_memory_timing(void)
         lib_u64 ticks = 999u;
         lib_bool modeled = LIB_TRUE;
         x86_core_soft_cpu_registers after;
-        x86_core_soft_cpu_bus_provider bus = cpu_port_bus;
+        x86_core_soft_cpu_bus_provider bus = x86_core_soft_test_cpu_support_port_bus;
 
-        cpu_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        bus.query_cache_memory = cpu_port_cache_query;
+        x86_core_soft_test_cpu_support_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        bus.query_cache_memory = x86_core_soft_test_cpu_support_port_cache_query;
         fixture.instruction.execution.bus = &bus;
         fixture.instruction.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_CD | X86_CORE_BASE_VCPU_CR0_NW);
         lib_memory_copy(fixture.instruction.memory + 0x666u, &(lib_u16){0x80u}, sizeof(lib_u16));
@@ -1068,7 +1068,7 @@ static lib_bool port_memory_timing(void)
             if ((warm & (1u << part)) == 0u) continue;
             fixture.instruction.cpu.data.eip = 0u;
             x86_core_soft_cpu_execution_invalidate_prefetch(&fixture.instruction.execution);
-            if (cpu_instruction_run(&fixture.instruction, load, sizeof(load), &after) != LIB_STATUS_OK ||
+            if (x86_core_soft_test_cpu_support_instruction_run(&fixture.instruction, load, sizeof(load), &after) != LIB_STATUS_OK ||
                 fixture.instruction.fault.valid || fixture.instruction.delivered_exception.valid)
                 return LIB_FALSE;
         }
@@ -1097,12 +1097,12 @@ static lib_bool port_memory_timing(void)
         fixture.fail_status = failure ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
         const lib_u64 expected = 2u * (lib_u64)reads + 5u * (lib_u64)(misses - reads) +
             (output && width != 1u ? 3u : 0u) + (permission ? 3u : 0u);
-        const lib_status status = cpu_instruction_run(&fixture.instruction, code, bytes, &after);
+        const lib_status status = x86_core_soft_test_cpu_support_instruction_run(&fixture.instruction, code, bytes, &after);
         if (failure) {
             if (!fixture.instruction.fault.valid || fixture.transfer_count != 0u || fixture.complete_count != 0u ||
                 fixture.instruction.instructions.data.access_timing.data_misses != misses ||
                 x86_core_soft_cpu_80486_memory_penalty(&fixture.instruction.execution, &ticks, &modeled,
-                    cpu_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
+                    x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
                 ticks != 999u || !modeled) return LIB_FALSE;
             continue;
         }
@@ -1112,7 +1112,7 @@ static lib_bool port_memory_timing(void)
             fixture.instruction.instructions.data.access_timing.data_misses != misses ||
             fixture.instruction.instructions.data.access_timing.missed_reads != reads ||
             !x86_core_soft_cpu_80486_memory_penalty(&fixture.instruction.execution, &ticks, &modeled,
-                cpu_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.instruction.execution)) ||
             ticks != expected || modeled != (misses != 0u && (permission || data_misses > 1u))) {
             lib_c_printf("Port memory mode=%u opcode=%x dword=%u warm=%u: misses=%u/%u reads=%u/%u ticks=%llu/%llu\n",
                 (lib_u32)mode, (lib_u32)opcode, (lib_u32)dword, (lib_u32)warm,
@@ -1124,7 +1124,7 @@ static lib_bool port_memory_timing(void)
     return LIB_TRUE;
 }
 
-static lib_bool nominal_repeat_first(void)
+static lib_bool x86_core_soft_test_cpu_nominal_repeat_first(void)
 {
     static const struct {
         lib_u8 opcode;
@@ -1138,24 +1138,24 @@ static lib_bool nominal_repeat_first(void)
     for (lib_u8 dword = 0u; dword != 2u; ++dword) {
         for (lib_u8 count = 0u; count != 4u; ++count) {
             for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-                cpu_instruction_fixture fixture;
+                x86_core_soft_test_cpu_support_instruction_fixture fixture;
                 lib_u8 code[3], length = 0u;
                 const lib_u64 expected = count == 0u ? 5u :
                     cases[index].opcode <= 0xa5u && count == 1u ? 13u : cases[index].first;
                 lib_u64 ticks = LIB_UINT64_MAX;
                 x86_core_soft_cpu_registers after;
 
-                cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+                x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                 fixture.cpu.data.esi = 0x2000u;
                 fixture.cpu.data.edi = 0x3000u;
                 fixture.cpu.data.ecx = count;
                 if (dword) code[length++] = 0x66u;
                 code[length++] = 0xf3u;
                 code[length++] = cases[index].opcode;
-                if (cpu_instruction_run(&fixture, code, length, &after) != LIB_STATUS_OK ||
+                if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, length, &after) != LIB_STATUS_OK ||
                     fixture.fault.valid || fixture.delivered_exception.valid ||
                     !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                        cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                        x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                     ticks != expected) return LIB_FALSE;
             }
         }
@@ -1163,7 +1163,7 @@ static lib_bool nominal_repeat_first(void)
     return LIB_TRUE;
 }
 
-static lib_bool timing_decode_facts(void)
+static lib_bool x86_core_soft_test_cpu_timing_decode_facts(void)
 {
     static const lib_u8 base16[] = {3u, 3u, 5u, 5u, 6u, 7u, 5u, 3u};
 
@@ -1176,7 +1176,7 @@ static lib_bool timing_decode_facts(void)
                     const lib_bool has_sib = address32 && mod != 3u && rm == 4u;
 
                     for (lib_u16 sib = 0u; sib < (has_sib ? 256u : 1u); ++sib) {
-                        cpu_instruction_fixture fixture;
+                        x86_core_soft_test_cpu_support_instruction_fixture fixture;
                         lib_u8 code[8], length = 0u;
                         const lib_bool memory = mod != 3u;
                         const lib_u8 base = address32 ? (has_sib ? sib & 7u : rm) : base16[rm];
@@ -1191,7 +1191,7 @@ static lib_bool timing_decode_facts(void)
                         lib_u64 penalty = LIB_UINT64_MAX;
                         x86_core_soft_cpu_registers after;
 
-                        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+                        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                         fixture.cpu.data.cs.seg.exec.defsize = code32;
                         fixture.cpu.data.eax = fixture.cpu.data.ecx = 0x1000u;
                         fixture.cpu.data.edx = fixture.cpu.data.ebx = 0x1000u;
@@ -1203,14 +1203,14 @@ static lib_bool timing_decode_facts(void)
                         if (has_sib) code[length++] = (lib_u8)sib;
                         for (lib_u8 byte = 0u; byte < displacement_bytes; ++byte)
                             code[length++] = byte == 0u ? 0x10u : 0u;
-                        if (cpu_instruction_run(&fixture, code, length, &after) != LIB_STATUS_OK ||
+                        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, length, &after) != LIB_STATUS_OK ||
                             fixture.fault.valid || fixture.delivered_exception.valid ||
                             fixture.instructions.data.timing_ea_base_mask != base_mask ||
                             fixture.instructions.data.timing_ea_indexed != indexed ||
                             fixture.instructions.data.timing_ea_displacement != displacement ||
                             fixture.instructions.data.timing_immediate ||
                             !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &penalty, LIB_NULL,
-                                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                             penalty != (lib_u64)address_prefix + indexed) {
                             lib_c_fprintf(lib_c_stderr,
                                 "Timing decode: code32=%u address_prefix=%u mod=%u rm=%u sib=%x\n",
@@ -1222,18 +1222,18 @@ static lib_bool timing_decode_facts(void)
             }
         }
     }
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     const lib_u8 immediate_then_nop[] = {0xc6u, 0x06u, 0u, 0x20u, 1u, 0x90u};
     x86_core_soft_cpu_registers after;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-    if (cpu_instruction_run(&fixture, immediate_then_nop, sizeof(immediate_then_nop), &after) !=
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+    if (x86_core_soft_test_cpu_support_instruction_run(&fixture, immediate_then_nop, sizeof(immediate_then_nop), &after) !=
             LIB_STATUS_OK || fixture.fault.valid || fixture.delivered_exception.valid ||
         !fixture.instructions.data.timing_ea_displacement ||
         !fixture.instructions.data.timing_immediate) return LIB_FALSE;
     lib_u64 penalty = LIB_UINT64_MAX;
     if (!x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &penalty, LIB_NULL,
-        cpu_instruction_fixture_prefixes(&fixture.execution)) || penalty != 1u)
+        x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || penalty != 1u)
         return LIB_FALSE;
     x86_core_soft_cpu_execution_refresh(&fixture.execution);
     return !fixture.fault.valid && !fixture.delivered_exception.valid &&
@@ -1243,27 +1243,27 @@ static lib_bool timing_decode_facts(void)
         !fixture.instructions.data.timing_ea_displacement &&
         !fixture.instructions.data.timing_immediate &&
         x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &penalty, LIB_NULL,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) && penalty == 0u;
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) && penalty == 0u;
 }
 
-static lib_bool port_wait_feedback(void)
+static lib_bool x86_core_soft_test_cpu_port_wait_feedback(void)
 {
     for (lib_u8 width = 0u; width < 3u; ++width)
     for (lib_u8 write = 0u; write < 2u; ++write)
     for (lib_u8 failed = 0u; failed < 2u; ++failed) {
-        cpu_port_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_port_instruction_fixture fixture;
         lib_u8 code[3], bytes = 0u;
         x86_core_soft_cpu_registers after;
 
-        cpu_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_port_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cycle_wait_ticks = 9u;
         fixture.fail_status = failed ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
         x86_core_soft_cpu_execution_context_bind_external_cycle_provider(&fixture.instruction.execution,
-            cpu_port_cycle_wait, &fixture);
+            x86_core_soft_test_cpu_support_port_cycle_wait, &fixture);
         if (width == 2u) code[bytes++] = 0x66u;
         code[bytes++] = (write ? 0xe6u : 0xe4u) + (width != 0u);
         code[bytes++] = 0x80u;
-        if (cpu_instruction_run(&fixture.instruction, code, bytes, &after) !=
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture.instruction, code, bytes, &after) !=
                 (failed ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) ||
             fixture.instruction.fault.valid != (failed != 0u) ||
             fixture.cycle_begins != 1u || fixture.cycle_commits != !failed ||
@@ -1276,7 +1276,7 @@ static lib_bool port_wait_feedback(void)
     return LIB_TRUE;
 }
 
-static lib_bool nominal_protected_transfers(void)
+static lib_bool x86_core_soft_test_cpu_nominal_protected_transfers(void)
 {
     static const lib_u8 expected[] = {20u, 19u, 20u, 18u, 17u, 18u, 20u, 44u, 44u};
 
@@ -1284,7 +1284,7 @@ static lib_bool nominal_protected_transfers(void)
         for (lib_u8 dword = 0u; dword != 2u; ++dword) {
             for (lib_u8 accessed = 0u; accessed != 2u; ++accessed) {
                 for (lib_u8 form = 0u; form < sizeof(expected); ++form) {
-                    cpu_instruction_fixture fixture;
+                    x86_core_soft_test_cpu_support_instruction_fixture fixture;
                     lib_u8 code[8], length = 0u;
                     const lib_u32 target = 0x300u;
                     const lib_u16 selector = 8u | cpl;
@@ -1295,8 +1295,8 @@ static lib_bool nominal_protected_transfers(void)
                     lib_u64 ticks = LIB_UINT64_MAX;
                     x86_core_soft_cpu_registers after;
 
-                    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-                    cpu_instruction_prepare_protected_exception(&fixture, cpl);
+                    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+                    x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&fixture, cpl);
                     fixture.cpu.data.ds.selector = (lib_u16)(0x10u | cpl);
                     fixture.cpu.data.ds.dpl = cpl;
                     fixture.memory[0x20du] = (lib_u8)((fixture.memory[0x20du] & ~1u) | accessed);
@@ -1327,10 +1327,10 @@ static lib_bool nominal_protected_transfers(void)
                         if (form == 5u) { code[length++] = 0u; code[length++] = 0u; }
                         if (form == 8u) code[length++] = 0x20u;
                     }
-                    if (cpu_instruction_run(&fixture, code, length, &after) != LIB_STATUS_OK ||
+                    if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, length, &after) != LIB_STATUS_OK ||
                         fixture.fault.valid || fixture.delivered_exception.valid ||
                         !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture.execution, &ticks,
-                            cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
                         ticks != expected[form] ||
                         fixture.instructions.data.access_timing.unaccessed_descriptors != (accessed ? 0u : 1u) ||
                         fixture.instructions.data.timing_transfer_type != 0u ||
@@ -1349,24 +1349,24 @@ static lib_bool nominal_protected_transfers(void)
     return LIB_TRUE;
 }
 
-typedef struct dependency_case {
+typedef struct x86_core_soft_test_cpu_dependency_case {
     const char *name;
     lib_u8 code[8];
     lib_u8 bytes;
     lib_u8 writes;
-} dependency_case;
+} x86_core_soft_test_cpu_dependency_case;
 
-static lib_bool timing_dependency_writer(const dependency_case *test)
+static lib_bool x86_core_soft_test_cpu_timing_dependency_writer(const x86_core_soft_test_cpu_dependency_case *test)
 {
     const lib_bool cpuid = test->code[0] == 0x0fu && test->code[1] == 0xa2u;
 
     for (lib_u8 base = 0u; base < (cpuid ? 1u : 8u); ++base) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[15], bytes = test->bytes;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         lib_u32 *registers[] = {&fixture.cpu.data.eax, &fixture.cpu.data.ecx,
             &fixture.cpu.data.edx, &fixture.cpu.data.ebx, &fixture.cpu.data.esp,
             &fixture.cpu.data.ebp, &fixture.cpu.data.esi, &fixture.cpu.data.edi};
@@ -1394,7 +1394,7 @@ static lib_bool timing_dependency_writer(const dependency_case *test)
         code[bytes++] = (lib_u8)(0x40u | base);
         if (base == 4u) code[bytes++] = 0x24u;
         code[bytes++] = 0u;
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             fixture.cpu.data.eip != test->bytes ||
             fixture.instructions.data.timing_gpr_writes != test->writes) {
@@ -1409,7 +1409,7 @@ static lib_bool timing_dependency_writer(const dependency_case *test)
             fixture.cpu.data.eip != bytes ||
             fixture.instructions.data.timing_previous_gpr_writes != test->writes ||
             !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != 1u + ((test->writes & (1u << base)) != 0u)) {
             lib_c_fprintf(lib_c_stderr, "GPR dependency %s: base=%u previous=%x ticks=%llu fault=%x\n",
                 test->name, base, fixture.instructions.data.timing_previous_gpr_writes,
@@ -1420,9 +1420,9 @@ static lib_bool timing_dependency_writer(const dependency_case *test)
     return LIB_TRUE;
 }
 
-static lib_bool timing_dependency_writers(void)
+static lib_bool x86_core_soft_test_cpu_timing_dependency_writers(void)
 {
-    static const dependency_case cases[] = {
+    static const x86_core_soft_test_cpu_dependency_case cases[] = {
         {"NOP", {0x90u}, 1u, 0u}, {"CMP", {0x39u, 0xc8u}, 2u, 0u},
         {"TEST", {0x85u, 0xc0u}, 2u, 0u}, {"LAHF", {0x9fu}, 1u, 1u},
         {"ADD accumulator", {0x04u, 0u}, 2u, 1u},
@@ -1472,11 +1472,11 @@ static lib_bool timing_dependency_writers(void)
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
-        if (!timing_dependency_writer(&cases[index])) return LIB_FALSE;
+        if (!x86_core_soft_test_cpu_timing_dependency_writer(&cases[index])) return LIB_FALSE;
     for (lib_u8 size = 0u; size < 3u; ++size)
     for (lib_u8 form = 0u; form < 4u; ++form)
     for (lib_u8 reg = 0u; reg < 8u; ++reg) {
-        dependency_case test = {.name = "register matrix",
+        x86_core_soft_test_cpu_dependency_case test = {.name = "register matrix",
             .writes = (lib_u8)(1u << (size == 0u ? reg & 3u : reg))};
 
         if (size == 2u) test.code[test.bytes++] = 0x66u;
@@ -1491,25 +1491,25 @@ static lib_bool timing_dependency_writers(void)
             test.code[test.bytes++] = 0xfeu;
             test.code[test.bytes++] = (lib_u8)(0xc0u | (form == 3u ? 8u : 0u) | reg);
         } else test.code[test.bytes++] = (lib_u8)((form == 2u ? 0x40u : 0x48u) | reg);
-        if (!timing_dependency_writer(&test)) return LIB_FALSE;
+        if (!x86_core_soft_test_cpu_timing_dependency_writer(&test)) return LIB_FALSE;
     }
     for (lib_u8 reg = 0u; reg < 8u; ++reg) {
-        const dependency_case test = {"BSWAP", {0x66u, 0x0fu, (lib_u8)(0xc8u | reg)},
+        const x86_core_soft_test_cpu_dependency_case test = {"BSWAP", {0x66u, 0x0fu, (lib_u8)(0xc8u | reg)},
             3u, (lib_u8)(1u << reg)};
-        if (!timing_dependency_writer(&test)) return LIB_FALSE;
+        if (!x86_core_soft_test_cpu_timing_dependency_writer(&test)) return LIB_FALSE;
     }
     for (lib_u8 size = 0u; size < 2u; ++size)
     for (lib_u8 reg = 1u; reg < 8u; ++reg) {
-        dependency_case test = {.name = "XCHG accumulator", .writes = (lib_u8)(1u | (1u << reg))};
+        x86_core_soft_test_cpu_dependency_case test = {.name = "XCHG accumulator", .writes = (lib_u8)(1u | (1u << reg))};
 
         if (size) test.code[test.bytes++] = 0x66u;
         test.code[test.bytes++] = (lib_u8)(0x90u | reg);
-        if (!timing_dependency_writer(&test)) return LIB_FALSE;
+        if (!x86_core_soft_test_cpu_timing_dependency_writer(&test)) return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool timing_dependency_adjacency(void)
+static lib_bool x86_core_soft_test_cpu_timing_dependency_adjacency(void)
 {
     static const struct {
         lib_u8 code[9];
@@ -1530,21 +1530,21 @@ static lib_bool timing_dependency_adjacency(void)
     };
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         x86_core_soft_cpu_registers after;
         lib_u64 ticks = LIB_UINT64_MAX;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = fixture.cpu.data.ebx = fixture.cpu.data.esi = 0x2000u;
         fixture.cpu.data.esp = 0x6000u;
-        if (cpu_instruction_run(&fixture, cases[index].code, cases[index].bytes, &after) !=
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, cases[index].code, cases[index].bytes, &after) !=
             LIB_STATUS_OK || fixture.cpu.data.eip != cases[index].first) return LIB_FALSE;
         if (cases[index].middle) x86_core_soft_cpu_execution_refresh(&fixture.execution);
         x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.fault.valid || fixture.delivered_exception.valid ||
             fixture.cpu.data.eip != cases[index].bytes ||
             !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != cases[index].ticks) {
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != cases[index].ticks) {
             lib_c_fprintf(lib_c_stderr, "Dependency adjacency %u: previous=%x ticks=%llu\n",
                 (lib_u32)index, fixture.instructions.data.timing_previous_gpr_writes, ticks);
             return LIB_FALSE;
@@ -1553,24 +1553,24 @@ static lib_bool timing_dependency_adjacency(void)
     return LIB_TRUE;
 }
 
-static lib_bool timing_dependency_boundaries(void)
+static lib_bool x86_core_soft_test_cpu_timing_dependency_boundaries(void)
 {
     for (lib_u8 nmi = 0u; nmi < 2u; ++nmi) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_u8 code[] = {0x89u, 0xc0u, 0x0fu, 0x0bu};
         const lib_u8 handler[] = {0x67u, 0x8au, 0x40u, 0u};
         const lib_u16 vector[] = {0x100u, 0u};
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = 0x2000u;
         fixture.cpu.data.esp = 0x6000u;
         lib_memory_copy(fixture.memory + (nmi ? 2u : 6u) * 4u, vector, sizeof(vector));
         lib_memory_copy(fixture.memory + 0x100u, handler, sizeof(handler));
         if (nmi && x86_core_soft_cpu_set_nmi(&fixture.execution, LIB_TRUE) != LIB_STATUS_OK)
             return LIB_FALSE;
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK)
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK)
             return LIB_FALSE;
         if (!nmi) x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (fixture.fault.valid || fixture.cpu.data.eip != 0x100u ||
@@ -1579,11 +1579,11 @@ static lib_bool timing_dependency_boundaries(void)
         if (fixture.fault.valid || fixture.execution.instruction_fault_delivered ||
             fixture.cpu.data.eip != 0x100u + sizeof(handler) ||
             !x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 1u)
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != 1u)
             return LIB_FALSE;
     }
     {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_u8 code[] = {0x89u, 0xc0u, 0x67u, 0x8au, 0x40u, 0u};
         const x86_core_base_cpu_debug_register_patch patch = {
             .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX),
@@ -1591,9 +1591,9 @@ static lib_bool timing_dependency_boundaries(void)
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = 0x2000u;
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.instructions.data.timing_gpr_writes != 1u)
             return LIB_FALSE;
         const x86_core_base_cpu_debug_register_patch invalid = {0};
@@ -1603,43 +1603,43 @@ static lib_bool timing_dependency_boundaries(void)
             return LIB_FALSE;
         x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (!x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 1u)
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != 1u)
             return LIB_FALSE;
         x86_core_soft_cpu_state_reset(&fixture.execution);
         if (fixture.instructions.data.timing_gpr_writes != 0u ||
             fixture.instructions.data.timing_previous_gpr_writes != 0u) return LIB_FALSE;
     }
     for (lib_u8 commit = 0u; commit < 2u; ++commit) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_u8 code[] = {0x89u, 0xc0u, 0x67u, 0x8au, 0x40u, 0u};
         const x86_core_base_cpu_entry_plan_state state = {.ip = 2u, .sp = 0x6000u, .eax = 0x2000u};
         x86_core_base_machine_cpu_prepared_entry *entry = LIB_NULL;
         lib_u64 ticks = LIB_UINT64_MAX;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = 0x2000u;
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.instructions.data.timing_gpr_writes != 1u ||
             x86_core_soft_cpu_prepare_entry(&fixture.execution, &state, &entry) != LIB_STATUS_OK)
             return LIB_FALSE;
         x86_core_soft_cpu_finish_entry(entry, commit);
         x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (!x86_core_soft_cpu_80486_decode_penalty(&fixture.execution, &ticks, LIB_NULL,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
             ticks != (commit ? 1u : 2u)) return LIB_FALSE;
     }
     {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_u8 code[] = {0x66u, 0xc8u, 0u, 0u, 2u};
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.ss.limit = LIB_UINT32_MAX;
         fixture.cpu.data.ss.seg.data.big = LIB_TRUE;
         fixture.cpu.data.esp = sizeof(fixture.memory);
         fixture.cpu.data.ebp = sizeof(fixture.memory) + 8u;
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) == LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) == LIB_STATUS_OK ||
             !fixture.fault.valid || fixture.writes == 0u ||
             fixture.instructions.data.timing_gpr_writes != 0u) return LIB_FALSE;
     }
@@ -1648,7 +1648,7 @@ static lib_bool timing_dependency_boundaries(void)
 
 /* These numerical checks qualify the frozen L2 equations and operand choice,
  * not the contradictory source tables as measurements of actual silicon. */
-static lib_bool instruction_model_expect(cpu_instruction_fixture *fixture, lib_u64 expected)
+static lib_bool x86_core_soft_test_cpu_instruction_model_expect(x86_core_soft_test_cpu_support_instruction_fixture *fixture, lib_u64 expected)
 {
     const x86_core_base_machine_cpu_execution_context before = fixture->execution;
     const x86_core_soft_cpu_instruction instructions = fixture->instructions;
@@ -1657,9 +1657,9 @@ static lib_bool instruction_model_expect(cpu_instruction_fixture *fixture, lib_u
 
     if (fixture->fault.valid || fixture->delivered_exception.valid ||
         !x86_core_soft_cpu_80486_l2_instruction_cost(&fixture->execution, &ticks,
-            cpu_instruction_fixture_prefixes(&fixture->execution)) || ticks != expected ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture->execution)) || ticks != expected ||
         x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture->execution, &nominal,
-            cpu_instruction_fixture_prefixes(&fixture->execution)) || nominal != 999u ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture->execution)) || nominal != 999u ||
         lib_memory_compare(&before, &fixture->execution, sizeof(before)) ||
         lib_memory_compare(&instructions, &fixture->instructions, sizeof(instructions)) ||
         lib_memory_compare(&cpu, &fixture->cpu, sizeof(cpu))) {
@@ -1670,7 +1670,7 @@ static lib_bool instruction_model_expect(cpu_instruction_fixture *fixture, lib_u
     return LIB_TRUE;
 }
 
-static lib_bool arithmetic_model_multiply(void)
+static lib_bool x86_core_soft_test_cpu_arithmetic_model_multiply(void)
 {
     static const struct {
         lib_u32 value;
@@ -1698,14 +1698,14 @@ static lib_bool arithmetic_model_multiply(void)
     for (lib_u8 memory = 0u; memory < 2u; ++memory)
     for (lib_u8 other = 0u; other < 2u; ++other)
     for (lib_size row = 0u; row < sizeof(cases) / sizeof(cases[0]); ++row) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[12], bytes = 0u;
         const lib_u32 multiplicand = other ? 0x80000001u : 2u;
         const lib_u32 operand = form >= 3u ? multiplicand : cases[row].value;
         x86_core_soft_cpu_registers after;
 
         if ((form == 0u) != (size == 0u)) continue;
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.eax = multiplicand;
         fixture.cpu.data.ebx = operand;
@@ -1723,8 +1723,8 @@ static lib_bool arithmetic_model_multiply(void)
             for (lib_u8 index = 0u; index < immediate_bytes; ++index)
                 code[bytes++] = (lib_u8)(cases[row].value >> (index * 8u));
         }
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
-            !instruction_model_expect(&fixture, cases[row].ticks[form == 4u ? 0u : size])) {
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+            !x86_core_soft_test_cpu_instruction_model_expect(&fixture, cases[row].ticks[form == 4u ? 0u : size])) {
             lib_c_fprintf(lib_c_stderr, "L2 IMUL form=%u size=%u code32=%u memory=%u other=%u value=%x\n",
                 (lib_u32)form, (lib_u32)size, (lib_u32)code32,
                 (lib_u32)memory, (lib_u32)other, cases[row].value);
@@ -1734,7 +1734,7 @@ static lib_bool arithmetic_model_multiply(void)
     return LIB_TRUE;
 }
 
-static lib_bool arithmetic_model_rotate(void)
+static lib_bool x86_core_soft_test_cpu_arithmetic_model_rotate(void)
 {
     static const struct {
         lib_u8 count, reg[3], memory[3];
@@ -1755,11 +1755,11 @@ static lib_bool arithmetic_model_rotate(void)
     for (lib_u8 memory = 0u; memory < 2u; ++memory)
     for (lib_u8 carry = 0u; carry < 2u; ++carry)
     for (lib_size row = 0u; row < sizeof(cases) / sizeof(cases[0]); ++row) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[8], bytes = 0u;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = code32;
         fixture.cpu.data.ebx = 0x80008081u;
         fixture.cpu.data.ecx = cases[row].count;
@@ -1771,8 +1771,8 @@ static lib_bool arithmetic_model_rotate(void)
         code[bytes++] = (memory ? 0x06u : 0xc3u) | ((2u + right) << 3u);
         if (memory) { code[bytes++] = 0u; code[bytes++] = 0x20u; }
         if (immediate) code[bytes++] = cases[row].count;
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
-            !instruction_model_expect(&fixture,
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+            !x86_core_soft_test_cpu_instruction_model_expect(&fixture,
                 memory ? cases[row].memory[size] : cases[row].reg[size])) {
             lib_c_fprintf(lib_c_stderr, "L2 carry-rotate size=%u code32=%u immediate=%u right=%u memory=%u carry=%u count=%u\n",
                 (lib_u32)size, (lib_u32)code32, (lib_u32)immediate, (lib_u32)right,
@@ -1783,21 +1783,21 @@ static lib_bool arithmetic_model_rotate(void)
     return LIB_TRUE;
 }
 
-static lib_bool special_instruction_models(void)
+static lib_bool x86_core_soft_test_cpu_special_instruction_models(void)
 {
     for (lib_u8 mode = 0u; mode < 6u; ++mode)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 carry = 0u; carry < 2u; ++carry)
     for (lib_u8 form = 0u; form < 18u; ++form) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[10], bytes = 0u;
         x86_core_soft_cpu_registers after;
         const lib_bool memory = form >= 6u && form < 10u;
         const lib_bool address32 = code32 != ((prefixes & 2u) != 0u);
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        if (mode != 0u) cpu_instruction_prepare_protected_exception(&fixture, mode - 1u);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        if (mode != 0u) x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&fixture, mode - 1u);
         fixture.cpu.data.ds = fixture.cpu.data.ss;
         fixture.cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         fixture.cpu.data.cs.seg.exec.defsize = code32;
@@ -1820,8 +1820,8 @@ static lib_bool special_instruction_models(void)
                 if (address32) { code[bytes++] = 0u; code[bytes++] = 0u; }
             }
         }
-        if (cpu_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
-            !instruction_model_expect(&fixture, form == 0u ? 3u : 1u)) {
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after) != LIB_STATUS_OK ||
+            !x86_core_soft_test_cpu_instruction_model_expect(&fixture, form == 0u ? 3u : 1u)) {
             lib_c_fprintf(lib_c_stderr,
                 "Special model mode=%u code32=%u prefixes=%u carry=%u form=%u\n",
                 (lib_u32)mode, (lib_u32)code32, (lib_u32)prefixes,
@@ -1832,28 +1832,28 @@ static lib_bool special_instruction_models(void)
     /* A fault is not a successful WAIT/alias subtotal. Preserve caller output
      * on real NM, invalid LOCK and provider failure, not only fabricated flags. */
     for (lib_u8 form = 0u; form < 4u; ++form) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_u8 wait[] = {0x9bu};
         const lib_u8 locked[] = {0xf0u, form == 1u ? 0x9bu : 0xd6u};
         const lib_u8 bad_read[] = {0x67u, 0x0fu, 0x12u, 0x05u, 0u, 0u, 8u, 0u};
         lib_u64 ticks = 999u;
         x86_core_soft_cpu_registers after;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (form == 0u) {
             fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_TS | X86_CORE_BASE_VCPU_CR0_MP;
-            if (!cpu_instruction_expect_real_fault(&fixture, wait, sizeof(wait), 7u))
+            if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&fixture, wait, sizeof(wait), 7u))
                 return LIB_FALSE;
         } else if (form < 3u) {
-            if (!cpu_instruction_expect_real_fault(&fixture, locked, sizeof(locked), 6u))
+            if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&fixture, locked, sizeof(locked), 6u))
                 return LIB_FALSE;
         } else {
             fixture.cpu.data.ds.limit = LIB_UINT32_MAX;
-            if (cpu_instruction_run(&fixture, bad_read, sizeof(bad_read), &after) == LIB_STATUS_OK ||
+            if (x86_core_soft_test_cpu_support_instruction_run(&fixture, bad_read, sizeof(bad_read), &after) == LIB_STATUS_OK ||
                 !fixture.fault.valid) return LIB_FALSE;
         }
         if (x86_core_soft_cpu_80486_l2_instruction_cost(&fixture.execution, &ticks,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
             return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -1862,19 +1862,19 @@ static lib_bool special_instruction_models(void)
 /* A decoder census complements source-derived numerical vectors: every
  * successfully executed encoding must have exactly one nominal owner.
  * Fault paths and SMM-only RSM have separate event/system proof owners. */
-static lib_bool nominal_encoding_allocation(void)
+static lib_bool x86_core_soft_test_cpu_nominal_encoding_allocation(void)
 {
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 escaped = 0u; escaped < 2u; ++escaped)
     for (lib_u16 opcode = 0u; opcode < 256u; ++opcode)
     for (lib_u16 suffix = 0u; suffix < 256u; ++suffix) {
-        cpu_port_instruction_fixture ports;
-        cpu_instruction_fixture *fixture = &ports.instruction;
+        x86_core_soft_test_cpu_support_port_instruction_fixture ports;
+        x86_core_soft_test_cpu_support_instruction_fixture *fixture = &ports.instruction;
         lib_u8 code[15] = {0};
         lib_u64 nominal = 999u, model = 999u;
         x86_core_soft_cpu_registers after;
 
-        cpu_port_prepare(&ports, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_port_prepare(&ports, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture->cpu.data.cs.seg.exec.defsize = code32;
         fixture->cpu.data.esp = 0x6000u;
         fixture->cpu.data.ebp = 0x5000u;
@@ -1884,17 +1884,17 @@ static lib_bool nominal_encoding_allocation(void)
         if (escaped) code[0] = 0x0fu;
         code[escaped] = (lib_u8)opcode;
         code[escaped + 1u] = (lib_u8)suffix;
-        if (cpu_instruction_run(fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture->fault.valid || fixture->delivered_exception.valid ||
             fixture->instructions.data.except != 0u) continue;
         const lib_bool original =
             x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture->execution, &nominal,
-                cpu_instruction_fixture_prefixes(&fixture->execution));
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture->execution));
         const lib_bool modeled =
             x86_core_soft_cpu_80486_l2_instruction_cost(&fixture->execution, &model,
-                cpu_instruction_fixture_prefixes(&fixture->execution));
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture->execution));
 
-        if (original == modeled || !selected_cost(fixture)) {
+        if (original == modeled || !x86_core_soft_test_cpu_selected_cost(fixture)) {
             lib_c_fprintf(lib_c_stderr,
                 "Nominal allocation code32=%u escaped=%u opcode=%02x suffix=%02x original=%u modeled=%u\n",
                 (lib_u32)code32, (lib_u32)escaped, (lib_u32)opcode,
@@ -1905,43 +1905,43 @@ static lib_bool nominal_encoding_allocation(void)
     return LIB_TRUE;
 }
 
-static lib_bool arithmetic_model_rejects_unowned(void)
+static lib_bool x86_core_soft_test_cpu_arithmetic_model_rejects_unowned(void)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     const lib_u8 cases[][2] = {{0x90u, 0x90u}, {0xf7u, 0xe3u}, {0xd0u, 0xd3u}};
     lib_u64 ticks = 999u;
     x86_core_soft_cpu_registers after;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-    if (x86_core_soft_cpu_80486_l2_instruction_cost(LIB_NULL, &ticks, cpu_instruction_fixture_prefixes(LIB_NULL)) ||
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+    if (x86_core_soft_cpu_80486_l2_instruction_cost(LIB_NULL, &ticks, x86_core_soft_test_cpu_support_instruction_fixture_prefixes(LIB_NULL)) ||
         x86_core_soft_cpu_80486_l2_instruction_cost(&fixture.execution, LIB_NULL,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) ||
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) ||
         x86_core_soft_cpu_80486_l2_instruction_cost(&fixture.execution, &ticks,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
         return LIB_FALSE;
     for (lib_size row = 0u; row < sizeof(cases) / sizeof(cases[0]); ++row) {
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        if (cpu_instruction_run(&fixture, cases[row], row ? 2u : 1u, &after) != LIB_STATUS_OK ||
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, cases[row], row ? 2u : 1u, &after) != LIB_STATUS_OK ||
             x86_core_soft_cpu_80486_l2_instruction_cost(&fixture.execution, &ticks,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
             return LIB_FALSE;
     }
-    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
-    if (cpu_instruction_run(&fixture, (const lib_u8[]){0xf7u, 0xebu}, 2u, &after) != LIB_STATUS_OK ||
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
+    if (x86_core_soft_test_cpu_support_instruction_run(&fixture, (const lib_u8[]){0xf7u, 0xebu}, 2u, &after) != LIB_STATUS_OK ||
         x86_core_soft_cpu_80486_l2_instruction_cost(&fixture.execution, &ticks,
-            cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
+            x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
         return LIB_FALSE;
     for (lib_u8 rotate = 0u; rotate < 2u; ++rotate) {
         const lib_u8 code[] = {0x67u, rotate ? 0xd3u : 0xf7u,
             rotate ? 0x15u : 0x2du, 0u, 0u, 8u, 0u};
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.ds.limit = LIB_UINT32_MAX;
         fixture.cpu.data.ecx = 1u;
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) == LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) == LIB_STATUS_OK ||
             !fixture.fault.valid || fixture.fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             x86_core_soft_cpu_80486_l2_instruction_cost(&fixture.execution, &ticks,
-                cpu_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture.execution)) || ticks != 999u)
             return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -1949,18 +1949,18 @@ static lib_bool arithmetic_model_rejects_unowned(void)
 
 int main(void)
 {
-    if (!selected_lifetime() || !nominal_execution() || !nominal_alu_forms() || !nominal_condition_forms() ||
-        !nominal_protection_queries() || !nominal_exchange_memory() || !nominal_system_forms() ||
-        !nominal_rejects_unowned() || !nominal_modes() ||
-        !nominal_cpuid() || !nominal_bit_scan() || !nominal_unsigned_multiply() ||
-        !nominal_ports() || !port_memory_timing() || !port_wait_feedback() ||
-        !nominal_repeat_first() || !timing_decode_facts() ||
-        !nominal_protected_transfers() || !timing_prefix_penalties() ||
-        !timing_decode_penalties() || !timing_dependency_writers() ||
-        !timing_dependency_adjacency() || !arithmetic_model_multiply() ||
-        !arithmetic_model_rotate() || !special_instruction_models() || !nominal_encoding_allocation() ||
-        !arithmetic_model_rejects_unowned()) return 1;
-    if (!timing_dependency_boundaries()) {
+    if (!x86_core_soft_test_cpu_selected_lifetime() || !x86_core_soft_test_cpu_nominal_execution() || !x86_core_soft_test_cpu_nominal_alu_forms() || !x86_core_soft_test_cpu_nominal_condition_forms() ||
+        !x86_core_soft_test_cpu_nominal_protection_queries() || !x86_core_soft_test_cpu_nominal_exchange_memory() || !x86_core_soft_test_cpu_nominal_system_forms() ||
+        !x86_core_soft_test_cpu_nominal_rejects_unowned() || !x86_core_soft_test_cpu_nominal_modes() ||
+        !x86_core_soft_test_cpu_nominal_cpuid() || !x86_core_soft_test_cpu_nominal_bit_scan() || !x86_core_soft_test_cpu_nominal_unsigned_multiply() ||
+        !x86_core_soft_test_cpu_nominal_ports() || !x86_core_soft_test_cpu_port_memory_timing() || !x86_core_soft_test_cpu_port_wait_feedback() ||
+        !x86_core_soft_test_cpu_nominal_repeat_first() || !x86_core_soft_test_cpu_timing_decode_facts() ||
+        !x86_core_soft_test_cpu_nominal_protected_transfers() || !x86_core_soft_test_cpu_timing_prefix_penalties() ||
+        !x86_core_soft_test_cpu_timing_decode_penalties() || !x86_core_soft_test_cpu_timing_dependency_writers() ||
+        !x86_core_soft_test_cpu_timing_dependency_adjacency() || !x86_core_soft_test_cpu_arithmetic_model_multiply() ||
+        !x86_core_soft_test_cpu_arithmetic_model_rotate() || !x86_core_soft_test_cpu_special_instruction_models() || !x86_core_soft_test_cpu_nominal_encoding_allocation() ||
+        !x86_core_soft_test_cpu_arithmetic_model_rejects_unowned()) return 1;
+    if (!x86_core_soft_test_cpu_timing_dependency_boundaries()) {
         lib_c_fprintf(lib_c_stderr, "Dependency boundary failed\n");
         return 1;
     }

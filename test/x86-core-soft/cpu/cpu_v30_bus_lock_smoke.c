@@ -1,15 +1,15 @@
 #include "lib/types/memory_interface.h"
 #include "support/cpu_v30_memory_fixture.h"
 
-typedef struct v30_lock_fixture {
-    v30_memory_fixture memory;
+typedef struct x86_core_soft_test_cpu_v30_lock_fixture {
+    x86_core_soft_test_cpu_support_v30_memory_fixture memory;
     lib_u32 begins, completions, commits, ports, port_completions;
     lib_bool active, expected, bad, fail_begin, fail_port, pending, entry;
-} v30_lock_fixture;
+} x86_core_soft_test_cpu_v30_lock_fixture;
 
-static lib_status v30_lock_begin(void *opaque)
+static lib_status x86_core_soft_test_cpu_v30_lock_begin(void *opaque)
 {
-    v30_lock_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_lock_fixture *fixture = opaque;
     ++fixture->begins;
     fixture->bad |= fixture->active;
     if (fixture->fail_begin) return LIB_STATUS_IO_ERROR;
@@ -17,49 +17,49 @@ static lib_status v30_lock_begin(void *opaque)
     return LIB_STATUS_OK;
 }
 
-static void v30_lock_complete(void *opaque, lib_bool commit)
+static void x86_core_soft_test_cpu_v30_lock_complete(void *opaque, lib_bool commit)
 {
-    v30_lock_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_lock_fixture *fixture = opaque;
     fixture->bad |= !fixture->active;
     fixture->active = LIB_FALSE;
     ++fixture->completions;
     fixture->commits += commit != LIB_FALSE;
 }
 
-static lib_status v30_lock_read(void *opaque, lib_u32 address, void *destination,
+static lib_status x86_core_soft_test_cpu_v30_lock_read(void *opaque, lib_u32 address, void *destination,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe, lib_bool reset, lib_u8 cache)
 {
-    v30_lock_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_lock_fixture *fixture = opaque;
     if (!observe && provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA)
         fixture->bad |= fixture->active != (fixture->expected &&
             (!fixture->entry || fixture->memory.bus.execution.instruction_in_progress));
-    return v30_memory_read(&fixture->memory,address,destination,bytes,provenance,
+    return x86_core_soft_test_cpu_support_v30_memory_read(&fixture->memory,address,destination,bytes,provenance,
         observe,reset,cache);
 }
 
-static lib_status v30_lock_write(void *opaque, lib_u32 address, const void *source,
+static lib_status x86_core_soft_test_cpu_v30_lock_write(void *opaque, lib_u32 address, const void *source,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache)
 {
-    v30_lock_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_lock_fixture *fixture = opaque;
     fixture->bad |= fixture->active != (fixture->expected &&
         (!fixture->entry || fixture->memory.bus.execution.instruction_in_progress));
-    return v30_memory_write(&fixture->memory,address,source,bytes,provenance,cache);
+    return x86_core_soft_test_cpu_support_v30_memory_write(&fixture->memory,address,source,bytes,provenance,cache);
 }
 
-static lib_u64 v30_lock_cycle(void *opaque, x86_core_soft_cpu_external_cycle_phase phase,
+static lib_u64 x86_core_soft_test_cpu_v30_lock_cycle(void *opaque, x86_core_soft_cpu_external_cycle_phase phase,
     x86_core_base_cpu_external_cycle_space space, lib_u32 address, lib_u8 bytes,
     lib_u8 write, x86_core_base_cpu_memory_access_provenance provenance)
 {
-    v30_lock_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_lock_fixture *fixture = opaque;
     return space == X86_CORE_BASE_CPU_EXTERNAL_CYCLE_SPACE_MEMORY ?
-        v30_memory_cycle(&fixture->memory,phase,space,address,bytes,write,provenance) : 0u;
+        x86_core_soft_test_cpu_support_v30_memory_cycle(&fixture->memory,phase,space,address,bytes,write,provenance) : 0u;
 }
 
-static lib_status v30_lock_port(void *opaque, lib_u16 port, lib_u8 bytes,
+static lib_status x86_core_soft_test_cpu_v30_lock_port(void *opaque, lib_u16 port, lib_u8 bytes,
     lib_bool write, lib_u32 *value)
 {
-    v30_lock_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_lock_fixture *fixture = opaque;
     ++fixture->ports;
     fixture->bad |= fixture->active != fixture->expected || port != 0x1234u ||
         (bytes != 1u && bytes != 2u);
@@ -68,23 +68,23 @@ static lib_status v30_lock_port(void *opaque, lib_u16 port, lib_u8 bytes,
     return LIB_STATUS_OK;
 }
 
-static void v30_lock_port_complete(void *opaque, lib_u16 port, lib_u8 bytes,
+static void x86_core_soft_test_cpu_v30_lock_port_complete(void *opaque, lib_u16 port, lib_u8 bytes,
     lib_bool write)
 {
-    v30_lock_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_lock_fixture *fixture = opaque;
     (void)port; (void)bytes; (void)write;
     fixture->bad |= fixture->active != fixture->expected;
     ++fixture->port_completions;
 }
 
-static lib_bool v30_lock_pending(void *opaque)
+static lib_bool x86_core_soft_test_cpu_v30_lock_pending(void *opaque)
 {
-    return ((v30_lock_fixture *)opaque)->pending;
+    return ((x86_core_soft_test_cpu_v30_lock_fixture *)opaque)->pending;
 }
 
-static lib_status v30_lock_acknowledge(void *opaque, lib_u8 *vector)
+static lib_status x86_core_soft_test_cpu_v30_lock_acknowledge(void *opaque, lib_u8 *vector)
 {
-    v30_lock_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_lock_fixture *fixture = opaque;
     fixture->bad |= fixture->active;
     fixture->pending = LIB_FALSE;
     fixture->expected = LIB_FALSE;
@@ -92,22 +92,22 @@ static lib_status v30_lock_acknowledge(void *opaque, lib_u8 *vector)
     return LIB_STATUS_OK;
 }
 
-static void v30_lock_prepare(v30_lock_fixture *fixture, const lib_u8 *code,
+static void x86_core_soft_test_cpu_v30_lock_prepare(x86_core_soft_test_cpu_v30_lock_fixture *fixture, const lib_u8 *code,
     lib_u8 bytes, lib_bool locked)
 {
     static const x86_core_soft_cpu_bus_provider provider = {
-        .read_memory=v30_lock_read, .write_memory=v30_lock_write,
-        .ports = {v30_lock_port, v30_lock_port_complete},
-        .interrupt_pending=v30_lock_pending, .acknowledge_interrupt=v30_lock_acknowledge,
-        .begin_memory_lock=v30_lock_begin, .complete_memory_lock=v30_lock_complete
+        .read_memory=x86_core_soft_test_cpu_v30_lock_read, .write_memory=x86_core_soft_test_cpu_v30_lock_write,
+        .ports = {x86_core_soft_test_cpu_v30_lock_port, x86_core_soft_test_cpu_v30_lock_port_complete},
+        .interrupt_pending=x86_core_soft_test_cpu_v30_lock_pending, .acknowledge_interrupt=x86_core_soft_test_cpu_v30_lock_acknowledge,
+        .begin_memory_lock=x86_core_soft_test_cpu_v30_lock_begin, .complete_memory_lock=x86_core_soft_test_cpu_v30_lock_complete
     };
-    v30_memory_restart(&fixture->memory);
-    lib_memory_set(&fixture->begins,0,sizeof(*fixture)-lib_offsetof(v30_lock_fixture,begins));
+    x86_core_soft_test_cpu_support_v30_memory_restart(&fixture->memory);
+    lib_memory_set(&fixture->begins,0,sizeof(*fixture)-lib_offsetof(x86_core_soft_test_cpu_v30_lock_fixture,begins));
     fixture->expected = locked;
     fixture->memory.bus.execution.bus = &provider;
     fixture->memory.bus.execution.bus_context = fixture;
     x86_core_soft_cpu_execution_context_bind_external_cycle_provider(&fixture->memory.bus.execution,
-        v30_lock_cycle,fixture);
+        x86_core_soft_test_cpu_v30_lock_cycle,fixture);
     fixture->memory.bus.cpu.data.eip = 0x100u;
     fixture->memory.bus.cpu.data.dx = 0x1234u;
     fixture->memory.bus.cpu.data.si = 0x400u;
@@ -119,7 +119,7 @@ static void v30_lock_prepare(v30_lock_fixture *fixture, const lib_u8 *code,
     lib_memory_set(fixture->memory.memory+0x30600u,0x34,16u);
 }
 
-static lib_i32 v30_lock_scalar(void)
+static lib_i32 x86_core_soft_test_cpu_v30_lock_scalar(void)
 {
     static const struct {lib_u8 code[6], bytes;} cases[] = {
         {{0x90u},1u}, {{0x01u,0xc0u},2u},
@@ -128,12 +128,12 @@ static lib_i32 v30_lock_scalar(void)
         {{0xecu},1u}, {{0xedu},1u}, {{0xeeu},1u}, {{0xefu},1u},
         {{0x0fu,0x12u,0x06u,0x00u,0x04u},5u}
     };
-    static v30_lock_fixture fixture;
+    static x86_core_soft_test_cpu_v30_lock_fixture fixture;
     for (lib_u8 row=0u; row<sizeof(cases)/sizeof(cases[0]); ++row)
         for (lib_u8 locked=0u; locked<2u; ++locked) {
             lib_u8 code[8] = {0xf0u,0x3eu};
             lib_memory_copy(code+2u,cases[row].code,cases[row].bytes);
-            v30_lock_prepare(&fixture,code+(locked ? 0u : 2u),
+            x86_core_soft_test_cpu_v30_lock_prepare(&fixture,code+(locked ? 0u : 2u),
                 cases[row].bytes+(locked ? 2u : 0u),locked != 0u);
             const x86_core_soft_cpu_registers before=fixture.memory.bus.cpu;
             x86_core_soft_cpu_instruction_lexeme lexeme;
@@ -158,7 +158,7 @@ static lib_i32 v30_lock_scalar(void)
     return 0;
 }
 
-static lib_i32 v30_lock_repeat(void)
+static lib_i32 x86_core_soft_test_cpu_v30_lock_repeat(void)
 {
     static const lib_u8 operations[] = {0xa4u,0xa5u,0xa6u,0xa7u,0xaau,0xabu,
         0xacu,0xadu,0xaeu,0xafu,0x6cu,0x6du,0x6eu,0x6fu};
@@ -171,7 +171,7 @@ static lib_i32 v30_lock_repeat(void)
         {0xf3u,0xf0u,0xf3u,0x3eu}
     };
     static const lib_u8 prefix_bytes[]={2u,3u,3u,3u,3u,3u,3u,4u,4u,4u};
-    static v30_lock_fixture fixture;
+    static x86_core_soft_test_cpu_v30_lock_fixture fixture;
     for (lib_u8 row=0u; row<sizeof(operations); ++row)
       for (lib_size prefix=0u; prefix<sizeof(prefix_bytes); ++prefix)
         for (lib_u8 count=0u; count<4u; ++count)
@@ -179,7 +179,7 @@ static lib_i32 v30_lock_repeat(void)
             lib_u8 code[5]={0};
             lib_memory_copy(code,prefixes[prefix],prefix_bytes[prefix]);
             code[prefix_bytes[prefix]]=operations[row];
-            v30_lock_prepare(&fixture,code,prefix_bytes[prefix]+1u,LIB_TRUE);
+            x86_core_soft_test_cpu_v30_lock_prepare(&fixture,code,prefix_bytes[prefix]+1u,LIB_TRUE);
             fixture.memory.bus.cpu.data.cx=count;
             fixture.memory.bus.cpu.data.si += (layout&1u) + (layout&2u ? 8u : 0u);
             fixture.memory.bus.cpu.data.di += (layout&1u) + (layout&2u ? 8u : 0u);
@@ -216,14 +216,14 @@ static lib_i32 v30_lock_repeat(void)
     return 0;
 }
 
-static lib_i32 v30_lock_failures(void)
+static lib_i32 x86_core_soft_test_cpu_v30_lock_failures(void)
 {
-    static v30_lock_fixture fixture;
+    static x86_core_soft_test_cpu_v30_lock_fixture fixture;
     /* Odd word has two accepted/refused byte transfers, without RAM rollback. */
     const lib_u8 code[] = {0xf0u,0x01u,0x06u,0x01u,0x04u};
     for (lib_u8 kind=0u; kind<5u; ++kind)
         for (lib_u8 part=1u; part<=(kind==1u || kind==2u ? 2u : 1u); ++part) {
-            v30_lock_prepare(&fixture,code,sizeof(code),LIB_TRUE);
+            x86_core_soft_test_cpu_v30_lock_prepare(&fixture,code,sizeof(code),LIB_TRUE);
             if (kind==0u) fixture.fail_begin=LIB_TRUE;
             else if (kind==1u) fixture.memory.fail_read=part;
             else if (kind==2u) fixture.memory.fail_write=part;
@@ -247,7 +247,7 @@ static lib_i32 v30_lock_failures(void)
     /* Refusal after a fetched BUSLOCK, rather than only before its admission. */
     for (lib_u8 prefix=0u; prefix<2u; ++prefix) {
         const lib_u8 stream[] = {0xf0u,0x3eu,0x90u};
-        v30_lock_prepare(&fixture,stream,sizeof(stream),LIB_TRUE);
+        x86_core_soft_test_cpu_v30_lock_prepare(&fixture,stream,sizeof(stream),LIB_TRUE);
         fixture.memory.bus.cpu.data.eip=prefix ? 0xfffeu : 0xffffu;
         fixture.memory.memory[0x8fffeu]=stream[0];
         fixture.memory.memory[0x8ffffu]=prefix ? stream[1] : stream[0];
@@ -258,7 +258,7 @@ static lib_i32 v30_lock_failures(void)
             !fixture.memory.bus.execution.stop_requested) return 1;
     }
     for (lib_u8 missing=0u; missing<2u; ++missing) {
-        v30_lock_prepare(&fixture,code,sizeof(code),LIB_TRUE);
+        x86_core_soft_test_cpu_v30_lock_prepare(&fixture,code,sizeof(code),LIB_TRUE);
         x86_core_soft_cpu_bus_provider provider=*fixture.memory.bus.execution.bus;
         if (missing) provider.begin_memory_lock=LIB_NULL;
         else provider.complete_memory_lock=LIB_NULL;
@@ -270,9 +270,9 @@ static lib_i32 v30_lock_failures(void)
     return 0;
 }
 
-static lib_i32 v30_lock_lifetime(void)
+static lib_i32 x86_core_soft_test_cpu_v30_lock_lifetime(void)
 {
-    static v30_lock_fixture fixture;
+    static x86_core_soft_test_cpu_v30_lock_fixture fixture;
     static const lib_u8 padding[] = {0u,14u,30u};
     for (lib_size prefix=0u; prefix<sizeof(padding); ++prefix) {
       lib_u8 code[34];
@@ -281,7 +281,7 @@ static lib_i32 v30_lock_lifetime(void)
       code[padding[prefix]+1u]=0xf3u;
       code[padding[prefix]+2u]=0xa4u;
       for (lib_u8 ending=0u; ending<8u; ++ending) {
-        v30_lock_prepare(&fixture,code,padding[prefix]+3u,LIB_TRUE);
+        x86_core_soft_test_cpu_v30_lock_prepare(&fixture,code,padding[prefix]+3u,LIB_TRUE);
         fixture.memory.bus.cpu.data.cx=3u;
         x86_core_soft_cpu_execution_refresh(&fixture.memory.bus.execution);
         if (!fixture.active || fixture.begins!=1u || fixture.completions) return 1;
@@ -343,7 +343,7 @@ static lib_i32 v30_lock_lifetime(void)
     /* Zero/equal stop conditions do not retain a lock merely because CX remains. */
     for (lib_u8 opcode=0xa6u; opcode<=0xaeu; opcode+=8u) {
         const lib_u8 compare[] = {0xf0u,0xf3u,opcode};
-        v30_lock_prepare(&fixture,compare,sizeof(compare),LIB_TRUE);
+        x86_core_soft_test_cpu_v30_lock_prepare(&fixture,compare,sizeof(compare),LIB_TRUE);
         fixture.memory.bus.cpu.data.cx=3u;
         x86_core_soft_cpu_execution_refresh(&fixture.memory.bus.execution);
         if (fixture.active || fixture.begins!=1u || fixture.completions!=1u ||
@@ -355,8 +355,8 @@ static lib_i32 v30_lock_lifetime(void)
 lib_i32 main(void)
 {
     static const struct {const char *name; lib_i32 (*run)(void);} cases[] = {
-        {"scalar",v30_lock_scalar}, {"repeat",v30_lock_repeat},
-        {"failures",v30_lock_failures}, {"lifetime",v30_lock_lifetime}
+        {"scalar",x86_core_soft_test_cpu_v30_lock_scalar}, {"repeat",x86_core_soft_test_cpu_v30_lock_repeat},
+        {"failures",x86_core_soft_test_cpu_v30_lock_failures}, {"lifetime",x86_core_soft_test_cpu_v30_lock_lifetime}
     };
     for (lib_u8 row=0u; row<sizeof(cases)/sizeof(cases[0]); ++row)
         if (cases[row].run()) {

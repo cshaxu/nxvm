@@ -2,7 +2,7 @@
 #include "support/cpu_bus_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_i32 retirement_observation_retention_case(void)
+static lib_i32 x86_core_soft_test_cpu_retirement_observation_retention_case(void)
 {
     const x86_core_soft_cpu_execution_diagnostic_provider formulas_only = {
         .omit_retirement_formula_details = LIB_TRUE
@@ -10,14 +10,14 @@ static lib_i32 retirement_observation_retention_case(void)
     const x86_core_soft_cpu_execution_diagnostic_provider quiet = {
         .omit_completed_observation = LIB_TRUE
     };
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     const x86_core_soft_cpu_execution_diagnostic_provider *const modes[] = {
         LIB_NULL, &formulas_only, &quiet
     };
     lib_u64 expected_ticks = 0u;
 
     for (lib_size index = 0u; index < sizeof(modes) / sizeof(modes[0]); ++index) {
-        cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80386);
         fixture.memory[0x100u] = 0x90u;
         x86_core_soft_cpu_execution_context_bind_diagnostic_provider(&fixture.execution,
             modes[index], LIB_NULL);
@@ -31,12 +31,12 @@ static lib_i32 retirement_observation_retention_case(void)
     return 0;
 }
 
-static lib_i32 cpu_signal_case(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_signal_case(x86_core_base_cpu_profile profile)
 {
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     x86_core_base_cpu_state state;
 
-    cpu_bus_prepare(&fixture, profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, profile);
     fixture.memory[0x100u] = 0xf4u;
     fixture.memory[0x09u] = 0x02u;
     x86_core_soft_cpu_capture_state(&fixture.execution, &state);
@@ -74,16 +74,16 @@ static lib_i32 cpu_signal_case(x86_core_base_cpu_profile profile)
     return state.eip != 0x200u;
 }
 
-static lib_i32 cpu_prefetch_case(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_prefetch_case(x86_core_base_cpu_profile profile)
 {
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     x86_core_base_machine_cpu_execution_context *cpu = &fixture.execution;
     lib_bool byte_queue = profile == X86_CORE_BASE_CPU_PROFILE_8088;
     lib_u8 count = byte_queue ? 4u : 15u;
     lib_u32 next = byte_queue ? 0x11u : 0x17u;
     lib_i32 failed = 0;
 
-    cpu_bus_prepare(&fixture, profile);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, profile);
     cpu->prefetch_linear = 0x10u;
     cpu->prefetch_count = count;
     cpu->prefetch_valid = LIB_TRUE;
@@ -116,18 +116,18 @@ static lib_i32 cpu_prefetch_case(x86_core_base_cpu_profile profile)
     return failed;
 }
 
-static lib_i32 run_8088_prefetch_capacity(void)
+static lib_i32 x86_core_soft_test_cpu_run_8088_prefetch_capacity(void)
 {
     static const lib_u8 program[] = {
         0xbbu, 0x07u, 0x00u, /* mov bx, 7 */
         0xc6u, 0x07u, 0xccu, /* mov byte ptr [bx], 0cch */
         0x90u, 0x90u
     };
-    cpu_bus_fixture state;
+    x86_core_soft_test_cpu_support_bus_fixture state;
     x86_core_base_machine_cpu_execution_context *execution;
     lib_i32 failed = 0;
 
-    cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8088);
+    x86_core_soft_test_cpu_support_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8088);
     state.cpu.data.eip = 0u;
 
     lib_memory_copy(state.memory, program, sizeof(program));
@@ -146,7 +146,7 @@ static lib_i32 run_8088_prefetch_capacity(void)
     return failed;
 }
 
-static lib_i32 run_8088_prefetch_control_and_self_modify(void)
+static lib_i32 x86_core_soft_test_cpu_run_8088_prefetch_control_and_self_modify(void)
 {
     static const lib_u8 self_modifying[] = {
         0xbbu, 0x07u, 0x00u, /* mov bx, 7 */
@@ -154,11 +154,11 @@ static lib_i32 run_8088_prefetch_control_and_self_modify(void)
         0x90u
     };
     const lib_u8 replacement = 0x90u;
-    cpu_bus_fixture state;
+    x86_core_soft_test_cpu_support_bus_fixture state;
     x86_core_base_machine_cpu_execution_context *execution;
     lib_i32 failed = 0;
 
-    cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8088);
+    x86_core_soft_test_cpu_support_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_8088);
     state.cpu.data.eip = 0u;
 
     lib_memory_copy(state.memory, self_modifying, sizeof(self_modifying));
@@ -180,14 +180,14 @@ static lib_i32 run_8088_prefetch_control_and_self_modify(void)
 
 /* A stale byte inside the old range must not survive a control-flow mismatch
  * or a valid-but-empty queue. Exercise the guest instruction, not just flags. */
-static lib_i32 run_prefetch_refill(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_run_prefetch_refill(x86_core_base_cpu_profile profile)
 {
     lib_i32 failed = 0;
     for (lib_u8 empty = 0u; empty < 2u; ++empty) {
-        cpu_bus_fixture fixture;
+        x86_core_soft_test_cpu_support_bus_fixture fixture;
         x86_core_base_machine_cpu_execution_context *execution;
 
-        cpu_bus_prepare(&fixture, profile);
+        x86_core_soft_test_cpu_support_bus_prepare(&fixture, profile);
         execution = &fixture.execution;
         fixture.memory[0x100u] = 0x90u; /* NOP; stale queued byte is HLT. */
         execution->prefetch_valid = LIB_TRUE;
@@ -203,7 +203,7 @@ static lib_i32 run_prefetch_refill(x86_core_base_cpu_profile profile)
     return failed;
 }
 
-static lib_bool cpu_signal_priority_matrix(void)
+static lib_bool x86_core_soft_test_cpu_signal_priority_matrix(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -220,7 +220,7 @@ static lib_bool cpu_signal_priority_matrix(void)
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
     for (halted = 0u; halted < 2u; ++halted)
     for (requests = 1u; requests < 8u; ++requests) {
-        cpu_bus_fixture state;
+        x86_core_soft_test_cpu_support_bus_fixture state;
         const lib_bool debug = (requests & 1u) != 0u;
         const lib_bool nmi = (requests & 2u) != 0u;
         const lib_bool irq = (requests & 4u) != 0u;
@@ -233,7 +233,7 @@ static lib_bool cpu_signal_priority_matrix(void)
             (nmi ? 0x0200u : 0x0400u) : 0x0300u) : 0x0101u;
         lib_u16 saved_ip = 0u;
 
-        cpu_bus_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_bus_prepare(&state, profiles[profile]);
         state.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | (debug ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u);
         state.memory[0x0100u] = halted ? 0xf4u : 0x90u;
         lib_memory_copy(state.memory + 4u, debug_vector, sizeof(debug_vector));
@@ -283,7 +283,7 @@ static lib_bool cpu_signal_priority_matrix(void)
     return failures == 0u;
 }
 
-static lib_bool cpu_signal_shadow_matrix(void)
+static lib_bool x86_core_soft_test_cpu_signal_shadow_matrix(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -312,7 +312,7 @@ static lib_bool cpu_signal_shadow_matrix(void)
         8u : 7u); ++form)
     for (old_if = 0u; old_if < 2u; ++old_if)
     for (requests = 0u; requests < 4u; ++requests) {
-        cpu_bus_fixture state;
+        x86_core_soft_test_cpu_support_bus_fixture state;
         const lib_bool segment = form < 6u && (forms[form].stack ||
             profiles[profile] < X86_CORE_BASE_CPU_PROFILE_80186);
         const lib_bool enabled = old_if || form == 6u;
@@ -321,7 +321,7 @@ static lib_bool cpu_signal_shadow_matrix(void)
             form != 6u && !nmi;
         const lib_u16 next_ip = 0x0100u + forms[form].length;
 
-        cpu_bus_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_bus_prepare(&state, profiles[profile]);
         state.cpu.data.ax = 0u;
         state.cpu.data.eflags = 2u | (old_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         lib_memory_copy(state.memory + 8u, nmi_vector, sizeof(nmi_vector));
@@ -353,7 +353,7 @@ static lib_bool cpu_signal_shadow_matrix(void)
     return failures == 0u;
 }
 
-static lib_bool cpu_signal_sti_sequences(void)
+static lib_bool x86_core_soft_test_cpu_signal_sti_sequences(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -371,9 +371,9 @@ static lib_bool cpu_signal_sti_sequences(void)
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile)
     for (sequence = 0u; sequence < sizeof(sequences) / sizeof(sequences[0]); ++sequence)
     for (old_if = 0u; old_if < 2u; ++old_if) {
-        cpu_bus_fixture state;
+        x86_core_soft_test_cpu_support_bus_fixture state;
         lib_u16 saved_ip = 0u;
-        cpu_bus_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_bus_prepare(&state, profiles[profile]);
         state.cpu.data.eflags = 2u | (old_if ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF : 0u);
         lib_memory_copy(state.memory + 0x100u, sequences[sequence], 3u);
         lib_memory_copy(state.memory + 0xc0u, irq_vector, sizeof(irq_vector));
@@ -399,7 +399,7 @@ static lib_bool cpu_signal_sti_sequences(void)
     return LIB_TRUE;
 }
 
-static lib_bool cpu_signal_rep_boundary(void)
+static lib_bool x86_core_soft_test_cpu_signal_rep_boundary(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -411,9 +411,9 @@ static lib_bool cpu_signal_rep_boundary(void)
     lib_size profile;
 
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
-        cpu_bus_fixture state;
+        x86_core_soft_test_cpu_support_bus_fixture state;
         lib_u16 saved_ip = 0u;
-        cpu_bus_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_bus_prepare(&state, profiles[profile]);
         state.cpu.data.eflags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         state.cpu.data.cx = 3u;
         state.cpu.data.si = 0x500u;
@@ -434,7 +434,7 @@ static lib_bool cpu_signal_rep_boundary(void)
     return LIB_TRUE;
 }
 
-static lib_bool cpu_signal_compare_boundary(void)
+static lib_bool x86_core_soft_test_cpu_signal_compare_boundary(void)
 {
     const lib_u16 vector[] = {0x400u,0u};
 
@@ -445,10 +445,10 @@ static lib_bool cpu_signal_compare_boundary(void)
         const lib_u8 code[] = {repne ? 0xf2u : 0xf3u,scan ? 0xaeu : 0xa6u};
         const lib_u32 last_flags = 2u | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | (step ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF : 0u) |
             (repne ? X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF : X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF);
-        cpu_bus_fixture fixture;
+        x86_core_soft_test_cpu_support_bus_fixture fixture;
         lib_u16 frame[3];
 
-        cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.eax = 0x10u;
         fixture.cpu.data.ecx = 3u;
         fixture.cpu.data.esi = 0x500u;
@@ -485,7 +485,7 @@ static lib_bool cpu_signal_compare_boundary(void)
     return LIB_TRUE;
 }
 
-static lib_bool cpu_signal_reset_lifetime(void)
+static lib_bool x86_core_soft_test_cpu_signal_reset_lifetime(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
@@ -495,8 +495,8 @@ static lib_bool cpu_signal_reset_lifetime(void)
     lib_size profile;
 
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]); ++profile) {
-        cpu_bus_fixture state;
-        cpu_bus_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_bus_fixture state;
+        x86_core_soft_test_cpu_support_bus_prepare(&state, profiles[profile]);
         state.execution.nmi_pending = LIB_TRUE;
         state.execution.nmi_masked = LIB_TRUE;
         state.execution.nmi_in_service = LIB_TRUE;
@@ -515,11 +515,11 @@ static lib_bool cpu_signal_reset_lifetime(void)
 
 lib_i32 main(void)
 {
-    if (!cpu_signal_sti_sequences() || !cpu_signal_rep_boundary()) return 1;
-    if (!cpu_signal_compare_boundary()) return 1;
-    if (!cpu_signal_reset_lifetime()) return 1;
-    if (!cpu_signal_shadow_matrix()) return 1;
-    if (!cpu_signal_priority_matrix()) return 1;
+    if (!x86_core_soft_test_cpu_signal_sti_sequences() || !x86_core_soft_test_cpu_signal_rep_boundary()) return 1;
+    if (!x86_core_soft_test_cpu_signal_compare_boundary()) return 1;
+    if (!x86_core_soft_test_cpu_signal_reset_lifetime()) return 1;
+    if (!x86_core_soft_test_cpu_signal_shadow_matrix()) return 1;
+    if (!x86_core_soft_test_cpu_signal_priority_matrix()) return 1;
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086,
         X86_CORE_BASE_CPU_PROFILE_8088,
@@ -531,14 +531,14 @@ lib_i32 main(void)
 
     for (lib_size index = 0u;
          index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        result |= cpu_signal_case(profiles[index]);
-        result |= cpu_prefetch_case(profiles[index]);
+        result |= x86_core_soft_test_cpu_signal_case(profiles[index]);
+        result |= x86_core_soft_test_cpu_prefetch_case(profiles[index]);
     }
-    result |= retirement_observation_retention_case();
-    result |= run_8088_prefetch_capacity();
-    result |= run_8088_prefetch_control_and_self_modify();
-    result |= run_prefetch_refill(X86_CORE_BASE_CPU_PROFILE_8088);
-    result |= run_prefetch_refill(X86_CORE_BASE_CPU_PROFILE_80486SX);
+    result |= x86_core_soft_test_cpu_retirement_observation_retention_case();
+    result |= x86_core_soft_test_cpu_run_8088_prefetch_capacity();
+    result |= x86_core_soft_test_cpu_run_8088_prefetch_control_and_self_modify();
+    result |= x86_core_soft_test_cpu_run_prefetch_refill(X86_CORE_BASE_CPU_PROFILE_8088);
+    result |= x86_core_soft_test_cpu_run_prefetch_refill(X86_CORE_BASE_CPU_PROFILE_80486SX);
     if (result != 0) return 1;
 
     lib_c_printf("%s\n", "CPU-EXECUTION-SIGNAL-PREFETCH:OK");

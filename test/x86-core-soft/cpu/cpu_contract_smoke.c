@@ -2,17 +2,17 @@
 #include "lib/types/text_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
-typedef struct cpu_contract_bus {
+typedef struct x86_core_soft_test_cpu_contract_bus {
     lib_u8 memory[32];
-} cpu_contract_bus;
+} x86_core_soft_test_cpu_contract_bus;
 
-static lib_status cpu_contract_read(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_cpu_contract_read(void *opaque, lib_u32 address,
     void *destination, lib_u8 bytes,
     x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     (void)cache_control;
-    cpu_contract_bus *bus = (cpu_contract_bus *)opaque;
+    x86_core_soft_test_cpu_contract_bus *bus = (x86_core_soft_test_cpu_contract_bus *)opaque;
 
     (void)provenance;
     (void)observe_only;
@@ -22,12 +22,12 @@ static lib_status cpu_contract_read(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static lib_status cpu_contract_write(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_cpu_contract_write(void *opaque, lib_u32 address,
     const void *source, lib_u8 bytes,
     x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
     (void)cache_control;
-    cpu_contract_bus *bus = (cpu_contract_bus *)opaque;
+    x86_core_soft_test_cpu_contract_bus *bus = (x86_core_soft_test_cpu_contract_bus *)opaque;
 
     (void)provenance;
     if (address + bytes > sizeof(bus->memory)) return LIB_STATUS_IO_ERROR;
@@ -35,14 +35,14 @@ static lib_status cpu_contract_write(void *opaque, lib_u32 address,
     return LIB_STATUS_OK;
 }
 
-static const x86_core_soft_cpu_bus_provider cpu_contract_bus_provider = {
-    .read_memory = cpu_contract_read,
-    .write_memory = cpu_contract_write
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_contract_bus_provider = {
+    .read_memory = x86_core_soft_test_cpu_contract_read,
+    .write_memory = x86_core_soft_test_cpu_contract_write
 };
 
 lib_i32 main(void)
 {
-    cpu_contract_bus bus = {0};
+    x86_core_soft_test_cpu_contract_bus bus = {0};
     x86_core_base_machine_cpu_execution_context *cpu = LIB_NULL;
     x86_core_base_cpu_state state = {0};
     const x86_core_base_cpu_instruction_timing timing = { .base_ticks = 1u };
@@ -64,7 +64,7 @@ lib_i32 main(void)
     if (x86_core_soft_cpu_timing_maximum_ticks(X86_CORE_BASE_CPU_PROFILE_8088, &bounded) != 69u ||
         x86_core_soft_cpu_timing_maximum_ticks(X86_CORE_BASE_CPU_PROFILE_8088, LIB_NULL) != 0u) return 1;
 
-    if (x86_core_soft_cpu_create(&cpu_contract_bus_provider, &bus,
+    if (x86_core_soft_cpu_create(&x86_core_soft_test_cpu_contract_bus_provider, &bus,
             &cpu) != LIB_STATUS_OK) return 1;
     x86_core_soft_cpu_execution_context_bind_profiles(cpu,
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_FPU_PROFILE_NONE, LIB_FALSE,

@@ -2,54 +2,54 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct rmw_fixture {
-    cpu_instruction_fixture instruction;
+typedef struct x86_core_soft_test_cpu_rmw_fixture {
+    x86_core_soft_test_cpu_support_instruction_fixture instruction;
     lib_u32 reads;
     lib_u32 writes;
     lib_u8 failure;
-} rmw_fixture;
+} x86_core_soft_test_cpu_rmw_fixture;
 
-static lib_status rmw_read(void *opaque, lib_u32 address, void *destination,
+static lib_status x86_core_soft_test_cpu_rmw_read(void *opaque, lib_u32 address, void *destination,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
-    rmw_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_rmw_fixture *fixture = opaque;
     if (address >= 0x9000u && address < 0xb000u) {
         ++fixture->reads;
         if (fixture->failure == 5u) return LIB_STATUS_IO_ERROR;
     }
-    return cpu_instruction_read(&fixture->instruction, address, destination,
+    return x86_core_soft_test_cpu_support_instruction_read(&fixture->instruction, address, destination,
         bytes, provenance, observe_only, reset_fetch, cache_control);
 }
 
-static lib_status rmw_write(void *opaque, lib_u32 address, const void *source,
+static lib_status x86_core_soft_test_cpu_rmw_write(void *opaque, lib_u32 address, const void *source,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
-    rmw_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_rmw_fixture *fixture = opaque;
     if (address >= 0x9000u && address < 0xb000u) {
         ++fixture->writes;
         if (fixture->failure == 6u) return LIB_STATUS_IO_ERROR;
     }
-    return cpu_instruction_write(&fixture->instruction, address, source, bytes,
+    return x86_core_soft_test_cpu_support_instruction_write(&fixture->instruction, address, source, bytes,
         provenance, cache_control);
 }
 
-static const x86_core_soft_cpu_bus_provider rmw_bus = {
-    .read_memory = rmw_read,
-    .write_memory = rmw_write,
-    .interrupt_pending = cpu_instruction_interrupt_pending
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_rmw_bus = {
+    .read_memory = x86_core_soft_test_cpu_rmw_read,
+    .write_memory = x86_core_soft_test_cpu_rmw_write,
+    .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending
 };
 
-typedef struct rmw_form {
+typedef struct x86_core_soft_test_cpu_rmw_form {
     lib_u8 opcode;
     lib_u8 reg;
     lib_bool extended;
     lib_bool byte;
     lib_u8 immediate; /* 0: none, 1: byte, 2: operand-sized. */
     lib_bool modifies;
-} rmw_form;
+} x86_core_soft_test_cpu_rmw_form;
 
-static const rmw_form rmw_forms[] = {
+static const x86_core_soft_test_cpu_rmw_form x86_core_soft_test_cpu_rmw_forms[] = {
     {0x00u,0u,LIB_FALSE,LIB_TRUE, 0u,LIB_TRUE},
     {0x01u,0u,LIB_FALSE,LIB_FALSE,0u,LIB_TRUE},
     {0x08u,0u,LIB_FALSE,LIB_TRUE, 0u,LIB_TRUE},
@@ -110,13 +110,13 @@ static const rmw_form rmw_forms[] = {
     {0xbau,4u,LIB_TRUE, LIB_FALSE,1u,LIB_FALSE}
 };
 
-static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
+static lib_bool x86_core_soft_test_cpu_rmw_case(const x86_core_soft_test_cpu_rmw_form *form, lib_u8 width, lib_u8 scenario,
     lib_u8 count)
 {
     static const lib_u8 descriptor[] = {0xffu,0xffu,0u,0u,0u,0xfbu,0u,0u};
     static const lib_u8 gate[] = {0u,1u,0x0bu,0u,0u,0x8eu,0u,0u};
-    rmw_fixture fixture;
-    cpu_instruction_fixture *instruction = &fixture.instruction;
+    x86_core_soft_test_cpu_rmw_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture *instruction = &fixture.instruction;
     x86_core_soft_cpu_registers after;
     lib_u8 code[10u] = {0u};
     lib_u8 bytes = 0u;
@@ -133,8 +133,8 @@ static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
     if (scenario == 6u && !form->modifies) return LIB_TRUE;
     lib_memory_set(&fixture, 0, sizeof(fixture));
     fixture.failure = scenario;
-    cpu_instruction_prepare_with_bus(instruction, X86_CORE_BASE_CPU_PROFILE_80486SX,
-        &rmw_bus, &fixture);
+    x86_core_soft_test_cpu_support_instruction_prepare_with_bus(instruction, X86_CORE_BASE_CPU_PROFILE_80486SX,
+        &x86_core_soft_test_cpu_rmw_bus, &fixture);
     instruction->cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
     instruction->cpu.data.cr3 = 0x1000u;
     instruction->cpu.data.cs.selector = 0x0bu;
@@ -174,7 +174,7 @@ static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
         code[bytes++] = count;
         if (form->immediate == 2u) bytes += width - 1u;
     }
-    status = cpu_instruction_run(instruction, code, bytes, &after);
+    status = x86_core_soft_test_cpu_support_instruction_run(instruction, code, bytes, &after);
     if (scenario >= 5u) {
         if (status != LIB_STATUS_INTERNAL_ERROR || !instruction->fault.valid ||
             instruction->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
@@ -214,8 +214,8 @@ static lib_bool rmw_case(const rmw_form *form, lib_u8 width, lib_u8 scenario,
 
 int main(void)
 {
-    for (lib_size form = 0u; form < sizeof(rmw_forms) / sizeof(rmw_forms[0]); ++form) {
-        const rmw_form *base = &rmw_forms[form];
+    for (lib_size form = 0u; form < sizeof(x86_core_soft_test_cpu_rmw_forms) / sizeof(x86_core_soft_test_cpu_rmw_forms[0]); ++form) {
+        const x86_core_soft_test_cpu_rmw_form *base = &x86_core_soft_test_cpu_rmw_forms[form];
         const lib_bool arithmetic = !base->extended && base->modifies &&
             (base->opcode == 0x80u || base->opcode == 0x81u || base->opcode == 0x83u);
         const lib_bool shift = !base->extended &&
@@ -226,12 +226,12 @@ int main(void)
         const lib_u8 variants = arithmetic ? 7u : shift ? 8u : test ? 2u : 1u;
 
         for (lib_u8 variant = 0u; variant < variants; ++variant) {
-            rmw_form selected = *base;
+            x86_core_soft_test_cpu_rmw_form selected = *base;
             if (arithmetic || shift || test) selected.reg = variant;
             for (lib_u8 width = base->byte ? 1u : 2u;
                     width <= (base->byte ? 1u : 4u); width *= 2u)
                 for (lib_u8 scenario = 0u; scenario < 7u; ++scenario)
-                    if (!rmw_case(&selected, width, scenario, 1u)) {
+                    if (!x86_core_soft_test_cpu_rmw_case(&selected, width, scenario, 1u)) {
                         lib_c_printf("CPU-RMW-ACCESS form=%zu reg=%u width=%u scenario=%u\n",
                             form, selected.reg, width, scenario);
                         return 1;
@@ -242,8 +242,8 @@ int main(void)
                 for (lib_u8 width = base->byte ? 1u : 2u;
                         width <= (base->byte ? 1u : 4u); width *= 2u)
                     for (lib_u8 scenario = 0u; scenario < 5u; ++scenario)
-                        if (!rmw_case(&selected, width, scenario, 0u) ||
-                            !rmw_case(&selected, width, scenario, 32u)) {
+                        if (!x86_core_soft_test_cpu_rmw_case(&selected, width, scenario, 0u) ||
+                            !x86_core_soft_test_cpu_rmw_case(&selected, width, scenario, 32u)) {
                             lib_c_printf("CPU-RMW-ZERO form=%zu reg=%u width=%u scenario=%u\n",
                                 form, selected.reg, width, scenario);
                             return 1;

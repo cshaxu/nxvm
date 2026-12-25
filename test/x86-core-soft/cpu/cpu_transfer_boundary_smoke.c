@@ -6,31 +6,31 @@
 _Static_assert(X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_COMPATIBILITY == 11,
     "Existing timing-origin values must remain stable");
 
-typedef enum transfer_form {
-    TRANSFER_NEAR_JMP,
-    TRANSFER_FAR_JMP,
-    TRANSFER_GATE_JMP,
-    TRANSFER_NEAR_JCC,
-    TRANSFER_SHORT_JCC,
-    TRANSFER_INT16,
-    TRANSFER_TRAP16,
-    TRANSFER_INT32,
-    TRANSFER_TRAP32,
-    TRANSFER_INT3,
-    TRANSFER_INTO,
-    TRANSFER_GATE_CALL,
-    TRANSFER_SAME_IRET,
-    TRANSFER_SAME_RET,
-    TRANSFER_OUTER_IRET,
-    TRANSFER_OUTER_RET,
-    TRANSFER_TASK16_TO16,
-    TRANSFER_TASK32_TO16,
-    TRANSFER_TASK16_TO32,
-    TRANSFER_TASK32_TO32,
-    TRANSFER_FORM_COUNT,
-} transfer_form;
+typedef enum x86_core_soft_test_cpu_transfer_form {
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_NEAR_JMP,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_FAR_JMP,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_GATE_JMP,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_NEAR_JCC,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_SHORT_JCC,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_INT16,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_TRAP16,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_INT32,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_TRAP32,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_INT3,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_INTO,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_GATE_CALL,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_SAME_IRET,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_SAME_RET,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_OUTER_IRET,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_OUTER_RET,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO16,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK32_TO16,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO32,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK32_TO32,
+    X86_CORE_SOFT_TEST_CPU_TRANSFER_FORM_COUNT,
+} x86_core_soft_test_cpu_transfer_form;
 
-static void transfer_prepare(cpu_instruction_fixture *state,
+static void x86_core_soft_test_cpu_transfer_prepare(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile, lib_bool code32)
 {
     lib_u8 gdt[] = {
@@ -43,7 +43,7 @@ static void transfer_prepare(cpu_instruction_fixture *state,
     const lib_u32 pages[] = {0x0003u,0x9003u,0u,0xa003u};
     const lib_u8 page_fault_gate[] = {0,2u,8u,0,0,0x8eu,0,0};
 
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     gdt[14] = code32 ? 0x40u : 0u;
     lib_memory_copy(state->memory + 0x300u, gdt, sizeof(gdt));
     lib_memory_copy(state->memory + 0x470u, page_fault_gate, sizeof(page_fault_gate));
@@ -67,33 +67,33 @@ static void transfer_prepare(cpu_instruction_fixture *state,
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
 }
 
-static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_transfer_unmapped_target(x86_core_base_cpu_profile profile)
 {
-    static cpu_instruction_fixture state;
+    static x86_core_soft_test_cpu_support_instruction_fixture state;
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32) {
-        for (lib_u8 form = TRANSFER_NEAR_JMP; form < TRANSFER_FORM_COUNT; ++form) {
+        for (lib_u8 form = X86_CORE_SOFT_TEST_CPU_TRANSFER_NEAR_JMP; form < X86_CORE_SOFT_TEST_CPU_TRANSFER_FORM_COUNT; ++form) {
             lib_u64 estimated_ticks = 0u;
             for (lib_u8 mapping = 0u; mapping < 2u; ++mapping) {
                 const lib_bool mapped = mapping != 0u;
                 lib_u8 code[7] = {0};
                 lib_u8 bytes = code32 ? 5u : 3u;
                 const lib_u32 target = 0x2000u;
-                const lib_bool outer_return = form == TRANSFER_OUTER_IRET || form == TRANSFER_OUTER_RET;
-                const lib_bool fixed_interrupt = form >= TRANSFER_INT16 &&
-                    form <= TRANSFER_INTO;
+                const lib_bool outer_return = form == X86_CORE_SOFT_TEST_CPU_TRANSFER_OUTER_IRET || form == X86_CORE_SOFT_TEST_CPU_TRANSFER_OUTER_RET;
+                const lib_bool fixed_interrupt = form >= X86_CORE_SOFT_TEST_CPU_TRANSFER_INT16 &&
+                    form <= X86_CORE_SOFT_TEST_CPU_TRANSFER_INTO;
                 const lib_bool fixed_timing = fixed_interrupt ||
-                    form == TRANSFER_SAME_IRET || outer_return ||
-                    form >= TRANSFER_TASK16_TO16;
+                    form == X86_CORE_SOFT_TEST_CPU_TRANSFER_SAME_IRET || outer_return ||
+                    form >= X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO16;
                 static const lib_u16 task_clocks[] = {285u,285u,310u,392u};
                 const lib_u16 target_selector = outer_return ? 35u : 8u;
                 lib_u32 operand;
                 lib_u32 target_pte;
 
-                transfer_prepare(&state, profile, code32 ? LIB_TRUE : LIB_FALSE);
-                if (form == TRANSFER_GATE_CALL && !code32) state.memory[0x31du] = 0x84u;
-                if (form >= TRANSFER_TASK16_TO16) {
-                    const lib_bool old32 = ((form - TRANSFER_TASK16_TO16) & 1u) != 0u;
-                    const lib_bool new32 = ((form - TRANSFER_TASK16_TO16) & 2u) != 0u;
+                x86_core_soft_test_cpu_transfer_prepare(&state, profile, code32 ? LIB_TRUE : LIB_FALSE);
+                if (form == X86_CORE_SOFT_TEST_CPU_TRANSFER_GATE_CALL && !code32) state.memory[0x31du] = 0x84u;
+                if (form >= X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO16) {
+                    const lib_bool old32 = ((form - X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO16) & 1u) != 0u;
+                    const lib_bool new32 = ((form - X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO16) & 2u) != 0u;
                     const lib_u8 old_descriptor[] = {
                         old32 ? 0x67u : 0x2bu,0,0,6u,0,old32 ? 0x8bu : 0x83u,0,0
                     };
@@ -154,48 +154,48 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
                     lib_memory_copy(state.memory + 0x8008u, &page, sizeof(page));
                     state.memory[0xb000u] = 0xb8u; /* MOV AX/EAX, immediate: two components. */
                 }
-                if (form == TRANSFER_NEAR_JMP) {
+                if (form == X86_CORE_SOFT_TEST_CPU_TRANSFER_NEAR_JMP) {
                     code[0] = 0xe9u;
                     operand = target - (0x1ff0u + bytes);
                     lib_memory_copy(code + 1u, &operand, code32 ? 4u : 2u);
-                } else if (form < TRANSFER_NEAR_JCC || form == TRANSFER_GATE_CALL) {
-                    code[0] = form == TRANSFER_GATE_CALL ? 0x9au : 0xeau;
-                    operand = form == TRANSFER_FAR_JMP ? target : 0u;
+                } else if (form < X86_CORE_SOFT_TEST_CPU_TRANSFER_NEAR_JCC || form == X86_CORE_SOFT_TEST_CPU_TRANSFER_GATE_CALL) {
+                    code[0] = form == X86_CORE_SOFT_TEST_CPU_TRANSFER_GATE_CALL ? 0x9au : 0xeau;
+                    operand = form == X86_CORE_SOFT_TEST_CPU_TRANSFER_FAR_JMP ? target : 0u;
                     lib_memory_copy(code + 1u, &operand, code32 ? 4u : 2u);
-                    code[bytes] = form == TRANSFER_FAR_JMP ? 8u : 24u;
+                    code[bytes] = form == X86_CORE_SOFT_TEST_CPU_TRANSFER_FAR_JMP ? 8u : 24u;
                     bytes += 2u;
-                } else if (form == TRANSFER_NEAR_JCC) {
+                } else if (form == X86_CORE_SOFT_TEST_CPU_TRANSFER_NEAR_JCC) {
                     code[0] = 0x0fu;
                     code[1] = 0x84u;
                     ++bytes;
                     operand = target - (0x1ff0u + bytes);
                     lib_memory_copy(code + 2u, &operand, code32 ? 4u : 2u);
                     state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-                } else if (form == TRANSFER_SHORT_JCC) {
+                } else if (form == X86_CORE_SOFT_TEST_CPU_TRANSFER_SHORT_JCC) {
                     code[0] = 0x74u;
                     code[1] = 0x0eu;
                     bytes = 2u;
                     state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-                } else if (form < TRANSFER_SAME_IRET) {
+                } else if (form < X86_CORE_SOFT_TEST_CPU_TRANSFER_SAME_IRET) {
                     lib_u8 gate[] = {0,0x20u,8u,0,0,0,0,0};
 
-                    gate[5] = form < TRANSFER_INT32 ? 0x86u : 0x8eu;
-                    if (form == TRANSFER_TRAP16 || form == TRANSFER_TRAP32) ++gate[5];
+                    gate[5] = form < X86_CORE_SOFT_TEST_CPU_TRANSFER_INT32 ? 0x86u : 0x8eu;
+                    if (form == X86_CORE_SOFT_TEST_CPU_TRANSFER_TRAP16 || form == X86_CORE_SOFT_TEST_CPU_TRANSFER_TRAP32) ++gate[5];
                     lib_memory_copy(state.memory + 0x500u, gate, sizeof(gate));
                     state.cpu.data.idtr.limit = 0x107u;
                     code[0] = 0xcdu;
                     code[1] = 0x20u;
                     bytes = 2u;
-                    if (form == TRANSFER_INT3 || form == TRANSFER_INTO) {
-                        const lib_bool into = form == TRANSFER_INTO;
+                    if (form == X86_CORE_SOFT_TEST_CPU_TRANSFER_INT3 || form == X86_CORE_SOFT_TEST_CPU_TRANSFER_INTO) {
+                        const lib_bool into = form == X86_CORE_SOFT_TEST_CPU_TRANSFER_INTO;
                         lib_memory_copy(state.memory + (into ? 0x420u : 0x418u),
                             gate, sizeof(gate));
                         code[0] = into ? 0xceu : 0xccu;
                         if (into) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
                         bytes = 1u;
                     }
-                } else if (form < TRANSFER_TASK16_TO16) {
-                    const lib_bool iret = form == TRANSFER_SAME_IRET || form == TRANSFER_OUTER_IRET;
+                } else if (form < X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO16) {
+                    const lib_bool iret = form == X86_CORE_SOFT_TEST_CPU_TRANSFER_SAME_IRET || form == X86_CORE_SOFT_TEST_CPU_TRANSFER_OUTER_IRET;
                     const lib_u32 frame[] = {
                         target, target_selector, iret ? 2u : 0x3100u,
                         iret ? 0x3100u : 43u, 43u
@@ -241,9 +241,9 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
                         timing.ticks != estimated_ticks + 1u)) ||
                     (fixed_timing && (timing.retirement_origin !=
                         X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_CONTROL_STACK ||
-                        timing.ticks != (form >= TRANSFER_TASK16_TO16 ?
-                            task_clocks[form - TRANSFER_TASK16_TO16] : fixed_interrupt ? 59u :
-                            form == TRANSFER_SAME_IRET ? 38u : form == TRANSFER_OUTER_IRET ? 82u : 69u))));
+                        timing.ticks != (form >= X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO16 ?
+                            task_clocks[form - X86_CORE_SOFT_TEST_CPU_TRANSFER_TASK16_TO16] : fixed_interrupt ? 59u :
+                            form == X86_CORE_SOFT_TEST_CPU_TRANSFER_SAME_IRET ? 38u : form == X86_CORE_SOFT_TEST_CPU_TRANSFER_OUTER_IRET ? 82u : 69u))));
                 if (timing_invalid ||
                     target_pte != (mapped ? (outer_return ? 0xb007u : 0xb003u) : 0u) ||
                     state.cpu.data.cr2 || state.fault.valid ||
@@ -274,9 +274,9 @@ static lib_i32 transfer_unmapped_target(x86_core_base_cpu_profile profile)
     return 0;
 }
 
-static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_transfer_inner_gate(x86_core_base_cpu_profile profile)
 {
-    static cpu_instruction_fixture state;
+    static x86_core_soft_test_cpu_support_instruction_fixture state;
     const lib_u32 directory = 0x8007u;
     const lib_u32 pages[] = {0x0007u,0x9007u,0u,0xa007u};
     const lib_u8 tss_descriptor[] = {0x67u,0,0,6u,0,0x8bu,0,0};
@@ -292,7 +292,7 @@ static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
                 x86_core_soft_cpu_timing_result timing;
                 lib_u8 bytes = 7u;
 
-                transfer_prepare(&state, profile, code32 != 0u);
+                x86_core_soft_test_cpu_transfer_prepare(&state, profile, code32 != 0u);
                 lib_memory_copy(state.memory + 0x320u, state.memory + 0x308u, 8u);
                 lib_memory_copy(state.memory + 0x328u, state.memory + 0x310u, 8u);
                 state.memory[0x325u] = 0xfau;
@@ -371,9 +371,9 @@ static lib_i32 transfer_inner_gate(x86_core_base_cpu_profile profile)
     return 0;
 }
 
-static lib_i32 transfer_reject_current_reference(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_transfer_reject_current_reference(x86_core_base_cpu_profile profile)
 {
-    static cpu_instruction_fixture state;
+    static x86_core_soft_test_cpu_support_instruction_fixture state;
     const lib_u8 fault_gate[] = {0,2u,8u,0,0,0x8eu,0,0};
 
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32) {
@@ -385,7 +385,7 @@ static lib_i32 transfer_reject_current_reference(x86_core_base_cpu_profile profi
             lib_u32 displacement = target - (0x1ff0u + bytes);
             lib_u32 target_pte;
 
-            transfer_prepare(&state, profile, code32 != 0u);
+            x86_core_soft_test_cpu_transfer_prepare(&state, profile, code32 != 0u);
             lib_memory_copy(state.memory + 0x468u, fault_gate, sizeof(fault_gate));
             state.cpu.data.cs.limit = 0x1fffu;
             state.memory[0x309u] = 0x1fu;
@@ -425,7 +425,7 @@ static lib_i32 transfer_reject_current_reference(x86_core_base_cpu_profile profi
                 return 1;
             }
         }
-        transfer_prepare(&state, profile, code32 != 0u);
+        x86_core_soft_test_cpu_transfer_prepare(&state, profile, code32 != 0u);
         lib_memory_copy(state.memory + 0x460u, fault_gate, sizeof(fault_gate));
         state.cpu.data.ss.limit = 0x3100u;
         state.memory[0x9ff0u] = 0xcfu;
@@ -438,18 +438,18 @@ static lib_i32 transfer_reject_current_reference(x86_core_base_cpu_profile profi
     return 0;
 }
 
-static lib_i32 transfer_unused_endpoints(void)
+static lib_i32 x86_core_soft_test_cpu_transfer_unused_endpoints(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_8088,
         X86_CORE_BASE_CPU_PROFILE_80186, X86_CORE_BASE_CPU_PROFILE_80286,
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    static cpu_instruction_fixture state;
+    static x86_core_soft_test_cpu_support_instruction_fixture state;
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
-        cpu_instruction_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
         state.cpu.data.cs.limit = 0u;
         state.cpu.data.ss.limit = 0u;
         state.cpu.data.esp = 0xfffeu;
@@ -462,9 +462,9 @@ static lib_i32 transfer_unused_endpoints(void)
     return 0;
 }
 
-static lib_i32 transfer_restored_stack_adjustment(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_transfer_restored_stack_adjustment(x86_core_base_cpu_profile profile)
 {
-    static cpu_instruction_fixture state;
+    static x86_core_soft_test_cpu_support_instruction_fixture state;
     const lib_u8 instruction[] = {0xcau,8u,0};
     const lib_u32 directory = 0x8007u;
     const lib_u32 pages[] = {0x0007u,0x9007u,0xb007u,0xa007u};
@@ -474,7 +474,7 @@ static lib_i32 transfer_restored_stack_adjustment(x86_core_base_cpu_profile prof
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32) {
         const lib_u8 slot_bytes = code32 ? 4u : 2u;
 
-        transfer_prepare(&state, profile, code32 != 0u);
+        x86_core_soft_test_cpu_transfer_prepare(&state, profile, code32 != 0u);
         lib_memory_copy(state.memory + 0x320u, state.memory + 0x308u, 8u);
         lib_memory_copy(state.memory + 0x328u, state.memory + 0x310u, 8u);
         state.memory[0x325u] = 0xfau;
@@ -506,13 +506,13 @@ static lib_i32 transfer_restored_stack_adjustment(x86_core_base_cpu_profile prof
     return 0;
 }
 
-static lib_i32 transfer_next_term_limit(void)
+static lib_i32 x86_core_soft_test_cpu_transfer_next_term_limit(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
         X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    static cpu_instruction_fixture state;
+    static x86_core_soft_test_cpu_support_instruction_fixture state;
     const lib_u8 jump[] = {0xe9u, 0x1du, 0};
     const lib_u8 next[] = {0xb8u, 0, 0};
 
@@ -523,7 +523,7 @@ static lib_i32 transfer_next_term_limit(void)
         for (lib_u8 complete = 0u; complete < 2u; ++complete) {
             x86_core_soft_cpu_timing_result timing;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
             state.cpu.data.cs.limit = complete ? 0x22u : 0x20u;
             lib_memory_copy(state.memory, jump, sizeof(jump));
             lib_memory_copy(state.memory + 0x20u, next, sizeof(next));
@@ -560,10 +560,10 @@ lib_i32 main(void)
 
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
-        if (transfer_unmapped_target(profiles[index]) ||
-            transfer_inner_gate(profiles[index]) ||
-            transfer_reject_current_reference(profiles[index]) ||
-            transfer_restored_stack_adjustment(profiles[index])) return 1;
+        if (x86_core_soft_test_cpu_transfer_unmapped_target(profiles[index]) ||
+            x86_core_soft_test_cpu_transfer_inner_gate(profiles[index]) ||
+            x86_core_soft_test_cpu_transfer_reject_current_reference(profiles[index]) ||
+            x86_core_soft_test_cpu_transfer_restored_stack_adjustment(profiles[index])) return 1;
     }
-    return transfer_unused_endpoints() || transfer_next_term_limit();
+    return x86_core_soft_test_cpu_transfer_unused_endpoints() || x86_core_soft_test_cpu_transfer_next_term_limit();
 }

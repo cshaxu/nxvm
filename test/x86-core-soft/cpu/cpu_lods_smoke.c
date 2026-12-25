@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: LODS prefix rejection is CPU-owned. */
 
-static void lods_seed(cpu_instruction_fixture *state)
+static void x86_core_soft_test_cpu_lods_seed(x86_core_soft_test_cpu_support_instruction_fixture *state)
 {
     x86_core_soft_cpu_registers *cpu = &state->cpu;
     cpu->data.eax = 0xaabb3344u; cpu->data.ecx = 0x11225566u;
@@ -16,24 +16,24 @@ static void lods_seed(cpu_instruction_fixture *state)
     cpu->data.fs.base = 0x40000u; cpu->data.gs.base = 0x50000u;
 }
 
-static lib_i32 lods_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_lods_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 bytes, lib_u8 width, lib_bool address32, lib_bool decrement,
     lib_u32 address, lib_u32 source)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     lib_u32 source_after = 0u;
     lib_u32 expected = width == 1u ? 0xaabb3300u | (source & 0xffu) :
         width == 2u ? 0xaabb0000u | (source & 0xffffu) : source;
     lib_i32 failed;
 
-    cpu_instruction_prepare(&state, profile);
-    lods_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_lods_seed(&state);
     if (address32) state.cpu.data.esi = 0x1010u;
     if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     lib_memory_copy(state.memory + address, &source, width);
     before = state.cpu;
-    failed = cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+    failed = x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
         state.fault.valid || after.data.eip != bytes ||
         after.data.eax != expected || after.data.ecx != before.data.ecx ||
         after.data.edx != before.data.edx || after.data.ebx != before.data.ebx ||
@@ -51,18 +51,18 @@ static lib_i32 lods_case(x86_core_base_cpu_profile profile, const lib_u8 *code,
         source_after == source);
 }
 
-static lib_i32 lods_rep_case(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_lods_rep_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_bool address32,
     lib_bool decrement, lib_u16 count, const lib_u32 *source)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     lib_u32 address, expected_eax, expected_esi, expected_ecx, source_after;
     lib_u16 index;
     lib_i32 failed = 0;
 
-    cpu_instruction_prepare(&state, profile);
-    lods_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_lods_seed(&state);
     state.cpu.data.ecx = address32 ? count : 0x11220000u | count;
     state.cpu.data.esi = address32 ? 0x1010u : 0x10u;
     if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
@@ -108,23 +108,23 @@ static lib_i32 lods_rep_case(x86_core_base_cpu_profile profile,
     return !failed;
 }
 
-static lib_i32 lods_expect_ud(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_lods_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
     static const lib_u32 source = 0x12345678u;
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     lib_u32 source_after;
 
-    cpu_instruction_prepare(&state, profile);
-    lods_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_lods_seed(&state);
     lib_memory_copy(state.memory + 0x10010u, &source, sizeof(source));
-    const lib_bool rejected = cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
+    const lib_bool rejected = x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 6u);
     lib_memory_copy(&source_after, state.memory + 0x10010u, sizeof(source));
     if (!rejected) lib_c_printf("LODS UD missing code=%02x profile=%u\n", code[0], profile);
     return rejected && source_after == source;
 }
 
-static lib_i32 lods_test_rejections(void)
+static lib_i32 x86_core_soft_test_cpu_lods_test_rejections(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -152,20 +152,20 @@ static lib_i32 lods_test_rejections(void)
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
         for (form = 0u; form != sizeof(prefix_bytes); ++form)
-            if (!lods_expect_ud(profiles[profile], prefixes[form], prefix_bytes[form]))
+            if (!x86_core_soft_test_cpu_lods_expect_ud(profiles[profile], prefixes[form], prefix_bytes[form]))
                 return 0;
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile)
         for (form = 0u; form != sizeof(lock_bytes); ++form)
-            if (!lods_expect_ud(modern[profile],
+            if (!x86_core_soft_test_cpu_lods_expect_ud(modern[profile],
                 locks[form], lock_bytes[form])) return 0;
     return 1;
 }
 
-static void lods_prepare_protected(x86_core_base_cpu_profile profile,
-    cpu_instruction_fixture *state, lib_u32 ds_limit)
+static void x86_core_soft_test_cpu_lods_prepare_protected(x86_core_base_cpu_profile profile,
+    x86_core_soft_test_cpu_support_instruction_fixture *state, lib_u32 ds_limit)
 {
-    cpu_instruction_prepare(state, profile);
-    lods_seed(state);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_lods_seed(state);
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
@@ -188,19 +188,19 @@ static void lods_prepare_protected(x86_core_base_cpu_profile profile,
     state->cpu.data.ss.seg.data.writable = LIB_TRUE;
 }
 
-static lib_i32 lods_test_protected_limits(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_lods_test_protected_limits(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 single_codes[][2] = {{0xacu, 0u}, {0x66u, 0xadu}};
     static const lib_u8 rep_ac[] = {0xf3u, 0xacu};
     lib_u8 form;
 
     for (form = 0u; form != 2u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         lib_u32 source = 0x11223344u;
         lib_u8 width = form == 0u ? 1u : 4u;
 
-        lods_prepare_protected(profile, &state, 0x0fu);
+        x86_core_soft_test_cpu_lods_prepare_protected(profile, &state, 0x0fu);
         lib_memory_copy(state.memory + 0x3010u, &source, width);
         lib_memory_copy(state.memory + 0x2000u, single_codes[form],
             form == 0u ? 1u : 2u);
@@ -224,11 +224,11 @@ static lib_i32 lods_test_protected_limits(x86_core_base_cpu_profile profile)
             return 0;
     }
     {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         const lib_u8 first = 0x51u, second = 0x62u;
 
-        lods_prepare_protected(profile, &state, 0x10u);
+        x86_core_soft_test_cpu_lods_prepare_protected(profile, &state, 0x10u);
         state.cpu.data.ecx = 0x11220003u;
         state.memory[0x3010u] = first;
         state.memory[0x3011u] = second;
@@ -283,49 +283,49 @@ lib_i32 main(void)
     lib_u8 profile;
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
-        if (!lods_case(profiles[profile], &ac, 1u, 1u, LIB_FALSE, LIB_FALSE,
-            0x10010u, 0x12345678u) || !lods_case(profiles[profile], &ad,
+        if (!x86_core_soft_test_cpu_lods_case(profiles[profile], &ac, 1u, 1u, LIB_FALSE, LIB_FALSE,
+            0x10010u, 0x12345678u) || !x86_core_soft_test_cpu_lods_case(profiles[profile], &ad,
             1u, 2u, LIB_FALSE, LIB_FALSE, 0x10010u, 0x12345678u) ||
-            !lods_rep_case(profiles[profile], rep_ac, 2u, 1u, LIB_FALSE,
-            LIB_FALSE, 0u, byte_source) || !lods_rep_case(profiles[profile],
+            !x86_core_soft_test_cpu_lods_rep_case(profiles[profile], rep_ac, 2u, 1u, LIB_FALSE,
+            LIB_FALSE, 0u, byte_source) || !x86_core_soft_test_cpu_lods_rep_case(profiles[profile],
             rep_ac, 2u, 1u, LIB_FALSE, LIB_FALSE, 1u, byte_source) ||
-            !lods_rep_case(profiles[profile], rep_ad, 2u, 2u, LIB_FALSE,
+            !x86_core_soft_test_cpu_lods_rep_case(profiles[profile], rep_ad, 2u, 2u, LIB_FALSE,
             LIB_FALSE, 3u, word_source)) {
             lib_c_printf("LODS stage=profile profile=%u\n", profile);
             return 1;
         }
-    if (!lods_test_rejections()) {
+    if (!x86_core_soft_test_cpu_lods_test_rejections()) {
         lib_c_printf("LODS stage=rejections\n");
         return 1;
     }
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile) {
-        if (!lods_case(modern[profile], dword, 2u, 4u, LIB_FALSE,
+        if (!x86_core_soft_test_cpu_lods_case(modern[profile], dword, 2u, 4u, LIB_FALSE,
             LIB_FALSE, 0x10010u, 0x12345678u) ||
-            !lods_case(modern[profile], addr, 2u, 1u, LIB_TRUE,
+            !x86_core_soft_test_cpu_lods_case(modern[profile], addr, 2u, 1u, LIB_TRUE,
             LIB_FALSE, 0x11010u, 0x12345678u) ||
-            !lods_case(modern[profile], both, 3u, 4u, LIB_TRUE,
+            !x86_core_soft_test_cpu_lods_case(modern[profile], both, 3u, 4u, LIB_TRUE,
             LIB_FALSE, 0x11010u, 0x12345678u) ||
-            !lods_case(modern[profile], &ad, 1u, 2u, LIB_FALSE,
+            !x86_core_soft_test_cpu_lods_case(modern[profile], &ad, 1u, 2u, LIB_FALSE,
             LIB_TRUE, 0x10010u, 0x12345678u) ||
-            !lods_case(modern[profile], cs, 2u, 1u, LIB_FALSE,
+            !x86_core_soft_test_cpu_lods_case(modern[profile], cs, 2u, 1u, LIB_FALSE,
             LIB_FALSE, 0x10u, 0x51u) ||
-            !lods_case(modern[profile], ss, 2u, 1u, LIB_FALSE,
+            !x86_core_soft_test_cpu_lods_case(modern[profile], ss, 2u, 1u, LIB_FALSE,
             LIB_FALSE, 0x30010u, 0x52u) ||
-            !lods_case(modern[profile], es, 2u, 1u, LIB_FALSE,
+            !x86_core_soft_test_cpu_lods_case(modern[profile], es, 2u, 1u, LIB_FALSE,
             LIB_FALSE, 0x20010u, 0x53u) ||
-            !lods_case(modern[profile], fs, 2u, 1u, LIB_FALSE,
+            !x86_core_soft_test_cpu_lods_case(modern[profile], fs, 2u, 1u, LIB_FALSE,
             LIB_FALSE, 0x40010u, 0x54u) ||
-            !lods_case(modern[profile], gs, 2u, 1u, LIB_FALSE,
+            !x86_core_soft_test_cpu_lods_case(modern[profile], gs, 2u, 1u, LIB_FALSE,
             LIB_FALSE, 0x50010u, 0x55u) ||
-            !lods_rep_case(modern[profile], rep_66_ad, 3u, 4u,
+            !x86_core_soft_test_cpu_lods_rep_case(modern[profile], rep_66_ad, 3u, 4u,
             LIB_FALSE, LIB_FALSE, 3u, dword_source) ||
-            !lods_rep_case(modern[profile], rep_67_ac, 3u, 1u,
+            !x86_core_soft_test_cpu_lods_rep_case(modern[profile], rep_67_ac, 3u, 1u,
             LIB_TRUE, LIB_FALSE, 3u, byte_source) ||
-            !lods_rep_case(modern[profile], rep_66_67_ad, 4u, 4u,
+            !x86_core_soft_test_cpu_lods_rep_case(modern[profile], rep_66_67_ad, 4u, 4u,
             LIB_TRUE, LIB_FALSE, 3u, dword_source) ||
-            !lods_rep_case(modern[profile], rep_ac, 2u, 1u,
+            !x86_core_soft_test_cpu_lods_rep_case(modern[profile], rep_ac, 2u, 1u,
             LIB_FALSE, LIB_TRUE, 3u, byte_source) ||
-            !lods_test_protected_limits(modern[profile])) {
+            !x86_core_soft_test_cpu_lods_test_protected_limits(modern[profile])) {
             lib_c_printf("LODS stage=extended\n");
             return 1;
         }

@@ -2,7 +2,7 @@
 #include "lib/types/file_interface.h"
 #include "support/cpu_bus_fixture.h"
 
-static lib_i32 eflags_run(cpu_bus_fixture *state, lib_u8 opcode, x86_core_soft_cpu_registers *after)
+static lib_i32 x86_core_soft_test_cpu_eflags_run(x86_core_soft_test_cpu_support_bus_fixture *state, lib_u8 opcode, x86_core_soft_cpu_registers *after)
 {
     if (x86_core_soft_cpu_execution_load_segment(&state->execution,
             &state->cpu.data.cs, 0u) ||
@@ -30,13 +30,13 @@ lib_i32 main(void)
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
     lib_u8 op;
     for (op = 0u; op != 2u; ++op) {
-        cpu_bus_fixture state;
+        x86_core_soft_test_cpu_support_bus_fixture state;
         x86_core_soft_cpu_registers after;
         lib_i32 failed = 0;
-        cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = op ? 0x1122ff00u : 0x11220000u;
         state.cpu.data.eflags = saved;
-        failed |= !eflags_run(&state, 0x9eu, &after) ||
+        failed |= !x86_core_soft_test_cpu_eflags_run(&state, 0x9eu, &after) ||
             (after.data.eflags & sahf_mask) != (op ? sahf_mask : 0u) ||
             (after.data.eflags & ~sahf_mask) != (saved & ~sahf_mask) ||
             after.data.eax != (op ? 0x1122ff00u : 0x11220000u) ||
@@ -44,13 +44,13 @@ lib_i32 main(void)
         if (failed) return 1;
     }
     {
-        cpu_bus_fixture state;
+        x86_core_soft_test_cpu_support_bus_fixture state;
         x86_core_soft_cpu_registers after;
         lib_i32 failed = 0;
-        cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
         state.cpu.data.eax = 0x11220000u;
         state.cpu.data.eflags = saved;
-        failed |= !eflags_run(&state, 0x9fu, &after) ||
+        failed |= !x86_core_soft_test_cpu_eflags_run(&state, 0x9fu, &after) ||
             (after.data.eax & 0xff00u) != 0xd700u ||
             (after.data.eax & 0xffff00ffu) != 0x11220000u || after.data.eflags != saved;
         if (failed) return 1;
@@ -59,12 +59,12 @@ lib_i32 main(void)
         static const lib_u8 opcodes[] = { 0xf5u, 0xf5u, 0xf8u, 0xf9u, 0xfcu, 0xfdu };
         lib_u8 index;
         for (index = 0u; index != sizeof(opcodes); ++index) {
-            cpu_bus_fixture state;
+            x86_core_soft_test_cpu_support_bus_fixture state;
             x86_core_soft_cpu_registers after;
             lib_u32 initial = saved;
             lib_u32 expected = saved;
             lib_i32 failed = 0;
-            cpu_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+            x86_core_soft_test_cpu_support_bus_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
             if (opcodes[index] == 0xf5u)
                 initial = index == 0u ? saved & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF : saved;
             if (opcodes[index] == 0xf5u)
@@ -75,7 +75,7 @@ lib_i32 main(void)
             if (opcodes[index] == 0xfdu) expected |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
             state.cpu.data.eax = 0x11223344u;
             state.cpu.data.eflags = initial;
-            failed |= !eflags_run(&state, opcodes[index], &after) ||
+            failed |= !x86_core_soft_test_cpu_eflags_run(&state, opcodes[index], &after) ||
                 after.data.eax != 0x11223344u || after.data.eflags != expected ||
                 after.data.eip != 1u;
             if (failed) return 1;
@@ -89,13 +89,13 @@ lib_i32 main(void)
         lib_u8 index;
         for (profile = 0u; profile != 2u; ++profile) {
         for (index = 0u; index != sizeof(opcodes); ++index) {
-            cpu_bus_fixture state;
+            x86_core_soft_test_cpu_support_bus_fixture state;
             x86_core_soft_cpu_registers after;
             lib_i32 failed = 0;
-            cpu_bus_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_bus_prepare(&state, profiles[profile]);
             state.cpu.data.eax = 0x1122ff00u;
             state.cpu.data.eflags = saved;
-            failed |= !eflags_run(&state, opcodes[index], &after) || after.data.eip != 1u;
+            failed |= !x86_core_soft_test_cpu_eflags_run(&state, opcodes[index], &after) || after.data.eip != 1u;
             if (failed) return 1;
         }
         }

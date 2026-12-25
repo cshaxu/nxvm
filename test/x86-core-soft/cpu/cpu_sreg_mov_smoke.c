@@ -3,14 +3,14 @@
 #include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: rejection and shutdown remain distinct. */
-static lib_i32 sreg_mov_prepare(cpu_instruction_fixture *state,
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_prepare(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     return 1;
 }
 
-static void sreg_mov_seed(cpu_instruction_fixture *state)
+static void x86_core_soft_test_cpu_sreg_mov_seed(x86_core_soft_test_cpu_support_instruction_fixture *state)
 {
     state->cpu.data.eax = 0xaabb3344u;
     state->cpu.data.ecx = 0x11225566u;
@@ -33,17 +33,17 @@ static void sreg_mov_seed(cpu_instruction_fixture *state)
     state->cpu.data.gs.base = 0x55550u;
 }
 
-static lib_i32 sreg_mov_run(cpu_instruction_fixture *state, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_run(x86_core_soft_test_cpu_support_instruction_fixture *state, const lib_u8 *code,
     lib_u8 bytes, x86_core_soft_cpu_registers *after, x86_core_base_cpu_diagnostic *diagnostic,
     lib_status *status)
 {
-    *status = cpu_instruction_run(state, code, bytes, after);
+    *status = x86_core_soft_test_cpu_support_instruction_run(state, code, bytes, after);
     *diagnostic = (x86_core_base_cpu_diagnostic){ .first_fault = state->fault,
         .last_delivered_exception = state->delivered_exception };
     return 1;
 }
 
-static const x86_core_soft_cpu_data_sreg *sreg_mov_sreg(const x86_core_soft_cpu_registers *cpu, lib_u8 index)
+static const x86_core_soft_cpu_data_sreg *x86_core_soft_test_cpu_sreg_mov_sreg(const x86_core_soft_cpu_registers *cpu, lib_u8 index)
 {
     switch (index) {
     case 0u: return &cpu->data.es;
@@ -55,7 +55,7 @@ static const x86_core_soft_cpu_data_sreg *sreg_mov_sreg(const x86_core_soft_cpu_
     }
 }
 
-static lib_i32 sreg_mov_gprs_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after,
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_gprs_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after,
     lib_u8 changed)
 {
     return before->data.eflags == after->data.eflags &&
@@ -69,7 +69,7 @@ static lib_i32 sreg_mov_gprs_same(const x86_core_soft_cpu_registers *before, con
         (changed == 7u || before->data.edi == after->data.edi);
 }
 
-static lib_i32 sreg_mov_test_real_forms(void)
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_test_real_forms(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -91,7 +91,7 @@ static lib_i32 sreg_mov_test_real_forms(void)
                 (lib_u8)(0xc0u | (sreg << 3u))};
             const lib_u8 load_memory[] = {0x8eu,
                 (lib_u8)(0x06u | (sreg << 3u)),0x00u,0x10u};
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after;
             x86_core_base_cpu_diagnostic diagnostic;
@@ -99,57 +99,57 @@ static lib_i32 sreg_mov_test_real_forms(void)
             lib_u16 image = 0xbe5au;
             const x86_core_soft_cpu_data_sreg *source;
 
-            if (!sreg_mov_prepare(&state, profiles[profile])) return 0;
-            sreg_mov_seed(&state);
+            if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, profiles[profile])) return 0;
+            x86_core_soft_test_cpu_sreg_mov_seed(&state);
             before = state.cpu;
-            source = sreg_mov_sreg(&before, sreg);
-            failed |= !sreg_mov_run(&state, store_register,
+            source = x86_core_soft_test_cpu_sreg_mov_sreg(&before, sreg);
+            failed |= !x86_core_soft_test_cpu_sreg_mov_run(&state, store_register,
                 sizeof(store_register), &after, &diagnostic, &status) ||
                 status != LIB_STATUS_OK || diagnostic.first_fault.valid ||
                 after.data.eip != sizeof(store_register) ||
-                !sreg_mov_gprs_same(&before, &after, 0u) ||
+                !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 0u) ||
                 after.data.eax != ((before.data.eax & 0xffff0000u) |
                     source->selector);
 
-            if (!sreg_mov_prepare(&state, profiles[profile])) return 0;
-            sreg_mov_seed(&state);
+            if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, profiles[profile])) return 0;
+            x86_core_soft_test_cpu_sreg_mov_seed(&state);
             before = state.cpu;
-            failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_run(&state,
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !x86_core_soft_test_cpu_sreg_mov_run(&state,
                 store_memory, sizeof(store_memory), &after, &diagnostic, &status) ||
                 status != LIB_STATUS_OK || diagnostic.first_fault.valid ||
                 after.data.eip != sizeof(store_memory) ||
-                !sreg_mov_gprs_same(&before, &after, 8u) ||
-                cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
-                    LIB_STATUS_OK || image != sreg_mov_sreg(&before, sreg)->selector;
+                !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+                x86_core_soft_test_cpu_support_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                    LIB_STATUS_OK || image != x86_core_soft_test_cpu_sreg_mov_sreg(&before, sreg)->selector;
 
             if (sreg == 1u) continue;
-            if (!sreg_mov_prepare(&state, profiles[profile])) return 0;
-            sreg_mov_seed(&state);
+            if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, profiles[profile])) return 0;
+            x86_core_soft_test_cpu_sreg_mov_seed(&state);
             before = state.cpu;
-            failed |= !sreg_mov_run(&state, load_register,
+            failed |= !x86_core_soft_test_cpu_sreg_mov_run(&state, load_register,
                 sizeof(load_register), &after, &diagnostic, &status) ||
                 status != LIB_STATUS_OK || diagnostic.first_fault.valid ||
                 after.data.eip != sizeof(load_register) ||
-                !sreg_mov_gprs_same(&before, &after, 8u) ||
-                sreg_mov_sreg(&after, sreg)->selector != 0x3344u ||
-                sreg_mov_sreg(&after, sreg)->base != 0x33440u;
+                !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+                x86_core_soft_test_cpu_sreg_mov_sreg(&after, sreg)->selector != 0x3344u ||
+                x86_core_soft_test_cpu_sreg_mov_sreg(&after, sreg)->base != 0x33440u;
 
-            if (!sreg_mov_prepare(&state, profiles[profile])) return 0;
-            sreg_mov_seed(&state);
+            if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, profiles[profile])) return 0;
+            x86_core_soft_test_cpu_sreg_mov_seed(&state);
             before = state.cpu;
-            failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_run(&state,
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !x86_core_soft_test_cpu_sreg_mov_run(&state,
                 load_memory, sizeof(load_memory), &after, &diagnostic, &status) ||
                 status != LIB_STATUS_OK || diagnostic.first_fault.valid ||
                 after.data.eip != sizeof(load_memory) ||
-                !sreg_mov_gprs_same(&before, &after, 8u) ||
-                sreg_mov_sreg(&after, sreg)->selector != image ||
-                sreg_mov_sreg(&after, sreg)->base != ((lib_u32)image << 4u);
+                !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+                x86_core_soft_test_cpu_sreg_mov_sreg(&after, sreg)->selector != image ||
+                x86_core_soft_test_cpu_sreg_mov_sreg(&after, sreg)->base != ((lib_u32)image << 4u);
         }
     }
     return !failed;
 }
 
-static lib_i32 sreg_mov_test_386_extensions(x86_core_base_cpu_profile cpu_profile)
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_test_386_extensions(x86_core_base_cpu_profile cpu_profile)
 {
     lib_u8 sreg;
     lib_i32 failed = 0;
@@ -161,61 +161,61 @@ static lib_i32 sreg_mov_test_386_extensions(x86_core_base_cpu_profile cpu_profil
         const lib_u8 load[] = {0x8eu, (lib_u8)(0xc0u | (sreg << 3u))};
         const lib_u8 load_memory[] = {0x8eu,
             (lib_u8)(0x06u | (sreg << 3u)), 0x00u, 0x10u};
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_status status;
         lib_u16 image = 0xbe5au;
 
-        if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
-        sreg_mov_seed(&state);
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile)) return 0;
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= !sreg_mov_run(&state, store, sizeof(store), &after,
+        failed |= !x86_core_soft_test_cpu_sreg_mov_run(&state, store, sizeof(store), &after,
             &diagnostic, &status) || status != LIB_STATUS_OK ||
             diagnostic.first_fault.valid || after.data.eip != sizeof(store) ||
-            !sreg_mov_gprs_same(&before, &after, 0u) ||
+            !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 0u) ||
             after.data.eax != ((before.data.eax & 0xffff0000u) |
-                sreg_mov_sreg(&before, sreg)->selector);
+                x86_core_soft_test_cpu_sreg_mov_sreg(&before, sreg)->selector);
 
-        if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
-        sreg_mov_seed(&state);
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile)) return 0;
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
-            LIB_STATUS_OK || !sreg_mov_run(&state, store_memory,
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            LIB_STATUS_OK || !x86_core_soft_test_cpu_sreg_mov_run(&state, store_memory,
             sizeof(store_memory), &after, &diagnostic, &status) || status !=
             LIB_STATUS_OK || diagnostic.first_fault.valid || after.data.eip !=
-            sizeof(store_memory) || !sreg_mov_gprs_same(&before, &after, 8u) ||
-            cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image !=
-                sreg_mov_sreg(&before, sreg)->selector;
+            sizeof(store_memory) || !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+            x86_core_soft_test_cpu_support_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image !=
+                x86_core_soft_test_cpu_sreg_mov_sreg(&before, sreg)->selector;
 
-        if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
-        sreg_mov_seed(&state);
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile)) return 0;
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= !sreg_mov_run(&state, load, sizeof(load), &after,
+        failed |= !x86_core_soft_test_cpu_sreg_mov_run(&state, load, sizeof(load), &after,
             &diagnostic, &status) || status != LIB_STATUS_OK ||
             diagnostic.first_fault.valid || after.data.eip != sizeof(load) ||
-            !sreg_mov_gprs_same(&before, &after, 8u) ||
-            sreg_mov_sreg(&after, sreg)->selector != 0x3344u ||
-            sreg_mov_sreg(&after,
+            !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+            x86_core_soft_test_cpu_sreg_mov_sreg(&after, sreg)->selector != 0x3344u ||
+            x86_core_soft_test_cpu_sreg_mov_sreg(&after,
                 sreg)->base != 0x33440u;
 
-        if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
-        sreg_mov_seed(&state);
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile)) return 0;
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
         image = 0xbe5au;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
-            LIB_STATUS_OK || !sreg_mov_run(&state, load_memory,
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            LIB_STATUS_OK || !x86_core_soft_test_cpu_sreg_mov_run(&state, load_memory,
             sizeof(load_memory), &after, &diagnostic, &status) || status !=
             LIB_STATUS_OK || diagnostic.first_fault.valid || after.data.eip !=
-            sizeof(load_memory) || !sreg_mov_gprs_same(&before, &after, 8u) ||
-            sreg_mov_sreg(&after, sreg)->selector != image ||
-            sreg_mov_sreg(&after, sreg)->base != ((lib_u32)image << 4u);
+            sizeof(load_memory) || !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+            x86_core_soft_test_cpu_sreg_mov_sreg(&after, sreg)->selector != image ||
+            x86_core_soft_test_cpu_sreg_mov_sreg(&after, sreg)->base != ((lib_u32)image << 4u);
     }
     return !failed;
 }
 
-static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_base_cpu_profile cpu_profile)
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_test_rejections_and_attributes(x86_core_base_cpu_profile cpu_profile)
 {
     static const x86_core_base_cpu_profile legacy[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -239,60 +239,60 @@ static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_base_cpu_profile
             };
             const lib_u8 attr[] = {form ? 0x66u : 0x67u,
                 (lib_u8)(form ? 0x8eu : 0x8cu), 0xc0u};
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
 
-            if (!sreg_mov_prepare(&state, legacy[profile])) return 0;
-            sreg_mov_seed(&state);
-            failed |= !cpu_instruction_expect_real_fault(&state, fs, sizeof(fs), 6u);
-            if (!sreg_mov_prepare(&state, legacy[profile])) return 0;
-            sreg_mov_seed(&state);
-            failed |= !cpu_instruction_expect_real_fault(&state, attr, sizeof(attr), 6u);
+            if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, legacy[profile])) return 0;
+            x86_core_soft_test_cpu_sreg_mov_seed(&state);
+            failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, fs, sizeof(fs), 6u);
+            if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, legacy[profile])) return 0;
+            x86_core_soft_test_cpu_sreg_mov_seed(&state);
+            failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, attr, sizeof(attr), 6u);
         }
     }
     for (form = 0u; form != sizeof(rejected) / sizeof(rejected[0]); ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
 
-        if (!sreg_mov_prepare(&state, cpu_profile))
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile))
             return 0;
-        sreg_mov_seed(&state);
-        failed |= !cpu_instruction_expect_real_fault(&state, rejected[form], 2u, 6u);
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
+        failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, rejected[form], 2u, 6u);
     }
     for (form = 0u; form != 2u; ++form) {
         const lib_u8 code[] = {0xf0u,
             (lib_u8)(form ? 0x8eu : 0x8cu), 0xc0u};
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
 
-        if (!sreg_mov_prepare(&state, cpu_profile))
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile))
             return 0;
-        sreg_mov_seed(&state);
-        failed |= !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u);
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
+        failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, sizeof(code), 6u);
     }
     for (form = 0u; form != 2u; ++form) {
         const lib_u8 code[] = {0xf0u, (lib_u8)(form ? 0x8eu : 0x8cu),
             0x06u, 0x00u, 0x10u};
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         lib_u16 image = 0xbe5au;
 
-        if (!sreg_mov_prepare(&state, cpu_profile))
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile))
             return 0;
-        sreg_mov_seed(&state);
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
-            LIB_STATUS_OK || !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u) || cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            LIB_STATUS_OK || !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, sizeof(code), 6u) || x86_core_soft_test_cpu_support_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             image != 0xbe5au;
     }
     {
         static const lib_u8 code[] = {0x8eu, 0x0eu, 0x00u, 0x10u};
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         lib_u16 image = 0xbe5au;
 
-        if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
-        sreg_mov_seed(&state);
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile)) return 0;
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
-            LIB_STATUS_OK || !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u) || cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            LIB_STATUS_OK || !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, sizeof(code), 6u) || x86_core_soft_test_cpu_support_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             image != 0xbe5au;
     }
     {
@@ -304,58 +304,58 @@ static lib_i32 sreg_mov_test_rejections_and_attributes(x86_core_base_cpu_profile
         static const lib_u8 load6766[] = {
             0x66u, 0x67u, 0x8eu, 0x05u, 0x00u, 0x10u, 0, 0
         };
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_status status;
         lib_u16 image = 0xbe5au;
 
-        if (!sreg_mov_prepare(&state, cpu_profile)) return 0;
-        sreg_mov_seed(&state);
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile)) return 0;
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= !sreg_mov_run(&state, store, sizeof(store), &after,
+        failed |= !x86_core_soft_test_cpu_sreg_mov_run(&state, store, sizeof(store), &after,
             &diagnostic, &status) || status != LIB_STATUS_OK ||
             diagnostic.first_fault.valid || after.data.eip != sizeof(store) ||
-            !sreg_mov_gprs_same(&before, &after, 0u) || after.data.eax !=
+            !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 0u) || after.data.eax !=
             ((before.data.eax & 0xffff0000u) | before.data.es.selector);
-        if (!sreg_mov_prepare(&state, cpu_profile))
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile))
             return 0;
-        sreg_mov_seed(&state);
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= !sreg_mov_run(&state, load, sizeof(load), &after,
+        failed |= !x86_core_soft_test_cpu_sreg_mov_run(&state, load, sizeof(load), &after,
             &diagnostic, &status) || status != LIB_STATUS_OK ||
             diagnostic.first_fault.valid || after.data.eip != sizeof(load) ||
-            !sreg_mov_gprs_same(&before, &after, 8u) ||
-            sreg_mov_sreg(&after, 0u)->selector != 0x3344u ||
-            sreg_mov_sreg(&after, 0u)->base != 0x33440u;
-        if (!sreg_mov_prepare(&state, cpu_profile))
+            !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+            x86_core_soft_test_cpu_sreg_mov_sreg(&after, 0u)->selector != 0x3344u ||
+            x86_core_soft_test_cpu_sreg_mov_sreg(&after, 0u)->base != 0x33440u;
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile))
             return 0;
-        sreg_mov_seed(&state);
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
-            LIB_STATUS_OK || !sreg_mov_run(&state, store67, sizeof(store67),
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            LIB_STATUS_OK || !x86_core_soft_test_cpu_sreg_mov_run(&state, store67, sizeof(store67),
             &after, &diagnostic, &status) || status != LIB_STATUS_OK ||
             diagnostic.first_fault.valid || after.data.eip != sizeof(store67) ||
-            !sreg_mov_gprs_same(&before, &after, 8u) ||
-            cpu_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image != before.data.es.selector;
-        if (!sreg_mov_prepare(&state, cpu_profile))
+            !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+            x86_core_soft_test_cpu_support_instruction_read(&state, before.data.ds.base + 0x1000u, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image != before.data.es.selector;
+        if (!x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile))
             return 0;
-        sreg_mov_seed(&state);
+        x86_core_soft_test_cpu_sreg_mov_seed(&state);
         before = state.cpu;
         image = 0xbe5au;
-        failed |= cpu_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
-            LIB_STATUS_OK || !sreg_mov_run(&state, load6766,
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, before.data.ds.base + 0x1000u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
+            LIB_STATUS_OK || !x86_core_soft_test_cpu_sreg_mov_run(&state, load6766,
             sizeof(load6766), &after, &diagnostic, &status) || status !=
             LIB_STATUS_OK || diagnostic.first_fault.valid || after.data.eip !=
-            sizeof(load6766) || !sreg_mov_gprs_same(&before, &after, 8u) ||
-            sreg_mov_sreg(&after, 0u)->selector != image ||
-            sreg_mov_sreg(&after, 0u)->base != ((lib_u32)image << 4u);
+            sizeof(load6766) || !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u) ||
+            x86_core_soft_test_cpu_sreg_mov_sreg(&after, 0u)->selector != image ||
+            x86_core_soft_test_cpu_sreg_mov_sreg(&after, 0u)->base != ((lib_u32)image << 4u);
     }
     return !failed;
 }
 
-static lib_i32 sreg_mov_boot_protected(cpu_instruction_fixture *state)
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_boot_protected(x86_core_soft_test_cpu_support_instruction_fixture *state)
 {
     static const lib_u8 pointer[] = {0x3fu, 0, 0, 0x03u, 0, 0};
     static const lib_u8 gdt[] = {
@@ -386,11 +386,11 @@ static lib_i32 sreg_mov_boot_protected(cpu_instruction_fixture *state)
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
 }
 
-static lib_i32 sreg_mov_protected_step(cpu_instruction_fixture *state,
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_protected_step(x86_core_soft_test_cpu_support_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after,
     x86_core_base_cpu_diagnostic *diagnostic, lib_status *status)
 {
-    if (cpu_instruction_write(state, 0x2000u, code, bytes,
+    if (x86_core_soft_test_cpu_support_instruction_write(state, 0x2000u, code, bytes,
         X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK) return 0;
     state->cpu.data.eip = 0u;
     x86_core_soft_cpu_execution_refresh(&state->execution);
@@ -401,7 +401,7 @@ static lib_i32 sreg_mov_protected_step(cpu_instruction_fixture *state,
     return 1;
 }
 
-static lib_i32 sreg_mov_protected_fault(cpu_instruction_fixture *state,
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_protected_fault(x86_core_soft_test_cpu_support_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, const x86_core_soft_cpu_registers *before,
     lib_u32 address, lib_u16 image)
 {
@@ -409,21 +409,21 @@ static lib_i32 sreg_mov_protected_fault(cpu_instruction_fixture *state,
     x86_core_base_cpu_diagnostic diagnostic;
     lib_status status;
 
-    return sreg_mov_protected_step(state, code, bytes, &after, &diagnostic,
+    return x86_core_soft_test_cpu_sreg_mov_protected_step(state, code, bytes, &after, &diagnostic,
         &status) && status == LIB_STATUS_OK && x86_core_soft_cpu_is_shutdown(&state->execution) &&
         !diagnostic.first_fault.valid && diagnostic.last_delivered_exception.valid &&
         diagnostic.last_delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
-        after.data.eip == 0u && sreg_mov_gprs_same(before, &after, 8u) &&
+        after.data.eip == 0u && x86_core_soft_test_cpu_sreg_mov_gprs_same(before, &after, 8u) &&
         lib_memory_compare(&before->data.es, &after.data.es, sizeof(before->data.es)) == 0 &&
         lib_memory_compare(&before->data.ss, &after.data.ss, sizeof(before->data.ss)) == 0 &&
         lib_memory_compare(&before->data.ds, &after.data.ds, sizeof(before->data.ds)) == 0 &&
         lib_memory_compare(&before->data.fs, &after.data.fs, sizeof(before->data.fs)) == 0 &&
         lib_memory_compare(&before->data.gs, &after.data.gs, sizeof(before->data.gs)) == 0 &&
-        cpu_instruction_read(state, address, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK &&
+        x86_core_soft_test_cpu_support_instruction_read(state, address, (void *)((lib_uptr)&image), sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) == LIB_STATUS_OK &&
         image == 0xbe5au;
 }
 
-static lib_i32 sreg_mov_test_protected(x86_core_base_cpu_profile cpu_profile)
+static lib_i32 x86_core_soft_test_cpu_sreg_mov_test_protected(x86_core_base_cpu_profile cpu_profile)
 {
     static const lib_u8 load_codes[] = {0xc0u, 0xd8u, 0xd0u, 0xe0u, 0xe8u};
     static const lib_u8 null_codes[] = {0xc0u, 0xd8u, 0xe0u, 0xe8u};
@@ -432,36 +432,36 @@ static lib_i32 sreg_mov_test_protected(x86_core_base_cpu_profile cpu_profile)
     lib_u8 form;
 
     for (form = 0u; form != sizeof(load_codes); ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
         lib_status status;
         x86_core_soft_cpu_data_sreg *target;
         lib_u8 access = 0u;
-        lib_i32 failed = !sreg_mov_prepare(&state, cpu_profile);
+        lib_i32 failed = !x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile);
 
-        if (!failed) failed |= !sreg_mov_boot_protected(&state);
+        if (!failed) failed |= !x86_core_soft_test_cpu_sreg_mov_boot_protected(&state);
         if (!failed) {
             state.cpu.data.eax = 0xaabb0030u;
             before = state.cpu;
-            failed |= !sreg_mov_protected_step(&state,
+            failed |= !x86_core_soft_test_cpu_sreg_mov_protected_step(&state,
                 (lib_u8[]){0x8eu, load_codes[form]}, 2u, &after,
                 &diagnostic, &status) || status != LIB_STATUS_OK ||
                 diagnostic.first_fault.valid || after.data.eip != 2u ||
-                !sreg_mov_gprs_same(&before, &after, 8u);
-            target = (x86_core_soft_cpu_data_sreg *)sreg_mov_sreg(&after, form == 0u ? 0u :
+                !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u);
+            target = (x86_core_soft_cpu_data_sreg *)x86_core_soft_test_cpu_sreg_mov_sreg(&after, form == 0u ? 0u :
                 form == 1u ? 3u : form == 2u ? 2u : form == 3u ? 4u : 5u);
             failed |= target->selector != 0x30u || target->base != 0x5000u ||
                 target->limit != 0xffffu || !target->flagValid ||
                 !target->seg.data.writable ||
-                cpu_instruction_read(&state, 0x335u, (void *)((lib_uptr)&access), sizeof(access), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
+                x86_core_soft_test_cpu_support_instruction_read(&state, 0x335u, (void *)((lib_uptr)&access), sizeof(access), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK || access != 0x93u;
         }
         if (failed) return 0;
     }
     for (form = 0u; form != sizeof(null_codes); ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         x86_core_base_cpu_diagnostic diagnostic;
@@ -469,55 +469,55 @@ static lib_i32 sreg_mov_test_protected(x86_core_base_cpu_profile cpu_profile)
         const x86_core_soft_cpu_data_sreg *target;
         lib_u8 index = form == 0u ? 0u : form == 1u ? 3u :
             form == 2u ? 4u : 5u;
-        lib_i32 failed = !sreg_mov_prepare(&state, cpu_profile);
+        lib_i32 failed = !x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile);
 
-        if (!failed) failed |= !sreg_mov_boot_protected(&state);
+        if (!failed) failed |= !x86_core_soft_test_cpu_sreg_mov_boot_protected(&state);
         if (!failed) {
             state.cpu.data.eax = 0xaabb0000u;
             before = state.cpu;
-            failed |= !sreg_mov_protected_step(&state,
+            failed |= !x86_core_soft_test_cpu_sreg_mov_protected_step(&state,
                 (lib_u8[]){0x8eu, null_codes[form]}, 2u, &after,
                 &diagnostic, &status) || status != LIB_STATUS_OK ||
                 diagnostic.first_fault.valid || after.data.eip != 2u ||
-                !sreg_mov_gprs_same(&before, &after, 8u);
-            target = sreg_mov_sreg(&after, index);
+                !x86_core_soft_test_cpu_sreg_mov_gprs_same(&before, &after, 8u);
+            target = x86_core_soft_test_cpu_sreg_mov_sreg(&after, index);
             failed |= target->selector != 0u || target->flagValid;
         }
         if (failed) return 0;
     }
     for (form = 0u; form != 4u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         lib_u16 image = 0xbe5au;
         lib_u16 selector = form == 0u ? 0u : form == 1u ? 0x18u :
             form == 2u ? 0x20u : 0x2bu;
         lib_u32 address = 0x3010u;
         lib_u8 modrm = form == 0u ? 0xd0u : 0xd8u;
-        lib_i32 failed = !sreg_mov_prepare(&state, cpu_profile);
+        lib_i32 failed = !x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile);
 
-        if (!failed) failed |= !sreg_mov_boot_protected(&state);
+        if (!failed) failed |= !x86_core_soft_test_cpu_sreg_mov_boot_protected(&state);
         if (!failed) {
             state.cpu.data.eax = 0xaabb0000u | selector;
             before = state.cpu;
-            failed |= cpu_instruction_write(&state, address, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_protected_fault(
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, address, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !x86_core_soft_test_cpu_sreg_mov_protected_fault(
                 &state, (lib_u8[]){0x8eu, modrm}, 2u, &before, address, image);
         }
         if (failed) return 0;
     }
     for (form = 0u; form != 2u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         lib_u16 image = 0xbe5au;
-        lib_i32 failed = !sreg_mov_prepare(&state, cpu_profile);
+        lib_i32 failed = !x86_core_soft_test_cpu_sreg_mov_prepare(&state, cpu_profile);
 
-        if (!failed) failed |= !sreg_mov_boot_protected(&state);
+        if (!failed) failed |= !x86_core_soft_test_cpu_sreg_mov_boot_protected(&state);
         if (!failed) {
             state.cpu.data.eax = 0xaabb0038u;
-            failed |= !sreg_mov_protected_step(&state, (lib_u8[]){0x8eu, 0xd8u},
+            failed |= !x86_core_soft_test_cpu_sreg_mov_protected_step(&state, (lib_u8[]){0x8eu, 0xd8u},
                 2u, &before, &(x86_core_base_cpu_diagnostic){0},
                 &(lib_status){0});
             before = state.cpu;
-            failed |= cpu_instruction_write(&state, 0x5010u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !sreg_mov_protected_fault(
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x5010u, &image, sizeof(image), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK || !x86_core_soft_test_cpu_sreg_mov_protected_fault(
                 &state, form == 0u ? load_limit : store_limit, 4u, &before,
                 0x5010u, image);
         }
@@ -528,7 +528,7 @@ static lib_i32 sreg_mov_test_protected(x86_core_base_cpu_profile cpu_profile)
 
 
 
-static lib_bool sreg_mov_test_precise_faults(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_sreg_mov_test_precise_faults(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 targets[] = {0u, 2u, 3u, 4u, 5u};
     static const struct {
@@ -550,7 +550,7 @@ static lib_bool sreg_mov_test_precise_faults(x86_core_base_cpu_profile profile)
     for (lib_size target = 0u; target < sizeof(targets); ++target)
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index)
     for (lib_u8 form = 0u; form < 8u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after, expected;
         lib_u8 code[8] = {0u};
         lib_u8 bytes = 0u;
@@ -561,8 +561,8 @@ static lib_bool sreg_mov_test_precise_faults(x86_core_base_cpu_profile profile)
             cases[index].vector == 11u ? 12u : cases[index].vector;
 
         if (cases[index].stack_only && targets[target] != 2u) continue;
-        cpu_instruction_prepare(&state, profile);
-        if (!sreg_mov_boot_protected(&state)) return LIB_FALSE;
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        if (!x86_core_soft_test_cpu_sreg_mov_boot_protected(&state)) return LIB_FALSE;
         lib_memory_copy(state.memory + 0x2000u, clear_ldt, sizeof(clear_ldt));
         for (lib_u8 step = 0u; step < 2u; ++step)
             x86_core_soft_cpu_execution_refresh(&state.execution);
@@ -607,7 +607,7 @@ static lib_bool sreg_mov_test_precise_faults(x86_core_base_cpu_profile profile)
             state.delivered_exception.point.eip != 0u ||
             state.delivered_exception.point.cs != before.data.cs.selector ||
             after.data.eip != 0x100u || after.data.cs.selector != 8u ||
-            !sreg_mov_gprs_same(&expected, &after, 8u) ||
+            !x86_core_soft_test_cpu_sreg_mov_gprs_same(&expected, &after, 8u) ||
             frame[0] != cases[index].error || frame[1] != 0u || frame[2] != 8u ||
             (frame[3] & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_RF) != before.data.eflags ||
             source != cases[index].selector ||
@@ -626,8 +626,8 @@ static lib_bool sreg_mov_test_precise_faults(x86_core_base_cpu_profile profile)
             return LIB_FALSE;
         }
         for (lib_size segment = 0u; segment < sizeof(targets); ++segment) {
-            if (lib_memory_compare(sreg_mov_sreg(&before, targets[segment]),
-                sreg_mov_sreg(&after, targets[segment]), sizeof(x86_core_soft_cpu_data_sreg)))
+            if (lib_memory_compare(x86_core_soft_test_cpu_sreg_mov_sreg(&before, targets[segment]),
+                x86_core_soft_test_cpu_sreg_mov_sreg(&after, targets[segment]), sizeof(x86_core_soft_cpu_data_sreg)))
                 return LIB_FALSE;
         }
     }
@@ -641,25 +641,25 @@ lib_i32 main(void)
     };
     lib_bool precise = LIB_TRUE;
 
-    if (!sreg_mov_test_real_forms()) {
+    if (!x86_core_soft_test_cpu_sreg_mov_test_real_forms()) {
         lib_c_printf("SREG-MOV stage=real\n");
         return 1;
     }
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
-        if (!sreg_mov_test_386_extensions(profiles[index])) {
+        if (!x86_core_soft_test_cpu_sreg_mov_test_386_extensions(profiles[index])) {
             lib_c_printf("SREG-MOV stage=extensions\n");
             return 1;
         }
-        if (!sreg_mov_test_rejections_and_attributes(profiles[index])) {
+        if (!x86_core_soft_test_cpu_sreg_mov_test_rejections_and_attributes(profiles[index])) {
             lib_c_printf("SREG-MOV stage=reject\n");
             return 1;
         }
-        if (!sreg_mov_test_protected(profiles[index])) {
+        if (!x86_core_soft_test_cpu_sreg_mov_test_protected(profiles[index])) {
             lib_c_printf("SREG-MOV stage=protected\n");
             return 1;
         }
-        precise &= sreg_mov_test_precise_faults(profiles[index]);
+        precise &= x86_core_soft_test_cpu_sreg_mov_test_precise_faults(profiles[index]);
     }
     if (!precise) return 1;
     lib_c_printf("SREG-MOV:OK\n");

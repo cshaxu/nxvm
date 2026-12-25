@@ -3,24 +3,24 @@
 #include "lib/types/file_interface.h"
 
 /* Full CPU storage rollback remains with the CPU, not a Core receiver. */
-static lib_i32 fpu_state_reject(const lib_u8 *code, lib_u8 bytes,
+static lib_i32 x86_core_soft_test_cpu_fpu_state_reject(const lib_u8 *code, lib_u8 bytes,
     x86_core_base_cpu_profile profile, x86_core_base_fpu_profile fpu_profile,
     lib_u32 exception)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     x86_core_base_machine_fpu *fpu = LIB_NULL;
     lib_i32 failed;
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     failed = x86_core_soft_fpu_create(fpu_profile, &fpu) != LIB_STATUS_OK;
     if (!failed) {
         x86_core_soft_cpu_execution_context_bind_fpu(&state.execution, fpu);
         if (exception == X86_CORE_BASE_VCPUINS_EXCEPT_UD)
-            failed |= !cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
+            failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 6u);
         else {
             before = state.cpu;
-            failed |= cpu_instruction_run(&state, code, bytes, &after) !=
+            failed |= x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) !=
                 LIB_STATUS_INTERNAL_ERROR || !state.fault.valid ||
                 (state.fault.exception_mask & exception) == 0u ||
                 lib_memory_compare(&before, &after, sizeof(before)) != 0;
@@ -30,31 +30,31 @@ static lib_i32 fpu_state_reject(const lib_u8 *code, lib_u8 bytes,
     return failed;
 }
 
-static void fpu_state_command(void *owner, lib_u8 opcode, lib_u8 modrm)
+static void x86_core_soft_test_cpu_fpu_state_command(void *owner, lib_u8 opcode, lib_u8 modrm)
 {
     (void)owner; (void)opcode; (void)modrm;
 }
 
-static lib_i32 fpu_state_success(const lib_u8 *code, lib_u8 bytes,
+static lib_i32 x86_core_soft_test_cpu_fpu_state_success(const lib_u8 *code, lib_u8 bytes,
     x86_core_base_cpu_profile profile, x86_core_base_fpu_profile fpu_profile)
 {
     const x86_core_soft_cpu_bus_provider bus = {
-        .read_memory = cpu_instruction_read, .write_memory = cpu_instruction_write,
-        .interrupt_pending = cpu_instruction_interrupt_pending,
-        .extension_command = fpu_state_command
+        .read_memory = x86_core_soft_test_cpu_support_instruction_read, .write_memory = x86_core_soft_test_cpu_support_instruction_write,
+        .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending,
+        .extension_command = x86_core_soft_test_cpu_fpu_state_command
     };
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     x86_core_base_machine_fpu *fpu = LIB_NULL;
     lib_i32 failed;
 
-    cpu_instruction_prepare_with_bus(&state, profile, &bus, &state);
+    x86_core_soft_test_cpu_support_instruction_prepare_with_bus(&state, profile, &bus, &state);
     failed = x86_core_soft_fpu_create(fpu_profile, &fpu) != LIB_STATUS_OK;
     if (!failed) {
         x86_core_soft_cpu_execution_context_bind_fpu(&state.execution, fpu);
         state.cpu.data.cr0 = 0u;
         before = state.cpu;
-        failed |= cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+        failed |= x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != bytes ||
         after.data.eax != before.data.eax ||
         after.data.ebx != before.data.ebx ||
@@ -76,12 +76,12 @@ static lib_i32 fpu_state_success(const lib_u8 *code, lib_u8 bytes,
     return failed;
 }
 
-static lib_i32 fpu_state_vm86(void)
+static lib_i32 x86_core_soft_test_cpu_fpu_state_vm86(void)
 {
     const lib_u8 esc[] = {0xd8u, 0xc0u};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
-    cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
     state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state.cpu.data.eflags = X86_CORE_BASE_CPU_DEBUG_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL |
         X86_CORE_BASE_CPU_DEBUG_EFLAGS_IF | X86_CORE_BASE_CPU_DEBUG_EFLAGS_CF;
@@ -95,7 +95,7 @@ static lib_i32 fpu_state_vm86(void)
     state.cpu.data.ss.limit = 0xffffu; state.cpu.data.ss.dpl = 3u;
     state.cpu.data.ss.flagValid = LIB_TRUE;
     before = state.cpu;
-    if (cpu_instruction_run(&state, esc, sizeof(esc), &after) != LIB_STATUS_OK ||
+    if (x86_core_soft_test_cpu_support_instruction_run(&state, esc, sizeof(esc), &after) != LIB_STATUS_OK ||
         state.fault.valid || after.data.eip != sizeof(esc) ||
         after.data.eax != before.data.eax || after.data.ecx != before.data.ecx ||
         after.data.edx != before.data.edx || after.data.ebx != before.data.ebx ||
@@ -110,54 +110,54 @@ static lib_i32 fpu_state_vm86(void)
         lib_memory_compare(&after.data.gs, &before.data.gs, sizeof(after.data.gs)) != 0;
 }
 
-typedef struct fpu_sx_probe {
-    cpu_instruction_fixture instruction;
+typedef struct x86_core_soft_test_cpu_fpu_sx_probe {
+    x86_core_soft_test_cpu_support_instruction_fixture instruction;
     lib_u32 operand_address;
     lib_u32 operand_reads;
     lib_u32 commands;
     lib_u32 test_reads;
-} fpu_sx_probe;
+} x86_core_soft_test_cpu_fpu_sx_probe;
 
-static lib_status fpu_sx_read(void *opaque, lib_u32 address, void *destination,
+static lib_status x86_core_soft_test_cpu_fpu_sx_read(void *opaque, lib_u32 address, void *destination,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
-    fpu_sx_probe *probe = opaque;
+    x86_core_soft_test_cpu_fpu_sx_probe *probe = opaque;
 
     if (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA &&
         address == probe->operand_address) ++probe->operand_reads;
-    return cpu_instruction_read(&probe->instruction, address, destination, bytes,
+    return x86_core_soft_test_cpu_support_instruction_read(&probe->instruction, address, destination, bytes,
         provenance, observe_only, reset_fetch, cache_control);
 }
 
-static lib_status fpu_sx_write(void *opaque, lib_u32 address, const void *source,
+static lib_status x86_core_soft_test_cpu_fpu_sx_write(void *opaque, lib_u32 address, const void *source,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_u8 cache_control)
 {
-    fpu_sx_probe *probe = opaque;
+    x86_core_soft_test_cpu_fpu_sx_probe *probe = opaque;
 
-    return cpu_instruction_write(&probe->instruction, address, source, bytes,
+    return x86_core_soft_test_cpu_support_instruction_write(&probe->instruction, address, source, bytes,
         provenance, cache_control);
 }
 
-static void fpu_sx_command(void *opaque, lib_u8 opcode, lib_u8 modrm)
+static void x86_core_soft_test_cpu_fpu_sx_command(void *opaque, lib_u8 opcode, lib_u8 modrm)
 {
-    fpu_sx_probe *probe = opaque;
+    x86_core_soft_test_cpu_fpu_sx_probe *probe = opaque;
 
     (void)opcode;
     (void)modrm;
     ++probe->commands;
 }
 
-static lib_bool fpu_sx_test_asserted(void *opaque)
+static lib_bool x86_core_soft_test_cpu_fpu_sx_test_asserted(void *opaque)
 {
-    fpu_sx_probe *probe = opaque;
+    x86_core_soft_test_cpu_fpu_sx_probe *probe = opaque;
 
     ++probe->test_reads;
     return LIB_TRUE;
 }
 
-static lib_bool fpu_sx_expect_exception(cpu_instruction_fixture *fixture,
+static lib_bool x86_core_soft_test_cpu_fpu_sx_expect_exception(x86_core_soft_test_cpu_support_instruction_fixture *fixture,
     const lib_u8 *code, lib_u8 bytes, lib_u8 mode, lib_u8 vector)
 {
     x86_core_soft_cpu_registers before, after;
@@ -170,11 +170,11 @@ static lib_bool fpu_sx_expect_exception(cpu_instruction_fixture *fixture,
     lib_status status;
 
     if (mode == 0u)
-        return cpu_instruction_expect_real_fault(fixture, code, bytes, vector);
+        return x86_core_soft_test_cpu_support_instruction_expect_real_fault(fixture, code, bytes, vector);
     before = fixture->cpu;
     lib_memory_copy(fixture->memory + 0x400u + vector * 8u,
         fixture->memory + 0x468u, 8u);
-    status = cpu_instruction_run(fixture, code, bytes, &after);
+    status = x86_core_soft_test_cpu_support_instruction_run(fixture, code, bytes, &after);
     if (status != LIB_STATUS_OK ||
         fixture->fault.valid || !fixture->delivered_exception.valid ||
         fixture->delivered_exception.exception_mask != (1u << vector) ||
@@ -205,12 +205,12 @@ static lib_bool fpu_sx_expect_exception(cpu_instruction_fixture *fixture,
         saved[7] == before.data.fs.selector && saved[8] == before.data.gs.selector);
 }
 
-static lib_bool fpu_state_sx_escapes(void)
+static lib_bool x86_core_soft_test_cpu_fpu_state_sx_escapes(void)
 {
     const x86_core_soft_cpu_bus_provider bus = {
-        .read_memory = fpu_sx_read, .write_memory = fpu_sx_write,
-        .interrupt_pending = cpu_instruction_interrupt_pending,
-        .extension_command = fpu_sx_command
+        .read_memory = x86_core_soft_test_cpu_fpu_sx_read, .write_memory = x86_core_soft_test_cpu_fpu_sx_write,
+        .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending,
+        .extension_command = x86_core_soft_test_cpu_fpu_sx_command
     };
 
     for (lib_u8 opcode = 0xd8u; opcode <= 0xdfu; ++opcode)
@@ -219,14 +219,14 @@ static lib_bool fpu_state_sx_escapes(void)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 memory = 0u; memory < 2u; ++memory)
     for (lib_u8 mode = 0u; mode < 6u; ++mode) {
-        fpu_sx_probe probe;
+        x86_core_soft_test_cpu_fpu_sx_probe probe;
         lib_u8 code[8], bytes = 0u;
         const lib_bool address32 = code32 != ((prefixes & 2u) != 0u);
 
-        cpu_instruction_prepare_with_bus(&probe.instruction,
+        x86_core_soft_test_cpu_support_instruction_prepare_with_bus(&probe.instruction,
             X86_CORE_BASE_CPU_PROFILE_80486SX, &bus, &probe);
         if (mode != 0u)
-            cpu_instruction_prepare_protected_exception(&probe.instruction,
+            x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&probe.instruction,
                 (lib_u8)(mode - 1u));
         probe.operand_reads = probe.commands = 0u;
         probe.operand_address = address32 ? 0x7ffffffeu : 0xfffeu;
@@ -252,11 +252,11 @@ static lib_bool fpu_state_sx_escapes(void)
         }
         lib_bool accepted;
         if ((controls & 3u) != 0u || memory) {
-            accepted = fpu_sx_expect_exception(&probe.instruction, code, bytes,
+            accepted = x86_core_soft_test_cpu_fpu_sx_expect_exception(&probe.instruction, code, bytes,
                 mode, (controls & 3u) != 0u ? 7u : 13u);
         } else {
             x86_core_soft_cpu_registers after;
-            accepted = cpu_instruction_run(&probe.instruction, code, bytes,
+            accepted = x86_core_soft_test_cpu_support_instruction_run(&probe.instruction, code, bytes,
                 &after) == LIB_STATUS_OK && !probe.instruction.fault.valid &&
                 !probe.instruction.delivered_exception.valid &&
                 after.data.eip == bytes;
@@ -273,7 +273,7 @@ static lib_bool fpu_state_sx_escapes(void)
     return LIB_TRUE;
 }
 
-static lib_bool fpu_state_sx_absent_operands(void)
+static lib_bool x86_core_soft_test_cpu_fpu_state_sx_absent_operands(void)
 {
     /* Standard memory forms, grouped by their independently expected widths.
      * FNSTENV/FNSAVE exercise both operand-size layouts below. */
@@ -306,13 +306,13 @@ static lib_bool fpu_state_sx_absent_operands(void)
     for (lib_u8 mode = 0u; mode < 6u; ++mode)
     for (lib_u8 operand32 = 0u; operand32 < 2u; ++operand32)
     for (lib_u8 address32 = 0u; address32 < 2u; ++address32) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         x86_core_soft_cpu_registers after;
         lib_u8 code[9], size = 0u, bytes = forms[form].bytes;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (mode != 0u)
-            cpu_instruction_prepare_protected_exception(&fixture, mode - 1u);
+            x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&fixture, mode - 1u);
         fixture.cpu.data.ds = fixture.cpu.data.ss;
         fixture.cpu.data.ds.sregtype = X86_CORE_SOFT_CPU_SREG_DATA;
         fixture.cpu.data.cr0 &= ~(X86_CORE_BASE_VCPU_CR0_EM | X86_CORE_BASE_VCPU_CR0_TS);
@@ -331,7 +331,7 @@ static lib_bool fpu_state_sx_absent_operands(void)
             if (bytes == 14u) bytes = 28u;
             else if (bytes == 94u) bytes = 108u;
         }
-        if (cpu_instruction_run(&fixture, code, size, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, size, &after) != LIB_STATUS_OK ||
             fixture.fault.valid || fixture.delivered_exception.valid ||
             after.data.eip != size || fixture.memory[0x7ffu] != 0x5au ||
             fixture.memory[0x800u + bytes] != 0x5au) return LIB_FALSE;
@@ -341,11 +341,11 @@ static lib_bool fpu_state_sx_absent_operands(void)
         if (!forms[form].write && fixture.writes != 0u) return LIB_FALSE;
         if (forms[form].write && mode == 0u) {
             /* Full-range validation must precede the first store word. */
-            cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+            x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
             fixture.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_ET;
             fixture.cpu.data.ds.limit = 0x800u + bytes - 2u;
             lib_memory_set(fixture.memory + 0x800u, 0x5au, 108u);
-            if (!cpu_instruction_expect_real_fault(&fixture, code, size, 13u))
+            if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&fixture, code, size, 13u))
                 return LIB_FALSE;
             for (lib_u8 index = 0u; index < bytes; ++index)
                 if (fixture.memory[0x800u + index] != 0x5au) return LIB_FALSE;
@@ -353,12 +353,12 @@ static lib_bool fpu_state_sx_absent_operands(void)
     }
     {
         const lib_u8 status[] = {0xdfu,0xe0u};
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         x86_core_soft_cpu_registers after;
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cr0 = X86_CORE_BASE_VCPU_CR0_ET;
         fixture.cpu.data.eax = 0x12345678u;
-        if (cpu_instruction_run(&fixture, status, sizeof(status), &after) !=
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, status, sizeof(status), &after) !=
             LIB_STATUS_OK || after.data.eax != 0x1234ffffu ||
             fixture.fault.valid || fixture.delivered_exception.valid)
             return LIB_FALSE;
@@ -366,30 +366,30 @@ static lib_bool fpu_state_sx_absent_operands(void)
     return LIB_TRUE;
 }
 
-static lib_bool fpu_state_sx_wait(void)
+static lib_bool x86_core_soft_test_cpu_fpu_state_sx_wait(void)
 {
     const x86_core_soft_cpu_bus_provider bus = {
-        .read_memory = fpu_sx_read, .write_memory = fpu_sx_write,
-        .interrupt_pending = cpu_instruction_interrupt_pending,
-        .extension_command = fpu_sx_command,
-        .wait_test_asserted = fpu_sx_test_asserted
+        .read_memory = x86_core_soft_test_cpu_fpu_sx_read, .write_memory = x86_core_soft_test_cpu_fpu_sx_write,
+        .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending,
+        .extension_command = x86_core_soft_test_cpu_fpu_sx_command,
+        .wait_test_asserted = x86_core_soft_test_cpu_fpu_sx_test_asserted
     };
 
     for (lib_u8 mode = 0u; mode < 6u; ++mode)
     for (lib_u8 controls = 0u; controls < 16u; ++controls)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
-        fpu_sx_probe probe;
+        x86_core_soft_test_cpu_fpu_sx_probe probe;
         x86_core_soft_cpu_registers before, after;
         lib_u8 code[3], bytes = 0u;
 
-        cpu_instruction_prepare_with_bus(&probe.instruction,
+        x86_core_soft_test_cpu_support_instruction_prepare_with_bus(&probe.instruction,
             X86_CORE_BASE_CPU_PROFILE_80486SX, &bus, &probe);
         probe.operand_address = LIB_UINT32_MAX;
         probe.operand_reads = 0u;
         probe.commands = 0u;
         probe.test_reads = 0u;
-        if (mode != 0u) cpu_instruction_prepare_protected_exception(
+        if (mode != 0u) x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(
             &probe.instruction, mode == 5u ? 4u : (lib_u8)(mode - 1u));
         probe.instruction.cpu.data.cr0 |=
             ((controls & 1u) ? X86_CORE_BASE_VCPU_CR0_EM : 0u) |
@@ -402,10 +402,10 @@ static lib_bool fpu_state_sx_wait(void)
         code[bytes++] = 0x9bu;
         before = probe.instruction.cpu;
         if ((controls & 6u) == 6u) {
-            if (!fpu_sx_expect_exception(&probe.instruction, code, bytes, mode, 7u))
+            if (!x86_core_soft_test_cpu_fpu_sx_expect_exception(&probe.instruction, code, bytes, mode, 7u))
                 return LIB_FALSE;
         } else {
-            if (cpu_instruction_run(&probe.instruction, code, bytes, &after) != LIB_STATUS_OK ||
+            if (x86_core_soft_test_cpu_support_instruction_run(&probe.instruction, code, bytes, &after) != LIB_STATUS_OK ||
                 probe.instruction.fault.valid || probe.instruction.delivered_exception.valid)
                 return LIB_FALSE;
             before.data.eip = bytes;
@@ -419,13 +419,13 @@ static lib_bool fpu_state_sx_wait(void)
     return LIB_TRUE;
 }
 
-static lib_bool fpu_state_sx_lock_priority(void)
+static lib_bool x86_core_soft_test_cpu_fpu_state_sx_lock_priority(void)
 {
     const lib_u8 opcodes[] = {0x9bu, 0xd8u, 0xd9u, 0xdau, 0xdbu, 0xdcu, 0xddu, 0xdeu, 0xdfu};
     const x86_core_soft_cpu_bus_provider bus = {
-        .read_memory = fpu_sx_read, .write_memory = fpu_sx_write,
-        .interrupt_pending = cpu_instruction_interrupt_pending,
-        .extension_command = fpu_sx_command
+        .read_memory = x86_core_soft_test_cpu_fpu_sx_read, .write_memory = x86_core_soft_test_cpu_fpu_sx_write,
+        .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending,
+        .extension_command = x86_core_soft_test_cpu_fpu_sx_command
     };
 
     for (lib_size operation = 0u; operation < sizeof(opcodes) / sizeof(opcodes[0]); ++operation)
@@ -434,20 +434,20 @@ static lib_bool fpu_state_sx_lock_priority(void)
     for (lib_u8 mode = 0u; mode < 6u; ++mode)
     for (lib_u8 code32 = 0u; code32 < 2u; ++code32)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes) {
-        fpu_sx_probe probe;
+        x86_core_soft_test_cpu_fpu_sx_probe probe;
         lib_u8 code[9], bytes = 0u;
         const lib_u8 opcode = opcodes[operation];
         const lib_bool address32 = code32 != ((prefixes & 2u) != 0u);
 
         if (opcode == 0x9bu && memory) continue;
 
-        cpu_instruction_prepare_with_bus(&probe.instruction,
+        x86_core_soft_test_cpu_support_instruction_prepare_with_bus(&probe.instruction,
             X86_CORE_BASE_CPU_PROFILE_80486SX, &bus, &probe);
         probe.operand_address = memory ? (address32 ? 0x7ffffffeu : 0xfffeu) : LIB_UINT32_MAX;
         probe.operand_reads = 0u;
         probe.commands = 0u;
         probe.test_reads = 0u;
-        if (mode != 0u) cpu_instruction_prepare_protected_exception(
+        if (mode != 0u) x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(
             &probe.instruction, mode == 5u ? 4u : (lib_u8)(mode - 1u));
         probe.instruction.cpu.data.cr0 |=
             ((controls & 1u) ? X86_CORE_BASE_VCPU_CR0_EM : 0u) |
@@ -466,7 +466,7 @@ static lib_bool fpu_state_sx_lock_priority(void)
                 for (lib_u8 offset = 0u; offset < (address32 ? 4u : 2u); ++offset)
                     code[bytes++] = (lib_u8)(probe.operand_address >> (offset * 8u));
         }
-        if (!fpu_sx_expect_exception(&probe.instruction, code, bytes, mode, 6u) ||
+        if (!x86_core_soft_test_cpu_fpu_sx_expect_exception(&probe.instruction, code, bytes, mode, 6u) ||
             probe.operand_reads != 0u || probe.commands != 0u) return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -497,35 +497,35 @@ int main(void)
     lib_i32 failed = 0;
     for (profile = X86_CORE_BASE_CPU_PROFILE_8086;
          profile <= X86_CORE_BASE_CPU_PROFILE_80386; ++profile) {
-        failed |= fpu_state_success(wait, sizeof(wait), profile, X86_CORE_BASE_FPU_PROFILE_NONE);
-        failed |= fpu_state_success(fninit, sizeof(fninit), profile, X86_CORE_BASE_FPU_PROFILE_NONE);
+        failed |= x86_core_soft_test_cpu_fpu_state_success(wait, sizeof(wait), profile, X86_CORE_BASE_FPU_PROFILE_NONE);
+        failed |= x86_core_soft_test_cpu_fpu_state_success(fninit, sizeof(fninit), profile, X86_CORE_BASE_FPU_PROFILE_NONE);
         for (index = 0u; index < sizeof(escapes) / sizeof(escapes[0]); ++index)
-            failed |= fpu_state_success(escapes[index], sizeof(escapes[index]),
+            failed |= x86_core_soft_test_cpu_fpu_state_success(escapes[index], sizeof(escapes[index]),
                 profile, X86_CORE_BASE_FPU_PROFILE_NONE);
     }
-    failed |= fpu_state_success(fninit, sizeof(fninit), X86_CORE_BASE_CPU_PROFILE_8086,
+    failed |= x86_core_soft_test_cpu_fpu_state_success(fninit, sizeof(fninit), X86_CORE_BASE_CPU_PROFILE_8086,
         X86_CORE_BASE_FPU_PROFILE_8087);
     for (index = 0u; index < sizeof(attribute_sizes); ++index)
-        failed |= fpu_state_success(attributes[index], attribute_sizes[index],
+        failed |= x86_core_soft_test_cpu_fpu_state_success(attributes[index], attribute_sizes[index],
             X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_FPU_PROFILE_NONE);
     for (profile = X86_CORE_BASE_CPU_PROFILE_8086;
          profile <= X86_CORE_BASE_CPU_PROFILE_80286; ++profile) {
         for (index = 0u; index < sizeof(attribute_sizes); ++index)
-            failed |= fpu_state_reject(attributes[index], attribute_sizes[index],
+            failed |= x86_core_soft_test_cpu_fpu_state_reject(attributes[index], attribute_sizes[index],
                 profile, X86_CORE_BASE_FPU_PROFILE_NONE, X86_CORE_BASE_VCPUINS_EXCEPT_UD);
     }
     for (index = 0u; index < sizeof(lock_sizes); ++index)
-        failed |= fpu_state_reject(locks[index], lock_sizes[index],
+        failed |= x86_core_soft_test_cpu_fpu_state_reject(locks[index], lock_sizes[index],
             X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_FPU_PROFILE_NONE, X86_CORE_BASE_VCPUINS_EXCEPT_UD);
-    failed |= fpu_state_reject(fninit, sizeof(fninit), X86_CORE_BASE_CPU_PROFILE_80386,
+    failed |= x86_core_soft_test_cpu_fpu_state_reject(fninit, sizeof(fninit), X86_CORE_BASE_CPU_PROFILE_80386,
         X86_CORE_BASE_FPU_PROFILE_8087, X86_CORE_BASE_VCPUINS_EXCEPT_FPU_UNSUPPORTED);
-    failed |= fpu_state_vm86();
-    failed |= !fpu_state_sx_escapes();
-    failed |= !fpu_state_sx_absent_operands();
-    failed |= fpu_state_success(fninit, sizeof(fninit),
+    failed |= x86_core_soft_test_cpu_fpu_state_vm86();
+    failed |= !x86_core_soft_test_cpu_fpu_state_sx_escapes();
+    failed |= !x86_core_soft_test_cpu_fpu_state_sx_absent_operands();
+    failed |= x86_core_soft_test_cpu_fpu_state_success(fninit, sizeof(fninit),
         X86_CORE_BASE_CPU_PROFILE_80486SX, X86_CORE_BASE_FPU_PROFILE_NONE);
-    failed |= !fpu_state_sx_wait();
-    failed |= !fpu_state_sx_lock_priority();
+    failed |= !x86_core_soft_test_cpu_fpu_state_sx_wait();
+    failed |= !x86_core_soft_test_cpu_fpu_state_sx_lock_priority();
     if (failed) return 1;
     lib_c_printf("%s\n", "FPU interface CPU full rollback/cache state: PASS");
     return 0;

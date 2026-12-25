@@ -2,7 +2,7 @@
 /* REAL_UD_TERMINAL_CPU_OWNER: unsupported IMUL encodings are CPU-owned. */
 #include "lib/types/file_interface.h"
 
-static void imul_seed(x86_core_soft_cpu_registers *cpu)
+static void x86_core_soft_test_cpu_imul_seed(x86_core_soft_cpu_registers *cpu)
 {
     cpu->data.eax = 0xa1a10000u;
     cpu->data.ecx = 0xb2b2fffeu;
@@ -15,7 +15,7 @@ static void imul_seed(x86_core_soft_cpu_registers *cpu)
     cpu->data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
 }
 
-static lib_i32 imul_nonparticipants_same(const x86_core_soft_cpu_registers *before,
+static lib_i32 x86_core_soft_test_cpu_imul_nonparticipants_same(const x86_core_soft_cpu_registers *before,
     const x86_core_soft_cpu_registers *after)
 {
     return before->data.ecx == after->data.ecx &&
@@ -27,7 +27,7 @@ static lib_i32 imul_nonparticipants_same(const x86_core_soft_cpu_registers *befo
         before->data.edi == after->data.edi;
 }
 
-static lib_i32 imul_nonarithmetic_flags_same(const x86_core_soft_cpu_registers *before,
+static lib_i32 x86_core_soft_test_cpu_imul_nonarithmetic_flags_same(const x86_core_soft_cpu_registers *before,
     const x86_core_soft_cpu_registers *after)
 {
     const lib_u32 arithmetic = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
@@ -36,19 +36,19 @@ static lib_i32 imul_nonarithmetic_flags_same(const x86_core_soft_cpu_registers *
         (after->data.eflags & ~arithmetic);
 }
 
-static lib_i32 imul_run(x86_core_base_cpu_profile profile, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_imul_run(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 bytes, lib_u32 source, lib_u32 expected, lib_i32 overflow,
     lib_i32 dword)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
 
-    cpu_instruction_prepare(&state, profile);
-    imul_seed(&state.cpu);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_imul_seed(&state.cpu);
     state.cpu.data.ecx = source;
     if (code[1] == 0xc0u) state.cpu.data.eax = source;
     before = state.cpu;
-    if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+    if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
         state.fault.valid || after.data.eip != bytes ||
         after.data.ecx != before.data.ecx ||
         after.data.edx != before.data.edx ||
@@ -57,28 +57,28 @@ static lib_i32 imul_run(x86_core_base_cpu_profile profile, const lib_u8 *code,
         after.data.ebp != before.data.ebp ||
         after.data.esi != before.data.esi ||
         after.data.edi != before.data.edi ||
-        !cpu_instruction_segments_same(&before, &after) ||
+        !x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after) ||
         (dword ? after.data.eax != expected :
             after.data.eax != ((before.data.eax & 0xffff0000u) |
                 (expected & 0xffffu))) ||
         !!X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != overflow ||
         !!X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) != overflow ||
-        !imul_nonarithmetic_flags_same(&before, &after)) return 0;
+        !x86_core_soft_test_cpu_imul_nonarithmetic_flags_same(&before, &after)) return 0;
     return 1;
 }
 
 /* REAL_UD_TERMINAL_CPU_OWNER: rejection is CPU-owned. */
-static lib_i32 imul_expect_ud(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_imul_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
 
-    cpu_instruction_prepare(&state, profile);
-    imul_seed(&state.cpu);
-    return cpu_instruction_expect_real_fault(&state, code, bytes, 6u);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_imul_seed(&state.cpu);
+    return x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 6u);
 }
 
-static lib_i32 imul_test_defaults(void)
+static lib_i32 x86_core_soft_test_cpu_imul_test_defaults(void)
 {
     static const lib_u8 iw[] = {0x69u, 0xc1u, 0xfeu, 0xffu};
     static const lib_u8 ib[] = {0x6bu, 0xc1u, 0xfeu};
@@ -93,21 +93,21 @@ static lib_i32 imul_test_defaults(void)
 
     for (profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
-        if (!imul_run(profiles[profile], iw, sizeof(iw), 0xb2b2fffeu,
+        if (!x86_core_soft_test_cpu_imul_run(profiles[profile], iw, sizeof(iw), 0xb2b2fffeu,
                 4u, 0, 0) ||
-            !imul_run(profiles[profile], ib, sizeof(ib), 0xb2b2fffeu,
+            !x86_core_soft_test_cpu_imul_run(profiles[profile], ib, sizeof(ib), 0xb2b2fffeu,
                 4u, 0, 0) ||
-            !imul_run(profiles[profile], alias_iw, sizeof(alias_iw),
+            !x86_core_soft_test_cpu_imul_run(profiles[profile], alias_iw, sizeof(alias_iw),
                 0xa1a10003u, 0xa1a1fffau, 0, 0) ||
-            !imul_run(profiles[profile], alias_ib, sizeof(alias_ib),
+            !x86_core_soft_test_cpu_imul_run(profiles[profile], alias_ib, sizeof(alias_ib),
                 0xa1a10003u, 0xa1a1fffau, 0, 0) ||
-            !imul_run(profiles[profile], overflow, sizeof(overflow),
+            !x86_core_soft_test_cpu_imul_run(profiles[profile], overflow, sizeof(overflow),
                 0xb2b20002u, 0x8000u, 1, 0)) return 0;
     }
     return 1;
 }
 
-static lib_i32 imul_test_attributes_and_rejects(void)
+static lib_i32 x86_core_soft_test_cpu_imul_test_attributes_and_rejects(void)
 {
     static const lib_u8 dword_iw[] = {
         0x66u, 0x69u, 0xc1u, 0x00u, 0x00u, 0x00u, 0x40u
@@ -139,27 +139,27 @@ static lib_i32 imul_test_attributes_and_rejects(void)
 
     for (lib_size profile = 0u; profile < sizeof(profiles) / sizeof(profiles[0]);
         ++profile) {
-        if (!imul_run(profiles[profile], dword_iw,
+        if (!x86_core_soft_test_cpu_imul_run(profiles[profile], dword_iw,
                 sizeof(dword_iw), 2u, 0x80000000u, 1, 1) ||
-            !imul_run(profiles[profile], dword_ib,
+            !x86_core_soft_test_cpu_imul_run(profiles[profile], dword_ib,
                 sizeof(dword_ib), 0xfffffffeu, 4u, 0, 1) ||
-            !imul_run(profiles[profile], inert,
+            !x86_core_soft_test_cpu_imul_run(profiles[profile], inert,
                 sizeof(inert), 0xb2b2fffeu, 4u, 0, 0) ||
-            !imul_run(profiles[profile], combined,
+            !x86_core_soft_test_cpu_imul_run(profiles[profile], combined,
                 sizeof(combined), 0xfffffffeu, 4u, 0, 1)) return 0;
         for (index = 0u; index < sizeof(lock_bytes); ++index)
-            if (!imul_expect_ud(profiles[profile], lock[index],
+            if (!x86_core_soft_test_cpu_imul_expect_ud(profiles[profile], lock[index],
                     lock_bytes[index])) return 0;
     }
     for (index = 0u; index < sizeof(pre386) / sizeof(pre386[0]); ++index)
-        if (!imul_expect_ud(pre386[index], dword_iw, sizeof(dword_iw)) ||
-            !imul_expect_ud(pre386[index], inert, sizeof(inert)) ||
-            !imul_expect_ud(pre386[index], combined, sizeof(combined)))
+        if (!x86_core_soft_test_cpu_imul_expect_ud(pre386[index], dword_iw, sizeof(dword_iw)) ||
+            !x86_core_soft_test_cpu_imul_expect_ud(pre386[index], inert, sizeof(inert)) ||
+            !x86_core_soft_test_cpu_imul_expect_ud(pre386[index], combined, sizeof(combined)))
             return 0;
     return 1;
 }
 
-static lib_i32 imul_test_memory_forms(void)
+static lib_i32 x86_core_soft_test_cpu_imul_test_memory_forms(void)
 {
     static const lib_u8 word_iw[] = {
         0x69u, 0x06u, 0x00u, 0x40u, 0xfeu, 0xffu
@@ -192,32 +192,32 @@ static lib_i32 imul_test_memory_forms(void)
 
         for (profile_index = 0u; profile_index < profile_count;
                 ++profile_index) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before, after;
             lib_u32 source_after = 0u;
             const lib_i32 dword = form >= 2u;
 
             if (dword && word_profiles[profile_index] <
                 X86_CORE_BASE_CPU_PROFILE_80386) continue;
-            cpu_instruction_prepare(&state, word_profiles[profile_index]);
-            imul_seed(&state.cpu);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, word_profiles[profile_index]);
+            x86_core_soft_test_cpu_imul_seed(&state.cpu);
             before = state.cpu;
-            if (cpu_instruction_write(&state, 0x4000u,
+            if (x86_core_soft_test_cpu_support_instruction_write(&state, 0x4000u,
                     dword ? (const void *)&dword_source :
                         (const void *)&word_source,
                     dword ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
                     LIB_STATUS_OK ||
-                cpu_instruction_run(&state, codes[form], sizes[form], &after) !=
+                x86_core_soft_test_cpu_support_instruction_run(&state, codes[form], sizes[form], &after) !=
                     LIB_STATUS_OK || state.fault.valid ||
                 after.data.eip != sizes[form] ||
                 (dword ? after.data.eax != 4u :
                     after.data.eax != ((before.data.eax & 0xffff0000u) | 4u)) ||
-                !imul_nonparticipants_same(&before, &after) ||
-                !cpu_instruction_segments_same(&before, &after) ||
+                !x86_core_soft_test_cpu_imul_nonparticipants_same(&before, &after) ||
+                !x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after) ||
                 X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) ||
                 X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) ||
-                !imul_nonarithmetic_flags_same(&before, &after) ||
-                cpu_instruction_read(&state, 0x4000u, &source_after,
+                !x86_core_soft_test_cpu_imul_nonarithmetic_flags_same(&before, &after) ||
+                x86_core_soft_test_cpu_support_instruction_read(&state, 0x4000u, &source_after,
                     dword ? 4u : 2u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA,
                     LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                 (dword ? source_after != dword_source :
@@ -227,7 +227,7 @@ static lib_i32 imul_test_memory_forms(void)
     return 1;
 }
 
-static lib_i32 imul_test_segments(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_imul_test_segments(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][7] = {
         {0x69u, 0x06u, 0x10u, 0x00u, 0xfeu, 0xffu, 0u},
@@ -241,7 +241,7 @@ static lib_i32 imul_test_segments(x86_core_base_cpu_profile profile)
     lib_u8 form;
 
     for (form = 0u; form < sizeof(bytes); ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         x86_core_soft_cpu_data_sreg *segment;
         const lib_u16 selector = (lib_u16)(0x1000u + form * 0x1000u);
@@ -249,8 +249,8 @@ static lib_i32 imul_test_segments(x86_core_base_cpu_profile profile)
         lib_u32 code_address = 0u;
         const lib_u16 source = 0xfffeu;
 
-        cpu_instruction_prepare(&state, profile);
-        imul_seed(&state.cpu);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_imul_seed(&state.cpu);
         segment = &state.cpu.data.ds;
         if (form == 1u) segment = &state.cpu.data.ss;
         else if (form == 2u) segment = &state.cpu.data.cs;
@@ -262,10 +262,10 @@ static lib_i32 imul_test_segments(x86_core_base_cpu_profile profile)
         if (form == 2u) code_address = segment->base;
         if (form == 1u) state.cpu.data.ebp = 0x00000010u;
         before = state.cpu;
-        if (cpu_instruction_write(&state, code_address, codes[form],
+        if (x86_core_soft_test_cpu_support_instruction_write(&state, code_address, codes[form],
                 bytes[form], X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) !=
                 LIB_STATUS_OK ||
-            cpu_instruction_write(&state, address, &source, sizeof(source),
+            x86_core_soft_test_cpu_support_instruction_write(&state, address, &source, sizeof(source),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return 0;
         x86_core_soft_cpu_execution_refresh(&state.execution);
@@ -273,45 +273,45 @@ static lib_i32 imul_test_segments(x86_core_base_cpu_profile profile)
         if (state.execution.stop_requested || state.fault.valid ||
             after.data.eip != bytes[form] ||
             after.data.eax != ((before.data.eax & 0xffff0000u) | 4u) ||
-            !imul_nonparticipants_same(&before, &after) ||
-            !cpu_instruction_segments_same(&before, &after) ||
-            !imul_nonarithmetic_flags_same(&before, &after)) return 0;
+            !x86_core_soft_test_cpu_imul_nonparticipants_same(&before, &after) ||
+            !x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after) ||
+            !x86_core_soft_test_cpu_imul_nonarithmetic_flags_same(&before, &after)) return 0;
     }
     return 1;
 }
 
-static lib_i32 imul_test_67_sib_ss(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_imul_test_67_sib_ss(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {
         0x67u, 0x69u, 0x44u, 0x24u, 0x10u, 0xfeu, 0xffu
     };
     const lib_u16 source = 0xfffeu;
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
 
-    cpu_instruction_prepare(&state, profile);
-    imul_seed(&state.cpu);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_imul_seed(&state.cpu);
     state.cpu.data.ss.selector = 0x2000u;
     state.cpu.data.ss.base = 0x20000u;
     state.cpu.data.esp = 0u;
     before = state.cpu;
-    return cpu_instruction_write(&state, 0x20010u, &source, sizeof(source),
+    return x86_core_soft_test_cpu_support_instruction_write(&state, 0x20010u, &source, sizeof(source),
             X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) == LIB_STATUS_OK &&
-        cpu_instruction_run(&state, code, sizeof(code), &after) == LIB_STATUS_OK &&
+        x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) == LIB_STATUS_OK &&
         !state.fault.valid && after.data.eip == sizeof(code) &&
         after.data.eax == ((before.data.eax & 0xffff0000u) | 4u) &&
-        imul_nonparticipants_same(&before, &after) &&
-        cpu_instruction_segments_same(&before, &after);
+        x86_core_soft_test_cpu_imul_nonparticipants_same(&before, &after) &&
+        x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after);
 }
 
-static lib_i32 imul_test_vm86(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_imul_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x69u, 0xc1u, 0xfeu, 0xffu};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
 
-    cpu_instruction_prepare(&state, profile);
-    imul_seed(&state.cpu);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_imul_seed(&state.cpu);
     state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     state.cpu.data.cs.selector = 0u;
@@ -337,37 +337,37 @@ static lib_i32 imul_test_vm86(x86_core_base_cpu_profile profile)
     state.cpu.data.ss.flagValid = LIB_TRUE;
     state.cpu.data.ss.seg.data.big = LIB_FALSE;
     before = state.cpu;
-    return cpu_instruction_run(&state, code, sizeof(code), &after) ==
+    return x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) ==
             LIB_STATUS_OK && !state.fault.valid &&
         after.data.eip == sizeof(code) &&
         after.data.eax == ((before.data.eax & 0xffff0000u) | 4u) &&
-        cpu_instruction_segments_same(&before, &after) &&
-        imul_nonparticipants_same(&before, &after);
+        x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after) &&
+        x86_core_soft_test_cpu_imul_nonparticipants_same(&before, &after);
 }
 
-static lib_i32 imul_test_synthetic_ss_limit(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_imul_test_synthetic_ss_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x69u, 0x46u, 0u, 0xfeu, 0xffu};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
 
-    cpu_instruction_prepare(&state, profile);
-    imul_seed(&state.cpu);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_imul_seed(&state.cpu);
     state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state.cpu.data.ebp = 0x10u;
     state.cpu.data.ss.limit = 0x0fu;
     before = state.cpu;
-    return cpu_instruction_run(&state, code, sizeof(code), &after) == LIB_STATUS_OK &&
+    return x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) == LIB_STATUS_OK &&
         x86_core_soft_cpu_is_shutdown(&state.execution) && !state.execution.stop_requested &&
         !state.fault.valid && state.delivered_exception.valid &&
         state.delivered_exception.exception_mask == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN &&
         after.data.eip == 0u && after.data.eax == before.data.eax &&
-        imul_nonparticipants_same(&before, &after) &&
+        x86_core_soft_test_cpu_imul_nonparticipants_same(&before, &after) &&
         after.data.eflags == before.data.eflags &&
-        cpu_instruction_segments_same(&before, &after);
+        x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after);
 }
 
-static lib_bool imul_test_dword_byte_extremes(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_imul_test_dword_byte_extremes(x86_core_base_cpu_profile profile)
 {
     static const lib_u32 sources[] = {
         0u, 1u, 0xffffffffu, 0x40000000u, 0x7fffffffu, 0x80000000u
@@ -388,30 +388,30 @@ static lib_bool imul_test_dword_byte_extremes(x86_core_base_cpu_profile profile)
             product > 2147483647ll;
         lib_u8 code[8] = {0x66u, 0x6bu};
         lib_u8 bytes = 2u;
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         lib_u32 source_after = 0u;
 
         code[bytes++] = memory ? 0x06u : alias ? 0xc0u : 0xc1u;
         if (memory) { code[bytes++] = 0u; code[bytes++] = 0x40u; }
         code[bytes++] = (lib_u8)multipliers[multiplier_index];
-        cpu_instruction_prepare(&state, profile);
-        imul_seed(&state.cpu);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_imul_seed(&state.cpu);
         state.cpu.data.ecx = source;
         if (alias) state.cpu.data.eax = source;
         before = state.cpu;
-        if (memory && cpu_instruction_write(&state, 0x4000u, &source,
+        if (memory && x86_core_soft_test_cpu_support_instruction_write(&state, 0x4000u, &source,
                 4u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK)
             return LIB_FALSE;
-        if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
                 state.fault.valid || after.data.eip != bytes ||
                 after.data.eax != expected ||
                 !!(after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF) != overflow ||
                 !!(after.data.eflags & X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF) != overflow ||
-                !imul_nonparticipants_same(&before, &after) ||
-                !imul_nonarithmetic_flags_same(&before, &after) ||
-                !cpu_instruction_segments_same(&before, &after)) return LIB_FALSE;
-        if (memory && (cpu_instruction_read(&state, 0x4000u, &source_after,
+                !x86_core_soft_test_cpu_imul_nonparticipants_same(&before, &after) ||
+                !x86_core_soft_test_cpu_imul_nonarithmetic_flags_same(&before, &after) ||
+                !x86_core_soft_test_cpu_support_instruction_segments_same(&before, &after)) return LIB_FALSE;
+        if (memory && (x86_core_soft_test_cpu_support_instruction_read(&state, 0x4000u, &source_after,
                 4u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK || source_after != source)) return LIB_FALSE;
     }
@@ -426,16 +426,16 @@ lib_i32 main(void)
     static const lib_u8 iw[] = {0x69u, 0xc1u, 0xfeu, 0xffu};
     static const lib_u8 ib[] = {0x6bu, 0xc1u, 0xfeu};
 
-    if (!imul_expect_ud(X86_CORE_BASE_CPU_PROFILE_8086, iw, sizeof(iw)) ||
-        !imul_expect_ud(X86_CORE_BASE_CPU_PROFILE_8086, ib, sizeof(ib)) ||
-        !imul_test_defaults() || !imul_test_attributes_and_rejects() ||
-        !imul_test_memory_forms()) return 1;
+    if (!x86_core_soft_test_cpu_imul_expect_ud(X86_CORE_BASE_CPU_PROFILE_8086, iw, sizeof(iw)) ||
+        !x86_core_soft_test_cpu_imul_expect_ud(X86_CORE_BASE_CPU_PROFILE_8086, ib, sizeof(ib)) ||
+        !x86_core_soft_test_cpu_imul_test_defaults() || !x86_core_soft_test_cpu_imul_test_attributes_and_rejects() ||
+        !x86_core_soft_test_cpu_imul_test_memory_forms()) return 1;
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index)
-        if (!imul_test_segments(profiles[index]) ||
-            !imul_test_67_sib_ss(profiles[index]) ||
-            !imul_test_vm86(profiles[index]) ||
-            !imul_test_synthetic_ss_limit(profiles[index]) ||
-            !imul_test_dword_byte_extremes(profiles[index])) return 1;
+        if (!x86_core_soft_test_cpu_imul_test_segments(profiles[index]) ||
+            !x86_core_soft_test_cpu_imul_test_67_sib_ss(profiles[index]) ||
+            !x86_core_soft_test_cpu_imul_test_vm86(profiles[index]) ||
+            !x86_core_soft_test_cpu_imul_test_synthetic_ss_limit(profiles[index]) ||
+            !x86_core_soft_test_cpu_imul_test_dword_byte_extremes(profiles[index])) return 1;
     lib_c_printf("CPU-IMUL-IMMEDIATE:OK\n");
     return 0;
 }

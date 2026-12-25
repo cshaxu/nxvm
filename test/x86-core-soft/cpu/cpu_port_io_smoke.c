@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: scalar port prefixes are CPU-owned. */
 
-static void port_io_seed(x86_core_soft_cpu_registers *cpu)
+static void x86_core_soft_test_cpu_port_io_seed(x86_core_soft_cpu_registers *cpu)
 {
     cpu->data.eax = 0xa1a1b2b2u;
     cpu->data.ecx = 0xc3c3d4d4u;
@@ -17,7 +17,7 @@ static void port_io_seed(x86_core_soft_cpu_registers *cpu)
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
 }
 
-static lib_i32 port_io_other_registers_same(const x86_core_soft_cpu_registers *before,
+static lib_i32 x86_core_soft_test_cpu_port_io_other_registers_same(const x86_core_soft_cpu_registers *before,
     const x86_core_soft_cpu_registers *after)
 {
     return before->data.ecx == after->data.ecx &&
@@ -41,22 +41,22 @@ static lib_i32 port_io_other_registers_same(const x86_core_soft_cpu_registers *b
             sizeof(before->data.gs)) == 0;
 }
 
-static lib_i32 port_io_success(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_port_io_success(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_bool input, lib_u8 width,
     lib_u16 port)
 {
-    cpu_port_instruction_fixture state;
+    x86_core_soft_test_cpu_support_port_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     lib_u32 expected;
 
-    cpu_port_prepare(&state, profile);
-    port_io_seed(&state.instruction.cpu);
+    x86_core_soft_test_cpu_support_port_prepare(&state, profile);
+    x86_core_soft_test_cpu_port_io_seed(&state.instruction.cpu);
     state.input_value = 0x11223344u;
     before = state.instruction.cpu;
-    if (cpu_instruction_run(&state.instruction, code, bytes, &after) !=
+    if (x86_core_soft_test_cpu_support_instruction_run(&state.instruction, code, bytes, &after) !=
         LIB_STATUS_OK || state.instruction.fault.valid ||
         after.data.eip != bytes ||
-        !port_io_other_registers_same(&before, &after) ||
+        !x86_core_soft_test_cpu_port_io_other_registers_same(&before, &after) ||
         after.data.eflags != before.data.eflags ||
         state.transfer_count != 1u || state.complete_count != 1u ||
         state.transfers[0].port != port ||
@@ -74,7 +74,7 @@ static lib_i32 port_io_success(x86_core_base_cpu_profile profile,
         state.transfers[0].value == expected;
 }
 
-static lib_i32 port_io_test_default_forms(void)
+static lib_i32 x86_core_soft_test_cpu_port_io_test_default_forms(void)
 {
     static const lib_u8 codes[][2] = {
         {0xe4u,0x5au}, {0xe5u,0x5au}, {0xe6u,0x5au},
@@ -91,14 +91,14 @@ static lib_i32 port_io_test_default_forms(void)
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
         ++profile)
         for (form = 0u; form != 8u; ++form)
-            if (!port_io_success(profiles[profile], codes[form],
+            if (!x86_core_soft_test_cpu_port_io_success(profiles[profile], codes[form],
                 form < 4u ? 2u : 1u, form < 2u || (form >= 4u && form < 6u),
                 form % 2u == 0u ? 1u : 2u,
                 form < 4u ? 0x005au : 0x00e0u)) return 0;
     return 1;
 }
 
-static lib_i32 port_io_test_attributes(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_port_io_test_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = {
         0xe4u,0xe5u,0xe6u,0xe7u,0xecu,0xedu,0xeeu,0xefu
@@ -117,14 +117,14 @@ static lib_i32 port_io_test_attributes(x86_core_base_cpu_profile profile)
             if (attribute == 2u) code[1] = 0x67u;
             code[prefix_bytes] = opcodes[form];
             if (form < 4u) code[prefix_bytes + 1u] = 0x5au;
-            if (!port_io_success(profile, code,
+            if (!x86_core_soft_test_cpu_port_io_success(profile, code,
                 bytes, form < 2u || (form >= 4u && form < 6u), width,
                 form < 4u ? 0x005au : 0x00e0u)) return 0;
         }
     return 1;
 }
 
-static lib_i32 port_io_test_provider_failure(void)
+static lib_i32 x86_core_soft_test_cpu_port_io_test_provider_failure(void)
 {
     static const lib_u8 in_code[] = {0xe4u,0x5au};
     static const lib_u8 out_code[] = {0xe7u,0x5au};
@@ -136,42 +136,42 @@ static lib_i32 port_io_test_provider_failure(void)
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
         for (form = 0u; form != 2u; ++form) {
-            cpu_port_instruction_fixture state;
+            x86_core_soft_test_cpu_support_port_instruction_fixture state;
             x86_core_soft_cpu_registers before, after;
             const lib_u8 *code = form == 0u ? in_code : out_code;
 
-            cpu_port_prepare(&state, profiles[profile]);
-            port_io_seed(&state.instruction.cpu);
+            x86_core_soft_test_cpu_support_port_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_port_io_seed(&state.instruction.cpu);
             state.fail_status = LIB_STATUS_INVALID_ARGUMENT;
             before = state.instruction.cpu;
-            (void)cpu_instruction_run(&state.instruction, code, 2u, &after);
+            (void)x86_core_soft_test_cpu_support_instruction_run(&state.instruction, code, 2u, &after);
             if (!state.instruction.fault.valid ||
                 !(state.instruction.fault.exception_mask & X86_CORE_BASE_VCPUINS_EXCEPT_CE) ||
                 after.data.eip != before.data.eip ||
                 after.data.eax != before.data.eax ||
                 after.data.eflags != before.data.eflags ||
-                !port_io_other_registers_same(&before, &after) ||
+                !x86_core_soft_test_cpu_port_io_other_registers_same(&before, &after) ||
                 state.transfer_count != 0u || state.complete_count != 0u)
                 return 0;
         }
     return 1;
 }
 
-static lib_i32 port_io_test_vm86(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_port_io_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0xe4u,0x5au};
-    cpu_port_instruction_fixture state;
+    x86_core_soft_test_cpu_support_port_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
 
-    cpu_port_prepare(&state, profile);
-    port_io_seed(&state.instruction.cpu);
+    x86_core_soft_test_cpu_support_port_prepare(&state, profile);
+    x86_core_soft_test_cpu_port_io_seed(&state.instruction.cpu);
     state.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state.instruction.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     state.instruction.cpu.data.cs.dpl = 3u;
     state.instruction.cpu.data.ss.dpl = 3u;
     before = state.instruction.cpu;
-    (void)cpu_instruction_run(&state.instruction, code, sizeof(code), &after);
+    (void)x86_core_soft_test_cpu_support_instruction_run(&state.instruction, code, sizeof(code), &after);
     return x86_core_soft_cpu_is_shutdown(&state.instruction.execution) &&
         !state.instruction.execution.stop_requested && !state.instruction.fault.valid &&
         state.instruction.delivered_exception.valid &&
@@ -179,23 +179,23 @@ static lib_i32 port_io_test_vm86(x86_core_base_cpu_profile profile)
         after.data.eip == before.data.eip &&
         after.data.eax == before.data.eax &&
         after.data.eflags == before.data.eflags &&
-        port_io_other_registers_same(&before, &after) &&
+        x86_core_soft_test_cpu_port_io_other_registers_same(&before, &after) &&
         state.transfer_count == 0u && state.complete_count == 0u;
 }
 
-static lib_i32 port_io_test_tss_iomap(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_port_io_test_tss_iomap(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0xe4u,0xe0u};
     const lib_u16 iomap_base = 0x0080u;
     lib_u8 denied;
 
     for (denied = 0u; denied != 3u; ++denied) {
-        cpu_port_instruction_fixture state;
+        x86_core_soft_test_cpu_support_port_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         lib_u8 bitmap = denied == 1u ? 0x01u : 0u;
 
-        cpu_port_prepare(&state, profile);
-        port_io_seed(&state.instruction.cpu);
+        x86_core_soft_test_cpu_support_port_prepare(&state, profile);
+        x86_core_soft_test_cpu_port_io_seed(&state.instruction.cpu);
         state.instruction.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.instruction.cpu.data.eflags = denied == 2u ?
             X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL : X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
@@ -211,7 +211,7 @@ static lib_i32 port_io_test_tss_iomap(x86_core_base_cpu_profile profile)
             &iomap_base, sizeof(iomap_base));
         state.instruction.memory[0x069cu] = bitmap;
         before = state.instruction.cpu;
-        (void)cpu_instruction_run(&state.instruction, code, sizeof(code),
+        (void)x86_core_soft_test_cpu_support_instruction_run(&state.instruction, code, sizeof(code),
             &after);
         if (denied == 1u) {
             if (!x86_core_soft_cpu_is_shutdown(&state.instruction.execution) ||
@@ -227,27 +227,27 @@ static lib_i32 port_io_test_tss_iomap(x86_core_base_cpu_profile profile)
             after.data.eax != ((before.data.eax & 0xffffff00u) | 0x44u) ||
             state.transfer_count != 1u || state.complete_count != 1u ||
             state.transfers[0].port != 0x00e0u) return 0;
-        if (!port_io_other_registers_same(&before, &after) ||
+        if (!x86_core_soft_test_cpu_port_io_other_registers_same(&before, &after) ||
             after.data.eflags != before.data.eflags) return 0;
     }
     return 1;
 }
 
 /* The 486 reads both permission bytes even for a one-byte port operation. */
-static lib_bool port_io_permission_window(void)
+static lib_bool x86_core_soft_test_cpu_port_io_permission_window(void)
 {
     for (lib_u8 output = 0u; output < 2u; ++output)
     for (lib_u8 width = 0u; width < 3u; ++width)
     for (lib_u8 failure = 0u; failure < 4u; ++failure) {
-        cpu_port_instruction_fixture state;
-        cpu_instruction_fixture *fixture = &state.instruction;
+        x86_core_soft_test_cpu_support_port_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture *fixture = &state.instruction;
         const lib_u16 base = 0x69e3u;
         lib_u32 entry;
         lib_u8 code[2], bytes = 0u;
         x86_core_soft_cpu_registers after;
 
-        cpu_port_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        cpu_instruction_prepare_protected_exception(fixture, 3u);
+        x86_core_soft_test_cpu_support_port_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(fixture, 3u);
         lib_memory_copy(fixture->memory + 0x470u, fixture->memory + 0x468u, 8u);
         fixture->cpu.data.tr.flagValid = LIB_TRUE;
         fixture->cpu.data.tr.selector = 0x28u;
@@ -270,7 +270,7 @@ static lib_bool port_io_permission_window(void)
         }
         if (width == 2u) code[bytes++] = 0x66u;
         code[bytes++] = (lib_u8)((output ? 0xeeu : 0xecu) + (width != 0u));
-        (void)cpu_instruction_run(fixture, code, bytes, &after);
+        (void)x86_core_soft_test_cpu_support_instruction_run(fixture, code, bytes, &after);
         if (failure != 0u) {
             if (state.transfer_count != 0u || !fixture->delivered_exception.valid ||
                 fixture->delivered_exception.exception_mask !=
@@ -283,18 +283,18 @@ static lib_bool port_io_permission_window(void)
     return LIB_TRUE;
 }
 
-static lib_i32 port_io_expect_ud(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_port_io_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
-    cpu_port_instruction_fixture state;
+    x86_core_soft_test_cpu_support_port_instruction_fixture state;
 
-    cpu_port_prepare(&state, profile);
-    port_io_seed(&state.instruction.cpu);
-    return cpu_instruction_expect_real_fault(&state.instruction, code, bytes, 6u) &&
+    x86_core_soft_test_cpu_support_port_prepare(&state, profile);
+    x86_core_soft_test_cpu_port_io_seed(&state.instruction.cpu);
+    return x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state.instruction, code, bytes, 6u) &&
         state.transfer_count == 0u && state.complete_count == 0u;
 }
 
-static lib_i32 port_io_test_rejections(x86_core_base_cpu_profile modern)
+static lib_i32 x86_core_soft_test_cpu_port_io_test_rejections(x86_core_base_cpu_profile modern)
 {
     static const lib_u8 opcodes[] = {
         0xe4u,0xe5u,0xe6u,0xe7u,0xecu,0xedu,0xeeu,0xefu
@@ -312,9 +312,9 @@ static lib_i32 port_io_test_rejections(x86_core_base_cpu_profile modern)
             lib_u8 both[] = {0x66u,0x67u,opcodes[form],0x5au};
             lib_u8 bytes = form < 4u ? 3u : 2u;
 
-            if (!port_io_expect_ud(legacy[profile], attr66, bytes) ||
-                !port_io_expect_ud(legacy[profile], attr67, bytes) ||
-                !port_io_expect_ud(legacy[profile], both,
+            if (!x86_core_soft_test_cpu_port_io_expect_ud(legacy[profile], attr66, bytes) ||
+                !x86_core_soft_test_cpu_port_io_expect_ud(legacy[profile], attr67, bytes) ||
+                !x86_core_soft_test_cpu_port_io_expect_ud(legacy[profile], both,
                     (lib_u8)(bytes + 1u))) return 0;
         }
     for (form = 0u; form != 8u; ++form) {
@@ -324,18 +324,18 @@ static lib_i32 port_io_test_rejections(x86_core_base_cpu_profile modern)
         lib_u8 both[] = {0xf0u,0x66u,0x67u,opcodes[form],0x5au};
         lib_u8 bytes = form < 4u ? 3u : 2u;
 
-        if (!port_io_expect_ud(modern, lock, bytes) ||
-            !port_io_expect_ud(modern, lock66,
+        if (!x86_core_soft_test_cpu_port_io_expect_ud(modern, lock, bytes) ||
+            !x86_core_soft_test_cpu_port_io_expect_ud(modern, lock66,
                 (lib_u8)(bytes + 1u)) ||
-            !port_io_expect_ud(modern, lock67,
+            !x86_core_soft_test_cpu_port_io_expect_ud(modern, lock67,
                 (lib_u8)(bytes + 1u)) ||
-            !port_io_expect_ud(modern, both,
+            !x86_core_soft_test_cpu_port_io_expect_ud(modern, both,
                 (lib_u8)(bytes + 2u))) return 0;
     }
     return 1;
 }
 
-static lib_bool port_io_sxlv_cycles(void)
+static lib_bool x86_core_soft_test_cpu_port_io_sxlv_cycles(void)
 {
     static const struct {
         lib_u8 width, odd, parts[3], count;
@@ -344,7 +344,7 @@ static lib_bool port_io_sxlv_cycles(void)
         {2u, 0u, {2u}, 1u}, {2u, 1u, {1u, 1u}, 2u},
         {4u, 0u, {2u, 2u}, 2u}, {4u, 1u, {1u, 2u, 1u}, 3u}
     };
-    static cpu_port_instruction_fixture state;
+    static x86_core_soft_test_cpu_support_port_instruction_fixture state;
     for (lib_size i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
         for (lib_u8 write = 0u; write < 2u; ++write) {
             const lib_u8 width = cases[i].width;
@@ -358,7 +358,7 @@ static lib_bool port_io_sxlv_cycles(void)
                 lib_u8 offset = 0u;
                 lib_u32 read = 0u;
                 const lib_u8 accepted = fail ? fail : cases[i].count;
-                cpu_port_prepare(&state, X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
+                x86_core_soft_test_cpu_support_port_prepare(&state, X86_CORE_BASE_CPU_PROFILE_AM386SXLV);
                 state.instruction.cpu.data.dx = port;
                 state.instruction.cpu.data.eax = original;
                 state.input_value = 0xffa1b2c3u;
@@ -367,8 +367,8 @@ static lib_bool port_io_sxlv_cycles(void)
                     state.transfers_before_failure = fail;
                 }
                 x86_core_soft_cpu_execution_context_bind_external_cycle_provider(
-                    &state.instruction.execution, cpu_port_cycle_wait, &state);
-                const lib_status result = cpu_instruction_run(&state.instruction,
+                    &state.instruction.execution, x86_core_soft_test_cpu_support_port_cycle_wait, &state);
+                const lib_status result = x86_core_soft_test_cpu_support_instruction_run(&state.instruction,
                     code, width == 4u ? 2u : 1u, &after);
                 if ((result == LIB_STATUS_OK) != !fail ||
                     state.transfer_count != accepted || state.complete_count != accepted ||
@@ -379,7 +379,7 @@ static lib_bool port_io_sxlv_cycles(void)
                 for (lib_u8 part = 0u; part < accepted; ++part) {
                     const lib_u8 bytes = cases[i].parts[part];
                     const lib_u32 lane_mask = bytes == 1u ? 0xffu : 0xffffu;
-                    const cpu_port_transfer_record *record = &state.transfers[part];
+                    const x86_core_soft_test_cpu_support_port_transfer_record *record = &state.transfers[part];
                     if (record->port != port + offset || record->bytes != bytes ||
                         record->write != write || (write && record->value !=
                             ((original >> (offset * 8u)) & lane_mask)))
@@ -401,20 +401,20 @@ lib_i32 main(void)
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
-    if (!port_io_test_default_forms() || !port_io_test_provider_failure() ||
-        !port_io_permission_window()) {
+    if (!x86_core_soft_test_cpu_port_io_test_default_forms() || !x86_core_soft_test_cpu_port_io_test_provider_failure() ||
+        !x86_core_soft_test_cpu_port_io_permission_window()) {
         lib_c_printf("Scalar port I/O CPU default/failure semantics failed\n");
         return 1;
     }
-    if (!port_io_sxlv_cycles()) {
+    if (!x86_core_soft_test_cpu_port_io_sxlv_cycles()) {
         lib_c_printf("Am386SXLV scalar port cycles failed\n");
         return 1;
     }
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        if (!port_io_test_attributes(profiles[index]) ||
-            !port_io_test_vm86(profiles[index]) ||
-            !port_io_test_tss_iomap(profiles[index]) ||
-            !port_io_test_rejections(profiles[index])) {
+        if (!x86_core_soft_test_cpu_port_io_test_attributes(profiles[index]) ||
+            !x86_core_soft_test_cpu_port_io_test_vm86(profiles[index]) ||
+            !x86_core_soft_test_cpu_port_io_test_tss_iomap(profiles[index]) ||
+            !x86_core_soft_test_cpu_port_io_test_rejections(profiles[index])) {
             lib_c_printf("Scalar port I/O CPU semantics failed profile=%u\n",
                 profiles[index]);
             return 1;

@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: negative cases retain the CPU-owned IDTR limit. */
-static void gpr_mov_seed(cpu_instruction_fixture *state)
+static void x86_core_soft_test_cpu_gpr_mov_seed(x86_core_soft_test_cpu_support_instruction_fixture *state)
 {
     state->cpu.data.eax = 0xaabb3344u;
     state->cpu.data.ecx = 0x11225566u;
@@ -16,7 +16,7 @@ static void gpr_mov_seed(cpu_instruction_fixture *state)
     state->cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
 }
 
-static lib_u32 gpr_mov_gpr(const x86_core_soft_cpu_registers *cpu, lib_u8 index)
+static lib_u32 x86_core_soft_test_cpu_gpr_mov_gpr(const x86_core_soft_cpu_registers *cpu, lib_u8 index)
 {
     switch (index) {
     case 0: return cpu->data.eax;
@@ -30,7 +30,7 @@ static lib_u32 gpr_mov_gpr(const x86_core_soft_cpu_registers *cpu, lib_u8 index)
     }
 }
 
-static lib_i32 gpr_mov_nonparticipants(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after,
+static lib_i32 x86_core_soft_test_cpu_gpr_mov_nonparticipants(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after,
     lib_u8 destination)
 {
     return before->data.eflags == after->data.eflags &&
@@ -44,7 +44,7 @@ static lib_i32 gpr_mov_nonparticipants(const x86_core_soft_cpu_registers *before
         (destination == 7u || before->data.edi == after->data.edi);
 }
 
-static lib_i32 gpr_mov_test_defaults(void)
+static lib_i32 x86_core_soft_test_cpu_gpr_mov_test_defaults(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -62,23 +62,23 @@ static lib_i32 gpr_mov_test_defaults(void)
          ++profile) {
         for (form = 0u; form != sizeof(memory_codes) / sizeof(memory_codes[0]);
              ++form) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after;
             lib_u16 image = 0xbe5au;
             lib_i32 failed = 0;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
-            gpr_mov_seed(&state);
-            failed |= cpu_instruction_write(&state, 0x1000u, &image, 2u,
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_gpr_mov_seed(&state);
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x1000u, &image, 2u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             before = state.cpu;
-            failed |= cpu_instruction_run(&state, memory_codes[form], 4u, &after) != LIB_STATUS_OK || state.fault.valid || after.data.eip != 4u ||
-                !gpr_mov_nonparticipants(&before, &after,
+            failed |= x86_core_soft_test_cpu_support_instruction_run(&state, memory_codes[form], 4u, &after) != LIB_STATUS_OK || state.fault.valid || after.data.eip != 4u ||
+                !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after,
                     form == 3u ? 1u :
                     (form == 0u || form == 1u) ? 8u : 0u);
             if (form == 0u) failed |= (after.data.eax & 0xffu) != 0x44u;
-            if (form == 1u) failed |= cpu_instruction_read(&state, 0x1000u, &image, 2u,
+            if (form == 1u) failed |= x86_core_soft_test_cpu_support_instruction_read(&state, 0x1000u, &image, 2u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK || image != 0x5566u;
             if (form == 2u)
                 failed |= after.data.eax !=
@@ -90,7 +90,7 @@ static lib_i32 gpr_mov_test_defaults(void)
             if (failed) return 0;
         }
         for (form = 0u; form != 8u; ++form) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after;
             lib_u8 code[] = {(lib_u8)(0xb0u + form),
@@ -99,23 +99,23 @@ static lib_i32 gpr_mov_test_defaults(void)
             lib_u32 expected;
             lib_i32 failed = 0;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
-            gpr_mov_seed(&state);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_gpr_mov_seed(&state);
             before = state.cpu;
-            expected = gpr_mov_gpr(&before, target);
+            expected = x86_core_soft_test_cpu_gpr_mov_gpr(&before, target);
             expected = form < 4u ?
                 (expected & 0xffffff00u) | (0x80u + form) :
                 (expected & 0xffff00ffu) |
                     ((lib_u32)(0x80u + form) << 8u);
-            failed |= cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
+            failed |= x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
                 state.fault.valid || after.data.eip != sizeof(code) ||
-                !gpr_mov_nonparticipants(&before, &after, target) ||
-                gpr_mov_gpr(&after, target) != expected;
+                !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, target) ||
+                x86_core_soft_test_cpu_gpr_mov_gpr(&after, target) != expected;
 
             if (failed) return 0;
         }
         for (form = 0u; form != 8u; ++form) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after;
             lib_u8 code[] = {(lib_u8)(0xb8u + form), 0x34u,
@@ -123,15 +123,15 @@ static lib_i32 gpr_mov_test_defaults(void)
             lib_u32 expected;
             lib_i32 failed = 0;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
-            gpr_mov_seed(&state);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_gpr_mov_seed(&state);
             before = state.cpu;
-            expected = (gpr_mov_gpr(&before, form) & 0xffff0000u) |
+            expected = (x86_core_soft_test_cpu_gpr_mov_gpr(&before, form) & 0xffff0000u) |
                 (lib_u16)(0x1234u + (form << 8u));
-            failed |= cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
+            failed |= x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
                 state.fault.valid || after.data.eip != sizeof(code) ||
-                !gpr_mov_nonparticipants(&before, &after, form) ||
-                gpr_mov_gpr(&after, form) != expected;
+                !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, form) ||
+                x86_core_soft_test_cpu_gpr_mov_gpr(&after, form) != expected;
 
             if (failed) return 0;
         }
@@ -146,18 +146,18 @@ static lib_i32 gpr_mov_test_defaults(void)
              ++profile)
         for (direction = 0u; direction != sizeof(codes) / sizeof(codes[0]);
              ++direction) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before;
             x86_core_soft_cpu_registers after;
             lib_u8 destination = direction < 2u ? 3u : 1u;
             lib_i32 failed = 0;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
-            gpr_mov_seed(&state);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_gpr_mov_seed(&state);
             before = state.cpu;
-            failed |= cpu_instruction_run(&state, codes[direction], sizeof(codes[direction]), &after) != LIB_STATUS_OK || state.fault.valid ||
+            failed |= x86_core_soft_test_cpu_support_instruction_run(&state, codes[direction], sizeof(codes[direction]), &after) != LIB_STATUS_OK || state.fault.valid ||
                 after.data.eip != sizeof(codes[direction]) ||
-                !gpr_mov_nonparticipants(&before, &after, destination);
+                !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, destination);
             if (direction == 0u)
                 failed |= after.data.ebx !=
                     ((before.data.ebx & 0xffffff00u) | before.data.cl);
@@ -177,7 +177,7 @@ static lib_i32 gpr_mov_test_defaults(void)
     return 1;
 }
 
-static lib_i32 gpr_mov_test_immediate_and_reject(void)
+static lib_i32 x86_core_soft_test_cpu_gpr_mov_test_immediate_and_reject(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -193,20 +193,20 @@ static lib_i32 gpr_mov_test_immediate_and_reject(void)
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
     for (form = 0u; form != 2u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         lib_u16 image = 0u;
         lib_u8 bytes = form == 0u ? 5u : 6u;
         lib_i32 failed = 0;
 
-        cpu_instruction_prepare(&state, profiles[profile]);
-        gpr_mov_seed(&state);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_gpr_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_run(&state, valid[form], bytes, &after) != LIB_STATUS_OK ||
+        failed |= x86_core_soft_test_cpu_support_instruction_run(&state, valid[form], bytes, &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != bytes ||
-            !gpr_mov_nonparticipants(&before, &after, 8u) ||
-            cpu_instruction_read(&state, 0x1000u, &image, 2u,
+            !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, 8u) ||
+            x86_core_soft_test_cpu_support_instruction_read(&state, 0x1000u, &image, 2u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
             image != (form == 0u ? 0x005au : 0x1234u);
 
@@ -217,19 +217,19 @@ static lib_i32 gpr_mov_test_immediate_and_reject(void)
         lib_u8 extension;
 
         for (extension = 1u; extension != 8u; ++extension) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             lib_u16 image = 0xbeefu;
             lib_u8 code[] = {(lib_u8)(form ? 0xc7u : 0xc6u),
                 (lib_u8)(0x06u | (extension << 3u)),0,0x10u,0,0};
             lib_i32 failed = 0;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
-            gpr_mov_seed(&state);
-            failed |= cpu_instruction_write(&state, 0x1000u, &image, sizeof(image),
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_gpr_mov_seed(&state);
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x1000u, &image, sizeof(image),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
-            failed |= !cpu_instruction_expect_real_fault(&state, code,
+            failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code,
                 form ? 6u : 5u, 6u) ||
-                cpu_instruction_read(&state, 0x1000u, &image, sizeof(image),
+                x86_core_soft_test_cpu_support_instruction_read(&state, 0x1000u, &image, sizeof(image),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK || image != 0xbeefu;
 
@@ -239,7 +239,7 @@ static lib_i32 gpr_mov_test_immediate_and_reject(void)
     return 1;
 }
 
-static lib_i32 gpr_mov_test_386_attributes(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_gpr_mov_test_386_attributes(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][12] = {
         {0x66u, 0x89u, 0x0eu, 0, 0x10u},
@@ -252,23 +252,23 @@ static lib_i32 gpr_mov_test_386_attributes(x86_core_base_cpu_profile profile)
     lib_u8 form;
 
     for (form = 0u; form != sizeof(bytes); ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         lib_u32 image = 0xaabbccddU;
         lib_u8 destination = form == 0u ? 8u : 0u;
         lib_i32 failed = 0;
 
-        cpu_instruction_prepare(&state, profile);
-        gpr_mov_seed(&state);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_gpr_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, 0x1000u, &image, 4u,
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x1000u, &image, 4u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-            cpu_instruction_run(&state, codes[form], bytes[form], &after) != LIB_STATUS_OK || state.fault.valid ||
+            x86_core_soft_test_cpu_support_instruction_run(&state, codes[form], bytes[form], &after) != LIB_STATUS_OK || state.fault.valid ||
             after.data.eip != bytes[form] ||
-            !gpr_mov_nonparticipants(&before, &after, destination);
+            !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, destination);
         if (form == 0u)
-            failed |= cpu_instruction_read(&state, 0x1000u, &image, 4u,
+            failed |= x86_core_soft_test_cpu_support_instruction_read(&state, 0x1000u, &image, 4u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                 image != 0x11225566u;
         if (form == 1u)
@@ -285,13 +285,13 @@ static lib_i32 gpr_mov_test_386_attributes(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 gpr_mov_test_immediate_register_386_attributes(
+static lib_i32 x86_core_soft_test_cpu_gpr_mov_test_immediate_register_386_attributes(
     x86_core_base_cpu_profile profile)
 {
     lib_u8 form;
 
     for (form = 0u; form != 8u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         lib_u8 code[] = {0x66u, (lib_u8)(0xb0u + form),
@@ -300,23 +300,23 @@ static lib_i32 gpr_mov_test_immediate_register_386_attributes(
         lib_u32 expected;
         lib_i32 failed = 0;
 
-        cpu_instruction_prepare(&state, profile);
-        gpr_mov_seed(&state);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_gpr_mov_seed(&state);
         before = state.cpu;
-        expected = gpr_mov_gpr(&before, target);
+        expected = x86_core_soft_test_cpu_gpr_mov_gpr(&before, target);
         expected = form < 4u ?
             (expected & 0xffffff00u) | (0x80u + form) :
             (expected & 0xffff00ffu) |
                 ((lib_u32)(0x80u + form) << 8u);
-        failed |= cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        failed |= x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != sizeof(code) ||
-            !gpr_mov_nonparticipants(&before, &after, target) ||
-            gpr_mov_gpr(&after, target) != expected;
+            !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, target) ||
+            x86_core_soft_test_cpu_gpr_mov_gpr(&after, target) != expected;
 
         if (failed) return 0;
     }
     for (form = 0u; form != 8u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         lib_u8 code[] = {0x66u, (lib_u8)(0xb8u + form),
@@ -324,20 +324,20 @@ static lib_i32 gpr_mov_test_immediate_register_386_attributes(
         lib_u32 expected = 0x11223344u + ((lib_u32)form << 24u);
         lib_i32 failed = 0;
 
-        cpu_instruction_prepare(&state, profile);
-        gpr_mov_seed(&state);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_gpr_mov_seed(&state);
         before = state.cpu;
-        failed |= cpu_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        failed |= x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != sizeof(code) ||
-            !gpr_mov_nonparticipants(&before, &after, form) ||
-            gpr_mov_gpr(&after, form) != expected;
+            !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, form) ||
+            x86_core_soft_test_cpu_gpr_mov_gpr(&after, form) != expected;
 
         if (failed) return 0;
     }
     return 1;
 }
 
-static lib_i32 gpr_mov_test_prefix_lock(void)
+static lib_i32 x86_core_soft_test_cpu_gpr_mov_test_prefix_lock(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -371,17 +371,17 @@ static lib_i32 gpr_mov_test_prefix_lock(void)
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
          ++profile) {
         for (form = 0u; form != sizeof(prefix_sizes); ++form) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             lib_u16 image = 0xbeefu;
             lib_i32 failed = 0;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
-            gpr_mov_seed(&state);
-            failed |= cpu_instruction_write(&state, 0x1000u, &image, sizeof(image),
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_gpr_mov_seed(&state);
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x1000u, &image, sizeof(image),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
-            failed |= !cpu_instruction_expect_real_fault(&state,
+            failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state,
                 prefix_codes[form], prefix_sizes[form], 6u) ||
-                cpu_instruction_read(&state, 0x1000u, &image, sizeof(image),
+                x86_core_soft_test_cpu_support_instruction_read(&state, 0x1000u, &image, sizeof(image),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                     LIB_STATUS_OK || image != 0xbeefu;
 
@@ -390,17 +390,17 @@ static lib_i32 gpr_mov_test_prefix_lock(void)
     }
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile)
     for (form = 0u; form != sizeof(lock_sizes); ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         lib_u16 image = 0xbeefu;
         lib_i32 failed = 0;
 
-        cpu_instruction_prepare(&state, modern[profile]);
-        gpr_mov_seed(&state);
-        failed |= cpu_instruction_write(&state, 0x1000u, &image, sizeof(image),
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, modern[profile]);
+        x86_core_soft_test_cpu_gpr_mov_seed(&state);
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x1000u, &image, sizeof(image),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
-        failed |= !cpu_instruction_expect_real_fault(&state, lock_codes[form],
+        failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, lock_codes[form],
             lock_sizes[form], 6u) ||
-            cpu_instruction_read(&state, 0x1000u, &image, sizeof(image),
+            x86_core_soft_test_cpu_support_instruction_read(&state, 0x1000u, &image, sizeof(image),
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) !=
                 LIB_STATUS_OK || image != 0xbeefu;
 
@@ -409,7 +409,7 @@ static lib_i32 gpr_mov_test_prefix_lock(void)
     return 1;
 }
 
-static lib_i32 gpr_mov_test_segments(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_gpr_mov_test_segments(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][5] = {
         {0x8au, 0x06u, 0x10u, 0, 0},
@@ -424,7 +424,7 @@ static lib_i32 gpr_mov_test_segments(x86_core_base_cpu_profile profile)
     lib_u8 form;
 
     for (form = 0u; form != sizeof(bytes); ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         lib_u8 image = values[form];
@@ -433,7 +433,7 @@ static lib_i32 gpr_mov_test_segments(x86_core_base_cpu_profile profile)
             form == 4u ? 0x310u : 0x110u;
         lib_i32 failed = 0;
 
-        cpu_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
         if (form == 1u || form == 5u) {
             failed |= x86_core_soft_cpu_execution_load_segment(
                 &state.execution,
@@ -454,14 +454,14 @@ static lib_i32 gpr_mov_test_segments(x86_core_base_cpu_profile profile)
                 &state.execution,
                 &state.cpu.data.gs, 0x30u) != 0;
         }
-        gpr_mov_seed(&state);
+        x86_core_soft_test_cpu_gpr_mov_seed(&state);
         state.cpu.data.ebp = 0x10u;
         before = state.cpu;
-        failed |= cpu_instruction_write(&state, address, &image, 1u,
+        failed |= x86_core_soft_test_cpu_support_instruction_write(&state, address, &image, 1u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-            cpu_instruction_run(&state, codes[form], bytes[form], &after) != LIB_STATUS_OK ||
+            x86_core_soft_test_cpu_support_instruction_run(&state, codes[form], bytes[form], &after) != LIB_STATUS_OK ||
             state.fault.valid || after.data.eip != bytes[form] ||
-            !gpr_mov_nonparticipants(&before, &after,
+            !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after,
                 (form == 2u || form == 4u) ? 8u : 0u);
         if (form == 0u || form == 1u || form == 3u || form == 5u) {
             failed |= after.data.eax !=
@@ -469,7 +469,7 @@ static lib_i32 gpr_mov_test_segments(x86_core_base_cpu_profile profile)
         }
         if (form == 2u || form == 4u) {
             image = 0u;
-            failed |= cpu_instruction_read(&state, address, &image, 1u,
+            failed |= x86_core_soft_test_cpu_support_instruction_read(&state, address, &image, 1u,
                 X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, LIB_FALSE, LIB_FALSE, 0u) != LIB_STATUS_OK ||
                 image != 0x44u;
         }
@@ -479,7 +479,7 @@ static lib_i32 gpr_mov_test_segments(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_bool gpr_mov_test_register_aliases(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_gpr_mov_test_register_aliases(x86_core_base_cpu_profile profile)
 {
     static const struct {
         lib_u8 mode;
@@ -500,7 +500,7 @@ static lib_bool gpr_mov_test_register_aliases(x86_core_base_cpu_profile profile)
     for (lib_u8 extended = 0u; extended <
          (profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 2u : 1u); ++extended)
     for (lib_u8 alias = 0u; alias < 64u; ++alias) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         const lib_u8 source = alias >> 3u;
@@ -517,10 +517,10 @@ static lib_bool gpr_mov_test_register_aliases(x86_core_base_cpu_profile profile)
         lib_u8 bytes = 0u;
         lib_u32 expected;
 
-        cpu_instruction_prepare(&state, profile);
-        gpr_mov_seed(&state);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_gpr_mov_seed(&state);
         if (contexts[mode].mode != 0u)
-            cpu_instruction_prepare_protected_exception(&state,
+            x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&state,
                 contexts[mode].mode - 1u);
         state.cpu.data.cs.seg.exec.defsize = contexts[mode].code32;
         state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
@@ -536,15 +536,15 @@ static lib_bool gpr_mov_test_register_aliases(x86_core_base_cpu_profile profile)
             (widths[width] != 1u));
         code[bytes++] = (lib_u8)(0xc0u | (direction ?
             (destination << 3u) | source : (source << 3u) | destination));
-        expected = (gpr_mov_gpr(&before, destination_gpr) &
+        expected = (x86_core_soft_test_cpu_gpr_mov_gpr(&before, destination_gpr) &
             ~(mask << destination_shift)) |
-            (((gpr_mov_gpr(&before, source_gpr) >> source_shift) & mask) <<
+            (((x86_core_soft_test_cpu_gpr_mov_gpr(&before, source_gpr) >> source_shift) & mask) <<
                 destination_shift);
-        if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
             state.fault.valid || state.delivered_exception.valid ||
             after.data.eip != bytes ||
-            !gpr_mov_nonparticipants(&before, &after, destination_gpr) ||
-            gpr_mov_gpr(&after, destination_gpr) != expected) {
+            !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, destination_gpr) ||
+            x86_core_soft_test_cpu_gpr_mov_gpr(&after, destination_gpr) != expected) {
             lib_c_fprintf(lib_c_stderr,
                 "MOV alias profile=%u context=%u width=%u direction=%u src=%u dst=%u extended=%u\n",
                 (unsigned)profile, (unsigned)mode, widths[width], direction,
@@ -555,7 +555,7 @@ static lib_bool gpr_mov_test_register_aliases(x86_core_base_cpu_profile profile)
     return LIB_TRUE;
 }
 
-static lib_bool gpr_mov_test_umov_memory(void)
+static lib_bool x86_core_soft_test_cpu_gpr_mov_test_umov_memory(void)
 {
     static const lib_u8 widths[] = {1u, 2u, 4u};
 
@@ -577,16 +577,16 @@ static lib_bool gpr_mov_test_umov_memory(void)
 
         if (mode == 5u && code32) continue;
         for (lib_u8 extended = 0u; extended < 2u; ++extended) {
-            cpu_instruction_fixture fixture;
+            x86_core_soft_test_cpu_support_instruction_fixture fixture;
             x86_core_soft_cpu_instruction_lexeme lexeme;
             x86_core_soft_cpu_registers before, after;
             lib_u8 code[10] = {0}, bytes = 0u;
             lib_u32 image = 0x89abcdefu;
             const lib_u32 destination = direction ? gpr : 8u;
 
-            cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-            gpr_mov_seed(&fixture);
-            if (mode) cpu_instruction_prepare_protected_exception(&fixture, mode - 1u);
+            x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+            x86_core_soft_test_cpu_gpr_mov_seed(&fixture);
+            if (mode) x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&fixture, mode - 1u);
             else {
                 const lib_u16 handler[] = {0x300u, 0u};
 
@@ -617,7 +617,7 @@ static lib_bool gpr_mov_test_umov_memory(void)
             if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                     X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
                 !lexeme.available || lexeme.byte_count != bytes) return LIB_FALSE;
-            const lib_status status = cpu_instruction_run(&fixture, code, bytes, &after);
+            const lib_status status = x86_core_soft_test_cpu_support_instruction_run(&fixture, code, bytes, &after);
             if (status != (failure == 2u ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK) ||
                 fixture.fault.valid != (failure == 2u) ||
                 fixture.delivered_exception.valid != (failure == 1u) ||
@@ -630,13 +630,13 @@ static lib_bool gpr_mov_test_umov_memory(void)
             lib_memory_copy(&image, fixture.memory + address, sizeof(image));
             if (!failure) {
                 const lib_u32 result = direction ?
-                    (gpr_mov_gpr(&before, gpr) & ~(mask << shift)) |
+                    (x86_core_soft_test_cpu_gpr_mov_gpr(&before, gpr) & ~(mask << shift)) |
                         ((0x89abcdefu & mask) << shift) :
-                    (0x89abcdefu & ~mask) | ((gpr_mov_gpr(&before, gpr) >> shift) & mask);
+                    (0x89abcdefu & ~mask) | ((x86_core_soft_test_cpu_gpr_mov_gpr(&before, gpr) >> shift) & mask);
 
                 if (after.data.eip != bytes ||
-                    !gpr_mov_nonparticipants(&before, &after, (lib_u8)destination) ||
-                    (direction ? gpr_mov_gpr(&after, gpr) != result : image != result))
+                    !x86_core_soft_test_cpu_gpr_mov_nonparticipants(&before, &after, (lib_u8)destination) ||
+                    (direction ? x86_core_soft_test_cpu_gpr_mov_gpr(&after, gpr) != result : image != result))
                     return LIB_FALSE;
             } else if (image != 0x89abcdefu) return LIB_FALSE;
             if (!extended) {
@@ -652,15 +652,15 @@ static lib_bool gpr_mov_test_umov_memory(void)
     for (x86_core_base_cpu_profile profile = X86_CORE_BASE_CPU_PROFILE_80286;
          profile <= X86_CORE_BASE_CPU_PROFILE_80486SX; ++profile)
     for (lib_u8 opcode = 0x10u; opcode <= 0x13u; ++opcode) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         x86_core_soft_cpu_instruction_lexeme lexeme;
         const lib_u8 code[] = {0xf0u, 0x0fu, opcode, 0xc0u};
         const lib_u8 start = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ? 0u : 1u;
 
-        cpu_instruction_prepare(&fixture, profile);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, profile);
         if (x86_core_soft_cpu_instruction_lexeme_scan(code + start, sizeof(code) - start,
                 profile, LIB_FALSE, &lexeme) || lexeme.available ||
-            !cpu_instruction_expect_real_fault(&fixture, code + start, sizeof(code) - start, 6u))
+            !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&fixture, code + start, sizeof(code) - start, 6u))
             return LIB_FALSE;
     }
     return LIB_TRUE;
@@ -672,19 +672,19 @@ lib_i32 main(void)
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
-    if (!gpr_mov_test_defaults() ||
-        !gpr_mov_test_immediate_and_reject() ||
-        !gpr_mov_test_prefix_lock()) return 1;
-    if (!gpr_mov_test_umov_memory()) {
+    if (!x86_core_soft_test_cpu_gpr_mov_test_defaults() ||
+        !x86_core_soft_test_cpu_gpr_mov_test_immediate_and_reject() ||
+        !x86_core_soft_test_cpu_gpr_mov_test_prefix_lock()) return 1;
+    if (!x86_core_soft_test_cpu_gpr_mov_test_umov_memory()) {
         lib_c_printf("UMOV memory/failure: FAILED\n");
         return 1;
     }
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
-        if (!gpr_mov_test_register_aliases(profiles[index]) ||
-            !gpr_mov_test_386_attributes(profiles[index]) ||
-            !gpr_mov_test_immediate_register_386_attributes(profiles[index]) ||
-            !gpr_mov_test_segments(profiles[index])) return 1;
+        if (!x86_core_soft_test_cpu_gpr_mov_test_register_aliases(profiles[index]) ||
+            !x86_core_soft_test_cpu_gpr_mov_test_386_attributes(profiles[index]) ||
+            !x86_core_soft_test_cpu_gpr_mov_test_immediate_register_386_attributes(profiles[index]) ||
+            !x86_core_soft_test_cpu_gpr_mov_test_segments(profiles[index])) return 1;
     }
     lib_c_printf("GPR_MOV:CPU:OK\n");
     return 0;

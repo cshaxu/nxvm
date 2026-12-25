@@ -4,50 +4,50 @@
 #include "x86-core-soft/cpu/cpu_timing.h"
 
 /* Commands and operands go through real CPU dispatch, not a test TLB API. */
-static lib_bool tlb_run(cpu_instruction_fixture *fixture,
+static lib_bool x86_core_soft_test_cpu_tlb_run(x86_core_soft_test_cpu_support_instruction_fixture *fixture,
     const lib_u8 *code, lib_u8 bytes)
 {
     x86_core_soft_cpu_registers after;
 
     fixture->cpu.data.eip = 0u;
     x86_core_soft_cpu_execution_invalidate_prefetch(&fixture->execution);
-    return cpu_instruction_run(fixture, code, bytes, &after) == LIB_STATUS_OK &&
+    return x86_core_soft_test_cpu_support_instruction_run(fixture, code, bytes, &after) == LIB_STATUS_OK &&
         !fixture->delivered_exception.valid && !fixture->fault.valid &&
         !x86_core_soft_cpu_is_shutdown(&fixture->execution) &&
         after.data.eip == bytes;
 }
 
-static lib_bool tlb_write_test(cpu_instruction_fixture *fixture,
+static lib_bool x86_core_soft_test_cpu_tlb_write_test(x86_core_soft_test_cpu_support_instruction_fixture *fixture,
     lib_u32 command, lib_u32 data)
 {
     static const lib_u8 write_data[] = {0x0fu, 0x26u, 0xfau};
     static const lib_u8 write_command[] = {0x0fu, 0x26u, 0xf2u};
 
     fixture->cpu.data.edx = data;
-    if (!tlb_run(fixture, write_data, sizeof(write_data))) return LIB_FALSE;
+    if (!x86_core_soft_test_cpu_tlb_run(fixture, write_data, sizeof(write_data))) return LIB_FALSE;
     fixture->cpu.data.edx = command;
-    return tlb_run(fixture, write_command, sizeof(write_command));
+    return x86_core_soft_test_cpu_tlb_run(fixture, write_command, sizeof(write_command));
 }
 
-static lib_bool tlb_lookup(cpu_instruction_fixture *fixture,
+static lib_bool x86_core_soft_test_cpu_tlb_lookup(x86_core_soft_test_cpu_support_instruction_fixture *fixture,
     lib_u32 command, lib_u32 *result)
 {
     static const lib_u8 lookup[] = {0x0fu, 0x26u, 0xf2u};
     static const lib_u8 read_data[] = {0x0fu, 0x24u, 0xf9u};
 
     fixture->cpu.data.edx = command | 1u;
-    if (!tlb_run(fixture, lookup, sizeof(lookup)) ||
-        !tlb_run(fixture, read_data, sizeof(read_data))) return LIB_FALSE;
+    if (!x86_core_soft_test_cpu_tlb_run(fixture, lookup, sizeof(lookup)) ||
+        !x86_core_soft_test_cpu_tlb_run(fixture, read_data, sizeof(read_data))) return LIB_FALSE;
     *result = fixture->cpu.data.ecx;
     return LIB_TRUE;
 }
 
-static void tlb_prepare_paging(cpu_instruction_fixture *fixture,
+static void x86_core_soft_test_cpu_tlb_prepare_paging(x86_core_soft_test_cpu_support_instruction_fixture *fixture,
     x86_core_base_cpu_profile profile)
 {
     lib_u32 entry = 0x2007u;
 
-    cpu_instruction_prepare(fixture, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(fixture, profile);
     fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG;
     fixture->cpu.data.cr3 = 0x1000u;
     fixture->cpu.data.ds.limit = LIB_UINT32_MAX;
@@ -60,20 +60,20 @@ static void tlb_prepare_paging(cpu_instruction_fixture *fixture,
     }
 }
 
-typedef struct tlb_probe {
-    cpu_instruction_fixture instruction;
+typedef struct x86_core_soft_test_cpu_tlb_probe {
+    x86_core_soft_test_cpu_support_instruction_fixture instruction;
     lib_u32 data_reads;
     lib_u32 fail_at;
     lib_bool fail_fetch;
     lib_bool fail_table_write;
     lib_u32 invalidate_table_at;
-} tlb_probe;
+} x86_core_soft_test_cpu_tlb_probe;
 
-static lib_status tlb_probe_read(void *opaque, lib_u32 address, void *destination,
+static lib_status x86_core_soft_test_cpu_tlb_probe_read(void *opaque, lib_u32 address, void *destination,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
-    tlb_probe *probe = opaque;
+    x86_core_soft_test_cpu_tlb_probe *probe = opaque;
 
     if (!observe_only && probe->invalidate_table_at != 0u &&
         address == probe->invalidate_table_at &&
@@ -88,34 +88,34 @@ static lib_status tlb_probe_read(void *opaque, lib_u32 address, void *destinatio
         (provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_FETCH ||
          provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_INSTRUCTION_PREFETCH))
         return LIB_STATUS_IO_ERROR;
-    return cpu_instruction_read(&probe->instruction, address, destination,
+    return x86_core_soft_test_cpu_support_instruction_read(&probe->instruction, address, destination,
         bytes, provenance, observe_only, reset_fetch, cache_control);
 }
 
-static lib_status tlb_probe_write(void *opaque, lib_u32 address, const void *source,
+static lib_status x86_core_soft_test_cpu_tlb_probe_write(void *opaque, lib_u32 address, const void *source,
     lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance, lib_u8 cache_control)
 {
-    tlb_probe *probe = opaque;
+    x86_core_soft_test_cpu_tlb_probe *probe = opaque;
 
     if (probe->fail_table_write && address == 0x2100u &&
         provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_PAGE_TABLE_WRITE)
         return LIB_STATUS_IO_ERROR;
-    return cpu_instruction_write(&probe->instruction, address, source, bytes, provenance, cache_control);
+    return x86_core_soft_test_cpu_support_instruction_write(&probe->instruction, address, source, bytes, provenance, cache_control);
 }
 
-static const x86_core_soft_cpu_bus_provider tlb_probe_bus = {
-    .read_memory = tlb_probe_read, .write_memory = tlb_probe_write,
-    .interrupt_pending = cpu_instruction_interrupt_pending};
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_tlb_probe_bus = {
+    .read_memory = x86_core_soft_test_cpu_tlb_probe_read, .write_memory = x86_core_soft_test_cpu_tlb_probe_write,
+    .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending};
 
-static lib_bool tlb_instruction_forms(void)
+static lib_bool x86_core_soft_test_cpu_tlb_instruction_forms(void)
 {
     static const lib_u8 overrides[] = {0u, 0x26u, 0x2eu, 0x36u, 0x64u, 0x65u};
 
     for (lib_u8 mode = 0u; mode < 4u; ++mode)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 segment = 0u; segment < sizeof(overrides); ++segment) {
-        tlb_probe probe = {0};
-        cpu_instruction_fixture *fixture = &probe.instruction;
+        x86_core_soft_test_cpu_tlb_probe probe = {0};
+        x86_core_soft_test_cpu_support_instruction_fixture *fixture = &probe.instruction;
         const lib_bool code32 = (mode & 1u) != 0u;
         const lib_bool address32 = code32 != ((prefixes & 2u) != 0u);
         const lib_u32 linear = segment == 2u ? 0x1234u : 0x11234u;
@@ -124,14 +124,14 @@ static lib_bool tlb_instruction_forms(void)
         lib_u64 nominal_ticks;
         x86_core_soft_cpu_instruction_lexeme lexeme;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
-            &tlb_probe_bus, &probe);
+        x86_core_soft_test_cpu_support_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
+            &x86_core_soft_test_cpu_tlb_probe_bus, &probe);
         fixture->cpu.data.cs.seg.exec.defsize = code32;
         if (mode >= 2u) fixture->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         fixture->cpu.data.ds.base = fixture->cpu.data.es.base = 0x10000u;
         fixture->cpu.data.ss.base = fixture->cpu.data.fs.base =
             fixture->cpu.data.gs.base = 0x10000u;
-        if (!tlb_write_test(fixture, (linear & X86_CORE_SOFT_CPU_VCPU_CR3_BASE) | 0xd40u, 0x30010u))
+        if (!x86_core_soft_test_cpu_tlb_write_test(fixture, (linear & X86_CORE_SOFT_CPU_VCPU_CR3_BASE) | 0xd40u, 0x30010u))
             return LIB_FALSE;
         if (overrides[segment]) code[bytes++] = overrides[segment];
         if (prefixes & 1u) code[bytes++] = 0x66u;
@@ -144,18 +144,18 @@ static lib_bool tlb_instruction_forms(void)
         const lib_u32 writes = fixture->writes;
         if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,
                 X86_CORE_BASE_CPU_PROFILE_80486SX, code32, &lexeme) ||
-            lexeme.byte_count != bytes || !tlb_run(fixture, code, bytes) ||
+            lexeme.byte_count != bytes || !x86_core_soft_test_cpu_tlb_run(fixture, code, bytes) ||
             fixture->cpu.data.eflags != flags || fixture->writes != writes ||
             probe.data_reads != 0u ||
             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture->execution, &nominal_ticks,
-                cpu_instruction_fixture_prefixes(&fixture->execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture->execution)) ||
             nominal_ticks != 12u || !fixture->instructions.data.timing_invlpg_hit ||
-            !tlb_run(fixture, code, bytes) ||
+            !x86_core_soft_test_cpu_tlb_run(fixture, code, bytes) ||
             !x86_core_soft_cpu_80486_nominal_instruction_cost(&fixture->execution, &nominal_ticks,
-                cpu_instruction_fixture_prefixes(&fixture->execution)) ||
+                x86_core_soft_test_cpu_support_instruction_fixture_prefixes(&fixture->execution)) ||
             nominal_ticks != 11u || fixture->instructions.data.timing_invlpg_hit ||
             probe.data_reads != 0u || fixture->writes != writes ||
-            !tlb_lookup(fixture, (linear & X86_CORE_SOFT_CPU_VCPU_CR3_BASE) | 0xfe0u, &result) ||
+            !x86_core_soft_test_cpu_tlb_lookup(fixture, (linear & X86_CORE_SOFT_CPU_VCPU_CR3_BASE) | 0xfe0u, &result) ||
             (result & 0x10u)) return LIB_FALSE;
         for (lib_u8 available = 0u; available < bytes; ++available)
             if (x86_core_soft_cpu_instruction_lexeme_scan(code, available,
@@ -166,11 +166,11 @@ static lib_bool tlb_instruction_forms(void)
     for (lib_u8 mode = 0u; mode < 4u; ++mode)
     for (lib_u8 prefixes = 0u; prefixes < 4u; ++prefixes)
     for (lib_u8 reg = 6u; reg < 8u; ++reg) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         lib_u8 code[5], bytes = 0u;
         const lib_u32 value = reg == 6u ? 0x10d40u : 0x30010u;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         fixture.cpu.data.cs.seg.exec.defsize = (mode & 1u) != 0u;
         if (mode >= 2u) fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         fixture.cpu.data.edx = value;
@@ -179,16 +179,16 @@ static lib_bool tlb_instruction_forms(void)
         if (prefixes & 2u) code[bytes++] = 0x67u;
         code[bytes++] = 0x0fu; code[bytes++] = 0x26u;
         code[bytes++] = (lib_u8)(0xc2u | (reg << 3u));
-        if (!tlb_run(&fixture, code, bytes)) return LIB_FALSE;
+        if (!x86_core_soft_test_cpu_tlb_run(&fixture, code, bytes)) return LIB_FALSE;
         code[bytes - 2u] = 0x24u;
         fixture.cpu.data.edx = 0u;
-        if (!tlb_run(&fixture, code, bytes) || fixture.cpu.data.edx != value)
+        if (!x86_core_soft_test_cpu_tlb_run(&fixture, code, bytes) || fixture.cpu.data.edx != value)
             return LIB_FALSE;
     }
     return LIB_TRUE;
 }
 
-static lib_bool tlb_effective_addresses(void)
+static lib_bool x86_core_soft_test_cpu_tlb_effective_addresses(void)
 {
     static const lib_u32 registers[] = {
         0x1000u, 0x1100u, 0x1200u, 0x1300u, 0x1400u, 0x1500u, 0x1600u, 0x1700u};
@@ -199,8 +199,8 @@ static lib_bool tlb_effective_addresses(void)
     for (lib_u8 mod = 0u; mod < 3u; ++mod)
     for (lib_u8 rm = 0u; rm < 8u; ++rm)
     for (lib_u16 sib = 0u; sib < (address32 && rm == 4u ? 256u : 1u); ++sib) {
-        tlb_probe probe = {0};
-        cpu_instruction_fixture *fixture = &probe.instruction;
+        x86_core_soft_test_cpu_tlb_probe probe = {0};
+        x86_core_soft_test_cpu_support_instruction_fixture *fixture = &probe.instruction;
         lib_u8 code[10], bytes = 0u, displacement = 0u;
         lib_u32 offset, segment_base, result;
 
@@ -227,11 +227,11 @@ static lib_bool tlb_effective_addresses(void)
         if (!address32) offset &= 0xffffu;
         const lib_u32 linear = segment_base + offset;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
-            &tlb_probe_bus, &probe);
+        x86_core_soft_test_cpu_support_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
+            &x86_core_soft_test_cpu_tlb_probe_bus, &probe);
         fixture->cpu.data.ds.base = 0x10000u;
         fixture->cpu.data.ss.base = 0x20000u;
-        if (!tlb_write_test(fixture, (linear & X86_CORE_SOFT_CPU_VCPU_CR3_BASE) | 0xd40u, 0x30010u))
+        if (!x86_core_soft_test_cpu_tlb_write_test(fixture, (linear & X86_CORE_SOFT_CPU_VCPU_CR3_BASE) | 0xd40u, 0x30010u))
             return LIB_FALSE;
         fixture->cpu.data.eax = registers[0]; fixture->cpu.data.ecx = registers[1];
         fixture->cpu.data.edx = registers[2]; fixture->cpu.data.ebx = registers[3];
@@ -243,8 +243,8 @@ static lib_bool tlb_effective_addresses(void)
         if (address32 && rm == 4u) code[bytes++] = (lib_u8)sib;
         for (lib_u8 byte = 0u; byte < displacement; ++byte)
             code[bytes++] = (lib_u8)(delta >> (byte * 8u));
-        if (!tlb_run(fixture, code, bytes) || probe.data_reads != 0u ||
-            !tlb_lookup(fixture, (linear & X86_CORE_SOFT_CPU_VCPU_CR3_BASE) | 0xfe0u, &result) ||
+        if (!x86_core_soft_test_cpu_tlb_run(fixture, code, bytes) || probe.data_reads != 0u ||
+            !x86_core_soft_test_cpu_tlb_lookup(fixture, (linear & X86_CORE_SOFT_CPU_VCPU_CR3_BASE) | 0xfe0u, &result) ||
             (result & 0x10u)) {
             lib_c_fprintf(lib_c_stderr, "INVLPG EA address32=%u mod=%u rm=%u sib=%u linear=%x\n",
                 address32, mod, rm, sib, linear);
@@ -254,26 +254,26 @@ static lib_bool tlb_effective_addresses(void)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_failed_fetch_and_commit(void)
+static lib_bool x86_core_soft_test_cpu_tlb_failed_fetch_and_commit(void)
 {
     static const lib_u8 code[] = {0x66u, 0x67u, 0x0fu, 0x01u, 0x3du,
         0u, 0u, 1u, 0u};
 
     for (lib_u32 fail_at = 0u; fail_at < sizeof(code); ++fail_at) {
-        tlb_probe probe = {0};
-        cpu_instruction_fixture *fixture = &probe.instruction;
+        x86_core_soft_test_cpu_tlb_probe probe = {0};
+        x86_core_soft_test_cpu_support_instruction_fixture *fixture = &probe.instruction;
         x86_core_base_machine_cpu_execution_context before;
         x86_core_soft_cpu_registers cpu_before, after;
 
-        cpu_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
-            &tlb_probe_bus, &probe);
-        if (!tlb_write_test(fixture, 0x10d40u, 0x30010u)) return LIB_FALSE;
+        x86_core_soft_test_cpu_support_instruction_prepare_with_bus(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX,
+            &x86_core_soft_test_cpu_tlb_probe_bus, &probe);
+        if (!x86_core_soft_test_cpu_tlb_write_test(fixture, 0x10d40u, 0x30010u)) return LIB_FALSE;
         fixture->cpu.data.eip = 0u;
         cpu_before = fixture->cpu;
         before = fixture->execution;
         probe.fail_fetch = LIB_TRUE;
         probe.fail_at = fail_at;
-        if (cpu_instruction_run(fixture, code, sizeof(code), &after) !=
+        if (x86_core_soft_test_cpu_support_instruction_run(fixture, code, sizeof(code), &after) !=
                 LIB_STATUS_INTERNAL_ERROR || !fixture->fault.valid ||
             fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             lib_memory_compare(&cpu_before, &after, sizeof(after)) != 0 ||
@@ -283,16 +283,16 @@ static lib_bool tlb_failed_fetch_and_commit(void)
     }
     {
         static const lib_u8 read[] = {0x67u, 0xa0u, 0u, 0u, 4u, 0u};
-        tlb_probe probe = {0};
-        cpu_instruction_fixture *fixture = &probe.instruction;
+        x86_core_soft_test_cpu_tlb_probe probe = {0};
+        x86_core_soft_test_cpu_support_instruction_fixture *fixture = &probe.instruction;
         x86_core_soft_cpu_registers before, after;
 
-        tlb_prepare_paging(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        fixture->execution.bus = &tlb_probe_bus;
+        x86_core_soft_test_cpu_tlb_prepare_paging(fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        fixture->execution.bus = &x86_core_soft_test_cpu_tlb_probe_bus;
         fixture->execution.bus_context = &probe;
         probe.fail_table_write = LIB_TRUE;
         before = fixture->cpu;
-        if (cpu_instruction_run(fixture, read, sizeof(read), &after) !=
+        if (x86_core_soft_test_cpu_support_instruction_run(fixture, read, sizeof(read), &after) !=
                 LIB_STATUS_INTERNAL_ERROR || !fixture->fault.valid ||
             fixture->fault.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_CE ||
             probe.data_reads != 0u || after.data.eax != before.data.eax ||
@@ -305,22 +305,22 @@ static lib_bool tlb_failed_fetch_and_commit(void)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_prepared_hit_invalidation(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_tlb_prepared_hit_invalidation(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 warm[] = {0x67u, 0xa0u, 0xffu, 0x0fu, 4u, 0u};
     static const lib_u8 crossing[] = {0x67u, 0xa1u, 0xffu, 0x0fu, 4u, 0u};
-    tlb_probe probe = {0};
-    cpu_instruction_fixture *fixture = &probe.instruction;
+    x86_core_soft_test_cpu_tlb_probe probe = {0};
+    x86_core_soft_test_cpu_support_instruction_fixture *fixture = &probe.instruction;
 
-    tlb_prepare_paging(fixture, profile);
-    fixture->execution.bus = &tlb_probe_bus;
+    x86_core_soft_test_cpu_tlb_prepare_paging(fixture, profile);
+    fixture->execution.bus = &x86_core_soft_test_cpu_tlb_probe_bus;
     fixture->execution.bus_context = &probe;
     fixture->memory[0x40fffu] = 0x12u;
     fixture->memory[0x41000u] = 0x34u;
-    if (!tlb_run(fixture, warm, sizeof(warm))) return LIB_FALSE;
+    if (!x86_core_soft_test_cpu_tlb_run(fixture, warm, sizeof(warm))) return LIB_FALSE;
     /* Invalidate the prepared first-page hit during the second-page walk. */
     probe.invalidate_table_at = 0x2104u;
-    if (!tlb_run(fixture, crossing, sizeof(crossing)) ||
+    if (!x86_core_soft_test_cpu_tlb_run(fixture, crossing, sizeof(crossing)) ||
         probe.invalidate_table_at != 0u || fixture->cpu.data.ax != 0x3412u)
         return LIB_FALSE;
     for (lib_u8 way = 0u; way < X86_CORE_SOFT_CPU_TLB_WAYS; ++way) {
@@ -331,7 +331,7 @@ static lib_bool tlb_prepared_hit_invalidation(x86_core_base_cpu_profile profile)
     return LIB_FALSE;
 }
 
-static lib_bool tlb_invlpg_rejections(void)
+static lib_bool x86_core_soft_test_cpu_tlb_invlpg_rejections(void)
 {
     static const lib_u8 forms[][7] = {
         {0x0fu, 0x01u, 0xf8u},
@@ -340,16 +340,16 @@ static lib_bool tlb_invlpg_rejections(void)
     static const lib_u8 lengths[] = {3u, 6u, 5u};
 
     for (lib_u8 form = 0u; form < 3u; ++form) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         x86_core_base_machine_cpu_execution_context before;
 
-        cpu_instruction_prepare(&fixture, form == 2u ?
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, form == 2u ?
             X86_CORE_BASE_CPU_PROFILE_80386 : X86_CORE_BASE_CPU_PROFILE_80486SX);
-        if (form != 2u && !tlb_write_test(&fixture, 0x10d40u, 0x30010u))
+        if (form != 2u && !x86_core_soft_test_cpu_tlb_write_test(&fixture, 0x10d40u, 0x30010u))
             return LIB_FALSE;
         fixture.cpu.data.eip = 0u;
         before = fixture.execution;
-        if (!cpu_instruction_expect_real_fault(&fixture, forms[form], lengths[form], 6u) ||
+        if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&fixture, forms[form], lengths[form], 6u) ||
             lib_memory_compare(before.tlb, fixture.execution.tlb, sizeof(before.tlb)) != 0)
             return LIB_FALSE;
     }
@@ -363,14 +363,14 @@ static lib_bool tlb_invlpg_rejections(void)
         const lib_u8 gate[] = {0u, 3u, (lib_u8)(8u | target_cpl),
             0u, 0u, 0x8eu, 0u, 0u};
         const lib_u8 code[] = {0x0fu, 0x01u, 0x3eu, 0u, 1u};
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         x86_core_base_machine_cpu_execution_context before;
         x86_core_soft_cpu_registers after;
         const lib_u32 esp0 = 0x1000u;
         const lib_u16 ss0 = 0x10u;
 
-        cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
-        if (!tlb_write_test(&fixture, 0x10d40u, 0x30010u)) return LIB_FALSE;
+        x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        if (!x86_core_soft_test_cpu_tlb_write_test(&fixture, 0x10d40u, 0x30010u)) return LIB_FALSE;
         fixture.cpu.data.eip = 0u;
         fixture.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         fixture.cpu.data.cs.selector = (lib_u16)(8u | cpl);
@@ -395,7 +395,7 @@ static lib_bool tlb_invlpg_rejections(void)
             lib_memory_copy(fixture.memory + 0x608u, &ss0, sizeof(ss0));
         }
         before = fixture.execution;
-        if (cpu_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
+        if (x86_core_soft_test_cpu_support_instruction_run(&fixture, code, sizeof(code), &after) != LIB_STATUS_OK ||
             fixture.fault.valid || x86_core_soft_cpu_is_shutdown(&fixture.execution) ||
             !fixture.delivered_exception.valid ||
             fixture.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_GP ||
@@ -407,11 +407,11 @@ static lib_bool tlb_invlpg_rejections(void)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_all_sets_ways(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_tlb_all_sets_ways(x86_core_base_cpu_profile profile)
 {
     for (lib_u8 set = 0u; set < 8u; ++set) {
         for (lib_u8 way = 0u; way < 4u; ++way) {
-            cpu_instruction_fixture fixture;
+            x86_core_soft_test_cpu_support_instruction_fixture fixture;
             const lib_u32 linear = 0x40000u + (set << 12u) + (way << 15u);
             const lib_u32 physical = 0x30000u + (set << 12u) + (way << 15u);
             const lib_u32 cache_bits = profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
@@ -422,16 +422,16 @@ static lib_bool tlb_all_sets_ways(x86_core_base_cpu_profile profile)
                 (lib_u8)(linear >> 24u)};
             lib_u32 result = 0u;
 
-            tlb_prepare_paging(&fixture, profile);
+            x86_core_soft_test_cpu_tlb_prepare_paging(&fixture, profile);
             fixture.cpu.data.eflags = flags;
             fixture.memory[physical] = (lib_u8)(0x80u + set * 4u + way);
             fixture.memory[linear] = 0x5au;
-            if (!tlb_write_test(&fixture, linear | 0xd40u,
+            if (!x86_core_soft_test_cpu_tlb_write_test(&fixture, linear | 0xd40u,
                     physical | cache_bits | 0x10u | (way << 2u)) ||
-                !tlb_lookup(&fixture, linear | 0xd40u, &result) ||
+                !x86_core_soft_test_cpu_tlb_lookup(&fixture, linear | 0xd40u, &result) ||
                 (result & 0xfffffc1cu) !=
                     (physical | cache_bits | 0x10u | (way << 2u)) ||
-                !tlb_run(&fixture, read, sizeof(read)) ||
+                !x86_core_soft_test_cpu_tlb_run(&fixture, read, sizeof(read)) ||
                 fixture.cpu.data.al != fixture.memory[physical] ||
                 fixture.cpu.data.eflags != flags) {
                 lib_c_fprintf(lib_c_stderr,
@@ -446,18 +446,18 @@ static lib_bool tlb_all_sets_ways(x86_core_base_cpu_profile profile)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_attribute_matching(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_tlb_attribute_matching(x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
 
-    cpu_instruction_prepare(&fixture, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, profile);
     for (lib_u8 attributes = 0u; attributes < 8u; ++attributes) {
         const lib_u32 command = 0x41000u | 0x800u |
             ((attributes & 4u) ? 0x400u : 0x200u) |
             ((attributes & 2u) ? 0x100u : 0x80u) |
             ((attributes & 1u) ? 0x40u : 0x20u);
 
-        if (!tlb_write_test(&fixture, command, 0x30010u)) return LIB_FALSE;
+        if (!x86_core_soft_test_cpu_tlb_write_test(&fixture, command, 0x30010u)) return LIB_FALSE;
         for (lib_u8 pairs = 0u; pairs < 64u; ++pairs) {
             lib_u32 result;
             const lib_u8 dirty = (pairs >> 4u) & 3u;
@@ -471,7 +471,7 @@ static lib_bool tlb_attribute_matching(x86_core_base_cpu_profile profile)
                 (user & ((attributes & 2u) ? 2u : 1u)) &&
                 (writable & ((attributes & 1u) ? 2u : 1u));
 
-            if (!tlb_lookup(&fixture, 0x41800u | (dirty << 9u) |
+            if (!x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x41800u | (dirty << 9u) |
                     (user << 7u) | (writable << 5u), &result) ||
                 ((result & 0x10u) != 0u) != expected)
                 return LIB_FALSE;
@@ -480,46 +480,46 @@ static lib_bool tlb_attribute_matching(x86_core_base_cpu_profile profile)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_replacement_and_invalidation(void)
+static lib_bool x86_core_soft_test_cpu_tlb_replacement_and_invalidation(void)
 {
     static const lib_u8 invalidate[] = {0x67u, 0x0fu, 0x01u, 0x3du,
         0u, 0x80u, 1u, 0u};
     static const lib_u8 flush[] = {0x0fu, 0x22u, 0xdau};
     static const lib_u8 enable_paging[] = {0x0fu, 0x22u, 0xc2u};
     static const lib_u8 expected_lru[] = {0u, 3u, 1u, 4u};
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     lib_u32 result;
 
-    cpu_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
     for (lib_u8 way = 0u; way < 4u; ++way)
-        if (!tlb_write_test(&fixture, (0x10000u + (way << 15u)) | 0xd40u,
+        if (!x86_core_soft_test_cpu_tlb_write_test(&fixture, (0x10000u + (way << 15u)) | 0xd40u,
                 0x30010u | (way << 2u))) return LIB_FALSE;
     for (lib_u8 way = 0u; way < 4u; ++way) {
-        if (!tlb_lookup(&fixture, (0x10000u + (way << 15u)) | 0xfe0u,
+        if (!x86_core_soft_test_cpu_tlb_lookup(&fixture, (0x10000u + (way << 15u)) | 0xfe0u,
                 &result) || (result & 0x10u) == 0u ||
             ((result >> 2u) & 3u) != way ||
             ((result >> 7u) & 7u) != expected_lru[way]) return LIB_FALSE;
     }
-    if (!tlb_write_test(&fixture, 0x90d40u, 0x31000u) ||
-        !tlb_lookup(&fixture, 0x90fe0u, &result) ||
+    if (!x86_core_soft_test_cpu_tlb_write_test(&fixture, 0x90d40u, 0x31000u) ||
+        !x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x90fe0u, &result) ||
         (result & 0x1cu) != 0x10u ||
-        !tlb_lookup(&fixture, 0x10fe0u, &result) || (result & 0x10u))
+        !x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x10fe0u, &result) || (result & 0x10u))
         return LIB_FALSE;
-    if (!tlb_run(&fixture, invalidate, sizeof(invalidate)) ||
-        !tlb_lookup(&fixture, 0x18fe0u, &result) || (result & 0x10u) ||
-        !tlb_lookup(&fixture, 0x187e0u, &result) ||
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, invalidate, sizeof(invalidate)) ||
+        !x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x18fe0u, &result) || (result & 0x10u) ||
+        !x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x187e0u, &result) ||
         (result & 0xfffff01cu) != 0x30014u ||
-        !tlb_lookup(&fixture, 0x20fe0u, &result) || !(result & 0x10u) ||
-        !tlb_run(&fixture, invalidate, sizeof(invalidate)))
+        !x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x20fe0u, &result) || !(result & 0x10u) ||
+        !x86_core_soft_test_cpu_tlb_run(&fixture, invalidate, sizeof(invalidate)))
         return LIB_FALSE;
     fixture.cpu.data.edx = fixture.cpu.data.cr3;
-    if (!tlb_run(&fixture, flush, sizeof(flush))) return LIB_FALSE;
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, flush, sizeof(flush))) return LIB_FALSE;
     for (lib_u8 way = 0u; way < 4u; ++way)
-        if (!tlb_lookup(&fixture, (0x10000u + (way << 15u)) | 0xfe0u,
+        if (!x86_core_soft_test_cpu_tlb_lookup(&fixture, (0x10000u + (way << 15u)) | 0xfe0u,
                 &result) || (result & 0x10u)) return LIB_FALSE;
-    if (!tlb_write_test(&fixture, 0x10d40u, 0x30010u)) return LIB_FALSE;
+    if (!x86_core_soft_test_cpu_tlb_write_test(&fixture, 0x10d40u, 0x30010u)) return LIB_FALSE;
     fixture.cpu.data.edx = X86_CORE_BASE_VCPU_CR0_PE | X86_CORE_BASE_VCPU_CR0_PG | X86_CORE_BASE_VCPU_CR0_ET;
-    if (!tlb_run(&fixture, enable_paging, sizeof(enable_paging)) ||
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, enable_paging, sizeof(enable_paging)) ||
         !(fixture.cpu.data.cr0 & X86_CORE_BASE_VCPU_CR0_PG)) return LIB_FALSE;
     for (lib_u8 set = 0u; set < X86_CORE_SOFT_CPU_TLB_SETS; ++set)
         for (lib_u8 way = 0u; way < X86_CORE_SOFT_CPU_TLB_WAYS; ++way)
@@ -527,25 +527,25 @@ static lib_bool tlb_replacement_and_invalidation(void)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_walk_preview_and_debug(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_tlb_walk_preview_and_debug(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 read[] = {0x67u, 0xa0u, 0u, 0u, 4u, 0u};
     static const lib_u8 invalidate[] = {0x67u, 0x0fu, 0x01u, 0x3du,
         0u, 0u, 4u, 0u};
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     x86_core_base_machine_cpu_execution_context before;
     x86_core_soft_cpu_instruction_lexeme lexeme;
     x86_core_base_cpu_debug_register_patch patch = {0};
     lib_u32 result, entry = 0x30007u;
 
-    tlb_prepare_paging(&fixture, profile);
+    x86_core_soft_test_cpu_tlb_prepare_paging(&fixture, profile);
     fixture.memory[0x40000u] = 0x90u;
     fixture.memory[0x30000u] = 0xb8u;
-    if (!tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0x90u ||
-        !tlb_lookup(&fixture, 0x40b40u, &result) ||
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0x90u ||
+        !x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x40b40u, &result) ||
         (result & 0xfffff010u) != 0x40010u) return LIB_FALSE;
     lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
-    if (!tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0x90u)
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0x90u)
         return LIB_FALSE;
     /* Preview must see the cached old instruction page, without LRU/A-D
      * publication. Its old NOP is one byte; the remapped MOV is three. */
@@ -563,13 +563,13 @@ static lib_bool tlb_walk_preview_and_debug(x86_core_base_cpu_profile profile)
     static const lib_u8 reload[] = {0x0fu, 0x22u, 0xd8u};
     fixture.cpu.data.eax = fixture.cpu.data.cr3;
     if (!(profile == X86_CORE_BASE_CPU_PROFILE_80486SX ?
-            tlb_run(&fixture, invalidate, sizeof(invalidate)) :
-            tlb_run(&fixture, reload, sizeof(reload))) ||
-        !tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0xb8u)
+            x86_core_soft_test_cpu_tlb_run(&fixture, invalidate, sizeof(invalidate)) :
+            x86_core_soft_test_cpu_tlb_run(&fixture, reload, sizeof(reload))) ||
+        !x86_core_soft_test_cpu_tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0xb8u)
         return LIB_FALSE;
     entry = 0x40007u;
     lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
-    if (!tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0xb8u)
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0xb8u)
         return LIB_FALSE;
     /* A rejected multi-register debug patch must not invalidate the live
      * mapping merely because its uncommitted candidate changed CR3. */
@@ -588,7 +588,7 @@ static lib_bool tlb_walk_preview_and_debug(x86_core_base_cpu_profile profile)
     patch.mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CR3);
     patch.values[X86_CORE_BASE_CPU_DEBUG_CR3] = fixture.cpu.data.cr3;
     if (x86_core_soft_cpu_debug_patch_registers(&fixture.execution, &patch) != LIB_STATUS_OK ||
-        !tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0x90u)
+        !x86_core_soft_test_cpu_tlb_run(&fixture, read, sizeof(read)) || fixture.cpu.data.al != 0x90u)
         return LIB_FALSE;
     x86_core_soft_cpu_state_reset(&fixture.execution);
     for (lib_u8 set = 0u; set < 8u; ++set)
@@ -597,22 +597,22 @@ static lib_bool tlb_walk_preview_and_debug(x86_core_base_cpu_profile profile)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_dirty_transition(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_tlb_dirty_transition(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 read[] = {0x67u, 0xa0u, 0u, 0u, 4u, 0u};
     static const lib_u8 write[] = {0x67u, 0xa2u, 0u, 0u, 4u, 0u};
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
     lib_u32 entry, result, writes;
 
-    tlb_prepare_paging(&fixture, profile);
-    if (!tlb_run(&fixture, read, sizeof(read)) ||
-        !tlb_lookup(&fixture, 0x40b40u, &result) || !(result & 0x10u))
+    x86_core_soft_test_cpu_tlb_prepare_paging(&fixture, profile);
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, read, sizeof(read)) ||
+        !x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x40b40u, &result) || !(result & 0x10u))
         return LIB_FALSE;
     fixture.cpu.data.al = 0x5cu;
-    if (!tlb_run(&fixture, write, sizeof(write)) || fixture.memory[0x40000u] != 0x5cu)
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, write, sizeof(write)) || fixture.memory[0x40000u] != 0x5cu)
         return LIB_FALSE;
     lib_memory_copy(&entry, fixture.memory + 0x2100u, sizeof(entry));
-    if (!(entry & 0x40u) || !tlb_lookup(&fixture, 0x40d40u, &result) ||
+    if (!(entry & 0x40u) || !x86_core_soft_test_cpu_tlb_lookup(&fixture, 0x40d40u, &result) ||
         !(result & 0x10u)) return LIB_FALSE;
     /* Clearing memory D without invalidation must not clear cached D or
      * provoke repeated table updates on an already-dirty translation. */
@@ -620,24 +620,24 @@ static lib_bool tlb_dirty_transition(x86_core_base_cpu_profile profile)
     lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
     fixture.cpu.data.al = 0x6du;
     writes = fixture.writes;
-    if (!tlb_run(&fixture, write, sizeof(write)) || fixture.writes != writes + 1u ||
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, write, sizeof(write)) || fixture.writes != writes + 1u ||
         fixture.memory[0x40000u] != 0x6du) return LIB_FALSE;
     lib_memory_copy(&result, fixture.memory + 0x2100u, sizeof(result));
     if (result != entry) return LIB_FALSE;
     /* A cached clean translation must rewalk on its first write, including
      * a guest page-table remap made since the read. */
-    tlb_prepare_paging(&fixture, profile);
-    if (!tlb_run(&fixture, read, sizeof(read))) return LIB_FALSE;
+    x86_core_soft_test_cpu_tlb_prepare_paging(&fixture, profile);
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, read, sizeof(read))) return LIB_FALSE;
     entry = 0x30007u;
     lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
     fixture.cpu.data.al = 0x71u;
-    if (!tlb_run(&fixture, write, sizeof(write)) ||
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, write, sizeof(write)) ||
         fixture.memory[0x30000u] != 0x71u || fixture.memory[0x40000u] != 0u)
         return LIB_FALSE;
     lib_memory_copy(&result, fixture.memory + 0x2100u, sizeof(result));
     if ((result & 0x60u) != 0x60u) return LIB_FALSE;
     /* A non-present walk must not install a negative translation. */
-    tlb_prepare_paging(&fixture, profile);
+    x86_core_soft_test_cpu_tlb_prepare_paging(&fixture, profile);
     entry = 0u;
     lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
     lib_u8 value = 0u;
@@ -650,10 +650,10 @@ static lib_bool tlb_dirty_transition(x86_core_base_cpu_profile profile)
         (lib_uptr)&value, 1u) && value == 0x5au;
 }
 
-static lib_bool tlb_cached_permissions(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_tlb_cached_permissions(x86_core_base_cpu_profile profile)
 {
     for (lib_u8 flags = 0u; flags < 16u; ++flags) {
-        cpu_instruction_fixture fixture;
+        x86_core_soft_test_cpu_support_instruction_fixture fixture;
         const lib_bool user = (flags & 1u) != 0u;
         const lib_bool write = (flags & 2u) != 0u;
         const lib_bool user_page = (flags & 4u) != 0u;
@@ -665,7 +665,7 @@ static lib_bool tlb_cached_permissions(x86_core_base_cpu_profile profile)
         const lib_u8 code[] = {0x67u, write ? 0xa2u : 0xa0u, 0u, 0u, 4u, 0u};
         lib_u8 value = 0u;
 
-        tlb_prepare_paging(&fixture, profile);
+        x86_core_soft_test_cpu_tlb_prepare_paging(&fixture, profile);
         fixture.memory[0x40000u] = 0x5au;
         lib_memory_copy(fixture.memory + 0x2100u, &entry, sizeof(entry));
         if (x86_core_soft_cpu_execution_read_linear(&fixture.execution, 0x40000u,
@@ -678,7 +678,7 @@ static lib_bool tlb_cached_permissions(x86_core_base_cpu_profile profile)
             fixture.cpu.data.ds.dpl = 3u;
         }
         fixture.cpu.data.al = 0x6bu;
-        if (tlb_run(&fixture, code, sizeof(code)) == denied ||
+        if (x86_core_soft_test_cpu_tlb_run(&fixture, code, sizeof(code)) == denied ||
             (denied && fixture.cpu.data.cr2 != 0x40000u) ||
             fixture.memory[0x40000u] != (write && !denied ? 0x6bu : 0x5au)) {
             lib_c_fprintf(lib_c_stderr, "TLB permission profile=%u flags=%u cr2=%x\n",
@@ -689,33 +689,33 @@ static lib_bool tlb_cached_permissions(x86_core_base_cpu_profile profile)
     return LIB_TRUE;
 }
 
-static lib_bool tlb_nonpaged_crossing(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_tlb_nonpaged_crossing(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 read_word[] = {0xa1u, 0xffu, 0x3fu};
     static const lib_u8 write_word[] = {0xa3u, 0xffu, 0x3fu};
-    cpu_instruction_fixture fixture;
+    x86_core_soft_test_cpu_support_instruction_fixture fixture;
 
-    cpu_instruction_prepare(&fixture, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&fixture, profile);
     fixture.memory[0x3fffu] = 0x5au;
     fixture.memory[0x4000u] = 0xa5u;
-    if (!tlb_run(&fixture, read_word, sizeof(read_word)) ||
+    if (!x86_core_soft_test_cpu_tlb_run(&fixture, read_word, sizeof(read_word)) ||
         fixture.cpu.data.ax != 0xa55au || fixture.writes != 0u)
         return LIB_FALSE;
     fixture.cpu.data.ax = 0x1234u;
-    return tlb_run(&fixture, write_word, sizeof(write_word)) &&
+    return x86_core_soft_test_cpu_tlb_run(&fixture, write_word, sizeof(write_word)) &&
         fixture.memory[0x3fffu] == 0x34u && fixture.memory[0x4000u] == 0x12u &&
         fixture.writes == 2u;
 }
 
 int main(void)
 {
-    if (!tlb_instruction_forms() || !tlb_effective_addresses() ||
-        !tlb_failed_fetch_and_commit() ||
-        !tlb_invlpg_rejections()) {
+    if (!x86_core_soft_test_cpu_tlb_instruction_forms() || !x86_core_soft_test_cpu_tlb_effective_addresses() ||
+        !x86_core_soft_test_cpu_tlb_failed_fetch_and_commit() ||
+        !x86_core_soft_test_cpu_tlb_invlpg_rejections()) {
         lib_c_fprintf(lib_c_stderr, "TLB stage=forms-failure\n");
         return 1;
     }
-    if (!tlb_replacement_and_invalidation()) {
+    if (!x86_core_soft_test_cpu_tlb_replacement_and_invalidation()) {
         lib_c_fprintf(lib_c_stderr, "TLB stage=replacement-invalidation\n");
         return 1;
     }
@@ -723,13 +723,13 @@ int main(void)
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_AM386SXLV,
         X86_CORE_BASE_CPU_PROFILE_80486SX};
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        if (!tlb_nonpaged_crossing(profiles[index]) ||
-            !tlb_all_sets_ways(profiles[index]) ||
-            !tlb_attribute_matching(profiles[index]) ||
-            !tlb_cached_permissions(profiles[index]) ||
-            !tlb_prepared_hit_invalidation(profiles[index]) ||
-            !tlb_walk_preview_and_debug(profiles[index]) ||
-            !tlb_dirty_transition(profiles[index])) {
+        if (!x86_core_soft_test_cpu_tlb_nonpaged_crossing(profiles[index]) ||
+            !x86_core_soft_test_cpu_tlb_all_sets_ways(profiles[index]) ||
+            !x86_core_soft_test_cpu_tlb_attribute_matching(profiles[index]) ||
+            !x86_core_soft_test_cpu_tlb_cached_permissions(profiles[index]) ||
+            !x86_core_soft_test_cpu_tlb_prepared_hit_invalidation(profiles[index]) ||
+            !x86_core_soft_test_cpu_tlb_walk_preview_and_debug(profiles[index]) ||
+            !x86_core_soft_test_cpu_tlb_dirty_transition(profiles[index])) {
             lib_c_fprintf(lib_c_stderr, "TLB stage=walk-dirty-preview-debug profile=%u\n",
                 (unsigned)profiles[index]);
             return 1;

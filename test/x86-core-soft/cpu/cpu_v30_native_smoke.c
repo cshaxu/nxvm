@@ -10,7 +10,7 @@ _Static_assert(X86_CORE_BASE_CPU_PROFILE_DEFAULT == 0 &&
     X86_CORE_BASE_CPU_PROFILE_80386 == 5 && X86_CORE_BASE_CPU_PROFILE_80486SX == 6 &&
     X86_CORE_BASE_CPU_PROFILE_V30 == 7, "Existing CPU profile values must not move");
 
-static lib_i32 v30_family(void)
+static lib_i32 x86_core_soft_test_cpu_v30_family(void)
 {
     static const struct {
         x86_core_base_cpu_profile profile;
@@ -41,15 +41,15 @@ static lib_i32 v30_family(void)
         x86_core_soft_cpu_profile_allows_minimum((x86_core_base_cpu_profile)0xffu, X86_CORE_BASE_CPU_PROFILE_8086);
 }
 
-static lib_i32 v30_reset(void)
+static lib_i32 x86_core_soft_test_cpu_v30_reset(void)
 {
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     x86_core_base_cpu_state state;
     x86_core_base_machine_cpu_prepared_entry *entry = LIB_NULL;
     const x86_core_base_cpu_entry_plan_state plan = { .cs = 0x100u, .ip = 0x20u,
         .sp = 0x700u, .eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF };
 
-    cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_TF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     x86_core_soft_cpu_state_reset(&fixture.execution);
     x86_core_soft_cpu_capture_state(&fixture.execution, &state);
@@ -66,7 +66,7 @@ static lib_i32 v30_reset(void)
         fixture.cpu.data.eflags != (X86_CORE_SOFT_CPU_NEC_PSW_MD | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | 2u);
 }
 
-static lib_i32 v30_native_program(void)
+static lib_i32 x86_core_soft_test_cpu_v30_native_program(void)
 {
     static const lib_u8 reset_jump[] = {0xeau, 0x00u, 0x01u, 0x00u, 0x00u};
     static const lib_u8 program[] = {
@@ -84,9 +84,9 @@ static lib_i32 v30_native_program(void)
         0xfeu,0x07u,0xe2u,0xfcu,         /* INC byte [BX]; LOOP back */
         0xf4u                            /* HLT */
     };
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
 
-    cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
     lib_memory_copy(&fixture.memory[0x7f0u], reset_jump, sizeof(reset_jump));
     lib_memory_copy(&fixture.memory[0x100u], program, sizeof(program));
     x86_core_soft_cpu_state_reset(&fixture.execution);
@@ -96,7 +96,7 @@ static lib_i32 v30_native_program(void)
             fixture.delivered_exceptions || x86_core_soft_cpu_capture_timing(
                 &fixture.execution).source_timing_unallocated) return 1;
     }
-    if (v30_timing_check(&fixture.execution,(x86_core_soft_cpu_timing_result){
+    if (x86_core_soft_test_cpu_support_v30_timing_check(&fixture.execution,(x86_core_soft_cpu_timing_result){
         .ticks=2u,.key_id=0xf4u,.form_id=0xf4u,
         .retirement_origin=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
         fixture.instructions.data.timing_fetch_bus_ticks))
@@ -112,20 +112,20 @@ static lib_i32 v30_native_program(void)
         (fixture.cpu.data.eflags & X86_CORE_SOFT_CPU_NEC_PSW_MD) == 0u;
 }
 
-static lib_i32 v30_flags(void)
+static lib_i32 x86_core_soft_test_cpu_v30_flags(void)
 {
     static const lib_u8 program[] = {
         0x68u,0x01u,0x00u,0x9du,          /* PUSH 1; POPF: MD remains native */
         0x9cu,0x58u,0xf4u                 /* PUSHF; POP AX; HLT */
     };
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     x86_core_base_cpu_debug_register_patch patch = {
         .mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EFLAGS),
         .values = {[X86_CORE_BASE_CPU_DEBUG_EFLAGS] = 0u}
     };
     lib_u32 ignored = 0u;
 
-    cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
     if (x86_core_soft_cpu_debug_patch_registers(&fixture.execution, &patch) != LIB_STATUS_OK ||
         fixture.cpu.data.eflags != (X86_CORE_SOFT_CPU_NEC_PSW_MD | 2u)) return 1;
     patch.mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CR0);
@@ -141,7 +141,7 @@ static lib_i32 v30_flags(void)
         fixture.faults || fixture.delivered_exceptions;
 }
 
-static lib_i32 v30_preview(void)
+static lib_i32 x86_core_soft_test_cpu_v30_preview(void)
 {
     static const struct {
         lib_u8 code[5];
@@ -169,18 +169,18 @@ static lib_i32 v30_preview(void)
         (x86_core_base_cpu_profile)0xffu, LIB_FALSE, &lexeme);
 }
 
-static lib_i32 v30_not_admitted(void)
+static lib_i32 x86_core_soft_test_cpu_v30_not_admitted(void)
 {
     static const lib_u8 cases[][3] = {
         {0x63u,0xc0u,0u},                  /* Not Intel ARPL */
         {0x0fu,0x21u,0xc0u}                /* Not Intel 0F MOV DR */
     };
-    cpu_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
     x86_core_soft_cpu_instruction_lexeme lexeme;
     const x86_core_base_cpu_instruction_timing timing = {.base_ticks = 999u};
 
     for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-        cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
+        x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
         lib_memory_copy(&fixture.memory[0x100u], cases[index], sizeof(cases[index]));
         x86_core_soft_cpu_execution_refresh(&fixture.execution);
         if (!fixture.execution.stop_requested || fixture.delivered_exceptions ||
@@ -188,7 +188,7 @@ static lib_i32 v30_not_admitted(void)
             fixture.cpu.data.cr0 != 0u || x86_core_soft_cpu_instruction_lexeme_scan(cases[index],
                 sizeof(cases[index]), X86_CORE_BASE_CPU_PROFILE_V30, LIB_FALSE, &lexeme)) return 1;
     }
-    cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_V30);
     fixture.cpu.data.eflags &= ~X86_CORE_SOFT_CPU_NEC_PSW_MD;
     fixture.memory[0x100u] = 0x08u;
     x86_core_soft_cpu_execution_refresh(&fixture.execution);
@@ -199,26 +199,26 @@ static lib_i32 v30_not_admitted(void)
         x86_core_soft_cpu_timing_maximum_ticks(X86_CORE_BASE_CPU_PROFILE_V30, &timing) != 0u;
 }
 
-typedef struct v30_poll_fixture {
-    cpu_bus_fixture bus;
+typedef struct x86_core_soft_test_cpu_v30_poll_fixture {
+    x86_core_soft_test_cpu_support_bus_fixture bus;
     x86_core_soft_cpu_bus_provider provider;
     lib_bool blocked;
     lib_u32 samples;
-} v30_poll_fixture;
+} x86_core_soft_test_cpu_v30_poll_fixture;
 
-static lib_bool v30_poll_pin(void *opaque)
+static lib_bool x86_core_soft_test_cpu_v30_poll_pin(void *opaque)
 {
-    v30_poll_fixture *fixture = opaque;
+    x86_core_soft_test_cpu_v30_poll_fixture *fixture = opaque;
     ++fixture->samples;
     return fixture->blocked;
 }
 
-static void v30_poll_prepare(v30_poll_fixture *fixture, x86_core_base_cpu_profile profile,
+static void x86_core_soft_test_cpu_v30_poll_prepare(x86_core_soft_test_cpu_v30_poll_fixture *fixture, x86_core_base_cpu_profile profile,
     lib_bool blocked, lib_u16 pc, lib_u16 flags)
 {
-    cpu_bus_prepare(&fixture->bus,profile);
-    fixture->provider=cpu_bus_provider;
-    fixture->provider.wait_test_asserted=v30_poll_pin;
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture->bus,profile);
+    fixture->provider=x86_core_soft_test_cpu_support_bus_provider;
+    fixture->provider.wait_test_asserted=x86_core_soft_test_cpu_v30_poll_pin;
     fixture->bus.execution.bus=&fixture->provider;
     fixture->blocked=blocked;
     fixture->samples=0u;
@@ -228,7 +228,7 @@ static void v30_poll_prepare(v30_poll_fixture *fixture, x86_core_base_cpu_profil
     fixture->bus.memory[(lib_u16)(pc+1u) % sizeof(fixture->bus.memory)]=0x90u;
 }
 
-static lib_i32 v30_poll(void)
+static lib_i32 x86_core_soft_test_cpu_v30_poll(void)
 {
     static const lib_u16 pcs[]={0x100u,0x101u,0xffffu};
     static const lib_u16 seeds[]={0u,0x8d5u,0x200u,0xad5u};
@@ -236,8 +236,8 @@ static lib_i32 v30_poll(void)
     for (lib_u8 position=0u; position < sizeof(pcs)/sizeof(pcs[0]); ++position)
         for (lib_u8 seed=0u; seed < sizeof(seeds)/sizeof(seeds[0]); ++seed)
             for (lib_u8 blocked=0u; blocked < 2u; ++blocked) {
-                v30_poll_fixture fixture;
-                v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,blocked != 0u,
+                x86_core_soft_test_cpu_v30_poll_fixture fixture;
+                x86_core_soft_test_cpu_v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,blocked != 0u,
                     pcs[position],seeds[seed]);
                 const x86_core_soft_cpu_registers before=fixture.bus.cpu;
                 x86_core_soft_cpu_registers expected=before;
@@ -252,7 +252,7 @@ static lib_i32 v30_poll(void)
                 if (fixture.bus.execution.stop_requested || fixture.bus.faults ||
                     fixture.bus.delivered_exceptions || fixture.bus.writes || fixture.bus.completions ||
                     fixture.samples != 1u || lib_memory_compare(&fixture.bus.cpu,&expected,sizeof(expected))) return 1;
-                if (v30_timing_check(&fixture.bus.execution,(x86_core_soft_cpu_timing_result){
+                if (x86_core_soft_test_cpu_support_v30_timing_check(&fixture.bus.execution,(x86_core_soft_cpu_timing_result){
                     .ticks=7u,.form_id=0x9bu,.key_id=0x9bu,
                     .retirement_origin=X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_V30_NOMINAL_SOURCE},
         fixture.bus.instructions.data.timing_fetch_bus_ticks))
@@ -299,17 +299,17 @@ static lib_i32 v30_poll(void)
         X86_CORE_BASE_CPU_PROFILE_80386};
     static const lib_u64 delays[]={8u,8u,11u,8u,12u};
     for (lib_u8 profile=0u; profile < sizeof(intel)/sizeof(intel[0]); ++profile) {
-        v30_poll_fixture fixture;
+        x86_core_soft_test_cpu_v30_poll_fixture fixture;
         lib_u64 ticks=0u;
-        v30_poll_prepare(&fixture,intel[profile],LIB_TRUE,0x100u,0u);
+        x86_core_soft_test_cpu_v30_poll_prepare(&fixture,intel[profile],LIB_TRUE,0x100u,0u);
         x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         if (x86_core_soft_cpu_execution_wait_poll_ticks(&fixture.bus.execution,&ticks) != LIB_STATUS_OK ||
             ticks != delays[profile]) return 1;
         ++cases;
     }
     for (lib_u8 nmi=0u; nmi < 2u; ++nmi) {
-        v30_poll_fixture fixture;
-        v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF);
+        x86_core_soft_test_cpu_v30_poll_fixture fixture;
+        x86_core_soft_test_cpu_v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF);
         x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
         const x86_core_soft_cpu_registers resumed=fixture.bus.cpu;
         const lib_u8 vector=nmi ? 2u : 0x30u;
@@ -331,14 +331,14 @@ static lib_i32 v30_poll(void)
             lib_memory_compare(&fixture.bus.cpu,&expected,sizeof(expected))) return 1;
         ++cases;
     }
-    v30_poll_fixture fixture;
-    v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,0u);
+    x86_core_soft_test_cpu_v30_poll_fixture fixture;
+    x86_core_soft_test_cpu_v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,0u);
     x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     x86_core_soft_cpu_state_reset(&fixture.bus.execution);
     if (fixture.bus.cpu.data.flagHalt || fixture.bus.execution.wait_state != X86_CORE_SOFT_CPU_WAIT_STATE_NONE ||
         fixture.bus.execution.wait_poll_remaining_ticks || fixture.bus.cpu.data.eip ||
         fixture.bus.cpu.data.cs.selector != 0xffffu) return 1;
-    v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,0u);
+    x86_core_soft_test_cpu_v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,0u);
     fixture.bus.cpu.data.eflags &= ~X86_CORE_SOFT_CPU_NEC_PSW_MD;
     fixture.bus.cpu.data.eax=0x12340003u;
     fixture.bus.cpu.data.edx=0x23450001u; /* 8080 SBB E, not native POLL. */
@@ -346,12 +346,12 @@ static lib_i32 v30_poll(void)
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.samples ||
         fixture.bus.execution.wait_state != X86_CORE_SOFT_CPU_WAIT_STATE_NONE || fixture.bus.cpu.data.al != 2u ||
         fixture.bus.cpu.data.eip != 0x101u) return 1;
-    v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,0u);
+    x86_core_soft_test_cpu_v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,0u);
     fixture.provider.wait_test_asserted=LIB_NULL;
     x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
     if (fixture.bus.execution.stop_requested || fixture.bus.cpu.data.flagHalt ||
         fixture.samples || fixture.bus.cpu.data.eip != 0x101u) return 1;
-    v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,0u);
+    x86_core_soft_test_cpu_v30_poll_prepare(&fixture,X86_CORE_BASE_CPU_PROFILE_V30,LIB_TRUE,0x100u,0u);
     const x86_core_soft_cpu_registers before=fixture.bus.cpu;
     fixture.bus.fail_transfer=LIB_TRUE;
     x86_core_soft_cpu_execution_refresh(&fixture.bus.execution);
@@ -364,13 +364,13 @@ static lib_i32 v30_poll(void)
 
 lib_i32 main(void)
 {
-    if (v30_family()) { lib_c_printf("V30:FAMILY:FAIL\n"); return 1; }
-    if (v30_reset()) { lib_c_printf("V30:RESET:FAIL\n"); return 1; }
-    if (v30_native_program()) { lib_c_printf("V30:NATIVE:FAIL\n"); return 1; }
-    if (v30_flags()) { lib_c_printf("V30:FLAGS:FAIL\n"); return 1; }
-    if (v30_preview()) { lib_c_printf("V30:PREVIEW:FAIL\n"); return 1; }
-    if (v30_not_admitted()) { lib_c_printf("V30:ADMISSION:FAIL\n"); return 1; }
-    if (v30_poll()) return 1;
+    if (x86_core_soft_test_cpu_v30_family()) { lib_c_printf("V30:FAMILY:FAIL\n"); return 1; }
+    if (x86_core_soft_test_cpu_v30_reset()) { lib_c_printf("V30:RESET:FAIL\n"); return 1; }
+    if (x86_core_soft_test_cpu_v30_native_program()) { lib_c_printf("V30:NATIVE:FAIL\n"); return 1; }
+    if (x86_core_soft_test_cpu_v30_flags()) { lib_c_printf("V30:FLAGS:FAIL\n"); return 1; }
+    if (x86_core_soft_test_cpu_v30_preview()) { lib_c_printf("V30:PREVIEW:FAIL\n"); return 1; }
+    if (x86_core_soft_test_cpu_v30_not_admitted()) { lib_c_printf("V30:ADMISSION:FAIL\n"); return 1; }
+    if (x86_core_soft_test_cpu_v30_poll()) return 1;
     lib_c_printf("V30:NATIVE-FAMILY:OK\n");
     return 0;
 }

@@ -3,10 +3,10 @@
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: rejected ARPL stops at the CPU. */
 
-static void arpl_prepare(cpu_instruction_fixture *state,
+static void x86_core_soft_test_cpu_arpl_prepare(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile)
 {
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     state->cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state->cpu.data.cs.flagValid = LIB_TRUE;
     state->cpu.data.cs.selector = 0x08u;
@@ -36,7 +36,7 @@ static void arpl_prepare(cpu_instruction_fixture *state,
     state->cpu.data.gs.base = 0x7000u;
 }
 
-static lib_u32 arpl_register(const x86_core_soft_cpu_registers *cpu, lib_u8 index)
+static lib_u32 x86_core_soft_test_cpu_arpl_register(const x86_core_soft_cpu_registers *cpu, lib_u8 index)
 {
     switch (index) {
     case 0u: return cpu->data.eax;
@@ -51,7 +51,7 @@ static lib_u32 arpl_register(const x86_core_soft_cpu_registers *cpu, lib_u8 inde
     }
 }
 
-static void arpl_set_register(x86_core_soft_cpu_registers *cpu, lib_u8 index, lib_u32 value)
+static void x86_core_soft_test_cpu_arpl_set_register(x86_core_soft_cpu_registers *cpu, lib_u8 index, lib_u32 value)
 {
     switch (index) {
     case 0u: cpu->data.eax = value; break;
@@ -66,7 +66,7 @@ static void arpl_set_register(x86_core_soft_cpu_registers *cpu, lib_u8 index, li
     }
 }
 
-static void arpl_seed(x86_core_soft_cpu_registers *cpu)
+static void x86_core_soft_test_cpu_arpl_seed(x86_core_soft_cpu_registers *cpu)
 {
     cpu->data.eax = 0xa1a10000u;
     cpu->data.ecx = 0xb2b20000u;
@@ -78,14 +78,14 @@ static void arpl_seed(x86_core_soft_cpu_registers *cpu)
     cpu->data.edi = 0x97970000u;
 }
 
-static lib_i32 arpl_same_other_registers(const x86_core_soft_cpu_registers *before,
+static lib_i32 x86_core_soft_test_cpu_arpl_same_other_registers(const x86_core_soft_cpu_registers *before,
     const x86_core_soft_cpu_registers *after, lib_u8 destination)
 {
     lib_u8 index;
 
     for (index = 0u; index != 8u; ++index)
-        if (index != destination && arpl_register(before, index) !=
-            arpl_register(after, index)) return 0;
+        if (index != destination && x86_core_soft_test_cpu_arpl_register(before, index) !=
+            x86_core_soft_test_cpu_arpl_register(after, index)) return 0;
     return lib_memory_compare(&before->data.es, &after->data.es,
             sizeof(before->data.es)) == 0 &&
         lib_memory_compare(&before->data.cs, &after->data.cs,
@@ -100,7 +100,7 @@ static lib_i32 arpl_same_other_registers(const x86_core_soft_cpu_registers *befo
             sizeof(before->data.gs)) == 0;
 }
 
-static lib_i32 arpl_execute(cpu_instruction_fixture *state,
+static lib_i32 x86_core_soft_test_cpu_arpl_execute(x86_core_soft_test_cpu_support_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(state->memory + state->cpu.data.cs.base, code, bytes);
@@ -109,13 +109,13 @@ static lib_i32 arpl_execute(cpu_instruction_fixture *state,
     return !state->execution.stop_requested && !state->fault.valid;
 }
 
-static lib_i32 arpl_test_registers(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_arpl_test_registers(x86_core_base_cpu_profile profile)
 {
     lib_u8 destination, source;
 
     for (destination = 0u; destination != 8u; ++destination)
         for (source = 0u; source != 8u; ++source) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before, after;
             const lib_u16 dst = 0xa541u;
             const lib_u16 src = 0x5a00u | (source == destination ? 1u : 3u);
@@ -125,74 +125,74 @@ static lib_i32 arpl_test_registers(x86_core_base_cpu_profile profile)
             const lib_u8 code[] = {0x63u,
                 (lib_u8)(0xc0u | (source << 3u) | destination)};
 
-            arpl_prepare(&state, profile);
-            arpl_seed(&state.cpu);
-            arpl_set_register(&state.cpu, destination,
-                (arpl_register(&state.cpu, destination) & 0xffff0000u) | dst);
-            arpl_set_register(&state.cpu, source,
-                (arpl_register(&state.cpu, source) & 0xffff0000u) | src);
+            x86_core_soft_test_cpu_arpl_prepare(&state, profile);
+            x86_core_soft_test_cpu_arpl_seed(&state.cpu);
+            x86_core_soft_test_cpu_arpl_set_register(&state.cpu, destination,
+                (x86_core_soft_test_cpu_arpl_register(&state.cpu, destination) & 0xffff0000u) | dst);
+            x86_core_soft_test_cpu_arpl_set_register(&state.cpu, source,
+                (x86_core_soft_test_cpu_arpl_register(&state.cpu, source) & 0xffff0000u) | src);
             before = state.cpu;
-            if (!arpl_execute(&state, code, sizeof(code), &after) ||
-                (arpl_register(&after, destination) & 0xffff0000u) !=
-                    (arpl_register(&before, destination) & 0xffff0000u) ||
-                (arpl_register(&after, destination) & 0xffffu) != expected ||
+            if (!x86_core_soft_test_cpu_arpl_execute(&state, code, sizeof(code), &after) ||
+                (x86_core_soft_test_cpu_arpl_register(&after, destination) & 0xffff0000u) !=
+                    (x86_core_soft_test_cpu_arpl_register(&before, destination) & 0xffff0000u) ||
+                (x86_core_soft_test_cpu_arpl_register(&after, destination) & 0xffffu) != expected ||
                 X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) !=
                     (source != destination) ||
                 (after.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) !=
                     (before.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
                 after.data.eip != 2u ||
-                !arpl_same_other_registers(&before, &after, destination))
+                !x86_core_soft_test_cpu_arpl_same_other_registers(&before, &after, destination))
                 return 0;
         }
     return 1;
 }
 
-static lib_i32 arpl_test_flags(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_arpl_test_flags(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x63u,0xcau};
     lib_u8 change;
 
     for (change = 0u; change != 2u; ++change) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
 
-        arpl_prepare(&state, profile);
-        arpl_seed(&state.cpu);
+        x86_core_soft_test_cpu_arpl_prepare(&state, profile);
+        x86_core_soft_test_cpu_arpl_seed(&state.cpu);
         state.cpu.data.edx = 0xc3c31201u;
         state.cpu.data.ecx = 0xb2b25600u | (change ? 3u : 1u);
         state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
             X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF |
             X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
         before = state.cpu;
-        if (!arpl_execute(&state, code, sizeof(code), &after) ||
+        if (!x86_core_soft_test_cpu_arpl_execute(&state, code, sizeof(code), &after) ||
             (after.data.edx & 0xffff0000u) !=
                 (before.data.edx & 0xffff0000u) ||
             (after.data.edx & 0xffffu) != (change ? 0x1203u : 0x1201u) ||
             X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) != change ||
             (after.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) !=
                 (before.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
-            !arpl_same_other_registers(&before, &after, 2u) ||
+            !x86_core_soft_test_cpu_arpl_same_other_registers(&before, &after, 2u) ||
             after.data.eip != sizeof(code)) return 0;
     }
     return 1;
 }
 
-static lib_i32 arpl_test_286_forms(void)
+static lib_i32 x86_core_soft_test_cpu_arpl_test_286_forms(void)
 {
     static const lib_u8 adjust[] = {0x63u,0xc8u};
     static const lib_u8 prefix_memory[] = {0x26u,0x63u,0x0eu,0x00u,0x04u};
     lib_u8 form;
 
     for (form = 0u; form != 3u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers after;
         lib_u16 value = 1u;
 
-        arpl_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
+        x86_core_soft_test_cpu_arpl_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80286);
         state.cpu.data.eax = form == 1u ? 3u : 1u;
         state.cpu.data.ecx = form == 1u ? 1u : 3u;
         lib_memory_copy(state.memory + 0x4400u, &value, sizeof(value));
-        if (!arpl_execute(&state, form == 2u ? prefix_memory : adjust,
+        if (!x86_core_soft_test_cpu_arpl_execute(&state, form == 2u ? prefix_memory : adjust,
                 form == 2u ? sizeof(prefix_memory) : sizeof(adjust), &after))
             return 0;
         lib_memory_copy(&value, state.memory + 0x4400u, sizeof(value));
@@ -206,16 +206,16 @@ static lib_i32 arpl_test_286_forms(void)
     return 1;
 }
 
-static lib_i32 arpl_test_memory_case(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_arpl_test_memory_case(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u32 address, lib_bool change)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     const lib_u16 adjacent = 0x3ca5u;
     lib_u16 value = change ? 0x5a01u : 0x5a03u;
 
-    arpl_prepare(&state, profile);
-    arpl_seed(&state.cpu);
+    x86_core_soft_test_cpu_arpl_prepare(&state, profile);
+    x86_core_soft_test_cpu_arpl_seed(&state.cpu);
     state.cpu.data.ecx = 0xb2b20003u;
     state.cpu.data.ebp = 0xe5e50400u;
     state.cpu.data.esi = 0x00000400u;
@@ -223,7 +223,7 @@ static lib_i32 arpl_test_memory_case(x86_core_base_cpu_profile profile,
     lib_memory_copy(state.memory + address + 0x10u, &adjacent,
         sizeof(adjacent));
     before = state.cpu;
-    if (!arpl_execute(&state, code, bytes, &after)) return 0;
+    if (!x86_core_soft_test_cpu_arpl_execute(&state, code, bytes, &after)) return 0;
     lib_memory_copy(&value, state.memory + address, sizeof(value));
     return value == 0x5a03u &&
         lib_memory_compare(state.memory + address + 0x10u, &adjacent,
@@ -232,10 +232,10 @@ static lib_i32 arpl_test_memory_case(x86_core_base_cpu_profile profile,
         X86_CORE_SOFT_CPU_BIT_IS_SET(after.data.eflags, X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) == change &&
         (after.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ==
             (before.data.eflags & ~X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) &&
-        arpl_same_other_registers(&before, &after, 8u);
+        x86_core_soft_test_cpu_arpl_same_other_registers(&before, &after, 8u);
 }
 
-static lib_i32 arpl_test_memory(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_arpl_test_memory(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 ds[] = {0x63u,0x0eu,0x00u,0x04u};
     static const lib_u8 ss[] = {0x63u,0x4eu,0x00u};
@@ -246,35 +246,35 @@ static lib_i32 arpl_test_memory(x86_core_base_cpu_profile profile)
     static const lib_u8 combined[] = {0x66u,0x67u,0x63u,0x0eu};
     static const lib_u8 operand[] = {0x66u,0x63u,0x0eu,0x00u,0x04u};
 
-    return arpl_test_memory_case(profile, ds, sizeof(ds), 0x3400u, LIB_TRUE) &&
-        arpl_test_memory_case(profile, ss, sizeof(ss), 0x5400u, LIB_FALSE) &&
-        arpl_test_memory_case(profile, es, sizeof(es), 0x4400u, LIB_TRUE) &&
-        arpl_test_memory_case(profile, fs, sizeof(fs), 0x6400u, LIB_TRUE) &&
-        arpl_test_memory_case(profile, gs, sizeof(gs), 0x7400u, LIB_TRUE) &&
-        arpl_test_memory_case(profile, address32, sizeof(address32), 0x3400u,
+    return x86_core_soft_test_cpu_arpl_test_memory_case(profile, ds, sizeof(ds), 0x3400u, LIB_TRUE) &&
+        x86_core_soft_test_cpu_arpl_test_memory_case(profile, ss, sizeof(ss), 0x5400u, LIB_FALSE) &&
+        x86_core_soft_test_cpu_arpl_test_memory_case(profile, es, sizeof(es), 0x4400u, LIB_TRUE) &&
+        x86_core_soft_test_cpu_arpl_test_memory_case(profile, fs, sizeof(fs), 0x6400u, LIB_TRUE) &&
+        x86_core_soft_test_cpu_arpl_test_memory_case(profile, gs, sizeof(gs), 0x7400u, LIB_TRUE) &&
+        x86_core_soft_test_cpu_arpl_test_memory_case(profile, address32, sizeof(address32), 0x3400u,
             LIB_TRUE) &&
-        arpl_test_memory_case(profile, combined, sizeof(combined), 0x3400u,
+        x86_core_soft_test_cpu_arpl_test_memory_case(profile, combined, sizeof(combined), 0x3400u,
             LIB_TRUE) &&
-        arpl_test_memory_case(profile, operand, sizeof(operand), 0x3400u,
+        x86_core_soft_test_cpu_arpl_test_memory_case(profile, operand, sizeof(operand), 0x3400u,
             LIB_TRUE);
 }
 
-static lib_i32 arpl_expect_ud(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_arpl_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     lib_u8 memory_before[8] = {0xa1u,0xa2u,0xa3u,0xa4u,
         0xa5u,0xa6u,0xa7u,0xa8u};
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     lib_memory_copy(state.memory + 0x0400u, memory_before,
         sizeof(memory_before));
-    return cpu_instruction_expect_real_fault(&state, code, bytes, 6u) &&
+    return x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 6u) &&
         lib_memory_compare(state.memory + 0x0400u, memory_before,
             sizeof(memory_before)) == 0;
 }
 
-static lib_i32 arpl_test_rejections(void)
+static lib_i32 x86_core_soft_test_cpu_arpl_test_rejections(void)
 {
     static const lib_u8 basic[] = {0x63u,0xc8u};
     static const x86_core_base_cpu_profile legacy[] = {
@@ -297,29 +297,29 @@ static lib_i32 arpl_test_rejections(void)
     lib_u8 profile, form;
 
     for (profile = 0u; profile != 3u; ++profile)
-        if (!arpl_expect_ud(legacy[profile], basic, sizeof(basic))) return 0;
+        if (!x86_core_soft_test_cpu_arpl_expect_ud(legacy[profile], basic, sizeof(basic))) return 0;
     for (profile = 0u; profile != 3u; ++profile)
         for (form = 0u; form != 3u; ++form)
-            if (!arpl_expect_ud(legacy[profile], attributes[form],
+            if (!x86_core_soft_test_cpu_arpl_expect_ud(legacy[profile], attributes[form],
                 form == 2u ? 4u : 3u)) return 0;
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile) {
-        if (!arpl_expect_ud(modern[profile], basic, sizeof(basic))) return 0;
+        if (!x86_core_soft_test_cpu_arpl_expect_ud(modern[profile], basic, sizeof(basic))) return 0;
         for (form = 0u; form != 4u; ++form)
-            if (!arpl_expect_ud(modern[profile], locks[form],
+            if (!x86_core_soft_test_cpu_arpl_expect_ud(modern[profile], locks[form],
                 form == 3u ? 5u : 4u)) return 0;
     }
     return 1;
 }
 
-static lib_i32 arpl_test_protected_limit(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_arpl_test_protected_limit(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x63u,0x0eu,0x00u,0x04u};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     const lib_u16 value = 0x5a01u;
 
-    arpl_prepare(&state, profile);
-    arpl_seed(&state.cpu);
+    x86_core_soft_test_cpu_arpl_prepare(&state, profile);
+    x86_core_soft_test_cpu_arpl_seed(&state.cpu);
     state.cpu.data.ecx = 3u;
     state.cpu.data.ds.limit = 0x000fu;
     state.cpu.data.idtr.limit = 0u;
@@ -336,12 +336,12 @@ static lib_i32 arpl_test_protected_limit(x86_core_base_cpu_profile profile)
         after.data.eip == before.data.eip &&
         after.data.ecx == before.data.ecx &&
         after.data.eflags == before.data.eflags &&
-        arpl_same_other_registers(&before, &after, 8u) &&
+        x86_core_soft_test_cpu_arpl_same_other_registers(&before, &after, 8u) &&
         lib_memory_compare(state.memory + 0x3400u, &value,
             sizeof(value)) == 0;
 }
 
-static lib_i32 arpl_test_metadata(void)
+static lib_i32 x86_core_soft_test_cpu_arpl_test_metadata(void)
 {
     x86_core_soft_cpu_instruction_metadata metadata =
         x86_core_soft_cpu_instruction_metadata_get(
@@ -357,13 +357,13 @@ lib_i32 main(void)
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
-    if (!arpl_test_286_forms() || !arpl_test_rejections() ||
-        !arpl_test_metadata()) return 1;
+    if (!x86_core_soft_test_cpu_arpl_test_286_forms() || !x86_core_soft_test_cpu_arpl_test_rejections() ||
+        !x86_core_soft_test_cpu_arpl_test_metadata()) return 1;
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        const lib_i32 registers = arpl_test_registers(profiles[index]);
-        const lib_i32 flags = arpl_test_flags(profiles[index]);
-        const lib_i32 limit = arpl_test_protected_limit(profiles[index]);
-        const lib_i32 memory = arpl_test_memory(profiles[index]);
+        const lib_i32 registers = x86_core_soft_test_cpu_arpl_test_registers(profiles[index]);
+        const lib_i32 flags = x86_core_soft_test_cpu_arpl_test_flags(profiles[index]);
+        const lib_i32 limit = x86_core_soft_test_cpu_arpl_test_protected_limit(profiles[index]);
+        const lib_i32 memory = x86_core_soft_test_cpu_arpl_test_memory(profiles[index]);
 
         if (!registers || !flags || !limit || !memory) {
             lib_c_fprintf(lib_c_stderr,

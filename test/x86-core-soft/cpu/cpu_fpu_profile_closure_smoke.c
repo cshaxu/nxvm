@@ -2,30 +2,30 @@
 #include "lib/types/scalar_interface.h"
 #include "x86-core-soft/cpu/cpu_interface.h"
 
-static lib_bool valid_cpu_profile(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_valid_cpu_profile(x86_core_base_cpu_profile profile)
 {
     return (profile >= X86_CORE_BASE_CPU_PROFILE_8086 &&
         profile <= X86_CORE_BASE_CPU_PROFILE_80486SX) ||
         profile == X86_CORE_BASE_CPU_PROFILE_AM386SXLV;
 }
 
-static lib_bool valid_fpu_profile(x86_core_base_fpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_valid_fpu_profile(x86_core_base_fpu_profile profile)
 {
     return profile >= X86_CORE_BASE_FPU_PROFILE_NONE &&
         profile <= X86_CORE_BASE_FPU_PROFILE_80387;
 }
 
-static lib_i32 verify_metadata(x86_core_soft_cpu_instruction_space space,
+static lib_i32 x86_core_soft_test_cpu_verify_metadata(x86_core_soft_cpu_instruction_space space,
     lib_u8 opcode, lib_u8 modrm)
 {
     x86_core_soft_cpu_instruction_metadata metadata =
         x86_core_soft_cpu_instruction_metadata_get(space, opcode, modrm);
 
-    return !valid_cpu_profile(metadata.minimum_cpu) ||
-        !valid_fpu_profile(metadata.minimum_fpu);
+    return !x86_core_soft_test_cpu_valid_cpu_profile(metadata.minimum_cpu) ||
+        !x86_core_soft_test_cpu_valid_fpu_profile(metadata.minimum_fpu);
 }
 
-static lib_i32 verify_minimum_profiles(void)
+static lib_i32 x86_core_soft_test_cpu_verify_minimum_profiles(void)
 {
     x86_core_soft_cpu_instruction_metadata metadata;
     lib_i32 failed = 0;
@@ -57,10 +57,10 @@ lib_i32 main(void)
     lib_i32 failed = 0;
 
     for (opcode = 0u; opcode <= 0xffu; ++opcode) {
-        failed |= verify_metadata(X86_CORE_SOFT_CPU_INSTRUCTION_PRIMARY,
+        failed |= x86_core_soft_test_cpu_verify_metadata(X86_CORE_SOFT_CPU_INSTRUCTION_PRIMARY,
             (lib_u8)opcode, 0u);
         for (modrm = 0u; modrm <= 0xffu; ++modrm) {
-            failed |= verify_metadata(X86_CORE_SOFT_CPU_INSTRUCTION_0F,
+            failed |= x86_core_soft_test_cpu_verify_metadata(X86_CORE_SOFT_CPU_INSTRUCTION_0F,
                 (lib_u8)opcode, (lib_u8)modrm);
         }
     }
@@ -81,7 +81,7 @@ lib_i32 main(void)
                 X86_CORE_SOFT_CPU_INSTRUCTION_FPU_ESCAPE, (lib_u8)opcode, 0u);
         if (opcode < 0xd8u || opcode > 0xdfu) failed |= metadata.valid;
     }
-    failed |= verify_minimum_profiles();
+    failed |= x86_core_soft_test_cpu_verify_minimum_profiles();
     if (failed) return 1;
     lib_c_printf("CPU-FPU-METADATA-CLOSURE:OK\n");
     return 0;

@@ -2,7 +2,7 @@
 #include "lib/types/file_interface.h"
 #include "support/cpu_instruction_fixture.h"
 
-static lib_i32 far_step(cpu_instruction_fixture *state, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_far_step(x86_core_soft_test_cpu_support_instruction_fixture *state, const lib_u8 *code,
     lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     state->cpu.data.eip = 0u;
@@ -12,7 +12,7 @@ static lib_i32 far_step(cpu_instruction_fixture *state, const lib_u8 *code,
     return !state->execution.stop_requested && !state->fault.valid;
 }
 
-static void far_prepare_protected(cpu_instruction_fixture *state,
+static void x86_core_soft_test_cpu_far_prepare_protected(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile)
 {
     static const lib_u8 gdt[] = {
@@ -27,7 +27,7 @@ static void far_prepare_protected(cpu_instruction_fixture *state,
     x86_core_soft_cpu_data_sreg *const ds = &state->cpu.data.ds;
     x86_core_soft_cpu_data_sreg *const ss = &state->cpu.data.ss;
 
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     lib_memory_copy(state->memory + 0x0300u, gdt, sizeof(gdt));
     state->cpu.data.gdtr.base = 0x0300u;
     state->cpu.data.gdtr.limit = (lib_u16)(sizeof(gdt) - 1u);
@@ -61,7 +61,7 @@ static void far_prepare_protected(cpu_instruction_fixture *state,
     state->cpu.data.esp = 0x8000u;
 }
 
-static lib_i32 far_expect_protected_fault(cpu_instruction_fixture *state,
+static lib_i32 x86_core_soft_test_cpu_far_expect_protected_fault(x86_core_soft_test_cpu_support_instruction_fixture *state,
     const lib_u8 *code, lib_u8 bytes, lib_u32 exception, const x86_core_soft_cpu_registers *before)
 {
     x86_core_soft_cpu_registers after;
@@ -86,7 +86,7 @@ static lib_i32 far_expect_protected_fault(cpu_instruction_fixture *state,
         after.data.cs.seg.exec.defsize == before->data.cs.seg.exec.defsize;
 }
 
-static lib_i32 far_test_protected_forms(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_far_test_protected_forms(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 jmp32[] = {0xeau,7u,0u,0u,0u,8u,0u,0xf4u};
     static const lib_u8 jmp16[] = {0x66u,0xeau,6u,0u,8u,0u,0xf4u};
@@ -104,13 +104,13 @@ static lib_i32 far_test_protected_forms(x86_core_base_cpu_profile profile)
     const lib_u8 jump_sizes[] = {sizeof(jmp32), sizeof(jmp16)};
     const lib_u8 *const calls[] = {call32, call16};
     const lib_u8 call_sizes[] = {sizeof(call32), sizeof(call16)};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before;
     x86_core_soft_cpu_registers after;
 
     for (lib_size index = 0u; index < 2u; ++index) {
-        far_prepare_protected(&state, profile);
-        if (!far_step(&state, jumps[index], jump_sizes[index], &after) ||
+        x86_core_soft_test_cpu_far_prepare_protected(&state, profile);
+        if (!x86_core_soft_test_cpu_far_step(&state, jumps[index], jump_sizes[index], &after) ||
             after.data.cs.selector != 8u || after.data.eip != 7u - index) {
             lib_c_fprintf(lib_c_stderr, "protected jump %u cs=%u ip=%u fault=%u\n", (unsigned)index,
                 (unsigned)after.data.cs.selector, (unsigned)after.data.eip,
@@ -119,9 +119,9 @@ static lib_i32 far_test_protected_forms(x86_core_base_cpu_profile profile)
         }
     }
     for (lib_size index = 0u; index < 2u; ++index) {
-        far_prepare_protected(&state, profile);
+        x86_core_soft_test_cpu_far_prepare_protected(&state, profile);
         before = state.cpu;
-        if (!far_step(&state, calls[index], call_sizes[index], &after) ||
+        if (!x86_core_soft_test_cpu_far_step(&state, calls[index], call_sizes[index], &after) ||
             after.data.eip != 10u - index || after.data.esp >= before.data.esp) {
             lib_c_fprintf(lib_c_stderr, "protected call %u ip=%u sp=%u fault=%u\n", (unsigned)index,
                 (unsigned)after.data.eip, (unsigned)after.data.esp,
@@ -142,19 +142,19 @@ static lib_i32 far_test_protected_forms(x86_core_base_cpu_profile profile)
         if (state.execution.stop_requested || state.fault.valid ||
             after.data.eax != 0xa5u) return 0;
     }
-    far_prepare_protected(&state, profile);
+    x86_core_soft_test_cpu_far_prepare_protected(&state, profile);
     lib_memory_copy(state.memory + state.cpu.data.ds.base + 0x0100u,
         (const lib_u8[]){6u,0u,0u,0u,8u,0u}, 6u);
-    if (!far_step(&state, indirect_jmp, sizeof(indirect_jmp), &after) ||
+    if (!x86_core_soft_test_cpu_far_step(&state, indirect_jmp, sizeof(indirect_jmp), &after) ||
         after.data.cs.selector != 8u || after.data.eip != 6u) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected indirect jump\n");
         return 0;
     }
-    far_prepare_protected(&state, profile);
+    x86_core_soft_test_cpu_far_prepare_protected(&state, profile);
     lib_memory_copy(state.memory + state.cpu.data.ds.base + 0x0100u,
         (const lib_u8[]){9u,0u,0u,0u,8u,0u}, 6u);
     before = state.cpu;
-    if (!far_step(&state, indirect_call, sizeof(indirect_call), &after) ||
+    if (!x86_core_soft_test_cpu_far_step(&state, indirect_call, sizeof(indirect_call), &after) ||
         after.data.eip != 9u || after.data.esp >= before.data.esp) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected indirect call\n");
         return 0;
@@ -169,36 +169,36 @@ static lib_i32 far_test_protected_forms(x86_core_base_cpu_profile profile)
     x86_core_soft_cpu_execution_refresh(&state.execution);
     after = state.cpu;
     if (state.execution.stop_requested || state.fault.valid || after.data.eax != 0xa5u) return 0;
-    far_prepare_protected(&state, profile);
+    x86_core_soft_test_cpu_far_prepare_protected(&state, profile);
     lib_memory_copy(state.memory + state.cpu.data.ss.base + state.cpu.data.esp,
         (const lib_u8[]){0u,0u,0u,0u,0x20u,0u,0u,0u}, 8u);
     before = state.cpu;
-    if (!far_expect_protected_fault(&state, (const lib_u8[]){0xcbu}, 1u,
+    if (!x86_core_soft_test_cpu_far_expect_protected_fault(&state, (const lib_u8[]){0xcbu}, 1u,
             X86_CORE_BASE_VCPUINS_EXCEPT_DF, &before)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected dpl fault\n");
         return 0;
     }
     if (state.memory[0x0325u] != 0xbau) return 0;
-    far_prepare_protected(&state, profile);
+    x86_core_soft_test_cpu_far_prepare_protected(&state, profile);
     lib_memory_copy(state.memory + state.cpu.data.ss.base + state.cpu.data.esp,
         (const lib_u8[]){0u,0u,0u,0u,0x28u,0u,0u,0u}, 8u);
     before = state.cpu;
-    if (!far_expect_protected_fault(&state, (const lib_u8[]){0xcbu}, 1u,
+    if (!x86_core_soft_test_cpu_far_expect_protected_fault(&state, (const lib_u8[]){0xcbu}, 1u,
             X86_CORE_BASE_VCPUINS_EXCEPT_DF, &before)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected np fault\n");
         return 0;
     }
     if (state.memory[0x032du] != 0x1au) return 0;
-    far_prepare_protected(&state, profile);
+    x86_core_soft_test_cpu_far_prepare_protected(&state, profile);
     before = state.cpu;
-    if (!far_expect_protected_fault(&state, (const lib_u8[]){0xffu,0xd8u}, 2u,
+    if (!x86_core_soft_test_cpu_far_expect_protected_fault(&state, (const lib_u8[]){0xffu,0xd8u}, 2u,
             X86_CORE_BASE_VCPUINS_EXCEPT_UD, &before)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected reserved d8\n");
         return 0;
     }
-    far_prepare_protected(&state, profile);
+    x86_core_soft_test_cpu_far_prepare_protected(&state, profile);
     before = state.cpu;
-    if (!far_expect_protected_fault(&state, (const lib_u8[]){0xffu,0xe8u}, 2u,
+    if (!x86_core_soft_test_cpu_far_expect_protected_fault(&state, (const lib_u8[]){0xffu,0xe8u}, 2u,
             X86_CORE_BASE_VCPUINS_EXCEPT_UD, &before)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected reserved e8\n");
         return 0;
@@ -206,7 +206,7 @@ static lib_i32 far_test_protected_forms(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 far_test_real_near_control(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_far_test_real_near_control(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 jump_near[] = {0xe9u,2u,0u,0xb0u,0u,0xf4u};
     static const lib_u8 jump_short[] = {0xebu,2u,0xb0u,0u,0xf4u};
@@ -224,57 +224,57 @@ static lib_i32 far_test_real_near_control(x86_core_base_cpu_profile profile)
         0xffu,0x26u,0u,1u,0xb0u,0xa5u,0xf4u
     };
     static const lib_u8 return_immediate[] = {0xc2u,2u,0u,0xf4u};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before;
     x86_core_soft_cpu_registers after;
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!cpu_instruction_run_steps(&state, jump_near, sizeof(jump_near), 2u, &after) ||
+    if (!x86_core_soft_test_cpu_support_instruction_run_steps(&state, jump_near, sizeof(jump_near), 2u, &after) ||
         after.data.ip != sizeof(jump_near) || after.data.ax != before.data.ax ||
         after.data.sp != before.data.sp || after.data.eflags != before.data.eflags) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!cpu_instruction_run_steps(&state, jump_short, sizeof(jump_short), 2u, &after) ||
+    if (!x86_core_soft_test_cpu_support_instruction_run_steps(&state, jump_short, sizeof(jump_short), 2u, &after) ||
         after.data.ip != sizeof(jump_short) || after.data.ax != before.data.ax ||
         after.data.sp != before.data.sp || after.data.eflags != before.data.eflags) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!cpu_instruction_run_steps(&state, call_near, sizeof(call_near), 3u, &after) ||
+    if (!x86_core_soft_test_cpu_support_instruction_run_steps(&state, call_near, sizeof(call_near), 3u, &after) ||
         after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!cpu_instruction_run_steps(&state, call_indirect, sizeof(call_indirect), 4u, &after) ||
+    if (!x86_core_soft_test_cpu_support_instruction_run_steps(&state, call_indirect, sizeof(call_indirect), 4u, &after) ||
         after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     before = state.cpu;
-    if (!cpu_instruction_run_steps(&state, jump_indirect, sizeof(jump_indirect), 3u, &after) ||
+    if (!x86_core_soft_test_cpu_support_instruction_run_steps(&state, jump_indirect, sizeof(jump_indirect), 3u, &after) ||
         after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     lib_memory_copy(state.memory + 0x0100u, (const lib_u8[]){7u,0u}, 2u);
     before = state.cpu;
-    if (!cpu_instruction_run_steps(&state, call_indirect_memory, sizeof(call_indirect_memory), 3u,
+    if (!x86_core_soft_test_cpu_support_instruction_run_steps(&state, call_indirect_memory, sizeof(call_indirect_memory), 3u,
             &after) || after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     lib_memory_copy(state.memory + 0x0100u, (const lib_u8[]){4u,0u}, 2u);
     before = state.cpu;
-    if (!cpu_instruction_run_steps(&state, jump_indirect_memory, sizeof(jump_indirect_memory), 2u,
+    if (!x86_core_soft_test_cpu_support_instruction_run_steps(&state, jump_indirect_memory, sizeof(jump_indirect_memory), 2u,
             &after) || after.data.al != 0xa5u || after.data.sp != before.data.sp ||
         after.data.eflags != before.data.eflags) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.sp = 0x8000u;
     lib_memory_copy(state.memory + 0x8000u, (const lib_u8[]){3u,0u}, 2u);
     before = state.cpu;
-    return far_step(&state, return_immediate, sizeof(return_immediate), &after) &&
+    return x86_core_soft_test_cpu_far_step(&state, return_immediate, sizeof(return_immediate), &after) &&
         after.data.ip == 3u && after.data.sp == before.data.sp + 4u &&
         after.data.eflags == before.data.eflags;
 }
 
-static lib_i32 far_test_real_mode(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_far_test_real_mode(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 jump[] = {0xeau,0u,0u,0u,1u};
     static const lib_u8 call[] = {0x9au,0u,0u,0u,1u};
@@ -286,63 +286,63 @@ static lib_i32 far_test_real_mode(x86_core_base_cpu_profile profile)
     static const lib_u8 reserved[][2] = {
         {0xffu,0xd8u}, {0xffu,0xe8u}, {0xffu,0xf8u}
     };
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers after;
     lib_size index;
 
-    cpu_instruction_prepare(&state, profile);
-    if (!far_step(&state, jump, sizeof(jump), &after) ||
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    if (!x86_core_soft_test_cpu_far_step(&state, jump, sizeof(jump), &after) ||
         after.data.cs.selector != 0x100u || after.data.cs.base != 0x1000u) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.esp = 0x8000u;
-    if (!far_step(&state, call, sizeof(call), &after) ||
+    if (!x86_core_soft_test_cpu_far_step(&state, call, sizeof(call), &after) ||
         after.data.cs.selector != 0x100u || after.data.sp != 0x7ffcu) return 0;
     state.memory[0x1000u] = retf[0u];
     x86_core_soft_cpu_execution_refresh(&state.execution);
     after = state.cpu;
     if (state.execution.stop_requested || state.fault.valid ||
         after.data.cs.selector != 0u || after.data.sp != 0x8000u) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.esp = 0x8000u;
-    if (!far_step(&state, call, sizeof(call), &after) ||
+    if (!x86_core_soft_test_cpu_far_step(&state, call, sizeof(call), &after) ||
         after.data.cs.selector != 0x100u || after.data.sp != 0x7ffcu) return 0;
     lib_memory_copy(state.memory + 0x1000u, retf_immediate, sizeof(retf_immediate));
     x86_core_soft_cpu_execution_refresh(&state.execution);
     after = state.cpu;
     if (state.execution.stop_requested || state.fault.valid ||
         after.data.cs.selector != 0u || after.data.sp != 0x8002u) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     lib_memory_copy(state.memory + 0x0100u, (const lib_u8[]){0u,0u,0u,1u}, 4u);
-    if (!far_step(&state, indirect_jump, sizeof(indirect_jump), &after) ||
+    if (!x86_core_soft_test_cpu_far_step(&state, indirect_jump, sizeof(indirect_jump), &after) ||
         after.data.cs.selector != 0x100u || after.data.cs.base != 0x1000u) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     /* Separate DS from CS so wrapped pointer bytes cannot alias the opcode.
      * Early CPUs wrap the second word; 286 and later reject the full four-byte span. */
     state.cpu.data.ds.base = 0x10000u;
     lib_memory_copy(state.memory + 0x1fffeu, (const lib_u8[]){0u,0u}, 2u);
     lib_memory_copy(state.memory + 0x10000u, (const lib_u8[]){0u,2u}, 2u);
     if (profile < X86_CORE_BASE_CPU_PROFILE_80286) {
-        if (!far_step(&state, indirect_jump_boundary, sizeof(indirect_jump_boundary), &after) ||
+        if (!x86_core_soft_test_cpu_far_step(&state, indirect_jump_boundary, sizeof(indirect_jump_boundary), &after) ||
             after.data.cs.selector != 0x200u || after.data.cs.base != 0x2000u) return 0;
     } else {
-        if (!cpu_instruction_expect_real_fault(&state, indirect_jump_boundary,
+        if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, indirect_jump_boundary,
                 sizeof(indirect_jump_boundary), 13u)) return 0;
     }
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.esp = 0x8000u;
     lib_memory_copy(state.memory + 0x0100u, (const lib_u8[]){0u,0u,0u,1u}, 4u);
-    if (!far_step(&state, indirect_call, sizeof(indirect_call), &after) ||
+    if (!x86_core_soft_test_cpu_far_step(&state, indirect_call, sizeof(indirect_call), &after) ||
         after.data.cs.selector != 0x100u || after.data.sp != 0x7ffcu) return 0;
     state.memory[0x1000u] = retf[0u];
     x86_core_soft_cpu_execution_refresh(&state.execution);
     after = state.cpu;
     if (state.execution.stop_requested || state.fault.valid ||
         after.data.cs.selector != 0u || after.data.sp != 0x8000u) return 0;
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     for (index = 0u; index < sizeof(reserved) / sizeof(reserved[0]); ++index) {
-        if (!cpu_instruction_expect_real_fault(&state, reserved[index],
+        if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, reserved[index],
                 sizeof(reserved[index]), 6u)) return 0;
-        cpu_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     }
     return 1;
 }
@@ -354,15 +354,15 @@ int main(void)
         X86_CORE_BASE_CPU_PROFILE_80286, X86_CORE_BASE_CPU_PROFILE_80386,
         X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    if (!far_test_protected_forms(X86_CORE_BASE_CPU_PROFILE_80386) ||
-        !far_test_protected_forms(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
+    if (!x86_core_soft_test_cpu_far_test_protected_forms(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !x86_core_soft_test_cpu_far_test_protected_forms(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_fprintf(lib_c_stderr, "%s", "protected\n");
         return 1;
     }
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
-        if (!far_test_real_mode(profiles[index]) ||
-            !far_test_real_near_control(profiles[index])) {
+        if (!x86_core_soft_test_cpu_far_test_real_mode(profiles[index]) ||
+            !x86_core_soft_test_cpu_far_test_real_near_control(profiles[index])) {
             lib_c_fprintf(lib_c_stderr, "real profile %u\n", (unsigned)profiles[index]);
             return 1;
         }

@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: terminal-UD assertions stay CPU-owned. */
-static lib_i32 lld_test_real(void)
+static lib_i32 x86_core_soft_test_cpu_lld_test_real(void)
 {
     static const lib_u8 opcodes[] = { 0xc4u, 0xc5u };
     static const x86_core_base_cpu_profile legacy_profiles[] = {
@@ -25,7 +25,7 @@ static lib_i32 lld_test_real(void)
             for (operand32 = 0u; operand32 != 2u; ++operand32) {
                 if (operand32 && profile != 2u)
                     continue;
-                cpu_instruction_fixture state;
+                x86_core_soft_test_cpu_support_instruction_fixture state;
                 x86_core_soft_cpu_registers after;
                 lib_status status;
                 lib_u8 code[] = { opcodes[opcode], 0x06u, 0x00u, 0x10u, 0u };
@@ -33,7 +33,7 @@ static lib_i32 lld_test_real(void)
                 lib_u8 code_bytes = operand32 ? 5u : 4u;
                 lib_u8 pointer_bytes = operand32 ? 6u : 4u;
                 lib_i32 failed = 0;
-                cpu_instruction_prepare(&state, legacy_profiles[profile]);
+                x86_core_soft_test_cpu_support_instruction_prepare(&state, legacy_profiles[profile]);
 
                 if (operand32) {
                     code[0] = 0x66u;
@@ -47,8 +47,8 @@ static lib_i32 lld_test_real(void)
                         X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
                     state.cpu.data.es.selector = 0x1111u;
                     state.cpu.data.ds.selector = 0x2222u;
-                    failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-                        (status = cpu_instruction_run(&state, code, code_bytes, &after)) != LIB_STATUS_OK ||
+                    failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                        (status = x86_core_soft_test_cpu_support_instruction_run(&state, code, code_bytes, &after)) != LIB_STATUS_OK ||
                         state.fault.valid || after.data.eip != code_bytes ||
                         after.data.eflags !=
                             (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
@@ -66,21 +66,21 @@ static lib_i32 lld_test_real(void)
     return 1;
 }
 
-static lib_i32 lld_test_reg_direct_ud(void)
+static lib_i32 x86_core_soft_test_cpu_lld_test_reg_direct_ud(void)
 {
     static const lib_u8 opcodes[] = { 0xc4u, 0xc5u };
     lib_u8 opcode;
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         lib_u8 code[] = { opcodes[opcode], 0xc0u };
         lib_i32 failed = 0;
-        cpu_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, X86_CORE_BASE_CPU_PROFILE_80386);
 
         if (!failed) {
             state.cpu.data.es.selector = 0x1111u;
             state.cpu.data.ds.selector = 0x2222u;
-            failed |= !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u);
+            failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, sizeof(code), 6u);
         }
 
         if (failed)
@@ -89,7 +89,7 @@ static lib_i32 lld_test_reg_direct_ud(void)
     return 1;
 }
 
-static lib_i32 lld_test_80286_operand32_ud(void)
+static lib_i32 x86_core_soft_test_cpu_lld_test_80286_operand32_ud(void)
 {
     static const lib_u8 opcodes[] = { 0xc4u, 0xc5u };
     static const x86_core_base_cpu_profile profiles[] = {
@@ -102,15 +102,15 @@ static lib_i32 lld_test_80286_operand32_ud(void)
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
         for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
                 ++profile) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             lib_u8 code[] = { 0x66u, opcodes[opcode], 0x06u, 0x00u, 0x10u };
             lib_i32 failed = 0;
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
 
             if (!failed) {
                 state.cpu.data.es.selector = 0x1111u;
                 state.cpu.data.ds.selector = 0x2222u;
-                failed |= !cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u);
+                failed |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, sizeof(code), 6u);
             }
 
             if (failed)
@@ -120,7 +120,7 @@ static lib_i32 lld_test_80286_operand32_ud(void)
     return 1;
 }
 
-static lib_i32 lld_prepare_protected(cpu_instruction_fixture *state)
+static lib_i32 x86_core_soft_test_cpu_lld_prepare_protected(x86_core_soft_test_cpu_support_instruction_fixture *state)
 {
     static const lib_u8 pointer[] = { 0x1fu, 0, 0, 0x03u, 0, 0 };
     static const lib_u8 gdt[] = {
@@ -135,7 +135,7 @@ static lib_i32 lld_prepare_protected(cpu_instruction_fixture *state)
         0x00u
     };
 
-    cpu_instruction_prepare(state, X86_CORE_BASE_CPU_PROFILE_80386);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, X86_CORE_BASE_CPU_PROFILE_80386);
     lib_memory_copy(state->memory + 0x100u, pointer, sizeof(pointer));
     lib_memory_copy(state->memory + 0x300u, gdt, sizeof(gdt));
     lib_memory_copy(state->memory, bootstrap, sizeof(bootstrap));
@@ -146,7 +146,7 @@ static lib_i32 lld_prepare_protected(cpu_instruction_fixture *state)
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
 }
 
-static lib_i32 lld_test_protected(void)
+static lib_i32 x86_core_soft_test_cpu_lld_test_protected(void)
 {
     static const lib_u8 opcodes[] = { 0xc4u, 0xc5u };
     static const lib_u8 pointer16[] = { 0x44u, 0x33u, 0x10u, 0x00u };
@@ -158,13 +158,13 @@ static lib_i32 lld_test_protected(void)
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
         for (operand32 = 0u; operand32 != 2u; ++operand32) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers after;
             lib_u8 code[] = { opcodes[opcode], 0x06u, 0x00u, 0x10u, 0u };
             const lib_u8 *pointer = operand32 ? pointer32 : pointer16;
             lib_u8 code_bytes = operand32 ? 5u : 4u;
             lib_u8 pointer_bytes = operand32 ? 6u : 4u;
-            lib_i32 failed = !lld_prepare_protected(&state);
+            lib_i32 failed = !x86_core_soft_test_cpu_lld_prepare_protected(&state);
 
             if (operand32) {
                 code[0] = 0x66u;
@@ -178,8 +178,8 @@ static lib_i32 lld_test_protected(void)
                 state.cpu.data.ds.selector = 0x2222u;
                 state.cpu.data.eflags =
                     X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-                failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-                    cpu_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                    x86_core_soft_test_cpu_support_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
                 state.cpu.data.eip = 0u;
                 x86_core_soft_cpu_execution_refresh(&state.execution);
                 failed |= state.execution.stop_requested;
@@ -199,17 +199,17 @@ static lib_i32 lld_test_protected(void)
     return 1;
 }
 
-static lib_i32 lld_test_source_fault_atomicity(void)
+static lib_i32 x86_core_soft_test_cpu_lld_test_source_fault_atomicity(void)
 {
     static const lib_u8 opcodes[] = { 0xc4u, 0xc5u };
     lib_u8 opcode;
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         lib_u8 code[] = { opcodes[opcode], 0x06u, 0x00u, 0x10u };
-        lib_i32 failed = !lld_prepare_protected(&state);
+        lib_i32 failed = !x86_core_soft_test_cpu_lld_prepare_protected(&state);
 
         if (!failed) {
             state.cpu.data.ds.limit = 0x1001u;
@@ -218,7 +218,7 @@ static lib_i32 lld_test_source_fault_atomicity(void)
             state.cpu.data.ds.selector = 0x2222u;
             state.cpu.data.eflags =
                 X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-            failed |= cpu_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             state.cpu.data.eip = 0u;
             before = state.cpu;
             x86_core_soft_cpu_execution_refresh(&state.execution);
@@ -242,9 +242,9 @@ static lib_i32 lld_test_source_fault_atomicity(void)
 
 lib_i32 main(void)
 {
-    if (!lld_test_real() || !lld_test_reg_direct_ud() ||
-            !lld_test_80286_operand32_ud() || !lld_test_protected() ||
-            !lld_test_source_fault_atomicity())
+    if (!x86_core_soft_test_cpu_lld_test_real() || !x86_core_soft_test_cpu_lld_test_reg_direct_ud() ||
+            !x86_core_soft_test_cpu_lld_test_80286_operand32_ud() || !x86_core_soft_test_cpu_lld_test_protected() ||
+            !x86_core_soft_test_cpu_lld_test_source_fault_atomicity())
         return 1;
     lib_c_printf("LES-LDS:OK\n");
     return 0;

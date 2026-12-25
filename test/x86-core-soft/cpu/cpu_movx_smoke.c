@@ -2,14 +2,14 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct movx_form {
+typedef struct x86_core_soft_test_cpu_movx_form {
     lib_u8 opcode;
     lib_u32 source;
     lib_u32 result;
     lib_u8 source_bytes;
-} movx_form;
+} x86_core_soft_test_cpu_movx_form;
 
-static lib_i32 movx_run(cpu_instruction_fixture *state, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_movx_run(x86_core_soft_test_cpu_support_instruction_fixture *state, const lib_u8 *code,
     lib_size bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(state->memory, code, bytes);
@@ -19,9 +19,9 @@ static lib_i32 movx_run(cpu_instruction_fixture *state, const lib_u8 *code,
         !state->execution.stop_requested;
 }
 
-static lib_i32 movx_test_forms(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_movx_test_forms(x86_core_base_cpu_profile profile)
 {
-    static const movx_form forms[] = {
+    static const x86_core_soft_test_cpu_movx_form forms[] = {
         {0xb6u, 0x00000080u, 0x00000080u, 1u},
         {0xb7u, 0x00008001u, 0x00008001u, 2u},
         {0xbeu, 0x00000080u, 0xffffff80u, 1u},
@@ -45,12 +45,12 @@ static lib_i32 movx_test_forms(x86_core_base_cpu_profile profile)
                     (0xaabb0000u | (forms[form_index].result & 0xffffu));
                 const lib_size code_size = (operand32 ? 1u : 0u) +
                     (memory ? 5u : 3u);
-                cpu_instruction_fixture state;
+                x86_core_soft_test_cpu_support_instruction_fixture state;
                 x86_core_soft_cpu_registers after;
                 lib_i32 failed = 0;
                 lib_size index = 0u;
 
-                cpu_instruction_prepare(&state, profile);
+                x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
 
                 if (operand32) code[index++] = 0x66u;
                 code[index++] = 0x0fu;
@@ -65,7 +65,7 @@ static lib_i32 movx_test_forms(x86_core_base_cpu_profile profile)
                 state.cpu.data.eflags = flags;
                 if (memory) lib_memory_copy(state.memory + 0x4000u, source,
                     forms[form_index].source_bytes);
-                failed |= !movx_run(&state, code, code_size, &after) ||
+                failed |= !x86_core_soft_test_cpu_movx_run(&state, code, code_size, &after) ||
                     after.data.ecx != expected || after.data.eflags != flags ||
                     after.data.eip != code_size;
                 if (failed) return 0;
@@ -75,21 +75,21 @@ static lib_i32 movx_test_forms(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 movx_test_address_prefix(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_movx_test_address_prefix(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x67u,0x66u,0x0fu,0xbfu,0x0eu};
     const lib_u8 source[] = {0x01u,0x80u};
     const lib_u32 flags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers after;
     lib_i32 failed = 0;
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.ecx = 0xaabbccddu;
     state.cpu.data.esi = 0x4000u;
     state.cpu.data.eflags = flags;
     lib_memory_copy(state.memory + 0x4000u, source, sizeof(source));
-    failed |= !movx_run(&state, code, sizeof(code), &after) ||
+    failed |= !x86_core_soft_test_cpu_movx_run(&state, code, sizeof(code), &after) ||
         after.data.ecx != 0xffff8001u || after.data.esi != 0x4000u ||
         after.data.eflags != flags || after.data.eip != sizeof(code);
     return !failed;
@@ -102,7 +102,7 @@ lib_i32 main(void)
     };
 
     for (lib_size profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
-        if (!movx_test_forms(profiles[profile]) || !movx_test_address_prefix(profiles[profile]))
+        if (!x86_core_soft_test_cpu_movx_test_forms(profiles[profile]) || !x86_core_soft_test_cpu_movx_test_address_prefix(profiles[profile]))
             return 1;
     lib_c_printf("MOVX-CPU:OK\n");
     return 0;

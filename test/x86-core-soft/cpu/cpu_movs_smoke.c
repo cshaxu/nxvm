@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: MOVS prefix rejection is CPU-owned. */
 
-static void movs_seed(cpu_instruction_fixture *state)
+static void x86_core_soft_test_cpu_movs_seed(x86_core_soft_test_cpu_support_instruction_fixture *state)
 {
     x86_core_soft_cpu_registers *cpu = &state->cpu;
 
@@ -23,7 +23,7 @@ static void movs_seed(cpu_instruction_fixture *state)
     cpu->data.gs.base = 0x50000u;
 }
 
-static lib_bool movs_nonindexes_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after,
+static lib_bool x86_core_soft_test_cpu_movs_nonindexes_same(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after,
     lib_bool count_changes)
 {
     return before->data.eax == after->data.eax &&
@@ -35,28 +35,28 @@ static lib_bool movs_nonindexes_same(const x86_core_soft_cpu_registers *before, 
         before->data.eflags == after->data.eflags;
 }
 
-static lib_i32 movs_single(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_movs_single(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, lib_u8 width, lib_bool address32,
     lib_bool decrement, lib_u32 source_address, lib_u32 destination_address,
     lib_u32 source)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     lib_u32 source_after = 0u;
     lib_u32 destination = 0xa5a5a5a5u, destination_after = 0u;
     lib_u32 offset = address32 ? 0x1000u : 0u;
 
-    cpu_instruction_prepare(&state, profile);
-    movs_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_movs_seed(&state);
     state.cpu.data.esi += offset;
     state.cpu.data.edi += offset;
     if (decrement) state.cpu.data.eflags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF;
     lib_memory_copy(state.memory + source_address, &source, width);
     lib_memory_copy(state.memory + destination_address, &destination, width);
     before = state.cpu;
-    if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+    if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
         state.fault.valid || after.data.eip != bytes ||
-        !movs_nonindexes_same(&before, &after, LIB_FALSE) ||
+        !x86_core_soft_test_cpu_movs_nonindexes_same(&before, &after, LIB_FALSE) ||
         after.data.esi != before.data.esi +
             (decrement ? -(lib_i32)width : width) ||
         after.data.edi != before.data.edi +
@@ -69,7 +69,7 @@ static lib_i32 movs_single(x86_core_base_cpu_profile profile,
             width == 2u ? 0xffffu : 0xffffffffu));
 }
 
-static lib_i32 movs_test_single(void)
+static lib_i32 x86_core_soft_test_cpu_movs_test_single(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -91,38 +91,38 @@ static lib_i32 movs_test_single(void)
     lib_u8 profile;
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
-        if (!movs_single(profiles[profile], &movsb, 1u, 1u, LIB_FALSE,
+        if (!x86_core_soft_test_cpu_movs_single(profiles[profile], &movsb, 1u, 1u, LIB_FALSE,
             LIB_FALSE, 0x10010u, 0x20020u, 0x12345678u) ||
-            !movs_single(profiles[profile], &movsw, 1u, 2u, LIB_FALSE,
+            !x86_core_soft_test_cpu_movs_single(profiles[profile], &movsw, 1u, 2u, LIB_FALSE,
             LIB_FALSE, 0x10010u, 0x20020u, 0x12345678u)) return 0;
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile) {
-        if (!movs_single(modern[profile], dword, 2u, 4u,
+        if (!x86_core_soft_test_cpu_movs_single(modern[profile], dword, 2u, 4u,
                 LIB_FALSE, LIB_FALSE, 0x10010u, 0x20020u, 0x12345678u) ||
-            !movs_single(modern[profile], addr, 2u, 1u,
+            !x86_core_soft_test_cpu_movs_single(modern[profile], addr, 2u, 1u,
                 LIB_TRUE, LIB_FALSE, 0x11010u, 0x21020u, 0x12345678u) ||
-            !movs_single(modern[profile], both, 3u, 4u,
+            !x86_core_soft_test_cpu_movs_single(modern[profile], both, 3u, 4u,
                 LIB_TRUE, LIB_FALSE, 0x11010u, 0x21020u, 0x12345678u) ||
-            !movs_single(modern[profile], cs, 2u, 1u,
+            !x86_core_soft_test_cpu_movs_single(modern[profile], cs, 2u, 1u,
                 LIB_FALSE, LIB_FALSE, 0x10u, 0x20020u, 0x1100u) ||
-            !movs_single(modern[profile], ss, 2u, 1u,
+            !x86_core_soft_test_cpu_movs_single(modern[profile], ss, 2u, 1u,
                 LIB_FALSE, LIB_FALSE, 0x30010u, 0x20020u, 0x1101u) ||
-            !movs_single(modern[profile], fs, 2u, 1u,
+            !x86_core_soft_test_cpu_movs_single(modern[profile], fs, 2u, 1u,
                 LIB_FALSE, LIB_FALSE, 0x40010u, 0x20020u, 0x1102u) ||
-            !movs_single(modern[profile], gs, 2u, 1u,
+            !x86_core_soft_test_cpu_movs_single(modern[profile], gs, 2u, 1u,
                 LIB_FALSE, LIB_FALSE, 0x50010u, 0x20020u, 0x1103u) ||
-            !movs_single(modern[profile], es, 2u, 1u,
+            !x86_core_soft_test_cpu_movs_single(modern[profile], es, 2u, 1u,
                 LIB_FALSE, LIB_FALSE, 0x20010u, 0x20020u, 0x1104u) ||
-            !movs_single(modern[profile], &movsw, 1u, 2u,
+            !x86_core_soft_test_cpu_movs_single(modern[profile], &movsw, 1u, 2u,
                 LIB_FALSE, LIB_TRUE, 0x10010u, 0x20020u, 0x1105u)) return 0;
     }
     return 1;
 }
 
-static lib_i32 movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
+static lib_i32 x86_core_soft_test_cpu_movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 bytes, lib_u8 width, lib_bool address32, lib_u8 count,
     lib_bool decrement)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     static const lib_u32 source[] = {0x11223344u, 0x55667788u, 0x99aabbccu};
     lib_u32 source_index = address32 ? 0x1010u : 0x10u;
@@ -131,8 +131,8 @@ static lib_i32 movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
     lib_u8 slots = count == 0u ? 1u : count;
     lib_u8 index;
 
-    cpu_instruction_prepare(&state, profile);
-    movs_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_movs_seed(&state);
     if (decrement) {
         source_index += (count - 1u) * width;
         destination_index += (count - 1u) * width;
@@ -162,7 +162,7 @@ static lib_i32 movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
     }
     after = state.cpu;
     if (state.fault.valid || after.data.eip != bytes ||
-        !movs_nonindexes_same(&before, &after, LIB_TRUE) ||
+        !x86_core_soft_test_cpu_movs_nonindexes_same(&before, &after, LIB_TRUE) ||
         after.data.ecx != (address32 ? 0u : before.data.ecx & 0xffff0000u) ||
         after.data.esi != (address32 ? source_index +
             (decrement ? -(lib_i32)(count * width) : count * width) :
@@ -204,7 +204,7 @@ static lib_i32 movs_rep(x86_core_base_cpu_profile profile, const lib_u8 *code,
     return 1;
 }
 
-static lib_i32 movs_test_rep(void)
+static lib_i32 x86_core_soft_test_cpu_movs_test_rep(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -222,46 +222,46 @@ static lib_i32 movs_test_rep(void)
     lib_u8 profile;
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
-        if (!movs_rep(profiles[profile], rep_movsb, 2u, 1u, LIB_FALSE, 0u,
-            LIB_FALSE) || !movs_rep(profiles[profile], rep_movsb, 2u, 1u,
-            LIB_FALSE, 1u, LIB_FALSE) || !movs_rep(profiles[profile],
+        if (!x86_core_soft_test_cpu_movs_rep(profiles[profile], rep_movsb, 2u, 1u, LIB_FALSE, 0u,
+            LIB_FALSE) || !x86_core_soft_test_cpu_movs_rep(profiles[profile], rep_movsb, 2u, 1u,
+            LIB_FALSE, 1u, LIB_FALSE) || !x86_core_soft_test_cpu_movs_rep(profiles[profile],
             rep_movsb, 2u, 1u, LIB_FALSE, 3u, LIB_FALSE) ||
-            !movs_rep(profiles[profile], rep_movsw, 2u, 2u, LIB_FALSE,
+            !x86_core_soft_test_cpu_movs_rep(profiles[profile], rep_movsw, 2u, 2u, LIB_FALSE,
             3u, LIB_FALSE)) return 0;
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile) {
-        if (!movs_rep(modern[profile], rep_movsd, 3u, 4u,
+        if (!x86_core_soft_test_cpu_movs_rep(modern[profile], rep_movsd, 3u, 4u,
                 LIB_FALSE, 3u, LIB_FALSE) ||
-            !movs_rep(modern[profile], rep_addr32_movsb, 3u, 1u,
+            !x86_core_soft_test_cpu_movs_rep(modern[profile], rep_addr32_movsb, 3u, 1u,
                 LIB_TRUE, 3u, LIB_FALSE) ||
-            !movs_rep(modern[profile], rep_addr32_movsd, 4u, 4u,
+            !x86_core_soft_test_cpu_movs_rep(modern[profile], rep_addr32_movsd, 4u, 4u,
                 LIB_TRUE, 3u, LIB_FALSE) ||
-            !movs_rep(modern[profile], rep_movsw, 2u, 2u,
+            !x86_core_soft_test_cpu_movs_rep(modern[profile], rep_movsw, 2u, 2u,
                 LIB_FALSE, 3u, LIB_TRUE)) return 0;
     }
     return 1;
 }
 
-static lib_i32 movs_rejection(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_movs_rejection(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     lib_u16 source = 0x3344u;
     lib_u16 destination = 0xa5a5u;
 
-    cpu_instruction_prepare(&state, profile);
-    movs_seed(&state);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_movs_seed(&state);
     state.cpu.data.ecx = 3u;
     lib_memory_copy(state.memory + 0x10010u, &source, sizeof(source));
     lib_memory_copy(state.memory + 0x20020u, &destination,
         sizeof(destination));
-    if (!cpu_instruction_expect_real_fault(&state, code, bytes, 6u)) return 0;
+    if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 6u)) return 0;
     lib_memory_copy(&source, state.memory + 0x10010u, sizeof(source));
     lib_memory_copy(&destination, state.memory + 0x20020u,
         sizeof(destination));
     return source == 0x3344u && destination == 0xa5a5u;
 }
 
-static lib_i32 movs_test_rejections(void)
+static lib_i32 x86_core_soft_test_cpu_movs_test_rejections(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086, X86_CORE_BASE_CPU_PROFILE_80186,
@@ -282,22 +282,22 @@ static lib_i32 movs_test_rejections(void)
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
         for (form = 0u; form != sizeof(prefix_bytes); ++form)
-            if (!movs_rejection(profiles[profile], prefixes[form],
+            if (!x86_core_soft_test_cpu_movs_rejection(profiles[profile], prefixes[form],
                 prefix_bytes[form])) return 0;
     for (profile = 0u; profile != sizeof(modern) / sizeof(modern[0]); ++profile)
         for (form = 0u; form != sizeof(lock_bytes); ++form)
-            if (!movs_rejection(modern[profile],
+            if (!x86_core_soft_test_cpu_movs_rejection(modern[profile],
                 locks[form], lock_bytes[form])) return 0;
     return 1;
 }
 
-static lib_i32 movs_test_protected_limits(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_movs_test_protected_limits(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 codes[][2] = {{0xa4u, 0u}, {0x66u, 0xa5u}};
     lib_u8 form;
 
     for (form = 0u; form != 2u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         lib_u32 source = 0x11223344u;
         lib_u32 destination = 0xa5a5a5a5u;
@@ -305,8 +305,8 @@ static lib_i32 movs_test_protected_limits(x86_core_base_cpu_profile profile)
         lib_u32 destination_address = form == 0u ? 0x3020u : 0x3010u;
         lib_u8 width = form == 0u ? 1u : 4u;
 
-        cpu_instruction_prepare(&state, profile);
-        movs_seed(&state);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_movs_seed(&state);
         state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
         state.cpu.data.cs.flagValid = LIB_TRUE;
         state.cpu.data.cs.selector = 0x08u;
@@ -343,7 +343,7 @@ static lib_i32 movs_test_protected_limits(x86_core_base_cpu_profile profile)
         if (!x86_core_soft_cpu_is_shutdown(&state.execution) || state.execution.stop_requested || state.fault.valid || !state.delivered_exception.valid ||
             state.delivered_exception.exception_mask != X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN ||
             after.data.eip != 0u ||
-            !movs_nonindexes_same(&before, &after, LIB_FALSE) ||
+            !x86_core_soft_test_cpu_movs_nonindexes_same(&before, &after, LIB_FALSE) ||
             after.data.esi != before.data.esi ||
             after.data.edi != before.data.edi ||
             lib_memory_compare(&before.data.ds, &after.data.ds,
@@ -360,20 +360,20 @@ static lib_i32 movs_test_protected_limits(x86_core_base_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    if (!movs_test_single()) {
+    if (!x86_core_soft_test_cpu_movs_test_single()) {
         lib_c_printf("MOVS stage=single\n");
         return 1;
     }
-    if (!movs_test_rep()) {
+    if (!x86_core_soft_test_cpu_movs_test_rep()) {
         lib_c_printf("MOVS stage=rep\n");
         return 1;
     }
-    if (!movs_test_rejections()) {
+    if (!x86_core_soft_test_cpu_movs_test_rejections()) {
         lib_c_printf("MOVS stage=rejections\n");
         return 1;
     }
-    if (!movs_test_protected_limits(X86_CORE_BASE_CPU_PROFILE_80386) ||
-        !movs_test_protected_limits(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
+    if (!x86_core_soft_test_cpu_movs_test_protected_limits(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !x86_core_soft_test_cpu_movs_test_protected_limits(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_printf("MOVS stage=protected\n");
         return 1;
     }

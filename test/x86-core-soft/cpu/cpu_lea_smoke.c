@@ -4,7 +4,7 @@
 
 /* REAL_UD_TERMINAL_CPU_OWNER: CPU-local IDTR excludes vector 6,
  * preserving the original no-handler terminal-fault cases. */
-static void lea_run_prepared(cpu_instruction_fixture *state, const lib_u8 *code,
+static void x86_core_soft_test_cpu_lea_run_prepared(x86_core_soft_test_cpu_support_instruction_fixture *state, const lib_u8 *code,
     lib_u8 bytes, x86_core_soft_cpu_registers *after)
 {
     lib_memory_copy(state->memory, code, bytes);
@@ -12,7 +12,7 @@ static void lea_run_prepared(cpu_instruction_fixture *state, const lib_u8 *code,
     *after = state->cpu;
 }
 
-static void lea_set_registers(cpu_instruction_fixture *state)
+static void x86_core_soft_test_cpu_lea_set_registers(x86_core_soft_test_cpu_support_instruction_fixture *state)
 {
     state->cpu.data.eax = 0xaabb0000u;
     state->cpu.data.ebx = 0x11112000u;
@@ -21,7 +21,7 @@ static void lea_set_registers(cpu_instruction_fixture *state)
     state->cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
 }
 
-static lib_i32 lea_test_real_forms(void)
+static lib_i32 x86_core_soft_test_cpu_lea_test_real_forms(void)
 {
     static const lib_u8 code16[] = { 0x8du, 0x40u, 0x10u };
     static const lib_u8 code66[] = { 0x66u, 0x8du, 0x40u, 0x10u };
@@ -47,23 +47,23 @@ static lib_i32 lea_test_real_forms(void)
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
         for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers before = {0};
             x86_core_soft_cpu_registers after = {0};
             lib_i32 failed = 0;
 
-            cpu_instruction_prepare(&state, profiles[profile]);
+            x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
 
-            lea_set_registers(&state);
+            x86_core_soft_test_cpu_lea_set_registers(&state);
             if (profiles[profile] < X86_CORE_BASE_CPU_PROFILE_80386 && form != 0u)
                 state.cpu.data.idtr.limit = 0x17u;
             before = state.cpu;
             if (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80186 && form != 0u) {
-                if (!cpu_instruction_expect_real_fault(&state, codes[form],
+                if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, codes[form],
                         code_bytes[form], 6u)) return 0;
                 continue;
             }
-            lea_run_prepared(&state, codes[form], code_bytes[form], &after);
+            x86_core_soft_test_cpu_lea_run_prepared(&state, codes[form], code_bytes[form], &after);
             if (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80286 && form != 0u) {
                 if (!x86_core_soft_cpu_is_shutdown(&state.execution) ||
                     state.execution.stop_requested || state.fault.valid ||
@@ -97,7 +97,7 @@ static lib_i32 lea_test_real_forms(void)
     return 1;
 }
 
-static lib_i32 lea_test_register_direct(void)
+static lib_i32 x86_core_soft_test_cpu_lea_test_register_direct(void)
 {
     static const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_8086,
@@ -111,20 +111,20 @@ static lib_i32 lea_test_register_direct(void)
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]);
             ++profile) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
         lib_i32 failed = 0;
 
-        cpu_instruction_prepare(&state, profiles[profile]);
-        lea_set_registers(&state);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profiles[profile]);
+        x86_core_soft_test_cpu_lea_set_registers(&state);
         state.cpu.data.idtr.limit = 0x17u;
         before = state.cpu;
         if (profiles[profile] == X86_CORE_BASE_CPU_PROFILE_80186) {
-            if (!cpu_instruction_expect_real_fault(&state, code, sizeof(code), 6u)) return 0;
+            if (!x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, sizeof(code), 6u)) return 0;
             continue;
         }
-        lea_run_prepared(&state, code, sizeof(code), &after);
+        x86_core_soft_test_cpu_lea_run_prepared(&state, code, sizeof(code), &after);
         if (profiles[profile] >= X86_CORE_BASE_CPU_PROFILE_80286) {
             if (!x86_core_soft_cpu_is_shutdown(&state.execution) ||
                 state.execution.stop_requested || state.fault.valid ||
@@ -147,20 +147,20 @@ static lib_i32 lea_test_register_direct(void)
     return 1;
 }
 
-static lib_i32 lea_test_lock_ud(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_lea_test_lock_ud(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = { 0xf0u, 0x8du, 0x40u, 0x10u };
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before;
     x86_core_soft_cpu_registers after;
     lib_i32 failed = 0;
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
 
-    lea_set_registers(&state);
+    x86_core_soft_test_cpu_lea_set_registers(&state);
     state.cpu.data.idtr.limit = 0x17u;
     before = state.cpu;
-    lea_run_prepared(&state, code, sizeof(code), &after);
+    x86_core_soft_test_cpu_lea_run_prepared(&state, code, sizeof(code), &after);
     failed |= !x86_core_soft_cpu_is_shutdown(&state.execution) ||
         state.execution.stop_requested || state.fault.valid ||
         !state.delivered_exception.valid ||
@@ -170,7 +170,7 @@ static lib_i32 lea_test_lock_ud(x86_core_base_cpu_profile profile)
     return !failed;
 }
 
-static lib_i32 lea_prepare_protected(cpu_instruction_fixture *state,
+static lib_i32 x86_core_soft_test_cpu_lea_prepare_protected(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile)
 {
     static const lib_u8 pointer[] = { 0x1fu, 0, 0, 0x03u, 0, 0 };
@@ -186,7 +186,7 @@ static lib_i32 lea_prepare_protected(cpu_instruction_fixture *state,
         0x00u
     };
     static const lib_u8 hlt[] = { 0xf4u };
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     lib_memory_copy(state->memory + 0x0100u, pointer, sizeof(pointer));
     lib_memory_copy(state->memory + 0x0300u, gdt, sizeof(gdt));
     lib_memory_copy(state->memory, bootstrap, sizeof(bootstrap));
@@ -199,7 +199,7 @@ static lib_i32 lea_prepare_protected(cpu_instruction_fixture *state,
     return 0;
 }
 
-static lib_i32 lea_test_protected(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_lea_test_protected(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code16[] = { 0x8du, 0x40u, 0x10u };
     static const lib_u8 code66[] = { 0x66u, 0x8du, 0x40u, 0x10u };
@@ -215,13 +215,13 @@ static lib_i32 lea_test_protected(x86_core_base_cpu_profile profile)
     lib_u8 form;
 
     for (form = 0u; form != sizeof(codes) / sizeof(codes[0]); ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before;
         x86_core_soft_cpu_registers after;
-        lib_i32 failed = !lea_prepare_protected(&state, profile);
+        lib_i32 failed = !x86_core_soft_test_cpu_lea_prepare_protected(&state, profile);
 
         if (!failed) {
-            lea_set_registers(&state);
+            x86_core_soft_test_cpu_lea_set_registers(&state);
             lib_memory_copy(state.memory + 0x2000u, codes[form], code_bytes[form]);
             state.cpu.data.eip = 0u;
             state.cpu.data.flagHalt = LIB_FALSE;
@@ -242,16 +242,16 @@ static lib_i32 lea_test_protected(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lea_test_null_ds_no_read(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_lea_test_null_ds_no_read(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = { 0x8du, 0x40u, 0x10u };
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before;
     x86_core_soft_cpu_registers after;
-    lib_i32 failed = !lea_prepare_protected(&state, profile);
+    lib_i32 failed = !x86_core_soft_test_cpu_lea_prepare_protected(&state, profile);
 
     if (!failed) {
-        lea_set_registers(&state);
+        x86_core_soft_test_cpu_lea_set_registers(&state);
         state.cpu.data.ds.selector = 0u;
         state.cpu.data.ds.flagValid = LIB_FALSE;
         lib_memory_copy(state.memory + 0x2000u, code, sizeof(code));
@@ -278,13 +278,13 @@ lib_i32 main(void)
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
-    if (!lea_test_real_forms()) { lib_c_printf("lea real\n"); return 1; }
-    if (!lea_test_register_direct()) { lib_c_printf("lea register\n"); return 1; }
+    if (!x86_core_soft_test_cpu_lea_test_real_forms()) { lib_c_printf("lea real\n"); return 1; }
+    if (!x86_core_soft_test_cpu_lea_test_register_direct()) { lib_c_printf("lea register\n"); return 1; }
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]);
         ++index) {
-        if (!lea_test_lock_ud(profiles[index])) { lib_c_printf("lea lock\n"); return 1; }
-        if (!lea_test_protected(profiles[index])) { lib_c_printf("lea protected\n"); return 1; }
-        if (!lea_test_null_ds_no_read(profiles[index])) { lib_c_printf("lea null\n"); return 1; }
+        if (!x86_core_soft_test_cpu_lea_test_lock_ud(profiles[index])) { lib_c_printf("lea lock\n"); return 1; }
+        if (!x86_core_soft_test_cpu_lea_test_protected(profiles[index])) { lib_c_printf("lea protected\n"); return 1; }
+        if (!x86_core_soft_test_cpu_lea_test_null_ds_no_read(profiles[index])) { lib_c_printf("lea null\n"); return 1; }
     }
     lib_c_printf("LEA-CPU:OK\n");
     return 0;

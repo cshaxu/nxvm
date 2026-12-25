@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 /* REAL_UD_TERMINAL_CPU_OWNER: invalid BOUND stops at the CPU. */
 
-static lib_i32 bound_same_state(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
+static lib_i32 x86_core_soft_test_cpu_bound_same_state(const x86_core_soft_cpu_registers *before, const x86_core_soft_cpu_registers *after)
 {
     return before->data.eax == after->data.eax &&
         before->data.ecx == after->data.ecx &&
@@ -28,29 +28,29 @@ static lib_i32 bound_same_state(const x86_core_soft_cpu_registers *before, const
             sizeof(before->data.gs)) == 0;
 }
 
-static lib_i32 bound_check_success(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_bound_check_success(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes, const void *pair,
     lib_u8 pair_bytes, lib_u32 index)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
     lib_u8 pair_after[8] = {0};
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.eax = index;
     state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_DF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     lib_memory_copy(state.memory + 0x0400u, pair, pair_bytes);
     before = state.cpu;
-    if (cpu_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
+    if (x86_core_soft_test_cpu_support_instruction_run(&state, code, bytes, &after) != LIB_STATUS_OK ||
         state.fault.valid || after.data.eip != bytes ||
-        !bound_same_state(&before, &after)) return 0;
+        !x86_core_soft_test_cpu_bound_same_state(&before, &after)) return 0;
     lib_memory_copy(pair_after, state.memory + 0x0400u, pair_bytes);
     return lib_memory_compare(pair_after, pair, pair_bytes) == 0;
 }
 
-static lib_i32 bound_test_width_and_attributes(void)
+static lib_i32 x86_core_soft_test_cpu_bound_test_width_and_attributes(void)
 {
     static const lib_u8 word[] = {0x62u,0x06u,0x00u,0x04u};
     static const lib_u8 dword[] = {0x66u,0x62u,0x06u,0x00u,0x04u};
@@ -72,24 +72,24 @@ static lib_i32 bound_test_width_and_attributes(void)
     lib_u8 profile;
 
     for (profile = 0u; profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
-        if (!bound_check_success(profiles[profile], word, sizeof(word),
+        if (!x86_core_soft_test_cpu_bound_check_success(profiles[profile], word, sizeof(word),
             pair16, sizeof(pair16), 0xa1a10001u)) return 0;
     for (profile = 0u; profile < sizeof(modern) / sizeof(modern[0]); ++profile) {
-        if (!bound_check_success(modern[profile], dword,
+        if (!x86_core_soft_test_cpu_bound_check_success(modern[profile], dword,
                 sizeof(dword), pair32, sizeof(pair32), 1u) ||
-            !bound_check_success(modern[profile], address,
+            !x86_core_soft_test_cpu_bound_check_success(modern[profile], address,
                 sizeof(address), pair16, sizeof(pair16), 1u) ||
-            !bound_check_success(modern[profile], combined,
+            !x86_core_soft_test_cpu_bound_check_success(modern[profile], combined,
                 sizeof(combined), pair32, sizeof(pair32), 1u) ||
-            !bound_check_success(modern[profile], word,
+            !x86_core_soft_test_cpu_bound_check_success(modern[profile], word,
                 sizeof(word), pair16, sizeof(pair16), 0xfffeu) ||
-            !bound_check_success(modern[profile], word,
+            !x86_core_soft_test_cpu_bound_check_success(modern[profile], word,
                 sizeof(word), pair16, sizeof(pair16), 2u)) return 0;
     }
     return 1;
 }
 
-static lib_i32 bound_test_segments(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_bound_test_segments(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 forms[][5] = {
         {0x62u,0x06u,0x10u,0u,0u},
@@ -104,13 +104,13 @@ static lib_i32 bound_test_segments(x86_core_base_cpu_profile profile)
     lib_u8 form;
 
     for (form = 0u; form != 6u; ++form) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before, after;
         x86_core_soft_cpu_data_sreg *segment;
         const lib_u16 selector = (lib_u16)(0x1000u + form * 0x1000u);
         const lib_u32 base = (lib_u32)selector << 4u;
 
-        cpu_instruction_prepare(&state, profile);
+        x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
         segment = form == 1u ? &state.cpu.data.ss :
             form == 2u ? &state.cpu.data.cs :
             form == 3u ? &state.cpu.data.es :
@@ -128,43 +128,43 @@ static lib_i32 bound_test_segments(x86_core_base_cpu_profile profile)
         after = state.cpu;
         if (state.execution.stop_requested || state.fault.valid ||
             after.data.eip != bytes[form] ||
-            !bound_same_state(&before, &after) ||
+            !x86_core_soft_test_cpu_bound_same_state(&before, &after) ||
             lib_memory_compare(state.memory + base + 0x10u, pair,
                 sizeof(pair)) != 0) return 0;
     }
     return 1;
 }
 
-static lib_i32 bound_test_sib_ss(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_bound_test_sib_ss(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x67u,0x62u,0x44u,0x24u,0x10u};
     const lib_i16 pair[] = {-2,2};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     if (x86_core_soft_cpu_execution_load_segment(&state.execution,
             &state.cpu.data.ss, 0x1800u) != 0) return 0;
     state.cpu.data.eax = 1u;
     state.cpu.data.esp = 0x8000u;
     lib_memory_copy(state.memory + 0x20010u, pair, sizeof(pair));
     before = state.cpu;
-    if (cpu_instruction_run(&state, code, sizeof(code), &after) !=
+    if (x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) !=
             LIB_STATUS_OK || state.fault.valid ||
         after.data.eip != sizeof(code) ||
-        !bound_same_state(&before, &after)) return 0;
+        !x86_core_soft_test_cpu_bound_same_state(&before, &after)) return 0;
     return lib_memory_compare(state.memory + 0x20010u, pair,
         sizeof(pair)) == 0;
 }
 
-static lib_i32 bound_test_vm86(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_bound_test_vm86(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 code[] = {0x62u,0x06u,0x00u,0x04u};
     const lib_i16 pair[] = {-2,2};
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     x86_core_soft_cpu_registers before, after;
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     state.cpu.data.cr0 |= X86_CORE_BASE_VCPU_CR0_PE;
     state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_VM | X86_CORE_SOFT_CPU_VCPU_EFLAGS_IOPL |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF;
@@ -174,28 +174,28 @@ static lib_i32 bound_test_vm86(x86_core_base_cpu_profile profile)
     state.cpu.data.eax = 1u;
     lib_memory_copy(state.memory + 0x0400u, pair, sizeof(pair));
     before = state.cpu;
-    if (cpu_instruction_run(&state, code, sizeof(code), &after) !=
+    if (x86_core_soft_test_cpu_support_instruction_run(&state, code, sizeof(code), &after) !=
             LIB_STATUS_OK || state.fault.valid ||
         after.data.eip != sizeof(code) ||
-        !bound_same_state(&before, &after)) return 0;
+        !x86_core_soft_test_cpu_bound_same_state(&before, &after)) return 0;
     return lib_memory_compare(state.memory + 0x0400u, pair,
         sizeof(pair)) == 0;
 }
 
-static lib_i32 bound_expect_ud(x86_core_base_cpu_profile profile,
+static lib_i32 x86_core_soft_test_cpu_bound_expect_ud(x86_core_base_cpu_profile profile,
     const lib_u8 *code, lib_u8 bytes)
 {
-    cpu_instruction_fixture state;
+    x86_core_soft_test_cpu_support_instruction_fixture state;
     const lib_u8 pair[] = {0xfeu,0xffu,0x02u,0x00u};
 
-    cpu_instruction_prepare(&state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
     lib_memory_copy(state.memory + 0x0400u, pair, sizeof(pair));
-    return cpu_instruction_expect_real_fault(&state, code, bytes, 6u) &&
+    return x86_core_soft_test_cpu_support_instruction_expect_real_fault(&state, code, bytes, 6u) &&
         lib_memory_compare(state.memory + 0x0400u, pair,
             sizeof(pair)) == 0;
 }
 
-static lib_i32 bound_test_rejections(void)
+static lib_i32 x86_core_soft_test_cpu_bound_test_rejections(void)
 {
     static const lib_u8 word_register[] = {0x62u,0xc0u};
     static const lib_u8 dword_register[] = {0x66u,0x62u,0xc0u};
@@ -216,19 +216,19 @@ static lib_i32 bound_test_rejections(void)
     lib_u8 profile, form;
 
     for (profile = 0u; profile < sizeof(modern) / sizeof(modern[0]); ++profile) {
-        if (!bound_expect_ud(modern[profile], word_register, sizeof(word_register)) ||
-            !bound_expect_ud(modern[profile], dword_register, sizeof(dword_register)) ||
-            !bound_expect_ud(modern[profile], locked, sizeof(locked))) return 0;
+        if (!x86_core_soft_test_cpu_bound_expect_ud(modern[profile], word_register, sizeof(word_register)) ||
+            !x86_core_soft_test_cpu_bound_expect_ud(modern[profile], dword_register, sizeof(dword_register)) ||
+            !x86_core_soft_test_cpu_bound_expect_ud(modern[profile], locked, sizeof(locked))) return 0;
     }
-    if (!bound_expect_ud(X86_CORE_BASE_CPU_PROFILE_8086, bare, sizeof(bare))) return 0;
+    if (!x86_core_soft_test_cpu_bound_expect_ud(X86_CORE_BASE_CPU_PROFILE_8086, bare, sizeof(bare))) return 0;
     for (profile = 0u; profile != 3u; ++profile)
         for (form = 0u; form != 3u; ++form)
-            if (!bound_expect_ud(legacy[profile], prefix[form],
+            if (!x86_core_soft_test_cpu_bound_expect_ud(legacy[profile], prefix[form],
                     form == 2u ? 6u : 5u)) return 0;
     return 1;
 }
 
-static lib_bool bound_test_range(x86_core_base_cpu_profile profile)
+static lib_bool x86_core_soft_test_cpu_bound_test_range(x86_core_base_cpu_profile profile)
 {
     static const struct {
         lib_u32 lower, upper, index;
@@ -251,19 +251,19 @@ static lib_bool bound_test_range(x86_core_base_cpu_profile profile)
 
         for (lib_u8 address32 = 0u; address32 < 2u; ++address32) {
             for (lib_size index = 0u; index < sizeof(cases) / sizeof(cases[0]); ++index) {
-                cpu_instruction_fixture state;
+                x86_core_soft_test_cpu_support_instruction_fixture state;
                 x86_core_soft_cpu_registers before, after;
                 lib_u8 code[8] = {0};
                 lib_u8 bytes = 0u;
 
-                cpu_instruction_prepare(&state, profile);
+                x86_core_soft_test_cpu_support_instruction_prepare(&state, profile);
                 if (mode == 0u) {
                     const lib_u16 vector[] = {0x300u,0u};
 
                     lib_memory_copy(state.memory + 5u * 4u, vector, sizeof(vector));
                     state.cpu.data.esp = 0x8000u;
                 } else {
-                    cpu_instruction_prepare_protected_exception(&state,
+                    x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(&state,
                         mode == 9u ? 4u : (lib_u8)((mode - 1u) / 2u));
                     state.cpu.data.ds.dpl = mode == 9u ? 3u : (lib_u8)((mode - 1u) / 2u);
                     state.cpu.data.ds.selector = (lib_u16)(0x10u | state.cpu.data.ds.dpl);
@@ -306,7 +306,7 @@ static lib_bool bound_test_range(x86_core_base_cpu_profile profile)
                         after.data.esi != before.data.esi || after.data.edi != before.data.edi)
                         return LIB_FALSE;
                 } else if (after.data.eip != before.data.eip + bytes ||
-                    !bound_same_state(&before, &after)) return LIB_FALSE;
+                    !x86_core_soft_test_cpu_bound_same_state(&before, &after)) return LIB_FALSE;
                 if (lib_memory_compare(state.memory + 0x5000u, &cases[index].lower,
                         cases[index].width) != 0 ||
                     lib_memory_compare(state.memory + 0x5000u + cases[index].width,
@@ -319,16 +319,16 @@ static lib_bool bound_test_range(x86_core_base_cpu_profile profile)
 
 lib_i32 main(void)
 {
-    if (!bound_test_width_and_attributes()) {
+    if (!x86_core_soft_test_cpu_bound_test_width_and_attributes()) {
         lib_c_fprintf(lib_c_stderr, "BOUND width or address attributes failed\n");
         return 1;
     }
-    if (!bound_test_rejections()) {
+    if (!x86_core_soft_test_cpu_bound_test_rejections()) {
         lib_c_fprintf(lib_c_stderr, "BOUND invalid forms were not #UD\n");
         return 1;
     }
-    if (!bound_test_range(X86_CORE_BASE_CPU_PROFILE_80386) ||
-        !bound_test_range(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
+    if (!x86_core_soft_test_cpu_bound_test_range(X86_CORE_BASE_CPU_PROFILE_80386) ||
+        !x86_core_soft_test_cpu_bound_test_range(X86_CORE_BASE_CPU_PROFILE_80486SX)) {
         lib_c_fprintf(lib_c_stderr, "BOUND signed range or BR delivery failed\n");
         return 1;
     }
@@ -336,8 +336,8 @@ lib_i32 main(void)
         const x86_core_base_cpu_profile profile = index == 0u ?
             X86_CORE_BASE_CPU_PROFILE_80386 : X86_CORE_BASE_CPU_PROFILE_80486SX;
 
-        if (!bound_test_segments(profile) || !bound_test_sib_ss(profile) ||
-            !bound_test_vm86(profile)) {
+        if (!x86_core_soft_test_cpu_bound_test_segments(profile) || !x86_core_soft_test_cpu_bound_test_sib_ss(profile) ||
+            !x86_core_soft_test_cpu_bound_test_vm86(profile)) {
             lib_c_fprintf(lib_c_stderr, "BOUND segment route failed profile=%u\n", profile);
             return 1;
         }

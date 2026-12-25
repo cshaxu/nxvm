@@ -2,7 +2,7 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-typedef struct integer_case {
+typedef struct x86_core_soft_test_cpu_integer_case {
     const char *name;
     lib_u8 width;
     lib_u8 extension;
@@ -13,10 +13,10 @@ typedef struct integer_case {
     lib_u32 remainder;
     lib_bool fault;
     lib_bool carry;
-} integer_case;
+} x86_core_soft_test_cpu_integer_case;
 
 /* Fixed boundary results, not another implementation of multiply or divide. */
-static const integer_case integer_cases[] = {
+static const x86_core_soft_test_cpu_integer_case x86_core_soft_test_cpu_integer_cases[] = {
     {"mul8-high", 8u,4u,0xffu,0u,2u,0x1feu,0u,LIB_FALSE,LIB_TRUE},
     {"mul8-zero", 8u,4u,0u,0u,0xffu,0u,0u,LIB_FALSE,LIB_FALSE},
     {"imul8-negative", 8u,5u,0xffu,0u,2u,0xfffeu,0u,LIB_FALSE,LIB_FALSE},
@@ -55,24 +55,24 @@ static const integer_case integer_cases[] = {
     {"idiv32-negative", 32u,7u,0xfffffff6u,0xffffffffu,3u,0xfffffffdu,0xffffffffu,LIB_FALSE,LIB_FALSE}
 };
 
-static lib_status integer_failed_read(void *opaque, lib_u32 address,
+static lib_status x86_core_soft_test_cpu_integer_failed_read(void *opaque, lib_u32 address,
     void *destination, lib_u8 bytes, x86_core_base_cpu_memory_access_provenance provenance,
     lib_bool observe_only, lib_bool reset_fetch, lib_u8 cache_control)
 {
     if (address == 0x5000u && !observe_only &&
         provenance == X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA) return LIB_STATUS_IO_ERROR;
-    return cpu_instruction_read(opaque, address, destination, bytes, provenance,
+    return x86_core_soft_test_cpu_support_instruction_read(opaque, address, destination, bytes, provenance,
         observe_only, reset_fetch, cache_control);
 }
 
-static const x86_core_soft_cpu_bus_provider integer_failed_bus = {
-    .read_memory = integer_failed_read,
-    .write_memory = cpu_instruction_write,
-    .interrupt_pending = cpu_instruction_interrupt_pending
+static const x86_core_soft_cpu_bus_provider x86_core_soft_test_cpu_integer_failed_bus = {
+    .read_memory = x86_core_soft_test_cpu_integer_failed_read,
+    .write_memory = x86_core_soft_test_cpu_support_instruction_write,
+    .interrupt_pending = x86_core_soft_test_cpu_support_instruction_interrupt_pending
 };
 
-static lib_bool integer_run(cpu_instruction_fixture *state,
-    x86_core_base_cpu_profile profile, const integer_case *item,
+static lib_bool x86_core_soft_test_cpu_integer_run(x86_core_soft_test_cpu_support_instruction_fixture *state,
+    x86_core_base_cpu_profile profile, const x86_core_soft_test_cpu_integer_case *item,
     lib_u8 mode, lib_bool code_32, lib_bool address_32, lib_bool memory,
     lib_bool fail_source)
 {
@@ -86,12 +86,12 @@ static lib_bool integer_run(cpu_instruction_fixture *state,
     lib_bool valid;
 
     x86_core_soft_cpu_execution_finalize(&state->execution);
-    cpu_instruction_prepare_with_bus(state, profile,
-        fail_source ? &integer_failed_bus : &cpu_instruction_bus, state);
+    x86_core_soft_test_cpu_support_instruction_prepare_with_bus(state, profile,
+        fail_source ? &x86_core_soft_test_cpu_integer_failed_bus : &x86_core_soft_test_cpu_support_instruction_bus, state);
     if (mode != 0u) {
         const lib_u8 cpl = mode == 5u ? 3u : mode - 1u;
 
-        cpu_instruction_prepare_protected_exception(state, mode == 5u ? 4u : cpl);
+        x86_core_soft_test_cpu_support_instruction_prepare_protected_exception(state, mode == 5u ? 4u : cpl);
         state->cpu.data.ds.selector = (lib_u16)(0x10u | cpl);
         state->cpu.data.ds.dpl = cpl;
         /* DE uses the same real gate/stack wiring, not the GP vector. */
@@ -170,19 +170,19 @@ lib_i32 main(void)
     const x86_core_base_cpu_profile profiles[] = {
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
-    cpu_instruction_fixture *state = lib_allocate_zero(1u, sizeof(*state));
+    x86_core_soft_test_cpu_support_instruction_fixture *state = lib_allocate_zero(1u, sizeof(*state));
     lib_bool valid = state != LIB_NULL;
 
     for (lib_size profile = 0u; valid && profile != sizeof(profiles) / sizeof(profiles[0]); ++profile)
-    for (lib_size item = 0u; valid && item != sizeof(integer_cases) / sizeof(integer_cases[0]); ++item)
+    for (lib_size item = 0u; valid && item != sizeof(x86_core_soft_test_cpu_integer_cases) / sizeof(x86_core_soft_test_cpu_integer_cases[0]); ++item)
     for (lib_u8 mode = 0u; valid && mode != 6u; ++mode)
     for (lib_u8 code_32 = 0u; valid && code_32 != (mode == 0u || mode == 5u ? 1u : 2u); ++code_32)
     for (lib_u8 address_32 = 0u; valid && address_32 != 2u; ++address_32)
     for (lib_u8 memory = 0u; valid && memory != 2u; ++memory) {
-        valid = integer_run(state, profiles[profile], &integer_cases[item], mode,
+        valid = x86_core_soft_test_cpu_integer_run(state, profiles[profile], &x86_core_soft_test_cpu_integer_cases[item], mode,
             code_32, address_32, memory, LIB_FALSE);
         if (valid && memory)
-            valid = integer_run(state, profiles[profile], &integer_cases[item], mode,
+            valid = x86_core_soft_test_cpu_integer_run(state, profiles[profile], &x86_core_soft_test_cpu_integer_cases[item], mode,
                 code_32, address_32, memory, LIB_TRUE);
     }
     if (state != LIB_NULL) x86_core_soft_cpu_execution_finalize(&state->execution);

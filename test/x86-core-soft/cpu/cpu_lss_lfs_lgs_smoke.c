@@ -3,7 +3,7 @@
 #include "lib/types/file_interface.h"
 
 /* REAL_UD_TERMINAL_CPU_OWNER: terminal-UD assertions stay CPU-owned. */
-static lib_i32 lfg_test_real(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_lfg_test_real(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 op[] = { 0xb2u, 0xb4u, 0xb5u };
     lib_u8 i;
@@ -11,14 +11,14 @@ static lib_i32 lfg_test_real(x86_core_base_cpu_profile profile)
 
     for (i = 0u; i < 3u; ++i) {
         for (z = 0u; z < 2u; ++z) {
-            cpu_instruction_fixture s;
+            x86_core_soft_test_cpu_support_instruction_fixture s;
             x86_core_soft_cpu_registers a = {0};
             lib_status st = LIB_STATUS_INVALID_STATE;
             lib_u8 c[] = { 0x0fu, op[i], 0x06u, 0, 0x10u, 0 };
             lib_u8 p16[] = { 0x44u, 0x33u, 0x34u, 0x12u };
             lib_u8 p32[] = { 0x44u, 0x33u, 0x22u, 0x11u, 0x34u, 0x12u };
             lib_i32 f = 0;
-            cpu_instruction_prepare(&s, profile);
+            x86_core_soft_test_cpu_support_instruction_prepare(&s, profile);
 
             if (z) {
                 c[0] = 0x66u;
@@ -31,9 +31,9 @@ static lib_i32 lfg_test_real(x86_core_base_cpu_profile profile)
             if (!f) {
                 s.cpu.data.eflags =
                     X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-                f |= cpu_instruction_write(&s, 0x1000u, z ? p32 :
+                f |= x86_core_soft_test_cpu_support_instruction_write(&s, 0x1000u, z ? p32 :
                         p16, z ? 6u : 4u, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-                    (st = cpu_instruction_run(&s, c, z ? 6u : 5u, &a)) != LIB_STATUS_OK || s.fault.valid ||
+                    (st = x86_core_soft_test_cpu_support_instruction_run(&s, c, z ? 6u : 5u, &a)) != LIB_STATUS_OK || s.fault.valid ||
                     a.data.eip != (z ? 6u : 5u) ||
                     a.data.eflags != (X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF) ||
                     (z ? a.data.eax : a.data.ax) !=
@@ -58,22 +58,22 @@ static lib_i32 lfg_test_real(x86_core_base_cpu_profile profile)
     }
     return 1;
 }
-static lib_i32 lfg_test_reg_direct(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_lfg_test_reg_direct(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 op[] = { 0xb2u, 0xb4u, 0xb5u };
     lib_u8 i;
 
     for (i = 0u; i < 3u; ++i) {
-        cpu_instruction_fixture s;
+        x86_core_soft_test_cpu_support_instruction_fixture s;
         lib_u8 c[] = { 0x0fu, op[i], 0xc0u };
         lib_i32 f = 0;
-        cpu_instruction_prepare(&s, profile);
+        x86_core_soft_test_cpu_support_instruction_prepare(&s, profile);
 
         if (!f) {
             s.cpu.data.ss.selector = 0x0018u;
             s.cpu.data.fs.selector = 0x1111u;
             s.cpu.data.gs.selector = 0x2222u;
-            f |= !cpu_instruction_expect_real_fault(&s, c, 3u, 6u);
+            f |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&s, c, 3u, 6u);
         }
 
         if (f)
@@ -82,7 +82,7 @@ static lib_i32 lfg_test_reg_direct(x86_core_base_cpu_profile profile)
     return 1;
 }
 
-static lib_i32 lfg_test_80286_memory(void)
+static lib_i32 x86_core_soft_test_cpu_lfg_test_80286_memory(void)
 {
     static const lib_u8 op[] = { 0xb2u, 0xb4u, 0xb5u };
     lib_u8 i;
@@ -90,10 +90,10 @@ static lib_i32 lfg_test_80286_memory(void)
 
     for (i = 0u; i < 3u; ++i) {
         for (z = 0u; z < 2u; ++z) {
-            cpu_instruction_fixture s;
+            x86_core_soft_test_cpu_support_instruction_fixture s;
             lib_u8 c[] = { 0x0fu, op[i], 0x06u, 0, 0x10u, 0 };
             lib_i32 f = 0;
-            cpu_instruction_prepare(&s, X86_CORE_BASE_CPU_PROFILE_80286);
+            x86_core_soft_test_cpu_support_instruction_prepare(&s, X86_CORE_BASE_CPU_PROFILE_80286);
 
             if (z) {
                 c[0] = 0x66u;
@@ -107,7 +107,7 @@ static lib_i32 lfg_test_80286_memory(void)
                 s.cpu.data.ss.selector = 0x0018u;
                 s.cpu.data.fs.selector = 0x1111u;
                 s.cpu.data.gs.selector = 0x2222u;
-                f |= !cpu_instruction_expect_real_fault(&s, c, z ? 6u : 5u, 6u);
+                f |= !x86_core_soft_test_cpu_support_instruction_expect_real_fault(&s, c, z ? 6u : 5u, 6u);
             }
 
             if (f)
@@ -116,7 +116,7 @@ static lib_i32 lfg_test_80286_memory(void)
     }
     return 1;
 }
-static lib_i32 lfg_prepare_protected(cpu_instruction_fixture *state,
+static lib_i32 x86_core_soft_test_cpu_lfg_prepare_protected(x86_core_soft_test_cpu_support_instruction_fixture *state,
     x86_core_base_cpu_profile profile)
 {
     static const lib_u8 pointer[] = { 0x1fu, 0, 0, 0x03u, 0, 0 };
@@ -132,7 +132,7 @@ static lib_i32 lfg_prepare_protected(cpu_instruction_fixture *state,
         0x00u
     };
 
-    cpu_instruction_prepare(state, profile);
+    x86_core_soft_test_cpu_support_instruction_prepare(state, profile);
     lib_memory_copy(state->memory + 0x100u, pointer, sizeof(pointer));
     lib_memory_copy(state->memory + 0x300u, gdt, sizeof(gdt));
     lib_memory_copy(state->memory, bootstrap, sizeof(bootstrap));
@@ -142,7 +142,7 @@ static lib_i32 lfg_prepare_protected(cpu_instruction_fixture *state,
     }
     return state->cpu.data.cs.selector == 8u && state->cpu.data.eip == 0u;
 }
-static lib_i32 lfg_test_protected(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_lfg_test_protected(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xb2u, 0xb4u, 0xb5u };
     static const lib_u8 pointer16[] = { 0x44u, 0x33u, 0x10u, 0x00u };
@@ -152,14 +152,14 @@ static lib_i32 lfg_test_protected(x86_core_base_cpu_profile profile)
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
         for (operand32 = 0u; operand32 != 2u; ++operand32) {
-            cpu_instruction_fixture state;
+            x86_core_soft_test_cpu_support_instruction_fixture state;
             x86_core_soft_cpu_registers after;
             lib_u8 code[] = { 0x0fu, opcodes[opcode], 0x06u, 0x00u, 0x10u, 0u };
             const lib_u8 *pointer = operand32 ? pointer32 : pointer16;
             lib_u8 code_bytes = operand32 ? 6u : 5u;
             lib_u8 pointer_bytes = operand32 ? 6u : 4u;
             lib_u32 expected_offset = operand32 ? 0x11223344u : 0x3344u;
-            lib_i32 failed = !lfg_prepare_protected(&state, profile);
+            lib_i32 failed = !x86_core_soft_test_cpu_lfg_prepare_protected(&state, profile);
 
             if (!failed && operand32) {
                 code[0] = 0x66u;
@@ -174,8 +174,8 @@ static lib_i32 lfg_test_protected(x86_core_base_cpu_profile profile)
                 state.cpu.data.fs.selector = 0x1111u;
                 state.cpu.data.gs.selector = 0x2222u;
                 state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-                failed |= cpu_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
-                    cpu_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+                failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x1000u, pointer, pointer_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK ||
+                    x86_core_soft_test_cpu_support_instruction_write(&state, 0x2000u, code, code_bytes, X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
                 state.cpu.data.eip = 0u;
                 x86_core_soft_cpu_execution_refresh(&state.execution);
                 failed |= state.execution.stop_requested;
@@ -193,17 +193,17 @@ static lib_i32 lfg_test_protected(x86_core_base_cpu_profile profile)
     }
     return 1;
 }
-static lib_i32 lfg_test_source_fault_atomicity(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_lfg_test_source_fault_atomicity(x86_core_base_cpu_profile profile)
 {
     static const lib_u8 opcodes[] = { 0xb2u, 0xb4u, 0xb5u };
     lib_u8 opcode;
 
     for (opcode = 0u; opcode != sizeof(opcodes); ++opcode) {
-        cpu_instruction_fixture state;
+        x86_core_soft_test_cpu_support_instruction_fixture state;
         x86_core_soft_cpu_registers before = {0};
         x86_core_soft_cpu_registers after = {0};
         lib_u8 code[] = { 0x0fu, opcodes[opcode], 0x06u, 0x00u, 0x10u };
-        lib_i32 failed = !lfg_prepare_protected(&state, profile);
+        lib_i32 failed = !x86_core_soft_test_cpu_lfg_prepare_protected(&state, profile);
 
         if (!failed) {
             state.cpu.data.ds.limit = 0x1001u;
@@ -212,7 +212,7 @@ static lib_i32 lfg_test_source_fault_atomicity(x86_core_base_cpu_profile profile
             state.cpu.data.fs.selector = 0x1111u;
             state.cpu.data.gs.selector = 0x2222u;
             state.cpu.data.eflags = X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
-            failed |= cpu_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
+            failed |= x86_core_soft_test_cpu_support_instruction_write(&state, 0x2000u, code, sizeof(code), X86_CORE_BASE_CPU_MEMORY_ACCESS_DATA, 0u) != LIB_STATUS_OK;
             state.cpu.data.eip = 0u;
             before = state.cpu;
             x86_core_soft_cpu_execution_refresh(&state.execution);
@@ -245,15 +245,15 @@ lib_i32 main(void)
         X86_CORE_BASE_CPU_PROFILE_80386, X86_CORE_BASE_CPU_PROFILE_80486SX
     };
 
-    if (!lfg_test_80286_memory()) {
+    if (!x86_core_soft_test_cpu_lfg_test_80286_memory()) {
         lib_c_printf("LFG stage=80286\n");
         return 1;
     }
     for (lib_size index = 0u; index < sizeof(profiles) / sizeof(profiles[0]); ++index) {
-        if (!lfg_test_real(profiles[index]) ||
-            !lfg_test_reg_direct(profiles[index]) ||
-            !lfg_test_protected(profiles[index]) ||
-            !lfg_test_source_fault_atomicity(profiles[index])) {
+        if (!x86_core_soft_test_cpu_lfg_test_real(profiles[index]) ||
+            !x86_core_soft_test_cpu_lfg_test_reg_direct(profiles[index]) ||
+            !x86_core_soft_test_cpu_lfg_test_protected(profiles[index]) ||
+            !x86_core_soft_test_cpu_lfg_test_source_fault_atomicity(profiles[index])) {
             lib_c_printf("LFG stage=profile profile=%u\n", profiles[index]);
             return 1;
         }

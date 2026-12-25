@@ -2,10 +2,10 @@
 #include "support/cpu_bus_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_i32 cpu_completion_wake(x86_core_base_cpu_profile profile, lib_bool nmi, lib_u8 failure)
+static lib_i32 x86_core_soft_test_cpu_completion_wake(x86_core_base_cpu_profile profile, lib_bool nmi, lib_u8 failure)
 {
-    cpu_bus_fixture fixture;
-    cpu_bus_prepare(&fixture,profile);
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture,profile);
     fixture.cpu.data.flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
     fixture.memory[0x100u]=0xf4u;
     fixture.memory[0x101u]=0x90u;
@@ -52,12 +52,12 @@ static lib_i32 cpu_completion_wake(x86_core_base_cpu_profile profile, lib_bool n
 
 /* Entry must preserve the retired instruction's access record, including
  * failed interrupt acknowledgement. Quiet IF-enabled execution samples once. */
-static lib_i32 cpu_completion_access(void)
+static lib_i32 x86_core_soft_test_cpu_completion_access(void)
 {
     x86_core_soft_cpu_access_timing retired = {0};
     for (lib_u8 mode = 0u; mode < 4u; ++mode) {
-        cpu_bus_fixture fixture;
-        cpu_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
+        x86_core_soft_test_cpu_support_bus_fixture fixture;
+        x86_core_soft_test_cpu_support_bus_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
         if (mode != 3u) fixture.cpu.data.flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_IF;
         fixture.memory[0x100u] = 0xa1u;
         fixture.memory[0x101u] = 0u;
@@ -80,10 +80,10 @@ static lib_i32 cpu_completion_access(void)
     return 0;
 }
 
-static lib_i32 cpu_completion_divide(x86_core_base_cpu_profile profile)
+static lib_i32 x86_core_soft_test_cpu_completion_divide(x86_core_base_cpu_profile profile)
 {
-    cpu_bus_fixture fixture;
-    cpu_bus_prepare(&fixture,profile);
+    x86_core_soft_test_cpu_support_bus_fixture fixture;
+    x86_core_soft_test_cpu_support_bus_prepare(&fixture,profile);
     fixture.cpu.data.bx=0u;
     fixture.memory[0x100u]=0xf6u;
     fixture.memory[0x101u]=0xf3u;
@@ -111,27 +111,27 @@ lib_i32 main(void)
         X86_CORE_BASE_CPU_PROFILE_80286,X86_CORE_BASE_CPU_PROFILE_80386,X86_CORE_BASE_CPU_PROFILE_80486SX,
         X86_CORE_BASE_CPU_PROFILE_V30};
     /* DEFAULT is a construction sentinel, not a runnable chip alias. */
-    cpu_bus_fixture rejected;
-    cpu_bus_prepare(&rejected,X86_CORE_BASE_CPU_PROFILE_DEFAULT);
+    x86_core_soft_test_cpu_support_bus_fixture rejected;
+    x86_core_soft_test_cpu_support_bus_prepare(&rejected,X86_CORE_BASE_CPU_PROFILE_DEFAULT);
     rejected.memory[0x100u]=0xf4u;
     x86_core_soft_cpu_execution_refresh(&rejected.execution);
     if (!rejected.execution.stop_requested || rejected.faults != 1u ||
         rejected.execution.completed_observation_valid ||
         x86_core_soft_cpu_execution_consume_instruction_fault_delivery(&rejected.execution)) return 1;
-    if (cpu_completion_access()) {
+    if (x86_core_soft_test_cpu_completion_access()) {
         lib_c_printf("CPU:COMPLETION:ACCESS failed\n");
         return 1;
     }
     lib_u32 cases=5u;
     for (lib_u8 index=0u; index < sizeof(profiles)/sizeof(profiles[0]); ++index) {
-        if (cpu_completion_divide(profiles[index])) {
+        if (x86_core_soft_test_cpu_completion_divide(profiles[index])) {
             lib_c_printf("CPU:COMPLETION:DIVIDE profile=%u\n",profiles[index]);
             return 1;
         }
         ++cases;
         for (lib_u8 nmi=0u; nmi < 2u; ++nmi)
             for (lib_u8 failure=0u; failure < (nmi ? 2u : 3u); ++failure) {
-                if (cpu_completion_wake(profiles[index],nmi != 0u,failure)) {
+                if (x86_core_soft_test_cpu_completion_wake(profiles[index],nmi != 0u,failure)) {
                     lib_c_printf("CPU:COMPLETION:WAKE profile=%u nmi=%u failure=%u\n",
                         profiles[index],nmi,failure);
                     return 1;
