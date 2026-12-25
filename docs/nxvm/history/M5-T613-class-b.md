@@ -406,3 +406,36 @@ qualified owner releases with remote checks.
    No residual Hardware, Machine or Product ownership entries.
 
 S10 Small complete. S11 covers CPU Base and its consumers.
+
+## S11 Base audit
+
+From 00ace437a7. P1–P5 through 4b920a3e2a and P6–P18 through 38cb654fb3 verified by
+owner against the second Small receipt.
+
+1. Preserve candidate order and one live query per selected provider.
+   No new caches, copies or extra lookups. No speedup claim.
+2. Static production estimate 1769 unchanged across 301 to 302 functions.
+   Route resolver peak 55 to 51, shared query 4. Decode switch counts
+   include opcode labels. Tests 549 to 559 across 71 functions, peak 37.
+3. Keep policy in Base, separate software and WHP implementations.
+   Base owns opaque execution types and the provider ABI.
+4. Combine terminal provider outputs and failure handling. Preserve
+   unsupported fallthrough, split spans, raw priority and alias order.
+   52 production files 7764 to 7758 lines, 14 test files 1827 to 1839.
+5. Reviewed backend definitions, substitutions, wrapped linker names,
+   source predicates, generated contract probes and PGO workload.
+   No changes to the five upstream pairs. RunOS callers only.
+6. Used concrete Ninja targets after an absent aggregate. Base 17/17
+   twice including raw and decoded query fault probes in the second run.
+   Static boundaries and controller check passed. No Linux build.
+7. First attempt run-39e7b8af-fa52-4d3a-951e-a01d5699e73a failed on
+   missing profiles after function renames. Retrained both Windows
+   widths for each new instrumented input with strict checks retained.
+   Small run-785a7df8-6d7d-4db0-8b26-d05e133a57ab 559.956 s and
+   run-b3e479d2-843f-4cb7-b928-4049f7ee3dee 672.929 s passed.
+   Second build 550.356 s, tests 109.494 s. Integration remains S18.
+8. Retired 650 production and 68 test inventory rows. Checked nested
+   names and C linkage. Kept exact bindings for disabled trace macro,
+   test allocators and contract implementations. No Base entries pending.
+
+S11 Small complete. S12 covers software CPU and its consumers.
