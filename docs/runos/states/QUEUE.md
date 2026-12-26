@@ -165,6 +165,8 @@ T38 [Network startup](../proposals/m2-network-startup.md) [closed at S8](../hist
 
 T39 [Windows 7 Ultimate RTM x86](../proposals/m2-win7.md) [closed at S4](../history/M2-T39-win7.md#t39-closure) on one VP. Retain the [inbox display limit](TODO.md).
 
+T40 [Windows 7 performance](../proposals/m2-win7-performance.md) active on one VP before WDDM.
+
 ## Next M2 candidate
 
 1. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) deferred to the M2 queue tail after all remaining [M2 roadmap work](../design/ROADMAP.md), including combined acceptance. No prerequisite for Windows 7. Keep the single-VP baseline.
