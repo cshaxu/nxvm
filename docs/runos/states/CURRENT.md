@@ -137,31 +137,15 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T41 S2 and S3 Toolchain and configurable display memory
+### M2 T41 WDDM display and recovery
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S1 P2 ada355a3f3. S2 precedes S3, owner authorizes both and combined delivery. |
-| Admission And Approval | Independent x86 and GPU probes, common 2 GiB and 256 MiB defaults, all integer VRAM sizes from 16 to 256 MiB. |
-| Objective | Prove toolchain and renderer feasibility, deliver memory profile and evaluate S3 queue prototype against actual prerequisites. |
-| Non-goals | No installed driver change, Direct, OS detection, full WDDM or acceleration claim. |
-| Reference Baseline | S1 design and [T40](../history/M2-T40-performance.md#t40-closure). |
-| Candidate Proposal | [WDDM](../proposals/m2-wddm.md). S2 P1 admit and integrate drafts. Record probe results. S3 Shared, RunOS and release by owner then evidence. |
-| Files And ABI Surface | RunOS, shared SVGA hardware, firmware, matching tests and manifests, preview, design and history. No frozen changes. |
-| Applicable Rules | Reading set, execution, architecture, coding, source policy, performance, display firmware, WDDM. |
-| Verification | Targeted probes then one affected Windows delivery after code completion. RunOS integrations, installed Win2000, XP, Vista and Win7 Overlay serial, timings and exit. |
-| Expected Markers | Honest package and hardware proof, usable sizes, BAR alignment, unchanged disks. |
-| Asset Needs | GPU probe build/current/runos/gpu/slot-0 32 MiB. Media volume private .test-wdk41 and .test-t41 slots only. Clean owned files after exit. |
-| Reporting Requirements | Record gaps, memory semantics, performance, code size and release. |
-| Stop Conditions | Unavailable kit blocks its proof, not independent memory work. No false closure. Stop on media mismatch or O below 275 GiB. |
-| Exit Criteria | Audit S2 and S3 independently. Carry unproven work visibly. |
-| Original Owner Request | 落实2GB默认内存和256MB显存，保留4GB，显存允许配置16MB到256MB之间的任意数值。 |
-| Similar-Issue Sweep | PCI, firmware, DMA, VBE, enhanced driver and legacy profiles. |
+S2 and S3 delivered through 665aafa188. [Evidence and limits](../history/M2-T41-wddm.md#s3-disposition). T41 open. Await S4 authorization for the KMD, control resources and completion interrupt. No active S.
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T41 S2 and S3 | [Host prototype and memory](../history/M2-T41-wddm.md#s3-disposition). Preview 0.1.0018. |
 | T41 S1 | [Design complete](../history/M2-T41-wddm.md#s1-disposition). Toolchain and guest proof outstanding. |
 | T40 | [Closed at S11 P2](../history/M2-T40-performance.md#t40-closure) with startup debt after S10 P3 4b2b705827. |
 | T39 | [Closed at S4 P3](../history/M2-T39-win7.md#t39-closure) after P2 aba454ce27. Windows 7 RTM x86. |
