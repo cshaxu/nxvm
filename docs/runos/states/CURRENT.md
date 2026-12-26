@@ -139,6 +139,8 @@ queue. Closed with this documentation delivery.
 
 ### M2 T41 S1 WDDM feasibility and design
 
+S1 closed at P2 after 5610efdcb5. [Audit](../history/M2-T41-wddm.md#s1-feasibility) and [design](../design/WDDM.md) complete. T41 open. No S2 admission.
+
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | New after T40 S11 P2 e7603cd521 and its task closure row. |
@@ -162,6 +164,7 @@ queue. Closed with this documentation delivery.
 
 | Task | Disposition |
 | --- | --- |
+| T41 S1 | [Design complete](../history/M2-T41-wddm.md#s1-disposition). Toolchain and guest proof outstanding. |
 | T40 | [Closed at S11 P2](../history/M2-T40-performance.md#t40-closure) with startup debt after S10 P3 4b2b705827. |
 | T39 | [Closed at S4 P3](../history/M2-T39-win7.md#t39-closure) after P2 aba454ce27. Windows 7 RTM x86. |
 | T38 | [Closed at S8 P2](../history/M2-T38-startup.md#s8-final-disposition) after P1 d2d5ead94a. Retain single-VP timing gaps. |

@@ -110,6 +110,8 @@ access from the presence of a linear aperture.
 private PCI identity and cached BAR0 mapping. It is retired with that
 identity. Historical results remain scoped to the old adapter.
 
+[NT6 WDDM design](WDDM.md) is proposed. No enhanced GPU ABI ships yet.
+
 ## Disk-equipped PCI profile
 
 With a fixed disk attached, the App installs a fixed bus-zero host

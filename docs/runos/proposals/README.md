@@ -26,3 +26,5 @@
 [Network adapter productization](m2-network.md) closed on [T37 S9](../history/M2-T37-network.md#t37-closure).
 
 [T41 WDDM](m2-wddm.md).
+
+After T41 follow [3D and host GPU virtualization](m2-gpu.md), [Aero Glass and performance qualification](m2-glass.md), [NT6 combined acceptance and M1 regression](m2-acceptance.md).

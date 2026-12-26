@@ -1,0 +1,121 @@
+# NT6 graphics design
+
+Proposed for [T41](../proposals/m2-wddm.md). See [evidence and limits](../history/M2-T41-wddm.md).
+Scope is Vista RTM and Windows 7 SP1 x86. Use the shared 1.0 DDI
+floor. RunGPU is a working name. No stable wire ABI or new device yet.
+
+## One adapter
+
+Keep PCI 5255:0004 and one output. Setup and safe mode retain VGA and
+VBE. RunVBE remains the NT5 driver and NT6 rollback package. NT6 binds
+one active display stack at a time. Driver negotiation selects enhanced
+operation after start. No disk or OS detection. Keep all scanout release
+and reacquisition in the existing display owner, including reset, S5,
+warm reboot and failed start. Discard stale presentation state before
+returning the aperture to VGA. Real text still goes to Console.
+
+In src/app-runos/board/display.c BAR0 is direct VRAM, BAR1 is mode
+and viewport I/O, BAR2 is extended scanout. Preserve all three. Two
+1920x1080x32 tightly packed buffers use 16588800 bytes, leaving only
+188416 bytes in 16 MiB before alignment. Keep a primary scanout here.
+Do not promise triple buffering or treat all resources as resident here.
+Prefer separately accounted system-memory backing and host GPU objects.
+Use pre-1.2 QUERYSEGMENT with count then descriptions, matching the
+actual mapping, alignment, aperture and paging model.
+
+Prototype one optional BAR3 control page on this adapter only if it can
+be assigned on all profiles. The six-entry PCI array alone proves no
+routing. Verify sizing probes, decode enable, relocation, BIOS allocation,
+ACPI ranges, reserved holes, bus mastering and DMA limits at 1/2/4 GiB.
+Require an explicit negotiated version, capability intersection and
+disabled reset state. No reinterpreted legacy registers or forced BAR
+growth. Preserve boot devices if resources are unavailable.
+
+## From a draw to a frame
+
+1. Keep guest DDI code under addon/wddm with its own x86 SYS, DLL,
+   INF and CAT build. Share only wire layouts and pure format computations
+   actually used by both sides. No NT headers in Board, Core or common
+   display logic. Mirror tests under test/app-runos. No guest linkage
+   to the host executable.
+2. Register UserModeDriverName. The D3D9 UMD opens the adapter,
+   queries capabilities, creates resources and records bounded operations.
+   Submit via runtime callbacks on Flush, Present, required Lock or
+   buffer pressure. Dxgkrnl schedules work. KMD Render and Present
+   validate references and build DMA packets. Implement paging, patching
+   and SubmitCommand in their real scheduling phases. Never ring a host
+   doorbell directly from user mode.
+3. Start with one bounded submission queue and one engine. Guest memory
+   holds versioned batches with size, operation, allocation IDs, offsets
+   and fence association. Negotiate limits before enabling the queue.
+   Publish complete entries before notifying once per batch. Reject
+   overflow, stale IDs, unowned ranges, invalid pitches, excessive work
+   and undefined operations. Apply backpressure without overwriting
+   outstanding entries. Copy mutable descriptors before consumption.
+   Use existing Machine grants for bounded data transfer. Do not retain
+   guest pointers after release or pass native host handles or arbitrary
+   shader binaries through the protocol.
+4. The renderer owns host objects. Machine alone publishes guest-visible
+   results. Complete a fence after actual execution and required data
+   visibility. Schedule completion through existing service boundaries.
+   Never block the VP on each draw or spin while idle. Keep submission,
+   preemption and presentation completion distinct. A preempt request
+   must notify the scheduler even at the completion race. Test wrap,
+   resource release with queued work, timeout and late completion.
+5. Use one VidPN source and target. Bind EDID, enumerate supported
+   paths, validate cofunctional modes, commit topology and update
+   primary addresses separately. Implement pointer shape, clipping,
+   positioning, power and actual scan timing for any advertised flip.
+   Verify ISR and DPC ordering, scanline and vblank notifications and
+   no double cursor. Start with a correct copy into existing scanout.
+   Keep the existing Emulator frame exchange and one KVM window.
+
+## Notifications and recovery
+
+Current BAR1+12 tests the asserted display IRQ as a viewport event.
+A render fence would impersonate resize. Preserve legacy behavior while
+enhanced IRQs are disabled. In negotiated operation distinguish viewport,
+completion, fault and vblank pending causes, acknowledge only serviced
+causes and derive the line from unmasked pending causes. Test simultaneous
+causes, shared IRQ rejection and reassertion. Do not signal GPU activity
+to an old driver. On TDR stop submissions, quiesce access, invalidate
+stale completions, reset and restart through Dxgkrnl. On removal drain
+callbacks and release mappings before handing ownership back. No invented
+successful completion for lost work.
+
+RunGuest currently consumes the RunVBE viewport mailslot and service
+registry value, then calls ChangeDisplaySettingsW. Retain its interactive
+session policy and settled-only behavior. For WDDM prove a separate
+notification binding through the active driver and a supported mode
+refresh before requesting the size. Try a documented adapter escape
+for querying the current hint with event notification, no polling.
+Do not assume [active VidPN invalidation](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/nf-d3dkmthk-d3dkmtinvalidateactivevidpn)
+works on both. Test 1280x649, maximize, restore, fullscreen and return.
+During drag clip or show black borders at 1:1. Never reprogram modes
+per mouse movement. A missing custom mode is a visible capability gap.
+
+## Host choice
+
+Start with D3D11 hardware offscreen on the existing Windows host. No
+swap chain is required for a texture test. This avoids adding a focus
+window or borrowing a KVM handle. Use one selected non-software adapter,
+log its identity, hardware capability and GPU timestamps. Prefer a
+known shader and bounded operations for the first fixture. D3D9 states,
+shader bytecode, pixel centers, formats, blending, sRGB, readback and
+loss semantics need explicit translation and reference pixels before
+exposure. Fixed test shaders prove only that fixture. No parallel
+software renderer. Reject unimplemented capabilities.
+
+[D3D9Ex HAL](https://learn.microsoft.com/en-us/windows/desktop/api/d3d9/nf-d3d9-idirect3d9ex-createdeviceex)
+would reduce state translation but requires a valid device or focus
+window and [readback restrictions](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-getrendertargetdata).
+Revisit instead of D3D11 if measured translation or compatibility
+blocks the first workload. Defer Vulkan until another host requires it.
+
+For the first frame use bounded staging and [GPU completion queries](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ne-d3d11-d3d11_query)
+with scheduled checks while work exists. Keep host CPU, GPU duration,
+readback and presentation separate. Full 1080p60 costs about 475 MiB/s
+per whole-frame copy before overhead. Count actual bytes, stalls and
+dirty regions. Hardware rendering does not imply zero-copy presentation.
+If measured readback dominates, propose shared presentation separately
+with KVM ownership review before changing any frozen boundary.

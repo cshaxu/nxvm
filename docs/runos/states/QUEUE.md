@@ -170,11 +170,14 @@ T39 [Windows 7 Ultimate RTM x86](../proposals/m2-win7.md) [closed at S4](../hist
 T40 [Windows 7 performance](../history/M2-T40-performance-proposal.md) [closed at S11](../history/M2-T40-performance.md#t40-closure) on one VP before WDDM. [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing) serviced the installed Windows 7 guest to SP1. Keep T39 and T40 S1/S2 RTM results separate.
 S7 and S8 verified disk classification and learning. Retain the [startup gap](TODO.md) for NT6 review.
 
-T41 [WDDM](../proposals/m2-wddm.md) active at [S1](../history/M2-T41-wddm.md).
+T41 [WDDM](../proposals/m2-wddm.md) open after [S1](../history/M2-T41-wddm.md).
 
-## Next M2 candidate
+## Next M2 candidates
 
-1. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) deferred to the M2 queue tail after all remaining [M2 roadmap work](../design/ROADMAP.md), including combined acceptance. No prerequisite for Windows 7. Keep the single-VP baseline.
+1. [3D and host GPU virtualization](../proposals/m2-gpu.md).
+2. [Aero Glass and performance qualification](../proposals/m2-glass.md).
+3. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+4. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) deferred to the M2 queue tail after all remaining [M2 roadmap work](../design/ROADMAP.md), including combined acceptance. No prerequisite for Windows 7. Keep the single-VP baseline.
 
 ## Later work
 
