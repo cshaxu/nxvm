@@ -170,7 +170,7 @@ T39 [Windows 7 Ultimate RTM x86](../proposals/m2-win7.md) [closed at S4](../hist
 T40 [Windows 7 performance](../history/M2-T40-performance-proposal.md) [closed at S11](../history/M2-T40-performance.md#t40-closure) on one VP before WDDM. [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing) serviced the installed Windows 7 guest to SP1. Keep T39 and T40 S1/S2 RTM results separate.
 S7 and S8 verified disk classification and learning. Retain the [startup gap](TODO.md) for NT6 review.
 
-T41 [WDDM](../proposals/m2-wddm.md) open after [S3](../history/M2-T41-wddm.md#s3-disposition). S4 pending.
+T41 [WDDM](../proposals/m2-wddm.md) open after [S3](../history/M2-T41-wddm.md#s3-disposition). S4 active for NT6 adapter bring-up.
 
 ## Next M2 candidates
 
