@@ -165,6 +165,8 @@ shell evidence. Both use the shared code and history read-only, no outputs
 or guest runs. Coordinator owns diagnostics in the RunOS T38 slot, guest
 execution, docs and Git. Join findings and independent review before exit.
 
+S7 evidence complete at P2. See [parallel attribution](../history/M2-T38-startup.md#s7-parallel-guest-attribution). No product change. T38 remains open.
+
 ## Earlier deliveries
 
 | Task | Disposition |

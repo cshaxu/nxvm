@@ -72,6 +72,14 @@ network and boot orders separately. Exclude occluded or unrelated frames
 from timing and disclose the failed attempt. Keep the selected controller,
 guest disk version and release identity alongside the result.
 
+Record the XP ShellHWDetection load group before comparing boots.
+A clean Setup keeps its original service configuration. Measure it
+before any tuning. The [S6 installed image](../history/M2-T38-startup.md#s6-installed-xp-follow-up)
+used PlugPlay instead of ShellSvcGroup, with automatic startup and
+RpcSs unchanged. This is optional guest tuning, never a RunOS default
+or a guarantee of service order. Keep fresh-install and tuned results
+separate. Recheck network and shell operation for any new image.
+
 M2 Td S3 observations on release 45a31823511a9816a1b890c8a11352ae8b6990e317c6513c2d2d5bcd83512c8f
 with [T37 installed disks](../history/M2-T37-network.md#network-and-persistence).
 One valid sample each, seconds, no median or speedup guarantee. PCscsi on NT5,

@@ -1989,3 +1989,46 @@ No demonstrated ten-second 2000 or Vista path yet. S6 remains open.
 | Exit Criteria | Reconcile elapsed time, guest progress and host costs. No closure on device counts alone. |
 | Original Owner Request | 重开 T38，三系统剩余耗时实测归因，消除可优化项，无盘单网卡 NAT，不跑对照，统一验收。 |
 | Similar-Issue Sweep | Distinguish SCSI reset, NIC presence, NAT and service readiness. |
+
+### S7 parallel guest attribution
+
+S6 handoff b09f54bc26, admission 867718b159. Analysts nt5path and
+nt6path independently reviewed the traces and images. Coordinator
+serialized both cold boots. S6 P42 preview SHA-256
+97a702ab85d45b9c743b28bb8e6509575491f66d3b4ef576f6e771c4b044e681,
+normal visible desktop, windowed 664 by 521, matched ROMs and NAT kit,
+one VP, one Intel NAT, no optical drive, installed disks in Overlay.
+No old executable, no media change. QPC seconds from just before
+CreateProcess. Sample the client at roughly 25 ms plus capture cost.
+One Ctrl+Esc sequence (10 ms between transitions), no resend. Inspect
+the resulting images, not just pixel differences. Dismiss with Escape.
+X 20 seconds after the bar. CPU at panel observation is process time.
+
+| Guest | First window | Bar | Ctrl | Visible menu | CPU | X | X to exit | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2000 SP2 PCscsi | 3.6311 | 11.4684 | 11.4695 | 11.6673 | 8.7500 | 31.4966 | 0.2986 | 31.7952 |
+| Vista RTM LSI | 0.8731 | 16.0408 | 16.0425 | 16.2752 | 15.9062 | 36.0427 | 5.4154 | 41.4581 |
+
+Both exited zero. Earlier 2000 attempt sampled the wrong edge with
+DPI scaling and black margins, never sent Ctrl, X at 39.0182 s.
+Discard that timing. Use the actual content boundary. The Vista
+probe retained later frames longer than the 2000 probe. No detection
+threshold is a product setting. One valid run each, no speedup claim.
+
+2000 showed Start text during animation by 11.6673. Found New Hardware
+and Getting Started visible at 12.5842. Do not identify the device
+from the wizard alone or subtract its visible duration. W45 exposed
+only about 0.54 s of the longer WINMM wait to the main thread.
+Vista already showed a USB Serial prompt at the bar. The right menu
+appeared by 16.2752, left list visible by 16.8460 with tooltip overlap.
+The actual fill occurred between samples. Neither system repeated
+the W48/W93 long tail. Neither meets ten seconds even before Ctrl.
+
+Next measure installation and enumeration on the same clock as
+the shell. Check USB instance and service, configuration and class
+requests, not just the address. Separate SetupAPI installation from
+normal discovery. Inspect OHCI list submission to completion before
+adjusting scheduling. Keep Vista activation and first populated menu
+separate. No permanent USB driver change, timed wait removal or
+production adjustment is justified by this sample. No source or ABI
+change, no build or publication needed. Retain S6 Windows qualification.
