@@ -137,26 +137,7 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T40 S1 Windows 7 performance attribution
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New T40 S1 after T39 S4 P3 3d2206b104. |
-| Admission And Approval | Owner accepts the proposed Windows 7 performance task after T39. P1 admit, P2 evidence. |
-| Objective | Trace boot and shutdown, distinguish CPU, device and guest waits. |
-| Non-goals | No changes to installed guests, SMP, display stack, activation or timing policy. |
-| Reference Baseline | [T39 S3](../history/M2-T39-win7.md#s3-installed-baseline). |
-| Candidate Proposal | [Performance](../proposals/m2-win7-performance.md). |
-| Files And ABI Surface | RunOS records and temporary diagnostics only. No public changes. |
-| Applicable Rules | RunOS reading set, execution, source policy, documentation, performance and cleanup. |
-| Verification | Visible release, measured Start and X, separate guest diagnostics, document checks and remote. |
-| Expected Markers | Process-relative timings, working input, exit zero and ranked costs with confidence. |
-| Asset Needs | Win7 RTM x86 installed image in Overlay, LSI, one VP and NAT, no optical or floppy. |
-| Reporting Requirements | Retain misses, distinguish overlaps, driver identity and workload. |
-| Stop Conditions | Media conflict, unknown ownership, O below 275 GiB. |
-| Exit Criteria | Trace measured intervals, mark unknowns and select the next intervention from evidence. |
-| Original Owner Request | 好 继续 |
-| Similar-Issue Sweep | Review Vista and XP analogues without changing either. |
+T40 open after [S1](../history/M2-T40-performance.md). No active S.
 
 ## Earlier deliveries
 
