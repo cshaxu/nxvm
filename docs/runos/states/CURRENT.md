@@ -139,7 +139,7 @@ queue. Closed with this documentation delivery.
 
 ### M2 T40 S9 Learned startup before clean qualification
 
-P2 after 982e783501. [Private observations](../history/M2-T40-performance.md#s9-installed-guest-prequalification) completed. S9 and T40 open. No clean target authorized. Preserve the S8 disk.
+P4 after c6f20f630c. [2048 MiB release](../history/M2-T40-performance.md#s9-p3-configurable-memory) 14.582 s to Start. [Private observations](../history/M2-T40-performance.md#s9-installed-guest-prequalification) completed. S9 and T40 open. No clean target authorized. Preserve the S8 disk.
 
 | Field | Required record |
 | --- | --- |
@@ -149,7 +149,7 @@ P2 after 982e783501. [Private observations](../history/M2-T40-performance.md#s9-
 | Non-goals | No Direct, backup, plan or service edits, extra processor, boot switch, old binary, media change or bypass of normal guest work. |
 | Reference Baseline | S8 installed SP1, 19.748 s cold, 4.085 s settled shutdown. |
 | Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 scope, P2 measurement. Keep fresh install, learned and unlearned gate pending explicit target authorization. |
-| Files And ABI Surface | RunOS documents. Disposable board and PCI transfer object links, private WHP processor-counter and thread-location observation with one temporary VP-thread placement experiment on the default profile, observer and INI under the media volume's .test-t40-s4 only. Owner after ba91264fa5 permits more Win7 RAM. P3 implement optional 2048 MiB in app-runos Product, Machine, Board, matching tests and preview. Retain 1024 default and PCI boundary. No shared ABI change. P4 evidence. |
+| Files And ABI Surface | RunOS documents. Disposable board and PCI transfer object links, private WHP processor-counter and thread-location observation with one temporary VP-thread placement experiment on the default profile, observer and INI under the media volume's .test-t40-s4 only. Owner after ba91264fa5 permits more Win7 RAM. P3 implemented optional 2048 MiB in app-runos Product, Machine, Board, matching tests and preview. Retain 1024 default and PCI boundary. No shared ABI change. P4 evidence. |
 | Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and hygiene. |
 | Verification | RunOS full affected delivery with config, CMOS and DMA checks. QPC, taskbar, Start, process CPU and reads, guest RAM, Windows events, X and exit. Verify disk hash and remove slot after process exit. Document checks and actual remote. |
 | Expected Markers | Windows-visible RAM, prefetch and timing change or absence thereof. Do not credit hardware experiments as release gains. |

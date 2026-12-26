@@ -946,3 +946,46 @@ replacements. No shipped code, tests, product size, ABI or release
 changes. All ten pinned trees match. S9 P2 records diagnostics only.
 The installed base remains serviced SP1. Neither setup nor a qualifying
 ten-second launch has been demonstrated in this stage.
+
+### S9 P3 Configurable memory
+
+Owner approved more RAM for Windows 7 after the S8 learning
+review. The new [machine] key memory_mib accepts 1024 (default)
+and 2048. The latter ends immediately before PCI MMIO. No detection
+by image name, OS or SCSI selection. Machine creation and CMOS take
+the same size. The PCI bus obtains the installed bound once from
+Machine for DMA. Reset retains it. Legacy firmware checks the 2 GiB
+E801 and E820 results, ACPI covers the default 1 GiB. Invalid,
+duplicate and malformed settings rejected. No frozen edits or new
+public ABI. Production +28/-16, tests +17/-7. EXE +512 bytes.
+
+* First qualification 2a401b49-f2a6-4faf-8144-d96e3d972615
+  in 55.121 s failed control ATAPI DMA. Second 56b570af-d799-48c0-844d-fb627ab34f80
+  in 37.521 s reached its SCSI assertion. Both test buses bypassed
+  PCI install. Initialized the same bound and kept both assertions.
+* fefba4c6-be3d-49d4-afdb-cf5aa916c15e passed in 40.814 s.
+  13% host busy, released a79d08404c at 2048 MiB with the S8
+  learned SP1 disk in Overlay, one VP, LSI, Intel NAT, no optical
+  or floppy media, normal desktop. Bar 15.376, Ctrl+Esc 15.823,
+  Start 16.054 s, CPU 14.969, 398595027 process read bytes.
+  No reads between 8.213 and 11.072. X 35.469, exit zero 39.879,
+  shutdown 4.410 s. Installed digest unchanged.
+* Review 87764c26 rejected the pending output list as a pending
+  commit. Verified clean parent and receiver identity, restored only
+  the generated receiver to HEAD and repeated affected qualification.
+  No receipt edits. Follow up the overlapping pending fields in
+  impact.js and handoff.js separately. Run 6fcd5d20-258e-40bb-b1ab-a94f2e18fa21
+  passed 30 checks including all 21 RunOS integrations in 44.230 s
+  (7.055 build, 24.973 tests). Review 94334cb9. Initial commit failed
+  on split CMD message arguments, retried the same review with one
+  message argument. Baseline c6f20f630c verified on master.
+* Final 873277-byte preview SHA-256
+  88e0710297f83f7bc5b1953174492e78ef401d0d1e83de44e41f6266c5232c87.
+  Same 2048 MiB protocol, host busy 24%. Taskbar 13.905 s,
+  Ctrl+Esc 14.350, menu 14.582 at 13.047 CPU seconds and
+  398876752 process read bytes. X 33.978, exit zero 37.737,
+  shutdown 3.759. Installed SHA-256 unchanged. No edits to the
+  manual Vista INI. Private slot removed. O free 277.07 GiB.
+  Two builds with the same code differ by 1.472 s. Both faster
+  than S8 at similar read volume. No isolated causal estimate.
+  Fastest observed release remains 4.582 s above target.
