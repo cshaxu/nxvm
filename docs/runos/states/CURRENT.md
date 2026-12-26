@@ -158,6 +158,9 @@ queue. Closed with this documentation delivery.
 | Original Owner Request | 保持原门槛，T39 继续排查 |
 | Similar-Issue Sweep | Compare Vista, host viewport recommendation, mode list and shell. |
 
+S4 P2 [clean Setup findings](../history/M2-T39-win7.md#s4-inbox-mode-selection).
+The 1024x768 EDID trial still selected 800x600. Keep T39 open.
+
 ## Earlier deliveries
 
 | Task | Disposition |

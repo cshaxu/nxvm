@@ -184,3 +184,84 @@ Review screenshots, CPU time, storage and unfinished display criteria.
 No tuning, production or ABI change. Stop on ambiguous ownership,
 media conflict or O free space below 275 GiB. Require documentation
 governance, diff and remote verification. Preserve other drafts.
+
+## S4 Inbox mode selection
+
+P1 0dce81c3f5. The original Direct desktop from S1/S2 remains an
+800x600 failure. Do not count the enhanced S3 desktop or a resolution
+selected by hand as an inbox pass.
+
+### Existing installation
+
+On the T615 build in volatile Overlay, removed only the RunVBE
+display package via Device Manager, confirmed the prompt and rebooted.
+Standard VGA, 800x600x32, nominal 1 Hz. The user theme key ended in
+Ease of Access Themes/basic.theme and ThemeManager reported ThemeActive
+1, Aero.msstyles, NormalColor, NormalSize and 96 DPI. The standalone
+theme API probe returned empty fields. This is repeat evidence, not
+a retroactive observation of the first session or Glass.
+
+The RUN0001 monitor contained a valid 640x480 preferred detailed
+timing (2518, flags 0A, checksum zero). Resizing and restarting yielded
+a 1024x768 timing (6500) without changing the 800x600 desktop. A
+larger host rectangle did not guarantee a larger timing at detection.
+Normal close returned zero after 11.437 s.
+
+### Diagnostic only
+
+In a separate local executable the unarmed viewport read returned
+zero, selecting the existing firmware 1024x768 default. No mode was
+removed. The live armed path remained intact. Repeating package
+removal gave two RUN0001 records, 640x480 and 1024x768, both checksum
+zero. Standard VGA stayed at 800x600x32 across another reboot.
+One capture had zero extent during transition. Close returned zero
+in 12.422 s. Thus a new preferred timing alone does not override this
+installation's desktop. That cannot distinguish retained settings
+from first-run policy.
+
+### Clean Setup with 1024x768 preferred
+
+Two attempts to catch the optical key prompt booted the installed
+system instead. Both ended normally. Exclude their 26 register samples.
+To avoid partitioning an existing disk, the diagnostic opened the
+authorized fixed image in Overlay, took its validated size, closed
+that handle and used an empty volatile medium of that size. No extra
+VHD. Same original Windows optical device, ordinary offline prompts,
+isolated NIC, no software injection, no answer file or display edits.
+The diagnostic floppy contained only a read-only inventory utility
+run after login. Setup showed one unallocated 20 GB disk.
+
+No BAR1+12 low-byte read through the first restart prompt. One at
+board tick 57528927324 during completion and one at 11356448389
+after reset through first login. Both zero. These are not elapsed
+times. The firmware uses this read for VBE 4F15 block zero and a
+private register-mode query. No RunVBE or RunGuest installed.
+The trace measures preferred-size reads, not all INT 10h calls.
+The only monitor was RUN0001, EDID 1024x768 clock 6500, flags 0A,
+checksum zero. First interactive desktop Standard VGA 800x600x32,
+reported 1 Hz, basic.theme, ThemeActive 1, Aero.msstyles NormalColor
+NormalSize, DPI 96. Initial Start search opened Action Center, then
+the inventory succeeded. No matching resolution or displaysettings
+entry found by text search of Panther logs.
+
+Only after recording failure, inspected the two resolution choices.
+The original driver actually displayed the 1024x768 confirmation
+dialog. Capture missed one transition. Let the timeout revert it
+and measured 800x600x32 again. This excludes a missing usable mode,
+a stale installed profile and a low preferred timing as sufficient
+explanations. It does not identify which Windows component chose
+the initial mode. Vista S1 had the same low automatic selection.
+
+Window close to exit zero 12.437 s including installation state.
+Not a performance baseline. Original S3 SHA-256 unchanged, optical
+handle closed, no CD-ROM remaining, slot verified empty. Removed both
+diagnostic changes and rebuilt the private target from clean sources.
+No change to product size, layers, ownership, definitions, complexity,
+test registration, published bits or timing policy. No duplicate
+release run.
+
+T39 stays open. An automatic 1024x768 first desktop and subsequent
+cold start are unproven. Do not hide 800x600, patch the guest, force
+Setup policy or substitute RunVBE. A full trace distinguishing the
+mode selected at OOBE from the later shell and an inbox accelerated
+adapter feasibility review are separate from claiming success.
