@@ -491,3 +491,377 @@ desktop work to the next stage. S5 closed with this record, T40 open.
 | Exit Criteria | Prove whether the guest can avoid redundant boot prefetch. Separate diagnostic results from any persistent qualification. |
 | Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
 | Similar-Issue Sweep | Check earlier ReadyBoot, PCI, IDE, timer and desktop investigations against this guest. |
+
+## S6 Device and VP service
+
+S6 P1 523fb3425e. Same installed disk and protocol as S5. After
+the one-time cleanup all boots use Overlay. Measurements from private
+diagnostic executables are separate from the official preview.
+Times in seconds from just before CreateProcess. QPC 10 MHz.
+
+Initial cost trace. Product main 0.797, Machine create 0.802,
+partition 1.300, first VP 1.570, first LBA 1.821 and first DMA
+5.016. Taskbar 13.858, Ctrl+Esc 14.307, button only at 14.524,
+visible menu 14.635. X 33.947, exit 37.891, code zero. Not a
+release improvement. 17 mapping refreshes through +22 s, 355.3 ms
+including 234.3 ms population and 90.3 ms scanning.
+
+| Cumulative interval | ms | Relation |
+| --- | ---: | --- |
+| Machine calls through 14.426 (10660) | 11712 | Owner thread |
+| Timer arm and drain | 57 | Separate from Machine |
+| Settle, network, IDE, USB, frame | 13, 33, 1080, 11, 211 | Separate from Machine |
+| Partition time resume and suspend | 412 | Inside Machine |
+| Time publication | 447 | Inside Machine, 344 ms early |
+| WHP run through 14.597 | 8397 | Includes guest instructions and waiting |
+| WHP runtime, hypervisor, I/O | 7577, 1131, 713 | Overlapping counters |
+| Continuation hits and misses | 1285, 33 | Outside VP, inside Machine |
+| Address translations (93191) | 527 | Nested in continuation |
+| Complete, flush and diagnostic sampling | 228, 9, 55 | Inside Machine |
+
+Storage through 14.198. 8418 DMA reads, 146573824 bytes. 181 writes.
+1054 ms service includes 31 ms PRD and 939 ms fills. 388464 sectors
+read including PIO, 10146 fills fetched 649344 sectors. Time varies
+substantially with host conditions. The 474751 completed continuations
+by 4.573 s include sequences starting at firmware task file access.
+They are not all reads of a single port.
+
+### S6 Results and limits
+
+A 256 KiB aligned check uses the first page loan and the established
+whole-span RAM, mask, alias, provider, parity and write tests. Otherwise
+walk one page. No retained pointers or new revision state. Tests cover
+first loan, six runs, partial pages, observers and changing the mask.
+Scan time across 17 refreshes dropped to 5.869, 4.221 and 4.046 ms
+on the next three observations. Do not credit population to this change.
+The three scans of the new implementation cost 93–96% less.
+
+The first trace of disk addresses reached a visible menu at 19.004 s,
+18.172 CPU seconds. Bar 18.220, input 18.668, X 38.324, exit 42.398.
+Host busy sampled 98% after the menu. Kept for request analysis only.
+Through 18.920 s, 378932 read sectors including PIO, 9736 window
+fills, 623104 sectors requested from the medium. Replaying the same
+ordered accesses with 8-sector windows would need 48518 fills, while
+32 sectors would need 15070. Starting small then growing on sequential
+reads gave 13073. Even 32 recent windows would still need 8684.
+No simulated time saving or new cache. Retain the current window.
+
+Real-mode grant trace. A 3F6h origin executed 452854 further
+transfers over 9533 grants, 6187 reached the old 63-transfer cap.
+Some were IDE status, data and timer operations. 102185 REP word input
+calls, zero PAE walks in the real-mode path. No claim based on the
+raw real-mode step field, which is not reset on grant entry. First
+VP 1.249, bar 15.215, input 15.666, visible Start 15.981 at 15.063
+CPU seconds. Guest inspection after the menu, normal exit 195.107.
+Win7 reported pciide and atapi running, intelide stopped, DHCP
+10.0.2.15 gateway 10.0.2.2. Event 100 instance 5 gave loader 2169,
+main 8095, driver init 3759, system PnP 3741, SMSS 1183, critical
+services 1022, Explorer 1055, post boot 13400 ms. Zero prefetched
+bytes. Overlapping guest counters with different endpoints from QPC.
+No matching event 1xx naming a slow device on this boot.
+
+For conventional real-mode DX streams use the existing scalar budget,
+1023 at most. Machine still owns every transfer, deadline, event and
+interrupt check. No opcode, port or firmware special case. Remain
+bounded on status loops. The test checks deferred register publication,
+one completion per access and final cursor. Also applies to other
+eligible WHP users. Keep the existing SMI and timed-poll exclusions.
+
+Result, same firmware and disk. 3365 grants at 3F6h, none capped.
+6168 fewer native origins and 6168 more software transfers (459022).
+Same 102185 REP calls. 660.6 to 638.8 ms for the continuation work
+from that origin. Full-lifetime totals for these firmware observations.
+Host busy 24% before launch. Main 0.824, partition 0.846, first VP
+1.175, bar 14.920, input 15.351, Start 15.562 at 15.078 CPU seconds,
+X 34.952, exit 39.022. IDE service to 15.544 cost 380 ms versus
+1272 in the preceding instrumented sample. Do not attribute end-to-end
+changes to the grant limit alone. Gap 5.562 s in this diagnostic.
+Overlay SHA-256 matched S5. Unchanged published EXE. No additional
+persistent guest edit. All four observations exited normally.
+
+Independent read-only review of Base routing and WHP grant semantics.
+RunOS App code delta zero. Shared C lines before the joint gate
++12/-2 production, +67/-1 tests, excluding Manifests. Test and
+release obligations carried into the single integrated acceptance.
+After an external space fluctuation to 274.77 GiB, paused repository
+writes until space recovered. Reclaimed 834 spent release staging
+links in successful runs older than a day through clear_build. Verified
+journal digests and reachable Git objects, excluded live receivers.
+Preserved receipts and caches. O free 277.12 GiB on completion.
+All private diagnostics removed after the owner processes exited.
+
+## S7 Fixed VHD identification
+
+Private link includes S6 and per-disk ATA nominal rotation reporting.
+The fixed virtual disk has no mechanical head. Pass that property from
+the RunOS provider through the board to the ATA task file. No change
+to unrelated drives, no benchmarking override or TRIM capability.
+Word 217 is independent of DMA, LBA and negotiated transfer mode.
+Exercise both states with DMA plus existing PIO cases. Direct uses the
+existing disposable extended-address firmware path. Overlay uses a
+read-only in-guest query and a disposable test disk for reset and power.
+
+Two Overlay diagnostics with a temporary probe floppy. First menu
+16.030 s. The first probe returned 6. WMI's 41929650 CHS sectors
+are not the raw device length. Exited at 73.307 s. The revised probe
+checked the running guest system volume, storage length, seek penalty
+and ATA pass-through separately. System extent on disk zero, length
+20971520 KiB, ATA sectors 41943040. Word 217 was 1, 169 and TRIM bit
+zero. Seek descriptor version and size both 12, IncursSeekPenalty false.
+Boot's taskbar at 11.999, Ctrl+Esc 12.420, Start 12.616 at 12.359
+CPU seconds, 344859113 process read bytes. Normal exit 298.515 s
+after inspection. No elapsed-time credit for these two probes.
+
+The Win7 scheduled defrag selection listed no eligible volumes while
+the main view contained the system and reserved volumes plus A.
+No change to the schedule. DiskScore zero. Event 100 instance 5,
+loader 1246, main 7158, driver init 3172, system PnP 3152, Explorer
+1118 ms. No prefetch bytes. The OS created a boot plan and Trace6.fx.
+The seek descriptor and maintenance policy alone do not establish
+ReadyBoot policy. Removed the kit before S8. Reuse the isolated slot
+with the same candidate and the unmodified S5 disk for S8.
+
+## S8 SP1 learning
+
+Same private S7 link with no kit, one VP, NAT and no optical device.
+No host settings, base disk edits, guest registry edits or service changes.
+Cold bar 14.644, input 15.083, Start 15.496 s, CPU 15.219 s,
+343310457 read bytes. The first two frames after input showed only
+the button. WinSAT state 3, disk score 0. Event 1015 record 14 at
+01:52:26 UTC reported 10533 demand reads, about 190 MB, zero
+prefetch and zero hits. LastBootPlanUserTime 09:52:26 local and
+BootPlan present before guest restart.
+
+Normal restart within the same Overlay. From submitting restart,
+window gap 5.181, bar 21.914, input 22.340, visible menu 22.530 s.
+From first gap to menu 17.350 s, 18.078 CPU s and 388803584
+process read bytes. Event 1015 record 16 at 01:54:11 UTC reported
+10438 reads, 188297216 demand bytes, 6565 prefetch reads,
+235982848 bytes, 1858595 us, 9638 hits, about 144 MB.
+Hit bytes are not additional physical reads. Do not add elapsed
+times or attribute the entire gap to prefetch. Word 217 together
+with the seek response did not prevent consumption of this plan.
+
+WinSAT first formal attempt failed after 8.66 s in the media phase
+with 0x8007000d. No valid result or score. One malformed command
+retried. No active kernel trace found on inspection. Ran formal again
+without changing services or forcing an assessment value.
+
+Second attempt 169.36 s, guest assessment state 1, DiskScore 6.8.
+Sequential 189.38 and random 36.51 MB/s. SysMain running.
+The automation approval service lost connectivity before the next
+restart command. That guest exited normally, 678.509 s from launch.
+The assessment belonged only to that Overlay. Installed hash matched
+S5. Owner then authorized a released Direct login on the installed SP1
+disk for normal Windows learning and formal assessment followed by
+an Overlay cold check. No further deletion of a plan, manual policy,
+host attachment or duplicate disk.
+
+### S6 through S8 joint Windows qualification
+
+Run b3ccd6bf-6b45-4b60-90a4-abf03ed67269 from 523fb3425e,
+accepted base af6915e1a7. Publication d01d6dd0-55d9-48f7-bd59-a091ac09762b.
+One full impacted delivery, 326.574 s. Prepare 5.278, build 225.613,
+candidates 1.191, preflight 0.011, discovery 1.902, verification
+2.912, publication 0.372, checkpoint 0.164, tests 86.316, finish
+2.813 s. 13 configuration reuses, 665 C compilation steps, 68 static
+links, 570 executable links across affected Windows trees. Include
+build-only integration support. 58 executed batches, 1034 actual
+(1011 units, two checks and 21 RunOS integrations). 39 equivalent
+cross-width results support 1073 total, no old run substituted.
+No other product integrations. No test failure. All ten pinned
+trees match c7660ab136. MyNES unchanged.
+
+| P | Scope | Pushed |
+| --- | --- | --- |
+| S6 P2 | Shared RAM mapping and WHP continuation | e686c80d0b |
+| S7 P1 | Shared per-disk property | 46291b46de |
+| S7 P2 | NXVM, My5160, My5170, MyOB300, MyPC110, 13 EXEs | bfc57c3e9e |
+| S7 P3 | MyRaidenII two widths | afe6429c34 |
+| S7 P4 | RunOS media, both firmware paths and WHP preview | 154490874b |
+
+Preview 0.1.0018, 872765 bytes (+512), SHA-256
+4d90830dfbebff1a325e1be0526b0d08008502aa0f8436a4764776ffb64b1bf6.
+Release input and receiver verified, review and remote checked per P.
+Other draft changes to proposal and queue excluded from code deliveries.
+
+### Released learning and cold measurement
+
+Normal desktop, existing serviced Win7 x86 SP1, one VP, 1 GiB,
+664x521, LSI, NAT, no physical or virtual host optical drive,
+no floppy. Same released EXE, firmware and adjacent network DLLs
+on the media volume. No change to the owner's manual INI.
+No old build or artificial warm-up.
+
+* One authorized Direct login from the S5 disk. Taskbar 14.443 s,
+  Ctrl+Esc 14.883, Start 15.098, CPU 14.000, read bytes 333726387.
+  NAT 10.0.2.15, gateway 10.0.2.2 replied. Event 1015 at 10:12:36
+  local, 10075 demand reads and 182860800 bytes. No hits or prefetch.
+  New BootPlan time 10:12:37. WinSAT formal in 180.94 s, assessment
+  state 1, 6.9, 206.08 MB/s sequential, 45.64 MB/s random, SysMain
+  running. System assessment for learning only, concurrent Git review
+  excluded from timing. No registry edits, other service settings,
+  backup, reinstallation or additional plan removal. X, exit zero at
+  371.845 s. Returned only the temporary INI to Overlay. SHA-256
+  895b76f3fadd833ce91a8d253c8d093ceaee097fca0315f14f46ed0adc4c80f7.
+* Overlay release cold launch. Pre-launch host busy 17%, free RAM
+  10157809664 bytes. First window 1.422 s, 252972145 process read
+  bytes by 6.787 s. Between 9.437 and 14.746, 4448256 additional
+  bytes and 5.422 CPU seconds. Do not equate this with disk wait.
+  Normal animation, taskbar 19.081 s, Ctrl+Esc 19.521, Start frame
+  169 at 19.748 (226 ms after send including sampling), CPU 18.938,
+  398826609 bytes. Dismissed. X 39.110 after 20.029 s, exit zero
+  43.195, total CPU 23.469, shutdown 4.085. 29.739 to 38.451 s
+  desktop CPU 0.672 s (7.71% of a core, includes background work).
+
+### Learned-plan attribution
+
+Another Overlay launch for the Windows events, 22% host busy,
+9735499776 bytes free. Taskbar 17.636 s, Ctrl+Esc 18.058,
+visible Start 18.270, CPU 18.172, process reads 403616702.
+Between 6.457 and 11.905 s reads rose from 362488766 to
+365638590 with 5.469 CPU seconds. Separate extended observation.
+The guest still reported DiskScore 6.9, state 1, SysMain automatic
+and running, and the 10:12:37 plan. At 10:22:31 LastBootPlanUserTime
+advanced in the overlay. Rebooted there without changing policy.
+
+| Windows event 100, ms | Direct 5 | Overlay 6 | Restart 7 |
+| --- | ---: | ---: | ---: |
+| MainPathBootTime | 8088 | 12055 | 11661 |
+| OSLoaderDuration | 1447 | 1301 | 1238 |
+| BootPNPInitDuration | 117 | 5044 | 5156 |
+| BootDevicesInitTime | 86 | 5019 | 5133 |
+| BootDriverInitTime | 3504 | 3003 | 2859 |
+| BootPrefetchInitTime | 0 | 1682 | 1667 |
+| SystemPNPInitDuration | 3473 | 2978 | 2837 |
+| BootExplorerInitTime | 1196 | 1211 | 1050 |
+
+Windows timings overlap and have their own start and end events.
+The 4.927 s rise in BootPNP coincides with a read burst and a
+CPU-heavy interval. It cannot all be attributed to device I/O.
+Explorer differs by only 15 ms between the cold records.
+Event 1015 at 10:22:30 shows 10577 demand reads (187016192 bytes),
+9667 hits (144626688 bytes), 6512 prefetch reads (234397696 bytes)
+in 1682139 us. At 10:27:39 the next learned plan still ran,
+10055 demand, 9739 hits, 6437 prefetch (231993344 bytes)
+in 1667004 us. Neither a nonrotating ATA report nor this assessment
+eliminated ReadyBoot during these observations.
+
+Restart command to first window gap 4.203 s, taskbar 19.770,
+Ctrl+Esc 20.176, visible menu 20.371, including previous shutdown.
+The window gap is not a process start. Guest closed normally via X
+at process age 445.636 s. The installed SHA-256 and last-write time
+matched the Direct result after both Overlay observations. Verified
+process exit, removed the private slot, seven media unchanged from
+the start of Overlay. Repository Ninja, ccache and receipts retained.
+O free 277.48 GiB.
+
+The released loaded-plan result of 19.748 s is 1.928 s faster
+than S3's 21.676 s, 3.823 s slower than the temporary S5 case and
+9.748 s over target. Settled shutdown is 0.705 s longer than S3,
+0.097 shorter than S5. Different learned state, host load and
+observed variation preclude assigning those differences to the
+code alone. S6 technical changes, S7 disk identity and S8 learning
+measurement delivered. Performance qualification remains open.
+
+### S6 through S8 scope review
+
+Against 523fb3425e through 154490874b, production +20/-5, tests
++108/-9 excluding manifests and artifacts. RunOS alone +2/-1
+and +28/-0 respectively. Manual C decision method from CODING.
+Media query and HDC board query 1 to 1 each. ATA identify 12 to 13
+for the optional rotation word. Base map_next 10 to 15 for a proven
+aligned multi-page span and its boundaries. WHP store_next 38 to
+39 for the grant bound. No bypass of Machine ownership. Test fixture
+query 5 to 5, identify capability 20 to 22, DMA identify 4 to 8,
+DMA 9 to 9, mapping_runs new 10, its main 13 to 14, real outputs
+26 to 31. New cases distinguish mapped boundaries, both IDENTIFY
+paths and exact completion and interruption of real-mode grants.
+
+ATA media flows from the product through existing board and
+chip contracts with no OS detection, new callbacks or reverse edge.
+Both disk modes use the same identify path. Legacy controllers
+retain unspecified rotation. Memory grants retain the existing
+failure and cleanup paths. One proof for plain RAM with page
+fallback, no cached permission across transfers. Existing matched
+units and firmware tests extended in place. Joint build, test and
+publication above covered affected consumers once. No claim for a
+clean installation or the T-wide final audit.
+
+## S6 through S8 briefs
+
+### M2 T40 S6 Win7 device and VP service
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S5](../history/M2-T40-performance.md#s5-windows-7-boot-cache). |
+| Admission And Approval | Owner after a02443021f approved S4 onward through ten seconds. Reuse historical observations, no prior version or control run, one integrated acceptance after implementation. |
+| Objective | Reduce measured costs after removal of the old guest plan. Attribute WHP transitions, address proofs, published time and controller work independently. |
+| Non-goals | No more Direct edits, no frozen or shared ABI edits, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
+| Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), S5 15.925 s to visible Start, 4.182 s settled exit. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, targeted profiling and implementation by owner, integrated evidence after code completion. |
+| Files And ABI Surface | RunOS App and corresponding tests, Shared nonfrozen x86-core-whp and x86-core-base and matching tests where proven. RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, stable slot reused after cleanup, verify hash and clear on exit. No ABI change. |
+| Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and cleanup. No imported code. |
+| Verification | Overlay, visible window, stage timings and sampled WHP counters. Distinguish restart and cold boot. Review source, hash, docs, diff and remote. |
+| Expected Markers | Cold menu, processor and port costs, guest work and real shutdown. Verify unchanged behaviour and gate affected scope once code is complete. |
+| Asset Needs | Serviced Windows 7 Ultimate x86, one VP, 1 GiB, LSI, one NAT adapter, no mounted media. |
+| Reporting Requirements | Identify measured and inferred costs, contention, reversible options, evidence gaps and next step. |
+| Stop Conditions | Wrong media, ownership conflict, O space approaching 275 GiB, stalled guest, or unsafe persistent change. |
+| Exit Criteria | Establish attainable savings and retain only correct measured improvements. Continue T40 through the ten-second target. |
+| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
+| Similar-Issue Sweep | Check earlier ReadyBoot, PCI, IDE, timer and desktop investigations against this guest. |
+
+### S6 assignments
+
+Main owns the App, WHP timing and the one private guest slot, all Git
+and gates. Firstvp owns only Base machine/memory.c and its corresponding
+memory_routes_smoke.c and manifests, reading the existing routing and
+mapping contracts. Diskcost inspects the App VHD, IDE and frozen medium
+contract read-only. No helper outputs or tests. Join before qualification
+with independent read-only review outside the change, five-minute checks,
+one graph writer, up to eight build jobs, exclusive installed guest.
+Stop on overlap or API change. Base affects all x86 consumers including
+RunOS, NXVM and historical PCs. WHP reaches WHP products. Apply actual
+impact after review and retain only RunOS integrations.
+
+### M2 T40 S7 Virtual disk identification
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation following [S6](../history/M2-T40-performance.md#s6-device-and-vp-service), joint final gate pending. |
+| Admission And Approval | Owner after a02443021f approved S4 onward through ten seconds. Reuse historical observations, no prior version or control run, one integrated acceptance after implementation. |
+| Objective | Check ATA IDENTIFY and the installed storage stack. Advertise non-rotating virtual media per disk and verify the actual Windows response and boot behavior. |
+| Non-goals | No more Direct edits, no frozen edits, TRIM, host physical disk access, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
+| Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), S5 15.925 s to visible Start, 4.182 s settled exit. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). Admit and implement with S6 pending changes. Disjoint Shared and RunOS delivery after combined qualification. |
+| Files And ABI Surface | RunOS board media, integration firmware, Shared nxvm-hardware media and HDC interfaces, chip and related tests, manifests. New medium property defaults to unknown for all existing consumers. RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, stable slot reused after cleanup, verify hash and clear on exit. Rebuild media interface consumers, no Machine or disk format change. |
+| Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and cleanup. No imported code. |
+| Verification | Overlay on installed system. Device IOCTL and ATA identity plus independent evidence. Test both modes on disposable fixture. RunOS integration only. Review source, hash, docs, diff and remote. |
+| Expected Markers | Cold menu and X, disk seek classification or explicit lack of proof. Verify unchanged behaviour and gate affected scope once code is complete. |
+| Asset Needs | Serviced Windows 7 Ultimate x86, one VP, 1 GiB, LSI, one NAT adapter, no mounted media. |
+| Reporting Requirements | Identify measured and inferred costs, contention, reversible options, evidence gaps and next step. |
+| Stop Conditions | Wrong media, ownership conflict, O space approaching 275 GiB, stalled guest, or unsafe persistent change. |
+| Exit Criteria | Prove declared media properties with no change to other disk types. Keep Windows learning in scope. Continue T40 through the ten-second target. |
+| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
+| Similar-Issue Sweep | Inspect both drives and all HDC consumers, current and legacy ATA modes, unsupported queries and media lease behavior. |
+
+### M2 T40 S8 Windows learning
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation following S7. Joint acceptance pending. |
+| Admission And Approval | Owner after a02443021f approved S4 onward through ten seconds. Reuse historical observations, no prior version or control run, one integrated acceptance after implementation. |
+| Objective | Measure whether the OS learns and uses a boot plan on a medium identified without seek cost. Separate restart diagnostics from cold performance. |
+| Non-goals | No Direct edits beyond one authorized Windows learning session, no frozen edits, TRIM, host physical disk access, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
+| Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), S5 15.925 s to visible Start, 4.182 s settled exit. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). Add evidence to the integrated delivery. |
+| Files And ABI Surface | S7 candidate and approved disposable slot. Owner authorized one released Direct login with natural learning and formal WinSAT on the installed SP1 disk, then Overlay cold verification. No plan deletion, backup or service change. No additional product or ABI change. |
+| Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and cleanup. No imported code. |
+| Verification | Observe unmodified service behavior, ReadyBoost, disk assessment, QPC, CPU, input and shutdown. Preserve S6 and S7 obligations. |
+| Expected Markers | Recorded learning and measured consumption, documented attribution limits. No credit for a temporary plan reset. |
+| Asset Needs | Serviced Windows 7 Ultimate x86, one VP, 1 GiB, LSI, one NAT adapter, no mounted media. |
+| Reporting Requirements | Identify measured and inferred costs, contention, reversible options, evidence gaps and next step. |
+| Stop Conditions | Wrong media, ownership conflict, O space approaching 275 GiB, stalled guest, or unsafe persistent change. |
+| Exit Criteria | Trace policy and cost on the installed system. Keep ordinary cold boot performance and persistent learning qualification open. |
+| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
+| Similar-Issue Sweep | Compare S4 and S5, distinguish identity from disk performance and learning. |
