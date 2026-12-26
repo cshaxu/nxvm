@@ -78,7 +78,7 @@ typedef struct app_runos_machine_engine {
 
 /* Once per zero-initialized engine. Release only after the executor joins. */
 lib_bool app_runos_machine_request_power_button(app_runos_machine_engine *engine);
-void app_runos_machine_request_viewport(app_runos_machine_engine *engine, lib_u32 size, lib_bool creation);
+void app_runos_machine_request_viewport(app_runos_machine_engine *engine, lib_u32 size);
 lib_status app_runos_machine_wake_create(app_runos_machine_engine *engine);
 void app_runos_machine_wake_destroy(app_runos_machine_engine *engine);
 lib_status app_runos_machine_speed(const app_runos_machine_engine *engine, char *text, lib_size capacity);

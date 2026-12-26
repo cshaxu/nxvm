@@ -12,8 +12,9 @@ whole-line comments. Quotes may enclose values. Hash and semicolon
 characters inside disk names are literal. Resolve relative paths beside the INI.
 
 The optional [display] initial_full_screen setting accepts 0 (default)
-or 1. At 1 select Window and seed the KVM fullscreen preference. A normal window may briefly appear before
-the existing asynchronous transition. Never reapply the INI on a frame,
+or 1. At 1 select Window and seed the KVM fullscreen preference. KVM applies fullscreen before
+first show, including recreation after a text frame. Only a settled
+viewport reaches RunOS. An unchanged size does not wake the guest. Never reapply the INI on a frame,
 reset or hotkey. Redirected output remains independent of this preference.
 
 Use the same machine and input path across Console and Window. In VGA text

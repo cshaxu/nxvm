@@ -371,12 +371,14 @@ static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
     if (halt && !audit) {
         const lib_u32 normal = 0x80000000u | (600u << 16) | 800u;
         const lib_u32 full = 0x80000000u | (768u << 16) | 1024u;
-        app_runos_machine_request_viewport(&engine, normal, LIB_TRUE);
-        lib_test_assert(lib_atomic_u32_load_explicit(&engine.viewport, LIB_MEMORY_ORDER_ACQUIRE) == normal);
-        app_runos_machine_request_viewport(&engine, full, LIB_FALSE);
-        app_runos_machine_request_viewport(&engine, normal, LIB_TRUE);
-        lib_test_assert(lib_atomic_u32_load_explicit(&engine.viewport, LIB_MEMORY_ORDER_ACQUIRE) == full);
-        app_runos_machine_request_viewport(&engine, normal, LIB_FALSE);
+        lib_test_assert(lib_win32_reset_event(engine.wake));
+        app_runos_machine_request_viewport(&engine, full);
+        lib_test_assert(lib_win32_wait_for_single_object(engine.wake, 0) == LIB_WIN32_WAIT_OBJECT_0);
+        /* A recreated fullscreen Window reports its settled size once. */
+        app_runos_machine_request_viewport(&engine, full);
+        lib_test_assert(lib_win32_wait_for_single_object(engine.wake, 0) == LIB_WIN32_WAIT_TIMEOUT);
+        app_runos_machine_request_viewport(&engine, normal);
+        lib_test_assert(lib_win32_wait_for_single_object(engine.wake, 0) == LIB_WIN32_WAIT_OBJECT_0);
         lib_test_assert(lib_atomic_u32_load_explicit(&engine.viewport, LIB_MEMORY_ORDER_ACQUIRE) == normal);
     }
     lib_test_assert(emulator_machine_destroy(host) == LIB_STATUS_OK);
