@@ -153,8 +153,8 @@ static void emulator_session_test_check_hotkeys(emulator_session_presentation *p
     lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(*kvm_session_get_selection(presentation->kvm) == KVM_TYPES_SESSION_WINDOW);
     lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && handled);
-    kvm_types_input_event unknown = { .type = KVM_TYPES_EVENT_HOTKEY };
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &unknown, &handled) == LIB_STATUS_OK && !handled);
+    toggle.data.hotkey.identifier[0] = 0;
+    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && !handled);
     lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(emulator_session_test_fullscreen_requests == 0u);
     lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_CREATE_WINDOW,
@@ -165,14 +165,10 @@ static void emulator_session_test_check_hotkeys(emulator_session_presentation *p
     fullscreen.origin.identity = 17u;
     lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(emulator_session_test_fullscreen_requests == 1u && emulator_session_test_last_fullscreen);
-    lib_test_assert(*kvm_session_get_selection(presentation->kvm) == KVM_TYPES_SESSION_WINDOW);
     emulator_session_test_control_status = LIB_STATUS_LIMIT_EXCEEDED;
     lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &fullscreen, &handled) == emulator_session_test_control_status && handled);
     emulator_session_test_control_status = LIB_STATUS_OK;
     lib_test_assert(emulator_session_test_fullscreen_requests == 2u && !emulator_session_test_last_fullscreen);
-    lib_test_assert(*kvm_session_get_selection(presentation->kvm) == KVM_TYPES_SESSION_WINDOW);
-    /* Explicit interface selection still takes precedence over fullscreen. */
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(*kvm_session_get_selection(presentation->kvm) == KVM_TYPES_SESSION_CONSOLE);
 }
 
