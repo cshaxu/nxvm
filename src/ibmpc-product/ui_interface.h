@@ -8,7 +8,9 @@
  * instance and Product remains its sole creator. */
 typedef struct ibmpc_product_ui_options {
     lib_bool console_control;
-    /* Session binds the input sinks for both leaves. Leave them zero. */
+    /* Leave delivery and both hotkey registries zero. Presentation binds
+     * delivery and Entry fills both registries from the standard hotkeys
+     * and product extensions. */
     kvm_session_options kvm;
 } ibmpc_product_ui_options;
 

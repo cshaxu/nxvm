@@ -8,7 +8,9 @@ typedef struct lib_console_broker lib_console_broker;
 /* The broker owns one process-native Console I/O path. The caller owns every
  * logical Console and remains the product-state owner. Event sinks read
  * only the payload selected by kind. Control events carry no payload. */
-/* Failure leaves *out_broker NULL with safe cleanup complete. Unconfirmed
+/* The initial Console sink must be ready before this call. It can receive
+ * INPUT_RESET and ACTIVATED before *out_broker is published.
+ * Failure leaves *out_broker NULL with safe cleanup complete. Unconfirmed
  * native reader exit terminates the process rather than returning a half object. */
 lib_status lib_console_broker_create(lib_console *initial_console, lib_console_mode initial_mode,
     lib_console_broker **out_broker);
