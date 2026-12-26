@@ -162,7 +162,9 @@ finds four timer waits and two event waits, rejects parallel RAM clear
 and distinguishes Vista menu creation, foreground and observation.
 P12 [continuation and framebuffer](../history/M2-T38-startup.md#s6-continuation-pricing-and-framebuffer-attribution)
 rejects a short operand retry change and identifies concurrent guest CPU work.
-Study optional COM1 exposure and two-VP feasibility separately.
+P13 [optional hardware and origin costs](../history/M2-T38-startup.md#s6-optional-serial-and-processor-study)
+reports the empty serial experiments separately from installed defaults.
+No demonstrated ten-second 2000 or Vista path yet. S6 remains open.
 
 | Field | Required record |
 | --- | --- |

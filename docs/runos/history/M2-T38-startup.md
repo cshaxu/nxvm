@@ -1413,3 +1413,102 @@ No production change. Keep S6 P2 coverage. Owner approves separate
 empty UART and two-VP feasibility studies only. The reference machine
 and installed guest settings remain unchanged. Keep DVD detached per
 owner direction.
+
+### S6 optional serial and processor study
+
+P13 after 0b31bf9ca2. Owner authorized optional serial exposure and
+two-processor research. These are private Overlay probes, no replacement
+of T26 hardware, release or installed settings. Timings in seconds from
+process creation, VP origin means first observed native return. X sent
+20 s after taskbar, normal exit 0. No optical media, single Intel NAT.
+
+| Trace | VP origin | Window | Taskbar | Start menu | CPU | X | Exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| W62 2000 without COM1 | unobserved | 4.469 | 12.4686 | 12.5813 | 9.1250 | 32.4833 | 32.7900 |
+| W63 XP | 1.1114 | 1.774 | 7.4038 | 7.5222 | 6.4844 | 27.4252 | 31.4583 |
+| W64 2000 without COM1 | 1.1338 | 4.357 | 13.4186 | 13.5495 | 9.4219 | 33.4202 | 33.7095 |
+| W65 2000 controller trace | 1.1047 | 4.234 | 13.5718 | 13.6897 | 9.2812 | 33.5750 | 33.9877 |
+| W66 2000 without COM1 | 1.0309 | 4.512 | 12.2191 | 12.3360 | 8.9219 | 32.2360 | 32.5241 |
+| W67 Vista | 1.1065 | 1.480 | 15.3242 | 15.7569 | 14.7969 | 35.3546 | 40.3020 |
+
+#### Device timeline
+
+From VP origin in ms. W62/64/66 omitted both the COM1 AML device
+and 3F8h provider. LPT1 still present. W64/66 recorded no serial
+provider calls. W64 5072 to 6042 included 34 Idle observations,
+20.50 ms VP runtime and no additional native PM timer exits.
+First DMA read callback at 6063, EEPROM at 6393, smss sampled by
+8227. W66 first DMA at 5008, EEPROM at 5347, smss by 7169. Both
+had over 138k printer accesses. No reliable savings of the entire
+1286 ms modem sequence. Preserve default COM1.
+
+The W65 serial-equipped path first selected A0 at 4891, B0 by
+4945, first DMA at 4952, serial writes from 5263 to 6619, EEPROM
+6668 and smss by 8476. W65's separate interval profiler lacked
+the entry stamp. Discard its invalid durations. Device timestamps
+and external timer remain valid. W66 observed B0 selection at 4964
+and 50h status even though only the master is installed. The same
+status at 5002 preceded first read by only 6 ms. Track the absent
+slave behavior separately. This does not prove an IDE timeout.
+In particular W64's idle interval is not present in all probes.
+
+XP W63 first read DMA 2444, first EEPROM 3690, 6111 EEPROM accesses
+by 4481. From 4456 to 4611 printer port traffic grew by 46852 with
+DMA unchanged. Repeated modem control writes between 4542 and 8495
+straddle first observed Explorer at 5979 and menu at 6411. Not a
+serial wait to deduct. Device counts include software continuations,
+process names are sampled at native exits.
+
+#### Vista translation and SMP limits
+
+By 14240 ms from W67 origin (before taskbar), 113871 WHP translation
+calls took 834.72 ms. Within the same continuation grant, one prior
+successful same-page translation covered the requested access
+bits (8.3 microseconds). Another 2159 probes lacked matching rights,
+no table overflow. Even the one potential match needs mapping and
+state validation. No extra cache justified, no cross-VP reuse.
+
+WHP currently owns one VP, one time base and one set of continuation
+proofs. A second processor would require a distinct APIC ID (1 is
+already assigned to the I/O APIC), matching MADT, fw_cfg, CPUID and
+startup delivery, per-VP state, mapping and reset barriers, and
+synchronization of speculative memory accesses with other writers.
+[Partition time](https://learn.microsoft.com/en-us/virtualization/api/hypervisor-platform/funcs/whvsuspendpartitiontime)
+requires stopped processors. [VP creation](https://learn.microsoft.com/en-us/virtualization/api/hypervisor-platform/funcs/whvcreatevirtualprocessor)
+ties the initial APIC ID to the index. No second VP advertised.
+For the 16.5064 s historical sample, even halving just 8.28 s
+of non-hypervisor runtime would leave 12.37 s. This is a sensitivity
+calculation, not measured parallel speedup. Separate platform work.
+
+#### Price by native origin
+
+W68 XP from launch 1.0704 first VP return, 1.725 window, 7.1914 bar,
+7.3130 populated Start, 6.3750 CPU, X 27.2124, exit 31.3800.
+W69 Vista 0.9788, 1.387, 15.5939, 15.8422 panel with blank left
+pane, 15.3125 CPU, X 35.6164, exit 40.7482. Diagnostic only.
+Use complete half-second buckets from VP origin before bar (6.0 and
+14.5 s). A port labels the initiating exit, not every transfer.
+Counts are store-next calls, including failed attempts. Times include
+translation and the transfer itself. Do not add to W67 or VP expenses.
+
+| Guest and native origin | Calls | Completed | Walks | Inclusive ms |
+| --- | ---: | ---: | ---: | ---: |
+| XP 21h 806D1026 and 806D108B short pairs | 32756 | 32756 | 32756 | 257.89 |
+| XP 1F6h 806D66B4 | 17361 | 15271 | 13767 | 126.18 |
+| XP 1F1h 806D664A | 19289 | 16634 | 14637 | 125.71 |
+| XP 379h 806D664A | 42822 | 42820 | 438 | 103.50 |
+| XP 3F6h FAA59 and FABF1 | 127762 | 127573 | 0 | 128.12 |
+| Vista C064h 81BB4230 | 63922 | 63895 | 72513 | 712.46 |
+| Vista 3C4h 81BB4220 | 151679 | 151437 | 14928 | 260.72 |
+| Vista 3F6h FAA59 and FABF1 | 245268 | 244881 | 0 | 262.77 |
+| Vista 379h 81BB41AA | 59852 | 59850 | 608 | 129.41 |
+| Vista 70h 81BA477A | 12429 | 9341 | 12432 | 126.20 |
+
+Vista's C064h site initiated 8051 grants and completed about eight
+transfers per grant. With 72513 walks this is primarily the cost of
+successful continuations, not failed prediction. No general retreat
+to native execution or duplicate proof table justified.
+
+No production or test delta, no new executable. SP2 SHA-256 matched
+before and after. Six disks retained. Verified empty work slot with
+276.48 GiB free. Preserve P7. Both slower platforms remain open.
