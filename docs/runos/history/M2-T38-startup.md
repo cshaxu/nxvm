@@ -2032,3 +2032,22 @@ adjusting scheduling. Keep Vista activation and first populated menu
 separate. No permanent USB driver change, timed wait removal or
 production adjustment is justified by this sample. No source or ABI
 change, no build or publication needed. Retain S6 Windows qualification.
+
+### S7 shared contract sync
+
+Owner requested the latest committed SoftPC ten trees and general
+COM numbering coverage. Shared P3 0e42e2307b imports the two header
+comments and two manifests verbatim. NXVM P4 22de675c3f records the pin.
+SoftPC main e49351ef222deb571f8bac37a79b578515e35de8, change 8d0d13b7,
+compared with 0e13c166. All ten old tree IDs matched before import.
+All ten resulting tree IDs match the source. Verified 416 manifest
+entries. No sibling build or runtime dependency.
+
+Lib documents initial sink readiness before broker publication.
+PC Entry owns both hotkey registries and Presentation binds delivery.
+Checked the call sites. Removing comments leaves identical headers.
+No declarations, control flow, dependencies, ABI, testing obligations
+or executable behavior changed in the import. Documentation verification
+only for this addendum. No new build, release or guest timing.
+P5 records the [USB serial matrix](../proposals/m2-network-startup.md#usb-serial-acceptance-scope)
+as planned coverage. No new driver or port assignment result.

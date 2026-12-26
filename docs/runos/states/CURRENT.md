@@ -167,6 +167,11 @@ execution, docs and Git. Join findings and independent review before exit.
 
 S7 evidence complete at P2. See [parallel attribution](../history/M2-T38-startup.md#s7-parallel-guest-attribution). No product change. T38 remains open.
 
+Owner addendum after P2. [P3 through P5](../history/M2-T38-startup.md#s7-shared-contract-sync)
+import only the two upstream header comments and manifests, update the
+NXVM pin and clarify [port coverage](../proposals/m2-network-startup.md#usb-serial-acceptance-scope).
+No guest change or additional performance claim.
+
 ## Earlier deliveries
 
 | Task | Disposition |

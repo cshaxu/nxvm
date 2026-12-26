@@ -41,3 +41,21 @@ assignment independently in Overlay. No physical serial I/O.
 S7 combines the two guest investigations at owner request. Parallel
 read-only analysis, serial guest measurement. Revisit S8 scope from
 the findings. Keep XP image tuning separate from fresh-install results.
+
+### USB serial acceptance scope
+
+COM numbers in examples are not an allowlist. For the current one-byte
+identity, exercise every COM1 through COM255 in discovery and descriptor
+tests. Cover zero, one, nonconsecutive and reordered ports, duplicates,
+an ISA and USB COM1 collision, the OHCI slot limit and overflow. Include
+COM1 with COM4 and transitions between hosts. Do not substitute ISA ports
+for USB. Report unsupported services, invalid names and capacity limits.
+
+Verify guest PnP binding, device status and actual Ports assignment
+separately from USB serial identity. Exercise fresh and already configured
+guests, removal, reattachment, number changes and a busy guest number.
+Never displace another guest device. Check that adding a matching device
+after one driver package installation requires no repeated manual setup.
+Report any wizard or mismatch. Startup discovery does not establish
+live hot-plug support or physical data transfer. Keep those claims
+separate. This is a verification plan, not a record of passing cases.
