@@ -6,6 +6,7 @@
 #define NXVM_HARDWARE_CHIPS_OPTICAL_CD_SECTOR 2048u
 #define NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS 7u
 #define NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS 8u
+#define NXVM_HARDWARE_CHIPS_OPTICAL_OHCI_PORTS 15u
 
 /* Executor-only. Bindings are copied, contexts and fixed-width identity
  * bytes are borrowed through disconnect. Probe reports sector count (zero
@@ -64,6 +65,20 @@ void nxvm_hardware_chips_optical_mpt_write(nxvm_hardware_chips_optical_mpt *m, l
 
 typedef struct nxvm_hardware_chips_optical_ohci nxvm_hardware_chips_optical_ohci;
 
+#define NXVM_HARDWARE_CHIPS_OPTICAL_USB_NAK (-2)
+
+/* Executor-only. Attach copies the binding and borrows its context and
+ * address until disconnect. Reset restores address zero. The device
+ * commits SET_ADDRESS after its status packet. Directions 0/1/2 mean
+ * SETUP/OUT/IN. Return the accepted byte count, -1 for STALL or NAK
+ * without consuming the packet. An empty successful IN is a real ZLP. */
+typedef struct nxvm_hardware_chips_optical_usb_function {
+    void *context;
+    void (*reset)(void *context);
+    int (*packet)(void *context, unsigned endpoint, unsigned direction, lib_u8 *data, lib_u32 bytes);
+    lib_u8 *address;
+} nxvm_hardware_chips_optical_usb_function;
+
 /* USB identity packs VID in the low word and PID in the high word.
  * Ports are zero based. Disconnect with a null source before releasing
  * the provider. Hc register indices are dwords, service time is ns. */
@@ -71,6 +86,7 @@ nxvm_hardware_chips_optical_ohci *nxvm_hardware_chips_optical_ohci_create(nxvm_h
 void nxvm_hardware_chips_optical_ohci_destroy(nxvm_hardware_chips_optical_ohci *hc);
 void nxvm_hardware_chips_optical_ohci_reset(nxvm_hardware_chips_optical_ohci *hc);
 void nxvm_hardware_chips_optical_ohci_connect(nxvm_hardware_chips_optical_ohci *hc, unsigned port, const nxvm_hardware_chips_optical_device *source);
+void nxvm_hardware_chips_optical_ohci_attach(nxvm_hardware_chips_optical_ohci *hc, unsigned port, const nxvm_hardware_chips_optical_usb_function *function);
 lib_u32 nxvm_hardware_chips_optical_ohci_read(const nxvm_hardware_chips_optical_ohci *hc, unsigned index);
 void nxvm_hardware_chips_optical_ohci_write(nxvm_hardware_chips_optical_ohci *hc, unsigned index, lib_u32 value);
 lib_bool nxvm_hardware_chips_optical_ohci_service(nxvm_hardware_chips_optical_ohci *hc, lib_u64 ticks, lib_bool master);

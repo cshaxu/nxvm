@@ -248,11 +248,98 @@ static void nxvm_hardware_test_chips_optical_check_hub(void)
     nxvm_hardware_chips_optical_ohci_destroy(hc);
 }
 
+typedef struct nxvm_hardware_test_chips_optical_function {
+    lib_u8 address;
+    unsigned calls;
+} nxvm_hardware_test_chips_optical_function;
+
+static void nxvm_hardware_test_chips_optical_reset_function(void *context)
+{
+    nxvm_hardware_test_chips_optical_function *device = context;
+    device->address = 0;
+    device->calls = 0;
+}
+
+static int nxvm_hardware_test_chips_optical_packet(void *context, unsigned endpoint, unsigned direction,
+    lib_u8 *data, lib_u32 bytes)
+{
+    nxvm_hardware_test_chips_optical_function *device = context;
+    lib_test_assert(endpoint == 1 && direction == 2 && bytes == 8);
+    ++device->calls;
+    if (device->calls == 1 || device->calls == 4) return NXVM_HARDWARE_CHIPS_OPTICAL_USB_NAK;
+    lib_memory_set(data, 0x53, bytes);
+    return (int)bytes;
+}
+
+static void nxvm_hardware_test_chips_optical_check_function(void)
+{
+    lib_bool pending = LIB_FALSE;
+    nxvm_hardware_chips_optical_bus bus = {.irq = nxvm_hardware_test_chips_optical_level,
+        .dma = nxvm_hardware_test_chips_optical_memory, .context = &pending};
+    nxvm_hardware_chips_optical_ohci *hc = nxvm_hardware_chips_optical_ohci_create(bus, 0);
+    nxvm_hardware_test_chips_optical_function device = {7, 0};
+    nxvm_hardware_chips_optical_usb_function binding = {&device, nxvm_hardware_test_chips_optical_reset_function,
+        nxvm_hardware_test_chips_optical_packet, &device.address};
+    lib_test_assert(hc);
+    nxvm_hardware_chips_optical_ohci_connect(hc, 0, &nxvm_hardware_test_chips_optical_source);
+    nxvm_hardware_chips_optical_ohci_write(hc, 21, 0x10010);
+    nxvm_hardware_chips_optical_ohci_attach(hc, 1, &binding);
+    lib_test_assert(!device.address && nxvm_hardware_chips_optical_ohci_read(hc, 22) == 0x10101);
+    nxvm_hardware_chips_optical_ohci_write(hc, 22, 0x10010);
+    device.address = 5;
+    lib_memory_set(nxvm_hardware_test_chips_optical_ram, 0, sizeof(nxvm_hardware_test_chips_optical_ram));
+    lib_u32 *hcca = nxvm_hardware_test_chips_optical_ram + 64;
+    lib_u32 *ed = nxvm_hardware_test_chips_optical_ram + 128;
+    lib_u32 *td = nxvm_hardware_test_chips_optical_ram + 136;
+    lib_u32 *data = nxvm_hardware_test_chips_optical_ram + 192;
+    ed[0] = 0x81085; /* Eight-byte IN packets, endpoint 1 at address 5. */
+    ed[1] = 560;
+    ed[2] = 544;
+    td[0] = 0xf2000000u;
+    td[1] = 768;
+    td[2] = 560;
+    td[3] = 783;
+    nxvm_hardware_chips_optical_ohci_write(hc, 4, 0x80000002u);
+    nxvm_hardware_chips_optical_ohci_write(hc, 6, 256);
+    nxvm_hardware_chips_optical_ohci_write(hc, 10, 512);
+    nxvm_hardware_chips_optical_ohci_write(hc, 1, 0xa0);
+    nxvm_hardware_chips_optical_ohci_write(hc, 2, 4);
+    /* NAK leaves the TD untouched. Two subsequent packets retire it once. */
+    lib_test_assert(!nxvm_hardware_chips_optical_ohci_service(hc, 1000000, LIB_TRUE));
+    lib_test_assert(device.calls == 1 && !hcca[33] && !data[0] && ed[2] == 544);
+    lib_test_assert(td[0] == 0xf2000000u && td[1] == 768 && td[2] == 560 && td[3] == 783);
+    lib_test_assert(!nxvm_hardware_chips_optical_ohci_service(hc, 2000000, LIB_TRUE));
+    lib_test_assert(ed[2] == 546 && td[1] == 776 && data[0] == 0x53535353 && !data[2]);
+    lib_test_assert(nxvm_hardware_chips_optical_ohci_service(hc, 3000000, LIB_TRUE));
+    lib_test_assert(device.calls == 3 && ed[2] == 560 && !td[1] && data[3] == 0x53535353 && hcca[33] == 544);
+    nxvm_hardware_chips_optical_ohci_write(hc, 3, 2);
+    /* A delayed frame still visits the scheduled interrupt slot. */
+    hcca[33] = 0;
+    hcca[4] = hcca[6] = 512;
+    ed[2] = 544;
+    td[0] = 0xf0000000u;
+    td[1] = 768;
+    td[2] = 560;
+    td[3] = 775;
+    nxvm_hardware_chips_optical_ohci_write(hc, 1, 0x84);
+    lib_test_assert(!nxvm_hardware_chips_optical_ohci_service(hc, 5000000, LIB_TRUE));
+    lib_test_assert(device.calls == 4 && !hcca[33] && ed[2] == 544);
+    lib_test_assert(nxvm_hardware_chips_optical_ohci_service(hc, 6000000, LIB_TRUE));
+    lib_test_assert(device.calls == 5 && hcca[33] == 544 && ed[2] == 562);
+    nxvm_hardware_chips_optical_ohci_write(hc, 22, 16);
+    lib_test_assert(!device.address && !device.calls);
+    nxvm_hardware_chips_optical_ohci_attach(hc, 1, LIB_NULL);
+    lib_test_assert(nxvm_hardware_chips_optical_ohci_read(hc, 22) == 0x10100);
+    lib_test_assert(nxvm_hardware_chips_optical_ohci_read(hc, 21) == 0x100103);
+    nxvm_hardware_chips_optical_ohci_destroy(hc);
+}
+
 lib_i32 main(void)
 {
     nxvm_hardware_test_chips_optical_check_usb_disc();
     nxvm_hardware_test_chips_optical_check_media();
     nxvm_hardware_test_chips_optical_check_hub();
     nxvm_hardware_test_chips_optical_check_mpt();
+    nxvm_hardware_test_chips_optical_check_function();
     return 0;
 }
