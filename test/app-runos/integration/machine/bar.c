@@ -314,7 +314,7 @@ void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context 
         NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&device.interrupt, master, slave,
         device.wired_irq) == LIB_STATUS_OK);
-    static _Alignas(4096) lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_BYTES / sizeof(lib_u32)];
+    static _Alignas(4096) lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_MIN_BYTES / sizeof(lib_u32)];
     app_runos_board_power profile = {0};
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&profile.display_irq,
         master, slave, APP_RUNOS_BOARD_DISPLAY_IRQ) == LIB_STATUS_OK);
@@ -323,7 +323,7 @@ void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context 
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&profile.net_irq, master, slave, APP_RUNOS_BOARD_NET_IRQ) == LIB_STATUS_OK);
     lib_test_assert(app_runos_board_net_install(&net, &bus, 0) == LIB_STATUS_OK);
     app_runos_board_display display = {0};
-    lib_test_assert(app_runos_board_display_install(core, &bus, &display, pixels) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_board_display_install(core, &bus, &display, pixels, sizeof(pixels)) == LIB_STATUS_OK);
     bus.power = LIB_NULL; /* Keep the test endpoint in slot four. */
     lib_test_assert(!app_runos_board_display_active(&display));
     lib_test_assert(app_runos_board_pci_install(core, &bus) == LIB_STATUS_OK);
@@ -347,7 +347,7 @@ void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context 
     lib_test_assert(pixels[raster.width * raster.height - 1u] == 0xabcdefu);
 #ifdef __MINGW32__
     lib_test_assert(control_exits == 0u && app_runos_test_integration_machine_pixel_exits == 0u);
-    lib_test_assert(app_runos_test_integration_machine_revoked == 2u * NXVM_HARDWARE_CHIPS_SVGA_BYTES);
+    lib_test_assert(app_runos_test_integration_machine_revoked == 2u * NXVM_HARDWARE_CHIPS_SVGA_MIN_BYTES);
 #endif
     app_runos_board_pci_bar *port = &display.pci.bars[1];
     nxvm_hardware_board_base_pic_irq_source *irq = display.pci.interrupt;

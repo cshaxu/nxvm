@@ -4,7 +4,7 @@
 #include "nxvm-hardware/board-at/wiring_interface.h"
 
 #define APP_RUNOS_BOARD_PROFILE_VERSION 1u
-#define APP_RUNOS_BOARD_MEMORY_BYTES (1024u * 1024u * 1024u)
+#define APP_RUNOS_BOARD_MEMORY_BYTES (2048u * 1024u * 1024u)
 #define APP_RUNOS_BOARD_PCI_IO_FIRST 0xc000u
 #define APP_RUNOS_BOARD_PCI_IO_LAST 0xcfffu
 #define APP_RUNOS_BOARD_PCI_FIRST 0x80000000u

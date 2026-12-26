@@ -136,6 +136,9 @@ static void app_runos_addon_winnt_preference(app_runos_addon_winnt_adapter *card
  * firmware defines this register query. Set mode still uses VBE 4F02. */
 static BOOLEAN app_runos_addon_winnt_register_modes(app_runos_addon_winnt_adapter *card)
 {
+    /* Register-only VBE has no TotalMemory field. All RunOS modes
+     * fit the guaranteed 16 MiB prefix, even with a padded PCI BAR. */
+    if (card->capacity > 16u * 1024u * 1024u) card->capacity = 16u * 1024u * 1024u;
     ULONG timing = 0;
     for (ULONG i = 0; i < APP_RUNOS_ADDON_WINNT_LIMIT; ++i) {
         VIDEO_X86_BIOS_ARGUMENTS regs = {.Eax = 0x4ff0, .Ebx = 0x5256, .Ecx = i};

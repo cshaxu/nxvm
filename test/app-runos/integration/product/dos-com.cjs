@@ -43,7 +43,8 @@ module.exports = function prepare(exe, workload) {
     fs.copyFileSync(exe, target)
     const disk = fixture('dos.vhd')
     fs.writeFileSync(disk, Buffer.concat([raw, footer(raw.length)]))
-    fs.writeFileSync(path.join(dir, 'runos.ini'), '[machine]\nscsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\n[media]\nfixed_disk0=' + disk + '\n')
+    const memory = workload === 'linear' ? 'memory_mib=1024\nvram_mib=16\n' : ''
+    fs.writeFileSync(path.join(dir, 'runos.ini'), '[machine]\n' + memory + 'scsi_controller=pcscsi\nboot_sequence=hdd,usb,cdrom,fdd\n[media]\nfixed_disk0=' + disk + '\n')
     console.log(dir)
     return { target, disk }
 }

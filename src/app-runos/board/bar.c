@@ -65,8 +65,9 @@ lib_status app_runos_board_pci_move(app_runos_board_pci_bus *bus, app_runos_boar
     const lib_u32 base = value & ~(bar->bytes - 1u);
     const lib_bool enabled = (command & (bar->io ? 1u : 2u)) && app_runos_board_available(bus, bar, base);
     if (!bar->io && (enabled || bar->enabled)) {
+        const lib_u32 decoded = bar->decoded_bytes ? bar->decoded_bytes : bar->bytes;
         const lib_status status = x86_core_base_machine_set_memory_device_range(bus->core,
-            bar->owner, enabled ? base : 0u, enabled ? bar->bytes : 0u);
+            bar->owner, enabled ? base : 0u, enabled ? decoded : 0u);
         if (status != LIB_STATUS_OK) return status;
     }
     bar->base = base;

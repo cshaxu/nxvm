@@ -11,6 +11,7 @@
 typedef struct app_runos_board_pci_bar {
     struct app_runos_board_pci_bar *next;
     lib_u32 bytes;
+    lib_u32 decoded_bytes; /* Zero selects the complete BAR. */
     lib_u32 base;
     lib_bool enabled;
     lib_bool io;

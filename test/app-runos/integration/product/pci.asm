@@ -43,6 +43,20 @@ secondary:
     check 0x80001000, 0x00035255
     check 0x80001800, 0x00045255
     check 0x80001808, 0x03000000
+    ; 4 GiB profile. SeaBIOS must fit the 256 MiB aperture above RAM,
+    ; while VBE advertises exactly 129 MiB in 64 KiB blocks.
+    select 0x80001810
+    in eax, dx
+    and eax, 0xfffffff0
+    cmp eax, 0xe0000000
+    jne failed
+    mov di, buffer
+    mov ax, 0x4f00
+    int 0x10
+    cmp ax, 0x004f
+    jne failed
+    cmp word [buffer+18], 129*16
+    jne failed
     check 0x80002000, 0x71138086
     check 0x80002040, 0x601
     check 0x80002080, 1

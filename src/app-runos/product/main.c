@@ -2,6 +2,7 @@
 #define _WIN32_WINNT 0x0a00
 #endif
 #include "host_ports.h"
+#include "lib/types/win32/memory_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/file_interface.h"
 #include "config.h"
@@ -147,11 +148,18 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
         &local, power,
         optical.units ? &optical.irq : LIB_NULL);
     if (machine) {
+        lib_u32 *pixels = LIB_NULL;
+        const lib_u32 bytes = config->vram_mib * 1024u * 1024u;
         if (status == LIB_STATUS_OK && media) {
             /* Revalidate the actual lease before any guest instruction. */
             status = app_runos_storage_vhd_open(path, mode, &disk);
             if (status == LIB_STATUS_OK && disk.sectors != planned) status = LIB_STATUS_INVALID_STATE;
             if (status != LIB_STATUS_OK) app_runos_product_disk_failure(path, status);
+        }
+        if (status == LIB_STATUS_OK) {
+            pixels = lib_win32_virtual_alloc(LIB_NULL, bytes,
+                LIB_WIN32_MEM_RESERVE | LIB_WIN32_MEM_COMMIT, LIB_WIN32_PAGE_READWRITE);
+            if (!pixels) status = LIB_STATUS_NO_MEMORY;
         }
         if (status == LIB_STATUS_OK) {
             if (!present) lib_c_printf("%s | WHP x64 preview | %u MiB | Console\n", app_runos_product_info.banner, (unsigned)config->memory_mib);
@@ -161,11 +169,12 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
                     disk.sectors);
             status = app_runos_machine_session(&machine, board, media != LIB_NULL,
                 optical.units ? &optical : LIB_NULL, scsi.units ? &scsi : LIB_NULL,
-                kit != LIB_NULL, power, &config->order, &config->network, present);
+                kit != LIB_NULL, power, &config->order, &config->network, pixels, bytes, present);
         }
         if (!machine) return status;
         const lib_status cleanup = app_runos_machine_finish_machine(&machine);
         if (machine) return cleanup;
+        if (pixels) lib_win32_virtual_free(pixels, 0, LIB_WIN32_MEM_RELEASE);
         if (cleanup != LIB_STATUS_OK) status = cleanup;
     }
     nxvm_hardware_chips_optical_mpt_destroy(scsi.mpt);

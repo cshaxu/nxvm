@@ -227,12 +227,12 @@ static HMODULE app_runos_machine_transport(app_runos_machine_engine *engine,
 lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_hardware_board_base_state *board,
     lib_bool has_disk, app_runos_board_atapi *cd, app_runos_board_scsi *scsi,
     lib_bool kit, app_runos_board_power *power, const app_runos_board_boot_order *order,
-    const app_runos_network_options *network, app_runos_machine_presenter present)
+    const app_runos_network_options *network, lib_u32 *pixels, lib_u32 vram_bytes,
+    app_runos_machine_presenter present)
 {
     /* The one process-owned engine must outlive even a failed join. */
     static app_runos_machine_engine engine;
     static app_runos_board_ohci usb;
-    static _Alignas(4096) lib_u32 pixels[NXVM_HARDWARE_CHIPS_SVGA_BYTES / sizeof(lib_u32)];
     engine.core = *core;
     engine.board = board;
     engine.ide.cd = cd;
@@ -262,7 +262,7 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_status status = app_runos_board_pc_install_reset_control(*core);
     if (status == LIB_STATUS_OK)
-        status = app_runos_board_display_install(*core, &engine.pci, &engine.display, pixels);
+        status = app_runos_board_display_install(*core, &engine.pci, &engine.display, pixels, vram_bytes);
     if (status == LIB_STATUS_OK && (has_disk || cd))
         status = app_runos_board_ide_attach(*core, &engine.pci, &engine.ide);
     if (status == LIB_STATUS_OK && engine.usb)

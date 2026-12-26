@@ -26,8 +26,7 @@ actual mapping, alignment, aperture and paging model.
 ### Common memory target
 
 Use 2048 MiB default RAM and a 256 MiB graphics memory budget on one
-board for Windows 2000, XP, Vista and Windows 7. This is planned work.
-The shipping defaults remain 1024 MiB RAM and 16 MiB VRAM until verified.
+board for Windows 2000, XP, Vista and Windows 7. S3 selects these defaults.
 Keep explicit memory_mib=1024 and 4096 valid. The current parser treats
 1024 as an unchanged default, so assign it explicitly when changing the
 default. Do not select by OS or VHD. Under [machine], vram_mib accepts every integer from 16 through 256. Default 256. Round only the PCI aperture up to a power of two.

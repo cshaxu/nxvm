@@ -16,7 +16,7 @@ typedef struct app_runos_board_display {
 } app_runos_board_display;
 
 lib_status app_runos_board_display_install(x86_core_base_machine_context *core, app_runos_board_pci_bus *bus,
-    app_runos_board_display *display, lib_u32 *pixels);
+    app_runos_board_display *display, lib_u32 *pixels, lib_u32 bytes);
 void app_runos_board_display_viewport(app_runos_board_display *display, lib_u32 size);
 void app_runos_board_display_reset(app_runos_board_display *display);
 lib_bool app_runos_board_display_active(const app_runos_board_display *display);

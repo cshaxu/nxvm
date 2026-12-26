@@ -34,6 +34,7 @@ void app_runos_test_machine_window_roundtrip(lib_u32 *pixels)
     engine.host = (emulator_machine *)&engine;
     engine.display.pci.bars[0].enabled = LIB_TRUE;
     engine.display.chip.pixels = pixels;
+    engine.display.chip.bytes = NXVM_HARDWARE_CHIPS_SVGA_MIN_BYTES;
     app_runos_test_machine_resize(&engine, &writer, 664, 521);
     app_runos_test_machine_resize(&engine, &writer, 1280, 649);
     app_runos_test_machine_resize(&engine, &writer, 664, 521);

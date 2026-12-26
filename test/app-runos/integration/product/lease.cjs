@@ -28,6 +28,10 @@ async function exercise() {
     reject(/runos.ini/)
     fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n[display]\ninitial_full_screen=2\n')
     reject(/runos.ini/)
+    for (const vram of ['15', '257', '16.5', '-16', '256x', '128\nvram_mib=96']) {
+        fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nvram_mib=' + vram + '\n[media]\nfixed_disk0=\n')
+        reject(/runos.ini/)
+    }
     for (const memory of ['4097', '2048x', '2048\nmemory_mib=1024']) {
         fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nmemory_mib=' + memory + '\n[media]\nfixed_disk0=\n')
         reject(/runos.ini/)

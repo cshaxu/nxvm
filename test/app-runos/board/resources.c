@@ -16,7 +16,7 @@ static void app_runos_test_board_check_memory(void)
     lib_test_assert(end == (1ull << 32));
     lib_test_assert(end - APP_RUNOS_BOARD_RESET_ALIAS == APP_RUNOS_BOARD_BIOS_BYTES);
     lib_test_assert(APP_RUNOS_BOARD_BIOS_BASE + APP_RUNOS_BOARD_BIOS_SHADOW - 16u == 0xffff0u);
-    lib_test_assert(APP_RUNOS_BOARD_MEMORY_BYTES == 0x40000000u && APP_RUNOS_BOARD_PCI_FIRST == 0x80000000u);
+    lib_test_assert(APP_RUNOS_BOARD_MEMORY_BYTES == 0x80000000u && APP_RUNOS_BOARD_PCI_FIRST == 0x80000000u);
 }
 
 static void app_runos_test_board_check_ports(void)

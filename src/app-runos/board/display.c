@@ -38,15 +38,16 @@ static lib_status app_runos_board_extended_write(void *owner, lib_u16 port, lib_
 static lib_status app_runos_board_pixels_query(void *owner, lib_u32 address, lib_uptr bytes,
     x86_core_base_machine_memory_access access)
 {
-    (void)owner;
+    const app_runos_board_display *display = owner;
     (void)access;
-    const lib_u32 offset = address & (NXVM_HARDWARE_CHIPS_SVGA_BYTES - 1u);
-    return bytes <= NXVM_HARDWARE_CHIPS_SVGA_BYTES - offset ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
+    const lib_u32 offset = address & (display->pci.bars[0].bytes - 1u);
+    return offset < display->chip.bytes && bytes <= display->chip.bytes - offset
+        ? LIB_STATUS_OK : LIB_STATUS_UNSUPPORTED;
 }
 
 static lib_u8 *app_runos_board_pixel_address(app_runos_board_display *display, lib_u32 address)
 {
-    return (lib_u8 *)display->chip.pixels + (address & (NXVM_HARDWARE_CHIPS_SVGA_BYTES - 1u));
+    return (lib_u8 *)display->chip.pixels + (address & (display->pci.bars[0].bytes - 1u));
 }
 
 static const lib_u8 *app_runos_board_pixel_span(void *owner, lib_u32 address, lib_size bytes)
@@ -124,16 +125,20 @@ static lib_status app_runos_board_port_write(void *owner, lib_u16 port, lib_u8 b
 }
 
 lib_status app_runos_board_display_install(x86_core_base_machine_context *core, app_runos_board_pci_bus *bus,
-    app_runos_board_display *display, lib_u32 *pixels)
+    app_runos_board_display *display, lib_u32 *pixels, lib_u32 bytes)
 {
+    /* Only PCI sizing rounds up. The Machine route ends at the last backed page. */
+    lib_u32 aperture = NXVM_HARDWARE_CHIPS_SVGA_MIN_BYTES;
+    while (aperture < bytes) aperture *= 2u;
     display->chip.pixels = pixels;
+    display->chip.bytes = bytes;
     nxvm_hardware_board_base_pic_irq_source *irq = bus->power ? bus->power->display_irq : LIB_NULL;
     display->pci = (app_runos_board_pci_function){
         .interrupt = irq,
         .wired_irq = irq ? APP_RUNOS_BOARD_DISPLAY_IRQ : 0,
         .identity = 0x00045255u, .class_revision = 0x03000000u,
         .bars = {
-            {.bytes = NXVM_HARDWARE_CHIPS_SVGA_BYTES, .owner = display, .prefetch = LIB_TRUE,
+            {.bytes = aperture, .decoded_bytes = bytes, .owner = display, .prefetch = LIB_TRUE,
                 .decode_changed = app_runos_board_decode_changed},
             {.bytes = 16u, .owner = display, .io = LIB_TRUE,
                 .ports = {.read = app_runos_board_port_read, .write = app_runos_board_port_write}},
@@ -143,7 +148,7 @@ lib_status app_runos_board_display_install(x86_core_base_machine_context *core, 
     };
     app_runos_board_display_reset(display);
     const x86_core_base_machine_memory_device_route route = {
-        .physical_start = APP_RUNOS_BOARD_HIGH_PCI_FIRST, .bytes = NXVM_HARDWARE_CHIPS_SVGA_BYTES,
+        .physical_start = APP_RUNOS_BOARD_HIGH_PCI_FIRST, .bytes = bytes,
         .callbacks = {app_runos_board_pixels_read, app_runos_board_pixels_write, app_runos_board_pixels_query},
         .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY
     };

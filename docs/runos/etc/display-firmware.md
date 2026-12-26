@@ -18,7 +18,7 @@ using tools/runos/runvbe.cmake from a private build slot. No driver object
 links into the host. Keep low-level layouts in addon/common and NT
 interfaces in addon/winnt. Only Windows 2000 SP2 and XP SP3 were exercised.
 
-- BAR0 is 16 MiB of direct linear pixels. The miniport bounds the frame
+- BAR0 covers 16 to 256 MiB of direct pixels. Register-only RunVBE can map the guaranteed 16 MiB prefix. The miniport bounds the frame
   against the assigned range and only permits cached aliases on the known
   coherent virtual adapter. The INF binds that adapter. A generic VBE
   parser does not imply tested support for other hardware.
