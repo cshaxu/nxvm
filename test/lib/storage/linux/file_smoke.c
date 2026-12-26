@@ -34,7 +34,6 @@ static lib_i32 lib_storage_linux_test_lock_stream(lib_i32 fd, lib_i32 operation)
 #define lib_linux_fileno lib_storage_linux_test_descriptor
 #define lib_linux_flock lib_storage_linux_test_lock_stream
 #include "lib/storage/linux/file.c"
-#include "lib/storage/file.c"
 
 int main(void)
 {
@@ -60,10 +59,11 @@ int main(void)
                 lib_test_assert(lib_storage_file_platform_tell(&file) == 3);
             }
             lib_test_assert(lib_storage_file_close(&file) == LIB_STATUS_OK);
-            lib_test_assert(lib_storage_linux_test_closes == before + 1u && file.stream == LIB_NULL);
+            lib_u32 native_closes = before + failure;
+            lib_test_assert(lib_storage_linux_test_closes == native_closes && file.stream == LIB_NULL);
             lib_storage_linux_test_reject_open = LIB_TRUE;
             lib_test_assert(lib_storage_file_platform_open("fixture", write, &file) == LIB_STATUS_IO_ERROR);
-            lib_test_assert(file.stream == LIB_NULL && lib_storage_linux_test_closes == before + 1u);
+            lib_test_assert(file.stream == LIB_NULL && lib_storage_linux_test_closes == native_closes);
             lib_storage_linux_test_reject_open = LIB_FALSE;
         }
     }

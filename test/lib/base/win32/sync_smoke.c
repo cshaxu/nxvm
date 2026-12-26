@@ -52,7 +52,6 @@ static lib_win32_handle LIB_WIN32_WINAPI lib_base_win32_test_create_thread(lib_w
 #undef lib_win32_create_thread
 #define lib_win32_create_thread lib_base_win32_test_create_thread
 #include "lib/base/win32/sync.c"
-#include "lib/base/sync.c"
 #include "../sync_contract_interface.h"
 
 static void lib_base_win32_test_task_entry(void *context, const lib_base_sync_task *task)

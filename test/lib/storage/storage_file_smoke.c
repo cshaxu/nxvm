@@ -103,7 +103,9 @@ int main(void)
     lib_test_assert(lib_storage_file_platform_tell(&positioned) == 7);
     lib_test_assert(lib_storage_file_platform_seek(&positioned, 0, LIB_SEEK_END) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_platform_tell(&positioned) == 4097);
+    lib_u32 initial_closes = lib_storage_test_close_calls;
     lib_test_assert(lib_storage_file_close(&positioned) == LIB_STATUS_OK);
+    lib_test_assert(positioned.stream == LIB_NULL && lib_storage_test_close_calls == initial_closes + 1u);
     lib_u8 actual[sizeof(lib_storage_test_payload)] = { 0u };
     const char *path = "shared-storage-writer-binary-smoke.bin";
     lib_storage_file_writer *writer = LIB_NULL;

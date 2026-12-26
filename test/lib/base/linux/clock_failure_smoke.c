@@ -17,7 +17,6 @@ static lib_i32 lib_base_linux_test_counter(lib_i32 clock, lib_linux_timespec *ou
 }
 #define lib_linux_clock_gettime lib_base_linux_test_counter
 #include "lib/base/linux/clock.c"
-#include "lib/base/clock.c"
 
 int main(void)
 {

@@ -101,6 +101,11 @@ foreach(path IN LISTS files)
     if(TEST_LAYER STREQUAL "lib" AND platform)
         lib_c_tokens(tokens "${source}")
         string(REGEX REPLACE "[ \t\r\n]+" " " tokens "${tokens}")
+        string(TOLOWER "${tokens}" native)
+        if((platform STREQUAL "/linux/" AND native MATCHES "(^|[^a-z0-9])win(32|64)([^a-z0-9]|$)") OR
+           (platform STREQUAL "/win32/" AND native MATCHES "(^|[^a-z0-9])(linux|posix|unix)([^a-z0-9]|$)"))
+            lib_reject("Opposite platform test vocabulary: ${relative}")
+        endif()
         if(tokens MATCHES "(^|[^A-Za-z0-9_])lib_audio_[A-Za-z0-9_]+ *[(]([^;]*[^A-Za-z0-9_;])?LIB_NULL([^A-Za-z0-9_;][^;]*)?[)] *== *LIB_STATUS_INVALID_ARGUMENT([^A-Za-z0-9_]|$)" OR
            tokens MATCHES "(^|[^A-Za-z0-9_])lib_base_sync_event_wait *[(] *LIB_NULL *,")
             lib_reject("Public argument test belongs at root: ${relative}")
@@ -138,8 +143,10 @@ foreach(path IN LISTS files)
                 else()
                     cmake_language(CALL ${test_owner}_check_edge "${unit_owner}" "${dependency_path}" "${header}" test "${relative}")
                 endif()
+                # Private access stops at the exact source directory, even within one service.
+                get_filename_component(provider_directory "${local_header}" DIRECTORY)
                 if(dependency_layer STREQUAL TEST_LAYER AND dependency_owner STREQUAL unit_owner
-                   AND NOT DEFINED fixture_owner_${relative})
+                   AND unit_path STREQUAL provider_directory AND NOT DEFINED fixture_owner_${relative})
                     continue()
                 endif()
             endif()

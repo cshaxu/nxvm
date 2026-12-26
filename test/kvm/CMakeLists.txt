@@ -36,8 +36,6 @@ lib_test_register(kvm window/geometry kvm-window)
 lib_test_register(kvm session/session kvm-session)
 lib_test_register(kvm console/worker_unavailable kvm-console)
 lib_test_register(kvm window/component kvm-window)
-target_sources(kvm-test-window-component PRIVATE "${KVM_ROOT}/window/events.c" "${KVM_ROOT}/window/window.c")
-lib_window_test_fixture(kvm-test-window-component unavailable)
 
 if(lib_test_desktop)
     lib_test_register(kvm base/kvm_frame_lock kvm-base)

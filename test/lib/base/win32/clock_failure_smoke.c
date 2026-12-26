@@ -14,7 +14,6 @@ static lib_win32_bool lib_base_win32_test_fake_frequency(lib_win32_counter *out)
 #define lib_win32_query_performance_counter lib_base_win32_test_fake_counter
 #define lib_win32_query_performance_frequency lib_base_win32_test_fake_frequency
 #include "lib/base/win32/clock.c"
-#include "lib/base/clock.c"
 #define LIB_BASE_WIN32_TEST_CHECK(expression) do { if (!(expression)) return __LINE__; } while (0)
 
 int main(void)

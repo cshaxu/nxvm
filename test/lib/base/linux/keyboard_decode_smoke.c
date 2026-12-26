@@ -1,5 +1,5 @@
 #include "../keyboard_character_interface.h"
-#include "lib/base/linux/input.h"
+#include "lib/base/linux/input.c"
 #include "lib/base/keyboard_interface.h"
 
 int main(void)

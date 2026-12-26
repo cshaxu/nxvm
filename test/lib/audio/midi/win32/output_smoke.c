@@ -1,7 +1,7 @@
 #include "lib/types/test_interface.h"
 #include "lib/types/os_audio_interface.h"
 #include "lib/types/os_sync_interface.h"
-#include "lib/audio/midi/output.h"
+#include "lib/audio/midi/output_interface.h"
 
 static lib_u8 lib_audio_midi_win32_test_handles[3];
 static lib_bool lib_audio_midi_win32_test_signals[2], lib_audio_midi_win32_test_synchronous, lib_audio_midi_win32_test_fail_wait, lib_audio_midi_win32_test_fail_signal;

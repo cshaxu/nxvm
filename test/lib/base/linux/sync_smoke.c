@@ -15,7 +15,6 @@ static void lib_base_linux_test_release(void *memory)
 #define lib_allocate lib_base_linux_test_allocate_plain
 #define lib_release lib_base_linux_test_release
 #include "lib/base/linux/sync.c"
-#include "lib/base/sync.c"
 #include "../sync_contract_interface.h"
 
 static lib_base_sync_event *lib_base_linux_test_signal_event;

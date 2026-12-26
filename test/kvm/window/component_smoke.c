@@ -1,5 +1,14 @@
 #include "lib/types/test_interface.h"
-#include "kvm/window/window_interface.h"
+#include "kvm/window/presentation.h"
+
+static lib_status kvm_window_test_unavailable(const lib_window_callbacks *callbacks,
+    void *context, lib_window **out_window)
+{
+    lib_test_assert(callbacks && context && out_window && !*out_window);
+    return LIB_STATUS_UNSUPPORTED;
+}
+#define lib_window_start kvm_window_test_unavailable
+#include "kvm/window/events.c"
 
 static lib_bool kvm_window_test_input(void *context, const kvm_types_input_event *event)
 { (void)context; (void)event; lib_test_assert(0); return LIB_FALSE; }
