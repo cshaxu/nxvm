@@ -361,3 +361,133 @@ RunOS structure, diff and actual remote required for both deliveries.
 | Exit Criteria | Identify measurable candidates without attributing all VP time to exits, preserve the released preview. |
 | Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
 | Similar-Issue Sweep | Check earlier ReadyBoot, PCI, IDE, timer and desktop investigations against this guest. |
+
+## S5 Windows 7 boot cache
+
+S5 P1 20d595d418. S4 guest exited normally after the command line
+was misquoted and the old desktop received an input during recovery.
+Two invalid attempts lacked any restart. Excluded both. Require actual
+window loss before accepting a restart. S5 fresh Overlay from the same
+installed disk, no WinSAT changes inherited. Temporary instrumentation
+extended to startup markers, GPA refresh and bus master ports C060–C06F.
+
+| SP1 cold observation | Time since process creation (s) |
+| --- | ---: |
+| Product main | 0.374 |
+| Machine create | 0.378 |
+| Create partition | 0.398 |
+| First VP | 0.574 |
+| First disk I/O | 0.792 |
+| First DMA | 3.785 |
+| Bar | 18.581 |
+| Send | 19.025 |
+| Menu frame | 19.348 |
+
+17 mapping refreshes through 22 s, 266 ms total including 95 ms
+scanning and 134 ms initial populate. From 3.586–7.086, 76091
+native I/O, including 47643 bus master and 27142 task file. VP
+1529 ms, hypervisor 659 ms including I/O 623 ms, successful
+continuation 781 ms. Same 6855 reads, 258775040 bytes, 11776
+fills including PIO, 409 ms service including 222 ms fills and
+44 ms PRD. The S4 1280 ms service time did not reproduce. The
+speed difference predates any policy change.
+
+In-guest trials, same Windows process with normal guest restarts.
+From the restart command to the first window gap and to the first
+visible Start thumbnail respectively. A gap is observable, not a new
+process boundary. At the initial Ctrl+Esc the first sample showed only
+a raised Start button at 19.240 s. Used the next visible menu instead.
+
+| Settings | First gap | Taskbar | Start | Gap to menu |
+| --- | ---: | ---: | ---: | ---: |
+| EnableSuperfetch 1, existing plan | 5.543 | 23.376 | 24.022 | 18.479 |
+| Same, removed BootPlan | 5.498 | 18.265 | 18.960 | 13.462 |
+| Both prefetch values 1, removed BootPlan | 6.375 | 17.926 | 18.601 | 12.226 |
+
+First restart still showed concentrated rdyboost activity 11.580–15.254 s.
+On the second, no such samples. Event 1015 recorded 10477 demand reads
+and 189230080 bytes, zero prefetch and hits. SysMain remained running.
+A new plan appeared again after login. For the third restart also set
+EnablePrefetcher to 1, keeping application prefetch. No rdyboost samples
+to Start. Different host load and evolving guest state preclude credit
+for a specific delta between restarts.
+
+Both values at 1 still produced a plan at 09:01:01 after event
+1015 recorded zero prefetch and 193266176 demand bytes. Restored
+both to 3 in Overlay, temporarily set only ReadyBoot Autologger
+Start to zero and deleted the old plan once more for diagnosis.
+9.514 s gap, 21.224 s taskbar, 21.906 s menu, 12.391 s gap to
+menu. No rdyboost plateau, 8541 DMA reads across sampled buckets,
+291 ms IDE service. Still a new plan at 09:04:05. SysMain running.
+These trials rule out relying on any of these settings to prevent
+relearning. All policy changes discarded on normal Overlay exit.
+
+Event 1015 on that third restart recorded zero prefetched bytes
+and 193266176 demand bytes. No service shutdown or permanent
+setting change. The diagnostic trial left the S3 SHA-256 unchanged.
+Direct authorization then limited the installed disk edit to clearing
+the one BootPlan value after checking that Windows finished learning.
+No backup or other guest edits. Launched the unchanged T615 preview
+using a temporary INI on the guest media volume. Direct taskbar 23.526,
+Ctrl+Esc 23.946, Start 24.144 s. This maintenance session used the
+original plan. SysMain running, LastBootPlanUserTime 09:08:31, checked
+the exact key and confirmed deletion once, queried absent and closed
+the window. Process exit zero. Only the private test INI was returned
+to Overlay. New Windows 7 SP1 SHA-256
+672d81ae98ed72961db682e9de284384e18222ecf630194b11ec528e799058e3.
+Following Direct activity can generate a new plan. This optimization
+belongs to the prepared image and lasts across Overlay cold launches
+from this state only. It changes no emulator behaviour.
+
+### Release check after the one-time change
+
+Unmodified S3 preview and one VP configuration, 11.11 GiB free at
+launch, QPC from process creation. Host busy around 24% before and
+32% sampled during startup. Normal visible desktop, no isolation.
+No additional warmup or control. Timings include sampling error.
+
+| Sample | Wall s | CPU s | Process bytes read |
+| --- | ---: | ---: | ---: |
+| First window | 1.710 | 1.016 | 4377719 |
+| Animated logo | 7.527 | 6.750 | 129148083 |
+| Welcome sampled | 12.328 | 11.375 | 265585843 |
+| Taskbar | 15.167 | - | - |
+| Ctrl+Esc | 15.614 | - | - |
+| Visible menu | 15.925 | 14.953 | 341250227 |
+| Before X | 35.228 | 18.484 | 382410931 |
+| Exit zero | 39.415 | 20.891 | - |
+
+Frame 130 at 15.811 still lacked a menu. Frame 131 confirmed both
+panes, response bounded by 311 ms including input and sampling.
+At a 20.067 s dwell X at 35.234 to exit took 4.182 s, 0.802 s
+slower than the S3 sample. Track shutdown under comparable load.
+Menu improved by 5.751 s (26.5%), CPU by 4.844 s and process reads by
+137294866 bytes against S3. No claim for a specific share beyond
+the measured plateau. Normal guest state also advanced during Direct.
+Still 5.925 s over target. Hash before and after Overlay matched.
+
+No repository source, test or ABI change. No new preview. Removed
+the temporary guest slot after both processes exited. Seven disks
+retained. O free 276.19 GiB. Hand off loader, device, execution and
+desktop work to the next stage. S5 closed with this record, T40 open.
+
+### M2 T40 S5 Windows 7 boot cache
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S4](../history/M2-T40-performance.md#s4-sp1-startup-attribution). |
+| Admission And Approval | Owner after a02443021f approved S4 onward through ten seconds. Reuse historical observations, no prior version or control run, one integrated acceptance after implementation. |
+| Objective | Validate boot-only prefetch control across restarts. Preserve application prefetch and running services. |
+| Non-goals | No persistent guest edits without further authorization, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
+| Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), 21.676 s to visible Start, 3.380 s settled exit. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 measured policy decision and handoff. |
+| Files And ABI Surface | RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, inherited from S4, verify hash and clear on exit. No ABI change. |
+| Applicable Rules | Reading set, source policy, documentation, execution, performance, ownership and cleanup. No imported code. |
+| Verification | Overlay, visible window, stage timings and sampled WHP counters. Distinguish restart and cold boot. Review source, hash, docs, diff and remote. |
+| Expected Markers | Event 1015, BootPlan persistence, startup cost, input and clean power off. |
+| Asset Needs | Serviced Windows 7 Ultimate x86, one VP, 1 GiB, LSI, one NAT adapter, no mounted media. |
+| Reporting Requirements | Identify measured and inferred costs, contention, reversible options, evidence gaps and next step. |
+| Stop Conditions | Wrong media, ownership conflict, O space approaching 275 GiB, stalled guest, or unsafe persistent change. |
+| Exit Criteria | Prove whether the guest can avoid redundant boot prefetch. Separate diagnostic results from any persistent qualification. |
+| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
+| Similar-Issue Sweep | Check earlier ReadyBoot, PCI, IDE, timer and desktop investigations against this guest. |
