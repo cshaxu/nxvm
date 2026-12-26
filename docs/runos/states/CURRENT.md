@@ -137,13 +137,26 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T40 Windows 7 startup
+### M2 T40 S9 Learned startup before clean qualification
 
-S8 P1 following S7 P4 154490874b. [S6–S8](../history/M2-T40-performance.md#s6-through-s8-joint-windows-qualification)
-technical delivery and learning measurements complete. Ordinary cold
-Start on the installed SP1 disk 19.748 s. Keep T40 open. Next P
-requires an admitted scope. Preserve the learned disk and all services.
-Use Overlay. No fresh install or further Direct writes authorized.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S8 P1 d2eac845a8. T40 open. |
+| Admission And Approval | Owner requested ten seconds and authorized reversible Overlay investigations. Diagnostic sizing only. Neither a release profile change nor a new installation is authorized. |
+| Objective | Resolve the measured [BootPNP interval](../history/M2-T40-performance.md#learned-plan-attribution) before qualification. Test sensitivity to RAM with one temporary 2 GiB link at the PCI boundary. Keep the 1 GiB gate. |
+| Non-goals | No Direct, backup, plan or service edits, extra processor, boot switch, old binary, new published configuration, media change or bypass of normal guest work. |
+| Reference Baseline | S8 installed SP1, 19.748 s cold, 4.085 s settled shutdown. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 scope, P2 measurement. Keep fresh install, learned and unlearned gate pending explicit target authorization. |
+| Files And ABI Surface | RunOS documents. Disposable board and PCI transfer object links, observer and INI under the media volume's .test-t40-s4 only. No checked-in source, ABI, shared edits or preview change. |
+| Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and hygiene. |
+| Verification | QPC, taskbar, Start, process CPU and reads, guest RAM, Windows events, X and exit. Verify disk hash and remove slot after process exit. Document checks and actual remote. |
+| Expected Markers | Windows-visible RAM, prefetch and timing change or absence thereof. Do not credit hardware experiments as release gains. |
+| Asset Needs | Same serviced installed disk Overlay, Intel NAT, LSI, one VP, normal display, no mounted media. One slot under 200 MiB, no new VHD. |
+| Reporting Requirements | Separate overlapping timings and inference. Report gaps, uncertainty, process exit and retained state. |
+| Stop Conditions | Unexpected asset, low memory, unsafe persistent change, O approaching 275 GiB, failed launch, or authority required to replace media. |
+| Exit Criteria | Identify actionable costs. Keep actual release and ten-second requirements open until measured. |
+| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
+| Similar-Issue Sweep | S4 and S8 guest plan, S6 hardware classification and T36 Vista caching. |
 
 ## Earlier deliveries
 
