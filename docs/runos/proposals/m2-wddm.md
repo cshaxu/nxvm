@@ -23,7 +23,7 @@ implementation stage. Replan on evidence before committing a wire version.
 | S6 | Paired UMD. Verify independent 9Ex device creation, textured draw, changed shader parameters, present and pixel readback through actual guest submissions. Trace desktop requirements on each OS. |
 | S7 | Event-driven RunGuest modes and resize. Verify real desktop dimensions, complete first paint, pointer and hidden or restored window states. |
 | S8 | Recover from TDR, loss, logoff, restart, low resolution, uninstall and S5. Verify DWM state changes, record Basic separately from composition. |
-| S9 | Review installed and fallback paths, NT5 and Setup evidence, cumulative performance and eight gates. Publish host and guest package separately. |
+| S9 | Run [Glass qualification](m2-glass.md) on both guests using the hardware 9Ex subset required by DWM. Review installed and fallback paths, NT5 and Setup evidence, cumulative performance and eight gates. Publish host and guest package separately. |
 
 If S4 needs a working UMD, join the bring-up with S5 and S6. A failed
 driver start is diagnostic only. Bring necessary real rendering forward
@@ -49,5 +49,4 @@ on a declared 60 Hz workload. Record CPU, GPU, interrupts, exits, bytes
 copied, failure cases and tails. Report boot to interactive Start,
 early and settled X to exit and idle cost. Block unexplained regressions.
 Use targeted development checks then one affected Windows acceptance
-on completed code with RunOS integrations. No mandatory 3D speed or
-Glass claim in T41. No silent reduction of DWM and recovery checks.
+on completed code with RunOS integrations. Require Glass and hardware-backed DWM on both guests before closing T41. No silent reduction of DWM and recovery checks.

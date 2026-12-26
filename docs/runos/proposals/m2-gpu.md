@@ -19,4 +19,4 @@ Require a working NT6 driver and first real render trace as inputs.
 Use Vista RTM and Win7 SP1 x86, normal NT5 fallback and the [performance
 rules](../design/PERFORMANCE.md). Keep recovery, guest isolation and
 negative tests. No broad game compatibility claim from a single scene.
-Hand the capability matrix and reproducible workloads to [Glass](m2-glass.md).
+Preserve both [T41 Glass results](m2-glass.md) when extending the renderer beyond DWM.

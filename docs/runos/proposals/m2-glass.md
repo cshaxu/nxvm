@@ -1,8 +1,7 @@
 # Aero Glass and desktop performance
 
-Prerequisites are [WDDM](m2-wddm.md) and [hardware rendering](m2-gpu.md).
-Target Windows 7 Ultimate SP1 x86 Glass. Evaluate Vista Ultimate RTM
-x86 independently. Do not extrapolate across drivers or editions.
+Part of [T41](m2-wddm.md). Require hardware-backed Glass separately on
+Windows 7 Ultimate SP1 x86 and Vista Ultimate RTM x86. Do not extrapolate across drivers or editions.
 
 1. Record edition, desktop theme, DWM and actual GPU identity, DDI,
    format, shader caps, memory residency and assessment result.
@@ -14,11 +13,14 @@ x86 independently. Do not extrapolate across drivers or editions.
    are separate outcomes. Preserve screenshots with timings.
 3. Repeat recovery through mode changes, device loss, rollback, login
    and shutdown. Verify cursor, no stale frames and bounded resources.
-4. Before admission fix workload, sample counts, thresholds and frame
-   clock under the [performance rules](../design/PERFORMANCE.md).
+4. On each guest use host QPC at 60 Hz for 60 seconds of moving windows
+   and 60 seconds idle. Target 60 distinct frames/s during motion and
+   zero unchanged idle submissions. Measure 20 input events and 20
+   settled resizes, targeting p95 at most 30 and 200 ms respectively
+   under the [performance rules](../design/PERFORMANCE.md).
    Measure actual distinct paints, idle submissions, CPU/GPU, tails,
    input, boot and exit. Explain all regressions. Keep failed samples.
 
-Deliver Win7 Glass proof and a separate Vista disposition to
-[combined acceptance](m2-acceptance.md). Missing Win7 composition blocks
+Deliver both Glass records to
+[combined acceptance](m2-acceptance.md). Missing composition on either OS blocks
 closure. Do not count an attractive static desktop as evidence.

@@ -1,8 +1,10 @@
 # NT6 graphics design
 
-Proposed for [T41](../proposals/m2-wddm.md). See [evidence and limits](../history/M2-T41-wddm.md).
+Required for [T41](../proposals/m2-wddm.md). See [evidence and limits](../history/M2-T41-wddm.md).
 Scope is Vista RTM and Windows 7 SP1 x86. Use the shared 1.0 DDI
-floor. RunGPU is a working name. No stable wire ABI or new device yet.
+floor. Both guests must demonstrate hardware D3D9Ex, composition and
+visible transparency under the [Glass gate](../proposals/m2-glass.md).
+RunGPU is a working name. No stable wire ABI or new device yet.
 
 ## One adapter
 

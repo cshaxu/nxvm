@@ -27,4 +27,4 @@
 
 [T41 WDDM](m2-wddm.md).
 
-After T41 follow [3D and host GPU virtualization](m2-gpu.md), [Aero Glass and performance qualification](m2-glass.md), [NT6 combined acceptance and M1 regression](m2-acceptance.md).
+T41 includes [Aero Glass and performance qualification](m2-glass.md). After T41 follow [3D and host GPU virtualization](m2-gpu.md), [NT6 combined acceptance and M1 regression](m2-acceptance.md).

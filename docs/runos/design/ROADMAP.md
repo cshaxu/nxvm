@@ -113,11 +113,10 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 7. [Installed network startup](../proposals/m2-network-startup.md) with one NAT adapter and no DVD.
 8. [Windows 7 Ultimate RTM x86](../history/M2-T39-win7.md#t39-closure) installation, inbox first desktop, boot and recovery closed as T39.
 9. [Windows 7 performance](../history/M2-T40-performance-proposal.md) [closed](../history/M2-T40-performance.md#t40-closure) on one VP with timing debt. Keep RTM evidence separate from the T40 S3 in-place SP1 update.
-10. [NT6 WDDM display driver](../proposals/m2-wddm.md) and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
+10. [NT6 WDDM display driver](../proposals/m2-wddm.md) and display lifecycle on both guests. T41 includes [Aero Glass](../proposals/m2-glass.md) with hardware-backed DWM, live effects and recovery on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
 11. [3D and host GPU virtualization](../proposals/m2-gpu.md). Define a versioned guest command and resource contract, validated host submission, synchronization, readback, isolation, device loss and a portable host backend. Verify actual accelerated rendering on different host GPUs, report CPU and GPU time, frame tails and input latency. Reject software fallback as acceleration evidence.
-12. [Aero Glass and performance qualification](../proposals/m2-glass.md). Require Windows 7 Glass on a capable edition with real DWM composition, correct effects and sustained responsive rendering. Predeclare workloads and thresholds before admission. Check Vista independently and record driver and reset behavior.
-13. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-14. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) deferred to the queue tail, separate from single-VP acceptance.
+12. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+13. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) deferred to the queue tail, separate from single-VP acceptance.
 
 Verify Vista and Windows 7 separately. Recheck firmware, ACPI, interrupt
 delivery, storage, graphics, input and power transitions under each guest.
