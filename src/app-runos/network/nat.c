@@ -16,7 +16,7 @@ typedef struct app_runos_network_nat {
     int socket_error;
 } app_runos_network_nat;
 
-static int64_t app_runos_network_time(void *context)
+static lib_i64 app_runos_network_time(void *context)
 {
     (void)context;
     LARGE_INTEGER counter, frequency;
@@ -26,11 +26,11 @@ static int64_t app_runos_network_time(void *context)
         counter.QuadPart % frequency.QuadPart * 1000000000 / frequency.QuadPart;
 }
 
-static slirp_ssize_t app_runos_network_reply(const void *buffer, size_t size, void *context)
+static slirp_ssize_t app_runos_network_reply(const void *buffer, lib_size size, void *context)
 {
     app_runos_network_nat *nat = context;
     if (size >= 14 && size <= 1518) {
-        nat->receive(nat->owner, buffer, (uint32_t)size);
+        nat->receive(nat->owner, buffer, (lib_u32)size);
         nat->delivered = 1;
     }
     return (slirp_ssize_t)size;
@@ -66,7 +66,7 @@ static int app_runos_network_events(int index, void *context)
 static int app_runos_network_service(void *context)
 {
     app_runos_network_nat *nat = context;
-    uint32_t timeout = 0;
+    lib_u32 timeout = 0;
     nat->count = 0;
     nat->overflow = nat->delivered = 0;
     slirp_pollfds_fill_socket(nat->stack, &timeout, app_runos_network_add, nat);
@@ -75,7 +75,7 @@ static int app_runos_network_service(void *context)
     return failed || nat->overflow || nat->socket_error ? -1 : nat->delivered;
 }
 
-static void app_runos_network_send(void *context, const uint8_t *frame, uint32_t bytes)
+static void app_runos_network_send(void *context, const lib_u8 *frame, lib_u32 bytes)
 {
     app_runos_network_nat *nat = context;
     slirp_input(nat->stack, frame, (int)bytes);
@@ -143,7 +143,7 @@ __declspec(dllexport) int app_runos_network_open_v1(app_runos_network_link *link
     nat->owner = owner;
     nat->wake = wake;
     nat->receive = receive;
-    const uint32_t base = 0x0a000200u + index * 256u;
+    const lib_u32 base = 0x0a000200u + index * 256u;
     nat->config = (SlirpConfig){
         .version = 6, .in_enabled = true, .disable_host_loopback = true,
         .vnetwork.s_addr = htonl(base), .vnetmask.s_addr = htonl(0xffffff00u),
