@@ -191,6 +191,9 @@ identity, maximize, restore and settled resize in installed Overlays,
 then product Large, release, audit and remote. No time-based filter.
 Do not change installed media.
 
+P7 ad1d02eb56 released the [adaptive correction](../history/M2-T38-startup.md#s7-adaptive-window-correction).
+P8 records the three installed Overlay results. USB work remains open.
+
 ## Earlier deliveries
 
 | Task | Disposition |

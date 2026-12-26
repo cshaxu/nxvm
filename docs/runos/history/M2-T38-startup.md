@@ -2051,3 +2051,38 @@ or executable behavior changed in the import. Documentation verification
 only for this addendum. No new build, release or guest timing.
 P5 records the [USB serial matrix](../proposals/m2-network-startup.md#usb-serial-acceptance-scope)
 as planned coverage. No new driver or port assignment result.
+
+### S7 adaptive window correction
+
+P7 ad1d02eb56. XP reproduced loss of the window twice for a single
+maximize. The host reported 1280x649 then 664x521 on window creation.
+The guest acknowledged both sizes and dropped linear scanout between
+modes. Multiple changed text snapshots appeared during the first drop.
+Suppressing one snapshot failed. T36 S21 removed the T25 transition
+renderer. The S6 fullscreen fix alone did not preserve ordinary placement.
+
+The RunOS board tracks a pending acknowledged resize from a different
+active raster. While linear scanout is dropped during that transition,
+the presenter retains the last committed surface. Mode programming,
+repeat drop, disarm, cleared target, decode loss or reset ends the hold.
+No deadline, blank-page comparison, key handling or public tree change.
+The interrupt acknowledgement proves receipt, not that RunGuest finished.
+An interrupted guest that drops the mode without committing or cancelling
+can leave the last frame visible. No positive cancellation protocol exists
+in the installed guest. Do not generalize the observed paths to that case.
+
+RunOS Large run-347fdd37-6fe8-4c98-87f2-421c1b12be3f, explicit baseline
+68d77c4115 after the comments-only import. Build 6.609 s, tests 25.908 s,
+total 41.901 s. Eight unit, 21 integration, RunOS checks. Preview SHA256
+1d52dcb62c62ec45ffac8578340c384d81009a85b8309a0b3731bf69afcd3b29.
+Production C and headers +22 net lines, integration +18, EXE unchanged
+at 871607 bytes. No startup speed claim.
+
+Visible Overlay on XP, 2000 and Vista. Native maximize command 1280x649,
+restore 664x521, enter sizing, two bounds, exit sizing 994x633, CAF
+1280x720 then back to 994x633. Logical client bounds, not guest pixel
+timings. Same HWND per guest. XP hotkey needed the input queue modifier
+state as in native.c. Its successful chord sequence began at 994x633.
+2000 minimized to zero area during earlier attempts, discarded and
+verified again while visible. No guest media writes. Diagnostic slot
+verified empty. Outstanding USB work remains separate.
