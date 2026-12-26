@@ -25,7 +25,7 @@ Only the preview, local INI and firmware stay beside the junction.
 
 Keep both setup disks uninstalled. T36 owner exception: one additional vista.vhd under this root only, 15 GiB fixed, Direct during installation and persistence checks. Preserve the other five. No duplicate, backup or host attachment.
 
-T39 owner exception: one new win7.vhd here only, 20 GiB fixed, Direct for normal Windows 7 RTM Setup. Protect the other six. No duplicate, backup or host attachment.
+T39 owner exception: one new win7.vhd here only, 20 GiB fixed, Direct for normal Windows 7 RTM Setup. T40 S3 also permits Direct servicing of this disk with Microsoft x86 KB2533552 and KB976932. Deliver verified packages to the guest by read-only optical media. Protect the other six. No duplicate, backup or host attachment.
 
 Use Overlay for trials. Only persist
 verified, authorized changes in place on the intended installed disk.

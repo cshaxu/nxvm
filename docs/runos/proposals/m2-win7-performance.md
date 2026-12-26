@@ -1,10 +1,14 @@
 # Windows 7 performance
 
 T40 after [T39](m2-win7.md). Optimize the installed Windows 7
-Ultimate RTM x86 system before changing its display stack. Keep one VP,
+Ultimate x86 system before changing its display stack. Keep one VP,
 one Intel NAT adapter, no mounted DVD and normal graphical startup.
 Use the installed disk in Overlay. Record the build, HAL, drivers, mode,
 disk identity, host load and guest settings for each measurement.
+
+T40 S3 updates the existing RTM image in Direct with Microsoft x86 SP1.
+Use the servicing media only during the offline installation. Recheck
+the installed profile in Overlay and record the baseline change.
 
 ## Candidate stages
 
