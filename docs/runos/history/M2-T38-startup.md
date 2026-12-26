@@ -2145,3 +2145,203 @@ run-3015ca24-618a-4bd5-96e6-49f602628213 passed in 53.672 s, build
 checks. Preview SHA-256
 42d5ae796f2db337160c5c7b1f8b232d254e8fa747e8f64610098bd5c1be6c28.
 T38 slot verified empty. Retain installer image, build cache and receipts.
+
+## S8 final disposition
+
+S8 P1 d2d5ead94a. Owner accepts the gaps and reuses qualification.
+T38 closed by S8 P2. No new guest run, build or publication. The S5
+closure above is historical. S6 reopened attribution. S7 combined the
+two guest studies and added the owner-requested component, presentation
+and serial work. This decision replaces the tentative S8 through S10
+sequence, without credit for experiments not run.
+
+Single VP, Intel NAT, no mounted disc, normal graphics, verified Start.
+S1 references 14.396/9.432/17.034 s. S7 P2 on the S6 release saw
+2000 11.6673 s and Vista 16.2752 s to visible menu, Vista left list
+by 16.8460 s. XP S6 P7 measured 6.9984 and 6.8923 s after the approved
+image edit. Diagnostic XP 6.7400 and W86 7.5056 are separate observations.
+Not a paired comparison, S7 P9 timing or fresh Setup guarantee. Ten
+seconds missed on two systems. Seven seconds not stable on XP and five
+unmet. See [debt](../states/TODO.md). No automatic dual-VP admission.
+
+### Cumulative review
+
+Reviewed 62 commits S1 through S7 including shared work, published files,
+tests, tooling, headers, proposal, queue, packet and failure records.
+Against 697cf2809b, Git numstat through S7 P10 excluding documentation,
+artifacts, manifests and JSON metadata. Production src 45 paths
++776/-121 net +655, test 22 +435/-49 net +386, tools 3 +11/-2 net +9.
+Includes CMake and INF. The changed JSON files are ownership and pin data.
+
+1. Performance accepted with debt. S1 to S5 separate register and
+   packet time from elapsed waits. EEPROM function time below 1 ms
+   in S2 does not justify hiding second-scale delays. Keep selective
+   IRQ updates. S6 service attribution and S7 visible menu results
+   do not establish a general product speedup.
+2. Complexity reviewed with the inventory below. Session 38 to 43
+   includes optional power and inventory branches for both ISA ports.
+   USB request dispatch counts independent control requests and range
+   checks. Keep protocol decisions together. OHCI transfer 18 to 7
+   moves packet handling into a shared endpoint path, not a net removal
+   of all decisions. Display guards cover acknowledgement and release.
+3. Ownership passed. Product takes the PnP snapshot, board owns serial
+   state, ACPI describes the same ports, OHCI owns transport and the
+   guest owns allocation. Base owns initial RAM reset. The presenter
+   owns the previous frame, the board owns acknowledged resize state.
+4. Simplicity passed. Added code pays for USB packet and setup support
+   and matching tests. Legacy ISA and USB differ by bus. One COM database
+   arbitrates existing assignments. No port stealing, shadow driver,
+   resident installer or timed suppression. P7 and P9 retain real text.
+5. Dependencies passed. Product discovery feeds board configuration,
+   replacing unconditional legacy declarations. Board attaches USB
+   functions to hardware, not the reverse. No guest binary links into
+   the host. KVM consumes Lib window lifecycle, not RunOS policy.
+6. Correspondence passed. S6 memory routes, optical transport and ACPI
+   checks cover shared and firmware changes. S7 BAR, resources, scanout
+   and USB packet tests complement actual desktop and guest checks.
+   No serial data transport or production hot-plug credit.
+7. Efficiency passed. S6 joint Windows scope retained both ABIs and 21
+   RunOS integrations, excluding 145 unrelated integrations. Native
+   pause failure and unchanged resume remain recorded. S7 P7 and P9
+   exercised different changes. P9 scope failure preceded build. Its
+   accepted 53.672 s delivery executed all 30 planned cases once, zero
+   skipped. S8 checked the same preview digest and only reran document
+   gates. No duplicate product tests.
+8. Symmetry passed. Shared window lifecycle and consumer changes have
+   matching tests. USB reset and attach preserve identity, ISA presence
+   agrees with firmware, mapping and release paths retain reset semantics.
+   Reviewed packet progression, history links and unnumbered queue order.
+   Scope exceptions and measurements remain with the originating rounds.
+
+### C function inventory
+
+697cf2809b to 8faeae7060. Same Windows source scan on both trees,
+including conditional branches before preprocessing. For changed C
+definitions count one plus if, loops, non-default case, ternary and
+short-circuit operators outside comments and literals. Dash means absent.
+Summed decisions across changed functions 562 to 842, not dynamic path
+length. Peak app_runos_machine_session 43.
+
+- src/app-runos/addon/winnt/runcom.c — runcom_number new to 7, runcom_assign new to 8, RunCom new to 8
+- src/app-runos/addon/winnt/runcom_install.c — start new to 8
+- src/app-runos/board/display.c — app_runos_board_decode_changed 3 to 4, app_runos_board_display_viewport 2 to 3, app_runos_board_port_write 8 to 13, app_runos_board_display_reset 1 to 1, app_runos_board_viewport_ack new to 4
+- src/app-runos/board/net.c — app_runos_board_mdi 10 to 10, app_runos_board_intel_write 16 to 17
+- src/app-runos/board/ohci.c — app_runos_board_ohci_install 3 to 5
+- src/app-runos/board/ports.c — app_runos_board_ports_reset 1 to 2, app_runos_board_ports_destroy 1 to 2, app_runos_board_ports_bind 5 to 7
+- src/app-runos/board/usb_serial.c — app_runos_board_serial_reset new to 1, app_runos_board_serial_string new to 7, app_runos_board_serial_descriptor new to 7, app_runos_board_serial_request new to 30, app_runos_board_serial_control new to 16, app_runos_board_serial_packet new to 11, app_runos_board_usb_serial_init new to 1
+- src/app-runos/firmware/acpi.c — app_runos_firmware_acpi_install 5 to 4, app_runos_firmware_acpi_dsdt new to 8
+- src/app-runos/firmware/firmware.c — app_runos_firmware_install 11 to 11
+- src/app-runos/machine/console.c — app_runos_machine_capture 24 to 26
+- src/app-runos/machine/driver.c — app_runos_machine_arm_deadline 2 to 2, app_runos_machine_drain_deadline 1 to 1, app_runos_machine_wait_halted 5 to 4, app_runos_machine_request_viewport 1 to 2
+- src/app-runos/machine/session.c — app_runos_machine_session 38 to 43
+- src/app-runos/network/nat.c — app_runos_network_time 1 to 1, app_runos_network_reply 3 to 3, app_runos_network_service 5 to 5, app_runos_network_send 1 to 1, app_runos_network_open_v1 10 to 10
+- src/app-runos/product/controls.c — app_runos_product_configure 5 to 5
+- src/app-runos/product/host_ports.c — app_runos_product_com_number new to 7, app_runos_product_port_name new to 2, app_runos_product_port_device new to 7, app_runos_product_port_collect new to 9, app_runos_product_port_resolve new to 6, app_runos_product_host_ports new to 8
+- src/app-runos/product/main.c — app_runos_product_start 33 to 35
+- src/kvm/session/session.c — kvm_session_create_window 4 to 2, kvm_session_handle_hotkey 9 to 9
+- src/kvm/window/events.c — kvm_window_events_handle_signal 10 to 11, kvm_window_start 1 to 1
+- src/kvm/window/window.c — kvm_window_create 12 to 12
+- src/kvm/window/worker.c — kvm_window_initialize 1 removed, kvm_window_worker_prepare 3 to 5, kvm_window_consume_mailboxes 12 to 10, kvm_window_auto_capture new to 3, kvm_window_shown new to 1
+- src/lib/window/win32/component.c — lib_window_win32_worker 16 to 16
+- src/lib/window/win32/geometry.c — lib_window_win32_enter_fullscreen 5 to 6
+- src/nxvm-hardware/chips/optical/ohci.c — nxvm_hardware_chips_optical_reset_controller 3 to 4, nxvm_hardware_chips_optical_ohci_create 3 to 3, nxvm_hardware_chips_optical_ohci_connect 3 to 3, nxvm_hardware_chips_optical_port_write 8 to 8, nxvm_hardware_chips_optical_ohci_read 3 to 3, nxvm_hardware_chips_optical_ohci_write 17 to 17, nxvm_hardware_chips_optical_find_device 4 to 5, nxvm_hardware_chips_optical_transfer 18 to 7, nxvm_hardware_chips_optical_service_list 11 to 15, nxvm_hardware_chips_optical_frame 14 to 16, nxvm_hardware_chips_optical_ohci_attach new to 4, nxvm_hardware_chips_optical_reset_disc new to 1, nxvm_hardware_chips_optical_disc_packet new to 1, nxvm_hardware_chips_optical_next_buffer new to 3, nxvm_hardware_chips_optical_ohci_packet new to 24, nxvm_hardware_chips_optical_periodic new to 5
+- src/x86-core-base/machine/memory.c — x86_core_base_machine_memory_allocate_for 7 to 7, x86_core_base_machine_memory_map_page 26 to 26, x86_core_base_machine_memory_write_backing 4 to 4, x86_core_base_machine_memory_reset 4 to 5, x86_core_base_machine_memory_map_storage 1 to 1
+- src/x86-core-base/machine/runtime.c — x86_core_base_machine_get_memory_bytes 3 to 3
+- test/app-runos/board/resources.c — main 1 to 1
+- test/app-runos/board/usb_serial.c — app_runos_test_board_check_usb_serial new to 14
+- test/app-runos/integration/firmware/check.c — app_runos_test_integration_firmware_verify_acpi 19 to 16, main 11 to 15, app_runos_test_integration_firmware_verify_isa new to 18
+- test/app-runos/integration/machine/bar.c — app_runos_test_integration_machine_net 3 to 3, app_runos_test_integration_machine_check_bar 7 to 9, app_runos_test_integration_machine_mdi new to 2
+- test/app-runos/integration/machine/control.c — app_runos_test_integration_machine_exercise 15 to 17, main 6 to 6
+- test/app-runos/integration/machine/power.c — app_runos_test_integration_machine_check_power 8 to 8
+- test/app-runos/integration/product/monitor.c — app_runos_firmware_install 2 to 2
+- test/app-runos/machine/console.c — app_runos_test_machine_resize new to 10, app_runos_test_machine_window_roundtrip new to 1
+- test/app-runos/machine/scanout.c — main 3 to 3
+- test/app-runos/product/host_ports.c — app_runos_test_product_usb new to 2, app_runos_test_product_host_ports new to 9
+- test/emulator/session/presentation_smoke.c — kvm_window_create 1 to 3, emulator_session_test_check_initial_fullscreen_failure 2 to 2, main 36 to 35
+- test/ibmpc-product/entry_smoke.c — emulator_product_run 24 to 24, ibmpc_product_command_dispose 24 to 24
+- test/kvm/integration/frontend_smoke.c — main 15 to 17
+- test/kvm/session/session_smoke.c — kvm_window_create 2 to 3, kvm_window_source_identity 2 to 1, main 25 to 24
+- test/kvm/window/retirement.c — kvm_window_test_start 9 to 9
+- test/lib/window/win32/capture.c — lib_window_win32_test_restore_placement 1 to 1
+- test/lib/window/win32/retirement.c — lib_window_win32_test_hide_window 11 to 1, lib_window_win32_test_no_foreground new to 11
+- test/nxvm-hardware/chips/optical/transport_smoke.c — main 1 to 1, nxvm_hardware_test_chips_optical_reset_function new to 1, nxvm_hardware_test_chips_optical_packet new to 5, nxvm_hardware_test_chips_optical_check_function new to 20
+- test/x86-core-base/machine/memory_routes_smoke.c — main 12 to 13, x86_core_base_test_machine_initial_reset new to 11
+
+## Archived S7 and S8 packet
+
+Closed S6 at P44. See [handoff](#s6-handoff). T38 remains open.
+
+### M2 T38 S7 parallel installed startup attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S6 P44. |
+| Admission And Approval | Owner requests simultaneous Windows 2000 and Vista investigation. |
+| Objective | Separate service, device and menu readiness from host execution under the current release. |
+| Non-goals | No XP service deployment, guest persistence, SMP, optical media, hardware removal or frozen changes. |
+| Reference Baseline | [S6 evidence](#s6-interim-release) and [installed protocol](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
+| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
+| Files And ABI Surface | P1 packet, P2 evidence. Diagnostics and RunOS records only. No ABI change. |
+| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding, UI and performance. |
+| Verification | Serial visible Overlay, QPC, taskbar, Ctrl+Esc, verified Start panel, X after 20 seconds. Check governance and actual remote. |
+| Expected Markers | Time to bar, panel, CPU, shutdown and unconfirmed intervals. |
+| Asset Needs | Installed SP2 and RTM, PCscsi and LSI respectively. One Intel NAT, no DVD. No disk writes. |
+| Reporting Requirements | Preserve failures, distinguish guest setup from product gains and prior diagnostic from new measurements. |
+| Stop Conditions | Ownership conflict, missing evidence, wrong disk, O free space below 275 GiB. |
+| Exit Criteria | Evidence per guest, causes bounded, concrete next investigation or measured fix. No T closure on attribution. |
+| Original Owner Request | 多agent并行，把win2k和vista同时进行。 |
+| Similar-Issue Sweep | Compare both shell paths with XP service ordering without changing the guests. |
+
+nt5path reads device and WINMM evidence. nt6path reads Vista input and
+shell evidence. Both use the shared code and history read-only, no outputs
+or guest runs. Coordinator owns diagnostics in the RunOS T38 slot, guest
+execution, docs and Git. Join findings and independent review before exit.
+
+S7 evidence complete at P2. See [parallel attribution](#s7-parallel-guest-attribution). No product change. T38 remains open.
+
+Owner addendum after P2. [P3 through P5](#s7-shared-contract-sync)
+import only the two upstream header comments and manifests, update the
+NXVM pin and clarify [port coverage](../proposals/m2-network-startup.md#usb-serial-acceptance-scope).
+No guest change or additional performance claim.
+
+S7 extension after P5. Owner requests automatic USB serial binding and
+host numbering with normal Windows PnP prompts preserved. P6 amend the
+scope. P7 guest add-on, packaging and tests. P8 evidence and handoff.
+Use only the RunOS USB identity, guest inbox driver and supported port
+arbitration. No forced allocation, guest policy change, host driver or
+new resident process. Verify NT5 and Vista with disposable Overlay,
+inspect actual device status and numbering, separate an initial consent
+prompt from repeat detection. No installed-disk writes. Preserve S6
+startup measurements separately. Apply the product verification tier
+and report unverified combinations.
+
+S7 priority correction after P6. Owner reports loss of native maximize
+after a guest mode change. Suspend USB work without mixing the changes.
+RunOS display and matching tests only, no frozen edits. Preserve real
+text routing, resize on release and fullscreen. Verify actual window
+identity, maximize, restore and settled resize in installed Overlays,
+then product Large, release, audit and remote. No time-based filter.
+Do not change installed media.
+
+P7 ad1d02eb56 released the [adaptive correction](#s7-adaptive-window-correction).
+P8 records the three installed Overlay results. Resume the USB scope
+at P9 with the guest package, discovery and descriptor coverage, and
+the requested maximize, restore, resize and fullscreen regression.
+P10 records measured assignments, prompts, unsupported cases and handoff.
+
+S7 closed at P10 after [P9 delivery](#s7-serial-binding-and-window-regression).
+T38 remains open for the closure review.
+
+### M2 T38 S8 cumulative review
+
+Identifier Mode: Continuation after S7 P10 8faeae7060. Owner accepts
+the performance gaps for handoff and authorizes evidence reuse.
+P1 admit, P2 reconcile [proposal](../proposals/m2-network-startup.md),
+[history](../history/M2-T38-startup.md), CURRENT, TODO and Queue.
+Review the cumulative ledger since 697cf2809b, including all owners,
+with the RunOS reading set, shared execution, documentation and eight
+review gates. Record scope, timing, failure dispositions and source size.
+Verify S7 Large, preview identity, links, document gates, diff and remote.
+Stop for changed inputs, missing proof or conflicting ownership.
+No implementation, ABI, guest writes, new timing, rebuild or next T.
+Exit on truthful closure with open risks transferred.

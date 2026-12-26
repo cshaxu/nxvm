@@ -137,87 +137,13 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-Closed S6 at P44. See [handoff](../history/M2-T38-startup.md#s6-handoff). T38 remains open.
-
-### M2 T38 S7 parallel installed startup attribution
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S6 P44. |
-| Admission And Approval | Owner requests simultaneous Windows 2000 and Vista investigation. |
-| Objective | Separate service, device and menu readiness from host execution under the current release. |
-| Non-goals | No XP service deployment, guest persistence, SMP, optical media, hardware removal or frozen changes. |
-| Reference Baseline | [S6 evidence](../history/M2-T38-startup.md#s6-interim-release) and [installed protocol](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
-| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
-| Files And ABI Surface | P1 packet, P2 evidence. Diagnostics and RunOS records only. No ABI change. |
-| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding, UI and performance. |
-| Verification | Serial visible Overlay, QPC, taskbar, Ctrl+Esc, verified Start panel, X after 20 seconds. Check governance and actual remote. |
-| Expected Markers | Time to bar, panel, CPU, shutdown and unconfirmed intervals. |
-| Asset Needs | Installed SP2 and RTM, PCscsi and LSI respectively. One Intel NAT, no DVD. No disk writes. |
-| Reporting Requirements | Preserve failures, distinguish guest setup from product gains and prior diagnostic from new measurements. |
-| Stop Conditions | Ownership conflict, missing evidence, wrong disk, O free space below 275 GiB. |
-| Exit Criteria | Evidence per guest, causes bounded, concrete next investigation or measured fix. No T closure on attribution. |
-| Original Owner Request | 多agent并行，把win2k和vista同时进行。 |
-| Similar-Issue Sweep | Compare both shell paths with XP service ordering without changing the guests. |
-
-nt5path reads device and WINMM evidence. nt6path reads Vista input and
-shell evidence. Both use the shared code and history read-only, no outputs
-or guest runs. Coordinator owns diagnostics in the RunOS T38 slot, guest
-execution, docs and Git. Join findings and independent review before exit.
-
-S7 evidence complete at P2. See [parallel attribution](../history/M2-T38-startup.md#s7-parallel-guest-attribution). No product change. T38 remains open.
-
-Owner addendum after P2. [P3 through P5](../history/M2-T38-startup.md#s7-shared-contract-sync)
-import only the two upstream header comments and manifests, update the
-NXVM pin and clarify [port coverage](../proposals/m2-network-startup.md#usb-serial-acceptance-scope).
-No guest change or additional performance claim.
-
-S7 extension after P5. Owner requests automatic USB serial binding and
-host numbering with normal Windows PnP prompts preserved. P6 amend the
-scope. P7 guest add-on, packaging and tests. P8 evidence and handoff.
-Use only the RunOS USB identity, guest inbox driver and supported port
-arbitration. No forced allocation, guest policy change, host driver or
-new resident process. Verify NT5 and Vista with disposable Overlay,
-inspect actual device status and numbering, separate an initial consent
-prompt from repeat detection. No installed-disk writes. Preserve S6
-startup measurements separately. Apply the product verification tier
-and report unverified combinations.
-
-S7 priority correction after P6. Owner reports loss of native maximize
-after a guest mode change. Suspend USB work without mixing the changes.
-RunOS display and matching tests only, no frozen edits. Preserve real
-text routing, resize on release and fullscreen. Verify actual window
-identity, maximize, restore and settled resize in installed Overlays,
-then product Large, release, audit and remote. No time-based filter.
-Do not change installed media.
-
-P7 ad1d02eb56 released the [adaptive correction](../history/M2-T38-startup.md#s7-adaptive-window-correction).
-P8 records the three installed Overlay results. Resume the USB scope
-at P9 with the guest package, discovery and descriptor coverage, and
-the requested maximize, restore, resize and fullscreen regression.
-P10 records measured assignments, prompts, unsupported cases and handoff.
-
-S7 closed at P10 after [P9 delivery](../history/M2-T38-startup.md#s7-serial-binding-and-window-regression).
-T38 remains open for the closure review.
-
-### M2 T38 S8 cumulative review
-
-Identifier Mode: Continuation after S7 P10 8faeae7060. Owner accepts
-the performance gaps for handoff and authorizes evidence reuse.
-P1 admit, P2 reconcile [proposal](../proposals/m2-network-startup.md),
-[history](../history/M2-T38-startup.md), CURRENT, TODO and Queue.
-Review the cumulative ledger since 697cf2809b, including all owners,
-with the RunOS reading set, shared execution, documentation and eight
-review gates. Record scope, timing, failure dispositions and source size.
-Verify S7 Large, preview identity, links, document gates, diff and remote.
-Stop for changed inputs, missing proof or conflicting ownership.
-No implementation, ABI, guest writes, new timing, rebuild or next T.
-Exit on truthful closure with open risks transferred.
+None. M2 T38 closed. Optional dual vCPU is the next [candidate](QUEUE.md#next-m2-candidate).
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T38 | [Closed at S8 P2](../history/M2-T38-startup.md#s8-final-disposition) after P1 d2d5ead94a. Retain single-VP timing gaps. |
 | T38 S5 | [Reopened after S5 P2 8d75ea1267](../history/M2-T38-startup.md#t38-closure). Startup targets remain open. |
 | T37 | [Closed after S10 P2 1ba947df50](../history/M2-T37-network.md#s10-closure). Intel and opt-in NAT. No active S. |
 | T36 | [Closed on S49 P5](../history/M2-T36-vista.md#t36-closure). S3–S5 and S49 accepted with debt. |

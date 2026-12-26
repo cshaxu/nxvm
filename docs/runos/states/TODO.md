@@ -2,6 +2,14 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **T38 single-VP residuals.** [S8 disposition](../history/M2-T38-startup.md#s8-final-disposition).
+  Preserve 2000 11.6673 s and Vista 16.2752 s as observations, not
+  targets. Correlate 2000 PnP and WINMM waits with shell activation.
+  Separate Vista scheduling, input and panel fill from service waits.
+  XP ShellHWDetection ordering belongs to the installed disk only.
+  Revisit fresh installation and variance separately. No dual-VP
+  result retires these gaps. If a resize is abandoned after dropping
+  scanout, verify cancellation before releasing the last retained frame.
 - **T38 installed startup.** [No-disc NAT release](../history/M2-T38-startup.md#s5-results)
   missed 10/7/10 s. Trace NT5 pre-register time (7.336/4.286 s in S3),
   guest wake sites between PHY queries, XP shell variance and Vista

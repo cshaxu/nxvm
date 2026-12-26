@@ -161,7 +161,7 @@ S6 through S20 are integrated on master. S21 through S23 closed separately. [S24
 
 T37 [Network adapter productization](../proposals/m2-network.md) follows T36 before Windows 7. [S1–S3 selection](../history/M2-T37-network.md#s3-selection-and-architecture) complete. [S4–S9 closed](../history/M2-T37-network.md#t37-closure). [S10 persistent adapters verified](../history/M2-T37-network.md#s10-closure). Windows 7 remains unadmitted.
 
-T38 [Network startup](../proposals/m2-network-startup.md) remains open after [S7](../history/M2-T38-startup.md#s7-serial-binding-and-window-regression). Device enumeration and shell readiness remain unresolved. Windows 7 waits.
+T38 [Network startup](../proposals/m2-network-startup.md) [closed at S8](../history/M2-T38-startup.md#s8-final-disposition) with [single-VP gaps](TODO.md). Windows 7 waits.
 
 ## Next M2 candidate
 

@@ -25,6 +25,8 @@ guest activity on the current three disks. Optimize demonstrated causes
 and qualify the complete candidate once. Use existing history only for
 comparison. Keep unresolved causes open.
 
+[S8 closure](../history/M2-T38-startup.md#s8-final-disposition) supersedes the candidate S sequence below. The owner accepts the remaining gaps for handoff.
+
 Owner extension during S6. Target ten seconds to a visibly responding
 Start menu for each guest and stretch five. Retain the XP seven-second
 reference. Run parallel analysis but serialize all guest timings.
