@@ -23,6 +23,8 @@ typedef struct kvm_window_options {
     lib_bool keep_mouse_capture_on_unfocus;
     /* Immutable. Zero selects Scale. Adaptive uses native pixels. */
     kvm_types_window_content_policy content_policy;
+    /* Apply before first show. Zero starts windowed. */
+    lib_bool full_screen;
 } kvm_window_options;
 
 /* initial_title is copied at creation. It must be NUL-terminated UTF-8

@@ -25,10 +25,8 @@ lib_status kvm_session_create(const kvm_session_options *options, kvm_session **
 lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bool frozen)
 {
     if (kvm->window != LIB_NULL) return LIB_STATUS_OK;
-    lib_status status = kvm_window_create(&kvm->options.window, &kvm->options.delivery,
+    return kvm_window_create(&kvm->options.window, &kvm->options.delivery,
         title, frozen, &kvm->window);
-    if (status != LIB_STATUS_OK) return status;
-    return kvm->options.full_screen ? kvm_window_set_fullscreen(kvm->window, LIB_TRUE) : LIB_STATUS_OK;
 }
 
 lib_status kvm_session_create_console(kvm_session *kvm)
@@ -54,9 +52,9 @@ lib_status kvm_session_handle_hotkey(kvm_session *kvm,
         break;
     case KVM_SESSION_ACTION_FULLSCREEN:
         if (kvm->window && event->origin.identity == kvm_window_source_identity(kvm->window)) {
-            lib_bool requested = !kvm->options.full_screen;
+            lib_bool requested = !kvm->options.window.full_screen;
             lib_status status = kvm_window_set_fullscreen(kvm->window, requested);
-            if (status == LIB_STATUS_OK) kvm->options.full_screen = requested;
+            if (status == LIB_STATUS_OK) kvm->options.window.full_screen = requested;
             return status;
         }
         break;

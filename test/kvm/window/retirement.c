@@ -169,6 +169,7 @@ kvm_window *kvm_window_test_start(lib_i32 fault, kvm_base_frame_exchange *exchan
     callbacks.input_sink = kvm_window_test_input;
     callbacks.failure_sink = kvm_window_test_failed;
     const lib_bool frozen = kvm_window_test_scenario == 8 || kvm_window_test_scenario == 16;
+    options.full_screen = kvm_window_test_scenario == 8;
     options.keep_mouse_capture_on_unfocus = kvm_window_test_scenario == 0;
     lib_test_assert(kvm_base_hotkey_registry_register(&options.component.hotkeys,
         &(kvm_base_hotkey_registration){ 'P',
@@ -182,6 +183,7 @@ kvm_window *kvm_window_test_start(lib_i32 fault, kvm_base_frame_exchange *exchan
     }
     lib_test_assert(kvm_window_create(&options, &callbacks, "retirement proof", frozen, &window) == LIB_STATUS_OK);
     lib_test_assert(lib_window_test_retirement_ready() == (frozen ? 0u : 1u));
+    lib_test_assert(lib_window_test_retirement_initial_popup() == options.full_screen);
     lib_test_assert(window->keep_mouse_capture_on_unfocus == options.keep_mouse_capture_on_unfocus);
     return window;
 }

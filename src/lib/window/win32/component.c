@@ -400,6 +400,8 @@ static lib_win32_dword LIB_WIN32_WINAPI lib_window_win32_worker(void *opaque)
     }
     lib_window_win32_initial_bounds(context->callbacks, &initial_left, &initial_top, &initial_width,
         &initial_height);
+    /* Creation and prepare can both deliver synchronous size messages. */
+    context->geometry.moving = LIB_TRUE;
     window = lib_win32_create_window_ex_w(0, klass.lpszClassName, L"",
         LIB_WIN32_WS_OVERLAPPEDWINDOW, initial_left, initial_top,
         initial_width, initial_height,
@@ -416,6 +418,8 @@ static lib_win32_dword LIB_WIN32_WINAPI lib_window_win32_worker(void *opaque)
     lib_win32_show_window(window, LIB_WIN32_SW_SHOWNA);
     lib_win32_update_window(window);
     if (activate) (void)lib_window_focus(context);
+    context->geometry.moving = LIB_FALSE;
+    context->callbacks->signal(context->context, LIB_WINDOW_SHOWN);
     if (!lib_win32_set_event(state->ready)) {
         state->startup_status = LIB_STATUS_IO_ERROR;
         context->callbacks->failure(context->context, LIB_STATUS_IO_ERROR);

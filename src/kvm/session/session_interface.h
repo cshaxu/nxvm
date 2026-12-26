@@ -66,7 +66,6 @@ typedef struct kvm_session_options {
     kvm_console_options console;
     /* Independent startup preferences. A zero initializer selects Console and windowed mode. */
     kvm_types_session_selection display;
-    lib_bool full_screen;
 } kvm_session_options;
 
 /* Serialize on the host control thread. Sinks only enqueue, including during teardown.
@@ -80,7 +79,7 @@ kvm_session_action kvm_session_classify_hotkey(const lib_u8 *identifier);
 lib_status kvm_session_handle_hotkey(kvm_session *kvm,
     const kvm_types_input_event *event, lib_bool *out_handled);
 
-/* Restoring fullscreen may fail after creation. Destroy the window before retrying. */
+/* Failed creation leaves no Window. Retry with the same preferences. */
 lib_status kvm_session_create_window(kvm_session *kvm, const char *title, lib_bool frozen);
 lib_status kvm_session_create_console(kvm_session *kvm);
 lib_status kvm_session_destroy_window(kvm_session *kvm);

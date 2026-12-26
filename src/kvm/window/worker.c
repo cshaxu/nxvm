@@ -34,13 +34,6 @@ lib_base_keyboard_result kvm_window_key(void *opaque, const lib_base_keyboard_re
         record, kvm_window_emit_normalized, state);
 }
 
-void kvm_window_initialize(kvm_window_state *state, kvm_window *component)
-{
-    state->component = component;
-    state->mode.frozen = component->initial_frozen;
-    kvm_window_reset_blink(state);
-}
-
 static lib_bool kvm_window_start_cursor(kvm_window_state *state)
 {
     return state->mode.frozen || lib_window_timer(state->window, KVM_WINDOW_CURSOR_BLINK_INTERVAL_MS);
@@ -51,6 +44,7 @@ lib_status kvm_window_worker_prepare(void *opaque, lib_bool *out_activate)
     kvm_window_state *state = opaque;
     *out_activate = !state->mode.frozen;
     if (!lib_window_title(state->window, state->component->initial_title) ||
+        (state->mode.fullscreen && !lib_window_set_fullscreen(state->window, LIB_TRUE)) ||
         !kvm_window_start_cursor(state)) return LIB_STATUS_IO_ERROR;
     return kvm_base_component_mailboxes_select_notify(&state->component->base.mailboxes,
         lib_window_notify, state->window);
@@ -62,6 +56,18 @@ static void kvm_window_capture(kvm_window_state *state)
     /* The desktop may decline focus or capture. */
     if (status != LIB_STATUS_OK && status != LIB_STATUS_INVALID_STATE)
         kvm_base_component_fail(&state->component->base, status);
+}
+
+static void kvm_window_auto_capture(kvm_window_state *state, kvm_window_mode before)
+{
+    if (kvm_window_should_capture(before, state->mode) && kvm_window_running(state))
+        kvm_window_capture(state);
+}
+
+void kvm_window_shown(kvm_window_state *state)
+{
+    kvm_window_report_viewport(state);
+    kvm_window_auto_capture(state, (kvm_window_mode){0});
 }
 
 void kvm_window_request_close(kvm_window_state *state)
@@ -177,8 +183,7 @@ lib_bool kvm_window_consume_mailboxes(kvm_window_state *context)
             kvm_base_component_fail(&context->component->base, status);
             return LIB_FALSE;
         }
-        if (kvm_window_should_capture(before, context->mode) && kvm_window_running(context))
-            kvm_window_capture(context);
+        kvm_window_auto_capture(context, before);
     }
     kvm_window_consume_frame(context);
     return kvm_window_running(context);

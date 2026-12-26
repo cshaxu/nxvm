@@ -8,6 +8,7 @@ lib_window *lib_window_test_retirement_raster(lib_bool fail);
 void lib_window_test_retirement_dispose_raster(lib_window *window);
 void lib_window_test_retirement_setup(lib_i32 fault, void (*input)(void *));
 lib_u32 lib_window_test_retirement_ready(void);
+lib_bool lib_window_test_retirement_initial_popup(void);
 void lib_window_test_retirement_proceed(void);
 void lib_window_test_retirement_wait(lib_window *window);
 void lib_window_test_retirement_dispose(void);

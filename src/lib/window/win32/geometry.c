@@ -132,6 +132,8 @@ static lib_bool lib_window_win32_enter_fullscreen(lib_win32_hwnd window, lib_win
     context->windowed.length = sizeof(context->windowed);
     if (!lib_win32_get_monitor_info_a(monitor, &info) ||
         !lib_win32_get_window_placement(window, &context->windowed)) return LIB_FALSE;
+    /* A placement saved before first show must restore a visible window. */
+    if (context->windowed.showCmd == LIB_WIN32_SW_HIDE) context->windowed.showCmd = LIB_WIN32_SW_SHOWNA;
     if (lib_win32_is_zoomed(window)) lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
     lib_win32_long_ptr style = lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE);
     if (!lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE,

@@ -28,7 +28,8 @@ typedef struct lib_window_paint {
 typedef enum lib_window_signal {
     LIB_WINDOW_WAKE, LIB_WINDOW_TIMER, LIB_WINDOW_FLUSH_MOTION,
     LIB_WINDOW_RESIZE, LIB_WINDOW_DPI_CHANGED, LIB_WINDOW_ORIGIN_CHANGED,
-    LIB_WINDOW_CAPTURE_LOST, LIB_WINDOW_FOCUS_LOST, LIB_WINDOW_CLOSE
+    LIB_WINDOW_CAPTURE_LOST, LIB_WINDOW_FOCUS_LOST, LIB_WINDOW_CLOSE,
+    LIB_WINDOW_SHOWN /* Once after initial placement, show and focus handling. */
 } lib_window_signal;
 
 /* Required callbacks, synchronous on the owner thread. The table and context

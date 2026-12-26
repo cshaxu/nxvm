@@ -249,6 +249,7 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_save_placement(lib_
 static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_restore_placement(lib_win32_hwnd w, const lib_win32_window_placement *placement)
 {
     (void)w;
+    lib_test_assert(placement->showCmd != LIB_WIN32_SW_HIDE);
     lib_window_test_host.client = lib_window_win32_rect_value(&placement->rcNormalPosition);
     return LIB_WIN32_TRUE;
 }

@@ -44,7 +44,8 @@ lib_status kvm_window_create(const kvm_window_options *options,
     window = lib_allocate_zero(1u, sizeof(*window));
     if (window == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     lib_memory_copy(window->initial_title, initial_title, bytes);
-    window->initial_frozen = initial_frozen != LIB_FALSE;
+    window->worker.mode.frozen = initial_frozen != LIB_FALSE;
+    window->worker.mode.fullscreen = options->full_screen != LIB_FALSE;
     window->keep_mouse_capture_on_unfocus = options->keep_mouse_capture_on_unfocus;
     window->content_policy = options->content_policy;
     status = kvm_base_component_initialize(&window->base, &options->component, delivery, KVM_TYPES_INPUT_WINDOW,

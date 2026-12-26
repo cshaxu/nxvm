@@ -52,7 +52,6 @@ typedef struct kvm_window_state {
 struct kvm_window {
     kvm_base_component base;
     char initial_title[KVM_WINDOW_TITLE_CAPACITY];
-    lib_bool initial_frozen;
     lib_bool keep_mouse_capture_on_unfocus;
     kvm_types_window_content_policy content_policy;
     /* Protected by control_lock. Never notify while holding it. */

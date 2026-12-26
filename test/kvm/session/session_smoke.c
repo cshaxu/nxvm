@@ -7,7 +7,7 @@
 /* Record leaf calls without opening a desktop or starting either worker. */
 static kvm_base_publisher kvm_session_test_publisher;
 static lib_u64 kvm_session_test_identity;
-static lib_bool kvm_session_test_fullscreen, kvm_session_test_retired;
+static lib_bool kvm_session_test_fullscreen, kvm_session_test_create_failure;
 static lib_u32 kvm_session_test_destroyed;
 static lib_u32 kvm_session_test_window_calls, kvm_session_test_console_calls;
 
@@ -17,9 +17,10 @@ lib_status kvm_window_create(const kvm_window_options *options,
     lib_test_assert(delivery->input_context == &kvm_session_test_publisher);
     lib_test_assert(initial_title && !initial_frozen);
     lib_test_assert(options->content_policy == KVM_TYPES_WINDOW_CONTENT_ADAPTIVE);
+    if (kvm_session_test_create_failure) return LIB_STATUS_INVALID_STATE;
     *window = (kvm_window *)&kvm_session_test_identity;
     ++kvm_session_test_identity;
-    kvm_session_test_fullscreen = LIB_FALSE;
+    kvm_session_test_fullscreen = options->full_screen;
     return LIB_STATUS_OK;
 }
 
@@ -29,7 +30,7 @@ lib_u64 kvm_window_source_identity(const kvm_window *window)
 lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool enabled)
 {
     (void)window;
-    if (kvm_session_test_retired) return LIB_STATUS_INVALID_STATE;
+    lib_test_assert(enabled != kvm_session_test_fullscreen);
     kvm_session_test_fullscreen = enabled;
     return LIB_STATUS_OK;
 }
@@ -169,11 +170,11 @@ int main(void)
     lib_test_assert(kvm_session_destroy_window(session) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK);
-    /* Retirement races the initial fullscreen request. Tear down before retry. */
-    kvm_session_test_retired = LIB_TRUE;
+    /* A failed creation leaves no leaf and preserves the preference for retry. */
+    kvm_session_test_create_failure = LIB_TRUE;
     lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_INVALID_STATE);
-    lib_test_assert(kvm_session_destroy_window(session) == LIB_STATUS_OK && kvm_session_test_destroyed == 2u);
-    kvm_session_test_retired = LIB_FALSE;
+    lib_test_assert(kvm_session_test_destroyed == 1u);
+    kvm_session_test_create_failure = LIB_FALSE;
     lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_OK && kvm_session_test_fullscreen);
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && kvm_session_test_fullscreen);
     lib_test_assert(!kvm_session_take_viewport(session, toggle.origin.identity, &viewport));
@@ -228,16 +229,16 @@ int main(void)
     kvm_base_frame_exchange_finish(kvm_session_test_publisher.console_frames, LIB_TRUE);
     lib_test_assert(kvm_session_publish_frame(session, kvm_session_test_capture(LIB_TRUE)) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_test_console_calls == 8);
-    lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && kvm_session_test_destroyed == 3u);
+    lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && kvm_session_test_destroyed == 2u);
     kvm_base_publisher_dispose(&kvm_session_test_publisher);
 
     /* Console can remember fullscreen without selecting Window at startup. */
-    options.full_screen = LIB_TRUE;
+    options.window.full_screen = LIB_TRUE;
     lib_test_assert(kvm_session_create(&options, &session) == LIB_STATUS_OK);
     lib_test_assert(*kvm_session_get_selection(session) == KVM_TYPES_SESSION_CONSOLE);
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_OK && kvm_session_test_fullscreen);
-    lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && kvm_session_test_destroyed == 4u);
+    lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && kvm_session_test_destroyed == 3u);
     return 0;
 }

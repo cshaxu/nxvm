@@ -20,6 +20,7 @@ static void kvm_window_events_retire(void *context, lib_status status)
 static void kvm_window_events_handle_signal(void *context, lib_window_signal signal)
 {
     switch (signal) {
+    case LIB_WINDOW_SHOWN: kvm_window_shown(context); break;
     case LIB_WINDOW_WAKE: (void)kvm_window_consume_mailboxes(context); break;
     case LIB_WINDOW_TIMER: kvm_window_advance_cursor_blink(context); break;
     case LIB_WINDOW_FLUSH_MOTION: kvm_window_flush_mouse(context); break;
@@ -95,6 +96,7 @@ const lib_window_callbacks kvm_window_events = {
 
 lib_status kvm_window_start(kvm_window *window)
 {
-    kvm_window_initialize(&window->worker, window);
+    window->worker.component = window;
+    kvm_window_reset_blink(&window->worker);
     return lib_window_start(&kvm_window_events, &window->worker, &window->worker.window);
 }

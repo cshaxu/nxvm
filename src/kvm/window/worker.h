@@ -18,7 +18,7 @@ static inline lib_bool kvm_window_accepts_content(const kvm_window_state *state)
     return kvm_window_running(state) && !state->mode.frozen;
 }
 
-void kvm_window_initialize(kvm_window_state *state, kvm_window *component);
+void kvm_window_shown(kvm_window_state *state);
 lib_status kvm_window_worker_prepare(void *opaque, lib_bool *out_activate);
 extern const lib_window_callbacks kvm_window_events;
 lib_base_keyboard_result kvm_window_key(void *opaque, const lib_base_keyboard_record *record);

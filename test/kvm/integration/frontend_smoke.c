@@ -99,8 +99,9 @@ int main(void)
     lib_test_assert(kvm_base_publisher_initialize(&graphics) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_bind_publisher(kvm, &graphics) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_create_window(kvm, "Standalone KVM", LIB_FALSE) == LIB_STATUS_OK);
-    kvm_integration_test_publish(kvm, &graphics, LIB_TRUE);
     lib_window_test_desktop_locate();
+    lib_window_rect initial = lib_window_test_desktop_rect(LIB_FALSE);
+    kvm_integration_test_publish(kvm, &graphics, LIB_TRUE);
     lib_test_assert(kvm_integration_test_origin.identity != select.origin.identity);
     lib_test_assert(lib_window_test_desktop_double_clicks());
     kvm_types_window_viewport viewport;
@@ -134,7 +135,8 @@ int main(void)
     lib_test_assert(!lib_window_test_desktop_alive() && kvm_integration_test_closed == 1 && kvm_integration_test_retired == 2);
 
     options.display = KVM_TYPES_SESSION_WINDOW;
-    options.full_screen = LIB_TRUE;
+    options.window.full_screen = LIB_TRUE;
+    options.window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     lib_test_assert(kvm_session_create(&options, &kvm) == LIB_STATUS_OK);
     lib_test_assert(*kvm_session_get_selection(kvm) == KVM_TYPES_SESSION_WINDOW);
     lib_test_assert(kvm_session_bind_publisher(kvm, &graphics) == LIB_STATUS_OK);
@@ -143,10 +145,18 @@ int main(void)
     lib_window_test_desktop_locate();
     lib_test_assert(lib_window_test_desktop_captured() && kvm_integration_test_origin.identity != fullscreen.origin.identity);
     lib_test_assert(lib_window_test_desktop_popup());
+    lib_test_assert(kvm_session_take_viewport(kvm, kvm_integration_test_origin.identity, &viewport));
+    lib_test_assert(viewport.revision == 1u);
+    lib_window_rect client = lib_window_test_desktop_rect(LIB_TRUE);
+    lib_test_assert(viewport.width == (lib_u32)(client.right - client.left));
+    lib_test_assert(viewport.height == (lib_u32)(client.bottom - client.top));
     fullscreen.origin = kvm_integration_test_origin;
     lib_test_assert(kvm_session_handle_hotkey(kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
     kvm_integration_test_barrier(kvm, KVM_TYPES_SESSION_WINDOW);
     lib_test_assert(!lib_window_test_desktop_popup());
+    lib_window_rect restored = lib_window_test_desktop_rect(LIB_FALSE);
+    lib_test_assert(restored.left == initial.left && restored.top == initial.top);
+    lib_test_assert(restored.right == initial.right && restored.bottom == initial.bottom);
     lib_test_assert(kvm_session_destroy(kvm) == LIB_STATUS_OK && kvm_integration_test_retired == 3);
     kvm_base_publisher_dispose(&graphics);
     lib_base_sync_event_destroy(kvm_integration_test_ack);

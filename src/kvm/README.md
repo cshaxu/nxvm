@@ -15,7 +15,8 @@ project in test/kvm.
   lifecycle and its logical Console object. Both report copied KVM input only;
   neither makes product decisions.
 - `kvm-session` owns interface selection and desired fullscreen state. It
-  embeds stable Window and Console options. Title and frozen state are supplied
+  stores the preference in window.full_screen and passes it directly to each new Window.
+  Initial placement precedes first show. Only later toggles use the control FIFO. Title and frozen state are supplied
   at each Window creation. It creates and retires leaves on a serialized control
   thread, binds borrowed
   frame readers and dispatches frontend hotkeys. A caller detaches the

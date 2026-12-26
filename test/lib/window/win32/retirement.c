@@ -50,8 +50,15 @@ static lib_win32_hwnd LIB_WIN32_WINAPI lib_window_win32_test_create_window(lib_w
     lib_test_assert(lib_window_win32_test_created == LIB_NULL || lib_win32_is_window_unicode(lib_window_win32_test_created));
     return lib_window_win32_test_created;
 }
+static lib_bool lib_window_win32_test_initial_popup;
+lib_bool lib_window_test_retirement_initial_popup(void) { return lib_window_win32_test_initial_popup; }
 static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_hide_window(lib_win32_hwnd window, lib_i32 command)
-{ lib_test_assert(command == LIB_WIN32_SW_SHOWNA); return lib_win32_show_window(window, LIB_WIN32_SW_HIDE); }
+{
+    lib_test_assert(command == LIB_WIN32_SW_SHOWNA);
+    lib_win32_long_ptr style = lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWL_STYLE);
+    lib_window_win32_test_initial_popup = (style & LIB_WIN32_WS_POPUP) != 0;
+    return lib_win32_show_window(window, LIB_WIN32_SW_HIDE);
+}
 static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_no_foreground(lib_win32_hwnd window)
 { lib_test_assert(window == lib_window_win32_test_created); ++lib_window_win32_test_foreground_requests; return LIB_WIN32_TRUE; }
 static lib_win32_hwnd LIB_WIN32_WINAPI lib_window_win32_test_no_focus(lib_win32_hwnd window)

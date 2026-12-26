@@ -102,6 +102,8 @@ lib_status kvm_window_create(const kvm_window_options *options,
     emulator_session_test_window_fake.initial_frozen = initial_frozen;
     lib_test_assert(options->component.hotkeys.entries[0].key == 'W');
     lib_test_assert(delivery->input_sink(delivery->input_context, &event));
+    if (options->full_screen && emulator_session_test_control_status != LIB_STATUS_OK)
+        return emulator_session_test_control_status;
     *out = &emulator_session_test_window_fake;
     return LIB_STATUS_OK;
 }
@@ -323,23 +325,24 @@ static void emulator_session_test_check_initial_fullscreen_failure(emulator_sess
 {
     emulator_session_presentation *presentation;
     options->kvm.display = KVM_TYPES_SESSION_WINDOW;
-    options->kvm.full_screen = LIB_TRUE;
+    options->kvm.window.full_screen = LIB_TRUE;
     lib_test_assert(emulator_session_presentation_create(options, emulator_session_test_receive, LIB_NULL, &presentation) == LIB_STATUS_OK);
     lib_test_assert(*kvm_session_get_selection(presentation->kvm) == KVM_TYPES_SESSION_WINDOW);
     emulator_session_presentation_set_run_generation(presentation, 11u);
     lib_u32 prior = emulator_session_test_received, destroyed = emulator_session_test_window_destroys;
     emulator_session_test_capture_event = LIB_TRUE;
     emulator_session_test_control_status = LIB_STATUS_IO_ERROR;
-    emulator_session_test_last_fullscreen = LIB_FALSE;
+    lib_u32 requests = emulator_session_test_fullscreen_requests;
     lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_CREATE_WINDOW,
         EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(emulator_session_test_last_fullscreen);
+    lib_test_assert(emulator_session_test_window_fake.options.full_screen);
+    lib_test_assert(emulator_session_test_fullscreen_requests == requests);
     lib_test_assert(emulator_session_test_received == prior + 1u);
     lib_test_assert(emulator_session_test_captured_event.kind == EMULATOR_SESSION_PRESENTATION_EVENT_KVM_INPUT);
     lib_test_assert(emulator_session_test_captured_event.run_generation == 11u);
     lib_test_assert(emulator_session_test_captured_event.value.kvm.origin.identity == 17u);
     emulator_session_test_control_status = LIB_STATUS_OK;
-    lib_test_assert(emulator_session_presentation_destroy(presentation) == LIB_STATUS_OK && emulator_session_test_window_destroys == destroyed + 1u);
+    lib_test_assert(emulator_session_presentation_destroy(presentation) == LIB_STATUS_OK && emulator_session_test_window_destroys == destroyed);
 }
 
 static void emulator_session_test_check_monitor(emulator_session_presentation *presentation)
@@ -497,7 +500,8 @@ int main(void)
     emulator_session_test_destroy_failure = 0u;
     lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_CREATE_WINDOW,
         EMULATOR_SESSION_MACHINE_PAUSED) == LIB_STATUS_OK);
-    lib_test_assert(emulator_session_test_fullscreen_requests == 3u && emulator_session_test_last_fullscreen);
+    lib_test_assert(emulator_session_test_fullscreen_requests == 2u);
+    lib_test_assert(emulator_session_test_window_fake.options.full_screen);
     lib_test_assert(emulator_session_test_window_fake.initial_frozen && emulator_session_test_unfreezes == 1u);
     lib_test_assert(emulator_session_test_window_fake.options.keep_mouse_capture_on_unfocus);
     lib_test_assert(emulator_session_presentation_set_state(presentation, EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
