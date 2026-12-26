@@ -37,3 +37,7 @@ S6 host inventory extension. Mirror supported present ports on their
 actual bus at startup. Omit absent legacy devices. Model USB CDC ACM
 on OHCI with the host COM number as stable identity. Check guest port
 assignment independently in Overlay. No physical serial I/O.
+
+S7 combines the two guest investigations at owner request. Parallel
+read-only analysis, serial guest measurement. Revisit S8 scope from
+the findings. Keep XP image tuning separate from fresh-install results.

@@ -139,6 +139,32 @@ queue. Closed with this documentation delivery.
 
 Closed S6 at P44. See [handoff](../history/M2-T38-startup.md#s6-handoff). T38 remains open.
 
+### M2 T38 S7 parallel installed startup attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S6 P44. |
+| Admission And Approval | Owner requests simultaneous Windows 2000 and Vista investigation. |
+| Objective | Separate service, device and menu readiness from host execution under the current release. |
+| Non-goals | No XP service deployment, guest persistence, SMP, optical media, hardware removal or frozen changes. |
+| Reference Baseline | [S6 evidence](../history/M2-T38-startup.md#s6-interim-release) and [installed protocol](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
+| Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
+| Files And ABI Surface | P1 packet, P2 evidence. Diagnostics and RunOS records only. No ABI change. |
+| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding, UI and performance. |
+| Verification | Serial visible Overlay, QPC, taskbar, Ctrl+Esc, verified Start panel, X after 20 seconds. Check governance and actual remote. |
+| Expected Markers | Time to bar, panel, CPU, shutdown and unconfirmed intervals. |
+| Asset Needs | Installed SP2 and RTM, PCscsi and LSI respectively. One Intel NAT, no DVD. No disk writes. |
+| Reporting Requirements | Preserve failures, distinguish guest setup from product gains and prior diagnostic from new measurements. |
+| Stop Conditions | Ownership conflict, missing evidence, wrong disk, O free space below 275 GiB. |
+| Exit Criteria | Evidence per guest, causes bounded, concrete next investigation or measured fix. No T closure on attribution. |
+| Original Owner Request | 多agent并行，把win2k和vista同时进行。 |
+| Similar-Issue Sweep | Compare both shell paths with XP service ordering without changing the guests. |
+
+nt5path reads device and WINMM evidence. nt6path reads Vista input and
+shell evidence. Both use the shared code and history read-only, no outputs
+or guest runs. Coordinator owns diagnostics in the RunOS T38 slot, guest
+execution, docs and Git. Join findings and independent review before exit.
+
 ## Earlier deliveries
 
 | Task | Disposition |
