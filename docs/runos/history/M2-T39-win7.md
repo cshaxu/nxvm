@@ -125,3 +125,62 @@ No optimization, SMP or other guest changes. No ABI change planned.
 Coordinator owns the visible guest and commits. Independent helpers
 prepare display diagnostics, network checks and S3 timing in private
 slots without running guests. S3 retains the no-disc NAT baseline.
+
+## S3 installed baseline
+
+P1 296a0f45df. Owner authorized only the installed Windows 7 disk,
+without a backup. Installed the S2 add-ons in Direct with normal
+publisher prompts and current user startup. Selected Public for this
+NAT connection only. Focus briefly opened IE during installation.
+Closed it, confirmed the installation result and exited via X (11.766 s).
+No signing, activation or boot policy change. No other VHD attached.
+
+Preview and hardware as in S1 with one NAT NIC, Overlay, no mounted
+optical or floppy, normal visible desktop. QPC from process creation,
+10 MHz. Taskbar to X scheduled at 20 seconds. Host CPU is summed
+process time, not wall time. No historical executable run.
+
+| Checkpoint | Wall seconds | Host CPU seconds |
+| --- | ---: | ---: |
+| Window | 0.897 | 0.766 |
+| Taskbar | 19.849 | 21.422 |
+| Start visible | 21.148 | 22.906 |
+| Dismissed | 21.549 | 23.063 |
+| X | 39.856 | 29.969 |
+| Exit 0 | 51.368 | 35.484 |
+
+X to exit 11.512 s. The first frame with a taskbar still had a black
+background. First trial bar 20.402 s, one immediate Ctrl+Esc did not
+produce a verified menu, X to exit 11.729 s. Kept the failed observation.
+Repeated only this measurement with the background present for input.
+Ctrl+Esc at 19.950 and 20.966 s, visible menu at 21.148 s is an upper
+bound including retry, not precise Explorer readiness. Reviewed all
+four captures at 664x521. No claim of a ten-second boot, latency
+percentile, GPU acceleration or sustained performance improvement.
+
+After timing, separate cold Overlay with diagnostic floppy confirmed
+RunVBE, usbser COM3, E100B and DHCP again, 86 present and zero errors.
+One capture had no window extent during startup. Retried after desktop.
+Exit 0 in 11.954 s. Installed SHA-256 after Direct and Overlay checks:
+013a9ad4a6bc8c974b7f6e7b7376efcbd56ff641dba2bfe665dc09d8191c47db.
+
+S2 and S3 affect records and local test media only. No new production
+guards, layer, duplicate implementation, branches, public definitions
+or source/test drift. Reused the published Windows build, measured the
+actual guest and kept failed observations. No release rebuild or other
+App runs. Three slots verified empty, 276.18 GiB free. S3 baseline
+complete. Keep T39 open on the inbox automatic mode gate, exact
+theme and request trace evidence. No changes to concurrent planning.
+
+### M2 T39 S3 cold desktop and shutdown baseline
+
+Identifier Mode: Continuation after [S2](../history/M2-T39-win7.md#s2-driver-and-recovery-observations)
+P2 00dfc67c5a. Owner requests Windows 7 RTM performance qualification.
+P1 admit, P2 record. Apply the S2 reading set and [performance rules](../design/PERFORMANCE.md).
+Use the installed disk, single VP, no DVD or floppy and one NAT adapter.
+Only persist verified add-ons with permission. Measure process to taskbar,
+Start, dismissal, close and exit on the visible desktop in Overlay.
+Review screenshots, CPU time, storage and unfinished display criteria.
+No tuning, production or ABI change. Stop on ambiguous ownership,
+media conflict or O free space below 275 GiB. Require documentation
+governance, diff and remote verification. Preserve other drafts.

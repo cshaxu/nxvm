@@ -137,18 +137,8 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T39 S3 cold desktop and shutdown baseline
-
-Identifier Mode: Continuation after [S2](../history/M2-T39-win7.md#s2-driver-and-recovery-observations)
-P2 00dfc67c5a. Owner requests Windows 7 RTM performance qualification.
-P1 admit, P2 record. Apply the S2 reading set and [performance rules](../design/PERFORMANCE.md).
-Use the installed disk, single VP, no DVD or floppy and one NAT adapter.
-Only persist verified add-ons with permission. Measure process to taskbar,
-Start, dismissal, close and exit on the visible desktop in Overlay.
-Review screenshots, CPU time, storage and unfinished display criteria.
-No tuning, production or ABI change. Stop on ambiguous ownership,
-media conflict or O free space below 275 GiB. Require documentation
-governance, diff and remote verification. Preserve other drafts.
+T39 S3 [installed baseline](../history/M2-T39-win7.md#s3-installed-baseline) complete.
+T39 open on the inbox automatic mode and display evidence. No active S.
 
 ## Earlier deliveries
 
