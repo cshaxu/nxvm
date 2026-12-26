@@ -137,26 +137,7 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T39 S1 Windows 7 RTM installation
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New after T38 S8 P2 59eeb45dcf. No SMP admission. |
-| Admission And Approval | Owner selects Windows 7 Ultimate RTM x86, visible desktop, accepts license, no key. |
-| Objective | Normal offline Setup on a new fixed 20 GiB win7.vhd in Direct mode, then detached cold boot. |
-| Non-goals | No SP1, SMP, guest tools before inbox evidence, unattended overrides, other disk writes or activation. |
-| Reference Baseline | [Vista](../history/M2-T36-vista.md), [T34](../history/M2-T34-boot.md), T38 preview. |
-| Candidate Proposal | [Windows 7](../proposals/m2-win7.md). |
-| Files And ABI Surface | P1 packet, queue, media and design. P2 installation observations. No ABI change planned. |
-| Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding, UI and performance. |
-| Verification | Visible original DVD through host optical device, LSI, single VP, normal reboots, inbox desktop, shutdown and detached boot. |
-| Expected Markers | Setup disk, build, desktop, Start, S5, cold timing. |
-| Asset Needs | Only new win7.vhd writable, mounted DVD read-only. No backups. |
-| Reporting Requirements | Capture stages, report failures, measured time and limitations. |
-| Stop Conditions | Ambiguous target, data loss risk, O free space below 275 GiB or unsupported media. |
-| Exit Criteria | Installed interactive RTM and boot without DVD. Retain display and recovery checks for qualification. |
-| Original Owner Request | Run Windows 7 RTM in Direct first. Move optional SMP to the queue tail. |
-| Similar-Issue Sweep | Review T34 storage handoff, T36 display, reboot and power. |
+M2 T39 remains open after [S1 Direct installation](../history/M2-T39-win7.md#s1-direct-installation) at P2. No S active. Next qualify inbox display, USB Serial, network and recovery. Keep single VP.
 
 ## Earlier deliveries
 
