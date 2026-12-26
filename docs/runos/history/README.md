@@ -85,3 +85,5 @@ documentation scope does not change or requalify the T5 executable.
 [M2 T37 Intel Ethernet and outbound NAT](M2-T37-network.md#t37-closure).
 
 [M2 T36 Vista RTM closure](M2-T36-vista.md#t36-closure) and [proposal](M2-T36-vista-proposal.md).
+
+[T41 WDDM](M2-T41-wddm.md).

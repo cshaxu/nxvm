@@ -24,3 +24,5 @@
 [Optional dual vCPU](m2-dual-vcpu.md) deferred to the M2 queue tail.
 
 [Network adapter productization](m2-network.md) closed on [T37 S9](../history/M2-T37-network.md#t37-closure).
+
+[T41 WDDM](m2-wddm.md).

@@ -137,7 +137,26 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-No active RunOS task. M2 remains open.
+### M2 T41 S1 WDDM feasibility and design
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New after T40 S11 P2 e7603cd521 and its task closure row. |
+| Admission And Approval | Owner approves S1 research, architecture and remaining M2 proposals only. |
+| Objective | Determine the NT6 x86 driver floor, host rendering boundary, tool gaps and dependent gates. |
+| Non-goals | No driver implementation, build, image edit, new hardware contract, signed package, GPU or Glass claim. |
+| Reference Baseline | [T39](../history/M2-T39-win7.md#t39-closure) and [T40](../history/M2-T40-performance.md#t40-closure). |
+| Candidate Proposal | [WDDM](../proposals/m2-wddm.md). P1 admit. P2 audit, design and queue. |
+| Files And ABI Surface | RunOS documentation. No runtime, public ABI or frozen changes. |
+| Applicable Rules | Reading set, execution, documentation, architecture, coding, source policy, display firmware and performance. |
+| Verification | Inspect display, add-on, PCI, toolchain and primary sources. Review alternatives, links, governance, RunOS checks, diff and remote. |
+| Expected Markers | Version matrix, real submission path, stop conditions, risk and scope by owner, ordered proposals. |
+| Asset Needs | Existing source and records, public documentation. No media access. |
+| Reporting Requirements | Separate documented facts, measured history, proposed design and missing proof. |
+| Stop Conditions | No unsupported compatibility claim or unapproved implementation. Report blockers before S2. |
+| Exit Criteria | Deliver feasibility assessment and plan. T41 remains open until implementation and acceptance. |
+| Original Owner Request | 多agent并行深入调研WDDM和GPU虚拟化架构，补齐后续T任务的Proposal，完成架构设计和可行性审计后向我汇报。 |
+| Similar-Issue Sweep | Check old miniport, viewport, IRQ, BARs, recovery, NT5 and prior WDDM assumptions. |
 
 ## Earlier deliveries
 
