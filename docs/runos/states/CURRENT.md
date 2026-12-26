@@ -151,6 +151,9 @@ uses the approved PlugPlay group without backup. Fresh cold starts
 P8 [overlapping startup gates](../history/M2-T38-startup.md#s6-overlapping-startup-gates)
 found a shared Winlogon event and separate Vista rendering and input
 markers. Neither guest experiment justified a persistent change.
+P9 [login notification and input](../history/M2-T38-startup.md#s6-login-notification-and-input-investigation)
+traces a Windows 2000 timer and separates Vista mode changes from
+Start panel readiness. S6 remains open. XP configuration retained.
 
 | Field | Required record |
 | --- | --- |

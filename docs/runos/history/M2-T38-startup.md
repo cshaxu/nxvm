@@ -1071,3 +1071,105 @@ All monitored processes exited zero. Temporary probes removed, slot
 verified empty, DVD restored with original volume and serial after
 a different automatic letter assignment. O free 276.32 GiB at
 cleanup. No production or test changes. Reuse P2 gate. S6 open.
+
+### S6 login notification and input investigation
+
+P9. Installed images, one Intel NAT, no optical drive. All writes
+in Overlay. No XP changes or old builds. QPC seconds on host,
+guest tick times in milliseconds. No guest times subtracted from
+host times. Temporary diagnostic builds, not release benchmarks.
+
+#### Vista
+
+P8's solid white area alone was insufficient. Require the dark right
+panel and light left panel plus inspection. Boot observer sends
+Ctrl+Esc when the button appears. A retry is an upper bound on
+availability, never a failed first press reclassified as success.
+
+Current preview and temporary RunGuest with event and mode logging.
+FAT12 diagnostic kit, binary comparison after staging in the guest.
+Command to menu includes guest shutdown, firmware and reboot.
+
+| Trace | Client | Taskbar | Retry | Menu | Guest helper start | Mode request to return |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| W38 | 664x521 | 19.5382 | none | 19.9534 | 11328 | 1593 ms |
+| W39 | 800x600 | 16.9704 | 18.4071 | 18.5388 | 11281 | no request |
+| W41 | 664x521 saved in Overlay | 17.5798 | 18.9931 | 19.1128 | 11437 | no request |
+
+W38 started in 800x600. Enumeration and set began in the same
+tick. ChangeDisplaySettings returned success at 12921. Tray
+notification finished by 13156. Foreground event for DV2ControlHost
+was timestamped 13015, dispatched by the observer at 13390.
+The tray call cannot be counted as another 235 ms of input blocking.
+
+W39 resized the host client once at 8.041 during reboot. No guest
+mode change. The first probe left the desktop without a confirmed
+menu. Shell_TrayWnd foreground at guest tick 12140 followed by
+DV2ControlHost at 12171. Welcome Center came later at 13718.
+W41 saved the active 664x521 only inside Overlay (success), verified
+664x521 on the next login with no mode change. Last input tick 10718
+preceded helper start by 719 ms. Start panel foreground at 12109.
+The 1391 ms gap agrees with the retry spacing, though last input
+does not identify the key or recipient. The first frame can appear
+before shell activation works even without a resize. Neither
+trial proves that earlier presentation equals an earlier menu.
+Avoid persistent mode forcing, hidden delays and synthetic retries
+in the product. Both guest processes exited zero. X to exit after
+inspections 5.734 and 4.924 s. Not early-shutdown results.
+
+W46 moved the diagnostic helper to the current user's Run key instead
+of the Startup folder in a fresh Overlay. No saved mode. Resize from
+800x600 began at tick 11828, returned at 13515, tray calls complete
+13609. Start panel foreground event timestamp 13562. Host bar 20.1278,
+panel detected 20.3963 on first request. Image had dark panel and
+blank light pane, not evidence of fully populated menu contents.
+X to exit 5.2284 s. No earlier launch or setting cost reduction
+demonstrated. Keep the existing login mechanism.
+
+#### Windows 2000 signal source
+
+Trace time from first VP return. Cold columns from process creation.
+Current build plus temporary observer only, seconds. Sampler cost
+0.487 to 0.503 s excludes page-watch exits and was not deducted. No speed
+comparisons across probes.
+
+| Trace | First wait | Main joins | Signal observed | Taskbar | Start | CPU | X to exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| W37 | 9.424 | 11.911 | both out by 12.412 | 14.2739 | 14.3910 | 10.1094 | 0.3618 |
+| W42 | 9.201 | 11.713 | not trapped | 13.5305 | 13.6470 | 9.5781 | 0.3121 |
+| W43 | 10.443 | not sampled | 13.447 | 15.4598 | 15.5791 | 10.8906 | 0.3352 |
+| W44 | 9.339 | 11.840 | 12.380 | 13.6672 | 13.7985 | 10.0469 | 0.3331 |
+| W45 | 9.204 | 11.678 | 12.216 | 13.5561 | 13.6713 | 9.7812 | 0.3084 |
+
+W40 checked the [archived Microsoft KB 266327](https://www.betaarchive.com/wiki/index.php/Microsoft_KB_Archive/266327)
+hypothesis. Drivers32 already maps aux to mmdrv.dll and the file
+exists on SP2. No registry change. Inspection X to exit 0.262 s.
+
+W37 included the Winlogon thread list. TIDs 256 and 140 share
+an event, each with a 30 s timeout. TID 332 is in the USER32 and
+WINMM message loop. W42 through W45 watched the event page late
+in the wait, restoring normal RAM permissions on the next write and
+letting WHP execute it. Same-page activity can obscure the exact
+store. W42 missed it. W43 observed the state transition at guest
+age 3004 ms while TID 140 was still polling until 13.892. W44 saw
+SetupAPI and RPC on TID 332 and a signaled state by age 3044 ms.
+
+W45 narrowed this to a timer dispatch. Six TID 332 samples had a
+WM_TIMER candidate at the same stack depth, consistent window,
+time 9043 matching guest tick 9043, cursor 320x240. Other apparent
+messages with inconsistent times or coordinates were discarded.
+At event age 3004 ms the stack included SetupAPI and RPC. At 3014 ms
+the same thread referenced the event's object header with WINMM +3364
+and USER32 frames. Event still clear, then set at the next observation
+3 ms later. TID 140 was already past it at 12.230. Strong evidence
+for a guest timer followed by device enumeration and notification.
+The header access is not the signal instruction itself. The exact
+device class and the reason Windows chose its interval remain unknown.
+About 0.54 s exposed in W45, not three seconds of disk or network
+work. Neither shortening guest timers nor bypassing enumeration
+preserves behavior. No supported host shortcut identified.
+
+SP2 pinned SHA-256 matched before and after. All hosts exited zero,
+original DVD letter, label and serial restored. Slot empty and six
+images intact, O free 276.59 GiB. No code or ABI delta. P2 unchanged.
+Keep S6 open. No durable image tuning or product acceleration claimed.
