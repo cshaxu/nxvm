@@ -278,3 +278,86 @@ changes. T40 remains open for startup costs and final qualification.
 | Exit Criteria | Verify persistent SP1 by cold boot, account for misses and release media. |
 | Original Owner Request | 好 你给我direct升级 |
 | Similar-Issue Sweep | Check the previously observed Task Host delay and startup read plateau on the updated image. |
+
+## S4 SP1 startup attribution
+
+P1 136d270500. Diagnostic link from the S3 release graph with temporary
+WHP, IDE and VHD counters. Same installed guest, visible 664x521 desktop,
+one VP, 1 GiB, LSI, NAT, Overlay and no mounted media. QPC at 10 MHz.
+Take the Start thumbnail following Ctrl+Esc as the interaction endpoint.
+
+| Cold observation | Process time s |
+| --- | ---: |
+| First VP entry | 1.089 |
+| LBA 0 | 1.288 |
+| First IDE DMA | 4.417 |
+| Taskbar | 20.823 |
+| Ctrl+Esc | 21.253 |
+| Visible Start | 21.485 |
+
+CPU at Start 20.125 s, read bytes 478545093. Instrumentation and
+host scheduling differ from S3. No speedup credit. In the first
+20.118 s after VP entry, 172960 native returns included 150340 I/O,
+20002 memory and 2505 cancellations. VP calls took 14.375 s including
+guest work. WHP hypervisor runtime 1.459 s included 0.955 s I/O.
+Exit completion 248 ms, flush 12 ms, successful continuation 1536 ms
+(560919), unsuccessful 42 ms, probe 96 ms. Other intervals include
+device service, scheduling, interrupts and time publication. Do not
+add overlapping intervals.
+
+* 4.108–8.113 s had 76243 native I/O exits, 1263 ms VP calls including
+  594 ms hypervisor time, 560 ms I/O and 687 ms of separate successful
+  continuation. The DMA port classifier missed the assigned C060 range.
+  Use the IDE trace for actual transfers. By 11.536 s the controller
+  had serviced 6855 reads of 258775040 bytes in 1280 ms, including
+  1109 ms in medium fills and 42 ms in PRD work.
+* 8.113–11.139 s had 2887 ms VP calls, 2826 ms runtime, 33 ms
+  hypervisor, under 5 ms I/O. 53 of 55 exit samples resolved to
+  rdyboost.pdb. Exit samples identify the active path without estimating
+  CPU shares. ReadyBoost Operational event 1015 recorded 6842 prefetch
+  reads, 258670592 bytes, 2019240 microseconds, 8556 cache hits and
+  127706624 hit bytes. This matches the read burst preceding the S3
+  plateau to within 104448 bytes.
+* Deleted just the current BootPlan value in the disposable guest.
+  After a normal restart event 1015 recorded zero prefetch and hits
+  with 10460 demand reads, 190841856 bytes. No rdyboost sample
+  during startup. Restart request to first window gap 5.147 s, taskbar
+  17.642 s and menu 18.314 s. Across 4.828–17.872 s VP calls took
+  8935 ms and successful continuation 1463 ms. Windows rebuilt the
+  plan, so clearing one value is temporary. Do not treat warm restart
+  as process-to-menu time.
+* WinSAT formal completed in 172.63 s in the same Overlay. Reported
+  203.20 MB/s sequential, 42.47 MB/s random, DiskScore 6.9 and
+  assessment state 1. After restart the plan still ran. Event 1015
+  showed 6599 reads, 239964160 bytes and 1737729 microseconds, with
+  rdyboost samples concentrated from roughly +9.5 to +12.3 s.
+  Gap at +4.557, taskbar +16.408, input +16.842. Changes in guest
+  state and host speed confound these timings.
+
+S4 attribution delivered. No product, tests, ABI, baseline or release
+change. Transfer the live diagnostic Overlay, package and temporary
+probes to S5 to check the cache policy on the same boot chain, then
+exit, verify disk hash and delete the owned files. Existing guest data
+and preview remain outside the temporary slot. Four document checks,
+RunOS structure, diff and actual remote required for both deliveries.
+
+### M2 T40 S4 SP1 startup attribution
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing). |
+| Admission And Approval | Owner after a02443021f approved S4 onward through ten seconds. Reuse historical observations, no prior version or control run, one integrated acceptance after implementation. |
+| Objective | Rank SP1 startup costs by stage. Distinguish actual guest execution from host I/O, WHP and device overhead. |
+| Non-goals | No persistent guest edits, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
+| Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), 21.676 s to visible Start, 3.380 s settled exit. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 findings and next action. |
+| Files And ABI Surface | RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, clear on exit. No ABI change. |
+| Applicable Rules | Reading set, source policy, documentation, execution, performance, ownership and cleanup. No imported code. |
+| Verification | Overlay, visible window, stage timings and sampled WHP counters. Distinguish restart and cold boot. Review source, hash, docs, diff and remote. |
+| Expected Markers | Active modules, wall, CPU, read and exit contributions, desktop input and clean power off. |
+| Asset Needs | Serviced Windows 7 Ultimate x86, one VP, 1 GiB, LSI, one NAT adapter, no mounted media. |
+| Reporting Requirements | Identify measured and inferred costs, contention, reversible options, evidence gaps and next step. |
+| Stop Conditions | Wrong media, ownership conflict, O space approaching 275 GiB, stalled guest, or unsafe persistent change. |
+| Exit Criteria | Identify measurable candidates without attributing all VP time to exits, preserve the released preview. |
+| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
+| Similar-Issue Sweep | Check earlier ReadyBoot, PCI, IDE, timer and desktop investigations against this guest. |

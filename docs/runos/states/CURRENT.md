@@ -137,26 +137,7 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T40 S4 SP1 startup attribution
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing). |
-| Admission And Approval | Owner after a02443021f approved S4 onward through ten seconds. Reuse historical observations, no prior version or control run, one integrated acceptance after implementation. |
-| Objective | Rank SP1 startup costs by stage. Distinguish actual guest execution from host I/O, WHP and device overhead. |
-| Non-goals | No persistent guest edits, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
-| Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), 21.676 s to visible Start, 3.380 s settled exit. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 findings and next action. |
-| Files And ABI Surface | RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, clear on exit. No ABI change. |
-| Applicable Rules | Reading set, source policy, documentation, execution, performance, ownership and cleanup. No imported code. |
-| Verification | Overlay, visible window, stage timings and sampled WHP counters. Distinguish restart and cold boot. Review source, hash, docs, diff and remote. |
-| Expected Markers | Active modules, wall, CPU, read and exit contributions, desktop input and clean power off. |
-| Asset Needs | Serviced Windows 7 Ultimate x86, one VP, 1 GiB, LSI, one NAT adapter, no mounted media. |
-| Reporting Requirements | Identify measured and inferred costs, contention, reversible options, evidence gaps and next step. |
-| Stop Conditions | Wrong media, ownership conflict, O space approaching 275 GiB, stalled guest, or unsafe persistent change. |
-| Exit Criteria | Identify measurable candidates without attributing all VP time to exits, preserve the released preview. |
-| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
-| Similar-Issue Sweep | Check earlier ReadyBoot, PCI, IDE, timer and desktop investigations against this guest. |
+T40 open after [S4](../history/M2-T40-performance.md#s4-sp1-startup-attribution). No active S.
 
 ## Earlier deliveries
 
