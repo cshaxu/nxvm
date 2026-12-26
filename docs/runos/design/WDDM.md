@@ -17,11 +17,31 @@ returning the aperture to VGA. Real text still goes to Console.
 In src/app-runos/board/display.c BAR0 is direct VRAM, BAR1 is mode
 and viewport I/O, BAR2 is extended scanout. Preserve all three. Two
 1920x1080x32 tightly packed buffers use 16588800 bytes, leaving only
-188416 bytes in 16 MiB before alignment. Keep a primary scanout here.
+188416 bytes in 16 MiB before alignment. Keep direct scanout.
 Do not promise triple buffering or treat all resources as resident here.
 Prefer separately accounted system-memory backing and host GPU objects.
 Use pre-1.2 QUERYSEGMENT with count then descriptions, matching the
 actual mapping, alignment, aperture and paging model.
+
+### Common memory target
+
+Use 2048 MiB default RAM and a 256 MiB graphics memory budget on one
+board for Windows 2000, XP, Vista and Windows 7. This is planned work.
+The shipping defaults remain 1024 MiB RAM and 16 MiB VRAM until verified.
+Keep explicit memory_mib=1024 and 4096 valid. The current parser treats
+1024 as an unchanged default, so assign it explicitly when changing the
+default. Do not select by OS or VHD. Under [machine], vram_mib accepts every integer from 16 through 256. Default 256. Round only the PCI aperture up to a power of two.
+
+Count scanout once within 256 MiB. Distinguish real backed capacity,
+PCI aperture, VBE-visible bytes and WDDM residency. Test a full aligned
+BAR0 before deciding its size. If legacy mapping is constrained, retain
+a smaller direct aperture and account for remaining resources separately.
+Keep BIOS bank bounds and RunVBE mapping consistent. Do not clear the
+entire enlarged pool on every mode switch. Preserve required clear and
+data isolation semantics. Check cold boot, memory pressure, reset,
+resize and exit on all four guests and preserve DOS boot.
+
+### Control resources
 
 Prototype one optional BAR3 control page on this adapter only if it can
 be assigned on all profiles. The six-entry PCI array alone proves no

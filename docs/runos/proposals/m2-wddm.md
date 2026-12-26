@@ -10,14 +10,14 @@ DWM transitions, fallback and reset on both guests. Preserve the
 ## Delivery sequence
 
 Use the [design](../design/WDDM.md) and [audit](../history/M2-T41-wddm.md).
-Only S1 is admitted. Aim for three to six owner-separated changes per
+S2 and S3 admitted with configurable VRAM. Aim for three to six owner-separated changes per
 implementation stage. Replan on evidence before committing a wire version.
 
 | Stage | Deliverable and prerequisite for proceeding |
 | --- | --- |
 | S1 | Research contract, alternatives, local build feasibility and downstream ownership. |
 | S2 | Pin an NT6 kit. Prove independent x86 KMD and UMD link, PE imports, INF ranking and package verification. Check host offscreen hardware draw, readback and timings. Keep test modules out of installed guests. |
-| S3 | Vertical prototype of one adapter, bounded queue, interrupts and host resource release. Test synthetic invalid inputs and real pixel output before expanding commands. |
+| S3 | First qualify the [common memory target](../design/WDDM.md#common-memory-target) across NT5 and NT6. Then prototype one adapter, bounded queue, interrupts and host resource release. Test synthetic invalid inputs and real pixel output before expanding commands. |
 | S4 | KMD start, power, enumeration, VidPN, scanout, cursor and unload. Inspect real loader, selected driver and fallback on both guests in Overlay. |
 | S5 | Segment accounting, allocation and paging, DMA, patch, submission, fence, preemption and interrupt races. Stress cancellation and reset. |
 | S6 | Paired UMD. Verify independent 9Ex device creation, textured draw, changed shader parameters, present and pixel readback through actual guest submissions. Trace desktop requirements on each OS. |

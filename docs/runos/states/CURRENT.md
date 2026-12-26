@@ -137,28 +137,26 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T41 S1 WDDM feasibility and design
-
-S1 closed at P2 after 5610efdcb5. [Audit](../history/M2-T41-wddm.md#s1-feasibility) and [design](../design/WDDM.md) complete. T41 open. No S2 admission.
+### M2 T41 S2 and S3 Toolchain and configurable display memory
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New after T40 S11 P2 e7603cd521 and its task closure row. |
-| Admission And Approval | Owner approves S1 research, architecture and remaining M2 proposals only. |
-| Objective | Determine the NT6 x86 driver floor, host rendering boundary, tool gaps and dependent gates. |
-| Non-goals | No driver implementation, build, image edit, new hardware contract, signed package, GPU or Glass claim. |
-| Reference Baseline | [T39](../history/M2-T39-win7.md#t39-closure) and [T40](../history/M2-T40-performance.md#t40-closure). |
-| Candidate Proposal | [WDDM](../proposals/m2-wddm.md). P1 admit. P2 audit, design and queue. |
-| Files And ABI Surface | RunOS documentation. No runtime, public ABI or frozen changes. |
-| Applicable Rules | Reading set, execution, documentation, architecture, coding, source policy, display firmware and performance. |
-| Verification | Inspect display, add-on, PCI, toolchain and primary sources. Review alternatives, links, governance, RunOS checks, diff and remote. |
-| Expected Markers | Version matrix, real submission path, stop conditions, risk and scope by owner, ordered proposals. |
-| Asset Needs | Existing source and records, public documentation. No media access. |
-| Reporting Requirements | Separate documented facts, measured history, proposed design and missing proof. |
-| Stop Conditions | No unsupported compatibility claim or unapproved implementation. Report blockers before S2. |
-| Exit Criteria | Deliver feasibility assessment and plan. T41 remains open until implementation and acceptance. |
-| Original Owner Request | 多agent并行深入调研WDDM和GPU虚拟化架构，补齐后续T任务的Proposal，完成架构设计和可行性审计后向我汇报。 |
-| Similar-Issue Sweep | Check old miniport, viewport, IRQ, BARs, recovery, NT5 and prior WDDM assumptions. |
+| Identifier Mode | Continuation after S1 P2 ada355a3f3. S2 precedes S3, owner authorizes both and combined delivery. |
+| Admission And Approval | Independent x86 and GPU probes, common 2 GiB and 256 MiB defaults, all integer VRAM sizes from 16 to 256 MiB. |
+| Objective | Prove toolchain and renderer feasibility, deliver memory profile and evaluate S3 queue prototype against actual prerequisites. |
+| Non-goals | No installed driver change, Direct, OS detection, full WDDM or acceleration claim. |
+| Reference Baseline | S1 design and [T40](../history/M2-T40-performance.md#t40-closure). |
+| Candidate Proposal | [WDDM](../proposals/m2-wddm.md). S2 P1 admit and integrate drafts. Record probe results. S3 Shared, RunOS and release by owner then evidence. |
+| Files And ABI Surface | RunOS, shared SVGA hardware, firmware, matching tests and manifests, preview, design and history. No frozen changes. |
+| Applicable Rules | Reading set, execution, architecture, coding, source policy, performance, display firmware, WDDM. |
+| Verification | Targeted probes then one affected Windows delivery after code completion. RunOS integrations, installed Win2000, XP, Vista and Win7 Overlay serial, timings and exit. |
+| Expected Markers | Honest package and hardware proof, usable sizes, BAR alignment, unchanged disks. |
+| Asset Needs | GPU probe build/current/runos/gpu/slot-0 32 MiB. Media volume private .test-wdk41 and .test-t41 slots only. Clean owned files after exit. |
+| Reporting Requirements | Record gaps, memory semantics, performance, code size and release. |
+| Stop Conditions | Unavailable kit blocks its proof, not independent memory work. No false closure. Stop on media mismatch or O below 275 GiB. |
+| Exit Criteria | Audit S2 and S3 independently. Carry unproven work visibly. |
+| Original Owner Request | 落实2GB默认内存和256MB显存，保留4GB，显存允许配置16MB到256MB之间的任意数值。 |
+| Similar-Issue Sweep | PCI, firmware, DMA, VBE, enhanced driver and legacy profiles. |
 
 ## Earlier deliveries
 
