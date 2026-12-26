@@ -2086,3 +2086,62 @@ state as in native.c. Its successful chord sequence began at 994x633.
 2000 minimized to zero area during earlier attempts, discarded and
 verified again while visible. No guest media writes. Diagnostic slot
 verified empty. Outstanding USB work remains separate.
+
+### S7 serial binding and window regression
+
+P9 1d9e6ab91c, after P7 and P8 took priority over the P6 draft sequence.
+The presenter unit drives the actual capture object through ordinary,
+maximized, restored, resized, fullscreen and restored modes. Two captures
+during each acknowledged drop publish nothing and keep the previous
+surface. Each committed size produces graphics. The BAR integration
+covers acknowledgement and release. P7 provides the live HWND evidence.
+This unit does not inject native window commands. An abandoned transition
+without a new mode or cancellation can retain the last frame.
+
+Disposable visible Windows sessions, with the RunOS add-on mounted.
+No installed media writes. The host USB serial COM3 snapshot bound on
+2000 SP2, XP SP3 and Vista RTM with the guest inbox usbser service.
+Observed COM3 in each, including Vista after administrator and publisher
+confirmation. XP retained its assignment on restart inside the Overlay.
+The guest package contains the INF, co-installer and a one-shot installer.
+The installer path lookup was hardened before the final XP fixture.
+No silent policy override. Driver installation is not part of cold boot
+timing and an Overlay does not provision the base disk.
+
+Temporary host inventory fixtures, real guest OHCI and Windows PnP:
+
+- 2000 and XP reported COM17 with mode. XP with COM1 and COM4 reported
+  USB serial mappings COM3 and COM4. XP ComDB already began with 01
+  before attachment in the empty fixture, reserving COM1. COM3 was usable.
+  An occupied number cannot be guaranteed. Never force a claim.
+- XP with no initial serial device showed only CON. Connect COM17,
+  install, remove, reconnect. Mode showed COM17, only CON, then COM17
+  without a second installer. Change to COM23 and the hardware wizard
+  returned. Automatic search found the package and signature confirmation
+  was still required. Mode then showed COM23. This was a diagnostic
+  controller fixture, not production live host hot-plug.
+
+Tests enumerate COM1 through COM255 in product selection and USB string
+packets, plus unsupported input, duplicate, reversed COM4 and COM1,
+ISA collision, slot saturation and overflow. Existing assignments take
+precedence. Unsupported services and excess devices remain diagnosed.
+No host serial data forwarding. No claim of automatic installation on
+unprepared guests or exhaustive PnP permutations on all three systems.
+
+Quality review: bounded parsing, product selection separate from board
+packets and guest policy, shared object files, no additional resident
+loop, explicit collect and resolve phases, documented assignment limits,
+separate actual and simulated observations, matched source and test
+coverage. Source tree change under src/app-runos +142/-14 lines including
+build files. Preview +646 bytes. No startup improvement claimed. Retain
+[P2 measurements](#s7-parallel-guest-attribution) and both open ten-second
+gaps. Next correlate PnP and shell waits without counting wizard display
+as blocking time.
+
+Initial automatic baseline lacked output proof and stopped before build.
+P7 accepted, P8 documentation only. Scoped RunOS Large
+run-3015ca24-618a-4bd5-96e6-49f602628213 passed in 53.672 s, build
+19.949 s, tests 23.819 s, one governance, eight unit and 21 integration
+checks. Preview SHA-256
+42d5ae796f2db337160c5c7b1f8b232d254e8fa747e8f64610098bd5c1be6c28.
+T38 slot verified empty. Retain installer image, build cache and receipts.

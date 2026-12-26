@@ -197,6 +197,9 @@ at P9 with the guest package, discovery and descriptor coverage, and
 the requested maximize, restore, resize and fullscreen regression.
 P10 records measured assignments, prompts, unsupported cases and handoff.
 
+S7 closed at P10 after [P9 delivery](../history/M2-T38-startup.md#s7-serial-binding-and-window-regression).
+T38 remains open. No next S admitted.
+
 ## Earlier deliveries
 
 | Task | Disposition |
