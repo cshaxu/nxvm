@@ -56,8 +56,11 @@ lib_status kvm_session_handle_hotkey(kvm_session *kvm,
         if (kvm->window && event->origin.identity == kvm_window_source_identity(kvm->window)) {
             lib_bool requested = !kvm->options.full_screen;
             lib_status status = kvm_window_set_fullscreen(kvm->window, requested);
-            if (status == LIB_STATUS_OK) kvm->options.full_screen = requested;
-            return status;
+            if (status != LIB_STATUS_OK) return status;
+            kvm->options.full_screen = requested;
+            /* A graphics-only Window must survive intervening text frames
+             * until the user explicitly switches interfaces. */
+            kvm->options.display = KVM_TYPES_SESSION_WINDOW;
         }
         break;
     case KVM_SESSION_ACTION_RELEASE_MOUSE:

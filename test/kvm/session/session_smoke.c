@@ -228,6 +228,22 @@ int main(void)
     kvm_base_frame_exchange_finish(kvm_session_test_publisher.console_frames, LIB_TRUE);
     lib_test_assert(kvm_session_publish_frame(session, kvm_session_test_capture(LIB_TRUE)) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_test_console_calls == 8);
+    /* A graphics frame opened a Window in Console mode. CAF must keep
+     * that same Window through the guest's graphics/text/graphics switch. */
+    const lib_u32 before = kvm_session_test_window_calls;
+    const kvm_types_session_selection *selection = kvm_session_get_selection(session);
+    lib_test_assert(*selection == KVM_TYPES_SESSION_CONSOLE);
+    lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK);
+    lib_test_assert(*selection == KVM_TYPES_SESSION_WINDOW);
+    kvm_session_route text = kvm_session_route_for(*selection, KVM_SESSION_ACTIVE, LIB_TRUE, LIB_FALSE);
+    lib_test_assert(text.window_enabled && text.console == KVM_SESSION_CONSOLE_UNUSED);
+    lib_test_assert(kvm_session_publish_frame(session, kvm_session_test_capture(LIB_FALSE)) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_publish_frame(session, kvm_session_test_capture(LIB_TRUE)) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_test_window_calls == before + 2u && kvm_session_test_destroyed == 2u);
+    lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK);
+    lib_test_assert(*selection == KVM_TYPES_SESSION_WINDOW && !kvm_session_test_fullscreen);
+    lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK);
+    lib_test_assert(*selection == KVM_TYPES_SESSION_CONSOLE);
     lib_test_assert(kvm_session_destroy(session) == LIB_STATUS_OK && kvm_session_test_destroyed == 3u);
     kvm_base_publisher_dispose(&kvm_session_test_publisher);
 
