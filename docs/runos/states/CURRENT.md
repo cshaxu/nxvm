@@ -160,6 +160,9 @@ Ten seconds for all, stretch five. Keep XP P7 performance.
 P11 [startup thread and desktop transitions](../history/M2-T38-startup.md#s6-startup-thread-and-desktop-transitions)
 finds four timer waits and two event waits, rejects parallel RAM clear
 and distinguishes Vista menu creation, foreground and observation.
+P12 [continuation and framebuffer](../history/M2-T38-startup.md#s6-continuation-pricing-and-framebuffer-attribution)
+rejects a short operand retry change and identifies concurrent guest CPU work.
+Study optional COM1 exposure and two-VP feasibility separately.
 
 | Field | Required record |
 | --- | --- |
@@ -173,7 +176,7 @@ and distinguishes Vista menu creation, foreground and observation.
 | Applicable Rules | RunOS reading set, execution, documentation, source policy, architecture, coding and performance. |
 | Verification | Three installed x86 Overlay boots, QPC markers, visible Start, normal X, document gates, diff and remote. |
 | Expected Markers | First access, initialization, packets, taskbar and menu. |
-| Asset Needs | Six disks under managed root, no writes or backups. Restore DVD. Keep O above 275 GiB. |
+| Asset Needs | Six disks under managed root, no writes or backups. Leave DVD detached per owner. Keep O above 275 GiB. |
 | Reporting Requirements | Per-system spans, measured cost, uncertainty and actions. |
 | Stop Conditions | Wrong media, unsafe space, ownership conflict, missing evidence. |
 | Exit Criteria | Reconcile elapsed time, guest progress and host costs. No closure on device counts alone. |

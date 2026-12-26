@@ -1307,3 +1307,109 @@ No code, test, ABI, saved settings or artifact change. Retain the
 S6 P2 functional evidence. No time credited toward either target.
 SP2 digest matched before and after, six images, empty verified slots,
 275.62 GiB free after cleanup. S6 open.
+
+
+### S6 continuation pricing and framebuffer attribution
+
+P12. Same installation and display protocol as P10. Native hardware
+and production guest configuration in Overlay. Private diagnostics
+only. Two probe compilation errors (timer scope in display and missing
+counter declarations in store) corrected before their launches. No
+old version, publication or comparison build.
+
+| Run | Window | Taskbar | Menu | Host CPU | X | Exit | Shutdown |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| W55 XP | 1.764 | 7.4226 | 7.5398 | 6.5312 | 27.4449 | 31.5434 | 4.0985 |
+| W56 Vista | 0.939 | 15.6005 | 15.9355 | 15.5156 | 35.6316 | 40.6894 | 5.0578 |
+| W57 XP priced retry | 1.281 | 7.0540 | 7.1735 | 6.4688 | 27.0669 | 31.2002 | 4.1333 |
+
+Seconds from process creation except shutdown. W56 responded with
+the rail and light panel but without populated left pane contents.
+Do not claim complete rendering from the threshold alone.
+
+QPC totals in ms from first observation through the last complete
+100 ms bin before taskbar. Nested timings include instrumentation.
+Register access and translation scopes are only those in store.c.
+They overlap continuation. No summation across nested scopes.
+
+| Scope | XP W55 | Vista W56 | XP W57 |
+| --- | ---: | ---: | ---: |
+| Origin from launch | 1122.0 | 561.3 | 674.0 |
+| Store next, inclusive | 1195.90 | 1773.49 | 895.82 |
+| Short operand attempts | 36600 | 7 | 284 |
+| Short operand time | 302.18 | 0.05 | 2.66 |
+| Of which read registers | 8.07 | 0.002 | 0.14 |
+| Of which translate | 278.19 | 0.047 | 2.28 |
+| Other translations | 410.12 | 964.81 | 422.01 |
+| Linear scanout | 8.08 | 114.88 | 6.60 |
+| VGA snapshot plus frame conversion | 21.22 | 35.31 | 20.54 |
+
+
+W55 36,600/36,600 completed short operands. W56 0/7, so Vista's
+124,312 translations outside that branch dominate this scope. Keep
+the privilege, debug and translation checks. W57 tried a bounded
+127-visit hardware retry interval after a short pair needing a walk.
+It shifted about 300 ms out of software continuation. The 35,882
+tagged following VP intervals cost 332.58 ms including guest work.
+The expected next-IP tag matched none. Do not label them confirmed
+port pairs or pure transition overhead. First cost observation also
+moved earlier by 448 ms while the menu moved by only 366 ms. Reject
+this policy. No credit from shifting work into the VP.
+
+W56 BAR1 resets at 1.863 and 13.821 s, 800x600 at 5.811 and
+664x521 at 13.996 s. The last write took 0.320 ms. Time to bar
+after that was 1.605 s. No evidence of a long register handler.
+W55/W56 combined BAR timing also includes the first linear
+scanout marker, which overlaps the scanout row.
+
+W58 current production paths with a private raster and kernel
+context observer. Processor return origin 0.734501 s. Raw button
+colors first at 13.265 s in 800x600, outside the 664x521 viewport.
+First observed smaller raster 14.332, same colors at 14.916, visible
+at 14.9561. Panel at 15.5741 with an empty left pane. Host CPU
+15.2656, X 34.9844, exit 40.1624. Sampled kernel exits during
+the transition included svchost, RunGuest, SLsvc and Explorer.
+Exit sampling is biased by I/O frequency. No thread CPU shares
+inferred. Measured observer cost 113.83 ms across the trace.
+
+
+W59 requested an 800x600 client once at 7.061 s (observer only).
+First VP return +0.554194 s. Raster button colors 13.485, visible
+13.5383. First Ctrl+Esc not confirmed. Inspected the image immediately
+before retry at 15.1716. No menu then. A populated panel at 15.2886,
+CPU 14.7188, X 33.5630 and exit 38.8795. Observer 115.39 ms.
+No smaller mode recorded. This bounds response after retry only.
+Do not force window size, save user settings or replay input.
+
+
+W60 and W61 kept the original client and displayed populated panels.
+
+| Run | Window | Taskbar | Menu | Host CPU | X | Exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| W60 Vista | 1.075 | 14.2229 | 14.7741 | 15.2969 | 34.2346 | 39.4695 |
+| W61 Vista | 1.160 | 16.0291 | 16.4460 | 16.2031 | 36.0516 | 41.3834 |
+
+First VP return +0.7328 and +0.7556 s. Observer cost 45.26 and
+131.83 ms over the traces. W60 process counters alone omit active
+thread time. W61 adds active thread counters after checking list
+closure, owner and count. Vista x86 SP2 layout references for
+[KPROCESS](https://www.vergiliusproject.com/kernels/x86/windows-vista/sp2/_KPROCESS),
+[EPROCESS](https://www.vergiliusproject.com/kernels/x86/windows-vista/sp2/_EPROCESS)
+and [KTHREAD](https://www.vergiliusproject.com/kernels/x86/windows-vista/sp2/_KTHREAD)
+supplied offset hypotheses only. RTM samples passed list checks for
+LogonUI 28/28, SLsvc 48/48, Explorer 43/43 and RunGuest 38/38.
+Exclude incomplete rows. Approximate tick accounting at 15.625 ms,
+not host CPU or precise waits. Times below relative to W61 VP origin.
+
+- 9.718 to 12.244 s. LogonUI gained 124 ticks, Explorer 17.
+- 13.508 to 14.352 s. RunGuest gained 16 ticks.
+- 13.930 to 15.205 s. SLsvc gained 54 ticks, Explorer 10, RunGuest 3.
+  Overlap supports CPU competition but does not prove a blocking
+  dependency. Preserve service and licensing behavior.
+- Raw button at 12.720 in 800x600. First smaller raster 13.802,
+  button at 15.250, visible about 24 ms later.
+
+No production change. Keep S6 P2 coverage. Owner approves separate
+empty UART and two-VP feasibility studies only. The reference machine
+and installed guest settings remain unchanged. Keep DVD detached per
+owner direction.
