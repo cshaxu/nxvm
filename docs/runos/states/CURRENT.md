@@ -135,10 +135,28 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
-## Paused for NXVM T615 S1
+## Active packet
 
-T39 S3 [installed baseline](../history/M2-T39-win7.md#s3-installed-baseline) complete.
-T39 open on the inbox automatic mode and display evidence. No active S.
+### M2 T39 S4 inbox display evidence
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S3 f537c2ed69 and NXVM T615 dedeaa6ce3. |
+| Admission And Approval | Owner retains inbox display gate. P1 resume and investigate, then evidence and any warranted repair. |
+| Objective | Explain Standard VGA first mode and qualify real theme and DDC. |
+| Non-goals | No manual resolution as first boot proof, no guest policy override, WDDM or tuning. |
+| Reference Baseline | [Installed RTM](../history/M2-T39-win7.md) and T615 Windows release. |
+| Candidate Proposal | [Windows 7](../proposals/m2-win7.md). |
+| Files And ABI Surface | Diagnostics outside products first. No planned ABI change. |
+| Applicable Rules | RunOS guide, execution, documentation, code, architecture, display, media and performance. |
+| Verification | [Inbox gates](../etc/display-firmware.md#vista-and-windows-7), original media and overlay only. |
+| Expected Markers | Actual mode and EDID, driver and theme, no forced display. |
+| Asset Needs | Installed Windows 7 and authorized original media. |
+| Reporting Requirements | Separate original Setup, repeat and enhanced displays. |
+| Stop Conditions | Media risk, O free below 275 GiB or missing authority. |
+| Exit Criteria | Explain or fix low resolution. Retain any failing T gate. |
+| Original Owner Request | 保持原门槛，T39 继续排查 |
+| Similar-Issue Sweep | Compare Vista, host viewport recommendation, mode list and shell. |
 
 ## Earlier deliveries
 
