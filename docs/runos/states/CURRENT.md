@@ -198,7 +198,21 @@ the requested maximize, restore, resize and fullscreen regression.
 P10 records measured assignments, prompts, unsupported cases and handoff.
 
 S7 closed at P10 after [P9 delivery](../history/M2-T38-startup.md#s7-serial-binding-and-window-regression).
-T38 remains open. No next S admitted.
+T38 remains open for the closure review.
+
+### M2 T38 S8 cumulative review
+
+Identifier Mode: Continuation after S7 P10 8faeae7060. Owner accepts
+the performance gaps for handoff and authorizes evidence reuse.
+P1 admit, P2 reconcile [proposal](../proposals/m2-network-startup.md),
+[history](../history/M2-T38-startup.md), CURRENT, TODO and Queue.
+Review the cumulative ledger since 697cf2809b, including all owners,
+with the RunOS reading set, shared execution, documentation and eight
+review gates. Record scope, timing, failure dispositions and source size.
+Verify S7 Large, preview identity, links, document gates, diff and remote.
+Stop for changed inputs, missing proof or conflicting ownership.
+No implementation, ABI, guest writes, new timing, rebuild or next T.
+Exit on truthful closure with open risks transferred.
 
 ## Earlier deliveries
 
