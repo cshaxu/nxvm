@@ -30,13 +30,17 @@ add_test(NAME runos.governance
 set_tests_properties(runos.governance PROPERTIES LABELS "runos;governance" TIMEOUT 60)
 
 if(TARGET app-runos)
-    add_executable(app-runos-test-scanout-check machine/scanout.c $<TARGET_OBJECTS:app-runos-scanout-objects>)
+    add_executable(app-runos-test-scanout-check machine/scanout.c machine/console.c
+        $<TARGET_OBJECTS:app-runos-scanout-objects> $<TARGET_OBJECTS:app-runos-capture-objects>
+        $<TARGET_OBJECTS:app-runos-display-objects>)
     add_executable(app-runos-test-draw-check machine/draw.c $<TARGET_OBJECTS:app-runos-scanout-objects>)
     add_executable(app-runos-test-ddc-check firmware/ddc.c $<TARGET_OBJECTS:app-runos-vbe>
         addon/common/vbe.c ../../src/app-runos/addon/common/vbe.c)
     add_test(NAME runos.addon COMMAND app-runos-test-ddc-check addon)
     set_tests_properties(runos.addon PROPERTIES LABELS "runos;unit" TIMEOUT 60)
-    target_link_libraries(app-runos-test-scanout-check PRIVATE emulator-machine kvm-base)
+    target_link_libraries(app-runos-test-scanout-check PRIVATE emulator-machine kvm-base
+        nxvm-hardware-chip-svga nxvm-hardware-adapter nxvm-hardware-board-base x86-core-machine-api)
+    x86_core_select_machine(app-runos-test-scanout-check x86-core-whp)
     target_link_libraries(app-runos-test-draw-check PRIVATE emulator-machine kvm-base)
     foreach(kind IN ITEMS scanout draw ddc)
         target_include_directories(app-runos-test-${kind}-check PRIVATE ../../src/app-runos)
@@ -47,9 +51,10 @@ if(TARGET app-runos)
         set_tests_properties(runos.${kind} PROPERTIES LABELS "runos;unit" TIMEOUT 60)
     endforeach()
 
-    add_executable(app-runos-test-resources-check board/resources.c)
+    add_executable(app-runos-test-resources-check board/resources.c product/host_ports.c
+        $<TARGET_OBJECTS:app-runos-host-ports-objects>)
     target_include_directories(app-runos-test-resources-check PRIVATE ../../src/app-runos)
-    target_link_libraries(app-runos-test-resources-check PRIVATE nxvm-hardware-board-at)
+    target_link_libraries(app-runos-test-resources-check PRIVATE cfgmgr32 nxvm-hardware-board-at)
     target_compile_options(app-runos-test-resources-check PRIVATE $<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>
         "$<IF:$<C_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>")
     add_test(NAME runos.resources COMMAND app-runos-test-resources-check)
@@ -74,7 +79,7 @@ if(TARGET app-runos)
     endfunction()
     app_runos_test_integration(service integration/machine/busy.c integration/machine/wake.c)
     set(display_objects $<TARGET_OBJECTS:app-runos-display-objects>)
-    app_runos_test_integration(control storage/optical.c board/usb_serial.c $<TARGET_OBJECTS:app-runos-control-objects> $<TARGET_OBJECTS:app-runos-power-objects>
+    app_runos_test_integration(control storage/optical.c board/usb_serial.c $<TARGET_OBJECTS:app-runos-capture-objects> $<TARGET_OBJECTS:app-runos-control-objects> $<TARGET_OBJECTS:app-runos-power-objects>
         $<TARGET_OBJECTS:app-runos-scanout-objects> $<TARGET_OBJECTS:app-runos-bus-objects> ${display_objects})
     target_link_libraries(app-runos-test-control-check PRIVATE nxvm-hardware-adapter nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-chip-uart16550 nxvm-hardware-ata-dma emulator-machine kvm-base nxvm-hardware-board-base)
     target_link_libraries(app-runos-test-service-check PRIVATE nxvm-hardware-chip-svga nxvm-hardware-board-base nxvm-hardware-chip-uart16550)

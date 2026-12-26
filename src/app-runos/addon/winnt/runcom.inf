@@ -3,7 +3,7 @@ Signature="$Windows NT$"
 Class=Ports
 ClassGuid={4D36E978-E325-11CE-BFC1-08002BE10318}
 Provider="RunOS"
-DriverVer=01/01/2026,1.0.0.0
+DriverVer=01/01/2026,1.1.0.0
 
 [Manufacturer]
 RunOS=Devices
@@ -24,3 +24,22 @@ ServiceType=1
 StartType=3
 ErrorControl=1
 ServiceBinary=%12%\usbser.sys
+
+[SourceDisksNames]
+1="RunOS Add-ons",,,
+
+[SourceDisksFiles]
+runcom.dll=1
+
+[DestinationDirs]
+SerialFiles=11
+
+[Serial.NT.CoInstallers]
+CopyFiles=SerialFiles
+AddReg=SerialInstall
+
+[SerialFiles]
+runcom.dll
+
+[SerialInstall]
+HKR,,CoInstallers32,0x00010000,"runcom.dll,RunCom"

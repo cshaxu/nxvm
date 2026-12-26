@@ -23,7 +23,7 @@ const fat = image.subarray(512, 5120)
 fat.set([0xf0, 0xff, 0xff])
 let cluster = 2
 let entry = 19 * 512
-const files = [['runvbe', 'inf'], ['runvbe', 'sys'], ['runguest', 'exe'], ['runcom', 'inf']]
+const files = [['runvbe', 'inf'], ['runvbe', 'sys'], ['runguest', 'exe'], ['runcom', 'inf'], ['runcom', 'dll'], ['runcom', 'exe']]
 if (process.argv[3] === '--check') files.push(['check', 'exe'])
 for (const [name, ext] of files) {
     const bytes = fs.readFileSync(dir + '/' + name + '.' + ext)

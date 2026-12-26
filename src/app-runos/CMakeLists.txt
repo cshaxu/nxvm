@@ -11,7 +11,8 @@ if(REPOSITORY_BUILD_WHP)
             target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
         endif()
     endfunction()
-    app_runos_objects(product product/main.c product/host_ports.c product/config.c product/controls.c
+    app_runos_objects(host-ports product/host_ports.c)
+    app_runos_objects(product product/main.c product/config.c product/controls.c
         board/media.c machine/session.c)
     target_link_libraries(app-runos-product-objects PRIVATE lib-ini)
     app_runos_objects(vhd storage/vhd.c)
@@ -20,16 +21,19 @@ if(REPOSITORY_BUILD_WHP)
     app_runos_objects(power board/power.c board/ports.c)
     app_runos_objects(bus board/pci.c board/transfer.c board/bar.c board/net.c board/peer.c)
     app_runos_objects(display board/display.c)
-    app_runos_objects(control board/input.c machine/console.c
+    app_runos_objects(capture machine/console.c)
+    app_runos_objects(control board/input.c
         board/ide.c board/optical_pci.c board/ohci.c board/usb_serial.c storage/optical.c machine/driver.c machine/heartbeat.c)
     app_runos_objects(memory board/pc.c board/ata.c board/video.c)
-    set(runos_all_objects $<TARGET_OBJECTS:app-runos-product-objects>
+    set(runos_all_objects $<TARGET_OBJECTS:app-runos-host-ports-objects>
+        $<TARGET_OBJECTS:app-runos-product-objects>
         $<TARGET_OBJECTS:app-runos-vhd-objects>
         $<TARGET_OBJECTS:app-runos-scanout-objects>
         $<TARGET_OBJECTS:app-runos-probe-objects>
         $<TARGET_OBJECTS:app-runos-power-objects>
         $<TARGET_OBJECTS:app-runos-bus-objects>
         $<TARGET_OBJECTS:app-runos-display-objects>
+        $<TARGET_OBJECTS:app-runos-capture-objects>
         $<TARGET_OBJECTS:app-runos-control-objects>
         $<TARGET_OBJECTS:app-runos-memory-objects>)
     set(runos_all_objects "${runos_all_objects}" PARENT_SCOPE)

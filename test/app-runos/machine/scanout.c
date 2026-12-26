@@ -118,8 +118,11 @@ static void app_runos_test_machine_keyboard_pacing(void)
     lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
 }
 
+void app_runos_test_machine_window_roundtrip(lib_u32 *pixels);
+
 int main(void)
 {
+    app_runos_test_machine_window_roundtrip(app_runos_test_machine_pixels);
     app_runos_test_machine_handoff();
     app_runos_test_machine_viewport();
     app_runos_test_machine_deadline();

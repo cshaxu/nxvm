@@ -64,8 +64,11 @@ static void app_runos_test_board_check_routes(void)
     lib_test_assert(APP_RUNOS_BOARD_FDC_DMA == 2u && APP_RUNOS_BOARD_DMA_CASCADE == 4u);
 }
 
+void app_runos_test_product_host_ports(void);
+
 int main(void)
 {
+    app_runos_test_product_host_ports();
     lib_test_assert(APP_RUNOS_BOARD_PROFILE_VERSION == 1u);
     app_runos_test_board_check_memory();
     app_runos_test_board_check_ports();

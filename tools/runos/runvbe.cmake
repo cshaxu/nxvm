@@ -20,6 +20,14 @@ execute_process(COMMAND "${CC32}" -I "${CMAKE_CURRENT_LIST_DIR}/../../src"
     -o "${out}/runguest.exe" "${src}/runguest.c" "${src}/../common/vbe.c"
     -luser32 -ladvapi32 -lkernel32 COMMAND_ERROR_IS_FATAL ANY)
 configure_file("${src}/runvbe.inf" "${out}/runvbe.inf" @ONLY NEWLINE_STYLE CRLF)
+execute_process(COMMAND "${CC32}" -shared -Os -ffreestanding -nostdlib -Wall -Werror -std=c11
+    -Wl,--subsystem,windows:5.00,--entry,0,--kill-at,--strip-all,--no-insert-timestamp
+    -o "${out}/runcom.dll" "${src}/runcom.c" -lsetupapi -luser32 -ladvapi32 -lkernel32
+    COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND "${CC32}" -Os -ffreestanding -nostdlib -Wall -Werror -std=c11
+    -Wl,--subsystem,windows:5.00,--entry,_start@0,--strip-all,--no-insert-timestamp
+    -o "${out}/runcom.exe" "${src}/runcom_install.c" -lnewdev -luser32 -lkernel32
+    COMMAND_ERROR_IS_FATAL ANY)
 configure_file("${src}/runcom.inf" "${out}/runcom.inf" @ONLY NEWLINE_STYLE CRLF)
 find_program(NODE node REQUIRED)
 if(RUNOS_VERIFY_ADDON)

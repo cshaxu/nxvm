@@ -48,6 +48,12 @@ static void app_runos_product_port_device(WCHAR *id, app_runos_board_port_config
         lib_c_fprintf(lib_c_stderr, "runos: skipping host port with unavailable PnP metadata\n");
         return;
     }
+    app_runos_product_port_collect(config, usb, id, name, service);
+}
+
+void app_runos_product_port_collect(app_runos_board_port_config *config, lib_bool *usb,
+    const wchar_t *id, const wchar_t *name, const wchar_t *service)
+{
     lib_u8 number = app_runos_product_com_number(name);
     if (CompareStringOrdinal(id, 4, L"USB\\", 4, TRUE) == CSTR_EQUAL) {
         if (number && !lstrcmpiW(service, L"usbser") && !usb[number]) {
@@ -62,6 +68,20 @@ static void app_runos_product_port_device(WCHAR *id, app_runos_board_port_config
         return;
     }
     lib_c_fprintf(lib_c_stderr, "runos: skipping unsupported or duplicate host port %ls (%ls)\n", name, service);
+}
+
+void app_runos_product_port_resolve(app_runos_board_port_config *config, const lib_bool *usb)
+{
+    /* PnP enumeration order is not a stable USB port assignment. */
+    for (lib_u32 number = 1; number <= LIB_UINT8_MAX; ++number) {
+        if (!usb[number]) continue;
+        if (number == 1 && config->com1) {
+            config->com1 = LIB_FALSE;
+            lib_c_fprintf(lib_c_stderr, "runos: skipping conflicting ISA and USB COM1\n");
+        } else if (config->count == sizeof(config->usb)) {
+            lib_c_fprintf(lib_c_stderr, "runos: skipping USB COM%u (port limit)\n", number);
+        } else config->usb[config->count++] = (lib_u8)number;
+    }
 }
 
 lib_status app_runos_product_host_ports(app_runos_board_port_config *config)
@@ -89,15 +109,6 @@ lib_status app_runos_product_host_ports(app_runos_board_port_config *config)
         app_runos_product_port_device(id, config, usb);
     lib_release(ids);
 
-    /* PnP enumeration order is not a stable USB port assignment. */
-    for (lib_u32 number = 1; number <= LIB_UINT8_MAX; ++number) {
-        if (!usb[number]) continue;
-        if (number == 1 && config->com1) {
-            config->com1 = LIB_FALSE;
-            lib_c_fprintf(lib_c_stderr, "runos: skipping conflicting ISA and USB COM1\n");
-        } else if (config->count == sizeof(config->usb)) {
-            lib_c_fprintf(lib_c_stderr, "runos: skipping USB COM%u (port limit)\n", number);
-        } else config->usb[config->count++] = (lib_u8)number;
-    }
+    app_runos_product_port_resolve(config, usb);
     return LIB_STATUS_OK;
 }

@@ -296,6 +296,15 @@ within 640x480 to 1920x1080. Notifications are interrupt driven. No mode
 preference is saved. Without RunGuest the guest keeps its own resolution.
 No 3D acceleration or video overlay is implied.
 
+For the optional USB serial function, run A:\\runcom.exe inside Windows
+as administrator with the device present. Accept the normal PnP prompts
+if appropriate. This binds Microsoft's inbox usbser driver. Windows may
+prompt for each new device. The package requests the host COM number
+only if free and keeps existing assignments. Check the actual number
+with mode. Only active USB usbser ports COM1 through COM255 are eligible
+at startup, in numeric order up to the available OHCI slots. The device
+emulates line settings, not host data transfer or live host hot-plug.
+
 Shut down and remove runvbe.img. For a trial on a stock disk, exiting discards the Overlay installation
 and the next cold boot returns to the prior driver. Removing the floppy
 alone would not uninstall a driver saved to writable storage.
