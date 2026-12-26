@@ -190,7 +190,13 @@ Shared nxvm-hardware owns OHCI transfer, reset and NAK semantics.
 Only RunOS uses this controller. Test mixed endpoints, optical
 regression, legacy presence, USB enumeration and guest binding in
 Overlay. Keep W87 and W88 separate. No persistent guest changes,
-no frozen edits. Deliver by ownership and retain joint acceptance.
+no frozen edits for port work. Deliver by ownership and retain joint acceptance.
+
+Urgent owner extension to S6. Investigate Ctrl+Alt+F oscillation
+before resuming timings. Only the confirmed hotkey or window path,
+matching tests, manifests and shared pins may change in frozen pairs.
+Check real transitions, repeat, window placement and capture. Preserve
+the user INI. Qualify affected products and keep port edits separate.
 No demonstrated ten-second 2000 or Vista path yet. S6 remains open.
 
 | Field | Required record |
