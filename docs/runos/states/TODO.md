@@ -2,6 +2,12 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **T39 inbox resolution.** [Clean Setup](../history/M2-T39-win7.md#t39-closure)
+  selected 800x600x32 even with a valid 1024x768 preferred timing.
+  Standard VGA can switch manually. Revisit automatic selection only
+  on new driver or firmware evidence. Keep the first desktop separate
+  from RunVBE and RunGuest resize results.
+
 - **T38 single-VP residuals.** [S8 disposition](../history/M2-T38-startup.md#s8-final-disposition).
   Preserve 2000 11.6673 s and Vista 16.2752 s as observations, not
   targets. Correlate 2000 PnP and WINMM waits with shell activation.

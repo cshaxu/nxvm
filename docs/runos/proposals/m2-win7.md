@@ -7,3 +7,7 @@ inbox desktop, devices, input, power, recovery and [display gates](../etc/displa
 Record failures before changing drivers. S3 measure Start and exit
 with the installed disk in Overlay and reconcile acceptance. WDDM,
 3D and Glass are later work. Preserve Vista and M1 guests.
+
+S4 separates automatic 800x600x32 from manual 1024x768x32 under the
+[approved NT6 criteria](../etc/display-firmware.md#vista-and-windows-7).
+[Closed at S4](../history/M2-T39-win7.md#t39-closure).

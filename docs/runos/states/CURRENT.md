@@ -137,34 +137,13 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T39 S4 inbox display evidence
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S3 f537c2ed69 and NXVM T615 dedeaa6ce3. |
-| Admission And Approval | Owner retains inbox display gate. P1 resume and investigate, then evidence and any warranted repair. |
-| Objective | Explain Standard VGA first mode and qualify real theme and DDC. |
-| Non-goals | No manual resolution as first boot proof, no guest policy override, WDDM or tuning. |
-| Reference Baseline | [Installed RTM](../history/M2-T39-win7.md) and T615 Windows release. |
-| Candidate Proposal | [Windows 7](../proposals/m2-win7.md). |
-| Files And ABI Surface | Diagnostics outside products first. No planned ABI change. |
-| Applicable Rules | RunOS guide, execution, documentation, code, architecture, display, media and performance. |
-| Verification | [Inbox gates](../etc/display-firmware.md#vista-and-windows-7), original media and overlay only. |
-| Expected Markers | Actual mode and EDID, driver and theme, no forced display. |
-| Asset Needs | Installed Windows 7 and authorized original media. |
-| Reporting Requirements | Separate original Setup, repeat and enhanced displays. |
-| Stop Conditions | Media risk, O free below 275 GiB or missing authority. |
-| Exit Criteria | Explain or fix low resolution. Retain any failing T gate. |
-| Original Owner Request | 保持原门槛，T39 继续排查 |
-| Similar-Issue Sweep | Compare Vista, host viewport recommendation, mode list and shell. |
-
-S4 P2 [clean Setup findings](../history/M2-T39-win7.md#s4-inbox-mode-selection).
-The 1024x768 EDID trial still selected 800x600. Keep T39 open.
+No active RunOS T or S. See the [queue](QUEUE.md).
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T39 | [Closed at S4 P3](../history/M2-T39-win7.md#t39-closure) after P2 aba454ce27. Windows 7 RTM x86. |
 | T38 | [Closed at S8 P2](../history/M2-T38-startup.md#s8-final-disposition) after P1 d2d5ead94a. Retain single-VP timing gaps. |
 | T38 S5 | [Reopened after S5 P2 8d75ea1267](../history/M2-T38-startup.md#t38-closure). Startup targets remain open. |
 | T37 | [Closed after S10 P2 1ba947df50](../history/M2-T37-network.md#s10-closure). Intel and opt-in NAT. No active S. |

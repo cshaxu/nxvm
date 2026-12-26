@@ -265,3 +265,76 @@ cold start are unproven. Do not hide 800x600, patch the guest, force
 Setup policy or substitute RunVBE. A full trace distinguishing the
 mode selected at OOBE from the later shell and an inbox accelerated
 adapter feasibility review are separate from claiming success.
+
+### M2 T39 S4 inbox display evidence
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S3 f537c2ed69 and NXVM T615 dedeaa6ce3. |
+| Admission And Approval | Owner retains inbox display gate. P1 resume and investigate, then evidence and any warranted repair. |
+| Objective | Explain Standard VGA first mode and qualify real theme and DDC. |
+| Non-goals | No manual resolution as first boot proof, no guest policy override, WDDM or tuning. |
+| Reference Baseline | [Installed RTM](../history/M2-T39-win7.md) and T615 Windows release. |
+| Candidate Proposal | [Windows 7](../proposals/m2-win7.md). |
+| Files And ABI Surface | Diagnostics outside products first. No planned ABI change. |
+| Applicable Rules | RunOS guide, execution, documentation, code, architecture, display, media and performance. |
+| Verification | [Inbox gates](../etc/display-firmware.md#vista-and-windows-7), original media and overlay only. |
+| Expected Markers | Actual mode and EDID, driver and theme, no forced display. |
+| Asset Needs | Installed Windows 7 and authorized original media. |
+| Reporting Requirements | Separate original Setup, repeat and enhanced displays. |
+| Stop Conditions | Media risk, O free below 275 GiB or missing authority. |
+| Exit Criteria | Explain or fix low resolution. Retain any failing T gate. |
+| Original Owner Request | 保持原门槛，T39 继续排查 |
+| Similar-Issue Sweep | Compare Vista, host viewport recommendation, mode list and shell. |
+
+S4 P2 [clean Setup findings](../history/M2-T39-win7.md#s4-inbox-mode-selection).
+The 1024x768 EDID trial still selected 800x600. Keep T39 open.
+
+## T39 closure
+
+S4 P3 closes T39 after P2 aba454ce27. The owner approved splitting
+the [NT6 display criteria](../etc/display-firmware.md#vista-and-windows-7)
+after reviewing the clean Setup result. This supersedes the open
+disposition above. The original automatic 1024x768 criterion failed.
+No code was changed to simulate a pass. No new Vista qualification.
+
+| Check | Evidence and disposition |
+| --- | --- |
+| Installation and independent boot | S1 passed on the original x86 RTM Ultimate DVD and then without optical media. |
+| Automatic desktop | S1, S2 and S4 passed the revised 800x600x32 minimum. Basic theme and style verified in S4. |
+| Manual mode | S2 enumerated 1024x768x32. S4 displayed the 1024x768 confirmation and reverted on timeout. No separate bit-depth sample during that dialog. |
+| Enhanced desktop and devices | S2 and S3 passed with RunVBE, RunGuest and RunCOM. Inbox USB serial code 28 required binding. Window and maximize results belong to the enhanced path. |
+| Network and recovery | S2 passed DHCP, DNS over UDP and TCP, low resolution and return to normal. No Safe Mode or throughput claim. |
+| Timing and power | S3 established a baseline only. S4 confirmed normal exit. No new speed claim. |
+
+Keep the [automatic mode limitation](../states/TODO.md). Record the
+first interactive desktop before applying any changes in future trials.
+WDDM, host GPU rendering and Glass remain roadmap work.
+
+### Eight review gates
+
+Compared T39 S1 through S3 from 59eeb45dcf to f537c2ed69 and S4 from
+dedeaa6ce3 through this delivery. The intervening [NXVM T615](../../nxvm/history/M5-T615-softpc-refresh.md)
+is separately owned. All four planned T39 stages have evidence.
+
+1. Performance baseline accepted. S3 measured 19.849 s to taskbar,
+   21.148 s to Start including retry and 11.512 s from X to exit.
+   Preserve the first missed menu and both shutdown samples.
+2. Complexity unchanged. No retained function changes, no decisions
+   added and no changed-function maximum to report.
+3. Ownership passes. Product display rules, status, proposal and
+   observations stay in RunOS. No media or tool code delivered.
+4. Simplicity passes. Production and test LOC deltas both zero.
+   Removed diagnostic hooks. No new checks or duplicate mode policy.
+5. Dependencies unchanged. No new header, ABI, platform or guest
+   dependency. S2 distinguishes inbox support from optional packages.
+6. Test correspondence unchanged. No new executable path or missing
+   matching unit. Real media observations stay separate from CTest.
+7. Efficiency passes. Reused S1 through S4 and the T615 delivery.
+   No new test selection or publication for documentation. S4 records
+   two missed DVD prompts and a capture gap. No failed attempt counted
+   as a successful observation.
+8. Symmetry passes. Vista and Windows 7 use the same criteria with
+   independent evidence. No OS-specific branch or type moved into
+   shared components. Preserve the T615 preview SHA-256
+   e26220b324a6334ce081ea8e4d51ae7ffbfc453d8ca91c6a7ff92c96f0f62127.

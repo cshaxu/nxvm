@@ -58,12 +58,17 @@ can also be Classic. No Glass prediction from 32 bpp.
 
 Require normal offline Setup with no display intervention, an active
 inbox driver, Basic or better on the first interactive desktop, true
-color in 32-bit storage, minimum 1024x768, target 1280x1024 and a
-repeat cold boot. Retain boot, recovery and shutdown. Record driver,
+color in 32-bit storage at 800x600 or above and a repeat cold boot.
+After recording the untouched desktop, verify manual switching to at
+least 1024x768 at 32 bpp. Keep 1280x1024 as a target. Qualify higher
+resolutions and dynamic window sizing separately with RunVBE and
+RunGuest. WDDM, Glass and 3D require independent evidence.
+See the [T39 decision](../history/M2-T39-win7.md#t39-closure).
+Retain boot, recovery and shutdown. Record driver,
 actual theme name and style, composition, enumerated/current modes,
 effective pitch, masks, captured pixels and EDID reads. Correlate requests
 with VBE and native traces. A reported 1 Hz placeholder proves no timing.
-If Setup picks a low mode despite a good list, distinguish generic driver
+If Setup misses the minimum despite a good list, distinguish generic driver
 filtering from shell policy. Do not force via answer file, saved settings
 or guest tools. Keep failures open. 1080p at 32 bpp needs 8294400 bytes
 before alignment. BAR0 capacity alone cannot guarantee a Setup mode.

@@ -109,7 +109,7 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 5. [Vista Ultimate RTM x86](../history/M2-T36-vista.md#t36-closure) closed as T36 with measured performance accepted and residuals recorded.
 6. [Network adapter productization](../proposals/m2-network.md) with host route following and isolated operation.
 7. [Installed network startup](../proposals/m2-network-startup.md) with one NAT adapter and no DVD.
-8. [Windows 7 Ultimate RTM x86](../history/M2-T39-win7.md) installation, inbox first desktop, boot and recovery.
+8. [Windows 7 Ultimate RTM x86](../history/M2-T39-win7.md#t39-closure) installation, inbox first desktop, boot and recovery closed as T39.
 9. NT6 WDDM display driver and display lifecycle on both guests. Verify mode changes, DWM transitions, fallback and reset. Preserve the [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
 10. **Dedicated 3D and host GPU virtualization T.** Define a versioned guest command and resource contract, validated host submission, synchronization, readback, isolation, device loss and a portable host backend. Verify actual accelerated rendering on different host GPUs, report CPU and GPU time, frame tails and input latency. Reject software fallback as acceleration evidence.
 11. Aero Glass and performance qualification. Require Windows 7 Glass on a capable edition with real DWM composition, correct effects and sustained responsive rendering. Predeclare workloads and thresholds before admission. Check Vista independently and record driver and reset behavior.
