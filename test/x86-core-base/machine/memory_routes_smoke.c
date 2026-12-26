@@ -659,9 +659,48 @@ static lib_i32 x86_core_base_test_machine_registration_cpu_pages(lib_bool ram)
     return failed;
 }
 
+/* Before the first reset, DMA and either form of loan may have
+ * changed initially zero storage. A retained pointer can write again. */
+static lib_i32 x86_core_base_test_machine_initial_reset(void)
+{
+    const x86_core_base_machine_address_decode decode = {0u, LIB_UINT32_MAX, 0u};
+    const lib_u8 value = 0x55u;
+    lib_i32 failed = 0;
+
+    enum { untouched, cpu_write, dma_write, storage_loan, page_loan };
+    for (lib_u32 route = untouched; route <= page_loan; ++route) {
+        x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(
+            0x1000u, decode, LIB_NULL, LIB_NULL);
+        if (map == LIB_NULL) return 1;
+        x86_core_base_machine_memory_freeze_mappings(map);
+        lib_u8 *data = lib_uptr_to_pointer(map->connect.backing);
+        failed |= !map->data.fresh_backing || data[0] != 0u;
+        if (route == cpu_write || route == dma_write)
+            failed |= x86_core_base_machine_memory_write_physical(map, 0u,
+                lib_pointer_to_uptr(&value), 1u, route == cpu_write) != LIB_STATUS_OK;
+        if (route >= storage_loan) {
+            const x86_core_base_region loan = route == storage_loan ?
+                x86_core_base_machine_memory_map_storage(map) :
+                x86_core_base_machine_memory_map_page(map, 0u);
+            failed |= !loan.writable || loan.backing != map->connect.backing;
+            data[0] = value;
+        }
+        failed |= data[0] != (route == untouched ? 0u : value);
+        failed |= map->data.fresh_backing != (route == untouched);
+        x86_core_base_machine_memory_reset(map);
+        failed |= map->data.fresh_backing || data[0] != 0u;
+        data[0] = value;
+        x86_core_base_machine_memory_reset(map);
+        failed |= data[0] != 0u;
+        x86_core_base_machine_memory_map_destroy(map);
+    }
+    return failed;
+}
+
 lib_i32 main(void)
 {
-    lib_i32 failed = x86_core_base_test_machine_registration_growth_and_priority() ||
+    lib_i32 failed = x86_core_base_test_machine_initial_reset() ||
+        x86_core_base_test_machine_registration_growth_and_priority() ||
         x86_core_base_test_machine_registration_mixed_tiers() || x86_core_base_test_machine_registration_matching_capacity() ||
         x86_core_base_test_machine_registration_standard_transaction() || x86_core_base_test_machine_registration_allocation_failure() ||
         x86_core_base_test_machine_registration_boundaries() || x86_core_base_test_machine_registration_watch() || x86_core_base_test_machine_registration_borrowed_pages() ||

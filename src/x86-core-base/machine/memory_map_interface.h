@@ -18,7 +18,7 @@ void x86_core_base_machine_memory_map_destroy(x86_core_base_machine_memory_map *
 /* Physical storage only, not a guest address map. The executor owner
  * may lend pages to a VP only after checking decoding and side effects.
  * Withdraw all loans before resize or destruction. */
-x86_core_base_region x86_core_base_machine_memory_map_storage(const x86_core_base_machine_memory_map *ram);
+x86_core_base_region x86_core_base_machine_memory_map_storage(x86_core_base_machine_memory_map *ram);
 /* Borrow one aligned guest page from a frozen map. Zero backing requires
  * device dispatch. Re-evaluate after any decode or routing change. */
 x86_core_base_region x86_core_base_machine_memory_map_page(x86_core_base_machine_memory_map *map, lib_u32 start);

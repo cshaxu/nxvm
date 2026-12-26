@@ -15,6 +15,8 @@ typedef struct {
 
 typedef struct {
     lib_u32 address_clear_mask;
+    /* Allocation proves zero only until a write, loan or first reset. */
+    lib_bool fresh_backing;
     lib_u32 page_route_keys[X86_CORE_BASE_MACHINE_MEMORY_PAGE_PROOF_CAPACITY];
     x86_core_base_machine_memory_route_page route_pages[2];
 } x86_core_base_machine_ram_data;

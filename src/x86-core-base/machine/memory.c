@@ -457,6 +457,7 @@ lib_status x86_core_base_machine_memory_allocate_for(x86_core_base_machine_memor
     ram->connect.allocation = allocation;
     ram->connect.backing = lib_pointer_to_uptr(backing);
     ram->connect.installed_bytes = bytes;
+    ram->data.fresh_backing = LIB_TRUE;
     x86_core_base_machine_memory_clear_page_routes(ram);
     return LIB_STATUS_OK;
 }
@@ -732,6 +733,7 @@ x86_core_base_region x86_core_base_machine_memory_map_page(x86_core_base_machine
     /* Raw windows and RAM aliases inspect the original address before
      * normal device selection. Only translate a contiguous whole page. */
     if (!map->connect.mappings_frozen || start % bytes != 0u) return hole;
+    map->data.fresh_backing = LIB_FALSE;
     if (map->connect.raw_provider_mask != 0u && end > map->connect.raw_provider_first) {
         /* Raw reset windows win before A20. A dynamic or partial claim
          * must still go through device dispatch. */
@@ -919,6 +921,7 @@ static inline lib_status x86_core_base_machine_memory_write_backing(x86_core_bas
     lib_u32 physical, lib_size offset, lib_uptr source, lib_uptr byte)
 {
     lib_uptr index;
+    ram->data.fresh_backing = LIB_FALSE;
     lib_memory_copy((void *)(ram->connect.backing + offset),
         (void *)source, byte);
     x86_core_base_machine_memory_snoop_written(ram, physical, (lib_u32)offset, byte);
@@ -1190,11 +1193,11 @@ lib_status x86_core_base_machine_memory_query_cpu_cache(const x86_core_base_mach
 void x86_core_base_machine_memory_reset(x86_core_base_machine_memory_map *ram)
 {
     if (ram == LIB_NULL || ram->connect.backing == 0u) return;
+    if (!ram->data.fresh_backing)
+        lib_memory_set((void *)ram->connect.backing, 0u, ram->connect.installed_bytes);
     ++ram->route_revision;
     lib_memory_set((void *)&ram->data, 0u, sizeof(ram->data));
     ram->data.address_clear_mask = ram->connect.address_decode.reset_clear_mask;
-    lib_memory_set((void *)ram->connect.backing, 0u,
-        ram->connect.installed_bytes);
     if (ram->connect.parity != 0u) lib_memory_set((void *)ram->connect.parity,
         0u, ram->connect.parity_bytes);
 }
@@ -1258,8 +1261,9 @@ void x86_core_base_machine_memory_map_destroy(x86_core_base_machine_memory_map *
     lib_release(ram);
 }
 
-x86_core_base_region x86_core_base_machine_memory_map_storage(const x86_core_base_machine_memory_map *ram)
+x86_core_base_region x86_core_base_machine_memory_map_storage(x86_core_base_machine_memory_map *ram)
 {
+    ram->data.fresh_backing = LIB_FALSE;
     return (x86_core_base_region){0u, ram->connect.installed_bytes,
         ram->connect.backing, LIB_TRUE, LIB_NULL};
 }

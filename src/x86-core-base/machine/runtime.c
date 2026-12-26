@@ -1,5 +1,6 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
+#include "x86-core-base/machine/memory.h"
 #include "x86-core-base/machine/yield_interface.h"
 #include "x86-core-base/machine/runtime_interface.h"
 
@@ -181,7 +182,7 @@ lib_status x86_core_base_machine_get_memory_bytes(
     if (machine == LIB_NULL || out_memory_bytes == LIB_NULL) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    *out_memory_bytes = (lib_size)x86_core_base_machine_memory_map_storage(machine->executor_memory).bytes;
+    *out_memory_bytes = machine->executor_memory->connect.installed_bytes;
     return LIB_STATUS_OK;
 }
 
