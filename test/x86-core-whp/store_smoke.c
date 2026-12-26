@@ -472,6 +472,26 @@ static void x86_core_whp_test_real_outputs(x86_core_base_machine_memory_map *map
         lib_test_assert(x86_core_whp_test_registers[7].Reg64 == (pass ? 0x4400u : 0x4200u));
         lib_test_assert(x86_core_whp_test_registers[1].Reg64 == (pass ? 0u : 256u));
     }
+    /* Repeated DX reads still return to Machine one by one. Stop at
+     * the native grant limit even when the status never changes. */
+    lib_memory_copy(ram + 0x108u, poll, sizeof(poll));
+    x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 = 0x109u;
+    x86_core_whp_test_registers[0].Reg64 = 1u;
+    x86_core_whp_test_transfers = x86_core_whp_test_completions = 0u;
+    store = (x86_core_whp_store){.bus = &reads};
+    x86_core_whp_store_observe(&store, &event);
+    const lib_u32 limit = store.remaining;
+    lib_test_assert(limit == 1023u);
+    const x86_core_base_devices bus = {.memory = x86_core_whp_test_memory};
+    for (lib_u32 i = 0u; i < limit; ++i) {
+        lib_bool hit = LIB_FALSE;
+        lib_test_assert(x86_core_whp_store_next(&store, LIB_NULL, map, &bus, LIB_NULL, &hit) == LIB_STATUS_OK);
+        lib_test_assert(hit && store.remaining == limit - i - 1u);
+    }
+    lib_test_assert(x86_core_whp_test_transfers == limit && x86_core_whp_test_completions == limit);
+    lib_test_assert(store.dirty && x86_core_whp_test_registers[0].Reg64 == 1u);
+    lib_test_assert(x86_core_whp_store_flush(&store, LIB_NULL) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_whp_test_registers[0].Reg64 == 0x69u && x86_core_whp_test_registers[X86_CORE_WHP_IP].Reg64 == 0x109u);
     x86_core_whp_test_completions = 0u;
 }
 

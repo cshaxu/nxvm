@@ -1459,6 +1459,8 @@ lib_status x86_core_whp_store_next(x86_core_whp_store *store, WHV_PARTITION_HAND
     if (store->real && store->port && store->after_ins) return status;
     if (store->scalar_port && done && origin->delay == X86_CORE_WHP_PAIR_HINT)
         origin->delay = 0u;
-    store->remaining = !price && !done ? 62u : available - 1u;
+    /* A real-mode DX stream can span a whole multi-sector read. Keep
+     * the full scalar budget, returning to Machine after every transfer. */
+    store->remaining = !price && !store->real_dx && !done ? 62u : available - 1u;
     return status;
 }

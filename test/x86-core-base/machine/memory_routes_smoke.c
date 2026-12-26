@@ -477,6 +477,52 @@ static void x86_core_base_test_machine_count_write(void *owner, lib_u32 physical
     ++*(lib_u32 *)owner;
 }
 
+static lib_i32 x86_core_base_test_machine_mapping_runs(void)
+{
+    x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(0x14a001u,
+        (x86_core_base_machine_address_decode){0x110000u, 0x110fffu, 0u}, LIB_NULL, LIB_NULL);
+    if (map == LIB_NULL) return 1;
+    lib_u32 calls = 0u;
+    const x86_core_base_machine_memory_parity_config parity = {4096u, x86_core_base_test_machine_registration_fault};
+    const x86_core_base_machine_memory_watch watch = {0xdf001u, 0xdf001u, x86_core_base_test_machine_count_write};
+    const x86_core_base_machine_memory_device_route device = {0x63001u, 1u,
+        {x86_core_base_test_machine_overlay_read, x86_core_base_test_machine_overlay_write, x86_core_base_test_machine_overlay_query},
+        X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_STANDARD, LIB_NULL};
+    const x86_core_base_machine_memory_alias_config alias = {0x92001u, 0u, 16u};
+    lib_i32 failed = x86_core_base_machine_memory_map_install(map, &device, 1u, &watch, &parity, &calls) != LIB_STATUS_OK ||
+        x86_core_base_machine_memory_map_install_aliases(map, &alias, 1u, LIB_TRUE) != LIB_STATUS_OK;
+    x86_core_base_machine_memory_freeze_mappings(map);
+
+    /* The very first loan can start on a complete group. */
+    failed |= x86_core_base_machine_memory_map_next(map, 0x100000u).bytes != 0x4a000u ||
+        map->data.fresh_backing;
+
+    /* Partial device and alias claims leave holes. A watched page remains
+     * mapped read-only. The last incomplete page has no direct mapping. */
+    const lib_uptr base = map->connect.backing;
+    const x86_core_base_region runs[] = {
+        {0u, 0x1000u, base, LIB_TRUE, map},
+        {0x1000u, 0x62000u, base + 0x1000u, LIB_TRUE, LIB_NULL},
+        {0x64000u, 0x2e000u, base + 0x64000u, LIB_TRUE, LIB_NULL},
+        {0x93000u, 0x4c000u, base + 0x93000u, LIB_TRUE, LIB_NULL},
+        {0xdf000u, 0x1000u, base + 0xdf000u, LIB_FALSE, LIB_NULL},
+        {0xe0000u, 0x6a000u, base + 0xe0000u, LIB_TRUE, LIB_NULL}
+    };
+    lib_u64 cursor = 0u;
+    for (lib_size i = 0u; i < sizeof(runs) / sizeof(runs[0]); ++i) {
+        const x86_core_base_region run = x86_core_base_machine_memory_map_next(map, cursor);
+        failed |= run.address != runs[i].address || run.bytes != runs[i].bytes ||
+            run.backing != runs[i].backing || run.writable != runs[i].writable || run.parity_map != runs[i].parity_map;
+        cursor = run.address + run.bytes;
+    }
+    failed |= x86_core_base_machine_memory_map_next(map, cursor).bytes != 0u;
+    x86_core_base_machine_memory_map_set_mask(map, 0x10000u);
+    failed |= x86_core_base_machine_memory_map_next(map, 0x100000u).bytes != 0x10000u ||
+        x86_core_base_machine_memory_map_next(map, 0x110000u).backing != base + 0x100000u;
+    x86_core_base_machine_memory_map_destroy(map);
+    return failed;
+}
+
 static lib_i32 x86_core_base_test_machine_registration_watch(void)
 {
     x86_core_base_machine_memory_map *map = x86_core_base_machine_memory_map_create(0x4000u,
@@ -699,7 +745,7 @@ static lib_i32 x86_core_base_test_machine_initial_reset(void)
 
 lib_i32 main(void)
 {
-    lib_i32 failed = x86_core_base_test_machine_initial_reset() ||
+    lib_i32 failed = x86_core_base_test_machine_initial_reset() || x86_core_base_test_machine_mapping_runs() ||
         x86_core_base_test_machine_registration_growth_and_priority() ||
         x86_core_base_test_machine_registration_mixed_tiers() || x86_core_base_test_machine_registration_matching_capacity() ||
         x86_core_base_test_machine_registration_standard_transaction() || x86_core_base_test_machine_registration_allocation_failure() ||

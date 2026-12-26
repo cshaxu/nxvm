@@ -829,7 +829,15 @@ x86_core_base_region x86_core_base_machine_memory_map_next(x86_core_base_machine
     if (!map->connect.mappings_frozen || cursor % X86_CORE_BASE_MACHINE_MEMORY_PAGE_BYTES != 0u)
         return run;
     while ((cursor = x86_core_base_machine_memory_next_candidate(map, cursor)) <= LIB_UINT32_MAX) {
-        const x86_core_base_region page = x86_core_base_machine_memory_map_page(map, (lib_u32)cursor);
+        x86_core_base_region page = x86_core_base_machine_memory_map_page(map, (lib_u32)cursor);
+        /* Keep the page loan and run boundaries unchanged. Prove an aligned
+         * group once, falling back to individual pages around any exception. */
+        const lib_u32 group = 64u * X86_CORE_BASE_MACHINE_MEMORY_PAGE_BYTES;
+        if (cursor % group == 0u && cursor + group <= map->connect.installed_bytes &&
+            cursor >= map->connect.parity_bytes &&
+            x86_core_base_machine_memory_is_plain_span(map, page.address, group, LIB_TRUE) &&
+            x86_core_base_machine_memory_direct_write(map, page.address, group))
+            page.bytes = group;
         if (run.bytes == 0u) {
             if (page.backing != 0u) run = page;
         } else {
