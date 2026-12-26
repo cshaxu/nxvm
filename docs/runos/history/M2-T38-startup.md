@@ -1670,7 +1670,7 @@ same pointer ABI). Cost includes a flag store on write and loan
 paths. No claim of free steady-state performance. One reset path,
 no soft/hardware policy split, private state consumed on reset,
 no extra thread, no change to timing, parity or route invalidation.
-Production delta +11/-5 lines excluding manifests, RunOS App zero.
+Production delta +12/-5 lines excluding manifests, RunOS App zero.
 Test differential +40/-1. x64 focused routes passed, expanded to
 test CPU and DMA separately and passed again. Retained pointer
 tested across resets. Windows joint qualification still pending.
@@ -1711,3 +1711,50 @@ This cannot exclude same-size changes, ordinary device detection
 or prove every driver active. No reason here to write either disk
 or replace the cache. Slot verified empty, six images, 276.58 GiB
 free. No new release. Both older desktop and Vista targets open.
+
+### S6 processor and optional port partition
+
+P20 after 9558271d28. Corrected P19 line count against numstat.
+Private current reset implementation, visible window, one VP, one
+Intel NAT, no DVD, serial Overlay. Ctrl Esc panel visually populated
+in each capture. Seconds from CreateProcess boundary. Last column
+from X after 20 s at bar, all zero exits.
+
+| Probe | Window | Bar | Panel | CPU | X to exit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| W85 Vista | 1.856 | 15.1329 | 15.8138 | 14.6719 | 5.0648 |
+| W86 XP | 1.648 | 7.3674 | 7.5056 | 6.7188 | 3.9072 |
+| W87 2000 | 3.812 | 13.1863 | 13.3124 | 8.8281 | 0.3165 |
+| W88 optional 2000 | 3.938 | 11.3369 | 11.4654 | 8.2656 | 0.3068 |
+
+First 20 ms cadence sample at or after panel. Before VP + VP calls
++ gaps between calls = elapsed to sample. Gaps include all Machine
+and device processing, scheduling and instrumentation, not merely
+dispatch. WHP counters sampled from VP start, nested, not additional
+cost. Process identity probe inconclusive. Do not infer thread time.
+
+| Probe | Before VP | VP calls | Gaps | Sample | Runtime | Hypervisor | Observer | Returns |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| W85 | 1.4643 | 10.6253 | 3.7333 | 15.8229 | 9.0241 | 1.6395 | 0.0551 | 264591 |
+| W86 | 1.0143 | 4.2267 | 2.2905 | 7.5315 | 3.1291 | 0.9884 | 0.0244 | 182853 |
+| W87 | 1.1190 | 9.4981 | 2.7133 | 13.3304 | 4.7246 | 1.4049 | 0.0416 | 167386 |
+| W88 | 1.1990 | 8.1725 | 2.1140 | 11.4856 | 4.7048 | 1.3422 | 0.0335 | 161934 |
+
+Vista versus XP: extra 6.399 s inside VP calls, 1.443 s gaps,
+0.450 s before entry at sample resolution. Ports C000h and above
+preceded 1.533 s of Vista gaps including continuations. PM reads
+preceded 0.279 s, not the 4.772 s in VP ending on these reads.
+No basis for erasing that guest work.
+
+Owner approved an isolated optional serial and parallel trial.
+W88 removed both AML declarations and both guest I/O registrations
+only in the private executable. Default devices unchanged. Sample
+intervals at least 15 ms, over 75 percent VP call occupancy and
+under 20 percent runtime grouped within 88 ms. W87 5.988 to 7.386 s
+contains 1291 ms of such samples with just 31 ms runtime. Absent
+in W88. The 2.033 s cluster at 10.069 moved to 8.168 (2.058 s,
+41 ms runtime). Further 418 versus 420 ms cluster. Consistent
+with earlier serial and overlapping login traces. Observed panel
+difference 1.847 s, not proof of stable improvement or a default
+machine result. All probes consumed. SP2 d056cf0e27f6 still matches,
+six images retained, slot empty, free 276.36 GiB. S6 open.
