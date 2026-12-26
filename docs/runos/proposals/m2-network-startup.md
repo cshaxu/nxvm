@@ -24,3 +24,11 @@ S6 reopens the S5 decision. Measure elapsed partitions and overlapping
 guest activity on the current three disks. Optimize demonstrated causes
 and qualify the complete candidate once. Use existing history only for
 comparison. Keep unresolved causes open.
+
+Owner extension during S6. Target ten seconds to a visibly responding
+Start menu for each guest and stretch five. Retain the XP seven-second
+reference. Run parallel analysis but serialize all guest timings.
+Candidate S7 covers the Windows 2000 enumeration and notification path,
+S8 Vista foreground and panel activation, S9 common execution costs and
+XP retention, S10 a single cumulative qualification. Each needs its own
+evidence before credit. No early completion based on the fastest sample.

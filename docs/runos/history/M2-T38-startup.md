@@ -1173,3 +1173,64 @@ SP2 pinned SHA-256 matched before and after. All hosts exited zero,
 original DVD letter, label and serial restored. Slot empty and six
 images intact, O free 276.59 GiB. No code or ABI delta. P2 unchanged.
 Keep S6 open. No durable image tuning or product acceleration claimed.
+
+### S6 parallel guest investigation
+
+P10 after 95694b32d2. Three parallel reviews, one visible VM at a time.
+No optical medium, single Intel NAT, Overlay, same controllers and
+664x521 client. Private Release links from the current Ninja graph,
+no historical rerun. QPC seconds from process creation, host process
+CPU at panel, WM_CLOSE at taskbar plus 20 s, all five exit codes zero.
+Start means a visible response to one Ctrl+Esc, not all items painted.
+Both 2000 frames show the opening menu over Getting Started. Vista
+required the light pane and dark rail together, confirmed visually.
+
+| Trace | System | Window | Bar | Start | CPU | X to exit |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| W47 | 2000 VP counters | 4.759 | 14.1723 | 14.3053 | 9.3281 | 0.3909 |
+| W48 | Vista key delivery | 1.648 | 16.6835 | 27.0666 | 22.3281 | 5.1003 |
+| W49 | XP key delivery | 2.236 | 7.8470 | 7.9789 | 6.8125 | 4.1955 |
+| W50 | Vista panel transitions | 1.505 | 15.2731 | 15.5899 | 14.7500 | 4.9619 |
+| W51 | 2000 UART accesses | 3.965 | 13.4487 | 13.5687 | 9.2812 | 0.3390 |
+
+W47 first VP entry 1.7753 s after process creation. Do not count
+private binary launch variation as a guest penalty. Sample WHP counters
+at first return per 100 ms bin. Three **disjoint** intervals since
+VP entry, in seconds, show little work. At 5.2–6.4, 7.4–8.1 and
+9.3–11.3, elapsed 1197/701/2003 ms, runtime 25.35/14.27/36.00 ms,
+Halt count deltas 120/24/199. The first had 120 IRQ0 acknowledgments,
+IRQ4 on either side. Vector 30h continued throughout. These are not
+three independent savings or evidence of a slow virtual processor.
+
+W51 recorded all 235 accesses at the RunOS COM1 provider, including
+software continuations. Modem control 09h at 6.1971 s. At 6.3896 s
+MSR zero, divisor 96 (1200 baud), line control 02h (7N1). MCR values
+08/09/0B/08/0B at 6.3902/6.5896/6.7901/7.0341/7.2375 s, modem status
+still zero at 7.4712, MCR zero at 7.5521. Six gaps of approximately
+193/199/200/244/203/234 ms. Consistent with probing an unattached
+serial device, not proof that 1.274 s is fully serialized with login.
+The [KB 283063 archive](https://www.betaarchive.com/wiki/index.php/Microsoft_KB_Archive/283063)
+describes a later serial enumerator fix. Do not assume stock SP2
+supports SkipEnumerations or discard device detection. This precedes
+the W45 multimedia timer. Next trace the waiting PnP caller and the
+first notification result, including concurrent service progress.
+
+W48/W49/W50 time just before posting Esc down to consumption of set 1
+01h at 60h, in ms. Respectively 3.468/3.247/2.625. IRQ1 assertion to
+read 0.150/0.468/0.119. Each saw 1D 01 81 9D. The slow Vista path
+also consumed both releases within 46 ms of the taskbar. No basis
+for faster serial timing, retry injection or a shorter shell timeout.
+W48 shows a populated menu and Sidebar by 27.0666. First threshold
+match is an upper bound. W50 still shows wallpaper at 15.5436 then
+a populated menu at 15.5899. No proof the two paths had the same
+foreground owner or that W48 spent ten seconds executing Explorer.
+Capture foreground, first panel paint and content separately next.
+
+XP retains the P7 ordering. A second large-page leaf read and a
+repeated page lookup on scalar RAM stores are candidates only. No
+evidence that either dominates the grant proof or justifies changing
+shared execution yet. Preserve map, permission and interrupt checks.
+No production, test or ABI changes. Original DVD restored at H by
+volume label and serial. SP2 digest matched before and after. Verified
+empty slot, six images retained and 276.88 GiB free. P2 remains the
+functional release. No performance acceptance or T closure.

@@ -154,6 +154,9 @@ markers. Neither guest experiment justified a persistent change.
 P9 [login notification and input](../history/M2-T38-startup.md#s6-login-notification-and-input-investigation)
 traces a Windows 2000 timer and separates Vista mode changes from
 Start panel readiness. S6 remains open. XP configuration retained.
+P10 [three guest investigation](../history/M2-T38-startup.md#s6-parallel-guest-investigation)
+identifies serial line probing and measures key delivery through port 60h.
+Ten seconds for all, stretch five. Keep XP P7 performance.
 
 | Field | Required record |
 | --- | --- |
