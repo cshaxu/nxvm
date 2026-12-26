@@ -930,3 +930,66 @@ to other guests or infer stable cold startup from these two restarts.
 
 Clean slot verified, original DVD volume and serial restored, O free
 275.84 GiB after cleanup. Six managed VHD names intact.
+
+### S6 installed XP follow-up
+
+P7. Owner approved only the tested XP load group change in Direct
+without backup. Same installed SP3 x86, normal desktop and startup
+graphics, no optical media, Intel NAT. T37 original SHA-256
+97514990acf29c5f1cf11881c67e51df0fef0142c9fca47c96664335f6b9cdb7.
+Verified ShellSvcGroup before the change. The guest service manager
+accepted PlugPlay for ShellHWDetection. Automatic start and the
+RpcSs prerequisite remain. Normal X shutdown. Installed digest
+8085bff4128a7319f4b806a5a6ba3dc15fd983614d09f82775933f45b3f0252f
+matched before and after fresh Overlay processes.
+
+Uninstrumented P2 preview, SHA-256 verified. QPC from CreateProcess
+through visible taskbar and Ctrl+Esc to inspected menu. Escape, X
+20 s after taskbar. Seconds except as noted.
+
+| XP cold | Window | Taskbar | Start | Host CPU to Start | X | X to exit | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First | 1.247 | 6.8805 | 6.9984 | 6.6094 | 26.9102 | 4.0778 | 30.9880 |
+| Persistence | 1.221 | 6.7741 | 6.8923 | 6.4531 | 26.8055 | 3.7396 | 30.5451 |
+
+Read back PlugPlay on the second boot after the menu, with DHCP
+address and 1 ms gateway reply. Both exited zero. Second shutdown
+includes the post-menu command session and is not an isolated speedup.
+Mean Start 6.94535 s, 3.661 s below S6 P2 10.6063 s. Both samples
+within 7 s, first by only 1.6 ms. This is an installed image change,
+not a general RunOS speedup or a bound on future boots.
+
+### S6 other installed systems
+
+Same release and network baseline. Overlay only. Windows 2000
+listed DHCP Client and Workstation but no Shell Hardware Detection.
+Export of its service key produced no file while the neighboring
+LanmanWorkstation export worked. No service to reorder. X exit zero.
+Retain W19's observed two-second service sleep and Winlogon polling
+as separate leads. No new timed cold sample for this inspection.
+
+Vista RTM initially used ShellSvcGroup. Checked group order, RpcSs
+prerequisite and dependent WIA service. Changed only the same load
+group in Overlay. From guest restart command completion to taskbar
+18.3968 s, to inspected Start menu 18.7805 s. First KVM window
+disappeared at 5.031 s. The remaining 13.750 s includes the mode
+transition and is not a process cold start or an exact reset time.
+After restart confirmed PlugPlay, running service, DHCP address and
+gateway reply below 1 ms.
+
+Vista Diagnostics-Performance event 100, milliseconds. First boot
+was the inspection process. Second was its in-process restart.
+
+| Boot instance | Main path | Explorer init | Critical services | Post boot |
+| --- | ---: | ---: | ---: | ---: |
+| 5 original | 8421 | 2410 | 806 | 21400 |
+| 6 reordered | 6683 | 1251 | 1072 | 22500 |
+
+These are guest metrics, not additive or comparable to QPC Start.
+Restart state and caches changed too. Explorer warrants follow-up,
+but this does not isolate a group effect. W19 already had Explorer
+before Workstation. No Vista persistence recommendation on this
+evidence. X to exit 4.801 s after service checks, status zero.
+Original DVD volume and serial restored. Slot empty, six managed
+images retained, 275.59 GiB free. P2 gate reused. No source, ABI,
+build, test or release changes. S6 stays open for the non-XP paths.

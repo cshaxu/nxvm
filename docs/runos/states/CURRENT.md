@@ -145,14 +145,16 @@ traces XP shell activation to a queued service request. P5 identifies
 the [SCM startup owner](../history/M2-T38-startup.md#s6-critical-section-owner).
 P6 [XP restart experiment](../history/M2-T38-startup.md#s6-xp-shell-startup-ordering)
 verified overlap twice in independent Overlays. S6 and T38 remain open.
-No persistent change or process cold-start parity claim.
+P7 [installed XP](../history/M2-T38-startup.md#s6-installed-xp-follow-up)
+uses the approved PlugPlay group without backup. Fresh cold starts
+6.9984 and 6.8923 s. Other guests inspected in Overlay only.
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Corrective after T38 S5 P3 406417a8e3. No successor. |
 | Admission And Approval | Owner approved reopening for S6, per-stage measurement, one final Windows delivery. |
 | Objective | Attribute all three startup paths and remove measured avoidable host work. |
-| Non-goals | No persistent driver or service changes, optical optimization, or historical reruns. Owner permits temporary guest verification in Overlay, including XP shell service ordering. |
+| Non-goals | No persistent driver or service changes except the approved XP group, no optical optimization or historical reruns. Owner permits temporary guest verification in Overlay, including XP shell service ordering. |
 | Reference Baseline | [Installed release](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown). |
 | Candidate Proposal | [Network startup](../proposals/m2-network-startup.md). |
 | Files And ABI Surface | P1 admission, evidence by stage, implementation by owner where justified. RunOS and affected Core only. No ABI change. |
