@@ -1,14 +1,14 @@
 #include "nxvm-hardware/chips/svga/svga_interface.h"
 #include "lib/types/memory_interface.h"
 
-static lib_bool nxvm_hardware_chips_svga_fits(lib_u32 mode, lib_u32 pitch, lib_u32 origin)
+static lib_bool nxvm_hardware_chips_svga_fits(lib_u32 mode, lib_u32 pitch, lib_u32 origin, lib_u32 bytes)
 {
     const lib_u32 width = mode & 4095u;
     const lib_u32 height = (mode >> 12) & 4095u;
     const lib_u32 pixel = mode >> 27;
     return pitch >= width && pitch <= 65535u / pixel &&
         origin % pitch <= pitch - width &&
-        (lib_u64)origin + (height - 1u) * pitch + width <= NXVM_HARDWARE_CHIPS_SVGA_BYTES / pixel;
+        (lib_u64)origin + (height - 1u) * pitch + width <= bytes / pixel;
 }
 
 static lib_bool nxvm_hardware_chips_svga_valid_mode(lib_u32 mode)
@@ -20,10 +20,12 @@ static lib_bool nxvm_hardware_chips_svga_valid_mode(lib_u32 mode)
         height <= NXVM_HARDWARE_CHIPS_SVGA_HEIGHT && (depth == 8 || depth == 16 || depth == 32);
 }
 
-static lib_bool nxvm_hardware_chips_svga_valid_restore(const lib_u32 *state)
+static lib_bool nxvm_hardware_chips_svga_valid_restore(const nxvm_hardware_chips_svga_device *chip)
 {
+    const lib_u32 *state = chip->candidate;
     if (!state[0]) return !state[1] && !state[2];
-    return nxvm_hardware_chips_svga_valid_mode(state[0]) && nxvm_hardware_chips_svga_fits(state[0], state[1], state[2]);
+    return nxvm_hardware_chips_svga_valid_mode(state[0]) &&
+        nxvm_hardware_chips_svga_fits(state[0], state[1], state[2], chip->bytes);
 }
 
 lib_u32 nxvm_hardware_chips_svga_extended_read(const nxvm_hardware_chips_svga_device *chip, lib_u16 port)
@@ -34,7 +36,8 @@ lib_u32 nxvm_hardware_chips_svga_extended_read(const nxvm_hardware_chips_svga_de
     case 4: field = chip->period; break;
     case 8: field = chip->pending; break;
     case 12: field = chip->sequence; break;
-    case 28: field = nxvm_hardware_chips_svga_valid_restore(chip->candidate); break;
+    case 16: field = chip->bytes; break;
+    case 28: field = nxvm_hardware_chips_svga_valid_restore(chip); break;
     default: field = 0; break;
     }
     return field >> (8u * (port & 3u));
@@ -51,14 +54,14 @@ void nxvm_hardware_chips_svga_extended_write(nxvm_hardware_chips_svga_device *ch
     if (!chip->mode) return;
     switch (reg) {
     case 0:
-        if (value > NXVM_HARDWARE_CHIPS_SVGA_BYTES / 65536u) break;
+        if (value > chip->bytes / 65536u) break;
         chip->bank = value;
         break;
     case 4:
         if (value >= 10000000u && value <= 40000000u) chip->period = value;
         break;
     case 8:
-        if (nxvm_hardware_chips_svga_fits(chip->mode, chip->pitch, value)) chip->pending = value + 1u;
+        if (nxvm_hardware_chips_svga_fits(chip->mode, chip->pitch, value, chip->bytes)) chip->pending = value + 1u;
         break;
     }
 }
@@ -78,7 +81,7 @@ static void nxvm_hardware_chips_svga_set_mode(nxvm_hardware_chips_svga_device *c
 {
     const lib_u32 width = value & 4095u;
     if (value && !nxvm_hardware_chips_svga_valid_mode(value & 0x7fffffffu)) return;
-    if (value >> 31) lib_memory_set(chip->pixels, 0, NXVM_HARDWARE_CHIPS_SVGA_BYTES);
+    if (value >> 31) lib_memory_set(chip->pixels, 0, chip->bytes);
     chip->bank = 0;
     chip->period = NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS;
     chip->pending = 0;
@@ -116,7 +119,7 @@ void nxvm_hardware_chips_svga_write(nxvm_hardware_chips_svga_device *chip, lib_u
     if (!chip->mode || reg == 12u) return;
     const lib_u32 pitch = reg == 4u ? value : chip->pitch;
     const lib_u32 origin = reg == 8u ? value : chip->origin;
-    if (!nxvm_hardware_chips_svga_fits(chip->mode, pitch, origin)) return;
+    if (!nxvm_hardware_chips_svga_fits(chip->mode, pitch, origin, chip->bytes)) return;
     chip->pending = 0;
     chip->pitch = pitch;
     chip->origin = origin;

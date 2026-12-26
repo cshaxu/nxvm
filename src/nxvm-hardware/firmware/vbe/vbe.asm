@@ -31,7 +31,7 @@ init:
 chain: dd 0
 
 ; AL = configuration offset, EAX = dword. Preserve the caller's selector.
-%macro pci_access 3
+%macro pci_access 4
 %1:
     push edx
     push ebx
@@ -86,8 +86,18 @@ chain: dd 0
     stc
     ret
 
+; Read the backed length, not the rounded BAR size. DX retains BAR2.
+%4:
+    call %3
+    jc .done
+    add dx,16
+    in eax,dx
+    sub dx,16
+.done:
+    ret
+
 %endmacro
-pci_access pci_read,port,extension
+pci_access pci_read,port,extension,capacity
 
 service:
     pushf
@@ -153,6 +163,16 @@ bank_call:
     call bank
     retf
 
+; Verify that the chip accepted the one-based window selector.
+%macro select_bank 1
+    lea eax,[edi+1]
+    out dx,eax
+    in eax,dx
+    dec eax
+    cmp eax,edi
+    jne %1
+%endmacro
+
 bank:
     pushad
     mov bp,sp
@@ -169,10 +189,7 @@ bank:
     je .get
     test bx,bx
     jnz invalid
-    cmp di,255
-    ja invalid
-    lea eax,[edi+1]
-    out dx,eax
+    select_bank invalid
     popad
     jmp ok
 .get:
@@ -213,6 +230,10 @@ register_mode:
 %endif
 info:
     pushad
+    call capacity
+    jc invalid
+    shr eax,16
+    mov bx,ax
     mov cx,128
     cmp dword [es:di],'VBE2'
     jne .clear
@@ -234,7 +255,7 @@ info:
     mov [es:di+8],ax
     mov word [es:di+14],numbers
     mov [es:di+16],ax
-    mov word [es:di+18],VRAM_BYTES / 65536
+    mov [es:di+18],bx
     mov word [es:di+20],0x0300
     mov word [es:di+22],brand
     mov [es:di+24],ax
@@ -307,10 +328,16 @@ describe:
     movzx ecx,cx
     movzx eax,ax
     imul ecx,eax
-    mov eax,VRAM_BYTES
+    call capacity
+    jc invalid
     xor edx,edx
     div ecx
     dec ax
+    ; All three page counts are bytes even when many more pages fit.
+    cmp ax,255
+    jbe .pages
+    mov al,255
+.pages:
     mov [es:di+29],al
     mov [es:di+52],al
     mov [es:di+53],al
@@ -508,6 +535,9 @@ current:
 pitch:
     pushad
     mov bp,sp
+    call capacity
+    jc invalid
+    mov edi,eax
     call port
     jc invalid
     in eax,dx
@@ -528,10 +558,10 @@ pitch:
     lea eax,[eax+esi-1]
     call divide
 .set:
-    mov edi,eax
+    mov ecx,eax
     out dx,eax
     in eax,dx
-    cmp edi,eax
+    cmp ecx,eax
     je .result
     popad
     mov ax,0x024f
@@ -543,7 +573,7 @@ pitch:
     shr eax,12
     and eax,4095
     mov ecx,eax
-    mov eax,VRAM_BYTES
+    mov eax,edi
     xor edx,edx
     div ecx
     cmp eax,65535
@@ -556,7 +586,7 @@ pitch:
     imul eax,esi
     mov [ss:bp+16],ax
     mov ecx,eax
-    mov eax,VRAM_BYTES
+    mov eax,edi
     xor edx,edx
     div ecx
     cmp eax,65535
@@ -629,10 +659,10 @@ origin:
     jnz invalid
     mov ecx,eax
 .queue:
-    call extension
+    call capacity
     jc invalid
     add dx,8
-    cmp ecx,VRAM_BYTES
+    cmp ecx,eax
     jae invalid
     mov eax,ecx
     out dx,eax
@@ -668,6 +698,8 @@ origin:
     in eax,dx
     xor edx,edx
     div esi
+    cmp eax,65535
+    ja invalid
     mov [ss:bp+24],dx
     mov [ss:bp+20],ax
     jmp .done
@@ -759,13 +791,14 @@ state:
     jne invalid
     call port
     jc invalid
-    call extension
-    jc invalid
     mov eax,[es:bx+20]
     sub eax,10000000
     cmp eax,30000000
     ja invalid
-    cmp dword [es:bx+16],VRAM_BYTES / 65536
+    call capacity
+    jc invalid
+    shr eax,16
+    cmp [es:bx+16],eax
     ja invalid
     add dx,16
     mov eax,[es:bx+4]
@@ -969,7 +1002,7 @@ revision db '3.0',0
     mode 0x144,1920,1080,32
 %endmacro
 %macro mode 4
-%if %2 > MAX_WIDTH || %3 > MAX_HEIGHT || (%2 * %3 * (%4 / 8)) > VRAM_BYTES
+%if %2 > MAX_WIDTH || %3 > MAX_HEIGHT || (%2 * %3 * (%4 / 8)) > MIN_VRAM_BYTES
     %error Invalid SVGA mode geometry
 %endif
     dw %1
@@ -1052,8 +1085,6 @@ pm32:
     test bx,bx
     jnz .bad
     movzx edi,dx
-    cmp edi,255
-    ja .bad
     call pm_port
     jc .bad
     call pm_extension
@@ -1061,8 +1092,7 @@ pm32:
     in eax,dx
     test eax,eax
     jz .unavailable
-    lea eax,[edi+1]
-    out dx,eax
+    select_bank .bad
     jmp .ok
 .unavailable:
     popad
@@ -1073,7 +1103,10 @@ pm32:
     movzx edi,dx
     shl edi,16
     mov di,cx
-    cmp edi,VRAM_BYTES / 4
+    call pm_capacity
+    jc .bad
+    shr eax,2
+    cmp edi,eax
     jae .bad
     call pm_port
     jc .bad
@@ -1145,7 +1178,7 @@ pm32:
     mov ax,0x014f
     ret
 
-    pci_access pm_pci,pm_port,pm_extension
+    pci_access pm_pci,pm_port,pm_extension,pm_capacity
     frame_wait pm_wait,pm_extension
 pm_end:
 bits 16

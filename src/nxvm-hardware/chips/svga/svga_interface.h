@@ -4,16 +4,20 @@
 #include "lib/types/scalar_interface.h"
 
 #define NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS 16666667u
-#define NXVM_HARDWARE_CHIPS_SVGA_BYTES 16777216u
+#define NXVM_HARDWARE_CHIPS_SVGA_MIN_BYTES 16777216u
+#define NXVM_HARDWARE_CHIPS_SVGA_MAX_BYTES 268435456u
 #define NXVM_HARDWARE_CHIPS_SVGA_WIDTH 1920u
 #define NXVM_HARDWARE_CHIPS_SVGA_HEIGHT 1080u
 
 /* Caller supplies zeroed state and aligned storage through final unmap.
+ * bytes is the immutable backing length in whole 64 KiB banks within
+ * MIN_BYTES..MAX_BYTES, independent of PCI aperture rounding.
  * Bank zero releases the VGA aperture. Pending origin is encoded plus one. */
 typedef struct nxvm_hardware_chips_svga_device {
     lib_u32 candidate[3];
     lib_u32 bank, period, pending, sequence;
     lib_u32 mode, pitch, origin;
+    lib_u32 bytes;
     lib_u32 *pixels;
 } nxvm_hardware_chips_svga_device;
 
@@ -24,7 +28,8 @@ typedef struct nxvm_hardware_chips_svga_raster {
 } nxvm_hardware_chips_svga_raster;
 
 /* Two register blocks, 16 and 32 bytes. Primary +12 belongs to the
- * integrating board. Reads start at the requested little-endian lane. */
+ * integrating board. Extended +16 reads storage bytes and writes the
+ * restore candidate mode. Reads start at the requested little-endian lane. */
 void nxvm_hardware_chips_svga_reset(nxvm_hardware_chips_svga_device *chip);
 lib_u32 nxvm_hardware_chips_svga_read(const nxvm_hardware_chips_svga_device *chip, lib_u16 port);
 void nxvm_hardware_chips_svga_write(nxvm_hardware_chips_svga_device *chip, lib_u16 port, lib_u8 bytes, lib_u32 value);
