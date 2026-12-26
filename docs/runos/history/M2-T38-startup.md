@@ -1629,3 +1629,32 @@ port handling alone cannot claim to remove a half-second. No
 port suppression, timing alteration or fake printer response.
 Private tools and results consumed, slot empty. No production
 or release change. Continue investigation under S6.
+
+### S6 Vista first transfer cost
+
+P17 after 480108262c. Serial private Vista Overlay probes, no optical,
+one NAT, one VP. Wall and CPU seconds through first panel detection.
+X to exit after the usual 20 s from bar. Software ms sum in the first
+15 s after the first transfer probe, including guest execution in the
+scalar transfer helper, excluding surrounding preparation, VP and post.
+No historical binary run. Different amounts of startup covered.
+
+| Probe | Bar | Panel | CPU | X to exit | Software ms | Completed | Walk counter | Policy returns |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| W78 | 14.8369 | 15.2706 | 14.7188 | 5.2428 | 1266.56 | 375754 | 97793 | 0 |
+| W79 | 16.0917 | 16.4748 | 16.6094 | 5.3360 | 1132.92 | 334439 | 89365 | 31537 |
+| W80 | 16.9876 | 17.1870 | 16.5625 | 5.3029 | 1192.28 | 351158 | 93433 | 11127 |
+
+W78 C064h at 81BB4230h. All 7989 first transfers completed at
+35 steps and eight additional walks each (542.85 ms). The next seven
+positions added no walks and reached the eighth transfer 7920 times.
+The count starts after context preparation. W79 learned a return
+after five completions with at least seven initial walks and no more
+walks. New hot start 1F3h (289.35 ms). W80 required eight completions
+and eight walks and suppressed consecutive hint use. 1F1h now cost
+326.05 ms. Changing the origin loses previously shared translations.
+The returns are decisions, not a count of saved or added exits.
+No end-to-end benefit demonstrated. W80 panel left area unfilled at
+detection, unlike W78 and W79. Rejected both trials. Private slot
+verified empty, six disks retained, free 276.63 GiB. Proceed with
+the distinct initial RAM optimization proven eligible on W73 to W75.

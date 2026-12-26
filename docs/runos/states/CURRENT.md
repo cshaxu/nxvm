@@ -168,6 +168,16 @@ P14 [Vista runnable work](../history/M2-T38-startup.md#s6-vista-runnable-work)
 finds CPU contention while preserving the single-VP reference.
 P15 places [dual vCPU](../proposals/m2-dual-vcpu.md) first after T38. No SMP implementation in S6.
 P16 [controller and installed helper](../history/M2-T38-startup.md#s6-controller-and-installed-helper) records W71 to W77.
+P17 admits Shared initial RAM reset work under the owner's standing
+non-frozen Core approval. Base owns zero allocation, writes and loans.
+Only skip a redundant first fill while the backing is still private
+and untouched. No change to the Machine API, delivery of writes,
+parity, reset state, guest size, hardware or timing. Internal writable
+storage lookup may require a mutable map. Verify fresh, written,
+borrowed and repeated resets in Base, both backends and affected
+Windows builds, units and releases for NXVM, My5160, My5170, MyOB300,
+MyPC110, MyRaidenII and RunOS. Only RunOS integrations. One combined
+delivery after implementation. Keep speculative policy trials private.
 No demonstrated ten-second 2000 or Vista path yet. S6 remains open.
 
 | Field | Required record |
