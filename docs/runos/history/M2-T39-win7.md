@@ -75,3 +75,53 @@ edits from another session.
 | Exit Criteria | Installed interactive RTM and boot without DVD. Retain display and recovery checks for qualification. |
 | Original Owner Request | Run Windows 7 RTM in Direct first. Move optional SMP to the queue tail. |
 | Similar-Issue Sweep | Review T34 storage handoff, T36 display, reboot and power. |
+
+## S2 driver and recovery observations
+
+P1 e58054271d. Same preview as S1. One VP, 1 GiB, LSI, no DVD,
+one NAT adapter and a temporary diagnostic floppy. Overlay only.
+No installation persisted in this sample.
+
+- Before add-ons, 83 present devices, one code 28 on USB VID 5255
+  PID 0007 instance COM3. Inbox Standard VGA, 800x600x32, pitch 3200,
+  RGB masks 00ff0000/0000ff00/000000ff, theme active, composition off.
+  10 modes including 1024x768x32. Reported 1 Hz is a placeholder.
+  Automatic 1024x768 minimum not met. No attribution to EDID, firmware
+  or shell without request traces. No WDDM or Glass claim.
+- First diagnostic installer required a missing UCRT. Rebuilt the local
+  helper with system imports only. Network location and compatibility
+  prompts interfered with focus, one premature shutdown. Recovered in
+  disposable overlays. Confirmed both publisher prompts normally.
+- RunVBE and RunGuest after reboot: 664x521x32 pitch 2656, maximized
+  1280x649x32 pitch 5120. Five standard 32-bit modes from 640x480
+  through 1920x1080 plus dynamic mode. Same RGB masks. 86 present,
+  zero problems or unknown status. RunCOM INF binds Microsoft usbser,
+  installation DLL requests the available matching number. Verified
+  COM3 with mode, not a serial data pass-through test.
+- Inbox E100B, IBM 10/100 EtherJet PCI Adapter, DHCP 10.0.2.15/24,
+  gateway 10.0.2.2. Both ordinary and forced TCP nslookup via
+  10.0.2.3 returned A records for example.com.
+- Advanced startup menu in Overlay, selected low-resolution video.
+  Interactive 640x480x32 pitch 2560, 87 present, no problems.
+  Removed temporary menu option and rebooted normally. RunVBE back
+  at 664x521x32, COM3 and network intact. Window close to exit 0
+  took 12.640 s including shutdown. Not the S3 timing run.
+
+### M2 T39 S2 devices, display and recovery
+
+Identifier Mode: Continuation after [S1](../history/M2-T39-win7.md) P2
+52a352cc14. Owner requests the remaining Windows 7 RTM driver, desktop,
+network, recovery and performance work. P1 admit. P2 record native and
+enhanced evidence and remaining limits. Follow the [proposal](../proposals/m2-win7.md),
+reading set, execution, source policy, coding, architecture, UI,
+performance and [display gates](../etc/display-firmware.md#vista-and-windows-7).
+Use single VP, LSI and the existing installed disk. Record inbox mode
+and device errors before changes. Test matching RunCOM and RunVBE with
+RunGuest in Overlay first. Verify actual device assignment, modes, input,
+network and recovery. Keep driver consent, no signing bypass or WDDM
+claim. Persist verified driver updates only with authority. Stop on
+media conflict, space below 275 GiB or data risk. Preserve failures.
+No optimization, SMP or other guest changes. No ABI change planned.
+Coordinator owns the visible guest and commits. Independent helpers
+prepare display diagnostics, network checks and S3 timing in private
+slots without running guests. S3 retains the no-disc NAT baseline.

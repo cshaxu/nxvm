@@ -137,24 +137,7 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T39 S2 devices, display and recovery
-
-Identifier Mode: Continuation after [S1](../history/M2-T39-win7.md) P2
-52a352cc14. Owner requests the remaining Windows 7 RTM driver, desktop,
-network, recovery and performance work. P1 admit. P2 record native and
-enhanced evidence and remaining limits. Follow the [proposal](../proposals/m2-win7.md),
-reading set, execution, source policy, coding, architecture, UI,
-performance and [display gates](../etc/display-firmware.md#vista-and-windows-7).
-Use single VP, LSI and the existing installed disk. Record inbox mode
-and device errors before changes. Test matching RunCOM and RunVBE with
-RunGuest in Overlay first. Verify actual device assignment, modes, input,
-network and recovery. Keep driver consent, no signing bypass or WDDM
-claim. Persist verified driver updates only with authority. Stop on
-media conflict, space below 275 GiB or data risk. Preserve failures.
-No optimization, SMP or other guest changes. No ABI change planned.
-Coordinator owns the visible guest and commits. Independent helpers
-prepare display diagnostics, network checks and S3 timing in private
-slots without running guests. S3 retains the no-disc NAT baseline.
+T39 S2 [Overlay qualification](../history/M2-T39-win7.md#s2-driver-and-recovery-observations) complete. S3 timing pending.
 
 ## Earlier deliveries
 
