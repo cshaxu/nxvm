@@ -137,9 +137,26 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T40 Windows 7 performance
+### M2 T40 S11 Integrated closure audit
 
-S10 P3 closes [memory layout](../history/M2-T40-performance.md#s10-windows-7-memory-layout) after 6b04ecf046. T40 remains open. Start took 15.507 and 13.075 s. Preserve the S8 disk. No clean target authorized.
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S10 P3 4b2b705827. |
+| Admission And Approval | Owner accepts the timing gap and existing evidence for T40 closure. |
+| Objective | Audit T40 against 3d2206b104, reconcile planning drafts with delivery and assign remaining work. |
+| Non-goals | No code, build, VM launch, clean install, disk edit or next admission. |
+| Reference Baseline | [S10](../history/M2-T40-performance.md#s10-windows-7-memory-layout) and S6 through S9 records. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 audit and archive. |
+| Files And ABI Surface | RunOS records only. No ABI or preview change. |
+| Applicable Rules | Reading set, execution, documentation, coding gates, performance and media rules. |
+| Verification | Review cumulative changes, receipts, release digest, links, document gates, RunOS check, diff and actual remote. |
+| Expected Markers | Keep the missed target visible and delegate NT6 measurements to the dual VP candidate. |
+| Asset Needs | Existing records and preview only. |
+| Reporting Requirements | Eight findings, size, times, failures and carryover. |
+| Stop Conditions | Unreconciled evidence, unintended changes or failed verification. |
+| Exit Criteria | Document owner disposition without certifying ten seconds or a fresh install. |
+| Original Owner Request | 好，请你做好S11综合审计收口。 |
+| Similar-Issue Sweep | Check proposal index, roadmap, queue and outstanding debt. |
 
 ## Earlier deliveries
 
