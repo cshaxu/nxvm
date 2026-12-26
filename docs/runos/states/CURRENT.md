@@ -180,6 +180,17 @@ MyPC110, MyRaidenII and RunOS. Only RunOS integrations. One combined
 delivery after implementation. Keep speculative policy trials private.
 P18 9f7dacd5f2 and P19 [first reset and storage timing](../history/M2-T38-startup.md#s6-first-reset-implementation-and-storage-timing) passed focused routes. Joint delivery pending.
 P20 [processor and optional port partition](../history/M2-T38-startup.md#s6-processor-and-optional-port-partition) includes owner-approved optional COM1 and LPT1 trial only. Default unchanged.
+Owner extended S6 after P20 to follow host port identity. Do not
+substitute ISA COM1 for USB COM3. Product discovers supported active
+ports once, Board registers matching ISA COM1 and LPT1, IRQ and
+ACPI only when present. Model USB CDC ACM on the existing OHCI.
+Preserve host COM number as device identity and check guest naming
+separately. No host peripheral I/O or physical passthrough.
+Shared nxvm-hardware owns OHCI transfer, reset and NAK semantics.
+Only RunOS uses this controller. Test mixed endpoints, optical
+regression, legacy presence, USB enumeration and guest binding in
+Overlay. Keep W87 and W88 separate. No persistent guest changes,
+no frozen edits. Deliver by ownership and retain joint acceptance.
 No demonstrated ten-second 2000 or Vista path yet. S6 remains open.
 
 | Field | Required record |

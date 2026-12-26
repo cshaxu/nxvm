@@ -32,3 +32,8 @@ Candidate S7 covers the Windows 2000 enumeration and notification path,
 S8 Vista foreground and panel activation, S9 common execution costs and
 XP retention, S10 a single cumulative qualification. Each needs its own
 evidence before credit. No early completion based on the fastest sample.
+
+S6 host inventory extension. Mirror supported present ports on their
+actual bus at startup. Omit absent legacy devices. Model USB CDC ACM
+on OHCI with the host COM number as stable identity. Check guest port
+assignment independently in Overlay. No physical serial I/O.
