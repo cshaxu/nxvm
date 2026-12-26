@@ -137,26 +137,7 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T40 S2 Windows 7 ReadyBoot
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after [S1 attribution](../history/M2-T40-performance.md#s1-single-vp-attribution). |
-| Admission And Approval | Owner accepts the proposed Windows 7 performance task after T39. P1 admit, P2 evidence. |
-| Objective | Test cache cost in disposable Overlay. Preserve normal boot and services. |
-| Non-goals | No persistent changes to installed guests, SMP, display stack, activation or timing policy. |
-| Reference Baseline | [T39 S3](../history/M2-T39-win7.md#s3-installed-baseline). |
-| Candidate Proposal | [Performance](../proposals/m2-win7-performance.md). |
-| Files And ABI Surface | RunOS records, temporary diagnostics only. RunOS owns build/current/runos/t40/slot-0, 128 MiB, 10 min per trial, stop on 120 s stall, clear after use. No public changes. |
-| Applicable Rules | RunOS reading set, execution, source policy, documentation, performance and cleanup. |
-| Verification | Separate restart from cold launch, measure boot, input and shutdown, document checks and remote. |
-| Expected Markers | Process-relative timings, working input, exit zero and ranked costs with confidence. |
-| Asset Needs | Win7 RTM x86 installed image in Overlay, LSI, one VP and NAT, no optical or floppy. |
-| Reporting Requirements | Retain misses, distinguish overlaps, driver identity and workload. |
-| Stop Conditions | Media conflict, unknown ownership, O below 275 GiB. |
-| Exit Criteria | Determine whether a guest-only option warrants cold validation. Distinguish product costs. |
-| Original Owner Request | 好 继续 |
-| Similar-Issue Sweep | Review Vista and XP analogues without changing either. |
+T40 open after [S2](../history/M2-T40-performance.md#s2-volatile-boot-cache-selection). No active S.
 
 ## Earlier deliveries
 

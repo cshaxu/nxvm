@@ -106,3 +106,65 @@ Slot verified empty. S1 complete.
 | Exit Criteria | Trace measured intervals, mark unknowns and select the next intervention from evidence. |
 | Original Owner Request | 好 继续 |
 | Similar-Issue Sweep | Review Vista and XP analogues without changing either. |
+
+## S2 Volatile boot-cache selection
+
+P1 8b07342f6b. Private diagnostic linked from the RunOS graph, same
+disk, hardware, NAT and boot configuration as S1. No installed change.
+Runtime and map samples are diagnostics. Session restart times start
+with Enter on the guest restart command, not process creation. The
+last captured window before reset is an approximation. Do not
+subtract these from cold boot measurements.
+
+### EnablePrefetcher
+
+The Parameters key under rdyboost had only ReadyBootPlanAge among
+DWORDs. Changed the existing EnablePrefetcher from 3 to 1 and read
+it back. Left EnableSuperfetch at 3. Restart. The final old window
+at 12.096 s disappeared at 12.187 s. New taskbar 27.314 s, Start
+input 27.756 s and visible menu 27.978 s. Process reads at the first
+missing frame and taskbar were 706556308 and 1082892692 bytes.
+The original startup had 18 rdyboost observations. The extended
+watch after starting the shutdown had 17. Sampling spans differ.
+The hotspot remains. X sent 47.411 s, exit zero at 59.028 s,
+11.616 s for shutdown. Discarded the change at exit.
+
+### UseReadyBoot
+
+Fresh Overlay with original prefetch settings. Tested only the
+Vista-style DWORD UseReadyBoot set to 0 under rdyboost Parameters.
+Read it back before restart. This value was absent on the disk.
+Writing it does not imply the driver supports it. Old window present
+15.102 s, missing 15.203 s, taskbar 31.450 s, input 31.886 s and
+verified Start 32.131 s. Process reads 639673138 and 1015699250
+bytes at window loss and taskbar. Original startup sampled rdyboost
+16 times, extended watch 14 times after restarting. The same image
+offset range remained active. No evidence to recommend either setting.
+X at 51.513 s and exit zero at 63.047 s, 11.534 s shutdown.
+
+S2 complete. No product changes or measured gain. Discarded both
+trials and verified the temporary slot empty. Keep the installed
+configuration. T40 remains open on prefetch and actual I/O cost,
+user-session shutdown, interactive response and final qualification.
+Neither reboot result substitutes for the S1 cold observation.
+
+### M2 T40 S2 Windows 7 ReadyBoot
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S1 attribution](../history/M2-T40-performance.md#s1-single-vp-attribution). |
+| Admission And Approval | Owner accepts the proposed Windows 7 performance task after T39. P1 admit, P2 evidence. |
+| Objective | Test cache cost in disposable Overlay. Preserve normal boot and services. |
+| Non-goals | No persistent changes to installed guests, SMP, display stack, activation or timing policy. |
+| Reference Baseline | [T39 S3](../history/M2-T39-win7.md#s3-installed-baseline). |
+| Candidate Proposal | [Performance](../proposals/m2-win7-performance.md). |
+| Files And ABI Surface | RunOS records, temporary diagnostics only. RunOS owns build/current/runos/t40/slot-0, 128 MiB, 10 min per trial, stop on 120 s stall, clear after use. No public changes. |
+| Applicable Rules | RunOS reading set, execution, source policy, documentation, performance and cleanup. |
+| Verification | Separate restart from cold launch, measure boot, input and shutdown, document checks and remote. |
+| Expected Markers | Process-relative timings, working input, exit zero and ranked costs with confidence. |
+| Asset Needs | Win7 RTM x86 installed image in Overlay, LSI, one VP and NAT, no optical or floppy. |
+| Reporting Requirements | Retain misses, distinguish overlaps, driver identity and workload. |
+| Stop Conditions | Media conflict, unknown ownership, O below 275 GiB. |
+| Exit Criteria | Determine whether a guest-only option warrants cold validation. Distinguish product costs. |
+| Original Owner Request | 好 继续 |
+| Similar-Issue Sweep | Review Vista and XP analogues without changing either. |
