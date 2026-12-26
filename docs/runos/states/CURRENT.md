@@ -172,6 +172,17 @@ import only the two upstream header comments and manifests, update the
 NXVM pin and clarify [port coverage](../proposals/m2-network-startup.md#usb-serial-acceptance-scope).
 No guest change or additional performance claim.
 
+S7 extension after P5. Owner requests automatic USB serial binding and
+host numbering with normal Windows PnP prompts preserved. P6 amend the
+scope. P7 guest add-on, packaging and tests. P8 evidence and handoff.
+Use only the RunOS USB identity, guest inbox driver and supported port
+arbitration. No forced allocation, guest policy change, host driver or
+new resident process. Verify NT5 and Vista with disposable Overlay,
+inspect actual device status and numbering, separate an initial consent
+prompt from repeat detection. No installed-disk writes. Preserve S6
+startup measurements separately. Apply the product verification tier
+and report unverified combinations.
+
 ## Earlier deliveries
 
 | Task | Disposition |
