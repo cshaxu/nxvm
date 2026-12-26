@@ -865,3 +865,84 @@ impact after review and retain only RunOS integrations.
 | Exit Criteria | Trace policy and cost on the installed system. Keep ordinary cold boot performance and persistent learning qualification open. |
 | Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
 | Similar-Issue Sweep | Compare S4 and S5, distinguish identity from disk performance and learning. |
+
+## S9 Installed guest prequalification
+
+P1 982e783501. RAM sensitivity check only. Same learned disk,
+SP1, single VP, no mounted DVD, one Intel NAT, LSI, normal graphics,
+Overlay. No other guest, Direct or separate VHD. Temporary private
+link of board, DMA boundary and banner from the qualified RunOS
+graph. Initial forced header in main.c obscured a Windows declaration,
+so applied the override only to both board objects. Strict compile
+then passed. RAM ends at 0x7fffffff, CMOS high word 0x7f00, PCI
+still begins at 0x80000000. WMI visible 2096756 KiB, SysMain running.
+
+* 24% host busy, 9964347392 bytes free before launch. First window
+  1.816 s, bar 16.479, input 16.909, visible Start 17.113 (frame
+  144, CPU 16.219, 398763466 process read bytes). No extra reads
+  between 9.179 and 12.097, CPU rose from 7.953 to 11.063 s.
+* ReadyBoost event 1015 at 10:34:11, 10365 demand reads and 9604
+  hits. The same plan read 234397696 bytes in 6512 prefetch reads,
+  1991261 us. Windows event 100 main path 8998 ms, loader 1595,
+  BootPNP 2731, device init 2714, driver init 2824, system PNP 2806,
+  Explorer 1304. BootPNP 2313 ms shorter than S8's event sample
+  even with 309 ms longer prefetch. Overlap precludes subtraction
+  as a measurement of compression time. Different host conditions
+  and one observation. No conclusion that all 2313 ms are causal.
+* X after inspection, normal exit at 131.986 s. Installed hash and
+  last write matched S8. Still 7.113 s over target on different
+  hardware. No change to the default, release or 1 GiB requirements.
+
+### CPU attribution on the learned disk
+
+Cleared the RAM probe. One 1 GiB Overlay with private WHP QPC and
+processor counter observation. Header spellings fixed before launch.
+One sample per 100 ms after VP return. 14% busy before launch,
+10564825088 bytes free, taskbar 18.647, Ctrl+Esc 19.066,
+Start 19.293 at 17.641 CPU, 398882243 process bytes read. X 38.666,
+exit zero 42.612, elapsed close 3.946. No release credit.
+
+| Interval s | Calls | WHP call ms | Runtime ms | Hypervisor ms | I/O count | I/O ms | LP changes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.395–4.024 | 40762 | 1484 | 1207 | 320 | 31774 | 114 | 292 |
+| 4.024–9.075 | 72993 | 2314 | 1879 | 672 | 72698 | 545 | 2562 |
+| 9.075–14.359 | 3427 | 5028 | 4940 | 65 | 2320 | 21 | 179 |
+| 14.359–19.262 | 22083 | 4316 | 3974 | 192 | 9851 | 58 | 341 |
+| All deltas | 139265 | 13141 | 12000 | 1249 | 116643 | 738 | 3374 |
+
+Counter sets overlap. The 5.284 s interval includes 5.028 s inside
+VP calls and only 65 ms hypervisor time. Even removing all outside-VP
+work would leave 13.141 s of VP calls, prior to any interaction of
+those costs. The earlier storage window has 2737 ms outside calls.
+LP changes compare the logical processor returning from consecutive
+VP calls on this host. They do not establish where all intervening
+work ran. Of 13.141 s, about 12.900 s returned on LPs 0 through 7,
+all class 1. Most transitions happened in the storage interval.
+
+Single-thread placement experiment only in the temporary executable.
+No previous binary or control run. After 90 s waiting for host load,
+13% busy and 9845170176 bytes free. Selected current processor 5 on
+the first return and restricted just this diagnostic thread for its
+remaining lifetime. From 0.655 to 18.157 s, 139016 calls, 14084 ms
+inside WHP, Runtime 12102 ms, Hypervisor 1470 ms, 116265 I/O
+intercepts and 683 ms I/O. No further observed location changes.
+Taskbar 17.645, input 18.059, menu 18.243, CPU 18.219, process reads
+398881803. X 37.664, exit zero 42.168 s, shutdown 4.504 s.
+
+The first observed VP return preceded the previous sample's by
+740 ms before the placement intervention. Return-to-menu difference
+about 310 ms. CPU to menu rose 578 ms and shutdown was longer.
+Insufficient evidence for hard placement. Discarded the candidate.
+The ordinary profile has a large in-VP workload. Do not extrapolate
+a ten-second result from cutting exit counts or moving threads.
+Follow the high I/O interval and separate guest computation before
+altering machine selection.
+
+Verified exit and the S8 image SHA-256 and last-write time. Removed
+only the owned slot on the media volume. Seven VHDs remain. O free
+277.01 GiB, no change to build caches. Both processor probes and the
+board experiment used existing qualification objects plus temporary
+replacements. No shipped code, tests, product size, ABI or release
+changes. All ten pinned trees match. S9 P2 records diagnostics only.
+The installed base remains serviced SP1. Neither setup nor a qualifying
+ten-second launch has been demonstrated in this stage.
