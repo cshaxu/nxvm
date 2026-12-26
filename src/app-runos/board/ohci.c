@@ -111,6 +111,12 @@ lib_status app_runos_board_ohci_install(app_runos_board_pci_bus *bus, app_runos_
     };
     hc->chip = nxvm_hardware_chips_optical_ohci_create(app_runos_board_optical_bus_bind(&hc->endpoint, bus), 0x00065255u);
     if (!hc->chip) return LIB_STATUS_NO_MEMORY;
+    const app_runos_board_ports *ports = bus->power->ports;
+    for (unsigned i = 0; ports && i < ports->config.count; ++i) {
+        app_runos_board_usb_serial_init(&hc->serial[i], ports->config.usb[i]);
+        nxvm_hardware_chips_optical_ohci_attach(hc->chip,
+            NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS + i, &hc->serial[i].function);
+    }
     app_runos_board_scan(hc);
     bus->slots[5] = &hc->endpoint.pci;
     const x86_core_base_machine_memory_device_route route = {

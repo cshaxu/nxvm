@@ -105,7 +105,7 @@ static lib_status app_runos_firmware_debug_write(void *context, lib_u16 port, li
 
 /* Paths describe stable controller positions. SeaBIOS matches the live
  * devices at each POST, including USB insertions since the last reset.
- * No non-optical USB or floppy media are currently attached. */
+ * USB serial functions never contribute a storage path. */
 static lib_status app_runos_firmware_install_boot_order(const app_runos_board_boot_targets *targets)
 {
     static char paths[48 * (3 + NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS + NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS)];
@@ -143,7 +143,8 @@ lib_status app_runos_firmware_prepare(const lib_u8 **font)
     return LIB_STATUS_OK;
 }
 
-lib_status app_runos_firmware_install(x86_core_base_machine_context *core, lib_bool trace, lib_bool acpi, lib_bool kit,
+lib_status app_runos_firmware_install(x86_core_base_machine_context *core, lib_bool trace,
+    const app_runos_firmware_acpi_config *acpi,
     const app_runos_board_boot_targets *targets)
 {
     static const x86_core_base_machine_firmware_provider provider = {app_runos_firmware_configure, app_runos_firmware_reset, LIB_NULL};
@@ -159,7 +160,7 @@ lib_status app_runos_firmware_install(x86_core_base_machine_context *core, lib_b
         status = app_runos_firmware_fwcfg_add_file("vgaroms/isavga.bin", app_runos_firmware_vga, sizeof(app_runos_firmware_vga));
     if (status == LIB_STATUS_OK)
         status = app_runos_firmware_fwcfg_add_file("genroms/vbe.rom", nxvm_hardware_firmware_vbe_rom, sizeof(nxvm_hardware_firmware_vbe_rom));
-    if (status == LIB_STATUS_OK && acpi) status = app_runos_firmware_acpi_install(kit);
+    if (status == LIB_STATUS_OK && acpi) status = app_runos_firmware_acpi_install(acpi);
     if (status == LIB_STATUS_OK && targets) status = app_runos_firmware_install_boot_order(targets);
     if (status == LIB_STATUS_OK) status = app_runos_firmware_fwcfg_install(core);
     return status;

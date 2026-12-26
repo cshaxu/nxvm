@@ -269,8 +269,13 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
     const app_runos_board_boot_targets targets = {
         *order, cd ? cd->units : 0, scsi ? scsi->units : 0, engine.usb != LIB_NULL, has_disk
     };
+    const app_runos_firmware_acpi_config acpi = {
+        .kit = kit,
+        .com1 = power && power->ports && power->ports->config.com1,
+        .lpt1 = power && power->ports && power->ports->config.lpt1
+    };
     if (status == LIB_STATUS_OK)
-        status = app_runos_firmware_install(*core, !present, power != LIB_NULL, kit, &targets);
+        status = app_runos_firmware_install(*core, !present, power ? &acpi : LIB_NULL, &targets);
     if (status == LIB_STATUS_OK) status = x86_core_base_machine_freeze_execution_providers(*core);
     if (status == LIB_STATUS_OK) status = app_runos_machine_wake_create(&engine);
     if (status != LIB_STATUS_OK) {

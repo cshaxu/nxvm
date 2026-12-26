@@ -374,10 +374,12 @@ static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
     app_runos_machine_wake_destroy(&engine);
 }
 
+void app_runos_test_board_check_usb_serial(void);
 void app_runos_test_storage_check_optical_window(void);
 
 int main(int argc, char **argv)
 {
+    app_runos_test_board_check_usb_serial();
     app_runos_test_storage_check_optical_window();
     const lib_bool audit = argc == 2 && lib_text_compare(argv[1], "--qualify") == 0;
     lib_test_assert(argc == 1 || audit);

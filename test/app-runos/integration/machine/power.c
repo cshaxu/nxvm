@@ -31,7 +31,7 @@ void app_runos_test_integration_machine_check_power(x86_core_base_machine_contex
     lib_test_assert(nxvm_hardware_board_base_pic_initialize(&services.pic_master,
         &services.pic_slave, core, NXVM_HARDWARE_BOARD_BASE_PIC_TOPOLOGY_CASCADED) == LIB_STATUS_OK);
     /* Isolated PM endpoint with firmware decode already enabled. */
-    app_runos_board_ports ports = {0};
+    app_runos_board_ports ports = {.config = {.com1 = LIB_TRUE, .lpt1 = LIB_TRUE}};
     app_runos_board_power power = {.decode = LIB_TRUE, .ports = &ports};
     nxvm_hardware_board_base_profile_binding device = {0};
     lib_test_assert(app_runos_board_power_bind(&services, &power, &device) == LIB_STATUS_OK);

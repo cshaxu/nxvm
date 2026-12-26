@@ -1,6 +1,7 @@
 #ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0a00
 #endif
+#include "host_ports.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/file_interface.h"
 #include "config.h"
@@ -103,6 +104,10 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
     nxvm_hardware_board_base_media_registry *media = LIB_NULL;
     lib_u8 *kit = LIB_NULL;
     lib_status status;
+    if (power) {
+        status = app_runos_product_host_ports(&ports.config);
+        if (status != LIB_STATUS_OK) return status;
+    }
     if (*path) {
         status = app_runos_storage_vhd_probe(path, &disk.sectors);
         if (status != LIB_STATUS_OK) return app_runos_product_disk_failure(path, status);

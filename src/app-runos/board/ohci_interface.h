@@ -2,11 +2,14 @@
 #define APP_RUNOS_BOARD_OHCI_INTERFACE_H
 
 #include "optical_pci_interface.h"
+#include "usb_serial.h"
+#include "ports_interface.h"
 
 typedef struct app_runos_board_ohci {
     app_runos_board_optical_pci endpoint;
     nxvm_hardware_chips_optical_ohci *chip;
     app_runos_storage_optical drives[NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS];
+    app_runos_board_usb_serial serial[APP_RUNOS_BOARD_USB_SERIAL_PORTS];
     lib_u64 scan;
     app_runos_storage_optical *fixed[2 + NXVM_HARDWARE_CHIPS_OPTICAL_SCSI_TARGETS];
     lib_size fixed_count;

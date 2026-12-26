@@ -73,7 +73,39 @@ static void app_runos_test_integration_firmware_verify_pci_resources(const lib_u
         app_runos_test_integration_firmware_word32(memory + 14) == APP_RUNOS_BOARD_PCI_LAST && memory[26] == 0x79u);
 }
 
-static void app_runos_test_integration_firmware_verify_acpi(x86_core_base_machine_context *core)
+static void app_runos_test_integration_firmware_verify_isa(const lib_u8 *data,
+    const app_runos_firmware_acpi_config *config)
+{
+    const lib_u32 length = app_runos_test_integration_firmware_word32(data + 4);
+    /* Optional devices reopen ISA0 after the original _SB scope. */
+    lib_u32 pos = 36u;
+    while (pos + 7u <= length && lib_memory_compare(data + pos + 3, "_SB_", 4u)) ++pos;
+    lib_test_assert(pos + 7u <= length && data[pos] == 0x10u && (data[pos + 1] & 0xc0u) == 0x40u);
+    pos += 1u + (data[pos + 1] & 15u) + 16u * data[pos + 2];
+    const lib_u8 path[] = {0x2f,3,'_','S','B','_','P','C','I','0','I','S','A','0'};
+    const lib_u8 serial[] = {0x47,1,0xf8,3,0xf8,3,1,8,0x22,16,0,0x79,0};
+    const lib_u8 parallel[] = {0x47,1,0x78,3,0x78,3,1,3,0x22,128,0,0x79,0};
+    for (lib_u32 i = 0; i < 2u; ++i) {
+        if (!(i ? config->lpt1 : config->com1)) continue;
+        lib_test_assert(pos + 55u <= length && data[pos] == 0x10u && data[pos + 1] == 54u);
+        lib_test_assert(!lib_memory_compare(data + pos + 2, path, sizeof(path)));
+        const lib_u8 *device = data + pos + 16;
+        lib_test_assert(device[0] == 0x5bu && device[1] == 0x82u && device[2] == 37u);
+        lib_test_assert(!lib_memory_compare(device + 3, i ? "LPT1" : "COM1", 4u));
+        lib_test_assert(!lib_memory_compare(device + 26, i ? parallel : serial, sizeof(serial)));
+        pos += 55u;
+    }
+    if (config->kit) {
+        lib_test_assert(pos + 97u <= length && data[pos] == 0x10u && data[pos + 1] == 0x40u && data[pos + 2] == 6u);
+        lib_test_assert(!lib_memory_compare(data + pos + 3, path, sizeof(path)));
+        lib_test_assert(!lib_memory_compare(data + pos + 21, "FDC0", 4u));
+        pos += 97u;
+    }
+    lib_test_assert(pos == length);
+}
+
+static void app_runos_test_integration_firmware_verify_acpi(x86_core_base_machine_context *core,
+    const app_runos_firmware_acpi_config *config)
 {
     static lib_u8 area[131072];
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xe0000u, area, sizeof(area)) == LIB_STATUS_OK);
@@ -95,17 +127,7 @@ static void app_runos_test_integration_firmware_verify_acpi(x86_core_base_machin
     app_runos_test_integration_firmware_table(core, dsdt, "DSDT", data);
     lib_test_assert(!lib_memory_compare(data + 37, "_S5_", 4u) && data[45] == APP_RUNOS_BOARD_S5_TYPE);
     app_runos_test_integration_firmware_verify_pci_resources(data);
-    /* Without a kit the two legacy ports end the DSDT. Check the
-     * encoded Scope length against the table, including its length bytes. */
-    const lib_u8 scope[] = {0x2f,3,'_','S','B','_','P','C','I','0','I','S','A','0'};
-    const lib_u32 length = app_runos_test_integration_firmware_word32(data + 4);
-    lib_u32 pos = 39u;
-    while (pos + sizeof(scope) <= length &&
-        lib_memory_compare(data + pos, scope, sizeof(scope))) ++pos;
-    lib_test_assert(pos + sizeof(scope) <= length && data[pos - 3u] == 0x10u);
-    lib_test_assert((data[pos - 2u] & 0xc0u) == 0x40u);
-    const lib_u32 bytes = (data[pos - 2u] & 15u) + 16u * data[pos - 1u];
-    lib_test_assert(pos - 2u + bytes == length);
+    app_runos_test_integration_firmware_verify_isa(data, config);
     const lib_u8 routing[] = {'_','P','R','T',0x12,62,5,0x12,11,4,
         0x0c,255,255,3,0,0,0,0x0a,APP_RUNOS_BOARD_DISPLAY_IRQ,
         0x12,11,4,0x0c,255,255,5,0,0,0,0x0a,APP_RUNOS_BOARD_USB_IRQ,
@@ -144,13 +166,25 @@ int main(int argc, char **argv)
     lib_test_assert(nxvm_hardware_board_base_capture_cmos(board, cmos, sizeof(cmos)) == LIB_STATUS_OK);
     lib_test_assert(cmos[0x32u - 0x0eu] == 0x20u);
     lib_test_assert(app_runos_test_integration_firmware_serial_install(core) == LIB_STATUS_OK);
-    lib_test_assert(app_runos_firmware_install(core, LIB_TRUE, acpi, LIB_FALSE, LIB_NULL) == LIB_STATUS_OK);
+    const app_runos_firmware_acpi_config config = {.com1 = LIB_TRUE};
+    if (acpi) {
+        lib_u8 data[1024];
+        for (lib_u32 mask = 0; mask < 8u; ++mask) {
+            const app_runos_firmware_acpi_config devices = {
+                .com1 = (mask & 1u) != 0, .lpt1 = (mask & 2u) != 0, .kit = (mask & 4u) != 0
+            };
+            const lib_u32 length = app_runos_firmware_acpi_dsdt(data, sizeof(data), &devices);
+            lib_test_assert(length >= 36u && app_runos_test_integration_firmware_word32(data + 4) == length);
+            app_runos_test_integration_firmware_verify_isa(data, &devices);
+        }
+    }
+    lib_test_assert(app_runos_firmware_install(core, LIB_TRUE, acpi ? &config : LIB_NULL, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(app_runos_firmware_fwcfg_add_file("genroms/memory.bin", memory_rom, sizeof(memory_rom))
         == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     for (lib_u32 i = 0; i < 2u; ++i) {
         app_runos_test_integration_firmware_boot(core, acpi);
-        if (acpi) app_runos_test_integration_firmware_verify_acpi(core);
+        if (acpi) app_runos_test_integration_firmware_verify_acpi(core, &config);
     }
     lib_test_assert(x86_core_base_machine_destroy(core) == LIB_STATUS_OK);
     app_runos_test_integration_firmware_serial_destroy();

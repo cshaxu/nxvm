@@ -74,7 +74,7 @@ if(TARGET app-runos)
     endfunction()
     app_runos_test_integration(service integration/machine/busy.c integration/machine/wake.c)
     set(display_objects $<TARGET_OBJECTS:app-runos-display-objects>)
-    app_runos_test_integration(control storage/optical.c $<TARGET_OBJECTS:app-runos-control-objects> $<TARGET_OBJECTS:app-runos-power-objects>
+    app_runos_test_integration(control storage/optical.c board/usb_serial.c $<TARGET_OBJECTS:app-runos-control-objects> $<TARGET_OBJECTS:app-runos-power-objects>
         $<TARGET_OBJECTS:app-runos-scanout-objects> $<TARGET_OBJECTS:app-runos-bus-objects> ${display_objects})
     target_link_libraries(app-runos-test-control-check PRIVATE nxvm-hardware-adapter nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-chip-uart16550 nxvm-hardware-ata-dma emulator-machine kvm-base nxvm-hardware-board-base)
     target_link_libraries(app-runos-test-service-check PRIVATE nxvm-hardware-chip-svga nxvm-hardware-board-base nxvm-hardware-chip-uart16550)
@@ -121,11 +121,11 @@ if(TARGET app-runos)
     target_include_directories(app-runos-test-monitor-check PRIVATE ../../src/app-runos)
     target_compile_options(app-runos-test-monitor-check PRIVATE "$<TARGET_PROPERTY:app-runos-product-objects,COMPILE_OPTIONS>")
     x86_core_select_machine(app-runos-test-monitor-check x86-core-whp)
-    target_link_libraries(app-runos-test-monitor-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey
+    target_link_libraries(app-runos-test-monitor-check PRIVATE cfgmgr32 nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey
         nxvm-hardware-board-base nxvm-hardware-adapter)
     add_executable(app-runos-test-soft-check ${runos_all_objects} $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
     x86_core_select_machine(app-runos-test-soft-check x86-core-soft)
-    target_link_libraries(app-runos-test-soft-check PRIVATE nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
+    target_link_libraries(app-runos-test-soft-check PRIVATE cfgmgr32 nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
     # Keep provider symbols inspectable when the native test aggregate is absent.
     if(repository_core_ipo)
         target_link_options(app-runos-test-soft-check PRIVATE "$<$<CONFIG:Release>:-fno-lto>")
@@ -198,7 +198,7 @@ if(TARGET app-runos)
         add_executable(app-runos-test-post-check ${runos_all_objects}
             $<TARGET_OBJECTS:app-runos-firmware> $<TARGET_OBJECTS:app-runos-vbe>)
         x86_core_select_machine(app-runos-test-post-check x86-core-whp)
-        target_link_libraries(app-runos-test-post-check PRIVATE nxvm-hardware-chip-optical
+        target_link_libraries(app-runos-test-post-check PRIVATE cfgmgr32 nxvm-hardware-chip-optical
             nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550
             lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey
             nxvm-hardware-board-base nxvm-hardware-adapter)

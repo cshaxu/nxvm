@@ -1,0 +1,26 @@
+[Version]
+Signature="$Windows NT$"
+Class=Ports
+ClassGuid={4D36E978-E325-11CE-BFC1-08002BE10318}
+Provider="RunOS"
+DriverVer=01/01/2026,1.0.0.0
+
+[Manufacturer]
+RunOS=Devices
+
+[Devices]
+"RunOS USB Serial Port"=Serial,USB\VID_5255&PID_0007
+
+[Serial.NT]
+Include=mdmcpq.inf
+CopyFiles=FakeModemCopyFileSection
+
+[Serial.NT.Services]
+AddService=usbser,0x00000002,SerialService
+
+[SerialService]
+DisplayName="USB Serial Driver"
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%12%\usbser.sys

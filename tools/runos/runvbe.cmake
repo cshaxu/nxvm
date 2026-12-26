@@ -20,6 +20,7 @@ execute_process(COMMAND "${CC32}" -I "${CMAKE_CURRENT_LIST_DIR}/../../src"
     -o "${out}/runguest.exe" "${src}/runguest.c" "${src}/../common/vbe.c"
     -luser32 -ladvapi32 -lkernel32 COMMAND_ERROR_IS_FATAL ANY)
 configure_file("${src}/runvbe.inf" "${out}/runvbe.inf" @ONLY NEWLINE_STYLE CRLF)
+configure_file("${src}/runcom.inf" "${out}/runcom.inf" @ONLY NEWLINE_STYLE CRLF)
 find_program(NODE node REQUIRED)
 if(RUNOS_VERIFY_ADDON)
     execute_process(COMMAND "${CC32}" -Os -ffreestanding -nostdlib -Wall -Werror -std=c11

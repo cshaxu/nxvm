@@ -3,10 +3,17 @@
 
 #include "nxvm-hardware/board-base/board_profile_interface.h"
 #include "nxvm-hardware/chips/uart16550/uart16550_interface.h"
+#include "nxvm-hardware/chips/optical/optical_interface.h"
 
-/* A disconnected PC serial and printer port. The board profile owns
- * the clock and reset. No host device is opened. */
+#define APP_RUNOS_BOARD_USB_SERIAL_PORTS (NXVM_HARDWARE_CHIPS_OPTICAL_OHCI_PORTS - NXVM_HARDWARE_CHIPS_OPTICAL_USB_PORTS)
+
+typedef struct app_runos_board_port_config {
+    lib_bool com1, lpt1;
+    lib_u8 usb[APP_RUNOS_BOARD_USB_SERIAL_PORTS];
+    lib_u8 count;
+} app_runos_board_port_config;
 typedef struct app_runos_board_ports {
+    app_runos_board_port_config config;
     nxvm_hardware_chips_uart16550_device *uart;
     nxvm_hardware_board_base_pic_irq_source *irq;
     lib_u64 remaining;

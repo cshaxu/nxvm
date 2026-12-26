@@ -74,10 +74,16 @@ static const lib_u8 app_runos_firmware_aml[] = {
     8,'_','C','R','S',0x11,8,10,5, 0x22,0,16, 0x79,0,
     0x5b,0x82,37,'R','T','C','0', 8,'_','H','I','D',0x0c,0x41,0xd0,11,0,
     8,'_','C','R','S',0x11,16,10,13, 0x47,1,0x70,0,0x70,0,1,2, 0x22,0,1, 0x79,0,
-    /* Scope (_SB.PCI0.ISA0): 16550A COM1 and unidirectional SPP LPT1. */
-    0x10,0x4e,5, 0x2f,3,'_','S','B','_','P','C','I','0','I','S','A','0',
+};
+
+/* Each optional ISA scope has one length byte, a 14-byte path and one 39-byte device. */
+static const lib_u8 app_runos_firmware_com1[] = {
+    0x10,54, 0x2f,3,'_','S','B','_','P','C','I','0','I','S','A','0',
     0x5b,0x82,37,'C','O','M','1', 8,'_','H','I','D',0x0c,0x41,0xd0,5,1,
     8,'_','C','R','S',0x11,16,10,13, 0x47,1,0xf8,3,0xf8,3,1,8, 0x22,16,0, 0x79,0,
+};
+static const lib_u8 app_runos_firmware_lpt1[] = {
+    0x10,54, 0x2f,3,'_','S','B','_','P','C','I','0','I','S','A','0',
     0x5b,0x82,37,'L','P','T','1', 8,'_','H','I','D',0x0c,0x41,0xd0,4,0,
     8,'_','C','R','S',0x11,16,10,13, 0x47,1,0x78,3,0x78,3,1,3, 0x22,128,0, 0x79,0
 };
@@ -91,7 +97,8 @@ static const lib_u8 app_runos_firmware_floppy[] = {
     0x22,64,0, 0x2a,4,0, 0x79,0,
     8,'_','F','D','E',0x11,23,10,20, 1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
 };
-static lib_u8 app_runos_firmware_tables[APP_RUNOS_FIRMWARE_DSDT + 36 + sizeof(app_runos_firmware_aml) + sizeof(app_runos_firmware_floppy)];
+static lib_u8 app_runos_firmware_tables[APP_RUNOS_FIRMWARE_DSDT + 36 + sizeof(app_runos_firmware_aml) +
+    sizeof(app_runos_firmware_com1) + sizeof(app_runos_firmware_lpt1) + sizeof(app_runos_firmware_floppy)];
 
 static lib_u8 *app_runos_firmware_command(lib_u8 op, const char *file)
 {
@@ -158,7 +165,32 @@ static void app_runos_firmware_interrupts(void)
     lib_memory_copy(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_MADT + 44, entries, sizeof(entries));
 }
 
-lib_status app_runos_firmware_acpi_install(lib_bool kit)
+lib_u32 app_runos_firmware_acpi_dsdt(lib_u8 *data, lib_size capacity,
+    const app_runos_firmware_acpi_config *config)
+{
+    const lib_u32 length = 36u + sizeof(app_runos_firmware_aml) +
+        (config->com1 ? sizeof(app_runos_firmware_com1) : 0u) +
+        (config->lpt1 ? sizeof(app_runos_firmware_lpt1) : 0u) +
+        (config->kit ? sizeof(app_runos_firmware_floppy) : 0u);
+    if (length > capacity) return 0u;
+    app_runos_firmware_header(data, "DSDT", length, 1);
+    data[9] = 0u; /* SeaBIOS computes the checksum after relocation. */
+    data += 36;
+    lib_memory_copy(data, app_runos_firmware_aml, sizeof(app_runos_firmware_aml));
+    data += sizeof(app_runos_firmware_aml);
+    if (config->com1) {
+        lib_memory_copy(data, app_runos_firmware_com1, sizeof(app_runos_firmware_com1));
+        data += sizeof(app_runos_firmware_com1);
+    }
+    if (config->lpt1) {
+        lib_memory_copy(data, app_runos_firmware_lpt1, sizeof(app_runos_firmware_lpt1));
+        data += sizeof(app_runos_firmware_lpt1);
+    }
+    if (config->kit) lib_memory_copy(data, app_runos_firmware_floppy, sizeof(app_runos_firmware_floppy));
+    return length;
+}
+
+lib_status app_runos_firmware_acpi_install(const app_runos_firmware_acpi_config *config)
 {
     app_runos_firmware_count = 0u;
     app_runos_firmware_allocate(app_runos_firmware_root_name, 16, 2);
@@ -173,10 +205,9 @@ lib_status app_runos_firmware_acpi_install(lib_bool kit)
     app_runos_firmware_relocate(app_runos_firmware_tables, APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_RSDT + 40, APP_RUNOS_FIRMWARE_MADT);
     app_runos_firmware_fixed_description();
     app_runos_firmware_interrupts();
-    const lib_u32 length = 36u + sizeof(app_runos_firmware_aml) + (kit ? sizeof(app_runos_firmware_floppy) : 0u);
-    app_runos_firmware_header(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_DSDT, "DSDT", length, 1);
-    lib_memory_copy(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_DSDT + 36, app_runos_firmware_aml, sizeof(app_runos_firmware_aml));
-    if (kit) lib_memory_copy(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_DSDT + 36 + sizeof(app_runos_firmware_aml), app_runos_firmware_floppy, sizeof(app_runos_firmware_floppy));
+    const lib_u32 length = app_runos_firmware_acpi_dsdt(app_runos_firmware_tables + APP_RUNOS_FIRMWARE_DSDT,
+        sizeof(app_runos_firmware_tables) - APP_RUNOS_FIRMWARE_DSDT, config);
+    if (!length) return LIB_STATUS_LIMIT_EXCEEDED;
     app_runos_firmware_checksum(app_runos_firmware_root_name, 8, 0, 20);
     app_runos_firmware_checksum(APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_RSDT + 9, APP_RUNOS_FIRMWARE_RSDT, 44);
     app_runos_firmware_checksum(APP_RUNOS_FIRMWARE_TABLES, APP_RUNOS_FIRMWARE_FADT + 9, APP_RUNOS_FIRMWARE_FADT, 116);
