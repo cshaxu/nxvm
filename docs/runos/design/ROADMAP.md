@@ -98,6 +98,8 @@ separate graphical progress from idle cost. Recheck the legacy profile at each e
 
 ## M2 — Vista and Windows 7
 
+Apply the [NT 6.x memory profiles](PERFORMANCE.md#nt-6x-memory-profiles) throughout M2. Use 2 GiB as the reference and allow 4 GiB when supported.
+
 Plan separate T deliveries in dependency order, allocating IDs at admission.
 
 T31 brings host CD/DVD discovery, media changes and optical boot forward from M4.

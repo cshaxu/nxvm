@@ -144,7 +144,7 @@ P4 after c6f20f630c. [2048 MiB release](../history/M2-T40-performance.md#s9-p3-c
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after S8 P1 d2eac845a8. T40 open. |
-| Admission And Approval | Owner requested ten seconds and authorized reversible Overlay investigations. Diagnostic sizing only. Neither a release profile change nor a new installation is authorized. |
+| Admission And Approval | Owner requested ten seconds and authorized reversible Overlay investigations. Owner approved the 2 GiB release option and [2 GiB or 4 GiB testing for NT 6.x](../design/PERFORMANCE.md#nt-6x-memory-profiles). No new installation authorized. |
 | Objective | Resolve the measured [BootPNP interval](../history/M2-T40-performance.md#learned-plan-attribution) before qualification. Test sensitivity to RAM with one temporary 2 GiB link at the PCI boundary. Report 1 GiB and 2 GiB separately. |
 | Non-goals | No Direct, backup, plan or service edits, extra processor, boot switch, old binary, media change or bypass of normal guest work. |
 | Reference Baseline | S8 installed SP1, 19.748 s cold, 4.085 s settled shutdown. |

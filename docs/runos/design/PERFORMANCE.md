@@ -53,6 +53,23 @@ median and spread. Compare uninstrumented release runs with counters off
 before attributing gains. Never combine historical standard-speed scores
 and unrestricted throughput in one ranking.
 
+### NT 6.x memory profiles
+
+All NT 6.x test plans may select 2 GiB or 4 GiB of installed RAM.
+Use 2 GiB as the reference for Vista and Windows 7 x86. One profile
+per workload suffices. Keep RAM fixed within a comparison, including
+cold starts before and after learning. Label older 1 GiB observations
+separately. Record configured RAM, firmware usable ranges and Windows
+visible memory. Compare boot CPU and wall time, paging, desktop
+responsiveness and shutdown under equivalent conditions.
+
+The current board supports 1024 and 2048 MiB. Before testing 4 GiB,
+verify the PCI aperture, framebuffer BARs, ACPI resources, BIOS memory
+map and DMA limits together. Demonstrate more usable RAM in the guest.
+[Windows x86 client limits](https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases#how-graphics-cards-and-other-devices-affect-memory-limits)
+exclude RAM remapped above 4 GiB. Report reserved space separately.
+No memory choice requires a second installation or changes product defaults.
+
 ### Installed Windows cold boot and shutdown
 
 For subsequent RunOS installed-system performance measurements use the
