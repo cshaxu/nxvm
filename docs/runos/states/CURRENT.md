@@ -135,7 +135,7 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
-## Active packet
+## Paused for NXVM T615 S1
 
 T39 S3 [installed baseline](../history/M2-T39-win7.md#s3-installed-baseline) complete.
 T39 open on the inbox automatic mode and display evidence. No active S.
