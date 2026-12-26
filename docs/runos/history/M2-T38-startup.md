@@ -1809,3 +1809,43 @@ Pre-release W89 through W91 menu times 13.3871, 8.5898 and 19.7493 s.
 W92 interrupted after the menu, W93 panel 26.0980 s with taskbar
 15.7194 s. No ten-second claim. S6 remains open. Diagnostic slot
 verified empty, free space 276.85 GiB. Retain build caches and receipts.
+
+### S6 viewport feedback correction
+
+Supersedes the P34 deadline. No time or page-content filter remains.
+Every genuine text frame, including a blank one, follows normal Console
+routing. SET_CURRENT_MODE already sets graphics directly. A separate
+[Windows reset request](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntddvdeo/ni-ntddvdeo-ioctl_video_reset_device)
+requires the miniport to restore the boot mode. Its caller supplies
+no upcoming target. Preserve that contract and the installed drivers.
+
+KVM Window starts each viewport sequence at one. Seed the first size,
+then ignore creation snapshots when a target exists. A later revision,
+including a coalesced first delivery, remains eligible. Equal requests
+do not wake the executor. No timer, second key handler, guest change,
+frame suppression or shared component delta. A recreated normal Window
+can briefly appear and can differ from the last target until resized.
+A genuine text transition can still recreate a Window.
+
+Visible Overlay diagnostics, Console start, Ctrl+Alt+F during boot,
+then out and back at the desktop. All three processes exited normally.
+XP at 14.000 and 18.000 s, 2000 at 18.000 and 22.000 s and Vista at
+27.000 and 31.000 s. XP restored fullscreen at 18.063 s, 2000 at
+22.094 s and Vista at 31.016 s. These are sampled host style changes,
+not guest redraw timings. XP and 2000 exposed the recreation pair
+664 by 521 then 1280 by 720 with the previous requested size still
+1280 by 720. No repeated resize cycle. Vista had separate boot
+handoffs around 1.9 and 14.0 s. Diagnostic logging removed before
+delivery. Regression in RunOS control covers seed, resize, recreation
+and a real resize back to the original size.
+
+Windows full run-9c3d16ab-07d1-49ff-b12c-c5b0bbd7278f passed,
+128.365 s total, 23.495 s build, 0.379 s publication, 92.227 s
+tests. Missing pending output proof expanded build and units. Only
+21 RunOS integrations selected. Restored the 17 unrelated refreshed
+receivers after checking both published and previous hashes.
+Final preview XP Overlay CAF at 1.172, 13.000 and 17.000 s.
+The last text handoff recreated the normal Window at 17.078 s,
+fullscreen at 17.094 s, stable until close at 22 s. Exit zero.
+Production +11/-25 lines, tests +11/-13. No new shared dependency,
+ABI, guest software, INI or persistent media change. S6 remains open.

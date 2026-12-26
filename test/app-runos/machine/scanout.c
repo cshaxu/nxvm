@@ -46,19 +46,6 @@ static void app_runos_test_machine_handoff(void)
     lib_test_assert(!app_runos_machine_vga_transition(&clock, LIB_STATUS_OK));
     lib_test_assert(app_runos_machine_vga_transition(&clock, LIB_STATUS_UNSUPPORTED));
     lib_test_assert(!app_runos_machine_vga_transition(&clock, LIB_STATUS_IO_ERROR));
-
-    lib_test_assert(!app_runos_machine_text_pending(&clock, LIB_FALSE));
-    lib_test_assert(app_runos_machine_text_pending(&clock, LIB_TRUE));
-    clock.target_ticks += NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS;
-    lib_test_assert(app_runos_machine_text_pending(&clock, LIB_TRUE));
-    lib_test_assert(!app_runos_machine_text_pending(&clock, LIB_FALSE));
-    lib_test_assert(app_runos_machine_text_pending(&clock, LIB_TRUE));
-    clock.wait_us = 10000u;
-    clock.target_ticks += 6u * NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS - 1000000u;
-    lib_test_assert(app_runos_machine_frame_wait_us(&clock) == 1000u);
-    lib_test_assert(app_runos_machine_text_pending(&clock, LIB_TRUE));
-    clock.target_ticks += 1000000u;
-    lib_test_assert(!app_runos_machine_text_pending(&clock, LIB_TRUE));
 }
 
 static void app_runos_test_machine_viewport(void)

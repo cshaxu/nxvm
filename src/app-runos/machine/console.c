@@ -42,7 +42,6 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
     nxvm_hardware_chips_svga_raster raster;
     if (engine->host && app_runos_board_display_raster(&engine->display, &raster)) {
         engine->clock.vga_retry = 0;
-        engine->clock.text_due = 0;
         engine->indexed_frame = LIB_FALSE;
         if (raster.palette) {
             const lib_status copy = nxvm_hardware_board_base_copy_vga_palette(engine->board,
@@ -61,9 +60,6 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
     lib_status status = nxvm_hardware_board_base_capture_display_snapshot(engine->board, &snapshot);
     if (app_runos_machine_vga_transition(&engine->clock, status)) return LIB_STATUS_OK;
     if (status != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "VGA snapshot", status);
-    if (app_runos_machine_text_pending(&engine->clock,
-            engine->linear_presented && snapshot.kind == NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT))
-        return LIB_STATUS_OK;
     if (!refresh && !engine->linear_presented && !snapshot.buffer_changed && !(engine->host && snapshot.cursor_changed))
         return LIB_STATUS_OK;
     if (!engine->host && snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_TEXT) return LIB_STATUS_OK;

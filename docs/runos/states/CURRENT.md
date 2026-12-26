@@ -193,6 +193,7 @@ Overlay. Keep W87 and W88 separate. No persistent guest changes,
 no frozen edits for port work. Deliver by ownership and retain joint acceptance.
 
 P25 through P34 [RunOS fullscreen correction](../history/M2-T38-startup.md#s6-runos-fullscreen-correction) restored SoftPC identity.
+P36 [viewport feedback correction](../history/M2-T38-startup.md#s6-viewport-feedback-correction) replaces the P34 deadline.
 Urgent owner extension to S6. Investigate Ctrl+Alt+F oscillation
 before resuming timings. Only the confirmed hotkey or window path,
 matching tests, manifests and shared pins may change in frozen pairs.

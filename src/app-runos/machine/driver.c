@@ -137,8 +137,13 @@ lib_bool app_runos_machine_request_power_button(app_runos_machine_engine *engine
     return state != APP_RUNOS_MACHINE_BUTTON_OFF;
 }
 
-void app_runos_machine_request_viewport(app_runos_machine_engine *engine, lib_u32 size)
+void app_runos_machine_request_viewport(app_runos_machine_engine *engine, lib_u32 size, lib_bool creation)
 {
+    /* A text frame can retire the Window during a display reset.
+     * Seed the first Window only. Recreating it must not undo the
+     * requested size before KVM restores fullscreen. */
+    const lib_u32 previous = lib_atomic_u32_load_explicit(&engine->viewport, LIB_MEMORY_ORDER_ACQUIRE);
+    if (previous == size || (creation && previous)) return;
     lib_atomic_u32_store_explicit(&engine->viewport, size, LIB_MEMORY_ORDER_RELEASE);
     app_runos_machine_request_wake(engine);
 }

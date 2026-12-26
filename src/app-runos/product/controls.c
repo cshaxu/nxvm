@@ -39,8 +39,11 @@ static void app_runos_product_note_viewport(void *context, const kvm_types_windo
     app_runos_machine_engine *engine = monitor->context;
     const lib_u32 width = viewport->width > NXVM_HARDWARE_CHIPS_SVGA_WIDTH ? NXVM_HARDWARE_CHIPS_SVGA_WIDTH : viewport->width;
     const lib_u32 height = viewport->height > NXVM_HARDWARE_CHIPS_SVGA_HEIGHT ? NXVM_HARDWARE_CHIPS_SVGA_HEIGHT : viewport->height;
+    /* KVM numbers viewport revisions from one per Window. A coalesced
+     * notification may already contain a later resize. */
+    const lib_bool creation = viewport->revision == 1u;
     if (width && height)
-        app_runos_machine_request_viewport(engine, width | (height << 16) | 0x80000000u);
+        app_runos_machine_request_viewport(engine, width | (height << 16) | 0x80000000u, creation);
 }
 
 static lib_bool app_runos_product_handle_hotkey(void *context, emulator_session_machine_state state,

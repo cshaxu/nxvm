@@ -24,7 +24,6 @@ typedef struct app_runos_machine_heartbeat {
     lib_u64 device_deadline;
     lib_u64 next_video;
     lib_u64 viewport_due;
-    lib_u64 text_due;
     lib_u64 vga_retry;
     lib_u64 next_key_frame, key_until;
     lib_u8 motion_frames;
@@ -79,7 +78,7 @@ typedef struct app_runos_machine_engine {
 
 /* Once per zero-initialized engine. Release only after the executor joins. */
 lib_bool app_runos_machine_request_power_button(app_runos_machine_engine *engine);
-void app_runos_machine_request_viewport(app_runos_machine_engine *engine, lib_u32 size);
+void app_runos_machine_request_viewport(app_runos_machine_engine *engine, lib_u32 size, lib_bool creation);
 lib_status app_runos_machine_wake_create(app_runos_machine_engine *engine);
 void app_runos_machine_wake_destroy(app_runos_machine_engine *engine);
 lib_status app_runos_machine_speed(const app_runos_machine_engine *engine, char *text, lib_size capacity);
@@ -92,7 +91,6 @@ lib_bool app_runos_machine_viewport_ready(app_runos_machine_heartbeat *clock, li
 void app_runos_machine_key_activity(app_runos_machine_heartbeat *clock);
 lib_bool app_runos_machine_frame_due(app_runos_machine_heartbeat *clock, lib_u32 period);
 lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock);
-lib_bool app_runos_machine_text_pending(app_runos_machine_heartbeat *clock, lib_bool from_linear);
 lib_bool app_runos_machine_vga_transition(app_runos_machine_heartbeat *clock, lib_status capture);
 lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
     const nxvm_hardware_chips_svga_raster *view, lib_bool *produced);

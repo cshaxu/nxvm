@@ -368,6 +368,17 @@ static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
     lib_test_assert(kvm_base_publisher_initialize(&publisher) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher), &host) == LIB_STATUS_OK);
     app_runos_test_integration_machine_controls(host, &engine, halt, audit);
+    if (halt && !audit) {
+        const lib_u32 normal = 0x80000000u | (600u << 16) | 800u;
+        const lib_u32 full = 0x80000000u | (768u << 16) | 1024u;
+        app_runos_machine_request_viewport(&engine, normal, LIB_TRUE);
+        lib_test_assert(lib_atomic_u32_load_explicit(&engine.viewport, LIB_MEMORY_ORDER_ACQUIRE) == normal);
+        app_runos_machine_request_viewport(&engine, full, LIB_FALSE);
+        app_runos_machine_request_viewport(&engine, normal, LIB_TRUE);
+        lib_test_assert(lib_atomic_u32_load_explicit(&engine.viewport, LIB_MEMORY_ORDER_ACQUIRE) == full);
+        app_runos_machine_request_viewport(&engine, normal, LIB_FALSE);
+        lib_test_assert(lib_atomic_u32_load_explicit(&engine.viewport, LIB_MEMORY_ORDER_ACQUIRE) == normal);
+    }
     lib_test_assert(emulator_machine_destroy(host) == LIB_STATUS_OK);
     kvm_base_publisher_dispose(&publisher);
     lib_test_assert(x86_core_base_machine_destroy(engine.core) == LIB_STATUS_OK);

@@ -16,21 +16,6 @@ lib_bool app_runos_machine_vga_transition(app_runos_machine_heartbeat *clock, li
     return clock->target_ticks < clock->vga_retry;
 }
 
-/* RunVBE resets to mode 3 between linear modes. Publishing that text
- * would retire the graphics Window and feed its creation size back to
- * the guest. Keep the last scanout for up to six refresh intervals.
- * A persistent return to VGA text must still reach the Console. */
-lib_bool app_runos_machine_text_pending(app_runos_machine_heartbeat *clock, lib_bool from_linear)
-{
-    if (!from_linear) {
-        clock->text_due = 0;
-        return LIB_FALSE;
-    }
-    if (!clock->text_due)
-        clock->text_due = clock->target_ticks + 6u * NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS;
-    return clock->target_ticks < clock->text_due;
-}
-
 /* The window commits a size at the end of a drag. Notify immediately,
  * then fold a burst into one trailing update per frame. */
 lib_bool app_runos_machine_viewport_ready(app_runos_machine_heartbeat *clock, lib_bool changed)
@@ -67,7 +52,6 @@ lib_bool app_runos_machine_frame_due(app_runos_machine_heartbeat *clock, lib_u32
 lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock)
 {
     lib_u64 next = clock->target_ticks + clock->wait_us * 1000u;
-    if (clock->text_due > clock->target_ticks && clock->text_due < next) next = clock->text_due;
     if (clock->viewport_due > clock->target_ticks && clock->viewport_due < next) next = clock->viewport_due;
     const lib_bool key = clock->target_ticks < clock->key_until;
     if (key && clock->next_key_frame < next) next = clock->next_key_frame;
