@@ -1849,3 +1849,51 @@ The last text handoff recreated the normal Window at 17.078 s,
 fullscreen at 17.094 s, stable until close at 22 s. Exit zero.
 Production +11/-25 lines, tests +11/-13. No new shared dependency,
 ABI, guest software, INI or persistent media change. S6 remains open.
+
+### S6 first-show fullscreen placement
+
+P37 345275dcf2 and P38 35e7ea293d synchronize SoftPC
+0e13c166d89663130bfc30a065f21c28ea373473 (implementation 20ebddec).
+The ten old tree IDs matched ab197a78. Six trees changed, 26 paths,
+ten new IDs verified and 416 manifest entries checked. No local fork.
+Lib defers native size reporting through placement and show. KVM
+Session passes the retained preference directly to each Window.
+Window publishes its settled viewport and handles capture on show.
+The shared first-show tests cover popup style before visibility,
+first viewport dimensions, capture, retry and windowed restore.
+
+RunOS selects window.full_screen. This supersedes the P36 revision
+filter. Accept every settled size including the first one after
+recreation. Only an unchanged target avoids waking the Machine.
+The control test checks the actual wake event for change, duplicate
+and change back. No extra lifecycle, timer, pixel heuristic, guest
+modification, or change to Console routing. A real text frame can
+still retire the Window. Normal window placement is not persisted.
+Production RunOS C/H +5/-11, matching test +8/-6. The control path
+drops a revision test and two Boolean operators. Common ownership,
+ABI consumers, dependency direction and platform split reviewed.
+
+Windows run-4ca66b7d-3eea-4718-8c3d-fe2910a9a350 took 154.883 s
+including build 62.355 s and publication 0.360 s. DOS native failed
+with Win32 13 after pause, following successful fullscreen, release
+and glyph checks. Exact failing API unresolved as in P35. Unchanged
+publication run-e101a4d3-fc34-4bd4-8086-e0195eb8d882 passed on
+resume run-b82a4adb-dec2-40c3-8f4d-4b69c232dae4 in 36.566 s
+including 28.568 s tests and 8.032 s native. Both Windows ABIs,
+21 RunOS integrations, 145 other integrations excluded. Checked
+all installed hashes. PC P39 7b26804497, MyNES P40 34974f5aab,
+MyRaidenII P41 b7b4032d29, RunOS P42 dbfdb46299.
+
+Visible installed Overlay, release bytes, same INI except test disk,
+Overlay and initial display preference. XP and 2000 started in Console.
+At 17.000 and 18.000 s respectively CAF entered fullscreen. After
+text handoff the next visible HWND was already popup 1920 by 1080
+at 17.063 and 18.062 s. Both restored windowed 996 by 781 on exit
+from fullscreen. Vista initial fullscreen first observed at 422 ms,
+windowed 15 ms after CAF, second synthetic CAF without observed
+transition. Focus probe follow-up first popup at 406 ms, same HWND
+out and back within 15 ms each. Neither foreground sample was true,
+so the first missed toggle remains unattributed. No repeated
+oscillation, all processes exited zero. Host observations only,
+not guest repaint or boot metrics. No guest, user INI or disk changes.
+Diagnostic slot verified empty, free space 275.70 GiB. S6 remains open.
