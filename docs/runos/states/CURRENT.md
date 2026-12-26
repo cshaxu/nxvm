@@ -148,6 +148,9 @@ verified overlap twice in independent Overlays. S6 and T38 remain open.
 P7 [installed XP](../history/M2-T38-startup.md#s6-installed-xp-follow-up)
 uses the approved PlugPlay group without backup. Fresh cold starts
 6.9984 and 6.8923 s. Other guests inspected in Overlay only.
+P8 [overlapping startup gates](../history/M2-T38-startup.md#s6-overlapping-startup-gates)
+found a shared Winlogon event and separate Vista rendering and input
+markers. Neither guest experiment justified a persistent change.
 
 | Field | Required record |
 | --- | --- |

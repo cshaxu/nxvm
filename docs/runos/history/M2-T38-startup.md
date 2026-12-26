@@ -993,3 +993,81 @@ evidence. X to exit 4.801 s after service checks, status zero.
 Original DVD volume and serial restored. Slot empty, six managed
 images retained, 275.59 GiB free. P2 gate reused. No source, ABI,
 build, test or release changes. S6 stays open for the non-XP paths.
+
+### S6 overlapping startup gates
+
+P8. Current P2 code with temporary observers in the RunOS slot.
+Installed x86 Overlay, normal visible desktop, single Intel NAT, no
+optical media. No XP run or installed writes. No old build. Thread
+samples are observations rather than exact transition timestamps.
+Stack module offsets are candidates, not decoded call chains. Use the
+first observed VP return as origin for guest traces. All times below
+in seconds. Cold process origin is earlier by 1.113 for W28 and
+0.583 for W29. Restart observers began 0.1415, 0.0578 and 0.0850
+after trace start for W31, W32 and W33 respectively.
+
+#### Win2000 overlapping events
+
+| Trace | DHCP pair | Self ARP | Winlogon half-second samples | First common event waiter | Main thread joins | Both leave by | Start from VP origin | Probe wall cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| W28 cold | 9.042 | 3 | 5 | 8.857 | 11.401 | 11.866 | 12.507 | 0.615 |
+| W31 restart | 9.244 | 1 | 2 | 9.079 | 10.213 | 12.236 | 13.063 | 1.442 |
+| W32 restart | 10.105 | 1 | 2 | 9.852 | 11.000 | 12.987 | 13.686 | 1.271 |
+
+W28 process to menu 13.6195, CPU 9.3125, X to exit 0.2974.
+SCM 212 at 9.255 waited on an event with 80 s timeout, not a
+two-second Sleep. Worker 468 waited by 9.180, with wkssvc and
+service reporting candidates by 11.215. Last probe 10.200.
+TID reuse precludes chaining later same-number observations.
+
+W30 default shutdown discarded the scratch change before reset.
+No timing used. W31 requested ArpRetryCount 1, preserving DHCP but
+reducing duplicate-address protection. W32 additionally cleared the
+current user's SystemStart sound and verified its empty value.
+Do not deploy either change. W31 worker 468 already showed wkssvc
+at 9.560. Earlier service progress moves the bottleneck. Winlogon
+256 and 140 wait on the same event within each trace, with WINMM
++596a and +3e16 candidates. The first wait spans 3.009, 3.157 and
+3.135 s respectively. The main thread's exposed tail grows from
+0.465 to 2.023 and 1.987 s. Clearing sound did not remove the gate.
+No direct identification of the signal producer or exact predicate
+of the polling loop. Do not add overlapping waits or trade network
+safety for an unproved desktop gain. Probe costs are elapsed time in
+sampling code, not subtracted, and include extra service scanning
+in W31 and W32.
+
+#### Vista shell and presentation
+
+| Trace | First Explorer | USER32 message wait | LogonUI thread exits | RunGuest | Taskbar | Start | Probe cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| W29 cold | 8.132 | 9.687 | 12.977 | 13.229 | 14.194 | 14.930 | 0.732 |
+| W33 PlugPlay restart | 8.332 | 9.436 | 13.000 to 13.049 | 13.556 | 15.228 | 15.645 | 0.890 |
+
+W29 process to Start 15.5130, CPU 15.2031, X to exit 5.1467.
+W33 verified group, running service and gateway below 1 ms. X to
+exit 5.1693 after checks. Same USER32 +1b5b4 and SHELL32 +80806
+candidates, earlier wait entry but no corresponding earlier LogonUI
+teardown. A wait is not proof of continuous blockage. No cold speed
+claim from changing service order. Keep installed Vista unchanged.
+
+Separate Vista scanout traces, process origin, no VP sampling.
+W34 original client 664x521. Button colors in 800x600 raster at
+14.6042. First 664x521 raster 15.5041, button colors again 17.0863,
+visible at 17.1432 and inspected menu 17.5620. The 2.539 s gap
+contains 0.900 before mode change, 1.582 to guest repaint and
+0.057 to host detection. It is not all host presentation time.
+
+W35 resized the real client to 800x600 before login. Raster and
+window markers 14.0127 and 14.0360. Reject 17.6212 menu detection,
+the image showed Welcome Center. W36 required both light panel and
+dark menu rail. Raster 14.0199, visible 14.0959. No confirmed menu
+from first Ctrl+Esc. Retry 19.1255, verified menu 19.2425, X to
+exit 5.0925. The retry schedule is observer time. No interactive
+speedup proven by avoiding the mode switch. Keep adaptive behavior.
+Next isolate event producer in 2000 and foreground/input ownership
+on Vista across login. Do not infer service delays from pixel timing.
+
+All monitored processes exited zero. Temporary probes removed, slot
+verified empty, DVD restored with original volume and serial after
+a different automatic letter assignment. O free 276.32 GiB at
+cleanup. No production or test changes. Reuse P2 gate. S6 open.
