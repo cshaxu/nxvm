@@ -11,6 +11,7 @@
 static void app_runos_board_decode_changed(void *owner, lib_bool enabled)
 {
     app_runos_board_display *display = owner;
+    if (!enabled) display->resizing = LIB_FALSE;
     if (display->chip.bank) nxvm_hardware_board_base_set_vga_window(display->board,
         enabled ? nxvm_hardware_chips_svga_window(&display->chip) : LIB_NULL);
 }
@@ -72,6 +73,7 @@ static lib_status app_runos_board_pixels_write(void *owner, lib_u32 address, lib
 void app_runos_board_display_viewport(app_runos_board_display *display, lib_u32 size)
 {
     display->viewport = size;
+    if (!size) display->resizing = LIB_FALSE;
     if (display->armed) nxvm_hardware_board_base_pic_irq_source_assert(display->pci.interrupt);
 }
 
@@ -87,6 +89,18 @@ static lib_status app_runos_board_port_read(void *owner, lib_u16 port, lib_u64 t
     return LIB_STATUS_OK;
 }
 
+/* A viewport IRQ is a suggestion. Only an acknowledgement while scanning
+ * a different linear mode starts a handoff. The guest can drop linear scanout
+ * before setting the next mode, exposing the underlying VGA in between. */
+static void app_runos_board_viewport_ack(app_runos_board_display *display)
+{
+    nxvm_hardware_chips_svga_raster view;
+    if (!nxvm_hardware_board_base_pic_irq_source_is_asserted(display->pci.interrupt) ||
+        !app_runos_board_display_raster(display, &view)) return;
+    const lib_u32 target = display->viewport & 0x3fffffffu;
+    display->resizing = target && target != (view.width | (view.height << 16));
+}
+
 static lib_status app_runos_board_port_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
     app_runos_board_display *display = owner;
@@ -94,11 +108,16 @@ static lib_status app_runos_board_port_write(void *owner, lib_u16 port, lib_u8 b
     if ((port & 12u) == 12u) {
         if ((port & 3u) || bytes != 4u) return LIB_STATUS_OK;
         if (value <= 1u) display->armed = value != 0u;
+        if (value == 2u) app_runos_board_viewport_ack(display);
+        else display->resizing = LIB_FALSE;
         if (value == 1u) nxvm_hardware_board_base_pic_irq_source_assert(display->pci.interrupt);
         else nxvm_hardware_board_base_pic_irq_source_deassert(display->pci.interrupt);
     } else {
+        const lib_u32 mode = display->chip.mode;
         lib_u32 bank = display->chip.bank;
         nxvm_hardware_chips_svga_write(&display->chip, port, bytes, value);
+        /* A new mode commits. A second drop explicitly selects VGA. */
+        if (!(port & 15u) && bytes == 4u && (value || !mode)) display->resizing = LIB_FALSE;
         if (bank && !display->chip.bank) nxvm_hardware_board_base_set_vga_window(display->board, LIB_NULL);
     }
     return LIB_STATUS_OK;
@@ -141,6 +160,7 @@ lib_status app_runos_board_display_install(x86_core_base_machine_context *core, 
 void app_runos_board_display_reset(app_runos_board_display *display)
 {
     display->armed = LIB_FALSE;
+    display->resizing = LIB_FALSE;
     nxvm_hardware_board_base_pic_irq_source_deassert(display->pci.interrupt);
     app_runos_board_decode_changed(display, LIB_FALSE);
     nxvm_hardware_chips_svga_reset(&display->chip);

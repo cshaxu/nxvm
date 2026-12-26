@@ -54,6 +54,8 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
         engine->linear_presented = LIB_TRUE;
         return status;
     }
+    /* Keep the last committed surface during an acknowledged resize. */
+    if (engine->linear_presented && engine->display.resizing) return LIB_STATUS_OK;
     const lib_bool refresh = engine->indexed_frame;
     if (refresh && app_runos_machine_indexed_current(engine)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_FALSE;

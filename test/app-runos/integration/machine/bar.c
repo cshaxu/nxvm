@@ -362,6 +362,24 @@ void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context 
     lib_test_assert(value == 0xc26703e4u);
     lib_test_assert(port->ports.write(port->owner, 12, 4, 2) == LIB_STATUS_OK);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    /* Only an acknowledged, different target can span a mode drop. */
+    lib_test_assert(display.resizing);
+    const lib_u32 original = display.chip.mode;
+    lib_test_assert(port->ports.write(port->owner, 0, 4, 0) == LIB_STATUS_OK);
+    lib_test_assert(display.resizing && !app_runos_board_display_active(&display));
+    lib_test_assert(port->ports.write(port->owner, 0, 4, original) == LIB_STATUS_OK);
+    lib_test_assert(!display.resizing && app_runos_board_display_active(&display));
+    app_runos_board_display_viewport(&display, 0x80000000u | (600u << 16) | 800u);
+    lib_test_assert(port->ports.write(port->owner, 12, 4, 2) == LIB_STATUS_OK);
+    lib_test_assert(!display.resizing);
+    app_runos_board_display_viewport(&display, 0x82890500u);
+    lib_test_assert(!display.resizing);
+    lib_test_assert(port->ports.write(port->owner, 12, 4, 2) == LIB_STATUS_OK);
+    lib_test_assert(display.resizing);
+    lib_test_assert(port->ports.write(port->owner, 0, 4, 0) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.write(port->owner, 0, 4, 0) == LIB_STATUS_OK);
+    lib_test_assert(!display.resizing);
+    lib_test_assert(port->ports.write(port->owner, 0, 4, original) == LIB_STATUS_OK);
     app_runos_board_display_viewport(&display, 0u);
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(port->ports.write(port->owner, 12, 4, 0) == LIB_STATUS_OK);

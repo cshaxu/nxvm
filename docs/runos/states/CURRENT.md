@@ -183,6 +183,14 @@ prompt from repeat detection. No installed-disk writes. Preserve S6
 startup measurements separately. Apply the product verification tier
 and report unverified combinations.
 
+S7 priority correction after P6. Owner reports loss of native maximize
+after a guest mode change. Suspend USB work without mixing the changes.
+RunOS display and matching tests only, no frozen edits. Preserve real
+text routing, resize on release and fullscreen. Verify actual window
+identity, maximize, restore and settled resize in installed Overlays,
+then product Large, release, audit and remote. No time-based filter.
+Do not change installed media.
+
 ## Earlier deliveries
 
 | Task | Disposition |
