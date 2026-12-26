@@ -1658,3 +1658,56 @@ No end-to-end benefit demonstrated. W80 panel left area unfilled at
 detection, unlike W78 and W79. Rejected both trials. Private slot
 verified empty, six disks retained, free 276.63 GiB. Proceed with
 the distinct initial RAM optimization proven eligible on W73 to W75.
+
+### S6 first reset implementation and storage timing
+
+P18 Shared 9f7dacd5f2 after scope 7d4c450cae. Base retains the
+zero-allocation proof only until first reset, backing write, page
+request or storage loan. Size inspection needs no loan. No new
+allocation, lifecycle gate, observer or backend dispatch. Internal
+storage borrowing now takes a mutable map (C qualifier change,
+same pointer ABI). Cost includes a flag store on write and loan
+paths. No claim of free steady-state performance. One reset path,
+no soft/hardware policy split, private state consumed on reset,
+no extra thread, no change to timing, parity or route invalidation.
+Production delta +11/-5 lines excluding manifests, RunOS App zero.
+Test differential +40/-1. x64 focused routes passed, expanded to
+test CPU and DMA separately and passed again. Retained pointer
+tested across resets. Windows joint qualification still pending.
+
+Private probes in Overlay. First CPU-set tool compile failed for
+missing declaration, diagnostic rebuilt for local SDK. First private
+link lacked the backend runtime object, corrected using WHP's compile
+command before launch. W81/82 constrained only the launched process
+to logical processors 0 to 7, the higher EfficiencyClass on this
+24-thread host. All sampled VP entries in the first 15 s were there.
+No change to host policy or production scheduling. W83/84 normal
+scheduling, instrumented VHD calls instead. Visible window, one
+VP and NAT, no DVD. Time from creation, seconds except last column
+measured from X, all processes exited zero.
+
+| Probe | Window | Bar | Panel | CPU | X to exit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| W81 Vista | 1.897 | 17.6263 | 18.2592 | 17.1406 | 5.0025 |
+| W82 2000 | 3.929 | 13.2776 | 13.4097 | 8.8906 | 0.3396 |
+| W83 Vista | 1.543 | 17.0882 | 17.3337 | 16.6094 | 5.2919 |
+| W84 2000 | 3.823 | 13.2498 | 13.3851 | 9.2812 | 0.3570 |
+
+W83 left panel blank at detection. No gain established for affinity.
+First 16 s from first VHD access, including observer overhead. Read
+scope ends before final sector copy. First write to a 4 KiB page is
+a subset of writes. Vista window ends before panel.
+
+| Guest | Reads | Refills | Read ms | Writes | Write ms | First write ms | Write invalidations |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vista | 347250 | 8796 | 246.115 | 15719 | 20.478 | 19.534 | 15 |
+| 2000 | 92084 | 2378 | 56.329 | 402 | 1.961 | 1.914 | 5 |
+
+At normal Overlay close, Vista SetupAPI.dev.log MFT extent 39193
+still pointed to record 39132 with 1182258 bytes. 2000 WINNT
+setupapi.log FAT directory entry still 106549 bytes. Lengths match
+the installed media, not evidence of new installation records.
+This cannot exclude same-size changes, ordinary device detection
+or prove every driver active. No reason here to write either disk
+or replace the cache. Slot verified empty, six images, 276.58 GiB
+free. No new release. Both older desktop and Vista targets open.

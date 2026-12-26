@@ -178,6 +178,7 @@ borrowed and repeated resets in Base, both backends and affected
 Windows builds, units and releases for NXVM, My5160, My5170, MyOB300,
 MyPC110, MyRaidenII and RunOS. Only RunOS integrations. One combined
 delivery after implementation. Keep speculative policy trials private.
+P18 9f7dacd5f2 and P19 [first reset and storage timing](../history/M2-T38-startup.md#s6-first-reset-implementation-and-storage-timing) passed focused routes. Joint delivery pending.
 No demonstrated ten-second 2000 or Vista path yet. S6 remains open.
 
 | Field | Required record |
