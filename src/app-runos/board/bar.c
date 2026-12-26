@@ -44,7 +44,7 @@ static lib_bool app_runos_board_available(const app_runos_board_pci_bus *bus, co
     const lib_u32 last = base + (bar->bytes - 1u);
     if (bar->io) {
         if (base < APP_RUNOS_BOARD_PCI_IO_FIRST || last > APP_RUNOS_BOARD_PCI_IO_LAST) return LIB_FALSE;
-    } else if (base < APP_RUNOS_BOARD_PCI_FIRST || last > APP_RUNOS_BOARD_PCI_LAST) {
+    } else if (base < bus->memory_bytes || base < APP_RUNOS_BOARD_PCI_FIRST || last > APP_RUNOS_BOARD_PCI_LAST) {
         return LIB_FALSE;
     }
 

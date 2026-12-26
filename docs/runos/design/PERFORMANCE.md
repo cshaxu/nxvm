@@ -63,7 +63,7 @@ separately. Record configured RAM, firmware usable ranges and Windows
 visible memory. Compare boot CPU and wall time, paging, desktop
 responsiveness and shutdown under equivalent conditions.
 
-The current board supports 1024 and 2048 MiB. Before testing 4 GiB,
+The board supports 1024, 2048 and 4096 MiB. For 4 GiB,
 verify the PCI aperture, framebuffer BARs, ACPI resources, BIOS memory
 map and DMA limits together. Demonstrate more usable RAM in the guest.
 [Windows x86 client limits](https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases#how-graphics-cards-and-other-devices-affect-memory-limits)

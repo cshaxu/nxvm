@@ -208,6 +208,13 @@ only inside the guest. Validate the layout on original media before
 documenting it as supported. Never infer installation from booting
 a prepared system or ask the host to mount an active guest disk.
 
+T40 S10 keeps the PCI aperture at 0x80000000 for 1024 and 2048 MiB.
+The 4096 MiB x86 profile moves it to 0xE0000000. The top 512 MiB
+is reserved for PCI and system resources, without RAM remapping.
+CMOS and Machine advertise the low RAM boundary. Firmware reserves
+its tables inside that limit. ACPI and PCI BAR decoding share the
+aperture and DMA stays inside actual Machine RAM.
+
 T34 retains 1 GiB. Windows virtual/SCSI optical targets use slot 6
 INTA on IRQ5. Product requires scsi_controller in the INI. Select
 Am53C974 (pcscsi) or Fusion MPT 53C1030 (lsi) before POST. Both

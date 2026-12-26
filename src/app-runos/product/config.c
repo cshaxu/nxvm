@@ -91,7 +91,8 @@ static const char *app_runos_product_disk_value(char *document, app_runos_produc
         else return LIB_NULL;
     }
     if (sequence && !app_runos_product_boot_order((char *)sequence, &config->order)) return LIB_NULL;
-    if (memory && !lib_text_compare(memory, "2048")) config->memory_mib = 2048u;
+    if (memory && !lib_text_compare(memory, "4096")) config->memory_mib = 4096u;
+    else if (memory && !lib_text_compare(memory, "2048")) config->memory_mib = 2048u;
     else if (memory && lib_text_compare(memory, "1024")) return LIB_NULL;
     if (!bus) return LIB_NULL;
     if (!lib_text_compare(bus, "lsi")) config->controller = APP_RUNOS_PRODUCT_SCSI_LSI;

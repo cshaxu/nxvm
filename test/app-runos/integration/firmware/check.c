@@ -7,9 +7,9 @@
 #include "serial.h"
 #include "memory_rom.h"
 
-static void app_runos_test_integration_firmware_boot(x86_core_base_machine_context *core, lib_bool acpi)
+static void app_runos_test_integration_firmware_boot(x86_core_base_machine_context *core, lib_bool acpi, lib_bool high)
 {
-    app_runos_test_integration_firmware_serial_reset(acpi);
+    app_runos_test_integration_firmware_serial_reset(acpi, high);
     lib_test_assert(x86_core_base_machine_reset(core) == LIB_STATUS_OK);
     const x86_core_base_machine_run_budget budget = {.ticks = 1000000u};
     for (lib_u32 i = 0; i < 200000u; ++i) {
@@ -54,7 +54,7 @@ static void app_runos_test_integration_firmware_table(x86_core_base_machine_cont
     app_runos_test_integration_firmware_verify_sum(data, length);
 }
 
-static void app_runos_test_integration_firmware_verify_pci_resources(const lib_u8 *dsdt)
+static void app_runos_test_integration_firmware_verify_pci_resources(const lib_u8 *dsdt, lib_u32 first)
 {
     const lib_u32 bytes = app_runos_test_integration_firmware_word32(dsdt + 4);
     /* First _CRS is the PCI root. Check its six descriptors in AML order. */
@@ -69,7 +69,8 @@ static void app_runos_test_integration_firmware_verify_pci_resources(const lib_u
     lib_test_assert(app_runos_test_integration_firmware_word32(legacy + 8) == 0x0cf70000u);
     lib_test_assert(app_runos_test_integration_firmware_word32(legacy + 26) == 0xa0000u && app_runos_test_integration_firmware_word32(legacy + 30) == 0xbffffu);
     lib_test_assert(app_runos_test_integration_firmware_word32(io + 8) == (APP_RUNOS_BOARD_PCI_IO_FIRST | (APP_RUNOS_BOARD_PCI_IO_LAST << 16)));
-    lib_test_assert(app_runos_test_integration_firmware_word32(memory + 10) == APP_RUNOS_BOARD_PCI_FIRST &&
+    lib_test_assert(app_runos_test_integration_firmware_word32(memory + 10) == first &&
+        app_runos_test_integration_firmware_word32(memory + 22) == APP_RUNOS_BOARD_PCI_LAST - first + 1u &&
         app_runos_test_integration_firmware_word32(memory + 14) == APP_RUNOS_BOARD_PCI_LAST && memory[26] == 0x79u);
 }
 
@@ -104,7 +105,7 @@ static void app_runos_test_integration_firmware_verify_isa(const lib_u8 *data,
     lib_test_assert(pos == length);
 }
 
-static void app_runos_test_integration_firmware_verify_acpi(x86_core_base_machine_context *core,
+static void app_runos_test_integration_firmware_verify_acpi(x86_core_base_machine_context *core, lib_u32 ram,
     const app_runos_firmware_acpi_config *config)
 {
     static lib_u8 area[131072];
@@ -121,12 +122,12 @@ static void app_runos_test_integration_firmware_verify_acpi(x86_core_base_machin
     lib_test_assert(app_runos_test_integration_firmware_word32(data + 56) == APP_RUNOS_BOARD_PM_BASE && data[46] == APP_RUNOS_BOARD_SCI_IRQ);
     lib_test_assert(app_runos_test_integration_firmware_word32(data + 4) == 116u && data[8] == 1u && app_runos_test_integration_firmware_word32(data + 112) == 1u);
     const lib_u32 facs = app_runos_test_integration_firmware_word32(data + 36), dsdt = app_runos_test_integration_firmware_word32(data + 40);
-    lib_test_assert(facs >= APP_RUNOS_BOARD_MEMORY_BYTES - 4096u && !(facs & 63u));
+    lib_test_assert(facs >= ram - 4096u && !(facs & 63u));
     lib_test_assert(x86_core_base_machine_memory_read(core, facs, data, 64u) == LIB_STATUS_OK);
     lib_test_assert(!lib_memory_compare(data, "FACS", 4u) && app_runos_test_integration_firmware_word32(data + 4) == 64u);
     app_runos_test_integration_firmware_table(core, dsdt, "DSDT", data);
     lib_test_assert(!lib_memory_compare(data + 37, "_S5_", 4u) && data[45] == APP_RUNOS_BOARD_S5_TYPE);
-    app_runos_test_integration_firmware_verify_pci_resources(data);
+    app_runos_test_integration_firmware_verify_pci_resources(data, config->pci_first);
     app_runos_test_integration_firmware_verify_isa(data, config);
     const lib_u8 routing[] = {'_','P','R','T',0x12,62,5,0x12,11,4,
         0x0c,255,255,3,0,0,0,0x0a,APP_RUNOS_BOARD_DISPLAY_IRQ,
@@ -149,12 +150,12 @@ int main(int argc, char **argv)
 {
     (void)argv;
     app_runos_board_power power = {0};
-    const lib_bool acpi = argc == 2;
+    const lib_bool acpi = argc >= 2, high = argc == 3;
     x86_core_base_machine_context *core;
     nxvm_hardware_board_base_state *board;
     const app_runos_board_calendar leap_day = {2024u, 2u, 29u, 5u, 17u, 36u, 48u};
     nxvm_hardware_board_base_pic_irq_source *optical_irq = LIB_NULL;
-    const lib_u32 ram = acpi ? 0x40000000u : 0x80000000u;
+    const lib_u32 ram = high ? 0xe0000000u : acpi ? 0x40000000u : 0x80000000u;
     const lib_u8 *font;
     lib_test_assert(app_runos_firmware_prepare(&font) == LIB_STATUS_OK && font);
     lib_test_assert(app_runos_board_pc_create(&core, &board, LIB_NULL, 0u, ram, &leap_day, font,
@@ -167,15 +168,17 @@ int main(int argc, char **argv)
     lib_test_assert(nxvm_hardware_board_base_capture_cmos(board, cmos, sizeof(cmos)) == LIB_STATUS_OK);
     lib_size actual;
     lib_test_assert(x86_core_base_machine_get_memory_bytes(core, &actual) == LIB_STATUS_OK && actual == ram);
-    lib_test_assert(cmos[0x34u - 0x0eu] == 0u && cmos[0x35u - 0x0eu] == (acpi ? 0x3fu : 0x7fu));
+    lib_test_assert(cmos[0x34u - 0x0eu] == 0u && cmos[0x35u - 0x0eu] == (high ? 0xdfu : acpi ? 0x3fu : 0x7fu));
     lib_test_assert(cmos[0x32u - 0x0eu] == 0x20u);
     lib_test_assert(app_runos_test_integration_firmware_serial_install(core) == LIB_STATUS_OK);
-    const app_runos_firmware_acpi_config config = {.com1 = LIB_TRUE};
+    const app_runos_firmware_acpi_config config = {
+        .pci_first = high ? 0xe0000000u : 0x80000000u, .com1 = LIB_TRUE
+    };
     if (acpi) {
         lib_u8 data[1024];
         for (lib_u32 mask = 0; mask < 8u; ++mask) {
             const app_runos_firmware_acpi_config devices = {
-                .com1 = (mask & 1u) != 0, .lpt1 = (mask & 2u) != 0, .kit = (mask & 4u) != 0
+                .pci_first = config.pci_first, .com1 = (mask & 1u) != 0, .lpt1 = (mask & 2u) != 0, .kit = (mask & 4u) != 0
             };
             const lib_u32 length = app_runos_firmware_acpi_dsdt(data, sizeof(data), &devices);
             lib_test_assert(length >= 36u && app_runos_test_integration_firmware_word32(data + 4) == length);
@@ -187,8 +190,8 @@ int main(int argc, char **argv)
         == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_freeze_execution_providers(core) == LIB_STATUS_OK);
     for (lib_u32 i = 0; i < 2u; ++i) {
-        app_runos_test_integration_firmware_boot(core, acpi);
-        if (acpi) app_runos_test_integration_firmware_verify_acpi(core, &config);
+        app_runos_test_integration_firmware_boot(core, acpi, high);
+        if (acpi) app_runos_test_integration_firmware_verify_acpi(core, ram, &config);
     }
     lib_test_assert(x86_core_base_machine_destroy(core) == LIB_STATUS_OK);
     app_runos_test_integration_firmware_serial_destroy();

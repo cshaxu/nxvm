@@ -119,7 +119,8 @@ if(TARGET app-runos)
         nxvm-hardware-chip-uart16550 lib-storage)
     add_test(NAME runos.memory COMMAND app-runos-test-memory-check)
     add_test(NAME runos.acpi COMMAND app-runos-test-memory-check acpi)
-    set_tests_properties(runos.memory runos.acpi PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
+    add_test(NAME runos.acpi-4g COMMAND app-runos-test-memory-check acpi 4096)
+    set_tests_properties(runos.memory runos.acpi runos.acpi-4g PROPERTIES LABELS "runos;integration" TIMEOUT 60 RUN_SERIAL TRUE)
 
     add_executable(app-runos-test-monitor-check integration/product/monitor.c ../../src/app-runos/board/boot.c
         ${runos_all_objects})

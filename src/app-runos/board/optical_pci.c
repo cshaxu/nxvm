@@ -103,7 +103,7 @@ static lib_status app_runos_board_install_mpt(app_runos_board_scsi *s, app_runos
     };
     bus->slots[6] = &s->endpoint.pci;
     const x86_core_base_machine_memory_device_route route = {
-        .physical_start = APP_RUNOS_BOARD_PCI_FIRST, .bytes = 65536,
+        .physical_start = APP_RUNOS_BOARD_HIGH_PCI_FIRST, .bytes = 65536,
         .callbacks = {app_runos_board_read32, app_runos_board_write32, app_runos_board_query},
         .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY
     };

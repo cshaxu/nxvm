@@ -143,7 +143,7 @@ lib_status app_runos_board_display_install(x86_core_base_machine_context *core, 
     };
     app_runos_board_display_reset(display);
     const x86_core_base_machine_memory_device_route route = {
-        .physical_start = APP_RUNOS_BOARD_PCI_FIRST, .bytes = NXVM_HARDWARE_CHIPS_SVGA_BYTES,
+        .physical_start = APP_RUNOS_BOARD_HIGH_PCI_FIRST, .bytes = NXVM_HARDWARE_CHIPS_SVGA_BYTES,
         .callbacks = {app_runos_board_pixels_read, app_runos_board_pixels_write, app_runos_board_pixels_query},
         .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_CPU_RAM_OVERLAY
     };

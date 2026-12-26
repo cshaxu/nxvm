@@ -4,6 +4,7 @@
 #include "lib/types/atomic_interface.h"
 #include "session_interface.h"
 #include "driver_interface.h"
+#include "../board/resources_interface.h"
 #include "../firmware/firmware_interface.h"
 #include "lib/types/file_interface.h"
 
@@ -178,7 +179,7 @@ static lib_status app_runos_machine_interact(emulator_machine *host, app_runos_m
 }
 
 lib_status app_runos_machine_create(x86_core_base_machine_context **core, nxvm_hardware_board_base_state **board,
-    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, lib_u32 memory_bytes,
+    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, lib_u32 memory_mib,
     const app_runos_board_calendar *local,
     app_runos_board_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq)
 {
@@ -186,6 +187,7 @@ lib_status app_runos_machine_create(x86_core_base_machine_context **core, nxvm_h
     *core = LIB_NULL;
     lib_status status = app_runos_firmware_prepare(&font);
     if (status != LIB_STATUS_OK) return status;
+    const lib_u32 memory_bytes = memory_mib == 4096u ? APP_RUNOS_BOARD_HIGH_PCI_FIRST : memory_mib * 1024u * 1024u;
     return app_runos_board_pc_create(core, board, media, sectors, memory_bytes, local, font, power, optical_irq);
 }
 
@@ -271,6 +273,8 @@ lib_status app_runos_machine_session(x86_core_base_machine_context **core, nxvm_
         *order, cd ? cd->units : 0, scsi ? scsi->units : 0, engine.usb != LIB_NULL, has_disk
     };
     const app_runos_firmware_acpi_config acpi = {
+        .pci_first = engine.pci.memory_bytes > APP_RUNOS_BOARD_PCI_FIRST
+            ? APP_RUNOS_BOARD_HIGH_PCI_FIRST : APP_RUNOS_BOARD_PCI_FIRST,
         .kit = kit,
         .com1 = power && power->ports && power->ports->config.com1,
         .lpt1 = power && power->ports && power->ports->config.lpt1

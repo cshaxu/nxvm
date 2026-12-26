@@ -120,7 +120,7 @@ lib_status app_runos_board_ohci_install(app_runos_board_pci_bus *bus, app_runos_
     app_runos_board_scan(hc);
     bus->slots[5] = &hc->endpoint.pci;
     const x86_core_base_machine_memory_device_route route = {
-        .physical_start = APP_RUNOS_BOARD_PCI_FIRST, .bytes = 4096,
+        .physical_start = APP_RUNOS_BOARD_HIGH_PCI_FIRST, .bytes = 4096,
         .callbacks = {app_runos_board_read_mmio, app_runos_board_write_mmio, app_runos_board_query},
         .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY
     };

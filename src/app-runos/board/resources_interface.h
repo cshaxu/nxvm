@@ -8,6 +8,9 @@
 #define APP_RUNOS_BOARD_PCI_IO_FIRST 0xc000u
 #define APP_RUNOS_BOARD_PCI_IO_LAST 0xcfffu
 #define APP_RUNOS_BOARD_PCI_FIRST 0x80000000u
+/* The x86 client cannot use remapped RAM above 4 GiB. Reserve the
+ * top 512 MiB for PCI, APIC and firmware on the 4 GiB profile. */
+#define APP_RUNOS_BOARD_HIGH_PCI_FIRST 0xe0000000u
 #define APP_RUNOS_BOARD_PCI_LAST 0xfebfffffu
 #define APP_RUNOS_BOARD_BIOS_BASE 0xe0000u
 #define APP_RUNOS_BOARD_BIOS_SHADOW 0x20000u

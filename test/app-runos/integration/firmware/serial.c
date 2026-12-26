@@ -9,6 +9,7 @@ static nxvm_hardware_chips_uart16550_device *app_runos_test_integration_firmware
 static lib_u64 app_runos_test_integration_firmware_last_tick;
 static lib_bool app_runos_test_integration_firmware_pending;
 static lib_u8 app_runos_test_integration_firmware_byte_sent;
+static const char app_runos_test_integration_firmware_high_map[] = "MEM START\nE801=3C00/DEFF\nE820=DFFFF000\n";
 static const char app_runos_test_integration_firmware_acpi_map[] = "MEM START\nE801=3C00/3EFF\nE820=3FFFF000\n";
 static const char *app_runos_test_integration_firmware_expected;
 static const char app_runos_test_integration_firmware_legacy_map[] = "MEM START\nE801=3C00/7F00\nE820=80000000\n";
@@ -67,9 +68,10 @@ lib_status app_runos_test_integration_firmware_serial_install(x86_core_base_mach
     return status;
 }
 
-void app_runos_test_integration_firmware_serial_reset(lib_bool acpi)
+void app_runos_test_integration_firmware_serial_reset(lib_bool acpi, lib_bool high)
 {
-    app_runos_test_integration_firmware_expected = acpi ? app_runos_test_integration_firmware_acpi_map : app_runos_test_integration_firmware_legacy_map;
+    app_runos_test_integration_firmware_expected = high ? app_runos_test_integration_firmware_high_map :
+        acpi ? app_runos_test_integration_firmware_acpi_map : app_runos_test_integration_firmware_legacy_map;
     nxvm_hardware_chips_uart16550_reset(app_runos_test_integration_firmware_uart);
     app_runos_test_integration_firmware_last_tick = 0u;
     app_runos_test_integration_firmware_received = 0u;

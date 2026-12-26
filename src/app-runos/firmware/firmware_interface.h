@@ -4,6 +4,7 @@
 #include "x86-core-base/machine/machine_interface.h"
 
 typedef struct app_runos_firmware_acpi_config {
+    lib_u32 pci_first;
     lib_bool kit, com1, lpt1;
 } app_runos_firmware_acpi_config;
 

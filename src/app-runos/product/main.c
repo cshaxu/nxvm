@@ -143,7 +143,7 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
         else if (optical.units < 2) optical.drives[optical.units++] = item;
         else app_runos_storage_optical_close(&item);
     }
-    status = app_runos_machine_create(&machine, &board, media, planned, config->memory_mib * 1024u * 1024u,
+    status = app_runos_machine_create(&machine, &board, media, planned, config->memory_mib,
         &local, power,
         optical.units ? &optical.irq : LIB_NULL);
     if (machine) {

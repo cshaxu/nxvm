@@ -3,6 +3,7 @@
 #include "firmware_interface.h"
 #include "fwcfg_interface.h"
 #include "../board/power_interface.h"
+#include "../board/resources_interface.h"
 
 /* ACPI 1.0 throughout. The Windows 2000 HAL copies the entire FADT
  * into its fixed legacy layout. CF9 remains a hardware reset port.
@@ -56,14 +57,19 @@ static const lib_u8 app_runos_firmware_aml[] = {
     0x12,11,4,0x0c,255,255,8,0,0,0,0x0a,APP_RUNOS_BOARD_NET_IRQ,
     0x12,11,4,0x0c,255,255,9,0,0,0,0x0a,APP_RUNOS_BOARD_NET_IRQ,
     /* _CRS: bus zero, CF8 configuration, legacy I/O (including IDE)
-     * and VGA, PCI I/O C000-CFFF and memory 80000000-FEBFFFFF. */
+     * and VGA, PCI I/O C000-CFFF and a profile-specific memory window. */
     8,'_','C','R','S',0x11,0x42,7,0x0a,110,
     0x88,13,0,2,12,0, 0,0, 0,0, 0,0, 0,0, 1,0,
     0x47,1,0xf8,12,0xf8,12,1,8,
     0x88,13,0,1,12,3, 0,0, 0,0, 0xf7,12, 0,0, 0xf8,12,
     0x87,23,0,0,12,1, 0,0,0,0, 0,0,10,0, 255,255,11,0, 0,0,0,0, 0,0,2,0,
     0x88,13,0,1,12,3, 0,0, 0,0xc0, 255,0xcf, 0,0, 0,16,
-    0x87,23,0,0,12,1, 0,0,0,0, 0,0,0,0x80, 255,255,0xbf,0xfe, 0,0,0,0, 0,0,0xc0,0x7e,
+    0x87,23,0,0,12,1, 0,0,0,0,
+};
+
+/* Four little-endian DWORDs finish the PCI memory descriptor. */
+enum { APP_RUNOS_FIRMWARE_PCI_FIELDS = 16 };
+static const lib_u8 app_runos_firmware_isa_aml[] = {
     0x79,0,
     /* PCI0.ISA0 at 00:02.0. Child resources are fixed, edge triggered. */
     0x5b,0x82,0x45,8,'I','S','A','0', 8,'_','A','D','R',0x0c,0,0,2,0,
@@ -98,6 +104,7 @@ static const lib_u8 app_runos_firmware_floppy[] = {
     8,'_','F','D','E',0x11,23,10,20, 1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0
 };
 static lib_u8 app_runos_firmware_tables[APP_RUNOS_FIRMWARE_DSDT + 36 + sizeof(app_runos_firmware_aml) +
+    APP_RUNOS_FIRMWARE_PCI_FIELDS + sizeof(app_runos_firmware_isa_aml) +
     sizeof(app_runos_firmware_com1) + sizeof(app_runos_firmware_lpt1) + sizeof(app_runos_firmware_floppy)];
 
 static lib_u8 *app_runos_firmware_command(lib_u8 op, const char *file)
@@ -169,6 +176,7 @@ lib_u32 app_runos_firmware_acpi_dsdt(lib_u8 *data, lib_size capacity,
     const app_runos_firmware_acpi_config *config)
 {
     const lib_u32 length = 36u + sizeof(app_runos_firmware_aml) +
+        APP_RUNOS_FIRMWARE_PCI_FIELDS + sizeof(app_runos_firmware_isa_aml) +
         (config->com1 ? sizeof(app_runos_firmware_com1) : 0u) +
         (config->lpt1 ? sizeof(app_runos_firmware_lpt1) : 0u) +
         (config->kit ? sizeof(app_runos_firmware_floppy) : 0u);
@@ -178,6 +186,13 @@ lib_u32 app_runos_firmware_acpi_dsdt(lib_u8 *data, lib_size capacity,
     data += 36;
     lib_memory_copy(data, app_runos_firmware_aml, sizeof(app_runos_firmware_aml));
     data += sizeof(app_runos_firmware_aml);
+    app_runos_firmware_put(data, config->pci_first);
+    app_runos_firmware_put(data + 4, APP_RUNOS_BOARD_PCI_LAST);
+    app_runos_firmware_put(data + 8, 0u);
+    app_runos_firmware_put(data + 12, APP_RUNOS_BOARD_PCI_LAST - config->pci_first + 1u);
+    data += APP_RUNOS_FIRMWARE_PCI_FIELDS;
+    lib_memory_copy(data, app_runos_firmware_isa_aml, sizeof(app_runos_firmware_isa_aml));
+    data += sizeof(app_runos_firmware_isa_aml);
     if (config->com1) {
         lib_memory_copy(data, app_runos_firmware_com1, sizeof(app_runos_firmware_com1));
         data += sizeof(app_runos_firmware_com1);

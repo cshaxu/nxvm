@@ -390,7 +390,7 @@ lib_status app_runos_board_net_install(app_runos_board_net *net, app_runos_board
     bus->slots[8 + index] = &net->pci;
     app_runos_board_net_reset(net);
     const x86_core_base_machine_memory_device_route route = {
-        .physical_start = APP_RUNOS_BOARD_PCI_FIRST, .bytes = 4096,
+        .physical_start = APP_RUNOS_BOARD_HIGH_PCI_FIRST, .bytes = 4096,
         .callbacks = {app_runos_board_intel_load, app_runos_board_intel_store, app_runos_board_intel_query},
         .mode = X86_CORE_BASE_MACHINE_MEMORY_PROVIDER_OVERLAY
     };
