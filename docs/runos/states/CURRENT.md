@@ -157,6 +157,9 @@ Start panel readiness. S6 remains open. XP configuration retained.
 P10 [three guest investigation](../history/M2-T38-startup.md#s6-parallel-guest-investigation)
 identifies serial line probing and measures key delivery through port 60h.
 Ten seconds for all, stretch five. Keep XP P7 performance.
+P11 [startup thread and desktop transitions](../history/M2-T38-startup.md#s6-startup-thread-and-desktop-transitions)
+finds four timer waits and two event waits, rejects parallel RAM clear
+and distinguishes Vista menu creation, foreground and observation.
 
 | Field | Required record |
 | --- | --- |

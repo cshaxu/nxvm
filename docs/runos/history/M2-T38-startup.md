@@ -1234,3 +1234,76 @@ No production, test or ABI changes. Original DVD restored at H by
 volume label and serial. SP2 digest matched before and after. Verified
 empty slot, six images retained and 276.88 GiB free. P2 remains the
 functional release. No performance acceptance or T closure.
+
+### S6 startup thread and desktop transitions
+
+P11 after 403e9d8047. Three independent reviews with serialized
+visible diagnostics on the current graph. Same installed x86 images
+in Overlay, one Intel NAT, no optical drive. Owner explicitly requested
+leaving the virtual DVD detached. Private changes never published.
+Windows 2000 and XP seconds from process creation, Ctrl+Esc on the
+first taskbar, Start verified from the image, X after twenty seconds.
+
+| Run | Window | Taskbar | Start | Host CPU to Start | X | Exit | Shutdown |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| W52 Windows 2000 | 4.037 | 14.6061 | 14.7183 | 10.0312 | 34.6071 | 34.9791 | 0.3720 |
+| W53 XP | 1.864 | 7.5479 | 7.6622 | 7.2656 | 27.5740 | 31.4901 | 3.9161 |
+
+#### W52 owner and overlap
+
+First VP return 1.340804 s after launch. Relative milliseconds
+below. Kernel context and dispatcher observations added 730.46 ms
+over the probe lifetime. Do not deduct this from Start. Of 30 modem
+control writes, 29 occurred in System PID 8 thread 4, the first zero
+at 5885 in thread 40. Six gaps 5889–6092–6292–6493–6734–6934–7175.
+The 203/200/201/200 ms intervals each included a wait on the same
+timer, with 179 ms remaining in the samples. The two 241 ms intervals
+each included a wait on the same event following MCR 0Bh. Another
+reset tail through 7259. No loaded module list in this sample.
+Neither the exact driver nor the event producer is established.
+The disconnected UART has no pending serial traffic to accelerate.
+Do not simulate a peripheral response. System thread 4 next observed
+waiting on a process at 9054. Winlogon observed by 9483, services by
+9532, DHCP at 9912 and response by 9916. The COM delay is upstream
+of all three. At 9726 and 12321 Winlogon threads 256 and 140 waited
+on the same event, the latter through WINMM +3e16. The trace ended
+before release. Never add the full multimedia interval to that tail.
+
+#### W53 first touch
+
+Tried a private first reset of the same 1 GiB. Caller and one system
+pool worker cleared disjoint halves, joined before reset continued.
+Caller 131.804 ms, worker start +0.201 ms, worker finish +133.285 ms,
+total 133.317 ms. Large WHP populate 206.135 ms, success. Combined
+339.451 ms. 6d XP history 168.4 plus 127.8 ms. Workload and host
+variation preclude a causal claim, and the apparent clear improvement
+did not survive the next step. Reject the extra concurrency. No
+change to memory reset, attachment semantics or the P7 installed disk.
+
+#### W54 Vista foreground
+
+First noninteractive launch exited zero without a timing result.
+Used a visible console and interactive Vista RTM Overlay, temporary
+diagnostic kit and per-user event monitor inside this Overlay only.
+Count from sending the restart command. First window lost at 5.040 s,
+another transition at 19.053. Button at 20.8986, populated panel at
+21.2812 on first input, no retry. Inspected the image. This includes
+guest shutdown and restart and is not a boot score. Exited normally
+after inspection. Of 152 observed tagged sector writes, 47 distinct
+sequence numbers 0–46, no conflicting data, four hooks registered,
+END after 20 s with zero loss. Repeat writes are not distinct events.
+
+Guest ticks in ms. Monitor starts at 12609, first sample at 13265
+already 664x521. Hidden panel at 14296. Explorer thread 1628 creates
+a new DV2ControlHost at 14531, taskbar foreground at 14546, last input
+14562, panel show and foreground events at 14812, popup start 14859.
+The 14812 events reached the observer at 15125. Use event source
+time, not delivery time. CabinetWClass at 15390 and Sidebar at 15703
+followed this transition. No evidence they blocked this opening.
+This sample cannot explain W48. A 250 ms guest interval and 383 ms
+host interval have different boundaries and clocks.
+
+No code, test, ABI, saved settings or artifact change. Retain the
+S6 P2 functional evidence. No time credited toward either target.
+SP2 digest matched before and after, six images, empty verified slots,
+275.62 GiB free after cleanup. S6 open.
