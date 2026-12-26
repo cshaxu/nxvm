@@ -1,7 +1,7 @@
 #ifndef APP_RUNOS_PRODUCT_HOST_PORTS_H
 #define APP_RUNOS_PRODUCT_HOST_PORTS_H
 
-#include <stddef.h>
+#include "lib/types/scalar_interface.h"
 #include "../board/ports_interface.h"
 
 /* Startup snapshot of active Ports devices. No peripheral handles are opened. */

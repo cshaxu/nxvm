@@ -2,14 +2,9 @@
 #include <windows.h>
 #include <setupapi.h>
 
-typedef LONG (WINAPI *open_db)(HANDLE *);
-typedef LONG (WINAPI *claim_port)(HANDLE, DWORD, BOOL, PBOOL);
-typedef LONG (WINAPI *release_port)(HANDLE, DWORD);
-typedef LONG (WINAPI *close_db)(HANDLE);
-
 /* The USB serial string is the host port name. Reject location-based
  * instance suffixes and leave unrelated devices to the class installer. */
-static DWORD runcom_number(const WCHAR *id)
+static DWORD app_runos_addon_winnt_com_number(const WCHAR *id)
 {
     static const WCHAR prefix[] = L"USB\\VID_5255&PID_0007\\COM";
     const WCHAR *p = id + ARRAYSIZE(prefix) - 1;
@@ -24,8 +19,12 @@ static DWORD runcom_number(const WCHAR *id)
     return n;
 }
 
-static void runcom_assign(HKEY key, DWORD n, HMODULE module)
+static void app_runos_addon_winnt_com_assign(HKEY key, DWORD n, HMODULE module)
 {
+    typedef LONG (WINAPI *open_db)(HANDLE *);
+    typedef LONG (WINAPI *claim_port)(HANDLE, DWORD, BOOL, PBOOL);
+    typedef LONG (WINAPI *release_port)(HANDLE, DWORD);
+    typedef LONG (WINAPI *close_db)(HANDLE);
     open_db open = (open_db)GetProcAddress(module, "ComDBOpen");
     close_db close = (close_db)GetProcAddress(module, "ComDBClose");
     claim_port claim = (claim_port)GetProcAddress(module, "ComDBClaimPort");
@@ -47,7 +46,7 @@ __declspec(dllexport) DWORD CALLBACK RunCom(DI_FUNCTION fn, HDEVINFO devices,
     WCHAR id[MAX_PATH] = {0};
     if (fn != DIF_INSTALLDEVICE || context->PostProcessing ||
         !SetupDiGetDeviceInstanceIdW(devices, device, id, ARRAYSIZE(id), NULL)) return NO_ERROR;
-    DWORD n = runcom_number(id);
+    DWORD n = app_runos_addon_winnt_com_number(id);
     if (!n) return NO_ERROR;
     HKEY key = SetupDiCreateDevRegKeyW(devices, device, DICS_FLAG_GLOBAL, 0, DIREG_DEV, NULL, NULL);
     if (key == INVALID_HANDLE_VALUE) return NO_ERROR;
@@ -55,7 +54,7 @@ __declspec(dllexport) DWORD CALLBACK RunCom(DI_FUNCTION fn, HDEVINFO devices,
     if (RegQueryValueExW(key, L"PortName", NULL, NULL, NULL, &size) == ERROR_FILE_NOT_FOUND) {
         HMODULE module = LoadLibraryW(L"msports.dll");
         if (module) {
-            runcom_assign(key, n, module);
+            app_runos_addon_winnt_com_assign(key, n, module);
             FreeLibrary(module);
         }
     }
