@@ -989,3 +989,32 @@ public ABI. Production +28/-16, tests +17/-7. EXE +512 bytes.
   Two builds with the same code differ by 1.472 s. Both faster
   than S8 at similar read volume. No isolated causal estimate.
   Fastest observed release remains 4.582 s above target.
+
+### S9 disposition
+
+P5 ea9ba6affd permits 2 and 4 GiB for NT 6.x. Owner advanced to S10.
+Close S9 on measured SP1 and the 2 GiB delivery. Carry the ten-second
+goal and clean-install decision to T40. No new installation authorized.
+
+### M2 T40 S9 Learned startup before clean qualification
+
+P4 after c6f20f630c. [2048 MiB release](#s9-p3-configurable-memory) 14.582 s to Start. [Private observations](#s9-installed-guest-prequalification) completed. T40 open. No clean target authorized. Preserve the S8 disk.
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S8 P1 d2eac845a8. T40 open. |
+| Admission And Approval | Owner requested ten seconds and authorized reversible Overlay investigations. Owner approved the 2 GiB release option and [2 GiB or 4 GiB testing for NT 6.x](../design/PERFORMANCE.md#nt-6x-memory-profiles). No new installation authorized. |
+| Objective | Resolve the measured [BootPNP interval](#learned-plan-attribution) before qualification. Test sensitivity to RAM with one temporary 2 GiB link at the PCI boundary. Report 1 GiB and 2 GiB separately. |
+| Non-goals | No Direct, backup, plan or service edits, extra processor, boot switch, old binary, media change or bypass of normal guest work. |
+| Reference Baseline | S8 installed SP1, 19.748 s cold, 4.085 s settled shutdown. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 scope, P2 measurement. Keep fresh install, learned and unlearned gate pending explicit target authorization. |
+| Files And ABI Surface | RunOS documents. Disposable board and PCI transfer object links, private WHP processor-counter and thread-location observation with one temporary VP-thread placement experiment on the default profile, observer and INI under the media volume's .test-t40-s4 only. Owner after ba91264fa5 permits more Win7 RAM. P3 implemented optional 2048 MiB in app-runos Product, Machine, Board, matching tests and preview. Retain 1024 default and PCI boundary. No shared ABI change. P4 evidence. |
+| Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and hygiene. |
+| Verification | RunOS full affected delivery with config, CMOS and DMA checks. QPC, taskbar, Start, process CPU and reads, guest RAM, Windows events, X and exit. Verify disk hash and remove slot after process exit. Document checks and actual remote. |
+| Expected Markers | Windows-visible RAM, prefetch and timing change or absence thereof. Do not credit hardware experiments as release gains. |
+| Asset Needs | Same serviced installed disk Overlay, Intel NAT, LSI, one VP, normal display, no mounted media. One slot under 200 MiB, no new VHD. |
+| Reporting Requirements | Separate overlapping timings and inference. Report gaps, uncertainty, process exit and retained state. |
+| Stop Conditions | Unexpected asset, low memory, unsafe persistent change, O approaching 275 GiB, failed launch, or authority required to replace media. |
+| Exit Criteria | Identify actionable costs. Keep actual release and ten-second requirements open until measured. |
+| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
+| Similar-Issue Sweep | S4 and S8 guest plan, S7 hardware classification and T36 Vista caching. |
