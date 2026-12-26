@@ -1758,3 +1758,54 @@ with earlier serial and overlapping login traces. Observed panel
 difference 1.847 s, not proof of stable improvement or a default
 machine result. All probes consumed. SP2 d056cf0e27f6 still matches,
 six images retained, slot empty, free 276.36 GiB. S6 open.
+
+### S6 RunOS fullscreen correction
+
+P23 and P24 changed a shared routing preference. P25 062c0a0941 and
+P26 c50c0b74b0 reverted both changes. All ten shared trees matched
+SoftPC again. No shared policy, timing or keyboard change remains.
+
+In an XP Overlay with Console startup one CAF at 1.812 s established
+fullscreen at 1.829 s. RunVBE reset to mode 3 between linear modes
+for 20.7 ms. Publishing the transient text frame retired the Window.
+Recreating it sent 664 by 521 then 1280 by 720 to RunGuest. The
+resulting mode changes exposed text again. Multiple new handles
+between 6.512 and 7.246 s confirmed the loop. Vista showed an 84.7 ms
+text interval. Initial Window selection alone did not reproduce the
+Console retirement. No evidence of a second keyboard trigger in this loop.
+
+P34 c5f478a6bf defers only linear to text handoff for six nominal
+refresh intervals, about 100 ms. Graphics resumes immediately.
+A real text return is delivered on the first sample at or after the
+deadline. This bound cannot mask a longer mode reset. No polling,
+new thread, guest installation, disk or INI edit. The matching
+scanout test covers cancellation, deadline and real handoff.
+
+Release XP Overlay, ordinary startup, repeated F makes in one chord
+at 1.074 s, fullscreen 1.106 s. One HWND through 21 s. Vista
+Overlay, initial fullscreen, targeted CAF at 19.009, 22.007,
+25.009 and 28.007 s. Four style transitions, same HWND through
+32 s. Settled sizes 996 by 781 and 1920 by 1080. A transient
+1020 by 840 during native placement remains possible. Both exited
+normally. Foreground misses without delivered keys excluded.
+
+Windows delivery run-0a48893f-8ae9-477b-8daf-0fc746fcdf78,
+20.154 s build, 0.340 s publication, 117.439 s to a native DOS
+console failure (Win32 13 after pause, exact source unresolved).
+Same publication run-89c1a8ab-89ad-4e0d-b1e9-4ac04bc0c8c5 passed
+on unchanged resume run-06235657-9f13-4c50-9516-9c58080b3f66
+in 38.132 s, including the failed batch in 7.732 s. Both ABIs,
+17 regular executables and preview, 21 RunOS integrations only.
+Earlier interrupted LTO, vocabulary and ownership failures retained
+in build records. P28 registered actual dependency edges and entry
+bindings, P29 used Lib scalar names. Optional NAT DLL not rebuilt.
+P30 through P32 published unchanged shared behavior.
+
+P27 and P33 deliver OHCI and host port discovery separately.
+USB serial INF with built-in usbser bound COM3 in temporary 2000,
+XP and Vista sessions, device problem zero, mode query 9600 8N1.
+No physical transport or automatic driver installation claimed.
+Pre-release W89 through W91 menu times 13.3871, 8.5898 and 19.7493 s.
+W92 interrupted after the menu, W93 panel 26.0980 s with taskbar
+15.7194 s. No ten-second claim. S6 remains open. Diagnostic slot
+verified empty, free space 276.85 GiB. Retain build caches and receipts.
