@@ -163,6 +163,10 @@ T37 [Network adapter productization](../proposals/m2-network.md) follows T36 bef
 
 T38 [Network startup](../proposals/m2-network-startup.md) reopened in [S6](CURRENT.md#active-packet) after the [S5 review](../history/M2-T38-startup.md#t38-closure). Windows 7 waits.
 
+## Next M2 candidate
+
+1. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) after T38, before Windows 7. Keep the single-VP baseline.
+
 ## Later work
 
 Keep early NT, host integration and Win9x qualification in their separate roadmap scopes.

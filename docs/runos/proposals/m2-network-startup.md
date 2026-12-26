@@ -2,7 +2,7 @@
 
 Owner selects [installed Windows cold boot](../design/PERFORMANCE.md#installed-windows-cold-boot-and-shutdown).
 Use one Intel NIC, outbound NAT, no host DVD, current installed Overlay
-guests, normal animation, Start and X. Windows 7 follows this work.
+guests, normal animation, Start and X. The [dual vCPU candidate](m2-dual-vcpu.md) follows this work before Windows 7.
 Challenge 10/7/10 s for 2000/XP/Vista. Preserve networking and exit.
 Mounted media penalties are accepted outside the baseline.
 
