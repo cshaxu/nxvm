@@ -137,7 +137,26 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-T40 open after [S4](../history/M2-T40-performance.md#s4-sp1-startup-attribution). No active S.
+### M2 T40 S5 Windows 7 boot cache
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S4](../history/M2-T40-performance.md#s4-sp1-startup-attribution). |
+| Admission And Approval | Owner after a02443021f approved S4 onward through ten seconds. Reuse historical observations, no prior version or control run, one integrated acceptance after implementation. |
+| Objective | Validate boot-only prefetch control across restarts. Preserve application prefetch and running services. |
+| Non-goals | No persistent guest edits without further authorization, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
+| Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), 21.676 s to visible Start, 3.380 s settled exit. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 measured policy decision and handoff. |
+| Files And ABI Surface | RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, inherited from S4, verify hash and clear on exit. No ABI change. |
+| Applicable Rules | Reading set, source policy, documentation, execution, performance, ownership and cleanup. No imported code. |
+| Verification | Overlay, visible window, stage timings and sampled WHP counters. Distinguish restart and cold boot. Review source, hash, docs, diff and remote. |
+| Expected Markers | Event 1015, BootPlan persistence, startup cost, input and clean power off. |
+| Asset Needs | Serviced Windows 7 Ultimate x86, one VP, 1 GiB, LSI, one NAT adapter, no mounted media. |
+| Reporting Requirements | Identify measured and inferred costs, contention, reversible options, evidence gaps and next step. |
+| Stop Conditions | Wrong media, ownership conflict, O space approaching 275 GiB, stalled guest, or unsafe persistent change. |
+| Exit Criteria | Prove whether the guest can avoid redundant boot prefetch. Separate diagnostic results from any persistent qualification. |
+| Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
+| Similar-Issue Sweep | Check earlier ReadyBoot, PCI, IDE, timer and desktop investigations against this guest. |
 
 ## Earlier deliveries
 
