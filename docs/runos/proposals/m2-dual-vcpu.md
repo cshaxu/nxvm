@@ -1,6 +1,6 @@
 # Optional dual vCPU for RunOS
 
-First independent M2 candidate after T38, before Windows 7. Assign
+Deferred to the M2 queue tail after combined single-VP acceptance. Assign
 a number at admission. Preserve the one-VP machine as the default and
 [T38 measurement reference](m2-network-startup.md). No SMP credit
 toward its target. [Vista ready threads](../history/M2-T38-startup.md#s6-vista-runnable-work)

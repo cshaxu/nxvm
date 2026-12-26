@@ -130,7 +130,7 @@ Closed T26 [NT5 hardware recognition](../history/M1-T26-devices-proposal.md#nt5-
 
 Closed T28 with [S2 input synchronization](../history/M1-T28-performance.md#s2-closure) after S1 [paired performance](../history/M1-T28-performance.md#t28-disposition). Carry the timing limits to acceptance.
 
-Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T30 S1 [window close](../history/M2-T30-close.md) closed. S2 synchronized receivers closed at technical delivery d127c6c63b. [T31 host optical](../history/M2-T31-optical.md) closed. Use only 32-bit x86 Vista Ultimate RTM and Windows 7 SP1 guests.
+Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T30 S1 [window close](../history/M2-T30-close.md) closed. S2 synchronized receivers closed at technical delivery d127c6c63b. [T31 host optical](../history/M2-T31-optical.md) closed. Use only 32-bit x86 Vista Ultimate RTM and Windows 7 Ultimate RTM guests.
 
 ## M2 implementation
 
@@ -161,11 +161,13 @@ S6 through S20 are integrated on master. S21 through S23 closed separately. [S24
 
 T37 [Network adapter productization](../proposals/m2-network.md) follows T36 before Windows 7. [S1–S3 selection](../history/M2-T37-network.md#s3-selection-and-architecture) complete. [S4–S9 closed](../history/M2-T37-network.md#t37-closure). [S10 persistent adapters verified](../history/M2-T37-network.md#s10-closure). Windows 7 remains unadmitted.
 
-T38 [Network startup](../proposals/m2-network-startup.md) [closed at S8](../history/M2-T38-startup.md#s8-final-disposition) with [single-VP gaps](TODO.md). Windows 7 waits.
+T38 [Network startup](../proposals/m2-network-startup.md) [closed at S8](../history/M2-T38-startup.md#s8-final-disposition) with [single-VP gaps](TODO.md). Windows 7 follows.
+
+T39 [Windows 7 Ultimate RTM x86](../proposals/m2-win7.md) admitted for [normal installation](../history/M2-T39-win7.md) on one VP.
 
 ## Next M2 candidate
 
-1. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) after T38, before Windows 7. Keep the single-VP baseline.
+1. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) deferred to the M2 queue tail after all remaining [M2 roadmap work](../design/ROADMAP.md), including combined acceptance. No prerequisite for Windows 7. Keep the single-VP baseline.
 
 ## Later work
 

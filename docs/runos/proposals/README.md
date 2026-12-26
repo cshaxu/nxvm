@@ -18,7 +18,8 @@
 
 [M2 Vista installation](../history/M2-T36-vista-proposal.md) closed as [T36](../history/M2-T36-vista.md#t36-closure).
 
-[Network startup](m2-network-startup.md) reopened as T38 S6.
-[Optional dual vCPU](m2-dual-vcpu.md) follows independently before Windows 7.
+[Network startup](m2-network-startup.md) closed at T38 S8.
+[Windows 7 RTM](m2-win7.md) admitted as T39.
+[Optional dual vCPU](m2-dual-vcpu.md) deferred to the M2 queue tail.
 
 [Network adapter productization](m2-network.md) closed on [T37 S9](../history/M2-T37-network.md#t37-closure).

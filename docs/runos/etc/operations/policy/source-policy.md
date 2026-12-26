@@ -25,6 +25,8 @@ Only the preview, local INI and firmware stay beside the junction.
 
 Keep both setup disks uninstalled. T36 owner exception: one additional vista.vhd under this root only, 15 GiB fixed, Direct during installation and persistence checks. Preserve the other five. No duplicate, backup or host attachment.
 
+T39 owner exception: one new win7.vhd here only, 20 GiB fixed, Direct for normal Windows 7 RTM Setup. Protect the other six. No duplicate, backup or host attachment.
+
 Use Overlay for trials. Only persist
 verified, authorized changes in place on the intended installed disk.
 Use Direct for approved driver or hardware support updates to the installed
@@ -43,5 +45,5 @@ Stop allocations before projected use breaches the floor. Tests needing
 modified DOS payloads, destructive writes or synthetic disk layouts use
 only private, short-lived .test-* directories inside assets/runos/media.
 After process exit, including failure, timeout or cancellation, remove
-owned fixtures and verify only the five named disks and the authorized Vista experiment remain. Follow
+owned fixtures and verify only the five named disks and the authorized Vista and Windows 7 experiments remain. Follow
 [round cleanup](../../../../rules/EXECUTION.md#build-tree-hygiene).
