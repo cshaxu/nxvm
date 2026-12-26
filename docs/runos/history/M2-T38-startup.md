@@ -854,3 +854,79 @@ GUID definitions failed before media access. Corrected that local build,
 restored the original DVD by volume label and serial, removed private
 probes and verified the slot empty.
 O free 276.40 GiB at cleanup.
+
+### S6 XP shell startup ordering
+
+P6. Owner permits temporary guest verification in Overlay, including
+XP ShellHWDetection load order here. No persistent service change.
+No product edits. Same visible installed XP SP3, PCscsi without
+optical media, one 82557C NAT. No old executable or control group.
+
+W22 and W23 use the P5 boot clock and closer service status tracking.
+Both are instrumented process launches on the unchanged image.
+
+| Probe | Guest | Origin ms | Taskbar s | Start s | CPU s | X to exit s | Probe ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| W22 | XP | 1353.8 | 10.9363 | 11.0530 | 7.7344 | 4.1289 | 402 |
+| W23 | XP | 848.5 | 10.4562 | 10.5791 | 7.7031 | 4.1086 | 254 |
+
+Times below in ms from the first VP return. W22 main wait 6019,
+ShellHWDetection first observed running 6028, Workstation pending
+6065 to running 8808, SCM 656 to next owner 9123, shell worker
+terminated by 9284. W23 lighter sampling, same sequence at 6080,
+6089, 6116 to 8902, 9153 and 9264. Both 9 ms separations are
+observations, not an instruction ordering proof or a delay setting.
+
+W24 and W25 are **in-guest restarts**, not process cold starts.
+Checked XP service configuration before changing anything. Auto-start,
+RpcSs prerequisite and no registered dependents. In this installation
+COM Infrastructure precedes PlugPlay, TDI and ShellSvcGroup. With
+[SCM load ordering](https://learn.microsoft.com/en-us/windows/win32/services/automatically-starting-services),
+changed only the load group of ShellHWDetection from ShellSvcGroup
+to PlugPlay in each disposable Overlay. No global group list edit,
+service disablement, delayed link, NIC change or persistent write.
+This is a local compatibility experiment, not a Windows default.
+
+| XP restart marker, ms | W24 | W25 |
+| --- | ---: | ---: |
+| DHCP request and response | 6018 | 6072 |
+| ShellHWDetection observed running by | 6314 | 6086 |
+| First Explorer sample | 6330 | 6125 |
+| Main thread two-event wait | 6370 | 6177 |
+| Next observed wait | 6399 | 6224 |
+| Workstation pending observed | 6384 | 6261 |
+| Taskbar | 6626 | 6440 |
+| Interactive Start | 6745 | 6559 |
+| Workstation running observed | 8073 | 9015 |
+| First SCM ownership handoff observed | 8297 | 9256 |
+
+Origin is first observed VP return after machine reset. Observer
+start offsets 140.388 and 69.630 ms added to its QPC measurements.
+Includes sampler overhead, excludes shutdown, process start and first
+VP entry. No comparison of these numbers to a cold boot as a speedup.
+Start was verified visually after Ctrl+Esc. In both restarts TID 652
+still held the startup section at menu time. The two-event waits
+changed within 29 and 47 ms. Workstation was still pending. The
+desktop therefore did not require an early release of the SCM lock.
+
+Both guests acquired the expected NAT address and replied to the
+gateway check within 1 ms. Forward lookup of example.com through
+the NAT resolver returned two IPv4 addresses, reverse lookup of
+the resolver itself had no PTR. Confirmed Shell Hardware Detection,
+Workstation, Server, DHCP Client, DNS Client and Windows Firewall/ICS
+running after logon. This does not test every network protocol or
+removable device notification. Normal X exits zero. W25 started
+from the original ShellSvcGroup, confirming W24 was not persisted.
+A host observer command quoting failure preceded the first restart.
+No data from that attempt used. Corrected guest Run input focus before
+network checks.
+
+Owner permits ongoing temporary verification in guest Overlay only.
+No change to default hardware, original media or installed configuration.
+No new shipping code, dependencies or executable. Reuse P2 gate. Cold
+start target still open. Next decision is whether to qualify the XP
+image-specific group change across process restarts. Do not apply it
+to other guests or infer stable cold startup from these two restarts.
+
+Clean slot verified, original DVD volume and serial restored, O free
+275.84 GiB after cleanup. Six managed VHD names intact.
