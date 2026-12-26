@@ -1512,3 +1512,37 @@ to native execution or duplicate proof table justified.
 No production or test delta, no new executable. SP2 SHA-256 matched
 before and after. Six disks retained. Verified empty work slot with
 276.48 GiB free. Preserve P7. Both slower platforms remain open.
+
+### S6 Vista runnable work
+
+P14 after d77c8cdf98. W70 Vista RTM x86 cold Overlay, one Intel
+NAT, no optical drive, visible normal desktop, no guest changes.
+Process-relative seconds: first VP return 1.4835, first window 1.906,
+bar 16.0594, populated Start 16.5923, host CPU 15.2188, X 36.0911,
+normal exit 40.9995. Shutdown 4.9084. Observer cost over the trace
+223.80 ms. Keep it in the measurement.
+
+Used the W61 process and thread checks. Tested the
+[KTHREAD State offset](https://www.vergiliusproject.com/kernels/x86/windows-vista/sp2/_KTHREAD)
+against the current thread in RTM kernel context. Minimum 190 ms
+spacing at kernel exits. Exclude 5 of 1956 process observations for
+incomplete lists or inconsistent data. Require the current thread to
+be reported running and only one process to report running work.
+Windows below are relative to first VP return, through the last sample
+before the visible bar. Ready counts mean at least one thread in that
+process observed in state 1. They can overlap.
+
+| Window s | Samples | Matched | Other work ready | Explorer ready | RunGuest ready | SLsvc ready |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2.4 to 7 | 25 | 25 | 19 | 0 | 0 | 1 |
+| 7 to 14.576 | 39 | 38 | 38 | 19 | 30 | 31 |
+| Last five samples | 5 | 5 | 5 | 5 | 5 | 1 |
+
+In eight matched samples LogonUI ran while an Explorer thread was
+ready. This establishes competing work on a single VP. It does not
+identify a particular shell thread as the critical path, quantify
+time saved by concurrency, or show that all ready threads could run
+on a different processor. No affinity, priority or activation changes.
+Dual VP needs separate implementation scope. Preserve the single-VP
+reference. No source, test or release changes. Slot verified empty,
+six disks retained, 276.48 GiB free.

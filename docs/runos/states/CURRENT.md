@@ -164,6 +164,8 @@ P12 [continuation and framebuffer](../history/M2-T38-startup.md#s6-continuation-
 rejects a short operand retry change and identifies concurrent guest CPU work.
 P13 [optional hardware and origin costs](../history/M2-T38-startup.md#s6-optional-serial-and-processor-study)
 reports the empty serial experiments separately from installed defaults.
+P14 [Vista runnable work](../history/M2-T38-startup.md#s6-vista-runnable-work)
+finds CPU contention while preserving the single-VP reference.
 No demonstrated ten-second 2000 or Vista path yet. S6 remains open.
 
 | Field | Required record |
