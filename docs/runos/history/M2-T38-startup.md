@@ -1546,3 +1546,86 @@ on a different processor. No affinity, priority or activation changes.
 Dual VP needs separate implementation scope. Preserve the single-VP
 reference. No source, test or release changes. Slot verified empty,
 six disks retained, 276.48 GiB free.
+
+
+### S6 controller and installed helper
+
+P16 after 6de0fa06b3. Installed systems in Overlay. W71 first probe
+generation had a missing statement separator, so the absent HDC input
+failed compilation. Corrected before running. Timings from process
+creation in seconds. Same private optional no-COM1 branch as W66.
+
+- W71 Windows 2000. First VP return 1.2915, window 4.622, bar 12.7042,
+  menu 12.8221, CPU 9.5156, X 32.7216, normal exit 33.0731.
+  Observer 57.59 ms across the trace.
+- Relative to first VP return, primary drive select A0 and B0 at
+  5085 ms each returned 50h. Main System thread list entry first
+  sampled waiting on the same synchronization event from 5092 through
+  5207. Primary selects resumed 5208. Bus master start 09h and first
+  512-byte DMA read at 5224. First secondary status FFh at 5242.
+  EEPROM 5565 and smss by 7302. This gap predates DMA submission
+  and secondary status access. Do not attribute a 120 ms host disk
+  read or a one-second retry to a command that did not yet exist.
+  W64's longer interval is still not fully explained.
+
+- W76 same optional topology, standard RAM reset. First VP return
+  0.7040, window 3.745, bar 11.8148, menu 11.9305, CPU 9.1094,
+  X 31.8438, exit 32.1433. Instrumentation accounted 62.29 ms.
+  Primary select at +4762 and +4907 ms corresponded to guest
+  interrupt time 1762 and 1912 ms. No whole-second boundary.
+  First IDENTIFY 4913, secondary target A1/EC 4920/4924, C8 4925.
+  First System thread sampled blocked on event f201f628 from 4766,
+  running by 4961. W71 also still showed the event at 5232.
+  Neither first resumed I/O nor a repeated stack address proves
+  which worker released the event. Preserve COM1 and real waits.
+
+W72 Vista Overlay only, current release. The installed Startup
+RunGuest is 6144 bytes (463268ae4cfc019996cc2bddffd60d01930267bdee011fdbd4df0b32829c937e),
+without the later desktop-switch hook. Current kit 6656 bytes
+(9eb7567712abe76f2a4a06b6c6958ad41a8535eeb9ca5cdbc79942b72f3c5291).
+After an unmeasured detached launch, wrapper quoting failure and
+unconfirmed Run dialog, used the Start menu and guest command prompt
+to replace the helper in Overlay. Normal restart to bar 19.2971,
+panel 19.5646 from restart command including shutdown and kit media.
+Right side populated, left blank at capture. Guest binary comparison
+matched after restart. Normal X exit after inspection. No cold boot
+credit or persistent changes. The T36 transient retry improvement
+does not establish savings on the desktop critical path.
+
+W73 to W75 private diagnostic, standard topology with COM1. Observed
+the allocated map through first reset. Queried size without taking a
+writable storage view. No backing write, page request or storage loan
+recorded before first reset on any system. Omitted only the duplicate
+initial zero fill under that condition. Retained later reset and WHP
+populate (1071644672 bytes, success). QPC 10 MHz.
+
+| Guest | Reset ms | Populate ms | First VP entry s | Bar s | Menu s | CPU s | X to exit s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 0.292 | 131.120 | 0.557 | 14.1540 | 14.2878 | 9.6094 | 0.2945 |
+| Vista | 0.419 | 132.424 | 0.445 | 14.8215 | 15.4232 | 15.5625 | 4.9684 |
+| XP | 0.325 | 134.766 | 0.461 | 6.6099 | 6.7400 | 6.2969 | 4.1186 |
+
+Reset includes diagnostic logging. Earlier full clear cost roughly
+0.17 s. No matched overall gain established. Vista panel left area
+still incomplete. XP met ten seconds. Neither other system did.
+SP2 digest after W73 and W76 matched the prior d056cf0e27f6 record,
+no separate immediate pre-W71 hash. No optical media, one NAT NIC.
+
+W77 standard topology, 2000 window 4.198, bar 13.6603, menu
+13.7960, CPU 9.6094, X 33.6654, exit 33.9728. Relative to VP,
+3044 to 3446 ms buckets attributed 271.042 ms after VGA port
+returns and 99.870 ms after memory returns. Includes continuation
+and board work, not device-exclusive. First C8 4957, last 3FCh
+6622, EEPROM 6667. 6851 to 7451 saw 32334 PM exits and 5136
+memory returns. Do not assign this interval to serial detection.
+
+Parallel probe 37Ah control sequences began at 7544, 7735, 7928.
+Within the first, guest interrupt time 4566, 4616, 4666 and 4716 ms
+corresponded to provider counts 37, 16307, 32099 and 47235.
+Last two intervals in the third sequence advanced from 4997 to
+5047 to 5097 ms with counts 113472, 133072 and 152936.
+Different poll counts for essentially fixed intervals. Cheaper
+port handling alone cannot claim to remove a half-second. No
+port suppression, timing alteration or fake printer response.
+Private tools and results consumed, slot empty. No production
+or release change. Continue investigation under S6.

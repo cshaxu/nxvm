@@ -167,6 +167,7 @@ reports the empty serial experiments separately from installed defaults.
 P14 [Vista runnable work](../history/M2-T38-startup.md#s6-vista-runnable-work)
 finds CPU contention while preserving the single-VP reference.
 P15 places [dual vCPU](../proposals/m2-dual-vcpu.md) first after T38. No SMP implementation in S6.
+P16 [controller and installed helper](../history/M2-T38-startup.md#s6-controller-and-installed-helper) records W71 to W77.
 No demonstrated ten-second 2000 or Vista path yet. S6 remains open.
 
 | Field | Required record |
