@@ -61,10 +61,10 @@ const dependencies = {
     'app-mynes/machine': ['core'],
     'app-myraidenii/product': ['core', 'machine'],
     'app-myraidenii/machine': ['core'],
-    'app-runos/product': ['machine', 'board'],
+    'app-runos/product': ['machine', 'board', 'network'],
     'app-runos/machine': ['board', 'firmware'],
     'app-runos/firmware': ['board'],
-    'app-runos/board': ['storage']
+    'app-runos/board': ['storage', 'network']
 };
 
 function isTest(file) {
