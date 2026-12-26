@@ -61,7 +61,7 @@ static const char *app_runos_product_disk_value(char *document, app_runos_produc
     if (lib_text_compare_n(document, "\xef\xbb\xbf", 3u) == 0) document += 3;
     enum { MEDIA = 1, MACHINE = 2, DISPLAY = 4 };
     lib_u32 section = 0, seen = 0;
-    const char *network = LIB_NULL;
+    const char *network = LIB_NULL, *memory = LIB_NULL;
     const char *sequence = LIB_NULL, *bus = LIB_NULL;
     const char *power = LIB_NULL, *full = LIB_NULL;
     const char *disk = LIB_NULL, *access = LIB_NULL;
@@ -80,6 +80,7 @@ static const char *app_runos_product_disk_value(char *document, app_runos_produc
             continue;
         }
         if (section == MACHINE && !network && !lib_text_compare(key, "network")) network = value;
+        else if (section == MACHINE && !memory && !lib_text_compare(key, "memory_mib")) memory = value;
         else if (section == MACHINE && !power && !lib_text_compare(key, "acpi")) power = value;
         else if (section == MACHINE && !sequence && !lib_text_compare(key, "boot_sequence")) sequence = value;
         else if (section == MACHINE && !bus && !lib_text_compare(key, "scsi_controller")) bus = value;
@@ -90,6 +91,8 @@ static const char *app_runos_product_disk_value(char *document, app_runos_produc
         else return LIB_NULL;
     }
     if (sequence && !app_runos_product_boot_order((char *)sequence, &config->order)) return LIB_NULL;
+    if (memory && !lib_text_compare(memory, "2048")) config->memory_mib = 2048u;
+    else if (memory && lib_text_compare(memory, "1024")) return LIB_NULL;
     if (!bus) return LIB_NULL;
     if (!lib_text_compare(bus, "lsi")) config->controller = APP_RUNOS_PRODUCT_SCSI_LSI;
     else if (!lib_text_compare(bus, "pcscsi")) config->controller = APP_RUNOS_PRODUCT_SCSI_PCSCSI;
@@ -152,7 +155,7 @@ lib_status app_runos_product_config_disk(char *path, lib_size capacity, app_runo
     if (status != LIB_STATUS_OK) return status;
     *config = (app_runos_product_config){
         .order = {{APP_RUNOS_BOARD_BOOT_USB, APP_RUNOS_BOARD_BOOT_CDROM, APP_RUNOS_BOARD_BOOT_FDD, APP_RUNOS_BOARD_BOOT_HDD}},
-        .acpi = LIB_TRUE, .mode = LIB_STORAGE_MEDIUM_DIRECT
+        .memory_mib = 1024u, .acpi = LIB_TRUE, .mode = LIB_STORAGE_MEDIUM_DIRECT
     };
     path[0] = '\0';
     char *document;

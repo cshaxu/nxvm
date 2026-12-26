@@ -143,7 +143,8 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
         else if (optical.units < 2) optical.drives[optical.units++] = item;
         else app_runos_storage_optical_close(&item);
     }
-    status = app_runos_machine_create(&machine, &board, media, planned, &local, power,
+    status = app_runos_machine_create(&machine, &board, media, planned, config->memory_mib * 1024u * 1024u,
+        &local, power,
         optical.units ? &optical.irq : LIB_NULL);
     if (machine) {
         if (status == LIB_STATUS_OK && media) {
@@ -153,7 +154,7 @@ static lib_status app_runos_product_start(const char *path, const app_runos_prod
             if (status != LIB_STATUS_OK) app_runos_product_disk_failure(path, status);
         }
         if (status == LIB_STATUS_OK) {
-            if (!present) lib_c_printf("%s | WHP x64 preview | 1024 MiB | Console\n", app_runos_product_info.banner);
+            if (!present) lib_c_printf("%s | WHP x64 preview | %u MiB | Console\n", app_runos_product_info.banner, (unsigned)config->memory_mib);
             if (!present && media)
                 lib_c_printf("%s VHD: %u sectors x 512 bytes | Primary IDE PIO + bus master\n",
                     mode == LIB_STORAGE_MEDIUM_DIRECT ? "Direct - Exclusive" : "Overlay (discard on exit)",

@@ -124,6 +124,8 @@ static void app_runos_board_collect_resources(app_runos_board_pci_bus *bus)
 
 lib_status app_runos_board_pci_install(x86_core_base_machine_context *core, app_runos_board_pci_bus *bus)
 {
+    lib_status status = x86_core_base_machine_get_memory_bytes(core, &bus->memory_bytes);
+    if (status != LIB_STATUS_OK) return status;
     bus->core = core;
     bus->fixed[0].identity = 0x00015255u;
     bus->fixed[0].class_revision = 0x06000001u;
@@ -138,7 +140,7 @@ lib_status app_runos_board_pci_install(x86_core_base_machine_context *core, app_
         bus->slots[4] = &bus->fixed[3];
     }
     app_runos_board_collect_resources(bus);
-    lib_status status = app_runos_board_pci_reset(bus);
+    status = app_runos_board_pci_reset(bus);
     if (status != LIB_STATUS_OK) return status;
     status = app_runos_board_pci_ports(bus);
     if (status != LIB_STATUS_OK) return status;

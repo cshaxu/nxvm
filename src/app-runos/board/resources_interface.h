@@ -5,7 +5,6 @@
 
 #define APP_RUNOS_BOARD_PROFILE_VERSION 1u
 #define APP_RUNOS_BOARD_MEMORY_BYTES (1024u * 1024u * 1024u)
-#define APP_RUNOS_BOARD_CMOS_ABOVE_16M ((APP_RUNOS_BOARD_MEMORY_BYTES - 0x1000000u) >> 16)
 #define APP_RUNOS_BOARD_PCI_IO_FIRST 0xc000u
 #define APP_RUNOS_BOARD_PCI_IO_LAST 0xcfffu
 #define APP_RUNOS_BOARD_PCI_FIRST 0x80000000u
@@ -26,7 +25,7 @@ static const app_runos_board_range app_runos_board_memory_map[] = {
     {0xa0000u, 0xbffffu},                       /* VGA */
     {0xc0000u, 0xdffffu},                       /* option ROM shadow */
     {APP_RUNOS_BOARD_BIOS_BASE, APP_RUNOS_BOARD_BIOS_BASE + APP_RUNOS_BOARD_BIOS_SHADOW - 1u},
-    {0x100000u, APP_RUNOS_BOARD_MEMORY_BYTES - 1u},
+    {0x100000u, APP_RUNOS_BOARD_PCI_FIRST - 1u},
     {APP_RUNOS_BOARD_PCI_FIRST, APP_RUNOS_BOARD_PCI_LAST},          /* PCI memory up to IOAPIC */
     {0xfec00000u, 0xfec00fffu},                 /* IOAPIC */
     {0xfee00000u, 0xfee00fffu},                 /* local APIC */

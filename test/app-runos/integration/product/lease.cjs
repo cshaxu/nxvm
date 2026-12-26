@@ -28,7 +28,11 @@ async function exercise() {
     reject(/runos.ini/)
     fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n[display]\ninitial_full_screen=2\n')
     reject(/runos.ini/)
-    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\n[media]\nfixed_disk0=\n')
+    for (const memory of ['4096', '2048x', '2048\nmemory_mib=1024']) {
+        fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nmemory_mib=' + memory + '\n[media]\nfixed_disk0=\n')
+        reject(/runos.ini/)
+    }
+    fs.writeFileSync(ini, '[machine]\nscsi_controller=pcscsi\nmemory_mib=2048\n[media]\nfixed_disk0=\n')
     const rom = path.join(dir, 'vgabios-isavga.bin')
     const original = fs.readFileSync(rom)
     const corrupt = Buffer.from(original)

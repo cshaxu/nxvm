@@ -11,7 +11,7 @@ static lib_bool app_runos_test_integration_firmware_pending;
 static lib_u8 app_runos_test_integration_firmware_byte_sent;
 static const char app_runos_test_integration_firmware_acpi_map[] = "MEM START\nE801=3C00/3EFF\nE820=3FFFF000\n";
 static const char *app_runos_test_integration_firmware_expected;
-static const char app_runos_test_integration_firmware_legacy_map[] = "MEM START\nE801=3C00/3F00\nE820=40000000\n";
+static const char app_runos_test_integration_firmware_legacy_map[] = "MEM START\nE801=3C00/7F00\nE820=80000000\n";
 static lib_size app_runos_test_integration_firmware_received;
 
 static void app_runos_test_integration_firmware_advance_serial(lib_u64 tick)

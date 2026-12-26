@@ -36,6 +36,7 @@ typedef struct app_runos_board_pci_function {
 /* Bus zero, one function per slot. Endpoints live through Core teardown. */
 typedef struct app_runos_board_pci_bus {
     x86_core_base_machine_context *core;
+    lib_size memory_bytes;
     lib_u32 address;
     app_runos_board_pci_bar *resources;
     struct app_runos_board_power *power;

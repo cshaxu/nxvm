@@ -154,9 +154,10 @@ int main(int argc, char **argv)
     nxvm_hardware_board_base_state *board;
     const app_runos_board_calendar leap_day = {2024u, 2u, 29u, 5u, 17u, 36u, 48u};
     nxvm_hardware_board_base_pic_irq_source *optical_irq = LIB_NULL;
+    const lib_u32 ram = acpi ? 0x40000000u : 0x80000000u;
     const lib_u8 *font;
     lib_test_assert(app_runos_firmware_prepare(&font) == LIB_STATUS_OK && font);
-    lib_test_assert(app_runos_board_pc_create(&core, &board, LIB_NULL, 0u, &leap_day, font,
+    lib_test_assert(app_runos_board_pc_create(&core, &board, LIB_NULL, 0u, ram, &leap_day, font,
         acpi ? &power : LIB_NULL, &optical_irq) == LIB_STATUS_OK);
     lib_test_assert(optical_irq && !nxvm_hardware_board_base_pic_irq_source_is_asserted(optical_irq));
     lib_u8 rtc[14], cmos[114];
@@ -164,6 +165,9 @@ int main(int argc, char **argv)
     lib_test_assert(rtc[0] == 0x48u && rtc[2] == 0x36u && rtc[4] == 0x17u);
     lib_test_assert(rtc[6] == 5u && rtc[7] == 0x29u && rtc[8] == 2u && rtc[9] == 0x24u);
     lib_test_assert(nxvm_hardware_board_base_capture_cmos(board, cmos, sizeof(cmos)) == LIB_STATUS_OK);
+    lib_size actual;
+    lib_test_assert(x86_core_base_machine_get_memory_bytes(core, &actual) == LIB_STATUS_OK && actual == ram);
+    lib_test_assert(cmos[0x34u - 0x0eu] == 0u && cmos[0x35u - 0x0eu] == (acpi ? 0x3fu : 0x7fu));
     lib_test_assert(cmos[0x32u - 0x0eu] == 0x20u);
     lib_test_assert(app_runos_test_integration_firmware_serial_install(core) == LIB_STATUS_OK);
     const app_runos_firmware_acpi_config config = {.com1 = LIB_TRUE};

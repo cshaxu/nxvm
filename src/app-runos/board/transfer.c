@@ -7,7 +7,7 @@ static lib_status app_runos_board_authorize(const app_runos_board_pci_bus *bus, 
     lib_u32 address, lib_size bytes, x86_core_base_machine_memory_access access)
 {
     if (!(device->command & 4u)) return LIB_STATUS_INVALID_STATE;
-    if (address >= APP_RUNOS_BOARD_MEMORY_BYTES || bytes > APP_RUNOS_BOARD_MEMORY_BYTES - address)
+    if (address >= bus->memory_bytes || bytes > bus->memory_bytes - address)
         return LIB_STATUS_UNSUPPORTED;
     if (address < 0x100000u && address + bytes > 0xa0000u &&
         !((device == bus->slots[5] || (device == bus->slots[6] && device->identity == 0x00301000u)) &&

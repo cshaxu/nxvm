@@ -13,7 +13,8 @@ typedef struct app_runos_board_calendar {
 
 /* Returns an unfrozen Machine which owns its Board and all AT devices. */
 lib_status app_runos_board_pc_create(x86_core_base_machine_context **out, nxvm_hardware_board_base_state **board,
-    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const app_runos_board_calendar *local, const lib_u8 *font,
+    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, lib_u32 memory_bytes,
+    const app_runos_board_calendar *local, const lib_u8 *font,
     app_runos_board_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq);
 
 lib_status app_runos_board_pc_install_reset_control(x86_core_base_machine_context *core);

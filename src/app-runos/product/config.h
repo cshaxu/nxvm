@@ -6,6 +6,7 @@
 #include "lib/storage/medium_interface.h"
 
 typedef struct app_runos_product_config {
+    lib_u32 memory_mib;
     lib_storage_medium_mode mode;
     app_runos_board_boot_order order;
     app_runos_network_options network;

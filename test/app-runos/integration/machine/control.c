@@ -130,7 +130,6 @@ static void app_runos_test_integration_machine_controls(emulator_machine *host, 
 static void app_runos_test_integration_machine_check_write_turn(app_runos_machine_engine *engine)
 {
     app_runos_board_ide *ide = &engine->ide;
-    engine->pci.core = engine->core;
     lib_test_assert(app_runos_board_ide_attach(engine->core, &engine->pci, ide) == LIB_STATUS_OK);
     const app_runos_board_pci_bar *bar = &engine->pci.fixed[1].bars[4];
     for (unsigned i = 0; i < 2u; ++i) {
@@ -185,7 +184,9 @@ static lib_u8 app_runos_test_integration_machine_scsi_byte(app_runos_board_pci_b
 static void app_runos_test_integration_machine_check_scsi(app_runos_machine_engine *engine)
 {
     static app_runos_board_scsi s = {.units = 2};
-    app_runos_board_pci_bus bus = {.core = engine->core, .power = engine->power};
+    app_runos_board_pci_bus bus = {
+        .core = engine->core, .memory_bytes = engine->pci.memory_bytes, .power = engine->power
+    };
     lib_test_assert(app_runos_board_scsi_install(&s, &bus) == LIB_STATUS_OK);
     s.endpoint.pci.command = 5;
     app_runos_board_pci_bar *bar = &s.endpoint.pci.bars[0];
@@ -304,6 +305,8 @@ static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
     lib_atomic_i32_initialize(&engine.stop, 0);
     lib_test_assert(app_runos_machine_wake_create(&engine) == LIB_STATUS_OK);
     lib_test_assert(x86_core_base_machine_neutral_create(&app_runos_board_profile, &engine.core) == LIB_STATUS_OK);
+    engine.pci.core = engine.core;
+    engine.pci.memory_bytes = app_runos_board_profile.memory_bytes;
     const x86_core_base_machine_attachment attachment = {
         .context = &engine.clock, .reset_clocks = app_runos_test_integration_machine_reset_clock, .finalize_devices = app_runos_test_integration_machine_finish,
         .deadline = app_runos_test_integration_machine_deadline, .after_internal_advance = app_runos_test_integration_machine_advance
@@ -320,7 +323,6 @@ static void app_runos_test_integration_machine_exercise(lib_bool halt, lib_bool 
         engine.power = &power;
         static app_runos_board_atapi cd = {.units = 1};
         engine.ide.cd = &cd;
-        engine.pci.core = engine.core;
         lib_test_assert(nxvm_hardware_board_base_pic_irq_source_bind(&cd.irq, services.pic_master,
             services.pic_slave, 15u) == LIB_STATUS_OK);
         lib_test_assert(app_runos_board_ide_attach(engine.core, &engine.pci, &engine.ide) == LIB_STATUS_OK);

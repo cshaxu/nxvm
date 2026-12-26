@@ -108,7 +108,8 @@ retains the original media prompt. Press a key to boot Windows Setup
 or let it expire. Put hdd first to prefer an installed system.
 The read-only target supports single data tracks, 2048-byte blocks,
 PIO and bus-master DMA, up to 1 MiB per read command. No audio tracks,
-writing or physical tray control. Memory is 1 GiB. For the diskless
+writing or physical tray control. Under [machine], memory_mib accepts 1024 (default) or 2048 for Windows 7.
+The selection is independent of the disk name and controller. For the diskless
 POST and floating IDE bus regression use a host with no optical drives.
 
 ## App checks

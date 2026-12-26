@@ -47,9 +47,11 @@ static lib_status app_runos_board_seed_clock(nxvm_hardware_board_base_state *boa
 }
 
 lib_status app_runos_board_pc_create(x86_core_base_machine_context **out, nxvm_hardware_board_base_state **board,
-    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const app_runos_board_calendar *local, const lib_u8 *font,
+    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, lib_u32 memory_bytes,
+    const app_runos_board_calendar *local, const lib_u8 *font,
     app_runos_board_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq)
 {
+    const lib_u32 high_blocks = (memory_bytes - 0x1000000u) >> 16;
     /* CMOS advertises 640 KiB conventional RAM, the
      * saturated legacy KiB counts and 64 KiB blocks beyond 16 MiB. */
     nxvm_hardware_board_base_plan_topology topology = {
@@ -88,8 +90,8 @@ lib_status app_runos_board_pc_create(x86_core_base_machine_context **out, nxvm_h
                 {NXVM_HARDWARE_BOARD_BASE_RTC_EXTMEM_MSB, 0xffu},
                 {0x30u, 0xffu}, {0x31u, 0xffu},
                 {0x32u, app_runos_board_packed_bcd(local->year / 100u)},
-                {0x34u, (lib_u8)APP_RUNOS_BOARD_CMOS_ABOVE_16M},
-                {0x35u, (lib_u8)(APP_RUNOS_BOARD_CMOS_ABOVE_16M >> 8)}
+                {0x34u, (lib_u8)high_blocks},
+                {0x35u, (lib_u8)(high_blocks >> 8)}
             },
             .default_count = 9u,
             .derive_configuration_checksum = LIB_TRUE
@@ -105,7 +107,7 @@ lib_status app_runos_board_pc_create(x86_core_base_machine_context **out, nxvm_h
     }
     const lib_u32 hz = (lib_u32)app_runos_board_profile.time_axis.ticks_per_second;
     const nxvm_hardware_board_base_config config = {
-        .memory_bytes = app_runos_board_profile.memory_bytes,
+        .memory_bytes = memory_bytes,
         .retirement_time_contract = app_runos_board_profile.retirement_time_contract,
         .required_capabilities = app_runos_board_profile.required_capabilities |
             X86_CORE_BASE_MACHINE_CAP_LOCAL_APIC,

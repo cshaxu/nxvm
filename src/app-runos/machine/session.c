@@ -178,14 +178,15 @@ static lib_status app_runos_machine_interact(emulator_machine *host, app_runos_m
 }
 
 lib_status app_runos_machine_create(x86_core_base_machine_context **core, nxvm_hardware_board_base_state **board,
-    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, const app_runos_board_calendar *local,
+    nxvm_hardware_board_base_media_registry *media, lib_u32 sectors, lib_u32 memory_bytes,
+    const app_runos_board_calendar *local,
     app_runos_board_power *power, nxvm_hardware_board_base_pic_irq_source **optical_irq)
 {
     const lib_u8 *font;
     *core = LIB_NULL;
     lib_status status = app_runos_firmware_prepare(&font);
     if (status != LIB_STATUS_OK) return status;
-    return app_runos_board_pc_create(core, board, media, sectors, local, font, power, optical_irq);
+    return app_runos_board_pc_create(core, board, media, sectors, memory_bytes, local, font, power, optical_irq);
 }
 
 static void app_runos_machine_disconnect(app_runos_machine_engine *engine, HMODULE module, unsigned count)
