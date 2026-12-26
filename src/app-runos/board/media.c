@@ -8,7 +8,8 @@ static nxvm_hardware_board_base_media_result app_runos_board_query(void *context
     const app_runos_storage_vhd *disk = context;
     *info = (nxvm_hardware_board_base_media_info){
         .id = APP_RUNOS_BOARD_ATA_MEDIA_ID, .generation = 1u, .present = 1u,
-        .capabilities = NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_GEOMETRY_KNOWN,
+        .capabilities = NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_GEOMETRY_KNOWN |
+            NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_NON_ROTATING,
         .geometry = app_runos_board_ata_geometry(disk->sectors)
     };
     return NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK;

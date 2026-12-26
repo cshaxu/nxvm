@@ -21,6 +21,32 @@ in al,dx
 test al,1
 jz fail
 
+; Check the Overlay boot disk before returning to BIOS power management.
+cli
+xor ax,ax
+mov es,ax
+mov di,8000h
+cld
+mov dx,1f6h
+mov al,0e0h
+out dx,al
+inc dx
+mov al,0ech
+out dx,al
+.busy:
+in al,dx
+test al,80h
+jnz .busy
+and al,9
+cmp al,8
+jne fail
+mov dx,1f0h
+mov cx,256
+rep insw
+cmp word [es:8000h+217*2],1
+jne fail
+sti
+
 mov ax,5300h
 xor bx,bx
 int 15h

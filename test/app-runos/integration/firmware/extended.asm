@@ -34,6 +34,8 @@ org 0x7c00
     out dx, al
     mov al, 0xec
     call read_block
+    cmp word [0x8000+217*2], 1
+    jne fail
     test word [0x8000+83*2], 0x400
     jz fail
     cmp dword [0x8000+60*2], 0xfffffff
