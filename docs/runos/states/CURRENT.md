@@ -137,26 +137,7 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T40 S3 Windows 7 SP1 in-place update
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after [S2](../history/M2-T40-performance.md#s2-volatile-boot-cache-selection). |
-| Admission And Approval | Owner authorized Direct servicing of the installed Windows 7 disk. P1 admit, P2 record results. |
-| Objective | Apply Microsoft x86 SP1 and verify persistence, desktop, networking and shutdown. |
-| Non-goals | No reinstall, other guest changes, activation, service tuning, SMP or product changes. |
-| Reference Baseline | T39 installed RTM and [T40 measurements](../history/M2-T40-performance.md). |
-| Candidate Proposal | [Performance](../proposals/m2-win7-performance.md). |
-| Files And ABI Surface | RunOS docs and local guest only. No ABI change. RunOS owns build/current/runos/t40/slot-0 for temporary probes and preview, 64 MiB, plus disposable external update media up to 1.2 GiB outside the repository. Clean after use. |
-| Applicable Rules | RunOS reading set, execution, source policy, documentation, performance and cleanup. |
-| Verification | Check Microsoft packages, guest disk, build, drivers, mode change, NAT, timing, clean shutdown, before/after digest, docs and remote. |
-| Expected Markers | Windows 7 Ultimate x86 7601, interactive Start, zero device errors and normal exit. |
-| Asset Needs | Sole win7.vhd, Direct offline servicing then Overlay with LSI, one VP, one NAT adapter, no DVD or floppy. |
-| Reporting Requirements | Separate SP1 guest results from emulator changes and cold start from restarts. Preserve RTM results. |
-| Stop Conditions | Wrong media, unsafe space or servicing error. Maintain 275 GiB free on O. Investigate stalled progress without interrupting servicing. |
-| Exit Criteria | Verify persistent SP1 by cold boot, account for misses and release media. |
-| Original Owner Request | 好 你给我direct升级 |
-| Similar-Issue Sweep | Check the previously observed Task Host delay and startup read plateau on the updated image. |
+T40 open after [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing). No active S.
 
 ## Earlier deliveries
 

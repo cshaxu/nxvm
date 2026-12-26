@@ -165,7 +165,7 @@ T38 [Network startup](../proposals/m2-network-startup.md) [closed at S8](../hist
 
 T39 [Windows 7 Ultimate RTM x86](../proposals/m2-win7.md) [closed at S4](../history/M2-T39-win7.md#t39-closure) on one VP. Retain the [inbox display limit](TODO.md).
 
-T40 [Windows 7 performance](../proposals/m2-win7-performance.md) active on one VP before WDDM.
+T40 [Windows 7 performance](../proposals/m2-win7-performance.md) active on one VP before WDDM. [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing) serviced the installed Windows 7 guest to SP1. Keep T39 and T40 S1/S2 RTM results separate.
 
 ## Next M2 candidate
 

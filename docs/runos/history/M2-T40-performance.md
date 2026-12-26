@@ -168,3 +168,113 @@ Neither reboot result substitutes for the S1 cold observation.
 | Exit Criteria | Determine whether a guest-only option warrants cold validation. Distinguish product costs. |
 | Original Owner Request | 好 继续 |
 | Similar-Issue Sweep | Review Vista and XP analogues without changing either. |
+
+## S3 Windows 7 SP1 in-place servicing
+
+P1 a9ef1508f4 after S2 P2 5a1bb03286. The owner authorized an in-place
+Direct update of the installed Windows 7 Ultimate x86 disk only. Previous
+RTM acceptance stands. The product, HAL selection, service policy, drivers
+and preview were not manually retuned. No reinstall, backup, activation
+or change to the user's INI. Use the serviced installation for later
+measurements. This is a guest baseline change, not an emulator speedup.
+
+### Servicing
+
+Used the x86 [Microsoft Update Catalog package](https://www.catalog.update.microsoft.com/Search.aspx?q=KB976932)
+and its [servicing update](https://www.catalog.update.microsoft.com/Search.aspx?q=KB2533552).
+Both SHA-1 values matched the catalog download names. SHA-256 of both
+packages matched on readback through the Windows optical device.
+
+| Input | Bytes | SHA-256 |
+| --- | ---: | --- |
+| KB2533552 x86 | 4266799 | 8e10ad0aa6096fefd18d385ec7bff399a197ca87257fe5c87c68fd6f80ea1138 |
+| KB976932 x86 | 563934504 | e5449839955a22fc4dd596291aff1433b998f9797e1c784232226aba1f8abd97 |
+| RTM win7.vhd | 21474836992 | 013a9ad4a6bc8c974b7f6e7b7376efcbd56ff641dba2bfe665dc09d8191c47db |
+| SP1 win7.vhd | 21474836992 | 7e589502ed55067b21aa468f5c059b3674b99e78726432d060d13b329e4791d5 |
+
+Visible desktop, isolated NIC. Guest free space 14520561664 bytes.
+WUSA completed KB2533552 without requesting a restart. The completion
+dialog retained focus. A focus change briefly opened the browser offline.
+Closed it. Ran the Microsoft-verified service pack in the guest with
+automatic restart. Released the read-only disc during configuration
+after installer exit. Windows reported SP1 installed after restart.
+A capture missed a window transition. The Direct process exited zero.
+Checked winver after a separate cold start, Ultimate 6.1 build 7601 SP1.
+
+### Cold observation
+
+Same T615 release SHA-256 as S1. Overlay, no mounted optical device
+or floppy, single VP, 1 GiB, Intel NAT, LSI, normal graphics and
+664x521 adaptive desktop. Host available RAM 13.73 GiB at launch.
+Uncontrolled host load. Roughly 110 ms visible-window sampling,
+including a gap before the desktop. CPU and file reads are cumulative
+process counters. Times start immediately before process creation.
+
+| Observation | Wall s | CPU s | Process bytes read |
+| --- | ---: | ---: | ---: |
+| First captured window | 1.709 | 0.828 | 2169993 |
+| Start of long read plateau | 7.921 | 6.594 | 386098373 |
+| Last identical sample | 11.447 | 10.094 | 386098373 |
+| Logo sampled | 14.750 | 13.453 | 416482501 |
+| Welcome sampled | 17.168 | 15.859 | 455144645 |
+| Taskbar | 21.013 | 19.500 | 478315717 |
+| Start visible | 21.676 | 19.797 | 478545093 |
+| Just before X | 41.116 | 24.063 | 496317637 |
+| Process signaled | 44.501 | 25.609 | - |
+
+Ctrl+Esc at 21.460 s. Thumbnail confirmed Start within 216 ms including
+key delivery and sampling. Sent X at 41.122 s after 20.109 s taskbar
+dwell. Exit zero after 3.380 s. Against the historical S1 observation
+the menu was 0.559 s earlier and shutdown 7.699 s shorter. This single
+sample no longer shows the old long Task Host delay. No per-service or
+specific fix attribution from this comparison. Startup still misses
+ten seconds by 11.676 s. First window arrived 1.057 s earlier but
+window-to-menu took 0.498 s longer. CPU to Start increased about
+0.172 s. The plateau still occupied 3.526 wall and 3.500 CPU seconds.
+Do not extrapolate a repeatable startup improvement or call it I/O wait.
+
+Separate untimed Overlay for functional checks. WMI returned no PnP
+entities with nonzero or null problem codes. E100B, usbser COM3 and
+RunVBE each reported zero. COM3 status responded. NAT obtained
+10.0.2.15 and gateway 10.0.2.2. Both ordinary and TCP DNS lookups
+of example.com succeeded. WMI display properties were empty. The
+Windows resolution panel verified RunVBE 1280x649 maximized and
+664x521 restored. Both Overlay processes exited zero. Verified identical
+installed SHA-256 before the first and after the second Overlay.
+
+### Disposition
+
+The first downloads and temporary optical image used the host system
+temporary directory. The owner required Z-only storage during servicing.
+Deleted both downloads and, after releasing the optical handle, the
+image and directory. Verified absence. Switched subsequent captures,
+test package and timing data to the designated media volume. Deleted
+the owned temporary slot there, leaving only seven authorized disks.
+Build slot verified empty. Final O free 276.47 GiB.
+[Media policy](../etc/operations/policy/source-policy.md) now requires
+Z-only storage for both Vista and Windows 7. No binary committed.
+
+S3 complete with this evidence and documentation delivery. Production
+and test LOC deltas zero. Reused preview, no compile, link or release
+changes. T40 remains open for startup costs and final qualification.
+
+### M2 T40 S3 Windows 7 SP1 in-place update
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after [S2](../history/M2-T40-performance.md#s2-volatile-boot-cache-selection). |
+| Admission And Approval | Owner authorized Direct servicing of the installed Windows 7 disk. P1 admit, P2 record results. |
+| Objective | Apply Microsoft x86 SP1 and verify persistence, desktop, networking and shutdown. |
+| Non-goals | No reinstall, other guest changes, activation, service tuning, SMP or product changes. |
+| Reference Baseline | T39 installed RTM and [T40 measurements](../history/M2-T40-performance.md). |
+| Candidate Proposal | [Performance](../proposals/m2-win7-performance.md). |
+| Files And ABI Surface | RunOS docs and local guest only. No ABI change. RunOS owns build/current/runos/t40/slot-0 for temporary probes and preview, 64 MiB, plus disposable external update media up to 1.2 GiB outside the repository. Clean after use. |
+| Applicable Rules | RunOS reading set, execution, source policy, documentation, performance and cleanup. |
+| Verification | Check Microsoft packages, guest disk, build, drivers, mode change, NAT, timing, clean shutdown, before/after digest, docs and remote. |
+| Expected Markers | Windows 7 Ultimate x86 7601, interactive Start, zero device errors and normal exit. |
+| Asset Needs | Sole win7.vhd, Direct offline servicing then Overlay with LSI, one VP, one NAT adapter, no DVD or floppy. |
+| Reporting Requirements | Separate SP1 guest results from emulator changes and cold start from restarts. Preserve RTM results. |
+| Stop Conditions | Wrong media, unsafe space or servicing error. Maintain 275 GiB free on O. Investigate stalled progress without interrupting servicing. |
+| Exit Criteria | Verify persistent SP1 by cold boot, account for misses and release media. |
+| Original Owner Request | 好 你给我direct升级 |
+| Similar-Issue Sweep | Check the previously observed Task Host delay and startup read plateau on the updated image. |

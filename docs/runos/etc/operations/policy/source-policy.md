@@ -27,6 +27,15 @@ Keep both setup disks uninstalled. T36 owner exception: one additional vista.vhd
 
 T39 owner exception: one new win7.vhd here only, 20 GiB fixed, Direct for normal Windows 7 RTM Setup. T40 S3 also permits Direct servicing of this disk with Microsoft x86 KB2533552 and KB976932. Deliver verified packages to the guest by read-only optical media. Protect the other six. No duplicate, backup or host attachment.
 
+For Vista and Windows 7, use only the owner's Z volume for guest disks,
+installation media, update downloads, staging, captures and measurement
+data. Check the resolved destination and free space before writing.
+Do not use the host system drive, default temporary directory or a
+different volume for spillover. Keep generated guest test data in an
+owned .test-* directory under the media root. Release the optical
+handle and remove owned temporary files after use. This restriction
+does not change the repository location for source or tracked records.
+
 Use Overlay for trials. Only persist
 verified, authorized changes in place on the intended installed disk.
 Use Direct for approved driver or hardware support updates to the installed
