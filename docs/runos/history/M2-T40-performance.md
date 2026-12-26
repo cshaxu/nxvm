@@ -1018,3 +1018,60 @@ P4 after c6f20f630c. [2048 MiB release](#s9-p3-configurable-memory) 14.582 s to 
 | Exit Criteria | Identify actionable costs. Keep actual release and ten-second requirements open until measured. |
 | Original Owner Request | 好 按照你的建议 自行设定目标连续执行到10秒开机 |
 | Similar-Issue Sweep | S4 and S8 guest plan, S7 hardware classification and T36 Vista caching. |
+
+## S10 Windows 7 memory layout
+
+P1 54c0aeacff admitted S10. P2 6b04ecf046 delivered the optional 4096 MiB
+profile. Reserve the upper 512 MiB address space for devices and firmware,
+back 3584 MiB below it, and leave the 1024 default and 2048 choice intact.
+Windows reported 3669620 KiB visible, 1536 MiB more than S9. No PnP error
+was reported and the NAT gateway replied.
+
+One RunOS delivery run-186f542c-4f51-4006-8bac-63c6ba4ff2e7 passed 31
+checks including all 22 integrations in 61.183 s (build 24.565, tests
+24.769). Preview SHA-256
+522ef7312b6333d0d177e70bf6a41400328dfa667a30a511a7767ede567cf8b7.
+Both cold starts used that preview and the S8 SP1 Overlay with one VP,
+Intel NAT, LSI and no optical media. QPC seconds from process launch,
+first sampled open Start menu after Ctrl+Esc, CPU and process read bytes
+at that frame.
+
+| Purpose | Taskbar | Key | Start | CPU | Read bytes | X to exit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Settled shutdown | 14.873 | 15.296 | 15.507 | 14.016 | 403664968 | 4.423 |
+| Inspect guest | 12.474 | 12.880 | 13.075 | 12.891 | 398882005 | Untimed |
+
+X at 34.947 s, exit at 39.370 s. Both exited zero. Inspection event 100
+reported 2121 ms device init, 2136 ms boot PnP and 1664 ms prefetch.
+These overlap. Event 1015 retained the same 6512 reads and 234397696
+prefetch bytes. The faster observation beats S9 by 1.507 s but the
+settled run overlaps its range and shutdown exceeds 3.759–4.410 s.
+No consistent speedup established. Keep T40 open for ten seconds.
+
+Review kept configuration in Product, the size conversion in Machine,
+BAR bounds in Board and PCI reporting in firmware. No new dispatch,
+duplicate checks, timing changes or shared ABI. Production +35/-11,
+tests +26/-20. Existing and new BIOS checks cover boot and reset.
+Verified the unchanged S8 VHD digest after exit, removed the complete
+owned slot and retained caches and receipts. O free 276.64 GiB.
+
+### M2 T40 S10 Windows 7 memory layout
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S9 P5 ea9ba6affd. |
+| Admission And Approval | Owner approved the 4 GiB layout, Win7 verification and one joint acceptance. |
+| Objective | Expose more usable RAM below PCI for a 4096 MiB x86 board. Keep existing profiles, timing and optimizations. |
+| Non-goals | No new VHD, Direct, guest tuning, automatic OS selection, high-memory remap or old binary control. |
+| Reference Baseline | [S9](#s9-p3-configurable-memory), 14.582 and 16.054 seconds. |
+| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 implementation and release, P3 evidence. |
+| Files And ABI Surface | RunOS Product, Board, Machine, firmware, tests, preview and documents. Private interfaces only. |
+| Applicable Rules | Task reading set, execution, coding, architecture, source policy, documentation, performance and media hygiene. |
+| Verification | One affected Windows delivery after code completion. RunOS integrations only. Verify PCI and CMOS, BIOS and ACPI, DMA bounds, visible RAM and interactive cold boot through normal exit. |
+| Expected Markers | Guest RAM above 2 GiB, no device overlap, responsive Start and normal exit. |
+| Asset Needs | S8 SP1 Overlay, one VP, NAT, LSI, no mounted media, normal desktop. Private media-volume slot .test-t40-s4, 200 MiB, one live guest. Clear after exit and verify disk. |
+| Reporting Requirements | Distinguish installed, reserved and usable RAM. Report CPU, wall and shutdown, changes and uncertainty. |
+| Stop Conditions | Wrong media, unsafe address overlap, stalled guest, low memory or O approaching 275 GiB. |
+| Exit Criteria | Ship verified memory choice and report timings. Keep T40 open if above ten seconds. |
+| Original Owner Request | 完成4GB内存布局改造，用Win7实测实际可用内存和开关机性能。 |
+| Similar-Issue Sweep | Both legacy and ACPI boot paths, DMA and display relocation, older sizes. |

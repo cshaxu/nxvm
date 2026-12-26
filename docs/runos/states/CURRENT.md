@@ -137,26 +137,9 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T40 S10 Windows 7 memory layout
+### M2 T40 Windows 7 performance
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S9 P5 ea9ba6affd. |
-| Admission And Approval | Owner approved the 4 GiB layout, Win7 verification and one joint acceptance. |
-| Objective | Expose more usable RAM below PCI for a 4096 MiB x86 board. Keep existing profiles, timing and optimizations. |
-| Non-goals | No new VHD, Direct, guest tuning, automatic OS selection, high-memory remap or old binary control. |
-| Reference Baseline | [S9](../history/M2-T40-performance.md#s9-p3-configurable-memory), 14.582 and 16.054 seconds. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 implementation and release, P3 evidence. |
-| Files And ABI Surface | RunOS Product, Board, Machine, firmware, tests, preview and documents. Private interfaces only. |
-| Applicable Rules | Task reading set, execution, coding, architecture, source policy, documentation, performance and media hygiene. |
-| Verification | One affected Windows delivery after code completion. RunOS integrations only. Verify PCI and CMOS, BIOS and ACPI, DMA bounds, visible RAM and interactive cold boot through normal exit. |
-| Expected Markers | Guest RAM above 2 GiB, no device overlap, responsive Start and normal exit. |
-| Asset Needs | S8 SP1 Overlay, one VP, NAT, LSI, no mounted media, normal desktop. Private media-volume slot .test-t40-s4, 200 MiB, one live guest. Clear after exit and verify disk. |
-| Reporting Requirements | Distinguish installed, reserved and usable RAM. Report CPU, wall and shutdown, changes and uncertainty. |
-| Stop Conditions | Wrong media, unsafe address overlap, stalled guest, low memory or O approaching 275 GiB. |
-| Exit Criteria | Ship verified memory choice and report timings. Keep T40 open if above ten seconds. |
-| Original Owner Request | 完成4GB内存布局改造，用Win7实测实际可用内存和开关机性能。 |
-| Similar-Issue Sweep | Both legacy and ACPI boot paths, DMA and display relocation, older sizes. |
+S10 P3 closes [memory layout](../history/M2-T40-performance.md#s10-windows-7-memory-layout) after 6b04ecf046. T40 remains open. Start took 15.507 and 13.075 s. Preserve the S8 disk. No clean target authorized.
 
 ## Earlier deliveries
 
