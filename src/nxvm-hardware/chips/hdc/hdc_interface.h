@@ -65,7 +65,7 @@ typedef struct nxvm_hardware_chips_hdc_geometry {
 
 typedef struct nxvm_hardware_chips_hdc_medium {
     nxvm_hardware_chips_hdc_geometry geometry;
-    lib_bool present, read_only, geometry_known;
+    lib_bool present, read_only, geometry_known, non_rotating;
 } nxvm_hardware_chips_hdc_medium;
 
 typedef enum nxvm_hardware_chips_hdc_record_result {

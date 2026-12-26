@@ -395,6 +395,8 @@ static void nxvm_hardware_chips_hdc_identify(nxvm_hardware_chips_hdc_device *hdc
         return;
     }
     lib_memory_set(&hdc->data.record, 0, sizeof(hdc->data.record));
+    /* ATA word 217: 1 for non-rotating media, 0 if unspecified. */
+    if (info.non_rotating) hdc->data.record.data[217u * 2u] = 1u;
     word = 0x0040u;
     lib_memory_copy(&hdc->data.record.data[0], &word, sizeof(word));
     word = info.geometry.cylinders;

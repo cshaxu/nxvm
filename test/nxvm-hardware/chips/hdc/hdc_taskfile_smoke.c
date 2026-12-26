@@ -13,7 +13,7 @@ typedef struct nxvm_hardware_test_chips_hdc_fixture_media {
     lib_u32 read_count;
     lib_u32 write_count;
     lib_bool present;
-    lib_bool read_only;
+    lib_bool read_only, non_rotating;
     nxvm_hardware_chips_hdc_record_result forced_read_result;
     nxvm_hardware_chips_hdc_record_result forced_write_result;
 } nxvm_hardware_test_chips_hdc_fixture_media;
@@ -32,6 +32,7 @@ static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_fixtur
     out_info->present = media->present;
     out_info->geometry_known = LIB_TRUE;
     out_info->read_only = media->read_only;
+    out_info->non_rotating = media->non_rotating;
     out_info->geometry.cylinders = 1u;
     out_info->geometry.heads = 1u;
     out_info->geometry.sectors_per_track = 2u;
@@ -278,7 +279,7 @@ static lib_i32 nxvm_hardware_test_chips_hdc_fixture_identify_capability(lib_bool
         !nxvm_hardware_test_chips_hdc_fixture_read(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, &value)) failed = 1;
     for (lib_u32 index = 0u; index < 256u; ++index) {
         if (!nxvm_hardware_test_chips_hdc_fixture_read(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DATA, &value) ||
-            (index == 49u && value != (lba ? 0x0200u : 0u))) failed = 1;
+            (index == 49u && value != (lba ? 0x0200u : 0u)) || (index == 217u && value != 0u)) failed = 1;
     }
     nxvm_hardware_test_chips_hdc_service(hdc);
     if (nxvm_hardware_test_chips_hdc_observe(hdc).phase != NXVM_HARDWARE_CHIPS_HDC_PHASE_IDLE ||
@@ -298,15 +299,18 @@ static lib_status nxvm_hardware_test_chips_hdc_fixture_transfer(void *context, l
     return LIB_STATUS_OK;
 }
 
-static lib_i32 nxvm_hardware_test_chips_hdc_fixture_dma_identify(nxvm_hardware_chips_hdc_device *hdc, lib_u32 mode)
+static lib_i32 nxvm_hardware_test_chips_hdc_fixture_dma_identify(nxvm_hardware_chips_hdc_device *hdc, lib_u32 mode,
+    lib_u32 rotation)
 {
     lib_i32 failed = 0;
-    nxvm_hardware_test_chips_hdc_fixture_command(hdc, 0xecu);
+    if (!nxvm_hardware_test_chips_hdc_fixture_command(hdc, 0xecu)) return 1;
     for (lib_u32 i = 0; i < 256u; ++i) {
         lib_u32 word;
-        nxvm_hardware_test_chips_hdc_fixture_read(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DATA, &word);
+        if (!nxvm_hardware_test_chips_hdc_fixture_read(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_DATA, &word)) return 1;
         if (i == 49u) failed |= (word & 0x100u) == 0u;
         if (i == 63u) failed |= word != mode;
+        if (i == 169u) failed |= word != 0u;
+        if (i == 217u) failed |= word != rotation;
     }
     nxvm_hardware_test_chips_hdc_service(hdc);
     return failed;
@@ -326,13 +330,14 @@ static lib_i32 nxvm_hardware_test_chips_hdc_fixture_dma(void)
     lib_u64 due;
     lib_i32 failed = 0;
     if (nxvm_hardware_chips_hdc_create(&config, &connection, &hdc) != LIB_STATUS_OK) return 1;
-    failed |= nxvm_hardware_test_chips_hdc_fixture_dma_identify(hdc, 0x0407u);
+    failed |= nxvm_hardware_test_chips_hdc_fixture_dma_identify(hdc, 0x0407u, 0u);
+    media.non_rotating = LIB_TRUE;
     nxvm_hardware_test_chips_hdc_fixture_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_ERROR_FEATURES, 3u);
     nxvm_hardware_test_chips_hdc_fixture_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_SECTOR_COUNT, 0x21u);
     nxvm_hardware_test_chips_hdc_fixture_command(hdc, 0xefu);
     nxvm_hardware_test_chips_hdc_fixture_read(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_STATUS_COMMAND, &status);
     failed |= (status & NXVM_HARDWARE_CHIPS_HDC_STATUS_ERR) != 0u;
-    failed |= nxvm_hardware_test_chips_hdc_fixture_dma_identify(hdc, 0x0207u);
+    failed |= nxvm_hardware_test_chips_hdc_fixture_dma_identify(hdc, 0x0207u, 1u);
     data[0] = 5u;
     data[1023] = 7u;
     for (lib_u32 n = 0; n < 2u; ++n) {
@@ -363,7 +368,7 @@ static lib_i32 nxvm_hardware_test_chips_hdc_fixture_dma(void)
         nxvm_hardware_test_chips_hdc_fixture_transfer, data, &serviced) != LIB_STATUS_OK || serviced;
     failed |= nxvm_hardware_chips_hdc_irq_pending(hdc);
     nxvm_hardware_test_chips_hdc_fixture_write(hdc, NXVM_HARDWARE_CHIPS_HDC_REGISTER_CONTROL, 0u);
-    failed |= nxvm_hardware_test_chips_hdc_fixture_dma_identify(hdc, 0x0407u);
+    failed |= nxvm_hardware_test_chips_hdc_fixture_dma_identify(hdc, 0x0407u, 1u);
     nxvm_hardware_chips_hdc_destroy(hdc);
     return failed;
 }

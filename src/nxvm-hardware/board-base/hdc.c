@@ -73,6 +73,7 @@ static nxvm_hardware_chips_hdc_record_result nxvm_hardware_board_base_hdc_query(
     *out = (nxvm_hardware_chips_hdc_medium){.geometry = nxvm_hardware_board_base_hdc_geometry(info.geometry),
         .present = info.present,
         .read_only = (info.capabilities & NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_READ_ONLY) != 0u,
+        .non_rotating = (info.capabilities & NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_NON_ROTATING) != 0u,
         .geometry_known = (info.capabilities & NXVM_HARDWARE_BOARD_BASE_MEDIA_CAPABILITY_GEOMETRY_KNOWN) != 0u};
     return nxvm_hardware_board_base_hdc_result(status, result);
 }
