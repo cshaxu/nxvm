@@ -2,6 +2,8 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **T40 single-VP Windows 7 SP1.** [S11](../history/M2-T40-performance.md#t40-closure) accepted 13.075–15.507 s at the 4 GiB setting against 10 s. Clean and learned cold starts on a fresh installation remain unverified. Revisit with an authorized target. Preserve the installed profile and normal learning. Track shutdown spread separately.
+
 - **T39 inbox resolution.** [Clean Setup](../history/M2-T39-win7.md#t39-closure)
   selected 800x600x32 even with a valid 1024x768 preferred timing.
   Standard VGA can switch manually. Revisit automatic selection only

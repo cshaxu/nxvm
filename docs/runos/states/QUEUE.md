@@ -134,13 +134,15 @@ Closed [T29 and M1](../history/M1-T29-acceptance.md). No open M1 candidate. M2 T
 
 ## M2 implementation
 
+All NT 6.x tests may use [2 GiB or 4 GiB](../design/PERFORMANCE.md#nt-6x-memory-profiles). The current release supports both profiles.
+
 T36 [S22 shared services](../history/M2-T36-vista.md#s22-shared-services) delivered the [reuse proposal](../proposals/m2-reuse.md).
 
 T36 [S21 display and controls](../history/M2-T36-vista.md#s21-standard-pc-hotkeys-and-display) delivered the [display proposal](../proposals/m2-display.md).
 
 [T32](../history/M2-T32-svga.md) closed after [S6](../history/M2-T32-svga.md#s6-acceptance-and-eight-area-review).
 The ordered [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7)
-continues with Vista installation next by owner direction.
+continues with WDDM after T40.
 
 [SVGA delivery](../history/M2-T32-svga.md) and [proposal](../history/M2-T32-svga-proposal.md).
 
@@ -165,7 +167,8 @@ T38 [Network startup](../proposals/m2-network-startup.md) [closed at S8](../hist
 
 T39 [Windows 7 Ultimate RTM x86](../proposals/m2-win7.md) [closed at S4](../history/M2-T39-win7.md#t39-closure) on one VP. Retain the [inbox display limit](TODO.md).
 
-T40 [Windows 7 performance](../proposals/m2-win7-performance.md) active on one VP before WDDM. [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing) serviced the installed Windows 7 guest to SP1. Keep T39 and T40 S1/S2 RTM results separate.
+T40 [Windows 7 performance](../history/M2-T40-performance-proposal.md) [closed at S11](../history/M2-T40-performance.md#t40-closure) on one VP before WDDM. [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing) serviced the installed Windows 7 guest to SP1. Keep T39 and T40 S1/S2 RTM results separate.
+S7 and S8 verified disk classification and learning. Retain the [startup gap](TODO.md) for NT6 review.
 
 ## Next M2 candidate
 

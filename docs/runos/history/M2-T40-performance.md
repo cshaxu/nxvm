@@ -95,7 +95,7 @@ Slot verified empty. S1 complete.
 | Objective | Trace boot and shutdown, distinguish CPU, device and guest waits. |
 | Non-goals | No changes to installed guests, SMP, display stack, activation or timing policy. |
 | Reference Baseline | [T39 S3](../history/M2-T39-win7.md#s3-installed-baseline). |
-| Candidate Proposal | [Performance](../proposals/m2-win7-performance.md). |
+| Candidate Proposal | [Performance](M2-T40-performance-proposal.md). |
 | Files And ABI Surface | RunOS records and temporary diagnostics only. No public changes. |
 | Applicable Rules | RunOS reading set, execution, source policy, documentation, performance and cleanup. |
 | Verification | Visible release, measured Start and X, separate guest diagnostics, document checks and remote. |
@@ -157,7 +157,7 @@ Neither reboot result substitutes for the S1 cold observation.
 | Objective | Test cache cost in disposable Overlay. Preserve normal boot and services. |
 | Non-goals | No persistent changes to installed guests, SMP, display stack, activation or timing policy. |
 | Reference Baseline | [T39 S3](../history/M2-T39-win7.md#s3-installed-baseline). |
-| Candidate Proposal | [Performance](../proposals/m2-win7-performance.md). |
+| Candidate Proposal | [Performance](M2-T40-performance-proposal.md). |
 | Files And ABI Surface | RunOS records, temporary diagnostics only. RunOS owns build/current/runos/t40/slot-0, 128 MiB, 10 min per trial, stop on 120 s stall, clear after use. No public changes. |
 | Applicable Rules | RunOS reading set, execution, source policy, documentation, performance and cleanup. |
 | Verification | Separate restart from cold launch, measure boot, input and shutdown, document checks and remote. |
@@ -267,7 +267,7 @@ changes. T40 remains open for startup costs and final qualification.
 | Objective | Apply Microsoft x86 SP1 and verify persistence, desktop, networking and shutdown. |
 | Non-goals | No reinstall, other guest changes, activation, service tuning, SMP or product changes. |
 | Reference Baseline | T39 installed RTM and [T40 measurements](../history/M2-T40-performance.md). |
-| Candidate Proposal | [Performance](../proposals/m2-win7-performance.md). |
+| Candidate Proposal | [Performance](M2-T40-performance-proposal.md). |
 | Files And ABI Surface | RunOS docs and local guest only. No ABI change. RunOS owns build/current/runos/t40/slot-0 for temporary probes and preview, 64 MiB, plus disposable external update media up to 1.2 GiB outside the repository. Clean after use. |
 | Applicable Rules | RunOS reading set, execution, source policy, documentation, performance and cleanup. |
 | Verification | Check Microsoft packages, guest disk, build, drivers, mode change, NAT, timing, clean shutdown, before/after digest, docs and remote. |
@@ -350,7 +350,7 @@ RunOS structure, diff and actual remote required for both deliveries.
 | Objective | Rank SP1 startup costs by stage. Distinguish actual guest execution from host I/O, WHP and device overhead. |
 | Non-goals | No persistent guest edits, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
 | Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), 21.676 s to visible Start, 3.380 s settled exit. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 findings and next action. |
+| Candidate Proposal | [Windows 7 performance](M2-T40-performance-proposal.md). P1 admit, P2 findings and next action. |
 | Files And ABI Surface | RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, clear on exit. No ABI change. |
 | Applicable Rules | Reading set, source policy, documentation, execution, performance, ownership and cleanup. No imported code. |
 | Verification | Overlay, visible window, stage timings and sampled WHP counters. Distinguish restart and cold boot. Review source, hash, docs, diff and remote. |
@@ -480,7 +480,7 @@ desktop work to the next stage. S5 closed with this record, T40 open.
 | Objective | Validate boot-only prefetch control across restarts. Preserve application prefetch and running services. |
 | Non-goals | No persistent guest edits without further authorization, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
 | Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), 21.676 s to visible Start, 3.380 s settled exit. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 measured policy decision and handoff. |
+| Candidate Proposal | [Windows 7 performance](M2-T40-performance-proposal.md). P1 admit, P2 measured policy decision and handoff. |
 | Files And ABI Surface | RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, inherited from S4, verify hash and clear on exit. No ABI change. |
 | Applicable Rules | Reading set, source policy, documentation, execution, performance, ownership and cleanup. No imported code. |
 | Verification | Overlay, visible window, stage timings and sampled WHP counters. Distinguish restart and cold boot. Review source, hash, docs, diff and remote. |
@@ -799,7 +799,7 @@ clean installation or the T-wide final audit.
 | Objective | Reduce measured costs after removal of the old guest plan. Attribute WHP transitions, address proofs, published time and controller work independently. |
 | Non-goals | No more Direct edits, no frozen or shared ABI edits, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
 | Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), S5 15.925 s to visible Start, 4.182 s settled exit. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, targeted profiling and implementation by owner, integrated evidence after code completion. |
+| Candidate Proposal | [Windows 7 performance](M2-T40-performance-proposal.md). P1 admit, targeted profiling and implementation by owner, integrated evidence after code completion. |
 | Files And ABI Surface | RunOS App and corresponding tests, Shared nonfrozen x86-core-whp and x86-core-base and matching tests where proven. RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, stable slot reused after cleanup, verify hash and clear on exit. No ABI change. |
 | Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and cleanup. No imported code. |
 | Verification | Overlay, visible window, stage timings and sampled WHP counters. Distinguish restart and cold boot. Review source, hash, docs, diff and remote. |
@@ -833,7 +833,7 @@ impact after review and retain only RunOS integrations.
 | Objective | Check ATA IDENTIFY and the installed storage stack. Advertise non-rotating virtual media per disk and verify the actual Windows response and boot behavior. |
 | Non-goals | No more Direct edits, no frozen edits, TRIM, host physical disk access, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
 | Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), S5 15.925 s to visible Start, 4.182 s settled exit. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). Admit and implement with S6 pending changes. Disjoint Shared and RunOS delivery after combined qualification. |
+| Candidate Proposal | [Windows 7 performance](M2-T40-performance-proposal.md). Admit and implement with S6 pending changes. Disjoint Shared and RunOS delivery after combined qualification. |
 | Files And ABI Surface | RunOS board media, integration firmware, Shared nxvm-hardware media and HDC interfaces, chip and related tests, manifests. New medium property defaults to unknown for all existing consumers. RunOS records and transient diagnostics on the dedicated media volume in .test-t40-s4. 200 MiB, one guest at a time, 120 s boot observation, stable slot reused after cleanup, verify hash and clear on exit. Rebuild media interface consumers, no Machine or disk format change. |
 | Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and cleanup. No imported code. |
 | Verification | Overlay on installed system. Device IOCTL and ATA identity plus independent evidence. Test both modes on disposable fixture. RunOS integration only. Review source, hash, docs, diff and remote. |
@@ -854,7 +854,7 @@ impact after review and retain only RunOS integrations.
 | Objective | Measure whether the OS learns and uses a boot plan on a medium identified without seek cost. Separate restart diagnostics from cold performance. |
 | Non-goals | No Direct edits beyond one authorized Windows learning session, no frozen edits, TRIM, host physical disk access, extra processors, alternate firmware, loss of networking, forced waits or skipped animation. |
 | Reference Baseline | [SP1 cold boot](../history/M2-T40-performance.md#cold-observation), S5 15.925 s to visible Start, 4.182 s settled exit. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). Add evidence to the integrated delivery. |
+| Candidate Proposal | [Windows 7 performance](M2-T40-performance-proposal.md). Add evidence to the integrated delivery. |
 | Files And ABI Surface | S7 candidate and approved disposable slot. Owner authorized one released Direct login with natural learning and formal WinSAT on the installed SP1 disk, then Overlay cold verification. No plan deletion, backup or service change. No additional product or ABI change. |
 | Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and cleanup. No imported code. |
 | Verification | Observe unmodified service behavior, ReadyBoost, disk assessment, QPC, CPU, input and shutdown. Preserve S6 and S7 obligations. |
@@ -1007,7 +1007,7 @@ P4 after c6f20f630c. [2048 MiB release](#s9-p3-configurable-memory) 14.582 s to 
 | Objective | Resolve the measured [BootPNP interval](#learned-plan-attribution) before qualification. Test sensitivity to RAM with one temporary 2 GiB link at the PCI boundary. Report 1 GiB and 2 GiB separately. |
 | Non-goals | No Direct, backup, plan or service edits, extra processor, boot switch, old binary, media change or bypass of normal guest work. |
 | Reference Baseline | S8 installed SP1, 19.748 s cold, 4.085 s settled shutdown. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 scope, P2 measurement. Keep fresh install, learned and unlearned gate pending explicit target authorization. |
+| Candidate Proposal | [Windows 7 performance](M2-T40-performance-proposal.md). P1 scope, P2 measurement. Keep fresh install, learned and unlearned gate pending explicit target authorization. |
 | Files And ABI Surface | RunOS documents. Disposable board and PCI transfer object links, private WHP processor-counter and thread-location observation with one temporary VP-thread placement experiment on the default profile, observer and INI under the media volume's .test-t40-s4 only. Owner after ba91264fa5 permits more Win7 RAM. P3 implemented optional 2048 MiB in app-runos Product, Machine, Board, matching tests and preview. Retain 1024 default and PCI boundary. No shared ABI change. P4 evidence. |
 | Applicable Rules | Reading set, source policy, documentation, execution, performance, architecture, coding, T40 proposal, ownership and hygiene. |
 | Verification | RunOS full affected delivery with config, CMOS and DMA checks. QPC, taskbar, Start, process CPU and reads, guest RAM, Windows events, X and exit. Verify disk hash and remove slot after process exit. Document checks and actual remote. |
@@ -1064,7 +1064,7 @@ owned slot and retained caches and receipts. O free 276.64 GiB.
 | Objective | Expose more usable RAM below PCI for a 4096 MiB x86 board. Keep existing profiles, timing and optimizations. |
 | Non-goals | No new VHD, Direct, guest tuning, automatic OS selection, high-memory remap or old binary control. |
 | Reference Baseline | [S9](#s9-p3-configurable-memory), 14.582 and 16.054 seconds. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 implementation and release, P3 evidence. |
+| Candidate Proposal | [Windows 7 performance](M2-T40-performance-proposal.md). P1 admit, P2 implementation and release, P3 evidence. |
 | Files And ABI Surface | RunOS Product, Board, Machine, firmware, tests, preview and documents. Private interfaces only. |
 | Applicable Rules | Task reading set, execution, coding, architecture, source policy, documentation, performance and media hygiene. |
 | Verification | One affected Windows delivery after code completion. RunOS integrations only. Verify PCI and CMOS, BIOS and ACPI, DMA bounds, visible RAM and interactive cold boot through normal exit. |
@@ -1075,3 +1075,115 @@ owned slot and retained caches and receipts. O free 276.64 GiB.
 | Exit Criteria | Ship verified memory choice and report timings. Keep T40 open if above ten seconds. |
 | Original Owner Request | 完成4GB内存布局改造，用Win7实测实际可用内存和开关机性能。 |
 | Similar-Issue Sweep | Both legacy and ACPI boot paths, DMA and display relocation, older sizes. |
+
+## T40 closure
+
+S11 P1 4b6ad424e1 admitted review. S11 P2 closes T40 by owner decision
+on S10 P2 6b04ecf046 and P3 4b2b705827. No new admission. The owner
+accepts the missed ten-second challenge and defers the clean-install
+pair. Neither a clean SP1 qualification nor a ten-second result is claimed.
+The S5 deleted-plan result cannot qualify. Retain the learned S8 disk.
+
+### Eight review gates
+
+1. Performance, accepted with debt. S1 and S2 used RTM. Compare SP1
+   separately after S3. Learned Start times were S8 19.748 s (1 GiB),
+   S9 16.054 and 14.582 s (2 GiB), S10 15.507 and 13.075 s (4 GiB).
+   S10 host busy samples before launch were 15% and 14%. Its best
+   missed by 3.075 s. S10 settled exit 4.423 s was 0.664 s slower
+   than S9 best, near S9 4.410 s. No shutdown gain or persistent
+   regression established. Preserve the S10 event data and sample spread.
+2. Complexity, reviewed below. No new loop in startup configuration.
+3. Boundaries, pass. Product parses memory, Machine creates backing,
+   Board owns BAR and DMA limits, firmware publishes that layout.
+   ATA media reports rotation independently of DMA. No OS inference.
+4. Simplicity, pass. Git diff --numstat 3d2206b104 to 4b2b705827
+   over tracked src and test excluding manifests, binaries and docs
+   gives 25 production paths +79/-28 (net +51), 12 test paths
+   +147/-32 (net +115), including CMake and assembly. RunOS alone
+   +61/-24 and +67/-23. Growth covers bounded RAM spans, disk
+   identity, memory choices and assertions on each boundary.
+5. Dependencies, pass. Board to hardware, WHP to Base, and product
+   to Machine remain one-way. No changes to the ten pinned trees.
+6. Correspondence, pass. Memory routes, WHP store, taskfile, firmware,
+   resource and lease tests track their owners. Both S9 fixture failures
+   were fixed by matching PCI initialization. No assertion removed.
+7. Efficiency, pass. Rechecked successful receipts b3ccd6bf (1073,
+   including 39 equivalent), 6fcd5d20 (30) and 186f542c (31).
+   Their 326.574, 44.230 and 61.183 s cover different scopes.
+   S9 records the extra delivery after review rejection. S10 included
+   all 22 RunOS integrations. No extra execution in S11. Preview digest
+   matched S10. No new assets, binaries or temporary workspaces.
+8. Symmetry, pass. Both disk modes use one ATA path. PCI decode and DMA
+   share installed size. Legacy and ACPI checks keep reset coverage.
+   The expanded ACPI profile checks the upper aperture through SeaBIOS.
+
+### Changed C functions
+
+Same Windows source review on both revisions. One per function plus
+if, loop conditions, non-default cases, ternaries and short circuits,
+excluding comments and literals. Changed C scores sum to 422 then 474
+(388 then 439 decisions, one new function). Peak 47 to 56 in disk_value
+for duplicate, syntax and allowed memory values in the INI dispatcher.
+Board adds BAR overlap and PCI size query failure. Machine selects
+backing and aperture. S8 explains shared rotation, span and grant bounds.
+Test increases check profile selection, maps, capabilities and interruption.
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| app_runos_board_available | 12 | 13 |
+| app_runos_board_display_install | 6 | 6 |
+| app_runos_board_query | 1 | 1 |
+| app_runos_board_net_install | 3 | 3 |
+| app_runos_board_ohci_install | 5 | 5 |
+| app_runos_board_install_mpt | 4 | 4 |
+| app_runos_board_pc_create | 12 | 12 |
+| app_runos_board_pci_install | 7 | 8 |
+| app_runos_board_authorize | 15 | 15 |
+| app_runos_firmware_acpi_dsdt | 8 | 8 |
+| app_runos_machine_create | 2 | 3 |
+| app_runos_machine_session | 43 | 44 |
+| app_runos_product_disk_value | 47 | 56 |
+| app_runos_product_config_disk | 3 | 3 |
+| app_runos_product_start | 35 | 35 |
+| nxvm_hardware_board_base_hdc_query | 1 | 1 |
+| nxvm_hardware_chips_hdc_identify | 12 | 13 |
+| x86_core_base_machine_memory_map_next | 10 | 15 |
+| x86_core_whp_store_next | 38 | 39 |
+| app_runos_test_board_check_memory | 4 | 5 |
+| app_runos_test_integration_firmware_boot | 5 | 5 |
+| app_runos_test_integration_firmware_verify_pci_resources | 9 | 10 |
+| app_runos_test_integration_firmware_verify_acpi | 16 | 16 |
+| test/app-runos/integration/firmware/check.c main | 15 | 22 |
+| app_runos_test_integration_firmware_serial_reset | 2 | 3 |
+| app_runos_test_integration_machine_check_write_turn | 6 | 6 |
+| app_runos_test_integration_machine_check_scsi | 7 | 7 |
+| app_runos_test_integration_machine_exercise | 17 | 17 |
+| nxvm_hardware_test_chips_hdc_fixture_query | 5 | 5 |
+| nxvm_hardware_test_chips_hdc_fixture_identify_capability | 20 | 22 |
+| nxvm_hardware_test_chips_hdc_fixture_dma_identify | 4 | 8 |
+| nxvm_hardware_test_chips_hdc_fixture_dma | 9 | 9 |
+| test/x86-core-base/machine/memory_routes_smoke.c main | 13 | 14 |
+| x86_core_base_test_machine_mapping_runs | new | 10 |
+| x86_core_whp_test_real_outputs | 26 | 31 |
+
+### M2 T40 S11 Integrated closure audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S10 P3 4b2b705827. |
+| Admission And Approval | Owner accepts the timing gap and existing evidence for T40 closure. |
+| Objective | Audit T40 against 3d2206b104, reconcile planning drafts with delivery and assign remaining work. |
+| Non-goals | No code, build, VM launch, clean install, disk edit or next admission. |
+| Reference Baseline | [S10](#s10-windows-7-memory-layout) and S6 through S9 records. |
+| Candidate Proposal | [Windows 7 performance](M2-T40-performance-proposal.md). P1 admit, P2 audit and archive. |
+| Files And ABI Surface | RunOS records only. No ABI or preview change. |
+| Applicable Rules | Reading set, execution, documentation, coding gates, performance and media rules. |
+| Verification | Review cumulative changes, receipts, release digest, links, document gates, RunOS check, diff and actual remote. |
+| Expected Markers | Keep the missed target visible and delegate NT6 measurements to the dual VP candidate. |
+| Asset Needs | Existing records and preview only. |
+| Reporting Requirements | Eight findings, size, times, failures and carryover. |
+| Stop Conditions | Unreconciled evidence, unintended changes or failed verification. |
+| Exit Criteria | Document owner disposition without certifying ten seconds or a fresh install. |
+| Original Owner Request | 好，请你做好S11综合审计收口。 |
+| Similar-Issue Sweep | Check proposal index, roadmap, queue and outstanding debt. |

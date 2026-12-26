@@ -19,9 +19,9 @@ motivate a trial. Exit samples do not predict speedup.
    speculative execution alongside another writer.
 4. Validate two concurrently executing VP counters, guest processor
    enumeration, contention and recovery, normal Start and S5. Measure
-   Vista wall and CPU time, input latency and idle cost against existing
+   Vista RTM and Windows 7 SP1 wall and CPU time, input latency and idle cost against existing
    single-VP evidence. Retain Win2000 and XP single-VP functionality.
-   Keep original media unchanged. Serial alternation is insufficient.
+   For both NT6 guests record Start and settled X to exit with matching RAM, NAT, no optical media and normal learning. Report the [T40 gap](../history/M2-T40-performance.md#t40-closure) separately from any SMP gain. Keep original media unchanged. Serial alternation is insufficient.
 
 At admission establish a ledger covering topology, interrupts, memory,
 time, failure cleanup, guest evidence and single-VP regression. No

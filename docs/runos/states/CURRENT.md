@@ -137,31 +137,13 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T40 S11 Integrated closure audit
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S10 P3 4b2b705827. |
-| Admission And Approval | Owner accepts the timing gap and existing evidence for T40 closure. |
-| Objective | Audit T40 against 3d2206b104, reconcile planning drafts with delivery and assign remaining work. |
-| Non-goals | No code, build, VM launch, clean install, disk edit or next admission. |
-| Reference Baseline | [S10](../history/M2-T40-performance.md#s10-windows-7-memory-layout) and S6 through S9 records. |
-| Candidate Proposal | [Windows 7 performance](../proposals/m2-win7-performance.md). P1 admit, P2 audit and archive. |
-| Files And ABI Surface | RunOS records only. No ABI or preview change. |
-| Applicable Rules | Reading set, execution, documentation, coding gates, performance and media rules. |
-| Verification | Review cumulative changes, receipts, release digest, links, document gates, RunOS check, diff and actual remote. |
-| Expected Markers | Keep the missed target visible and delegate NT6 measurements to the dual VP candidate. |
-| Asset Needs | Existing records and preview only. |
-| Reporting Requirements | Eight findings, size, times, failures and carryover. |
-| Stop Conditions | Unreconciled evidence, unintended changes or failed verification. |
-| Exit Criteria | Document owner disposition without certifying ten seconds or a fresh install. |
-| Original Owner Request | 好，请你做好S11综合审计收口。 |
-| Similar-Issue Sweep | Check proposal index, roadmap, queue and outstanding debt. |
+No active RunOS task. M2 remains open.
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T40 | [Closed at S11 P2](../history/M2-T40-performance.md#t40-closure) with startup debt after S10 P3 4b2b705827. |
 | T39 | [Closed at S4 P3](../history/M2-T39-win7.md#t39-closure) after P2 aba454ce27. Windows 7 RTM x86. |
 | T38 | [Closed at S8 P2](../history/M2-T38-startup.md#s8-final-disposition) after P1 d2d5ead94a. Retain single-VP timing gaps. |
 | T38 S5 | [Reopened after S5 P2 8d75ea1267](../history/M2-T38-startup.md#t38-closure). Startup targets remain open. |

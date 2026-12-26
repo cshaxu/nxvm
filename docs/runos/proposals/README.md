@@ -19,7 +19,7 @@
 [M2 Vista installation](../history/M2-T36-vista-proposal.md) closed as [T36](../history/M2-T36-vista.md#t36-closure).
 
 [Network startup](m2-network-startup.md) closed at T38 S8.
-[Windows 7 performance](m2-win7-performance.md) admitted as T40.
+[Windows 7 performance](../history/M2-T40-performance-proposal.md) [closed as T40](../history/M2-T40-performance.md#t40-closure).
 [Windows 7 RTM](m2-win7.md) [closed as T39](../history/M2-T39-win7.md#t39-closure).
 [Optional dual vCPU](m2-dual-vcpu.md) deferred to the M2 queue tail.
 
