@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. See [T617 S1](../history/M5-T617-shared.md#s1-closure).
+### M5 T617 S2 Deduplicate outer test policy and retain stronger NXVM negatives
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T617 after S1. S2 through S6 share a final qualification. |
+| Admission And Approval | Owner approved parallel component work and one Windows full round at S6. |
+| Objective | Deduplicate outer test policy and retain stronger NXVM negatives. |
+| Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
+| Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
+| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Files And ABI Surface | S2 assignment below the proposal heading. Preserve public semantics and ABI. |
+| Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
+| Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
+| Expected Markers | All legacy negative cases, all Windows receivers, exact coverage and unchanged pins. |
+| Asset Needs | Existing local inputs only, temp.ini budget, current workspace and stable caches. |
+| Reporting Requirements | Eight gates by component, failures, cleanup, remote and final diff. |
+| Stop Conditions | Overlap, frozen drift, budget violation, scope restriction or unverified behavior. |
+| Exit Criteria | Reviewed component, then combined proof and verified owner pushes before closure. |
+| Original Owner Request | Execute S2 through S6 continuously with parallel component audits and fixes. |
+| Similar-Issue Sweep | Both widths, directory roots, protocol consumers, fixture authority and cache hits. |
 
 ### M5 Td S213 temporary output policy
 
