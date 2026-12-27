@@ -368,14 +368,28 @@ static void app_runos_test_addon_wddm_shaders(HANDLE device, const D3DDDI_DEVICE
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!pixel.ShaderHandle);
 }
 
+/* Match the two count passes seen before the NT6 runtime reads the tables. */
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)
 {
-    UINT count;
+    UINT count, pass;
     FORMATOP formats[2];
+    D3DDDIQUERYTYPE event;
+    DDIGAMMACAPS gamma = {~0u};
+    D3DCAPS9 caps;
     const UINT scanout = FORMATOP_DISPLAYMODE;
     const UINT texture = FORMATOP_TEXTURE | FORMATOP_OFFSCREEN_RENDERTARGET;
-    D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETFORMATCOUNT, NULL, &count, sizeof(count)};
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK && count == ARRAYSIZE(formats));
+    D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps) - 1};
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
+    for (pass = 0; pass < 2; ++pass) {
+        D3DDDIARG_GETCAPS hardware = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps)};
+        D3DDDIARG_GETCAPS size = {D3DDDICAPS_GETFORMATCOUNT, NULL, &count, sizeof(count)};
+        D3DDDIARG_GETCAPS ramp = {D3DDDICAPS_GETGAMMARAMPCAPS, NULL, &gamma, sizeof(gamma)};
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &hardware) == D3DERR_NOTAVAILABLE);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == ARRAYSIZE(formats));
+        size.Type = D3DDDICAPS_GETD3DQUERYCOUNT;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == 1);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &ramp) == S_OK && !gamma.GammaCaps);
+    }
     request.Type = D3DDDICAPS_GETFORMATDATA;
     request.pData = formats;
     request.DataSize = sizeof(formats) - 1;
@@ -386,12 +400,10 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[1].Format == D3DDDIFMT_X8R8G8B8 && (formats[1].Operations & scanout) == scanout);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!((formats[0].Operations | formats[1].Operations) & FORMATOP_3DACCELERATION));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK((formats[0].Operations & formats[1].Operations & texture) == texture);
-    request.Type = D3DDDICAPS_GETD3DQUERYCOUNT;
-    request.pData = &count;
-    request.DataSize = sizeof(count);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK && count == 1);
     request.Type = D3DDDICAPS_GETD3DQUERYDATA;
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK && count == D3DDDIQUERYTYPE_EVENT);
+    request.pData = &event;
+    request.DataSize = sizeof(event);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK && event == D3DDDIQUERYTYPE_EVENT);
 }
 
 void WINAPI app_runos_test_addon_wddm_run(void)
@@ -402,8 +414,6 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     static D3DDDI_DEVICEFUNCS ops;
     static D3DDDIARG_OPENADAPTER open;
     static D3DDDIARG_CREATEDEVICE client;
-    static D3DCAPS9 caps;
-    D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps)};
     HMODULE module = LoadLibraryW(L"runumd.dll");
     PFND3DDDI_OPENADAPTER start;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(module);
@@ -416,18 +426,19 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     open.Interface = 7;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == E_NOINTERFACE && open.hAdapter == &adapter);
     open.Interface = 9;
+    open.Version = D3D_UMD_INTERFACE_VERSION;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == S_OK);
     {
         D3DDDIARG_OPENADAPTER other = open;
         other.hAdapter = &adapter;
+        other.DriverVersion = 0;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(open.DriverVersion == D3D_UMD_INTERFACE_VERSION &&
+            other.DriverVersion == open.DriverVersion);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(open.hAdapter && other.hAdapter && other.hAdapter != open.hAdapter);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
     }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(open.hAdapter, &request) == D3DERR_NOTAVAILABLE);
-    --request.DataSize;
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(open.hAdapter, &request) == E_INVALIDARG);
     app_runos_test_addon_wddm_share(open.hAdapter, &api);
     callbacks.pfnAllocateCb = app_runos_test_addon_wddm_allocate_marker;
     callbacks.pfnLockCb = app_runos_test_addon_wddm_busy;

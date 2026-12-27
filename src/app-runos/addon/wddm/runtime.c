@@ -16,38 +16,42 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
     return TRUE;
 }
 
+static HRESULT app_runos_addon_wddm_reply(const D3DDDIARG_GETCAPS *query,
+    const VOID *data, UINT size)
+{
+    if (query->DataSize != size) return E_INVALIDARG;
+    __movsb((BYTE *)query->pData, (const BYTE *)data, size);
+    return S_OK;
+}
+
+/* The count and data queries describe the same immutable adapter tables.
+ * Only XRGB is a scanout mode. */
 static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIARG_GETCAPS *query)
 {
-    /* The bounded strip path is not yet a full shader model. */
-    FORMATOP *format = query->pData;
+    enum { surface = FORMATOP_OFFSCREENPLAIN | FORMATOP_TEXTURE |
+        FORMATOP_OFFSCREEN_RENDERTARGET | FORMATOP_MEMBEROFGROUP_ARGB };
+    static const FORMATOP formats[] = {
+        {D3DDDIFMT_A8R8G8B8, surface | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET},
+        {D3DDDIFMT_X8R8G8B8, surface | FORMATOP_SAME_FORMAT_RENDERTARGET | FORMATOP_DISPLAYMODE}
+    };
+    static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
+    static const DDIGAMMACAPS gamma = {0};
+    static const UINT format_count = ARRAYSIZE(formats), query_count = ARRAYSIZE(queries);
     UNREFERENCED_PARAMETER(adapter);
     switch (query->Type) {
     case D3DDDICAPS_GETD3D9CAPS:
-        if (query->DataSize != sizeof(D3DCAPS9)) return E_INVALIDARG;
-        /* Until the runtime contract is complete, expose no HAL. */
-        return D3DERR_NOTAVAILABLE;
-    case D3DDDICAPS_GETD3DQUERYCOUNT:
-    case D3DDDICAPS_GETD3DQUERYDATA:
-        if (query->DataSize != sizeof(UINT)) return E_INVALIDARG;
-        *(UINT *)query->pData = query->Type == D3DDDICAPS_GETD3DQUERYCOUNT ? 1 : D3DDDIQUERYTYPE_EVENT;
-        return S_OK;
-    case D3DDDICAPS_GETGAMMARAMPCAPS:
+        /* The bounded strip path is not yet a full shader model. */
+        return query->DataSize == sizeof(D3DCAPS9) ? D3DERR_NOTAVAILABLE : E_INVALIDARG;
     case D3DDDICAPS_GETFORMATCOUNT:
-        if (query->DataSize != sizeof(UINT)) return E_INVALIDARG;
-        *(UINT *)query->pData = query->Type == D3DDDICAPS_GETFORMATCOUNT ? 2 : 0;
-        return S_OK;
+        return app_runos_addon_wddm_reply(query, &format_count, sizeof(format_count));
     case D3DDDICAPS_GETFORMATDATA:
-        if (query->DataSize != 2 * sizeof(*format)) return E_INVALIDARG;
-        ZeroMemory(format, query->DataSize);
-        format[0].Format = D3DDDIFMT_A8R8G8B8;
-        format[1].Format = D3DDDIFMT_X8R8G8B8;
-        format[0].Operations = format[1].Operations = FORMATOP_OFFSCREENPLAIN |
-            FORMATOP_TEXTURE | FORMATOP_OFFSCREEN_RENDERTARGET | FORMATOP_MEMBEROFGROUP_ARGB;
-        /* Only XRGB is a scanout mode. */
-        format[0].Operations |= FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET;
-        format[1].Operations |= FORMATOP_SAME_FORMAT_RENDERTARGET |
-            FORMATOP_DISPLAYMODE;
-        return S_OK;
+        return app_runos_addon_wddm_reply(query, formats, sizeof(formats));
+    case D3DDDICAPS_GETD3DQUERYCOUNT:
+        return app_runos_addon_wddm_reply(query, &query_count, sizeof(query_count));
+    case D3DDDICAPS_GETD3DQUERYDATA:
+        return app_runos_addon_wddm_reply(query, queries, sizeof(queries));
+    case D3DDDICAPS_GETGAMMARAMPCAPS:
+        return app_runos_addon_wddm_reply(query, &gamma, sizeof(gamma));
     default:
         return E_NOTIMPL;
     }
