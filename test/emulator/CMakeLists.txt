@@ -59,6 +59,7 @@ foreach(check IN ITEMS manifest corpus)
 endforeach()
 add_test(NAME emulator.verifier-negative COMMAND "${CMAKE_COMMAND}"
     "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
+    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
     "-Dcompiler=${CMAKE_C_COMPILER}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_negative.cmake")
 add_test(NAME emulator.test-types-boundary COMMAND "${CMAKE_COMMAND}"
@@ -76,7 +77,7 @@ set_tests_properties(
     emulator.test-manifest
     PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
 
-set_tests_properties(emulator.verifier-negative PROPERTIES TIMEOUT 60 PROCESSORS 2 COST 15)
+set_tests_properties(emulator.verifier-negative PROPERTIES TIMEOUT 60 COST 15)
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
 lib_test_verify_registration(emulator)
 

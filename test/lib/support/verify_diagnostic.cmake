@@ -33,3 +33,23 @@ function(lib_test_probe_provider target owned foreign)
     lib_test_verify("Non-local production input" lib_test_check_provider ${target} "${shared_sources}")
     set_property(TARGET ${target} PROPERTY INTERFACE_SOURCES "")
 endfunction()
+
+# Isolate link violations from unrelated source scans. Keep a standalone
+# failure exit and verify each remaining edge with the same production script.
+function(lib_test_forbidden_links root probe expected)
+    file(REMOVE_RECURSE "${probe}")
+    file(READ "${root}/CMakeLists.txt" build)
+    set(verifier "${root}/verify_corpus.cmake")
+    set(CORPUS_ROOT "${probe}")
+    list(POP_FRONT ARGN first)
+    file(WRITE "${probe}/CMakeLists.txt" "${build}\n${first}\n")
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${probe}" -P "${verifier}"
+        RESULT_VARIABLE result OUTPUT_QUIET ERROR_VARIABLE error)
+    if(result EQUAL 0 OR NOT error MATCHES "${expected}")
+        message(FATAL_ERROR "Expected ${expected} for ${first}: ${error}")
+    endif()
+    foreach(edge IN LISTS ARGN)
+        file(WRITE "${probe}/CMakeLists.txt" "${build}\n${edge}\n")
+        lib_test_verify("${expected}" include "${verifier}")
+    endforeach()
+endfunction()

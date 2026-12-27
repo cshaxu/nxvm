@@ -1,23 +1,12 @@
 if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
     message(FATAL_ERROR "CORPUS_ROOT and PROBE_ROOT are required")
 endif()
-function(x86_debug_test_expect_rejected suffix appended)
-    set(probe "${PROBE_ROOT}/${suffix}")
-    file(REMOVE_RECURSE "${probe}")
-    file(COPY "${CORPUS_ROOT}/" DESTINATION "${probe}")
-    file(APPEND "${probe}/CMakeLists.txt" "\n${appended}\n")
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${probe}"
-        -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
-        OUTPUT_QUIET ERROR_VARIABLE error)
-    if(result EQUAL 0 OR NOT error MATCHES "Forbidden x86-debug edge")
-        message(FATAL_ERROR "x86-debug dependency gate accepted ${suffix}: ${error}")
-    endif()
-endfunction()
-x86_debug_test_expect_rejected("linear" "target_link_libraries(x86-debug-product-linear PRIVATE emulator-machine)")
-x86_debug_test_expect_rejected("product" "target_link_libraries(x86-debug-xasm32 PRIVATE x86-debug-product)")
-x86_debug_test_expect_rejected("kvm" "target_link_libraries(x86-debug-xasm32 PRIVATE kvm-base)")
-x86_debug_test_expect_rejected("emulator" "target_link_libraries(x86-debug-xasm32 PRIVATE emulator-machine)")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
+lib_test_forbidden_links("${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden x86-debug edge"
+    "target_link_libraries(x86-debug-product-linear PRIVATE emulator-machine)"
+    "target_link_libraries(x86-debug-xasm32 PRIVATE x86-debug-product)"
+    "target_link_libraries(x86-debug-xasm32 PRIVATE kvm-base)"
+    "target_link_libraries(x86-debug-xasm32 PRIVATE emulator-machine)")
 set(verifier "${CORPUS_ROOT}/verify_corpus.cmake")
 function(x86_debug_test_reject expected)
     set(CORPUS_ROOT "${probe}")
@@ -113,8 +102,9 @@ if(TARGET x86-debug-product OR TARGET emulator-machine OR links)
 endif()
 ]=])
 execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
+    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
     -B "${probe}/build" "-Daccess=${CMAKE_CURRENT_LIST_DIR}/product/access_smoke.c" "-DCMAKE_C_COMPILER=${compiler}" COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND "${CMAKE_COMMAND}" --build "${probe}/build" --parallel 2
+execute_process(COMMAND "${CMAKE_COMMAND}" --build "${probe}/build" --parallel 1
     COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${probe}/build"
     --output-on-failure --no-tests=error COMMAND_ERROR_IS_FATAL ANY)

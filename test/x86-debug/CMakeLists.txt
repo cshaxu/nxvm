@@ -52,8 +52,9 @@ add_test(NAME x86-debug.corpus COMMAND "${CMAKE_COMMAND}"
 set_tests_properties(x86-debug.corpus PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.corpus-negative COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
+    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
     "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-set_tests_properties(x86-debug.corpus-negative PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
+set_tests_properties(x86-debug.corpus-negative PROPERTIES COST 12 LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")

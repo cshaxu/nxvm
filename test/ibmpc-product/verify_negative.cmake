@@ -1,30 +1,18 @@
 if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
     message(FATAL_ERROR "CORPUS_ROOT and PROBE_ROOT are required")
 endif()
-function(ibmpc_product_test_expect_rejected suffix appended)
-    set(probe "${PROBE_ROOT}/${suffix}")
-    file(REMOVE_RECURSE "${probe}")
-    file(COPY "${CORPUS_ROOT}/" DESTINATION "${probe}")
-    file(APPEND "${probe}/CMakeLists.txt" "\n${appended}\n")
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${probe}"
-        -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
-        OUTPUT_QUIET ERROR_VARIABLE error)
-    if(result EQUAL 0 OR NOT error MATCHES "Forbidden ibmpc-product edge")
-        message(FATAL_ERROR "ibmpc-product dependency gate accepted ${suffix}: ${error}")
-    endif()
-endfunction()
-ibmpc_product_test_expect_rejected("floppy-debug" "target_link_libraries(ibmpc-product-floppy PRIVATE x86-debug-product)")
-ibmpc_product_test_expect_rejected("implicit-floppy" "target_link_libraries(ibmpc-product-entry PUBLIC ibmpc-product-floppy)")
-ibmpc_product_test_expect_rejected("session" "target_link_libraries(ibmpc-product INTERFACE kvm-session)")
-ibmpc_product_test_expect_rejected("base" "target_link_libraries(ibmpc-product INTERFACE lib-base)")
-ibmpc_product_test_expect_rejected("command" "target_link_libraries(ibmpc-product-command PRIVATE ibmpc-product-hotkey)")
-ibmpc_product_test_expect_rejected("hotkey" "target_link_libraries(ibmpc-product-hotkey PRIVATE ibmpc-product-command)")
-foreach(leaf IN ITEMS hotkey command)
-    ibmpc_product_test_expect_rejected("${leaf}-composition" "target_link_libraries(ibmpc-product-${leaf} PRIVATE emulator-product)")
-endforeach()
-ibmpc_product_test_expect_rejected("entry" "target_link_libraries(ibmpc-product-hotkey PRIVATE ibmpc-product-entry)")
-ibmpc_product_test_expect_rejected("debug" "target_link_libraries(ibmpc-product-hotkey PRIVATE x86-debug-product)")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
+lib_test_forbidden_links("${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden ibmpc-product edge"
+    "target_link_libraries(ibmpc-product-floppy PRIVATE x86-debug-product)"
+    "target_link_libraries(ibmpc-product-entry PUBLIC ibmpc-product-floppy)"
+    "target_link_libraries(ibmpc-product INTERFACE kvm-session)"
+    "target_link_libraries(ibmpc-product INTERFACE lib-base)"
+    "target_link_libraries(ibmpc-product-command PRIVATE ibmpc-product-hotkey)"
+    "target_link_libraries(ibmpc-product-hotkey PRIVATE ibmpc-product-command)"
+    "target_link_libraries(ibmpc-product-hotkey PRIVATE emulator-product)"
+    "target_link_libraries(ibmpc-product-command PRIVATE emulator-product)"
+    "target_link_libraries(ibmpc-product-hotkey PRIVATE ibmpc-product-entry)"
+    "target_link_libraries(ibmpc-product-hotkey PRIVATE x86-debug-product)")
 set(verifier "${CORPUS_ROOT}/verify_corpus.cmake")
 function(ibmpc_product_test_reject expected)
     set(CORPUS_ROOT "${probe}")
@@ -159,6 +147,7 @@ if(TARGET ibmpc-product-command OR TARGET ibmpc-product-entry OR TARGET ibmpc-pr
 endif()
 ]=])
 execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
+    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
     -B "${probe}/build" "-DCMAKE_C_COMPILER=${compiler}"
     "-Ddriver=${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${probe}/build" --target chords actual --parallel 2

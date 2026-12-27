@@ -60,7 +60,7 @@ if(lib_test_desktop AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR S
         "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/session/frontend_link.cmake")
     set_tests_properties(kvm.session/frontend_link PROPERTIES
-        LABELS "unit;kvm" TIMEOUT 90 PROCESSORS 2)
+        LABELS "unit;kvm" TIMEOUT 90 PROCESSORS 2 COST 14)
 endif()
 
 add_test(NAME kvm.test-boundaries COMMAND "${CMAKE_COMMAND}"
