@@ -170,7 +170,7 @@ static HRESULT app_runos_test_addon_wddm_long_vertex(D3DDDIARG_CREATEVERTEXSHADE
         D3DSIO_ELSE,
         0x02000000 | D3DSIO_MOV, 0xc00f0000, 0xa0e400ff,
         D3DSIO_ENDIF,
-        0x02000000 | D3DSIO_MOV, 0xe00f0000, 0x90e40001,
+        0x02000000 | D3DSIO_MOV, 0xe00f0007, 0x90e4000f, /* oT7 = v15 */
         D3DSIO_RET, 0x01000000 | D3DSIO_LABEL, 0xa0e4100f,
         0x04000000 | D3DSIO_MUL, 0xc00f0000, 0x80e40000, 0xa0e420fd, 0xb0000000,
         D3DSIO_RET, D3DSIO_END
@@ -179,6 +179,7 @@ static HRESULT app_runos_test_addon_wddm_long_vertex(D3DDDIARG_CREATEVERTEXSHADE
     static UINT words[header + ARRAYSIZE(prefix) + moves * 3 + ARRAYSIZE(tail)];
     UINT i, n = header;
     CopyMemory(words, app_runos_test_addon_wddm_vs, n * sizeof(UINT));
+    words[6] = 0x900f000f; /* Bind TEXCOORD0 to v15. */
     CopyMemory(words + n, prefix, sizeof(prefix));
     n += ARRAYSIZE(prefix);
     for (i = 0; i < moves; ++i) {
@@ -246,9 +247,9 @@ void WINAPI app_runos_test_addon_wddm_run(void)
      * viewport and scissor expectations must remain exactly the same. */
     static const UINT projected[] = {
         D3DPS_VERSION(2, 0),
-        0x0200001f, 0x80000000, 0xb00f0000,
+        0x0200001f, 0x80000000, 0xb00f0007,
         0x0200001f, 0x90000000, 0xa00f0800,
-        0x03000000 | D3DSIO_ADD, 0x800f0000, 0xb0e40000, 0xb0e40000,
+        0x03000000 | D3DSIO_ADD, 0x800f0000, 0xb0e40007, 0xb0e40007,
         0x01000000 | D3DSIO_TEXKILL, 0x800f0000,
         0x03000000 | D3DSIO_TEX | D3DSI_TEXLD_PROJECT, 0x800f0001, 0x80e40000, 0xa0e40800,
         0x02000000 | D3DSIO_MOV, 0x800f0800, 0x80e40001,

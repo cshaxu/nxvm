@@ -56,6 +56,7 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
     case APP_RUNOS_BOARD_PENDING: value = control->pending; break;
     case APP_RUNOS_BOARD_SUBMIT: value = control->queued; break;
     case APP_RUNOS_BOARD_SCANOUT: value = control->scanout; break;
+    case APP_RUNOS_BOARD_DRAW_LIMIT: value = sizeof(control->strip); break;
     case APP_RUNOS_BOARD_DMA_LIMIT: value = APP_RUNOS_BOARD_DMA_BYTES; break;
     case APP_RUNOS_BOARD_CAPACITY: value = control->display->chip.bytes; break;
     case APP_RUNOS_BOARD_FENCE: value = control->completed; break;
@@ -157,7 +158,8 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
         !app_runos_board_rectangle(size, job.offset, job.bytes, job.pitch, job.rows)) return LIB_FALSE;
     if (p->operation == APP_RUNOS_BOARD_DRAW) {
         const lib_u32 bytes = (control->packets - 1u) * (lib_u32)sizeof(*p);
-        if ((bytes != APP_RUNOS_BOARD_COMPACT_BYTES && bytes != sizeof(control->strip)) ||
+        if ((bytes != APP_RUNOS_BOARD_COMPACT_BYTES && bytes != APP_RUNOS_BOARD_EXTENDED_BYTES &&
+            bytes != sizeof(control->strip)) ||
             app_runos_board_pci_transfer(control->bus, &control->display->pci,
                 control->descriptor + sizeof(*p), &control->strip, bytes,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||

@@ -320,7 +320,7 @@ static void app_runos_test_addon_wddm_extended(HANDLE device, const D3DDDI_DEVIC
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, pixel.ShaderHandle) == S_OK);
-    app_runos_test_addon_wddm_bytes = sizeof(*strip);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
     app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == 256 && strip->pixel.count == 96);
@@ -365,7 +365,7 @@ static void app_runos_test_addon_wddm_relative(HANDLE device, const D3DDDI_DEVIC
     const app_runos_board_instruction *op = strip->vertex.code;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
-    app_runos_test_addon_wddm_bytes = sizeof(*strip);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
     app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == 6 && op[0].opcode == D3DSIO_MOVA &&
@@ -646,6 +646,157 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, solid.ShaderHandle) == S_OK);
 }
 
+static void app_runos_test_addon_wddm_invalid_semantics(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    UINT vs[] = {
+        D3DVS_VERSION(2, 0),
+        0x0200001f, 0x80000000, 0x900f000f,
+        0x0200001f, 0x8000000a, 0x900f0010,
+        0x02000001, 0xc00f0000, 0x90e4000f, D3DSIO_END
+    };
+    UINT ps[] = {D3DPS_VERSION(2, 0), 0x0200001f, 0x80000000, 0xb00f0008,
+        0x02000001, 0x800f0800, 0xa0e40000, D3DSIO_END};
+    D3DDDIVERTEXELEMENT fields[] = {
+        {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_COLOR, 0},
+        {0, 8, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0}
+    };
+    D3DDDIARG_CREATEVERTEXSHADERDECL layout = {2};
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(vs)};
+    D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(ps)};
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields) == D3DERR_INVALIDCALL);
+    fields[1].UsageIndex = 1;
+    fields[1].Stream = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
+    vs[6] = vs[3]; /* v15 declared twice. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
+    vs[6] = 0x900f0002;
+    vs[5] = vs[2]; /* Duplicate POSITION0 across two registers. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
+    vs[5] = 0x8000000a;
+    vs[9] = 0x90e40000; /* Explicit declarations disable implicit v0. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
+    ps[3] = 0x900f0002;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
+}
+
+/* Neither stream order nor shader declaration order determines the register. */
+static void app_runos_test_addon_wddm_semantics(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip)
+{
+    static const D3DDDIVERTEXELEMENT fields[] = {
+        {0, 0, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0},
+        {0, 12, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0},
+        {0, 16, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 7},
+        {0, 32, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_TEXCOORD, 1},
+        {0, 36, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_COLOR, 1}
+    };
+    static const struct {
+        FLOAT position[3];
+        DWORD color;
+        FLOAT uv[4], u, secondary[2];
+    } points[] = {
+        {{0}}, {{-1, 2, 3}, 0x55ff0000u, {4, 5, 6, 7}, 8, {9, 10}}
+    };
+    static const FLOAT expected[][4] = {
+        {8, 0, 0, 1}, {9, 10, 0, 1}, {1, 0, 0, 1.0f / 3}, {4, 5, 6, 7}, {-1, 2, 3, 1}
+    };
+    const UINT *actual[] = {strip->inputs[0][0], strip->inputs[0][1], strip->extra_inputs[0][0],
+        strip->extra_inputs[0][3], strip->extra_inputs[0][13]};
+    static const UINT vs[] = {
+        D3DVS_VERSION(2, 0),
+        0x0200001f, 0x80070005, 0x900f0005, /* texcoord7 v5 */
+        0x0200001f, 0x80000000, 0x900f000f, /* position v15 */
+        0x0200001f, 0x8001000a, 0x900f0001, /* color1 v1 */
+        0x0200001f, 0x80010005, 0x900f0000, /* texcoord1 v0 */
+        0x0200001f, 0x8000000a, 0x900f0002, /* color0 v2 */
+        0x02000001, 0xc00f0000, 0x90e4000f,
+        0x02000001, 0xe00f0007, 0x90e40005,
+        0x02000001, 0xe00f0001, 0x90e40000,
+        0x02000001, 0xd00f0000, 0x90e40002,
+        0x02000001, 0xd00f0001, 0x90e40001, D3DSIO_END
+    };
+    static const UINT ps[] = {
+        D3DPS_VERSION(2, 0),
+        0x0200001f, 0x80000000, 0xb00f0007,
+        0x0200001f, 0x80000000, 0x900f0000,
+        0x0200001f, 0x80000000, 0x900f0001,
+        0x01000000 | D3DSIO_TEXKILL, 0xb00f0007,
+        0x02000001, 0x800f0000, 0xb0e40007,
+        0x02000001, 0x800f0001, 0x90e40000,
+        0x02000001, 0x800f0800, 0x90e40001, D3DSIO_END
+    };
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(vs)};
+    D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(ps)};
+    D3DDDIARG_CREATEVERTEXSHADERDECL layout = {ARRAYSIZE(fields) - 1};
+    D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(points[0])};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_POINTLIST, 1, 1};
+    const app_runos_board_instruction *v = strip->vertex.code, *p = strip->pixel.code;
+    UINT i, j, before = app_runos_test_addon_wddm_submitted;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, pixel.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+    /* COLOR0 must not substitute for missing COLOR1. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+    ++layout.NumVertexElements;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+    app_runos_test_addon_wddm_bytes = sizeof(*strip);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 1);
+    for (i = 0; i < ARRAYSIZE(actual); ++i) {
+        UINT value[4];
+        CopyMemory(value, expected[i], sizeof(value));
+        for (j = 0; j < 4; ++j) APP_RUNOS_TEST_ADDON_WDDM_CHECK(actual[i][j] == value[j]);
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(v[0].source[0].slot_hi == 1 && v[0].source[0].slot == 29);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(v[1].destination == 57 && v[2].destination == 51);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(v[3].destination == 58 && v[4].destination == 59);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(p[0].destination == 19);
+    for (i = 1; i <= 3; ++i) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(p[i].source[0].slot_hi == 1);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(p[i].source[0].slot == 21 + i);
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
+}
+
+/* Rebind the original layout after the wide draw. With no DCL, v0 and
+ * v1 still mean position and texcoord0 in the compact packet. */
+static void app_runos_test_addon_wddm_implicit(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip, HANDLE layout)
+{
+    static const UINT vs[] = {D3DVS_VERSION(2, 0),
+        0x02000001, 0xc00f0000, 0x90e40000,
+        0x02000001, 0xe00f0000, 0x90e40001, D3DSIO_END};
+    static const UINT ps[] = {D3DPS_VERSION(2, 0),
+        0x0200001f, 0x80000000, 0xb00f0000,
+        0x02000001, 0x800f0800, 0xb0e40000, D3DSIO_END};
+    static const FLOAT point[] = {-1, 2, 3, 4};
+    D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(point)};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_POINTLIST, 0, 1};
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(vs)};
+    D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(ps)};
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, pixel.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderDecl(device, layout) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, point) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[0][0][0] == 0xbf800000u && strip->inputs[0][1][1] == 0x40800000);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
+}
+
 static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     static const WORD indices[] = {1, 2, 3, 4, 5};
@@ -697,6 +848,8 @@ static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVI
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
     app_runos_test_addon_wddm_texture_controls(device, ops, strip, args.hResource);
     app_runos_test_addon_wddm_solid(device, ops);
+    app_runos_test_addon_wddm_semantics(device, ops, strip);
+    app_runos_test_addon_wddm_implicit(device, ops, strip, layout.ShaderHandle);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, target.hRenderTarget) == S_OK);
@@ -932,6 +1085,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_arithmetic(client.hDevice, &ops);
     app_runos_test_addon_wddm_matrices(client.hDevice, &ops);
     app_runos_test_addon_wddm_matrix_limit(client.hDevice, &ops);
+    app_runos_test_addon_wddm_invalid_semantics(client.hDevice, &ops);
     app_runos_test_addon_wddm_shaders(client.hDevice, &ops);
     app_runos_test_addon_wddm_pending_event(client.hDevice, &ops);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);

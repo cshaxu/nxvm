@@ -7,22 +7,12 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     HRESULT hr;
     SecureZeroMemory(&request, sizeof(request));
     request.hContext = context->hContext;
-    request.CommandLength = sizeof(*command);
-    if (strip) {
-        if (!device->vertex || !device->declaration || !device->stream) return D3DERR_INVALIDCALL;
-        request.CommandLength += device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
-            device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS || device->vertex->used > 32 ?
-            sizeof(app_runos_board_strip) : APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
-    }
+    request.CommandLength = sizeof(*command) + (strip ? strip->bytes : 0);
     request.NumAllocations = src ? 2 : 1;
     if (context->CommandBufferSize < request.CommandLength || context->AllocationListSize < request.NumAllocations)
         return D3DERR_OUTOFVIDEOMEMORY;
-    if (strip) {
-        hr = app_runos_addon_wddm_pack_strip(device,
-            (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)),
-            strip, request.CommandLength - sizeof(*command));
-        if (FAILED(hr)) return hr;
-    }
+    if (strip) app_runos_addon_wddm_pack_strip(device,
+        (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)), strip);
     CopyMemory(context->pCommandBuffer, command, sizeof(*command));
     context->pAllocationList[0].hAllocation = dst->allocation;
     context->pAllocationList[0].Value = 1;
@@ -64,7 +54,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_indices(HANDLE handle, const D3
 }
 
 static BOOL app_runos_addon_wddm_vertex_offset(const app_runos_addon_wddm_client *device,
-    const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed, UINT vertex, INT base, UINT *offset)
+    const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed, UINT vertex, INT base, UINT last, UINT *offset)
 {
     if (indexed) {
         UINT size = device->index_size;
@@ -75,7 +65,7 @@ static BOOL app_runos_addon_wddm_vertex_offset(const app_runos_addon_wddm_client
             return FALSE;
         vertex += base;
     }
-    if (device->stride && vertex > MAXDWORD / device->stride) return FALSE;
+    if (vertex > last) return FALSE;
     *offset = vertex * device->stride;
     return TRUE;
 }
@@ -105,11 +95,14 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
         {3, 3}, {3, 1}, {3, 1}  /* triangle list, strip, fan */
     };
     const UINT shape = (UINT)type - D3DPT_POINTLIST;
+    app_runos_addon_wddm_vertices packet;
     UINT n = 0, span;
     if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target || !device->pixel ||
         (!device->stride && !device->buffer)) return D3DERR_INVALIDCALL;
     span = topology[shape].size + (count - 1) * topology[shape].advance;
-    if (!app_runos_addon_wddm_span(device, indexed, start, span)) return D3DERR_INVALIDCALL;
+    if (!app_runos_addon_wddm_span(device, indexed, start, span) ||
+        !app_runos_addon_wddm_inputs(device, &packet)) return D3DERR_INVALIDCALL;
+    packet.bytes = app_runos_addon_wddm_strip_bytes(device);
     command.width = device->target->width;
     command.height = device->target->height;
     if (device->pixel->samples) {
@@ -121,14 +114,14 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
 
     /* Advance strips in pairs so each new packet retains the original winding. */
     while (n < count) {
-        app_runos_addon_wddm_vertices packet;
         HRESULT hr;
         UINT i;
         packet.count = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : topology[shape].size;
         for (i = 0; i < packet.count; ++i) {
             UINT relative = topology[shape].advance * n + i;
             if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
-            if (!app_runos_addon_wddm_vertex_offset(device, indexed, start + relative, base, &packet.offset[i]))
+            if (!app_runos_addon_wddm_vertex_offset(device, indexed, start + relative, base,
+                    packet.last_vertex, &packet.offset[i]))
                 return D3DERR_INVALIDCALL;
         }
         hr = app_runos_addon_wddm_send(device, device->target, source, &command, &packet);

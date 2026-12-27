@@ -94,7 +94,7 @@ static void app_runos_test_machine_gpu_extended(app_runos_machine_engine *engine
     app_runos_board_strip *strip = &control->strip;
     const app_runos_board_instruction mov = {1, 0, 15, 0, {{16, 0xe4, 0, 0}}};
     const float color[] = {1, 0, 1, 1};
-    control->packets = 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
+    control->packets = 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
     strip->vertex.count = 256;
     strip->pixel.count = 96;
     for (unsigned i = 0; i < 64; ++i) strip->vertex.code[i] = strip->pixel.code[i] = mov;
@@ -211,7 +211,7 @@ static void app_runos_test_machine_gpu_texture(app_runos_machine_engine *engine,
     strip->pixel.code[1].saturate = 1;
     app_runos_test_machine_gpu_reject(engine);
     strip->pixel.code[1].saturate = 0;
-    strip->pixel.code[1].destination = 13;
+    strip->pixel.code[1].destination = 20;
     app_runos_test_machine_gpu_reject(engine);
 
     /* Projected u = 0.375 selects texel zero. A bias of two on a single
@@ -237,6 +237,56 @@ static void app_runos_test_machine_gpu_texture(app_runos_machine_engine *engine,
     app_runos_test_machine_gpu_reject(engine);
     strip->pixel.code[0].saturate = 0;
     strip->pixel.code[0].source[1].slot = 3;
+    app_runos_test_machine_gpu_reject(engine);
+}
+
+static void app_runos_test_machine_gpu_interpolators(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const float diffuse[] = {-1, 2, 0, 0}, specular[] = {0.5f, 0, 0.5f, 1};
+    const float uv[] = {0.75f, 0.5f, 0.25f, 1};
+    strip->count = 1;
+    control->packets = 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
+    lib_memory_copy(strip->extra_inputs[0][0], diffuse, sizeof(diffuse));
+    lib_memory_copy(strip->extra_inputs[0][12], specular, sizeof(specular));
+    lib_memory_copy(strip->extra_inputs[0][13], uv, sizeof(uv));
+    strip->vertex = (app_runos_board_program){.count = 4, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}},
+        {1, 58, 15, 0, {{16, 0xe4, 0, 1}}}, /* oD0 = v2 */
+        {1, 59, 15, 0, {{28, 0xe4, 0, 1}}}, /* oD1 = v14 */
+        {1, 57, 15, 0, {{29, 0xe4, 0, 1}}}  /* oT7 = v15 */
+    }};
+    /* Both colour clamps must precede pixel arithmetic. */
+    strip->pixel = (app_runos_board_program){.count = 3, .code = {
+        {2, 0, 15, 0, {{23, 0xe4, 0, 1}, {24, 0xe4, 0, 1}}},
+        {1, 48, 9, 0, {{0, 0xe4}}},
+        {3, 48, 6, 0, {{0, 0xe4}, {22, 0xe4, 0, 1}}}
+    }};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 24);
+    lib_test_assert(pixels[6] == 0xff808040u);
+    strip->pixel.code[0].source[1].slot = 25; /* v2 is not a PS colour. */
+    app_runos_test_machine_gpu_reject(engine);
+
+    /* Project a high texture coordinate using the same single sampler. */
+    strip->pixel = (app_runos_board_program){.count = 3, .code = {
+        {65, 19, 15, 0, {{0}}},
+        {66, 0, 15, 0, {{22, 0xe4, 0, 1}, {1, 0, 0, 0}}},
+        {1, 48, 15, 0, {{0, 0xe4}}}
+    }};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 25);
+    lib_test_assert(pixels[6] == pixels[21]);
+    strip->extra_inputs[0][13][2] = 0xbf800000u;
+    pixels[6] = 0xff1234abu;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 26);
+    lib_test_assert(pixels[6] == 0xff1234abu);
+    strip->vertex.code[3].source[0].slot = 30; /* v16 */
+    app_runos_test_machine_gpu_reject(engine);
+    strip->vertex.code[3].source[0].slot = 29;
+    control->packets = 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
     app_runos_test_machine_gpu_reject(engine);
 }
 
@@ -349,6 +399,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_extended(&engine, pixels);
     app_runos_test_machine_gpu_relative(&engine, pixels);
     app_runos_test_machine_gpu_texture(&engine, pixels);
+    app_runos_test_machine_gpu_interpolators(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

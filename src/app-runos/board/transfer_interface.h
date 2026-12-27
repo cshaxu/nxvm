@@ -17,7 +17,8 @@ enum {
     APP_RUNOS_BOARD_CAPACITY = 5,
     APP_RUNOS_BOARD_PACKET_COUNT = 6,
     APP_RUNOS_BOARD_SCANOUT = 7,
-    APP_RUNOS_BOARD_DMA_LIMIT = 8
+    APP_RUNOS_BOARD_DMA_LIMIT = 8,
+    APP_RUNOS_BOARD_DRAW_LIMIT = 9
 };
 
 enum {
@@ -51,13 +52,17 @@ enum {
     APP_RUNOS_BOARD_VERTEX_OPS = 256,
     APP_RUNOS_BOARD_PIXEL_OPS = 96,
     APP_RUNOS_BOARD_COMPACT_BYTES = 3276,
+    APP_RUNOS_BOARD_EXTENDED_BYTES = 10476,
     APP_RUNOS_BOARD_DMA_BYTES = 3 * 4096
 };
 
 /* slot_hi bit 0 extends the register index. Bits 1..3 select direct
  * access (0) or vertex constant indexing by a0.xyzw (1..4).
+ * VS input 0/1 uses 12/13, input 2..15 uses 272..285. Pixel
+ * sources t0, t1..7 and v0..1 use 12, 272..278 and 279..280.
+ * VS outputs oT0, oT1..7 and oD0..1 use 49, 51..57 and 58..59.
  * MOVA (46) writes address destination 50, separate from outputs.
- * Pixel clip (65) reads its destination. For texture load (66),
+ * Pixel clip (65) reads r0..11 or t0..7 (12..19). For texture load (66),
  * source[1].slot selects ordinary (0), projected (1) or biased (2). */
 typedef struct app_runos_board_instruction {
     unsigned char opcode, destination, mask, saturate;
@@ -90,6 +95,9 @@ typedef struct app_runos_board_strip {
     app_runos_board_instruction pixel_tail[APP_RUNOS_BOARD_PIXEL_OPS - APP_RUNOS_BOARD_INSTRUCTIONS];
     unsigned int vertex_constants[256 - 32][4];
     unsigned int padding[8]; /* round up to a whole number of 36-byte records */
+    /* Only wide input draws append these 25 records. */
+    unsigned int extra_inputs[4][14][4];
+    unsigned int reserved;
 } app_runos_board_strip;
 
 #endif

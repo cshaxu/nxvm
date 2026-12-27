@@ -139,7 +139,9 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
     case DXGKQAITYPE_UMDRIVERPRIVATE: {
         app_runos_addon_wddm_info *info = request->pOutputData;
         if (request->OutputDataSize != sizeof(*info)) return STATUS_INVALID_PARAMETER;
-        info->version = APP_RUNOS_ADDON_WDDM_ABI;
+        /* Keep Basic scanout on older hosts without exposing wider draws. */
+        info->version = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_LIMIT)
+            >= sizeof(app_runos_board_strip) ? APP_RUNOS_ADDON_WDDM_ABI : 0;
         info->capacity = adapter->capacity;
         return STATUS_SUCCESS;
     }
@@ -353,7 +355,8 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     }
     extra = args->CommandLength - sizeof(command);
     if (command.operation == APP_RUNOS_ADDON_WDDM_DRAW) {
-        if (extra != APP_RUNOS_ADDON_WDDM_DRAW_BYTES && extra != sizeof(app_runos_board_strip))
+        if (extra != APP_RUNOS_ADDON_WDDM_DRAW_BYTES && extra != APP_RUNOS_BOARD_EXTENDED_BYTES &&
+            extra != sizeof(app_runos_board_strip))
             return STATUS_INVALID_PARAMETER;
     } else if (extra) return STATUS_INVALID_PARAMETER;
     if (args->DmaSize < sizeof(app_runos_board_packet) + extra)

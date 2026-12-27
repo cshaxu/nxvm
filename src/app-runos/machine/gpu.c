@@ -85,23 +85,31 @@ static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *progr
  * opcodes use integer fields only. No guest bytes enter D3DCompile. */
 static const char app_runos_machine_strip_source[] =
     "cbuffer Params { uint4 vsCode[256]; uint4 psCode[96];"
-    "float4 vc[256]; float4 pc[32]; float4 inputs[8]; uint2 lengths; float2 adjust; uint sourceXrgb; };"
+    "float4 vc[256]; float4 pc[32]; float4 inputs[8]; float4 extra[56];"
+    "uint2 lengths; float2 adjust; uint sourceXrgb; };"
     "Texture2D image:register(t0); SamplerState filterState:register(s0);"
-    "struct V { float4 pos:SV_Position; float4 uv:TEXCOORD0; };"
+    /* TEXCOORD0..7 carry oT0..7. The last two carry saturated oD0..1. */
+    "struct V { float4 pos:SV_Position; float4 link[10]:TEXCOORD0; };"
     "float4 readArg(uint s,float4 value){"
     "uint4 q=(s>>uint4(8,10,12,14))&3;"
     "float4 v=float4(value[q.x],value[q.y],value[q.z],value[q.w]);"
     "return (s&65536)?-v:v;}"
-    "V run(bool pixel,float4 a,float4 b){"
+    "V run(bool pixel,uint id,V input){"
     "float4 r[12]=(float4[12])0; int4 a0=0; V result=(V)0;"
+    "float4 channels[10]=(float4[10])0;"
+    "[unroll] for(uint n=0;n<10;n++)channels[n]=input.link[n];"
     "[loop] for(uint i=0;i<(pixel?lengths.y:lengths.x);i++){"
     "uint4 t=pixel?psCode[i]:vsCode[i]; uint op=t.x&255;"
     "uint dest=(t.x>>8)&255; uint mask=t.x>>16;"
-    "if(pixel && op==65){clip(dest==12?a.xyz:r[min(dest,11u)].xyz);continue;}"
+    "if(pixel && op==65){"
+    "if(dest<12)clip(r[dest].xyz);else clip(channels[dest-12].xyz);continue;}"
     "float4 arg[3];"
     "[unroll] for(uint j=0;j<3;j++){uint s=t[j+1];uint k=(s&255)|((s>>16)&256);"
-    "float4 v=k<12?r[min(k,11u)]:k==12?a:b;"
-    "if(k>=16){uint n=k-16,rel=s>>25;"
+    "float4 v;"
+    "if(k<12)v=r[k];"
+    "else if(k>=272)v=pixel?channels[k-271]:extra[id*14+k-272];"
+    "else if(k<16)v=pixel?channels[0]:inputs[id*2+k-12];"
+    "else {uint n=k-16,rel=s>>25;"
     "if(!pixel && rel)n+=a0[rel-1];"
     "v=pixel?pc[k-16]:(n<256?vc[n&255]:0);}"
     "arg[j]=readArg(s,v);}"
@@ -137,17 +145,19 @@ static const char app_runos_machine_strip_source[] =
     "else if(pixel && op==88)v=(x>=0)?y:z;"
     "else if(pixel && op==90)v=dot(x.xy,y.xy)+z.x;"
     "if(t.x>>24)v=saturate(v);"
-    "float4 old=dest==48?result.pos:dest==49?result.uv:r[min(dest,11u)];"
-    "v=(mask&uint4(1,2,4,8))?v:old;"
-    "if(dest==48)result.pos=v;else if(dest==49)result.uv=v;else r[dest]=v;"
-    "}return result;}"
-    "V vs(uint id:SV_VertexID){V v=run(false,inputs[id*2],inputs[id*2+1]);"
+    "bool4 write=(mask&uint4(1,2,4,8))!=0;"
+    "if(dest<12)r[dest]=write?v:r[dest];"
+    "else if(dest==48)result.pos=write?v:result.pos;"
+    "else {uint n=dest==49?0:dest-50;channels[n]=write?v:channels[n];}"
+    "}[unroll] for(uint m=0;m<10;m++)result.link[m]=channels[m];return result;}"
+    "V vs(uint id:SV_VertexID){V v=run(false,id,(V)0);"
+    "v.link[8]=saturate(v.link[8]);v.link[9]=saturate(v.link[9]);"
     "v.pos.xy+=adjust*v.pos.w;return v;}"
-    "float4 ps(V v):SV_Target{return run(true,v.uv,0).pos;}";
+    "float4 ps(V v):SV_Target{return run(true,0,v).pos;}";
 
 typedef struct app_runos_machine_parameters {
     app_runos_board_instruction vs[APP_RUNOS_BOARD_VERTEX_OPS], ps[APP_RUNOS_BOARD_PIXEL_OPS];
-    lib_u32 vc[256][4], pc[32][4], inputs[4][2][4];
+    lib_u32 vc[256][4], pc[32][4], inputs[4][2][4], extra[4][14][4];
     lib_u32 lengths[2];
     float adjust[2];
     lib_u32 source_xrgb, padding[3];
@@ -157,40 +167,53 @@ static lib_bool app_runos_machine_sample(const app_runos_board_instruction *op)
 {
     /* Plain loads also support the original direct output packet. */
     const lib_u32 mode = op->source[1].slot;
+    const lib_u32 coord = op->source[0].slot + 256u * op->source[0].slot_hi;
     if (!mode) return LIB_TRUE;
     return mode <= 2 && op->destination < 12 && op->mask == 15 && !op->saturate &&
-        op->source[0].slot <= 12 && op->source[0].swizzle == 0xe4 && !op->source[0].negate;
+        (coord <= 12 || (coord >= 272 && coord <= 278)) &&
+        op->source[0].swizzle == 0xe4 && !op->source[0].negate;
 }
 
-static lib_bool app_runos_machine_instruction(const app_runos_board_instruction *op, lib_bool pixel, lib_bool texture)
+/* The regular ALU opcodes share both stages. The remaining shapes
+ * have destination or stage constraints. */
+static lib_bool app_runos_machine_arithmetic(const app_runos_board_instruction *op, lib_bool pixel)
 {
-    if (op->opcode == 46) return !pixel && op->destination == 50 && !op->saturate;
-    if (op->opcode == 65) return pixel && op->destination <= 12 && op->mask == 15 && !op->saturate;
-    if (op->destination >= 12 && op->destination != 48 && !(op->destination == 49 && !pixel)) return LIB_FALSE;
-    /* These are the shader model 2 opcode numbers, after guest decoding. */
     switch (op->opcode) {
     case 16: case 17: case 34: return !pixel;
     case 33: return op->destination < 12 && op->mask < 8;
     case 37: return op->destination < 12 && op->mask <= 3;
     case 36: return op->destination < 12 && op->destination != (op->source[0].slot + 256u * op->source[0].slot_hi);
-    case 66: return pixel && texture && app_runos_machine_sample(op);
     case 88: case 90: return pixel;
     default: return (op->opcode >= 1 && op->opcode <= 15) || op->opcode == 18 || op->opcode == 19 ||
         op->opcode == 32 || op->opcode == 35;
     }
 }
 
+static lib_bool app_runos_machine_instruction(const app_runos_board_instruction *op, lib_bool pixel, lib_bool texture)
+{
+    if (op->opcode == 46) return !pixel && op->destination == 50 && !op->saturate;
+    if (op->opcode == 65) return pixel && op->destination <= 19 && op->mask == 15 && !op->saturate;
+    if (op->destination >= 12 && (op->destination < 48 || op->destination == 50 ||
+        op->destination > (pixel ? 48 : 59))) return LIB_FALSE;
+    if (op->opcode == 66) return pixel && texture && app_runos_machine_sample(op);
+    return app_runos_machine_arithmetic(op, pixel);
+}
+
 /* Only extended vertex programs supply the entire addressable constant bank.
  * slot_hi bit zero completes the slot. The upper bits select a0.x through w. */
 static lib_bool app_runos_machine_sources(const app_runos_board_instruction *op, lib_bool pixel,
-    lib_u32 constants, lib_u32 written)
+    lib_u32 constants, lib_u32 last_input, lib_u32 written)
 {
     for (unsigned j = 0; j < 3; ++j) {
         const lib_u32 high = op->source[j].slot_hi;
         const lib_u32 slot = op->source[j].slot + 256u * (high & 1u);
         const lib_u32 relative = high >> 1;
-        if ((slot > (pixel ? 12u : 13u) && slot < 16) || slot >= 16u + constants ||
-            op->source[j].negate > 1) return LIB_FALSE;
+        if (op->source[j].negate > 1) return LIB_FALSE;
+        if (slot >= 272) {
+            if (slot > last_input || relative) return LIB_FALSE;
+            continue;
+        }
+        if ((slot > (pixel ? 12u : 13u) && slot < 16) || slot >= 16u + constants) return LIB_FALSE;
         if (relative && (constants != 256 || slot < 16 || relative > 4 ||
             !(written & (1u << (relative - 1))))) return LIB_FALSE;
     }
@@ -198,7 +221,7 @@ static lib_bool app_runos_machine_sources(const app_runos_board_instruction *op,
 }
 
 static lib_bool app_runos_machine_program_valid(const app_runos_board_strip *strip, lib_bool pixel,
-    lib_bool texture, lib_bool extended)
+    lib_bool texture, lib_bool extended, lib_u32 last_input)
 {
     const app_runos_board_program *program = pixel ? &strip->pixel : &strip->vertex;
     const app_runos_board_instruction *tail = pixel ? strip->pixel_tail : strip->vertex_tail;
@@ -212,7 +235,7 @@ static lib_bool app_runos_machine_program_valid(const app_runos_board_strip *str
             &program->code[i] : &tail[i - APP_RUNOS_BOARD_INSTRUCTIONS];
         if (!app_runos_machine_instruction(op, pixel, texture)) return LIB_FALSE;
         if (!op->mask || op->mask > 15 || op->saturate > 1) return LIB_FALSE;
-        if (!app_runos_machine_sources(op, pixel, constants, written)) return LIB_FALSE;
+        if (!app_runos_machine_sources(op, pixel, constants, last_input, written)) return LIB_FALSE;
         if (op->opcode == 46) written |= op->mask;
         if (op->destination == 48) output = LIB_TRUE;
     }
@@ -299,13 +322,15 @@ static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, const app_r
 }
 
 static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
-    const app_runos_board_strip *strip, lib_bool texture, lib_bool extended)
+    const app_runos_board_strip *strip, lib_bool texture, lib_u32 packets)
 {
+    const lib_bool full = packets == 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
+    const lib_bool extended = full || packets == 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
     if (!strip->state.width || strip->state.width > gpu->width || strip->state.x > gpu->width - strip->state.width ||
         !strip->state.height || strip->state.height > gpu->height || strip->state.y > gpu->height - strip->state.height ||
         !(strip->state.near_z >= 0 && strip->state.near_z <= strip->state.far_z && strip->state.far_z <= 1)) return E_INVALIDARG;
-    if (!app_runos_machine_program_valid(strip, LIB_FALSE, LIB_FALSE, extended) ||
-        !app_runos_machine_program_valid(strip, LIB_TRUE, texture, extended)) return E_INVALIDARG;
+    if (!app_runos_machine_program_valid(strip, LIB_FALSE, LIB_FALSE, extended, full ? 285u : 0u) ||
+        !app_runos_machine_program_valid(strip, LIB_TRUE, texture, extended, 280u)) return E_INVALIDARG;
     HRESULT state = app_runos_machine_blend(gpu, strip);
     if (SUCCEEDED(state)) state = app_runos_machine_raster(gpu, strip);
     if (texture && SUCCEEDED(state)) state = app_runos_machine_sampler(gpu, strip);
@@ -335,6 +360,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
         lib_memory_copy(data->vc + 32, strip->vertex_constants, sizeof(strip->vertex_constants));
     }
     lib_memory_copy(data->inputs, strip->inputs, sizeof(strip->inputs));
+    if (full) lib_memory_copy(data->extra, strip->extra_inputs, sizeof(strip->extra_inputs));
     data->lengths[0] = strip->vertex.count;
     data->lengths[1] = strip->pixel.count;
     /* D3D9 samples integer pixel centers, D3D11 adds half a pixel. */
@@ -408,8 +434,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     ID3D11ShaderResourceView *input = LIB_NULL;
     UINT count = strip->count;
     if (count) {
-        HRESULT hr = app_runos_machine_strip_bind(gpu, strip, job->source_width != 0,
-            control->packets == 1 + sizeof(*strip) / sizeof(app_runos_board_packet));
+        HRESULT hr = app_runos_machine_strip_bind(gpu, strip, job->source_width != 0, control->packets);
         if (FAILED(hr)) return hr;
         if (!app_runos_machine_draw_box(strip, box)) return S_FALSE;
         gpu->read_offset += box->top * job->pitch + box->left * 4u;

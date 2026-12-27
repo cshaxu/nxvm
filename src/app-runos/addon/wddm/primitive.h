@@ -1,9 +1,10 @@
 void __cdecl __movsb(unsigned char *, const unsigned char *, SIZE_T);
 #pragma intrinsic(__movsb)
 
-/* A single strip carries two float4 input registers per vertex. Pack
- * each draw into the current runtime buffer, never into driver stack. */
+/* The first two inputs stay in the compact prefix. Only high input
+ * registers need the final extension. Pack into the runtime buffer. */
 C_ASSERT(FIELD_OFFSET(app_runos_board_strip, vertex_tail) == APP_RUNOS_BOARD_COMPACT_BYTES);
+C_ASSERT(FIELD_OFFSET(app_runos_board_strip, extra_inputs) == APP_RUNOS_BOARD_EXTENDED_BYTES);
 C_ASSERT(sizeof(app_runos_board_strip) + sizeof(app_runos_addon_wddm_command) <= APP_RUNOS_BOARD_DMA_BYTES);
 
 static HRESULT APIENTRY app_runos_addon_wddm_bind_vertex(HANDLE handle, HANDLE shader)
@@ -56,24 +57,32 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_buffer(HANDLE handle,
     return S_OK;
 }
 
+static UINT app_runos_addon_wddm_semantic(const D3DDDIVERTEXELEMENT *field)
+{
+    return 0x80000000u | field->Usage | ((UINT)field->UsageIndex << D3DSP_DCL_USAGEINDEX_SHIFT);
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_layout(HANDLE handle,
     D3DDDIARG_CREATEVERTEXSHADERDECL *args, const D3DDDIVERTEXELEMENT *elements)
 {
-    UINT i;
+    UINT i, j;
     D3DDDIVERTEXELEMENT *layout;
     UNREFERENCED_PARAMETER(handle);
-    if (!args->NumVertexElements || args->NumVertexElements > 2) return D3DERR_INVALIDCALL;
+    if (!args->NumVertexElements || args->NumVertexElements > APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS)
+        return D3DERR_INVALIDCALL;
     for (i = 0; i < args->NumVertexElements; ++i) {
         const D3DDDIVERTEXELEMENT *field = elements + i;
-        if (field->Stream || field->Method || field->UsageIndex ||
-            field->Usage != (i ? D3DDECLUSAGE_TEXCOORD : D3DDECLUSAGE_POSITION) ||
-            field->Type > D3DDECLTYPE_FLOAT4) return D3DERR_INVALIDCALL;
+        if (field->Stream || field->Method || field->UsageIndex > MAXD3DDECLUSAGEINDEX ||
+            field->Usage > MAXD3DDECLUSAGE || field->Type > D3DDECLTYPE_D3DCOLOR)
+            return D3DERR_INVALIDCALL;
+        for (j = 0; j < i; ++j)
+            if (app_runos_addon_wddm_semantic(elements + j) == app_runos_addon_wddm_semantic(field))
+                return D3DERR_INVALIDCALL;
     }
-    layout = HeapAlloc(GetProcessHeap(), 0, sizeof(*layout) * 2);
+    layout = HeapAlloc(GetProcessHeap(), 0, sizeof(*layout) * (args->NumVertexElements + 1));
     if (!layout) return E_OUTOFMEMORY;
-    /* A POSITION-only declaration leaves the second input absent. */
-    layout[1].Type = D3DDECLTYPE_UNUSED;
     __movsb((BYTE *)layout, (const BYTE *)elements, sizeof(*layout) * args->NumVertexElements);
+    layout[args->NumVertexElements].Type = D3DDECLTYPE_UNUSED;
     args->ShaderHandle = layout;
     return S_OK;
 }
@@ -111,7 +120,58 @@ static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
 
 typedef struct app_runos_addon_wddm_vertices {
     UINT offset[4], count;
+    UINT bytes, last_vertex, fields;
+    struct { UINT slot, offset, bytes; BOOL color; } input[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
 } app_runos_addon_wddm_vertices;
+
+static UINT app_runos_addon_wddm_strip_bytes(const app_runos_addon_wddm_client *device)
+{
+    if (device->vertex->input_mask & ~3u) return sizeof(app_runos_board_strip);
+    if (device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
+        device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS || device->vertex->used > 32)
+        return APP_RUNOS_BOARD_EXTENDED_BYTES;
+    return APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
+}
+
+/* Resolve DCL usage pairs once per draw, including the byte limit for
+ * a vertex at any index. A zero stride repeats one buffered vertex. */
+static BOOL app_runos_addon_wddm_inputs(const app_runos_addon_wddm_client *device,
+    app_runos_addon_wddm_vertices *packet)
+{
+    const app_runos_addon_wddm_program_data *vs = device->vertex;
+    UINT i, end = 0;
+    if (!vs || !device->declaration || !device->stream) return FALSE;
+    packet->fields = 0;
+    for (i = 0; i < ARRAYSIZE(vs->semantics); ++i) {
+        const D3DDDIVERTEXELEMENT *field = device->declaration;
+        UINT semantic = vs->semantics[i], index, bytes;
+        if (!(vs->input_mask & (1u << i))) continue;
+        /* The decoder only permits undeclared v0/v1 in legacy programs. */
+        if (!semantic) semantic = 0x80000000u | (i ? D3DDECLUSAGE_TEXCOORD : D3DDECLUSAGE_POSITION);
+        while (field->Type != D3DDECLTYPE_UNUSED && app_runos_addon_wddm_semantic(field) != semantic) ++field;
+        if (field->Type == D3DDECLTYPE_UNUSED) return FALSE;
+        index = packet->fields++;
+        packet->input[index].slot = i;
+        packet->input[index].offset = field->Offset;
+        packet->input[index].color = field->Type == D3DDECLTYPE_D3DCOLOR;
+        bytes = packet->input[index].color ? sizeof(DWORD) : (field->Type + 1u) * sizeof(FLOAT);
+        packet->input[index].bytes = bytes;
+        end = max(end, field->Offset + bytes);
+    }
+    if (end > device->available || (device->stride && end > device->stride)) return FALSE;
+    packet->last_vertex = device->stride ? (device->available - end) / device->stride : MAXDWORD;
+    return TRUE;
+}
+
+static void app_runos_addon_wddm_color(UINT *output, const BYTE *bgra)
+{
+    FLOAT rgba[4];
+    rgba[0] = bgra[2] / 255.0f;
+    rgba[1] = bgra[1] / 255.0f;
+    rgba[2] = bgra[0] / 255.0f;
+    rgba[3] = bgra[3] / 255.0f;
+    CopyMemory(output, rgba, sizeof(rgba));
+}
 
 static BYTE app_runos_addon_wddm_opaque_factor(BYTE factor)
 {
@@ -165,11 +225,11 @@ static void app_runos_addon_wddm_pack_program(const app_runos_addon_wddm_program
     }
 }
 
-static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
-    app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices, UINT bytes)
+static void app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
+    app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices)
 {
     UINT i, j;
-    SecureZeroMemory(strip, bytes);
+    SecureZeroMemory(strip, vertices->bytes);
     for (i = 0; i < 2; ++i) {
         const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
         app_runos_board_program *out = i ? &strip->pixel : &strip->vertex;
@@ -194,21 +254,18 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
         strip->state.width = device->target->width;
         strip->state.height = device->target->height;
     }
-    for (j = 0; j < 2 && device->declaration[j].Type != D3DDECLTYPE_UNUSED; ++j) {
-        const D3DDDIVERTEXELEMENT *field = device->declaration + j;
-        UINT bytes = (field->Type + 1u) * sizeof(FLOAT);
-        UINT end = field->Offset + bytes;
-        /* A zero-stride vertex buffer repeats the vertex at the bound offset. */
-        if (end > device->available || (device->stride && end > device->stride)) return D3DERR_INVALIDCALL;
+    for (j = 0; j < vertices->fields; ++j) {
+        UINT slot = vertices->input[j].slot;
         for (i = 0; i < strip->count; ++i) {
-            const BYTE *data;
-            if (vertices->offset[i] > device->available - end) return D3DERR_INVALIDCALL;
-            data = device->stream + vertices->offset[i];
-            strip->inputs[i][j][3] = 0x3f800000u; /* float 1.0 */
-            __movsb((BYTE *)strip->inputs[i][j], (const BYTE *)data + field->Offset, bytes);
+            const BYTE *data = device->stream + vertices->offset[i] + vertices->input[j].offset;
+            UINT *out = slot < 2 ? strip->inputs[i][slot] : strip->extra_inputs[i][slot - 2];
+            if (vertices->input[j].color) app_runos_addon_wddm_color(out, data);
+            else {
+                out[3] = 0x3f800000u; /* float 1.0 */
+                __movsb((BYTE *)out, data, vertices->input[j].bytes);
+            }
         }
     }
-    return S_OK;
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_delete_shader(HANDLE device, HANDLE shader)

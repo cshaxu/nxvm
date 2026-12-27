@@ -364,15 +364,21 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
      * extension cannot be treated as a compact draw. */
     strip.count = 4;
     strip.vertex_constants[223][3] = 0x3f800000u;
+    strip.extra_inputs[3][13][3] = 0x3f000000u;
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
         sizeof(strip)) == LIB_STATUS_OK);
     app_runos_test_integration_machine_gpu_write(core, 24, sizeof(strip) / sizeof(solid));
     app_runos_test_integration_machine_gpu_submit(core, display, &solid);
     lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
-    app_runos_test_integration_machine_gpu_write(core, 24, 1 + sizeof(strip) / sizeof(solid));
+    app_runos_test_integration_machine_gpu_write(core, 24, 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(solid));
     app_runos_test_integration_machine_gpu_submit(core, display, &solid);
     lib_test_assert(display->control.queued && display->control.strip.vertex_constants[223][3] == 0x3f800000u);
+    app_runos_board_display_finish(display, LIB_TRUE);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    app_runos_test_integration_machine_gpu_write(core, 24, 1 + sizeof(strip) / sizeof(solid));
+    app_runos_test_integration_machine_gpu_submit(core, display, &solid);
+    lib_test_assert(display->control.queued && display->control.strip.extra_inputs[3][13][3] == 0x3f000000u);
     app_runos_board_display_finish(display, LIB_TRUE);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
@@ -406,6 +412,8 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000020u, &result, 4) == LIB_STATUS_OK);
     lib_test_assert(result == APP_RUNOS_BOARD_DMA_BYTES);
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000024u, &result, 4) == LIB_STATUS_OK);
+    lib_test_assert(result == sizeof(app_runos_board_strip));
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf000001cu, &result, 4) == LIB_STATUS_OK);
     lib_test_assert(result == 4096u && !display->control.completed);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_VSYNC);
@@ -445,12 +453,14 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.render.bytes);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
     app_runos_test_integration_machine_solid_draw(core, display);
+    const lib_u32 before_clear = display->control.completed;
+    lib_test_assert(before_clear == 7); /* upload, four compact, extended and wide */
     /* A render submission cannot complete before readback. Revoking
      * decode drops the pending write as well as its interrupt. */
     const app_runos_test_integration_machine_gpu_record clear = {1, 36, 6, 0xff336699u, 64, 4, 2, 8, 8};
     app_runos_test_integration_machine_gpu_submit(core, display, &clear);
     lib_test_assert(display->control.queued && display->control.render.operand == clear[3]);
-    lib_test_assert(display->control.completed == 6 && !display->control.pending && !display->control.strip.count);
+    lib_test_assert(display->control.completed == before_clear && !display->control.pending && !display->control.strip.count);
     lib_test_assert(app_runos_board_pci_move(bus, bar, 0, 0) == LIB_STATUS_OK);
     lib_test_assert(!display->control.render.bytes && !display->control.queued && display->chip.pixels[16] == pixel);
     lib_test_assert(!display->control.active && !nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
