@@ -3,6 +3,7 @@
 #include "lib/types/test_interface.h"
 
 #include "product/command_interface.h"
+#include "emulator/product/monitor_interface.h"
 
 static lib_i32 app_mynes_test_product_command_output_compare(const char *actual, const char *expected)
 {
@@ -41,7 +42,7 @@ static void app_mynes_test_product_verify_stopped_startup(void)
         app_mynes_product_command_context context;
         emulator_session_command_result result;
         app_mynes_product_command_initialize(&context, LIB_NULL, present != 0u);
-        app_mynes_product_command_open(&context, &result);
+        emulator_product_monitor_provider_open(&context.monitor, &result);
         lib_test_assert(result.request == EMULATOR_SESSION_REQUEST_NONE && result.arm_prompt);
     }
 }
@@ -59,7 +60,7 @@ int main(void)
 
     app_mynes_test_product_verify_stopped_startup();
     app_mynes_product_command_initialize(&startup_context, 0, LIB_TRUE);
-    app_mynes_product_command_open(&startup_context, &result);
+    emulator_product_monitor_provider_open(&startup_context.monitor, &result);
     app_mynes_product_command_note_runtime(&startup_context, EMULATOR_SESSION_MACHINE_INIT,
         EMULATOR_SESSION_MACHINE_STOPPED, &result);
     app_mynes_product_command_submit_line(&startup_context, EMULATOR_SESSION_MACHINE_STOPPED,
@@ -90,7 +91,7 @@ int main(void)
     lib_test_assert(result.text[0] != '\0' && result.arm_prompt);
     lib_test_assert(app_mynes_test_product_command_output_compare(result.text, "Machine resumed.\n") == 0);
     app_mynes_product_command_initialize(&context, 0, 0);
-    app_mynes_product_command_open(&context, &result);
+    emulator_product_monitor_provider_open(&context.monitor, &result);
     lib_test_assert(app_mynes_test_product_command_contains(result.text, "Control your virtual machine:") &&
         result.arm_prompt);
     lib_test_assert(lib_text_length(result.text) >= 2u &&
@@ -204,7 +205,7 @@ int main(void)
     lib_test_assert(app_mynes_test_product_command_monitor_output_compare(result.text, "Unknown command.\n") == 0);
     app_mynes_product_command_submit_line(&context, EMULATOR_SESSION_MACHINE_STOPPED, "set disasm.count 0x10000", &result);
     lib_test_assert(app_mynes_test_product_command_monitor_output_compare(result.text, "Unknown command.\n") == 0);
-    app_mynes_product_command_reject_line(&context, &result);
+    emulator_product_monitor_provider_reject_line(&context.monitor, &result);
     lib_test_assert(app_mynes_test_product_command_monitor_output_compare(result.text, "Command is too long.\n") == 0);
     app_mynes_product_command_submit_line(&context, EMULATOR_SESSION_MACHINE_STOPPED, "exit", &result);
     lib_test_assert(result.exit_requested && !result.arm_prompt);

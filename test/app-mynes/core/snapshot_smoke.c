@@ -1,6 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 
+#include "core/bytes_interface.h"
 #include "core/machine.h"
 #include "core/snapshot_interface.h"
 
@@ -165,12 +166,29 @@ static void app_mynes_test_core_mapper_restore(void)
     }
 }
 
+static void app_mynes_test_core_byte_order(void)
+{
+    static const lib_u8 fields[] = {
+        0xfe, 0xdc, 0xba, 0x98, 0x76, 0x54, 0x32, 0x10,
+        0xef, 0xcd, 0xab, 0x89, 0x67, 0x45
+    };
+    lib_u8 encoded[sizeof(fields)];
+    app_mynes_core_bytes_write_u64(encoded, 0x1032547698badcfeULL);
+    app_mynes_core_bytes_write_u32(encoded + 8u, 0x89abcdefu);
+    app_mynes_core_bytes_write_u16(encoded + 12u, 0x4567u);
+    lib_test_assert(lib_memory_compare(encoded, fields, sizeof(fields)) == 0);
+    lib_test_assert(app_mynes_core_bytes_read_u64(fields) == 0x1032547698badcfeULL);
+    lib_test_assert(app_mynes_core_bytes_read_u32(fields + 8u) == 0x89abcdefu);
+    lib_test_assert(app_mynes_core_bytes_read_u16(fields + 12u) == 0x4567u);
+}
+
 int main(void)
 {
     lib_u8 rom[16400], other_rom[16400];
     app_mynes_core_machine *machine = LIB_NULL, *other = LIB_NULL;
     static app_mynes_test_core_snapshot_bytes saved, continued, replayed;
     app_mynes_core_run_result run;
+    app_mynes_test_core_byte_order();
     app_mynes_test_core_fixture(rom);
     lib_test_assert(app_mynes_core_machine_create(&machine, rom, sizeof(rom),
         &(app_mynes_core_machine_options){0}) == LIB_STATUS_OK);

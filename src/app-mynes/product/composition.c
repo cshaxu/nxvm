@@ -156,9 +156,9 @@ static lib_status app_mynes_product_composition_configure(void *opaque,
     *out_options = (emulator_session_options){
         .console_control = composition->console_control,
         .command = {
-            .context = &composition->command,
-            .open = app_mynes_product_command_open,
-            .reject_line = app_mynes_product_command_reject_line,
+            .context = &composition->command.monitor,
+            .open = emulator_product_monitor_provider_open,
+            .reject_line = emulator_product_monitor_provider_reject_line,
             .submit_line = app_mynes_product_command_submit_line,
             .handle_window_close = app_mynes_product_command_handle_window_close,
             .handle_hotkey = app_mynes_product_command_handle_hotkey,
@@ -175,7 +175,7 @@ static lib_status app_mynes_product_composition_configure(void *opaque,
             sizeof(composition->running_window_title),
             (char *)composition->paused_window_title,
             sizeof(composition->paused_window_title)) != LIB_STATUS_OK ||
-        emulator_product_monitor_format_window_status("MyNES", app_mynes_product_command_hotkey_help(),
+        emulator_product_monitor_format_window_status("MyNES", composition->command.monitor.hotkeys,
             (char *)composition->graphics_console_status,
             sizeof(composition->graphics_console_status)) != LIB_STATUS_OK)
         return LIB_STATUS_LIMIT_EXCEEDED;

@@ -1,3 +1,4 @@
+#include "core/bytes_interface.h"
 #include "lib/base/text_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
@@ -10,6 +11,9 @@
 #include "emulator/snapshot/snapshot_interface.h"
 
 #define APP_MYNES_PRODUCT_COMMAND_PATH_CAPACITY 1024u
+
+_Static_assert(lib_offsetof(app_mynes_product_command_context, monitor) == 0,
+    "Session callbacks share the Monitor address");
 
 static void app_mynes_product_command_result(emulator_session_command_result *out_result,
     const char *text);
@@ -43,12 +47,6 @@ static const emulator_product_help_row app_mynes_product_command_help_hotkey_row
     {"Esc", "Pause or Resume"}
 };
 
-emulator_product_help_map app_mynes_product_command_hotkey_help(void)
-{
-    return (emulator_product_help_map){app_mynes_product_command_help_hotkey_rows,
-        sizeof(app_mynes_product_command_help_hotkey_rows) / sizeof(app_mynes_product_command_help_hotkey_rows[0])};
-}
-
 static lib_bool app_mynes_product_command_set_media(app_mynes_product_command_context *context,
                                       const char *path)
 {
@@ -71,37 +69,12 @@ static const lib_u8 app_mynes_product_command_debug_help[] =
     "  z                         soft-reset; preserves RAM\n"
     "  q                         return to monitor\n";
 
-static lib_u16 app_mynes_product_command_read_u16(const lib_u8 *bytes)
-{
-    return (lib_u16)bytes[0] | ((lib_u16)bytes[1] << 8u);
-}
-
-static lib_u32 app_mynes_product_command_read_u32(const lib_u8 *bytes)
-{
-    return (lib_u32)bytes[0] | ((lib_u32)bytes[1] << 8u) |
-           ((lib_u32)bytes[2] << 16u) | ((lib_u32)bytes[3] << 24u);
-}
-
-static void app_mynes_product_command_write_u16(lib_u8 *bytes, lib_u16 value)
-{
-    bytes[0] = (lib_u8)value;
-    bytes[1] = (lib_u8)(value >> 8u);
-}
-
-static void app_mynes_product_command_write_u32(lib_u8 *bytes, lib_u32 value)
-{
-    bytes[0] = (lib_u8)value;
-    bytes[1] = (lib_u8)(value >> 8u);
-    bytes[2] = (lib_u8)(value >> 16u);
-    bytes[3] = (lib_u8)(value >> 24u);
-}
-
 static void app_mynes_product_command_debug_header(lib_u8 *request, lib_u16 operation,
                                      lib_u32 payload_size)
 {
-    app_mynes_product_command_write_u16(request, APP_MYNES_MACHINE_DEBUG_VERSION);
-    app_mynes_product_command_write_u16(request + 2u, operation);
-    app_mynes_product_command_write_u32(request + 4u, payload_size);
+    app_mynes_core_bytes_write_u16(request, APP_MYNES_MACHINE_DEBUG_VERSION);
+    app_mynes_core_bytes_write_u16(request + 2u, operation);
+    app_mynes_core_bytes_write_u32(request + 4u, payload_size);
 }
 
 static lib_bool app_mynes_product_command_debug_execute(app_mynes_product_command_context *context,
@@ -329,11 +302,9 @@ static void app_mynes_product_command_regs(app_mynes_product_command_context *co
     lib_c_snprintf(out_result->text, sizeof(out_result->text),
                    "A=%02X X=%02X Y=%02X S=%02X P=%02X PC=%04X cycles=%llu instructions=%llu\n",
                    response[12], response[13], response[14], response[15], response[16],
-                   app_mynes_product_command_read_u16(response + 18u),
-                   (unsigned long long)((lib_u64)app_mynes_product_command_read_u32(response + 20u) |
-                                        ((lib_u64)app_mynes_product_command_read_u32(response + 24u) << 32u)),
-                   (unsigned long long)((lib_u64)app_mynes_product_command_read_u32(response + 28u) |
-                                        ((lib_u64)app_mynes_product_command_read_u32(response + 32u) << 32u)));
+                   app_mynes_core_bytes_read_u16(response + 18u),
+                   (unsigned long long)app_mynes_core_bytes_read_u64(response + 20u),
+                   (unsigned long long)app_mynes_core_bytes_read_u64(response + 28u));
 }
 
 static void app_mynes_product_command_mem(app_mynes_product_command_context *context, const char *arguments,
@@ -361,8 +332,8 @@ static void app_mynes_product_command_mem(app_mynes_product_command_context *con
         return;
     }
     app_mynes_product_command_debug_header(request, APP_MYNES_MACHINE_DEBUG_PEEK, 4u);
-    app_mynes_product_command_write_u16(request + 8u, address);
-    app_mynes_product_command_write_u16(request + 10u, count);
+    app_mynes_core_bytes_write_u16(request + 8u, address);
+    app_mynes_core_bytes_write_u16(request + 10u, count);
     if (!app_mynes_product_command_debug_execute(context, request, sizeof(request), response,
                                    sizeof(response), &size) ||
         size != 16u + count)
@@ -415,8 +386,8 @@ static void app_mynes_product_command_poke(app_mynes_product_command_context *co
         return;
     }
     app_mynes_product_command_debug_header(request, APP_MYNES_MACHINE_DEBUG_POKE, 4u + count);
-    app_mynes_product_command_write_u16(request + 8u, address);
-    app_mynes_product_command_write_u16(request + 10u, (lib_u16)count);
+    app_mynes_core_bytes_write_u16(request + 8u, address);
+    app_mynes_core_bytes_write_u16(request + 10u, (lib_u16)count);
     if (!app_mynes_product_command_debug_execute(context, request, 12u + count, response,
                                    sizeof(response), &size) ||
         size != 12u)
@@ -444,7 +415,7 @@ static void app_mynes_product_command_step(app_mynes_product_command_context *co
         return;
     }
     app_mynes_product_command_debug_header(request, APP_MYNES_MACHINE_DEBUG_STEP, 4u);
-    app_mynes_product_command_write_u32(request + 8u, count);
+    app_mynes_core_bytes_write_u32(request + 8u, count);
     if (!app_mynes_product_command_guest_trapped(context, &trapped))
     {
         app_mynes_product_command_result(out_result, "Debugger request failed.\n");
@@ -464,9 +435,9 @@ static void app_mynes_product_command_step(app_mynes_product_command_context *co
     }
     lib_c_snprintf(out_result->text, sizeof(out_result->text),
                    "Stepped %u instruction(s), %u cycle(s); PC=%04X.\n",
-                   (unsigned)app_mynes_product_command_read_u32(response + 12u),
-                   (unsigned)app_mynes_product_command_read_u32(response + 16u),
-                   app_mynes_product_command_read_u16(response + 26u));
+                   (unsigned)app_mynes_core_bytes_read_u32(response + 12u),
+                   (unsigned)app_mynes_core_bytes_read_u32(response + 16u),
+                   app_mynes_core_bytes_read_u16(response + 26u));
 }
 
 static void app_mynes_product_command_break_set(app_mynes_product_command_context *context, const char *arguments,
@@ -484,8 +455,8 @@ static void app_mynes_product_command_break_set(app_mynes_product_command_contex
         return;
     }
     app_mynes_product_command_debug_header(request, APP_MYNES_MACHINE_DEBUG_BREAK_SET, 4u);
-    app_mynes_product_command_write_u16(request + 8u, address);
-    app_mynes_product_command_write_u16(request + 10u, enabled ? 1u : 0u);
+    app_mynes_core_bytes_write_u16(request + 8u, address);
+    app_mynes_core_bytes_write_u16(request + 10u, enabled ? 1u : 0u);
     if (!app_mynes_product_command_debug_execute(context, request, sizeof(request), response,
                                    sizeof(response), &size) ||
         size != 12u)
@@ -515,7 +486,7 @@ static void app_mynes_product_command_break_list(app_mynes_product_command_conte
         app_mynes_product_command_result(out_result, "breakpoint request failed.\n");
         return;
     }
-    count = app_mynes_product_command_read_u16(response + 12u);
+    count = app_mynes_core_bytes_read_u16(response + 12u);
     if (size != 16u + (lib_size)count * 2u)
     {
         app_mynes_product_command_result(out_result, "Debugger response was invalid.\n");
@@ -525,7 +496,7 @@ static void app_mynes_product_command_break_list(app_mynes_product_command_conte
                                        "Breakpoints:");
     for (index = 0u; index < count; ++index)
         written += (lib_size)lib_c_snprintf(out_result->text + written,
-                                            sizeof(out_result->text) - written, " %04X", app_mynes_product_command_read_u16(response + 16u + index * 2u));
+                                            sizeof(out_result->text) - written, " %04X", app_mynes_core_bytes_read_u16(response + 16u + index * 2u));
     (void)lib_c_snprintf(out_result->text + written,
                          sizeof(out_result->text) - written, "\n");
 }
@@ -606,8 +577,8 @@ static void app_mynes_product_command_disasm(app_mynes_product_command_context *
         return;
     }
     app_mynes_product_command_debug_header(request, APP_MYNES_MACHINE_DEBUG_PEEK, 4u);
-    app_mynes_product_command_write_u16(request + 8u, address);
-    app_mynes_product_command_write_u16(request + 10u, (lib_u16)(count * 3u));
+    app_mynes_core_bytes_write_u16(request + 8u, address);
+    app_mynes_core_bytes_write_u16(request + 10u, (lib_u16)(count * 3u));
     if (!app_mynes_product_command_debug_execute(context, request, sizeof(request), response,
                                    sizeof(response), &size) ||
         size != 16u + (lib_size)count * 3u)
@@ -718,20 +689,6 @@ void app_mynes_product_command_initialize(app_mynes_product_command_context *con
         .lifecycle_preflight = app_mynes_product_command_lifecycle_preflight,
         .submit_fixed = app_mynes_product_command_submit_fixed,
         .submit_extension = app_mynes_product_command_submit_extension};
-}
-
-void app_mynes_product_command_open(void *opaque, emulator_session_command_result *out_result)
-{
-    app_mynes_product_command_context *context = opaque;
-    if (context == LIB_NULL || out_result == LIB_NULL) return;
-    emulator_product_monitor_provider_open(&context->monitor, out_result);
-}
-
-void app_mynes_product_command_reject_line(void *opaque, emulator_session_command_result *out_result)
-{
-    app_mynes_product_command_context *context = opaque;
-    if (context == LIB_NULL || out_result == LIB_NULL) return;
-    emulator_product_monitor_provider_reject_line(&context->monitor, out_result);
 }
 
 static lib_bool app_mynes_product_command_speed(app_mynes_product_command_context *context,
@@ -908,7 +865,6 @@ void app_mynes_product_command_submit_line(void *opaque, emulator_session_machin
 {
     app_mynes_product_command_context *context = opaque;
     const char *debug_line;
-    if (context == LIB_NULL || out_result == LIB_NULL) return;
     if (context->debug_active) {
         debug_line = app_mynes_product_command_skip_space(line);
         if (debug_line[0] == 'q' && app_mynes_product_command_end(debug_line + 1u)) {
@@ -934,8 +890,7 @@ lib_bool app_mynes_product_command_handle_hotkey(void *opaque, emulator_session_
 {
     app_mynes_product_command_context *context = opaque;
 
-    if (context == LIB_NULL || identifier == LIB_NULL || out_result == LIB_NULL)
-        return LIB_FALSE;
+    if (identifier == LIB_NULL) return LIB_FALSE;
     app_mynes_product_command_result(out_result, LIB_NULL);
     if (lib_text_compare((const char *)identifier, "pause-toggle") == 0) {
         emulator_session_request request;
@@ -955,20 +910,17 @@ void app_mynes_product_command_note_runtime(void *opaque, emulator_session_machi
 {
     app_mynes_product_command_context *context = opaque;
 
-    emulator_product_monitor_provider_note_runtime(&context->monitor, prior, completed,
-        out_result);
-    if (context != LIB_NULL && completed != EMULATOR_SESSION_MACHINE_PAUSED &&
-        completed != EMULATOR_SESSION_MACHINE_RESET_COMPLETED)
-        context->debug_active = LIB_FALSE;
-    if (completed == EMULATOR_SESSION_MACHINE_PAUSED)
-    {
-        if (context != LIB_NULL &&
-            context->pending_snapshot != APP_MYNES_PRODUCT_COMMAND_SNAPSHOT_NONE)
-        {
-            app_mynes_product_command_snapshot_result pending = context->pending_snapshot;
-            context->pending_snapshot = APP_MYNES_PRODUCT_COMMAND_SNAPSHOT_NONE;
-            app_mynes_product_command_result(out_result, pending == APP_MYNES_PRODUCT_COMMAND_SNAPSHOT_SAVED ? "Machine saved and paused.\n" : pending == APP_MYNES_PRODUCT_COMMAND_SNAPSHOT_LOADED ? "Machine loaded and paused.\n"
-                                                                                                                                                        : "Cannot save machine state.\n");
-        }
+    emulator_product_monitor_provider_note_runtime(&context->monitor, prior, completed, out_result);
+    if (completed != EMULATOR_SESSION_MACHINE_PAUSED) {
+        if (completed != EMULATOR_SESSION_MACHINE_RESET_COMPLETED)
+            context->debug_active = LIB_FALSE;
+        return;
     }
+    const app_mynes_product_command_snapshot_result pending = context->pending_snapshot;
+    if (pending == APP_MYNES_PRODUCT_COMMAND_SNAPSHOT_NONE) return;
+    context->pending_snapshot = APP_MYNES_PRODUCT_COMMAND_SNAPSHOT_NONE;
+    app_mynes_product_command_result(out_result,
+        pending == APP_MYNES_PRODUCT_COMMAND_SNAPSHOT_SAVED ? "Machine saved and paused.\n" :
+        pending == APP_MYNES_PRODUCT_COMMAND_SNAPSHOT_LOADED ? "Machine loaded and paused.\n" :
+        "Cannot save machine state.\n");
 }

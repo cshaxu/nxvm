@@ -1,3 +1,4 @@
+#include "core/bytes_interface.h"
 #include "lib/types/memory_interface.h"
 #include "core/snapshot_interface.h"
 
@@ -11,24 +12,24 @@ enum { APP_MYNES_CORE_SNAPSHOT_VERSION = 3u, APP_MYNES_CORE_SNAPSHOT_PRG_RAM_BYT
 static lib_status app_mynes_core_snapshot_write_u32(app_mynes_core_snapshot_write_callback write,
     void *context, lib_u32 value)
 {
-    lib_u8 bytes[4] = {(lib_u8)value, (lib_u8)(value >> 8u),
-        (lib_u8)(value >> 16u), (lib_u8)(value >> 24u)};
+    lib_u8 bytes[4];
+    app_mynes_core_bytes_write_u32(bytes, value);
     return write(context, bytes, sizeof(bytes));
 }
 
 static lib_status app_mynes_core_snapshot_write_u16(app_mynes_core_snapshot_write_callback write,
     void *context, lib_u16 value)
 {
-    lib_u8 bytes[2] = {(lib_u8)value, (lib_u8)(value >> 8u)};
+    lib_u8 bytes[2];
+    app_mynes_core_bytes_write_u16(bytes, value);
     return write(context, bytes, sizeof(bytes));
 }
-
 
 static lib_status app_mynes_core_snapshot_write_u64(app_mynes_core_snapshot_write_callback write,
     void *context, lib_u64 value)
 {
-    lib_u8 bytes[8]; lib_u32 index;
-    for (index = 0u; index < 8u; ++index) bytes[index] = (lib_u8)(value >> (index * 8u));
+    lib_u8 bytes[8];
+    app_mynes_core_bytes_write_u64(bytes, value);
     return write(context, bytes, sizeof(bytes));
 }
 
@@ -37,10 +38,8 @@ static lib_status app_mynes_core_snapshot_read_u32(app_mynes_core_snapshot_read_
 {
     lib_u8 bytes[4];
     lib_status status = read(context, bytes, sizeof(bytes));
-    if (status != LIB_STATUS_OK) return status;
-    *out_value = (lib_u32)bytes[0] | ((lib_u32)bytes[1] << 8u) |
-        ((lib_u32)bytes[2] << 16u) | ((lib_u32)bytes[3] << 24u);
-    return LIB_STATUS_OK;
+    if (status == LIB_STATUS_OK) *out_value = app_mynes_core_bytes_read_u32(bytes);
+    return status;
 }
 
 static lib_status app_mynes_core_snapshot_read_u16(app_mynes_core_snapshot_read_callback read,
@@ -48,8 +47,7 @@ static lib_status app_mynes_core_snapshot_read_u16(app_mynes_core_snapshot_read_
 {
     lib_u8 bytes[2];
     lib_status status = read(context, bytes, sizeof(bytes));
-    if (status == LIB_STATUS_OK)
-        *out_value = (lib_u16)((lib_u16)bytes[0] | ((lib_u16)bytes[1] << 8u));
+    if (status == LIB_STATUS_OK) *out_value = app_mynes_core_bytes_read_u16(bytes);
     return status;
 }
 
@@ -77,11 +75,10 @@ static lib_status app_mynes_core_snapshot_read_u16s(app_mynes_core_snapshot_read
 static lib_status app_mynes_core_snapshot_read_u64(app_mynes_core_snapshot_read_callback read,
     void *context, lib_u64 *out_value)
 {
-    lib_u8 bytes[8]; lib_u32 index; lib_status status = read(context, bytes, sizeof(bytes));
-    if (status != LIB_STATUS_OK) return status;
-    *out_value = 0u;
-    for (index = 0u; index < 8u; ++index) *out_value |= (lib_u64)bytes[index] << (index * 8u);
-    return LIB_STATUS_OK;
+    lib_u8 bytes[8];
+    lib_status status = read(context, bytes, sizeof(bytes));
+    if (status == LIB_STATUS_OK) *out_value = app_mynes_core_bytes_read_u64(bytes);
+    return status;
 }
 
 static lib_status app_mynes_core_snapshot_write_bool(app_mynes_core_snapshot_write_callback write,

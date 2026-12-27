@@ -1,3 +1,4 @@
+#include "core/bytes_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "machine/driver.h"
@@ -6,28 +7,6 @@
 
 #define APP_MYNES_MACHINE_BATTERY_SAVE_HEADER_BYTES 24u
 #define APP_MYNES_MACHINE_BATTERY_SAVE_VERSION 1u
-
-static void app_mynes_machine_battery_write_u32(lib_u8 *bytes, lib_u32 value)
-{
-    bytes[0] = (lib_u8)value;
-    bytes[1] = (lib_u8)(value >> 8u);
-    bytes[2] = (lib_u8)(value >> 16u);
-    bytes[3] = (lib_u8)(value >> 24u);
-}
-
-static lib_u32 app_mynes_machine_battery_read_u32(const lib_u8 *bytes)
-{ return (lib_u32)bytes[0] | ((lib_u32)bytes[1] << 8u) |
-    ((lib_u32)bytes[2] << 16u) | ((lib_u32)bytes[3] << 24u); }
-
-static void app_mynes_machine_battery_write_u64(lib_u8 *bytes, lib_u64 value)
-{
-    app_mynes_machine_battery_write_u32(bytes, (lib_u32)value);
-    app_mynes_machine_battery_write_u32(bytes + 4u, (lib_u32)(value >> 32u));
-}
-
-static lib_u64 app_mynes_machine_battery_read_u64(const lib_u8 *bytes)
-{ return (lib_u64)app_mynes_machine_battery_read_u32(bytes) |
-    ((lib_u64)app_mynes_machine_battery_read_u32(bytes + 4u) << 32u); }
 
 lib_bool app_mynes_machine_driver_set_media(void *context, const char *path,
     lib_storage_medium_mode mode)
@@ -79,8 +58,8 @@ lib_status app_mynes_machine_driver_save_battery_ram(app_mynes_machine_driver *d
     bytes[0] = 'M'; bytes[1] = 'N'; bytes[2] = 'S'; bytes[3] = 'R';
     bytes[4] = APP_MYNES_MACHINE_BATTERY_SAVE_VERSION;
     bytes[5] = battery.mapper;
-    app_mynes_machine_battery_write_u64(bytes + 8u, battery.identity);
-    app_mynes_machine_battery_write_u32(bytes + 16u, (lib_u32)battery.byte_count);
+    app_mynes_core_bytes_write_u64(bytes + 8u, battery.identity);
+    app_mynes_core_bytes_write_u32(bytes + 16u, (lib_u32)battery.byte_count);
     lib_memory_copy(bytes + APP_MYNES_MACHINE_BATTERY_SAVE_HEADER_BYTES, battery.bytes,
         battery.byte_count);
     status = lib_storage_file_write_all(path, bytes,
@@ -111,9 +90,9 @@ lib_status app_mynes_machine_driver_load_battery_ram(app_mynes_machine_driver *d
         ((const lib_u8 *)bytes)[2] != 'S' || ((const lib_u8 *)bytes)[3] != 'R' ||
         ((const lib_u8 *)bytes)[4] != APP_MYNES_MACHINE_BATTERY_SAVE_VERSION ||
         ((const lib_u8 *)bytes)[5] != battery.mapper ||
-        app_mynes_machine_battery_read_u64((const lib_u8 *)bytes + 8u) !=
+        app_mynes_core_bytes_read_u64((const lib_u8 *)bytes + 8u) !=
             battery.identity ||
-        app_mynes_machine_battery_read_u32((const lib_u8 *)bytes + 16u) !=
+        app_mynes_core_bytes_read_u32((const lib_u8 *)bytes + 16u) !=
             battery.byte_count))
         status = LIB_STATUS_INVALID_ARGUMENT;
     if (status == LIB_STATUS_OK) {

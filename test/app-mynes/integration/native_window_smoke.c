@@ -6,6 +6,7 @@
 #include <windows.h>
 
 #include "product/command_interface.h"
+#include "emulator/product/monitor_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
 #include "emulator/session/presentation_interface.h"
@@ -309,9 +310,9 @@ int main(void)
         .console_control = LIB_TRUE,
         .machine = fixture.machine,
         .command = {
-            .context = &fixture.command,
-            .open = app_mynes_product_command_open,
-            .reject_line = app_mynes_product_command_reject_line,
+            .context = &fixture.command.monitor,
+            .open = emulator_product_monitor_provider_open,
+            .reject_line = emulator_product_monitor_provider_reject_line,
             .submit_line = app_mynes_product_command_submit_line,
             .handle_window_close = app_mynes_product_command_handle_window_close,
             .handle_hotkey = app_mynes_product_command_handle_hotkey,

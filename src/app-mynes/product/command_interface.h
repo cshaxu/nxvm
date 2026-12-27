@@ -14,10 +14,9 @@ typedef enum app_mynes_product_command_snapshot_result {
 } app_mynes_product_command_snapshot_result;
 
 typedef struct app_mynes_product_command_context {
-    /* This is MyNES's one Session-provider adapter. It delegates the primary
-     * monitor grammar to Emulator Product and owns only NES extensions/debug. */
-    emulator_machine *machine;
+    /* Keep first. Session uses the same pointer for Monitor and NES callbacks. */
     emulator_product_monitor_provider monitor;
+    emulator_machine *machine;
     lib_bool debug_active;
     lib_bool cartridge_present;
     app_mynes_product_command_snapshot_result pending_snapshot;
@@ -30,9 +29,6 @@ typedef struct app_mynes_product_command_context {
 
 void app_mynes_product_command_initialize(app_mynes_product_command_context *context, emulator_machine *machine,
     lib_bool cartridge_present);
-emulator_product_help_map app_mynes_product_command_hotkey_help(void);
-void app_mynes_product_command_open(void *context, emulator_session_command_result *out_result);
-void app_mynes_product_command_reject_line(void *context, emulator_session_command_result *out_result);
 void app_mynes_product_command_submit_line(void *context, emulator_session_machine_state state,
     const char *line, emulator_session_command_result *out_result);
 emulator_session_request app_mynes_product_command_handle_window_close(void *context);

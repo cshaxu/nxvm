@@ -5,6 +5,7 @@
 #include <windows.h>
 
 #include "product/command_interface.h"
+#include "emulator/product/monitor_interface.h"
 #include "emulator/machine/machine_interface.h"
 #include "emulator/session/session_interface.h"
 #include "emulator/session/presentation_interface.h"
@@ -274,7 +275,13 @@ int main(void)
         .initial_state = EMULATOR_SESSION_MACHINE_STOPPED,
         .console_control = LIB_TRUE,
         .machine = fixture.machine,
-        .command = {.context = &fixture.command, .open = app_mynes_product_command_open, .reject_line = app_mynes_product_command_reject_line, .submit_line = app_mynes_product_command_submit_line, .handle_hotkey = app_mynes_product_command_handle_hotkey, .note_runtime = app_mynes_product_command_note_runtime}};
+        .command = {
+            .context = &fixture.command.monitor,
+            .open = emulator_product_monitor_provider_open,
+            .reject_line = emulator_product_monitor_provider_reject_line,
+            .submit_line = app_mynes_product_command_submit_line,
+            .handle_hotkey = app_mynes_product_command_handle_hotkey,
+            .note_runtime = app_mynes_product_command_note_runtime}};
     kvm_base_hotkey_registry_initialize(&hotkeys);
     lib_test_assert(kvm_base_hotkey_registry_register(&hotkeys,
         &(kvm_base_hotkey_registration){LIB_KEY_ESCAPE, 0u, "pause-toggle", LIB_FALSE}) == LIB_STATUS_OK);
