@@ -108,52 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T616 S1 Windows workspace migration
-
-Identifier Mode: New after T615 S1. Owner requests the
-[budgeted workspace](../proposals/m5-temp.md) across products.
-Baseline 43e3a7e86d. P1 admission, Shared path policy and qualification,
-Shared owns the cache, temporary paths, public test consumers and tools.
-NXVM owns PC configuration, MyPC110 fixtures, audit and status. MyNES
-owns standalone verification. MyRaidenII uses the shared path checks.
-runos owns firmware, network and disk test routing only. Validate common
-configuration and both ABIs, then affected products and release recovery.
-Follow the guide, execution, coding,
-architecture and documentation rules. Cover Node, CMake, launcher paths,
-handoff and cleanup. No guest ABI or media writes.
-Owner extends S1 after P5 to the temporary locations in the five frozen
-test trees, their manifests and pin only. Retain standalone defaults.
-Suspend RunOS T41 before unrestricted full Windows delivery, then restore
-its packet and work. Check all App releases, integrations, cache purity
-and eight review areas.
-Preserve concurrent T41 work. Use the configured 10 GiB root with
-verified evidence transfer and release recovery. Stop on unsafe links,
-lost ownership, an active producer, insufficient space or policy failure.
-Check real configuration, cleanup, publication and impact contracts,
-document migration counts, performance, quality and any outstanding gates.
-
-Migration evidence at P1 plus working changes. The coordinator archived
-176637 files (4743922674 bytes) in 14 checked ZIPs (1754367459 bytes)
-with a local migration index. Verified the original file digests before
-retiring source copies. The baseline resolver verified 665aafa188 after
-transfer. Preserve the tool and acceptance indexes for reuse and retain
-the T41 tools until RunOS resumes and releases them. Only the two cache
-directories remain directly under build. No guest disk moved.
-
-Focused Windows runs, separate from release acceptance.
-
-| Component | Run | x86 | x64 | Wall seconds |
-| --- | --- | ---: | ---: | ---: |
-| nxvm-machine | run-f004adf0-fd58-4f5f-87f0-fbd638e48231 | 10 | 14 | 38.702 |
-| x86-core-base | run-eb85b184-4469-4d46-918b-21e5c219889a | 13 | 17 | 11.353 |
-
-Both receipts are archived. The second reused inventory. A separate nested
-CTest contract checked fresh discovery through a private slot. Configuration,
-publication recovery, selection, ownership, cleanup and handoff fixtures
-passed. Full acceptance remains open. The five frozen test registrations
-still select their binary directories for probes. Keep T41 WDDM changes
-out of the delivery and its release claims.
-
+No active NXVM product task. See [T616 S1](../history/M5-T616-temp.md#s1-closure).
 
 ### M5 Td S213 temporary output policy
 
@@ -198,6 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T616 | [Windows workspace migration and closure](../history/M5-T616-temp.md#s1-closure). |
 | T615 | [Full Windows acceptance and closure](../history/M5-T615-softpc-refresh.md#s1-closure). |
 | T614 S1 | [T614 S1](../history/M5-T614-softpc-refresh.md) closed with RunOS-scoped Windows acceptance. |
 | T612 | [S1 frames and exit](../history/M5-T612-frames.md#s1-verification-and-closure), [S2 ten-tree import](../history/M5-T612-frames.md#s2-verification-and-closure) and [S3 twelve-tree import](../history/M5-T612-frames.md#s3-verification-and-closure) closed. |
