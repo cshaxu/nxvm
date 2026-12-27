@@ -1,8 +1,7 @@
 /* Windows x64 development probe. No guest ABI, device or presentation.
- * gcc -O2 -std=c11 -Wall -Werror offscreen.c -o offscreen.exe
+ * gcc -O2 -std=c11 -Wall -Werror -DCOBJMACROS offscreen.c -o offscreen.exe
  *     -ld3d11 -ld3dcompiler -ldxgi -ldxguid
  */
-#define COBJMACROS
 #include <windows.h>
 #include <dxgi.h>
 #include <d3d11.h>
