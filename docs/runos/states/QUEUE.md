@@ -172,7 +172,7 @@ S7 and S8 verified disk classification and learning. Retain the [startup gap](TO
 
 T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 quality audit](../history/M2-T41-wddm.md#s15-disposition) after [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition). Keep the Vista timing spread and both resize tails in T45.
 
-[T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) is active at [S2](CURRENT.md#active-packet). See the [task record](../history/M2-T42-9ex.md).
+[T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) remains open after [S2](../history/M2-T42-9ex.md#s2-disposition). See the [task record](../history/M2-T42-9ex.md).
 
 ## Next M2 candidates
 

@@ -158,6 +158,8 @@ queue. Closed with this documentation delivery.
 | Exit Criteria | Fix demonstrated contract gaps with matching tests. Explicitly map remaining requirements to S3 before enabling HAL. |
 | Similar-Issue Sweep | Compare indexed and plain draws, user and resource streams, created and opened resources, format and state callbacks. |
 
+[S2 closed](../history/M2-T42-9ex.md#s2-disposition) after 9cc2794484. T42 open. S3 pending.
+
 ## Earlier deliveries
 
 | Task | Disposition |
