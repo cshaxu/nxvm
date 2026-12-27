@@ -137,7 +137,25 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-No active RunOS task. [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition) closes the first NT6 WDDM display baseline. T42 awaits admission.
+### M2 T41 S10 display quality audit
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Corrective after accepted S9 at befaa9d094, no successor. |
+| Admission And Approval | Owner approved a display-wide audit and correction before T42. One combined acceptance after code completion. |
+| Objective | Review duplicate command definitions, lifecycle ownership and dependencies from VGA and RunVBE to WDDM, tests and packaging. Correct proven duplication and keep the installed protocol. |
+| Non-goals | No new renderer, HAL, capability, tuning campaign, guest disk writes or shared changes. Preserve the accepted T45 exceptions. |
+| Reference Baseline | eea60ed4fb after T617, [S9](../history/M2-T41-wddm.md#s9-disposition). |
+| Candidate Proposal | [WDDM](../proposals/m2-wddm.md). S10 audit, S11 host, S12 guest, S13 wire, S14 tests and tools, S15 combined disposition. Join dependent changes. |
+| Files And ABI Surface | RunOS display Board, Machine, addon, tests, tools and records. No ABI change. |
+| Applicable Rules | RunOS reading set, WDDM, performance, source, shared architecture, coding, documentation and execution. |
+| Verification | Cumulative diff, Windows RunOS Large once, WDK package and binary review, installed Overlay smoke. |
+| Expected Markers | Single wire contract, unchanged packet bytes, completion and viewport behavior, backward compatibility and runnable preview. |
+| Asset Needs | Existing kit and installed guests only, configured workspace. |
+| Reporting Requirements | Eight gates, changed functions, sizes, timings, receipt, failures and cleanup. |
+| Stop Conditions | Protocol mismatch, lost coverage, unrelated scope, unsafe media, O below 275 GiB. |
+| Original Owner Request | 好 按照你的建议执行 自行设定目标完成 |
+| Similar-Issue Sweep | KMD and UMD, control and IRQ, NT5 fallback, test fixtures and builders. |
 
 ## Earlier deliveries
 
