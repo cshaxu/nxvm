@@ -1,5 +1,8 @@
 #include "machine/driver_interface.h"
 #include "lib/types/test_interface.h"
+#include "lib/types/text_interface.h"
+
+int app_runos_test_machine_gpu(void);
 
 static kvm_types_window_frame_storage app_runos_test_machine_previous;
 
@@ -55,7 +58,7 @@ static void app_runos_test_machine_viewport(void)
     lib_test_assert(!app_runos_machine_viewport_ready(&clock, LIB_FALSE));
     clock.wait_us = 10000u;
     clock.target_ticks = NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS - 1500100u;
-    lib_test_assert(app_runos_machine_frame_wait_us(&clock) == 1501u);
+    lib_test_assert(app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 1501u);
     clock.target_ticks = NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS - 1u;
     lib_test_assert(!app_runos_machine_viewport_ready(&clock, LIB_TRUE));
     ++clock.target_ticks;
@@ -63,7 +66,7 @@ static void app_runos_test_machine_viewport(void)
     lib_test_assert(!app_runos_machine_viewport_ready(&clock, LIB_TRUE));
     lib_test_assert(!app_runos_machine_viewport_ready(&clock, LIB_FALSE));
     clock.target_ticks += NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS;
-    lib_test_assert(app_runos_machine_frame_wait_us(&clock) == clock.wait_us);
+    lib_test_assert(app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == clock.wait_us);
     lib_test_assert(app_runos_machine_viewport_ready(&clock, LIB_TRUE));
 }
 
@@ -84,11 +87,12 @@ static void app_runos_test_machine_pacing(void)
     app_runos_machine_heartbeat clock = {.wait_us = 10000u};
     lib_test_assert(app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
     clock.target_ticks = 15000000u;
-    lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && app_runos_machine_frame_wait_us(&clock) == 10000u);
+    lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 10000u);
+    lib_test_assert(app_runos_machine_frame_wait_us(&clock, LIB_TRUE) == 1667u);
     clock.motion_frames = 2u;
-    lib_test_assert(app_runos_machine_frame_wait_us(&clock) == 1667u);
+    lib_test_assert(app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 1667u);
     clock.wait_us = 1000u;
-    lib_test_assert(app_runos_machine_frame_wait_us(&clock) == 1000u);
+    lib_test_assert(app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 1000u);
     clock.target_ticks = 20000000u;
     lib_test_assert(app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && clock.next_video == 33333334u);
     clock.target_ticks = 99000000u;
@@ -105,23 +109,24 @@ static void app_runos_test_machine_keyboard_pacing(void)
     clock.wait_us = 10000u;
     clock.target_ticks = 3000000u;
     app_runos_machine_key_activity(&clock);
-    lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && app_runos_machine_frame_wait_us(&clock) == 1000u);
+    lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 1000u);
     clock.wait_us = 10000u; /* Device deadline after the serial edge. */
     clock.target_ticks = 4000000u;
     lib_test_assert(app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && !app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
-    lib_test_assert(clock.next_video == 16666667u && app_runos_machine_frame_wait_us(&clock) == 4000u);
+    lib_test_assert(clock.next_video == 16666667u && app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 4000u);
     clock.target_ticks = 16666667u;
     lib_test_assert(app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && clock.next_video == 33333334u);
     clock.target_ticks = 35000000u;
-    lib_test_assert(app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && app_runos_machine_frame_wait_us(&clock) == 10000u);
+    lib_test_assert(app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS) && app_runos_machine_frame_wait_us(&clock, LIB_FALSE) == 10000u);
     clock.target_ticks = 40000000u;
     lib_test_assert(!app_runos_machine_frame_due(&clock, NXVM_HARDWARE_CHIPS_SVGA_FRAME_NS));
 }
 
 void app_runos_test_machine_window_roundtrip(lib_u32 *pixels);
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (argc == 2 && !lib_text_compare(argv[1], "gpu")) return app_runos_test_machine_gpu();
     app_runos_test_machine_window_roundtrip(app_runos_test_machine_pixels);
     app_runos_test_machine_handoff();
     app_runos_test_machine_viewport();

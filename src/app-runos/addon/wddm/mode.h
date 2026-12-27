@@ -1,0 +1,362 @@
+/* VESA DMT active size, total samples and nominal pixel clock. */
+typedef struct app_runos_addon_wddm_timing {
+    ULONG width, height, columns, rows, hz;
+} app_runos_addon_wddm_timing;
+
+static const app_runos_addon_wddm_timing modes[] = {
+    {640,480,800,525,25175000}, {800,600,1056,628,40000000},
+    {1024,768,1344,806,65000000}, {1280,1024,1688,1066,108000000},
+    {1920,1080,2200,1125,148500000}
+};
+
+static void app_runos_addon_wddm_signal(D3DKMDT_VIDEO_SIGNAL_INFO *signal,
+    const app_runos_addon_wddm_timing *mode)
+{
+    signal->VideoStandard = D3DKMDT_VSS_OTHER;
+    signal->TotalSize.cx = mode->columns;
+    signal->TotalSize.cy = mode->rows;
+    signal->ActiveSize.cx = mode->width;
+    signal->ActiveSize.cy = mode->height;
+    signal->HSyncFreq.Numerator = signal->VSyncFreq.Numerator = mode->hz;
+    signal->HSyncFreq.Denominator = mode->columns;
+    signal->VSyncFreq.Denominator = mode->columns * mode->rows;
+    signal->PixelRate = mode->hz;
+    signal->ScanLineOrdering = D3DDDI_VSSLO_PROGRESSIVE;
+}
+
+/* Enumerate both ends of a VidPN against the same snapshot. Keep the
+ * active size available while Windows validates the next one. */
+typedef struct app_runos_addon_wddm_modes {
+    app_runos_addon_wddm_timing items[RTL_NUMBER_OF(modes) + 2];
+    ULONG count, preferred, viewport;
+} app_runos_addon_wddm_modes;
+
+static ULONG app_runos_addon_wddm_offer(app_runos_addon_wddm_modes *list, ULONG w, ULONG h)
+{
+    ULONG i;
+    app_runos_addon_wddm_timing *item;
+    for (i = 0; i < list->count; ++i)
+        if (list->items[i].width == w && list->items[i].height == h) return i;
+    item = &list->items[list->count++];
+    item->width = w;
+    item->height = h;
+    /* Virtual 60 Hz signal, using the blanking interval of 1080p. */
+    item->columns = w + 280;
+    item->rows = h + 45;
+    item->hz = item->columns * item->rows * 60;
+    return i;
+}
+
+static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
+    app_runos_addon_wddm_modes *list)
+{
+    ULONG hint = READ_PORT_ULONG(adapter->ports + 3);
+    ULONG width = hint & 0xffff, height = (hint >> 16) & 0x3fff;
+    ULONG current = adapter->mode, i;
+    list->viewport = (hint & 0x80000000u) ? hint & 0x3fffffffu : 0;
+    list->count = RTL_NUMBER_OF(modes);
+    list->preferred = 0;
+    RtlCopyMemory(list->items, modes, sizeof(modes));
+    if (current) app_runos_addon_wddm_offer(list, current & 4095, (current >> 12) & 4095);
+    if (hint & 0x80000000u) {
+        list->preferred = app_runos_addon_wddm_offer(list, max(width, 640u), max(height, 480u));
+    } else {
+        if (!hint) {
+            width = 1024;
+            height = 768;
+        }
+        for (i = 0; i < RTL_NUMBER_OF(modes); ++i)
+            if (modes[i].width <= width && modes[i].height <= height) list->preferred = i;
+    }
+}
+
+static NTSTATUS app_runos_addon_wddm_monitor(HANDLE context, const DXGKARG_RECOMMENDMONITORMODES *args)
+{
+    const DXGK_MONITORSOURCEMODESET_INTERFACE *api = args->pMonitorSourceModeSetInterface;
+    D3DKMDT_HMONITORSOURCEMODESET set = args->hMonitorSourceModeSet;
+    ULONG i;
+    app_runos_addon_wddm_modes table;
+    const app_runos_addon_wddm_modes *list = &table;
+    app_runos_addon_wddm_snapshot(context, &table);
+    for (i = 0; i < list->count; ++i) {
+        D3DKMDT_MONITOR_SOURCE_MODE *item;
+        NTSTATUS status = api->pfnCreateNewModeInfo(set, &item);
+        if (!NT_SUCCESS(status)) return status;
+        app_runos_addon_wddm_signal(&item->VideoSignalInfo, list->items + i);
+        item->ColorBasis = D3DKMDT_CB_SRGB;
+        item->ColorCoeffDynamicRanges.FirstChannel = 8;
+        item->ColorCoeffDynamicRanges.SecondChannel = 8;
+        item->ColorCoeffDynamicRanges.ThirdChannel = 8;
+        item->ColorCoeffDynamicRanges.FourthChannel = 0;
+        item->Origin = D3DKMDT_MCO_DRIVER;
+        item->Preference = i == list->preferred ? D3DKMDT_MP_PREFERRED : D3DKMDT_MP_NOTPREFERRED;
+        status = api->pfnAddMode(set, item);
+        if (NT_SUCCESS(status)) continue;
+        api->pfnReleaseModeInfo(set, item);
+        if (status != STATUS_GRAPHICS_MODE_ALREADY_IN_MODESET) return status;
+    }
+    /* Publish only a size accepted by this monitor enumeration. */
+    app_runos_addon_winnt_notify(table.viewport);
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_supported(HANDLE context, DXGKARG_ISSUPPORTEDVIDPN *args)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    const DXGK_VIDPN_INTERFACE *api;
+    const DXGK_VIDPNTOPOLOGY_INTERFACE *paths;
+    D3DKMDT_HVIDPNTOPOLOGY topology;
+    const D3DKMDT_VIDPN_PRESENT_PATH *path;
+    SIZE_T count;
+    NTSTATUS status;
+    args->IsVidPnSupported = FALSE;
+    if (!args->hDesiredVidPn) return STATUS_SUCCESS;
+    status = adapter->kernel.DxgkCbQueryVidPnInterface(args->hDesiredVidPn, DXGK_VIDPN_INTERFACE_VERSION_V1, &api);
+    if (!NT_SUCCESS(status)) return status;
+    status = api->pfnGetTopology(args->hDesiredVidPn, &topology, &paths);
+    if (!NT_SUCCESS(status)) return status;
+    status = paths->pfnGetNumPaths(topology, &count);
+    if (!NT_SUCCESS(status)) return status;
+    if (count != 1) {
+        args->IsVidPnSupported = count == 0;
+        return STATUS_SUCCESS;
+    }
+    status = paths->pfnAcquireFirstPathInfo(topology, &path);
+    if (!NT_SUCCESS(status)) return status;
+    args->IsVidPnSupported = path->VidPnSourceId == 0 && path->VidPnTargetId == 1;
+    return paths->pfnReleasePathInfo(topology, path);
+}
+
+static NTSTATUS app_runos_addon_wddm_source_set(const DXGK_VIDPN_INTERFACE *api,
+    D3DKMDT_HVIDPN plan, const D3DKMDT_2DREGION *limit, const app_runos_addon_wddm_modes *list)
+{
+    D3DKMDT_HVIDPNSOURCEMODESET set;
+    const DXGK_VIDPNSOURCEMODESET_INTERFACE *ops;
+    static const D3DDDIFORMAT formats[] = {D3DDDIFMT_A8R8G8B8, D3DDDIFMT_X8R8G8B8};
+    ULONG i;
+    NTSTATUS status = api->pfnCreateNewSourceModeSet(plan, 0, &set, &ops);
+    if (!NT_SUCCESS(status)) return status;
+    for (i = 0; i < list->count * RTL_NUMBER_OF(formats); ++i) {
+        const app_runos_addon_wddm_timing *mode = &list->items[i / RTL_NUMBER_OF(formats)];
+        D3DKMDT_VIDPN_SOURCE_MODE *item;
+        if (limit && (limit->cx != mode->width || limit->cy != mode->height)) continue;
+        status = ops->pfnCreateNewModeInfo(set, &item);
+        if (!NT_SUCCESS(status)) break;
+        item->Type = D3DKMDT_RMT_GRAPHICS;
+        item->Format.Graphics.PrimSurfSize.cx = mode->width;
+        item->Format.Graphics.PrimSurfSize.cy = mode->height;
+        item->Format.Graphics.VisibleRegionSize = item->Format.Graphics.PrimSurfSize;
+        item->Format.Graphics.Stride = mode->width * 4;
+        item->Format.Graphics.PixelFormat = formats[i % RTL_NUMBER_OF(formats)];
+        item->Format.Graphics.ColorBasis = D3DKMDT_CB_SRGB;
+        item->Format.Graphics.PixelValueAccessMode = D3DKMDT_PVAM_DIRECT;
+        status = ops->pfnAddMode(set, item);
+        if (!NT_SUCCESS(status)) {
+            ops->pfnReleaseModeInfo(set, item);
+            break;
+        }
+    }
+    if (NT_SUCCESS(status)) status = api->pfnAssignSourceModeSet(plan, 0, set);
+    if (!NT_SUCCESS(status)) api->pfnReleaseSourceModeSet(plan, set);
+    return status;
+}
+
+static NTSTATUS app_runos_addon_wddm_pinned_source(const DXGK_VIDPN_INTERFACE *api,
+    D3DKMDT_HVIDPN plan, D3DKMDT_2DREGION *size)
+{
+    D3DKMDT_HVIDPNSOURCEMODESET set;
+    const DXGK_VIDPNSOURCEMODESET_INTERFACE *ops;
+    const D3DKMDT_VIDPN_SOURCE_MODE *item = NULL;
+    NTSTATUS status = api->pfnAcquireSourceModeSet(plan, 0, &set, &ops);
+    if (!NT_SUCCESS(status)) return status;
+    status = ops->pfnAcquirePinnedModeInfo(set, &item);
+    if (NT_SUCCESS(status) && item) {
+        *size = item->Format.Graphics.VisibleRegionSize;
+        ops->pfnReleaseModeInfo(set, item);
+    }
+    api->pfnReleaseSourceModeSet(plan, set);
+    return status;
+}
+
+static NTSTATUS app_runos_addon_wddm_target_set(const DXGK_VIDPN_INTERFACE *api,
+    D3DKMDT_HVIDPN plan, const D3DKMDT_2DREGION *limit, const app_runos_addon_wddm_modes *list)
+{
+    D3DKMDT_HVIDPNTARGETMODESET set;
+    const DXGK_VIDPNTARGETMODESET_INTERFACE *ops;
+    ULONG i;
+    NTSTATUS status = api->pfnCreateNewTargetModeSet(plan, 1, &set, &ops);
+    if (!NT_SUCCESS(status)) return status;
+    for (i = 0; i < list->count; ++i) {
+        D3DKMDT_VIDPN_TARGET_MODE *item;
+        if (limit && (limit->cx != list->items[i].width || limit->cy != list->items[i].height)) continue;
+        status = ops->pfnCreateNewModeInfo(set, &item);
+        if (!NT_SUCCESS(status)) break;
+        app_runos_addon_wddm_signal(&item->VideoSignalInfo, list->items + i);
+        item->Preference = i == list->preferred ? D3DKMDT_MP_PREFERRED : D3DKMDT_MP_NOTPREFERRED;
+        status = ops->pfnAddMode(set, item);
+        if (!NT_SUCCESS(status)) {
+            ops->pfnReleaseModeInfo(set, item);
+            break;
+        }
+    }
+    if (NT_SUCCESS(status)) status = api->pfnAssignTargetModeSet(plan, 1, set);
+    if (!NT_SUCCESS(status)) api->pfnReleaseTargetModeSet(plan, set);
+    return status;
+}
+
+static NTSTATUS app_runos_addon_wddm_pinned_target(const DXGK_VIDPN_INTERFACE *api,
+    D3DKMDT_HVIDPN plan, D3DKMDT_2DREGION *size)
+{
+    D3DKMDT_HVIDPNTARGETMODESET set;
+    const DXGK_VIDPNTARGETMODESET_INTERFACE *ops;
+    const D3DKMDT_VIDPN_TARGET_MODE *item = NULL;
+    NTSTATUS status = api->pfnAcquireTargetModeSet(plan, 1, &set, &ops);
+    if (!NT_SUCCESS(status)) return status;
+    status = ops->pfnAcquirePinnedModeInfo(set, &item);
+    if (NT_SUCCESS(status) && item) {
+        *size = item->VideoSignalInfo.ActiveSize;
+        ops->pfnReleaseModeInfo(set, item);
+    }
+    api->pfnReleaseTargetModeSet(plan, set);
+    return status;
+}
+
+static NTSTATUS app_runos_addon_wddm_path(const DXGK_VIDPN_INTERFACE *api,
+    D3DKMDT_HVIDPN plan, D3DKMDT_ENUMCOFUNCMODALITY_PIVOT_TYPE pivot)
+{
+    const DXGK_VIDPNTOPOLOGY_INTERFACE *paths;
+    D3DKMDT_HVIDPNTOPOLOGY topology;
+    const D3DKMDT_VIDPN_PRESENT_PATH *current;
+    D3DKMDT_VIDPN_PRESENT_PATH path;
+    D3DKMDT_VIDPN_PRESENT_PATH_TRANSFORMATION *transform = &path.ContentTransformation;
+    BOOLEAN changed = FALSE;
+    NTSTATUS status = api->pfnGetTopology(plan, &topology, &paths);
+    if (!NT_SUCCESS(status)) return status;
+    status = paths->pfnAcquireFirstPathInfo(topology, &current);
+    if (status == STATUS_GRAPHICS_DATASET_IS_EMPTY) return STATUS_SUCCESS;
+    if (!NT_SUCCESS(status)) return status;
+    path = *current;
+    status = paths->pfnReleasePathInfo(topology, current);
+    if (!NT_SUCCESS(status)) return status;
+
+    /* The scanout has neither a scaler nor a rotator. Do not change
+     * the pivot that Windows is using to constrain this enumeration. */
+    if (pivot != D3DKMDT_EPT_SCALING && transform->Scaling == D3DKMDT_VPPS_UNPINNED) {
+        RtlZeroMemory(&transform->ScalingSupport, sizeof(transform->ScalingSupport));
+        transform->ScalingSupport.Identity = 1;
+        changed = TRUE;
+    }
+    if (pivot != D3DKMDT_EPT_ROTATION && transform->Rotation == D3DKMDT_VPPR_UNPINNED) {
+        RtlZeroMemory(&transform->RotationSupport, sizeof(transform->RotationSupport));
+        transform->RotationSupport.Identity = 1;
+        changed = TRUE;
+    }
+    return changed ? paths->pfnUpdatePathSupportInfo(topology, &path) : STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_update(HANDLE context,
+    const DXGKARG_UPDATEACTIVEVIDPNPRESENTPATH *args)
+{
+    const D3DKMDT_VIDPN_PRESENT_PATH *path = &args->VidPnPresentPathInfo;
+    UNREFERENCED_PARAMETER(context);
+    if (path->VidPnSourceId || path->VidPnTargetId != 1 ||
+        path->ContentTransformation.Scaling != D3DKMDT_VPPS_IDENTITY ||
+        path->ContentTransformation.Rotation != D3DKMDT_VPPR_IDENTITY)
+        return STATUS_GRAPHICS_INVALID_VIDPN;
+    return STATUS_SUCCESS;
+}
+
+#if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
+/* CCD must choose a native target. There is no hardware scaling,
+ * rotation, cloning or format conversion on this one scanout. */
+static NTSTATUS app_runos_addon_wddm_capability(HANDLE context,
+    DXGKARG_QUERYVIDPNHWCAPABILITY *args)
+{
+    UNREFERENCED_PARAMETER(context);
+    if (args->SourceId || args->TargetId != 1) return STATUS_GRAPHICS_INVALID_VIDPN;
+    RtlZeroMemory(&args->VidPnHWCaps, sizeof(args->VidPnHWCaps));
+    return STATUS_SUCCESS;
+}
+#endif
+
+static NTSTATUS app_runos_addon_wddm_enum(HANDLE context, const DXGKARG_ENUMVIDPNCOFUNCMODALITY *args)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    D3DKMDT_HVIDPN plan = args->hConstrainingVidPn;
+    app_runos_addon_wddm_modes table;
+    const DXGK_VIDPN_INTERFACE *api;
+    D3DKMDT_2DREGION source = {0}, target = {0};
+    NTSTATUS status = adapter->kernel.DxgkCbQueryVidPnInterface(plan, DXGK_VIDPN_INTERFACE_VERSION_V1, &api);
+    if (!NT_SUCCESS(status)) return status;
+    status = app_runos_addon_wddm_pinned_source(api, plan, &source);
+    if (!NT_SUCCESS(status)) return status;
+    status = app_runos_addon_wddm_pinned_target(api, plan, &target);
+    if (!NT_SUCCESS(status)) return status;
+    app_runos_addon_wddm_snapshot(adapter, &table);
+    if (!source.cx && args->EnumPivotType != D3DKMDT_EPT_VIDPNSOURCE) {
+        status = app_runos_addon_wddm_source_set(api, plan, target.cx ? &target : NULL, &table);
+        if (!NT_SUCCESS(status)) return status;
+    }
+    if (!target.cx && args->EnumPivotType != D3DKMDT_EPT_VIDPNTARGET) {
+        status = app_runos_addon_wddm_target_set(api, plan, source.cx ? &source : NULL, &table);
+        if (!NT_SUCCESS(status)) return status;
+    }
+    return app_runos_addon_wddm_path(api, plan, args->EnumPivotType);
+}
+
+static NTSTATUS app_runos_addon_wddm_commit(HANDLE context, const DXGKARG_COMMITVIDPN *args)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    const DXGK_VIDPN_INTERFACE *api;
+    D3DKMDT_2DREGION source = {0}, target = {0};
+    NTSTATUS status;
+    ULONG mode;
+    if (args->Flags.PathPoweredOff) {
+        WRITE_PORT_ULONG(adapter->ports, 0);
+        return STATUS_SUCCESS;
+    }
+    status = adapter->kernel.DxgkCbQueryVidPnInterface(args->hFunctionalVidPn, DXGK_VIDPN_INTERFACE_VERSION_V1, &api);
+    if (!NT_SUCCESS(status)) return status;
+    status = app_runos_addon_wddm_pinned_source(api, args->hFunctionalVidPn, &source);
+    if (!NT_SUCCESS(status)) return status;
+    if (!source.cx) {
+        adapter->mode = 0;
+        WRITE_PORT_ULONG(adapter->ports, 0);
+        return STATUS_SUCCESS;
+    }
+    status = app_runos_addon_wddm_pinned_target(api, args->hFunctionalVidPn, &target);
+    if (!NT_SUCCESS(status)) return status;
+    if (source.cx != target.cx || source.cy != target.cy) return STATUS_GRAPHICS_INVALID_VIDPN;
+    mode = (32u << 24) | (source.cy << 12) | source.cx;
+    WRITE_PORT_ULONG(adapter->ports, mode);
+    if (READ_PORT_ULONG(adapter->ports) != mode) return STATUS_GRAPHICS_INVALID_VIDPN;
+    adapter->mode = mode;
+    adapter->origin = 0;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_address(HANDLE context, const DXGKARG_SETVIDPNSOURCEADDRESS *args)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    ULONG origin;
+    if (args->VidPnSourceId || args->PrimarySegment != 1 ||
+        args->PrimaryAddress.HighPart || (args->PrimaryAddress.LowPart & 3)) return STATUS_INVALID_PARAMETER;
+    origin = args->PrimaryAddress.LowPart / 4;
+    /* A hidden source has no hardware mode. Publish its new page
+     * together with the mode when visibility returns. */
+    if (READ_PORT_ULONG(adapter->ports)) {
+        WRITE_PORT_ULONG(adapter->ports + 2, origin);
+        if (READ_PORT_ULONG(adapter->ports + 2) != origin) return STATUS_INVALID_PARAMETER;
+    }
+    adapter->origin = origin;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_visibility(HANDLE context, const DXGKARG_SETVIDPNSOURCEVISIBILITY *args)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    if (args->VidPnSourceId != 0 && args->VidPnSourceId != MAXULONG) return STATUS_INVALID_PARAMETER;
+    WRITE_PORT_ULONG(adapter->ports, args->Visible ? adapter->mode : 0);
+    if (args->Visible) WRITE_PORT_ULONG(adapter->ports + 2, adapter->origin);
+    return STATUS_SUCCESS;
+}

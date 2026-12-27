@@ -1,0 +1,191 @@
+static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
+    const app_runos_addon_wddm_resource *dst, const app_runos_addon_wddm_resource *src,
+    const app_runos_addon_wddm_command *command, const app_runos_addon_wddm_vertices *strip)
+{
+    D3DDDICB_CREATECONTEXT *context = &device->context;
+    D3DDDICB_RENDER request;
+    HRESULT hr;
+    SecureZeroMemory(&request, sizeof(request));
+    request.hContext = context->hContext;
+    request.CommandLength = sizeof(*command);
+    if (strip) request.CommandLength += APP_RUNOS_WDDM_DRAW_BYTES;
+    request.NumAllocations = src ? 2 : 1;
+    if (context->CommandBufferSize < request.CommandLength || context->AllocationListSize < request.NumAllocations)
+        return D3DERR_OUTOFVIDEOMEMORY;
+    if (strip) {
+        hr = app_runos_addon_wddm_pack_strip(device,
+            (app_runos_addon_wddm_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)),
+            strip);
+        if (FAILED(hr)) return hr;
+    }
+    CopyMemory(context->pCommandBuffer, command, sizeof(*command));
+    context->pAllocationList[0].hAllocation = dst->allocation;
+    context->pAllocationList[0].Value = 1;
+    if (src) {
+        context->pAllocationList[1].hAllocation = src->allocation;
+        context->pAllocationList[1].Value = 0;
+    }
+    hr = device->callbacks->pfnRenderCb(device->runtime, &request);
+    if (FAILED(hr)) return hr;
+    context->pCommandBuffer = request.pNewCommandBuffer;
+    context->CommandBufferSize = request.NewCommandBufferSize;
+    context->pAllocationList = request.pNewAllocationList;
+    context->AllocationListSize = request.NewAllocationListSize;
+    context->pPatchLocationList = request.pNewPatchLocationList;
+    context->PatchLocationListSize = request.NewPatchLocationListSize;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_indices(HANDLE handle, UINT size, const VOID *data)
+{
+    app_runos_addon_wddm_client *device = handle;
+    if (data && size != 2 && size != 4) return D3DERR_INVALIDCALL;
+    device->indices = data;
+    device->index_size = size;
+    return S_OK;
+}
+
+static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device,
+    D3DPRIMITIVETYPE type, UINT count, INT base, UINT start, const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed)
+{
+    app_runos_addon_wddm_command command = {APP_RUNOS_WDDM_DRAW};
+    UINT n = 0;
+    if ((type != D3DPT_TRIANGLESTRIP && type != D3DPT_TRIANGLELIST && type != D3DPT_TRIANGLEFAN) ||
+        !count || count > 65535 || !device->target || !device->texture || !device->stride ||
+        device->target == device->texture || (indexed && !device->indices)) return D3DERR_INVALIDCALL;
+    command.width = device->target->width;
+    command.height = device->target->height;
+    command.source_width = device->texture->width;
+    command.source_height = device->texture->height;
+
+    /* Advance strips in pairs so each new packet retains the original winding. */
+    while (n < count) {
+        app_runos_addon_wddm_vertices packet;
+        HRESULT hr;
+        UINT i;
+        packet.count = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : 3;
+        for (i = 0; i < packet.count; ++i) {
+            UINT relative = (type == D3DPT_TRIANGLELIST ? 3 * n : n) + i;
+            UINT vertex;
+            if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
+            if (start > MAXDWORD - relative) return D3DERR_INVALIDCALL;
+            vertex = start + relative;
+            if (indexed) {
+                UINT size = device->index_size;
+                if (vertex >= MAXDWORD / size) return D3DERR_INVALIDCALL;
+                vertex = size == 2 ? ((const WORD *)device->indices)[vertex] :
+                    ((const UINT *)device->indices)[vertex];
+                if (vertex - indexed->MinIndex >= indexed->NumVertices ||
+                    (LONGLONG)vertex + base < 0 || (LONGLONG)vertex + base > MAXDWORD)
+                    return D3DERR_INVALIDCALL;
+                vertex += base;
+            }
+            if (vertex >= MAXDWORD / device->stride) return D3DERR_INVALIDCALL;
+            packet.offset[i] = vertex * device->stride;
+        }
+        hr = app_runos_addon_wddm_send(device, device->target, device->texture, &command, &packet);
+        if (FAILED(hr)) return hr;
+        n += packet.count - 2;
+    }
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_draw(HANDLE handle,
+    const D3DDDIARG_DRAWPRIMITIVE *args, const UINT *flags)
+{
+    UNREFERENCED_PARAMETER(flags);
+    return app_runos_addon_wddm_geometry(handle, args->PrimitiveType,
+        args->PrimitiveCount, 0, args->VStart, NULL);
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_indexed(HANDLE handle,
+    const D3DDDIARG_DRAWINDEXEDPRIMITIVE *args)
+{
+    return app_runos_addon_wddm_geometry(handle, args->PrimitiveType,
+        args->PrimitiveCount, args->BaseVertexIndex, args->StartIndex, args);
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG_COLORFILL *args)
+{
+    const RECT *r = &args->DstRect;
+    app_runos_addon_wddm_command cmd = {APP_RUNOS_WDDM_CLEAR, args->Color};
+    if (args->SubResourceIndex || args->Flags.Value || r->left < 0 || r->top < 0 ||
+        r->right <= r->left || r->bottom <= r->top) return D3DERR_INVALIDCALL;
+    cmd.x = r->left;
+    cmd.y = r->top;
+    cmd.width = r->right - r->left;
+    cmd.height = r->bottom - r->top;
+    return app_runos_addon_wddm_send(handle, args->hResource, NULL, &cmd, NULL);
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_BLT *args)
+{
+    const RECT *dst = &args->DstRect, *src = &args->SrcRect;
+    app_runos_addon_wddm_command cmd = {APP_RUNOS_WDDM_COPY};
+    if (args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Value != args->Flags.Point ||
+        dst->left < 0 || dst->top < 0 || dst->right <= dst->left || dst->bottom <= dst->top ||
+        src->left < 0 || src->top < 0 || src->right <= src->left || src->bottom <= src->top) return D3DERR_INVALIDCALL;
+    cmd.x = dst->left;
+    cmd.y = dst->top;
+    cmd.width = dst->right - dst->left;
+    cmd.height = dst->bottom - dst->top;
+    cmd.source_x = src->left;
+    cmd.source_y = src->top;
+    cmd.source_width = src->right - src->left;
+    cmd.source_height = src->bottom - src->top;
+    return app_runos_addon_wddm_send(handle, args->hDstResource, args->hSrcResource, &cmd, NULL);
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_flush(HANDLE handle)
+{
+    /* Every draw is already submitted through RenderCb. */
+    UNREFERENCED_PARAMETER(handle);
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
+    const D3DDDIARG_PRESENT *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    const app_runos_addon_wddm_resource *src = args->hSrcResource;
+    const app_runos_addon_wddm_resource *dst = args->hDstResource;
+    D3DDDICB_PRESENT request;
+    if (!src || args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Flip)
+        return D3DERR_INVALIDCALL;
+    SecureZeroMemory(&request, sizeof(request));
+    request.hContext = device->context.hContext;
+    request.hSrcAllocation = src->allocation;
+    request.hDstAllocation = dst ? dst->allocation : 0;
+    return device->callbacks->pfnPresentCb(device->runtime, &request);
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_target(HANDLE handle, const D3DDDIARG_SETRENDERTARGET *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    if (args->RenderTargetIndex || args->SubResourceIndex) return D3DERR_INVALIDCALL;
+    device->target = args->hRenderTarget;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_clear(HANDLE handle, const D3DDDIARG_CLEAR *args,
+    UINT count, const RECT *rectangles)
+{
+    app_runos_addon_wddm_client *device = handle;
+    D3DDDIARG_COLORFILL fill = {0};
+    UINT i;
+    if (args->Flags != D3DCLEAR_TARGET || !device->target) return D3DERR_INVALIDCALL;
+    fill.hResource = device->target;
+    fill.Color = args->FillColor;
+    if (!count) {
+        fill.DstRect.right = device->target->width;
+        fill.DstRect.bottom = device->target->height;
+        return app_runos_addon_wddm_fill(handle, &fill);
+    }
+    for (i = 0; i < count; ++i) {
+        HRESULT hr;
+        fill.DstRect = rectangles[i];
+        hr = app_runos_addon_wddm_fill(handle, &fill);
+        if (FAILED(hr)) return hr;
+    }
+    return S_OK;
+}

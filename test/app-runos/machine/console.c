@@ -1,8 +1,8 @@
 #include "machine/driver_interface.h"
 #include "lib/types/test_interface.h"
 
-/* Exercise the real presenter with the mode sequence observed on NT5.
- * BAR acknowledgement and cancellation are covered by runos.bar. */
+/* RunVBE acknowledges a resize. WDDM hides the primary while it owns
+ * the output. Neither transition should expose the firmware frame. */
 static void app_runos_test_machine_resize(app_runos_machine_engine *engine,
     kvm_types_window_frame_storage *writer, lib_u32 width, lib_u32 height)
 {
@@ -10,7 +10,7 @@ static void app_runos_test_machine_resize(app_runos_machine_engine *engine,
     if (engine->linear_presented) {
         const kvm_types_window_graphics_frame *last = engine->previous.frame.graphics;
         const lib_u32 old_width = last->width, old_height = last->height;
-        engine->display.resizing = LIB_TRUE;
+        engine->display.resizing = !engine->display.control.active;
         nxvm_hardware_chips_svga_write(&engine->display.chip, 0, 4, 0);
         for (unsigned i = 0; i < 2; ++i) {
             engine->clock.target_ticks = engine->clock.next_video;
@@ -38,6 +38,10 @@ void app_runos_test_machine_window_roundtrip(lib_u32 *pixels)
     app_runos_test_machine_resize(&engine, &writer, 664, 521);
     app_runos_test_machine_resize(&engine, &writer, 1280, 649);
     app_runos_test_machine_resize(&engine, &writer, 664, 521);
+    engine.display.control.active = LIB_TRUE;
+    app_runos_test_machine_resize(&engine, &writer, 1280, 649);
+    app_runos_test_machine_resize(&engine, &writer, 664, 521);
+    engine.display.control.active = LIB_FALSE;
     app_runos_test_machine_resize(&engine, &writer, 994, 633);
     app_runos_test_machine_resize(&engine, &writer, 1280, 720);
     app_runos_test_machine_resize(&engine, &writer, 994, 633);

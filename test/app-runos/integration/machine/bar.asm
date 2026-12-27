@@ -50,7 +50,8 @@ flat:
     config 0x18, 0xc300
     check 0xc301
     config 0x1c, -1
-    check 0
+    check 0xfffff000
+    config 0x1c, 0xf0000000
     config 0x14, 0xc200
     check 0xc201
     config 4, 3
@@ -170,6 +171,66 @@ flat:
     mov al, 1
     out 0x21, al
     out 0xa1, al
+    ; A guest doorbell must yield before the upload. Read the slave IRR
+    ; and the completed fence from guest code, then return to legacy mode.
+%define slot 0x80001800
+    config 4, 7
+    mov dword [0xf0000000], 1
+    cmp dword [0xf0000000], 0x80000001
+    jne failed
+    mov dword [0xf0000004], 2
+    mov dword [0xf000000c], upload
+    cmp dword [0xf0000008], 2
+    jne failed
+    cmp dword [0xf0000010], 1
+    jne failed
+    cmp dword [0xe8000050], 0xaabbccdd
+    jne failed
+    mov al, 0x0a
+    out 0xa0, al
+    in al, 0xa0
+    test al, 8
+    jz failed
+    mov dword [0xf0000008], 2
+    mov dword [0xf000000c], fill
+    cmp dword [0xf0000008], 2
+    jne failed
+    cmp dword [0xe8000054], 0x76543210
+    jne failed
+    mov dword [0xf0000008], 2
+    mov dword [0xf000000c], blit
+    cmp dword [0xe8000070], 0x76543210
+    jne failed
+    mov dword [0xf0000008], 2
+    mov dword [0xf000000c], readback
+    cmp dword [0xf0000010], 4
+    jne failed
+    cmp dword [pixel], 0x76543210
+    jne failed
+    mov dword [0xf0000008], 2
+    mov dword [0xe8000070], 0
+    mov dword [0xf0000018], 2
+    mov dword [0xf000000c], fill
+    cmp dword [0xe8000070], 0x76543210
+    jne failed
+    mov dword [0xf0000008], 2
+    mov dword [0xf0000018], 0
+    mov dword [0xf000000c], 0
+    cmp dword [0xf0000010], 6
+    jne failed
+    mov dword [0xf0000008], 2
+    mov dword [0xf0000000], 0
+    config 4, 3
+    ; Leave the test endpoint selected for the subsequent master-disable test.
+    mov dx, 0xcf8
+    mov eax, 0x80002004
+    out dx, eax
     mov byte [0x500], 1
 failed:
     hlt
+align 4
+upload dd 1, 36, 1, pixel, 80, 4, 0, 0, 0
+fill dd 1, 36, 3, 0x76543210, 80, 8, 0, 0, 0
+blit dd 1, 36, 4, 80, 96, 4, 2, 16, 4
+readback dd 1, 36, 2, pixel, 112, 4, 0, 0, 0
+pixel dd 0xaabbccdd

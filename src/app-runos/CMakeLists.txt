@@ -20,10 +20,12 @@ if(REPOSITORY_BUILD_WHP)
     app_runos_objects(probe machine/probe.c)
     app_runos_objects(power board/power.c board/ports.c)
     app_runos_objects(bus board/pci.c board/transfer.c board/bar.c board/net.c board/peer.c)
-    app_runos_objects(display board/display.c)
+    app_runos_objects(display board/display.c board/control.c)
     app_runos_objects(capture machine/console.c)
     app_runos_objects(control board/input.c
         board/ide.c board/optical_pci.c board/ohci.c board/usb_serial.c storage/optical.c machine/driver.c machine/heartbeat.c)
+    set_source_files_properties(machine/gpu.c PROPERTIES COMPILE_DEFINITIONS COBJMACROS)
+    app_runos_objects(gpu machine/gpu.c)
     app_runos_objects(memory board/pc.c board/ata.c board/video.c)
     set(runos_all_objects $<TARGET_OBJECTS:app-runos-host-ports-objects>
         $<TARGET_OBJECTS:app-runos-product-objects>
@@ -35,6 +37,7 @@ if(REPOSITORY_BUILD_WHP)
         $<TARGET_OBJECTS:app-runos-display-objects>
         $<TARGET_OBJECTS:app-runos-capture-objects>
         $<TARGET_OBJECTS:app-runos-control-objects>
+        $<TARGET_OBJECTS:app-runos-gpu-objects>
         $<TARGET_OBJECTS:app-runos-memory-objects>)
     set(runos_all_objects "${runos_all_objects}" PARENT_SCOPE)
     nxvm_hardware_firmware_vbe(app-runos-vbe "${CMAKE_CURRENT_SOURCE_DIR}/firmware/display.inc")
@@ -61,5 +64,5 @@ if(REPOSITORY_BUILD_WHP)
     endif()
     add_dependencies(app-runos app-runos-roms)
     x86_core_select_machine(app-runos x86-core-whp)
-    target_link_libraries(app-runos PRIVATE cfgmgr32 nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
+    target_link_libraries(app-runos PRIVATE d3d11 d3dcompiler cfgmgr32 nxvm-hardware-chip-optical nxvm-hardware-chip-svga nxvm-hardware-ata-dma nxvm-hardware-chip-uart16550 lib-storage lib-ini x86-core-machine-api emulator-product ibmpc-product-hotkey nxvm-hardware-board-base nxvm-hardware-adapter)
 endif()

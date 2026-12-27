@@ -50,6 +50,14 @@ secondary:
     and eax, 0xfffffff0
     cmp eax, 0xe0000000
     jne failed
+    select 0x8000181c
+    in eax, dx
+    test eax, 0xfff
+    jnz failed
+    cmp eax, 0xf0000000
+    jb failed
+    cmp eax, 0xfebff000
+    ja failed
     mov di, buffer
     mov ax, 0x4f00
     int 0x10

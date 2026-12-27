@@ -20,6 +20,7 @@ static void CALLBACK app_runos_machine_on_deadline(PTP_CALLBACK_INSTANCE instanc
 
 void app_runos_machine_wake_destroy(app_runos_machine_engine *engine)
 {
+    app_runos_machine_gpu_destroy(&engine->gpu);
     kvm_base_window_frame_release(&engine->previous);
     if (engine->listener) CloseThreadpoolWait(engine->listener);
     if (engine->timer) lib_win32_close_handle(engine->timer);
@@ -63,7 +64,8 @@ static void app_runos_machine_drain_deadline(app_runos_machine_engine *engine)
 
 static lib_bool app_runos_machine_wait_halted(app_runos_machine_engine *engine)
 {
-    const lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock);
+    const lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock,
+        (engine->display.control.mask & APP_RUNOS_BOARD_VSYNC) != 0);
     if (!engine->timer)
         return lib_win32_wait_for_single_object(engine->wake, (delay + 999u) / 1000u) != LIB_WIN32_WAIT_FAILED;
     /* The VP listener has drained. Wait directly, giving control priority
@@ -193,7 +195,8 @@ static lib_bool app_runos_machine_run(void *context)
         x86_core_base_machine_run_result result = {0};
         /* A busy VP may outlive the next device edge on a coarse host
          * timer. Use the same deadline as HLT, capped for pending input. */
-        lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock);
+        lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock,
+            (engine->display.control.mask & APP_RUNOS_BOARD_VSYNC) != 0);
         if (engine->clock.motion_frames && delay > 1000u) delay = 1000u;
         /* Amortize partition clock transitions until the next edge.
          * Core still caps individual VP entries at 1 ms. DMA, input
@@ -261,6 +264,8 @@ static lib_bool app_runos_machine_run(void *context)
             if (received) engine->halted = LIB_FALSE;
         }
     }
+    if (engine->display.control.queued || engine->gpu.submitted)
+        app_runos_machine_gpu_service(engine);
     if (app_runos_board_ide_service(&engine->ide, engine->board)) engine->halted = LIB_FALSE;
     app_runos_board_scsi *scsi = engine->scsi;
     if (scsi && app_runos_board_scsi_service(scsi)) engine->halted = LIB_FALSE;

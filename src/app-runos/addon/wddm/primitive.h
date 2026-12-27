@@ -1,0 +1,162 @@
+void __cdecl __movsb(unsigned char *, const unsigned char *, size_t);
+#pragma intrinsic(__movsb)
+
+/* A single strip carries two float4 input registers per vertex. Pack
+ * each draw into the current runtime buffer, never into driver stack. */
+typedef struct app_runos_addon_wddm_strip {
+    app_runos_addon_wddm_shader vertex, pixel;
+    UINT constants[2][32][4];
+    UINT inputs[4][2][4];
+    UINT count;
+    app_runos_addon_wddm_state state;
+} app_runos_addon_wddm_strip;
+
+C_ASSERT(sizeof(app_runos_addon_wddm_strip) == APP_RUNOS_WDDM_DRAW_BYTES);
+
+static HRESULT APIENTRY app_runos_addon_wddm_bind_vertex(HANDLE handle, HANDLE shader)
+{
+    app_runos_addon_wddm_client *device = handle;
+    device->vertex = shader;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_bind_pixel(HANDLE handle, HANDLE shader)
+{
+    app_runos_addon_wddm_client *device = handle;
+    device->pixel = shader;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_set_texture(HANDLE handle, UINT index, HANDLE resource)
+{
+    app_runos_addon_wddm_client *device = handle;
+    if (index) return resource ? D3DERR_INVALIDCALL : S_OK;
+    device->texture = resource;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_set_stream(HANDLE handle,
+    const D3DDDIARG_SETSTREAMSOURCEUM *args, const VOID *data)
+{
+    app_runos_addon_wddm_client *device = handle;
+    if (args->Stream) return D3DERR_INVALIDCALL;
+    device->buffer = NULL;
+    device->available = MAXDWORD;
+    device->stream = data;
+    device->stride = args->Stride;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_set_buffer(HANDLE handle,
+    const D3DDDIARG_SETSTREAMSOURCE *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    const app_runos_addon_wddm_resource *buffer = args->hVertexBuffer;
+    if (args->Stream || (buffer && (!buffer->vertices || args->Offset >= buffer->width)))
+        return D3DERR_INVALIDCALL;
+    device->buffer = buffer;
+    device->stream = buffer ? buffer->vertices + args->Offset : NULL;
+    device->available = buffer ? buffer->width - args->Offset : 0;
+    device->stride = args->Stride;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_layout(HANDLE handle,
+    D3DDDIARG_CREATEVERTEXSHADERDECL *args, const D3DDDIVERTEXELEMENT *elements)
+{
+    UINT i;
+    D3DDDIVERTEXELEMENT *layout;
+    UNREFERENCED_PARAMETER(handle);
+    if (args->NumVertexElements != 2) return D3DERR_INVALIDCALL;
+    for (i = 0; i < 2; ++i) {
+        const D3DDDIVERTEXELEMENT *field = elements + i;
+        if (field->Stream || field->Method || field->UsageIndex ||
+            field->Usage != (i ? D3DDECLUSAGE_TEXCOORD : D3DDECLUSAGE_POSITION) ||
+            field->Type > D3DDECLTYPE_FLOAT4) return D3DERR_INVALIDCALL;
+    }
+    layout = HeapAlloc(GetProcessHeap(), 0, sizeof(*layout) * 2);
+    if (!layout) return E_OUTOFMEMORY;
+    __movsb((BYTE *)layout, (const BYTE *)elements, sizeof(*layout) * 2);
+    args->ShaderHandle = layout;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_bind_layout(HANDLE handle, HANDLE layout)
+{
+    app_runos_addon_wddm_client *device = handle;
+    device->declaration = layout;
+    return S_OK;
+}
+
+static HRESULT app_runos_addon_wddm_constants(UINT data[32][4], UINT first, UINT count, const VOID *src)
+{
+    if (first >= 32 || count > 32 - first) return D3DERR_INVALIDCALL;
+    __movsb((BYTE *)data[first], (const BYTE *)src, count * sizeof(*data));
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_vs_const(HANDLE handle,
+    const D3DDDIARG_SETVERTEXSHADERCONST *args, const VOID *data)
+{
+    app_runos_addon_wddm_client *device = handle;
+    return app_runos_addon_wddm_constants(device->constants[0], args->Register, args->Count, data);
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
+    const D3DDDIARG_SETPIXELSHADERCONST *args, const FLOAT *data)
+{
+    app_runos_addon_wddm_client *device = handle;
+    return app_runos_addon_wddm_constants(device->constants[1], args->Register, args->Count, data);
+}
+
+typedef struct app_runos_addon_wddm_vertices {
+    UINT offset[4], count;
+} app_runos_addon_wddm_vertices;
+
+static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
+    app_runos_addon_wddm_strip *strip, const app_runos_addon_wddm_vertices *vertices)
+{
+    UINT i, j;
+    if (!device->vertex || !device->pixel || !device->declaration || !device->stream ||
+        !device->stride) return D3DERR_INVALIDCALL;
+    SecureZeroMemory(strip, sizeof(*strip));
+    for (i = 0; i < 2; ++i) {
+        const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
+        app_runos_addon_wddm_shader *out = i ? &strip->pixel : &strip->vertex;
+        UINT defined = program->defined;
+        __movsb((BYTE *)out, (const BYTE *)&program->shader, sizeof(*out));
+        __movsb((BYTE *)strip->constants[i], (const BYTE *)device->constants[i], sizeof(strip->constants[i]));
+        for (j = 0; defined; ++j, defined >>= 1)
+            if (defined & 1) CopyMemory(strip->constants[i][j], program->literals[j], sizeof(program->literals[j]));
+    }
+    strip->count = vertices->count;
+    strip->state = device->state;
+    if (!strip->state.viewport.Width) {
+        strip->state.viewport.Width = device->target->width;
+        strip->state.viewport.Height = device->target->height;
+    }
+    for (j = 0; j < 2; ++j) {
+        const D3DDDIVERTEXELEMENT *field = device->declaration + j;
+        UINT bytes = (field->Type + 1u) * sizeof(FLOAT);
+        UINT end = field->Offset + bytes;
+        if (end > device->stride || end > device->available) return D3DERR_INVALIDCALL;
+        for (i = 0; i < strip->count; ++i) {
+            const BYTE *data;
+            if (vertices->offset[i] > device->available - end) return D3DERR_INVALIDCALL;
+            data = device->stream + vertices->offset[i];
+            strip->inputs[i][j][3] = 0x3f800000u; /* float 1.0 */
+            __movsb((BYTE *)strip->inputs[i][j], (const BYTE *)data + field->Offset, bytes);
+        }
+    }
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_delete_shader(HANDLE device, HANDLE shader)
+{
+    app_runos_addon_wddm_client *client = device;
+    if (client->vertex == shader) client->vertex = NULL;
+    if (client->pixel == shader) client->pixel = NULL;
+    if (client->declaration == shader) client->declaration = NULL;
+    HeapFree(GetProcessHeap(), 0, shader);
+    return S_OK;
+}

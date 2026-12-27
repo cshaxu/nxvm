@@ -1,0 +1,96 @@
+static NTSTATUS app_runos_addon_wddm_standard(HANDLE context,
+    DXGKARG_GETSTANDARDALLOCATIONDRIVERDATA *args)
+{
+    app_runos_addon_wddm_surface surface = {0};
+    UNREFERENCED_PARAMETER(context);
+    args->ResourcePrivateDriverDataSize = 0;
+    if (!args->pAllocationPrivateDriverData) {
+        args->AllocationPrivateDriverDataSize = sizeof(surface);
+        return STATUS_SUCCESS;
+    }
+    if (args->AllocationPrivateDriverDataSize < sizeof(surface)) return STATUS_BUFFER_TOO_SMALL;
+    switch (args->StandardAllocationType) {
+    case D3DKMDT_STANDARDALLOCATION_SHAREDPRIMARYSURFACE: {
+        const D3DKMDT_SHAREDPRIMARYSURFACEDATA *primary = args->pCreateSharedPrimarySurfaceData;
+        if (primary->VidPnSourceId) return STATUS_INVALID_PARAMETER;
+        surface.width = primary->Width;
+        surface.height = primary->Height;
+        surface.format = primary->Format;
+        surface.refresh = primary->RefreshRate;
+        break;
+    }
+    case D3DKMDT_STANDARDALLOCATION_SHADOWSURFACE: {
+        D3DKMDT_SHADOWSURFACEDATA *shadow = args->pCreateShadowSurfaceData;
+        surface.width = shadow->Width;
+        surface.height = shadow->Height;
+        surface.format = shadow->Format;
+        shadow->Pitch = surface.width * 4u;
+        break;
+    }
+    case D3DKMDT_STANDARDALLOCATION_STAGINGSURFACE: {
+        D3DKMDT_STAGINGSURFACEDATA *staging = args->pCreateStagingSurfaceData;
+        surface.width = staging->Width;
+        surface.height = staging->Height;
+        surface.format = D3DDDIFMT_X8R8G8B8;
+        staging->Pitch = surface.width * 4u;
+        break;
+    }
+    default:
+        return STATUS_NOT_SUPPORTED;
+    }
+    RtlCopyMemory(args->pAllocationPrivateDriverData, &surface, sizeof(surface));
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLOCATION *args)
+{
+    const app_runos_addon_wddm_adapter *adapter = context;
+    DXGK_ALLOCATIONINFO *info = args->pAllocationInfo;
+    app_runos_addon_wddm_surface data, *surface;
+    if (args->NumAllocations != 1 || info->PrivateDriverDataSize != sizeof(data))
+        return STATUS_NOT_SUPPORTED;
+    RtlCopyMemory(&data, info->pPrivateDriverData, sizeof(data));
+    if (data.format != D3DDDIFMT_X8R8G8B8 && data.format != D3DDDIFMT_A8R8G8B8)
+        return STATUS_NOT_SUPPORTED;
+    if (!data.width || !data.height || data.width > adapter->capacity / 4u / data.height)
+        return STATUS_INVALID_PARAMETER;
+    surface = ExAllocatePoolWithTag(NonPagedPool, sizeof(data), 'SBVR');
+    if (!surface) return STATUS_INSUFFICIENT_RESOURCES;
+    *surface = data;
+    info->hAllocation = surface;
+    info->Size = ROUND_TO_PAGES(data.width * data.height * 4u);
+    info->PitchAlignedSize = 0;
+    info->Alignment = PAGE_SIZE;
+    info->PreferredSegment.Value = 0;
+    info->PreferredSegment.SegmentId0 = 1;
+    info->SupportedReadSegmentSet = 1;
+    info->SupportedWriteSegmentSet = 1;
+    info->EvictionSegmentSet = 0;
+    info->MaximumRenamingListLength = 0;
+    info->Flags.CpuVisible = 1;
+    info->AllocationPriority = D3DDDI_ALLOCATIONPRIORITY_NORMAL;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_free(HANDLE context, const DXGKARG_DESTROYALLOCATION *args)
+{
+    UINT i;
+    UNREFERENCED_PARAMETER(context);
+    for (i = 0; i < args->NumAllocations; ++i)
+        ExFreePoolWithTag(args->pAllocationList[i], 'SBVR');
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_describe(HANDLE context, DXGKARG_DESCRIBEALLOCATION *args)
+{
+    const app_runos_addon_wddm_surface *surface = args->hAllocation;
+    UNREFERENCED_PARAMETER(context);
+    args->Width = surface->width;
+    args->Height = surface->height;
+    args->Format = surface->format;
+    args->RefreshRate = surface->refresh;
+    args->MultisampleMethod.NumSamples = 1;
+    args->MultisampleMethod.NumQualityLevels = 0;
+    args->PrivateDriverFormatAttribute = 0;
+    return STATUS_SUCCESS;
+}

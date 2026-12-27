@@ -1,4 +1,8 @@
+#ifdef _MSC_VER
+#include <wdm.h>
+#else
 #include <ddk/wdm.h>
+#endif
 #include "viewport.h"
 
 /* The display DPC runs at DISPATCH_LEVEL. Only a change queues passive
@@ -26,7 +30,11 @@ static BOOLEAN app_runos_addon_winnt_deliver(LONG size)
 /* Remember the last size before login and serve older registry listeners. */
 static VOID app_runos_addon_winnt_remember(LONG size)
 {
+#ifdef RUNOS_WDDM
+    UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\RunWDM\\Viewport");
+#else
     UNICODE_STRING path = RTL_CONSTANT_STRING(L"\\Registry\\Machine\\System\\CurrentControlSet\\Services\\RunVBE\\Viewport");
+#endif
     UNICODE_STRING name = RTL_CONSTANT_STRING(L"Size");
     OBJECT_ATTRIBUTES attributes;
     HANDLE key;

@@ -49,13 +49,13 @@ lib_bool app_runos_machine_frame_due(app_runos_machine_heartbeat *clock, lib_u32
     return LIB_TRUE;
 }
 
-lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock)
+lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock, lib_bool vsync)
 {
     lib_u64 next = clock->target_ticks + clock->wait_us * 1000u;
     if (clock->viewport_due > clock->target_ticks && clock->viewport_due < next) next = clock->viewport_due;
     const lib_bool key = clock->target_ticks < clock->key_until;
     if (key && clock->next_key_frame < next) next = clock->next_key_frame;
-    if ((key || clock->motion_frames) && clock->next_video < next) next = clock->next_video;
+    if ((vsync || key || clock->motion_frames) && clock->next_video < next) next = clock->next_video;
     if (next <= clock->target_ticks) return clock->wait_us;
     return (lib_u32)((next - clock->target_ticks + 999u) / 1000u);
 }

@@ -25,7 +25,7 @@ static lib_status app_runos_machine_frame_error(app_runos_machine_engine *engine
     (void)lib_c_snprintf(engine->failure, sizeof(engine->failure),
         "%s status %d mode %08X pitch %u origin %u after linear %d",
         stage, status, nxvm_hardware_chips_svga_read(&engine->display.chip, 0), nxvm_hardware_chips_svga_read(&engine->display.chip, 4),
-        nxvm_hardware_chips_svga_read(&engine->display.chip, 8), engine->linear_presented);
+        app_runos_board_display_origin(&engine->display), engine->linear_presented);
     return status;
 }
 
@@ -38,7 +38,7 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
     *produced = LIB_FALSE;
     const lib_bool retrace = engine->clock.target_ticks >= engine->clock.next_video;
     if (!app_runos_machine_frame_due(&engine->clock, engine->display.chip.period)) return LIB_STATUS_OK;
-    if (retrace) nxvm_hardware_chips_svga_retrace(&engine->display.chip);
+    if (retrace && app_runos_board_display_retrace(&engine->display)) engine->halted = LIB_FALSE;
     nxvm_hardware_chips_svga_raster raster;
     if (engine->host && app_runos_board_display_raster(&engine->display, &raster)) {
         engine->clock.vga_retry = 0;
@@ -54,8 +54,10 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
         engine->linear_presented = LIB_TRUE;
         return status;
     }
-    /* Keep the last committed surface during an acknowledged resize. */
-    if (engine->linear_presented && engine->display.resizing) return LIB_STATUS_OK;
+    /* Retain the last frame during a RunVBE resize or a hidden WDDM
+     * source. The enhanced driver releases BAR3 before returning to VGA. */
+    if (engine->linear_presented && (engine->display.resizing || engine->display.control.active))
+        return LIB_STATUS_OK;
     const lib_bool refresh = engine->indexed_frame;
     if (refresh && app_runos_machine_indexed_current(engine)) return LIB_STATUS_OK;
     engine->indexed_frame = LIB_FALSE;

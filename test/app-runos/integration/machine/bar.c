@@ -289,6 +289,117 @@ static void app_runos_test_integration_machine_net(app_runos_board_pci_bus *bus,
     app_runos_board_net_reset(net);
 }
 
+static void app_runos_test_integration_machine_gpu_write(x86_core_base_machine_context *core,
+    lib_u32 offset, lib_u32 value)
+{
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0xf0000000u + offset, &value, 4u) == LIB_STATUS_OK);
+}
+
+static void app_runos_test_integration_machine_surface(app_runos_board_display *display)
+{
+    app_runos_board_pci_bar *port = &display->pci.bars[1];
+    nxvm_hardware_chips_svga_raster view;
+    lib_u32 origin;
+    const lib_u32 last = display->chip.bytes / 4u - 800u * 600u;
+    lib_test_assert(port->ports.write(port->owner, 8, 4, last) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.write(port->owner, 8, 4, last + 1u) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.write(port->owner, 8, 4, LIB_UINT32_MAX) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.read(port->owner, 8, 0, &origin) == LIB_STATUS_OK && origin == last);
+    lib_test_assert(app_runos_board_display_raster(display, &view) && view.pixels == display->chip.pixels + last);
+    /* The next page is not a row boundary at 800 pixels per row. */
+    lib_test_assert(port->ports.write(port->owner, 8, 4, 1024u) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.read(port->owner, 9, 0, &origin) == LIB_STATUS_OK && origin == 4u);
+    lib_test_assert(app_runos_board_display_raster(display, &view) && view.pixels == display->chip.pixels + 1024u);
+}
+
+static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus, app_runos_board_display *display)
+{
+    x86_core_base_machine_context *core = bus->core;
+    app_runos_board_pci_bar *bar = &display->pci.bars[3];
+    nxvm_hardware_board_base_pic_irq_source *irq = display->pci.interrupt;
+    lib_u32 upload[] = {1, 36, 1, 0x30000, 64, 4, 0, 0, 0};
+    const lib_u32 pixel = 0x10203040u;
+    lib_u32 result;
+    lib_test_assert(app_runos_board_pci_move(bus, bar, display->pci.bars[0].base, 2) == LIB_STATUS_OK);
+    lib_test_assert(!bar->enabled);
+    lib_test_assert(app_runos_board_pci_move(bus, bar, 0xf0000000u, 2) == LIB_STATUS_OK);
+    lib_test_assert(bar->enabled);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000, upload, sizeof(upload)) == LIB_STATUS_OK);
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x30000, &pixel, 4) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
+    lib_test_assert(!display->control.queued);
+    app_runos_board_pci_bar *port = &display->pci.bars[1];
+    const lib_u32 visible = display->chip.mode;
+    lib_test_assert(port->ports.write(port->owner, 8, 4, 1024u) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.read(port->owner, 8, 0, &result) == LIB_STATUS_OK && !result);
+    app_runos_test_integration_machine_gpu_write(core, 0, 1);
+    lib_test_assert(!app_runos_board_display_retrace(display));
+    app_runos_test_integration_machine_surface(display);
+    app_runos_test_integration_machine_gpu_write(core, 4, APP_RUNOS_BOARD_VSYNC);
+    lib_test_assert(app_runos_board_display_retrace(display));
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0xf000001cu, &result, 4) == LIB_STATUS_OK);
+    lib_test_assert(result == 4096u && !display->control.completed);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_VSYNC);
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    lib_test_assert(port->ports.write(port->owner, 0, 4, 0) == LIB_STATUS_OK);
+    lib_test_assert(!display->chip.mode && app_runos_board_display_retrace(display));
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    lib_test_assert(display->control.scanout == result);
+    lib_test_assert(port->ports.write(port->owner, 0, 4, visible) == LIB_STATUS_OK);
+    lib_test_assert(port->ports.read(port->owner, 8, 0, &result) == LIB_STATUS_OK && !result);
+    app_runos_test_integration_machine_gpu_write(core, 4, 7);
+    lib_test_assert(!display->control.pending && !nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    display->pci.command |= 4u;
+    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
+    lib_test_assert(display->control.queued && !nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    app_runos_test_integration_machine_gpu_write(core, 12, 0x40000);
+    app_runos_board_display_service(display);
+    lib_test_assert(display->chip.pixels[16] == pixel);
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000010u, &result, 4) == LIB_STATUS_OK && result == 1);
+    app_runos_board_display_viewport(display, 0x82890500u);
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000008u, &result, 4) == LIB_STATUS_OK && result == 7);
+    app_runos_test_integration_machine_gpu_write(core, 8, 6);
+    lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    app_runos_test_integration_machine_gpu_write(core, 8, 1);
+    lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    upload[4] = display->chip.bytes - 3u;
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000, upload, sizeof(upload)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
+    app_runos_board_display_service(display);
+    lib_test_assert(display->control.completed == 1 && display->control.pending == APP_RUNOS_BOARD_FAULT);
+    /* A valid destination must not authorize a partial source row. */
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    upload[2] = 7;
+    upload[3] = display->chip.bytes - 4u;
+    upload[4] = 64;
+    upload[5] = (2u << 16) | 4u;
+    upload[6] = (1u << 16) | 2u;
+    upload[7] = 4;
+    upload[8] = 8;
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000, upload, sizeof(upload)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
+    app_runos_board_display_service(display);
+    lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.render.bytes);
+    upload[5] = 4;
+    /* A render submission cannot complete before readback. Revoking
+     * decode drops the pending write as well as its interrupt. */
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    upload[2] = 6;
+    upload[3] = 0xff336699u;
+    upload[4] = 64;
+    upload[6] = 2;
+    upload[7] = 8;
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000, upload, sizeof(upload)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
+    app_runos_board_display_service(display);
+    lib_test_assert(display->control.queued && display->control.render.operand == upload[3]);
+    lib_test_assert(display->control.completed == 1 && !display->control.pending);
+    lib_test_assert(app_runos_board_pci_move(bus, bar, 0, 0) == LIB_STATUS_OK);
+    lib_test_assert(!display->control.render.bytes && !display->control.queued && display->chip.pixels[16] == pixel);
+    lib_test_assert(!display->control.active && !nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+}
+
 void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context *core)
 {
     lib_u8 latch = 0, other = 0;
@@ -332,6 +443,13 @@ void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context 
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x1000u, app_runos_test_integration_machine_bar_code, app_runos_test_integration_machine_bar_code_bytes) == LIB_STATUS_OK);
     const x86_core_base_machine_run_budget limit = {.ticks = 1000000000u};
     x86_core_base_machine_run_result result;
+    /* Four single transfers, one paired submission and one empty fence. */
+    for (lib_u32 transfer = 1; transfer <= 6; ++transfer) {
+        lib_test_assert(x86_core_base_machine_run(core, limit, &result) == LIB_STATUS_OK);
+        lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_BUDGET && display.control.queued);
+        app_runos_board_display_service(&display);
+        lib_test_assert(display.control.completed == transfer);
+    }
     lib_test_assert(x86_core_base_machine_run(core, limit, &result) == LIB_STATUS_OK);
     lib_test_assert(result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT);
     lib_u8 marker;
@@ -384,6 +502,7 @@ void app_runos_test_integration_machine_check_bar(x86_core_base_machine_context 
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(port->ports.write(port->owner, 12, 4, 0) == LIB_STATUS_OK);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
+    app_runos_test_integration_machine_gpu(&bus, &display);
     app_runos_test_integration_machine_net(&bus, &net);
     app_runos_test_integration_machine_check_queue_ram(&bus, &device);
     app_runos_test_integration_machine_check_prd(&bus, &device);

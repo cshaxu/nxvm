@@ -44,7 +44,26 @@ static inline lib_bool app_runos_machine_deadline_crossed(const app_runos_machin
 }
 
 /* Private driver state. Stop, boot status and wake cross executor ownership. */
+typedef struct app_runos_machine_gpu {
+    struct ID3D11Device *device;
+    struct ID3D11DeviceContext *context;
+    struct ID3D11Texture2D *surface, *staging;
+    struct ID3D11RenderTargetView *view;
+    struct ID3D11Query *event;
+    struct ID3D11VertexShader *strip_vertex;
+    struct ID3D11PixelShader *strip_pixel;
+    struct ID3D11Buffer *parameters;
+    struct ID3D11VertexShader *vertex;
+    struct ID3D11PixelShader *pixel;
+    struct ID3D11ShaderResourceView *input;
+    lib_u32 input_width, input_height;
+    lib_u32 read_offset, read_bytes, read_rows;
+    lib_u32 width, height;
+    lib_bool submitted;
+} app_runos_machine_gpu;
+
 typedef struct app_runos_machine_engine {
+    app_runos_machine_gpu gpu;
     x86_core_base_machine_context *core;
     emulator_machine *host;
     struct nxvm_hardware_board_base_state *board;
@@ -80,6 +99,8 @@ typedef struct app_runos_machine_engine {
 lib_bool app_runos_machine_request_power_button(app_runos_machine_engine *engine);
 void app_runos_machine_request_viewport(app_runos_machine_engine *engine, lib_u32 size);
 lib_status app_runos_machine_wake_create(app_runos_machine_engine *engine);
+void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu);
+void app_runos_machine_gpu_service(app_runos_machine_engine *engine);
 void app_runos_machine_wake_destroy(app_runos_machine_engine *engine);
 lib_status app_runos_machine_speed(const app_runos_machine_engine *engine, char *text, lib_size capacity);
 lib_u64 app_runos_machine_process_time_100ns(void);
@@ -90,7 +111,7 @@ emulator_machine_driver app_runos_machine_driver(app_runos_machine_engine *engin
 lib_bool app_runos_machine_viewport_ready(app_runos_machine_heartbeat *clock, lib_bool changed);
 void app_runos_machine_key_activity(app_runos_machine_heartbeat *clock);
 lib_bool app_runos_machine_frame_due(app_runos_machine_heartbeat *clock, lib_u32 period);
-lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock);
+lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock, lib_bool vsync);
 lib_bool app_runos_machine_vga_transition(app_runos_machine_heartbeat *clock, lib_status capture);
 lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
     const nxvm_hardware_chips_svga_raster *view, lib_bool *produced);

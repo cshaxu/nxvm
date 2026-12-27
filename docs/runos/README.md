@@ -268,21 +268,75 @@ The [previous Standard PC sample](history/M1-T23-xp.md#s16-installed-disk-mainte
 [desktop evidence](history/M1-T8-sp2.md) for the original installation.
 No Windows disk, installation source or credentials ship with the preview.
 
+### Guest display packages
+
+Use CMD from the repository root with Node, CMake and the 32-bit
+MinGW-w64 DDK toolchain available. Stop on any error or if the
+workspace check prints no path. Keep the same shell for the selected
+package below.
+
+```cmd
+set "NXVM_REPO=%CD%"
+set "NXVM_TEMP="
+for /f "delims=" %D in ('node tools\shared\temp.js') do set "NXVM_TEMP=%D"
+if defined NXVM_TEMP echo %NXVM_TEMP%
+```
+
+After confirming the configured root, prepare its working directory.
+
+```cmd
+set "TEMP=%NXVM_TEMP%/current/runos"
+set "TMP=%TEMP%"
+set "TMPDIR=%TEMP%"
+if not exist "%TEMP%" mkdir "%TEMP%"
+cd /d "%TEMP%"
+```
+
+### WDDM basic display for Vista and Windows 7 x86
+
+Use the x86 MSVC build tools and WDK 7.1. Set `WDK_INCLUDE` to the
+header directory and `WDK_LIB` to the x86 library directory for the
+selected OS, including the matching displib.lib. Choose `vista` for
+Vista RTM or `win7` for Windows 7 SP1.
+
+```cmd
+set "RUNOS_NT=win7"
+cmake -DRUNOS_NT=%RUNOS_NT% "-DWDK_INCLUDE=%WDK_INCLUDE%" "-DWDK_LIB=%WDK_LIB%" -P "%NXVM_REPO%\tools\runos\runwdm.cmake"
+```
+
+With RunOS stopped, place `runwdm\%RUNOS_NT%\runvbe.img` beside the
+matching preview in the temporary workspace. Both packages use this
+same attachment name. Mount only one at a time. Use `scsi_controller=lsi`
+and `fixed_disk0_mode=overlay` for the trial.
+
+Inside the guest, open Device Manager and select the display adapter.
+Choose Update Driver Software, Browse my computer, Let me pick, Have Disk
+and `A:\runwdm.inf`. Select **RunVBE WDDM development adapter**.
+Install this unsigned driver only in the intended x86 virtual machine.
+Restart the guest without closing RunOS. Check the adapter status and
+confirm `sc query runwdm` reports RUNNING. For adaptive resizing, stop
+any earlier RunGuest instance by running its existing copy again, then
+start `A:\runguest.exe`. Check the actual desktop dimensions after
+maximizing and restoring the window. This [basic display package](proposals/m2-wddm.md)
+does not establish hardware 9Ex or Aero Glass support.
+
+To revert the trial, shut down the guest, exit RunOS and remove the
+image. Overlay discards the guest changes on process exit. For an
+installed driver, use Device Manager's Roll Back Driver when available
+or reinstall the previous display package and its matching helper.
+
 ### Optional RunVBE for Windows 2000 and XP
 
 Fresh Setup uses VGA. VBE-aware clients can request linear modes.
 NT5 does not automatically install RunVBE. Both maintained local samples already use RunVBE and need no floppy. Keep the same PCI card and choose
 winxp_installed.vhd or win2k_installed.vhd in the example above.
-Build the optional disk from the repository root in CMD with the
-32-bit MinGW-w64 DDK toolchain, CMake and Node available.
+Build the optional disk from the [guest package workspace](#guest-display-packages).
 
 ```cmd
-cd build\current\runos
-cmake -P ..\..\..\tools\runos\runvbe.cmake
-cd ..\..\..
+cmake -P "%NXVM_REPO%\tools\runos\runvbe.cmake"
 ```
 
-With RunOS stopped, put build/current/runos/runvbe/runvbe.img beside runos.exe.
+With RunOS stopped, put `runvbe\runvbe.img` beside runos.exe in the temporary workspace.
 This adds a read-only A: on the next launch. Use Overlay for a trial.
 In the guest Device Manager select the VGA controller, Driver, Update Driver.
 Select the driver manually, Have Disk, A:\runvbe.inf, RunVBE Display Adapter. The unsigned x86 miniport is only for this virtual machine.

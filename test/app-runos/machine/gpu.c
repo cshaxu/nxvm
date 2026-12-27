@@ -1,0 +1,94 @@
+#include "machine/driver_interface.h"
+#include "lib/base/sync_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/test_interface.h"
+
+static void app_runos_test_machine_gpu_submit(app_runos_machine_engine *engine)
+{
+    app_runos_board_control *control = &engine->display.control;
+    control->pending = 0;
+    control->queued = LIB_TRUE;
+    control->render.bytes = 16;
+    app_runos_machine_gpu_service(engine);
+}
+
+static void app_runos_test_machine_gpu_finish(app_runos_machine_engine *engine, lib_u32 completed)
+{
+    const app_runos_board_control *control = &engine->display.control;
+    while (control->queued) {
+        lib_base_sync_yield();
+        app_runos_machine_gpu_service(engine);
+    }
+    lib_test_assert(control->pending == APP_RUNOS_BOARD_COMPLETE && control->completed == completed);
+    lib_test_assert(!engine->gpu.submitted);
+}
+
+static void app_runos_test_machine_gpu_strip(app_runos_board_strip *strip)
+{
+    const float inputs[4][2][4] = {
+        {{-1, 1, 0, 1}}, {{1, 1, 0, 1}}, {{-1,-1, 0, 1}}, {{1,-1, 0, 1}}
+    };
+    const float constants[][4] = {{-4, 0, 0, 0}, {1, 1, 1, 1}, {-1, 1, -1, 1}};
+    *strip = (app_runos_board_strip){
+        .count = 4, .source = 2, .destination = 1, .operation = 1, .write_mask = 15,
+        .cull = 1, .clip = 1, .address_u = 3, .address_v = 3, .min_filter = 1, .mag_filter = 1,
+        .scissor = {-1, 1, 3, 3}, .x = 1, .width = 3, .height = 4, .far_z = 1,
+        .vertex = {.count = 1, .code = {{1, 48, 15, 0, 12, 0xe4}}},
+        .pixel = {.count = 11, .code = {
+            {35, 0, 15, 0, 16, 0xe4},  /* abs(c0) */
+            {36, 1, 15, 0, 0, 0xe4},   /* normalize -> (1,0,0,0) */
+            {6, 2, 15, 0, 0},          /* reciprocal -> 0.25 */
+            {7, 3, 15, 0, 2},          /* reciprocal square root -> 2 */
+            {15, 4, 15, 0, 3},         /* log2 -> 1 */
+            {14, 5, 15, 0, 4},         /* exp2 -> 2 */
+            {19, 6, 15, 0, 2},         /* fractional part -> 0.25 */
+            {12, 7, 15, 0, 6, 0xe4, 0, 0, 1, 0xe4},
+            {13, 8, 15, 0, 5, 0xe4, 0, 0, 17, 0xe4},
+            {18, 9, 15, 0, 6, 0xe4, 0, 0, 7, 0xe4, 0, 0, 8, 0xe4},
+            {88, 48, 15, 0, 18, 0xe4, 0, 0, 8, 0xe4, 0, 0, 9, 0xe4}
+        }}
+    };
+    lib_memory_copy(strip->inputs, inputs, sizeof(inputs));
+    lib_memory_copy(strip->constants[1], constants, sizeof(constants));
+}
+
+int app_runos_test_machine_gpu(void)
+{
+    static app_runos_machine_engine engine;
+    lib_u32 pixels[21] = {0};
+    app_runos_board_control *control = &engine.display.control;
+    engine.display.chip.pixels = pixels;
+    engine.display.chip.bytes = sizeof(pixels);
+    control->render = (app_runos_board_render){.pitch = 20, .rows = 4, .operand = 0xff112233u};
+    app_runos_test_machine_gpu_submit(&engine);
+    /* BAR reset cancels the pending readback. A late completion must
+     * neither write pixels nor signal the next submission. */
+    lib_test_assert(engine.gpu.submitted);
+    control->queued = LIB_FALSE;
+    control->render.bytes = 0;
+    app_runos_machine_gpu_service(&engine);
+    lib_test_assert(!engine.gpu.submitted && !control->completed && !control->pending && !pixels[0]);
+    app_runos_test_machine_gpu_submit(&engine);
+    app_runos_test_machine_gpu_finish(&engine, 1);
+    control->render.operand = 80;
+    control->render.source_pitch = 4;
+    control->render.source_width = control->render.source_height = 1;
+    app_runos_test_machine_gpu_strip(&control->strip);
+    app_runos_test_machine_gpu_submit(&engine);
+    lib_test_assert(engine.gpu.submitted);
+    pixels[5] = 1; /* Outside the viewport, changed during asynchronous rendering. */
+    pixels[3] = 2; /* Outside the scissor. */
+    app_runos_test_machine_gpu_finish(&engine, 2);
+    lib_test_assert(pixels[5] == 1 && pixels[3] == 2 && pixels[4] == 0 && pixels[16] == 0xff112233u);
+    lib_test_assert(pixels[6] == 0xffffffbfu && pixels[7] == pixels[6] &&
+        pixels[11] == pixels[6] && pixels[12] == pixels[6]);
+    control->strip.scissor[2] = 0;
+    app_runos_test_machine_gpu_submit(&engine);
+    lib_test_assert(!engine.gpu.submitted && pixels[6] == 0xffffffbfu);
+    app_runos_test_machine_gpu_finish(&engine, 3);
+    control->strip.vertex.code[0][0] = 88;
+    app_runos_test_machine_gpu_submit(&engine);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 3);
+    app_runos_machine_gpu_destroy(&engine.gpu);
+    return 0;
+}

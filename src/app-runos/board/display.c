@@ -28,6 +28,9 @@ static lib_status app_runos_board_extended_write(void *owner, lib_u16 port, lib_
 {
     app_runos_board_display *display = owner;
     lib_u32 bank = display->chip.bank;
+    /* Enhanced scanout owns the primary. A legacy restore must not
+     * replace its geometry underneath an active allocation. */
+    if (display->control.active) return LIB_STATUS_OK;
     nxvm_hardware_chips_svga_extended_write(&display->chip, port, bytes, value);
     if (display->chip.bank != bank && display->pci.bars[0].enabled)
         nxvm_hardware_board_base_set_vga_window(display->board, nxvm_hardware_chips_svga_window(&display->chip));
@@ -75,7 +78,15 @@ void app_runos_board_display_viewport(app_runos_board_display *display, lib_u32 
 {
     display->viewport = size;
     if (!size) display->resizing = LIB_FALSE;
-    if (display->armed) nxvm_hardware_board_base_pic_irq_source_assert(display->pci.interrupt);
+    if (display->control.active) {
+        display->control.pending |= APP_RUNOS_BOARD_VIEWPORT;
+        app_runos_board_display_interrupt(display);
+    } else if (display->armed) nxvm_hardware_board_base_pic_irq_source_assert(display->pci.interrupt);
+}
+
+lib_u32 app_runos_board_display_origin(const app_runos_board_display *display)
+{
+    return display->control.surface + nxvm_hardware_chips_svga_read(&display->chip, 8u);
 }
 
 static lib_status app_runos_board_port_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *value)
@@ -84,8 +95,10 @@ static lib_status app_runos_board_port_read(void *owner, lib_u16 port, lib_u64 t
     const app_runos_board_display *display = owner;
     if ((port & 12u) == 12u) {
         lib_u32 hint = display->viewport ? display->viewport : display->workspace;
-        if (nxvm_hardware_board_base_pic_irq_source_is_asserted(display->pci.interrupt)) hint |= 0x40000000u;
+        if (!display->control.active && nxvm_hardware_board_base_pic_irq_source_is_asserted(display->pci.interrupt)) hint |= 0x40000000u;
         *value = hint >> (8u * (port & 3u));
+    } else if ((port & 12u) == 8u) {
+        *value = app_runos_board_display_origin(display) >> (8u * (port & 3u));
     } else *value = nxvm_hardware_chips_svga_read(&display->chip, port);
     return LIB_STATUS_OK;
 }
@@ -102,12 +115,31 @@ static void app_runos_board_viewport_ack(app_runos_board_display *display)
     display->resizing = target && target != (view.width | (view.height << 16));
 }
 
+/* An enhanced primary starts at a VRAM allocation, not a column in
+ * a VBE virtual scanline. BAR1 still counts pixels from BAR0. */
+static void app_runos_board_scanout_write(app_runos_board_display *display, lib_u16 port, lib_u8 bytes, lib_u32 value)
+{
+    nxvm_hardware_chips_svga_device *chip = &display->chip;
+    const lib_u32 pitch = chip->pitch;
+    const lib_u32 reg = port & 15u;
+    if (reg == 8u && bytes == 4u && display->control.active && (chip->mode >> 24) == 32u) {
+        nxvm_hardware_chips_svga_raster view;
+        (void)nxvm_hardware_chips_svga_view(chip, display->palette, &view);
+        if ((lib_u64)value + (view.height - 1u) * view.stride + view.width > chip->bytes / 4u) return;
+        display->control.surface = value;
+        value = 0;
+    }
+    nxvm_hardware_chips_svga_write(chip, port, bytes, value);
+    if (pitch != chip->pitch || (!reg && bytes == 4u && chip->mode == (value & 0x7fffffffu)))
+        display->control.surface = 0;
+}
+
 static lib_status app_runos_board_port_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)
 {
     app_runos_board_display *display = owner;
     /* BAR1+12: mask, enable and synchronize, or acknowledge the latest hint. */
     if ((port & 12u) == 12u) {
-        if ((port & 3u) || bytes != 4u) return LIB_STATUS_OK;
+        if (display->control.active || (port & 3u) || bytes != 4u) return LIB_STATUS_OK;
         if (value <= 1u) display->armed = value != 0u;
         if (value == 2u) app_runos_board_viewport_ack(display);
         else display->resizing = LIB_FALSE;
@@ -116,7 +148,7 @@ static lib_status app_runos_board_port_write(void *owner, lib_u16 port, lib_u8 b
     } else {
         const lib_u32 mode = display->chip.mode;
         lib_u32 bank = display->chip.bank;
-        nxvm_hardware_chips_svga_write(&display->chip, port, bytes, value);
+        app_runos_board_scanout_write(display, port, bytes, value);
         /* A new mode commits. A second drop explicitly selects VGA. */
         if (!(port & 15u) && bytes == 4u && (value || !mode)) display->resizing = LIB_FALSE;
         if (bank && !display->chip.bank) nxvm_hardware_board_base_set_vga_window(display->board, LIB_NULL);
@@ -134,7 +166,7 @@ lib_status app_runos_board_display_install(x86_core_base_machine_context *core, 
     display->chip.bytes = bytes;
     nxvm_hardware_board_base_pic_irq_source *irq = bus->power ? bus->power->display_irq : LIB_NULL;
     display->pci = (app_runos_board_pci_function){
-        .interrupt = irq,
+        .interrupt = irq, .master_capable = LIB_TRUE,
         .wired_irq = irq ? APP_RUNOS_BOARD_DISPLAY_IRQ : 0,
         .identity = 0x00045255u, .class_revision = 0x03000000u,
         .bars = {
@@ -146,6 +178,7 @@ lib_status app_runos_board_display_install(x86_core_base_machine_context *core, 
                 .ports = {.read = app_runos_board_extended_read, .write = app_runos_board_extended_write}}
         }
     };
+    display->control = (app_runos_board_control){0};
     app_runos_board_display_reset(display);
     const x86_core_base_machine_memory_device_route route = {
         .physical_start = APP_RUNOS_BOARD_HIGH_PCI_FIRST, .bytes = bytes,
@@ -158,12 +191,14 @@ lib_status app_runos_board_display_install(x86_core_base_machine_context *core, 
     status = x86_core_base_machine_set_memory_device_range(core, display, 0u, 0u);
     if (status != LIB_STATUS_OK) return status;
     status = x86_core_base_machine_set_memory_read_span(core, display, app_runos_board_pixel_span);
+    if (status == LIB_STATUS_OK) status = app_runos_board_control_install(bus, display);
     if (status == LIB_STATUS_OK) bus->slots[3] = &display->pci;
     return status;
 }
 
 void app_runos_board_display_reset(app_runos_board_display *display)
 {
+    if (display->control.active) display->pci.bars[3].decode_changed(&display->control, LIB_FALSE);
     display->armed = LIB_FALSE;
     display->resizing = LIB_FALSE;
     nxvm_hardware_board_base_pic_irq_source_deassert(display->pci.interrupt);
@@ -178,5 +213,8 @@ lib_bool app_runos_board_display_active(const app_runos_board_display *display)
 
 lib_bool app_runos_board_display_raster(const app_runos_board_display *display, nxvm_hardware_chips_svga_raster *view)
 {
-    return display->pci.bars[0].enabled && nxvm_hardware_chips_svga_view(&display->chip, display->palette, view);
+    if (!display->pci.bars[0].enabled || !nxvm_hardware_chips_svga_view(&display->chip, display->palette, view))
+        return LIB_FALSE;
+    if (display->control.surface) view->pixels = display->chip.pixels + display->control.surface;
+    return LIB_TRUE;
 }

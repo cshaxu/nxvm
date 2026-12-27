@@ -1,0 +1,97 @@
+static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
+    const D3DDDIARG_RENDERSTATE *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    app_runos_addon_wddm_state *state = &device->state;
+    UINT value = args->Value;
+    switch (args->State) {
+    case D3DDDIRS_SRCBLEND:
+    case D3DDDIRS_DESTBLEND:
+        if (value < D3DBLEND_ZERO || value > D3DBLEND_INVDESTCOLOR) return D3DERR_INVALIDCALL;
+        if (args->State == D3DDDIRS_SRCBLEND) state->source = (BYTE)value;
+        else state->destination = (BYTE)value;
+        break;
+    case D3DDDIRS_BLENDOP:
+        if (value < D3DBLENDOP_ADD || value > D3DBLENDOP_MAX) return D3DERR_INVALIDCALL;
+        state->operation = (BYTE)value;
+        break;
+    case D3DDDIRS_COLORWRITEENABLE:
+        state->write_mask = (BYTE)(value & 15);
+        break;
+    case D3DDDIRS_ALPHABLENDENABLE:
+        state->blend = !!value;
+        break;
+    case D3DDDIRS_CULLMODE:
+        if (value < D3DCULL_NONE || value > D3DCULL_CCW) return D3DERR_INVALIDCALL;
+        state->cull = (BYTE)value;
+        break;
+    case D3DDDIRS_SCISSORTESTENABLE:
+        state->clip = !!value;
+        break;
+    case D3DDDIRS_ZENABLE:
+    case D3DDDIRS_ALPHATESTENABLE:
+    case D3DDDIRS_STENCILENABLE:
+    case D3DDDIRS_SRGBWRITEENABLE:
+        if (value) return D3DERR_NOTAVAILABLE;
+        break;
+    default:
+        return D3DERR_NOTAVAILABLE;
+    }
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_viewport(HANDLE handle, const D3DDDIARG_VIEWPORTINFO *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    if (!args->Width || !args->Height) return D3DERR_INVALIDCALL;
+    device->state.viewport = *args;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_depth_range(HANDLE handle, const D3DDDIARG_ZRANGE *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    if (!(args->MinZ >= 0 && args->MinZ <= args->MaxZ && args->MaxZ <= 1)) return D3DERR_INVALIDCALL;
+    device->state.depth = *args;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_depth(HANDLE handle, const D3DDDIARG_SETDEPTHSTENCIL *args)
+{
+    UNREFERENCED_PARAMETER(handle);
+    return args->hZBuffer ? D3DERR_NOTAVAILABLE : S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_scissor(HANDLE handle, const RECT *rect)
+{
+    app_runos_addon_wddm_client *device = handle;
+    if (rect->left > rect->right || rect->top > rect->bottom) return D3DERR_INVALIDCALL;
+    device->state.scissor = *rect;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
+    const D3DDDIARG_TEXTURESTAGESTATE *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    app_runos_addon_wddm_state *state = &device->state;
+    UINT value = args->Value;
+    if (args->Stage) return D3DERR_INVALIDCALL;
+    switch (args->State) {
+    case D3DDDITSS_ADDRESSU:
+    case D3DDDITSS_ADDRESSV:
+        if (value < D3DTADDRESS_WRAP || value > D3DTADDRESS_CLAMP) return D3DERR_INVALIDCALL;
+        if (args->State == D3DDDITSS_ADDRESSU) state->address_u = (BYTE)value;
+        else state->address_v = (BYTE)value;
+        break;
+    case D3DDDITSS_MINFILTER:
+    case D3DDDITSS_MAGFILTER:
+        if (value != D3DTEXF_POINT && value != D3DTEXF_LINEAR) return D3DERR_INVALIDCALL;
+        if (args->State == D3DDDITSS_MINFILTER) state->min_filter = (BYTE)value;
+        else state->mag_filter = (BYTE)value;
+        break;
+    default:
+        return D3DERR_NOTAVAILABLE;
+    }
+    return S_OK;
+}

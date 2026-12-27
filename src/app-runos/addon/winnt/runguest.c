@@ -1,6 +1,32 @@
-#define _WIN32_WINNT 0x0600
+#define _WIN32_WINNT 0x0601
 #include <windows.h>
 #include "../common/vbe.h"
+
+/* Keep the same executable loadable on NT5. On Win7 WDDM the GDI
+ * mode cache can predate the viewport. Pin only the source and let
+ * Windows enumerate a matching target, without saving a preference. */
+static BOOL app_runos_addon_winnt_configure(DWORD size)
+{
+    HMODULE user = GetModuleHandleW(L"user32.dll");
+    __typeof__(&QueryDisplayConfig) query = (void *)GetProcAddress(user, "QueryDisplayConfig");
+    __typeof__(&SetDisplayConfig) apply = (void *)GetProcAddress(user, "SetDisplayConfig");
+    DISPLAYCONFIG_PATH_INFO path;
+    DISPLAYCONFIG_MODE_INFO modes[2];
+    UINT32 paths = 1, count = 2;
+    if (!query || !apply || query(QDC_ONLY_ACTIVE_PATHS, &paths, &path, &count, modes, NULL) ||
+        paths != 1 || path.sourceInfo.modeInfoIdx >= count) return FALSE;
+    DISPLAYCONFIG_MODE_INFO *source = modes + path.sourceInfo.modeInfoIdx;
+    source->sourceMode.width = LOWORD(size);
+    source->sourceMode.height = HIWORD(size);
+    source->sourceMode.pixelFormat = DISPLAYCONFIG_PIXELFORMAT_32BPP;
+    path.sourceInfo.modeInfoIdx = 0;
+    path.targetInfo.modeInfoIdx = DISPLAYCONFIG_PATH_MODE_IDX_INVALID;
+    path.targetInfo.scaling = DISPLAYCONFIG_SCALING_IDENTITY;
+    path.targetInfo.refreshRate.Numerator = path.targetInfo.refreshRate.Denominator = 0;
+    path.targetInfo.scanLineOrdering = DISPLAYCONFIG_SCANLINE_ORDERING_UNSPECIFIED;
+    return apply(1, &path, 1, source, SDC_USE_SUPPLIED_DISPLAY_CONFIG | SDC_APPLY |
+        SDC_FORCE_MODE_ENUMERATION | SDC_NO_OPTIMIZATION) == ERROR_SUCCESS;
+}
 
 static LONG app_runos_addon_winnt_resize(DWORD size)
 {
@@ -10,6 +36,7 @@ static LONG app_runos_addon_winnt_resize(DWORD size)
         return DISP_CHANGE_FAILED;
     const DWORD width = mode.dmPelsWidth, height = mode.dmPelsHeight;
     if (width == LOWORD(size) && height == HIWORD(size)) return DISP_CHANGE_SUCCESSFUL;
+    if (app_runos_addon_winnt_configure(size)) return DISP_CHANGE_SUCCESSFUL;
     DEVMODEW request = {
         .dmSize = sizeof(request),
         .dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_BITSPERPEL,
@@ -151,7 +178,10 @@ void WINAPI start(void)
         ExitProcess(0);
     }
     HKEY key;
-    LONG rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunVBE\\Viewport", 0, KEY_READ, &key);
+    /* The active driver creates its volatile hint before login. */
+    LONG rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunWDM\\Viewport", 0, KEY_READ, &key);
+    if (rc == ERROR_FILE_NOT_FOUND || rc == ERROR_PATH_NOT_FOUND)
+        rc = RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Services\\RunVBE\\Viewport", 0, KEY_READ, &key);
     if (rc) ExitProcess(rc);
     HANDLE slot = app_runos_addon_winnt_open_slot();
     ExitProcess(slot == INVALID_HANDLE_VALUE ? GetLastError() : app_runos_addon_winnt_follow(key, slot, stop));

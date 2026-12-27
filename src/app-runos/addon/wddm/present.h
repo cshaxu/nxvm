@@ -1,0 +1,151 @@
+/* Paging records already carry physical addresses. Present and render
+ * records need allocation-relative offsets resolved by the scheduler. */
+static BOOLEAN app_runos_addon_wddm_resolve(const DXGK_ALLOCATIONLIST *entry, ULONG offset, ULONG *address)
+{
+    if (entry->SegmentId != 1 || entry->PhysicalAddress.HighPart ||
+        entry->PhysicalAddress.LowPart > MAXULONG - offset) return FALSE;
+    *address = entry->PhysicalAddress.LowPart + offset;
+    return TRUE;
+}
+
+static NTSTATUS app_runos_addon_wddm_patch(HANDLE context, const DXGKARG_PATCH *args)
+{
+    UINT i, first = args->PatchLocationListSubmissionStart;
+    UINT length = args->PatchLocationListSubmissionLength;
+    UNREFERENCED_PARAMETER(context);
+    if (args->Flags.Paging && !length) return STATUS_SUCCESS;
+    if (args->Flags.Paging || !length || first > args->PatchLocationListSize ||
+        length > args->PatchLocationListSize - first) return STATUS_INVALID_PARAMETER;
+    for (i = 0; i < length; ++i) {
+        const D3DDDI_PATCHLOCATIONLIST *fix = &args->pPatchLocationList[first + i];
+        const DXGK_ALLOCATIONLIST *entry;
+        ULONG address;
+        if (fix->AllocationIndex >= args->AllocationListSize ||
+            fix->PatchOffset < args->DmaBufferSubmissionStartOffset ||
+            args->DmaBufferSubmissionEndOffset > args->DmaBufferSize ||
+            fix->PatchOffset >= args->DmaBufferSubmissionEndOffset ||
+            args->DmaBufferSubmissionEndOffset - fix->PatchOffset < sizeof(address))
+            return STATUS_INVALID_PARAMETER;
+        entry = &args->pAllocationList[fix->AllocationIndex];
+        if (!app_runos_addon_wddm_resolve(entry, fix->AllocationOffset, &address))
+            return STATUS_INVALID_PARAMETER;
+        RtlCopyMemory((PUCHAR)args->pDmaBuffer + fix->PatchOffset, &address, sizeof(address));
+    }
+    return STATUS_SUCCESS;
+}
+
+static BOOLEAN app_runos_addon_wddm_location(const DXGK_ALLOCATIONLIST *list,
+    D3DDDI_PATCHLOCATIONLIST **out, UINT index,
+    UINT field, LONG x, LONG y, ULONG bytes, ULONG rows, ULONG *pitch, ULONG *address)
+{
+    const app_runos_addon_wddm_surface *surface = list[index].hDeviceSpecificAllocation;
+    D3DDDI_PATCHLOCATIONLIST *fix = *out;
+    if (!surface || x < 0 || y < 0 || (UINT)x >= surface->width || (UINT)y >= surface->height ||
+        bytes / 4 > surface->width - x || rows > surface->height - y) return FALSE;
+    *pitch = surface->width * 4;
+    RtlZeroMemory(fix, sizeof(*fix));
+    fix->AllocationIndex = index;
+    fix->AllocationOffset = y * *pitch + x * 4;
+    fix->PatchOffset = field;
+    /* A resident surface can go directly to SubmitCommand without Patch. */
+    if (list[index].SegmentId &&
+        !app_runos_addon_wddm_resolve(&list[index], fix->AllocationOffset, address))
+        return FALSE;
+    ++*out;
+    return TRUE;
+}
+
+static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *args)
+{
+    UINT i = args->MultipassOffset;
+    UINT count = args->SubRectCnt ? args->SubRectCnt : 1;
+    UINT patches = args->Flags.Blt ? 2 : 1;
+    UINT emitted = 0;
+    UNREFERENCED_PARAMETER(context);
+    if (args->Flags.Value != 1 && args->Flags.Value != 2) return STATUS_NOT_SUPPORTED;
+    if (args->Flags.Blt &&
+        ((LONGLONG)args->SrcRect.right - args->SrcRect.left != (LONGLONG)args->DstRect.right - args->DstRect.left ||
+         (LONGLONG)args->SrcRect.bottom - args->SrcRect.top != (LONGLONG)args->DstRect.bottom - args->DstRect.top))
+        return STATUS_NOT_SUPPORTED;
+    for (; i < count; ++i) {
+        const RECT *rect = args->SubRectCnt ? &args->pDstSubRects[i] : &args->DstRect;
+        app_runos_addon_wddm_upload packet = {1, sizeof(packet)};
+        UINT base = emitted * sizeof(packet);
+        if (args->DmaSize - base < sizeof(packet) || args->PatchLocationListOutSize / patches <= emitted) {
+            args->MultipassOffset = i;
+            return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
+        }
+        if (rect->left < 0 || rect->top < 0 || rect->right <= rect->left ||
+            rect->bottom <= rect->top || (UINT)(rect->right - rect->left) > MAXULONG / 4)
+            return STATUS_INVALID_PARAMETER;
+        packet.bytes = (rect->right - rect->left) * 4u;
+        packet.rows = rect->bottom - rect->top;
+        packet.operation = args->Flags.Blt ? 4 : 5;
+        packet.source = args->Color;
+        if (!app_runos_addon_wddm_location(args->pAllocationList, &args->pPatchLocationListOut,
+                DXGK_PRESENT_DESTINATION_INDEX,
+                base + FIELD_OFFSET(app_runos_addon_wddm_upload, offset), rect->left, rect->top,
+                packet.bytes, packet.rows, &packet.pitch, &packet.offset)) return STATUS_INVALID_PARAMETER;
+        if (args->Flags.Blt) {
+            LONGLONG x = (LONGLONG)args->SrcRect.left + rect->left - args->DstRect.left;
+            LONGLONG y = (LONGLONG)args->SrcRect.top + rect->top - args->DstRect.top;
+            if (x < 0 || y < 0 || x > MAXLONG || y > MAXLONG ||
+                !app_runos_addon_wddm_location(args->pAllocationList, &args->pPatchLocationListOut,
+                    DXGK_PRESENT_SOURCE_INDEX,
+                    base + FIELD_OFFSET(app_runos_addon_wddm_upload, source), (LONG)x, (LONG)y,
+                    packet.bytes, packet.rows, &packet.source_pitch, &packet.source)) return STATUS_INVALID_PARAMETER;
+        }
+        RtlCopyMemory(args->pDmaBuffer, &packet, sizeof(packet));
+        args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + sizeof(packet);
+        ++emitted;
+    }
+    return STATUS_SUCCESS;
+}
+
+/* Translate one complete operation. Build every relocation from the
+ * kernel's allocation list, never from a guest-provided physical address. */
+static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
+    const app_runos_addon_wddm_command *command)
+{
+    app_runos_addon_wddm_upload packet = {1, sizeof(packet)};
+    D3DDDI_PATCHLOCATIONLIST *out = args->pPatchLocationListOut;
+    BOOLEAN draw = command->operation == APP_RUNOS_WDDM_DRAW;
+    BOOLEAN copy = draw || command->operation == APP_RUNOS_WDDM_COPY;
+    UINT count = copy ? 2u : 1u;
+    BOOLEAN marker = command->operation == APP_RUNOS_WDDM_MARKER;
+    if (marker && (command->width != 1 || command->height != 1)) return STATUS_INVALID_PARAMETER;
+    if ((!copy && !marker && command->operation != APP_RUNOS_WDDM_CLEAR) ||
+        args->AllocationListSize != count || !args->pAllocationList[0].WriteOperation ||
+        !command->width || command->width > MAXULONG / 4 || !command->height)
+        return STATUS_INVALID_PARAMETER;
+    if (args->PatchLocationListOutSize < count || args->DmaSize < sizeof(packet))
+        return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
+    packet.operation = copy ? 4 : marker ? 5 : 6;
+    packet.bytes = command->width * 4;
+    packet.rows = command->height;
+    if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 0,
+            FIELD_OFFSET(app_runos_addon_wddm_upload, offset), command->x, command->y,
+            packet.bytes, packet.rows, &packet.pitch, &packet.offset))
+        return STATUS_INVALID_PARAMETER;
+    if (copy) {
+        if (!command->source_width || !command->source_height ||
+            command->source_width > MAXULONG / 4) return STATUS_INVALID_PARAMETER;
+        if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 1,
+                FIELD_OFFSET(app_runos_addon_wddm_upload, source), command->source_x,
+                command->source_y, command->source_width * 4u, command->source_height,
+                &packet.source_pitch, &packet.source)) return STATUS_INVALID_PARAMETER;
+        if (draw || command->width != command->source_width || command->height != command->source_height) {
+            /* Stretch records pack source pixel dimensions above the destination extents. */
+            if (packet.bytes > MAXUSHORT || packet.rows > MAXUSHORT ||
+                command->source_width > MAXUSHORT || command->source_height > MAXUSHORT)
+                return STATUS_INVALID_PARAMETER;
+            packet.operation = draw ? 8 : 7;
+            packet.bytes |= command->source_width << 16;
+            packet.rows |= command->source_height << 16;
+        }
+    } else packet.source = command->color;
+    RtlCopyMemory(args->pDmaBuffer, &packet, sizeof(packet));
+    args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + sizeof(packet);
+    args->pPatchLocationListOut = out;
+    return STATUS_SUCCESS;
+}

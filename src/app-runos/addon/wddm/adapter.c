@@ -1,0 +1,433 @@
+#include <ntddk.h>
+#include <dispmprt.h>
+#include "queue.h"
+#include "contract.h"
+#include "../winnt/viewport.h"
+
+enum {
+    APP_RUNOS_WDDM_VIEWPORT = 1,
+    APP_RUNOS_WDDM_COMPLETED = 2,
+    APP_RUNOS_WDDM_FAULT = 4,
+    APP_RUNOS_WDDM_VSYNC = 8,
+    APP_RUNOS_WDDM_DMA = APP_RUNOS_WDDM_COMPLETED | APP_RUNOS_WDDM_FAULT
+};
+
+/* Vista 1.0, one adapter and one virtual connector. */
+typedef struct app_runos_addon_wddm_adapter {
+    DXGKRNL_INTERFACE kernel;
+    PULONG control, ports;
+    ULONG mode, origin, interrupt_mask;
+    volatile LONG viewport_pending;
+    PHYSICAL_ADDRESS framebuffer;
+    ULONG aperture, capacity;
+    app_runos_addon_wddm_queue queue;
+} app_runos_addon_wddm_adapter;
+
+static NTSTATUS app_runos_addon_wddm_add(PDEVICE_OBJECT physical, PVOID *context)
+{
+    app_runos_addon_wddm_adapter *adapter;
+    UNREFERENCED_PARAMETER(physical);
+    adapter = ExAllocatePoolWithTag(NonPagedPool, sizeof(*adapter), 'DBVR');
+    if (!adapter) return STATUS_INSUFFICIENT_RESOURCES;
+    RtlZeroMemory(adapter, sizeof(*adapter));
+    *context = adapter;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_remove(PVOID context)
+{
+    ExFreePoolWithTag(context, 'DBVR');
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_stop(PVOID context)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    PVOID page = (PVOID)adapter->control;
+    WRITE_PORT_ULONG(adapter->ports, 0);
+    WRITE_REGISTER_ULONG(adapter->control, 0);
+    adapter->control = NULL;
+    app_runos_addon_wddm_release(&adapter->queue);
+    return adapter->kernel.DxgkCbUnmapMemory(adapter->kernel.DeviceHandle, page);
+}
+
+static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start,
+    PDXGKRNL_INTERFACE kernel, PULONG sources, PULONG children)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    DXGK_DEVICE_INFO info;
+    PHYSICAL_ADDRESS control = {0};
+    PVOID page;
+    NTSTATUS status;
+    ULONG i;
+    status = kernel->DxgkCbGetDeviceInformation(kernel->DeviceHandle, &info);
+    if (!NT_SUCCESS(status)) return status;
+    adapter->mode = adapter->origin = 0;
+    adapter->viewport_pending = 0;
+    adapter->aperture = 0;
+    adapter->ports = NULL;
+    for (i = 0; i < info.TranslatedResourceList->Count; ++i) {
+        PCM_PARTIAL_RESOURCE_LIST list = &info.TranslatedResourceList->List[i].PartialResourceList;
+        ULONG j;
+        for (j = 0; j < list->Count; ++j) {
+            PCM_PARTIAL_RESOURCE_DESCRIPTOR item = &list->PartialDescriptors[j];
+            if (item->Type == CmResourceTypePort && item->u.Port.Length == 16)
+                adapter->ports = (PULONG)(ULONG_PTR)item->u.Port.Start.LowPart;
+            if (item->Type != CmResourceTypeMemory) continue;
+            if (item->u.Memory.Length == PAGE_SIZE) control = item->u.Memory.Start;
+            if (item->Flags & CM_RESOURCE_MEMORY_PREFETCHABLE) {
+                adapter->framebuffer = item->u.Memory.Start;
+                adapter->aperture = item->u.Memory.Length;
+            }
+        }
+    }
+    if (!adapter->ports || !control.QuadPart || !adapter->aperture) return STATUS_DEVICE_CONFIGURATION_ERROR;
+    status = kernel->DxgkCbMapMemory(kernel->DeviceHandle, control, PAGE_SIZE,
+        FALSE, FALSE, MmNonCached, &page);
+    if (!NT_SUCCESS(status)) return status;
+    adapter->kernel = *kernel;
+    adapter->control = page;
+    WRITE_REGISTER_ULONG(adapter->control, 1);
+    if (READ_REGISTER_ULONG(adapter->control) != 0x80000001u) {
+        app_runos_addon_wddm_stop(adapter);
+        return STATUS_DEVICE_PROTOCOL_ERROR;
+    }
+    adapter->capacity = READ_REGISTER_ULONG(adapter->control + 5);
+    if (!adapter->capacity || adapter->capacity > adapter->aperture) {
+        app_runos_addon_wddm_stop(adapter);
+        return STATUS_DEVICE_CONFIGURATION_ERROR;
+    }
+    status = app_runos_addon_wddm_reserve(&adapter->queue, start->RequiredDmaQueueEntry);
+    if (!NT_SUCCESS(status)) {
+        app_runos_addon_wddm_stop(adapter);
+        return status;
+    }
+    adapter->interrupt_mask = APP_RUNOS_WDDM_DMA | APP_RUNOS_WDDM_VIEWPORT;
+    WRITE_REGISTER_ULONG(adapter->control + 1, adapter->interrupt_mask);
+    *sources = 1;
+    *children = 1;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_children(PVOID context, PDXGK_CHILD_DESCRIPTOR children, ULONG bytes)
+{
+    UNREFERENCED_PARAMETER(context);
+    if (bytes < 2 * sizeof(*children)) return STATUS_BUFFER_TOO_SMALL;
+    RtlZeroMemory(children, bytes);
+    children->ChildDeviceType = TypeVideoOutput;
+    children->ChildUid = 1;
+    children->ChildCapabilities.HpdAwareness = HpdAwarenessInterruptible;
+    children->ChildCapabilities.Type.VideoOutput.InterfaceTechnology = D3DKMDT_VOT_DVI;
+    children->ChildCapabilities.Type.VideoOutput.MonitorOrientationAwareness = D3DKMDT_MOA_NONE;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_status(PVOID context, PDXGK_CHILD_STATUS child, BOOLEAN observe)
+{
+    UNREFERENCED_PARAMETER(context);
+    UNREFERENCED_PARAMETER(observe);
+    if (child->ChildUid != 1 || child->Type != StatusConnection) return STATUS_NOT_SUPPORTED;
+    child->HotPlug.Connected = TRUE;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYADAPTERINFO *request)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    DXGK_DRIVERCAPS *caps = request->pOutputData;
+    DXGK_QUERYSEGMENTOUT *segments = request->pOutputData;
+    DXGK_SEGMENTDESCRIPTOR *local;
+    switch (request->Type) {
+    case DXGKQAITYPE_UMDRIVERPRIVATE: {
+        app_runos_addon_wddm_info *info = request->pOutputData;
+        if (request->OutputDataSize != sizeof(*info)) return STATUS_INVALID_PARAMETER;
+        info->version = APP_RUNOS_ADDON_WDDM_ABI;
+        info->capacity = adapter->capacity;
+        return STATUS_SUCCESS;
+    }
+    case DXGKQAITYPE_DRIVERCAPS:
+        if (request->OutputDataSize < sizeof(*caps)) return STATUS_BUFFER_TOO_SMALL;
+        RtlZeroMemory(caps, sizeof(*caps));
+#if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
+        caps->WDDMVersion = DXGKDDI_WDDMv1;
+#endif
+        caps->HighestAcceptableAddress.LowPart = MAXULONG;
+        caps->MaxAllocationListSlotId = DXGK_PRESENT_MAX_INDEX;
+        caps->SchedulingCaps.MultiEngineAware = 1;
+        caps->PresentationCaps.NoScreenToScreenBlt = 1;
+        caps->PresentationCaps.NoOverlapScreenBlt = 1;
+        caps->GpuEngineTopology.NbAsymetricProcessingNodes = 1;
+        return STATUS_SUCCESS;
+    case DXGKQAITYPE_QUERYSEGMENT:
+        if (request->OutputDataSize < sizeof(*segments)) return STATUS_BUFFER_TOO_SMALL;
+        local = segments->pSegmentDescriptor;
+        segments->NbSegment = 1;
+        if (!local) return STATUS_SUCCESS;
+        RtlZeroMemory(local, sizeof(*local));
+        local->CpuTranslatedAddress = adapter->framebuffer;
+        local->Size = adapter->capacity;
+        local->CommitLimit = adapter->capacity;
+        local->Flags.CpuVisible = 1;
+        segments->PagingBufferSegmentId = 0;
+        segments->PagingBufferSize = PAGE_SIZE;
+        segments->PagingBufferPrivateDataSize = 0;
+        return STATUS_SUCCESS;
+    default:
+        return STATUS_NOT_SUPPORTED;
+    }
+}
+
+#include "submit.h"
+
+static BOOLEAN app_runos_addon_wddm_interrupt(PVOID context, ULONG message)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    DXGKARGCB_NOTIFY_INTERRUPT_DATA event = {0};
+    ULONG causes;
+    UNREFERENCED_PARAMETER(message);
+    if (!adapter->control) return FALSE;
+    causes = READ_REGISTER_ULONG(adapter->control + 2) & READ_REGISTER_ULONG(adapter->control + 1);
+    if (!causes) return FALSE;
+    if (causes & APP_RUNOS_WDDM_VSYNC) {
+        event.InterruptType = DXGK_INTERRUPT_CRTC_VSYNC;
+        event.CrtcVsync.VidPnTargetId = 1;
+        event.CrtcVsync.PhysicalAddress.LowPart = READ_REGISTER_ULONG(adapter->control + 7);
+        adapter->kernel.DxgkCbNotifyInterrupt(adapter->kernel.DeviceHandle, &event);
+        RtlZeroMemory(&event, sizeof(event));
+    }
+    WRITE_REGISTER_ULONG(adapter->control + 2, causes);
+    if (causes & APP_RUNOS_WDDM_VIEWPORT) InterlockedExchange(&adapter->viewport_pending, 1);
+    if (!(causes & APP_RUNOS_WDDM_DMA) || !adapter->queue.count) {
+        adapter->kernel.DxgkCbQueueDpc(adapter->kernel.DeviceHandle);
+        return TRUE;
+    }
+    if (!(causes & APP_RUNOS_WDDM_FAULT) && app_runos_addon_wddm_retire(&adapter->queue,
+            READ_REGISTER_ULONG(adapter->control + 4))) {
+        event.InterruptType = DXGK_INTERRUPT_DMA_COMPLETED;
+        event.DmaCompleted.SubmissionFenceId = adapter->queue.completed;
+        adapter->kernel.DxgkCbNotifyInterrupt(adapter->kernel.DeviceHandle, &event);
+        if (adapter->queue.preempting)
+            app_runos_addon_wddm_notify_preempt(adapter);
+        else if (adapter->queue.count)
+            app_runos_addon_wddm_kick(adapter);
+    } else {
+        event.InterruptType = DXGK_INTERRUPT_DMA_FAULTED;
+        event.DmaFaulted.FaultedFenceId = adapter->queue.entries[adapter->queue.head].fence;
+        event.DmaFaulted.Status = STATUS_DEVICE_DATA_ERROR;
+        adapter->kernel.DxgkCbNotifyInterrupt(adapter->kernel.DeviceHandle, &event);
+    }
+    adapter->kernel.DxgkCbQueueDpc(adapter->kernel.DeviceHandle);
+    return TRUE;
+}
+
+static VOID app_runos_addon_wddm_dpc(PVOID context)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    if (InterlockedExchange(&adapter->viewport_pending, 0)) {
+        /* The host replaces the virtual monitor timing at the end of
+         * a resize. Retire the cached mode list before notifying the
+         * interactive session. Keep the adapter and source intact. */
+        DXGK_CHILD_STATUS child = {0};
+        child.Type = StatusConnection;
+        child.ChildUid = 1;
+        adapter->kernel.DxgkCbIndicateChildStatus(adapter->kernel.DeviceHandle, &child);
+        child.HotPlug.Connected = TRUE;
+        adapter->kernel.DxgkCbIndicateChildStatus(adapter->kernel.DeviceHandle, &child);
+    }
+    adapter->kernel.DxgkCbNotifyDpc(adapter->kernel.DeviceHandle);
+}
+
+static NTSTATUS app_runos_addon_wddm_fence(HANDLE context, DXGKARG_QUERYCURRENTFENCE *query)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    query->CurrentFence = adapter->queue.completed;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_restart(HANDLE context)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    WRITE_REGISTER_ULONG(adapter->control, 1);
+    if (READ_REGISTER_ULONG(adapter->control) != 0x80000001u) return STATUS_DEVICE_PROTOCOL_ERROR;
+    WRITE_REGISTER_ULONG(adapter->control + 1, adapter->interrupt_mask);
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_power(PVOID context, ULONG uid, DEVICE_POWER_STATE state, POWER_ACTION action)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    UNREFERENCED_PARAMETER(action);
+    if (uid != MAXULONG && uid != 1) return STATUS_INVALID_PARAMETER;
+    if (uid == MAXULONG) {
+        if (state == PowerDeviceD0) {
+            NTSTATUS status = app_runos_addon_wddm_restart(adapter);
+            if (!NT_SUCCESS(status)) return status;
+        } else {
+            if (adapter->queue.count) return STATUS_DEVICE_BUSY;
+            WRITE_REGISTER_ULONG(adapter->control + 1, 0);
+        }
+    }
+    WRITE_PORT_ULONG(adapter->ports, state == PowerDeviceD0 ? adapter->mode : 0);
+    if (state == PowerDeviceD0) WRITE_PORT_ULONG(adapter->ports + 2, adapter->origin);
+    return STATUS_SUCCESS;
+}
+
+static BOOLEAN app_runos_addon_wddm_quiesce(PVOID context)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    WRITE_REGISTER_ULONG(adapter->control, 0);
+    app_runos_addon_wddm_cancel(&adapter->queue);
+    return TRUE;
+}
+
+static NTSTATUS app_runos_addon_wddm_timeout(HANDLE context)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    BOOLEAN stopped;
+    return adapter->kernel.DxgkCbSynchronizeExecution(adapter->kernel.DeviceHandle,
+        app_runos_addon_wddm_quiesce, adapter, 0, &stopped);
+}
+
+static VOID app_runos_addon_wddm_reset(PVOID context)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    if (!adapter->control) return;
+    WRITE_REGISTER_ULONG(adapter->control, 0);
+    WRITE_PORT_ULONG(adapter->ports, 0);
+}
+
+/* The fixed output has no DDC channel. VidPN advertises its timings. */
+static NTSTATUS app_runos_addon_wddm_descriptor(PVOID context, ULONG child,
+    PDXGK_DEVICE_DESCRIPTOR request)
+{
+    UNREFERENCED_PARAMETER(context);
+    UNREFERENCED_PARAMETER(request);
+    return child == 1 ? STATUS_MONITOR_NO_DESCRIPTOR : STATUS_INVALID_PARAMETER;
+}
+
+static NTSTATUS app_runos_addon_wddm_dispatch(PVOID context, ULONG source,
+    PVIDEO_REQUEST_PACKET request)
+{
+    UNREFERENCED_PARAMETER(context);
+    UNREFERENCED_PARAMETER(source);
+    UNREFERENCED_PARAMETER(request);
+    return STATUS_NOT_SUPPORTED;
+}
+
+static NTSTATUS app_runos_addon_wddm_interface(PVOID context, PQUERY_INTERFACE request)
+{
+    UNREFERENCED_PARAMETER(context);
+    UNREFERENCED_PARAMETER(request);
+    return STATUS_NOT_SUPPORTED;
+}
+
+static NTSTATUS app_runos_addon_wddm_acpi(PVOID context, DXGK_EVENT_TYPE type,
+    ULONG event, PVOID argument, PULONG flags)
+{
+    UNREFERENCED_PARAMETER(context);
+    UNREFERENCED_PARAMETER(type);
+    UNREFERENCED_PARAMETER(event);
+    UNREFERENCED_PARAMETER(argument);
+    *flags = 0;
+    return STATUS_NOT_SUPPORTED;
+}
+
+#include "paging.h"
+#include "allocation.h"
+#include "device.h"
+#include "present.h"
+#include "mode.h"
+#include "output.h"
+
+static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args)
+{
+    app_runos_addon_wddm_command command;
+    UNREFERENCED_PARAMETER(context);
+    NTSTATUS status;
+    UINT extra;
+    if (args->CommandLength < sizeof(command)) return STATUS_INVALID_PARAMETER;
+    __try {
+        RtlCopyMemory(&command, args->pCommand, sizeof(command));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return GetExceptionCode();
+    }
+    extra = command.operation == APP_RUNOS_WDDM_DRAW ? APP_RUNOS_WDDM_DRAW_BYTES : 0;
+    if (args->CommandLength != sizeof(command) + extra) return STATUS_INVALID_PARAMETER;
+    if (args->DmaSize < sizeof(app_runos_addon_wddm_upload) + extra)
+        return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
+    status = app_runos_addon_wddm_translate(args, &command);
+    if (!NT_SUCCESS(status) || !extra) return status;
+    __try {
+        RtlCopyMemory(args->pDmaBuffer, (PUCHAR)args->pCommand + sizeof(command), extra);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return GetExceptionCode();
+    }
+    args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + extra;
+    return STATUS_SUCCESS;
+}
+
+static VOID app_runos_addon_wddm_unload(VOID)
+{
+}
+
+NTSTATUS DriverEntry(PDRIVER_OBJECT driver, PUNICODE_STRING registry)
+{
+    DRIVER_INITIALIZATION_DATA ddi = {0};
+    ddi.DxgkDdiSetPointerPosition = app_runos_addon_wddm_position;
+    ddi.DxgkDdiSetPointerShape = app_runos_addon_wddm_shape;
+    ddi.DxgkDdiEscape = app_runos_addon_wddm_escape;
+    ddi.DxgkDdiCollectDbgInfo = app_runos_addon_wddm_collect;
+    ddi.DxgkDdiRecommendFunctionalVidPn = app_runos_addon_wddm_recommend;
+    ddi.DxgkDdiRecommendVidPnTopology = app_runos_addon_wddm_topology;
+    ddi.DxgkDdiGetScanLine = app_runos_addon_wddm_scanline;
+    ddi.DxgkDdiControlInterrupt = app_runos_addon_wddm_control_interrupt;
+    ddi.DxgkDdiRender = app_runos_addon_wddm_render;
+    ddi.DxgkDdiSetPalette = app_runos_addon_wddm_palette;
+    ddi.Version = DXGKDDI_INTERFACE_VERSION;
+    ddi.DxgkDdiAddDevice = app_runos_addon_wddm_add;
+    ddi.DxgkDdiStartDevice = app_runos_addon_wddm_start;
+    ddi.DxgkDdiStopDevice = app_runos_addon_wddm_stop;
+    ddi.DxgkDdiRemoveDevice = app_runos_addon_wddm_remove;
+    ddi.DxgkDdiQueryChildRelations = app_runos_addon_wddm_children;
+    ddi.DxgkDdiQueryChildStatus = app_runos_addon_wddm_status;
+    ddi.DxgkDdiQueryDeviceDescriptor = app_runos_addon_wddm_descriptor;
+    ddi.DxgkDdiDispatchIoRequest = app_runos_addon_wddm_dispatch;
+    ddi.DxgkDdiQueryInterface = app_runos_addon_wddm_interface;
+    ddi.DxgkDdiNotifyAcpiEvent = app_runos_addon_wddm_acpi;
+    ddi.DxgkDdiGetStandardAllocationDriverData = app_runos_addon_wddm_standard;
+    ddi.DxgkDdiCreateDevice = app_runos_addon_wddm_create_device;
+    ddi.DxgkDdiDestroyDevice = app_runos_addon_wddm_destroy_device;
+    ddi.DxgkDdiCreateContext = app_runos_addon_wddm_create_context;
+    ddi.DxgkDdiDestroyContext = app_runos_addon_wddm_destroy_context;
+    ddi.DxgkDdiOpenAllocation = app_runos_addon_wddm_open_allocation;
+    ddi.DxgkDdiCloseAllocation = app_runos_addon_wddm_close_allocation;
+    ddi.DxgkDdiCreateAllocation = app_runos_addon_wddm_allocate;
+    ddi.DxgkDdiDestroyAllocation = app_runos_addon_wddm_free;
+    ddi.DxgkDdiDescribeAllocation = app_runos_addon_wddm_describe;
+    ddi.DxgkDdiQueryAdapterInfo = app_runos_addon_wddm_query;
+    ddi.DxgkDdiInterruptRoutine = app_runos_addon_wddm_interrupt;
+    ddi.DxgkDdiDpcRoutine = app_runos_addon_wddm_dpc;
+    ddi.DxgkDdiBuildPagingBuffer = app_runos_addon_wddm_paging;
+    ddi.DxgkDdiPreemptCommand = app_runos_addon_wddm_preempt;
+    ddi.DxgkDdiPatch = app_runos_addon_wddm_patch;
+    ddi.DxgkDdiPresent = app_runos_addon_wddm_present;
+    ddi.DxgkDdiSubmitCommand = app_runos_addon_wddm_submit;
+    ddi.DxgkDdiQueryCurrentFence = app_runos_addon_wddm_fence;
+    ddi.DxgkDdiIsSupportedVidPn = app_runos_addon_wddm_supported;
+    ddi.DxgkDdiEnumVidPnCofuncModality = app_runos_addon_wddm_enum;
+    ddi.DxgkDdiRecommendMonitorModes = app_runos_addon_wddm_monitor;
+    ddi.DxgkDdiUpdateActiveVidPnPresentPath = app_runos_addon_wddm_update;
+#if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
+    ddi.DxgkDdiQueryVidPnHWCapability = app_runos_addon_wddm_capability;
+#endif
+    ddi.DxgkDdiCommitVidPn = app_runos_addon_wddm_commit;
+    ddi.DxgkDdiSetVidPnSourceAddress = app_runos_addon_wddm_address;
+    ddi.DxgkDdiSetVidPnSourceVisibility = app_runos_addon_wddm_visibility;
+    ddi.DxgkDdiSetPowerState = app_runos_addon_wddm_power;
+    ddi.DxgkDdiResetFromTimeout = app_runos_addon_wddm_timeout;
+    ddi.DxgkDdiRestartFromTimeout = app_runos_addon_wddm_restart;
+    ddi.DxgkDdiResetDevice = app_runos_addon_wddm_reset;
+    ddi.DxgkDdiUnload = app_runos_addon_wddm_unload;
+    app_runos_addon_winnt_attach(driver);
+    return DxgkInitialize(driver, registry, &ddi);
+}
