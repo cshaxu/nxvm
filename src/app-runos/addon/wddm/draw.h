@@ -11,8 +11,9 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     request.NumAllocations = src ? 2 : 1;
     if (context->CommandBufferSize < request.CommandLength || context->AllocationListSize < request.NumAllocations)
         return D3DERR_OUTOFVIDEOMEMORY;
-    if (strip) app_runos_addon_wddm_pack_strip(device,
-        (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)), strip);
+    if (strip && !app_runos_addon_wddm_pack_strip(device,
+        (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)), strip))
+        return D3DERR_INVALIDCALL;
     CopyMemory(context->pCommandBuffer, command, sizeof(*command));
     context->pAllocationList[0].hAllocation = dst->allocation;
     context->pAllocationList[0].Value = 1;

@@ -56,6 +56,7 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
     case APP_RUNOS_BOARD_PENDING: value = control->pending; break;
     case APP_RUNOS_BOARD_SUBMIT: value = control->queued; break;
     case APP_RUNOS_BOARD_SCANOUT: value = control->scanout; break;
+    case APP_RUNOS_BOARD_DRAW_VERSION: value = APP_RUNOS_BOARD_DRAW_REVISION; break;
     case APP_RUNOS_BOARD_DRAW_LIMIT: value = sizeof(control->strip); break;
     case APP_RUNOS_BOARD_DMA_LIMIT: value = APP_RUNOS_BOARD_DMA_BYTES; break;
     case APP_RUNOS_BOARD_CAPACITY: value = control->display->chip.bytes; break;

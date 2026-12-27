@@ -156,7 +156,7 @@ static void app_runos_test_machine_gpu_relative(app_runos_machine_engine *engine
     strip->vertex.code[1].saturate = 1;
     app_runos_test_machine_gpu_reject(engine);
     strip->vertex.code[1].saturate = 0;
-    strip->vertex.code[2].source[0].slot_hi = 10; /* Invalid selector. */
+    strip->vertex.code[2].source[0].slot_hi = 10; /* aL outside LOOP. */
     app_runos_test_machine_gpu_reject(engine);
     strip->vertex.code[2].source[0].slot_hi = 4; /* a0.y was never written. */
     app_runos_test_machine_gpu_reject(engine);
@@ -290,6 +290,67 @@ static void app_runos_test_machine_gpu_interpolators(app_runos_machine_engine *e
     app_runos_test_machine_gpu_reject(engine);
 }
 
+static void app_runos_test_machine_gpu_loops(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const float colors[][4] = {{0.125f, 0, 0, 0.125f}, {0, 0.25f, 0, 0.125f}, {0, 0, 0.25f, 0}};
+    lib_memory_copy(strip->vertex_constants[253 - 32], colors, sizeof(colors));
+    control->packets = 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
+    strip->count = 1;
+    strip->vertex = (app_runos_board_program){.count = 14, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}},
+        {1, 0, 15, 0, {{13, 0xe4}}}, /* v1 = 0 */
+        {27, 7, 2, 254, {{255, 1}}}, /* LOOP aL = 254, 253 */
+        {27, 1, 2},                 /* REP twice with the enclosing aL */
+        {2, 0, 15, 0, {{0, 0xe4}, {16, 0xe4, 0, 10}}},
+        {29},
+        {27, 1, 1, 1, {{0, 1}}},
+        {2, 0, 4, 0, {{0, 0xe4}, {14, 0xe4, 0, 11}}}, /* c[254 + 1] */
+        {29},
+        {2, 0, 8, 0, {{0, 0xe4}, {16, 0xe4, 0, 10}}}, /* restored aL */
+        {29},
+        {27, 0, 0}, {29},
+        {1, 49, 15, 0, {{0, 0xe4}}}
+    }};
+    strip->pixel = (app_runos_board_program){.count = 1, .code = {{1, 48, 15, 0, {{12, 0xe4}}}}};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 27);
+    lib_test_assert(pixels[6] == 0xbf408080u);
+    strip->vertex.code[2].mask = 0; /* Skip both nested loops and the alpha add. */
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 28);
+    lib_test_assert(pixels[6] == 0);
+    strip->vertex.code[2].destination = 6; /* Even a skipped body must balance. */
+    app_runos_test_machine_gpu_reject(engine);
+    strip->vertex.code[2].destination = 7;
+    strip->vertex.code[2].source[0].swizzle = 0; /* REP cannot supply aL. */
+    app_runos_test_machine_gpu_reject(engine);
+
+    strip->vertex = (app_runos_board_program){.count = 4, .code = {
+        {27, 1, 0}, {46, 50, 1, 0, {{16, 0xe4}}}, {29},
+        {1, 48, 15, 0, {{16, 0xe4, 0, 2}}}
+    }};
+    app_runos_test_machine_gpu_reject(engine); /* MOVA never ran. */
+    strip->vertex = (app_runos_board_program){.count = 5, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}}, {27, 2, 255}, {27, 0, 255}, {29}, {29}
+    }};
+    app_runos_test_machine_gpu_reject(engine); /* Headers + ENDs exceed 65535. */
+    strip->vertex.code[1].mask = 1;
+    strip->vertex.count = 4;
+    app_runos_test_machine_gpu_reject(engine); /* Missing outer END. */
+    strip->vertex = (app_runos_board_program){.count = 11, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}}, {27, 8, 1}, {27, 6, 1}, {27, 4, 1}, {27, 2, 1},
+        {27, 0, 1}, {29}, {29}, {29}, {29}, {29}
+    }};
+    app_runos_test_machine_gpu_reject(engine); /* Five nested frames. */
+    strip->vertex.count = 1;
+    strip->pixel = (app_runos_board_program){.count = 3, .code = {
+        {27, 1, 1}, {1, 48, 15, 0, {{16, 0xe4}}}, {29}
+    }};
+    app_runos_test_machine_gpu_reject(engine); /* No loops in ps_2_0. */
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -400,6 +461,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_relative(&engine, pixels);
     app_runos_test_machine_gpu_texture(&engine, pixels);
     app_runos_test_machine_gpu_interpolators(&engine, pixels);
+    app_runos_test_machine_gpu_loops(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

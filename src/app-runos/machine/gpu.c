@@ -96,11 +96,22 @@ static const char app_runos_machine_strip_source[] =
     "return (s&65536)?-v:v;}"
     "V run(bool pixel,uint id,V input){"
     "float4 r[12]=(float4[12])0; int4 a0=0; V result=(V)0;"
+    "int4 frames[4]=(int4[4])0;uint depth=0;int aL=0;"
     "float4 channels[10]=(float4[10])0;"
     "[unroll] for(uint n=0;n<10;n++)channels[n]=input.link[n];"
     "[loop] for(uint i=0;i<(pixel?lengths.y:lengths.x);i++){"
     "uint4 t=pixel?psCode[i]:vsCode[i]; uint op=t.x&255;"
     "uint dest=(t.x>>8)&255; uint mask=t.x>>16;"
+    /* The for increment advances past the header on a back edge. REP
+     * preserves the enclosing aL and LOOP restores it on the way out. */
+    "if(!pixel && op==27){uint count=mask&255;"
+    "if(!count){i+=dest+1;continue;}"
+    "bool indexed=(t.y&256)!=0;"
+    "frames[depth]=int4(i,count,indexed?((int)(t.y<<24)>>24):0,aL);"
+    "depth++;if(indexed)aL=int(mask>>8);continue;}"
+    "if(!pixel && op==29){int4 f=frames[depth-1];f.y--;"
+    "if(f.y){frames[depth-1]=f;aL+=f.z;i=uint(f.x);}"
+    "else{depth--;aL=f.w;}continue;}"
     "if(pixel && op==65){"
     "if(dest<12)clip(r[dest].xyz);else clip(channels[dest-12].xyz);continue;}"
     "float4 arg[3];"
@@ -110,7 +121,7 @@ static const char app_runos_machine_strip_source[] =
     "else if(k>=272)v=pixel?channels[k-271]:extra[id*14+k-272];"
     "else if(k<16)v=pixel?channels[0]:inputs[id*2+k-12];"
     "else {uint n=k-16,rel=s>>25;"
-    "if(!pixel && rel)n+=a0[rel-1];"
+    "if(!pixel && rel)n+=rel==5?aL:a0[(rel-1)&3];"
     "v=pixel?pc[k-16]:(n<256?vc[n&255]:0);}"
     "arg[j]=readArg(s,v);}"
     "float4 x=arg[0],y=arg[1],z=arg[2],v=x;"
@@ -200,7 +211,7 @@ static lib_bool app_runos_machine_instruction(const app_runos_board_instruction 
 }
 
 /* Only extended vertex programs supply the entire addressable constant bank.
- * slot_hi bit zero completes the slot. The upper bits select a0.x through w. */
+ * slot_hi bit zero completes the slot. The upper bits select a0.x through w or aL. */
 static lib_bool app_runos_machine_sources(const app_runos_board_instruction *op, lib_bool pixel,
     lib_u32 constants, lib_u32 last_input, lib_u32 written)
 {
@@ -214,9 +225,46 @@ static lib_bool app_runos_machine_sources(const app_runos_board_instruction *op,
             continue;
         }
         if ((slot > (pixel ? 12u : 13u) && slot < 16) || slot >= 16u + constants) return LIB_FALSE;
-        if (relative && (constants != 256 || slot < 16 || relative > 4 ||
+        if (relative && (constants != 256 || slot < 16 || relative > 5 ||
             !(written & (1u << (relative - 1))))) return LIB_FALSE;
     }
+    return LIB_TRUE;
+}
+
+enum { APP_RUNOS_MACHINE_AL = 16, APP_RUNOS_MACHINE_OUTPUT = 32 };
+
+typedef struct app_runos_machine_flow {
+    struct { lib_u32 end, written, visits; } stack[APP_RUNOS_BOARD_LOOP_DEPTH];
+    lib_u32 depth, written, visits;
+} app_runos_machine_flow;
+
+/* Charge a header at its parent's frequency and END at the body's.
+ * Even four nested 255-trip loops fit in a 32-bit visit count. */
+static lib_bool app_runos_machine_loop(app_runos_machine_flow *flow,
+    const app_runos_board_instruction *op, lib_u32 pc)
+{
+    if (op->opcode == 27) {
+        if (flow->depth == APP_RUNOS_BOARD_LOOP_DEPTH || op->source[0].swizzle > 1) return LIB_FALSE;
+        const app_runos_board_instruction header = {27, op->destination, op->mask, op->saturate,
+            {{op->source[0].slot, op->source[0].swizzle, 0, 0}}};
+        if (lib_memory_compare(op, &header, sizeof(header))) return LIB_FALSE;
+        const lib_u32 level = flow->depth++;
+        flow->stack[level].end = pc + op->destination + 1;
+        flow->stack[level].written = flow->written;
+        flow->stack[level].visits = flow->visits;
+        flow->visits *= op->mask;
+        if (op->source[0].swizzle) flow->written |= APP_RUNOS_MACHINE_AL;
+        return LIB_TRUE;
+    }
+    const app_runos_board_instruction end = {.opcode = 29};
+    if (!flow->depth || lib_memory_compare(op, &end, sizeof(end))) return LIB_FALSE;
+    const lib_u32 level = --flow->depth;
+    if (flow->stack[level].end != pc) return LIB_FALSE;
+    /* A skipped body cannot initialize an address or produce an output. */
+    if (!flow->visits) flow->written = flow->stack[level].written;
+    else flow->written = (flow->written & ~(lib_u32)APP_RUNOS_MACHINE_AL) |
+        (flow->stack[level].written & APP_RUNOS_MACHINE_AL);
+    flow->visits = flow->stack[level].visits;
     return LIB_TRUE;
 }
 
@@ -227,19 +275,25 @@ static lib_bool app_runos_machine_program_valid(const app_runos_board_strip *str
     const app_runos_board_instruction *tail = pixel ? strip->pixel_tail : strip->vertex_tail;
     const lib_u32 limit = pixel ? APP_RUNOS_BOARD_PIXEL_OPS : APP_RUNOS_BOARD_VERTEX_OPS;
     const lib_u32 constants = pixel || !extended ? 32u : 256u;
-    lib_u32 written = 0;
-    lib_bool output = LIB_FALSE;
+    app_runos_machine_flow flow = {.visits = 1};
+    lib_u32 remaining = APP_RUNOS_BOARD_VERTEX_BUDGET;
     if (!program->count || program->count > (extended ? limit : APP_RUNOS_BOARD_INSTRUCTIONS)) return LIB_FALSE;
     for (lib_u32 i = 0; i < program->count; ++i) {
         const app_runos_board_instruction *op = i < APP_RUNOS_BOARD_INSTRUCTIONS ?
             &program->code[i] : &tail[i - APP_RUNOS_BOARD_INSTRUCTIONS];
+        if (flow.visits > remaining) return LIB_FALSE;
+        remaining -= flow.visits;
+        if (op->opcode == 27 || op->opcode == 29) {
+            if (pixel || !app_runos_machine_loop(&flow, op, i)) return LIB_FALSE;
+            continue;
+        }
         if (!app_runos_machine_instruction(op, pixel, texture)) return LIB_FALSE;
         if (!op->mask || op->mask > 15 || op->saturate > 1) return LIB_FALSE;
-        if (!app_runos_machine_sources(op, pixel, constants, last_input, written)) return LIB_FALSE;
-        if (op->opcode == 46) written |= op->mask;
-        if (op->destination == 48) output = LIB_TRUE;
+        if (!app_runos_machine_sources(op, pixel, constants, last_input, flow.written)) return LIB_FALSE;
+        if (op->opcode == 46) flow.written |= op->mask;
+        if (op->destination == 48) flow.written |= APP_RUNOS_MACHINE_OUTPUT;
     }
-    return output;
+    return !flow.depth && (flow.written & APP_RUNOS_MACHINE_OUTPUT);
 }
 
 /* D3D9 factors ZERO through INVDESTCOLOR have the D3D11 encodings.

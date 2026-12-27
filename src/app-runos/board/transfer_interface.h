@@ -4,7 +4,8 @@
 /* BAR3 belongs to the enhanced driver only after explicit negotiation.
  * One DMA list at a time. Completion remains latched until acknowledged. */
 enum {
-    APP_RUNOS_BOARD_PROTOCOL = 1
+    APP_RUNOS_BOARD_PROTOCOL = 1,
+    APP_RUNOS_BOARD_DRAW_REVISION = 1
 };
 
 /* BAR3 register indices in 32-bit words. */
@@ -18,7 +19,8 @@ enum {
     APP_RUNOS_BOARD_PACKET_COUNT = 6,
     APP_RUNOS_BOARD_SCANOUT = 7,
     APP_RUNOS_BOARD_DMA_LIMIT = 8,
-    APP_RUNOS_BOARD_DRAW_LIMIT = 9
+    APP_RUNOS_BOARD_DRAW_LIMIT = 9,
+    APP_RUNOS_BOARD_DRAW_VERSION = 10
 };
 
 enum {
@@ -50,6 +52,8 @@ enum {
 enum {
     APP_RUNOS_BOARD_INSTRUCTIONS = 64,
     APP_RUNOS_BOARD_VERTEX_OPS = 256,
+    APP_RUNOS_BOARD_LOOP_DEPTH = 4,
+    APP_RUNOS_BOARD_VERTEX_BUDGET = 65535,
     APP_RUNOS_BOARD_PIXEL_OPS = 96,
     APP_RUNOS_BOARD_COMPACT_BYTES = 3276,
     APP_RUNOS_BOARD_EXTENDED_BYTES = 10476,
@@ -57,7 +61,11 @@ enum {
 };
 
 /* slot_hi bit 0 extends the register index. Bits 1..3 select direct
- * access (0) or vertex constant indexing by a0.xyzw (1..4).
+ * access (0) or vertex constant indexing by a0.xyzw (1..4) or aL (5).
+ * Vertex loop (27) packs body length excluding END (29), iteration
+ * count and initial aL in destination, mask and saturate. Source zero
+ * contains a signed byte stride in slot and aL enable in swizzle.
+ * REP leaves the enclosing aL untouched.
  * VS input 0/1 uses 12/13, input 2..15 uses 272..285. Pixel
  * sources t0, t1..7 and v0..1 use 12, 272..278 and 279..280.
  * VS outputs oT0, oT1..7 and oD0..1 use 49, 51..57 and 58..59.

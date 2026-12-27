@@ -94,11 +94,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_bind_layout(HANDLE handle, HANDLE l
     return S_OK;
 }
 
-static HRESULT app_runos_addon_wddm_constants(UINT data[][4], UINT capacity,
+static HRESULT app_runos_addon_wddm_constants(VOID *data, UINT capacity,
     UINT first, UINT count, const VOID *src)
 {
     if (first >= capacity || count > capacity - first) return D3DERR_INVALIDCALL;
-    __movsb((BYTE *)data[first], (const BYTE *)src, count * sizeof(*data));
+    __movsb((BYTE *)data + first * sizeof(UINT[4]), (const BYTE *)src, count * sizeof(UINT[4]));
     return S_OK;
 }
 
@@ -233,6 +233,14 @@ static BYTE app_runos_addon_wddm_opaque_factor(BYTE factor)
     return factor;
 }
 
+static HRESULT APIENTRY app_runos_addon_wddm_vs_int(HANDLE handle,
+    const D3DDDIARG_SETVERTEXSHADERCONSTI *args, const INT *values)
+{
+    app_runos_addon_wddm_client *device = handle;
+    return app_runos_addon_wddm_constants(device->vs_int, ARRAYSIZE(device->vs_int),
+        args->Register, args->Count, values);
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_vs_bool(HANDLE handle,
     const D3DDDIARG_SETVERTEXSHADERCONSTB *args, const BOOL *values)
 {
@@ -278,7 +286,43 @@ static void app_runos_addon_wddm_pack_program(const app_runos_addon_wddm_program
     }
 }
 
-static void app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
+/* Count each loop header at the enclosing frequency and each END at
+ * the body frequency. The decoder already checked nesting and types. */
+static BOOL app_runos_addon_wddm_pack_loops(const app_runos_addon_wddm_client *device,
+    app_runos_board_strip *strip)
+{
+    const app_runos_addon_wddm_program_data *vs = device->vertex;
+    struct { app_runos_board_instruction *header; UINT start, repeat; } stack[APP_RUNOS_BOARD_LOOP_DEPTH];
+    UINT i, depth = 0, repeat = 1, budget = APP_RUNOS_BOARD_VERTEX_BUDGET;
+    for (i = 0; i < strip->vertex.count; ++i) {
+        app_runos_board_instruction *op = i < APP_RUNOS_BOARD_INSTRUCTIONS ?
+            &strip->vertex.code[i] : &strip->vertex_tail[i - APP_RUNOS_BOARD_INSTRUCTIONS];
+        if (repeat > budget) return FALSE;
+        budget -= repeat;
+        if (op->opcode == D3DSIO_LOOP) {
+            UINT index = op->mask;
+            const INT *value = vs->defined_int & (1u << index) ? vs->literal_int[index] : device->vs_int[index];
+            if ((UINT)value[0] > 255) return FALSE;
+            op->mask = (BYTE)value[0];
+            if (op->source[0].swizzle) {
+                if ((UINT)value[1] > 255 || value[2] < -128 || value[2] > 127) return FALSE;
+                op->saturate = (BYTE)value[1];
+                op->source[0].slot = (BYTE)value[2];
+            }
+            stack[depth].header = op;
+            stack[depth].start = i + 1;
+            stack[depth++].repeat = repeat;
+            repeat *= op->mask;
+        } else if (op->opcode == D3DSIO_ENDLOOP) {
+            --depth;
+            stack[depth].header->destination = (BYTE)(i - stack[depth].start);
+            repeat = stack[depth].repeat;
+        }
+    }
+    return TRUE;
+}
+
+static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices)
 {
     UINT i, j;
@@ -295,6 +339,7 @@ static void app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         }
         app_runos_addon_wddm_pack_program(program, device->vs_bool, out,
             i ? strip->pixel_tail : strip->vertex_tail);
+        if (program->loops && !app_runos_addon_wddm_pack_loops(device, strip)) return FALSE;
         for (j = 0; j < program->used; ++j) {
             UINT *dest = j < 32 ? strip->constants[i][j] : strip->vertex_constants[j - 32];
             UINT index = program->registers[j];
@@ -325,6 +370,7 @@ static void app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
             }
         }
     }
+    return TRUE;
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_delete_shader(HANDLE device, HANDLE shader)

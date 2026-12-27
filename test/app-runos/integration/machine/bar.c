@@ -414,6 +414,8 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(result == APP_RUNOS_BOARD_DMA_BYTES);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000024u, &result, 4) == LIB_STATUS_OK);
     lib_test_assert(result == sizeof(app_runos_board_strip));
+    lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000028u, &result, 4) == LIB_STATUS_OK);
+    lib_test_assert(result == APP_RUNOS_BOARD_DRAW_REVISION);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf000001cu, &result, 4) == LIB_STATUS_OK);
     lib_test_assert(result == 4096u && !display->control.completed);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_VSYNC);

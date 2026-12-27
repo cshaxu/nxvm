@@ -24,6 +24,7 @@ typedef struct app_runos_addon_wddm_client {
     const app_runos_addon_wddm_resource *index_buffer;
     UINT index_size;
     UINT vs_bool;
+    INT vs_int[APP_RUNOS_ADDON_WDDM_INTS][4];
     UINT vs_constants[APP_RUNOS_ADDON_WDDM_VS_CONSTANTS][4];
     UINT ps_constants[APP_RUNOS_ADDON_WDDM_PS_CONSTANTS][4];
     app_runos_board_draw_state state;

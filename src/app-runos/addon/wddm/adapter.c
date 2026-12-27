@@ -139,9 +139,10 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
     case DXGKQAITYPE_UMDRIVERPRIVATE: {
         app_runos_addon_wddm_info *info = request->pOutputData;
         if (request->OutputDataSize != sizeof(*info)) return STATUS_INVALID_PARAMETER;
-        /* Keep Basic scanout on older hosts without exposing wider draws. */
-        info->version = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_LIMIT)
-            >= sizeof(app_runos_board_strip) ? APP_RUNOS_ADDON_WDDM_ABI : 0;
+        /* Older hosts retain Basic scanout. The draw revision covers
+         * instructions as well as the maximum packet layout. */
+        info->version = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DRAW_VERSION)
+            >= APP_RUNOS_BOARD_DRAW_REVISION ? APP_RUNOS_ADDON_WDDM_ABI : 0;
         info->capacity = adapter->capacity;
         return STATUS_SUCCESS;
     }
