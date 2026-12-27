@@ -456,6 +456,52 @@ static void app_runos_test_machine_gpu_calls(app_runos_machine_engine *engine, l
     app_runos_test_machine_gpu_reject(engine); /* Seventeenth CALL. */
 }
 
+static void app_runos_test_machine_gpu_scalars(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const float color[] = {0.25f, 0.5f, 0.75f, 1};
+    control->packets = 1 + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(app_runos_board_packet);
+    strip->count = 1;
+    lib_memory_copy(strip->constants[0][0], color, sizeof(color));
+    strip->vertex = (app_runos_board_program){.count = 4, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}},
+        {1, 49, 15, 0, {{16, 0xe4}}},
+        {1, 60, 1, 0, {{16, 0}}},    /* oFog */
+        {1, 61, 1, 0, {{16, 0xff}}}  /* oPts */
+    }};
+    strip->pixel = (app_runos_board_program){.count = 2, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}},
+        {1, 62, 1, 0, {{12, 0x55}}}  /* oDepth */
+    }};
+    /* No depth buffer or fog blend. Only the single point changes color. */
+    pixels[7] = 0xff123456u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 33);
+    lib_test_assert(pixels[6] == 0xff4080bfu && pixels[7] == 0xff123456u);
+    strip->pixel.count = 3;
+    strip->pixel.code[2] = strip->pixel.code[1];
+    app_runos_test_machine_gpu_reject(engine); /* Multiple depth writes. */
+    strip->pixel.count = 2;
+    strip->pixel.code[1].source[0].swizzle = 0xe4;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[1].source[0].swizzle = 0x55;
+    strip->pixel.code[1].opcode = 2;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[1].opcode = 1;
+    strip->pixel.code[1].mask = 2;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[1].mask = 1;
+    strip->pixel.code[1].destination = 60;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[1].destination = 62;
+    strip->vertex.code[3].destination = 62;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->vertex.code[3].destination = 61;
+    strip->vertex.code[2].mask = 15;
+    app_runos_test_machine_gpu_reject(engine);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -569,6 +615,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_loops(&engine, pixels);
     app_runos_test_machine_gpu_samplers(&engine, pixels);
     app_runos_test_machine_gpu_calls(&engine, pixels);
+    app_runos_test_machine_gpu_scalars(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

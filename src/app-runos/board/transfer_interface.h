@@ -5,7 +5,7 @@
  * One DMA list at a time. Completion remains latched until acknowledged. */
 enum {
     APP_RUNOS_BOARD_PROTOCOL = 1,
-    APP_RUNOS_BOARD_DRAW_REVISION = 3
+    APP_RUNOS_BOARD_DRAW_REVISION = 4
 };
 
 /* BAR3 register indices in 32-bit words. */

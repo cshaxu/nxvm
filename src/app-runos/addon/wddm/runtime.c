@@ -25,8 +25,7 @@ static HRESULT app_runos_addon_wddm_reply(const D3DDDIARG_GETCAPS *query,
     return S_OK;
 }
 
-/* Report the single-stream hardware path. Leave shader versions at zero
- * until complete models are available, including control flow. */
+/* Single-stream SM2 path with one color target and no depth surface. */
 static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
 {
     D3DCAPS9 *caps = query->pData;
@@ -48,6 +47,16 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
         D3DPBLENDCAPS_SRCALPHA | D3DPBLENDCAPS_INVSRCALPHA |
         D3DPBLENDCAPS_DESTALPHA | D3DPBLENDCAPS_INVDESTALPHA |
         D3DPBLENDCAPS_DESTCOLOR | D3DPBLENDCAPS_INVDESTCOLOR;
+    caps->ShadeCaps = D3DPSHADECAPS_COLORGOURAUDRGB | D3DPSHADECAPS_ALPHAGOURAUDBLEND |
+        D3DPSHADECAPS_SPECULARGOURAUDRGB;
+    caps->VertexShaderVersion = D3DVS_VERSION(2, 0);
+    caps->VS20Caps.NumTemps = D3DVS20_MIN_NUMTEMPS;
+    caps->VS20Caps.StaticFlowControlDepth = 1;
+    caps->MaxVShaderInstructionsExecuted = APP_RUNOS_BOARD_VERTEX_BUDGET;
+    caps->PixelShaderVersion = D3DPS_VERSION(2, 0);
+    caps->PS20Caps.NumTemps = D3DPS20_MIN_NUMTEMPS;
+    caps->PS20Caps.NumInstructionSlots = APP_RUNOS_BOARD_PIXEL_OPS;
+    caps->MaxPShaderInstructionsExecuted = APP_RUNOS_BOARD_PIXEL_OPS;
     caps->MaxPointSize = 1.0f;
     caps->MaxPrimitiveCount = 65535;
     caps->MaxVertexIndex = MAXDWORD;

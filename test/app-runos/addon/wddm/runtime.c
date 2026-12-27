@@ -954,8 +954,6 @@ static void app_runos_test_addon_wddm_fixed_stage(HANDLE device, const D3DDDI_DE
     app_runos_test_addon_wddm_channels(device, ops, strip, 1, diffuse, -1, 0, -1);
 }
 
-/* Rebind the original layout after the wide draw. With no DCL, v0 and
- * v1 still mean position and texcoord0 in the compact packet. */
 static void app_runos_test_addon_wddm_sparse(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
     const app_runos_board_strip *strip, HANDLE target)
 {
@@ -1008,16 +1006,23 @@ static void app_runos_test_addon_wddm_sparse(HANDLE device, const D3DDDI_DEVICEF
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
 }
 
+/* Rebind the original layout after the wide draw. With no DCL, v0 and
+ * v1 still mean position and texcoord0 in the compact packet. */
 static void app_runos_test_addon_wddm_implicit(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
     const app_runos_board_strip *strip, HANDLE layout, HANDLE texture, HANDLE target)
 {
-    static const UINT vs[] = {D3DVS_VERSION(2, 0),
+    UINT vs[] = {D3DVS_VERSION(2, 0),
         0x02000001, 0xc00f0000, 0x90e40000,
         0x02000001, 0xd00f0000, 0x90e40000,
-        0x02000001, 0xe00f0000, 0x90e40001, D3DSIO_END};
-    static const UINT ps[] = {D3DPS_VERSION(2, 0),
+        0x02000001, 0xe00f0000, 0x90e40001,
+        0x02000001, 0xc00f0001, 0x90000000, /* oFog = v0.x */
+        0x02000001, 0xc0010002, 0x90550001, /* oPts.x = v1.y */
+        D3DSIO_END};
+    UINT ps[] = {D3DPS_VERSION(2, 0),
         0x0200001f, 0x80000000, 0xb00f0000,
-        0x02000001, 0x800f0800, 0xb0e40000, D3DSIO_END};
+        0x02000001, 0x800f0800, 0xb0e40000,
+        0x02000001, 0x900f0800, 0xb0aa0000, /* oDepth = t0.z */
+        D3DSIO_END};
     static const FLOAT point[] = {-1, 2, 3, 4};
     D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(point)};
     D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_POINTLIST, 0, 1};
@@ -1031,10 +1036,30 @@ static void app_runos_test_addon_wddm_implicit(HANDLE device, const D3DDDI_DEVIC
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, point) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[0][0][0] == 0xbf800000u && strip->inputs[0][1][1] == 0x40800000);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[3].destination == 60 && strip->vertex.code[3].mask == 1 &&
+        strip->vertex.code[4].destination == 61 && strip->vertex.code[4].mask == 1 &&
+        strip->vertex.code[4].source[0].swizzle == 0x55);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->pixel.code[1].destination == 62 && strip->pixel.code[1].mask == 1 &&
+        strip->pixel.code[1].source[0].swizzle == 0xaa);
     app_runos_test_addon_wddm_fixed_stage(device, ops, strip, texture);
     app_runos_test_addon_wddm_sparse(device, ops, strip, target);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
+    vs[11] = 0xc0020001; /* oFog.y */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
+    vs[11] = 0xc00f0001;
+    vs[14] = 0xc0010003; /* no fourth raster output */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
+    ps[8] = 0x90030800; /* oDepth.xy */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
+    ps[8] = 0x900f0801; /* only one depth output */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
+    ps[8] = 0x900f0800;
+    ps[9] = 0xb0e40000; /* depth requires a replicated scalar */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
+    ps[9] = 0xb0aa0000;
+    ps[5] = 0x800f0000; /* depth cannot substitute for oC0 */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
 }
 
 static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -1217,6 +1242,18 @@ static void app_runos_test_addon_wddm_shaders(HANDLE device, const D3DDDI_DEVICE
 }
 
 /* Match the two count passes seen before the NT6 runtime reads the tables. */
+static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
+{
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->VertexShaderVersion == D3DVS_VERSION(2, 0) &&
+        caps->VS20Caps.NumTemps == 12 && caps->VS20Caps.StaticFlowControlDepth == 1 &&
+        !caps->VS20Caps.DynamicFlowControlDepth && caps->MaxVShaderInstructionsExecuted == 65535);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->PixelShaderVersion == D3DPS_VERSION(2, 0) &&
+        caps->PS20Caps.NumTemps == 12 && caps->PS20Caps.NumInstructionSlots == 96 &&
+        !caps->PS20Caps.DynamicFlowControlDepth && !caps->PS20Caps.StaticFlowControlDepth &&
+        caps->MaxPShaderInstructionsExecuted == 96 &&
+        !caps->StencilCaps && !caps->ZCmpCaps && (caps->Caps2 & D3DCAPS2_CANSHARERESOURCE));
+}
+
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)
 {
     UINT count, pass;
@@ -1240,8 +1277,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxTextureBlendStages == 1 && caps.PixelShader1xMaxValue == 1.0f &&
             caps.TextureOpCaps ==
             (D3DTEXOPCAPS_DISABLE | D3DTEXOPCAPS_SELECTARG1 | D3DTEXOPCAPS_SELECTARG2 | D3DTEXOPCAPS_MODULATE));
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!caps.VertexShaderVersion && !caps.PixelShaderVersion &&
-            !caps.StencilCaps && !caps.ZCmpCaps && (caps.Caps2 & D3DCAPS2_CANSHARERESOURCE));
+        app_runos_test_addon_wddm_shader_caps(&caps);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == ARRAYSIZE(formats));
         size.Type = D3DDDICAPS_GETD3DQUERYCOUNT;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == 0);

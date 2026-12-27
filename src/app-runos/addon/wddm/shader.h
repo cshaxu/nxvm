@@ -10,12 +10,16 @@ enum {
     APP_RUNOS_ADDON_WDDM_EXTRA = APP_RUNOS_ADDON_WDDM_CONSTANT + APP_RUNOS_ADDON_WDDM_VS_CONSTANTS,
     APP_RUNOS_ADDON_WDDM_OUTPUT = 48,
     APP_RUNOS_ADDON_WDDM_ADDRESS = 50,
+    APP_RUNOS_ADDON_WDDM_FOG = 60,
+    APP_RUNOS_ADDON_WDDM_POINT_SIZE = 61,
+    APP_RUNOS_ADDON_WDDM_DEPTH = 62,
     APP_RUNOS_ADDON_WDDM_BOOLS = 16,
     APP_RUNOS_ADDON_WDDM_INTS = 16,
     APP_RUNOS_ADDON_WDDM_FLOW_LIMIT = 16,
     APP_RUNOS_ADDON_WDDM_LABELS = 16,
     APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT = 1u << 4,
-    APP_RUNOS_ADDON_WDDM_HAS_AL = 1u << 5
+    APP_RUNOS_ADDON_WDDM_HAS_AL = 1u << 5,
+    APP_RUNOS_ADDON_WDDM_WROTE_DEPTH = 1u << 6
 };
 
 typedef struct app_runos_addon_wddm_arm {
@@ -61,9 +65,16 @@ static int app_runos_addon_wddm_constant_slot(app_runos_addon_wddm_program_data 
 
 static int app_runos_addon_wddm_output(UINT type, UINT index, BOOL pixel)
 {
-    if (pixel) return type == D3DSPR_COLOROUT && !index ? APP_RUNOS_ADDON_WDDM_OUTPUT : -1;
+    if (pixel) {
+        if (index) return -1;
+        if (type == D3DSPR_DEPTHOUT) return APP_RUNOS_ADDON_WDDM_DEPTH;
+        return type == D3DSPR_COLOROUT ? APP_RUNOS_ADDON_WDDM_OUTPUT : -1;
+    }
     switch (type) {
-    case D3DSPR_RASTOUT: return !index ? APP_RUNOS_ADDON_WDDM_OUTPUT : -1;
+    case D3DSPR_RASTOUT:
+        if (index == D3DSRO_FOG) return APP_RUNOS_ADDON_WDDM_FOG;
+        if (index == D3DSRO_POINT_SIZE) return APP_RUNOS_ADDON_WDDM_POINT_SIZE;
+        return index == D3DSRO_POSITION ? APP_RUNOS_ADDON_WDDM_OUTPUT : -1;
     case D3DSPR_TEXCRDOUT:
         if (index >= 8) return -1;
         return index ? APP_RUNOS_ADDON_WDDM_ADDRESS + index : APP_RUNOS_ADDON_WDDM_OUTPUT + 1;
@@ -232,6 +243,22 @@ static BOOL app_runos_addon_wddm_sample(app_runos_addon_wddm_program_data *progr
     return TRUE;
 }
 
+/* oFog and oPts use x. PS2 permits a single unmodified scalar MOV
+ * to oDepth, independent of whether a depth buffer is attached. */
+static BOOL app_runos_addon_wddm_scalar_output(app_runos_addon_wddm_program_data *program,
+    app_runos_board_instruction *op, UINT dst)
+{
+    if (dst & D3DSP_DSTMOD_MASK) return FALSE;
+    if (op->destination == APP_RUNOS_ADDON_WDDM_DEPTH) {
+        if (op->opcode != D3DSIO_MOV || op->mask != 15 || op->source[0].negate ||
+            !app_runos_addon_wddm_scalar(op->source[0].swizzle) ||
+            (program->written & APP_RUNOS_ADDON_WDDM_WROTE_DEPTH)) return FALSE;
+        program->written |= APP_RUNOS_ADDON_WDDM_WROTE_DEPTH;
+    } else if (op->mask != 1 && op->mask != 15) return FALSE;
+    op->mask = 1;
+    return TRUE;
+}
+
 static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_program_data *program,
     app_runos_board_instruction *op,
     const UINT *words, UINT count, BOOL pixel, const BYTE *relative)
@@ -261,6 +288,8 @@ static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_program_data *pr
         op->source[i].swizzle = (BYTE)(src >> D3DSP_SWIZZLE_SHIFT);
         op->source[i].negate = !!(src & D3DSPSM_NEG);
     }
+    if (op->destination >= APP_RUNOS_ADDON_WDDM_FOG &&
+        !app_runos_addon_wddm_scalar_output(program, op, dst)) return FALSE;
     if (op->opcode == D3DSIO_TEX) return pixel && app_runos_addon_wddm_sample(program, op, words);
     if (op->opcode == D3DSIO_MOVA) program->written |= op->mask;
     return app_runos_addon_wddm_arithmetic(op, pixel);

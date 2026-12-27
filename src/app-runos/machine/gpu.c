@@ -108,7 +108,7 @@ static const char app_runos_machine_strip_source[] =
     "uint4 q=(s>>uint4(8,10,12,14))&3;"
     "float4 v=float4(value[q.x],value[q.y],value[q.z],value[q.w]);"
     "return (s&65536)?-v:v;}"
-    "V run(bool pixel,uint id,V input){"
+    "V run(bool pixel,uint id,V input,out float zOut){zOut=input.pos.z;"
     "float4 r[12]=(float4[12])0; int4 a0=0; V result=(V)0;"
     "int4 frames[4]=(int4[4])0;uint depth=0,back=0;int aL=0;"
     "float4 channels[10]=(float4[10])0;"
@@ -175,12 +175,15 @@ static const char app_runos_machine_strip_source[] =
     "bool4 write=(mask&uint4(1,2,4,8))!=0;"
     "if(dest<12)r[dest]=write?v:r[dest];"
     "else if(dest==48)result.pos=write?v:result.pos;"
-    "else {uint n=dest==49?0:dest-50;channels[n]=write?v:channels[n];}"
+    /* Fog is disabled and point size fixed at one pixel. Neither scalar
+     * feeds an interpolator. Pixel depth defaults to rasterized depth. */
+    "else if(dest==62)zOut=saturate(v.x);"
+    "else if(dest<60){uint n=dest==49?0:dest-50;channels[n]=write?v:channels[n];}"
     "}[unroll] for(uint m=0;m<10;m++)result.link[m]=channels[m];return result;}"
-    "V vs(uint id:SV_VertexID){V v=run(false,id,(V)0);"
+    "V vs(uint id:SV_VertexID){float d;V v=run(false,id,(V)0,d);"
     "v.link[8]=saturate(v.link[8]);v.link[9]=saturate(v.link[9]);"
     "v.pos.xy+=adjust*v.pos.w;return v;}"
-    "float4 ps(V v):SV_Target{return run(true,0,v).pos;}";
+    "float4 ps(V v,out float d:SV_Depth):SV_Target{return run(true,0,v,d).pos;}";
 
 typedef struct app_runos_machine_parameters {
     app_runos_board_instruction vs[APP_RUNOS_BOARD_VERTEX_OPS], ps[APP_RUNOS_BOARD_PIXEL_OPS];
@@ -216,12 +219,22 @@ static lib_bool app_runos_machine_arithmetic(const app_runos_board_instruction *
     }
 }
 
+static lib_bool app_runos_machine_scalar_output(const app_runos_board_instruction *op, lib_bool pixel)
+{
+    if (op->mask != 1 || op->saturate) return LIB_FALSE;
+    if (!pixel) return op->destination <= 61 && app_runos_machine_arithmetic(op, pixel);
+    const unsigned swizzle = op->source[0].swizzle;
+    return op->destination == 62 && op->opcode == 1 && !op->source[0].negate &&
+        swizzle == (swizzle & 3u) * 0x55u;
+}
+
 static lib_bool app_runos_machine_instruction(const app_runos_board_instruction *op, lib_bool pixel, lib_u32 *sampled)
 {
     if (op->opcode == 46) return !pixel && op->destination == 50 && !op->saturate;
     if (op->opcode == 65) return pixel && op->destination <= 19 && op->mask == 15 && !op->saturate;
+    if (op->destination >= 60) return app_runos_machine_scalar_output(op, pixel);
     if (op->destination >= 12 && (op->destination < 48 || op->destination == 50 ||
-        op->destination > (pixel ? 48 : 59))) return LIB_FALSE;
+        (pixel && op->destination != 48))) return LIB_FALSE;
     if (op->opcode == 66) {
         const unsigned unit = op->source[1].swizzle;
         if (!pixel || unit >= APP_RUNOS_BOARD_SAMPLERS || op->source[1].negate || op->source[1].slot_hi)
@@ -253,7 +266,7 @@ static lib_bool app_runos_machine_sources(const app_runos_board_instruction *op,
     return LIB_TRUE;
 }
 
-enum { APP_RUNOS_MACHINE_AL = 16, APP_RUNOS_MACHINE_OUTPUT = 32 };
+enum { APP_RUNOS_MACHINE_AL = 16, APP_RUNOS_MACHINE_OUTPUT = 32, APP_RUNOS_MACHINE_DEPTH = 64 };
 
 typedef struct app_runos_machine_flow {
     struct { lib_u32 end, written, visits; } stack[APP_RUNOS_BOARD_LOOP_DEPTH];
@@ -342,6 +355,10 @@ static lib_bool app_runos_machine_data_op(const app_runos_board_instruction *op,
     if (!app_runos_machine_sources(op, pixel, constants, last_input, *written)) return LIB_FALSE;
     if (op->opcode == 46) *written |= op->mask;
     if (op->destination == 48) *written |= APP_RUNOS_MACHINE_OUTPUT;
+    if (op->destination == 62) {
+        if (*written & APP_RUNOS_MACHINE_DEPTH) return LIB_FALSE;
+        *written |= APP_RUNOS_MACHINE_DEPTH;
+    }
     return LIB_TRUE;
 }
 
