@@ -7,6 +7,7 @@
 #include "app-myraidenii/product/config_interface.h"
 
 static const char *app_myraidenii_test_product_directory;
+static lib_size app_myraidenii_test_product_directory_queries;
 static const char *app_myraidenii_test_product_expected_path;
 static lib_status app_myraidenii_test_product_read_status = LIB_STATUS_OK;
 static lib_bool app_myraidenii_test_product_invalid_text = LIB_FALSE;
@@ -15,6 +16,7 @@ lib_status lib_base_process_executable_directory(char *output, lib_size capacity
 {
     lib_size length = lib_text_length(app_myraidenii_test_product_directory);
 
+    ++app_myraidenii_test_product_directory_queries;
     lib_test_assert(length < capacity);
     lib_memory_copy(output, app_myraidenii_test_product_directory, length + 1u);
     return LIB_STATUS_OK;
@@ -80,7 +82,8 @@ int main(void)
         app_myraidenii_test_product_directory = directories[index];
         app_myraidenii_test_product_expected_path = expected[index];
         lib_test_assert(app_myraidenii_product_config_load(1, argv, &config) == LIB_STATUS_OK);
-        lib_test_assert(lib_text_compare((const char *)config.ini_directory, directories[index]) == 0);
+        lib_test_assert(app_myraidenii_test_product_directory_queries == index + 1u);
+        lib_test_assert(lib_text_compare(config.ini_path, expected[index]) == 0);
     }
     app_myraidenii_test_product_read_status = LIB_STATUS_IO_ERROR;
     lib_test_assert(app_myraidenii_product_config_load(1, argv, &config) == LIB_STATUS_IO_ERROR);

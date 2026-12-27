@@ -5,16 +5,10 @@
 #include "lib/types/scalar_interface.h"
 #include "app-myraidenii/machine/configuration_interface.h"
 
-enum {
-    APP_MYRAIDENII_PRODUCT_PATH_CAPACITY = 1024u
-};
-
 typedef struct app_myraidenii_product_config {
-    /* Runtime image paths are interpreted only against this one copied INI
-     * directory.  It is established by the adjacent-file loader, not guessed
-     * from the executable name or process working directory. */
-    lib_u8 ini_directory[APP_MYRAIDENII_PRODUCT_PATH_CAPACITY];
-    lib_u8 image_paths[APP_MYRAIDENII_MACHINE_IMAGE_COUNT][APP_MYRAIDENII_PRODUCT_PATH_CAPACITY];
+    /* The adjacent INI file anchors all relative image paths. */
+    char ini_path[APP_MYRAIDENII_MACHINE_IMAGE_PATH_CAPACITY];
+    lib_u8 image_paths[APP_MYRAIDENII_MACHINE_IMAGE_COUNT][APP_MYRAIDENII_MACHINE_IMAGE_PATH_CAPACITY];
     kvm_types_session_selection display;
     lib_bool console_control;
 } app_myraidenii_product_config;

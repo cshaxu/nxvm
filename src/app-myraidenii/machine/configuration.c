@@ -2,6 +2,7 @@
 #include "lib/types/text_interface.h"
 #include "app-myraidenii/machine/configuration_interface.h"
 
+#include "lib/base/process_interface.h"
 #include "lib/storage/file_interface.h"
 #include "app-myraidenii/core/board_interface.h"
 #include "app-myraidenii/machine/image_hash.h"
@@ -31,30 +32,17 @@ struct app_myraidenii_machine_images {
     app_myraidenii_core_board_graphics_images graphics;
 };
 
-static lib_bool app_myraidenii_machine_path_absolute(const char *path)
+static lib_status app_myraidenii_machine_image_path(const char *anchor, const char *path,
+    char output[APP_MYRAIDENII_MACHINE_IMAGE_PATH_CAPACITY])
 {
-    return path[0] == '/' || path[0] == '\\' || path[1] == ':';
-}
-
-static lib_status app_myraidenii_machine_image_path(const char *base, const char *path,
-    char output[1024])
-{
-    lib_size base_length, path_length;
-    if (path == LIB_NULL || path[0] == '\0')
-        return LIB_STATUS_INVALID_ARGUMENT;
-    path_length = lib_text_length(path);
-    if (app_myraidenii_machine_path_absolute(path)) {
-        if (path_length >= 1024u) return LIB_STATUS_LIMIT_EXCEEDED;
-        lib_memory_copy(output, path, path_length + 1u);
-        return LIB_STATUS_OK;
-    }
-    base_length = lib_text_length(base);
-    if (base_length == 0u || base_length + path_length + 2u > 1024u)
+    if (path == LIB_NULL || path[0] == '\0') return LIB_STATUS_INVALID_ARGUMENT;
+    const lib_size length = lib_text_length(path);
+    if (length >= APP_MYRAIDENII_MACHINE_IMAGE_PATH_CAPACITY) return LIB_STATUS_LIMIT_EXCEEDED;
+    lib_memory_copy(output, path, length + 1u);
+    /* Drive-qualified names, including C:file, retain their native meaning. */
+    if (path[1] != ':' &&
+        !lib_base_process_resolve(output, APP_MYRAIDENII_MACHINE_IMAGE_PATH_CAPACITY, anchor))
         return LIB_STATUS_LIMIT_EXCEEDED;
-    lib_memory_copy(output, base, base_length);
-    if (output[base_length - 1u] != '/' && output[base_length - 1u] != '\\')
-        output[base_length++] = '\\';
-    lib_memory_copy(output + base_length, path, path_length + 1u);
     return LIB_STATUS_OK;
 }
 
@@ -77,20 +65,20 @@ void app_myraidenii_machine_images_destroy(app_myraidenii_machine_images *images
     lib_release(images);
 }
 
-lib_status app_myraidenii_machine_images_load(const char *base_directory,
+lib_status app_myraidenii_machine_images_load(const char *anchor,
     const char *const image_paths[APP_MYRAIDENII_MACHINE_IMAGE_COUNT], app_myraidenii_machine_images **out_images)
 {
     app_myraidenii_machine_images *images;
-    if (out_images == LIB_NULL || base_directory == LIB_NULL || image_paths == LIB_NULL)
+    if (out_images == LIB_NULL || anchor == LIB_NULL || image_paths == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     *out_images = LIB_NULL;
     images = lib_allocate_zero(1u, sizeof(*images));
     if (images == LIB_NULL) return LIB_STATUS_NO_MEMORY;
     for (lib_size index = 0u; index < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++index) {
-        char path[1024];
+        char path[APP_MYRAIDENII_MACHINE_IMAGE_PATH_CAPACITY];
         lib_size count = 0u;
         lib_u8 digest[32];
-        lib_status status = app_myraidenii_machine_image_path(base_directory,
+        lib_status status = app_myraidenii_machine_image_path(anchor,
             image_paths[index], path);
         if (status == LIB_STATUS_OK)
             status = lib_storage_file_read_owned(path,

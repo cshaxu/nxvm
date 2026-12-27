@@ -41,14 +41,14 @@ lib_bool app_myraidenii_machine_release_inputs(emulator_machine *machine)
     return app_myraidenii_test_product_release_inputs_ok;
 }
 
-lib_status app_myraidenii_machine_images_load(const char *directory,
+lib_status app_myraidenii_machine_images_load(const char *anchor,
     const char *const paths[APP_MYRAIDENII_MACHINE_IMAGE_COUNT],
     app_myraidenii_machine_images **out_images)
 {
-    if (out_images == LIB_NULL || directory == LIB_NULL || paths == LIB_NULL)
+    if (out_images == LIB_NULL || anchor == LIB_NULL || paths == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     ++app_myraidenii_test_product_image_load_count;
-    lib_test_assert(lib_text_compare(directory, "C:\\raiden") == 0);
+    lib_test_assert(lib_text_compare(anchor, "C:\\raiden\\myraidenii.ini") == 0);
     for (lib_size index = 0u; index < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
         lib_test_assert(paths[index] != LIB_NULL && paths[index][0] != '\0');
     *out_images = app_myraidenii_test_product_image_status == LIB_STATUS_OK ?
@@ -321,7 +321,7 @@ static app_myraidenii_product_config app_myraidenii_test_product_composition_con
 {
     app_myraidenii_product_config config = {0};
 
-    lib_memory_copy(config.ini_directory, "C:\\raiden", sizeof("C:\\raiden"));
+    lib_memory_copy(config.ini_path, "C:\\raiden\\myraidenii.ini", sizeof("C:\\raiden\\myraidenii.ini"));
     for (lib_size index = 0u; index < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
         lib_c_snprintf((char *)config.image_paths[index],
             sizeof(config.image_paths[index]), "image%u.bin", (unsigned int)index);

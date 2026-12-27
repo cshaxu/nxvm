@@ -93,22 +93,19 @@ lib_bool app_myraidenii_product_config_load_text(char *text,
 lib_status app_myraidenii_product_config_load(lib_i32 argc, char **argv,
     app_myraidenii_product_config *out_config)
 {
-    lib_u8 directory[APP_MYRAIDENII_PRODUCT_PATH_CAPACITY];
-    lib_u8 path[APP_MYRAIDENII_PRODUCT_PATH_CAPACITY];
+    char path[APP_MYRAIDENII_MACHINE_IMAGE_PATH_CAPACITY];
     char *bytes;
     lib_status status;
     lib_bool result;
 
     if (out_config == LIB_NULL || argc != 1 || argv == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = lib_base_process_executable_directory((char *)directory, sizeof(directory));
+    status = lib_base_process_adjacent(path, sizeof(path), "myraidenii.ini");
     if (status != LIB_STATUS_OK) return status;
-    status = lib_base_process_adjacent((char *)path, sizeof(path), "myraidenii.ini");
-    if (status != LIB_STATUS_OK) return status;
-    status = lib_storage_file_read_text((const char *)path, 24u * 1024u, &bytes);
+    status = lib_storage_file_read_text(path, 24u * 1024u, &bytes);
     if (status != LIB_STATUS_OK) return status;
     result = app_myraidenii_product_config_load_text(bytes, out_config);
     lib_release(bytes);
-    if (result != LIB_FALSE)
-        lib_memory_copy(out_config->ini_directory, directory, sizeof(directory));
-    return result ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT;
+    if (!result) return LIB_STATUS_INVALID_ARGUMENT;
+    lib_memory_copy(out_config->ini_path, path, lib_text_length(path) + 1u);
+    return LIB_STATUS_OK;
 }

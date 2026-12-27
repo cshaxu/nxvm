@@ -235,7 +235,7 @@ int main(int argument_count, char **arguments)
     }
     for (lib_size index = 0u; index < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
         image_paths[index] = arguments[index + 1u];
-    status = app_myraidenii_machine_images_load(".", image_paths, &images);
+    status = app_myraidenii_machine_images_load(".\\", image_paths, &images);
     if (status == LIB_STATUS_OK) {
         status = app_myraidenii_machine_images_board_config(images, &config);
         if (status == LIB_STATUS_OK)

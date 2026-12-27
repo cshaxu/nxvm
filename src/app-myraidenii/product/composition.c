@@ -174,8 +174,7 @@ static lib_status app_myraidenii_product_construct(app_myraidenii_product_compos
     if (composition == LIB_NULL || composition->config == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     for (lib_size index = 0u; index < APP_MYRAIDENII_MACHINE_IMAGE_COUNT; ++index)
         paths[index] = (const char *)composition->config->image_paths[index];
-    status = app_myraidenii_machine_images_load((const char *)composition->config->ini_directory,
-        paths, &images);
+    status = app_myraidenii_machine_images_load(composition->config->ini_path, paths, &images);
     if (status == LIB_STATUS_OK)
         status = app_myraidenii_machine_images_board_config(images, &board_config);
     if (status == LIB_STATUS_OK)
