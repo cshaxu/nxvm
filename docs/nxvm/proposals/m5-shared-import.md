@@ -38,12 +38,12 @@ Defer release and delivery to a separately authorized round.
 
 ## S7 handoff
 
-S7 suspended for S8 at owner request to proceed to the next baseline.
+S7 was suspended for S8 at owner request to proceed to the next baseline.
 Retain its seven imported Lib files and local pin, unstaged on 527b39eae1.
 Ten trees, 428 files and 418 entries matched b32db7db. Lib layout,
 KVM and Lib graph checks, all three standalone DAG negatives, manifests
 and documentation passed locally. No unresolved local objection.
-Resume with a drift check before formal Windows delivery. No S7 closure.
+The [S22 delivery](../history/M5-T617-shared.md#s22-closure) completed the deferred checks.
 
 ### M5 T617 S7 Local SoftPC refresh
 
@@ -381,7 +381,7 @@ in parallel, review in order. No intermediate official releases.
 ## Component review packets
 
 Serial review record for parallel work. Stopped both waves before the joint run.
-Local reviews await S22 verification.
+Local reviews were accepted after S22 verification.
 
 ### M5 T617 S9 Shared verifier parity and reuse
 

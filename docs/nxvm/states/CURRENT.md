@@ -108,27 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T617 S22 Joint Windows acceptance
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S21. S7 and S8 await joint qualification. |
-| Admission And Approval | Owner approved continuous S9 through S22 and one final Windows delivery. |
-| Objective | Joint Windows acceptance. Review against the S8 findings and preserve all applicable contracts. |
-| Non-goals | No changes to ten frozen trees, RunOS session or Linux products. |
-| Reference Baseline | NXVM 527b39eae1 plus the S7 SoftPC b32db7db import and S8 inventory. |
-| Candidate Proposal | [Delivery ledger](../proposals/m5-shared-import.md#s9-through-s22-delivery). |
-| Files And ABI Surface | Six C and D pairs and local gates. Preserve external ABI, products and test semantics. |
-| Applicable Rules | NXVM reading set, shared coding, execution, architecture and documentation. |
-| Verification | Focused checks and independent review, then tools/delivery.cmd full at S22. |
-| Expected Markers | Negative parity, complete Windows selection and matching releases. |
-| Asset Needs | Existing local inputs and isolated temp.ini scratch only. |
-| Reporting Requirements | Eight gates per S, actual diff, receipts, remote and cleanup. |
-| Stop Conditions | Scope conflict, unverified behavior, drift, lost coverage or resource limit. |
-| Exit Criteria | Component checks, joint Windows proof and scoped verified pushes. |
-| Original Owner Request | Complete S9 through S22 in parallel with frozen shared packages. |
-| Similar-Issue Sweep | All six packages, eight Apps, CPU variants and fixture owners. |
-| Assignments | Wave one Hardware, Soft and WHP. Wave two Base, Machine and Product. Each owns its named src/test pair except verifier and CMake files owned by main. Limits and join per ledger. |
+No active NXVM product task. See [T617 S22](../history/M5-T617-shared.md#s22-closure).
 
 ### M5 Td S213 temporary output policy
 
@@ -173,6 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T617 S7 through S22 | [Import, outer component reviews and Windows delivery](../history/M5-T617-shared.md#s22-closure). |
 | T617 S2 through S6 | [Component cleanup and Windows acceptance](../history/M5-T617-shared.md#s6-closure). |
 | T617 S1 | [Windows full delivery and closure](../history/M5-T617-shared.md#s1-closure). |
 | T616 | [Windows workspace migration and closure](../history/M5-T616-temp.md#s1-closure). |

@@ -383,3 +383,257 @@ columns cover changed bodies only. A dash marks absence.
 | Function | Before | After |
 | --- | ---: | ---: |
 | main | 49 | 57 |
+
+## S22 closure
+
+S7 through S22 delivered as one Windows qualification series. T617 remains
+open with no active S. See the [inventory and plan](../proposals/m5-shared-import.md#s8-baseline).
+S7 e0d4824f03 imported exactly seven changed files. S8 0f2b851562 pinned
+SoftPC b32db7db3e76b87efbec13643cc8ce8af94b5ae3 and recorded the baseline.
+All ten Git trees, 428 file contents and 418 listed hashes agree.
+S9 through S21 joined at 6d85bdd91a. PC 291a74444c, MyNES f3614a86ba,
+MyRaidenII 194e45548e and RunOS dd4b1075f4 published 13, 2, 2 and 1 EXEs.
+Each reviewed tree was committed and pushed with remote verification.
+No RunOS source, task, guest disk or Linux build changes.
+
+### Windows verification and limits
+
+Windows CMake 4.4.1, eight slots, temp.ini isolation. Initial full
+run-6b044c25-23f4-4cb7-b68b-44a9edbeca90 took 580.378 s and failed both widths
+at the global DAG after publication run-47b680fc-4a3d-4c8c-b0ee-2405be9fc7cf.
+The explicit Product to Base edge was rejected. Reverted the local
+permission and link and added a negative for that edge. Machine now
+returns the CPU name from its actual profile. Product no longer resolves
+it or stubs Base in tests. This supersedes the initial ABI assumption.
+The appended static string pointer changes the size of
+nxvm_machine_runtime_information. Rebuild any precompiled consumers.
+All in-tree consumers rebuilt. Local manifest validation caught and
+corrected the stale CMake hash before the next full invocation.
+
+Corrected full run-40b80620-778e-4389-aaad-682030aae4b2 took 300.915 s.
+Build 115.637, discovery 1.857 and publication 0.519 seconds.
+Publication run-e38ceeff-e1bb-469a-b909-afa6b6c847f2 replaced the earlier set.
+RunOS guest-native returned Win32 13 after guest text painting during
+window handoff. No root cause established. Unchanged publication and
+identical selection resumed via tools/delivery.cmd test full with
+--resume, run-5d963880-194f-4900-9559-bd4d63123b44, 101.667 seconds.
+Guest-native passed in 9.35 s. Final depth full, no historical verifier
+reuse. Combined corrected time 402.582 seconds excluding Git and diagnosis.
+Including the rejected candidate, timed delivery commands took 982.960 s.
+These are different workloads and do not establish a guest speedup.
+
+All 1430 unit, 169 integration and 38 check obligations accounted for.
+The S6 selection lost no entry. Added the two WHP manifest tests.
+188 final batch XMLs matched requested names exactly, 1550 executions,
+no skips or failures after recovery. Direct strict compilation 385/385.
+All 18 SHA-256 pairs matched. Configuration retained per-target LTO caches.
+26 receipts archived with 2350 temporary files removed, including the
+reviewed 543-byte dotnet-suggest registration failure log. Stable caches
+preserved. No formal Linux qualification or external ABI compatibility test.
+
+### Quantitative review
+
+S9 through S21 changed 61 files, +750 / -1009 including manifests and gates.
+Production C/H -186, test C/H +37. Changed functions only, S8 static method.
+Production 1494 to 1369 points and tests 485 to 490. New negative assertions
+explain higher test scores. Largest changed production function 377 to 354.
+Coverage remains the criterion for test helpers. Keep separate raw-device
+contracts and verify independent reference vectors.
+
+### Review by step
+
+Each row covers cost, control flow, file owner, simplification, dependency,
+test pairing, verification work and peer consistency in that order.
+The function ledger below counts changes against 527b39eae1. Timings
+measure verification only. No guest throughput or latency improvement
+is inferred. Findings outside changed code retain their S8 baseline.
+
+| S | Cost | Decisions | Owner | Removed or retained | Edges | Proof | Work | Symmetry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | Reuse source text | Lib parses lexical forms | Local rules | Retire two manifest walkers | Lib only | Computed, multiline and nested probes | Four positive and two negative suites | Same hash and LF contract |
+| 10 | Two new WHP checks | One registration loop | Shared test registration | Retain native restrictions | No Soft in WHP | Base and WHP manifests | WHP x64 only | Paired src/test |
+| 11 | Fewer state writes | No new decisions | Board and Machine | Drop display_ports and display_kind | No external change | Check snapshot.kind directly | Reuse composition | Keep generation and pending separate |
+| 12 | Native size bounds | Separate info from dispatch | Product | One units choice and paired media defaults | Machine returns the static profile name | Overflow, malformed digits and info | Both widths | Floppy remains shared |
+| 13 | Remove 4096 bytes per instance and temporary path copies | Separate budget and media validation | Machine | One failure exit, preserve release | Same media owners | Length refusal, generation and presence | Existing runner fixtures | Service cancellation distinct from Turbo |
+| 14 | O(1) scan lookup | One release suffix | Adapter | Remove redundant known output | Keep PS/2 masking for independent raw injection | Keyboard and mouse fixtures | No new table generation | Set 3 has no Set 2 E0 prefix |
+| 15 | Hoist blink policy | Separate cell caching | Video | Keep capture and conversion validation | No KVM in chips | 1024 static blink combinations and display tests | Reuse unchanged frame path | Cursor and glyph behavior retained |
+| 16 | Remove duplicate dispatch checks | Separate drive commands | Xebec | Retain per-command sense effects | No board coupling | 256 static opcode classifications and HDC tests | Reuse controller suite | FDC uses distinct protocol, unchanged |
+| 17 | Check invariants at entry | Merge opcode intervals | Base | Keep per-span, alias and full-line proof | No provider change | 524288 immediate and 512 ModRM static comparisons, invalid writes | No additional route probe | Read and write validate caller input |
+| 18 | One common exit head decode | Separate string plan and MOV | WHP | Keep scalar execution decoder | Private native contract | String matrix and MOV, REP, width cases | Reuse store test | VM86 and CS.D remain distinct |
+| 19 | Fixed FPU lookup | Replace three command switches | Soft | Merge fault-only MSR paths | No new contract | Nine metadata rows and CPU tests | No extra executable | Model ranges retained |
+| 20 | 768-byte fixed opcode table | One 386 predicate per affected function | Soft timing | Preserve dynamic penalties | No generated code | Ten fixed rows, timing ledgers | Same profiles | Preserve special LOCK costs |
+| 21 | Shared test setup | Retire duplicate operand helpers | KBC and CPU fixtures | Preserve independent expectations | Same component only | PIC order, CMPXCHG and XADD | Same case identities | One writer per fixture |
+| 22 | Joint Windows qualification | Corrected Product information edge | Main | Preserve S7 payload | No sibling runtime dependency | Receipt and receiver checks | One combined matrix | Scoped owner delivery |
+
+Two waves shared three helper slots. Base reviewed verifier changes, Machine
+reviewed Soft, Product reviewed WHP and Base reviewed Machine and Product.
+Base rechecked the final profile-name edge and WHP registrations. Main reviewed all diffs, including Hardware command, blink and keyboard
+paths. The S8 high scores are inspection priorities, not a cap. Retain
+dynamic timing, device state, negative assertions and independent oracles.
+No broad rewrite of V30, FDC, cache providers or the scalar operand engine.
+
+
+### S22 brief
+
+### M5 T617 S22 Joint Windows acceptance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S21. S7 and S8 await joint qualification. |
+| Admission And Approval | Owner approved continuous S9 through S22 and one final Windows delivery. |
+| Objective | Joint Windows acceptance. Review against the S8 findings and preserve all applicable contracts. |
+| Non-goals | No changes to ten frozen trees, RunOS session or Linux products. |
+| Reference Baseline | NXVM 527b39eae1 plus the S7 SoftPC b32db7db import and S8 inventory. |
+| Candidate Proposal | [Delivery ledger](../proposals/m5-shared-import.md#s9-through-s22-delivery). |
+| Files And ABI Surface | Six C and D pairs and local gates. Preserve external ABI, products and test semantics. |
+| Applicable Rules | NXVM reading set, shared coding, execution, architecture and documentation. |
+| Verification | Focused checks and independent review, then tools/delivery.cmd full at S22. |
+| Expected Markers | Negative parity, complete Windows selection and matching releases. |
+| Asset Needs | Existing local inputs and isolated temp.ini scratch only. |
+| Reporting Requirements | Eight gates per S, actual diff, receipts, remote and cleanup. |
+| Stop Conditions | Scope conflict, unverified behavior, drift, lost coverage or resource limit. |
+| Exit Criteria | Component checks, joint Windows proof and scoped verified pushes. |
+| Original Owner Request | Complete S9 through S22 in parallel with frozen shared packages. |
+| Similar-Issue Sweep | All six packages, eight Apps, CPU variants and fixture owners. |
+| Assignments | Wave one Hardware, Soft and WHP. Wave two Base, Machine and Product. Each owns its named src/test pair except verifier and CMake files owned by main. Limits and join per ledger. |
+
+### Function scores
+
+#### src/nxvm-hardware
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| nxvm_hardware_adapter_keyboard_set1_to_set2 | 4 | 2 |
+| nxvm_hardware_adapter_keyboard_map_kvm_event_for_scan_set | 26 | 23 |
+| nxvm_hardware_board_base_configure_display | 9 | 9 |
+| nxvm_hardware_chips_hdc_xebec_command_is_defined | 8 | - |
+| nxvm_hardware_chips_hdc_xebec_complete_dcb | 62 | 35 |
+| nxvm_hardware_chips_hdc_xebec_drive_command | - | 26 |
+| nxvm_hardware_chips_video_capture_text_snapshot_from | 60 | 54 |
+| nxvm_hardware_chips_video_cache_text_cells | - | 8 |
+
+#### src/nxvm-machine
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| nxvm_machine_runtime_publish_snapshot | 9 | 9 |
+| nxvm_machine_runtime_bind_display | 2 | 1 |
+| nxvm_machine_runtime_driver_copy_frame | 3 | 1 |
+| nxvm_machine_runtime_copy_path | 5 | - |
+| nxvm_machine_runtime_insert_floppy_at | 6 | 2 |
+| nxvm_machine_runtime_remove_fdd_direct | 5 | - |
+| nxvm_machine_runtime_set_emulator_media | 6 | 7 |
+| nxvm_machine_runtime_insert_hdd_at_startup | 8 | 5 |
+| nxvm_machine_runtime_create | 39 | 19 |
+| nxvm_machine_runtime_validate_media | - | 17 |
+| nxvm_machine_runtime_get_information | 12 | 12 |
+| nxvm_machine_runtime_runner_fail | 1 | - |
+| nxvm_machine_runtime_runner_run | 40 | 32 |
+| nxvm_machine_runtime_runner_budget | - | 8 |
+
+#### src/nxvm-product
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| nxvm_product_composition_standard_extension | 21 | 4 |
+| nxvm_product_composition_extension_info | - | 14 |
+| nxvm_product_composition_read_information | 5 | 5 |
+| nxvm_product_composition_ini_memory | 7 | 5 |
+| nxvm_product_composition_ini_document | 18 | 19 |
+
+#### src/x86-core-base
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| x86_core_base_cpu_decode_address | 12 | 12 |
+| x86_core_base_cpu_decode_modrm_present | 39 | 34 |
+| x86_core_base_cpu_decode_immediate_bytes | 50 | 48 |
+| x86_core_base_machine_memory_offset | 9 | 7 |
+| x86_core_base_machine_memory_access_is_valid | 2 | - |
+| x86_core_base_machine_memory_route_resolve | 51 | 41 |
+| x86_core_base_machine_memory_write_physical | 8 | 8 |
+| x86_core_base_machine_memory_query_physical | 4 | 10 |
+
+#### src/x86-core-soft
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| x86_core_soft_cpu_wrmsr | 1 | - |
+| x86_core_soft_cpu_rdmsr | 1 | - |
+| x86_core_soft_cpu_dispatch_0f | 93 | 93 |
+| x86_core_soft_cpu_primary_source_instruction_cost | 377 | 354 |
+| x86_core_soft_cpu_control_stack_source_instruction_cost | 262 | 262 |
+| x86_core_soft_cpu_80386_source_instruction_cost | 61 | 52 |
+| x86_core_soft_fpu_operation_metadata_get | 18 | 14 |
+| x86_core_soft_fpu_external_l2_ticks | 18 | - |
+| x86_core_soft_fpu_begin_command | 12 | 6 |
+
+#### src/x86-core-whp
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| x86_core_whp_transfer | 14 | 14 |
+| x86_core_whp_string_prepare | 69 | - |
+| x86_core_whp_store_move | 37 | 20 |
+| x86_core_whp_string_plan | - | 32 |
+| x86_core_whp_prepare_transfer | - | 45 |
+
+#### test/nxvm-hardware
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| nxvm_hardware_test_board_base_initialize_pic | 1 | - |
+| main | 33 | 33 |
+| nxvm_hardware_test_board_base_kbc_initialize_pic | 1 | - |
+| nxvm_hardware_test_board_base_kbc_initialize_pic | - | 1 |
+
+#### test/nxvm-machine
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| nxvm_machine_test_runtime_session_contract | 11 | 12 |
+| nxvm_machine_test_runtime_check_floppy_lifecycle | 11 | 14 |
+| nxvm_machine_test_runtime_support_display_composition_capture | 3 | 3 |
+| nxvm_machine_test_runtime_support_check_display_composition | 86 | 86 |
+
+#### test/nxvm-product
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| nxvm_machine_runtime_get_information | 1 | 1 |
+| x86_core_base_cpu_profile_name | 1 | - |
+| main | 73 | 75 |
+| main | 57 | 58 |
+| nxvm_product_test_composition_memory_limit | - | 6 |
+
+#### test/x86-core-base
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| main | 23 | 26 |
+| x86_core_base_test_machine_mixed_tail | 12 | 14 |
+
+#### test/x86-core-soft
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| x86_core_soft_test_cpu_cmpxchg_operand | 6 | - |
+| x86_core_soft_test_cpu_cmpxchg_set_operand | 6 | - |
+| x86_core_soft_test_cpu_cmpxchg_flags | 10 | 8 |
+| x86_core_soft_test_cpu_cmpxchg_register_forms | 17 | 17 |
+| x86_core_soft_test_cpu_cmpxchg_memory_forms | 26 | 26 |
+| x86_core_soft_test_cpu_xadd_operand | 6 | - |
+| x86_core_soft_test_cpu_xadd_set_operand | 6 | - |
+| x86_core_soft_test_cpu_xadd_flags | 10 | 8 |
+| x86_core_soft_test_cpu_xadd_register_forms | 15 | 15 |
+| x86_core_soft_test_cpu_xadd_memory_forms | 23 | 23 |
+| x86_core_soft_test_cpu_support_instruction_operand | - | 6 |
+| x86_core_soft_test_cpu_support_instruction_set_operand | - | 6 |
+
+#### test/x86-core-whp
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| x86_core_whp_test_string_case | 32 | 33 |
+| main | 15 | 15 |
+| x86_core_whp_test_move_exit | - | 4 |
