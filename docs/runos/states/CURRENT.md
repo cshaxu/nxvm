@@ -158,6 +158,8 @@ queue. Closed with this documentation delivery.
 | Exit Criteria | Reproduce or explicitly bound each failure independently and identify the next verifiable change. Unresolved HAL creation blocks T42. |
 | Similar-Issue Sweep | Compare runtime, offscreen and direct driver probes for ownership, structure sizes, release order and error results. |
 
+[S1 closed](../history/M2-T42-9ex.md#s1-disposition) after 6b17df79f4. T42 open. S2 pending.
+
 ## Earlier deliveries
 
 | Task | Disposition |
