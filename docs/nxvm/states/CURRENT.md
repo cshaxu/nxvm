@@ -108,7 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. See [T617 S22](../history/M5-T617-shared.md#s22-closure).
+No active NXVM product task. T617 remains open after [S23](../history/M5-T617-shared.md#s23-closure).
 
 ### M5 Td S213 temporary output policy
 
@@ -153,6 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T617 S23 | [Shared Windows acceptance](../history/M5-T617-shared.md#s23-closure). |
 | T617 S7 through S22 | [Import, outer component reviews and Windows delivery](../history/M5-T617-shared.md#s22-closure). |
 | T617 S2 through S6 | [Component cleanup and Windows acceptance](../history/M5-T617-shared.md#s6-closure). |
 | T617 S1 | [Windows full delivery and closure](../history/M5-T617-shared.md#s1-closure). |

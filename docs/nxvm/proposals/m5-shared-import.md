@@ -408,3 +408,10 @@ Local reviews were accepted after S22 verification.
 S10 through S21 retain the same owners, verification, limits and stop
 conditions. Each objective is the corresponding numbered ledger row.
 The S22 packet owns joint qualification.
+
+## S23 acceptance
+
+Pin SoftPC 07079726 for the five shared pairs. Check parity and time the
+Windows unit, integration and gate inventory alone and together. Preserve
+T616 routing, the S22 stronger checks and all product receivers. Deliver
+by owner after full Windows verification. Keep T617 open.

@@ -637,3 +637,103 @@ No broad rewrite of V30, FDC, cache providers or the scalar operand engine.
 | x86_core_whp_test_string_case | 32 | 33 |
 | main | 15 | 15 |
 | x86_core_whp_test_move_exit | - | 4 |
+
+## S23 closure
+
+Owner-approved Windows refresh after S22. T617 remains open. The
+[plan](../proposals/m5-shared-import.md#s23-acceptance) covers all Apps.
+Shared P1 218f0acfe7 imported SoftPC 07079726. NXVM P2 af63e21165 pinned
+the ten trees and delivered thirteen PC receivers. MyNES P3 1f68f3edf3,
+MyRaidenII P4 219c198de4 and runos P5 86a7f0910b delivered the remaining
+five. Each technical push verified its remote ID. P6 records closure.
+
+### Windows evidence
+
+CMake 4.4.1, Windows x64 and x86, eight slots. Independent
+tools/test.cmd component full receipts in seconds, including setup.
+First pass includes changed standalone configurations. Hot samples
+are single observations, not stable estimates.
+
+| Owner | S22 hot | First | S23 hot | Hot receipt prefix |
+| --- | ---: | ---: | ---: | --- |
+| lib | 18.951 | 19.371 | 15.113 | b6e5fe25 |
+| kvm | 34.251 | 36.189 | 35.915 | 9ba5ea41 |
+| emulator | 18.055 | 26.231 | 15.782 | bf2c234c |
+| x86-debug | 16.760 | 23.624 | 9.945 | 4ac3dc0b |
+| ibmpc-product | 18.649 | 30.286 | 11.645 | 12c09ea0 |
+
+Four-slot warmup Lib 40.142 s. KVM run-134cb5cf-2f91-4ad6-b899-8f198e0b0aba
+failed x64 frontend line 128 after 32.066 s. The combined middle-click
+and release assertion does not isolate the cause. Unchanged both-width
+reruns, joint test and Large passed. No timeout or assertion relaxed.
+
+Joint diagnostic run-134832ca-baee-4f30-a37b-d840aa330b1a used cached
+Ninja package and check-package targets in both canonical trees, then
+combined the five qualification.validate plans in the table order into
+one qualification.prove call under the workspace lock. Exact selection
+matched independent full runs, 286 unit and 12 integration obligations,
+264 executions. Tests 32.664 s, total 36.892 s including setup. No
+standalone reconfiguration, App or global checks in this diagnostic.
+No new entry point. Independent hot total 88.400 s vs 106.666 s.
+
+tools/delivery.cmd full run-29068121-d46e-4785-979b-6f13df1a4f8b
+passed first attempt. Publication run-16bb83c0-3c36-4ec7-8a1c-57758bcc62fe.
+Technical 234.164 s including build 22.680, publication 0.546 and tests
+195.412. Five reviews and commit-push commands 76.269 s separately.
+Full S22 selection retained, 1430 unit, 169 integration, 38 checks.
+188 XML batches matched, 1549 passes plus 88 shared obligations, no
+skip or failure. S22 resume separately executed x86 kvm.naming-forbidden
+covered here by x64 as in the original S22 plan. No historical verifier
+reuse. Strict compile 385/385 and 373/373. All 18 candidate and receiver
+hashes matched. No Linux products. RunOS packet unchanged.
+
+### Eight checks
+
+1. Performance. No runtime changes. Debug and PC tests account for most
+   hot savings. KVM increased 1.664 s in this sample. No sustained claim.
+2. Complexity. C and headers unchanged. Static CMake proxy counts one per
+   script body or function plus leading if, elseif, foreach, while and
+   same-line AND/OR. Eleven files total 251 to 254, peak 46 to 29.
+   Emulator body 38 to 22 plus emulator_check_source 17. KVM body 46 to
+   19 plus kvm_check_source 29. Added emulator_test_machine_source,
+   emulator_test_source and kvm_test_keyboard_call at one each for safe
+   fixture argument handling. Removed both test_expect_rejected helpers
+   at three each, PC body 24 to 23. Shared lib_test_forbidden_links adds
+   four for real process failure and remaining edge checks.
+3. Ownership. Traversal delegates to the same per-source policy for
+   real files and synthetic probes. Launcher inheritance stays in tests.
+4. Simplicity. Source gates +38/-28 and test scripts +120/-98 excluding
+   manifests. Reused diagnostics replace repeated copies and processes.
+5. Dependencies. No ABI or runtime edge change. Kept independent link
+   probes, stronger local checks and per-width compiler inputs.
+6. Symmetry. All ten trees match SoftPC through abf3d293, 428 files.
+   All fourteen forbidden link cases retained across both B packages.
+7. Efficiency. Kept native and mutation locks, isolated T616 slots and
+   persistent caches. Archived 30 receipts. Removed 1866 spent files
+   and one reviewed 543-byte registration error log. Retained 2746588153
+   bytes under quota.
+8. Consistency. No renamed targets, interfaces or products. The only
+   local technical adaptation updates the existing freeze record.
+
+### S23 brief
+
+### M5 T617 S23 Shared acceptance refresh
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue open T617 after S22. |
+| Admission And Approval | Owner approved S23 at 75a594a901 for all five PC profiles, MyNES, MyRaidenII and RunOS. No exceptions. |
+| Objective | Import the ten SoftPC trees verbatim and measure independent and joint Windows acceptance. |
+| Non-goals | No Linux products, RunOS session changes or public forks. |
+| Reference Baseline | NXVM 75a594a901 and SoftPC b32db7db to 07079726. |
+| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s23-acceptance). |
+| Files And ABI Surface | Five src and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
+| Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
+| Verification | Compare Git trees and manifests, dual-width component full, joint timing, tools/delivery.cmd full, review and verify pushes. |
+| Expected Markers | Same S22 inventory or explained additions, Windows full depth, all receiver hashes match. |
+| Asset Needs | Existing authorized Windows fixtures and temp.ini workspace. |
+| Reporting Requirements | Eight gates, timing, failures, receipts, cleanup and remote IDs. |
+| Stop Conditions | Drift, lost checks, unsafe resource contention, quota or scope conflict. |
+| Exit Criteria | Verified Windows delivery, exact import, clean tree and remote parity. |
+| Original Owner Request | Import latest SoftPC, preserve stronger checks and T616, time both widths together and separately, complete Large and push. |
+| Similar-Issue Sweep | Check launcher arguments, isolated probes, resource locks and dependencies across all five pairs and consumers. |
