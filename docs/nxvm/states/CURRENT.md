@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T617 S6 Audit the combined changes and deliver all Windows receivers
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continue T617 after S5. S2 through S6 share a final qualification. |
-| Admission And Approval | Owner approved parallel component work and one Windows full round at S6. |
-| Objective | Audit the combined changes and deliver all Windows receivers. |
-| Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
-| Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
-| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
-| Files And ABI Surface | S6 assignment below the proposal heading. Preserve public semantics and ABI. |
-| Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
-| Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
-| Expected Markers | All legacy negative cases, all Windows receivers, exact coverage and unchanged pins. |
-| Asset Needs | Existing local inputs only, temp.ini budget, current workspace and stable caches. |
-| Reporting Requirements | Eight gates by component, failures, cleanup, remote and final diff. |
-| Stop Conditions | Overlap, frozen drift, budget violation, scope restriction or unverified behavior. |
-| Exit Criteria | Reviewed component, then combined proof and verified owner pushes before closure. |
-| Original Owner Request | Execute S2 through S6 continuously with parallel component audits and fixes. |
-| Similar-Issue Sweep | Both widths, directory roots, protocol consumers, fixture authority and cache hits. |
+No active NXVM product task. See [T617 S6](../history/M5-T617-shared.md#s6-closure).
 
 ### M5 Td S213 temporary output policy
 
@@ -172,6 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T617 S2 through S6 | [Component cleanup and Windows acceptance](../history/M5-T617-shared.md#s6-closure). |
 | T617 S1 | [Windows full delivery and closure](../history/M5-T617-shared.md#s1-closure). |
 | T616 | [Windows workspace migration and closure](../history/M5-T616-temp.md#s1-closure). |
 | T615 | [Full Windows acceptance and closure](../history/M5-T615-softpc-refresh.md#s1-closure). |
