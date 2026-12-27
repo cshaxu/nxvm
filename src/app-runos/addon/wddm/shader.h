@@ -31,8 +31,8 @@ typedef struct app_runos_addon_wddm_program_data {
     BOOL indexed;
     UINT input_mask, declared, semantics[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
     UINT written, defined_bool, literal_bool, arms;
-    UINT defined_int, loop_depth;
-    BOOL loops;
+    UINT defined_int, loop_depth, static_ops;
+    BOOL loops, calls;
     INT literal_int[APP_RUNOS_ADDON_WDDM_INTS][4];
     app_runos_addon_wddm_arm arm[APP_RUNOS_ADDON_WDDM_FLOW_LIMIT];
     UINT used;
@@ -237,10 +237,14 @@ static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_program_data *pr
     const UINT *words, UINT count, BOOL pixel, const BYTE *relative)
 {
     const UINT reg = 0x80000000u | D3DSP_REGTYPE_MASK | D3DSP_REGTYPE_MASK2 | D3DSP_REGNUM_MASK;
+    /* Partial precision is permission to reduce precision. The hardware
+     * interpreter keeps full precision. TEXKILL has no result modifier. */
+    const UINT precision = pixel && (words[0] & D3DSI_OPCODE_MASK) != D3DSIO_TEXKILL
+        ? D3DSPDM_PARTIALPRECISION : 0;
     UINT i, dst = words[1];
     int slot = app_runos_addon_wddm_destination(program, words[0] & D3DSI_OPCODE_MASK, dst, pixel);
     if (slot < 0 || !(dst & 0x80000000u) ||
-        (dst & ~(reg | D3DSP_WRITEMASK_ALL | D3DSPDM_SATURATE))) return FALSE;
+        (dst & ~(reg | D3DSP_WRITEMASK_ALL | D3DSPDM_SATURATE | precision))) return FALSE;
     op->opcode = (BYTE)words[0];
     op->destination = (BYTE)slot;
     op->mask = (BYTE)((dst & D3DSP_WRITEMASK_ALL) >> 16);
@@ -281,6 +285,10 @@ static BOOL app_runos_addon_wddm_declaration(app_runos_addon_wddm_program_data *
 {
     UINT dst = args[1], index = dst & D3DSP_REGNUM_MASK;
     UINT type = app_runos_addon_wddm_register(dst);
+    /* The one-sample target uses the same interpolation point for
+     * center and centroid. These modifiers apply to interpolants only. */
+    if (pixel && type != D3DSPR_SAMPLER)
+        dst &= ~(D3DSPDM_PARTIALPRECISION | D3DSPDM_MSAMPCENTROID);
     if ((dst & ~(D3DSP_REGTYPE_MASK | D3DSP_REGTYPE_MASK2 | D3DSP_REGNUM_MASK |
         D3DSP_WRITEMASK_ALL)) != 0x80000000u || !(dst & D3DSP_WRITEMASK_ALL)) return FALSE;
     if (!pixel) return type == D3DSPR_INPUT &&
@@ -490,6 +498,7 @@ static BOOL app_runos_addon_wddm_loop(app_runos_addon_wddm_program_data *program
         choice->kind = kind;
         choice->before = program->written;
         if (counter) program->written |= APP_RUNOS_ADDON_WDDM_HAS_AL;
+        ++program->static_ops;
         ++program->loop_depth;
         program->loops = TRUE;
         op->opcode = D3DSIO_LOOP;
@@ -546,11 +555,11 @@ static BOOL app_runos_addon_wddm_statement(app_runos_addon_wddm_program_data *pr
     }
 }
 
-/* vs_2_0 permits only forward calls from main. Resolve the sixteen
- * possible labels once at creation, then inline the referenced code.
- * The device receives neither a call stack nor raw shader tokens. */
+/* A call refers to the ordinal of its label. The byte offset cannot
+ * be fixed until the device's static choices are known. */
 typedef struct app_runos_addon_wddm_routines {
     UINT body[APP_RUNOS_ADDON_WDDM_LABELS], start;
+    BYTE ordinal[APP_RUNOS_ADDON_WDDM_LABELS];
 } app_runos_addon_wddm_routines;
 
 static int app_runos_addon_wddm_label(UINT word)
@@ -570,6 +579,7 @@ static BOOL app_runos_addon_wddm_labels(app_runos_addon_wddm_routines *table,
     const UINT *words, UINT pos, UINT size)
 {
     BOOL returned = FALSE;
+    BYTE ordinal = 0;
     SecureZeroMemory(table->body, sizeof(table->body));
     while (pos < size) {
         UINT word = words[pos], length = app_runos_addon_wddm_length(word);
@@ -582,7 +592,8 @@ static BOOL app_runos_addon_wddm_labels(app_runos_addon_wddm_routines *table,
                 label = app_runos_addon_wddm_label(words[pos + 1]);
                 if (label < 0 || table->body[label]) return FALSE;
                 table->body[label] = pos + 2;
-            }
+                table->ordinal[label] = ordinal++;
+            } else if ((word & D3DSI_OPCODE_MASK) == D3DSIO_LABEL) return FALSE;
             returned = word == D3DSIO_RET;
             if (returned && !table->start) table->start = pos;
         }
@@ -606,16 +617,21 @@ static BOOL app_runos_addon_wddm_call(app_runos_addon_wddm_program_data *program
     app_runos_addon_wddm_routines *table)
 {
     app_runos_addon_wddm_flow local;
+    UINT first, arms, static_ops;
     BOOL conditional = words[pos] == (0x02000000u | D3DSIO_CALLNZ);
     int label;
     if (!conditional && words[pos] != (0x01000000u | D3DSIO_CALL)) return FALSE;
     label = app_runos_addon_wddm_label(words[pos + 1]);
     if (label < 0) return FALSE;
     if (!table->start && !app_runos_addon_wddm_labels(table, words, pos, size)) return FALSE;
-    if (!table->body[label]) return FALSE;
+    if (!table->body[label] || program->count == program->limit) return FALSE;
     if (conditional && !app_runos_addon_wddm_if(program, flow, words[pos + 2])) return FALSE;
-    /* The table pass verified lengths and a terminating RET. An IF
-     * cannot close a choice belonging to the caller. */
+    /* Check definite a0, aL and output writes in the caller's context.
+     * Only the CALL is retained here. Each body is emitted once after
+     * the main RET regardless of how many sites reference it. */
+    first = program->count;
+    arms = program->arms;
+    static_ops = program->static_ops;
     local.depth = 0;
     pos = table->body[label];
     while (words[pos] != D3DSIO_RET) {
@@ -627,7 +643,36 @@ static BOOL app_runos_addon_wddm_call(app_runos_addon_wddm_program_data *program
         pos += count + 1;
     }
     if (local.depth) return FALSE;
+    SecureZeroMemory(program->code + first, (program->count - first) * sizeof(*program->code));
+    program->count = first;
+    program->arms = arms;
+    /* CALLNZ already consumes a Boolean arm. Count the body once at emission. */
+    program->static_ops = static_ops + !conditional;
+    program->code[first].opcode = D3DSIO_CALL;
+    program->code[first].destination = table->ordinal[label];
+    ++program->count;
+    program->calls = TRUE;
     return !conditional || app_runos_addon_wddm_merge(program, flow, D3DSIO_ENDIF);
+}
+
+static BOOL app_runos_addon_wddm_bodies(app_runos_addon_wddm_program_data *program,
+    const UINT *words, UINT pos)
+{
+    app_runos_addon_wddm_flow flow;
+    flow.depth = 0;
+    /* The label scan checked lengths and RET boundaries. All call
+     * sites already validated any inherited address registers. */
+    while (words[pos] != D3DSIO_END) {
+        UINT word = words[pos], count = app_runos_addon_wddm_length(word);
+        if (word == D3DSIO_RET) {
+            if (flow.depth || program->count == program->limit) return FALSE;
+            program->code[program->count++].opcode = D3DSIO_RET;
+            program->written = APP_RUNOS_ADDON_WDDM_HAS_AL | 15u;
+        } else if (word != (0x01000000u | D3DSIO_LABEL) &&
+            !app_runos_addon_wddm_step(program, &flow, words + pos, count, FALSE)) return FALSE;
+        pos += count + 1;
+    }
+    return TRUE;
 }
 
 static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *program,
@@ -647,8 +692,9 @@ static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *progr
         if (count >= size - pos) return FALSE;
         if (word == D3DSIO_END || (!pixel && word == D3DSIO_RET)) {
             if (flow.depth || !(program->written & APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT)) return FALSE;
-            if (word == D3DSIO_END) return pos + 1 == size;
-            return pos == table.start || (pos + 2 == size && words[pos + 1] == D3DSIO_END);
+            if (word == D3DSIO_END) return !table.start && pos + 1 == size;
+            if (!table.start) return pos + 2 == size && words[pos + 1] == D3DSIO_END;
+            return pos == table.start && app_runos_addon_wddm_bodies(program, words, pos);
         }
         if (opcode == D3DSIO_CALL || opcode == D3DSIO_CALLNZ) {
             if (pixel || !app_runos_addon_wddm_call(program, &flow, words, pos, size, &table)) return FALSE;
@@ -662,7 +708,8 @@ static HRESULT app_runos_addon_wddm_program(HANDLE *result, const UINT *words, U
 {
     app_runos_addon_wddm_program_data *shader = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*shader));
     if (!shader) return E_OUTOFMEMORY;
-    if (!app_runos_addon_wddm_decode(shader, words, bytes, pixel)) {
+    if (!app_runos_addon_wddm_decode(shader, words, bytes, pixel) ||
+        shader->arms + shader->static_ops > APP_RUNOS_ADDON_WDDM_FLOW_LIMIT) {
         HeapFree(GetProcessHeap(), 0, shader);
         return D3DERR_INVALIDCALL;
     }

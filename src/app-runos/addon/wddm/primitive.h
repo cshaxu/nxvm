@@ -292,18 +292,30 @@ static void app_runos_addon_wddm_pack_program(const app_runos_addon_wddm_program
 
 /* Count each loop header at the enclosing frequency and each END at
  * the body frequency. The decoder already checked nesting and types. */
-static BOOL app_runos_addon_wddm_pack_loops(const app_runos_addon_wddm_client *device,
+static BOOL app_runos_addon_wddm_pack_flow(const app_runos_addon_wddm_client *device,
     app_runos_board_strip *strip)
 {
     const app_runos_addon_wddm_program_data *vs = device->vertex;
     struct { app_runos_board_instruction *header; UINT start, repeat; } stack[APP_RUNOS_BOARD_LOOP_DEPTH];
+    UINT visits[APP_RUNOS_ADDON_WDDM_LABELS];
+    BYTE target[APP_RUNOS_ADDON_WDDM_LABELS];
+    app_runos_board_instruction *calls[APP_RUNOS_ADDON_WDDM_FLOW_LIMIT];
+    UINT sites = 0, body = 0;
     UINT i, depth = 0, repeat = 1, budget = APP_RUNOS_BOARD_VERTEX_BUDGET;
+    if (vs->calls) SecureZeroMemory(visits, sizeof(visits));
     for (i = 0; i < strip->vertex.count; ++i) {
         app_runos_board_instruction *op = i < APP_RUNOS_BOARD_INSTRUCTIONS ?
             &strip->vertex.code[i] : &strip->vertex_tail[i - APP_RUNOS_BOARD_INSTRUCTIONS];
         if (repeat > budget) return FALSE;
         budget -= repeat;
-        if (op->opcode == D3DSIO_LOOP) {
+        if (op->opcode == D3DSIO_CALL) {
+            if (sites == ARRAYSIZE(calls)) return FALSE;
+            calls[sites++] = op;
+            visits[op->destination] += repeat;
+        } else if (op->opcode == D3DSIO_RET && i + 1 < strip->vertex.count) {
+            target[body] = (BYTE)(i + 1);
+            repeat = visits[body++];
+        } else if (op->opcode == D3DSIO_LOOP) {
             UINT index = op->mask;
             const INT *value = vs->defined_int & (1u << index) ? vs->literal_int[index] : device->vs_int[index];
             if ((UINT)value[0] > 255) return FALSE;
@@ -323,6 +335,7 @@ static BOOL app_runos_addon_wddm_pack_loops(const app_runos_addon_wddm_client *d
             repeat = stack[depth].repeat;
         }
     }
+    for (i = 0; i < sites; ++i) calls[i]->destination = target[calls[i]->destination];
     return TRUE;
 }
 
@@ -343,7 +356,8 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         }
         app_runos_addon_wddm_pack_program(program, device->vs_bool, out,
             i ? strip->pixel_tail : strip->vertex_tail);
-        if (program->loops && !app_runos_addon_wddm_pack_loops(device, strip)) return FALSE;
+        if ((program->loops || program->calls) && !app_runos_addon_wddm_pack_flow(device, strip))
+            return FALSE;
         for (j = 0; j < program->used; ++j) {
             UINT *dest = j < 32 ? strip->constants[i][j] : strip->vertex_constants[j - 32];
             UINT index = program->registers[j];

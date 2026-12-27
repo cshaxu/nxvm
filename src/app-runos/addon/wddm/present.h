@@ -108,8 +108,6 @@ static BOOLEAN app_runos_addon_wddm_extents(app_runos_board_packet *packet,
     if (packet->bytes > MAXUSHORT || packet->rows > MAXUSHORT ||
         command->source_width > MAXUSHORT || command->source_height > MAXUSHORT)
         return FALSE;
-    packet->operation = command->operation == APP_RUNOS_ADDON_WDDM_DRAW ?
-        APP_RUNOS_BOARD_DRAW : APP_RUNOS_BOARD_STRETCH;
     packet->bytes |= command->source_width << 16;
     packet->rows |= command->source_height << 16;
     return TRUE;
@@ -141,6 +139,34 @@ static BOOLEAN app_runos_addon_wddm_textures(DXGKARG_RENDER *args,
     return index == args->AllocationListSize;
 }
 
+static UINT app_runos_addon_wddm_operation(const app_runos_addon_wddm_command *command)
+{
+    switch (command->operation) {
+    case APP_RUNOS_ADDON_WDDM_MARKER:
+        return command->width == 1 && command->height == 1 ? APP_RUNOS_BOARD_COLOR : 0;
+    case APP_RUNOS_ADDON_WDDM_CLEAR:
+        return APP_RUNOS_BOARD_RENDER_CLEAR;
+    case APP_RUNOS_ADDON_WDDM_DRAW:
+        return APP_RUNOS_BOARD_DRAW;
+    case APP_RUNOS_ADDON_WDDM_COPY:
+        return command->width == command->source_width && command->height == command->source_height
+            ? APP_RUNOS_BOARD_BLIT : APP_RUNOS_BOARD_STRETCH;
+    default:
+        return 0;
+    }
+}
+
+static BOOLEAN app_runos_addon_wddm_source_location(const DXGK_ALLOCATIONLIST *list,
+    D3DDDI_PATCHLOCATIONLIST **out, const app_runos_addon_wddm_command *command,
+    app_runos_board_packet *packet)
+{
+    if (!command->source_width || !command->source_height || command->source_width > MAXULONG / 4)
+        return FALSE;
+    return app_runos_addon_wddm_location(list, out, 1, FIELD_OFFSET(app_runos_board_packet, source),
+        command->source_x, command->source_y, command->source_width * 4u, command->source_height,
+        &packet->source_pitch, &packet->source);
+}
+
 /* Translate one complete operation. Build every relocation from the
  * kernel's allocation list, never from a guest-provided physical address. */
 static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
@@ -149,39 +175,30 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     app_runos_board_packet packet = {APP_RUNOS_BOARD_PROTOCOL, sizeof(packet)};
     D3DDDI_PATCHLOCATIONLIST *out = args->pPatchLocationListOut;
     BOOLEAN draw = command->operation == APP_RUNOS_ADDON_WDDM_DRAW;
-    BOOLEAN copy = command->operation == APP_RUNOS_ADDON_WDDM_COPY;
-    BOOLEAN source = copy || (draw && (command->source_width || command->source_height));
-    UINT count = source ? 2u : 1u;
     BOOLEAN multi = draw && args->CommandLength == sizeof(*command) + sizeof(app_runos_board_strip);
-    BOOLEAN marker = command->operation == APP_RUNOS_ADDON_WDDM_MARKER;
-    if (marker && (command->width != 1 || command->height != 1)) return STATUS_INVALID_PARAMETER;
-    if ((!draw && !copy && !marker && command->operation != APP_RUNOS_ADDON_WDDM_CLEAR) ||
-        args->AllocationListSize < count || (!multi && args->AllocationListSize != count) ||
-        !args->pAllocationList[0].WriteOperation ||
-        !command->width || command->width > MAXULONG / 4 || !command->height)
+    UINT count = 1;
+    packet.operation = app_runos_addon_wddm_operation(command);
+    if (!packet.operation || !command->width || command->width > MAXULONG / 4 || !command->height)
         return STATUS_INVALID_PARAMETER;
+    if (command->operation == APP_RUNOS_ADDON_WDDM_COPY ||
+        (draw && (command->source_width || command->source_height))) ++count;
+    if (args->AllocationListSize < count || (!multi && args->AllocationListSize != count) ||
+        !args->pAllocationList[0].WriteOperation) return STATUS_INVALID_PARAMETER;
     if (args->PatchLocationListOutSize < args->AllocationListSize || args->DmaSize < sizeof(packet))
         return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
-    packet.operation = copy ? APP_RUNOS_BOARD_BLIT : marker ? APP_RUNOS_BOARD_COLOR : APP_RUNOS_BOARD_RENDER_CLEAR;
     packet.bytes = command->width * 4;
     packet.rows = command->height;
     if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 0,
             FIELD_OFFSET(app_runos_board_packet, offset), command->x, command->y,
             packet.bytes, packet.rows, &packet.pitch, &packet.offset))
         return STATUS_INVALID_PARAMETER;
-    if (source) {
-        if (!command->source_width || !command->source_height ||
-            command->source_width > MAXULONG / 4) return STATUS_INVALID_PARAMETER;
-        if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 1,
-                FIELD_OFFSET(app_runos_board_packet, source), command->source_x,
-                command->source_y, command->source_width * 4u, command->source_height,
-                &packet.source_pitch, &packet.source)) return STATUS_INVALID_PARAMETER;
+    if (count == 2) {
+        if (!app_runos_addon_wddm_source_location(args->pAllocationList, &out, command, &packet))
+            return STATUS_INVALID_PARAMETER;
     } else if (!draw) packet.source = command->color;
     if (multi && !app_runos_addon_wddm_textures(args, &out, count)) return STATUS_INVALID_PARAMETER;
-    if (draw || (copy && (command->width != command->source_width ||
-                         command->height != command->source_height))) {
-        if (!app_runos_addon_wddm_extents(&packet, command)) return STATUS_INVALID_PARAMETER;
-    }
+    if ((draw || packet.operation == APP_RUNOS_BOARD_STRETCH) &&
+        !app_runos_addon_wddm_extents(&packet, command)) return STATUS_INVALID_PARAMETER;
     RtlCopyMemory(args->pDmaBuffer, &packet, sizeof(packet));
     args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + sizeof(packet);
     args->pPatchLocationListOut = out;

@@ -509,11 +509,15 @@ static void app_runos_test_addon_wddm_calls(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     for (value = 0; value <= 1; ++value) {
+        const app_runos_board_instruction *code = strip->vertex.code;
+        UINT body = 2u + (UINT)value;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderConstB(device, &first, &value) == S_OK);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == 1u + (UINT)value &&
-            strip->vertex.code[0].opcode == D3DSIO_MOV);
-        if (value) APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[1].opcode == D3DSIO_ABS);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == body + 4 &&
+            code[0].opcode == D3DSIO_CALL && code[0].destination == body && code[body - 1].opcode == D3DSIO_RET);
+        if (value) APP_RUNOS_TEST_ADDON_WDDM_CHECK(code[1].opcode == D3DSIO_CALL && code[1].destination == body + 2);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(code[body].opcode == D3DSIO_MOV && code[body + 1].opcode == D3DSIO_RET &&
+            code[body + 2].opcode == D3DSIO_ABS && code[body + 3].opcode == D3DSIO_RET);
     }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     words[2] = 0xa0e41001; /* undefined */
@@ -529,6 +533,40 @@ static void app_runos_test_addon_wddm_calls(HANDLE device, const D3DDDI_DEVICEFU
     words[18] = words[2];
     words[19] = words[5];
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == D3DERR_INVALIDCALL);
+}
+
+static void app_runos_test_addon_wddm_shared_call(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip)
+{
+    /* Inlining both calls would exceed 256 instructions. */
+    enum { moves = 130 };
+    static UINT words[8 + moves * 3 + 2] = {
+        D3DVS_VERSION(2, 0),
+        0x01000000 | D3DSIO_CALL, 0xa0e41000,
+        0x01000000 | D3DSIO_CALL, 0xa0e41000,
+        D3DSIO_RET, 0x01000000 | D3DSIO_LABEL, 0xa0e41000
+    };
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(words)};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLELIST, 0, 1};
+    const app_runos_board_instruction *code = strip->vertex.code;
+    UINT i, n = 8;
+    for (i = 0; i < moves; ++i) {
+        words[n++] = 0x02000000 | D3DSIO_MOV;
+        words[n++] = i == moves - 1 ? 0xc00f0000 : 0x800f0000;
+        words[n++] = i ? 0x80e40000 : 0x90e40000;
+    }
+    words[n++] = D3DSIO_RET;
+    words[n] = D3DSIO_END;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == moves + 4 && code[2].opcode == D3DSIO_RET &&
+        code[0].opcode == D3DSIO_CALL && code[1].opcode == D3DSIO_CALL &&
+        code[0].destination == 3 && code[1].destination == 3 && code[3].opcode == D3DSIO_MOV);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex_tail[moves + 3 - APP_RUNOS_BOARD_INSTRUCTIONS].opcode == D3DSIO_RET);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
 }
 
 static void app_runos_test_addon_wddm_branch_limit(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -552,6 +590,10 @@ static void app_runos_test_addon_wddm_branch_limit(HANDLE device, const D3DDDI_D
     words[n] = D3DSIO_END;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    words[n - 3] = 0x01000000 | D3DSIO_REP;
+    words[n - 2] = 0xf0e40000;
+    words[n - 1] = D3DSIO_ENDREP;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == D3DERR_INVALIDCALL);
     words[n - 3] = 0x01000000 | D3DSIO_IF;
     words[n - 2] = 0xe0e40800;
     words[n - 1] = D3DSIO_ENDIF;
@@ -699,6 +741,7 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     app_runos_test_addon_wddm_branch(device, ops, strip);
     app_runos_test_addon_wddm_invalid_branch(device, ops);
     app_runos_test_addon_wddm_calls(device, ops, strip);
+    app_runos_test_addon_wddm_shared_call(device, ops, strip);
     app_runos_test_addon_wddm_branch_limit(device, ops);
     app_runos_test_addon_wddm_relative(device, ops, strip);
     app_runos_test_addon_wddm_loops(device, ops, strip);
@@ -738,8 +781,14 @@ static void app_runos_test_addon_wddm_invalid_semantics(HANDLE device, const D3D
     vs[5] = 0x8000000a;
     vs[9] = 0x90e40000; /* Explicit declarations disable implicit v0. */
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
+    vs[9] = 0x90e4000f;
+    vs[8] |= D3DSPDM_PARTIALPRECISION;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
     ps[3] = 0x900f0002;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
+    ps[3] = 0xb00f0000;
+    ps[5] |= D3DSPDM_MSAMPCENTROID;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
 }
 

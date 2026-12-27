@@ -215,6 +215,42 @@ static HRESULT app_runos_test_addon_wddm_long_vertex(D3DDDIARG_CREATEVERTEXSHADE
         app_runos_test_addon_wddm_client.hDevice, vertex, words);
 }
 
+/* ps_2_0 limit: 32 texture slots and 64 arithmetic slots. Positive t0
+ * survives TEXKILL. Only the final two instructions combine s15 red
+ * with s0 green/blue/alpha and publish the pixel. */
+static HRESULT app_runos_test_addon_wddm_long_pixel(D3DDDIARG_CREATEPIXELSHADER *pixel)
+{
+    static const UINT prefix[] = {
+        D3DPS_VERSION(2, 0),
+        0x0200001f, 0x80000000, 0xb00f0000 | D3DSPDM_MSAMPCENTROID | D3DSPDM_PARTIALPRECISION,
+        0x0200001f, 0x90000000, 0xa00f0800,
+        0x0200001f, 0x90000000, 0xa00f080f,
+        0x03000042, 0x800f0000, 0xb0e40000, 0xa0e40800,
+        0x03000042, 0x800f0001, 0xb0e40000, 0xa0e4080f
+    };
+    static const UINT tail[] = {
+        0x02000001, 0x80010000, 0x80e40001,
+        0x02000001, 0x800f0800, 0x80e40000, D3DSIO_END
+    };
+    enum { kills = 32 - 2, moves = 64 - 2 };
+    static UINT words[ARRAYSIZE(prefix) + kills * 2 + moves * 3 + ARRAYSIZE(tail)];
+    UINT i, n = ARRAYSIZE(prefix);
+    CopyMemory(words, prefix, sizeof(prefix));
+    for (i = 0; i < kills; ++i) {
+        words[n++] = 0x01000000 | D3DSIO_TEXKILL;
+        words[n++] = 0xb00f0000;
+    }
+    for (i = 0; i < moves; ++i) {
+        words[n++] = 0x02000000 | D3DSIO_MOV;
+        words[n++] = 0x800f0000 | D3DSPDM_PARTIALPRECISION;
+        words[n++] = 0x80e40000;
+    }
+    CopyMemory(words + n, tail, sizeof(tail));
+    pixel->CodeSize = sizeof(words);
+    return app_runos_test_addon_wddm_ops.pfnCreatePixelShader(
+        app_runos_test_addon_wddm_client.hDevice, pixel, words);
+}
+
 #define APP_RUNOS_TEST_ADDON_WDDM_STEP(call) do { stage = #call; result = (call); if (result != 0) goto done; } while (0)
 
 #define APP_RUNOS_TEST_ADDON_WDDM_CLEAN(call) do { HRESULT status = (call); if (!result && status) { stage = #call; result = status; } } while (0)
@@ -290,18 +326,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         D3DSIO_END
     };
     D3DDDIARG_CREATEPIXELSHADER projection = {sizeof(projected)};
-    /* Red from s15, green/blue/alpha from s0. Swapping slots changes the result. */
-    static const UINT sparse[] = {
-        D3DPS_VERSION(2, 0),
-        0x0200001f, 0x80000000, 0xb00f0000,
-        0x0200001f, 0x90000000, 0xa00f0800,
-        0x0200001f, 0x90000000, 0xa00f080f,
-        0x03000042, 0x800f0000, 0xb0e40000, 0xa0e40800,
-        0x03000042, 0x800f0001, 0xb0e40000, 0xa0e4080f,
-        0x02000001, 0x80010000, 0x80e40001,
-        0x02000001, 0x800f0800, 0x80e40000, D3DSIO_END
-    };
-    D3DDDIARG_CREATEPIXELSHADER pair = {sizeof(sparse)};
+    D3DDDIARG_CREATEPIXELSHADER pair = {0};
     D3DDDIARG_COLORFILL second = {NULL, 0, {0, 0, 16, 32}, 0xff550000};
     D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(app_runos_test_addon_wddm_ps)};
     D3DDDIARG_SETPIXELSHADERCONST constants = {0, 1};
@@ -417,7 +442,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         }
         APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_create(2, 16, &second.hResource));
         APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnColorFill(device, &second));
-        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnCreatePixelShader(device, &pair, sparse));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_long_pixel(&pair));
         APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetPixelShader(device, pair.ShaderHandle));
         APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetTexture(device, 15, second.hResource));
         APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetViewport(device, &shifted));

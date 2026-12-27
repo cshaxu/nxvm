@@ -108,6 +108,12 @@ static void app_runos_test_machine_gpu_extended(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 14);
     lib_test_assert(pixels[6] == 0xffff00ffu);
+    strip->vertex.count = 257;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->vertex.count = 256;
+    strip->pixel.count = 97;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.count = 96;
     strip->vertex_tail[191].source[0].slot = 16;
     app_runos_test_machine_gpu_reject(engine);
     /* A following compact draw cannot use the old tail. */
@@ -121,6 +127,11 @@ static void app_runos_test_machine_gpu_extended(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 15);
     lib_test_assert(pixels[6] == 0x0000ff00u);
+    strip->vertex.count = 65;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->vertex.count = 1;
+    strip->pixel.count = 65;
+    app_runos_test_machine_gpu_reject(engine);
 }
 
 static void app_runos_test_machine_gpu_relative(app_runos_machine_engine *engine, lib_u32 *pixels)
@@ -398,6 +409,53 @@ static void app_runos_test_machine_gpu_samplers(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_reject(engine); /* No access to a previous draw's descriptors. */
 }
 
+static void app_runos_test_machine_gpu_calls(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const float colors[][4] = {{0.125f, 0, 0, 0.25f}, {0, 0.25f, 0.5f, 0.125f}};
+    const app_runos_board_instruction mov = {1, 0, 15, 0, {{0, 0xe4, 0, 0}}};
+    const app_runos_board_instruction ret = {.opcode = 28};
+    lib_memory_copy(strip->vertex_constants[253 - 32], colors, sizeof(colors));
+    control->packets = 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
+    /* Two call sites share a body too large to inline twice. The inner REP
+     * uses the caller's aL. The uncalled last routine must not clear oT0. */
+    strip->vertex = (app_runos_board_program){.count = 143, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}},
+        {1, 0, 15, 0, {{13, 0xe4}}},
+        {27, 2, 2, 253, {{1, 1}}}, {25, 8}, {25, 8}, {29},
+        {1, 49, 15, 0, {{0, 0xe4}}}, {28},
+        {27, 1, 1}, {2, 0, 15, 0, {{0, 0xe4}, {16, 0xe4, 0, 10}}}, {29}
+    }};
+    for (unsigned i = 11; i < APP_RUNOS_BOARD_INSTRUCTIONS; ++i) strip->vertex.code[i] = mov;
+    for (unsigned i = 0; i < 76; ++i) strip->vertex_tail[i] = mov;
+    strip->vertex_tail[76] = ret;
+    strip->vertex_tail[77] = (app_runos_board_instruction){1, 49, 15, 0, {{13, 0xe4, 0, 0}}};
+    strip->vertex_tail[78] = ret;
+    strip->pixel = (app_runos_board_program){.count = 1, .code = {{1, 48, 15, 0, {{12, 0xe4}}}}};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 32);
+    lib_test_assert(pixels[6] == 0xbf4080ffu);
+
+    strip->vertex.code[2].mask = 255;
+    app_runos_test_machine_gpu_reject(engine); /* Include repeated calls in the budget. */
+    strip->vertex.code[2].mask = 2;
+    strip->vertex.code[3].destination = 9;
+    app_runos_test_machine_gpu_reject(engine); /* Interior target. */
+    strip->vertex.code[3].destination = 143;
+    app_runos_test_machine_gpu_reject(engine); /* End of packet. */
+    strip->vertex.code[3].destination = 8;
+    strip->vertex.code[11] = (app_runos_board_instruction){.opcode = 25, .destination = 141};
+    app_runos_test_machine_gpu_reject(engine); /* Nested CALL. */
+    strip->vertex.code[11] = mov;
+    strip->vertex.code[10] = ret;
+    app_runos_test_machine_gpu_reject(engine); /* RET inside REP. */
+    strip->vertex = (app_runos_board_program){.count = 20, .code = {{1, 48, 15, 0, {{12, 0xe4}}}}};
+    for (unsigned i = 1; i <= 17; ++i) strip->vertex.code[i] = (app_runos_board_instruction){.opcode = 25, .destination = 19};
+    strip->vertex.code[18] = strip->vertex.code[19] = ret;
+    app_runos_test_machine_gpu_reject(engine); /* Seventeenth CALL. */
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -510,6 +568,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_interpolators(&engine, pixels);
     app_runos_test_machine_gpu_loops(&engine, pixels);
     app_runos_test_machine_gpu_samplers(&engine, pixels);
+    app_runos_test_machine_gpu_calls(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

@@ -13,7 +13,19 @@ A larger draw uses a 10476-byte extension on the same queue. BAR3
 reports the DMA limit. Only a capable host enables the three-page
 context buffer in contiguous system memory. Paging stays at one page.
 The extended transport holds 256 vertex and 96 pixel instructions and
-256 vertex constants. These limits alone do not imply shader model support. The host checks the same layout without importing WDK types.
+256 vertex constants. A 11376-byte strip adds vertex inputs 2 through
+15. A 11736-byte strip adds texture slots 1 through 15. Slot zero uses
+the original packet. Only referenced slots require allocations. The
+kernel relocates the copied command from the allocation list in slot
+order. The Board checks every surface extent against actual VRAM.
+
+BAR3 words 9 and 10 report draw capacity and instruction revision.
+Revision 1 adds bounded LOOP and REP, revision 2 adds sparse samplers
+and revision 3 adds forward CALL and RET. The host validates reachable
+control flow within the execution budget. A newer driver on an older
+host keeps Basic scanout and declines incompatible draw instructions.
+These limits alone do not imply shader model support. The host checks
+the same layout without importing WDK types.
 The UMD/KMD allocation contract remains private to the guest.
 
 ## One adapter

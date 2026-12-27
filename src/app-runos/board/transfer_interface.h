@@ -5,7 +5,7 @@
  * One DMA list at a time. Completion remains latched until acknowledged. */
 enum {
     APP_RUNOS_BOARD_PROTOCOL = 1,
-    APP_RUNOS_BOARD_DRAW_REVISION = 2
+    APP_RUNOS_BOARD_DRAW_REVISION = 3
 };
 
 /* BAR3 register indices in 32-bit words. */
@@ -64,6 +64,8 @@ enum {
 
 /* slot_hi bit 0 extends the register index. Bits 1..3 select direct
  * access (0) or vertex constant indexing by a0.xyzw (1..4) or aL (5).
+ * Vertex CALL (25) uses destination as the absolute post-selection
+ * instruction index. RET (28) closes main and each subroutine.
  * Vertex loop (27) packs body length excluding END (29), iteration
  * count and initial aL in destination, mask and saturate. Source zero
  * contains a signed byte stride in slot and aL enable in swizzle.

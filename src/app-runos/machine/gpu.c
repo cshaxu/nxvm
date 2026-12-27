@@ -110,12 +110,14 @@ static const char app_runos_machine_strip_source[] =
     "return (s&65536)?-v:v;}"
     "V run(bool pixel,uint id,V input){"
     "float4 r[12]=(float4[12])0; int4 a0=0; V result=(V)0;"
-    "int4 frames[4]=(int4[4])0;uint depth=0;int aL=0;"
+    "int4 frames[4]=(int4[4])0;uint depth=0,back=0;int aL=0;"
     "float4 channels[10]=(float4[10])0;"
     "[unroll] for(uint n=0;n<10;n++)channels[n]=input.link[n];"
     "[loop] for(uint i=0;i<(pixel?lengths.y:lengths.x);i++){"
     "uint4 t=pixel?psCode[i]:vsCode[i]; uint op=t.x&255;"
     "uint dest=(t.x>>8)&255; uint mask=t.x>>16;"
+    "if(!pixel && op==25){back=i+1;i=dest-1;continue;}"
+    "if(!pixel && op==28){if(!back)break;i=back-1;back=0;continue;}"
     /* The for increment advances past the header on a back edge. REP
      * preserves the enclosing aL and LOOP restores it on the way out. */
     "if(!pixel && op==27){uint count=mask&255;"
@@ -256,6 +258,8 @@ enum { APP_RUNOS_MACHINE_AL = 16, APP_RUNOS_MACHINE_OUTPUT = 32 };
 typedef struct app_runos_machine_flow {
     struct { lib_u32 end, written, visits; } stack[APP_RUNOS_BOARD_LOOP_DEPTH];
     lib_u32 depth, written, visits;
+    lib_u32 calls, resume, caller_depth;
+    lib_bool returned;
 } app_runos_machine_flow;
 
 /* Charge a header at its parent's frequency and END at the body's.
@@ -277,7 +281,7 @@ static lib_bool app_runos_machine_loop(app_runos_machine_flow *flow,
         return LIB_TRUE;
     }
     const app_runos_board_instruction end = {.opcode = 29};
-    if (!flow->depth || lib_memory_compare(op, &end, sizeof(end))) return LIB_FALSE;
+    if (flow->depth == flow->caller_depth || lib_memory_compare(op, &end, sizeof(end))) return LIB_FALSE;
     const lib_u32 level = --flow->depth;
     if (flow->stack[level].end != pc) return LIB_FALSE;
     /* A skipped body cannot initialize an address or produce an output. */
@@ -285,6 +289,59 @@ static lib_bool app_runos_machine_loop(app_runos_machine_flow *flow,
     else flow->written = (flow->written & ~(lib_u32)APP_RUNOS_MACHINE_AL) |
         (flow->stack[level].written & APP_RUNOS_MACHINE_AL);
     flow->visits = flow->stack[level].visits;
+    return LIB_TRUE;
+}
+
+static const app_runos_board_instruction *app_runos_machine_op(const app_runos_board_program *program,
+    const app_runos_board_instruction *tail, lib_u32 pc)
+{
+    return pc < APP_RUNOS_BOARD_INSTRUCTIONS ? &program->code[pc] : &tail[pc - APP_RUNOS_BOARD_INSTRUCTIONS];
+}
+
+/* Visit each called body with the caller's address registers and loop
+ * frequency. Only main can call, and every entry must follow a RET. */
+static lib_bool app_runos_machine_call(app_runos_machine_flow *flow, const app_runos_board_strip *strip,
+    const app_runos_board_instruction *op, lib_u32 *pc)
+{
+    const lib_u32 target = op->destination;
+    const app_runos_board_instruction call = {.opcode = 25, .destination = op->destination};
+    if (flow->resume || flow->returned || ++flow->calls > 16 || lib_memory_compare(op, &call, sizeof(call)))
+        return LIB_FALSE;
+    if (target <= *pc || target >= strip->vertex.count ||
+        app_runos_machine_op(&strip->vertex, strip->vertex_tail, target - 1)->opcode != 28) return LIB_FALSE;
+    flow->caller_depth = flow->depth;
+    flow->resume = *pc + 1;
+    *pc = target - 1;
+    return LIB_TRUE;
+}
+
+static lib_bool app_runos_machine_return(app_runos_machine_flow *flow,
+    const app_runos_board_instruction *op, lib_u32 *pc)
+{
+    const app_runos_board_instruction ret = {.opcode = 28};
+    if (flow->depth != flow->caller_depth || lib_memory_compare(op, &ret, sizeof(ret))) return LIB_FALSE;
+    if (flow->resume) {
+        *pc = flow->resume - 1;
+        flow->resume = flow->caller_depth = 0;
+        return LIB_TRUE;
+    }
+    if (!(flow->written & APP_RUNOS_MACHINE_OUTPUT)) return LIB_FALSE;
+    /* After main returns, validate the layout of even uncalled bodies.
+     * Their register dependencies and cost apply only at actual CALLs. */
+    flow->returned = LIB_TRUE;
+    flow->visits = 0;
+    flow->written = LIB_UINT32_MAX;
+    return LIB_TRUE;
+}
+
+static lib_bool app_runos_machine_data_op(const app_runos_board_instruction *op, lib_bool pixel,
+    lib_u32 *sampled, lib_u32 constants, lib_u32 last_input, lib_u32 *written)
+{
+    if (!app_runos_machine_instruction(op, pixel, sampled)) return LIB_FALSE;
+    if (!op->mask || op->mask > 15 || op->saturate > 1) return LIB_FALSE;
+    if (!app_runos_machine_sources(op, pixel, constants, last_input, *written)) return LIB_FALSE;
+    if (op->opcode == 46) *written |= op->mask;
+    if (op->destination == 48) *written |= APP_RUNOS_MACHINE_OUTPUT;
     return LIB_TRUE;
 }
 
@@ -299,21 +356,26 @@ static lib_bool app_runos_machine_program_valid(const app_runos_board_strip *str
     lib_u32 remaining = APP_RUNOS_BOARD_VERTEX_BUDGET;
     if (!program->count || program->count > (extended ? limit : APP_RUNOS_BOARD_INSTRUCTIONS)) return LIB_FALSE;
     for (lib_u32 i = 0; i < program->count; ++i) {
-        const app_runos_board_instruction *op = i < APP_RUNOS_BOARD_INSTRUCTIONS ?
-            &program->code[i] : &tail[i - APP_RUNOS_BOARD_INSTRUCTIONS];
+        const app_runos_board_instruction *op = app_runos_machine_op(program, tail, i);
         if (flow.visits > remaining) return LIB_FALSE;
         remaining -= flow.visits;
+        if (op->opcode == 25) {
+            if (pixel || !app_runos_machine_call(&flow, strip, op, &i)) return LIB_FALSE;
+            continue;
+        }
+        if (op->opcode == 28) {
+            if (pixel || !app_runos_machine_return(&flow, op, &i)) return LIB_FALSE;
+            continue;
+        }
         if (op->opcode == 27 || op->opcode == 29) {
             if (pixel || !app_runos_machine_loop(&flow, op, i)) return LIB_FALSE;
             continue;
         }
-        if (!app_runos_machine_instruction(op, pixel, sampled)) return LIB_FALSE;
-        if (!op->mask || op->mask > 15 || op->saturate > 1) return LIB_FALSE;
-        if (!app_runos_machine_sources(op, pixel, constants, last_input, flow.written)) return LIB_FALSE;
-        if (op->opcode == 46) flow.written |= op->mask;
-        if (op->destination == 48) flow.written |= APP_RUNOS_MACHINE_OUTPUT;
+        if (!app_runos_machine_data_op(op, pixel, sampled, constants, last_input, &flow.written)) return LIB_FALSE;
     }
-    return !flow.depth && (flow.written & APP_RUNOS_MACHINE_OUTPUT);
+    if (flow.depth || flow.resume) return LIB_FALSE;
+    if (flow.returned) return app_runos_machine_op(program, tail, program->count - 1)->opcode == 28;
+    return !flow.calls && (flow.written & APP_RUNOS_MACHINE_OUTPUT);
 }
 
 /* D3D9 factors ZERO through INVDESTCOLOR have the D3D11 encodings.
