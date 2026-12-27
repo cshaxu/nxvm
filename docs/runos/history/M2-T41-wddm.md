@@ -892,3 +892,121 @@ All VM sessions exited. Removed 93 scratch files. Repository finish
 processed seven run identifiers, removed 11 files and retained
 2158331843 bytes across the configured workspace. Current empty.
 Only Ninja and ccache remain under build. O free 285 GiB.
+
+## S10 corrective display review
+
+Owner approved a display-wide quality correction before T42. Baseline
+eea60ed4fb after T617, admission 279c1414f2. Join S11 through S14
+in one compatible change at 8652298a0e. Keep S15 for the audit below.
+No additional numeric task, PCI identity, driver version or control ABI.
+
+- S11. Machine selects a strip or ordinary stretch once, reuses the
+  clipped read offset and resets the previous frame with the clock.
+  VP and HLT use the same display deadline with existing DMA and input
+  deadlines preserved. SIMD bulk and scalar tails remain distinct.
+- S12. Share nonempty rectangle and surface format predicates between
+  private guest interfaces. Preserve independent bounds at each trust
+  boundary, allow empty scissors and keep one unique adapter handle.
+  Drop unused context copies. Retain the settled notification channel.
+- S13. The Board transfer interface owns BAR3 indices, causes, command
+  codes, the nine 32-bit fields, draw state, instructions and operands.
+  The guest explicitly translates DDI viewport and depth fields.
+  Host and guest compile against one layout and independently assert
+  36 and 3276 bytes. No WDK types in the host or host headers in Core.
+- S14. NT5 and WDDM package scripts both call the shared RunGuest and
+  FAT builder. The WDDM script no longer includes the NT5 build.
+  Integration uses independent raw vectors instead of mutating earlier
+  messages. Exercise invalid format, lock bounds, independent adapters,
+  clipped draw to stretch and stale state with row padding preserved.
+
+## S15 disposition
+
+Close T41 again at Basic display. T42 remains unadmitted. The owner
+accepted S9 timing exceptions remain assigned to T45.
+
+1. Performance. Installed x86 Overlays with existing S9 drivers on the
+   new release, NAT, single VP, 2048/256, LSI, no media. One per OS,
+   process creation to Ctrl+Esc Start image, sampled at 15 ms or longer,
+   maximize then restore, X at taskbar plus 20 seconds. No old build.
+
+| Guest | Bar s | Key s | Menu s | CPU s | Maximize / restore ms | X s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Win7 SP1 | 15.374 | 15.801 | 15.974 | 13.406 | 411 / 380 | 3.355 |
+| Vista RTM | 31.052 | 31.483 | 31.582 | 20.594 | 528 / 429 | 10.302 |
+
+   Both exited zero. One Start icon observation at each new size
+   (1280x649 and 664x521), not p95 or complete paint. Relative to S9
+   13.431 and 28.475 s, Start +2.543 and +3.107 s. Process CPU
+   -0.016 and +0.875 s. Wall spread exceeds CPU change. Host load
+   and guest waits were not isolated. Keep both slower samples for
+   T45. No claim of parity or attribution to this patch across T617.
+   Fresh WDK binaries passed their local contracts. No in-guest upgrade
+   or qualification of the new guest binary pair is claimed.
+
+2. Complexity. Same counting method as S9 applied to the corrective
+   diff. 56 production functions 624 to 602 (peak 49 to 45). The two
+   shared predicates replace repeated checks, the reset helper unifies
+   two identical transitions. Nine affected test functions 63 to 68
+   (peak 16 unchanged) for added failure cases, pixel checks and
+   shared fixture submission. See function detail below.
+3. Cohesion. Board defines bytes, Machine owns scheduling and GPU
+   execution, KMD owns queue, UMD owns client state. Keep legacy
+   VGA and RunVBE notifications separate from the enhanced queue.
+4. Simplicity. Production +299/-296, tests +77/-47, tools +24/-29.
+   Preserve visible error paths and the raw compatibility oracle.
+   Host 891451 to 891963 bytes. No binary size win.
+5. Layers. Guest targets include only the Board wire contract.
+   No dependency on another guest build, new public API or frozen edits.
+
+6. Matching tests. All 32 selected cases passed, one governance, nine
+   units and 22 integrations. No other App. First DOS Overlay reset
+   failed after echo with execution 5, VP 7, FFFFFFF0, BAR0 inactive,
+   no IDE or clock fault. Same signature as T36, cause unconfirmed.
+   Reviewed both reset paths and unchanged VP budgets. Preserve the
+   failure. Unchanged resume exercised Overlay and Direct with the
+   original assertions in 10.741 s.
+7. Execution. run-5c8963bf-6d17-409b-b5c5-9f7562cda08c 72.276 s,
+   build 33.321 s (16 C compilations, seven EXE links), inventory
+   reused, publication run-7be6b39f-f532-423d-9e48-2650ce2bd9f1.
+   run-42da717b-be0b-4e83-83e9-b66d921b50e2 27.149 s reused 22,
+   ran ten including one retry. No duplicate build or publication.
+   Accepted commit run-03537c2c-7109-40d5-a952-990dfd27dcf0.
+8. Symmetry. Same physical layout, byte lanes, causes and completion
+   ownership. Both WDK profiles passed allocation, mode and runtime.
+   No new HAL claims. No BIOS or VHD changes.
+
+Release SHA256 fab3e67b2bd5e899196f610effd85081b1c1aa0a60f990d2100b2a1877547239.
+Local package archive regenerated from the committed sources after
+a failed archive step. Verified 14 files against their build outputs
+and read back each local image. No acceptance rerun.
+
+- Vista c41ddf0a812c7d0303dde695dff489c211c20653dcdf512d894d59c5f7244696
+- Win7 886c12f89a9a228490fb6ddc1cc631d7df2094f7b1d9e0104984598ddb87bc04
+- NT5 e3e73ca259332858775f5ff0ce92912c0e747be3dac9868e1aa354cec0ebed99
+
+### Corrective changed functions
+
+| File | Before and after |
+| --- | --- |
+| src/app-runos/addon/wddm/adapter.c | `app_runos_addon_wddm_start` 17→17, `app_runos_addon_wddm_interrupt` 11→11, `app_runos_addon_wddm_restart` 2→2, `app_runos_addon_wddm_power` 9→9, `app_runos_addon_wddm_render` 7→7 |
+| src/app-runos/addon/wddm/allocation.h | `app_runos_addon_wddm_allocate` 9→8 |
+| src/app-runos/addon/wddm/contract.h | `app_runos_addon_wddm_surface_format` new→2, `app_runos_addon_wddm_valid_rect` new→4 |
+| src/app-runos/addon/wddm/device.h | `app_runos_addon_wddm_create_device` 2→2 |
+| src/app-runos/addon/wddm/draw.h | `app_runos_addon_wddm_send` 9→9, `app_runos_addon_wddm_fill` 7→4, `app_runos_addon_wddm_blt` 12→6 |
+| src/app-runos/addon/wddm/output.h | `app_runos_addon_wddm_control_interrupt` 3→3 |
+| src/app-runos/addon/wddm/paging.h | `app_runos_addon_wddm_transfer` 21→21, `app_runos_addon_wddm_paging` 16→16 |
+| src/app-runos/addon/wddm/present.h | `app_runos_addon_wddm_resolve` 4→4, `app_runos_addon_wddm_patch` 14→14, `app_runos_addon_wddm_location` 10→10, `app_runos_addon_wddm_present` 25→22, `app_runos_addon_wddm_translate` 32→32 |
+| src/app-runos/addon/wddm/primitive.h | `app_runos_addon_wddm_pack_strip` 17→17 |
+| src/app-runos/addon/wddm/resource.h | `app_runos_addon_wddm_open_resource` 6→5, `app_runos_addon_wddm_create_resource` 12→11, `app_runos_addon_wddm_lock` 21→18 |
+| src/app-runos/addon/wddm/runtime.c | `app_runos_addon_wddm_caps` 13→13, `app_runos_addon_wddm_device` 3→3, `OpenAdapter` 5→5 |
+| src/app-runos/addon/wddm/shader.h | `app_runos_addon_wddm_decode_op` 18→18, `app_runos_addon_wddm_decode` 23→23 |
+| src/app-runos/addon/wddm/state.h | `app_runos_addon_wddm_render_state` 20→20, `app_runos_addon_wddm_viewport` 3→3, `app_runos_addon_wddm_depth_range` 4→4, `app_runos_addon_wddm_scissor` 3→3, `app_runos_addon_wddm_sampler` 12→12 |
+| src/app-runos/addon/wddm/submit.h | `app_runos_addon_wddm_kick` 1→1, `app_runos_addon_wddm_submit` 15→15 |
+| src/app-runos/addon/winnt/runguest.c | `app_runos_addon_winnt_wait_update` 10→10 |
+| src/app-runos/board/control.c | `app_runos_board_control_read` 9→9, `app_runos_board_control_write` 17→17, `app_runos_board_present` 11→11, `app_runos_board_render_packet` 12→12, `app_runos_board_transfer_pixels` 21→21 |
+| src/app-runos/machine/driver.c | `app_runos_machine_arm_deadline` 2→1, `app_runos_machine_wait_halted` 4→3, `app_runos_machine_reset` 3→3, `app_runos_machine_run` 49→45, `app_runos_machine_reset_epoch` new→1 |
+| src/app-runos/machine/gpu.c | `app_runos_machine_instruction` 9→9, `app_runos_machine_program_valid` 20→20, `app_runos_machine_blend` 9→9, `app_runos_machine_raster` 7→7, `app_runos_machine_sampler` 10→10, `app_runos_machine_strip_bind` 18→18, `app_runos_machine_draw_box` 8→8, `app_runos_machine_stretch` 12→7, `app_runos_machine_gpu_submit` 7→7 |
+| test/app-runos/addon/wddm/allocation.c | `app_runos_test_addon_wddm_check_present` 6→6, `app_runos_test_addon_wddm_check_render` 10→10, `app_runos_test_addon_wddm_check_paging` 13→13 |
+| test/app-runos/addon/wddm/runtime.c | `app_runos_test_addon_wddm_shared_view` 2→2, `app_runos_test_addon_wddm_run` 2→4 |
+| test/app-runos/integration/machine/bar.c | `app_runos_test_integration_machine_gpu` 16→16, `app_runos_test_integration_machine_gpu_submit` new→1 |
+| test/app-runos/machine/gpu.c | `app_runos_test_machine_gpu_strip` 1→1, `app_runos_test_machine_gpu` 13→15 |

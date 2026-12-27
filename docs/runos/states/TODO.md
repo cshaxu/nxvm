@@ -47,7 +47,7 @@
   (80 ms resize, 30 ms menu, 2% of one core). S30 measured a taskbar
   marker. S47 login retry tested in Overlay only. Do not assume persistent
   deployment. Keep host and ReadyBoot tuning separate.
-- **T36 intermittent integration failures.** [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) records control, graphics and PCI failures followed by an unchanged successful resume. On recurrence capture the first WHP HRESULT, reset transition and simultaneous host pressure. Keep original timeouts and distinguish PCI prompt loss from a proven VP failure.
+- **T36 intermittent integration failures.** [T41 S15](../history/M2-T41-wddm.md#s15-disposition) also saw a DOS reset failure at FFFFFFF0. Preserve the original assertion and correlate VP stop and cancellation on recurrence. [S24 through S26](../history/M2-T36-vista.md#s24-through-s26-whp-decisions) records control, graphics and PCI failures followed by an unchanged successful resume. On recurrence capture the first WHP HRESULT, reset transition and simultaneous host pressure. Keep original timeouts and distinguish PCI prompt loss from a proven VP failure.
 - **XP shutdown variance.** Owner deferred investigation after
   [S15](../history/M2-T36-vista.md#s15-xp-shutdown-attribution).
   [S20](../history/M2-T36-vista.md#s20-installed-systems-and-joint-gate)
