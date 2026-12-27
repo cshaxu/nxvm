@@ -1527,11 +1527,11 @@ set(PROJECT_CURRENT_VM_ARTIFACT_TARGET "app-${NXVM_PRODUCT_ARTIFACT_NAME}")
 add_current_vm_artifact("${PROJECT_CURRENT_VM_ARTIFACT_TARGET}" "${NXVM_PC_PRODUCT_VERSION}")
 
 function(pc_identity_case)
-    file(MAKE_DIRECTORY "${REPOSITORY_TEST_WORK}/test/${pc_prefix}pc-product-ini-identity")
+    set(work "${REPOSITORY_TEST_WORK}/test/${pc_prefix}pc-product-ini-identity")
     project_add_test(nxvm-product-test-integration-product-ini-identity integration "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
-            "${NXVM_PRODUCT_INI_NAME}" "${REPOSITORY_TEST_WORK}/test/${pc_prefix}pc-product-ini-identity")
+            "${NXVM_PRODUCT_INI_NAME}" "${work}")
     owner_properties(integration.nxvm-product-test-integration-product-ini-identity PROPERTIES
-        LABELS "nxvm-product;integration" TIMEOUT 45 RUN_SERIAL TRUE)
+        WORKING_DIRECTORY "${work}" LABELS "nxvm-product;integration" TIMEOUT 45 RUN_SERIAL TRUE)
 endfunction()
 pc_identity_case()
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_selected_composition.cmake")
