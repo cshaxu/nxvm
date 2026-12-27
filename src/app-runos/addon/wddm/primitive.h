@@ -82,9 +82,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_bind_layout(HANDLE handle, HANDLE l
     return S_OK;
 }
 
-static HRESULT app_runos_addon_wddm_constants(UINT data[32][4], UINT first, UINT count, const VOID *src)
+static HRESULT app_runos_addon_wddm_constants(UINT data[][4], UINT capacity,
+    UINT first, UINT count, const VOID *src)
 {
-    if (first >= 32 || count > 32 - first) return D3DERR_INVALIDCALL;
+    if (first >= capacity || count > capacity - first) return D3DERR_INVALIDCALL;
     __movsb((BYTE *)data[first], (const BYTE *)src, count * sizeof(*data));
     return S_OK;
 }
@@ -93,14 +94,16 @@ static HRESULT APIENTRY app_runos_addon_wddm_vs_const(HANDLE handle,
     const D3DDDIARG_SETVERTEXSHADERCONST *args, const VOID *data)
 {
     app_runos_addon_wddm_client *device = handle;
-    return app_runos_addon_wddm_constants(device->constants[0], args->Register, args->Count, data);
+    return app_runos_addon_wddm_constants(device->vs_constants, ARRAYSIZE(device->vs_constants),
+        args->Register, args->Count, data);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
     const D3DDDIARG_SETPIXELSHADERCONST *args, const FLOAT *data)
 {
     app_runos_addon_wddm_client *device = handle;
-    return app_runos_addon_wddm_constants(device->constants[1], args->Register, args->Count, data);
+    return app_runos_addon_wddm_constants(device->ps_constants, ARRAYSIZE(device->ps_constants),
+        args->Register, args->Count, data);
 }
 
 typedef struct app_runos_addon_wddm_vertices {
@@ -123,11 +126,13 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
     for (i = 0; i < 2; ++i) {
         const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
         app_runos_board_program *out = i ? &strip->pixel : &strip->vertex;
-        UINT defined = program->defined;
+        const UINT (*values)[4] = i ? device->ps_constants : device->vs_constants;
         __movsb((BYTE *)out, (const BYTE *)&program->shader, sizeof(*out));
-        __movsb((BYTE *)strip->constants[i], (const BYTE *)device->constants[i], sizeof(strip->constants[i]));
-        for (j = 0; defined; ++j, defined >>= 1)
-            if (defined & 1) CopyMemory(strip->constants[i][j], program->literals[j], sizeof(program->literals[j]));
+        for (j = 0; j < program->used; ++j) {
+            const UINT *value = (program->defined & (1u << j)) ?
+                program->literals[j] : values[program->registers[j]];
+            CopyMemory(strip->constants[i][j], value, sizeof(strip->constants[i][j]));
+        }
     }
     strip->count = vertices->count;
     strip->state = device->state;
