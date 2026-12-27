@@ -7,8 +7,13 @@ visible transparency under the [Glass gate](../proposals/m2-glass.md).
 T41 establishes the display, paging, synchronization, resize and rollback contract. T42 owns hardware device creation and the first runtime render. T43 extends the same interface for DWM. T44 qualifies both Glass desktops. T45 covers multi-host performance and recovery before T46 regression. Defer optional dual vCPU to T47. A direct driver test cannot substitute for a runtime draw.
 
 Protocol 1 uses the Board [transfer contract](../../../src/app-runos/board/transfer_interface.h).
-The KMD builds 36-byte records and the UMD packs a 3276-byte draw
-extension. The host checks the same layout without importing WDK types.
+The KMD builds 36-byte records. Retain the 3276-byte draw extension
+for up to 64 instructions per stage and 32 packed constants per stage.
+A larger draw uses a 10476-byte extension on the same queue. BAR3
+reports the DMA limit. Only a capable host enables the three-page
+context buffer in contiguous system memory. Paging stays at one page.
+The extended transport holds 256 vertex and 96 pixel instructions and
+256 vertex constants. These limits alone do not imply shader model support. The host checks the same layout without importing WDK types.
 The UMD/KMD allocation contract remains private to the guest.
 
 ## One adapter

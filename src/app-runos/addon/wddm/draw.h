@@ -8,14 +8,19 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     SecureZeroMemory(&request, sizeof(request));
     request.hContext = context->hContext;
     request.CommandLength = sizeof(*command);
-    if (strip) request.CommandLength += APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
+    if (strip) {
+        if (!device->vertex || !device->declaration || !device->stream) return D3DERR_INVALIDCALL;
+        request.CommandLength += device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
+            device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS || device->vertex->used > 32 ?
+            sizeof(app_runos_board_strip) : APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
+    }
     request.NumAllocations = src ? 2 : 1;
     if (context->CommandBufferSize < request.CommandLength || context->AllocationListSize < request.NumAllocations)
         return D3DERR_OUTOFVIDEOMEMORY;
     if (strip) {
         hr = app_runos_addon_wddm_pack_strip(device,
             (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)),
-            strip);
+            strip, request.CommandLength - sizeof(*command));
         if (FAILED(hr)) return hr;
     }
     CopyMemory(context->pCommandBuffer, command, sizeof(*command));

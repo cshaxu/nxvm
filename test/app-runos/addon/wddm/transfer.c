@@ -154,6 +154,27 @@ static HRESULT app_runos_test_addon_wddm_verify(HANDLE surface)
     return FAILED(hr) ? hr : errors;
 }
 
+/* Carry the position through 63 dependent moves. Both output registers
+ * must survive transfer, including the texture coordinate in slot 65. */
+static HRESULT app_runos_test_addon_wddm_long_vertex(D3DDDIARG_CREATEVERTEXSHADERFUNC *vertex)
+{
+    static UINT words[1 + 6 + 65 * 3 + 1];
+    UINT i, n = 7;
+    CopyMemory(words, app_runos_test_addon_wddm_vs, n * sizeof(UINT));
+    for (i = 0; i < 64; ++i) {
+        words[n++] = 0x02000000 | D3DSIO_MOV;
+        words[n++] = i == 63 ? 0xc00f0000 : 0x800f0000;
+        words[n++] = i ? 0x80e40000 : 0x90e40000;
+    }
+    words[n++] = 0x02000000 | D3DSIO_MOV;
+    words[n++] = 0xe0030000;
+    words[n++] = 0x90e40001;
+    words[n] = D3DSIO_END;
+    vertex->Size = sizeof(words);
+    return app_runos_test_addon_wddm_ops.pfnCreateVertexShaderFunc(
+        app_runos_test_addon_wddm_client.hDevice, vertex, words);
+}
+
 #define APP_RUNOS_TEST_ADDON_WDDM_STEP(call) do { stage = #call; result = (call); if (result != 0) goto done; } while (0)
 
 #define APP_RUNOS_TEST_ADDON_WDDM_CLEAN(call) do { HRESULT status = (call); if (!result && status) { stage = #call; result = status; } } while (0)
@@ -200,6 +221,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         {0, 8, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0}
     };
     D3DDDIARG_CREATEVERTEXSHADERDECL layout = {2};
+    D3DDDIARG_CREATEVERTEXSHADERFUNC extended = {0};
     D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(app_runos_test_addon_wddm_vs)};
     D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(app_runos_test_addon_wddm_ps)};
     D3DDDIARG_SETPIXELSHADERCONST constants = {0, 1};
@@ -268,6 +290,9 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetRenderState(app_runos_test_addon_wddm_client.hDevice, &blend[i]));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetPixelShaderConst(app_runos_test_addon_wddm_client.hDevice, &constants, white));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnDrawPrimitive(app_runos_test_addon_wddm_client.hDevice, &draw, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_long_vertex(&extended));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetVertexShaderFunc(
+        app_runos_test_addon_wddm_client.hDevice, extended.ShaderHandle));
     /* Half-size viewport, with scissor in absolute surface coordinates. */
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetViewport(app_runos_test_addon_wddm_client.hDevice, &viewport));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetZRange(app_runos_test_addon_wddm_client.hDevice, &depth));
@@ -294,6 +319,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
 done:
     if (event.hQuery) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyQuery(app_runos_test_addon_wddm_client.hDevice, event.hQuery));
     if (pixel.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeletePixelShader(app_runos_test_addon_wddm_client.hDevice, pixel.ShaderHandle));
+    if (extended.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeleteVertexShaderFunc(
+        app_runos_test_addon_wddm_client.hDevice, extended.ShaderHandle));
     if (vertex.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeleteVertexShaderFunc(app_runos_test_addon_wddm_client.hDevice, vertex.ShaderHandle));
     if (layout.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeleteVertexShaderDecl(app_runos_test_addon_wddm_client.hDevice, layout.ShaderHandle));
     if (copy.hDstResource) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyResource(app_runos_test_addon_wddm_client.hDevice, copy.hDstResource));

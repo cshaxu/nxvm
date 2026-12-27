@@ -26,7 +26,8 @@ static NTSTATUS app_runos_addon_wddm_create_context(HANDLE device, DXGKARG_CREAT
     /* One engine. No per-context registers or private command buffer. */
     args->hContext = device;
     RtlZeroMemory(info, sizeof(*info));
-    info->DmaBufferSize = PAGE_SIZE;
+    /* Segment set zero requests contiguous system memory from VidMm. */
+    info->DmaBufferSize = ((app_runos_addon_wddm_device *)device)->adapter->dma_bytes;
     info->AllocationListSize = PAGE_SIZE / sizeof(DXGK_ALLOCATIONLIST);
     info->PatchLocationListSize = PAGE_SIZE / sizeof(D3DDDI_PATCHLOCATIONLIST);
     return STATUS_SUCCESS;

@@ -4,7 +4,7 @@
 #include "x86-core-base/machine/yield_interface.h"
 
 _Static_assert(sizeof(app_runos_board_packet) == 36, "BAR3 packet");
-_Static_assert(sizeof(app_runos_board_strip) == 3276, "BAR3 draw");
+_Static_assert(sizeof(app_runos_board_strip) % sizeof(app_runos_board_packet) == 0, "BAR3 draw");
 
 void app_runos_board_display_interrupt(app_runos_board_display *display)
 {
@@ -56,6 +56,7 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
     case APP_RUNOS_BOARD_PENDING: value = control->pending; break;
     case APP_RUNOS_BOARD_SUBMIT: value = control->queued; break;
     case APP_RUNOS_BOARD_SCANOUT: value = control->scanout; break;
+    case APP_RUNOS_BOARD_DMA_LIMIT: value = APP_RUNOS_BOARD_DMA_BYTES; break;
     case APP_RUNOS_BOARD_CAPACITY: value = control->display->chip.bytes; break;
     case APP_RUNOS_BOARD_FENCE: value = control->completed; break;
     }
@@ -155,9 +156,10 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
     if (((job.offset | job.bytes | job.pitch) & 3u) ||
         !app_runos_board_rectangle(size, job.offset, job.bytes, job.pitch, job.rows)) return LIB_FALSE;
     if (p->operation == APP_RUNOS_BOARD_DRAW) {
-        if (control->packets * sizeof(*p) != sizeof(*p) + sizeof(control->strip) ||
+        const lib_u32 bytes = (control->packets - 1u) * (lib_u32)sizeof(*p);
+        if ((bytes != APP_RUNOS_BOARD_COMPACT_BYTES && bytes != sizeof(control->strip)) ||
             app_runos_board_pci_transfer(control->bus, &control->display->pci,
-                control->descriptor + sizeof(*p), &control->strip, sizeof(control->strip),
+                control->descriptor + sizeof(*p), &control->strip, bytes,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
             !control->strip.count || control->strip.count > 4) return LIB_FALSE;
     } else {
@@ -209,11 +211,11 @@ static lib_bool app_runos_board_transfer_pixels(app_runos_board_control *control
 void app_runos_board_display_service(app_runos_board_display *display)
 {
     app_runos_board_control *control = &display->control;
-    /* One page of kernel descriptors per submission. An empty buffer
+    /* One contiguous kernel buffer per submission. An empty buffer
      * orders a fence after earlier transfers without fetching guest RAM. */
     const lib_u32 count = control->packets;
     const lib_u32 stride = sizeof(app_runos_board_packet);
-    lib_bool done = count <= 4096u / stride &&
+    lib_bool done = count <= APP_RUNOS_BOARD_DMA_BYTES / stride &&
         (!count || control->descriptor <= LIB_UINT32_MAX - (count * stride - 1u));
     for (lib_u32 i = 0; done && i < count; ++i) {
         done = app_runos_board_transfer_pixels(control, i);

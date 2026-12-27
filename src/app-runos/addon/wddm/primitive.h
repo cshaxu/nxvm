@@ -3,7 +3,8 @@ void __cdecl __movsb(unsigned char *, const unsigned char *, SIZE_T);
 
 /* A single strip carries two float4 input registers per vertex. Pack
  * each draw into the current runtime buffer, never into driver stack. */
-C_ASSERT(sizeof(app_runos_board_strip) == 3276);
+C_ASSERT(FIELD_OFFSET(app_runos_board_strip, vertex_tail) == APP_RUNOS_BOARD_COMPACT_BYTES);
+C_ASSERT(sizeof(app_runos_board_strip) + sizeof(app_runos_addon_wddm_command) <= APP_RUNOS_BOARD_DMA_BYTES);
 
 static HRESULT APIENTRY app_runos_addon_wddm_bind_vertex(HANDLE handle, HANDLE shader)
 {
@@ -118,20 +119,25 @@ static BYTE app_runos_addon_wddm_opaque_factor(BYTE factor)
 }
 
 static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
-    app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices)
+    app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices, UINT bytes)
 {
     UINT i, j;
-    if (!device->vertex || !device->declaration || !device->stream) return D3DERR_INVALIDCALL;
-    SecureZeroMemory(strip, sizeof(*strip));
+    SecureZeroMemory(strip, bytes);
     for (i = 0; i < 2; ++i) {
         const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
         app_runos_board_program *out = i ? &strip->pixel : &strip->vertex;
         const UINT (*values)[4] = i ? device->ps_constants : device->vs_constants;
-        __movsb((BYTE *)out, (const BYTE *)&program->shader, sizeof(*out));
+        UINT head = min(program->count, APP_RUNOS_BOARD_INSTRUCTIONS);
+        out->count = program->count;
+        __movsb((BYTE *)out->code, (const BYTE *)program->code, head * sizeof(*out->code));
+        if (program->count > head)
+            __movsb((BYTE *)(i ? strip->pixel_tail : strip->vertex_tail),
+                (const BYTE *)(program->code + head), (program->count - head) * sizeof(*out->code));
         for (j = 0; j < program->used; ++j) {
-            const UINT *value = (program->defined & (1u << j)) ?
+            UINT *dest = j < 32 ? strip->constants[i][j] : strip->vertex_constants[j - 32];
+            const UINT *value = program->defined[j] ?
                 program->literals[j] : values[program->registers[j]];
-            CopyMemory(strip->constants[i][j], value, sizeof(strip->constants[i][j]));
+            CopyMemory(dest, value, sizeof(strip->constants[i][0]));
         }
     }
     strip->count = vertices->count;

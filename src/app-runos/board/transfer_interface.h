@@ -16,7 +16,8 @@ enum {
     APP_RUNOS_BOARD_FENCE = 4,
     APP_RUNOS_BOARD_CAPACITY = 5,
     APP_RUNOS_BOARD_PACKET_COUNT = 6,
-    APP_RUNOS_BOARD_SCANOUT = 7
+    APP_RUNOS_BOARD_SCANOUT = 7,
+    APP_RUNOS_BOARD_DMA_LIMIT = 8
 };
 
 enum {
@@ -45,11 +46,17 @@ enum {
 #define APP_RUNOS_BOARD_ACTIVE 0x80000000u
 
 /* One bounded draw extension, transferred immediately after its header. */
-enum { APP_RUNOS_BOARD_INSTRUCTIONS = 64 };
+enum {
+    APP_RUNOS_BOARD_INSTRUCTIONS = 64,
+    APP_RUNOS_BOARD_VERTEX_OPS = 256,
+    APP_RUNOS_BOARD_PIXEL_OPS = 96,
+    APP_RUNOS_BOARD_COMPACT_BYTES = 3276,
+    APP_RUNOS_BOARD_DMA_BYTES = 3 * 4096
+};
 
 typedef struct app_runos_board_instruction {
     unsigned char opcode, destination, mask, saturate;
-    struct { unsigned char slot, swizzle, negate, reserved; } source[3];
+    struct { unsigned char slot, swizzle, negate, slot_hi; } source[3];
 } app_runos_board_instruction;
 
 typedef struct app_runos_board_program {
@@ -73,6 +80,11 @@ typedef struct app_runos_board_strip {
     unsigned int inputs[4][2][4];
     unsigned int count;
     app_runos_board_draw_state state;
+    /* Optional tail. The first 91 records retain their original layout. */
+    app_runos_board_instruction vertex_tail[APP_RUNOS_BOARD_VERTEX_OPS - APP_RUNOS_BOARD_INSTRUCTIONS];
+    app_runos_board_instruction pixel_tail[APP_RUNOS_BOARD_PIXEL_OPS - APP_RUNOS_BOARD_INSTRUCTIONS];
+    unsigned int vertex_constants[256 - 32][4];
+    unsigned int padding[8]; /* round up to a whole number of 36-byte records */
 } app_runos_board_strip;
 
 #endif

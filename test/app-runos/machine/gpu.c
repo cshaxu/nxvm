@@ -80,6 +80,43 @@ static void app_runos_test_machine_gpu_arithmetic(app_runos_machine_engine *engi
     lib_test_assert(pixels[6] == 0xff408080u);
 }
 
+static void app_runos_test_machine_gpu_extended(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const app_runos_board_instruction mov = {1, 0, 15, 0, {{16, 0xe4, 0, 0}}};
+    const float color[] = {1, 0, 1, 1};
+    control->packets = 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
+    strip->vertex.count = 256;
+    strip->pixel.count = 96;
+    for (unsigned i = 0; i < 64; ++i) strip->vertex.code[i] = strip->pixel.code[i] = mov;
+    for (unsigned i = 0; i < 192; ++i) strip->vertex_tail[i] = mov;
+    for (unsigned i = 0; i < 32; ++i) strip->pixel_tail[i] = mov;
+    strip->vertex_tail[190] = (app_runos_board_instruction){1, 48, 15, 0, {{12, 0xe4, 0, 0}}};
+    /* Last VS constant is source slot 16 + 255 = 0x10f. */
+    strip->vertex_tail[191] = (app_runos_board_instruction){1, 49, 15, 0, {{15, 0xe4, 0, 1}}};
+    strip->pixel_tail[31] = (app_runos_board_instruction){1, 48, 15, 0, {{12, 0xe4, 0, 0}}};
+    lib_memory_copy(strip->vertex_constants[223], color, sizeof(color));
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 14);
+    lib_test_assert(pixels[6] == 0xffff00ffu);
+    strip->vertex_tail[191].source[0].slot = 16;
+    app_runos_test_machine_gpu_submit(engine);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 14);
+    /* A following compact draw cannot use the old tail. */
+    control->packets = 1 + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(app_runos_board_packet);
+    strip->vertex.count = strip->pixel.count = 1;
+    strip->vertex.code[0] = (app_runos_board_instruction){1, 48, 15, 0, {{12, 0xe4, 0, 0}}};
+    strip->pixel.code[0] = (app_runos_board_instruction){1, 48, 15, 0, {{16, 0xe4, 0, 0}}};
+    strip->vertex.code[0].source[0].slot_hi = 1;
+    app_runos_test_machine_gpu_submit(engine);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 14);
+    strip->vertex.code[0].source[0].slot_hi = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 15);
+    lib_test_assert(pixels[6] == 0x0000ff00u);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -128,7 +165,7 @@ int app_runos_test_machine_gpu(void)
     control->strip.count = 4;
     control->strip.state.scissor[2] = 3;
     control->strip.pixel = (app_runos_board_program){
-        .count = 1, .code = {{66, 48, 15, 0, {{12, 0xe4}}}}
+        .count = 1, .code = {{66, 48, 15, 0, {{12, 0xe4, 0, 0}}}}
     };
     pixels[20] = 0x42345678u;
     for (unsigned i = 0; i < 3; ++i) {
@@ -188,6 +225,7 @@ int app_runos_test_machine_gpu(void)
     control->strip.vertex.code[0].opcode = 88;
     app_runos_test_machine_gpu_submit(&engine);
     lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 13);
+    app_runos_test_machine_gpu_extended(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

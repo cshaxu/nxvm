@@ -36,5 +36,5 @@ typedef struct app_runos_addon_wddm_command {
     UINT width, height, source_width, source_height;
 } app_runos_addon_wddm_command;
 
-/* Draw-only extension, exactly 91 additional DMA records. */
-enum { APP_RUNOS_ADDON_WDDM_DRAW_BYTES = sizeof(app_runos_board_strip) };
+/* The legacy draw occupies 91 records. The extended form appends 200. */
+enum { APP_RUNOS_ADDON_WDDM_DRAW_BYTES = APP_RUNOS_BOARD_COMPACT_BYTES };

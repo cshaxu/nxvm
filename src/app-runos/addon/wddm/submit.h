@@ -33,7 +33,7 @@ static NTSTATUS app_runos_addon_wddm_submit(HANDLE context, const DXGKARG_SUBMIT
         args->Flags.NullRendering || args->DmaBufferSegmentId || args->DmaBufferPhysicalAddress.HighPart)
         return STATUS_NOT_SUPPORTED;
     if (begin > end || (begin == end && !args->Flags.Paging) ||
-        end > args->DmaBufferSize || end > PAGE_SIZE || (end && end - 1u > MAXULONG - base) ||
+        end > args->DmaBufferSize || end > adapter->dma_bytes || (end && end - 1u > MAXULONG - base) ||
         (end - begin) % sizeof(app_runos_board_packet)) return STATUS_INVALID_PARAMETER;
     submit.adapter = adapter;
     submit.item.physical = base + begin;

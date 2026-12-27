@@ -15,7 +15,7 @@ typedef struct app_runos_addon_wddm_adapter {
     ULONG mode, origin, interrupt_mask;
     volatile LONG viewport_pending;
     PHYSICAL_ADDRESS framebuffer;
-    ULONG aperture, capacity;
+    ULONG aperture, capacity, dma_bytes;
     app_runos_addon_wddm_queue queue;
 } app_runos_addon_wddm_adapter;
 
@@ -88,6 +88,8 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
         app_runos_addon_wddm_stop(adapter);
         return STATUS_DEVICE_PROTOCOL_ERROR;
     }
+    adapter->dma_bytes = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_DMA_LIMIT)
+        >= APP_RUNOS_BOARD_DMA_BYTES ? APP_RUNOS_BOARD_DMA_BYTES : PAGE_SIZE;
     adapter->capacity = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_CAPACITY);
     if (!adapter->capacity || adapter->capacity > adapter->aperture) {
         app_runos_addon_wddm_stop(adapter);
@@ -145,7 +147,8 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         if (request->OutputDataSize < sizeof(*caps)) return STATUS_BUFFER_TOO_SMALL;
         RtlZeroMemory(caps, sizeof(*caps));
 #if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
-        /* Win7 DDI reserves WDDMVersion. All surface rows align to four bytes. */
+        /* The Win7 runtime requires an explicit WDDM 1.0 version. */
+        caps->WDDMVersion = DXGKDDI_WDDMv1;
         caps->PresentationCaps.AlignmentShift = 2;
 #endif
         caps->HighestAcceptableAddress.LowPart = MAXULONG;
@@ -348,8 +351,11 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return GetExceptionCode();
     }
-    extra = command.operation == APP_RUNOS_ADDON_WDDM_DRAW ? APP_RUNOS_ADDON_WDDM_DRAW_BYTES : 0;
-    if (args->CommandLength != sizeof(command) + extra) return STATUS_INVALID_PARAMETER;
+    extra = args->CommandLength - sizeof(command);
+    if (command.operation == APP_RUNOS_ADDON_WDDM_DRAW) {
+        if (extra != APP_RUNOS_ADDON_WDDM_DRAW_BYTES && extra != sizeof(app_runos_board_strip))
+            return STATUS_INVALID_PARAMETER;
+    } else if (extra) return STATUS_INVALID_PARAMETER;
     if (args->DmaSize < sizeof(app_runos_board_packet) + extra)
         return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
     status = app_runos_addon_wddm_translate(args, &command);
