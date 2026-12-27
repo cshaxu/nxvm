@@ -97,7 +97,7 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     const UINT shape = (UINT)type - D3DPT_POINTLIST;
     app_runos_addon_wddm_vertices packet;
     UINT n = 0, span;
-    if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target || !device->pixel ||
+    if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target ||
         (!device->stride && !device->buffer)) return D3DERR_INVALIDCALL;
     span = topology[shape].size + (count - 1) * topology[shape].advance;
     if (!app_runos_addon_wddm_span(device, indexed, start, span) ||
@@ -105,7 +105,9 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     packet.bytes = app_runos_addon_wddm_strip_bytes(device);
     command.width = device->target->width;
     command.height = device->target->height;
-    if (device->pixel->samples) {
+    if (device->pixel) packet.samples = device->pixel->samples;
+    else app_runos_addon_wddm_stage(device, &packet);
+    if (packet.samples) {
         source = device->texture;
         if (!source || source == device->target) return D3DERR_INVALIDCALL;
         command.source_width = source->width;

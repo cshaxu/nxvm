@@ -14,6 +14,7 @@ typedef struct app_runos_addon_wddm_client {
     D3DDDICB_CREATECONTEXT context;
     app_runos_addon_wddm_resource *target, *texture;
     app_runos_addon_wddm_program_data *vertex, *pixel;
+    BYTE stage[D3DDDITSS_ALPHAARG2 + 1]; /* stage zero color and alpha states */
     const D3DDDIVERTEXELEMENT *declaration;
     const BYTE *stream;
     const app_runos_addon_wddm_resource *buffer;

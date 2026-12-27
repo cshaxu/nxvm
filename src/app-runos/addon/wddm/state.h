@@ -87,6 +87,18 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
     UINT value = args->Value;
     if (args->Stage) return D3DERR_INVALIDCALL;
     switch (args->State) {
+    case D3DDDITSS_COLOROP:
+    case D3DDDITSS_ALPHAOP:
+        if (value < D3DTOP_DISABLE || value > D3DTOP_MODULATE) return D3DERR_NOTAVAILABLE;
+        device->stage[args->State] = (BYTE)value;
+        break;
+    case D3DDDITSS_COLORARG1:
+    case D3DDDITSS_COLORARG2:
+    case D3DDDITSS_ALPHAARG1:
+    case D3DDDITSS_ALPHAARG2:
+        if (value > D3DTA_TEXTURE) return D3DERR_NOTAVAILABLE;
+        device->stage[args->State] = (BYTE)value;
+        break;
     case D3DDDITSS_ADDRESSU:
     case D3DDDITSS_ADDRESSV:
         if (value < D3DTADDRESS_WRAP || value > D3DTADDRESS_CLAMP) return D3DERR_INVALIDCALL;

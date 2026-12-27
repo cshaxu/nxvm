@@ -121,14 +121,67 @@ static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
 typedef struct app_runos_addon_wddm_vertices {
     UINT offset[4], count;
     UINT bytes, last_vertex, fields;
+    BOOL samples;
+    UINT fixed_count;
+    app_runos_board_instruction fixed[3]; /* optional sample, RGB, alpha */
     struct { UINT slot, offset, bytes; BOOL color; } input[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
 } app_runos_addon_wddm_vertices;
+
+/* Stage zero CURRENT is the interpolated diffuse color. Only a consumed
+ * texture argument needs r0, even if a texture remains bound. */
+static BOOL app_runos_addon_wddm_combine(app_runos_board_instruction *op,
+    const BYTE *state, BYTE mask)
+{
+    UINT i, count = state[0] == D3DTOP_MODULATE ? 2 : 1;
+    BOOL samples = FALSE;
+    op->opcode = count == 2 ? D3DSIO_MUL : D3DSIO_MOV;
+    op->destination = APP_RUNOS_ADDON_WDDM_OUTPUT;
+    op->mask = mask;
+    for (i = 0; i < count; ++i) {
+        UINT arg = state[0] == D3DTOP_SELECTARG2 ? state[2] : state[i + 1];
+        UINT slot = app_runos_addon_wddm_pixel_input(D3DSPR_INPUT, 0);
+        if (state[0] != D3DTOP_DISABLE && arg == D3DTA_TEXTURE) {
+            samples = TRUE;
+            slot = 0;
+        }
+        op->source[i].slot = (BYTE)slot;
+        op->source[i].slot_hi = (BYTE)(slot >> 8);
+        op->source[i].swizzle = D3DSP_NOSWIZZLE >> D3DSP_SWIZZLE_SHIFT;
+    }
+    return samples;
+}
+
+static void app_runos_addon_wddm_stage(const app_runos_addon_wddm_client *device,
+    app_runos_addon_wddm_vertices *packet)
+{
+    const BYTE *stage = device->stage;
+    app_runos_board_instruction *code = packet->fixed;
+    SecureZeroMemory(code, sizeof(packet->fixed));
+    packet->samples = app_runos_addon_wddm_combine(code + 1, stage + D3DDDITSS_COLOROP, 7);
+    packet->samples |= app_runos_addon_wddm_combine(code + 2, stage + D3DDDITSS_ALPHAOP, 8);
+    if (stage[D3DDDITSS_COLOROP] == D3DTOP_DISABLE ||
+        (!device->texture && (stage[D3DDDITSS_COLORARG1] == D3DTA_TEXTURE || packet->samples))) {
+        static const BYTE disabled[] = {D3DTOP_DISABLE, D3DTA_DIFFUSE, D3DTA_CURRENT};
+        SecureZeroMemory(code + 2, sizeof(*code));
+        app_runos_addon_wddm_combine(code + 2, disabled, 15);
+        packet->samples = FALSE;
+        packet->fixed_count = 1;
+        return;
+    }
+    packet->fixed_count = packet->samples ? 3 : 2;
+    if (packet->samples) {
+        code->opcode = D3DSIO_TEX;
+        code->mask = 15;
+        code->source[0].slot = APP_RUNOS_ADDON_WDDM_INPUT;
+        code->source[0].swizzle = D3DSP_NOSWIZZLE >> D3DSP_SWIZZLE_SHIFT;
+    }
+}
 
 static UINT app_runos_addon_wddm_strip_bytes(const app_runos_addon_wddm_client *device)
 {
     if (device->vertex->input_mask & ~3u) return sizeof(app_runos_board_strip);
     if (device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
-        device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS || device->vertex->used > 32)
+        (device->pixel && device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS) || device->vertex->used > 32)
         return APP_RUNOS_BOARD_EXTENDED_BYTES;
     return APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
 }
@@ -234,6 +287,12 @@ static void app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
         app_runos_board_program *out = i ? &strip->pixel : &strip->vertex;
         const UINT (*values)[4] = i ? device->ps_constants : device->vs_constants;
+        if (!program) {
+            out->count = vertices->fixed_count;
+            __movsb((BYTE *)out->code, (const BYTE *)(vertices->fixed + ARRAYSIZE(vertices->fixed) - out->count),
+                out->count * sizeof(*out->code));
+            continue;
+        }
         app_runos_addon_wddm_pack_program(program, device->vs_bool, out,
             i ? strip->pixel_tail : strip->vertex_tail);
         for (j = 0; j < program->used; ++j) {
@@ -245,7 +304,7 @@ static void app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     }
     strip->count = vertices->count;
     strip->state = device->state;
-    strip->state.source_xrgb = device->pixel->samples && device->texture->format == D3DDDIFMT_X8R8G8B8;
+    strip->state.source_xrgb = vertices->samples && device->texture->format == D3DDDIFMT_X8R8G8B8;
     if (device->target->format == D3DDDIFMT_X8R8G8B8) {
         strip->state.source = app_runos_addon_wddm_opaque_factor(strip->state.source);
         strip->state.destination = app_runos_addon_wddm_opaque_factor(strip->state.destination);

@@ -140,6 +140,22 @@ done:
 #undef APP_RUNOS_TEST_ADDON_WDDM_REQUIRE
 }
 
+/* Separate display-mode enumeration from hardware eligibility. No mode change. */
+static void app_runos_test_addon_wddm_modes(IDirect3D9Ex *api, D3DFORMAT format)
+{
+    D3DDISPLAYMODE first = {0};
+    UINT count = IDirect3D9Ex_GetAdapterModeCount(api, D3DADAPTER_DEFAULT, D3DFMT_X8R8G8B8);
+    HRESULT hr;
+    if (count) {
+        hr = IDirect3D9Ex_EnumAdapterModes(api, D3DADAPTER_DEFAULT, D3DFMT_X8R8G8B8, 0, &first);
+        app_runos_test_addon_wddm_report("XRGB modes %u first %08lx %ux%u\n",
+            count, (DWORD)hr, first.Width, first.Height);
+    } else app_runos_test_addon_wddm_report("No XRGB modes\n");
+    hr = IDirect3D9Ex_CheckDeviceType(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
+        format, D3DFMT_X8R8G8B8, FALSE);
+    app_runos_test_addon_wddm_report("Fullscreen XRGB %08lx\n", (DWORD)hr);
+}
+
 static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
 {
     D3DADAPTER_IDENTIFIER9 id;
@@ -152,8 +168,16 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
     app_runos_test_addon_wddm_report("\n");
     hr = IDirect3D9Ex_GetAdapterDisplayMode(api, D3DADAPTER_DEFAULT, &mode);
     app_runos_test_addon_wddm_report("Mode %08lx %ux%u fmt %u\n", (DWORD)hr, mode.Width, mode.Height, mode.Format);
+    BOOL have_mode = SUCCEEDED(hr);
+    ok &= have_mode;
+    hr = IDirect3D9Ex_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
+    app_runos_test_addon_wddm_report("GetDeviceCaps %08lx\n", (DWORD)hr);
+    if (SUCCEEDED(hr))
+        app_runos_test_addon_wddm_report("DevCaps %08lx VS %08lx PS %08lx streams %lu\n",
+            caps.DevCaps, caps.VertexShaderVersion, caps.PixelShaderVersion, caps.MaxStreams);
     ok &= SUCCEEDED(hr);
-    if (SUCCEEDED(hr)) {
+    if (have_mode) {
+        app_runos_test_addon_wddm_modes(api, mode.Format);
         hr = IDirect3D9Ex_CheckDeviceType(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
             mode.Format, D3DFMT_X8R8G8B8, TRUE);
         app_runos_test_addon_wddm_report("Windowed XRGB %08lx\n", (DWORD)hr);
@@ -163,12 +187,7 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
         app_runos_test_addon_wddm_report("ARGB target %08lx\n", (DWORD)hr);
         ok &= SUCCEEDED(hr);
     }
-    hr = IDirect3D9Ex_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
-    app_runos_test_addon_wddm_report("GetDeviceCaps %08lx\n", (DWORD)hr);
-    if (SUCCEEDED(hr))
-        app_runos_test_addon_wddm_report("DevCaps %08lx VS %08lx PS %08lx streams %lu\n",
-            caps.DevCaps, caps.VertexShaderVersion, caps.PixelShaderVersion, caps.MaxStreams);
-    return ok && SUCCEEDED(hr);
+    return ok;
 }
 
 /* /hal isolates device creation from readback requirements and DWM. */

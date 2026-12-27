@@ -124,6 +124,37 @@ static HRESULT app_runos_test_addon_wddm_create(UINT index, UINT width, HANDLE *
     return hr;
 }
 
+/* Four scissored strips. The first two sample the translucent tile
+ * above row 25. The second two sample the opaque tile throughout. */
+static const struct {
+    UINT color, alpha, upper, lower;
+} app_runos_test_addon_wddm_stages[] = {
+    {D3DTOP_MODULATE,   D3DTOP_MODULATE,   0x20114400, 0x40009900},
+    {D3DTOP_SELECTARG1, D3DTOP_SELECTARG2, 0x40224488, 0x400099aa},
+    {D3DTOP_SELECTARG2, D3DTOP_SELECTARG1, 0xff80ff00, 0xff80ff00},
+    {D3DTOP_DISABLE,    D3DTOP_DISABLE,    0x4080ff00, 0x4080ff00}
+};
+
+static UINT app_runos_test_addon_wddm_expected(UINT x, UINT y)
+{
+    UINT expected = 0xffaa2200;
+    if (x >= 16 && x < 24 && y >= 22 && y < 28) {
+        UINT strip = (x - 16) / 2;
+        expected = y < 25 ? app_runos_test_addon_wddm_stages[strip].upper
+                          : app_runos_test_addon_wddm_stages[strip].lower;
+    }
+    if (x >= 5 && x < 21 && y >= 8 && y < 20) expected = 0xff0099aa;
+    if (x >= 26 && x < 58 && y >= 4 && y < 28)
+        expected = x < 42 && y < 16 ? 0x80224488 : 0xff0099aa;
+    if (x < 16 && y >= 20)
+        expected = x < 8 && y < 26 ? 0x80220088 : 0xff0000aa;
+    if (x >= 4 && x < 10 && y >= 22 && y < 28)
+        expected |= x < 8 && y < 26 ? 0x00002200 : 0x00009900;
+    if (x >= 1 && x < 5 && y >= 13 && y < 19)
+        expected = y < 16 ? 0xffaa3300 : 0xffaa9900;
+    return expected;
+}
+
 static HRESULT app_runos_test_addon_wddm_verify(HANDLE surface)
 {
     static D3DDDIARG_LOCK lock;
@@ -137,24 +168,14 @@ static HRESULT app_runos_test_addon_wddm_verify(HANDLE surface)
     for (y = 0; y < 32; ++y) {
         const UINT *row = (const UINT *)((BYTE *)lock.pSurfData + lock.Pitch * y);
         for (x = 0; x < 64; ++x) {
-            UINT expected = 0xffaa2200;
-            if (x >= 5 && x < 21 && y >= 8 && y < 20) expected = 0xff0099aa;
-            if (x >= 26 && x < 58 && y >= 4 && y < 28)
-                expected = x < 42 && y < 16 ? 0x80224488 : 0xff0099aa;
-            if (x < 16 && y >= 20)
-                expected = x < 8 && y < 26 ? 0x80220088 : 0xff0000aa;
-            if (x >= 4 && x < 10 && y >= 22 && y < 28)
-                expected |= x < 8 && y < 26 ? 0x00002200 : 0x00009900;
-            if (x >= 1 && x < 5 && y >= 13 && y < 19)
-                expected = y < 16 ? 0xffaa3300 : 0xffaa9900;
-            errors += row[x] != expected;
+            errors += row[x] != app_runos_test_addon_wddm_expected(x, y);
         }
     }
     hr = app_runos_test_addon_wddm_ops.pfnUnlock(app_runos_test_addon_wddm_client.hDevice, &unlock);
     return FAILED(hr) ? hr : errors;
 }
 
-/* The last draw crosses the compact limit. MOVA rounds 1.75 to 2.
+/* The long vertex program crosses the compact limit. MOVA rounds 1.75 to 2.
  * Only c[253 + a0.x] supplies the unit scale for the position. */
 static HRESULT app_runos_test_addon_wddm_long_vertex(D3DDDIARG_CREATEVERTEXSHADERFUNC *vertex)
 {
@@ -243,6 +264,18 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     D3DDDIARG_SETVERTEXSHADERCONSTB condition = {0, 1};
     D3DDDIARG_CREATEVERTEXSHADERFUNC extended = {0};
     D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(app_runos_test_addon_wddm_vs)};
+    /* Pass position and UV through, supply diffuse RGBA (.5, 1, 0, .25). */
+    static const UINT diffuse[] = {
+        D3DVS_VERSION(2, 0),
+        0x0200001f, 0x80000000, 0x900f0000,
+        0x0200001f, 0x80000005, 0x900f0001,
+        0x05000000 | D3DSIO_DEF, 0xa00f0000, 0x3f000000, 0x3f800000, 0, 0x3e800000,
+        0x02000000 | D3DSIO_MOV, 0xc00f0000, 0x90e40000,
+        0x02000000 | D3DSIO_MOV, 0xe00f0000, 0x90e40001,
+        0x02000000 | D3DSIO_MOV, 0xd00f0000, 0xa0e40000,
+        D3DSIO_END
+    };
+    D3DDDIARG_CREATEVERTEXSHADERFUNC colored = {sizeof(diffuse)};
     /* Project twice the original texture coordinates by w=2. The
      * viewport and scissor expectations must remain exactly the same. */
     static const UINT projected[] = {
@@ -337,6 +370,36 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetZRange(app_runos_test_addon_wddm_client.hDevice, &depth));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetScissorRect(app_runos_test_addon_wddm_client.hDevice, &narrow));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnDrawPrimitive(app_runos_test_addon_wddm_client.hDevice, &draw, NULL));
+    {
+        HANDLE device = app_runos_test_addon_wddm_client.hDevice;
+        const D3DDDI_DEVICEFUNCS *ops = &app_runos_test_addon_wddm_ops;
+        static const D3DDDIARG_VIEWPORTINFO region = {16, 12, 32, 16};
+        static const D3DDDIARG_RENDERSTATE opaque[] = {
+            {D3DDDIRS_ALPHABLENDENABLE, FALSE}, {D3DDDIRS_COLORWRITEENABLE, 15}
+        };
+        static const D3DDDIARG_TEXTURESTAGESTATE arguments[] = {
+            {0, D3DDDITSS_COLORARG1, D3DTA_TEXTURE}, {0, D3DDDITSS_COLORARG2, D3DTA_DIFFUSE},
+            {0, D3DDDITSS_ALPHAARG1, D3DTA_TEXTURE}, {0, D3DDDITSS_ALPHAARG2, D3DTA_CURRENT}
+        };
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnCreateVertexShaderFunc(device, &colored, diffuse));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetVertexShaderFunc(device, colored.ShaderHandle));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetPixelShader(device, NULL));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetViewport(device, &region));
+        for (i = 0; i < ARRAYSIZE(opaque); ++i)
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetRenderState(device, &opaque[i]));
+        for (i = 0; i < ARRAYSIZE(arguments); ++i)
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetTextureStageState(device, &arguments[i]));
+        for (i = 0; i < ARRAYSIZE(app_runos_test_addon_wddm_stages); ++i) {
+            D3DDDIARG_TEXTURESTAGESTATE color = {0, D3DDDITSS_COLOROP, app_runos_test_addon_wddm_stages[i].color};
+            D3DDDIARG_TEXTURESTAGESTATE alpha = {0, D3DDDITSS_ALPHAOP, app_runos_test_addon_wddm_stages[i].alpha};
+            LONG left = 16 + 2 * (LONG)i;
+            RECT slice = {left, 22, left + 2, 28};
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetTextureStageState(device, &color));
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetTextureStageState(device, &alpha));
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetScissorRect(device, &slice));
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnDrawPrimitive(device, &draw, NULL));
+        }
+    }
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnCreateQuery(app_runos_test_addon_wddm_client.hDevice, &event));
     issue.hQuery = event.hQuery;
     issue.Flags.End = 1;
@@ -357,6 +420,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
 done:
     if (event.hQuery) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyQuery(app_runos_test_addon_wddm_client.hDevice, event.hQuery));
+    if (colored.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeleteVertexShaderFunc(
+        app_runos_test_addon_wddm_client.hDevice, colored.ShaderHandle));
     if (projection.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeletePixelShader(
         app_runos_test_addon_wddm_client.hDevice, projection.ShaderHandle));
     if (pixel.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeletePixelShader(app_runos_test_addon_wddm_client.hDevice, pixel.ShaderHandle));

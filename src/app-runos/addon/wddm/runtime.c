@@ -59,6 +59,10 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
     caps->MaxStreams = 1;
     caps->MaxStreamStride = 0xffff;
     caps->MaxSimultaneousTextures = 1;
+    caps->MaxTextureBlendStages = 1;
+    caps->TextureOpCaps = D3DTEXOPCAPS_DISABLE | D3DTEXOPCAPS_SELECTARG1 |
+        D3DTEXOPCAPS_SELECTARG2 | D3DTEXOPCAPS_MODULATE;
+    caps->PixelShader1xMaxValue = 1.0f;
     caps->PrimitiveMiscCaps = D3DPMISCCAPS_CULLCCW | D3DPMISCCAPS_CULLCW |
         D3DPMISCCAPS_CULLNONE | D3DPMISCCAPS_COLORWRITEENABLE | D3DPMISCCAPS_BLENDOP;
     caps->MaxTextureWidth = 2048;
@@ -134,6 +138,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     device->state.cull = D3DCULL_CCW;
     device->state.address_u = device->state.address_v = D3DTADDRESS_WRAP;
     device->state.min_filter = device->state.mag_filter = D3DTEXF_POINT;
+    device->stage[D3DDDITSS_COLOROP] = D3DTOP_MODULATE;
+    device->stage[D3DDDITSS_ALPHAOP] = D3DTOP_SELECTARG1;
+    device->stage[D3DDDITSS_COLORARG1] = device->stage[D3DDDITSS_ALPHAARG1] = D3DTA_TEXTURE;
+    device->stage[D3DDDITSS_COLORARG2] = device->stage[D3DDDITSS_ALPHAARG2] = D3DTA_CURRENT;
     device->runtime = args->hDevice;
     device->callbacks = args->pCallbacks;
     device->context.EngineAffinity = 1;
