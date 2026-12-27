@@ -251,6 +251,73 @@ static HRESULT app_runos_test_addon_wddm_long_pixel(D3DDDIARG_CREATEPIXELSHADER 
         app_runos_test_addon_wddm_client.hDevice, pixel, words);
 }
 
+static HRESULT app_runos_test_addon_wddm_display(void)
+{
+    const D3DKMT_OPENADAPTERFROMHDC *adapter = &app_runos_test_addon_wddm_adapter;
+    D3DKMT_CURRENTDISPLAYMODE mode;
+    D3DKMT_SEGMENTSIZEINFO memory = {0};
+    D3DKMT_FLIPQUEUEINFO flips = {0};
+    D3DKMT_QUERYADAPTERINFO queries[] = {
+        {adapter->hAdapter, KMTQAITYPE_CURRENTDISPLAYMODE, &mode, sizeof(mode)},
+        {adapter->hAdapter, KMTQAITYPE_GETSEGMENTSIZE, &memory, sizeof(memory)},
+        {adapter->hAdapter, KMTQAITYPE_FLIPQUEUEINFO, &flips, sizeof(flips)}
+    };
+    DWORD written;
+    UINT i;
+    char text[160];
+    SecureZeroMemory(&mode, sizeof(mode));
+    mode.VidPnSourceId = adapter->VidPnSourceId;
+    for (i = 0; i < ARRAYSIZE(queries); ++i) {
+        NTSTATUS status = D3DKMTQueryAdapterInfo(queries + i);
+        if (status) {
+            wsprintfA(text, "Adapter query %u failed %08lx\n", queries[i].Type, status);
+            WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+            return status;
+        }
+    }
+    wsprintfA(text, "KMT %ux%u fmt %u %u Hz VRAM %u MiB flip hw/sw %u/%u interval %u\n",
+        mode.DisplayMode.Width, mode.DisplayMode.Height, mode.DisplayMode.Format,
+        mode.DisplayMode.IntegerRefreshRate, (UINT)(memory.DedicatedVideoMemorySize >> 20),
+        flips.MaxHardwareFlipQueueLength, flips.MaxSoftwareFlipQueueLength, flips.FlipFlags.FlipInterval);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    return S_OK;
+}
+
+typedef struct app_runos_test_addon_wddm_cadence {
+    LARGE_INTEGER ticks[31];
+    DWORD elapsed;
+} app_runos_test_addon_wddm_cadence;
+
+static HRESULT app_runos_test_addon_wddm_vblanks(D3DKMT_WAITFORVERTICALBLANKEVENT *blank,
+    app_runos_test_addon_wddm_cadence *sample)
+{
+    DWORD start_ms = GetTickCount();
+    UINT i;
+    QueryPerformanceCounter(sample->ticks);
+    for (i = 1; i < ARRAYSIZE(sample->ticks); ++i) {
+        NTSTATUS status = D3DKMTWaitForVerticalBlankEvent(blank);
+        if (status) return status;
+        QueryPerformanceCounter(sample->ticks + i);
+    }
+    sample->elapsed = GetTickCount() - start_ms;
+    return S_OK;
+}
+
+static void app_runos_test_addon_wddm_times(const app_runos_test_addon_wddm_cadence *sample)
+{
+    LARGE_INTEGER frequency;
+    DWORD written;
+    UINT i;
+    char text[96];
+    QueryPerformanceFrequency(&frequency);
+    wsprintfA(text, "30 vblanks %lu ms, QPC %lu Hz\n", sample->elapsed, frequency.LowPart);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    for (i = 1; i < ARRAYSIZE(sample->ticks); ++i) {
+        wsprintfA(text, "%lu%c", sample->ticks[i].LowPart - sample->ticks[i - 1].LowPart, i % 6 ? ' ' : '\n');
+        WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    }
+}
+
 #define APP_RUNOS_TEST_ADDON_WDDM_STEP(call) do { stage = #call; result = (call); if (result != 0) goto done; } while (0)
 
 #define APP_RUNOS_TEST_ADDON_WDDM_CLEAN(call) do { HRESULT status = (call); if (!result && status) { stage = #call; result = status; } } while (0)
@@ -333,7 +400,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(vertices[0])};
     D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLESTRIP, 0, 2};
     D3DKMT_WAITFORVERTICALBLANKEVENT blank;
-    DWORD written, start_ms;
+    DWORD written;
+    app_runos_test_addon_wddm_cadence sample;
     HRESULT result;
     const char *stage;
     HMODULE module = LoadLibraryW(L"runumd.dll");
@@ -341,6 +409,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     if (!start) ExitProcess(GetLastError());
     app_runos_test_addon_wddm_adapter.hDc = GetDC(NULL);
     APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTOpenAdapterFromHdc(&app_runos_test_addon_wddm_adapter));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_display());
     app_runos_test_addon_wddm_device.hAdapter = app_runos_test_addon_wddm_adapter.hAdapter;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTCreateDevice(&app_runos_test_addon_wddm_device));
     callbacks.pfnQueryAdapterInfoCb = app_runos_test_addon_wddm_query;
@@ -460,13 +529,10 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTWaitForVerticalBlankEvent(&blank));
     query_data.hQuery = event.hQuery;
     query_data.pData = &completed;
-    start_ms = GetTickCount();
-    for (i = 0; i < 30; ++i)
-        APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTWaitForVerticalBlankEvent(&blank));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_vblanks(&blank, &sample));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnGetQueryData(app_runos_test_addon_wddm_client.hDevice, &query_data));
     if (!completed) { result = E_FAIL; goto done; }
-    wsprintfA(text, "30 vblanks %lu ms\n", GetTickCount() - start_ms);
-    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    app_runos_test_addon_wddm_times(&sample);
 done:
     if (pair.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeletePixelShader(
         app_runos_test_addon_wddm_client.hDevice, pair.ShaderHandle));
