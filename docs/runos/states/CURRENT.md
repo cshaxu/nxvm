@@ -135,7 +135,7 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
-## Suspended for NXVM T616
+## Active packet
 
 ### M2 T41 S4 NT6 adapter bring-up
 
