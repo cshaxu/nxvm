@@ -26,7 +26,10 @@ After all producers exit and any publication recovery is complete, use
 `node tools/shared/clear_build.js --finish --tasks-exited --apply run-ID`
 with all settled run IDs from the S. This archives the named evidence,
 checks staged bytes and removes recognized spent outputs. Resolve any
-reported unknown files by owner before closure. Retained proofs and tools
+reported unknown files by owner before closure. When graph fixtures remain,
+review the file list from `node tools/shared/clear_build.js --inspect-graphs`
+and pass `--graphs=SHA256` before the run IDs only for verified disposable
+outputs. A changed file set or digest invalidates the review. Retained proofs and tools
 still count towards the quota. Never archive an active resume chain.
 
 ```cmd

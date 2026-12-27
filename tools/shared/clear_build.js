@@ -123,8 +123,12 @@ function inspect(file, reviewed, checked, build, runtime = false) {
 }
 
 function clearBuild(args, report = row => console.log(JSON.stringify(row)), cache = path.join(repository, 'build')) {
+    if (args.length === 1 && args[0] === '--inspect-graphs') {
+        temp.check();
+        return report(temp.graphs());
+    }
     if (args[0] === '--finish') {
-        if (args[1] !== '--tasks-exited' || args[2] !== '--apply') reject('Expected --finish --tasks-exited --apply [run IDs]');
+        if (args[1] !== '--tasks-exited' || args[2] !== '--apply') reject('Expected --finish --tasks-exited --apply [--graphs=SHA256] [run IDs]');
         return temp.finish(args.slice(3));
     }
     if (args[0] === '--verify-slot') {

@@ -91,16 +91,41 @@ function spent(file) {
     return require('./publication.js').hash(output) === fs.readFileSync(output + '.sha256', 'utf8');
 }
 
+// Inspect generated negative corpora after their producers exit. Only
+// the reviewed set of paths and bytes can be removed at S completion.
+function graphs(review, dir = path.join(current, 'graphs')) {
+    const entries = [];
+    function collect(folder) {
+        if (!fs.lstatSync(folder).isDirectory()) throw Error('Unsafe graph root: ' + folder);
+        for (const name of fs.readdirSync(folder).sort()) {
+            const file = path.join(folder, name);
+            const item = fs.lstatSync(file);
+            if (name === '.git' || item.isSymbolicLink()) throw Error('Unsafe graph input: ' + file);
+            if (item.isDirectory()) collect(file);
+            else {
+                if (!item.isFile() || item.nlink !== 1) throw Error('Unsafe graph file: ' + file);
+                entries.push([path.relative(dir, file), require('./publication.js').hash(file)]);
+            }
+        }
+    }
+    collect(dir);
+    const digest = require('node:crypto').createHash('sha256').update(JSON.stringify(entries)).digest('hex');
+    if (review === undefined) return { digest, entries };
+    if (digest !== review) throw Error('Graph files changed since review');
+    return new Set(entries.map(([name]) => path.join(dir, name)));
+}
+
 function finish(ids) {
     directory(root);
     usage(root);
     if (fs.existsSync(path.join(root, '.qualification-lock'))) throw Error('Qualification in progress');
+    const reviewed = ids[0]?.startsWith('--graphs=') ? graphs(ids.shift().slice(9)) : new Set();
     const files = fs.readdirSync(current, { recursive: true }).map(name => path.join(current, name));
     const dirs = [];
     const outputs = [];
     for (const file of files) {
         if (fs.lstatSync(file).isDirectory()) dirs.push(file);
-        else if (spent(file)) outputs.push(file);
+        else if (reviewed.has(file) || spent(file)) outputs.push(file);
         else throw Error('Live or unowned temporary output: ' + file);
     }
     for (const id of ids) retain(id);
@@ -121,4 +146,4 @@ if (require.main === module) {
     console.log(root.replaceAll('\\', '/'));
 }
 
-module.exports = { parse, root, archive, current, checkCache, check, prepare, evidence, finish };
+module.exports = { parse, root, archive, current, checkCache, check, prepare, evidence, graphs, finish };

@@ -60,7 +60,11 @@ try {
         fs.rmdirSync(tree);
         fs.rmdirSync(path.dirname(tree));
     }
+    const empty = temp.graphs(undefined, scratch).digest;
     fs.writeFileSync(ordinary, 'owned disposable fixture');
+    assert.throws(() => temp.graphs(empty, scratch), /changed/);
+    const review = temp.graphs(undefined, scratch);
+    assert.deepEqual([...temp.graphs(review.digest, scratch)], [ordinary]);
     assert.equal(run([`${name}/ordinary.txt`])[0].Deleted, false);
     assert.ok(fs.existsSync(ordinary));
     run([`${name}/ordinary.txt`, '--apply'], 'task exit');
