@@ -50,7 +50,7 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
         D3DPBLENDCAPS_DESTCOLOR | D3DPBLENDCAPS_INVDESTCOLOR;
     caps->MaxPointSize = 1.0f;
     caps->MaxPrimitiveCount = 65535;
-    caps->MaxVertexIndex = 65535;
+    caps->MaxVertexIndex = MAXDWORD;
     caps->MaxVertexShaderConst = APP_RUNOS_ADDON_WDDM_VS_CONSTANTS;
     caps->MaxTextureAspectRatio = 2048;
     caps->MaxTextureRepeat = 2048;
@@ -160,6 +160,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     ops->pfnSetVertexShaderConstB = app_runos_addon_wddm_vs_bool;
     ops->pfnSetVertexShaderConst = app_runos_addon_wddm_vs_const;
     ops->pfnSetPixelShaderConst = app_runos_addon_wddm_ps_const;
+    ops->pfnSetIndices = app_runos_addon_wddm_set_indices;
     ops->pfnSetIndicesUm = app_runos_addon_wddm_indices;
     ops->pfnDrawIndexedPrimitive = app_runos_addon_wddm_indexed;
     ops->pfnDrawPrimitive = app_runos_addon_wddm_draw;

@@ -45,8 +45,21 @@ static HRESULT APIENTRY app_runos_addon_wddm_indices(HANDLE handle, UINT size, c
 {
     app_runos_addon_wddm_client *device = handle;
     if (data && size != 2 && size != 4) return D3DERR_INVALIDCALL;
+    device->index_buffer = NULL;
     device->indices = data;
     device->index_size = size;
+    return S_OK;
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_set_indices(HANDLE handle, const D3DDDIARG_SETINDICES *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    const app_runos_addon_wddm_resource *buffer = args->hIndexBuffer;
+    if (buffer && !(args->Stride == 2 && buffer->format == D3DDDIFMT_INDEX16) &&
+        !(args->Stride == 4 && buffer->format == D3DDDIFMT_INDEX32)) return D3DERR_INVALIDCALL;
+    device->index_buffer = buffer;
+    device->indices = buffer ? buffer->data : NULL;
+    device->index_size = args->Stride;
     return S_OK;
 }
 
@@ -55,10 +68,9 @@ static BOOL app_runos_addon_wddm_vertex_offset(const app_runos_addon_wddm_client
 {
     if (indexed) {
         UINT size = device->index_size;
-        if (vertex >= MAXDWORD / size) return FALSE;
         vertex = size == 2 ? ((const WORD *)device->indices)[vertex] :
             ((const UINT *)device->indices)[vertex];
-        if (vertex - indexed->MinIndex >= indexed->NumVertices ||
+        if (vertex < indexed->MinIndex || vertex - indexed->MinIndex >= indexed->NumVertices ||
             (LONGLONG)vertex + base < 0 || (LONGLONG)vertex + base > MAXDWORD)
             return FALSE;
         vertex += base;
@@ -66,6 +78,19 @@ static BOOL app_runos_addon_wddm_vertex_offset(const app_runos_addon_wddm_client
     if (device->stride && vertex > MAXDWORD / device->stride) return FALSE;
     *offset = vertex * device->stride;
     return TRUE;
+}
+
+/* Validate the whole index range before the first submission. User
+ * memory supplies no length, so only its byte offsets are bounded. */
+static BOOL app_runos_addon_wddm_span(const app_runos_addon_wddm_client *device,
+    const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed, UINT start, UINT span)
+{
+    UINT bytes, limit;
+    if (!indexed) return start <= MAXDWORD - (span - 1);
+    if (!device->indices) return FALSE;
+    bytes = device->index_buffer ? device->index_buffer->width : MAXDWORD;
+    limit = bytes / device->index_size;
+    return start <= limit && span <= limit - start;
 }
 
 static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device,
@@ -80,10 +105,11 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
         {3, 3}, {3, 1}, {3, 1}  /* triangle list, strip, fan */
     };
     const UINT shape = (UINT)type - D3DPT_POINTLIST;
-    UINT n = 0;
+    UINT n = 0, span;
     if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target || !device->pixel ||
-        (!device->stride && !device->buffer) ||
-        (indexed && !device->indices)) return D3DERR_INVALIDCALL;
+        (!device->stride && !device->buffer)) return D3DERR_INVALIDCALL;
+    span = topology[shape].size + (count - 1) * topology[shape].advance;
+    if (!app_runos_addon_wddm_span(device, indexed, start, span)) return D3DERR_INVALIDCALL;
     command.width = device->target->width;
     command.height = device->target->height;
     if (device->pixel->samples) {
@@ -102,8 +128,8 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
         for (i = 0; i < packet.count; ++i) {
             UINT relative = topology[shape].advance * n + i;
             if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
-            if (start > MAXDWORD - relative || !app_runos_addon_wddm_vertex_offset(
-                    device, indexed, start + relative, base, &packet.offset[i])) return D3DERR_INVALIDCALL;
+            if (!app_runos_addon_wddm_vertex_offset(device, indexed, start + relative, base, &packet.offset[i]))
+                return D3DERR_INVALIDCALL;
         }
         hr = app_runos_addon_wddm_send(device, device->target, source, &command, &packet);
         if (FAILED(hr)) return hr;
@@ -184,8 +210,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
 static HRESULT APIENTRY app_runos_addon_wddm_target(HANDLE handle, const D3DDDIARG_SETRENDERTARGET *args)
 {
     app_runos_addon_wddm_client *device = handle;
-    if (args->RenderTargetIndex || args->SubResourceIndex) return D3DERR_INVALIDCALL;
-    device->target = args->hRenderTarget;
+    app_runos_addon_wddm_resource *target = args->hRenderTarget;
+    if (args->RenderTargetIndex || args->SubResourceIndex || (target && target->data))
+        return D3DERR_INVALIDCALL;
+    device->target = target;
     return S_OK;
 }
 

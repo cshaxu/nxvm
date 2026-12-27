@@ -10,6 +10,7 @@ enum {
     APP_RUNOS_ADDON_WDDM_ADDRESS = 50,
     APP_RUNOS_ADDON_WDDM_BOOLS = 16,
     APP_RUNOS_ADDON_WDDM_FLOW_LIMIT = 16,
+    APP_RUNOS_ADDON_WDDM_LABELS = 16,
     APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT = 1u << 4
 };
 
@@ -422,31 +423,117 @@ static BOOL app_runos_addon_wddm_statement(app_runos_addon_wddm_program_data *pr
     }
 }
 
+/* vs_2_0 permits only forward calls from main. Resolve the sixteen
+ * possible labels once at creation, then inline the referenced code.
+ * The device receives neither a call stack nor raw shader tokens. */
+typedef struct app_runos_addon_wddm_routines {
+    UINT body[APP_RUNOS_ADDON_WDDM_LABELS], start;
+} app_runos_addon_wddm_routines;
+
+static int app_runos_addon_wddm_label(UINT word)
+{
+    UINT swizzle = word & D3DSP_SWIZZLE_MASK;
+    UINT number = word & D3DSP_REGNUM_MASK;
+    if (number >= APP_RUNOS_ADDON_WDDM_LABELS || app_runos_addon_wddm_register(word) != D3DSPR_LABEL ||
+        (word & ~(D3DSP_REGTYPE_MASK | D3DSP_REGTYPE_MASK2 | D3DSP_REGNUM_MASK |
+            D3DSP_SWIZZLE_MASK)) != 0x80000000u || (swizzle && swizzle != D3DSP_NOSWIZZLE))
+        return -1;
+    return number;
+}
+
+static UINT app_runos_addon_wddm_length(UINT word)
+{
+    if ((word & D3DSI_OPCODE_MASK) == D3DSIO_COMMENT)
+        return (word & D3DSI_COMMENTSIZE_MASK) >> D3DSI_COMMENTSIZE_SHIFT;
+    return (word & D3DSI_INSTLENGTH_MASK) >> D3DSI_INSTLENGTH_SHIFT;
+}
+
+static BOOL app_runos_addon_wddm_labels(app_runos_addon_wddm_routines *table,
+    const UINT *words, UINT pos, UINT size)
+{
+    BOOL returned = FALSE;
+    SecureZeroMemory(table->body, sizeof(table->body));
+    while (pos < size) {
+        UINT word = words[pos], length = app_runos_addon_wddm_length(word);
+        if (length >= size - pos) return FALSE;
+        if (word == D3DSIO_END) return returned && pos + 1 == size;
+        if ((word & D3DSI_OPCODE_MASK) != D3DSIO_COMMENT) {
+            if (returned) {
+                int label;
+                if (word != (0x01000000u | D3DSIO_LABEL)) return FALSE;
+                label = app_runos_addon_wddm_label(words[pos + 1]);
+                if (label < 0 || table->body[label]) return FALSE;
+                table->body[label] = pos + 2;
+            }
+            returned = word == D3DSIO_RET;
+            if (returned && !table->start) table->start = pos;
+        }
+        pos += 1 + length;
+    }
+    return FALSE;
+}
+
+static BOOL app_runos_addon_wddm_step(app_runos_addon_wddm_program_data *program,
+    app_runos_addon_wddm_flow *flow, const UINT *words, UINT count, BOOL pixel)
+{
+    UINT opcode = *words & D3DSI_OPCODE_MASK;
+    UINT allowed = D3DSI_INSTLENGTH_MASK | D3DSI_OPCODE_MASK;
+    if (*words == D3DSIO_NOP || opcode == D3DSIO_COMMENT) return TRUE;
+    if (opcode == D3DSIO_TEX) allowed |= D3DSP_OPCODESPECIFICCONTROL_MASK;
+    return !(*words & ~allowed) && app_runos_addon_wddm_statement(program, flow, words, count, pixel);
+}
+
+static BOOL app_runos_addon_wddm_call(app_runos_addon_wddm_program_data *program,
+    app_runos_addon_wddm_flow *flow, const UINT *words, UINT pos, UINT size,
+    app_runos_addon_wddm_routines *table)
+{
+    app_runos_addon_wddm_flow local;
+    BOOL conditional = words[pos] == (0x02000000u | D3DSIO_CALLNZ);
+    int label;
+    if (!conditional && words[pos] != (0x01000000u | D3DSIO_CALL)) return FALSE;
+    label = app_runos_addon_wddm_label(words[pos + 1]);
+    if (label < 0) return FALSE;
+    if (!table->start && !app_runos_addon_wddm_labels(table, words, pos, size)) return FALSE;
+    if (!table->body[label]) return FALSE;
+    if (conditional && !app_runos_addon_wddm_if(program, flow, words[pos + 2])) return FALSE;
+    /* The table pass verified lengths and a terminating RET. An IF
+     * cannot close a choice belonging to the caller. */
+    local.depth = 0;
+    pos = table->body[label];
+    while (words[pos] != D3DSIO_RET) {
+        UINT count = app_runos_addon_wddm_length(words[pos]);
+        UINT opcode = words[pos] & D3DSI_OPCODE_MASK;
+        if (opcode == D3DSIO_DEF || opcode == D3DSIO_DEFB || opcode == D3DSIO_DCL) return FALSE;
+        if (!app_runos_addon_wddm_step(program, &local, words + pos, count, FALSE)) return FALSE;
+        pos += count + 1;
+    }
+    if (local.depth) return FALSE;
+    return !conditional || app_runos_addon_wddm_merge(program, flow, D3DSIO_ENDIF);
+}
+
 static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *program,
     const UINT *words, UINT bytes, BOOL pixel)
 {
     UINT pos = 1, size = bytes / sizeof(*words);
     app_runos_addon_wddm_flow flow;
+    app_runos_addon_wddm_routines table;
+    table.start = 0;
     flow.depth = 0;
     program->limit = pixel ? APP_RUNOS_BOARD_PIXEL_OPS : APP_RUNOS_BOARD_VERTEX_OPS;
     if (bytes % sizeof(*words) || size < 2 ||
         words[0] != (pixel ? D3DPS_VERSION(2, 0) : D3DVS_VERSION(2, 0))) return FALSE;
     while (pos < size) {
         UINT word = words[pos], opcode = word & D3DSI_OPCODE_MASK;
-        UINT count = (word & D3DSI_INSTLENGTH_MASK) >> D3DSI_INSTLENGTH_SHIFT;
-        if (word == D3DSIO_END) return !flow.depth && (program->written & APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT) && pos == size - 1;
-        if (word == D3DSIO_NOP) {
-            ++pos;
-            continue;
+        UINT count = app_runos_addon_wddm_length(word);
+        if (count >= size - pos) return FALSE;
+        if (word == D3DSIO_END || (!pixel && word == D3DSIO_RET)) {
+            if (flow.depth || !(program->written & APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT)) return FALSE;
+            if (word == D3DSIO_END) return pos + 1 == size;
+            return pos == table.start || (pos + 2 == size && words[pos + 1] == D3DSIO_END);
         }
-        if (opcode == D3DSIO_COMMENT) {
-            count = (word & D3DSI_COMMENTSIZE_MASK) >> D3DSI_COMMENTSIZE_SHIFT;
-        } else {
-            UINT allowed = D3DSI_INSTLENGTH_MASK | D3DSI_OPCODE_MASK;
-            if (opcode == D3DSIO_TEX) allowed |= D3DSP_OPCODESPECIFICCONTROL_MASK;
-            if ((word & ~allowed) || count >= size - pos) return FALSE;
-            if (!app_runos_addon_wddm_statement(program, &flow, words + pos, count, pixel)) return FALSE;
-        }
+        if (opcode == D3DSIO_CALL || opcode == D3DSIO_CALLNZ) {
+            if (pixel || !app_runos_addon_wddm_call(program, &flow, words, pos, size, &table)) return FALSE;
+        } else if (!app_runos_addon_wddm_step(program, &flow, words + pos, count, pixel)) return FALSE;
         pos += count + 1;
     }
     return FALSE;

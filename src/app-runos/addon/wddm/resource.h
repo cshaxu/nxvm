@@ -5,7 +5,7 @@ typedef struct app_runos_addon_wddm_resource {
     D3DKMT_HANDLE allocation;
     UINT width, height;
     D3DDDIFORMAT format;
-    BYTE *vertices;
+    BYTE *data;
 } app_runos_addon_wddm_resource;
 
 typedef struct app_runos_addon_wddm_client {
@@ -20,6 +20,7 @@ typedef struct app_runos_addon_wddm_client {
     UINT available;
     UINT stride;
     const BYTE *indices;
+    const app_runos_addon_wddm_resource *index_buffer;
     UINT index_size;
     UINT vs_bool;
     UINT vs_constants[APP_RUNOS_ADDON_WDDM_VS_CONSTANTS][4];
@@ -36,7 +37,7 @@ static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
     resource->width = data->width;
     resource->height = data->height;
     resource->format = data->format;
-    resource->vertices = NULL;
+    resource->data = NULL;
     return resource;
 }
 
@@ -57,20 +58,25 @@ static HRESULT APIENTRY app_runos_addon_wddm_open_resource(HANDLE handle, D3DDDI
     return S_OK;
 }
 
-/* Draw copies the referenced vertices into the submission. No GPU
- * address or outstanding fence ever refers back to this storage. */
-static HRESULT app_runos_addon_wddm_create_vertices(D3DDDIARG_CREATERESOURCE *args)
+/* Draw resolves indices and copies vertices into the submission. No GPU
+ * address or outstanding fence ever refers back to either buffer. */
+static HRESULT app_runos_addon_wddm_create_buffer(D3DDDIARG_CREATERESOURCE *args)
 {
     const D3DDDI_SURFACEINFO *surface = args->pSurfList;
     app_runos_addon_wddm_resource *buffer;
     UINT bytes = surface->Width;
-    if (args->Format != D3DDDIFMT_VERTEXDATA || args->Flags.SharedResource ||
-        !bytes || bytes > MAXDWORD - sizeof(*buffer)) return D3DERR_NOTAVAILABLE;
+    if (args->Flags.VertexBuffer == args->Flags.IndexBuffer) return D3DERR_INVALIDCALL;
+    if (args->Flags.VertexBuffer ? args->Format != D3DDDIFMT_VERTEXDATA :
+        args->Format != D3DDDIFMT_INDEX16 && args->Format != D3DDDIFMT_INDEX32)
+        return D3DERR_NOTAVAILABLE;
+    if (args->Flags.SharedResource || !bytes || bytes > MAXDWORD - sizeof(*buffer))
+        return D3DERR_NOTAVAILABLE;
     buffer = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
         sizeof(*buffer) + (surface->pSysMem ? 0 : bytes));
     if (!buffer) return E_OUTOFMEMORY;
     buffer->width = bytes;
-    buffer->vertices = surface->pSysMem ? (BYTE *)surface->pSysMem : (BYTE *)(buffer + 1);
+    buffer->format = args->Format;
+    buffer->data = surface->pSysMem ? (BYTE *)surface->pSysMem : (BYTE *)(buffer + 1);
     args->hResource = buffer;
     return S_OK;
 }
@@ -87,7 +93,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     if (args->SurfCount != 1 || args->MipLevels > 1 ||
         args->MultisampleType != D3DDDIMULTISAMPLE_NONE || args->pSurfList->Depth > 1)
         return D3DERR_NOTAVAILABLE;
-    if (args->Flags.VertexBuffer) return app_runos_addon_wddm_create_vertices(args);
+    if (args->Flags.VertexBuffer || args->Flags.IndexBuffer) return app_runos_addon_wddm_create_buffer(args);
     if (args->Pool == D3DDDIPOOL_SYSTEMMEM || args->pSurfList->pSysMem ||
         !app_runos_addon_wddm_surface_format(args->Format))
         return D3DERR_NOTAVAILABLE;
@@ -120,10 +126,14 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
     app_runos_addon_wddm_resource *resource = value;
     D3DDDICB_DEALLOCATE request = {0};
     HRESULT hr;
-    if (resource->vertices) {
+    if (resource->data) {
         if (device->buffer == resource) {
             device->buffer = NULL;
             device->stream = NULL;
+        }
+        if (device->index_buffer == resource) {
+            device->index_buffer = NULL;
+            device->indices = NULL;
         }
         HeapFree(GetProcessHeap(), 0, resource);
         return S_OK;
@@ -148,12 +158,12 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     D3DDDICB_LOCK request = {0};
     HRESULT hr;
     if (args->SubResourceIndex || args->Flags.BoxValid) return D3DERR_INVALIDCALL;
-    if (resource->vertices) {
+    if (resource->data) {
         UINT offset = args->Flags.RangeValid ? args->Range.Offset : 0;
         if (args->Flags.AreaValid || offset >= resource->width ||
             (args->Flags.RangeValid && args->Range.Size > resource->width - offset))
             return D3DERR_INVALIDCALL;
-        args->pSurfData = resource->vertices + offset;
+        args->pSurfData = resource->data + offset;
         return S_OK;
     }
     if (args->Flags.RangeValid || args->Flags.NotifyOnly || args->Flags.Discard)
@@ -182,7 +192,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_unlock(HANDLE handle, const D3DDDIA
     app_runos_addon_wddm_resource *resource = args->hResource;
     D3DDDICB_UNLOCK request = {1, &resource->allocation};
     if (args->SubResourceIndex) return D3DERR_INVALIDCALL;
-    if (resource->vertices) return S_OK;
+    if (resource->data) return S_OK;
     if (args->Flags.Value) return D3DERR_INVALIDCALL;
     return device->callbacks->pfnUnlockCb(device->runtime, &request);
 }

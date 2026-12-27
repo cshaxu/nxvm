@@ -23,8 +23,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_bind_pixel(HANDLE handle, HANDLE sh
 static HRESULT APIENTRY app_runos_addon_wddm_set_texture(HANDLE handle, UINT index, HANDLE resource)
 {
     app_runos_addon_wddm_client *device = handle;
+    app_runos_addon_wddm_resource *texture = resource;
     if (index) return resource ? D3DERR_INVALIDCALL : S_OK;
-    device->texture = resource;
+    if (texture && texture->data) return D3DERR_INVALIDCALL;
+    device->texture = texture;
     return S_OK;
 }
 
@@ -45,10 +47,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_buffer(HANDLE handle,
 {
     app_runos_addon_wddm_client *device = handle;
     const app_runos_addon_wddm_resource *buffer = args->hVertexBuffer;
-    if (args->Stream || (buffer && (!buffer->vertices || args->Offset >= buffer->width)))
+    if (args->Stream || (buffer && (buffer->format != D3DDDIFMT_VERTEXDATA || args->Offset >= buffer->width)))
         return D3DERR_INVALIDCALL;
     device->buffer = buffer;
-    device->stream = buffer ? buffer->vertices + args->Offset : NULL;
+    device->stream = buffer ? buffer->data + args->Offset : NULL;
     device->available = buffer ? buffer->width - args->Offset : 0;
     device->stride = args->Stride;
     return S_OK;

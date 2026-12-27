@@ -141,6 +141,72 @@ static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DE
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_released == 1);
 }
 
+static void app_runos_test_addon_wddm_index_buffers(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip)
+{
+    static const WORD indices16[] = {0, 3, 1, 2};
+    static const UINT indices32[] = {0, 65538, 65536, 65537};
+    D3DDDI_SURFACEINFO surface = {sizeof(indices16), 1, 1};
+    D3DDDIARG_CREATERESOURCE resource;
+    D3DDDIARG_LOCK lock;
+    D3DDDIARG_UNLOCK unlock = {0};
+    D3DDDIARG_SETINDICES bind = {NULL, 4};
+    D3DDDIARG_SETRENDERTARGET target = {0};
+    D3DDDIARG_SETSTREAMSOURCE stream = {0};
+    D3DDDIARG_DRAWINDEXEDPRIMITIVE draw = {D3DPT_TRIANGLELIST, -1, 1, 3, 1, 1};
+    UINT before = app_runos_test_addon_wddm_submitted;
+    SecureZeroMemory(&resource, sizeof(resource));
+    SecureZeroMemory(&lock, sizeof(lock));
+    resource.Pool = D3DDDIPOOL_VIDEOMEMORY;
+    resource.Flags.IndexBuffer = 1;
+    resource.SurfCount = 1;
+    resource.pSurfList = &surface;
+    resource.Format = D3DDDIFMT_VERTEXDATA;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &resource) == D3DERR_NOTAVAILABLE);
+    resource.Format = D3DDDIFMT_INDEX16;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &resource) == S_OK);
+    bind.hIndexBuffer = stream.hVertexBuffer = lock.hResource = unlock.hResource = resource.hResource;
+    target.hRenderTarget = resource.hResource;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderTarget(device, &target) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 0, resource.hResource) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSource(device, &stream) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == S_OK);
+    CopyMemory(lock.pSurfData, indices16, sizeof(indices16));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnUnlock(device, &unlock) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetIndices(device, &bind) == D3DERR_INVALIDCALL);
+    bind.Stride = 2;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetIndices(device, &bind) == S_OK);
+    draw.PrimitiveCount = 2;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before);
+    draw.PrimitiveCount = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[0][0][0] == 0x3f800000u && strip->inputs[1][0][0] == 0xbf800000u);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, resource.hResource) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == D3DERR_INVALIDCALL);
+
+    /* A borrowed buffer has genuinely 32-bit indices. The signed base
+     * selects the same vertices without a large stream allocation. */
+    resource.hResource = NULL;
+    resource.Format = D3DDDIFMT_INDEX32;
+    resource.Pool = D3DDDIPOOL_SYSTEMMEM;
+    surface.Width = sizeof(indices32);
+    surface.pSysMem = indices32;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &resource) == S_OK);
+    bind.hIndexBuffer = resource.hResource;
+    bind.Stride = 4;
+    draw.MinIndex = 65536;
+    draw.BaseVertexIndex = -65536;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetIndices(device, &bind) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][1] == 0x3f800000u);
+    bind.hIndexBuffer = NULL;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetIndices(device, &bind) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, resource.hResource) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 2);
+}
+
 static void app_runos_test_addon_wddm_stream_offset(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     static const FLOAT points[3][4] = {{1, 2}, {3, 4}, {5, 6}};
@@ -361,6 +427,49 @@ static void app_runos_test_addon_wddm_branch(HANDLE device, const D3DDDI_DEVICEF
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
 }
 
+static void app_runos_test_addon_wddm_calls(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip)
+{
+    UINT words[] = {
+        D3DVS_VERSION(2, 0),
+        0x01000000 | D3DSIO_CALL, 0xa0e41000,
+        0x02000000 | D3DSIO_CALLNZ, 0xa0e4100f, 0xe0e40800,
+        D3DSIO_RET, D3DSHADER_COMMENT(1), D3DSIO_RET,
+        0x01000000 | D3DSIO_LABEL, 0xa0e41000,
+        0x02000000 | D3DSIO_MOV, 0xc00f0000, 0x90e40000, D3DSIO_RET,
+        0x01000000 | D3DSIO_LABEL, 0xa0e4100f,
+        0x02000000 | D3DSIO_ABS, 0x800f0000, 0x90e40000, D3DSIO_RET,
+        D3DSIO_END
+    };
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(words)};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLELIST, 0, 1};
+    D3DDDIARG_SETVERTEXSHADERCONSTB first = {0, 1};
+    BOOL value;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    for (value = 0; value <= 1; ++value) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderConstB(device, &first, &value) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == 1u + (UINT)value &&
+            strip->vertex.code[0].opcode == D3DSIO_MOV);
+        if (value) APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[1].opcode == D3DSIO_ABS);
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    words[2] = 0xa0e41001; /* undefined */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == D3DERR_INVALIDCALL);
+    words[2] = 0xa0e41000;
+    words[16] = words[4] = words[2]; /* duplicate with both calls resolved */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == D3DERR_INVALIDCALL);
+    words[16] = words[4] = 0xa0e4100f;
+    words[20] = D3DSIO_NOP; /* missing return */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == D3DERR_INVALIDCALL);
+    words[20] = D3DSIO_RET;
+    words[17] = 0x02000000 | D3DSIO_CALLNZ; /* nested */
+    words[18] = words[2];
+    words[19] = words[5];
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == D3DERR_INVALIDCALL);
+}
+
 static void app_runos_test_addon_wddm_branch_limit(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     /* Eight IF/ELSE pairs consume all sixteen static flow slots. */
@@ -524,9 +633,11 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
         strip->vertex.code[0].source[1].slot);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][0] == 0x3f800000u && strip->inputs[2][0][1] == 0xbf800000u);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][3] == 0x3f800000u && !strip->inputs[2][1][3]);
+    app_runos_test_addon_wddm_index_buffers(device, ops, strip);
     app_runos_test_addon_wddm_points_lines(device, ops, strip);
     app_runos_test_addon_wddm_branch(device, ops, strip);
     app_runos_test_addon_wddm_invalid_branch(device, ops);
+    app_runos_test_addon_wddm_calls(device, ops, strip);
     app_runos_test_addon_wddm_branch_limit(device, ops);
     app_runos_test_addon_wddm_relative(device, ops, strip);
     app_runos_test_addon_wddm_extended(device, ops, strip);
@@ -732,7 +843,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.DeviceType == D3DDEVTYPE_HAL &&
             (caps.DevCaps & D3DDEVCAPS_HWRASTERIZATION) && (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxStreams == 1 && caps.NumSimultaneousRTs == 1 &&
-            caps.MaxSimultaneousTextures == 1 && caps.MaxPrimitiveCount == 65535);
+            caps.MaxSimultaneousTextures == 1 && caps.MaxPrimitiveCount == 65535 && caps.MaxVertexIndex > 65535);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(!caps.VertexShaderVersion && !caps.PixelShaderVersion &&
             !caps.StencilCaps && !caps.ZCmpCaps && (caps.Caps2 & D3DCAPS2_CANSHARERESOURCE));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == ARRAYSIZE(formats));

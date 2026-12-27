@@ -194,7 +194,8 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, BOOL probe)
     params.hDeviceWindow = window;
     hr = IDirect3D9Ex_CreateDeviceEx(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
         window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, NULL, &device);
-    app_runos_test_addon_wddm_report("D3D9Ex HAL %08lx\n", (DWORD)hr);
+    app_runos_test_addon_wddm_report("D3D9Ex HAL %08lx%s\n", (DWORD)hr,
+        hr == D3DERR_NOTAVAILABLE ? " NOTAVAILABLE" : hr == D3DERR_INVALIDCALL ? " INVALIDCALL" : "");
     if (SUCCEEDED(hr)) {
         hr = IDirect3DDevice9Ex_GetDeviceCaps(device, &caps);
         if (!probe && SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_render(device);

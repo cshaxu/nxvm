@@ -166,12 +166,14 @@ static HRESULT app_runos_test_addon_wddm_long_vertex(D3DDDIARG_CREATEVERTEXSHADE
     static const UINT tail[] = {
         /* Skip the degenerate position at the boundary between packet sections. */
         0x01000000 | D3DSIO_IF, 0xe0e40800,
-        0x04000000 | D3DSIO_MUL, 0xc00f0000, 0x80e40000, 0xa0e420fd, 0xb0000000,
+        0x01000000 | D3DSIO_CALL, 0xa0e4100f,
         D3DSIO_ELSE,
         0x02000000 | D3DSIO_MOV, 0xc00f0000, 0xa0e400ff,
         D3DSIO_ENDIF,
         0x02000000 | D3DSIO_MOV, 0xe00f0000, 0x90e40001,
-        D3DSIO_END
+        D3DSIO_RET, 0x01000000 | D3DSIO_LABEL, 0xa0e4100f,
+        0x04000000 | D3DSIO_MUL, 0xc00f0000, 0x80e40000, 0xa0e420fd, 0xb0000000,
+        D3DSIO_RET, D3DSIO_END
     };
     enum { header = 7, moves = 62 };
     static UINT words[header + ARRAYSIZE(prefix) + moves * 3 + ARRAYSIZE(tail)];
