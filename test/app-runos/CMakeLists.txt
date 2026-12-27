@@ -184,7 +184,7 @@ if(TARGET app-runos)
     # Keep interrupted disk tests outside the Ninja cache.
     set(disk_work "${REPOSITORY_QUALIFICATION_DIR}")
     if(NOT disk_work)
-        set(disk_work "${CMAKE_SOURCE_DIR}/build")
+        set(disk_work "${NXVM_TEMP}/current")
     endif()
     set_tests_properties(runos.vhd runos.lease PROPERTIES WORKING_DIRECTORY "${disk_work}")
 
