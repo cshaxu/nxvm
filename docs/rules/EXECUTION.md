@@ -649,8 +649,17 @@ retain the one task revision. Original default-386 hardware is the NXVM App.
 ## Build Tree Hygiene
 
 Reusable build data lives under `build/.ccache/` and `build/.ninja/`.
-`build/.tools/` stores explicitly installed and SHA-256-verified external
-build tools. Optional
+Only those two real directories may exist directly under `build/`.
+Resolve disposable paths from ignored root `temp.ini` using the ntvdm64
+layout (`[temp]`, absolute `Path`, positive `MaxMB`). The owner selected
+a dedicated NXVM root and a 10 GiB budget (10240 MiB). Reject missing,
+redirected, foreign or over-budget workspaces. Route tool temporaries,
+candidate assets, test files, logs, diagnostics and generated packages
+there. Preserve published assets, source inputs, reviewed receipts and
+verified external tools separately from disposable work. RunOS VHDs
+remain in their approved media directory. At each S boundary, wait for
+owned processes, retain necessary proofs and remove owned scratch. Verify
+usage and report anything still in use or of unknown ownership. Optional
 ccache uses the repository cache, `build/.ccache/tmp` and a5G maximum, fixed
 in generated compiler commands even for direct `cmake --build`. Disabled
 configurations clear old launchers. Never delete or relocate a user's global
@@ -666,7 +675,7 @@ CMake metadata. Objects, libraries, generated compiler inputs, CMake metadata
 and Ninja dependency logs stay in their owning build tree. Preserve valid
 cache state across commits and task switches.
 
-Other content below `build/` is disposable task output.
+Misplaced output blocks the next build.
 Each active packet names its temporary directory, owner, time/size/no-progress
 budgets and cleanup. Do not hide task logs, probes, screenshots, copied media
 or research in any of these directories. Reusable tooling belongs in tracked tools/test.
@@ -674,10 +683,10 @@ or research in any of these directories. Reusable tooling belongs in tracked too
 ### Stable scratch paths and handle lifetime
 
 For every App and Shared build, test, diagnostic and delivery round, default
-to `build/current/` for disposable output. Reuse the same directory and
+to `<temp>/current/` for disposable output. Reuse the same directory and
 filenames across rounds and retries. Use stable subpaths for incompatible
 configurations, owners and concurrent slots, for example
-`build/current/runos/x64/slot-0/`. Reuse a slot once its previous users
+`<temp>/current/runos/x64/slot-0/`. Reuse a slot once its previous users
 have exited. Avoid new directories keyed by task, timestamp, attempt or
 random ID. Record exceptions for required isolation, tool constraints,
 product media rules or immutable evidence. Keep persistent build trees,
@@ -729,7 +738,7 @@ clear a cache to clean up a test.
 Never kill unrelated work for cleanup or delete the entire build root.
 
 `node tools/shared/clear_build.js` is the one cleanup safety owner: explicit
-build-relative targets, preview by default, `--apply` to remove. It checks every
+workspace-relative targets, preview by default, `--apply` to remove. It checks every
 target before any deletion, rejects links/junctions, traversal, Git data and
 persistent cache paths, and requires exact reviewed hashes for sensitive
 config/media/research/archive files. A hash pins reviewed bytes, not their
@@ -738,7 +747,7 @@ ownership/disposability; the caller must establish that separately.
 actually verify no task uses the targets.
 Unknown ownership stops deletion. An old Git checkout requires independent
 origin/status/local-commit review, not a blanket generated-file exemption.
-Supply each reviewed digest with `--reviewed SHA256=build-relative-file`.
+Supply each reviewed digest with `--reviewed SHA256=workspace-relative-file`.
 Use `--require-clean` to require no disposable children after a reviewed batch.
 Cleanup tests invoke the real tool; configuration tests invoke real CMake.
 Documentation checks inspect documentation only, not duplicate cleanup policy
@@ -763,7 +772,7 @@ process-tree cleanup owner, and retained checkpoints before launch. Byte budget
 is hard: recorder stops before it, or the harness monitors growth and kills the
 whole launched process tree on first excess; timeout alone is insufficient.
 
-Use a fresh name beneath ignored `build/` or `artifacts/`, reserve twice the
+Use a fresh name beneath the configured temporary root, reserve twice the
 byte budget before launch, and never reuse an earlier trace path. After any
 outcome, wait for exit, verify its handle is closed, record final
 size/checkpoint, and delete raw trace unless the approved subtask retains it
@@ -966,7 +975,7 @@ and [test contract](CODING.md#windows-qualification) apply to every tier.
    ref and read the full remote ID back. Repeat by owner for separate P
    commits. Technical qualification alone cannot complete delivery.
 
-Use a fresh build/run-* directory per invocation. Record commands, tool
+Use a fresh managed run-* evidence directory per invocation. Record commands, tool
 versions, Git baseline, source and build input digests, product matrix,
 timings, stage outcomes, exits, candidate and receiver identities and
 test evidence. Staged continuation must revalidate successful predecessor
