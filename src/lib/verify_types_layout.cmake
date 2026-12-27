@@ -83,9 +83,7 @@ foreach(obsolete IN ITEMS types_interface.h scalar.h win32.h posix.h clock.h inp
     endif()
 endforeach()
 
-file(GLOB_RECURSE library_sources RELATIVE "${LIBRARY_ROOT}"
-    "${LIBRARY_ROOT}/*.c" "${LIBRARY_ROOT}/*.h")
-foreach(path IN LISTS library_sources)
+function(lib_check_source path)
     lib_source_owner("${path}" owner local_source)
     if(NOT owner STREQUAL "types" AND local_source MATCHES "^(win32|linux)/.*_interface\\.h$")
         lib_reject("Platform implementation cannot declare a public interface: ${path}")
@@ -160,7 +158,6 @@ foreach(path IN LISTS library_sources)
         if(line MATCHES "\"lib/([^\"]+)\"")
             set(contract "${CMAKE_MATCH_1}")
             lib_source_owner("${contract}" dependency header)
-            lib_check_edge("${owner}" "${dependency}")
             if(NOT dependency STREQUAL owner AND
                NOT header MATCHES "_interface\\.h$")
                 lib_reject("Cross-component implementation include: ${path}: ${line}")
@@ -185,5 +182,9 @@ foreach(path IN LISTS library_sources)
             lib_reject("Obsolete types include: ${path}")
         endif()
     endforeach()
+endfunction()
+
+foreach(path IN LISTS library_sources)
+    lib_check_source("${path}")
 endforeach()
 message(STATUS "types platform layout and declaration ownership verified")

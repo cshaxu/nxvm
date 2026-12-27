@@ -21,7 +21,11 @@ function(lib_check_header_cycles package)
 endfunction()
 
 function(lib_component_links build_file validate)
-    file(READ "${build_file}" build_contract)
+    if(ARGC GREATER_EQUAL 3)
+        set(build_contract "${ARGV2}")
+    else()
+        file(READ "${build_file}" build_contract)
+    endif()
     string(REGEX REPLACE "#[^\n]*" "" build_contract "${build_contract}")
     string(TOLOWER "${build_contract}" build_contract)
     # Do not allow another spelling to bypass the direct-edge verifier.
