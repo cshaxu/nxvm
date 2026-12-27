@@ -463,3 +463,37 @@ Include the actual dispositions and eight findings per step at closure.
 | Exit Criteria | Verified Windows delivery, frozen AB trees, clean tree and remote parity. |
 | Original Owner Request | Complete S24 through S34 with parallel agents and eight reviews per S. Freeze AB, preserve all coverage and RunOS isolation, Windows Large once and push. |
 | Similar-Issue Sweep | Check launcher arguments, isolated probes, resource locks and dependencies across all six pairs and consumers. |
+
+## S35 through S40
+
+S35 correlate link logs and case costs. S36 group Soft tests by link contract.
+S37 extend Hardware groups. S38 review the four remaining packages and
+width equivalence. S39 advance integration prerequisites and measure
+contention. S40 compare and deliver all work together. Preserve separate
+processes, source audits, working directories, names, timeouts and locks.
+Target at most 350 native images, 210 cumulative CD seconds, 185 test
+seconds and 480 technical seconds. These are diagnostic goals. Compare
+first use after linking and warm runs separately. Use S34 full and warm
+records as baseline and one matched warm Soft and Hardware run after full.
+Compare scheduling on identical inputs if necessary. Do not prewarm.
+
+### M5 T617 S35 Windows test costs
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation of open T617 after S34. |
+| Admission And Approval | Owner approved S35 through S40 at 5552db3875 for all five PC profiles, MyNES, MyRaidenII and RunOS. No exceptions. |
+| Objective | Reduce C/D test image count and long integration wait. One S40 qualification. |
+| Non-goals | No Linux products, RunOS session changes or public forks. |
+| Reference Baseline | NXVM 5552db3875 with frozen ten AB trees at 07079726. |
+| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s35-through-s40). |
+| Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
+| Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
+| Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
+| Expected Markers | Same S34 inventory or explained additions, Windows full depth, all receiver hashes match. |
+| Asset Needs | Existing authorized Windows fixtures and temp.ini workspace. |
+| Reporting Requirements | Eight gates, timing, failures, receipts, cleanup and remote IDs. |
+| Stop Conditions | Drift, lost checks, unsafe resource contention, quota or scope conflict. |
+| Exit Criteria | Verified Windows delivery, frozen AB trees, clean tree and remote parity. |
+| Original Owner Request | Complete S35 through S40 with independent goals and eight reviews per S. Freeze AB, preserve all coverage and RunOS isolation, Windows Large once and push. |
+| Similar-Issue Sweep | Check launcher arguments, isolated probes, resource locks and dependencies across all six pairs and consumers. |
