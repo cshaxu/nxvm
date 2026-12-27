@@ -105,12 +105,18 @@ typedef struct app_runos_addon_wddm_vertices {
     UINT offset[4], count;
 } app_runos_addon_wddm_vertices;
 
+static BYTE app_runos_addon_wddm_opaque_factor(BYTE factor)
+{
+    if (factor == D3DBLEND_DESTALPHA) return D3DBLEND_ONE;
+    if (factor == D3DBLEND_INVDESTALPHA) return D3DBLEND_ZERO;
+    return factor;
+}
+
 static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices)
 {
     UINT i, j;
-    if (!device->vertex || !device->pixel || !device->declaration || !device->stream ||
-        !device->stride) return D3DERR_INVALIDCALL;
+    if (!device->vertex || !device->pixel || !device->declaration || !device->stream) return D3DERR_INVALIDCALL;
     SecureZeroMemory(strip, sizeof(*strip));
     for (i = 0; i < 2; ++i) {
         const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
@@ -123,6 +129,11 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
     }
     strip->count = vertices->count;
     strip->state = device->state;
+    strip->state.source_xrgb = device->texture->format == D3DDDIFMT_X8R8G8B8;
+    if (device->target->format == D3DDDIFMT_X8R8G8B8) {
+        strip->state.source = app_runos_addon_wddm_opaque_factor(strip->state.source);
+        strip->state.destination = app_runos_addon_wddm_opaque_factor(strip->state.destination);
+    }
     if (!strip->state.width) {
         strip->state.width = device->target->width;
         strip->state.height = device->target->height;
@@ -131,7 +142,8 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
         const D3DDDIVERTEXELEMENT *field = device->declaration + j;
         UINT bytes = (field->Type + 1u) * sizeof(FLOAT);
         UINT end = field->Offset + bytes;
-        if (end > device->stride || end > device->available) return D3DERR_INVALIDCALL;
+        /* A zero-stride vertex buffer repeats the vertex at the bound offset. */
+        if (end > device->available || (device->stride && end > device->stride)) return D3DERR_INVALIDCALL;
         for (i = 0; i < strip->count; ++i) {
             const BYTE *data;
             if (vertices->offset[i] > device->available - end) return D3DERR_INVALIDCALL;

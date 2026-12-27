@@ -59,7 +59,7 @@ typedef struct app_runos_board_program {
 
 typedef struct app_runos_board_draw_state {
     unsigned char source, destination, operation, write_mask;
-    unsigned char cull, clip, blend, reserved;
+    unsigned char cull, clip, blend, source_xrgb;
     unsigned char address_u, address_v, min_filter, mag_filter;
     int scissor[4];
     unsigned int x, y, width, height;

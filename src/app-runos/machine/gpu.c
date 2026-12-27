@@ -85,7 +85,7 @@ static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *progr
  * opcodes use integer fields only. No guest bytes enter D3DCompile. */
 static const char app_runos_machine_strip_source[] =
     "cbuffer Params { uint4 vsCode[64]; uint4 psCode[64];"
-    "float4 vc[32]; float4 pc[32]; float4 inputs[8]; uint2 lengths; float2 adjust; };"
+    "float4 vc[32]; float4 pc[32]; float4 inputs[8]; uint2 lengths; float2 adjust; uint sourceXrgb; };"
     "Texture2D image:register(t0); SamplerState filterState:register(s0);"
     "struct V { float4 pos:SV_Position; float4 uv:TEXCOORD0; };"
     "float4 readArg(uint s,float4 value){"
@@ -115,7 +115,7 @@ static const char app_runos_machine_strip_source[] =
     "else if(op==18)v=lerp(z,y,x); else if(op==19)v=frac(x);"
     "else if(op==35)v=abs(x);"
     "else if(op==36){float len=dot(x.xyz,x.xyz);v=x*(len==0?largest:rsqrt(len));}"
-    "else if(pixel && op==66)v=image.Sample(filterState,x.xy);"
+    "else if(pixel && op==66){v=image.Sample(filterState,x.xy);if(sourceXrgb)v.a=1;}"
     "else if(pixel && op==88)v=(x>=0)?y:z;"
     "if(t.x>>24)v=saturate(v);"
     "float4 old=dest==48?result.pos:dest==49?result.uv:r[min(dest,11u)];"
@@ -131,6 +131,7 @@ typedef struct app_runos_machine_parameters {
     lib_u32 constants[2][32][4], inputs[4][2][4];
     lib_u32 lengths[2];
     float adjust[2];
+    lib_u32 source_xrgb, padding[3];
 } app_runos_machine_parameters;
 
 static lib_bool app_runos_machine_instruction(const app_runos_board_instruction *op, lib_bool pixel)
@@ -272,6 +273,8 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     /* D3D9 samples integer pixel centers, D3D11 adds half a pixel. */
     data.adjust[0] = 1.f / (float)strip->state.width;
     data.adjust[1] = -1.f / (float)strip->state.height;
+    data.source_xrgb = strip->state.source_xrgb;
+    lib_memory_set(data.padding, 0, sizeof(data.padding));
     ID3D11DeviceContext *ctx = gpu->context;
     ID3D11DeviceContext_UpdateSubresource(ctx, (ID3D11Resource *)gpu->parameters, 0,
         LIB_NULL, &data, 0, 0);

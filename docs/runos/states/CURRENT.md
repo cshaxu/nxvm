@@ -148,7 +148,7 @@ queue. Closed with this documentation delivery.
 | Non-goals | No fabricated caps, software fallback, second GPU, frozen edits or installed disk changes. |
 | Reference Baseline | bfd516fe16. Keep S1 dual runtime refusals and T45 performance debt. |
 | Candidate Proposal | [9Ex sequence](../proposals/m2-9ex.md). P1 admission, P2 contracts and tests, P3 evidence. |
-| Files And ABI Surface | src and test app-runos/addon/wddm, matching build wiring and records. Keep board protocol and public ABI. |
+| Files And ABI Surface | RunOS addon/wddm, Board transfer layout, Machine GPU input and matching tests, build wiring and records. Use a reserved byte for opaque XRGB sampling. Preserve packet size, zero default and public ABI. |
 | Applicable Rules | [RunOS reading set](../README.md#task-reading-set), [graphics design](../design/WDDM.md), source policy, performance, execution, architecture, coding and documentation. |
 | Verification | Strict Vista and Win7 x86 addon builds, driver callback tests and RunOS Large. Use S1 for unchanged installed drivers. |
 | Expected Markers | Valid offsets and ownership, exact negative results, no unsupported format claims, balanced release. |

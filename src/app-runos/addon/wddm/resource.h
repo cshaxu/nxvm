@@ -4,6 +4,7 @@ typedef struct app_runos_addon_wddm_resource {
     HANDLE runtime;
     D3DKMT_HANDLE allocation;
     UINT width, height;
+    D3DDDIFORMAT format;
     BYTE *vertices;
 } app_runos_addon_wddm_resource;
 
@@ -32,6 +33,7 @@ static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
     resource->runtime = runtime;
     resource->width = data->width;
     resource->height = data->height;
+    resource->format = data->format;
     resource->vertices = NULL;
     return resource;
 }
@@ -79,6 +81,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     D3DDDI_ALLOCATIONINFO info = {0};
     D3DDDICB_ALLOCATE request = {0};
     HRESULT hr;
+    if (args->Flags.SharedResource && !args->hResource) return D3DERR_INVALIDCALL;
     if (args->SurfCount != 1 || args->MipLevels > 1 ||
         args->MultisampleType != D3DDDIMULTISAMPLE_NONE || args->pSurfList->Depth > 1)
         return D3DERR_NOTAVAILABLE;

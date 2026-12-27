@@ -98,10 +98,23 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_finish(&engine, 4);
     lib_test_assert(pixels[1] == 0xff345678u && pixels[19] == pixels[1]);
     lib_test_assert(pixels[0] == 0xff112233u && pixels[5] == 1);
+    /* The same texel and dimensions must preserve ARGB across an XRGB draw. */
+    control->render.offset = 0;
     control->strip.count = 4;
+    control->strip.state.scissor[2] = 3;
+    control->strip.pixel = (app_runos_board_program){
+        .count = 1, .code = {{66, 48, 15, 0, {{12, 0xe4}}}}
+    };
+    pixels[20] = 0x42345678u;
+    for (unsigned i = 0; i < 3; ++i) {
+        control->strip.state.source_xrgb = i == 1;
+        app_runos_test_machine_gpu_submit(&engine);
+        app_runos_test_machine_gpu_finish(&engine, 5 + i);
+        lib_test_assert(pixels[6] == (i == 1 ? 0xff345678u : pixels[20]));
+    }
     control->strip.vertex.code[0].opcode = 88;
     app_runos_test_machine_gpu_submit(&engine);
-    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 4);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 7);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

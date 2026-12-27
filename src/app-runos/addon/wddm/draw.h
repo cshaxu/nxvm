@@ -51,7 +51,8 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     app_runos_addon_wddm_command command = {APP_RUNOS_ADDON_WDDM_DRAW};
     UINT n = 0;
     if ((type != D3DPT_TRIANGLESTRIP && type != D3DPT_TRIANGLELIST && type != D3DPT_TRIANGLEFAN) ||
-        !count || count > 65535 || !device->target || !device->texture || !device->stride ||
+        !count || count > 65535 || !device->target || !device->texture ||
+        (!device->stride && !device->buffer) ||
         device->target == device->texture || (indexed && !device->indices)) return D3DERR_INVALIDCALL;
     command.width = device->target->width;
     command.height = device->target->height;
@@ -80,7 +81,7 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
                     return D3DERR_INVALIDCALL;
                 vertex += base;
             }
-            if (vertex >= MAXDWORD / device->stride) return D3DERR_INVALIDCALL;
+            if (device->stride && vertex > MAXDWORD / device->stride) return D3DERR_INVALIDCALL;
             packet.offset[i] = vertex * device->stride;
         }
         hr = app_runos_addon_wddm_send(device, device->target, device->texture, &command, &packet);
