@@ -77,16 +77,13 @@ lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_insta
     nxvm_machine_runtime_information *information)
 {
     (void)machine;
-    *information = (nxvm_machine_runtime_information){.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386,
+    *information = (nxvm_machine_runtime_information){.cpu_profile = X86_CORE_BASE_CPU_PROFILE_80386, .cpu_name = "80386",
         .memory_bytes = 1024u, .floppy_image_bytes = 360u, .floppy_media_inserted = LIB_TRUE,
         .fixed_disk_present = LIB_TRUE, .fixed_disk_cylinders = 40u,
         .fixed_disk_image_bytes = 4096u, .fixed_disk_media_connected = LIB_TRUE,
         .external_firmware = LIB_TRUE};
     return LIB_STATUS_OK;
 }
-
-const char *x86_core_base_cpu_profile_name(x86_core_base_cpu_profile profile)
-{ (void)profile; return "80386"; }
 
 lib_status nxvm_machine_runtime_get_speed(const nxvm_machine_runtime_instance *machine, nxvm_machine_runtime_speed *out_speed)
 { (void)machine; if (nxvm_product_test_composition_speed_status != LIB_STATUS_OK) return nxvm_product_test_composition_speed_status;
@@ -171,7 +168,9 @@ lib_i32 main(void)
             EMULATOR_SESSION_MACHINE_STOPPED, "info",
             &(emulator_product_monitor_arguments){0}, &result) ||
         !result.arm_prompt || lib_text_compare_n(result.text, "Device Info\r\n",
-            sizeof("Device Info\r\n") - 1u) != 0)
+            sizeof("Device Info\r\n") - 1u) != 0 ||
+        !lib_text_find_substring(result.text, "CPU:               Intel 80386\r\nRAM Size:          1 KB\r\n") ||
+        !lib_text_find_substring(result.text, "Hard Disk Drive:   40 cylinders, 4096 bytes, connected\r\n"))
         return 7;
     {
         const char *values[] = {"TuRbO", "extra"};

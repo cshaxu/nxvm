@@ -113,7 +113,6 @@ struct nxvm_hardware_board_base_state {
     lib_u32 reset_rom_alias;
     lib_u8 system_control;
     lib_bool keyboard_a20_enabled;
-    nxvm_hardware_board_base_display_port_topology display_ports;
     lib_bool display_configured;
     nxvm_hardware_board_base_dma_wiring dma_wiring;
     nxvm_hardware_board_base_dma_request_binding fdc_dma_request;

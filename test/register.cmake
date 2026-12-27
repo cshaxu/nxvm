@@ -36,6 +36,15 @@ function(shared_check_test_links corpus links)
     endif()
 endfunction()
 
+function(shared_register_core_manifests corpus)
+    foreach(root IN ITEMS src test)
+        set(directory "${CMAKE_CURRENT_LIST_DIR}/../../${root}/${corpus}")
+        add_test(NAME ${corpus}.${root}-manifest COMMAND "${CMAKE_COMMAND}"
+            "-DTEST_ROOT=${directory}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
+        set_tests_properties(${corpus}.${root}-manifest PROPERTIES LABELS "unit;${corpus}" TIMEOUT 30)
+    endforeach()
+endfunction()
+
 # The portable verifier knows only the five exchange packages.
 # Extend its exact owner and class checks to the local CPU and board suites.
 function(shared_verify_test_registration corpus)

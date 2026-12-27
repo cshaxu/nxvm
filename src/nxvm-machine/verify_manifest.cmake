@@ -1,4 +1,6 @@
+cmake_minimum_required(VERSION 3.23)
 if(NOT DEFINED CORPUS_ROOT)
     set(CORPUS_ROOT "${CMAKE_CURRENT_LIST_DIR}")
 endif()
-include("${CMAKE_CURRENT_LIST_DIR}/../nxvm-hardware/verify_manifest.cmake")
+set(LIBRARY_ROOT "${CORPUS_ROOT}")
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/verify_manifest.cmake")

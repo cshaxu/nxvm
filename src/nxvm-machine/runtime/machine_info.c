@@ -33,6 +33,7 @@ lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_insta
     }
     lib_memory_set(out_information, 0, sizeof(*out_information));
     out_information->cpu_profile = cpu_profile;
+    out_information->cpu_name = x86_core_base_cpu_profile_name(cpu_profile);
     out_information->host_service = service;
     out_information->configured_fpu = service ? session->construction.configured_fpu :
         session->construction.core_config.fpu_profile;

@@ -133,7 +133,6 @@ static void nxvm_machine_runtime_driver_deliver_input(void *context,
 static lib_status nxvm_machine_runtime_driver_copy_frame(void *context,
     kvm_types_window_frame_storage *frame, lib_bool *produced)
 {
-    if (context == LIB_NULL || frame == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     /* The publisher clears readiness before this call. A Core display that
      * has not yet published is an ordinary no-frame result, not a machine
      * failure. */

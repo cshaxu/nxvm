@@ -32,7 +32,8 @@ static inline x86_core_base_cpu_decode_ea x86_core_base_cpu_decode_address(lib_u
         if (rm == 4u) {
             ea.base = x86_core_base_cpu_decode_rm(sib);
             ea.scale = x86_core_base_cpu_decode_mod(sib);
-            if (x86_core_base_cpu_decode_reg(sib) != 4u) ea.index = x86_core_base_cpu_decode_reg(sib);
+            const lib_u8 index = x86_core_base_cpu_decode_reg(sib);
+            if (index != 4u) ea.index = index;
         }
         if (!mod && ea.base == 5u) ea.base = X86_CORE_BASE_CPU_DECODE_NONE;
     }
@@ -120,11 +121,10 @@ static inline lib_bool x86_core_base_cpu_decode_modrm_present(lib_u8 opcode, lib
         return opcode <= 0x03u ||
             (opcode >= 0x10u && opcode <= 0x13u) ||
             (opcode >= 0x20u && opcode <= 0x24u) || opcode == 0x26u ||
-            (opcode >= 0x90u && opcode <= 0x9fu) || opcode == 0xa3u ||
-            (opcode >= 0xa4u && opcode <= 0xa5u) || opcode == 0xabu ||
-            (opcode >= 0xacu && opcode <= 0xadu) || opcode == 0xafu ||
-            (opcode >= 0xb0u && opcode <= 0xbfu) ||
-            opcode == 0xc0u || opcode == 0xc1u;
+            (opcode >= 0x90u && opcode <= 0x9fu) ||
+            (opcode >= 0xa3u && opcode <= 0xa5u) ||
+            (opcode >= 0xabu && opcode <= 0xadu) ||
+            (opcode >= 0xafu && opcode <= 0xc1u);
     }
     /* The first four encodings in each primary ALU group carry ModR/M. */
     return (opcode < 0x40u && (opcode & 7u) < 4u) || opcode == 0x62u ||
@@ -142,23 +142,24 @@ static inline lib_u8 x86_core_base_cpu_decode_immediate_bytes(
 {
     if (extended) {
         if (opcode >= 0x80u && opcode <= 0x8fu) return operand_bytes;
-        if (opcode == 0xa4u || opcode == 0xacu) return 1u;
-        if (opcode == 0xbau) return 1u;
+        if (opcode == 0xa4u || opcode == 0xacu || opcode == 0xbau) return 1u;
         return 0u;
+    }
+    /* Group 3 TEST consumes a literal only for /0 and /1. */
+    if (opcode == 0xf6u || opcode == 0xf7u) {
+        if (x86_core_base_cpu_decode_reg(modrm) > 1u) return 0u;
+        return opcode == 0xf6u ? 1u : operand_bytes;
     }
     if ((opcode & 0xc7u) == 0x04u || opcode == 0x6au || opcode == 0x6bu ||
         (opcode >= 0x70u && opcode <= 0x7fu) || opcode == 0x80u ||
         opcode == 0x82u || opcode == 0x83u || opcode == 0xa8u ||
         (opcode >= 0xb0u && opcode <= 0xb7u) || opcode == 0xc0u || opcode == 0xc6u ||
         opcode == 0xc1u || opcode == 0xcdu || opcode == 0xd4u ||
-        opcode == 0xd5u || (opcode >= 0xe0u && opcode <= 0xe3u) ||
-        (opcode >= 0xe4u && opcode <= 0xe7u) || opcode == 0xebu ||
-        (opcode == 0xf6u && ((modrm >> 3u) & 7u) <= 1u)) return 1u;
+        opcode == 0xd5u || (opcode >= 0xe0u && opcode <= 0xe7u) || opcode == 0xebu) return 1u;
     if ((opcode & 0xc7u) == 0x05u || opcode == 0x68u || opcode == 0x69u ||
         opcode == 0x81u || opcode == 0xa9u ||
         (opcode >= 0xb8u && opcode <= 0xbfu) || opcode == 0xc7u ||
-        opcode == 0xe8u || opcode == 0xe9u ||
-        (opcode == 0xf7u && ((modrm >> 3u) & 7u) <= 1u)) return operand_bytes;
+        opcode == 0xe8u || opcode == 0xe9u) return operand_bytes;
     if (opcode >= 0xa0u && opcode <= 0xa3u) return address_bytes;
     if (opcode == 0x9au || opcode == 0xeau) return operand_bytes + 2u;
     if (opcode == 0xc2u || opcode == 0xcau) return 2u;

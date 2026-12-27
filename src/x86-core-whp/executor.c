@@ -667,20 +667,20 @@ static lib_status x86_core_whp_transfer(x86_core_base_executor *executor, const 
         if (executor->ports.transfer == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
         call.io = &event->IoPortAccess;
         if (x86_core_whp_direct_port(&event->VpContext, call.io)) return x86_core_whp_scalar_port(&call);
-        x86_core_whp_string stream = {0};
-        if (executor->devices.memory && x86_core_whp_string_prepare(&executor->store,
-                executor->partition, event, &stream)) return x86_core_whp_transfer_string(&call, &stream);
+        x86_core_whp_string stream;
+        if (executor->devices.memory && x86_core_whp_prepare_transfer(&executor->store,
+                executor->partition, event, LIB_NULL, &stream)) return x86_core_whp_transfer_string(&call, &stream);
         hr = WHvEmulatorTryIoEmulation(executor->emulator, &call,
             &event->VpContext, call.io, &result);
         x86_core_whp_complete(&call);
     } else {
         if (executor->devices.memory == LIB_NULL) return LIB_STATUS_UNSUPPORTED;
         x86_core_whp_operand move = {0};
-        if (x86_core_whp_store_move(&executor->store, executor->partition, event, &move))
-            return x86_core_whp_transfer_move(executor, event, &move);
-        x86_core_whp_string stream = {0};
-        if (x86_core_whp_string_prepare(&executor->store, executor->partition, event, &stream))
+        x86_core_whp_string stream;
+        if (x86_core_whp_prepare_transfer(&executor->store, executor->partition, event, &move, &stream)) {
+            if (move.bytes) return x86_core_whp_transfer_move(executor, event, &move);
             return x86_core_whp_transfer_string(&call, &stream);
+        }
         lib_u32 pages[WHvX64RegisterGs - WHvX64RegisterEs + 1];
         if (!event->VpContext.ExecutionState.Cr0Pe && event->MemoryAccess.Gpa >= 0x100000u) {
             lib_memory_set(pages, 0xff, sizeof(pages));

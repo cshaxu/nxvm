@@ -100,9 +100,7 @@ static lib_status x86_core_base_machine_memory_offset(const x86_core_base_machin
     lib_size offset;
     lib_uptr index;
 
-    if (ram == LIB_NULL || out_offset == LIB_NULL || ram->connect.backing == 0u) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
+    if (ram->connect.backing == 0u) return LIB_STATUS_INVALID_ARGUMENT;
     offset = (lib_size)decoded;
     for (index = 0u; index < ram->connect.mapping_count; ++index) {
         const x86_core_base_machine_memory_mapping *mapping = &ram->connect.mappings[index];
@@ -119,12 +117,6 @@ static lib_status x86_core_base_machine_memory_offset(const x86_core_base_machin
     }
     *out_offset = offset;
     return LIB_STATUS_OK;
-}
-
-static lib_i32 x86_core_base_machine_memory_access_is_valid(x86_core_base_machine_memory_access access)
-{
-    return access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ ||
-        access == X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE;
 }
 
 static void x86_core_base_machine_memory_note_provider_failure(
@@ -178,13 +170,8 @@ static lib_status x86_core_base_machine_memory_route_resolve(const x86_core_base
     lib_u64 physical_end, wrapped_end;
     lib_bool partial_alias = LIB_FALSE;
 
-    if (ram == LIB_NULL || out_provider == LIB_NULL ||
-        out_provider_physical == LIB_NULL || out_offset == LIB_NULL ||
-        bytes == 0u || !x86_core_base_machine_memory_access_is_valid(access) ||
-        (notify_failure != LIB_FALSE && notify_failure != LIB_TRUE) ||
-        (cpu_access != LIB_FALSE && cpu_access != LIB_TRUE)) {
-        return LIB_STATUS_INVALID_ARGUMENT;
-    }
+    /* Entry points validate the request once. Keep the physical span check
+     * here because a route can also be a speculative cache-line probe. */
     if (bytes > (lib_u64)LIB_UINT32_MAX + 1u - physical)
         return LIB_STATUS_INTERNAL_ERROR;
     physical_end = (lib_u64)physical + bytes;
@@ -1096,11 +1083,11 @@ lib_status x86_core_base_machine_memory_write_physical(x86_core_base_machine_mem
 {
     const x86_core_base_machine_memory_device_provider *provider = LIB_NULL;
 
-    if (ram == LIB_NULL || source == 0u || byte == 0u) {
+    if (ram == LIB_NULL || source == 0u || byte == 0u ||
+        (cpu_access != LIB_FALSE && cpu_access != LIB_TRUE))
         return LIB_STATUS_INVALID_ARGUMENT;
-    }
-    const lib_u8 page_route = (cpu_access == LIB_FALSE || cpu_access == LIB_TRUE) ?
-        x86_core_base_machine_memory_page_route(ram, physical, byte, LIB_FALSE, LIB_TRUE) : 0u;
+    const lib_u8 page_route = x86_core_base_machine_memory_page_route(ram,
+        physical, byte, LIB_FALSE, LIB_TRUE);
     if (page_route == X86_CORE_BASE_MACHINE_MEMORY_PAGE_ROUTE_RAM)
         return x86_core_base_machine_memory_write_backing(ram, physical, physical, source, byte);
     if (page_route >= X86_CORE_BASE_MACHINE_MEMORY_PAGE_ROUTE_LIVE)
@@ -1120,7 +1107,11 @@ lib_status x86_core_base_machine_memory_query_physical(const x86_core_base_machi
     lib_size offset;
     lib_status status;
 
-    if (out_route == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (ram == LIB_NULL || out_route == LIB_NULL || bytes == 0u ||
+        (access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ &&
+            access != X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) ||
+        (cpu_access != LIB_FALSE && cpu_access != LIB_TRUE))
+        return LIB_STATUS_INVALID_ARGUMENT;
     status = x86_core_base_machine_memory_resolve_span(ram, physical, bytes, access,
         &provider, &provider_physical, &offset, cpu_access, LIB_NULL, 0u, &split);
     if (status != LIB_STATUS_OK) return status;

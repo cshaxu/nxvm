@@ -22,7 +22,7 @@ static lib_i32 nxvm_machine_test_runtime_support_display_composition_capture(nxv
     nxvm_hardware_test_adapter_guest_display_frame *frame, nxvm_hardware_chips_video_kind expected_kind)
 {
     return nxvm_machine_runtime_publish_display(session, LIB_TRUE) == LIB_STATUS_OK &&
-        session->display_kind == expected_kind &&
+        session->latest_snapshot.kind == expected_kind &&
         nxvm_machine_test_runtime_support_machine_capture_presentation(session, frame) == LIB_STATUS_OK;
 }
 
@@ -255,7 +255,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
         observation.generation != ega_snapshot_generation;
     session->last_display_publish_milliseconds = 0u;
     failed |= nxvm_machine_runtime_publish_display(session, LIB_FALSE) != LIB_STATUS_OK ||
-        session->display_kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
+        session->latest_snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame) != LIB_STATUS_OK ||
         frame.generation <= cga_generation ||
         session->display_snapshot_generation != ega_snapshot_generation;
@@ -269,7 +269,7 @@ lib_i32 nxvm_machine_test_runtime_support_check_display_composition(nxvm_machine
         observation.generation == ega_snapshot_generation;
     session->last_display_publish_milliseconds = 0u;
     failed |= nxvm_machine_runtime_publish_display(session, LIB_FALSE) != LIB_STATUS_OK ||
-        session->display_kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
+        session->latest_snapshot.kind != NXVM_HARDWARE_CHIPS_VIDEO_KIND_EGA_320X200X16 ||
         nxvm_machine_test_runtime_support_machine_capture_presentation(session, &frame) != LIB_STATUS_OK ||
         frame.generation <= cga_generation ||
         frame.pixels[0] != 0u || session->display_snapshot_generation !=

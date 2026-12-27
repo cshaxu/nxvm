@@ -310,6 +310,27 @@ static inline lib_u32 *x86_core_soft_test_cpu_support_instruction_gpr(x86_core_s
     }
 }
 
+static inline lib_u32 x86_core_soft_test_cpu_support_instruction_operand(
+    x86_core_soft_cpu_registers *cpu, lib_u8 index, lib_u8 width)
+{
+    const lib_u8 reg = width == 1u ? index & 3u : index;
+    const lib_u8 shift = width == 1u && index >= 4u ? 8u : 0u;
+    const lib_u32 mask = width == 1u ? 0xffu : width == 2u ? 0xffffu : LIB_UINT32_MAX;
+
+    return (*x86_core_soft_test_cpu_support_instruction_gpr(cpu, reg) >> shift) & mask;
+}
+
+static inline void x86_core_soft_test_cpu_support_instruction_set_operand(
+    x86_core_soft_cpu_registers *cpu, lib_u8 index, lib_u8 width, lib_u32 value)
+{
+    const lib_u8 reg = width == 1u ? index & 3u : index;
+    const lib_u8 shift = width == 1u && index >= 4u ? 8u : 0u;
+    const lib_u32 mask = width == 1u ? 0xffu : width == 2u ? 0xffffu : LIB_UINT32_MAX;
+    lib_u32 *target = x86_core_soft_test_cpu_support_instruction_gpr(cpu, reg);
+
+    *target = (*target & ~(mask << shift)) | ((value & mask) << shift);
+}
+
 static inline void x86_core_soft_test_cpu_support_instruction_enter_protected(x86_core_soft_test_cpu_support_instruction_fixture *fixture,
     lib_u8 cpl, lib_bool vm86)
 {

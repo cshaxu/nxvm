@@ -554,105 +554,18 @@ static void x86_core_whp_string_register(x86_core_whp_string *plan, WHV_REGISTER
     plan->values[plan->used++] = (WHV_REGISTER_VALUE){.Reg32 = value};
 }
 
-lib_bool x86_core_whp_string_prepare(x86_core_whp_store *store, WHV_PARTITION_HANDLE partition,
-    const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_whp_string *plan)
-{
-    const WHV_VP_EXIT_CONTEXT *vp = &event->VpContext;
-    const WHV_MEMORY_ACCESS_CONTEXT *m = &event->MemoryAccess;
-    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
-    const lib_bool port = event->ExitReason == WHvRunVpExitReasonX64IoPortAccess;
-    const lib_bool vm86 = (vp->Rflags & 0x20000u) != 0u;
-    const lib_bool wide = (vp->Cs.Attributes & 0x4000u) != 0u;
-    if (vp->ExecutionState.Cpl != (vm86 ? 3u : 0u) || vp->ExecutionState.EferLma ||
-        vp->ExecutionState.DebugActive || vp->ExecutionState.InterruptShadow ||
-        vp->ExecutionState.InterruptionPending || (vp->Rflags & 0x10100u)) return LIB_FALSE;
-    x86_core_base_cpu_decode_instruction d;
-    if (!x86_core_base_cpu_decode_head(&d, port ? io->InstructionBytes : m->InstructionBytes,
-            port ? io->InstructionByteCount : m->InstructionByteCount, wide,
-            LIB_TRUE, LIB_FALSE, LIB_TRUE) || d.locked || d.extended ||
-        (vp->InstructionLength && vp->InstructionLength != d.length) ||
-        vp->Rip + d.length > vp->Cs.Limit || (!wide && vp->Rip + d.length > 65535u))
-        return LIB_FALSE;
-    const lib_u8 opcode = d.opcode & 0xfeu;
-    plan->width = d.opcode & 1u ? d.wide : 1u;
-    plan->step = vp->Rflags & 0x400u ? 0u - plan->width : plan->width;
-    WHV_REGISTER_VALUE *v = store->registers;
-    if (port) {
-        if (!io->AccessInfo.StringOp || opcode != (io->AccessInfo.IsWrite ? 0x6eu : 0x6cu) ||
-            io->AccessInfo.AccessSize != plan->width || !!d.repeat != !!io->AccessInfo.RepPrefix)
-            return LIB_FALSE;
-        plan->kind = io->AccessInfo.IsWrite ? X86_CORE_WHP_STRING_OUTS : X86_CORE_WHP_STRING_INS;
-    } else {
-        if ((opcode != 0xa4u && opcode != 0xaau) || !m->AccessInfo.GpaUnmapped ||
-            (m->AccessInfo.AccessType != WHvMemoryAccessWrite &&
-                !(opcode == 0xa4u && m->AccessInfo.AccessType == WHvMemoryAccessRead)) ||
-            m->Gpa > LIB_UINT32_MAX ||
-            FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, x86_core_whp_names, X86_CORE_WHP_ES + 1u, v)) ||
-            x86_core_whp_interrupted(v, vm86) || v[X86_CORE_WHP_IP].Reg64 != vp->Rip) return LIB_FALSE;
-        plan->kind = opcode == 0xa4u ? X86_CORE_WHP_STRING_MOVS : X86_CORE_WHP_STRING_STOS;
-        plan->value = v[0].Reg32;
-    }
-
-    const lib_u32 mask = d.address == 4u ? LIB_UINT32_MAX : 65535u;
-    const lib_u32 cx = port ? (lib_u32)io->Rcx : v[1].Reg32;
-    const lib_u32 si = port ? (lib_u32)io->Rsi : v[6].Reg32;
-    const lib_u32 di = port ? (lib_u32)io->Rdi : v[7].Reg32;
-    const lib_u32 count = d.repeat ? cx & mask : 1u;
-    if (!count) return LIB_FALSE;
-    plan->count = count;
-    const WHV_X64_SEGMENT_REGISTER *es = port ? &io->Es : &v[X86_CORE_WHP_ES].Segment;
-    const lib_bool source = plan->kind == X86_CORE_WHP_STRING_MOVS || plan->kind == X86_CORE_WHP_STRING_OUTS;
-    if (source) {
-        if (d.segment && d.segment != 0x3eu && d.segment != 0x26u) return LIB_FALSE;
-        const WHV_X64_SEGMENT_REGISTER *ds = port ? &io->Ds : &v[X86_CORE_WHP_DS].Segment;
-        if (!x86_core_whp_string_page(partition, vp, d.segment == 0x26u ? es : ds, si, mask, LIB_FALSE, plan))
-            return LIB_FALSE;
-    }
-    if (plan->kind != X86_CORE_WHP_STRING_OUTS &&
-        !x86_core_whp_string_page(partition, vp, es, di, mask, LIB_TRUE, plan)) return LIB_FALSE;
-    if (!port) {
-        const lib_bool read = m->AccessInfo.AccessType == WHvMemoryAccessRead;
-        if ((read ? plan->source : plan->target) != m->Gpa) return LIB_FALSE;
-        /* A paged RAM destination could itself change the next walk. */
-        if (read && vp->ExecutionState.Cr0Pe) plan->count = 1u;
-    }
-    const lib_u32 left = count - plan->count;
-    const lib_u32 delta = plan->step * plan->count;
-    x86_core_whp_string_register(plan, WHvX64RegisterRip, (lib_u32)vp->Rip + (left ? 0u : d.length));
-    if (d.repeat) x86_core_whp_string_register(plan, WHvX64RegisterRcx, (cx & ~mask) | left);
-    if (source) x86_core_whp_string_register(plan, WHvX64RegisterRsi, (si & ~mask) | ((si + delta) & mask));
-    if (plan->kind != X86_CORE_WHP_STRING_OUTS)
-        x86_core_whp_string_register(plan, WHvX64RegisterRdi, (di & ~mask) | ((di + delta) & mask));
-    plan->batch_input = plan->kind == X86_CORE_WHP_STRING_INS && !left && !vp->ExecutionState.Cr0Pe && d.repeat &&
-        d.address == 4u;
-    if (plan->batch_input) store->length = d.length;
-    return LIB_TRUE;
-}
-
 /* WHP can omit the linear address. Reconstruct only ordinary MOV
  * operands, cross-check the full translation before any device callback
  * and retain the register snapshot for a possible continuation. */
-lib_bool x86_core_whp_store_move(x86_core_whp_store *s, WHV_PARTITION_HANDLE partition,
+static lib_bool x86_core_whp_store_move(x86_core_whp_store *s, WHV_PARTITION_HANDLE partition,
     const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_whp_operand *op)
 {
     const WHV_VP_EXIT_CONTEXT *vp = &event->VpContext;
     const WHV_MEMORY_ACCESS_CONTEXT *m = &event->MemoryAccess;
-    const lib_bool vm86 = (vp->Rflags & 0x20000u) != 0u;
-    if (!m->AccessInfo.GpaUnmapped || m->Gpa > LIB_UINT32_MAX ||
-        vp->ExecutionState.Cpl != (vm86 ? 3u : 0u) || vp->ExecutionState.EferLma || vp->ExecutionState.DebugActive ||
-        vp->ExecutionState.InterruptShadow || vp->ExecutionState.InterruptionPending ||
-        (vp->Rflags & 0x10100u)) return LIB_FALSE;
     const lib_bool wide = vp->ExecutionState.Cr0Pe;
-    if (wide != !!(vp->Cs.Attributes & 0x4000u)) return LIB_FALSE;
-    if (vm86) return LIB_FALSE;
-    x86_core_base_cpu_decode_instruction d;
-    if (!x86_core_base_cpu_decode_head(&d, m->InstructionBytes, m->InstructionByteCount, wide,
-            LIB_TRUE, LIB_FALSE, LIB_TRUE) || d.locked || d.repeat || d.extended ||
-        ((d.opcode & 0xfcu) != 0x88u && (d.opcode & 0xfcu) != 0xa0u)) return LIB_FALSE;
-
     WHV_REGISTER_VALUE *v = s->registers;
     if (FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, x86_core_whp_names, X86_CORE_WHP_ES + 1u, v)) ||
-        x86_core_whp_interrupted(v, vm86) || v[X86_CORE_WHP_IP].Reg64 != vp->Rip) return LIB_FALSE;
+        x86_core_whp_interrupted(v, LIB_FALSE) || v[X86_CORE_WHP_IP].Reg64 != vp->Rip) return LIB_FALSE;
     if (!wide) v[X86_CORE_WHP_REAL_CS].Segment = vp->Cs;
     if (!x86_core_whp_scalar_step(s, m->InstructionBytes, m->InstructionByteCount, op) ||
         !op->bytes || v[X86_CORE_WHP_IP].Reg64 <= vp->Rip || v[X86_CORE_WHP_IP].Reg64 > vp->Cs.Limit ||
@@ -666,6 +579,102 @@ lib_bool x86_core_whp_store_move(x86_core_whp_store *s, WHV_PARTITION_HANDLE par
     return SUCCEEDED(WHvTranslateGva(partition, 0u, op->address,
         op->write ? WHvTranslateGvaFlagValidateWrite : WHvTranslateGvaFlagValidateRead,
         &result, &physical)) && result.ResultCode == WHvTranslateGvaResultSuccess && physical == m->Gpa;
+}
+
+/* Limit one admitted string operation to a contiguous stream and
+ * prepare the register changes for exactly that many iterations. */
+static lib_bool x86_core_whp_string_plan(x86_core_whp_store *store, WHV_PARTITION_HANDLE partition,
+    const WHV_RUN_VP_EXIT_CONTEXT *event, const x86_core_base_cpu_decode_instruction *d,
+    x86_core_whp_string *plan)
+{
+    const WHV_VP_EXIT_CONTEXT *vp = &event->VpContext;
+    const WHV_MEMORY_ACCESS_CONTEXT *m = &event->MemoryAccess;
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
+    const lib_bool port = event->ExitReason == WHvRunVpExitReasonX64IoPortAccess;
+    const WHV_REGISTER_VALUE *v = store->registers;
+    const lib_u32 mask = d->address == 4u ? LIB_UINT32_MAX : 65535u;
+    const lib_u32 cx = port ? (lib_u32)io->Rcx : v[1].Reg32;
+    const lib_u32 si = port ? (lib_u32)io->Rsi : v[6].Reg32;
+    const lib_u32 di = port ? (lib_u32)io->Rdi : v[7].Reg32;
+    const lib_u32 count = d->repeat ? cx & mask : 1u;
+    if (!count) return LIB_FALSE;
+    plan->count = count;
+    const WHV_X64_SEGMENT_REGISTER *es = port ? &io->Es : &v[X86_CORE_WHP_ES].Segment;
+    const lib_bool source = plan->kind == X86_CORE_WHP_STRING_MOVS || plan->kind == X86_CORE_WHP_STRING_OUTS;
+    if (source) {
+        if (d->segment && d->segment != 0x3eu && d->segment != 0x26u) return LIB_FALSE;
+        const WHV_X64_SEGMENT_REGISTER *ds = port ? &io->Ds : &v[X86_CORE_WHP_DS].Segment;
+        if (!x86_core_whp_string_page(partition, vp, d->segment == 0x26u ? es : ds, si, mask, LIB_FALSE, plan))
+            return LIB_FALSE;
+    }
+    if (plan->kind != X86_CORE_WHP_STRING_OUTS &&
+        !x86_core_whp_string_page(partition, vp, es, di, mask, LIB_TRUE, plan)) return LIB_FALSE;
+    if (!port) {
+        const lib_bool read = m->AccessInfo.AccessType == WHvMemoryAccessRead;
+        if ((read ? plan->source : plan->target) != m->Gpa) return LIB_FALSE;
+        /* A paged RAM destination could itself change the next walk. */
+        if (read && vp->ExecutionState.Cr0Pe) plan->count = 1u;
+    }
+    const lib_u32 left = count - plan->count;
+    const lib_u32 delta = plan->step * plan->count;
+    x86_core_whp_string_register(plan, WHvX64RegisterRip, (lib_u32)vp->Rip + (left ? 0u : d->length));
+    if (d->repeat) x86_core_whp_string_register(plan, WHvX64RegisterRcx, (cx & ~mask) | left);
+    if (source) x86_core_whp_string_register(plan, WHvX64RegisterRsi, (si & ~mask) | ((si + delta) & mask));
+    if (plan->kind != X86_CORE_WHP_STRING_OUTS)
+        x86_core_whp_string_register(plan, WHvX64RegisterRdi, (di & ~mask) | ((di + delta) & mask));
+    plan->batch_input = plan->kind == X86_CORE_WHP_STRING_INS && !left && !vp->ExecutionState.Cr0Pe && d->repeat &&
+        d->address == 4u;
+    if (plan->batch_input) store->length = d->length;
+    return LIB_TRUE;
+}
+
+lib_bool x86_core_whp_prepare_transfer(x86_core_whp_store *store, WHV_PARTITION_HANDLE partition,
+    const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_whp_operand *move, x86_core_whp_string *plan)
+{
+    const WHV_VP_EXIT_CONTEXT *vp = &event->VpContext;
+    const WHV_MEMORY_ACCESS_CONTEXT *m = &event->MemoryAccess;
+    const WHV_X64_IO_PORT_ACCESS_CONTEXT *io = &event->IoPortAccess;
+    const lib_bool port = event->ExitReason == WHvRunVpExitReasonX64IoPortAccess;
+    const lib_bool vm86 = (vp->Rflags & 0x20000u) != 0u;
+    const lib_bool wide = (vp->Cs.Attributes & 0x4000u) != 0u;
+    if (vp->ExecutionState.Cpl != (vm86 ? 3u : 0u) || vp->ExecutionState.EferLma ||
+        vp->ExecutionState.DebugActive || vp->ExecutionState.InterruptShadow ||
+        vp->ExecutionState.InterruptionPending || (vp->Rflags & 0x10100u)) return LIB_FALSE;
+    if (!port && (!m->AccessInfo.GpaUnmapped || m->Gpa > LIB_UINT32_MAX)) return LIB_FALSE;
+    x86_core_base_cpu_decode_instruction d;
+    if (!x86_core_base_cpu_decode_head(&d, port ? io->InstructionBytes : m->InstructionBytes,
+            port ? io->InstructionByteCount : m->InstructionByteCount, wide,
+            LIB_TRUE, LIB_FALSE, LIB_TRUE) || d.locked || d.extended) return LIB_FALSE;
+    /* MOV and string opcodes are disjoint. Only MOV requires a matching
+     * PE and CS.D pair. Its complete length comes from the scalar decoder. */
+    if (!port && ((d.opcode & 0xfcu) == 0x88u || (d.opcode & 0xfcu) == 0xa0u))
+        return !vm86 && !d.repeat && wide == vp->ExecutionState.Cr0Pe &&
+            x86_core_whp_store_move(store, partition, event, move);
+    if ((vp->InstructionLength && vp->InstructionLength != d.length) ||
+        vp->Rip + d.length > vp->Cs.Limit || (!wide && vp->Rip + d.length > 65535u))
+        return LIB_FALSE;
+    const lib_u8 opcode = d.opcode & 0xfeu;
+    *plan = (x86_core_whp_string){0};
+    plan->width = d.opcode & 1u ? d.wide : 1u;
+    plan->step = vp->Rflags & 0x400u ? 0u - plan->width : plan->width;
+    WHV_REGISTER_VALUE *v = store->registers;
+    if (port) {
+        if (!io->AccessInfo.StringOp || opcode != (io->AccessInfo.IsWrite ? 0x6eu : 0x6cu) ||
+            io->AccessInfo.AccessSize != plan->width || !!d.repeat != !!io->AccessInfo.RepPrefix)
+            return LIB_FALSE;
+        plan->kind = io->AccessInfo.IsWrite ? X86_CORE_WHP_STRING_OUTS : X86_CORE_WHP_STRING_INS;
+    } else {
+        if ((opcode != 0xa4u && opcode != 0xaau) ||
+            (m->AccessInfo.AccessType != WHvMemoryAccessWrite &&
+                !(opcode == 0xa4u && m->AccessInfo.AccessType == WHvMemoryAccessRead)) ||
+            FAILED(WHvGetVirtualProcessorRegisters(partition, 0u, x86_core_whp_names, X86_CORE_WHP_ES + 1u, v)) ||
+            x86_core_whp_interrupted(v, vm86) || v[X86_CORE_WHP_IP].Reg64 != vp->Rip) return LIB_FALSE;
+        move->bytes = 0u;
+        plan->kind = opcode == 0xa4u ? X86_CORE_WHP_STRING_MOVS : X86_CORE_WHP_STRING_STOS;
+        plan->value = v[0].Reg32;
+    }
+
+    return x86_core_whp_string_plan(store, partition, event, &d, plan);
 }
 
 static lib_bool x86_core_whp_begin_store(x86_core_whp_store *store, WHV_PARTITION_HANDLE partition,

@@ -55,54 +55,58 @@ static lib_bool nxvm_product_composition_extension_speed(const nxvm_product_comp
     return LIB_TRUE;
 }
 
+static lib_bool nxvm_product_composition_extension_info(const nxvm_product_composition_machine *app,
+    emulator_session_machine_state state, emulator_session_command_result *out)
+{
+    nxvm_product_composition_information information;
+
+    if (app->composition.machine == LIB_NULL || app->information == LIB_NULL ||
+        app->information(app->context, app->composition.machine, &information) != LIB_STATUS_OK) {
+        nxvm_product_composition_extension_append(out, "Machine information unavailable.\r\n");
+        return LIB_TRUE;
+    }
+    const lib_bool kib = information.memory_bytes < (1u << 20);
+    nxvm_product_composition_extension_append(out,
+        "Device Info\r\n===========\r\nMachine:           %s\r\n"
+        "%s%s\r\nRAM Size:          %u %s\r\n"
+        "Floppy Disk Drive: %u bytes, %s\r\n",
+        information.machine_name,
+        information.host_service ? "Execution:         Host ISA + x87 (compatibility)\r\nConfigured CPU:    " :
+            "CPU:               Intel ", information.cpu_name,
+        (lib_u32)(information.memory_bytes >> (kib ? 10 : 20)), kib ? "KB" : "MB",
+        (lib_u32)information.floppy_image_bytes,
+        information.floppy_media_inserted ? "inserted" : "not inserted");
+    if (information.strict_data_reload)
+        nxvm_product_composition_extension_append(out,
+            "Data segments:     Strict reload (no zero-descriptor substitution)\r\n");
+    if (information.service_poll_ticks)
+        nxvm_product_composition_extension_append(out,
+            "Repeated input:    %u ticks per poll, up to %u ms deferred\r\n",
+            information.service_poll_ticks, X86_CORE_BASE_MACHINE_POLL_MAX_DEFERRED_MS);
+    if (information.fixed_disk_present)
+        nxvm_product_composition_extension_append(out,
+            "Hard Disk Drive:   %u cylinders, %u bytes, %s\r\n",
+            (lib_u32)information.fixed_disk_cylinders,
+            (lib_u32)information.fixed_disk_image_bytes,
+            information.fixed_disk_media_connected ? "connected" : "disconnected");
+    nxvm_product_composition_extension_append(out, "\r\nBIOS: %s\r\nRunning: %s\r\n",
+        information.external_firmware ? "external ROM mapped at F0000h" :
+            "profile ROM mapped",
+        state == EMULATOR_SESSION_MACHINE_RUNNING ? "Yes" : "No");
+    return LIB_TRUE;
+}
+
 static lib_bool nxvm_product_composition_standard_extension(void *context,
     emulator_machine *machine, emulator_session_machine_state state,
     const char *name, const emulator_product_monitor_arguments *arguments,
     emulator_session_command_result *out)
 {
     const nxvm_product_composition_machine *app = context;
-    nxvm_product_composition_information information;
 
-    if (app == LIB_NULL || name == LIB_NULL || arguments == LIB_NULL || out == LIB_NULL)
-        return LIB_FALSE;
     *out = (emulator_session_command_result){0};
-    if (lib_base_text_ascii_equal(name, "info") && arguments->count == 0u) {
-        if (app->composition.machine == LIB_NULL || app->information == LIB_NULL ||
-            app->information(app->context, app->composition.machine, &information) != LIB_STATUS_OK) {
-            nxvm_product_composition_extension_append(out, "Machine information unavailable.\r\n");
-            return LIB_TRUE;
-        }
-        nxvm_product_composition_extension_append(out,
-            "Device Info\r\n===========\r\nMachine:           %s\r\n"
-            "%s%s\r\nRAM Size:          %u %s\r\n"
-            "Floppy Disk Drive: %u bytes, %s\r\n",
-            information.machine_name,
-            information.host_service ? "Execution:         Host ISA + x87 (compatibility)\r\nConfigured CPU:    " :
-                "CPU:               Intel ", information.cpu_name,
-            (lib_u32)(information.memory_bytes < (1u << 20) ?
-                information.memory_bytes >> 10 : information.memory_bytes >> 20),
-            information.memory_bytes < (1u << 20) ? "KB" : "MB",
-            (lib_u32)information.floppy_image_bytes,
-            information.floppy_media_inserted ? "inserted" : "not inserted");
-        if (information.strict_data_reload)
-            nxvm_product_composition_extension_append(out,
-                "Data segments:     Strict reload (no zero-descriptor substitution)\r\n");
-        if (information.service_poll_ticks)
-            nxvm_product_composition_extension_append(out,
-                "Repeated input:    %u ticks per poll, up to %u ms deferred\r\n",
-                information.service_poll_ticks, X86_CORE_BASE_MACHINE_POLL_MAX_DEFERRED_MS);
-        if (information.fixed_disk_present)
-            nxvm_product_composition_extension_append(out,
-                "Hard Disk Drive:   %u cylinders, %u bytes, %s\r\n",
-                (lib_u32)information.fixed_disk_cylinders,
-                (lib_u32)information.fixed_disk_image_bytes,
-                information.fixed_disk_media_connected ? "connected" : "disconnected");
-        nxvm_product_composition_extension_append(out, "\r\nBIOS: %s\r\nRunning: %s\r\n",
-            information.external_firmware ? "external ROM mapped at F0000h" :
-                "profile ROM mapped",
-            state == EMULATOR_SESSION_MACHINE_RUNNING ? "Yes" : "No");
-        return LIB_TRUE;
-    }
+    if (lib_base_text_ascii_equal(name, "info") && arguments->count == 0u)
+        return nxvm_product_composition_extension_info(app, state, out);
+
     if (lib_base_text_ascii_equal(name, "speed"))
         return nxvm_product_composition_extension_speed(app, arguments, out);
     return ibmpc_product_floppy.submit(ibmpc_product_floppy.context, machine, state,

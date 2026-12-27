@@ -289,23 +289,78 @@ static void nxvm_hardware_chips_hdc_xebec_start_transfer(nxvm_hardware_chips_hdc
     nxvm_hardware_chips_hdc_xebec_sync_dma_request(hdc);
 }
 
-static lib_i32 nxvm_hardware_chips_hdc_xebec_command_is_defined(lib_u8 command)
-{
-    return (command <= 0x01u || (command >= 0x03u && command <= 0x08u) ||
-        (command >= 0x0au && command <= 0x0fu) || command == 0xe0u ||
-        (command >= 0xe3u && command <= 0xe6u));
-}
-
-static void nxvm_hardware_chips_hdc_xebec_complete_dcb(nxvm_hardware_chips_hdc_device *hdc)
+static void nxvm_hardware_chips_hdc_xebec_drive_command(nxvm_hardware_chips_hdc_device *hdc,
+    lib_u8 command)
 {
     lib_u8 sense[4] = {0u, 0u, 0u, 0u};
     nxvm_hardware_chips_hdc_medium info;
     nxvm_hardware_chips_hdc_record_result result;
     lib_u64 sector;
+    const lib_u8 unit = (hdc->xebec.dcb[1] >> 5u) & 1u;
+    const lib_bool addressed = command == 0x0bu || command == 0x05u || command == 0xe3u;
 
-    if (hdc == LIB_NULL) return;
+    if (command == 0xe3u) {
+        hdc->xebec.dcb[1] = unit << 5u;
+        hdc->xebec.dcb[2] = 0u;
+        hdc->xebec.dcb[3] = 0u;
+    }
+
+    lib_memory_set(&info, 0, sizeof(info));
+    result = hdc->connect.query == LIB_NULL ? NXVM_HARDWARE_CHIPS_HDC_RECORD_ABSENT :
+        hdc->connect.query(hdc->connect.context, unit, &info);
+    if (result != NXVM_HARDWARE_CHIPS_HDC_RECORD_OK || !info.present) {
+        sense[0] = 0x04u;
+    } else if (addressed &&
+        ((command == 0x0bu &&
+            (hdc->xebec.dcb[2] & 0x3fu) != 0u) ||
+        !nxvm_hardware_chips_hdc_xebec_sector(hdc, &sector) ||
+        sector >= info.geometry.logical_sector_count)) {
+        sense[0] = 0x21u;
+    } else if (command == 0xe3u) {
+        /* Logical Drive Diagnostic reads sector zero of every track;
+         * no physical STEP/ECC circuit or diagnostic duration is modeled. */
+        const nxvm_hardware_chips_hdc_geometry geometry = nxvm_hardware_chips_hdc_xebec_address_geometry(hdc);
+        for (lib_u16 cylinder = 0u; cylinder < geometry.cylinders; ++cylinder) {
+            hdc->xebec.dcb[2] = (lib_u8)((cylinder >> 2u) & 0xc0u);
+            hdc->xebec.dcb[3] = (lib_u8)cylinder;
+            for (lib_u8 head = 0u; head < geometry.heads; ++head) {
+                hdc->xebec.dcb[1] = (unit << 5u) | head;
+                sense[0] = nxvm_hardware_chips_hdc_xebec_transfer_sector(hdc, LIB_FALSE);
+                if (sense[0] != 0u) break;
+            }
+            if (sense[0] != 0u) break;
+        }
+    } else if (command == 0x05u) {
+        if (hdc->xebec.dcb[4] == 0u) {
+            sense[0] = 0x20u;
+        } else {
+            for (lib_u16 count = 0u; count < hdc->xebec.dcb[4]; ++count) {
+                sense[0] = nxvm_hardware_chips_hdc_xebec_transfer_sector(hdc, LIB_FALSE);
+                if (sense[0] != 0u) break;
+                if (count + 1u < hdc->xebec.dcb[4] &&
+                    !nxvm_hardware_chips_hdc_xebec_next_sector(hdc)) {
+                    sense[0] = 0x21u;
+                    break;
+                }
+            }
+        }
+    }
+    if (sense[0] != 0u) {
+        if (addressed) sense[0] |= 0x80u;
+        sense[1] = hdc->xebec.dcb[1] & 0x3fu;
+        sense[2] = hdc->xebec.dcb[2];
+        sense[3] = hdc->xebec.dcb[3];
+    }
+    nxvm_hardware_chips_hdc_xebec_response(hdc, sense[0] != 0u ? 0x02u : 0u, sense);
+}
+
+static void nxvm_hardware_chips_hdc_xebec_complete_dcb(nxvm_hardware_chips_hdc_device *hdc)
+{
+    lib_u8 sense[4] = {0u, 0u, 0u, 0u};
+    const lib_u8 command = hdc->xebec.dcb[0];
+
     hdc->data.error = 0u;
-    if (hdc->xebec.dcb[0] == 0x0du) {
+    if (command == 0x0du) {
         hdc->xebec.response[0] = hdc->xebec.corrected_burst;
         hdc->xebec.response[1] = hdc->xebec.dcb[1] & 0x20u;
         hdc->xebec.response_count = 2u;
@@ -313,7 +368,7 @@ static void nxvm_hardware_chips_hdc_xebec_complete_dcb(nxvm_hardware_chips_hdc_d
         hdc->xebec.phase = NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_RESPONSE;
         return;
     }
-    if (hdc->xebec.dcb[0] == 0x03u) {
+    if (command == 0x03u) {
         lib_memory_copy(hdc->xebec.response, hdc->xebec.last_sense,
             sizeof(hdc->xebec.last_sense));
         hdc->xebec.response[4] = hdc->xebec.dcb[1] & 0x20u;
@@ -322,12 +377,7 @@ static void nxvm_hardware_chips_hdc_xebec_complete_dcb(nxvm_hardware_chips_hdc_d
         hdc->xebec.phase = NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_RESPONSE;
         return;
     }
-    if (!nxvm_hardware_chips_hdc_xebec_command_is_defined(hdc->xebec.dcb[0])) {
-        sense[0] = 0x20u;
-        nxvm_hardware_chips_hdc_xebec_response(hdc, 0x02u, sense);
-        return;
-    }
-    if (hdc->xebec.dcb[0] == 0x0cu) {
+    if (command == 0x0cu) {
         const lib_u16 cylinders = ((lib_u16)hdc->xebec.initialize[0] << 8u) |
             hdc->xebec.initialize[1];
         const lib_u8 heads = hdc->xebec.initialize[2];
@@ -345,7 +395,7 @@ static void nxvm_hardware_chips_hdc_xebec_complete_dcb(nxvm_hardware_chips_hdc_d
         nxvm_hardware_chips_hdc_xebec_response(hdc, sense[0] != 0u ? 0x02u : 0u, sense);
         return;
     }
-    if (hdc->xebec.dcb[0] == 0xe0u || hdc->xebec.dcb[0] == 0xe4u) {
+    if (command == 0xe0u || command == 0xe4u) {
         /* E4 uses the L2 healthy-controller model also used by PCjs/86Box.
          * Only buffer RAM is exercised here; program-ROM checksum and physical
          * ECC circuit faults are not modeled. Neither command accesses a drive.
@@ -365,96 +415,34 @@ static void nxvm_hardware_chips_hdc_xebec_complete_dcb(nxvm_hardware_chips_hdc_d
         nxvm_hardware_chips_hdc_xebec_response(hdc, sense[0] != 0u ? 0x02u : 0u, sense);
         return;
     }
-    if (hdc->xebec.dcb[0] == 0x04u || hdc->xebec.dcb[0] == 0x06u ||
-        hdc->xebec.dcb[0] == 0x07u) {
-        const lib_u8 error = hdc->xebec.dcb[0] == 0x04u ?
+    if (command == 0x04u || command == 0x06u ||
+        command == 0x07u) {
+        const lib_u8 error = command == 0x04u ?
             nxvm_hardware_chips_hdc_xebec_format_drive(hdc) : nxvm_hardware_chips_hdc_xebec_format_track(hdc);
         if (error != 0u) nxvm_hardware_chips_hdc_xebec_fail(hdc, error, LIB_TRUE);
         else nxvm_hardware_chips_hdc_xebec_response(hdc, 0u, sense);
         return;
     }
-    if (hdc->xebec.dcb[0] == 0x08u || hdc->xebec.dcb[0] == 0x0au ||
-        hdc->xebec.dcb[0] == 0xe5u || hdc->xebec.dcb[0] == 0xe6u) {
+    if (command == 0x08u || command == 0x0au ||
+        command == 0xe5u || command == 0xe6u) {
         nxvm_hardware_chips_hdc_xebec_start_transfer(hdc);
         return;
     }
-    if (hdc->xebec.dcb[0] == 0x0eu || hdc->xebec.dcb[0] == 0x0fu) {
-        if (hdc->xebec.dcb[0] == 0x0fu) hdc->data.record.ecc_present = LIB_FALSE;
+    if (command == 0x0eu || command == 0x0fu) {
+        if (command == 0x0fu) hdc->data.record.ecc_present = LIB_FALSE;
         hdc->xebec.byte_index = 0u;
         hdc->xebec.sectors_remaining = 1u;
-        hdc->xebec.phase = hdc->xebec.dcb[0] == 0x0eu ?
+        hdc->xebec.phase = command == 0x0eu ?
             NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_DMA_READ : NXVM_HARDWARE_CHIPS_HDC_XEBEC_PHASE_DMA_WRITE;
         nxvm_hardware_chips_hdc_xebec_sync_dma_request(hdc);
         return;
     }
-    if (hdc->xebec.dcb[0] == 0x00u || hdc->xebec.dcb[0] == 0x01u ||
-        hdc->xebec.dcb[0] == 0x0bu || hdc->xebec.dcb[0] == 0x05u ||
-        hdc->xebec.dcb[0] == 0xe3u) {
-        lib_u8 unit = (hdc->xebec.dcb[1] >> 5u) & 1u;
-        lib_bool addressed = hdc->xebec.dcb[0] == 0x0bu ||
-            hdc->xebec.dcb[0] == 0x05u || hdc->xebec.dcb[0] == 0xe3u;
-
-        if (hdc->xebec.dcb[0] == 0xe3u) {
-            hdc->xebec.dcb[1] = unit << 5u;
-            hdc->xebec.dcb[2] = 0u;
-            hdc->xebec.dcb[3] = 0u;
-        }
-
-        lib_memory_set(&info, 0, sizeof(info));
-        result = hdc->connect.query == LIB_NULL ? NXVM_HARDWARE_CHIPS_HDC_RECORD_ABSENT :
-            hdc->connect.query(hdc->connect.context, unit, &info);
-        if (result != NXVM_HARDWARE_CHIPS_HDC_RECORD_OK || !info.present) {
-            sense[0] = 0x04u;
-        } else if (addressed &&
-            ((hdc->xebec.dcb[0] == 0x0bu &&
-                (hdc->xebec.dcb[2] & 0x3fu) != 0u) ||
-            !nxvm_hardware_chips_hdc_xebec_sector(hdc, &sector) ||
-            sector >= info.geometry.logical_sector_count)) {
-            sense[0] = 0x21u;
-        } else if (hdc->xebec.dcb[0] == 0xe3u) {
-            /* Logical Drive Diagnostic reads sector zero of every track;
-             * no physical STEP/ECC circuit or diagnostic duration is modeled. */
-            const nxvm_hardware_chips_hdc_geometry geometry = nxvm_hardware_chips_hdc_xebec_address_geometry(hdc);
-            for (lib_u16 cylinder = 0u; cylinder < geometry.cylinders; ++cylinder) {
-                hdc->xebec.dcb[2] = (lib_u8)((cylinder >> 2u) & 0xc0u);
-                hdc->xebec.dcb[3] = (lib_u8)cylinder;
-                for (lib_u8 head = 0u; head < geometry.heads; ++head) {
-                    hdc->xebec.dcb[1] = (unit << 5u) | head;
-                    sense[0] = nxvm_hardware_chips_hdc_xebec_transfer_sector(hdc, LIB_FALSE);
-                    if (sense[0] != 0u) break;
-                }
-                if (sense[0] != 0u) break;
-            }
-        } else if (hdc->xebec.dcb[0] == 0x05u) {
-            if (hdc->xebec.dcb[4] == 0u) {
-                sense[0] = 0x20u;
-            } else {
-                for (lib_u16 count = 0u; count < hdc->xebec.dcb[4]; ++count) {
-                    sense[0] = nxvm_hardware_chips_hdc_xebec_transfer_sector(hdc, LIB_FALSE);
-                    if (sense[0] != 0u) break;
-                    if (count + 1u < hdc->xebec.dcb[4] &&
-                        !nxvm_hardware_chips_hdc_xebec_next_sector(hdc)) {
-                        sense[0] = 0x21u;
-                        break;
-                    }
-                }
-            }
-        }
-        if (sense[0] != 0u) {
-            if (addressed) sense[0] |= 0x80u;
-            sense[1] = hdc->xebec.dcb[1] & 0x3fu;
-            sense[2] = hdc->xebec.dcb[2];
-            sense[3] = hdc->xebec.dcb[3];
-        }
-        nxvm_hardware_chips_hdc_xebec_response(hdc, sense[0] != 0u ? 0x02u : 0u, sense);
+    if (command == 0x00u || command == 0x01u || command == 0x0bu ||
+        command == 0x05u || command == 0xe3u) {
+        nxvm_hardware_chips_hdc_xebec_drive_command(hdc, command);
         return;
     }
-    /* Other defined DCBs retain the existing drive-not-ready completion;
-     * REQUEST SENSE and READ/WRITE are handled above. */
-    sense[0] = 0x04u;
-    sense[1] = (lib_u8)((hdc->xebec.dcb[1] >> 5u) & 1u) << 5u;
-    sense[2] = hdc->xebec.dcb[2];
-    sense[3] = hdc->xebec.dcb[3];
+    sense[0] = 0x20u;
     nxvm_hardware_chips_hdc_xebec_response(hdc, 0x02u, sense);
 }
 

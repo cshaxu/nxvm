@@ -39,6 +39,7 @@ typedef struct nxvm_machine_runtime_information {
     lib_u32 fault_exception_code;
     lib_u16 fault_exception_cs;
     lib_u32 fault_exception_eip;
+    const char *cpu_name; /* Static name of the reported CPU profile. */
 } nxvm_machine_runtime_information;
 
 /* With three non-LIB_NULL arguments, construction.profile ownership transfers

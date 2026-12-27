@@ -639,14 +639,16 @@ static void x86_core_whp_test_string_case(lib_u8 opcode, lib_u8 width, lib_bool 
         e.MemoryAccess.Gpa = 0x2200u;
     }
     x86_core_whp_store store = {0};
+    x86_core_whp_operand move = {.bytes = 1u};
     x86_core_whp_string plan = {0};
-    lib_test_assert(x86_core_whp_string_prepare(&store, LIB_NULL, &e, &plan));
+    lib_test_assert(x86_core_whp_prepare_transfer(&store, LIB_NULL, &e, &move, &plan));
+    if (!port) lib_test_assert(!move.bytes);
     const lib_u32 delta = reverse ? 0u - 3u * width : 3u * width;
     if (opcode == 0xa4u) {
         x86_core_whp_string read = {0};
         e.MemoryAccess.AccessInfo.AccessType = WHvMemoryAccessRead;
         e.MemoryAccess.Gpa = 0x1200u;
-        lib_test_assert(x86_core_whp_string_prepare(&store, LIB_NULL, &e, &read));
+        lib_test_assert(x86_core_whp_prepare_transfer(&store, LIB_NULL, &e, &move, &read));
         lib_test_assert(read.count == (mode ? 1u : 3u));
     }
     lib_test_assert(plan.width == width && plan.count == 3u && plan.used == 2u + source + target);
@@ -655,6 +657,33 @@ static void x86_core_whp_test_string_case(lib_u8 opcode, lib_u8 width, lib_bool 
         plan.values[2].Reg32 == high + 0x1200u + delta);
     if (target) lib_test_assert(plan.target == 0x2200u &&
         plan.values[plan.used - 1u].Reg32 == high + 0x2200u + delta);
+}
+
+static void x86_core_whp_test_move_exit(void)
+{
+    x86_core_whp_store store = {0};
+    x86_core_whp_operand move = {0};
+    x86_core_whp_string stream = {0};
+    WHV_RUN_VP_EXIT_CONTEXT e = {0};
+    e.ExitReason = WHvRunVpExitReasonMemoryAccess;
+    e.VpContext.Cs.Limit = 65535u;
+    e.MemoryAccess.AccessInfo.GpaUnmapped = 1u;
+    e.MemoryAccess.AccessInfo.AccessType = WHvMemoryAccessRead;
+    e.MemoryAccess.Gpa = 0x1200u;
+    e.MemoryAccess.InstructionByteCount = 4u;
+    lib_u8 *code = e.MemoryAccess.InstructionBytes;
+    code[0] = 0xf3u;
+    code[1] = 0xa0u;
+    code[3] = 0x12u;
+    lib_memory_set(x86_core_whp_test_registers, 0, sizeof(x86_core_whp_test_registers));
+    x86_core_whp_test_registers[X86_CORE_WHP_DS].Segment.Limit = 65535u;
+    lib_test_assert(!x86_core_whp_prepare_transfer(&store, LIB_NULL, &e, &move, &stream));
+    code[0] = 0x3eu;
+    e.VpContext.ExecutionState.Cr0Pe = 1u;
+    lib_test_assert(!x86_core_whp_prepare_transfer(&store, LIB_NULL, &e, &move, &stream));
+    e.VpContext.ExecutionState.Cr0Pe = 0u;
+    lib_test_assert(x86_core_whp_prepare_transfer(&store, LIB_NULL, &e, &move, &stream));
+    lib_test_assert(move.bytes == 1u && !move.write && move.address == 0x1200u && !stream.used);
 }
 
 static void x86_core_whp_test_string_matrix(void)
@@ -1518,6 +1547,7 @@ int main(void)
     x86_core_whp_test_calculations();
     x86_core_whp_test_origin_context();
     x86_core_whp_test_layout_identity();
+    x86_core_whp_test_move_exit();
     x86_core_whp_test_string_matrix();
     x86_core_whp_test_cursor(&store, map, ram);
     x86_core_whp_test_local_apic(map, ram);

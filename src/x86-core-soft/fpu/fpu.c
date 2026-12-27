@@ -287,12 +287,13 @@ x86_core_soft_fpu_operation_metadata x86_core_soft_fpu_operation_metadata_get(
 
     if (escape_opcode == 0xdbu && modrm == 0xe3u) {
         metadata.operation = X86_CORE_SOFT_FPU_OPERATION_FNINIT;
-    } else if (escape_opcode == 0xd9u && mod != 3u && reg == 0u) {
-        metadata.operation = X86_CORE_SOFT_FPU_OPERATION_FLD_M32;
-    } else if (escape_opcode == 0xd9u && mod != 3u && reg == 3u) {
-        metadata.operation = X86_CORE_SOFT_FPU_OPERATION_FSTP_M32;
-    } else if (escape_opcode == 0xd9u && mod != 3u && reg == 5u) {
-        metadata.operation = X86_CORE_SOFT_FPU_OPERATION_FLDCW_M16;
+    } else if (escape_opcode == 0xd9u && mod != 3u) {
+        switch (reg) {
+        case 0u: metadata.operation = X86_CORE_SOFT_FPU_OPERATION_FLD_M32; break;
+        case 3u: metadata.operation = X86_CORE_SOFT_FPU_OPERATION_FSTP_M32; break;
+        case 5u: metadata.operation = X86_CORE_SOFT_FPU_OPERATION_FLDCW_M16; break;
+        default: break;
+        }
     } else if (escape_opcode == 0xd8u && mod == 3u) {
         switch (reg) {
         case 0u: metadata.operation = X86_CORE_SOFT_FPU_OPERATION_FADD_ST0_STI; break;
@@ -307,80 +308,40 @@ x86_core_soft_fpu_operation_metadata x86_core_soft_fpu_operation_metadata_get(
 }
 
 
-static lib_u32 x86_core_soft_fpu_external_l2_ticks(
-    x86_core_base_fpu_profile profile, x86_core_soft_fpu_operation operation)
-{
-    /* Intel's 80287 table supplies typical/range values; the 8087 and 80387
-     * selections are corroborated by the same operation classes in 86Box.
-     * These are intentionally L2 model choices on the existing Core axis. */
-    if (profile == X86_CORE_BASE_FPU_PROFILE_80387) {
-        switch (operation) {
-        case X86_CORE_SOFT_FPU_OPERATION_FNINIT: return 33u;
-        case X86_CORE_SOFT_FPU_OPERATION_FLD_M32: return 14u;
-        case X86_CORE_SOFT_FPU_OPERATION_FSTP_M32: return 34u;
-        case X86_CORE_SOFT_FPU_OPERATION_FLDCW_M16: return 19u;
-        case X86_CORE_SOFT_FPU_OPERATION_FADD_ST0_STI: return 19u;
-        case X86_CORE_SOFT_FPU_OPERATION_FMUL_ST0_STI: return 34u;
-        case X86_CORE_SOFT_FPU_OPERATION_FSUB_ST0_STI: return 22u;
-        case X86_CORE_SOFT_FPU_OPERATION_FDIV_ST0_STI: return 79u;
-        default: return 28u;
-        }
-    }
-    switch (operation) {
-    case X86_CORE_SOFT_FPU_OPERATION_FNINIT: return 5u;
-    case X86_CORE_SOFT_FPU_OPERATION_FLD_M32: return 47u;
-    case X86_CORE_SOFT_FPU_OPERATION_FSTP_M32: return 87u;
-    case X86_CORE_SOFT_FPU_OPERATION_FLDCW_M16: return 11u;
-    case X86_CORE_SOFT_FPU_OPERATION_FADD_ST0_STI:
-    case X86_CORE_SOFT_FPU_OPERATION_FSUB_ST0_STI: return 85u;
-    case X86_CORE_SOFT_FPU_OPERATION_FMUL_ST0_STI: return 117u;
-    case X86_CORE_SOFT_FPU_OPERATION_FDIV_ST0_STI: return 198u;
-    default: return 85u;
-    }
-}
+/* Intel's 80287 table supplies typical/range values; the 8087 and 80387
+ * selections are corroborated by the same operation classes in 86Box.
+ * The interval is an External-L2 model choice on the existing Core axis. */
+typedef struct x86_core_soft_fpu_command_timing {
+    lib_u8 legacy_ticks;
+    lib_u8 i387_ticks;
+    lib_u8 i387_min;
+    lib_u8 i387_max;
+} x86_core_soft_fpu_command_timing;
 
 void x86_core_soft_fpu_begin_command(x86_core_base_machine_fpu *fpu,
     lib_u8 escape_opcode, lib_u8 modrm)
 {
-    x86_core_soft_fpu_operation_metadata metadata =
-        x86_core_soft_fpu_operation_metadata_get(escape_opcode, modrm);
+    static const x86_core_soft_fpu_command_timing timings[] = {
+        [X86_CORE_SOFT_FPU_OPERATION_FNINIT] = {5u, 33u, 33u, 33u},
+        [X86_CORE_SOFT_FPU_OPERATION_FLD_M32] = {47u, 14u, 9u, 18u},
+        [X86_CORE_SOFT_FPU_OPERATION_FSTP_M32] = {87u, 34u, 25u, 43u},
+        [X86_CORE_SOFT_FPU_OPERATION_FLDCW_M16] = {11u, 19u, 19u, 19u},
+        [X86_CORE_SOFT_FPU_OPERATION_FADD_ST0_STI] = {85u, 19u, 12u, 26u},
+        [X86_CORE_SOFT_FPU_OPERATION_FMUL_ST0_STI] = {117u, 34u, 17u, 50u},
+        [X86_CORE_SOFT_FPU_OPERATION_FSUB_ST0_STI] = {85u, 22u, 15u, 29u},
+        [X86_CORE_SOFT_FPU_OPERATION_FDIV_ST0_STI] = {198u, 79u, 77u, 80u},
+        [X86_CORE_SOFT_FPU_OPERATION_UNSUPPORTED] = {85u, 28u, 0u, 0u}
+    };
 
     if (fpu == LIB_NULL || fpu->profile == X86_CORE_BASE_FPU_PROFILE_NONE) return;
+    const x86_core_soft_fpu_command_timing timing =
+        timings[x86_core_soft_fpu_operation_metadata_get(escape_opcode, modrm).operation];
+    const lib_bool i387 = fpu->profile == X86_CORE_BASE_FPU_PROFILE_80387;
     fpu->last_escape_opcode = escape_opcode;
     fpu->last_escape_modrm = modrm;
-    fpu->operation_ticks_min = 0u;
-    fpu->operation_ticks_max = 0u;
-    fpu->completion_remaining_ticks = x86_core_soft_fpu_external_l2_ticks(
-        fpu->profile, metadata.operation);
-    if (fpu->profile != X86_CORE_BASE_FPU_PROFILE_80387) return;
-    switch (metadata.operation) {
-    case X86_CORE_SOFT_FPU_OPERATION_FNINIT:
-        fpu->operation_ticks_min = fpu->operation_ticks_max = 33u;
-        break;
-    case X86_CORE_SOFT_FPU_OPERATION_FLD_M32:
-        fpu->operation_ticks_min = 9u; fpu->operation_ticks_max = 18u;
-        break;
-    case X86_CORE_SOFT_FPU_OPERATION_FSTP_M32:
-        fpu->operation_ticks_min = 25u; fpu->operation_ticks_max = 43u;
-        break;
-    case X86_CORE_SOFT_FPU_OPERATION_FLDCW_M16:
-        fpu->operation_ticks_min = fpu->operation_ticks_max = 19u;
-        break;
-    case X86_CORE_SOFT_FPU_OPERATION_FADD_ST0_STI:
-        fpu->operation_ticks_min = 12u; fpu->operation_ticks_max = 26u;
-        break;
-    case X86_CORE_SOFT_FPU_OPERATION_FMUL_ST0_STI:
-        fpu->operation_ticks_min = 17u; fpu->operation_ticks_max = 50u;
-        break;
-    case X86_CORE_SOFT_FPU_OPERATION_FSUB_ST0_STI:
-        fpu->operation_ticks_min = 15u; fpu->operation_ticks_max = 29u;
-        break;
-    case X86_CORE_SOFT_FPU_OPERATION_FDIV_ST0_STI:
-        fpu->operation_ticks_min = 77u; fpu->operation_ticks_max = 80u;
-        break;
-    default:
-        break;
-    }
+    fpu->operation_ticks_min = i387 ? timing.i387_min : 0u;
+    fpu->operation_ticks_max = i387 ? timing.i387_max : 0u;
+    fpu->completion_remaining_ticks = i387 ? timing.i387_ticks : timing.legacy_ticks;
 }
 
 x86_core_soft_fpu_escape_action x86_core_soft_fpu_escape_dispatch(

@@ -216,6 +216,18 @@ static lib_i32 x86_core_base_test_machine_mixed_tail(void)
     lib_i32 failed = x86_core_base_machine_memory_map_install(&map, &tail, 1u,
             LIB_NULL, LIB_NULL, &device) != LIB_STATUS_OK;
     x86_core_base_machine_memory_freeze_mappings(&map);
+    /* Invalid requests must stop before a split access touches either owner. */
+    route = X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM;
+    failed |= x86_core_base_machine_memory_query_physical(&map, 0x1fffu, 0u,
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT;
+    failed |= x86_core_base_machine_memory_query_physical(&map, 0x1fffu, sizeof(input),
+        (x86_core_base_machine_memory_access)2, &route, LIB_FALSE) != LIB_STATUS_INVALID_ARGUMENT;
+    failed |= x86_core_base_machine_memory_query_physical(&map, 0x1fffu, sizeof(input),
+        X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route, 2u) != LIB_STATUS_INVALID_ARGUMENT;
+    failed |= x86_core_base_machine_memory_write_physical(&map, 0x1fffu, (lib_uptr)input,
+        sizeof(input), 2u) != LIB_STATUS_INVALID_ARGUMENT;
+    failed |= route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_ORDINARY_RAM ||
+        ((const lib_u8 *)map.connect.backing)[0x1fffu] != 0u || device.writes != 0u;
     failed |= x86_core_base_machine_memory_query_physical(&map, 0x1fffu, sizeof(input),
         X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE, &route, LIB_FALSE) != LIB_STATUS_OK ||
         route != X86_CORE_BASE_MACHINE_MEMORY_ROUTE_PROVIDER || device.writes != 0u ||

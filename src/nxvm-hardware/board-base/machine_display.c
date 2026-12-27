@@ -80,7 +80,6 @@ lib_status nxvm_hardware_board_base_configure_display(nxvm_hardware_board_base_s
     status = nxvm_hardware_board_base_vadp_configure(board->shared_vadp, config);
     if (status != LIB_STATUS_OK) return status;
     if (config->vertical_irq == 0u) board->shared_vadp->irq_source = LIB_NULL;
-    board->display_ports = config->ports;
     board->display_configured = LIB_TRUE;
     return LIB_STATUS_OK;
 }

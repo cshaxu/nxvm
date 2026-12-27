@@ -38,7 +38,6 @@ static lib_status nxvm_machine_runtime_publish_snapshot(nxvm_machine_runtime_ins
     if (status != LIB_STATUS_OK) return status;
     machine->latest_snapshot = snapshot;
     machine->display_frame_pending = LIB_TRUE;
-    machine->display_kind = snapshot.kind;
     ++machine->display_generation;
     if (nxvm_hardware_board_base_observe_display_snapshot(machine->board,
             LIB_FALSE, 0u, &observation) == LIB_STATUS_OK &&
@@ -76,7 +75,6 @@ lib_status nxvm_machine_runtime_publish_display(nxvm_machine_runtime_instance *m
 
 void nxvm_machine_runtime_bind_display(nxvm_machine_runtime_instance *machine)
 {
-    if (machine == LIB_NULL) return;
     nxvm_hardware_board_base_display_provider_slot_bind(machine->display_provider,
         machine, nxvm_machine_runtime_capture_display_snapshot);
 }

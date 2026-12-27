@@ -17,6 +17,8 @@ function(x86_core_soft_test_expect_rejected source marker)
     endif()
 endfunction()
 x86_core_soft_test_expect_rejected("#include \"outer/probe_interface.h\"\n" "Forbidden x86-core-soft include")
+x86_core_soft_test_expect_rejected("#include COMPUTED_HEADER\n" "Computed include")
+x86_core_soft_test_expect_rejected("/* leading */ #include \"outer/probe_interface.h\"\n" "Forbidden x86-core-soft include")
 x86_core_soft_test_expect_rejected("void *p = malloc(1);\n" "Raw CRT/platform")
 x86_core_soft_test_expect_rejected("void *p = NULL;\n" "Raw CRT/platform")
 x86_core_soft_test_expect_rejected("void probe(void) { if (context->cpu_profile >= X86_CORE_BASE_CPU_PROFILE_80386) { X86_CORE_SOFT_CPU_ADV; } else { X86_CORE_SOFT_CPU_ADV; } }\n"
@@ -32,6 +34,7 @@ x86_core_soft_test_expect_rejected("#include \"x86-core-soft/cpu/cpu.h\"\n" "Pri
 file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "target_link_libraries(x86-core-soft-cpu PRIVATE app-probe)\n")
 x86_core_soft_test_expect_rejected("" "Forbidden x86-core-soft build dependency")
 foreach(link IN ITEMS
+        "target_link_libraries\n(x86-core-soft-cpu PRIVATE app-probe)"
         "target_link_libraries(x86-core-soft-fpu PRIVATE x86-core-soft-cpu)"
         "TARGET_LINK_LIBRARIES(x86-core-soft-cpu PRIVATE base)")
     file(WRITE "${PROBE_ROOT}/CMakeLists.txt" "${link}\n")

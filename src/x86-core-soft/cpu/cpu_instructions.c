@@ -13037,16 +13037,6 @@ static void x86_core_soft_cpu_mov_tr_r32(x86_core_base_machine_cpu_execution_con
             x86_core_soft_cpu_kma_cache_test(context, X86_CORE_SOFT_CPU_MASK_U32(X86_CORE_SOFT_CPU_INSTRUCTION_STATE.data.crm));
     }
 }
-static void x86_core_soft_cpu_wrmsr(x86_core_base_machine_cpu_execution_context *context)
-{
-    x86_core_soft_cpu_undefined_opcode(context);
-    X86_CORE_SOFT_CPU_INSTRUCTION_STATE.data.flagIgnore = LIB_TRUE;
-}
-static void x86_core_soft_cpu_rdmsr(x86_core_base_machine_cpu_execution_context *context)
-{
-    x86_core_soft_cpu_undefined_opcode(context);
-    X86_CORE_SOFT_CPU_INSTRUCTION_STATE.data.flagIgnore = LIB_TRUE;
-}
 X86_CORE_SOFT_CPU_CONDITIONS(X86_CORE_SOFT_CPU_DEFINE_JCC, 32)
 #undef X86_CORE_SOFT_CPU_DEFINE_JCC
 
@@ -15100,8 +15090,11 @@ static void x86_core_soft_cpu_dispatch_0f(x86_core_base_machine_cpu_execution_co
     case 0x23: x86_core_soft_cpu_mov_dr_r32(context); break;
     case 0x24: x86_core_soft_cpu_mov_r32_tr(context); break;
     case 0x26: x86_core_soft_cpu_mov_tr_r32(context); break;
-    case 0x30: x86_core_soft_cpu_wrmsr(context); break;
-    case 0x32: x86_core_soft_cpu_rdmsr(context); break;
+    case 0x30: /* WRMSR */
+    case 0x32: /* RDMSR */
+        x86_core_soft_cpu_undefined_opcode(context);
+        X86_CORE_SOFT_CPU_INSTRUCTION_STATE.data.flagIgnore = LIB_TRUE;
+        break;
     case 0x80: x86_core_soft_cpu_jo_rel32(context); break;
     case 0x81: x86_core_soft_cpu_jno_rel32(context); break;
     case 0x82: x86_core_soft_cpu_jc_rel32(context); break;

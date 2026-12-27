@@ -2,32 +2,12 @@
 #include "support/cpu_instruction_fixture.h"
 #include "lib/types/file_interface.h"
 
-static lib_u32 x86_core_soft_test_cpu_cmpxchg_operand(x86_core_soft_cpu_registers *cpu, lib_u8 index, lib_u8 width)
-{
-    const lib_u8 reg = width == 1u ? index & 3u : index;
-    const lib_u8 shift = width == 1u && index >= 4u ? 8u : 0u;
-    const lib_u32 mask = width == 1u ? 0xffu : width == 2u ? 0xffffu : LIB_UINT32_MAX;
-
-    return (*x86_core_soft_test_cpu_support_instruction_gpr(cpu, reg) >> shift) & mask;
-}
-
-static void x86_core_soft_test_cpu_cmpxchg_set_operand(x86_core_soft_cpu_registers *cpu, lib_u8 index, lib_u8 width, lib_u32 value)
-{
-    const lib_u8 reg = width == 1u ? index & 3u : index;
-    const lib_u8 shift = width == 1u && index >= 4u ? 8u : 0u;
-    const lib_u32 mask = width == 1u ? 0xffu : width == 2u ? 0xffffu : LIB_UINT32_MAX;
-    lib_u32 *target = x86_core_soft_test_cpu_support_instruction_gpr(cpu, reg);
-
-    *target = (*target & ~(mask << shift)) | ((value & mask) << shift);
-}
-
 static lib_u32 x86_core_soft_test_cpu_cmpxchg_flags(lib_u32 flags, lib_u32 destination,
     lib_u32 source, lib_u8 width)
 {
     const lib_u32 mask = width == 1u ? 0xffu : width == 2u ? 0xffffu : LIB_UINT32_MAX;
     const lib_u32 sign = 1u << (width * 8u - 1u);
     const lib_u32 result = (destination - source) & mask;
-    lib_u8 parity = 0u;
 
     flags &= ~(X86_CORE_SOFT_CPU_VCPU_EFLAGS_CF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_AF |
         X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF | X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF);
@@ -36,9 +16,7 @@ static lib_u32 x86_core_soft_test_cpu_cmpxchg_flags(lib_u32 flags, lib_u32 desti
     if (((destination ^ source) & (destination ^ result)) & sign) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_OF;
     if (result == 0u) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_ZF;
     if (result & sign) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_SF;
-    for (lib_u8 bit = 0u; bit != 8u; ++bit) parity ^= (lib_u8)((result >> bit) & 1u);
-    if (parity == 0u) flags |= X86_CORE_SOFT_CPU_VCPU_EFLAGS_PF;
-    return flags;
+    return flags | x86_core_soft_test_cpu_support_instruction_parity_flag(result);
 }
 
 static lib_bool x86_core_soft_test_cpu_cmpxchg_register_forms(lib_bool code32)
@@ -62,26 +40,26 @@ static lib_bool x86_core_soft_test_cpu_cmpxchg_register_forms(lib_bool code32)
                         (vector & 2u ? X86_CORE_BASE_VCPU_CR0_TS : 0u);
                     for (lib_u8 reg = 0u; reg != 8u; ++reg)
                         *x86_core_soft_test_cpu_support_instruction_gpr(&fixture.cpu, reg) = 0xaabbccddu;
-                    x86_core_soft_test_cpu_cmpxchg_set_operand(&fixture.cpu, destination, width,
+                    x86_core_soft_test_cpu_support_instruction_set_operand(&fixture.cpu, destination, width,
                         values[(vector + 3u) % (sizeof(values) / sizeof(values[0]))]);
-                    x86_core_soft_test_cpu_cmpxchg_set_operand(&fixture.cpu, source, width, values[vector]);
+                    x86_core_soft_test_cpu_support_instruction_set_operand(&fixture.cpu, source, width, values[vector]);
                     if ((vector & 1u) == 0u)
-                        x86_core_soft_test_cpu_cmpxchg_set_operand(&fixture.cpu, 0u, width,
-                            x86_core_soft_test_cpu_cmpxchg_operand(&fixture.cpu, destination, width));
+                        x86_core_soft_test_cpu_support_instruction_set_operand(&fixture.cpu, 0u, width,
+                            x86_core_soft_test_cpu_support_instruction_operand(&fixture.cpu, destination, width));
                     else
-                        x86_core_soft_test_cpu_cmpxchg_set_operand(&fixture.cpu, 0u, width, values[vector]);
-                    accumulator = x86_core_soft_test_cpu_cmpxchg_operand(&fixture.cpu, 0u, width);
-                    old_source = x86_core_soft_test_cpu_cmpxchg_operand(&fixture.cpu, source, width);
-                    old_destination = x86_core_soft_test_cpu_cmpxchg_operand(&fixture.cpu, destination, width);
+                        x86_core_soft_test_cpu_support_instruction_set_operand(&fixture.cpu, 0u, width, values[vector]);
+                    accumulator = x86_core_soft_test_cpu_support_instruction_operand(&fixture.cpu, 0u, width);
+                    old_source = x86_core_soft_test_cpu_support_instruction_operand(&fixture.cpu, source, width);
+                    old_destination = x86_core_soft_test_cpu_support_instruction_operand(&fixture.cpu, destination, width);
                     if (width != 1u && (width == 4u) != code32) code[bytes++] = 0x66u;
                     code[bytes++] = 0x0fu;
                     code[bytes++] = width == 1u ? 0xb0u : 0xb1u;
                     code[bytes++] = (lib_u8)(0xc0u | (source << 3u) | destination);
                     expected = fixture.cpu;
                     if (accumulator == old_destination)
-                        x86_core_soft_test_cpu_cmpxchg_set_operand(&expected, destination, width, old_source);
+                        x86_core_soft_test_cpu_support_instruction_set_operand(&expected, destination, width, old_source);
                     else
-                        x86_core_soft_test_cpu_cmpxchg_set_operand(&expected, 0u, width, old_destination);
+                        x86_core_soft_test_cpu_support_instruction_set_operand(&expected, 0u, width, old_destination);
                     expected.data.eflags = x86_core_soft_test_cpu_cmpxchg_flags(expected.data.eflags,
                         accumulator, old_destination, width);
                     expected.data.eip = bytes;
@@ -116,8 +94,8 @@ static lib_bool x86_core_soft_test_cpu_cmpxchg_memory_forms(lib_bool code32)
                     x86_core_soft_test_cpu_support_instruction_prepare(&fixture, X86_CORE_BASE_CPU_PROFILE_80486SX);
                     fixture.cpu.data.cs.seg.exec.defsize = code32;
                     fixture.cpu.data.eflags = 0x8d7u;
-                    x86_core_soft_test_cpu_cmpxchg_set_operand(&fixture.cpu, source, width, 0x55u);
-                    x86_core_soft_test_cpu_cmpxchg_set_operand(&fixture.cpu, 0u, width, equal ? LIB_UINT32_MAX : 1u);
+                    x86_core_soft_test_cpu_support_instruction_set_operand(&fixture.cpu, source, width, 0x55u);
+                    x86_core_soft_test_cpu_support_instruction_set_operand(&fixture.cpu, 0u, width, equal ? LIB_UINT32_MAX : 1u);
                     lib_memory_set(fixture.memory + 0x100u, 0xff, width);
                     if (locked) code[bytes++] = 0xf0u;
                     if (width != 1u && (width == 4u) != code32) code[bytes++] = 0x66u;
@@ -130,10 +108,10 @@ static lib_bool x86_core_soft_test_cpu_cmpxchg_memory_forms(lib_bool code32)
                     if (address32) { code[bytes++] = 0u; code[bytes++] = 0u; }
                     expected = fixture.cpu;
                     lib_memory_copy(&memory, fixture.memory + 0x100u, width);
-                    result = equal ? x86_core_soft_test_cpu_cmpxchg_operand(&fixture.cpu, source, width) : memory;
+                    result = equal ? x86_core_soft_test_cpu_support_instruction_operand(&fixture.cpu, source, width) : memory;
                     expected.data.eflags = x86_core_soft_test_cpu_cmpxchg_flags(expected.data.eflags,
-                        x86_core_soft_test_cpu_cmpxchg_operand(&fixture.cpu, 0u, width), memory, width);
-                    if (!equal) x86_core_soft_test_cpu_cmpxchg_set_operand(&expected, 0u, width, memory);
+                        x86_core_soft_test_cpu_support_instruction_operand(&fixture.cpu, 0u, width), memory, width);
+                    if (!equal) x86_core_soft_test_cpu_support_instruction_set_operand(&expected, 0u, width, memory);
                     expected.data.eip = bytes;
                     if (!locked) {
                         if (!x86_core_soft_cpu_instruction_lexeme_scan(code, bytes,

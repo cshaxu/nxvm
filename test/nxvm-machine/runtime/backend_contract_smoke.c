@@ -1,3 +1,4 @@
+#include "lib/types/text_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/test_interface.h"
 #include "x86-core-base/machine/machine_interface.h"
@@ -68,7 +69,8 @@ static void nxvm_machine_test_runtime_session_contract(nxvm_hardware_board_base_
             &result) == LIB_STATUS_UNSUPPORTED && result.ticks == 0u);
     } else {
         lib_test_assert(status == LIB_STATUS_OK &&
-            information.cpu_profile == X86_CORE_BASE_CPU_PROFILE_80386);
+            information.cpu_profile == X86_CORE_BASE_CPU_PROFILE_80386 &&
+            lib_text_compare(information.cpu_name, "80386") == 0);
     }
     lib_test_assert(nxvm_machine_runtime_destroy(session) == LIB_STATUS_OK && test.releases == 1u);
 }

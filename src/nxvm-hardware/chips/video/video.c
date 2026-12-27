@@ -2040,6 +2040,27 @@ static void nxvm_hardware_chips_video_text_palette(const nxvm_hardware_chips_vid
         palette[column] = palette[column & 15u];
 }
 
+static void nxvm_hardware_chips_video_cache_text_cells(nxvm_hardware_chips_video_device *adapter,
+    const lib_u8 *cells, lib_u16 columns, lib_u16 rows)
+{
+    const lib_bool blink = !adapter->data.ega_controller_configured &&
+        (adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_BLINK) != 0u;
+    const lib_u8 mask = blink ? 0x7fu : 0xffu;
+    const lib_bool hidden = blink && (adapter->data.field_phase & 8u) != 0u;
+
+    lib_memory_copy(adapter->data.text_cells, cells, (lib_size)columns * rows * 2u);
+    for (lib_u16 row = 0u; row < rows; ++row) {
+        const lib_size base = (lib_size)row * NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS;
+        for (lib_u16 column = 0u; column < columns; ++column) {
+            adapter->data.characters[base + column] = *cells++;
+            const lib_u8 attribute = *cells++;
+            adapter->data.attributes[base + column] = hidden && (attribute & 0x80u) ?
+                (lib_u8)((attribute & 0x70u) | ((attribute >> 4u) & 7u)) :
+                (lib_u8)(attribute & mask);
+        }
+    }
+}
+
 static lib_status nxvm_hardware_chips_video_capture_text_snapshot_from(nxvm_hardware_chips_video_device *adapter, const nxvm_hardware_chips_video_memory_reader *memory,
     nxvm_hardware_chips_video_snapshot *out_snapshot)
 {
@@ -2053,7 +2074,7 @@ static lib_status nxvm_hardware_chips_video_capture_text_snapshot_from(nxvm_hard
     lib_size visible_bytes;
     lib_u8 cells[NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS *
         NXVM_HARDWARE_CHIPS_VIDEO_MAX_ROWS * 2u];
-    lib_i32 buffer_changed = LIB_FALSE;
+    lib_i32 buffer_changed;
     lib_i32 cursor_changed;
     lib_bool cursor_visible;
     lib_bool enhanced_text;
@@ -2174,27 +2195,8 @@ static lib_status nxvm_hardware_chips_video_capture_text_snapshot_from(nxvm_hard
         adapter->data.captured_rows != rows ||
         adapter->data.captured_text_cell_height != out_snapshot->text_cell_height ||
         lib_memory_compare(adapter->data.text_cells, cells, visible_bytes) != 0;
-    if (buffer_changed) {
-        lib_memory_copy(adapter->data.text_cells, cells, visible_bytes);
-        for (row = 0u; row < rows; ++row) {
-            for (column = 0u; column < columns; ++column) {
-                lib_u16 index = (lib_u16)(row * NXVM_HARDWARE_CHIPS_VIDEO_MAX_COLUMNS + column);
-                lib_u16 cell = (lib_u16)(row * columns + column);
-                adapter->data.characters[index] = cells[(lib_size)cell * 2u];
-                adapter->data.attributes[index] = cells[(lib_size)cell * 2u + 1u];
-                if (!adapter->data.ega_controller_configured &&
-                    (adapter->data.mode_control & NXVM_HARDWARE_CHIPS_VIDEO_MODE_BLINK) != 0u) {
-                    const lib_u8 attribute = adapter->data.attributes[index];
-
-                    adapter->data.attributes[index] &= 0x7fu;
-                    if ((attribute & 0x80u) != 0u &&
-                        (adapter->data.field_phase & 8u) != 0u)
-                        adapter->data.attributes[index] = (lib_u8)(
-                            (attribute & 0x70u) | ((attribute >> 4u) & 7u));
-                }
-            }
-        }
-    }
+    if (buffer_changed)
+        nxvm_hardware_chips_video_cache_text_cells(adapter, cells, columns, rows);
     lib_memory_copy(out_snapshot->characters, adapter->data.characters,
         sizeof(out_snapshot->characters));
     lib_memory_copy(out_snapshot->attributes, adapter->data.attributes,

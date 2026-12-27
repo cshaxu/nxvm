@@ -40,7 +40,6 @@ struct nxvm_machine_runtime_instance {
     lib_u64 display_snapshot_generation;
     lib_bool display_snapshot_generation_valid;
     lib_u64 last_display_publish_milliseconds;
-    nxvm_hardware_chips_video_kind display_kind;
     nxvm_machine_runtime_fault_outcome fault_outcome;
     /* The bounded runner owns this single fact for the existing Common
      * boolean driver result.  It distinguishes an abnormal executor unwind
@@ -52,8 +51,6 @@ struct nxvm_machine_runtime_instance {
     lib_u64 pacing_host_units_per_second;
     lib_u64 pacing_core_origin_ticks;
     lib_bool pacing_origin_valid;
-    char floppy_image_path[NXVM_MACHINE_RUNTIME_FLOPPY_SLOT_COUNT][1024];
-    char fixed_disk_image_path[NXVM_MACHINE_RUNTIME_FIXED_DISK_SLOT_COUNT][1024];
 };
 
 lib_status nxvm_machine_runtime_storage_initialize(nxvm_machine_runtime_instance *machine);

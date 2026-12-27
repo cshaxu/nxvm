@@ -25,11 +25,9 @@ typedef struct x86_core_whp_string {
     lib_bool batch_input;
 } x86_core_whp_string;
 
-lib_bool x86_core_whp_string_prepare(x86_core_whp_store *store, WHV_PARTITION_HANDLE partition,
-    const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_whp_string *plan);
-
-lib_bool x86_core_whp_store_move(x86_core_whp_store *s, WHV_PARTITION_HANDLE partition,
-    const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_whp_operand *op);
+/* A null move output is reserved for port exits. */
+lib_bool x86_core_whp_prepare_transfer(x86_core_whp_store *store, WHV_PARTITION_HANDLE partition,
+    const WHV_RUN_VP_EXIT_CONTEXT *event, x86_core_whp_operand *move, x86_core_whp_string *plan);
 
 /* Probe only the encoding at a page boundary, before touching registers. */
 static inline lib_bool x86_core_whp_scalar_decode(x86_core_base_cpu_decode_instruction *d, const lib_u8 *code,

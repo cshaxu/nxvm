@@ -245,7 +245,6 @@
     "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_get_information",
     "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_get_speed",
     "test/nxvm-product/composition/factory_smoke.c function nxvm_machine_runtime_set_speed",
-    "test/nxvm-product/composition/factory_smoke.c function x86_core_base_cpu_profile_name",
     "test/nxvm-product/composition/ini_smoke.c function lib_base_process_executable_directory",
     "test/nxvm-product/composition/startup_smoke.c function ibmpc_product_run",
     "test/nxvm-product/composition/startup_smoke.c function nxvm_product_composition_compose_machine",

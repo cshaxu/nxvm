@@ -221,19 +221,26 @@ static void nxvm_machine_test_runtime_check_floppy_lifecycle(void)
     lib_test_assert(media->query(machine->floppy[0u], &before) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK);
     lib_test_assert(nxvm_machine_runtime_insert_fdd(machine, path) == 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
-        after.generation == before.generation + 1u && machine->floppy_image_path[0u][0] != '\0');
+        after.generation == before.generation + 1u && after.present);
     before = after;
+    char oversized[1025];
+    for (lib_size i = 0u; i < sizeof(oversized) - 1u; ++i) oversized[i] = 'x';
+    oversized[sizeof(oversized) - 1u] = '\0';
+    lib_test_assert(nxvm_machine_runtime_set_emulator_media(machine, oversized,
+        LIB_STORAGE_MEDIUM_OVERLAY) == LIB_STATUS_LIMIT_EXCEEDED);
+    lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
+        after.generation == before.generation && after.present);
     nxvm_machine_runtime_executor_state_start(&machine->control.state);
     lib_test_assert(nxvm_machine_runtime_insert_fdd(machine, path) != 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
-        after.generation == before.generation && machine->floppy_image_path[0u][0] != '\0');
+        after.generation == before.generation && after.present);
     lib_test_assert(nxvm_machine_runtime_eject_fdd(machine) != 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
-        after.generation == before.generation && machine->floppy_image_path[0u][0] != '\0');
+        after.generation == before.generation && after.present);
     nxvm_machine_runtime_executor_state_stop(&machine->control.state);
     lib_test_assert(nxvm_machine_runtime_eject_fdd(machine) == 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT &&
-        !after.present && machine->floppy_image_path[0u][0] == '\0');
+        !after.present && after.generation == before.generation + 1u);
     lib_test_assert(emulator_machine_shutdown(executor) == LIB_STATUS_OK);
     lib_test_assert(nxvm_machine_runtime_bind_emulator_machine(machine, LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_destroy(executor) == LIB_STATUS_OK);

@@ -22,19 +22,6 @@ static void nxvm_hardware_test_board_base_signal_a20(void *context, lib_bool ena
     *(lib_bool *)context = enabled;
 }
 
-
-void nxvm_hardware_test_board_base_kbc_initialize_pic(x86_core_base_machine_context *port)
-{
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x0020u, 0x11u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x0021u, 0x08u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x0021u, 0x04u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x0021u, 0x01u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x00a0u, 0x11u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x00a1u, 0x70u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x00a1u, 0x02u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x00a1u, 0x01u);
-}
-
 static lib_i32 nxvm_hardware_test_board_base_kbc_original_at_reply_irq(void)
 {
     static const lib_u8 commands[] = {0x20u, 0xabu, 0xc0u, 0xd0u, 0xe0u, 0xaau};

@@ -4,22 +4,11 @@
 #include "nxvm-hardware/board-base/pic_bus_interface.h"
 #include "../board-at/kbc_fixture_interface.h"
 #include "kbc_irq_fixture.h"
+#include "kbc_controller_fixture.h"
 
 static lib_u8 nxvm_hardware_test_board_base_read_port(x86_core_base_machine_context *port, lib_u16 id)
 {
     return (lib_u8)nxvm_hardware_test_board_at_kbc_port_read(port, id);
-}
-
-static void nxvm_hardware_test_board_base_initialize_pic(x86_core_base_machine_context *port)
-{
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x0020u, 0x11u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x0021u, 0x08u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x0021u, 0x04u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x0021u, 0x01u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x00a0u, 0x11u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x00a1u, 0x70u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x00a1u, 0x02u);
-    nxvm_hardware_test_board_at_kbc_port_write(port, 0x00a1u, 0x01u);
 }
 
 static lib_i32 nxvm_hardware_test_board_base_take_aux_byte(x86_core_base_machine_context *port, nxvm_hardware_board_base_pic_bus *master, nxvm_hardware_board_base_pic_bus *slave,
@@ -67,7 +56,7 @@ lib_i32 main(void)
     }
     nxvm_hardware_board_at_kbc_bind_core_services(kbc, nxvm_hardware_test_board_base_kbc_irq_output, &irq,
         LIB_NULL, LIB_NULL, LIB_NULL, LIB_NULL, LIB_TRUE);
-    nxvm_hardware_test_board_base_initialize_pic(port);
+    nxvm_hardware_test_board_base_kbc_initialize_pic(port);
 
     nxvm_hardware_test_board_at_kbc_port_write(port, 0x0064u, 0x20u);
     failed |= (nxvm_hardware_test_board_base_read_port(port, 0x0064u) & NXVM_HARDWARE_TEST_BOARD_AT_KBC_STATUS_AUX) != 0u;

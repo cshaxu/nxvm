@@ -27,6 +27,21 @@ static lib_bool nxvm_product_test_composition_parse(lib_u8 *text, nxvm_product_c
         (const lib_u8 *)"product.ini", text, request) == LIB_STATUS_OK;
 }
 
+static lib_bool nxvm_product_test_composition_memory_limit(void)
+{
+    lib_u8 maximum[] = "[machine]\nmemory_kib=18014398509481983\n";
+    lib_u8 overflow[] = "[machine]\nmemory_kib=18014398509481984\n";
+    lib_u8 maximum32[] = "[machine]\nmemory_kib=4194303\n";
+    lib_u8 overflow32[] = "[machine]\nmemory_kib=4194304\n";
+    lib_u8 bad_digit[] = "[machine]\nmemory_kib=1/\n";
+    nxvm_product_composition_request request;
+
+    return nxvm_product_test_composition_parse(LIB_UPTR_IS_64_BIT ? maximum : maximum32, &request) &&
+        request.memory_bytes == (LIB_SIZE_MAX / 1024u) * 1024u &&
+        !nxvm_product_test_composition_parse(LIB_UPTR_IS_64_BIT ? overflow : overflow32, &request) &&
+        !nxvm_product_test_composition_parse(bad_digit, &request);
+}
+
 lib_i32 main(void)
 {
     static lib_u8 valid[] =
@@ -45,6 +60,7 @@ lib_i32 main(void)
     lib_u8 rejected_path[] = "unchanged";
     lib_size executable_ini_length;
 
+    if (!nxvm_product_test_composition_memory_limit()) return 1;
     static lib_u8 literal[] = "[media]\nfixed_disk0=disk#1;2.img|direct\n";
     if (!nxvm_product_test_composition_parse(literal, &request) ||
         !nxvm_product_test_composition_text_equal(request.fixed_disk[0], "unit-root/disk#1;2.img")) return 1;

@@ -20,15 +20,14 @@ lib_test_register(x86-core-base machine/port_map x86-core-base)
 lib_test_register(x86-core-base machine/ram_context x86-core-base)
 lib_test_register(x86-core-base machine/memory_routes x86-core-base)
 lib_test_register(x86-core-base machine/memory_span x86-core-base)
-shared_verify_test_registration(x86-core-base)
+shared_register_core_manifests(x86-core-base)
 
 foreach(root IN ITEMS src test)
     set(directory "${CMAKE_CURRENT_LIST_DIR}/../../${root}/x86-core-base")
-    add_test(NAME x86-core-base.${root}-manifest COMMAND "${CMAKE_COMMAND}"
-        "-DTEST_ROOT=${directory}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
     add_test(NAME x86-core-base.${root}-ownership COMMAND "${CMAKE_COMMAND}"
         "-DTEST_ROOT=${directory}" -DTEST_LAYER=x86-core-base
         -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
-    set_tests_properties(x86-core-base.${root}-manifest x86-core-base.${root}-ownership
+    set_tests_properties(x86-core-base.${root}-ownership
         PROPERTIES LABELS "unit;x86-core-base" TIMEOUT 30)
 endforeach()
+shared_verify_test_registration(x86-core-base)

@@ -34,6 +34,9 @@ function(nxvm_hardware_test_expect_rejected suffix appended)
 endfunction()
 nxvm_hardware_test_expect_rejected("media-board" "target_link_libraries(nxvm-machine-media PUBLIC nxvm-hardware-board-base)" nxvm-machine)
 nxvm_hardware_test_expect_rejected("conversion-machine" "target_link_libraries(nxvm-hardware-adapter PRIVATE x86-core-soft)")
+nxvm_hardware_test_expect_rejected("chip-processor" "target_link_libraries(nxvm-hardware-chip-video PRIVATE x86-core-base)")
+nxvm_hardware_test_expect_rejected("product-processor" "target_link_libraries(nxvm-product PRIVATE x86-core-base)" nxvm-product)
+nxvm_hardware_test_expect_rejected("product-backend" "target_link_libraries(nxvm-product PRIVATE x86-core-soft)" nxvm-product)
 nxvm_hardware_test_expect_rejected("console" "target_link_libraries(nxvm-product PRIVATE lib-console)" nxvm-product)
 nxvm_hardware_test_expect_rejected("machine-product" "target_link_libraries(nxvm-machine PRIVATE nxvm-product)" nxvm-machine)
 nxvm_hardware_test_expect_rejected("foreign-target" "target_link_libraries(nxvm-machine PRIVATE lib-types)")
@@ -53,6 +56,8 @@ function(nxvm_hardware_test_expect_source_rejected suffix source expected)
         message(FATAL_ERROR "Expected rejection ${expected}, got ${result}: ${output}${error}")
     endif()
 endfunction()
+nxvm_hardware_test_expect_source_rejected("computed-header"
+    "#include COMPUTED_HEADER\n" "Computed include")
 nxvm_hardware_test_expect_source_rejected("chip-machine"
     "#include \"nxvm-machine/runtime/machine_interface.h\"\n" "Forbidden nxvm-hardware edge")
 nxvm_hardware_test_expect_source_rejected("outer-source"

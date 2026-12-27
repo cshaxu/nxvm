@@ -34,16 +34,16 @@ lib_bool nxvm_product_composition_ini_join(lib_u8 *destination, lib_size capacit
 
 static lib_bool nxvm_product_composition_ini_memory(const lib_u8 *value, lib_size *out_bytes)
 {
-    lib_u64 kib = 0u;
-    const lib_u8 *cursor = value;
-    if (*value == '\0') return LIB_FALSE;
-    while (*cursor != '\0') {
-        if (*cursor < '0' || *cursor > '9' || kib > ((lib_u64)-1 - 9u) / 10u)
-            return LIB_FALSE;
-        kib = kib * 10u + (lib_u64)(*cursor++ - '0');
+    const lib_size limit = LIB_SIZE_MAX / 1024u;
+    lib_size kib = 0u;
+
+    if (!*value) return LIB_FALSE;
+    for (; *value; ++value) {
+        const lib_u32 digit = (lib_u32)*value - '0';
+        if (digit > 9u || kib > (limit - digit) / 10u) return LIB_FALSE;
+        kib = kib * 10u + digit;
     }
-    if (kib > (lib_u64)(lib_size)-1 / 1024u) return LIB_FALSE;
-    *out_bytes = (lib_size)kib * 1024u;
+    *out_bytes = kib * 1024u;
     return LIB_TRUE;
 }
 
@@ -106,10 +106,10 @@ static lib_status nxvm_product_composition_ini_document(const char *anchor, cons
 
     if (!nxvm_product_composition_ini_copy(request.file_name, sizeof(request.file_name), name))
         return LIB_STATUS_INVALID_ARGUMENT;
-    request.floppy_mode[0u] = LIB_STORAGE_MEDIUM_OVERLAY;
-    request.floppy_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
-    request.fixed_disk_mode[0u] = LIB_STORAGE_MEDIUM_OVERLAY;
-    request.fixed_disk_mode[1u] = LIB_STORAGE_MEDIUM_OVERLAY;
+    for (lib_size slot = 0u; slot < NXVM_PRODUCT_COMPOSITION_REQUEST_MEDIA_SLOT_COUNT; ++slot) {
+        request.floppy_mode[slot] = LIB_STORAGE_MEDIUM_OVERLAY;
+        request.fixed_disk_mode[slot] = LIB_STORAGE_MEDIUM_OVERLAY;
+    }
     while ((kind = lib_ini_next(&cursor, &key, &value)) != LIB_INI_END) {
         if (kind == LIB_INI_SECTION) {
             section = key;

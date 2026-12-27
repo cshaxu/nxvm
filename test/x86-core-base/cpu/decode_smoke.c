@@ -21,6 +21,13 @@ int main(void)
             lib_test_assert(op.ea.scale == (sib ? s >> 6u : 0u));
         }
     }
+    for (lib_u8 group = 0u; group < 8u; ++group) {
+        const lib_u8 modrm = (lib_u8)(0xc0u | (group << 3u));
+        lib_test_assert(x86_core_base_cpu_decode_immediate_bytes(0xf6u, 0u, modrm,
+            4u, 2u) == (group < 2u ? 1u : 0u));
+        lib_test_assert(x86_core_base_cpu_decode_immediate_bytes(0xf7u, 0u, modrm,
+            4u, 2u) == (group < 2u ? 4u : 0u));
+    }
     x86_core_base_cpu_decode_ea bp = x86_core_base_cpu_decode_address(0x42u, 0u, 2u);
     lib_test_assert(bp.base == 5u && bp.index == 6u);
     lib_test_assert(x86_core_base_cpu_decode_offset(bp, 1u, 1u, 0xfdu, 2u) == 65535u);
