@@ -720,7 +720,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     D3DDDIQUERYTYPE event = D3DDDIQUERYTYPE_OCCLUSION;
     DDIGAMMACAPS gamma = {~0u};
     D3DCAPS9 caps;
-    const UINT scanout = FORMATOP_DISPLAYMODE;
+    const UINT scanout = FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION;
     const UINT texture = FORMATOP_TEXTURE | FORMATOP_OFFSCREEN_RENDERTARGET;
     D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps) - 1};
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
@@ -728,7 +728,13 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         D3DDDIARG_GETCAPS hardware = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps)};
         D3DDDIARG_GETCAPS size = {D3DDDICAPS_GETFORMATCOUNT, NULL, &count, sizeof(count)};
         D3DDDIARG_GETCAPS ramp = {D3DDDICAPS_GETGAMMARAMPCAPS, NULL, &gamma, sizeof(gamma)};
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &hardware) == D3DERR_NOTAVAILABLE);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &hardware) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.DeviceType == D3DDEVTYPE_HAL &&
+            (caps.DevCaps & D3DDEVCAPS_HWRASTERIZATION) && (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxStreams == 1 && caps.NumSimultaneousRTs == 1 &&
+            caps.MaxSimultaneousTextures == 1 && caps.MaxPrimitiveCount == 65535);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!caps.VertexShaderVersion && !caps.PixelShaderVersion &&
+            !caps.StencilCaps && !caps.ZCmpCaps && (caps.Caps2 & D3DCAPS2_CANSHARERESOURCE));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == ARRAYSIZE(formats));
         size.Type = D3DDDICAPS_GETD3DQUERYCOUNT;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == 0);
@@ -742,7 +748,6 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[0].Format == D3DDDIFMT_A8R8G8B8 && !(formats[0].Operations & scanout));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[1].Format == D3DDDIFMT_X8R8G8B8 && (formats[1].Operations & scanout) == scanout);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!((formats[0].Operations | formats[1].Operations) & FORMATOP_3DACCELERATION));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK((formats[0].Operations & formats[1].Operations & texture) == texture);
     request.Type = D3DDDICAPS_GETD3DQUERYDATA;
     request.pData = &event;

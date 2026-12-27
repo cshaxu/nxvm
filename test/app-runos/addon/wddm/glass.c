@@ -165,6 +165,9 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
     }
     hr = IDirect3D9Ex_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
     app_runos_test_addon_wddm_report("GetDeviceCaps %08lx\n", (DWORD)hr);
+    if (SUCCEEDED(hr))
+        app_runos_test_addon_wddm_report("DevCaps %08lx VS %08lx PS %08lx streams %lu\n",
+            caps.DevCaps, caps.VertexShaderVersion, caps.PixelShaderVersion, caps.MaxStreams);
     return ok && SUCCEEDED(hr);
 }
 
@@ -195,8 +198,8 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, BOOL probe)
     if (SUCCEEDED(hr)) {
         hr = IDirect3DDevice9Ex_GetDeviceCaps(device, &caps);
         if (!probe && SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_render(device);
-        IDirect3DDevice9Ex_Release(device);
-        app_runos_test_addon_wddm_report("Device released %08lx\n", (DWORD)hr);
+        app_runos_test_addon_wddm_report("Device result %08lx refs %lu\n", (DWORD)hr,
+            IDirect3DDevice9Ex_Release(device));
     }
     IDirect3D9Ex_Release(api);
     app_runos_test_addon_wddm_report("API released\n");

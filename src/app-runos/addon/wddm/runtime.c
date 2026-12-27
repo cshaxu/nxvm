@@ -2,6 +2,7 @@
 #include <d3d9.h>
 #include <d3dumddi.h>
 #include "contract.h"
+#include "shader.h"
 
 /* MSVC floating-point linkage marker for a CRT-free x86 DLL. */
 int _fltused = 0x9875;
@@ -24,15 +25,59 @@ static HRESULT app_runos_addon_wddm_reply(const D3DDDIARG_GETCAPS *query,
     return S_OK;
 }
 
+/* Report the single-stream hardware path. Leave shader versions at zero
+ * until complete models are available, including control flow. */
+static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
+{
+    D3DCAPS9 *caps = query->pData;
+    if (query->DataSize != sizeof(*caps)) return E_INVALIDARG;
+    SecureZeroMemory(caps, sizeof(*caps));
+    caps->Caps2 = D3DCAPS2_CANSHARERESOURCE;
+    caps->DeviceType = D3DDEVTYPE_HAL;
+    caps->DevCaps = D3DDEVCAPS_HWRASTERIZATION | D3DDEVCAPS_TEXTUREVIDEOMEMORY;
+    caps->DevCaps |= D3DDEVCAPS_DRAWPRIMITIVES2EX | D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+    caps->DevCaps2 = D3DDEVCAPS2_CAN_STRETCHRECT_FROM_TEXTURES | D3DDEVCAPS2_STREAMOFFSET;
+    caps->StretchRectFilterCaps = D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT;
+    caps->TextureFilterCaps = caps->StretchRectFilterCaps |
+        D3DPTFILTERCAPS_MINFLINEAR | D3DPTFILTERCAPS_MAGFLINEAR;
+    caps->TextureAddressCaps = D3DPTADDRESSCAPS_CLAMP | D3DPTADDRESSCAPS_WRAP |
+        D3DPTADDRESSCAPS_MIRROR | D3DPTADDRESSCAPS_INDEPENDENTUV;
+    caps->RasterCaps = D3DPRASTERCAPS_SCISSORTEST;
+    caps->SrcBlendCaps = caps->DestBlendCaps = D3DPBLENDCAPS_ZERO | D3DPBLENDCAPS_ONE |
+        D3DPBLENDCAPS_SRCCOLOR | D3DPBLENDCAPS_INVSRCCOLOR |
+        D3DPBLENDCAPS_SRCALPHA | D3DPBLENDCAPS_INVSRCALPHA |
+        D3DPBLENDCAPS_DESTALPHA | D3DPBLENDCAPS_INVDESTALPHA |
+        D3DPBLENDCAPS_DESTCOLOR | D3DPBLENDCAPS_INVDESTCOLOR;
+    caps->MaxPointSize = 1.0f;
+    caps->MaxPrimitiveCount = 65535;
+    caps->MaxVertexIndex = 65535;
+    caps->MaxVertexShaderConst = APP_RUNOS_ADDON_WDDM_VS_CONSTANTS;
+    caps->MaxTextureAspectRatio = 2048;
+    caps->MaxTextureRepeat = 2048;
+    caps->MaxAnisotropy = 1;
+    caps->TextureCaps = D3DPTEXTURECAPS_ALPHA | D3DPTEXTURECAPS_PERSPECTIVE;
+    caps->MaxStreams = 1;
+    caps->MaxStreamStride = 0xffff;
+    caps->MaxSimultaneousTextures = 1;
+    caps->PrimitiveMiscCaps = D3DPMISCCAPS_CULLCCW | D3DPMISCCAPS_CULLCW |
+        D3DPMISCCAPS_CULLNONE | D3DPMISCCAPS_COLORWRITEENABLE | D3DPMISCCAPS_BLENDOP;
+    caps->MaxTextureWidth = 2048;
+    caps->MaxTextureHeight = 2048;
+    caps->NumberOfAdaptersInGroup = 1;
+    caps->NumSimultaneousRTs = 1;
+    return S_OK;
+}
+
 /* The count and data queries describe the same immutable adapter tables.
  * Only XRGB is a scanout mode. */
 static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIARG_GETCAPS *query)
 {
     enum { surface = FORMATOP_OFFSCREENPLAIN | FORMATOP_TEXTURE |
-        FORMATOP_OFFSCREEN_RENDERTARGET | FORMATOP_MEMBEROFGROUP_ARGB };
+        FORMATOP_OFFSCREEN_RENDERTARGET };
     static const FORMATOP formats[] = {
         {D3DDDIFMT_A8R8G8B8, surface | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET},
-        {D3DDDIFMT_X8R8G8B8, surface | FORMATOP_SAME_FORMAT_RENDERTARGET | FORMATOP_DISPLAYMODE}
+        {D3DDDIFMT_X8R8G8B8, surface | FORMATOP_SAME_FORMAT_RENDERTARGET |
+            FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION}
     };
     /* NT6 adapter teardown fails with an EVENT-only query table. Keep
      * the queue marker callbacks, but advertise no runtime queries. */
@@ -42,8 +87,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     UNREFERENCED_PARAMETER(adapter);
     switch (query->Type) {
     case D3DDDICAPS_GETD3D9CAPS:
-        /* The bounded strip path is not yet a full shader model. */
-        return query->DataSize == sizeof(D3DCAPS9) ? D3DERR_NOTAVAILABLE : E_INVALIDARG;
+        return app_runos_addon_wddm_hardware(query);
     case D3DDDICAPS_GETFORMATCOUNT:
         return app_runos_addon_wddm_reply(query, &format_count, sizeof(format_count));
     case D3DDDICAPS_GETFORMATDATA:
@@ -59,7 +103,6 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     }
 }
 
-#include "shader.h"
 #include "resource.h"
 #include "state.h"
 #include "primitive.h"
