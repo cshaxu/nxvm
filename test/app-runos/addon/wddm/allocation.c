@@ -134,6 +134,39 @@ static VOID app_runos_test_addon_wddm_check_render(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.operation == 7 && packet.bytes == (4u << 16 | 32u) && packet.rows == (6u << 16 | 6u));
 }
 
+static VOID app_runos_test_addon_wddm_check_textures(VOID)
+{
+    static app_runos_addon_wddm_surface dst = {32, 16}, src = {64, 16, D3DDDIFMT_X8R8G8B8};
+    static DXGK_ALLOCATIONLIST list[3];
+    static D3DDDI_PATCHLOCATIONLIST patches[3];
+    static struct { app_runos_board_packet packet; app_runos_board_strip strip; } dma;
+    static app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_DRAW, 0, 0, 0, 0, 0, 32, 16};
+    DXGKARG_RENDER draw = {&cmd, sizeof(cmd) + sizeof(dma.strip), &dma, sizeof(dma), NULL, 0, list, 2, NULL, 0, patches, 2};
+    app_runos_board_texture *last = &dma.strip.textures[14];
+    list[0].hDeviceSpecificAllocation = &dst;
+    list[0].WriteOperation = 1;
+    list[1].hDeviceSpecificAllocation = &src;
+    last->width = 65;
+    last->height = 16;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_INVALID_PARAMETER);
+    last->width = 64;
+    dma.strip.textures[0] = *last;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_INVALID_PARAMETER);
+    draw.AllocationListSize = 3;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER);
+    draw.PatchLocationListOutSize = 3;
+    list[2] = list[1];
+    list[2].SegmentId = 1;
+    list[2].PhysicalAddress.LowPart = 2 * PAGE_SIZE;
+    last->offset = last->pitch = dma.strip.textures[0].offset = MAXULONG;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(draw.pPatchLocationListOut == patches + 3);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(patches[2].AllocationIndex == 2);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(patches[2].PatchOffset == (UINT)((PUCHAR)last - (PUCHAR)&dma));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!dma.strip.textures[0].offset);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(last->offset == 2 * PAGE_SIZE && last->pitch == 256 && last->xrgb);
+}
+
 static VOID app_runos_test_addon_wddm_check_paging(VOID)
 {
     static app_runos_addon_wddm_adapter adapter = {16u << 20};
@@ -303,6 +336,7 @@ VOID __stdcall entry(VOID)
     destroy.pAllocationList = &info.hAllocation;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS && !app_runos_test_addon_wddm_busy);
     app_runos_test_addon_wddm_check_render();
+    app_runos_test_addon_wddm_check_textures();
     app_runos_test_addon_wddm_check_queue();
     app_runos_test_addon_wddm_check_paging();
     app_runos_test_addon_wddm_check_present();

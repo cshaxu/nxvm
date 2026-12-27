@@ -126,6 +126,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
 {
     D3DDDI_DEVICEFUNCS *ops = args->pDeviceFuncs;
     app_runos_addon_wddm_client *device;
+    UINT i;
     HRESULT hr;
     UNREFERENCED_PARAMETER(adapter);
     device = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*device));
@@ -136,8 +137,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     device->state.operation = D3DBLENDOP_ADD;
     device->state.write_mask = 15;
     device->state.cull = D3DCULL_CCW;
-    device->state.address_u = device->state.address_v = D3DTADDRESS_WRAP;
-    device->state.min_filter = device->state.mag_filter = D3DTEXF_POINT;
+    for (i = 0; i < ARRAYSIZE(device->sampler); ++i) {
+        app_runos_board_texture *state = device->sampler + i;
+        state->address_u = state->address_v = D3DTADDRESS_WRAP;
+        state->min_filter = state->mag_filter = D3DTEXF_POINT;
+    }
     device->stage[D3DDDITSS_COLOROP] = D3DTOP_MODULATE;
     device->stage[D3DDDITSS_ALPHAOP] = D3DTOP_SELECTARG1;
     device->stage[D3DDDITSS_COLORARG1] = device->stage[D3DDDITSS_ALPHAARG1] = D3DTA_TEXTURE;

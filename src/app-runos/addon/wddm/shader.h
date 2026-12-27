@@ -27,7 +27,8 @@ typedef struct app_runos_addon_wddm_arm {
 typedef struct app_runos_addon_wddm_program_data {
     UINT count, limit;
     app_runos_board_instruction code[APP_RUNOS_BOARD_VERTEX_OPS];
-    BOOL samples, indexed;
+    UINT samplers;
+    BOOL indexed;
     UINT input_mask, declared, semantics[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
     UINT written, defined_bool, literal_bool, arms;
     UINT defined_int, loop_depth;
@@ -210,13 +211,18 @@ static int app_runos_addon_wddm_destination(app_runos_addon_wddm_program_data *p
     return APP_RUNOS_ADDON_WDDM_ADDRESS;
 }
 
-static BOOL app_runos_addon_wddm_sample(app_runos_board_instruction *op, const UINT *words)
+static BOOL app_runos_addon_wddm_sample(app_runos_addon_wddm_program_data *program,
+    app_runos_board_instruction *op, const UINT *words)
 {
     UINT sampler = words[3], coord = app_runos_addon_wddm_source_slot(op, 0);
     UINT control = words[0] & D3DSP_OPCODESPECIFICCONTROL_MASK;
-    if (app_runos_addon_wddm_register(sampler) != D3DSPR_SAMPLER ||
-        (sampler & ~(D3DSP_REGTYPE_MASK | D3DSP_REGTYPE_MASK2)) != (0x80000000u | D3DSP_NOSWIZZLE))
+    UINT index = sampler & D3DSP_REGNUM_MASK;
+    if (index >= APP_RUNOS_BOARD_SAMPLERS || app_runos_addon_wddm_register(sampler) != D3DSPR_SAMPLER ||
+        (sampler & ~(D3DSP_REGTYPE_MASK | D3DSP_REGTYPE_MASK2 | D3DSP_REGNUM_MASK)) !=
+            (0x80000000u | D3DSP_NOSWIZZLE))
         return FALSE;
+    op->source[1].swizzle = (BYTE)index;
+    program->samplers |= 1u << index;
     if (!control) return TRUE;
     if (control != D3DSI_TEXLD_PROJECT && control != D3DSI_TEXLD_BIAS) return FALSE;
     if (op->destination >= APP_RUNOS_ADDON_WDDM_INPUT || op->mask != 15 || op->saturate ||
@@ -251,7 +257,7 @@ static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_program_data *pr
         op->source[i].swizzle = (BYTE)(src >> D3DSP_SWIZZLE_SHIFT);
         op->source[i].negate = !!(src & D3DSPSM_NEG);
     }
-    if (op->opcode == D3DSIO_TEX) return pixel && app_runos_addon_wddm_sample(op, words);
+    if (op->opcode == D3DSIO_TEX) return pixel && app_runos_addon_wddm_sample(program, op, words);
     if (op->opcode == D3DSIO_MOVA) program->written |= op->mask;
     return app_runos_addon_wddm_arithmetic(op, pixel);
 }
@@ -279,7 +285,7 @@ static BOOL app_runos_addon_wddm_declaration(app_runos_addon_wddm_program_data *
         D3DSP_WRITEMASK_ALL)) != 0x80000000u || !(dst & D3DSP_WRITEMASK_ALL)) return FALSE;
     if (!pixel) return type == D3DSPR_INPUT &&
         app_runos_addon_wddm_vertex_semantic(program, index, args[0]);
-    if (type == D3DSPR_SAMPLER) return !index && args[0] == (0x80000000u | D3DSTT_2D);
+    if (type == D3DSPR_SAMPLER) return index < APP_RUNOS_BOARD_SAMPLERS && args[0] == (0x80000000u | D3DSTT_2D);
     return args[0] == 0x80000000u && app_runos_addon_wddm_pixel_input(type, index) >= 0;
 }
 
@@ -375,7 +381,6 @@ static BOOL app_runos_addon_wddm_emit(app_runos_addon_wddm_program_data *program
         words = decoded;
     }
     if (matrix) return app_runos_addon_wddm_matrix(program, words, opcode, pixel, relative);
-    if (opcode == D3DSIO_TEX) program->samples = TRUE;
     return app_runos_addon_wddm_decode_op(program, &program->code[program->count++], words, operands, pixel, relative);
 }
 

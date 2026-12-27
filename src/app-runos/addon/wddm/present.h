@@ -115,6 +115,32 @@ static BOOLEAN app_runos_addon_wddm_extents(app_runos_board_packet *packet,
     return TRUE;
 }
 
+/* Additional sampled surfaces follow the optional slot zero in ascending
+ * slot order. The dimensions must describe the whole allocated texture. */
+static BOOLEAN app_runos_addon_wddm_textures(DXGKARG_RENDER *args,
+    D3DDDI_PATCHLOCATIONLIST **out, UINT index)
+{
+    PUCHAR base = args->pDmaBuffer;
+    app_runos_board_strip *strip = (app_runos_board_strip *)(base + sizeof(app_runos_board_packet));
+    UINT i;
+    for (i = 0; i < ARRAYSIZE(strip->textures); ++i) {
+        app_runos_board_texture *texture = &strip->textures[i];
+        const app_runos_addon_wddm_surface *surface;
+        texture->offset = texture->pitch = 0;
+        if (!texture->width) continue;
+        if (index >= args->AllocationListSize) return FALSE;
+        surface = args->pAllocationList[index].hDeviceSpecificAllocation;
+        if (!surface || surface->width != texture->width || surface->height != texture->height)
+            return FALSE;
+        texture->xrgb = surface->format == D3DDDIFMT_X8R8G8B8;
+        if (!app_runos_addon_wddm_location(args->pAllocationList, out, index,
+                (UINT)((PUCHAR)&texture->offset - base), 0, 0, texture->width * 4, texture->height,
+                &texture->pitch, &texture->offset)) return FALSE;
+        ++index;
+    }
+    return index == args->AllocationListSize;
+}
+
 /* Translate one complete operation. Build every relocation from the
  * kernel's allocation list, never from a guest-provided physical address. */
 static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
@@ -126,13 +152,15 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     BOOLEAN copy = command->operation == APP_RUNOS_ADDON_WDDM_COPY;
     BOOLEAN source = copy || (draw && (command->source_width || command->source_height));
     UINT count = source ? 2u : 1u;
+    BOOLEAN multi = draw && args->CommandLength == sizeof(*command) + sizeof(app_runos_board_strip);
     BOOLEAN marker = command->operation == APP_RUNOS_ADDON_WDDM_MARKER;
     if (marker && (command->width != 1 || command->height != 1)) return STATUS_INVALID_PARAMETER;
     if ((!draw && !copy && !marker && command->operation != APP_RUNOS_ADDON_WDDM_CLEAR) ||
-        args->AllocationListSize != count || !args->pAllocationList[0].WriteOperation ||
+        args->AllocationListSize < count || (!multi && args->AllocationListSize != count) ||
+        !args->pAllocationList[0].WriteOperation ||
         !command->width || command->width > MAXULONG / 4 || !command->height)
         return STATUS_INVALID_PARAMETER;
-    if (args->PatchLocationListOutSize < count || args->DmaSize < sizeof(packet))
+    if (args->PatchLocationListOutSize < args->AllocationListSize || args->DmaSize < sizeof(packet))
         return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
     packet.operation = copy ? APP_RUNOS_BOARD_BLIT : marker ? APP_RUNOS_BOARD_COLOR : APP_RUNOS_BOARD_RENDER_CLEAR;
     packet.bytes = command->width * 4;
@@ -149,6 +177,7 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
                 command->source_y, command->source_width * 4u, command->source_height,
                 &packet.source_pitch, &packet.source)) return STATUS_INVALID_PARAMETER;
     } else if (!draw) packet.source = command->color;
+    if (multi && !app_runos_addon_wddm_textures(args, &out, count)) return STATUS_INVALID_PARAMETER;
     if (draw || (copy && (command->width != command->source_width ||
                          command->height != command->source_height))) {
         if (!app_runos_addon_wddm_extents(&packet, command)) return STATUS_INVALID_PARAMETER;

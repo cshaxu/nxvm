@@ -5,7 +5,7 @@
  * One DMA list at a time. Completion remains latched until acknowledged. */
 enum {
     APP_RUNOS_BOARD_PROTOCOL = 1,
-    APP_RUNOS_BOARD_DRAW_REVISION = 1
+    APP_RUNOS_BOARD_DRAW_REVISION = 2
 };
 
 /* BAR3 register indices in 32-bit words. */
@@ -57,6 +57,8 @@ enum {
     APP_RUNOS_BOARD_PIXEL_OPS = 96,
     APP_RUNOS_BOARD_COMPACT_BYTES = 3276,
     APP_RUNOS_BOARD_EXTENDED_BYTES = 10476,
+    APP_RUNOS_BOARD_WIDE_BYTES = 11376,
+    APP_RUNOS_BOARD_SAMPLERS = 16,
     APP_RUNOS_BOARD_DMA_BYTES = 3 * 4096
 };
 
@@ -71,7 +73,8 @@ enum {
  * VS outputs oT0, oT1..7 and oD0..1 use 49, 51..57 and 58..59.
  * MOVA (46) writes address destination 50, separate from outputs.
  * Pixel clip (65) reads r0..11 or t0..7 (12..19). For texture load (66),
- * source[1].slot selects ordinary (0), projected (1) or biased (2). */
+ * source[1].slot selects ordinary (0), projected (1) or biased (2).
+ * source[1].swizzle selects the texture and sampler pair. */
 typedef struct app_runos_board_instruction {
     unsigned char opcode, destination, mask, saturate;
     struct { unsigned char slot, swizzle, negate, slot_hi; } source[3];
@@ -92,6 +95,14 @@ typedef struct app_runos_board_draw_state {
     unsigned int padding[3];
 } app_runos_board_draw_state;
 
+/* Slot zero retains the packet source. Width zero omits an extra slot.
+ * Only the kernel writes offsets and pitches from the allocation list. */
+typedef struct app_runos_board_texture {
+    unsigned int offset, pitch, width, height;
+    unsigned char address_u, address_v, min_filter, mag_filter;
+    unsigned int xrgb;
+} app_runos_board_texture;
+
 typedef struct app_runos_board_strip {
     app_runos_board_program vertex, pixel;
     unsigned int constants[2][32][4];
@@ -106,6 +117,7 @@ typedef struct app_runos_board_strip {
     /* Only wide input draws append these 25 records. */
     unsigned int extra_inputs[4][14][4];
     unsigned int reserved;
+    app_runos_board_texture textures[APP_RUNOS_BOARD_SAMPLERS - 1];
 } app_runos_board_strip;
 
 #endif

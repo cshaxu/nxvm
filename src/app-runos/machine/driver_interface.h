@@ -55,8 +55,8 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11Buffer *parameters;
     struct ID3D11VertexShader *vertex;
     struct ID3D11PixelShader *pixel;
-    struct ID3D11ShaderResourceView *input;
-    lib_u32 input_width, input_height;
+    struct ID3D11ShaderResourceView *input[APP_RUNOS_BOARD_SAMPLERS];
+    lib_u32 input_width[APP_RUNOS_BOARD_SAMPLERS], input_height[APP_RUNOS_BOARD_SAMPLERS];
     lib_u32 read_offset, read_bytes, read_rows;
     lib_u32 width, height;
     lib_bool submitted;

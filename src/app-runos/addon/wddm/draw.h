@@ -4,11 +4,12 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
 {
     D3DDDICB_CREATECONTEXT *context = &device->context;
     D3DDDICB_RENDER request;
+    UINT i;
     HRESULT hr;
     SecureZeroMemory(&request, sizeof(request));
     request.hContext = context->hContext;
     request.CommandLength = sizeof(*command) + (strip ? strip->bytes : 0);
-    request.NumAllocations = src ? 2 : 1;
+    request.NumAllocations = 1 + (strip ? strip->sources : (src != NULL));
     if (context->CommandBufferSize < request.CommandLength || context->AllocationListSize < request.NumAllocations)
         return D3DERR_OUTOFVIDEOMEMORY;
     if (strip && !app_runos_addon_wddm_pack_strip(device,
@@ -17,9 +18,10 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     CopyMemory(context->pCommandBuffer, command, sizeof(*command));
     context->pAllocationList[0].hAllocation = dst->allocation;
     context->pAllocationList[0].Value = 1;
-    if (src) {
-        context->pAllocationList[1].hAllocation = src->allocation;
-        context->pAllocationList[1].Value = 0;
+    for (i = 1; i < request.NumAllocations; ++i) {
+        if (strip) src = device->texture[strip->slot[i - 1]];
+        context->pAllocationList[i].hAllocation = src->allocation;
+        context->pAllocationList[i].Value = 0;
     }
     hr = device->callbacks->pfnRenderCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
@@ -84,11 +86,32 @@ static BOOL app_runos_addon_wddm_span(const app_runos_addon_wddm_client *device,
     return start <= limit && span <= limit - start;
 }
 
+/* Keep the allocation list dense in sampler order. A sparse program
+ * using only higher slots leaves the legacy source fields empty. */
+static BOOL app_runos_addon_wddm_bind_sources(const app_runos_addon_wddm_client *device,
+    app_runos_addon_wddm_command *command, app_runos_addon_wddm_vertices *packet)
+{
+    UINT mask = device->pixel ? device->pixel->samplers : app_runos_addon_wddm_stage(device, packet);
+    UINT slot;
+    packet->sources = 0;
+    for (slot = 0; mask; ++slot, mask >>= 1) {
+        const app_runos_addon_wddm_resource *source;
+        if (!(mask & 1u)) continue;
+        source = device->texture[slot];
+        if (!source || source->allocation == device->target->allocation) return FALSE;
+        packet->slot[packet->sources++] = (BYTE)slot;
+        if (!slot) {
+            command->source_width = source->width;
+            command->source_height = source->height;
+        }
+    }
+    return TRUE;
+}
+
 static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device,
     D3DPRIMITIVETYPE type, UINT count, INT base, UINT start, const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed)
 {
     app_runos_addon_wddm_command command = {APP_RUNOS_ADDON_WDDM_DRAW};
-    const app_runos_addon_wddm_resource *source = NULL;
     /* Lists consume an entire primitive. Strips share vertices, and
      * a fan reuses the first vertex of the draw. */
     static const struct { UINT size, advance; } topology[] = {
@@ -106,14 +129,7 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     packet.bytes = app_runos_addon_wddm_strip_bytes(device);
     command.width = device->target->width;
     command.height = device->target->height;
-    if (device->pixel) packet.samples = device->pixel->samples;
-    else app_runos_addon_wddm_stage(device, &packet);
-    if (packet.samples) {
-        source = device->texture;
-        if (!source || source == device->target) return D3DERR_INVALIDCALL;
-        command.source_width = source->width;
-        command.source_height = source->height;
-    }
+    if (!app_runos_addon_wddm_bind_sources(device, &command, &packet)) return D3DERR_INVALIDCALL;
 
     /* Advance strips in pairs so each new packet retains the original winding. */
     while (n < count) {
@@ -127,7 +143,7 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
                     packet.last_vertex, &packet.offset[i]))
                 return D3DERR_INVALIDCALL;
         }
-        hr = app_runos_addon_wddm_send(device, device->target, source, &command, &packet);
+        hr = app_runos_addon_wddm_send(device, device->target, NULL, &command, &packet);
         if (FAILED(hr)) return hr;
         n += packet.count == 4 ? 2 : 1;
     }

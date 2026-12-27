@@ -12,7 +12,8 @@ typedef struct app_runos_addon_wddm_client {
     HANDLE runtime;
     const D3DDDI_DEVICECALLBACKS *callbacks;
     D3DDDICB_CREATECONTEXT context;
-    app_runos_addon_wddm_resource *target, *texture;
+    app_runos_addon_wddm_resource *target, *texture[APP_RUNOS_BOARD_SAMPLERS];
+    app_runos_board_texture sampler[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_addon_wddm_program_data *vertex, *pixel;
     BYTE stage[D3DDDITSS_ALPHAARG2 + 1]; /* stage zero color and alpha states */
     const D3DDDIVERTEXELEMENT *declaration;
@@ -127,6 +128,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *resource = value;
     D3DDDICB_DEALLOCATE request = {0};
+    UINT i;
     HRESULT hr;
     if (resource->data) {
         if (device->buffer == resource) {
@@ -148,7 +150,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
     hr = device->callbacks->pfnDeallocateCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
     if (device->target == resource) device->target = NULL;
-    if (device->texture == resource) device->texture = NULL;
+    for (i = 0; i < ARRAYSIZE(device->texture); ++i)
+        if (device->texture[i] == resource) device->texture[i] = NULL;
     HeapFree(GetProcessHeap(), 0, resource);
     return S_OK;
 }

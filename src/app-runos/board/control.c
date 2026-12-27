@@ -136,6 +136,18 @@ static lib_bool app_runos_board_present(nxvm_hardware_chips_svga_device *chip,
     return LIB_TRUE;
 }
 
+static lib_bool app_runos_board_textures(const app_runos_board_strip *strip, lib_u32 size)
+{
+    for (lib_u32 i = 0; i < APP_RUNOS_BOARD_SAMPLERS - 1; ++i) {
+        const app_runos_board_texture *t = &strip->textures[i];
+        if (!t->width) continue;
+        if (t->width > size / 4u || ((t->offset | t->pitch) & 3u) ||
+            !app_runos_board_rectangle(size, t->offset, t->width * 4u, t->pitch, t->height))
+            return LIB_FALSE;
+    }
+    return LIB_TRUE;
+}
+
 static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
     const app_runos_board_packet *p)
 {
@@ -160,11 +172,13 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
     if (p->operation == APP_RUNOS_BOARD_DRAW) {
         const lib_u32 bytes = (control->packets - 1u) * (lib_u32)sizeof(*p);
         if ((bytes != APP_RUNOS_BOARD_COMPACT_BYTES && bytes != APP_RUNOS_BOARD_EXTENDED_BYTES &&
-            bytes != sizeof(control->strip)) ||
+            bytes != APP_RUNOS_BOARD_WIDE_BYTES && bytes != sizeof(control->strip)) ||
             app_runos_board_pci_transfer(control->bus, &control->display->pci,
                 control->descriptor + sizeof(*p), &control->strip, bytes,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
             !control->strip.count || control->strip.count > 4) return LIB_FALSE;
+        if (bytes == sizeof(control->strip) && !app_runos_board_textures(&control->strip, size))
+            return LIB_FALSE;
     } else {
         if (control->packets != 1) return LIB_FALSE;
         control->strip.count = 0;

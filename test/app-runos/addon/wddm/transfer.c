@@ -11,7 +11,7 @@ static D3DKMT_OPENADAPTERFROMHDC app_runos_test_addon_wddm_adapter;
 static D3DKMT_CREATEDEVICE app_runos_test_addon_wddm_device;
 static D3DDDI_DEVICEFUNCS app_runos_test_addon_wddm_ops;
 static D3DDDIARG_CREATEDEVICE app_runos_test_addon_wddm_client;
-static D3DKMT_HANDLE app_runos_test_addon_wddm_surfaces[2];
+static D3DKMT_HANDLE app_runos_test_addon_wddm_surfaces[3];
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_query(HANDLE handle, const D3DDDICB_QUERYADAPTERINFO *args)
 {
@@ -138,6 +138,7 @@ static const struct {
 static UINT app_runos_test_addon_wddm_expected(UINT x, UINT y)
 {
     UINT expected = 0xffaa2200;
+    if (x >= 24 && x < 26 && y >= 22 && y < 28) return 0xff5599aa;
     if (x >= 16 && x < 24 && y >= 22 && y < 28) {
         UINT strip = (x - 16) / 2;
         expected = y < 25 ? app_runos_test_addon_wddm_stages[strip].upper
@@ -289,6 +290,19 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         D3DSIO_END
     };
     D3DDDIARG_CREATEPIXELSHADER projection = {sizeof(projected)};
+    /* Red from s15, green/blue/alpha from s0. Swapping slots changes the result. */
+    static const UINT sparse[] = {
+        D3DPS_VERSION(2, 0),
+        0x0200001f, 0x80000000, 0xb00f0000,
+        0x0200001f, 0x90000000, 0xa00f0800,
+        0x0200001f, 0x90000000, 0xa00f080f,
+        0x03000042, 0x800f0000, 0xb0e40000, 0xa0e40800,
+        0x03000042, 0x800f0001, 0xb0e40000, 0xa0e4080f,
+        0x02000001, 0x80010000, 0x80e40001,
+        0x02000001, 0x800f0800, 0x80e40000, D3DSIO_END
+    };
+    D3DDDIARG_CREATEPIXELSHADER pair = {sizeof(sparse)};
+    D3DDDIARG_COLORFILL second = {NULL, 0, {0, 0, 16, 32}, 0xff550000};
     D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(app_runos_test_addon_wddm_ps)};
     D3DDDIARG_SETPIXELSHADERCONST constants = {0, 1};
     D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(vertices[0])};
@@ -374,6 +388,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         HANDLE device = app_runos_test_addon_wddm_client.hDevice;
         const D3DDDI_DEVICEFUNCS *ops = &app_runos_test_addon_wddm_ops;
         static const D3DDDIARG_VIEWPORTINFO region = {16, 12, 32, 16};
+        static const D3DDDIARG_VIEWPORTINFO shifted = {20, 12, 32, 16};
+        static const RECT edge = {24, 22, 26, 28};
         static const D3DDDIARG_RENDERSTATE opaque[] = {
             {D3DDDIRS_ALPHABLENDENABLE, FALSE}, {D3DDDIRS_COLORWRITEENABLE, 15}
         };
@@ -399,6 +415,14 @@ void WINAPI app_runos_test_addon_wddm_run(void)
             APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetScissorRect(device, &slice));
             APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnDrawPrimitive(device, &draw, NULL));
         }
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_create(2, 16, &second.hResource));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnColorFill(device, &second));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnCreatePixelShader(device, &pair, sparse));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetPixelShader(device, pair.ShaderHandle));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetTexture(device, 15, second.hResource));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetViewport(device, &shifted));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnSetScissorRect(device, &edge));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(ops->pfnDrawPrimitive(device, &draw, NULL));
     }
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnCreateQuery(app_runos_test_addon_wddm_client.hDevice, &event));
     issue.hQuery = event.hQuery;
@@ -419,6 +443,10 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     wsprintfA(text, "30 vblanks %lu ms\n", GetTickCount() - start_ms);
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
 done:
+    if (pair.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeletePixelShader(
+        app_runos_test_addon_wddm_client.hDevice, pair.ShaderHandle));
+    if (second.hResource) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyResource(
+        app_runos_test_addon_wddm_client.hDevice, second.hResource));
     if (event.hQuery) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyQuery(app_runos_test_addon_wddm_client.hDevice, event.hQuery));
     if (colored.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeleteVertexShaderFunc(
         app_runos_test_addon_wddm_client.hDevice, colored.ShaderHandle));

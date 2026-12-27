@@ -83,12 +83,14 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
     const D3DDDIARG_TEXTURESTAGESTATE *args)
 {
     app_runos_addon_wddm_client *device = handle;
-    app_runos_board_draw_state *state = &device->state;
+    app_runos_board_texture *state;
     UINT value = args->Value;
-    if (args->Stage) return D3DERR_INVALIDCALL;
+    if (args->Stage >= ARRAYSIZE(device->sampler)) return D3DERR_INVALIDCALL;
+    state = device->sampler + args->Stage;
     switch (args->State) {
     case D3DDDITSS_COLOROP:
     case D3DDDITSS_ALPHAOP:
+        if (args->Stage) return D3DERR_INVALIDCALL;
         if (value < D3DTOP_DISABLE || value > D3DTOP_MODULATE) return D3DERR_NOTAVAILABLE;
         device->stage[args->State] = (BYTE)value;
         break;
@@ -96,6 +98,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
     case D3DDDITSS_COLORARG2:
     case D3DDDITSS_ALPHAARG1:
     case D3DDDITSS_ALPHAARG2:
+        if (args->Stage) return D3DERR_INVALIDCALL;
         if (value > D3DTA_TEXTURE) return D3DERR_NOTAVAILABLE;
         device->stage[args->State] = (BYTE)value;
         break;

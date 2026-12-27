@@ -357,18 +357,21 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     extra = args->CommandLength - sizeof(command);
     if (command.operation == APP_RUNOS_ADDON_WDDM_DRAW) {
         if (extra != APP_RUNOS_ADDON_WDDM_DRAW_BYTES && extra != APP_RUNOS_BOARD_EXTENDED_BYTES &&
-            extra != sizeof(app_runos_board_strip))
+            extra != APP_RUNOS_BOARD_WIDE_BYTES && extra != sizeof(app_runos_board_strip))
             return STATUS_INVALID_PARAMETER;
     } else if (extra) return STATUS_INVALID_PARAMETER;
     if (args->DmaSize < sizeof(app_runos_board_packet) + extra)
         return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
-    status = app_runos_addon_wddm_translate(args, &command);
-    if (!NT_SUCCESS(status) || !extra) return status;
+    if (!extra) return app_runos_addon_wddm_translate(args, &command);
     __try {
-        RtlCopyMemory(args->pDmaBuffer, (PUCHAR)args->pCommand + sizeof(command), extra);
+        RtlCopyMemory((PUCHAR)args->pDmaBuffer + sizeof(app_runos_board_packet),
+            (PUCHAR)args->pCommand + sizeof(command), extra);
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return GetExceptionCode();
     }
+    /* Relocate the immutable DMA copy, including sparse texture sources. */
+    status = app_runos_addon_wddm_translate(args, &command);
+    if (!NT_SUCCESS(status)) return status;
     args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + extra;
     return STATUS_SUCCESS;
 }

@@ -365,6 +365,8 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     strip.count = 4;
     strip.vertex_constants[223][3] = 0x3f800000u;
     strip.extra_inputs[3][13][3] = 0x3f000000u;
+    strip.textures[14] = (app_runos_board_texture){.width = 1, .height = 1, .pitch = 4,
+        .offset = display->chip.bytes};
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
         sizeof(strip)) == LIB_STATUS_OK);
     app_runos_test_integration_machine_gpu_write(core, 24, sizeof(strip) / sizeof(solid));
@@ -376,9 +378,20 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     lib_test_assert(display->control.queued && display->control.strip.vertex_constants[223][3] == 0x3f800000u);
     app_runos_board_display_finish(display, LIB_TRUE);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
-    app_runos_test_integration_machine_gpu_write(core, 24, 1 + sizeof(strip) / sizeof(solid));
+    app_runos_test_integration_machine_gpu_write(core, 24, 1 + APP_RUNOS_BOARD_WIDE_BYTES / sizeof(solid));
     app_runos_test_integration_machine_gpu_submit(core, display, &solid);
     lib_test_assert(display->control.queued && display->control.strip.extra_inputs[3][13][3] == 0x3f000000u);
+    app_runos_board_display_finish(display, LIB_TRUE);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    app_runos_test_integration_machine_gpu_write(core, 24, 1 + sizeof(strip) / sizeof(solid));
+    app_runos_test_integration_machine_gpu_submit(core, display, &solid);
+    lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    strip.textures[14].offset -= 4;
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
+        sizeof(strip)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_submit(core, display, &solid);
+    lib_test_assert(display->control.queued && display->control.strip.textures[14].offset == display->chip.bytes - 4);
     app_runos_board_display_finish(display, LIB_TRUE);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
@@ -456,7 +469,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
     app_runos_test_integration_machine_solid_draw(core, display);
     const lib_u32 before_clear = display->control.completed;
-    lib_test_assert(before_clear == 7); /* upload, four compact, extended and wide */
+    lib_test_assert(before_clear == 8); /* upload, four compact, extended, wide and multi */
     /* A render submission cannot complete before readback. Revoking
      * decode drops the pending write as well as its interrupt. */
     const app_runos_test_integration_machine_gpu_record clear = {1, 36, 6, 0xff336699u, 64, 4, 2, 8, 8};

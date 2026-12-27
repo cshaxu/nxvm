@@ -5,6 +5,7 @@ void __cdecl __movsb(unsigned char *, const unsigned char *, SIZE_T);
  * registers need the final extension. Pack into the runtime buffer. */
 C_ASSERT(FIELD_OFFSET(app_runos_board_strip, vertex_tail) == APP_RUNOS_BOARD_COMPACT_BYTES);
 C_ASSERT(FIELD_OFFSET(app_runos_board_strip, extra_inputs) == APP_RUNOS_BOARD_EXTENDED_BYTES);
+C_ASSERT(FIELD_OFFSET(app_runos_board_strip, textures) == APP_RUNOS_BOARD_WIDE_BYTES);
 C_ASSERT(sizeof(app_runos_board_strip) + sizeof(app_runos_addon_wddm_command) <= APP_RUNOS_BOARD_DMA_BYTES);
 
 static HRESULT APIENTRY app_runos_addon_wddm_bind_vertex(HANDLE handle, HANDLE shader)
@@ -25,9 +26,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_texture(HANDLE handle, UINT ind
 {
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *texture = resource;
-    if (index) return resource ? D3DERR_INVALIDCALL : S_OK;
+    if (index >= ARRAYSIZE(device->texture)) return resource ? D3DERR_INVALIDCALL : S_OK;
     if (texture && texture->data) return D3DERR_INVALIDCALL;
-    device->texture = texture;
+    device->texture[index] = texture;
     return S_OK;
 }
 
@@ -121,7 +122,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
 typedef struct app_runos_addon_wddm_vertices {
     UINT offset[4], count;
     UINT bytes, last_vertex, fields;
-    BOOL samples;
+    UINT sources;
+    BYTE slot[APP_RUNOS_BOARD_SAMPLERS];
     UINT fixed_count;
     app_runos_board_instruction fixed[3]; /* optional sample, RGB, alpha */
     struct { UINT slot, offset, bytes; BOOL color; } input[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
@@ -151,35 +153,37 @@ static BOOL app_runos_addon_wddm_combine(app_runos_board_instruction *op,
     return samples;
 }
 
-static void app_runos_addon_wddm_stage(const app_runos_addon_wddm_client *device,
+static UINT app_runos_addon_wddm_stage(const app_runos_addon_wddm_client *device,
     app_runos_addon_wddm_vertices *packet)
 {
     const BYTE *stage = device->stage;
     app_runos_board_instruction *code = packet->fixed;
+    BOOL samples;
     SecureZeroMemory(code, sizeof(packet->fixed));
-    packet->samples = app_runos_addon_wddm_combine(code + 1, stage + D3DDDITSS_COLOROP, 7);
-    packet->samples |= app_runos_addon_wddm_combine(code + 2, stage + D3DDDITSS_ALPHAOP, 8);
+    samples = app_runos_addon_wddm_combine(code + 1, stage + D3DDDITSS_COLOROP, 7);
+    samples |= app_runos_addon_wddm_combine(code + 2, stage + D3DDDITSS_ALPHAOP, 8);
     if (stage[D3DDDITSS_COLOROP] == D3DTOP_DISABLE ||
-        (!device->texture && (stage[D3DDDITSS_COLORARG1] == D3DTA_TEXTURE || packet->samples))) {
+        (!device->texture[0] && (stage[D3DDDITSS_COLORARG1] == D3DTA_TEXTURE || samples))) {
         static const BYTE disabled[] = {D3DTOP_DISABLE, D3DTA_DIFFUSE, D3DTA_CURRENT};
         SecureZeroMemory(code + 2, sizeof(*code));
         app_runos_addon_wddm_combine(code + 2, disabled, 15);
-        packet->samples = FALSE;
         packet->fixed_count = 1;
-        return;
+        return 0;
     }
-    packet->fixed_count = packet->samples ? 3 : 2;
-    if (packet->samples) {
+    packet->fixed_count = samples ? 3 : 2;
+    if (samples) {
         code->opcode = D3DSIO_TEX;
         code->mask = 15;
         code->source[0].slot = APP_RUNOS_ADDON_WDDM_INPUT;
         code->source[0].swizzle = D3DSP_NOSWIZZLE >> D3DSP_SWIZZLE_SHIFT;
     }
+    return samples;
 }
 
 static UINT app_runos_addon_wddm_strip_bytes(const app_runos_addon_wddm_client *device)
 {
-    if (device->vertex->input_mask & ~3u) return sizeof(app_runos_board_strip);
+    if (device->pixel && device->pixel->samplers > 1) return sizeof(app_runos_board_strip);
+    if (device->vertex->input_mask & ~3u) return APP_RUNOS_BOARD_WIDE_BYTES;
     if (device->vertex->count > APP_RUNOS_BOARD_INSTRUCTIONS ||
         (device->pixel && device->pixel->count > APP_RUNOS_BOARD_INSTRUCTIONS) || device->vertex->used > 32)
         return APP_RUNOS_BOARD_EXTENDED_BYTES;
@@ -349,7 +353,22 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     }
     strip->count = vertices->count;
     strip->state = device->state;
-    strip->state.source_xrgb = vertices->samples && device->texture->format == D3DDDIFMT_X8R8G8B8;
+    strip->state.address_u = device->sampler[0].address_u;
+    strip->state.address_v = device->sampler[0].address_v;
+    strip->state.min_filter = device->sampler[0].min_filter;
+    strip->state.mag_filter = device->sampler[0].mag_filter;
+    for (i = 0; i < vertices->sources; ++i) {
+        UINT slot = vertices->slot[i];
+        const app_runos_addon_wddm_resource *resource = device->texture[slot];
+        BOOL xrgb = resource->format == D3DDDIFMT_X8R8G8B8;
+        if (slot) {
+            app_runos_board_texture *texture = &strip->textures[slot - 1];
+            *texture = device->sampler[slot];
+            texture->width = resource->width;
+            texture->height = resource->height;
+            texture->xrgb = xrgb;
+        } else strip->state.source_xrgb = (BYTE)xrgb;
+    }
     if (device->target->format == D3DDDIFMT_X8R8G8B8) {
         strip->state.source = app_runos_addon_wddm_opaque_factor(strip->state.source);
         strip->state.destination = app_runos_addon_wddm_opaque_factor(strip->state.destination);

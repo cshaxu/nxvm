@@ -247,7 +247,7 @@ static void app_runos_test_machine_gpu_interpolators(app_runos_machine_engine *e
     const float diffuse[] = {-1, 2, 0, 0}, specular[] = {0.5f, 0, 0.5f, 1};
     const float uv[] = {0.75f, 0.5f, 0.25f, 1};
     strip->count = 1;
-    control->packets = 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
+    control->packets = 1 + APP_RUNOS_BOARD_WIDE_BYTES / sizeof(app_runos_board_packet);
     lib_memory_copy(strip->extra_inputs[0][0], diffuse, sizeof(diffuse));
     lib_memory_copy(strip->extra_inputs[0][12], specular, sizeof(specular));
     lib_memory_copy(strip->extra_inputs[0][13], uv, sizeof(uv));
@@ -349,6 +349,53 @@ static void app_runos_test_machine_gpu_loops(app_runos_machine_engine *engine, l
         {27, 1, 1}, {1, 48, 15, 0, {{16, 0xe4}}}, {29}
     }};
     app_runos_test_machine_gpu_reject(engine); /* No loops in ps_2_0. */
+}
+
+static void app_runos_test_machine_gpu_samplers(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    control->packets = 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
+    control->render.operand = 80;
+    control->render.source_pitch = 4;
+    control->render.source_width = control->render.source_height = 1;
+    pixels[20] = 0x8040ff80u;
+    pixels[21] = 0x00ff6000u;
+    strip->textures[14] = (app_runos_board_texture){84, 4, 1, 1, 3, 3, 1, 1, 1};
+    strip->vertex = (app_runos_board_program){.count = 2, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}}, {1, 49, 15, 0, {{13, 0xe4}}}
+    }};
+    strip->pixel = (app_runos_board_program){.count = 3, .code = {
+        {66, 0, 15, 0, {{12, 0xe4}}},
+        {66, 1, 15, 0, {{12, 0xe4}, {0, 15}}},
+        {5, 48, 15, 0, {{0, 0xe4}, {1, 0xe4}}}
+    }};
+    /* Only the high slot is XRGB. Modulation must preserve s0 alpha. */
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 29);
+    lib_test_assert(pixels[6] == 0x80406000u);
+    for (unsigned i = 1; i < 15; ++i) lib_test_assert(!engine->gpu.input[i]);
+
+    strip->pixel.count = 1;
+    strip->pixel.code[0].destination = 48;
+    strip->pixel.code[0].source[1].swizzle = 15;
+    control->render.source_width = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 30);
+    lib_test_assert(pixels[6] == 0xffff6000u);
+    strip->pixel.code[0].source[1].swizzle = 0;
+    control->render.source_width = 1;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 31);
+    lib_test_assert(pixels[6] == pixels[20] && !engine->gpu.input[15]);
+
+    strip->pixel.code[0].source[1].swizzle = 16;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[0].source[1].swizzle = 14; /* No such binding. */
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[0].source[1].swizzle = 15;
+    control->packets = 1 + APP_RUNOS_BOARD_WIDE_BYTES / sizeof(app_runos_board_packet);
+    app_runos_test_machine_gpu_reject(engine); /* No access to a previous draw's descriptors. */
 }
 
 int app_runos_test_machine_gpu(void)
@@ -462,6 +509,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_texture(&engine, pixels);
     app_runos_test_machine_gpu_interpolators(&engine, pixels);
     app_runos_test_machine_gpu_loops(&engine, pixels);
+    app_runos_test_machine_gpu_samplers(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }
