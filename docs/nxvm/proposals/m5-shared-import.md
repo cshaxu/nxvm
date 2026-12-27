@@ -415,3 +415,51 @@ Pin SoftPC 07079726 for the five shared pairs. Check parity and time the
 Windows unit, integration and gate inventory alone and together. Preserve
 T616 routing, the S22 stronger checks and all product receivers. Deliver
 by owner after full Windows verification. Keep T617 open.
+
+## S24 through S34
+
+Owner approved the series at b4f39441fe. Freeze the ten AB trees.
+One coordinator owns integration and the active packet. Parallel component
+reviews may prepare changes for later steps. Each step retains the S24
+packet fields with its own objective below and defers final qualification
+to S34. Preserve all independent expectations, desktop locks, external
+failure paths and T616. Stop for drift or lost coverage.
+
+- S24 Baseline inventory.
+- S25 V30 memory oracle.
+- S26 Types scan efficiency.
+- S27 In-memory negative checks.
+- S28 WHP operand control flow.
+- S29 Software CPU timing.
+- S30 Hardware state ownership.
+- S31 Base decode and cache.
+- S32 Machine and Product lifecycle.
+- S33 Gate ownership and symmetry.
+- S34 Joint Windows delivery.
+
+Soft owns V30 and timing. Native owns WHP and Base. Device owns Hardware,
+Machine and Product. Coordinator owns verifier scripts, manifests, timing,
+independent review, receipts and owner-specific delivery. Compare S23 XML
+under the same Windows selection. Separate cumulative and wall times.
+Include the actual dispositions and eight findings per step at closure.
+
+### M5 T617 S24 Outer baseline
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue open T617 after S23. |
+| Admission And Approval | Owner approved S24 through S34 at b4f39441fe for all five PC profiles, MyNES, MyRaidenII and RunOS. No exceptions. |
+| Objective | Measure C/D sources, tests and gates. Execute the approved work packages in parallel with one S34 qualification. |
+| Non-goals | No Linux products, RunOS session changes or public forks. |
+| Reference Baseline | NXVM b4f39441fe with frozen ten AB trees at 07079726. |
+| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s24-through-s34). |
+| Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
+| Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
+| Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
+| Expected Markers | Same S23 inventory or explained additions, Windows full depth, all receiver hashes match. |
+| Asset Needs | Existing authorized Windows fixtures and temp.ini workspace. |
+| Reporting Requirements | Eight gates, timing, failures, receipts, cleanup and remote IDs. |
+| Stop Conditions | Drift, lost checks, unsafe resource contention, quota or scope conflict. |
+| Exit Criteria | Verified Windows delivery, frozen AB trees, clean tree and remote parity. |
+| Original Owner Request | Complete S24 through S34 with parallel agents and eight reviews per S. Freeze AB, preserve all coverage and RunOS isolation, Windows Large once and push. |
+| Similar-Issue Sweep | Check launcher arguments, isolated probes, resource locks and dependencies across all six pairs and consumers. |

@@ -737,3 +737,174 @@ hashes matched. No Linux products. RunOS packet unchanged.
 | Exit Criteria | Verified Windows delivery, exact import, clean tree and remote parity. |
 | Original Owner Request | Import latest SoftPC, preserve stronger checks and T616, time both widths together and separately, complete Large and push. |
 | Similar-Issue Sweep | Check launcher arguments, isolated probes, resource locks and dependencies across all five pairs and consumers. |
+
+## S34 closure
+
+S24 through S34 follow the [joint plan](../proposals/m5-shared-import.md#s24-through-s34).
+The baseline is b4f39441fe. T617 remains open. Three parallel reviews
+covered Soft, native plus Base, and devices plus composition. Main reviewed
+contracts, scripts, manifests, changed files and delivery. No App sources,
+Linux artifacts or RunOS packet changes. Ten AB trees match the S23 pin.
+
+### Eight checks per step
+
+| S | Performance | Control flow | Owner | Simplicity | Dependencies | Test correspondence | Execution | Symmetry |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 24 | S23 CD 193.77 cumulative seconds | Recount under one method below | Six component pairs | Trace RAM, cache, IRQ and teardown | Freeze AB | Preserve 878 CD executions | Inspect long tails by lease | Both widths except WHP |
+| 25 | Success reads three MiB instead of four logically | RAM +1, records +1, stack check -1 | V30 oracle | Single pass compares both models | Lib memory contract unchanged | All 20 address bits and failed writes retained | 16,777,216 byte triples statically checked | Block transfer and failed stacks keep two images |
+| 26 | Spread correlated unit costs | Partition only unlinked independent work | Shared scheduler | Reuse existing split and coverage | Locks, fixtures and DEPENDS retained | 97 synthetic vectors and scan per owner | Isolate two slow Types gates, keep Lib scanner and width dedup | Same schedule for Soft and Hardware |
+| 27 | Fewer child CMake calls | Split traversal from per-file checks | Hardware and Soft | Reuse Lib first-error capture | No test imports in production | Computed, private and forbidden cases retained | In-memory source and link probes, real nested failures | Same policy for full scans and probes |
+| 28 | One linear address exit | Operand 85 to 53 | WHP scalar | Unify register and memory result handling | Base ALU unchanged | Five more IMUL, extend and BT vectors | Reuse store executable | Preserve width and segment differences |
+| 29 | 1080-byte constant table | Primary 354 to 200 | Soft timing | 33 explicit rows | No new targets | 230 static fixed values matched | Retain all timing ledgers | Dynamic and bus penalties stay model-specific |
+| 30 | Select one queued drive | Execute 56 to 46 | FDC | Share IRQ acknowledgement | No external edge | Reset, seek, READY and NDMA paths | Existing cause tests plus 40960 static state combinations | One and two byte returns retained |
+| 31 | Up to 16 fewer repeated decodes on RAM fallback | Cache 28 to 26 | Base resolver | Use resolved address | No provider bypass | Narrow provider acceptance and refusal | Existing route tests | Check each byte and whole device line |
+| 32 | Remove private self pointer | Factory 16 to 15 | Machine executor and Product construction | Remove four control forwards | Preserve release handoff | Six phases, destroy counts and speed failure | Reuse fault and lifecycle suites | Core stop distinct from run end |
+| 33 | No runtime work | Narrow concrete backend exception | D verifier | Reuse target interpretation | Reject direct Soft link even from Machine and normal board | Two new rejects and two allowed edges | Same negative harness | Only observable board binds observable Soft directly |
+| 34 | Compare same selection below | Changed scores below | Coordinator and owner pushes | One qualification chain | Check pins and 18 receivers | Reconcile names against actual XML | Archive disposable evidence | Windows only, all profiles |
+
+S26 changes scheduling, not the frozen Types vocabulary or its required
+scan. Shared checks retain their own short-circuit and rejection paths.
+S27 local standalone samples in seconds, Soft 1.585 to 0.712 and Hardware
+2.004 to 0.885. Initial Hardware probe failed because the nested build
+lost the chip factory. Restored the real factory and made the empty
+fixture directory before rerunning. Both negatives, four production
+corpus checks and the scheduler tests passed. Keep the D verifier shared
+because Machine and Product use the same target mapping. The prior mapping
+treated a direct software backend as the abstract Machine API.
+
+### Static inventory
+
+Same lexical estimate on both revisions. Count named C/H definitions once
+per file, including inline code. Strip comments, literals and directives,
+count one plus if, for, while, non-default case, conditional and logical
+operators. No macro expansion or preprocessing. Scores guide review.
+No measured guest throughput or DRAM speedup claimed.
+
+| Root | Functions | CC | Peak | Above 30 |
+| --- | --- | --- | --- | --- |
+| src/x86-core-base | 309 to 309 | 1782 to 1780 | 48 to 48 | 3 to 3 |
+| src/x86-core-soft | 873 to 873 | 8329 to 8175 | 354 to 336 | 39 to 39 |
+| src/x86-core-whp | 179 to 180 | 1857 to 1838 | 85 to 64 | 11 to 11 |
+| src/nxvm-hardware | 1149 to 1151 | 6907 to 6903 | 56 to 54 | 13 to 13 |
+| src/nxvm-machine | 160 to 156 | 927 to 908 | 41 to 41 | 3 to 3 |
+| src/nxvm-product | 27 to 27 | 183 to 182 | 19 to 19 | 0 to 0 |
+| test/x86-core-base | 73 to 73 | 587 to 590 | 37 to 37 | 3 to 3 |
+| test/x86-core-soft | 2307 to 2307 | 33848 to 33849 | 173 to 173 | 322 to 322 |
+| test/x86-core-whp | 168 to 168 | 1155 to 1155 | 79 to 79 | 6 to 6 |
+| test/nxvm-hardware | 1777 to 1777 | 19432 to 19432 | 280 to 280 | 128 to 128 |
+| test/nxvm-machine | 150 to 150 | 1253 to 1253 | 97 to 97 | 9 to 9 |
+| test/nxvm-product | 61 to 61 | 539 to 534 | 75 to 70 | 6 to 6 |
+
+Production 19985 to 19786 and tests 56814 to 56813. The remaining
+69 production scores above 30 include timing and dispatch tables.
+The new peak is timing_select_v30 at 336. Scores alone do not justify
+splitting an instruction family or dropping fault paths. Across 43
+technical files +565/-816. Production C/H -327 and test C/H +38.
+
+Changed scores only. Unchanged bodies and call-site substitutions
+retain their score. Base route tests add narrow provider checks.
+WHP reg_op now owns immediate IMUL. The RAM helper handles a third
+image on success. No new public ABI.
+
+| Function | Before | After |
+| --- | ---: | ---: |
+| x86_core_base_machine_memory_query_cpu_cache | 28 | 26 |
+| x86_core_soft_cpu_primary_source_instruction_cost | 354 | 200 |
+| x86_core_whp_reg_op | 19 | 22 |
+| x86_core_whp_extended_reg | 14 | 13 |
+| x86_core_whp_operand_op | 85 | 53 |
+| x86_core_whp_memory_alu | - | 11 |
+| nxvm_hardware_chips_fdc8272_acknowledge_ndma_byte | 3 | - |
+| nxvm_hardware_chips_fdc8272_execute | 56 | 46 |
+| nxvm_hardware_chips_fdc8272_read_data | 16 | 14 |
+| nxvm_hardware_chips_fdc8272_acknowledge_irq | - | 3 |
+| nxvm_hardware_chips_fdc8272_take_drive | - | 2 |
+| nxvm_hardware_chips_fdc8272_sense_interrupt | - | 6 |
+| nxvm_machine_runtime_control_reset_machine | 3 | - |
+| nxvm_machine_runtime_control_refresh_machine_debug | 3 | - |
+| nxvm_machine_runtime_control_start | 4 | 2 |
+| nxvm_machine_runtime_control_reset | 3 | 2 |
+| nxvm_machine_runtime_control_stop | 4 | 2 |
+| nxvm_machine_runtime_control_end_run | 2 | - |
+| nxvm_machine_runtime_control_initialize | 6 | 4 |
+| nxvm_machine_runtime_control_finalize | 3 | 1 |
+| nxvm_machine_runtime_control_is_running | 2 | - |
+| nxvm_product_composition_compose_machine | 16 | 15 |
+| x86_core_base_test_machine_mapping_runs | 10 | 13 |
+| x86_core_soft_test_cpu_v30_stack_records | 29 | 30 |
+| x86_core_soft_test_cpu_v30_stack_check | 41 | 40 |
+| x86_core_soft_test_cpu_support_v30_ram_differs | 2 | 3 |
+| factory_smoke main | 75 | 70 |
+
+### Verification and timing
+
+Windows x86 and x64, CMake 4.4.1, eight slots. One tools/delivery.cmd full,
+run-7705a243-ee0f-4d70-a51d-53caa9c537c0. Publication
+run-79ecc37d-58d0-4586-8ebb-7f2337b5f375. Technical wall 553.044 s
+including build 321.495, publication 0.511 and tests 215.844.
+LTRANS warned about serial processing and lack of locking. The existing
+per-target, per-tree cache separation was retained. All 18 SHA-256 pairs
+matched. Direct strict compilation 385/385 and 373/373. Same 1637 named
+obligations as S23, 1430 unit, 169 integration and 38 checks. Reconciled
+190 XML batches against exact names, 1549 passes and 88 equivalent
+obligations. No skip, failure or resume in formal acceptance.
+
+| S23 to S34 | Previous seconds | Current seconds |
+| --- | ---: | ---: |
+| Full test phase wall | 195.412 | 215.844 |
+| CD cumulative, 878 executions | 193.769 | 314.899 |
+| V30 cumulative | 88.830 | 95.430 |
+| V30 stack cumulative | 12.985 | 9.091 |
+| CD Types boundary cumulative | 15.427 | 15.064 |
+| CD verifier-negative suffix cumulative | 5.146 | 2.860 |
+| Longest Soft batch | 55.904 | 30.924 |
+| Longest Hardware batch | 19.254 | 16.224 |
+
+The proposed 25 to 35 percent aggregate reduction was not reached. Short
+tests also slowed under load. Hardware median case time went from about
+35 to 65 ms. Whole-run samples cannot isolate scheduling or prove a
+cause. S23 changed no runtime code and required much less linking.
+The two heavy owners overlapped across widths differently.
+
+To check the scheduling decision, replayed only Soft and Hardware on
+the same S34 binaries, eight slots and identical selection digest.
+The old S23 batch membership was mapped to the canonical common trees
+and compared with the current split using qualification.prove. Both ran
+819 obligations, 795 actual cases. Old run-c16c3393-f0a8-430b-8828-6505fba584ff
+took 51.796 s in tests and 56.451 s total. New
+run-3a8b8c49-ecd0-4755-a17e-91a8c41850c2 took 24.995 s and 27.840 s.
+Cumulative case seconds 182.240 to 170.310. Keep the shorter tail.
+One paired diagnostic, old first, no build or publication. Do not
+extrapolate this improvement to full delivery or count it as acceptance.
+
+### Handoff
+
+Shared P1 9545976ae9. NXVM P2 6449b8fcd5. MyNES P3 c8c385bc78.
+MyRaidenII P4 15e48f2e13. RunOS P5 d095603672. Reviews and verified
+push commands took 75.503 seconds apart from technical qualification.
+P6 closes this series only. Archived 19 receipts and removed 1834 spent
+files plus one reviewed registration failure log. Stable caches intact.
+Retained 2807169309 bytes within the T616 quota.
+
+### S34 brief
+
+### M5 T617 S34 Joint Windows delivery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue open T617 after S23. |
+| Admission And Approval | Owner approved S24 through S34 at b4f39441fe for all five PC profiles, MyNES, MyRaidenII and RunOS. No exceptions. |
+| Objective | Joint Windows delivery. Execute the approved work packages in parallel with one S34 qualification. |
+| Non-goals | No Linux products, RunOS session changes or public forks. |
+| Reference Baseline | NXVM b4f39441fe with frozen ten AB trees at 07079726. |
+| Candidate Proposal | [Import plan](../proposals/m5-shared-import.md#s24-through-s34). |
+| Files And ABI Surface | Six C/D source and test pairs, necessary outer qualification and records. No runtime ABI change expected. |
+| Applicable Rules | NXVM reading set, source policy, shared execution, architecture, coding and documentation. Check ownership, isolation and negative coverage. |
+| Verification | Compare Git trees and manifests, focused parity, dual-width timing, tools/delivery.cmd full, review and verify pushes. |
+| Expected Markers | Same S23 inventory or explained additions, Windows full depth, all receiver hashes match. |
+| Asset Needs | Existing authorized Windows fixtures and temp.ini workspace. |
+| Reporting Requirements | Eight gates, timing, failures, receipts, cleanup and remote IDs. |
+| Stop Conditions | Drift, lost checks, unsafe resource contention, quota or scope conflict. |
+| Exit Criteria | Verified Windows delivery, frozen AB trees, clean tree and remote parity. |
+| Original Owner Request | Complete S24 through S34 with parallel agents and eight reviews per S. Freeze AB, preserve all coverage and RunOS isolation, Windows Large once and push. |
+| Similar-Issue Sweep | Check launcher arguments, isolated probes, resource locks and dependencies across all six pairs and consumers. |
