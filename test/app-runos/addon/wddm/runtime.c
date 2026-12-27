@@ -1376,6 +1376,12 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetTextureStageState(client.hDevice, &sampler) == S_OK);
         sampler.Value = D3DTEXF_ANISOTROPIC;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetTextureStageState(client.hDevice, &sampler) == D3DERR_INVALIDCALL);
+        sampler.Stage = APP_RUNOS_BOARD_SAMPLERS - 1;
+        sampler.State = D3DDDITSS_MIPFILTER;
+        sampler.Value = D3DTEXF_NONE;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetTextureStageState(client.hDevice, &sampler) == S_OK);
+        sampler.Value = D3DTEXF_LINEAR;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetTextureStageState(client.hDevice, &sampler) == D3DERR_NOTAVAILABLE);
     }
     app_runos_test_addon_wddm_shared_view(client.hDevice, &ops);
     app_runos_test_addon_wddm_local_constants(client.hDevice, &ops);

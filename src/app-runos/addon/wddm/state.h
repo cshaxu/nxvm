@@ -122,6 +122,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
         if (args->State == D3DDDITSS_ADDRESSU) state->address_u = (BYTE)value;
         else state->address_v = (BYTE)value;
         break;
+    case D3DDDITSS_MIPFILTER:
+        return value == D3DTEXF_NONE ? S_OK : D3DERR_NOTAVAILABLE;
     case D3DDDITSS_MINFILTER:
     case D3DDDITSS_MAGFILTER:
         if (value != D3DTEXF_POINT && value != D3DTEXF_LINEAR) return D3DERR_INVALIDCALL;
