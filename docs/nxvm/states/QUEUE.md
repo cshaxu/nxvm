@@ -22,6 +22,8 @@ is not completed by Shared package qualification.
 
 ## M5 Candidates
 
+Owner admitted [T617 S1 shared import](../proposals/m5-shared-import.md) after T616.
+
 The owner selected former entry 3, [PC110](../proposals/m5-pc110-evidence-and-implementation.md),
 as M5 T558, starting with S1 research, after T557 closure. All current
 candidates belong to M5 by explicit direction on 2026-10-13. The remaining

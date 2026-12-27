@@ -108,7 +108,26 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. See [T616 S1](../history/M5-T616-temp.md#s1-closure).
+### M5 T617 S1 Shared package import
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New T after T616 closure, first S. |
+| Admission And Approval | Owner approved exact import and Windows full delivery at befaa9d094. |
+| Objective | Import five SoftPC src/test pairs and preserve repository integration coverage and isolation. |
+| Non-goals | No upstream edits, guest changes, Linux builds or version changes. |
+| Reference Baseline | SoftPC ca831d44 after S33, NXVM T616 and T41 acceptance. |
+| Candidate Proposal | [Shared import](../proposals/m5-shared-import.md). |
+| Files And ABI Surface | Shared packages, host tests, registration, tools, NXVM pin and all Windows releases. |
+| Applicable Rules | NXVM reading set, shared rules, source policy, T616 workspace and toolchain. |
+| Verification | Focused boundary and inventory checks then one Windows full delivery after code completion. |
+| Expected Markers | Ten identical trees, native probes and WHP integrations, receiver hashes and exact cases. |
+| Asset Needs | Existing media and Windows environment only. |
+| Reporting Requirements | Eight quality checks, workspace, failures, coverage and remote evidence. |
+| Stop Conditions | Upstream drift, missing coverage, unsafe output, competing delivery or budget failure. |
+| Exit Criteria | Reviewed owner commits, matched remote and clean workspace. |
+| Original Owner Request | Import latest SoftPC public ten unchanged and adapt NXVM without disrupting RunOS. |
+| Similar-Issue Sweep | Both widths, all owners, native locks, package consumers and negative fixtures. |
 
 ### M5 Td S213 temporary output policy
 
