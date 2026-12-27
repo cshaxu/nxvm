@@ -56,7 +56,9 @@ enum {
 
 /* slot_hi bit 0 extends the register index. Bits 1..3 select direct
  * access (0) or vertex constant indexing by a0.xyzw (1..4).
- * MOVA (46) writes address destination 50, separate from outputs. */
+ * MOVA (46) writes address destination 50, separate from outputs.
+ * Pixel clip (65) reads its destination. For texture load (66),
+ * source[1].slot selects ordinary (0), projected (1) or biased (2). */
 typedef struct app_runos_board_instruction {
     unsigned char opcode, destination, mask, saturate;
     struct { unsigned char slot, swizzle, negate, slot_hi; } source[3];

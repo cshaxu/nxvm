@@ -97,6 +97,7 @@ static const char app_runos_machine_strip_source[] =
     "[loop] for(uint i=0;i<(pixel?lengths.y:lengths.x);i++){"
     "uint4 t=pixel?psCode[i]:vsCode[i]; uint op=t.x&255;"
     "uint dest=(t.x>>8)&255; uint mask=t.x>>16;"
+    "if(pixel && op==65){clip(dest==12?a.xyz:r[min(dest,11u)].xyz);continue;}"
     "float4 arg[3];"
     "[unroll] for(uint j=0;j<3;j++){uint s=t[j+1];uint k=(s&255)|((s>>16)&256);"
     "float4 v=k<12?r[min(k,11u)]:k==12?a:b;"
@@ -130,7 +131,9 @@ static const char app_runos_machine_strip_source[] =
     "else if(op==35)v=abs(x);"
     "else if(op==36){float len=dot(x.xyz,x.xyz);v=x*(len==0?largest:rsqrt(len));}"
     "else if(op==37)v=float4(cos(x.x),sin(x.x),0,0);"
-    "else if(pixel && op==66){v=image.Sample(filterState,x.xy);if(sourceXrgb)v.a=1;}"
+    "else if(pixel && op==66){uint mode=t.z&255;"
+    "float2 uv=mode==1?x.xy/x.w:x.xy;"
+    "v=image.SampleBias(filterState,uv,mode==2?x.w:0);if(sourceXrgb)v.a=1;}"
     "else if(pixel && op==88)v=(x>=0)?y:z;"
     "else if(pixel && op==90)v=dot(x.xy,y.xy)+z.x;"
     "if(t.x>>24)v=saturate(v);"
@@ -150,9 +153,19 @@ typedef struct app_runos_machine_parameters {
     lib_u32 source_xrgb, padding[3];
 } app_runos_machine_parameters;
 
+static lib_bool app_runos_machine_sample(const app_runos_board_instruction *op)
+{
+    /* Plain loads also support the original direct output packet. */
+    const lib_u32 mode = op->source[1].slot;
+    if (!mode) return LIB_TRUE;
+    return mode <= 2 && op->destination < 12 && op->mask == 15 && !op->saturate &&
+        op->source[0].slot <= 12 && op->source[0].swizzle == 0xe4 && !op->source[0].negate;
+}
+
 static lib_bool app_runos_machine_instruction(const app_runos_board_instruction *op, lib_bool pixel, lib_bool texture)
 {
     if (op->opcode == 46) return !pixel && op->destination == 50 && !op->saturate;
+    if (op->opcode == 65) return pixel && op->destination <= 12 && op->mask == 15 && !op->saturate;
     if (op->destination >= 12 && op->destination != 48 && !(op->destination == 49 && !pixel)) return LIB_FALSE;
     /* These are the shader model 2 opcode numbers, after guest decoding. */
     switch (op->opcode) {
@@ -160,7 +173,7 @@ static lib_bool app_runos_machine_instruction(const app_runos_board_instruction 
     case 33: return op->destination < 12 && op->mask < 8;
     case 37: return op->destination < 12 && op->mask <= 3;
     case 36: return op->destination < 12 && op->destination != (op->source[0].slot + 256u * op->source[0].slot_hi);
-    case 66: return pixel && texture;
+    case 66: return pixel && texture && app_runos_machine_sample(op);
     case 88: case 90: return pixel;
     default: return (op->opcode >= 1 && op->opcode <= 15) || op->opcode == 18 || op->opcode == 19 ||
         op->opcode == 32 || op->opcode == 35;

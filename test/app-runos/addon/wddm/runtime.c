@@ -424,6 +424,57 @@ static void app_runos_test_addon_wddm_invalid_branch(HANDLE device, const D3DDDI
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, address) == D3DERR_INVALIDCALL);
 }
 
+static void app_runos_test_addon_wddm_texture_controls(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip, HANDLE texture)
+{
+    UINT words[] = {
+        D3DPS_VERSION(2, 0),
+        0x0200001f, 0x80000000, 0xb00f0000,
+        0x0200001f, 0x90000000, 0xa00f0800,
+        0x03000042 | D3DSI_TEXLD_PROJECT, 0x800f0000, 0xb0e40000, 0xa0e40800,
+        0x03000042 | D3DSI_TEXLD_BIAS, 0x800f0001, 0x80e40000, 0xa0e40800,
+        0x02000001, 0x800f0800, 0x80e40001, D3DSIO_END
+    };
+    UINT kill[] = {
+        D3DPS_VERSION(2, 0), 0x0200001f, 0x80000000, 0xb00f0000,
+        0x01000000 | D3DSIO_TEXKILL, 0xb00f0000,
+        0x02000001, 0x800f000b, 0xb0e40000,
+        0x01000000 | D3DSIO_TEXKILL, 0x800f000b,
+        0x02000001, 0x800f0800, 0x80e4000b, D3DSIO_END
+    };
+    D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(words)};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLELIST, 0, 1};
+    const app_runos_board_instruction *op = strip->pixel.code;
+    /* The preceding plain TEX requires a texture. TEXKILL alone does not. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(op[0].opcode == D3DSIO_TEX && !op[0].source[1].slot);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 0, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, words) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, pixel.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 0, texture) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.source_xrgb && op[0].source[1].slot == 1 &&
+        op[1].source[1].slot == 2 && op[0].source[0].slot == 12 && !op[1].source[0].slot);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
+    words[7] |= D3DSI_TEXLD_BIAS; /* Projection and bias cannot combine. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, words) == D3DERR_INVALIDCALL);
+    words[7] = 0x03000042;
+    words[13] = 0xa0e40000; /* c0 cannot supply the biased coordinates. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, words) == D3DERR_INVALIDCALL);
+    pixel.CodeSize = sizeof(kill);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 0, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, kill) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, pixel.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!strip->state.source_xrgb && op[0].opcode == D3DSIO_TEXKILL &&
+        op[0].destination == 12 && op[2].opcode == D3DSIO_TEXKILL && op[2].destination == 11);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
+    kill[5] = 0xb0070000;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, kill) == D3DERR_INVALIDCALL);
+    kill[5] = 0x800f0800; /* Cannot kill from oC0. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, kill) == D3DERR_INVALIDCALL);
+}
+
 static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     static const D3DDDIVERTEXELEMENT position = {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0};
@@ -448,8 +499,6 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(points[0])};
     D3DDDIARG_CREATEPIXELSHADER solid = {sizeof(words)};
     D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLELIST, 0, 1};
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 0, NULL) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &solid, words) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, solid.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
@@ -463,7 +512,7 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, transform) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!cmd->source_width && app_runos_test_addon_wddm_submitted == 11);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!cmd->source_width && app_runos_test_addon_wddm_submitted == 13);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->constants[0][0][0] == 0x3f800000u &&
         strip->constants[0][1][0] == 0x40000000u && !strip->constants[0][2][0]);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[0].source[1].slot ==
@@ -535,6 +584,7 @@ static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVI
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &list, NULL) == S_OK && app_runos_test_addon_wddm_submitted == 6);
     app_runos_test_addon_wddm_stream_offset(device, ops);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
+    app_runos_test_addon_wddm_texture_controls(device, ops, strip, args.hResource);
     app_runos_test_addon_wddm_solid(device, ops);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);

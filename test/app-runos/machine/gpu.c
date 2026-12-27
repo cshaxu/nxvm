@@ -170,10 +170,80 @@ static void app_runos_test_machine_gpu_relative(app_runos_machine_engine *engine
     app_runos_test_machine_gpu_reject(engine);
 }
 
+static void app_runos_test_machine_gpu_texture(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const float coords[] = {0.75f, 0, 0, 2};
+    const float color[][4] = {{0, 1, 1, 1}, {0, 0, 0, 0}};
+    lib_memory_copy(strip->constants[0], coords, sizeof(coords));
+    lib_memory_copy(strip->constants[1], color, sizeof(color));
+    strip->count = 1;
+    strip->vertex = (app_runos_board_program){.count = 2, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}},
+        {1, 49, 15, 0, {{16, 0xe4}}}
+    }};
+    strip->pixel = (app_runos_board_program){.count = 3, .code = {
+        {1, 0, 15, 0, {{17, 0xe4}}},
+        {65, 12, 15, 0, {{0}}},
+        {1, 48, 15, 0, {{16, 0xe4}}}
+    }};
+    /* TEXKILL tests only xyz. Negative w and zero yz must survive without a sampler. */
+    strip->constants[0][0][3] = 0xbf800000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 18);
+    lib_test_assert(pixels[6] == 0xff00ffffu);
+    strip->constants[0][0][3] = 0x40000000u;
+    for (unsigned i = 0; i < 3; ++i) {
+        lib_u32 *component = i ? &strip->constants[1][1][i] : &strip->constants[0][0][i];
+        const lib_u32 saved = *component;
+        *component = 0xbf800000u;
+        strip->pixel.code[1].destination = i ? 0 : 12; /* t0.x and r0.yz */
+        pixels[6] = 0xffabcdefu;
+        app_runos_test_machine_gpu_submit(engine);
+        app_runos_test_machine_gpu_finish(engine, 19 + i);
+        lib_test_assert(pixels[6] == 0xffabcdefu);
+        *component = saved;
+    }
+    strip->pixel.code[1].mask = 7;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[1].mask = 15;
+    strip->pixel.code[1].saturate = 1;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[1].saturate = 0;
+    strip->pixel.code[1].destination = 13;
+    app_runos_test_machine_gpu_reject(engine);
+
+    /* Projected u = 0.375 selects texel zero. A bias of two on a single
+     * mip leaves u = 0.75 and selects the second texel. */
+    control->render.operand = 80;
+    control->render.source_pitch = 8;
+    control->render.source_width = 2;
+    control->render.source_height = 1;
+    pixels[20] = 0xff123456u;
+    pixels[21] = 0xff876543u;
+    strip->pixel = (app_runos_board_program){.count = 2, .code = {
+        {66, 0, 15, 0, {{12, 0xe4, 0, 0}, {1, 0, 0, 0}}},
+        {1, 48, 15, 0, {{0, 0xe4}}}
+    }};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 22);
+    lib_test_assert(pixels[6] == pixels[20]);
+    strip->pixel.code[0].source[1].slot = 2;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 23);
+    lib_test_assert(pixels[6] == pixels[21]);
+    strip->pixel.code[0].saturate = 1;
+    app_runos_test_machine_gpu_reject(engine);
+    strip->pixel.code[0].saturate = 0;
+    strip->pixel.code[0].source[1].slot = 3;
+    app_runos_test_machine_gpu_reject(engine);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
-    lib_u32 pixels[21] = {0};
+    lib_u32 pixels[22] = {0};
     app_runos_board_control *control = &engine.display.control;
     engine.display.chip.pixels = pixels;
     engine.display.chip.bytes = sizeof(pixels);
@@ -278,6 +348,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_reject(&engine);
     app_runos_test_machine_gpu_extended(&engine, pixels);
     app_runos_test_machine_gpu_relative(&engine, pixels);
+    app_runos_test_machine_gpu_texture(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }
