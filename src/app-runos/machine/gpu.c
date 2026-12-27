@@ -93,16 +93,21 @@ static const char app_runos_machine_strip_source[] =
     "float4 v=float4(value[q.x],value[q.y],value[q.z],value[q.w]);"
     "return (s&65536)?-v:v;}"
     "V run(bool pixel,float4 a,float4 b){"
-    "float4 r[12]=(float4[12])0; V result=(V)0;"
+    "float4 r[12]=(float4[12])0; int4 a0=0; V result=(V)0;"
     "[loop] for(uint i=0;i<(pixel?lengths.y:lengths.x);i++){"
     "uint4 t=pixel?psCode[i]:vsCode[i]; uint op=t.x&255;"
     "uint dest=(t.x>>8)&255; uint mask=t.x>>16;"
     "float4 arg[3];"
-    "[unroll] for(uint j=0;j<3;j++){uint s=t[j+1];uint k=(s&255)|((s>>16)&65280);"
+    "[unroll] for(uint j=0;j<3;j++){uint s=t[j+1];uint k=(s&255)|((s>>16)&256);"
     "float4 v=k<12?r[min(k,11u)]:k==12?a:b;"
-    "if(k>=16)v=pixel?pc[k-16]:vc[k-16];"
+    "if(k>=16){uint n=k-16,rel=s>>25;"
+    "if(!pixel && rel)n+=a0[rel-1];"
+    "v=pixel?pc[k-16]:(n<256?vc[n&255]:0);}"
     "arg[j]=readArg(s,v);}"
     "float4 x=arg[0],y=arg[1],z=arg[2],v=x;"
+    /* Larger offsets cannot address any constant. Keep them out of range. */
+    "if(!pixel && op==46){int4 index=(int4)clamp(round(x),-256,256);"
+    "a0=(mask&uint4(1,2,4,8))?index:a0;continue;}"
     "const float largest=asfloat(0x7f7fffff);"
     "if(op==2)v=x+y; else if(op==3)v=x-y; else if(op==4)v=x*y+z;"
     "else if(op==5)v=x*y;"
@@ -147,6 +152,8 @@ typedef struct app_runos_machine_parameters {
 
 static lib_bool app_runos_machine_instruction(const app_runos_board_instruction *op, lib_bool pixel, lib_bool texture)
 {
+    if (op->opcode == 46) return !pixel && op->destination == 50 && !op->saturate;
+    if (op->destination >= 12 && op->destination != 48 && !(op->destination == 49 && !pixel)) return LIB_FALSE;
     /* These are the shader model 2 opcode numbers, after guest decoding. */
     switch (op->opcode) {
     case 16: case 17: case 34: return !pixel;
@@ -160,6 +167,23 @@ static lib_bool app_runos_machine_instruction(const app_runos_board_instruction 
     }
 }
 
+/* Only extended vertex programs supply the entire addressable constant bank.
+ * slot_hi bit zero completes the slot. The upper bits select a0.x through w. */
+static lib_bool app_runos_machine_sources(const app_runos_board_instruction *op, lib_bool pixel,
+    lib_u32 constants, lib_u32 written)
+{
+    for (unsigned j = 0; j < 3; ++j) {
+        const lib_u32 high = op->source[j].slot_hi;
+        const lib_u32 slot = op->source[j].slot + 256u * (high & 1u);
+        const lib_u32 relative = high >> 1;
+        if ((slot > (pixel ? 12u : 13u) && slot < 16) || slot >= 16u + constants ||
+            op->source[j].negate > 1) return LIB_FALSE;
+        if (relative && (constants != 256 || slot < 16 || relative > 4 ||
+            !(written & (1u << (relative - 1))))) return LIB_FALSE;
+    }
+    return LIB_TRUE;
+}
+
 static lib_bool app_runos_machine_program_valid(const app_runos_board_strip *strip, lib_bool pixel,
     lib_bool texture, lib_bool extended)
 {
@@ -167,19 +191,16 @@ static lib_bool app_runos_machine_program_valid(const app_runos_board_strip *str
     const app_runos_board_instruction *tail = pixel ? strip->pixel_tail : strip->vertex_tail;
     const lib_u32 limit = pixel ? APP_RUNOS_BOARD_PIXEL_OPS : APP_RUNOS_BOARD_VERTEX_OPS;
     const lib_u32 constants = pixel || !extended ? 32u : 256u;
+    lib_u32 written = 0;
     lib_bool output = LIB_FALSE;
     if (!program->count || program->count > (extended ? limit : APP_RUNOS_BOARD_INSTRUCTIONS)) return LIB_FALSE;
     for (lib_u32 i = 0; i < program->count; ++i) {
         const app_runos_board_instruction *op = i < APP_RUNOS_BOARD_INSTRUCTIONS ?
             &program->code[i] : &tail[i - APP_RUNOS_BOARD_INSTRUCTIONS];
         if (!app_runos_machine_instruction(op, pixel, texture)) return LIB_FALSE;
-        if (op->destination >= 12 && op->destination != 48 && !(op->destination == 49 && !pixel)) return LIB_FALSE;
         if (!op->mask || op->mask > 15 || op->saturate > 1) return LIB_FALSE;
-        for (unsigned j = 0; j < 3; ++j) {
-            const lib_u32 slot = op->source[j].slot + 256u * op->source[j].slot_hi;
-            if ((slot > (pixel ? 12u : 13u) && slot < 16) || slot >= 16u + constants ||
-                op->source[j].negate > 1) return LIB_FALSE;
-        }
+        if (!app_runos_machine_sources(op, pixel, constants, written)) return LIB_FALSE;
+        if (op->opcode == 46) written |= op->mask;
         if (op->destination == 48) output = LIB_TRUE;
     }
     return output;

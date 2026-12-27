@@ -135,8 +135,8 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
                 (const BYTE *)(program->code + head), (program->count - head) * sizeof(*out->code));
         for (j = 0; j < program->used; ++j) {
             UINT *dest = j < 32 ? strip->constants[i][j] : strip->vertex_constants[j - 32];
-            const UINT *value = program->defined[j] ?
-                program->literals[j] : values[program->registers[j]];
+            UINT index = program->registers[j];
+            const UINT *value = program->defined[index] ? program->literals[index] : values[index];
             CopyMemory(dest, value, sizeof(strip->constants[i][0]));
         }
     }

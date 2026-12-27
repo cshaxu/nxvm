@@ -154,22 +154,32 @@ static HRESULT app_runos_test_addon_wddm_verify(HANDLE surface)
     return FAILED(hr) ? hr : errors;
 }
 
-/* Carry the position through 63 dependent moves. Both output registers
- * must survive transfer, including the texture coordinate in slot 65. */
+/* The last draw crosses the compact limit. MOVA rounds 1.75 to 2.
+ * Only c[253 + a0.x] supplies the unit scale for the position. */
 static HRESULT app_runos_test_addon_wddm_long_vertex(D3DDDIARG_CREATEVERTEXSHADERFUNC *vertex)
 {
-    static UINT words[1 + 6 + 65 * 3 + 1];
-    UINT i, n = 7;
+    static const UINT prefix[] = {
+        0x05000000 | D3DSIO_DEF, 0xa00f0000, 0x3fe00000, 0, 0, 0,
+        0x05000000 | D3DSIO_DEF, 0xa00f00ff, 0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000,
+        0x02000000 | D3DSIO_MOVA, 0xb0010000, 0xa0000000
+    };
+    static const UINT tail[] = {
+        0x04000000 | D3DSIO_MUL, 0xc00f0000, 0x80e40000, 0xa0e420fd, 0xb0000000,
+        0x02000000 | D3DSIO_MOV, 0xe0030000, 0x90e40001,
+        D3DSIO_END
+    };
+    enum { header = 7, moves = 62 };
+    static UINT words[header + ARRAYSIZE(prefix) + moves * 3 + ARRAYSIZE(tail)];
+    UINT i, n = header;
     CopyMemory(words, app_runos_test_addon_wddm_vs, n * sizeof(UINT));
-    for (i = 0; i < 64; ++i) {
+    CopyMemory(words + n, prefix, sizeof(prefix));
+    n += ARRAYSIZE(prefix);
+    for (i = 0; i < moves; ++i) {
         words[n++] = 0x02000000 | D3DSIO_MOV;
-        words[n++] = i == 63 ? 0xc00f0000 : 0x800f0000;
+        words[n++] = 0x800f0000;
         words[n++] = i ? 0x80e40000 : 0x90e40000;
     }
-    words[n++] = 0x02000000 | D3DSIO_MOV;
-    words[n++] = 0xe0030000;
-    words[n++] = 0x90e40001;
-    words[n] = D3DSIO_END;
+    CopyMemory(words + n, tail, sizeof(tail));
     vertex->Size = sizeof(words);
     return app_runos_test_addon_wddm_ops.pfnCreateVertexShaderFunc(
         app_runos_test_addon_wddm_client.hDevice, vertex, words);
