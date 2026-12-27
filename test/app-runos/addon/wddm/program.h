@@ -1,5 +1,5 @@
 /* vs_2_0: pass position and texture coordinates through. */
-static const UINT vs[] = {
+static const UINT app_runos_test_addon_wddm_vs[] = {
     D3DVS_VERSION(2, 0),
     0x0200001f, 0x80000000, 0x900f0000,
     0x0200001f, 0x80000005, 0x900f0001,
@@ -8,7 +8,7 @@ static const UINT vs[] = {
     D3DSIO_END
 };
 /* ps_2_0: sample s0 and modulate by c0. */
-static UINT ps[] = {
+static UINT app_runos_test_addon_wddm_ps[] = {
     D3DPS_VERSION(2, 0),
     D3DSHADER_COMMENT(1), 0,
     0x0200001f, 0x80000000, 0xb0030000,

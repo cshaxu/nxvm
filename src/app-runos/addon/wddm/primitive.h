@@ -1,4 +1,4 @@
-void __cdecl __movsb(unsigned char *, const unsigned char *, size_t);
+void __cdecl __movsb(unsigned char *, const unsigned char *, SIZE_T);
 #pragma intrinsic(__movsb)
 
 /* A single strip carries two float4 input registers per vertex. Pack
@@ -11,7 +11,7 @@ typedef struct app_runos_addon_wddm_strip {
     app_runos_addon_wddm_state state;
 } app_runos_addon_wddm_strip;
 
-C_ASSERT(sizeof(app_runos_addon_wddm_strip) == APP_RUNOS_WDDM_DRAW_BYTES);
+C_ASSERT(sizeof(app_runos_addon_wddm_strip) == APP_RUNOS_ADDON_WDDM_DRAW_BYTES);
 
 static HRESULT APIENTRY app_runos_addon_wddm_bind_vertex(HANDLE handle, HANDLE shader)
 {

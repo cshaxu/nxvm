@@ -3,7 +3,7 @@ typedef struct app_runos_addon_wddm_timing {
     ULONG width, height, columns, rows, hz;
 } app_runos_addon_wddm_timing;
 
-static const app_runos_addon_wddm_timing modes[] = {
+static const app_runos_addon_wddm_timing app_runos_addon_wddm_timings[] = {
     {640,480,800,525,25175000}, {800,600,1056,628,40000000},
     {1024,768,1344,806,65000000}, {1280,1024,1688,1066,108000000},
     {1920,1080,2200,1125,148500000}
@@ -27,7 +27,7 @@ static void app_runos_addon_wddm_signal(D3DKMDT_VIDEO_SIGNAL_INFO *signal,
 /* Enumerate both ends of a VidPN against the same snapshot. Keep the
  * active size available while Windows validates the next one. */
 typedef struct app_runos_addon_wddm_modes {
-    app_runos_addon_wddm_timing items[RTL_NUMBER_OF(modes) + 2];
+    app_runos_addon_wddm_timing items[RTL_NUMBER_OF(app_runos_addon_wddm_timings) + 2];
     ULONG count, preferred, viewport;
 } app_runos_addon_wddm_modes;
 
@@ -54,9 +54,9 @@ static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
     ULONG width = hint & 0xffff, height = (hint >> 16) & 0x3fff;
     ULONG current = adapter->mode, i;
     list->viewport = (hint & 0x80000000u) ? hint & 0x3fffffffu : 0;
-    list->count = RTL_NUMBER_OF(modes);
+    list->count = RTL_NUMBER_OF(app_runos_addon_wddm_timings);
     list->preferred = 0;
-    RtlCopyMemory(list->items, modes, sizeof(modes));
+    RtlCopyMemory(list->items, app_runos_addon_wddm_timings, sizeof(app_runos_addon_wddm_timings));
     if (current) app_runos_addon_wddm_offer(list, current & 4095, (current >> 12) & 4095);
     if (hint & 0x80000000u) {
         list->preferred = app_runos_addon_wddm_offer(list, max(width, 640u), max(height, 480u));
@@ -65,8 +65,8 @@ static void app_runos_addon_wddm_snapshot(app_runos_addon_wddm_adapter *adapter,
             width = 1024;
             height = 768;
         }
-        for (i = 0; i < RTL_NUMBER_OF(modes); ++i)
-            if (modes[i].width <= width && modes[i].height <= height) list->preferred = i;
+        for (i = 0; i < RTL_NUMBER_OF(app_runos_addon_wddm_timings); ++i)
+            if (app_runos_addon_wddm_timings[i].width <= width && app_runos_addon_wddm_timings[i].height <= height) list->preferred = i;
     }
 }
 

@@ -52,7 +52,7 @@ static NTSTATUS app_runos_addon_wddm_control_interrupt(HANDLE context, DXGK_INTE
 {
     app_runos_addon_wddm_adapter *adapter = context;
     if (type != DXGK_INTERRUPT_CRTC_VSYNC) return STATUS_INVALID_PARAMETER;
-    adapter->interrupt_mask = APP_RUNOS_WDDM_DMA | APP_RUNOS_WDDM_VIEWPORT | (enable ? APP_RUNOS_WDDM_VSYNC : 0);
+    adapter->interrupt_mask = APP_RUNOS_ADDON_WDDM_DMA | APP_RUNOS_ADDON_WDDM_VIEWPORT | (enable ? APP_RUNOS_ADDON_WDDM_VSYNC : 0);
     WRITE_REGISTER_ULONG(adapter->control + 1, adapter->interrupt_mask);
     return STATUS_SUCCESS;
 }

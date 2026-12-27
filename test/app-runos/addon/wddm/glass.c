@@ -3,7 +3,7 @@
 #include <dwmapi.h>
 #include "program.h"
 /* Stock Vista and Win7 do not ship the universal C runtime. */
-static void report(const char *format, ...)
+static void app_runos_test_addon_wddm_report(const char *format, ...)
 {
     char text[128];
     DWORD bytes;
@@ -16,7 +16,7 @@ static void report(const char *format, ...)
 
 /* Test the interactive desktop. The inner popup must track changes to the
  * uncovered background without becoming either opaque or invisible. */
-static BOOL sample(HWND back, HDC screen, COLORREF color, COLORREF previous,
+static BOOL app_runos_test_addon_wddm_sample(HWND back, HDC screen, COLORREF color, COLORREF previous,
                    COLORREF *result)
 {
     RECT client;
@@ -44,7 +44,7 @@ static BOOL sample(HWND back, HDC screen, COLORREF color, COLORREF previous,
     return FALSE;
 }
 
-static BOOL glass(HWND back)
+static BOOL app_runos_test_addon_wddm_glass(HWND back)
 {
     MARGINS margins = { -1, -1, -1, -1 };
     COLORREF red = 0, blue = 0, again = 0;
@@ -58,19 +58,19 @@ static BOOL glass(HWND back)
     UpdateWindow(front);
     screen = GetDC(NULL);
     ok = SUCCEEDED(DwmExtendFrameIntoClientArea(front, &margins)) &&
-        sample(back, screen, RGB(255, 0, 0), CLR_INVALID, &red) &&
-        sample(back, screen, RGB(0, 0, 255), red, &blue) &&
-        sample(back, screen, RGB(255, 0, 0), blue, &again);
+        app_runos_test_addon_wddm_sample(back, screen, RGB(255, 0, 0), CLR_INVALID, &red) &&
+        app_runos_test_addon_wddm_sample(back, screen, RGB(0, 0, 255), red, &blue) &&
+        app_runos_test_addon_wddm_sample(back, screen, RGB(255, 0, 0), blue, &again);
     ReleaseDC(NULL, screen);
     DestroyWindow(front);
-    report("Glass BGR %06lx %06lx %06lx\n", red, blue, again);
+    app_runos_test_addon_wddm_report("Glass BGR %06lx %06lx %06lx\n", red, blue, again);
     return ok && GetRValue(red) > GetRValue(blue) &&
         GetBValue(blue) > GetBValue(red) && red == again;
 }
 
 /* Exercise the system runtime independently of the kernel thunk test.
  * Use a lockable XRGB back buffer. Read before DISCARD PresentEx. */
-static HRESULT draw(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
+static HRESULT app_runos_test_addon_wddm_draw(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
                     const float *constant, DWORD expected)
 {
     static const float vertices[][4] = {
@@ -94,12 +94,12 @@ static HRESULT draw(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
     rgb = ((DWORD *)((BYTE *)map.pBits + 120 * map.Pitch))[160] & 0xffffff;
     hr = IDirect3DSurface9_UnlockRect(back);
     if (FAILED(hr)) return hr;
-    report("D3D9Ex RGB %06lx expected %06lx\n", rgb, expected);
+    app_runos_test_addon_wddm_report("D3D9Ex RGB %06lx expected %06lx\n", rgb, expected);
     if (rgb != expected) return E_FAIL;
     return IDirect3DDevice9Ex_PresentEx(device, NULL, NULL, NULL, NULL, 0);
 }
 
-static HRESULT render(IDirect3DDevice9Ex *device)
+static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device)
 {
     static const D3DVERTEXELEMENT9 fields[] = {
         {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0},
@@ -113,21 +113,21 @@ static HRESULT render(IDirect3DDevice9Ex *device)
     IDirect3DVertexShader9 *vertex = NULL;
     IDirect3DPixelShader9 *pixel = NULL;
     HRESULT hr;
-#define REQUIRE(call) do { hr = (call); if (hr != S_OK) { report("Draw line %u %08lx\n", __LINE__, (DWORD)hr); goto done; } } while (0)
-    REQUIRE(IDirect3DDevice9Ex_GetBackBuffer(device, 0, 0, D3DBACKBUFFER_TYPE_MONO, &back));
-    REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_RENDERTARGET,
+#define APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(call) do { hr = (call); if (hr != S_OK) { app_runos_test_addon_wddm_report("Draw line %u %08lx\n", __LINE__, (DWORD)hr); goto done; } } while (0)
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_GetBackBuffer(device, 0, 0, D3DBACKBUFFER_TYPE_MONO, &back));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_RENDERTARGET,
         D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, NULL));
-    REQUIRE(IDirect3DTexture9_GetSurfaceLevel(texture, 0, &source));
-    REQUIRE(IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0xff226688));
-    REQUIRE(IDirect3DDevice9Ex_CreateVertexDeclaration(device, fields, &layout));
-    REQUIRE(IDirect3DDevice9Ex_CreateVertexShader(device, (const DWORD *)vs, &vertex));
-    REQUIRE(IDirect3DDevice9Ex_CreatePixelShader(device, (const DWORD *)ps, &pixel));
-    REQUIRE(IDirect3DDevice9Ex_SetVertexDeclaration(device, layout));
-    REQUIRE(IDirect3DDevice9Ex_SetVertexShader(device, vertex));
-    REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, pixel));
-    REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
-    REQUIRE(draw(device, back, red, 0x220000));
-    REQUIRE(draw(device, back, blue, 0x000088));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_GetSurfaceLevel(texture, 0, &source));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0xff226688));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVertexDeclaration(device, fields, &layout));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVertexShader(device, (const DWORD *)app_runos_test_addon_wddm_vs, &vertex));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreatePixelShader(device, (const DWORD *)app_runos_test_addon_wddm_ps, &pixel));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexDeclaration(device, layout));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexShader(device, vertex));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, pixel));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, red, 0x220000));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x000088));
 done:
     if (pixel) IDirect3DPixelShader9_Release(pixel);
     if (vertex) IDirect3DVertexShader9_Release(vertex);
@@ -136,10 +136,10 @@ done:
     if (texture) IDirect3DTexture9_Release(texture);
     if (back) IDirect3DSurface9_Release(back);
     return hr;
-#undef REQUIRE
+#undef APP_RUNOS_TEST_ADDON_WDDM_REQUIRE
 }
 
-static BOOL hardware(HWND window)
+static BOOL app_runos_test_addon_wddm_hardware(HWND window)
 {
     IDirect3D9Ex *api;
     IDirect3DDevice9Ex *device;
@@ -147,21 +147,21 @@ static BOOL hardware(HWND window)
     D3DCAPS9 caps;
     D3DDISPLAYMODE mode = {0};
     HRESULT hr = Direct3DCreate9Ex(D3D_SDK_VERSION, &api);
-    report("Direct3DCreate9Ex %08lx\n", (DWORD)hr);
+    app_runos_test_addon_wddm_report("Direct3DCreate9Ex %08lx\n", (DWORD)hr);
     if (FAILED(hr)) return FALSE;
-    report("Adapters %u\n", IDirect3D9Ex_GetAdapterCount(api));
+    app_runos_test_addon_wddm_report("Adapters %u\n", IDirect3D9Ex_GetAdapterCount(api));
     hr = IDirect3D9Ex_GetAdapterDisplayMode(api, D3DADAPTER_DEFAULT, &mode);
-    report("Mode %08lx %ux%u fmt %u\n", (DWORD)hr, mode.Width, mode.Height, mode.Format);
+    app_runos_test_addon_wddm_report("Mode %08lx %ux%u fmt %u\n", (DWORD)hr, mode.Width, mode.Height, mode.Format);
     if (SUCCEEDED(hr)) {
         hr = IDirect3D9Ex_CheckDeviceType(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
             mode.Format, D3DFMT_X8R8G8B8, TRUE);
-        report("Windowed XRGB %08lx\n", (DWORD)hr);
+        app_runos_test_addon_wddm_report("Windowed XRGB %08lx\n", (DWORD)hr);
         hr = IDirect3D9Ex_CheckDeviceFormat(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
             mode.Format, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8);
-        report("ARGB target %08lx\n", (DWORD)hr);
+        app_runos_test_addon_wddm_report("ARGB target %08lx\n", (DWORD)hr);
     }
     hr = IDirect3D9Ex_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
-    report("GetDeviceCaps %08lx\n", (DWORD)hr);
+    app_runos_test_addon_wddm_report("GetDeviceCaps %08lx\n", (DWORD)hr);
     params.Windowed = TRUE;
     params.BackBufferWidth = 320;
     params.BackBufferHeight = 240;
@@ -171,15 +171,15 @@ static BOOL hardware(HWND window)
     params.hDeviceWindow = window;
     hr = IDirect3D9Ex_CreateDeviceEx(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
         window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, NULL, &device);
-    report("D3D9Ex HAL %08lx\n", (DWORD)hr);
+    app_runos_test_addon_wddm_report("D3D9Ex HAL %08lx\n", (DWORD)hr);
     if (SUCCEEDED(hr)) {
         hr = IDirect3DDevice9Ex_GetDeviceCaps(device, &caps);
-        if (SUCCEEDED(hr)) hr = render(device);
+        if (SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_render(device);
         IDirect3DDevice9Ex_Release(device);
     }
     IDirect3D9Ex_Release(api);
     if (hr != S_OK) return FALSE;
-    report("VS %08lx PS %08lx\n", caps.VertexShaderVersion, caps.PixelShaderVersion);
+    app_runos_test_addon_wddm_report("VS %08lx PS %08lx\n", caps.VertexShaderVersion, caps.PixelShaderVersion);
     return caps.PixelShaderVersion >= D3DPS_VERSION(2, 0) &&
         caps.VertexShaderVersion >= D3DVS_VERSION(2, 0);
 }
@@ -196,12 +196,12 @@ void WINAPI start(void)
     ShowWindow(back, SW_SHOW);
     DEVMODEW info = {.dmSize = sizeof(info)};
     for (DWORD i = 0; EnumDisplaySettingsW(NULL, i, &info); ++i)
-        if (info.dmBitsPerPel == 32) report("Available %lux%lu %lu Hz\n",
+        if (info.dmBitsPerPel == 32) app_runos_test_addon_wddm_report("Available %lux%lu %lu Hz\n",
             info.dmPelsWidth, info.dmPelsHeight, info.dmDisplayFrequency);
-    hal = hardware(back);
+    hal = app_runos_test_addon_wddm_hardware(back);
     visible = SUCCEEDED(DwmIsCompositionEnabled(&enabled)) && enabled &&
-        SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && glass(back);
+        SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_glass(back);
     DestroyWindow(back);
-    report("DWM %d opaque %d color %08lx visible %d\n", enabled, opaque, color, visible);
+    app_runos_test_addon_wddm_report("DWM %d opaque %d color %08lx visible %d\n", enabled, opaque, color, visible);
     ExitProcess(hal && visible ? 0 : 1);
 }

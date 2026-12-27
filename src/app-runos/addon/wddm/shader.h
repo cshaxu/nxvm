@@ -2,10 +2,10 @@
  * Registers are lowered to independent temporary, input, constant and
  * output slots. No original shader tokens cross the device boundary. */
 enum {
-    APP_RUNOS_WDDM_INPUT = 12,
-    APP_RUNOS_WDDM_CONSTANT = 16,
-    APP_RUNOS_WDDM_OUTPUT = 48,
-    APP_RUNOS_WDDM_INSTRUCTIONS = 64
+    APP_RUNOS_ADDON_WDDM_INPUT = 12,
+    APP_RUNOS_ADDON_WDDM_CONSTANT = 16,
+    APP_RUNOS_ADDON_WDDM_OUTPUT = 48,
+    APP_RUNOS_ADDON_WDDM_INSTRUCTIONS = 64
 };
 
 typedef struct app_runos_addon_wddm_instruction {
@@ -15,7 +15,7 @@ typedef struct app_runos_addon_wddm_instruction {
 
 typedef struct app_runos_addon_wddm_shader {
     UINT count;
-    app_runos_addon_wddm_instruction code[APP_RUNOS_WDDM_INSTRUCTIONS];
+    app_runos_addon_wddm_instruction code[APP_RUNOS_ADDON_WDDM_INSTRUCTIONS];
 } app_runos_addon_wddm_shader;
 
 /* DEF overrides application constants only while this program is bound.
@@ -36,15 +36,15 @@ static int app_runos_addon_wddm_slot(UINT word, BOOL pixel, BOOL write)
 {
     UINT index = word & D3DSP_REGNUM_MASK;
     UINT type = app_runos_addon_wddm_register(word);
-    if (type == D3DSPR_TEMP && index < APP_RUNOS_WDDM_INPUT) return index;
+    if (type == D3DSPR_TEMP && index < APP_RUNOS_ADDON_WDDM_INPUT) return index;
     if (write) {
         if (type == (pixel ? D3DSPR_COLOROUT : D3DSPR_RASTOUT) && !index)
-            return APP_RUNOS_WDDM_OUTPUT;
-        if (!pixel && type == D3DSPR_TEXCRDOUT && !index) return APP_RUNOS_WDDM_OUTPUT + 1;
+            return APP_RUNOS_ADDON_WDDM_OUTPUT;
+        if (!pixel && type == D3DSPR_TEXCRDOUT && !index) return APP_RUNOS_ADDON_WDDM_OUTPUT + 1;
     } else {
-        if (type == D3DSPR_CONST && index < 32) return APP_RUNOS_WDDM_CONSTANT + index;
+        if (type == D3DSPR_CONST && index < 32) return APP_RUNOS_ADDON_WDDM_CONSTANT + index;
         if (type == (pixel ? D3DSPR_TEXTURE : D3DSPR_INPUT) && index < (pixel ? 1u : 2u))
-            return APP_RUNOS_WDDM_INPUT + index;
+            return APP_RUNOS_ADDON_WDDM_INPUT + index;
     }
     return -1;
 }
@@ -90,7 +90,7 @@ static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_instruction *op,
     op->mask = (BYTE)((dst & D3DSP_WRITEMASK_ALL) >> 16);
     op->saturate = !!(dst & D3DSPDM_SATURATE);
     if (!op->mask || (op->opcode == D3DSIO_CMP && !pixel)) return FALSE;
-    if (op->opcode == D3DSIO_NRM && (op->destination >= APP_RUNOS_WDDM_INPUT ||
+    if (op->opcode == D3DSIO_NRM && (op->destination >= APP_RUNOS_ADDON_WDDM_INPUT ||
         slot == app_runos_addon_wddm_slot(words[2], pixel, FALSE))) return FALSE;
     if (op->opcode == D3DSIO_TEX) {
         UINT sampler = words[3];
@@ -160,11 +160,11 @@ static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *progr
                     return FALSE;
             } else {
                 app_runos_addon_wddm_instruction *op;
-                if (shader->count == APP_RUNOS_WDDM_INSTRUCTIONS ||
+                if (shader->count == APP_RUNOS_ADDON_WDDM_INSTRUCTIONS ||
                     count != app_runos_addon_wddm_operands(opcode)) return FALSE;
                 op = &shader->code[shader->count++];
                 if (!app_runos_addon_wddm_decode_op(op, words + pos, count, pixel)) return FALSE;
-                if (op->destination == APP_RUNOS_WDDM_OUTPUT) output = TRUE;
+                if (op->destination == APP_RUNOS_ADDON_WDDM_OUTPUT) output = TRUE;
             }
         }
         pos += count + 1;

@@ -8,7 +8,7 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     SecureZeroMemory(&request, sizeof(request));
     request.hContext = context->hContext;
     request.CommandLength = sizeof(*command);
-    if (strip) request.CommandLength += APP_RUNOS_WDDM_DRAW_BYTES;
+    if (strip) request.CommandLength += APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
     request.NumAllocations = src ? 2 : 1;
     if (context->CommandBufferSize < request.CommandLength || context->AllocationListSize < request.NumAllocations)
         return D3DERR_OUTOFVIDEOMEMORY;
@@ -48,7 +48,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_indices(HANDLE handle, UINT size, c
 static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device,
     D3DPRIMITIVETYPE type, UINT count, INT base, UINT start, const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed)
 {
-    app_runos_addon_wddm_command command = {APP_RUNOS_WDDM_DRAW};
+    app_runos_addon_wddm_command command = {APP_RUNOS_ADDON_WDDM_DRAW};
     UINT n = 0;
     if ((type != D3DPT_TRIANGLESTRIP && type != D3DPT_TRIANGLELIST && type != D3DPT_TRIANGLEFAN) ||
         !count || count > 65535 || !device->target || !device->texture || !device->stride ||
@@ -108,7 +108,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_indexed(HANDLE handle,
 static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG_COLORFILL *args)
 {
     const RECT *r = &args->DstRect;
-    app_runos_addon_wddm_command cmd = {APP_RUNOS_WDDM_CLEAR, args->Color};
+    app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_CLEAR, args->Color};
     if (args->SubResourceIndex || args->Flags.Value || r->left < 0 || r->top < 0 ||
         r->right <= r->left || r->bottom <= r->top) return D3DERR_INVALIDCALL;
     cmd.x = r->left;
@@ -121,7 +121,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG
 static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_BLT *args)
 {
     const RECT *dst = &args->DstRect, *src = &args->SrcRect;
-    app_runos_addon_wddm_command cmd = {APP_RUNOS_WDDM_COPY};
+    app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_COPY};
     if (args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Value != args->Flags.Point ||
         dst->left < 0 || dst->top < 0 || dst->right <= dst->left || dst->bottom <= dst->top ||
         src->left < 0 || src->top < 0 || src->right <= src->left || src->bottom <= src->top) return D3DERR_INVALIDCALL;

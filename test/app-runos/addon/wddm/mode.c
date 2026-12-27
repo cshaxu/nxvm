@@ -3,7 +3,7 @@
 #include <dispmprt.h>
 
 __declspec(dllimport) VOID __stdcall ExitProcess(UINT code);
-#define CHECK(expr) do { if (!(expr)) ExitProcess(__LINE__); } while (0)
+#define APP_RUNOS_TEST_ADDON_WDDM_CHECK(expr) do { if (!(expr)) ExitProcess(__LINE__); } while (0)
 
 typedef struct app_runos_addon_wddm_adapter {
     DXGKRNL_INTERFACE kernel;
@@ -15,54 +15,54 @@ typedef struct app_runos_addon_wddm_adapter {
 #undef WRITE_PORT_ULONG
 #define READ_PORT_ULONG(port) (*(port))
 #define WRITE_PORT_ULONG(port,value) (*(port) = (value))
-static ULONG published;
-#define app_runos_addon_winnt_notify(size) (published = (size))
+static ULONG app_runos_test_addon_wddm_published;
+#define app_runos_addon_winnt_notify(size) (app_runos_test_addon_wddm_published = (size))
 #include "mode.h"
 
-static D3DKMDT_MONITOR_SOURCE_MODE item;
-static ULONG added, preferred, released;
+static D3DKMDT_MONITOR_SOURCE_MODE app_runos_test_addon_wddm_item;
+static ULONG added, preferred, app_runos_test_addon_wddm_released;
 
-static NTSTATUS create_mode(D3DKMDT_HMONITORSOURCEMODESET set,
+static NTSTATUS app_runos_test_addon_wddm_create_mode(D3DKMDT_HMONITORSOURCEMODESET set,
     D3DKMDT_MONITOR_SOURCE_MODE **out)
 {
-    *out = &item;
+    *out = &app_runos_test_addon_wddm_item;
     return STATUS_SUCCESS;
 }
 
-static NTSTATUS add_mode(D3DKMDT_HMONITORSOURCEMODESET set,
+static NTSTATUS app_runos_test_addon_wddm_add_mode(D3DKMDT_HMONITORSOURCEMODESET set,
     D3DKMDT_MONITOR_SOURCE_MODE *mode)
 {
     const D3DKMDT_VIDEO_SIGNAL_INFO *signal = &mode->VideoSignalInfo;
     ++added;
     if (mode->Preference == D3DKMDT_MP_PREFERRED) {
         ++preferred;
-        CHECK(signal->ActiveSize.cx == 1280 && signal->ActiveSize.cy == 649);
-        CHECK(signal->VSyncFreq.Numerator == 60 * signal->VSyncFreq.Denominator);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(signal->ActiveSize.cx == 1280 && signal->ActiveSize.cy == 649);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(signal->VSyncFreq.Numerator == 60 * signal->VSyncFreq.Denominator);
     }
     return signal->ActiveSize.cx == 1024 ? STATUS_GRAPHICS_MODE_ALREADY_IN_MODESET : STATUS_SUCCESS;
 }
 
-static NTSTATUS release_mode(D3DKMDT_HMONITORSOURCEMODESET set,
+static NTSTATUS app_runos_test_addon_wddm_release_mode(D3DKMDT_HMONITORSOURCEMODESET set,
     const D3DKMDT_MONITOR_SOURCE_MODE *mode)
 {
-    CHECK(mode == &item);
-    ++released;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(mode == &app_runos_test_addon_wddm_item);
+    ++app_runos_test_addon_wddm_released;
     return STATUS_SUCCESS;
 }
 
-static VOID check_monitor(app_runos_addon_wddm_adapter *adapter)
+static VOID app_runos_test_addon_wddm_check_monitor(app_runos_addon_wddm_adapter *adapter)
 {
     DXGK_MONITORSOURCEMODESET_INTERFACE ops = {0};
     DXGKARG_RECOMMENDMONITORMODES args = {0};
-    ops.pfnCreateNewModeInfo = create_mode;
-    ops.pfnAddMode = add_mode;
-    ops.pfnReleaseModeInfo = release_mode;
+    ops.pfnCreateNewModeInfo = app_runos_test_addon_wddm_create_mode;
+    ops.pfnAddMode = app_runos_test_addon_wddm_add_mode;
+    ops.pfnReleaseModeInfo = app_runos_test_addon_wddm_release_mode;
     args.pMonitorSourceModeSetInterface = &ops;
-    CHECK(app_runos_addon_wddm_monitor(adapter, &args) == STATUS_SUCCESS);
-    CHECK(added == RTL_NUMBER_OF(modes) + 2 && preferred == 1 && released == 1);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_monitor(adapter, &args) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(added == RTL_NUMBER_OF(app_runos_addon_wddm_timings) + 2 && preferred == 1 && app_runos_test_addon_wddm_released == 1);
 }
 
-VOID __stdcall run(VOID)
+VOID __stdcall app_runos_test_addon_wddm_run(VOID)
 {
     static app_runos_addon_wddm_adapter adapter;
     static ULONG ports[4];
@@ -70,36 +70,36 @@ VOID __stdcall run(VOID)
     DXGKARG_SETVIDPNSOURCEVISIBILITY visibility = {0};
     adapter.ports = ports;
     app_runos_addon_wddm_snapshot(&adapter, &list);
-    CHECK(list.count == RTL_NUMBER_OF(modes) && list.items[list.preferred].width == 1024);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.count == RTL_NUMBER_OF(app_runos_addon_wddm_timings) && list.items[list.preferred].width == 1024);
 
     adapter.mode = (32u << 24) | (521u << 12) | 664;
     adapter.origin = 1024;
     ports[3] = 0x80000000u | (649u << 16) | 1280;
-    check_monitor(&adapter);
-    CHECK(published == ((649u << 16) | 1280));
+    app_runos_test_addon_wddm_check_monitor(&adapter);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_published == ((649u << 16) | 1280));
     ports[3] = 0x80000000u | (521u << 16) | 664;
     app_runos_addon_wddm_snapshot(&adapter, &list);
-    CHECK(list.count == RTL_NUMBER_OF(modes) + 1);
-    CHECK(list.items[list.preferred].width == 664 && list.items[list.preferred].height == 521);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.count == RTL_NUMBER_OF(app_runos_addon_wddm_timings) + 1);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.items[list.preferred].width == 664 && list.items[list.preferred].height == 521);
     ports[3] = 0xc0000000u | (240u << 16) | 320;
     app_runos_addon_wddm_snapshot(&adapter, &list);
-    CHECK(list.items[list.preferred].width == 640 && list.items[list.preferred].height == 480);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.items[list.preferred].width == 640 && list.items[list.preferred].height == 480);
 
     visibility.Visible = TRUE;
-    CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
-    CHECK(ports[0] == adapter.mode && ports[2] == adapter.origin);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[0] == adapter.mode && ports[2] == adapter.origin);
     visibility.Visible = FALSE;
-    CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
-    CHECK(!ports[0] && adapter.mode);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!ports[0] && adapter.mode);
     {
         static DXGKARG_SETVIDPNSOURCEADDRESS address;
         address.PrimarySegment = 1;
         address.PrimaryAddress.LowPart = 8192;
-        CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_SUCCESS);
-        CHECK(ports[2] == 1024 && adapter.origin == 2048);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_address(&adapter, &address) == STATUS_SUCCESS);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 1024 && adapter.origin == 2048);
         visibility.Visible = TRUE;
-        CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
-        CHECK(ports[2] == 2048 && ports[0] == adapter.mode);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[2] == 2048 && ports[0] == adapter.mode);
     }
     ExitProcess(0);
 }

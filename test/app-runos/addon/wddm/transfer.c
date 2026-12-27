@@ -7,26 +7,26 @@
 #include "program.h"
 
 
-static D3DKMT_OPENADAPTERFROMHDC adapter;
-static D3DKMT_CREATEDEVICE device;
-static D3DDDI_DEVICEFUNCS ops;
-static D3DDDIARG_CREATEDEVICE client;
-static D3DKMT_HANDLE surfaces[2];
+static D3DKMT_OPENADAPTERFROMHDC app_runos_test_addon_wddm_adapter;
+static D3DKMT_CREATEDEVICE app_runos_test_addon_wddm_device;
+static D3DDDI_DEVICEFUNCS app_runos_test_addon_wddm_ops;
+static D3DDDIARG_CREATEDEVICE app_runos_test_addon_wddm_client;
+static D3DKMT_HANDLE app_runos_test_addon_wddm_surfaces[2];
 
-static HRESULT APIENTRY query(HANDLE handle, const D3DDDICB_QUERYADAPTERINFO *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_query(HANDLE handle, const D3DDDICB_QUERYADAPTERINFO *args)
 {
-    D3DKMT_QUERYADAPTERINFO request = {adapter.hAdapter, KMTQAITYPE_UMDRIVERPRIVATE,
+    D3DKMT_QUERYADAPTERINFO request = {app_runos_test_addon_wddm_adapter.hAdapter, KMTQAITYPE_UMDRIVERPRIVATE,
         args->pPrivateDriverData, args->PrivateDriverDataSize};
     (void)handle;
     return D3DKMTQueryAdapterInfo(&request);
 }
 
-static HRESULT APIENTRY create_context(HANDLE handle, D3DDDICB_CREATECONTEXT *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_create_context(HANDLE handle, D3DDDICB_CREATECONTEXT *args)
 {
     D3DKMT_CREATECONTEXT context = {0};
     NTSTATUS status;
     (void)handle;
-    context.hDevice = device.hDevice;
+    context.hDevice = app_runos_test_addon_wddm_device.hDevice;
     context.NodeOrdinal = args->NodeOrdinal;
     context.EngineAffinity = args->EngineAffinity;
     context.ClientHint = D3DKMT_CLIENTHINT_DX9;
@@ -40,19 +40,19 @@ static HRESULT APIENTRY create_context(HANDLE handle, D3DDDICB_CREATECONTEXT *ar
     return S_OK;
 }
 
-static HRESULT APIENTRY destroy_context(HANDLE handle, const D3DDDICB_DESTROYCONTEXT *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_destroy_context(HANDLE handle, const D3DDDICB_DESTROYCONTEXT *args)
 {
     D3DKMT_DESTROYCONTEXT request = {(D3DKMT_HANDLE)args->hContext};
     (void)handle;
     return D3DKMTDestroyContext(&request);
 }
 
-static HRESULT APIENTRY allocate(HANDLE handle, D3DDDICB_ALLOCATE *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE handle, D3DDDICB_ALLOCATE *args)
 {
     D3DKMT_CREATEALLOCATION request = {0};
     NTSTATUS status;
     (void)handle;
-    request.hDevice = device.hDevice;
+    request.hDevice = app_runos_test_addon_wddm_device.hDevice;
     request.NumAllocations = args->NumAllocations;
     request.pAllocationInfo = args->pAllocationInfo;
     status = D3DKMTCreateAllocation(&request);
@@ -60,17 +60,17 @@ static HRESULT APIENTRY allocate(HANDLE handle, D3DDDICB_ALLOCATE *args)
     return status;
 }
 
-static HRESULT APIENTRY deallocate(HANDLE handle, const D3DDDICB_DEALLOCATE *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_deallocate(HANDLE handle, const D3DDDICB_DEALLOCATE *args)
 {
     D3DKMT_DESTROYALLOCATION request = {0};
     (void)handle;
-    request.hDevice = device.hDevice;
+    request.hDevice = app_runos_test_addon_wddm_device.hDevice;
     request.AllocationCount = 1;
     request.phAllocationList = args->hResource ? args->hResource : args->HandleList;
     return D3DKMTDestroyAllocation(&request);
 }
 
-static HRESULT APIENTRY render(HANDLE handle, D3DDDICB_RENDER *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_render(HANDLE handle, D3DDDICB_RENDER *args)
 {
     static D3DKMT_RENDER request;
     NTSTATUS status;
@@ -88,12 +88,12 @@ static HRESULT APIENTRY render(HANDLE handle, D3DDDICB_RENDER *args)
     return S_OK;
 }
 
-static HRESULT APIENTRY map(HANDLE handle, D3DDDICB_LOCK *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_map(HANDLE handle, D3DDDICB_LOCK *args)
 {
     D3DKMT_LOCK lock = {0};
     NTSTATUS status;
     (void)handle;
-    lock.hDevice = device.hDevice;
+    lock.hDevice = app_runos_test_addon_wddm_device.hDevice;
     lock.hAllocation = args->hAllocation;
     lock.Flags = args->Flags;
     status = D3DKMTLock(&lock);
@@ -101,14 +101,14 @@ static HRESULT APIENTRY map(HANDLE handle, D3DDDICB_LOCK *args)
     return status;
 }
 
-static HRESULT APIENTRY unmap(HANDLE handle, const D3DDDICB_UNLOCK *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_unmap(HANDLE handle, const D3DDDICB_UNLOCK *args)
 {
-    D3DKMT_UNLOCK request = {device.hDevice, args->NumAllocations, args->phAllocations};
+    D3DKMT_UNLOCK request = {app_runos_test_addon_wddm_device.hDevice, args->NumAllocations, args->phAllocations};
     (void)handle;
     return D3DKMTUnlock(&request);
 }
 
-static HRESULT create(UINT index, UINT width, HANDLE *value)
+static HRESULT app_runos_test_addon_wddm_create(UINT index, UINT width, HANDLE *value)
 {
     D3DDDI_SURFACEINFO data = {width, 32, 1};
     D3DDDIARG_CREATERESOURCE args = {0};
@@ -118,13 +118,13 @@ static HRESULT create(UINT index, UINT width, HANDLE *value)
     args.Flags.RenderTarget = 1;
     args.pSurfList = &data;
     args.SurfCount = 1;
-    args.hResource = surfaces + index;
-    hr = ops.pfnCreateResource(client.hDevice, &args);
+    args.hResource = app_runos_test_addon_wddm_surfaces + index;
+    hr = app_runos_test_addon_wddm_ops.pfnCreateResource(app_runos_test_addon_wddm_client.hDevice, &args);
     if (SUCCEEDED(hr)) *value = args.hResource;
     return hr;
 }
 
-static HRESULT verify(HANDLE surface)
+static HRESULT app_runos_test_addon_wddm_verify(HANDLE surface)
 {
     static D3DDDIARG_LOCK lock;
     D3DDDIARG_UNLOCK unlock = {surface};
@@ -132,7 +132,7 @@ static HRESULT verify(HANDLE surface)
     HRESULT hr;
     lock.hResource = surface;
     lock.Flags.ReadOnly = 1;
-    hr = ops.pfnLock(client.hDevice, &lock);
+    hr = app_runos_test_addon_wddm_ops.pfnLock(app_runos_test_addon_wddm_client.hDevice, &lock);
     if (FAILED(hr)) return hr;
     for (y = 0; y < 32; ++y) {
         const UINT *row = (const UINT *)((BYTE *)lock.pSurfData + lock.Pitch * y);
@@ -150,15 +150,15 @@ static HRESULT verify(HANDLE surface)
             errors += row[x] != expected;
         }
     }
-    hr = ops.pfnUnlock(client.hDevice, &unlock);
+    hr = app_runos_test_addon_wddm_ops.pfnUnlock(app_runos_test_addon_wddm_client.hDevice, &unlock);
     return FAILED(hr) ? hr : errors;
 }
 
-#define STEP(call) do { stage = #call; result = (call); if (result != 0) goto done; } while (0)
+#define APP_RUNOS_TEST_ADDON_WDDM_STEP(call) do { stage = #call; result = (call); if (result != 0) goto done; } while (0)
 
-#define CLEAN(call) do { HRESULT status = (call); if (!result && status) { stage = #call; result = status; } } while (0)
+#define APP_RUNOS_TEST_ADDON_WDDM_CLEAN(call) do { HRESULT status = (call); if (!result && status) { stage = #call; result = status; } } while (0)
 
-void WINAPI run(void)
+void WINAPI app_runos_test_addon_wddm_run(void)
 {
     static char text[256];
     D3DDDIARG_CREATEQUERY event = {D3DDDIQUERYTYPE_EVENT};
@@ -200,8 +200,8 @@ void WINAPI run(void)
         {0, 8, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0}
     };
     D3DDDIARG_CREATEVERTEXSHADERDECL layout = {2};
-    D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(vs)};
-    D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(ps)};
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(app_runos_test_addon_wddm_vs)};
+    D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(app_runos_test_addon_wddm_ps)};
     D3DDDIARG_SETPIXELSHADERCONST constants = {0, 1};
     D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(vertices[0])};
     D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLESTRIP, 0, 2};
@@ -212,99 +212,99 @@ void WINAPI run(void)
     HMODULE module = LoadLibraryW(L"runumd.dll");
     PFND3DDDI_OPENADAPTER start = (PFND3DDDI_OPENADAPTER)GetProcAddress(module, "OpenAdapter");
     if (!start) ExitProcess(GetLastError());
-    adapter.hDc = GetDC(NULL);
-    STEP(D3DKMTOpenAdapterFromHdc(&adapter));
-    device.hAdapter = adapter.hAdapter;
-    STEP(D3DKMTCreateDevice(&device));
-    callbacks.pfnQueryAdapterInfoCb = query;
-    open.hAdapter = &adapter;
+    app_runos_test_addon_wddm_adapter.hDc = GetDC(NULL);
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTOpenAdapterFromHdc(&app_runos_test_addon_wddm_adapter));
+    app_runos_test_addon_wddm_device.hAdapter = app_runos_test_addon_wddm_adapter.hAdapter;
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTCreateDevice(&app_runos_test_addon_wddm_device));
+    callbacks.pfnQueryAdapterInfoCb = app_runos_test_addon_wddm_query;
+    open.hAdapter = &app_runos_test_addon_wddm_adapter;
     open.pAdapterCallbacks = &callbacks;
     open.pAdapterFuncs = &api;
     open.Interface = 9;
-    STEP(start(&open));
-    calls.pfnCreateContextCb = create_context;
-    calls.pfnDestroyContextCb = destroy_context;
-    calls.pfnAllocateCb = allocate;
-    calls.pfnDeallocateCb = deallocate;
-    calls.pfnRenderCb = render;
-    calls.pfnLockCb = map;
-    calls.pfnUnlockCb = unmap;
-    client.hDevice = &device;
-    client.pCallbacks = &calls;
-    client.pDeviceFuncs = &ops;
-    STEP(api.pfnCreateDevice(open.hAdapter, &client));
-    STEP(create(0, 32, &copy.hSrcResource));
-    STEP(create(1, 64, &copy.hDstResource));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(start(&open));
+    calls.pfnCreateContextCb = app_runos_test_addon_wddm_create_context;
+    calls.pfnDestroyContextCb = app_runos_test_addon_wddm_destroy_context;
+    calls.pfnAllocateCb = app_runos_test_addon_wddm_allocate;
+    calls.pfnDeallocateCb = app_runos_test_addon_wddm_deallocate;
+    calls.pfnRenderCb = app_runos_test_addon_wddm_render;
+    calls.pfnLockCb = app_runos_test_addon_wddm_map;
+    calls.pfnUnlockCb = app_runos_test_addon_wddm_unmap;
+    app_runos_test_addon_wddm_client.hDevice = &app_runos_test_addon_wddm_device;
+    app_runos_test_addon_wddm_client.pCallbacks = &calls;
+    app_runos_test_addon_wddm_client.pDeviceFuncs = &app_runos_test_addon_wddm_ops;
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(api.pfnCreateDevice(open.hAdapter, &app_runos_test_addon_wddm_client));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_create(0, 32, &copy.hSrcResource));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_create(1, 64, &copy.hDstResource));
     fill.hResource = copy.hDstResource;
     target.hRenderTarget = copy.hSrcResource;
-    STEP(ops.pfnColorFill(client.hDevice, &fill));
-    STEP(ops.pfnSetRenderTarget(client.hDevice, &target));
-    STEP(ops.pfnClear(client.hDevice, &clear, 1, &area));
-    STEP(ops.pfnBlt(client.hDevice, &copy));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnColorFill(app_runos_test_addon_wddm_client.hDevice, &fill));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetRenderTarget(app_runos_test_addon_wddm_client.hDevice, &target));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnClear(app_runos_test_addon_wddm_client.hDevice, &clear, 1, &area));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnBlt(app_runos_test_addon_wddm_client.hDevice, &copy));
     /* Scale a two-colour source at a nonzero offset into a subrectangle.
      * The earlier 1:1 copy and all untouched pixels must survive. */
     clear.FillColor = 0x80224488;
     area.right = 11;
     area.bottom = 13;
-    STEP(ops.pfnClear(client.hDevice, &clear, 1, &area));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnClear(app_runos_test_addon_wddm_client.hDevice, &clear, 1, &area));
     SetRect(&copy.DstRect, 26, 4, 58, 28);
-    STEP(ops.pfnBlt(client.hDevice, &copy));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnBlt(app_runos_test_addon_wddm_client.hDevice, &copy));
     target.hRenderTarget = copy.hDstResource;
-    STEP(ops.pfnSetRenderTarget(client.hDevice, &target));
-    STEP(ops.pfnCreateVertexShaderDecl(client.hDevice, &layout, fields));
-    STEP(ops.pfnCreateVertexShaderFunc(client.hDevice, &vertex, vs));
-    STEP(ops.pfnCreatePixelShader(client.hDevice, &pixel, ps));
-    STEP(ops.pfnSetVertexShaderDecl(client.hDevice, layout.ShaderHandle));
-    STEP(ops.pfnSetVertexShaderFunc(client.hDevice, vertex.ShaderHandle));
-    STEP(ops.pfnSetPixelShader(client.hDevice, pixel.ShaderHandle));
-    STEP(ops.pfnSetPixelShaderConst(client.hDevice, &constants, tint));
-    STEP(ops.pfnSetStreamSourceUm(client.hDevice, &stream, vertices));
-    STEP(ops.pfnSetTexture(client.hDevice, 0, copy.hSrcResource));
-    STEP(ops.pfnDrawPrimitive(client.hDevice, &draw, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetRenderTarget(app_runos_test_addon_wddm_client.hDevice, &target));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnCreateVertexShaderDecl(app_runos_test_addon_wddm_client.hDevice, &layout, fields));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnCreateVertexShaderFunc(app_runos_test_addon_wddm_client.hDevice, &vertex, app_runos_test_addon_wddm_vs));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnCreatePixelShader(app_runos_test_addon_wddm_client.hDevice, &pixel, app_runos_test_addon_wddm_ps));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetVertexShaderDecl(app_runos_test_addon_wddm_client.hDevice, layout.ShaderHandle));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetVertexShaderFunc(app_runos_test_addon_wddm_client.hDevice, vertex.ShaderHandle));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetPixelShader(app_runos_test_addon_wddm_client.hDevice, pixel.ShaderHandle));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetPixelShaderConst(app_runos_test_addon_wddm_client.hDevice, &constants, tint));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetStreamSourceUm(app_runos_test_addon_wddm_client.hDevice, &stream, vertices));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetTexture(app_runos_test_addon_wddm_client.hDevice, 0, copy.hSrcResource));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnDrawPrimitive(app_runos_test_addon_wddm_client.hDevice, &draw, NULL));
     /* Alpha 128/255 over a zero green channel yields 34 from 68.
      * Preserve destination alpha and all other colour channels. */
-    STEP(ops.pfnSetScissorRect(client.hDevice, &clip));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetScissorRect(app_runos_test_addon_wddm_client.hDevice, &clip));
     for (i = 0; i < sizeof(blend) / sizeof(*blend); ++i)
-        STEP(ops.pfnSetRenderState(client.hDevice, &blend[i]));
-    STEP(ops.pfnSetPixelShaderConst(client.hDevice, &constants, white));
-    STEP(ops.pfnDrawPrimitive(client.hDevice, &draw, NULL));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetRenderState(app_runos_test_addon_wddm_client.hDevice, &blend[i]));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetPixelShaderConst(app_runos_test_addon_wddm_client.hDevice, &constants, white));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnDrawPrimitive(app_runos_test_addon_wddm_client.hDevice, &draw, NULL));
     /* Half-size viewport, with scissor in absolute surface coordinates. */
-    STEP(ops.pfnSetViewport(client.hDevice, &viewport));
-    STEP(ops.pfnSetZRange(client.hDevice, &depth));
-    STEP(ops.pfnSetScissorRect(client.hDevice, &narrow));
-    STEP(ops.pfnDrawPrimitive(client.hDevice, &draw, NULL));
-    STEP(ops.pfnCreateQuery(client.hDevice, &event));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetViewport(app_runos_test_addon_wddm_client.hDevice, &viewport));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetZRange(app_runos_test_addon_wddm_client.hDevice, &depth));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetScissorRect(app_runos_test_addon_wddm_client.hDevice, &narrow));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnDrawPrimitive(app_runos_test_addon_wddm_client.hDevice, &draw, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnCreateQuery(app_runos_test_addon_wddm_client.hDevice, &event));
     issue.hQuery = event.hQuery;
     issue.Flags.End = 1;
-    STEP(ops.pfnIssueQuery(client.hDevice, &issue));
-    STEP(verify(copy.hDstResource));
-    blank.hAdapter = adapter.hAdapter;
-    blank.hDevice = device.hDevice;
-    blank.VidPnSourceId = adapter.VidPnSourceId;
-    STEP(D3DKMTWaitForVerticalBlankEvent(&blank));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnIssueQuery(app_runos_test_addon_wddm_client.hDevice, &issue));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_verify(copy.hDstResource));
+    blank.hAdapter = app_runos_test_addon_wddm_adapter.hAdapter;
+    blank.hDevice = app_runos_test_addon_wddm_device.hDevice;
+    blank.VidPnSourceId = app_runos_test_addon_wddm_adapter.VidPnSourceId;
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTWaitForVerticalBlankEvent(&blank));
     query_data.hQuery = event.hQuery;
     query_data.pData = &completed;
     start_ms = GetTickCount();
     for (i = 0; i < 30; ++i)
-        STEP(D3DKMTWaitForVerticalBlankEvent(&blank));
-    STEP(ops.pfnGetQueryData(client.hDevice, &query_data));
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTWaitForVerticalBlankEvent(&blank));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnGetQueryData(app_runos_test_addon_wddm_client.hDevice, &query_data));
     if (!completed) { result = E_FAIL; goto done; }
     wsprintfA(text, "30 vblanks %lu ms\n", GetTickCount() - start_ms);
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
 done:
-    if (event.hQuery) CLEAN(ops.pfnDestroyQuery(client.hDevice, event.hQuery));
-    if (pixel.ShaderHandle) CLEAN(ops.pfnDeletePixelShader(client.hDevice, pixel.ShaderHandle));
-    if (vertex.ShaderHandle) CLEAN(ops.pfnDeleteVertexShaderFunc(client.hDevice, vertex.ShaderHandle));
-    if (layout.ShaderHandle) CLEAN(ops.pfnDeleteVertexShaderDecl(client.hDevice, layout.ShaderHandle));
-    if (copy.hDstResource) CLEAN(ops.pfnDestroyResource(client.hDevice, copy.hDstResource));
-    if (copy.hSrcResource) CLEAN(ops.pfnDestroyResource(client.hDevice, copy.hSrcResource));
-    if (ops.pfnDestroyDevice) CLEAN(ops.pfnDestroyDevice(client.hDevice));
-    if (api.pfnCloseAdapter) CLEAN(api.pfnCloseAdapter(open.hAdapter));
-    dd.hDevice = device.hDevice;
-    if (dd.hDevice) CLEAN(D3DKMTDestroyDevice(&dd));
-    close.hAdapter = adapter.hAdapter;
-    if (close.hAdapter) CLEAN(D3DKMTCloseAdapter(&close));
-    ReleaseDC(NULL, adapter.hDc);
+    if (event.hQuery) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyQuery(app_runos_test_addon_wddm_client.hDevice, event.hQuery));
+    if (pixel.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeletePixelShader(app_runos_test_addon_wddm_client.hDevice, pixel.ShaderHandle));
+    if (vertex.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeleteVertexShaderFunc(app_runos_test_addon_wddm_client.hDevice, vertex.ShaderHandle));
+    if (layout.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeleteVertexShaderDecl(app_runos_test_addon_wddm_client.hDevice, layout.ShaderHandle));
+    if (copy.hDstResource) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyResource(app_runos_test_addon_wddm_client.hDevice, copy.hDstResource));
+    if (copy.hSrcResource) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyResource(app_runos_test_addon_wddm_client.hDevice, copy.hSrcResource));
+    if (app_runos_test_addon_wddm_ops.pfnDestroyDevice) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyDevice(app_runos_test_addon_wddm_client.hDevice));
+    if (api.pfnCloseAdapter) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(api.pfnCloseAdapter(open.hAdapter));
+    dd.hDevice = app_runos_test_addon_wddm_device.hDevice;
+    if (dd.hDevice) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(D3DKMTDestroyDevice(&dd));
+    close.hAdapter = app_runos_test_addon_wddm_adapter.hAdapter;
+    if (close.hAdapter) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(D3DKMTCloseAdapter(&close));
+    ReleaseDC(NULL, app_runos_test_addon_wddm_adapter.hDc);
     FreeLibrary(module);
     wsprintfA(text, "%s %08lx\n", stage, result);
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);

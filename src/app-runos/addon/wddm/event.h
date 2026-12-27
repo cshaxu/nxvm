@@ -19,7 +19,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_event(HANDLE handle, D3DDDIA
 
 static HRESULT APIENTRY app_runos_addon_wddm_issue_event(HANDLE handle, const D3DDDIARG_ISSUEQUERY *args)
 {
-    app_runos_addon_wddm_command marker = {APP_RUNOS_WDDM_MARKER};
+    app_runos_addon_wddm_command marker = {APP_RUNOS_ADDON_WDDM_MARKER};
     if (!args->Flags.End || args->Flags.Begin) return D3DERR_INVALIDCALL;
     marker.width = marker.height = 1;
     return app_runos_addon_wddm_send(handle, args->hQuery, NULL, &marker, NULL);

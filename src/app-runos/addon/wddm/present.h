@@ -109,12 +109,12 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
 {
     app_runos_addon_wddm_upload packet = {1, sizeof(packet)};
     D3DDDI_PATCHLOCATIONLIST *out = args->pPatchLocationListOut;
-    BOOLEAN draw = command->operation == APP_RUNOS_WDDM_DRAW;
-    BOOLEAN copy = draw || command->operation == APP_RUNOS_WDDM_COPY;
+    BOOLEAN draw = command->operation == APP_RUNOS_ADDON_WDDM_DRAW;
+    BOOLEAN copy = draw || command->operation == APP_RUNOS_ADDON_WDDM_COPY;
     UINT count = copy ? 2u : 1u;
-    BOOLEAN marker = command->operation == APP_RUNOS_WDDM_MARKER;
+    BOOLEAN marker = command->operation == APP_RUNOS_ADDON_WDDM_MARKER;
     if (marker && (command->width != 1 || command->height != 1)) return STATUS_INVALID_PARAMETER;
-    if ((!copy && !marker && command->operation != APP_RUNOS_WDDM_CLEAR) ||
+    if ((!copy && !marker && command->operation != APP_RUNOS_ADDON_WDDM_CLEAR) ||
         args->AllocationListSize != count || !args->pAllocationList[0].WriteOperation ||
         !command->width || command->width > MAXULONG / 4 || !command->height)
         return STATUS_INVALID_PARAMETER;
