@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
-# The portable suites know only six layers. Exercise NXVM's extended policy
+# The portable suites know only five layers. Exercise NXVM's extended policy
 # on the same trees, including inactive CMake branches and private fixtures.
 get_filename_component(tests "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 function(check_layer TEST_LAYER)
