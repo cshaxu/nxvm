@@ -11,4 +11,4 @@ transfer. Retain acceptance provenance across cleanup. Never follow links,
 discard a recovery transaction or delete unowned data. Check quota, invalid
 configuration, cache pollution, publication paths, test leases, acceptance
 and cleanup with the production tools. Do not repeat historical performance
-runs. No guest ABI or frozen source changes.
+runs. Only the five test trees may adapt self-test scratch paths, preserving standalone defaults. No guest ABI or production tree changes.

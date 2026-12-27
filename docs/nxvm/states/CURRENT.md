@@ -120,7 +120,12 @@ runos owns firmware, network and disk test routing only. Validate common
 configuration and both ABIs, then affected products and release recovery.
 Follow the guide, execution, coding,
 architecture and documentation rules. Cover Node, CMake, launcher paths,
-handoff and cleanup. No guest ABI, frozen changes or media writes.
+handoff and cleanup. No guest ABI or media writes.
+Owner extends S1 after P5 to the temporary locations in the five frozen
+test trees, their manifests and pin only. Retain standalone defaults.
+Suspend RunOS T41 before unrestricted full Windows delivery, then restore
+its packet and work. Check all App releases, integrations, cache purity
+and eight review areas.
 Preserve concurrent T41 work. Use the configured 10 GiB root with
 verified evidence transfer and release recovery. Stop on unsafe links,
 lost ownership, an active producer, insufficient space or policy failure.
