@@ -271,6 +271,18 @@ static void app_runos_test_addon_wddm_stream_offset(HANDLE device, const D3DDDI_
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == 10);
 }
 
+static void app_runos_test_addon_wddm_raster(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    D3DDDIARG_RENDERSTATE fill = {D3DDDIRS_FILLMODE, D3DFILL_SOLID};
+    D3DDDIARG_RENDERSTATE shade = {D3DDDIRS_SHADEMODE, D3DSHADE_GOURAUD};
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &fill) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &shade) == S_OK);
+    fill.Value = D3DFILL_WIREFRAME;
+    shade.Value = D3DSHADE_FLAT;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &fill) == D3DERR_NOTAVAILABLE);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &shade) == D3DERR_NOTAVAILABLE);
+}
+
 static void app_runos_test_addon_wddm_points_lines(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
     const app_runos_board_strip *strip)
 {
@@ -737,6 +749,7 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][0] == 0x3f800000u && strip->inputs[2][0][1] == 0xbf800000u);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][3] == 0x3f800000u && !strip->inputs[2][1][3]);
     app_runos_test_addon_wddm_index_buffers(device, ops, strip);
+    app_runos_test_addon_wddm_raster(device, ops);
     app_runos_test_addon_wddm_points_lines(device, ops, strip);
     app_runos_test_addon_wddm_branch(device, ops, strip);
     app_runos_test_addon_wddm_invalid_branch(device, ops);
@@ -1262,7 +1275,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     DDIGAMMACAPS gamma = {~0u};
     D3DCAPS9 caps;
     const UINT scanout = FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION;
-    const UINT texture = FORMATOP_TEXTURE | FORMATOP_OFFSCREEN_RENDERTARGET;
+    const UINT texture = FORMATOP_OFFSCREENPLAIN | FORMATOP_TEXTURE | FORMATOP_OFFSCREEN_RENDERTARGET;
     D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps) - 1};
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
     for (pass = 0; pass < 2; ++pass) {
@@ -1289,9 +1302,14 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
     request.DataSize = sizeof(formats);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[0].Format == D3DDDIFMT_A8R8G8B8 && !(formats[0].Operations & scanout));
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[1].Format == D3DDDIFMT_X8R8G8B8 && (formats[1].Operations & scanout) == scanout);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK((formats[0].Operations & formats[1].Operations & texture) == texture);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[0].Format == D3DDDIFMT_A8R8G8B8 &&
+        formats[0].Operations == (texture | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[1].Format == D3DDDIFMT_X8R8G8B8 &&
+        formats[1].Operations == (texture | scanout | FORMATOP_SAME_FORMAT_RENDERTARGET));
+    for (pass = 0; pass < ARRAYSIZE(formats); ++pass) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!formats[pass].FlipMsTypes && !formats[pass].BltMsTypes &&
+            !formats[pass].PrivateFormatBitCount);
+    }
     request.Type = D3DDDICAPS_GETD3DQUERYDATA;
     request.pData = &event;
     request.DataSize = sizeof(event);

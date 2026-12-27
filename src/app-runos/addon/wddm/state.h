@@ -1,3 +1,28 @@
+static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *args)
+{
+    UINT value = args->Value;
+    switch (args->State) {
+    case D3DDDIRS_FILLMODE:
+        return value == D3DFILL_SOLID ? S_OK : D3DERR_NOTAVAILABLE;
+    case D3DDDIRS_SHADEMODE:
+        return value == D3DSHADE_GOURAUD ? S_OK : D3DERR_NOTAVAILABLE;
+    case D3DDDIRS_POINTSIZE:
+        if (value != 0x3f800000u) return D3DERR_NOTAVAILABLE; /* one pixel */
+        break;
+    case D3DDDIRS_POINTSPRITEENABLE:
+    case D3DDDIRS_POINTSCALEENABLE:
+    case D3DDDIRS_ZENABLE:
+    case D3DDDIRS_ALPHATESTENABLE:
+    case D3DDDIRS_STENCILENABLE:
+    case D3DDDIRS_SRGBWRITEENABLE:
+        if (value) return D3DERR_NOTAVAILABLE;
+        break;
+    default:
+        return D3DERR_NOTAVAILABLE;
+    }
+    return S_OK;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     const D3DDDIARG_RENDERSTATE *args)
 {
@@ -28,19 +53,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     case D3DDDIRS_SCISSORTESTENABLE:
         state->clip = !!value;
         break;
-    case D3DDDIRS_POINTSIZE:
-        if (value != 0x3f800000u) return D3DERR_NOTAVAILABLE; /* one pixel */
-        break;
-    case D3DDDIRS_POINTSPRITEENABLE:
-    case D3DDDIRS_POINTSCALEENABLE:
-    case D3DDDIRS_ZENABLE:
-    case D3DDDIRS_ALPHATESTENABLE:
-    case D3DDDIRS_STENCILENABLE:
-    case D3DDDIRS_SRGBWRITEENABLE:
-        if (value) return D3DERR_NOTAVAILABLE;
-        break;
     default:
-        return D3DERR_NOTAVAILABLE;
+        return app_runos_addon_wddm_fixed_raster(args);
     }
     return S_OK;
 }
