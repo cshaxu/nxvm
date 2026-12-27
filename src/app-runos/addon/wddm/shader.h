@@ -61,32 +61,68 @@ static int app_runos_addon_wddm_slot(app_runos_addon_wddm_program_data *program,
     return -1;
 }
 
+/* Operand count includes the destination. Matrix rows, definitions
+ * and declarations are decoded separately. */
 static UINT app_runos_addon_wddm_operands(UINT opcode)
 {
+    static const BYTE arithmetic[] = {
+        0, 2, 3, 3, 4, 3, 2, 2, 3, 3, /* NOP through DP4 */
+        3, 3, 3, 3, 2, 2, 2, 3, 4, 2  /* MIN through FRC */
+    };
+    static const BYTE extended[] = {3, 3, 4, 2, 2, 4}; /* POW through SINCOS */
+    if (opcode < ARRAYSIZE(arithmetic)) return arithmetic[opcode];
+    if (opcode >= D3DSIO_POW && opcode <= D3DSIO_SINCOS) return extended[opcode - D3DSIO_POW];
     switch (opcode) {
-    case D3DSIO_LIT:
-    case D3DSIO_RCP:
-    case D3DSIO_RSQ:
-    case D3DSIO_EXP:
-    case D3DSIO_LOG:
-    case D3DSIO_FRC:
-    case D3DSIO_ABS:
-    case D3DSIO_NRM:
-    case D3DSIO_MOV: return 2;
-    case D3DSIO_LRP:
-    case D3DSIO_CMP:
-    case D3DSIO_MAD: return 4;
-    case D3DSIO_SLT:
-    case D3DSIO_SGE:
-    case D3DSIO_ADD:
-    case D3DSIO_SUB:
-    case D3DSIO_MUL:
-    case D3DSIO_DP3:
-    case D3DSIO_DP4:
-    case D3DSIO_MIN:
-    case D3DSIO_MAX:
+    case D3DSIO_EXPP:
+    case D3DSIO_LOGP: return 2;
     case D3DSIO_TEX: return 3;
+    case D3DSIO_CMP:
+    case D3DSIO_DP2ADD: return 4;
     default: return 0;
+    }
+}
+
+static BOOL app_runos_addon_wddm_scalar(BYTE swizzle)
+{
+    return swizzle == (swizzle & 3u) * 0x55u;
+}
+
+/* The host uses native sign and sin/cos. Check the SM2 scratch and
+ * approximation operands here even though the GPU needs only src0. */
+static BOOL app_runos_addon_wddm_temporaries(app_runos_board_instruction *op, BOOL pixel)
+{
+    const UINT dst = op->destination, a = op->source[0].slot;
+    const UINT b = op->source[1].slot, c = op->source[2].slot;
+    switch (op->opcode) {
+    case D3DSIO_CRS:
+        return dst < APP_RUNOS_ADDON_WDDM_INPUT && dst != a && dst != b && op->mask < 8 &&
+            op->source[0].swizzle == 0xe4 && op->source[1].swizzle == 0xe4;
+    case D3DSIO_SGN:
+        return !pixel && b < APP_RUNOS_ADDON_WDDM_INPUT && c < APP_RUNOS_ADDON_WDDM_INPUT && b != c;
+    case D3DSIO_SINCOS:
+        return dst < APP_RUNOS_ADDON_WDDM_INPUT && op->mask <= 3 &&
+            app_runos_addon_wddm_scalar(op->source[0].swizzle) &&
+            b >= APP_RUNOS_ADDON_WDDM_CONSTANT && c >= APP_RUNOS_ADDON_WDDM_CONSTANT && b != c;
+    case D3DSIO_NRM: return dst < APP_RUNOS_ADDON_WDDM_INPUT && dst != a;
+    default: return TRUE;
+    }
+}
+
+static BOOL app_runos_addon_wddm_arithmetic(app_runos_board_instruction *op, BOOL pixel)
+{
+    switch (op->opcode) {
+    case D3DSIO_EXPP:
+    case D3DSIO_LOGP:
+        op->opcode = op->opcode == D3DSIO_EXPP ? D3DSIO_EXP : D3DSIO_LOG;
+        return !pixel && app_runos_addon_wddm_scalar(op->source[0].swizzle);
+    case D3DSIO_DST:
+    case D3DSIO_LIT: return !pixel;
+    case D3DSIO_CMP: return pixel;
+    case D3DSIO_DP2ADD: return pixel && app_runos_addon_wddm_scalar(op->source[2].swizzle);
+    case D3DSIO_POW:
+        return app_runos_addon_wddm_scalar(op->source[0].swizzle) &&
+            app_runos_addon_wddm_scalar(op->source[1].swizzle);
+    default: return app_runos_addon_wddm_temporaries(op, pixel);
     }
 }
 
@@ -103,9 +139,7 @@ static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_program_data *pr
     op->destination = (BYTE)slot;
     op->mask = (BYTE)((dst & D3DSP_WRITEMASK_ALL) >> 16);
     op->saturate = !!(dst & D3DSPDM_SATURATE);
-    if (!op->mask || (op->opcode == D3DSIO_CMP && !pixel)) return FALSE;
-    if (op->opcode == D3DSIO_LIT && pixel) return FALSE;
-    if (op->opcode == D3DSIO_NRM && op->destination >= APP_RUNOS_ADDON_WDDM_INPUT) return FALSE;
+    if (!op->mask) return FALSE;
     if (op->opcode == D3DSIO_TEX) {
         UINT sampler = words[3];
         if (!pixel || app_runos_addon_wddm_register(sampler) != D3DSPR_SAMPLER ||
@@ -118,12 +152,11 @@ static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_program_data *pr
         slot = app_runos_addon_wddm_slot(program, src, pixel, FALSE);
         if (slot < 0 || !(src & 0x80000000u) || (src & ~(reg | D3DSP_SWIZZLE_MASK | D3DSPSM_NEG)))
             return FALSE;
-        if (op->opcode == D3DSIO_NRM && slot == op->destination) return FALSE;
         op->source[i].slot = (BYTE)slot;
         op->source[i].swizzle = (BYTE)(src >> D3DSP_SWIZZLE_SHIFT);
         op->source[i].negate = !!(src & D3DSPSM_NEG);
     }
-    return TRUE;
+    return app_runos_addon_wddm_arithmetic(op, pixel);
 }
 
 static BOOL app_runos_addon_wddm_declaration(const UINT *args, BOOL pixel)
@@ -201,6 +234,10 @@ static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *progr
         UINT word = words[pos], opcode = word & D3DSI_OPCODE_MASK;
         UINT count = (word & D3DSI_INSTLENGTH_MASK) >> D3DSI_INSTLENGTH_SHIFT;
         if (word == D3DSIO_END) return output && pos == size - 1;
+        if (word == D3DSIO_NOP) {
+            ++pos;
+            continue;
+        }
         if (opcode == D3DSIO_COMMENT) {
             count = (word & D3DSI_COMMENTSIZE_MASK) >> D3DSI_COMMENTSIZE_SHIFT;
         } else {

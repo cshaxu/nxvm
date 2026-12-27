@@ -117,11 +117,17 @@ static const char app_runos_machine_strip_source[] =
     "float power=clamp(x.w,-127.99609375,127.99609375);"
     "float spec=x.x>0 && x.y>0?pow(abs(x.y),power):0;"
     "v=float4(1,max(x.x,0),spec,1);}"
+    "else if(!pixel && op==17)v=float4(1,x.y*y.y,x.z,y.w);"
     "else if(op==18)v=lerp(z,y,x); else if(op==19)v=frac(x);"
+    "else if(op==32)v=y.x==0?1:pow(abs(x.x),y.x);"
+    "else if(op==33)v=float4(cross(x.xyz,y.xyz),0);"
+    "else if(!pixel && op==34)v=sign(x);"
     "else if(op==35)v=abs(x);"
     "else if(op==36){float len=dot(x.xyz,x.xyz);v=x*(len==0?largest:rsqrt(len));}"
+    "else if(op==37)v=float4(cos(x.x),sin(x.x),0,0);"
     "else if(pixel && op==66){v=image.Sample(filterState,x.xy);if(sourceXrgb)v.a=1;}"
     "else if(pixel && op==88)v=(x>=0)?y:z;"
+    "else if(pixel && op==90)v=dot(x.xy,y.xy)+z.x;"
     "if(t.x>>24)v=saturate(v);"
     "float4 old=dest==48?result.pos:dest==49?result.uv:r[min(dest,11u)];"
     "v=(mask&uint4(1,2,4,8))?v:old;"
@@ -143,11 +149,14 @@ static lib_bool app_runos_machine_instruction(const app_runos_board_instruction 
 {
     /* These are the shader model 2 opcode numbers, after guest decoding. */
     switch (op->opcode) {
-    case 16: return !pixel;
+    case 16: case 17: case 34: return !pixel;
+    case 33: return op->destination < 12 && op->mask < 8;
+    case 37: return op->destination < 12 && op->mask <= 3;
     case 36: return op->destination < 12 && op->destination != op->source[0].slot;
     case 66: return pixel && texture;
-    case 88: return pixel;
-    default: return (op->opcode >= 1 && op->opcode <= 15) || op->opcode == 18 || op->opcode == 19 || op->opcode == 35;
+    case 88: case 90: return pixel;
+    default: return (op->opcode >= 1 && op->opcode <= 15) || op->opcode == 18 || op->opcode == 19 ||
+        op->opcode == 32 || op->opcode == 35;
     }
 }
 

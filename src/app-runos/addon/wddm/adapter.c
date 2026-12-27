@@ -145,7 +145,8 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         if (request->OutputDataSize < sizeof(*caps)) return STATUS_BUFFER_TOO_SMALL;
         RtlZeroMemory(caps, sizeof(*caps));
 #if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
-        caps->WDDMVersion = DXGKDDI_WDDMv1;
+        /* Win7 DDI reserves WDDMVersion. All surface rows align to four bytes. */
+        caps->PresentationCaps.AlignmentShift = 2;
 #endif
         caps->HighestAcceptableAddress.LowPart = MAXULONG;
         caps->MaxAllocationListSlotId = DXGK_PRESENT_MAX_INDEX;

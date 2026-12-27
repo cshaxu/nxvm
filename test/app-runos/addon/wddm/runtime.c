@@ -379,6 +379,37 @@ static void app_runos_test_addon_wddm_constant_slots(HANDLE device, const D3DDDI
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, words) == D3DERR_INVALIDCALL);
 }
 
+static void app_runos_test_addon_wddm_arithmetic(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    UINT vs[] = {
+        D3DVS_VERSION(2, 0), D3DSIO_NOP,
+        0x02000000 | D3DSIO_EXPP, 0x800f0000, 0xa0000000,
+        0x02000000 | D3DSIO_LOGP, 0x800f0001, 0x80550000,
+        0x04000000 | D3DSIO_SGN, 0x800f0002, 0x80e40001, 0x80e40003, 0x80e40004,
+        0x03000000 | D3DSIO_DST, 0xc00f0000, 0x80e40000, 0x80e40002, D3DSIO_END
+    };
+    UINT ps[] = {
+        D3DPS_VERSION(2, 0),
+        0x04000000 | D3DSIO_SINCOS, 0x80030000, 0xa0000000, 0xa0e40001, 0xa0e40002,
+        0x03000000 | D3DSIO_CRS, 0x80070001, 0x80e40000, 0xa0e40003,
+        0x03000000 | D3DSIO_POW, 0x800f0002, 0x80aa0001, 0xa0550000,
+        0x04000000 | D3DSIO_DP2ADD, 0x800f0800, 0x80e40000, 0xa0e40000, 0x80000002, D3DSIO_END
+    };
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(vs)};
+    D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(ps)};
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
+    vs[12] = vs[11]; /* SGN scratch registers must differ. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, vs) == D3DERR_INVALIDCALL);
+    ps[7] = 0x80070000; /* CRS aliases its first operand. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
+    ps[7] = 0x80070001;
+    ps[5] = ps[4]; /* SINCOS coefficient registers must differ. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
+}
+
 static void app_runos_test_addon_wddm_matrices(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     static const UINT forms[][2] = {
@@ -548,6 +579,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_shared_view(client.hDevice, &ops);
     app_runos_test_addon_wddm_local_constants(client.hDevice, &ops);
     app_runos_test_addon_wddm_constant_slots(client.hDevice, &ops);
+    app_runos_test_addon_wddm_arithmetic(client.hDevice, &ops);
     app_runos_test_addon_wddm_matrices(client.hDevice, &ops);
     app_runos_test_addon_wddm_matrix_limit(client.hDevice, &ops);
     app_runos_test_addon_wddm_shaders(client.hDevice, &ops);
