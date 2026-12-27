@@ -385,7 +385,8 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     }
     ID3D11DeviceContext_RSSetViewports(ctx, 1, &viewport);
     ID3D11DeviceContext_OMSetRenderTargets(ctx, 1, &gpu->view, LIB_NULL);
-    ID3D11DeviceContext_IASetPrimitiveTopology(ctx, D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+    ID3D11DeviceContext_IASetPrimitiveTopology(ctx, count == 1 ? D3D11_PRIMITIVE_TOPOLOGY_POINTLIST :
+        count == 2 ? D3D11_PRIMITIVE_TOPOLOGY_LINELIST : D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     ID3D11DeviceContext_VSSetShader(ctx, vertex, LIB_NULL, 0);
     ID3D11DeviceContext_PSSetShader(ctx, pixel, LIB_NULL, 0);
     ID3D11DeviceContext_PSSetShaderResources(ctx, 0, 1, &input);

@@ -140,14 +140,28 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_submit(&engine);
     app_runos_test_machine_gpu_finish(&engine, 10);
     lib_test_assert(pixels[6] == 0xffff0000u);
+    /* The viewport starts at x=1. A point at (-1,0.5) hits (1,1)
+     * only. A line from there crosses (2,1) but not the next row. */
+    control->strip.inputs[0][0][1] = control->strip.inputs[1][0][1] = 0x3f000000u;
+    control->strip.constants[0][4][0] = 0x3f000000u;
+    control->strip.count = 1;
+    app_runos_test_machine_gpu_submit(&engine);
+    app_runos_test_machine_gpu_finish(&engine, 11);
+    lib_test_assert(pixels[6] == 0xffff8040u && pixels[7] == 0xffff0000u && pixels[11] == 0xffff0000u);
+    pixels[8] = 2; /* Immediately beyond the right clip edge. */
+    control->strip.count = 2;
+    app_runos_test_machine_gpu_submit(&engine);
+    app_runos_test_machine_gpu_finish(&engine, 12);
+    lib_test_assert(pixels[7] == 0xffff8040u && pixels[11] == 0xffff0000u && pixels[8] == 2);
+    control->strip.count = 4;
     control->strip.pixel.code[0] = (app_runos_board_instruction){66, 48, 15, 0, {{12, 0xe4, 0, 0}}};
     app_runos_test_machine_gpu_submit(&engine);
-    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 10);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 12);
     control->strip.pixel.code[0].opcode = 1;
     control->strip.pixel.code[0].source[0].slot = 17;
     control->strip.vertex.code[0].opcode = 88;
     app_runos_test_machine_gpu_submit(&engine);
-    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 10);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 12);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

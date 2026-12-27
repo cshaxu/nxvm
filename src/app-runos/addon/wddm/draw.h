@@ -68,9 +68,15 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
 {
     app_runos_addon_wddm_command command = {APP_RUNOS_ADDON_WDDM_DRAW};
     const app_runos_addon_wddm_resource *source = NULL;
+    /* Lists consume an entire primitive. Strips share vertices, and
+     * a fan reuses the first vertex of the draw. */
+    static const struct { UINT size, advance; } topology[] = {
+        {1, 1}, {2, 2}, {2, 1}, /* point list, line list, line strip */
+        {3, 3}, {3, 1}, {3, 1}  /* triangle list, strip, fan */
+    };
+    const UINT shape = (UINT)type - D3DPT_POINTLIST;
     UINT n = 0;
-    if ((type != D3DPT_TRIANGLESTRIP && type != D3DPT_TRIANGLELIST && type != D3DPT_TRIANGLEFAN) ||
-        !count || count > 65535 || !device->target || !device->pixel ||
+    if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target || !device->pixel ||
         (!device->stride && !device->buffer) ||
         (indexed && !device->indices)) return D3DERR_INVALIDCALL;
     command.width = device->target->width;
@@ -87,16 +93,16 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
         app_runos_addon_wddm_vertices packet;
         HRESULT hr;
         UINT i;
-        packet.count = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : 3;
+        packet.count = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : topology[shape].size;
         for (i = 0; i < packet.count; ++i) {
-            UINT relative = (type == D3DPT_TRIANGLELIST ? 3 * n : n) + i;
+            UINT relative = topology[shape].advance * n + i;
             if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
             if (start > MAXDWORD - relative || !app_runos_addon_wddm_vertex_offset(
                     device, indexed, start + relative, base, &packet.offset[i])) return D3DERR_INVALIDCALL;
         }
         hr = app_runos_addon_wddm_send(device, device->target, source, &command, &packet);
         if (FAILED(hr)) return hr;
-        n += packet.count - 2;
+        n += packet.count == 4 ? 2 : 1;
     }
     return S_OK;
 }

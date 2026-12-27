@@ -159,7 +159,7 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
             app_runos_board_pci_transfer(control->bus, &control->display->pci,
                 control->descriptor + sizeof(*p), &control->strip, sizeof(control->strip),
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
-            control->strip.count < 3 || control->strip.count > 4) return LIB_FALSE;
+            !control->strip.count || control->strip.count > 4) return LIB_FALSE;
     } else {
         if (control->packets != 1) return LIB_FALSE;
         control->strip.count = 0;

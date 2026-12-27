@@ -200,6 +200,28 @@ static void app_runos_test_addon_wddm_stream_offset(HANDLE device, const D3DDDI_
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == 10);
 }
 
+static void app_runos_test_addon_wddm_points_lines(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip)
+{
+    D3DDDIARG_RENDERSTATE size = {D3DDDIRS_POINTSIZE, 0x3f800000u};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_POINTLIST, 0, 3};
+    UINT before = app_runos_test_addon_wddm_submitted;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &size) == S_OK);
+    size.Value = 0x40000000u;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &size) == D3DERR_NOTAVAILABLE);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 1 && strip->inputs[0][0][0] == 0x3f800000u);
+    draw.PrimitiveType = D3DPT_LINESTRIP;
+    draw.PrimitiveCount = 2;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 2 && !strip->inputs[0][0][0] && strip->inputs[1][0][0] == 0x3f800000u);
+    draw.PrimitiveType = D3DPT_LINELIST;
+    draw.PrimitiveCount = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 2 && strip->inputs[0][0][0] == 0xbf800000u);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 6);
+}
+
 static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     static const D3DDDIVERTEXELEMENT position = {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0};
@@ -251,6 +273,7 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
         strip->vertex.code[0].source[1].slot);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][0] == 0x3f800000u && strip->inputs[2][0][1] == 0xbf800000u);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][3] == 0x3f800000u && !strip->inputs[2][1][3]);
+    app_runos_test_addon_wddm_points_lines(device, ops, strip);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderDecl(device, layout.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, solid.ShaderHandle) == S_OK);

@@ -28,6 +28,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     case D3DDDIRS_SCISSORTESTENABLE:
         state->clip = !!value;
         break;
+    case D3DDDIRS_POINTSIZE:
+        if (value != 0x3f800000u) return D3DERR_NOTAVAILABLE; /* one pixel */
+        break;
+    case D3DDDIRS_POINTSPRITEENABLE:
+    case D3DDDIRS_POINTSCALEENABLE:
     case D3DDDIRS_ZENABLE:
     case D3DDDIRS_ALPHATESTENABLE:
     case D3DDDIRS_STENCILENABLE:
