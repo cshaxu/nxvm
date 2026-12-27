@@ -45,18 +45,18 @@ static lib_i32 nxvm_machine_test_runtime_support_verify_wait_speed(nxvm_machine_
     if (x86_core_base_machine_get_elapsed_ticks(session->x86_core_base_machine_context, &before) != LIB_STATUS_OK) {
         return 1;
     }
-    nxvm_machine_runtime_executor_state_start(&session->control.state);
+    nxvm_machine_runtime_executor_state_start(&session->control);
     if (nxvm_machine_runtime_waiting_advance(session, &waiting, &advanced) != LIB_STATUS_OK ||
         !advanced || x86_core_base_machine_get_elapsed_ticks(session->x86_core_base_machine_context, &after) !=
             LIB_STATUS_OK || after <= before) {
-        nxvm_machine_runtime_executor_state_stop(&session->control.state);
+        nxvm_machine_runtime_executor_state_stop(&session->control);
         return 1;
     }
     if (nxvm_machine_runtime_set_speed(session, NXVM_MACHINE_RUNTIME_SPEED_STANDARD) != LIB_STATUS_INVALID_STATE) {
-        nxvm_machine_runtime_executor_state_stop(&session->control.state);
+        nxvm_machine_runtime_executor_state_stop(&session->control);
         return 1;
     }
-    nxvm_machine_runtime_executor_state_stop(&session->control.state);
+    nxvm_machine_runtime_executor_state_stop(&session->control);
     /* Stop may arrive after the runner's active check but before HLT service.
      * Cancellation must neither advance guest time nor become a fault. */
     before = after;

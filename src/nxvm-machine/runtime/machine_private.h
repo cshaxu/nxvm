@@ -45,7 +45,7 @@ struct nxvm_machine_runtime_instance {
      * boolean driver result.  It distinguishes an abnormal executor unwind
      * from an ordinary product stop without inventing a second Core fault. */
     lib_bool runner_failed;
-    nxvm_machine_runtime_control_state control;
+    nxvm_machine_runtime_executor_state control;
     nxvm_machine_runtime_speed speed;
     lib_u64 pacing_host_origin_units;
     lib_u64 pacing_host_units_per_second;

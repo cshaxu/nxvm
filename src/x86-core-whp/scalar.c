@@ -110,6 +110,14 @@ static lib_bool x86_core_whp_shift(WHV_REGISTER_VALUE *v, lib_u8 field, lib_u8 r
     return LIB_TRUE;
 }
 
+static void x86_core_whp_signed_product(WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes,
+    lib_u32 left, lib_u32 right)
+{
+    const x86_core_base_cpu_alu_product product = x86_core_base_cpu_alu_multiply(left, right, bytes * 8u, LIB_TRUE);
+    x86_core_whp_flags(v, X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF, product.overflow ? X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF : 0u);
+    x86_core_whp_scalar_write(v, reg, bytes, (lib_u32)product.value);
+}
+
 static lib_bool x86_core_whp_reg_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 field,
     lib_u8 rm, lib_u8 bytes, lib_u32 imm)
 {
@@ -121,6 +129,10 @@ static lib_bool x86_core_whp_reg_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 fie
     case 0xc0u: case 0xc1u: return x86_core_whp_shift(v, field, rm, bytes, (lib_u8)imm);
     case 0x84u: case 0x85u:
         x86_core_whp_arithmetic(v, 8u, rm, bytes, x86_core_whp_read_reg(v, field, bytes));
+        return LIB_TRUE;
+    case 0x69u: case 0x6bu:
+        x86_core_whp_signed_product(v, field, bytes, value,
+            op == 0x6bu ? (lib_u32)x86_core_base_cpu_data_signed(imm, 8u) : imm);
         return LIB_TRUE;
     case 0xf6u: case 0xf7u:
         if (field >= 4u) return x86_core_whp_wide_op(v, field, bytes, value);
@@ -138,14 +150,6 @@ static lib_bool x86_core_whp_reg_op(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 fie
             x86_core_whp_read_reg(v, op & 2u ? rm : field, bytes));
         return LIB_TRUE;
     }
-}
-
-static void x86_core_whp_signed_product(WHV_REGISTER_VALUE *v, lib_u8 reg, lib_u8 bytes,
-    lib_u32 left, lib_u32 right)
-{
-    const x86_core_base_cpu_alu_product product = x86_core_base_cpu_alu_multiply(left, right, bytes * 8u, LIB_TRUE);
-    x86_core_whp_flags(v, X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF, product.overflow ? X86_CORE_BASE_CPU_ALU_CF | X86_CORE_BASE_CPU_ALU_OF : 0u);
-    x86_core_whp_scalar_write(v, reg, bytes, (lib_u32)product.value);
 }
 
 static lib_bool x86_core_whp_extended_reg(WHV_REGISTER_VALUE *v, const x86_core_base_cpu_decode_instruction *d, lib_u32 imm)
@@ -168,8 +172,6 @@ static lib_bool x86_core_whp_extended_reg(WHV_REGISTER_VALUE *v, const x86_core_
             bits, count, (op & 8u) != 0u);
         x86_core_whp_flags(v, X86_CORE_BASE_CPU_ALU_ALL, out.flags);
         x86_core_whp_scalar_write(v, rm, bytes, out.value);
-    } else if (op == 0xafu) {
-        x86_core_whp_signed_product(v, reg, bytes, x86_core_whp_read_reg(v, reg, bytes), value);
     } else return LIB_FALSE;
     return LIB_TRUE;
 }
@@ -296,30 +298,66 @@ static lib_bool x86_core_whp_bit_op(WHV_REGISTER_VALUE *v, const x86_core_base_c
     return LIB_TRUE;
 }
 
+static lib_bool x86_core_whp_memory_alu(WHV_REGISTER_VALUE *v, lib_u8 op, lib_u8 field,
+    lib_u8 width, lib_u32 imm, x86_core_whp_operand *out)
+{
+    if ((op & 0xfeu) == 0xf6u && (!field || field >= 4u)) {
+        out->action = field ? X86_CORE_WHP_OPERAND_WIDE : X86_CORE_WHP_OPERAND_TEST_IMM;
+        out->reg = field;
+        out->value = imm;
+    } else if ((op & 0xfeu) == 0x84u) {
+        out->reg = field;
+        out->action = X86_CORE_WHP_OPERAND_REG_ALU;
+        out->value = 8u;
+    } else if (op < 0x40u && (op & 6u) == 0u) {
+        out->reg = x86_core_base_cpu_decode_reg(op);
+        out->write = out->reg != 7u;
+        out->action = out->write ? X86_CORE_WHP_OPERAND_ALU : X86_CORE_WHP_OPERAND_CMP_IMM;
+        out->value = x86_core_whp_read_reg(v, field, width);
+    } else if (op < 0x40u && (op & 6u) == 2u) {
+        out->action = X86_CORE_WHP_OPERAND_REG_ALU;
+        out->reg = field;
+        out->value = x86_core_base_cpu_decode_reg(op);
+    } else return LIB_FALSE;
+    return LIB_TRUE;
+}
+
 static lib_bool x86_core_whp_operand_op(WHV_REGISTER_VALUE *v, const x86_core_base_cpu_decode_instruction *d, const lib_u8 *code,
     lib_u32 imm, x86_core_whp_operand *out)
 {
     const lib_u8 op = d->opcode, m = d->operand.modrm;
     const lib_u8 field = x86_core_base_cpu_decode_reg(m), rm = x86_core_base_cpu_decode_rm(m);
     const lib_bool memory = x86_core_base_cpu_decode_mod(m) != 3u;
-    const lib_bool exchange_add = d->extended && (op & 0xfeu) == 0xc0u;
-    const lib_u8 width = (d->extended && !exchange_add) || (op & 1u) ? d->wide : 1u;
+    lib_u8 width = op & 1u ? d->wide : 1u;
     const x86_core_base_cpu_decode_ea ea = d->operand.ea;
     lib_u32 offset = 0u;
     if (memory)
         offset = x86_core_base_cpu_decode_offset(ea, x86_core_whp_component(v, ea.base), x86_core_whp_component(v, ea.index),
             x86_core_whp_literal(code + d->displacement_at, ea.displacement), d->address);
-    if (!d->extended && (op & 0xfcu) == 0x88u) {
+    if (d->extended) {
+        if ((op & 0xfeu) == 0xc0u) {
+            out->action = X86_CORE_WHP_OPERAND_XADD;
+            out->write = LIB_TRUE;
+            out->reg = field;
+            out->value = x86_core_whp_read_reg(v, field, width);
+        } else if ((op & 0xf6u) == 0xb6u) {
+            out->action = op & 8u ? X86_CORE_WHP_OPERAND_SIGN_EXTEND : X86_CORE_WHP_OPERAND_ZERO_EXTEND;
+            out->reg = field;
+            out->result_bytes = d->wide;
+            width = 1u + (op & 1u);
+        } else if (op == 0xafu) {
+            out->action = X86_CORE_WHP_OPERAND_IMUL;
+            out->reg = field;
+        } else if ((op & 0xe7u) == 0xa3u || op == 0xbau) {
+            width = d->wide;
+            if (!x86_core_whp_bit_op(v, d, imm, &offset, out)) return LIB_FALSE;
+        } else return !memory && x86_core_whp_extended_reg(v, d, imm);
+    } else if ((op & 0xfcu) == 0x88u) {
         const lib_bool load = (op & 2u) != 0u;
-        if (!memory) {
-            x86_core_whp_scalar_write(v, load ? field : rm, width, x86_core_whp_read_reg(v, load ? rm : field, width));
-            return LIB_TRUE;
-        }
         out->write = !load;
         out->reg = field;
         if (!load) out->value = x86_core_whp_read_reg(v, field, width);
-        out->bytes = width;
-    } else if (!d->extended && (op == 0x8eu || op == 0x8cu)) {
+    } else if (op == 0x8eu || op == 0x8cu) {
         /* Conventional real data segments only. SS also inhibits IRQs. */
         if ((field != 0u && field != 3u) || (v[X86_CORE_WHP_CR0].Reg32 & 1u)) return LIB_FALSE;
         const lib_u8 index = field ? X86_CORE_WHP_DS : X86_CORE_WHP_ES;
@@ -336,36 +374,9 @@ static lib_bool x86_core_whp_operand_op(WHV_REGISTER_VALUE *v, const x86_core_ba
             return LIB_FALSE;
         out->reg = index;
         out->action = X86_CORE_WHP_OPERAND_LOAD_SEGMENT;
-        out->bytes = 2u;
-    } else if (d->extended && (op & 0xf6u) == 0xb6u) {
-        out->action = op & 8u ? X86_CORE_WHP_OPERAND_SIGN_EXTEND : X86_CORE_WHP_OPERAND_ZERO_EXTEND;
-        out->reg = field;
-        out->result_bytes = width;
-        out->bytes = 1u + (op & 1u);
-    } else if (!d->extended && op == 0xffu && field == 4u) {
+        width = 2u;
+    } else if (op == 0xffu && field == 4u) {
         out->action = X86_CORE_WHP_OPERAND_BRANCH;
-        out->bytes = width;
-    } else if (memory && d->extended && op == 0xafu) {
-        out->action = X86_CORE_WHP_OPERAND_IMUL;
-        out->bytes = width;
-        out->reg = field;
-    }
-    if (out->bytes) {
-        if (memory) return x86_core_whp_linear(v, d->segment, ea.base == 4u || ea.base == 5u,
-            offset, out->bytes, &out->address);
-        x86_core_whp_scalar_result(v, out, x86_core_whp_read_reg(v, rm, out->bytes));
-        *out = (x86_core_whp_operand){0};
-        return LIB_TRUE;
-    }
-    if (exchange_add) {
-        out->action = X86_CORE_WHP_OPERAND_XADD;
-        out->write = LIB_TRUE;
-        out->reg = field;
-        out->value = x86_core_whp_read_reg(v, field, width);
-    } else if (d->extended) {
-        if ((op & 0xe7u) != 0xa3u && op != 0xbau)
-            return !memory && x86_core_whp_extended_reg(v, d, imm);
-        if (!x86_core_whp_bit_op(v, d, imm, &offset, out)) return LIB_FALSE;
     } else if (op == 0xffu && (field == 6u || field == 2u) &&
         width == 4u && (v[X86_CORE_WHP_CR0].Reg32 & 1u)) {
         out->action = field == 2u ? X86_CORE_WHP_OPERAND_CALL : X86_CORE_WHP_OPERAND_PUSH;
@@ -383,27 +394,6 @@ static lib_bool x86_core_whp_operand_op(WHV_REGISTER_VALUE *v, const x86_core_ba
         out->reg = field;
         out->write = field != 7u;
         out->value = imm;
-    } else if (memory && (op & 0xfeu) == 0xf6u && (!field || field >= 4u)) {
-        out->action = field ? X86_CORE_WHP_OPERAND_WIDE : X86_CORE_WHP_OPERAND_TEST_IMM;
-        out->reg = field;
-        out->value = imm;
-    } else if (memory && (op & 0xfeu) == 0x84u) {
-        out->reg = field;
-        out->action = X86_CORE_WHP_OPERAND_REG_ALU;
-        out->value = 8u;
-    } else if (memory && op < 0x40u && (op & 6u) == 0u) {
-        out->reg = x86_core_base_cpu_decode_reg(op);
-        out->write = out->reg != 7u;
-        out->action = out->write ? X86_CORE_WHP_OPERAND_ALU : X86_CORE_WHP_OPERAND_CMP_IMM;
-        out->value = x86_core_whp_read_reg(v, field, width);
-    } else if (memory && op < 0x40u && (op & 6u) == 2u) {
-        out->action = X86_CORE_WHP_OPERAND_REG_ALU;
-        out->reg = field;
-        out->value = x86_core_base_cpu_decode_reg(op);
-    } else if (!memory && (op == 0x69u || op == 0x6bu)) {
-        x86_core_whp_signed_product(v, field, width, x86_core_whp_read_reg(v, rm, width),
-            op == 0x6bu ? (lib_u32)x86_core_base_cpu_data_signed(imm, 8u) : imm);
-        return LIB_TRUE;
     } else if (op == 0x8du && memory) {
         x86_core_whp_scalar_write(v, field, width, offset);
         return LIB_TRUE;
@@ -414,13 +404,20 @@ static lib_bool x86_core_whp_operand_op(WHV_REGISTER_VALUE *v, const x86_core_ba
     } else if ((op & 0xfeu) == 0xc6u && field == 0u) {
         out->value = imm;
         out->write = LIB_TRUE;
-    } else return !memory && x86_core_whp_reg_op(v, op, field, rm, width, imm);
+    } else if (!memory) return x86_core_whp_reg_op(v, op, field, rm, width, imm);
+    else if (!x86_core_whp_memory_alu(v, op, field, width, imm, out)) return LIB_FALSE;
     out->bytes = width;
     if (memory) return x86_core_whp_linear(v, d->segment, ea.base == 4u || ea.base == 5u,
         offset, width, &out->address);
-    if (out->action != X86_CORE_WHP_OPERAND_MOV)
-        out->value = x86_core_whp_scalar_modify(v, out, x86_core_whp_read_reg(v, rm, width));
-    if (out->write) x86_core_whp_scalar_write(v, rm, width, out->value);
+    /* A register source completes here using the same result semantics
+     * as a memory read. Only destinations commit the modified r/m value. */
+    if (!out->write) {
+        x86_core_whp_scalar_result(v, out, x86_core_whp_read_reg(v, rm, width));
+    } else {
+        if (out->action != X86_CORE_WHP_OPERAND_MOV)
+            out->value = x86_core_whp_scalar_modify(v, out, x86_core_whp_read_reg(v, rm, width));
+        x86_core_whp_scalar_write(v, rm, width, out->value);
+    }
     *out = (x86_core_whp_operand){0};
     return LIB_TRUE;
 }

@@ -1120,16 +1120,15 @@ lib_status x86_core_base_machine_memory_query_physical(const x86_core_base_machi
     return LIB_STATUS_OK;
 }
 
-/* Core cache-enable policy: direct RAM only. Prove the whole span is plain
- * or resolve each byte so a narrow provider cannot disappear into RAM. */
+/* Prove plain RAM directly. Otherwise every byte must have one contiguous
+ * route and a cacheable device must also accept the complete line. */
 lib_status x86_core_base_machine_memory_query_cpu_cache(const x86_core_base_machine_memory_map *ram,
     lib_u32 physical, lib_bool reset_fetch, lib_bool check_fill,
     lib_u32 *out_address, lib_bool *out_fill_enabled)
 {
     lib_u32 first;
-    lib_size first_offset = 0u;
     const x86_core_base_machine_memory_device_provider *first_provider = LIB_NULL;
-    lib_u32 first_provider_address = 0u;
+    lib_u32 first_address = 0u;
 
     if (ram == LIB_NULL || out_address == LIB_NULL || out_fill_enabled == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
@@ -1157,20 +1156,16 @@ lib_status x86_core_base_machine_memory_query_cpu_cache(const x86_core_base_mach
         if (status != LIB_STATUS_OK) return LIB_STATUS_OK;
         if (byte == 0u) {
             first_provider = provider;
-            first_provider_address = provider_physical;
-            if (provider == LIB_NULL) first_offset = offset;
+            first_address = provider_physical;
             if (provider != LIB_NULL && (provider->cache_probe == LIB_NULL ||
                 provider->read_instruction != LIB_NULL ||
                 !provider->cache_probe(provider->owner, provider_physical, 16u)))
                 return LIB_STATUS_OK;
         }
-        if (provider != first_provider) return LIB_STATUS_OK;
-        if (provider != LIB_NULL) {
-            if (provider_physical != first_provider_address + byte) return LIB_STATUS_OK;
-        } else if (offset != first_offset + byte || offset !=
-                x86_core_base_machine_memory_decode_address(ram, first + byte)) {
-            return LIB_STATUS_OK;
-        }
+        /* On the RAM route the resolver returns the decoded address alongside
+         * its backing offset. An alias cannot qualify as ordinary RAM. */
+        if (provider != first_provider || provider_physical != first_address + byte ||
+            (provider == LIB_NULL && offset != provider_physical)) return LIB_STATUS_OK;
     }
     if (first_provider != LIB_NULL) {
         const x86_core_base_machine_memory_device_provider *line_provider;
@@ -1183,7 +1178,7 @@ lib_status x86_core_base_machine_memory_query_cpu_cache(const x86_core_base_mach
         /* The actual fill is a whole-line access; it must not select a
          * different provider from the bytewise route proof. */
         if (status != LIB_STATUS_OK || line_provider != first_provider ||
-            line_physical != first_provider_address) return LIB_STATUS_OK;
+            line_physical != first_address) return LIB_STATUS_OK;
     }
     *out_fill_enabled = LIB_TRUE;
     return LIB_STATUS_OK;

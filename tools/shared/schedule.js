@@ -41,6 +41,8 @@ function resources(row, test) {
 function laneKey(row, name, locks) {
     if (row.group === 'unit') {
         if (mutations.has(name)) return name;
+        if (name === 'x86-core-soft.test-types-boundary' || name === 'nxvm-hardware.test-types-boundary')
+            return name;
         return 'unit:' + locks.join(',');
     }
     if (row.group === 'integration' && !locks.length &&
@@ -76,8 +78,15 @@ function split(requests, registrations, isolated = false) {
         const parts = [];
         for (const [key, names] of lanes) {
             const size = key === 'dependent' ? names.length : 48;
-            for (let i = 0; i < names.length; i += size) {
-                const expected = names.slice(i, i + size);
+            // Neighboring CPU vectors and board probes have correlated costs.
+            // Distribute independent cases across the same number of leases.
+            const count = Math.ceil(names.length / size);
+            const spread = count > 1 && key === 'unit:' &&
+                (row.owner === 'x86-core-soft' || row.owner === 'nxvm-hardware') &&
+                independent({ ...row, expected: names }, tests);
+            const batches = Array.from({ length: count }, () => []);
+            names.forEach((name, i) => batches[spread ? i % count : Math.floor(i / size)].push(name));
+            for (const expected of batches) {
                 const locks = [...new Set(expected.flatMap(n => resources(row, tests.get(n))))];
                 const covers = row.covers.filter(c => expected.includes(c.name));
                 const purposes = Object.fromEntries(expected.map(n => [n, row.purposes[n]]));

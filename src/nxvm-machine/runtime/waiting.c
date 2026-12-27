@@ -96,7 +96,7 @@ static lib_bool nxvm_machine_runtime_pacing_target_due(nxvm_machine_runtime_inst
             observation->pacing_ticks_per_second, host_units -
             session->pacing_host_origin_units,
             session->pacing_host_units_per_second) > 0) {
-        if (!nxvm_machine_runtime_control_is_running(&session->control)) return LIB_FALSE;
+        if (!nxvm_machine_runtime_executor_state_is_active(&session->control)) return LIB_FALSE;
         /* Keep the final sub-millisecond interval responsive without a
          * fixed 1 ms oversleep. Neither branch advances guest time. */
         if (nxvm_machine_runtime_pacing_waits_at_least_millisecond(session, observation,
@@ -147,7 +147,7 @@ lib_status nxvm_machine_runtime_waiting_advance(nxvm_machine_runtime_instance *s
     }
     /* Stop can arrive after the runner's active check. It cancels remaining
      * HLT service; it is not a failed guest operation. */
-    if (!nxvm_machine_runtime_control_is_running(&session->control)) return LIB_STATUS_OK;
+    if (!nxvm_machine_runtime_executor_state_is_active(&session->control)) return LIB_STATUS_OK;
     status = x86_core_base_machine_capture_time_observation(session->x86_core_base_machine_context,
         &observation);
     if (status != LIB_STATUS_OK) return status;

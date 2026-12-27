@@ -493,6 +493,16 @@ static lib_i32 x86_core_base_test_machine_mapping_runs(void)
         x86_core_base_machine_memory_map_install_aliases(map, &alias, 1u, LIB_TRUE) != LIB_STATUS_OK;
     x86_core_base_machine_memory_freeze_mappings(map);
 
+    /* A narrow device may decline the line yet claim a single byte. */
+    lib_bool fill;
+    lib_u32 address;
+    failed |= x86_core_base_machine_memory_query_cpu_cache(map, 0x63004u, LIB_FALSE,
+        LIB_TRUE, &address, &fill) != LIB_STATUS_OK || !fill || address != 0x63004u;
+    calls = 1u;
+    failed |= x86_core_base_machine_memory_query_cpu_cache(map, 0x63004u, LIB_FALSE,
+        LIB_TRUE, &address, &fill) != LIB_STATUS_OK || fill;
+    calls = 0u;
+
     /* The very first loan can start on a complete group. */
     failed |= x86_core_base_machine_memory_map_next(map, 0x100000u).bytes != 0x4a000u ||
         map->data.fresh_backing;

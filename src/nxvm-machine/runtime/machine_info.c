@@ -55,7 +55,7 @@ lib_status nxvm_machine_runtime_get_information(const nxvm_machine_runtime_insta
     }
     out_information->external_firmware = session->construction.firmware_provider != LIB_NULL;
     out_information->active = nxvm_machine_runtime_executor_state_is_active(
-        &session->control.state);
+        &session->control);
     fault = &session->fault_outcome;
     out_information->fault_valid = fault->valid;
     if (fault->valid) {

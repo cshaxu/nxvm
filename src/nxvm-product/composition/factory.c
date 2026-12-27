@@ -66,7 +66,7 @@ lib_status nxvm_product_composition_compose_machine(const nxvm_product_compositi
 {
     nxvm_machine_runtime_config config;
     nxvm_machine_runtime_construction construction;
-    nxvm_machine_runtime_instance *machine = LIB_NULL;
+    nxvm_machine_runtime_instance *machine;
     emulator_machine_driver driver = {0};
     lib_status status;
 
@@ -78,19 +78,23 @@ lib_status nxvm_product_composition_compose_machine(const nxvm_product_compositi
          binding->initial_speed != NXVM_MACHINE_RUNTIME_SPEED_TURBO))
         return LIB_STATUS_INVALID_ARGUMENT;
     status = nxvm_product_composition_configure_machine(binding, request, &config);
-    if (status == LIB_STATUS_OK)
-        status = binding->prepare(&config, binding->firmware, &construction);
-    if (status == LIB_STATUS_OK) {
-        status = nxvm_product_composition_admit_execution(binding, &construction);
-        if (status == LIB_STATUS_OK && binding->attach_context != LIB_NULL)
-            status = binding->attach_context(binding->context, &construction);
-        if (status != LIB_STATUS_OK && construction.profile.release != LIB_NULL)
+    if (status != LIB_STATUS_OK) return status;
+    status = binding->prepare(&config, binding->firmware, &construction);
+    if (status != LIB_STATUS_OK) return status;
+
+    status = nxvm_product_composition_admit_execution(binding, &construction);
+    if (status == LIB_STATUS_OK && binding->attach_context != LIB_NULL)
+        status = binding->attach_context(binding->context, &construction);
+    if (status != LIB_STATUS_OK) {
+        if (construction.profile.release != LIB_NULL)
             construction.profile.release(construction.profile.context);
+        return status;
     }
-    if (status == LIB_STATUS_OK)
-        status = nxvm_machine_runtime_create(&config, &construction, &machine);
-    if (status == LIB_STATUS_OK)
-        status = nxvm_machine_runtime_set_speed(machine, binding->initial_speed);
+
+    /* Create consumes the prepared profile even when creation fails. */
+    status = nxvm_machine_runtime_create(&config, &construction, &machine);
+    if (status != LIB_STATUS_OK) return status;
+    status = nxvm_machine_runtime_set_speed(machine, binding->initial_speed);
     if (status == LIB_STATUS_OK)
         status = nxvm_machine_runtime_describe_emulator_driver(machine, &driver);
     if (status != LIB_STATUS_OK) {

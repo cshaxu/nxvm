@@ -279,9 +279,9 @@ static void nxvm_hardware_chips_fdc8272_publish_ndma_request(nxvm_hardware_chips
     }
 }
 
-static void nxvm_hardware_chips_fdc8272_acknowledge_ndma_byte(nxvm_hardware_chips_fdc8272_device *fdc)
+static void nxvm_hardware_chips_fdc8272_acknowledge_irq(nxvm_hardware_chips_fdc8272_device *fdc)
 {
-    /* Data RD/WR acknowledges only its byte request, not queued SIS causes. */
+    /* Byte, result and SIS acknowledgements preserve unconsumed seek and READY causes. */
     fdc->data.flagINTR = fdc->data.seek_result_count != 0u ||
         fdc->data.ready_sense_mask != 0u;
     if (!fdc->data.flagINTR) nxvm_hardware_chips_fdc8272_set_irq(fdc, LIB_FALSE);
@@ -944,6 +944,46 @@ static void nxvm_hardware_chips_fdc8272_start_read_track(nxvm_hardware_chips_fdc
     }
 }
 
+static lib_u8 nxvm_hardware_chips_fdc8272_take_drive(lib_u8 *mask)
+{
+    lib_u8 drive = 0u;
+    while ((*mask & (1u << drive)) == 0u) ++drive;
+    *mask &= (lib_u8)~(1u << drive);
+    return drive;
+}
+
+static void nxvm_hardware_chips_fdc8272_sense_interrupt(nxvm_hardware_chips_fdc8272_device *fdc)
+{
+    if (fdc->data.reset_sense_mask != 0u) {
+        const lib_u8 drive = nxvm_hardware_chips_fdc8272_take_drive(&fdc->data.reset_sense_mask);
+        fdc->data.ret[0] = NXVM_HARDWARE_CHIPS_FDC8272_ST0_READY_CHANGE | drive;
+        fdc->data.ret[1] = fdc->data.pcn[drive];
+        fdc->data.flagINTR = LIB_FALSE;
+        nxvm_hardware_chips_fdc8272_set_irq(fdc, LIB_FALSE);
+    } else if (fdc->data.seek_result_count != 0u) {
+        fdc->data.ret[0] = fdc->data.seek_result_st0[0u];
+        fdc->data.ret[1] = fdc->data.seek_result_cylinder[0u];
+        for (lib_u8 index = 1u; index < fdc->data.seek_result_count; ++index) {
+            fdc->data.seek_result_st0[index - 1u] = fdc->data.seek_result_st0[index];
+            fdc->data.seek_result_cylinder[index - 1u] = fdc->data.seek_result_cylinder[index];
+        }
+        --fdc->data.seek_result_count;
+        nxvm_hardware_chips_fdc8272_acknowledge_irq(fdc);
+    } else if (fdc->data.ready_sense_mask != 0u) {
+        const lib_u8 drive = nxvm_hardware_chips_fdc8272_take_drive(&fdc->data.ready_sense_mask);
+        fdc->data.ret[0] = NXVM_HARDWARE_CHIPS_FDC8272_ST0_READY_CHANGE | drive |
+            (fdc->data.observed_ready[drive] ? 0u : NXVM_HARDWARE_CHIPS_FDC8272_ST0_NOT_READY);
+        fdc->data.ret[1] = fdc->data.pcn[drive];
+        nxvm_hardware_chips_fdc8272_acknowledge_irq(fdc);
+    } else {
+        /* No pending cause: reference-model invalid-command result. */
+        fdc->data.ret[0] = 0x80u;
+        nxvm_hardware_chips_fdc8272_result_phase(fdc, 1u);
+        return;
+    }
+    nxvm_hardware_chips_fdc8272_result_phase(fdc, 2u);
+}
+
 static void nxvm_hardware_chips_fdc8272_execute(nxvm_hardware_chips_fdc8272_device *fdc)
 {
     lib_u8 opcode = nxvm_hardware_chips_fdc8272_command_opcode(fdc, fdc->data.cmd[0]);
@@ -1014,45 +1054,7 @@ static void nxvm_hardware_chips_fdc8272_execute(nxvm_hardware_chips_fdc8272_devi
         nxvm_hardware_chips_fdc8272_begin_seek(fdc, 0u);
         break;
     case NXVM_HARDWARE_CHIPS_FDC8272_CMD_SENSE_INTERRUPT:
-        if (fdc->data.reset_sense_mask != 0u) {
-            lib_u8 drive = 0u;
-
-            while ((fdc->data.reset_sense_mask & (1u << drive)) == 0u) ++drive;
-
-            fdc->data.ret[0] = NXVM_HARDWARE_CHIPS_FDC8272_ST0_READY_CHANGE | drive;
-            fdc->data.ret[1] = fdc->data.pcn[drive];
-            fdc->data.reset_sense_mask &= (lib_u8)~(1u << drive);
-            fdc->data.flagINTR = LIB_FALSE;
-            nxvm_hardware_chips_fdc8272_set_irq(fdc, LIB_FALSE);
-        } else if (fdc->data.seek_result_count != 0u) {
-            lib_u8 index;
-
-            fdc->data.ret[0] = fdc->data.seek_result_st0[0u];
-            fdc->data.ret[1] = fdc->data.seek_result_cylinder[0u];
-            for (index = 1u; index < fdc->data.seek_result_count; ++index) {
-                fdc->data.seek_result_st0[index - 1u] = fdc->data.seek_result_st0[index];
-                fdc->data.seek_result_cylinder[index - 1u] = fdc->data.seek_result_cylinder[index];
-            }
-            fdc->data.seek_result_count--;
-            fdc->data.flagINTR = fdc->data.seek_result_count != 0u ||
-                fdc->data.ready_sense_mask != 0u;
-            if (!fdc->data.flagINTR) nxvm_hardware_chips_fdc8272_set_irq(fdc, LIB_FALSE);
-        } else if (fdc->data.ready_sense_mask != 0u) {
-            lib_u8 drive = 0u;
-            while ((fdc->data.ready_sense_mask & (1u << drive)) == 0u) ++drive;
-            fdc->data.ret[0] = NXVM_HARDWARE_CHIPS_FDC8272_ST0_READY_CHANGE | drive |
-                (fdc->data.observed_ready[drive] ? 0u : NXVM_HARDWARE_CHIPS_FDC8272_ST0_NOT_READY);
-            fdc->data.ret[1] = fdc->data.pcn[drive];
-            fdc->data.ready_sense_mask &= (lib_u8)~(1u << drive);
-            fdc->data.flagINTR = fdc->data.ready_sense_mask != 0u;
-            if (!fdc->data.flagINTR) nxvm_hardware_chips_fdc8272_set_irq(fdc, LIB_FALSE);
-        } else {
-            fdc->data.ret[0] = 0x80u;
-            /* No pending cause: reference-model invalid-command result. */
-            nxvm_hardware_chips_fdc8272_result_phase(fdc, 1u);
-            break;
-        }
-        nxvm_hardware_chips_fdc8272_result_phase(fdc, 2u);
+        nxvm_hardware_chips_fdc8272_sense_interrupt(fdc);
         break;
     case NXVM_HARDWARE_CHIPS_FDC8272_CMD_SEEK:
         fdc->data.selected_drive = fdc->data.cmd[1] & 0x03u;
@@ -1202,9 +1204,7 @@ void nxvm_hardware_chips_fdc8272_read_data(nxvm_hardware_chips_fdc8272_device *f
         if (fdc->data.result_index == 0u && fdc->data.flagINTR &&
             (fdc->data.cmd[0] & 0x1fu) != NXVM_HARDWARE_CHIPS_FDC8272_CMD_SENSE_INTERRUPT &&
             (fdc->data.cmd[0] & 0x1fu) != NXVM_HARDWARE_CHIPS_FDC8272_CMD_SENSE_DRIVE_STATUS) {
-            fdc->data.flagINTR = fdc->data.seek_result_count != 0u ||
-                fdc->data.ready_sense_mask != 0u;
-            if (!fdc->data.flagINTR) nxvm_hardware_chips_fdc8272_set_irq(fdc, LIB_FALSE);
+            nxvm_hardware_chips_fdc8272_acknowledge_irq(fdc);
         }
         *io_byte = fdc->data.ret[fdc->data.result_index++];
         if (fdc->data.result_index >= fdc->data.result_length) nxvm_hardware_chips_fdc8272_command_phase(fdc);
@@ -1213,7 +1213,7 @@ void nxvm_hardware_chips_fdc8272_read_data(nxvm_hardware_chips_fdc8272_device *f
         /* Zero-cadence logical callers may request the next byte without an
          * advance. Defer its address mark until that actual admission, not TC. */
         if (fdc->data.byte_offset == 0u && !nxvm_hardware_chips_fdc8272_prepare_read_sector(fdc)) return;
-        nxvm_hardware_chips_fdc8272_acknowledge_ndma_byte(fdc);
+        nxvm_hardware_chips_fdc8272_acknowledge_irq(fdc);
         value = 0u;
         (void)nxvm_hardware_chips_fdc8272_transfer_byte(fdc, &value, LIB_FALSE);
         nxvm_hardware_chips_fdc8272_schedule_ndma_byte(fdc);
@@ -1227,7 +1227,7 @@ void nxvm_hardware_chips_fdc8272_write_data(nxvm_hardware_chips_fdc8272_device *
     if (fdc == LIB_NULL) return;
     if (fdc->data.phase == NXVM_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_WRITE && fdc->data.flagNDMA &&
         !fdc->data.ndma_byte_gate_pending) {
-        nxvm_hardware_chips_fdc8272_acknowledge_ndma_byte(fdc);
+        nxvm_hardware_chips_fdc8272_acknowledge_irq(fdc);
         (void)nxvm_hardware_chips_fdc8272_transfer_byte(fdc, &byte, LIB_TRUE);
         nxvm_hardware_chips_fdc8272_schedule_ndma_byte(fdc);
         nxvm_hardware_chips_fdc8272_publish_ndma_request(fdc);
@@ -1236,7 +1236,7 @@ void nxvm_hardware_chips_fdc8272_write_data(nxvm_hardware_chips_fdc8272_device *
     if (fdc->data.phase == NXVM_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_SCAN && fdc->data.flagNDMA &&
         !fdc->data.ndma_byte_gate_pending) {
         if (fdc->data.byte_offset == 0u && !nxvm_hardware_chips_fdc8272_prepare_read_sector(fdc)) return;
-        nxvm_hardware_chips_fdc8272_acknowledge_ndma_byte(fdc);
+        nxvm_hardware_chips_fdc8272_acknowledge_irq(fdc);
         nxvm_hardware_chips_fdc8272_scan_byte(fdc, byte);
         nxvm_hardware_chips_fdc8272_schedule_ndma_byte(fdc);
         nxvm_hardware_chips_fdc8272_publish_ndma_request(fdc);
@@ -1244,7 +1244,7 @@ void nxvm_hardware_chips_fdc8272_write_data(nxvm_hardware_chips_fdc8272_device *
     }
     if (fdc->data.phase == NXVM_HARDWARE_CHIPS_FDC8272_PHASE_EXECUTION_FORMAT && fdc->data.flagNDMA &&
         !fdc->data.ndma_byte_gate_pending) {
-        nxvm_hardware_chips_fdc8272_acknowledge_ndma_byte(fdc);
+        nxvm_hardware_chips_fdc8272_acknowledge_irq(fdc);
         nxvm_hardware_chips_fdc8272_format_byte(fdc, byte);
         nxvm_hardware_chips_fdc8272_schedule_ndma_byte(fdc);
         nxvm_hardware_chips_fdc8272_publish_ndma_request(fdc);

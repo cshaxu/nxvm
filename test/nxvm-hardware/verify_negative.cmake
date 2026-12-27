@@ -1,78 +1,61 @@
+cmake_minimum_required(VERSION 3.23)
 if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
     message(FATAL_ERROR "CORPUS_ROOT and PROBE_ROOT are required")
 endif()
 set(corpus_probe "${PROBE_ROOT}/corpus")
 file(REMOVE_RECURSE "${corpus_probe}")
-# The positive nxvm-hardware.corpus gate checks every source and build file.
-# Each mutation needs only the actual chip factory required at the root,
-# its own injected edge and the real verifier. Never edit the real graph.
-file(READ "${CORPUS_ROOT}/CMakeLists.txt" project)
-string(REGEX MATCH "function\\(nxvm_hardware_add_chip[^)]*\\)[^#]*endfunction\\(\\)" corpus_probe_cmake "${project}")
-file(MAKE_DIRECTORY "${corpus_probe}/chips/pit825x" "${corpus_probe}/adapter")
+file(MAKE_DIRECTORY "${corpus_probe}")
+include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
+set(real_root "${CORPUS_ROOT}")
+set(CORPUS_ROOT "${corpus_probe}")
+include("${real_root}/verify_corpus.cmake")
+set(CORPUS_ROOT "${real_root}")
 
-function(nxvm_hardware_test_restore_corpus_probe)
-    file(WRITE "${corpus_probe}/CMakeLists.txt" "${corpus_probe_cmake}")
-    file(REMOVE "${corpus_probe}/chips/pit825x/probe.c" "${corpus_probe}/adapter/probe.c")
+function(nxvm_hardware_test_expect_rejected layer appended)
+    lib_test_verify("Forbidden ${layer} edge" nxvm_hardware_check_links "${layer}" "${appended}")
 endfunction()
+nxvm_hardware_test_expect_rejected(nxvm-machine "target_link_libraries(nxvm-machine-media PUBLIC nxvm-hardware-board-base)")
+nxvm_hardware_test_expect_rejected(nxvm-hardware "target_link_libraries(nxvm-hardware-adapter PRIVATE x86-core-soft)")
+nxvm_hardware_test_expect_rejected(nxvm-hardware "target_link_libraries(nxvm-hardware-chip-video PRIVATE x86-core-base)")
+nxvm_hardware_test_expect_rejected(nxvm-product "target_link_libraries(nxvm-product PRIVATE x86-core-base)")
+nxvm_hardware_test_expect_rejected(nxvm-product "target_link_libraries(nxvm-product PRIVATE x86-core-soft)")
+nxvm_hardware_test_expect_rejected(nxvm-product "target_link_libraries(nxvm-product PRIVATE lib-console)")
+nxvm_hardware_test_expect_rejected(nxvm-machine "target_link_libraries(nxvm-machine PRIVATE nxvm-product)")
+nxvm_hardware_test_expect_rejected(nxvm-hardware "target_link_libraries(nxvm-machine PRIVATE lib-types)")
+nxvm_hardware_test_expect_rejected(nxvm-hardware "target_link_libraries(nxvm-hardware-chip-video PRIVATE nxvm-product)")
+nxvm_hardware_test_expect_rejected(nxvm-hardware "target_link_libraries(nxvm-hardware-chip-pit825x PRIVATE nxvm-hardware-chip-pic8259)")
 
-function(nxvm_hardware_test_expect_rejected suffix appended)
-    set(layer nxvm-hardware)
-    if(ARGC GREATER 2)
-        set(layer "${ARGV2}")
-    endif()
-    nxvm_hardware_test_restore_corpus_probe()
-    if(NOT layer STREQUAL "nxvm-hardware")
-        file(WRITE "${corpus_probe}/CMakeLists.txt" "")
-    endif()
-    file(APPEND "${corpus_probe}/CMakeLists.txt" "\n${appended}\n")
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${corpus_probe}"
-        "-DNXVM_CHECK_PACKAGE=${layer}" -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
-        OUTPUT_QUIET ERROR_VARIABLE error)
-    if(result EQUAL 0 OR NOT error MATCHES "Forbidden ${layer} edge")
-        message(FATAL_ERROR "nxvm-hardware dependency gate accepted ${suffix}: ${error}")
-    endif()
+nxvm_hardware_test_expect_rejected(nxvm-machine "target_link_libraries(nxvm-machine PRIVATE x86-core-soft)")
+nxvm_hardware_test_expect_rejected(nxvm-hardware "target_link_libraries(nxvm-hardware-board-base PRIVATE x86-core-soft-observable)")
+lib_test_verify("" nxvm_hardware_check_links nxvm-hardware
+    "target_link_libraries(nxvm-hardware-board-base-observable PUBLIC x86-core-soft-observable)")
+lib_test_verify("" nxvm_hardware_check_links nxvm-machine
+    "target_link_libraries(nxvm-machine PUBLIC x86-core-machine-api)")
+
+# Keep C semicolons intact across the variadic diagnostic helper.
+function(nxvm_hardware_test_probe)
+    nxvm_hardware_check_source("${owner}/probe.c" "${owner}" "${source}")
 endfunction()
-nxvm_hardware_test_expect_rejected("media-board" "target_link_libraries(nxvm-machine-media PUBLIC nxvm-hardware-board-base)" nxvm-machine)
-nxvm_hardware_test_expect_rejected("conversion-machine" "target_link_libraries(nxvm-hardware-adapter PRIVATE x86-core-soft)")
-nxvm_hardware_test_expect_rejected("chip-processor" "target_link_libraries(nxvm-hardware-chip-video PRIVATE x86-core-base)")
-nxvm_hardware_test_expect_rejected("product-processor" "target_link_libraries(nxvm-product PRIVATE x86-core-base)" nxvm-product)
-nxvm_hardware_test_expect_rejected("product-backend" "target_link_libraries(nxvm-product PRIVATE x86-core-soft)" nxvm-product)
-nxvm_hardware_test_expect_rejected("console" "target_link_libraries(nxvm-product PRIVATE lib-console)" nxvm-product)
-nxvm_hardware_test_expect_rejected("machine-product" "target_link_libraries(nxvm-machine PRIVATE nxvm-product)" nxvm-machine)
-nxvm_hardware_test_expect_rejected("foreign-target" "target_link_libraries(nxvm-machine PRIVATE lib-types)")
-nxvm_hardware_test_expect_rejected("chip-product" "target_link_libraries(nxvm-hardware-chip-video PRIVATE nxvm-product)")
-nxvm_hardware_test_expect_rejected("chip-peer" "target_link_libraries(nxvm-hardware-chip-pit825x PRIVATE nxvm-hardware-chip-pic8259)")
-function(nxvm_hardware_test_expect_source_rejected suffix source expected)
-    nxvm_hardware_test_restore_corpus_probe()
-    set(relative "chips/pit825x/probe.c")
-    if(ARGC GREATER 3)
-        set(relative "${ARGV3}")
-    endif()
-    file(WRITE "${corpus_probe}/${relative}" "${source}")
-    execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${corpus_probe}"
-        -P "${CORPUS_ROOT}/verify_corpus.cmake" RESULT_VARIABLE result
-        OUTPUT_VARIABLE output ERROR_VARIABLE error)
-    if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "${expected}")
-        message(FATAL_ERROR "Expected rejection ${expected}, got ${result}: ${output}${error}")
-    endif()
+function(nxvm_hardware_test_source owner source expected)
+    lib_test_verify("${expected}" nxvm_hardware_test_probe)
 endfunction()
-nxvm_hardware_test_expect_source_rejected("computed-header"
+nxvm_hardware_test_source(chips/pit825x
     "#include COMPUTED_HEADER\n" "Computed include")
-nxvm_hardware_test_expect_source_rejected("chip-machine"
+nxvm_hardware_test_source(chips/pit825x
     "#include \"nxvm-machine/runtime/machine_interface.h\"\n" "Forbidden nxvm-hardware edge")
-nxvm_hardware_test_expect_source_rejected("outer-source"
+nxvm_hardware_test_source(chips/pit825x
     "#include \"outer/product/main.c\"\n" "Noncanonical")
-nxvm_hardware_test_expect_source_rejected("retired-fdd"
+nxvm_hardware_test_source(chips/pit825x
     "void nxvm_machine_fdd_read_byte(void);\n" "Retired FDD access path")
-nxvm_hardware_test_expect_source_rejected("machine-publisher-operations"
+nxvm_hardware_test_source(adapter
     "#include \"kvm/base/publisher_interface.h\"\n"
-    "Machine may consume only KVM event and frame values" "adapter/probe.c")
-nxvm_hardware_test_expect_source_rejected("machine-window-operations"
+    "Machine may consume only KVM event and frame values")
+nxvm_hardware_test_source(adapter
     "#include \"kvm/window/window_interface.h\"\n"
-    "Forbidden nxvm-hardware edge: adapter -> kvm/" "adapter/probe.c")
-nxvm_hardware_test_expect_source_rejected("machine-console-operations"
+    "Forbidden nxvm-hardware edge: adapter -> kvm/")
+nxvm_hardware_test_source(adapter
     "#include \"kvm/console/console_interface.h\"\n"
-    "Forbidden nxvm-hardware edge: adapter -> kvm/" "adapter/probe.c")
+    "Forbidden nxvm-hardware edge: adapter -> kvm/")
 
 # Test ownership includes nested registration files and component fixtures.
 set(ownership_probe "${PROBE_ROOT}/test-ownership")
@@ -103,9 +86,10 @@ foreach(header IN ITEMS nxvm-hardware/board-base/pic_bus_interface.h ../board-ba
     endif()
 endforeach()
 file(REMOVE "${ownership_probe}/board-at/probe.c")
-message(STATUS "nxvm-hardware dependency negative coverage: OK")
 
 # Included and nested build descriptions obey the same package boundaries.
+file(READ "${CORPUS_ROOT}/CMakeLists.txt" project)
+string(REGEX MATCH "function\\(nxvm_hardware_add_chip[^)]*\\)[^#]*endfunction\\(\\)" corpus_probe_cmake "${project}")
 set(build_probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${build_probe}")
 file(MAKE_DIRECTORY "${build_probe}/nested")
@@ -137,3 +121,4 @@ execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${raw_null_probe}"
 if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "Raw CRT vocabulary")
     message(FATAL_ERROR "Raw NULL not rejected: ${output}${error}")
 endif()
+message(STATUS "nxvm-hardware dependency negative coverage: OK")

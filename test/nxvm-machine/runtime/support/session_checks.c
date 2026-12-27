@@ -100,7 +100,7 @@ lib_bool nxvm_machine_test_runtime_support_session_publish_text(nxvm_machine_run
 
 void nxvm_machine_test_runtime_support_session_start_executor(nxvm_machine_runtime_instance *session)
 {
-    nxvm_machine_runtime_executor_state_start(&session->control.state);
+    nxvm_machine_runtime_executor_state_start(&session->control);
 }
 
 lib_status nxvm_machine_test_runtime_support_session_advance_wait(nxvm_machine_runtime_instance *session,
@@ -111,7 +111,7 @@ lib_status nxvm_machine_test_runtime_support_session_advance_wait(nxvm_machine_r
 
 void nxvm_machine_test_runtime_support_session_end_executor(nxvm_machine_runtime_instance *session)
 {
-    nxvm_machine_runtime_control_end_run(&session->control);
+    nxvm_machine_runtime_executor_state_stop(&session->control);
 }
 
 lib_status nxvm_machine_test_runtime_support_session_copy_current(nxvm_machine_runtime_instance *session,
@@ -131,12 +131,12 @@ lib_bool nxvm_machine_test_runtime_support_session_active(const nxvm_machine_run
 
 lib_bool nxvm_machine_test_runtime_support_session_running(const nxvm_machine_runtime_instance *session)
 {
-    return nxvm_machine_runtime_control_is_running(&session->control);
+    return nxvm_machine_runtime_executor_state_is_active(&session->control);
 }
 
 void nxvm_machine_test_runtime_support_session_start(nxvm_machine_runtime_instance *session)
 {
-    nxvm_machine_runtime_control_start(&session->control);
+    nxvm_machine_runtime_control_start(session);
 }
 
 void nxvm_machine_test_runtime_support_session_stop(nxvm_machine_runtime_instance *session)
@@ -152,7 +152,7 @@ lib_status nxvm_machine_test_runtime_support_session_receive_key(const nxvm_mach
 lib_bool nxvm_machine_test_runtime_support_session_initialize_once(nxvm_machine_runtime_instance *session)
 {
     const x86_core_base_machine_context *core = session->x86_core_base_machine_context;
-    const nxvm_machine_runtime_control_state *control = &session->control;
+    const nxvm_machine_runtime_executor_state *control = &session->control;
 
     return session->active && nxvm_machine_runtime_initialize(session) == LIB_STATUS_INVALID_STATE &&
         session->active && session->x86_core_base_machine_context == core && &session->control == control;

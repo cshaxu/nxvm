@@ -192,7 +192,7 @@ static lib_i32 x86_core_soft_test_cpu_v30_stack_records(const x86_core_soft_test
     return fixture->invalid || fixture->phase_count!=part*2u ||
         fixture->reads!=reads || fixture->writes!=writes || refused!=failed ||
         (!failed && (word!=model->count || offset)) ||
-        x86_core_soft_test_cpu_support_v30_ram_differs(fixture->memory,memory);
+        x86_core_soft_test_cpu_support_v30_ram_differs(fixture->memory,memory,failed ? LIB_NULL : model->memory);
 }
 
 /* Original NEC 12-146..153 rows, keyed by independent semantic input. */
@@ -279,8 +279,7 @@ static lib_i32 x86_core_soft_test_cpu_v30_stack_check(const x86_core_soft_test_c
     if (fixture.bus.execution.stop_requested || fixture.bus.faults || fixture.bus.delivered_exceptions ||
         x86_core_soft_test_cpu_v30_stack_timing(&fixture,item) ||
         lib_memory_compare(&fixture.bus.cpu,&model.cpu,sizeof(model.cpu))!=0 ||
-        x86_core_soft_test_cpu_v30_stack_records(&fixture,&model,memory,LIB_FALSE) ||
-        x86_core_soft_test_cpu_support_v30_ram_differs(fixture.memory,model.memory)) {
+        x86_core_soft_test_cpu_v30_stack_records(&fixture,&model,memory,LIB_FALSE)) {
         lib_c_printf("V30:STACK-RESULT:%u:%04x:%u:reads=%u:writes=%u:stop=%u\n",
             item->operation,item->sp,item->level,fixture.reads,fixture.writes,fixture.bus.execution.stop_requested);
         return 1;

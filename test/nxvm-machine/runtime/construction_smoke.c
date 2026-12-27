@@ -230,14 +230,14 @@ static void nxvm_machine_test_runtime_check_floppy_lifecycle(void)
         LIB_STORAGE_MEDIUM_OVERLAY) == LIB_STATUS_LIMIT_EXCEEDED);
     lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
         after.generation == before.generation && after.present);
-    nxvm_machine_runtime_executor_state_start(&machine->control.state);
+    nxvm_machine_runtime_executor_state_start(&machine->control);
     lib_test_assert(nxvm_machine_runtime_insert_fdd(machine, path) != 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
         after.generation == before.generation && after.present);
     lib_test_assert(nxvm_machine_runtime_eject_fdd(machine) != 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_OK &&
         after.generation == before.generation && after.present);
-    nxvm_machine_runtime_executor_state_stop(&machine->control.state);
+    nxvm_machine_runtime_executor_state_stop(&machine->control);
     lib_test_assert(nxvm_machine_runtime_eject_fdd(machine) == 0);
     lib_test_assert(media->query(machine->floppy[0u], &after) == NXVM_HARDWARE_BOARD_BASE_MEDIA_RESULT_ABSENT &&
         !after.present && after.generation == before.generation + 1u);

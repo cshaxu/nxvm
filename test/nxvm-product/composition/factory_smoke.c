@@ -51,9 +51,11 @@ lib_status nxvm_machine_runtime_create(const nxvm_machine_runtime_config *config
 }
 
 static lib_bool nxvm_product_test_composition_reject_release;
+static lib_u32 nxvm_product_test_composition_destroy_calls;
 
 lib_status nxvm_machine_runtime_destroy(nxvm_machine_runtime_instance *machine)
 {
+    ++nxvm_product_test_composition_destroy_calls;
     if (nxvm_product_test_composition_reject_release) return LIB_STATUS_IO_ERROR;
     if (machine != LIB_NULL) ++nxvm_product_test_composition_releases;
     return LIB_STATUS_OK;
@@ -109,8 +111,17 @@ lib_i32 main(void)
     nxvm_machine_runtime_speed app_speed;
     ibmpc_product_extensions extensions;
     emulator_session_command_result result;
-    const lib_status expected[] = {LIB_STATUS_OK, LIB_STATUS_UNSUPPORTED,
-        LIB_STATUS_NO_MEMORY, LIB_STATUS_INVALID_STATE, LIB_STATUS_IO_ERROR};
+    const struct {
+        lib_status status;
+        lib_u32 releases, attachments, creations, descriptions, destroys;
+    } expected[] = {
+        {LIB_STATUS_OK, 1u, 1u, 1u, 1u, 1u},
+        {LIB_STATUS_UNSUPPORTED, 0u, 0u, 0u, 0u, 0u},
+        {LIB_STATUS_NO_MEMORY, 1u, 1u, 1u, 0u, 0u},
+        {LIB_STATUS_INVALID_STATE, 1u, 1u, 1u, 1u, 1u},
+        {LIB_STATUS_IO_ERROR, 1u, 1u, 0u, 0u, 0u},
+        {LIB_STATUS_INVALID_STATE, 1u, 1u, 1u, 0u, 1u}
+    };
 
     lib_memory_set(&config, 0xff, sizeof(config));
     if (nxvm_product_composition_configure_machine(&binding, LIB_NULL, &config) != LIB_STATUS_INVALID_ARGUMENT ||
@@ -118,19 +129,24 @@ lib_i32 main(void)
         nxvm_product_composition_configure_machine(LIB_NULL, &request, &config) != LIB_STATUS_INVALID_ARGUMENT ||
         nxvm_product_composition_configure_machine(&binding, &request, LIB_NULL) != LIB_STATUS_INVALID_ARGUMENT)
         return 1;
-    for (nxvm_product_test_composition_phase = 0u; nxvm_product_test_composition_phase < 5u; ++nxvm_product_test_composition_phase) {
-        nxvm_product_test_composition_releases = nxvm_product_test_composition_creations = nxvm_product_test_composition_descriptions = nxvm_product_test_composition_attachments = 0u;
+    for (lib_size phase = 0u; phase < sizeof(expected) / sizeof(expected[0]); ++phase) {
+        nxvm_product_test_composition_phase = (lib_u32)phase;
+        nxvm_product_test_composition_speed_status = phase == 5u ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
+        nxvm_product_test_composition_releases = nxvm_product_test_composition_creations = 0u;
+        nxvm_product_test_composition_descriptions = nxvm_product_test_composition_attachments = 0u;
+        nxvm_product_test_composition_destroy_calls = 0u;
         machine = (nxvm_product_composition_machine){.composition.machine = &nxvm_product_test_composition_candidate};
-        if (nxvm_product_composition_compose_machine(&binding, &request, &machine) != expected[nxvm_product_test_composition_phase])
+        if (nxvm_product_composition_compose_machine(&binding, &request, &machine) != expected[phase].status)
             return 2;
-        if (nxvm_product_test_composition_phase == 0u) machine.composition.destroy(machine.composition.machine);
-        if ((nxvm_product_test_composition_phase != 0u && (machine.composition.machine != LIB_NULL ||
-            machine.composition.driver.context != LIB_NULL)) ||
-            nxvm_product_test_composition_releases != (nxvm_product_test_composition_phase == 1u ? 0u : 1u) ||
-            nxvm_product_test_composition_attachments != (nxvm_product_test_composition_phase == 1u ? 0u : 1u) ||
-            nxvm_product_test_composition_creations != (nxvm_product_test_composition_phase == 1u || nxvm_product_test_composition_phase == 4u ? 0u : 1u) ||
-            nxvm_product_test_composition_descriptions != (nxvm_product_test_composition_phase == 1u || nxvm_product_test_composition_phase == 2u || nxvm_product_test_composition_phase == 4u ? 0u : 1u)) return 3;
+        if (phase == 0u) machine.composition.destroy(machine.composition.machine);
+        if ((phase != 0u && (machine.composition.machine != LIB_NULL || machine.composition.driver.context != LIB_NULL)) ||
+            nxvm_product_test_composition_releases != expected[phase].releases ||
+            nxvm_product_test_composition_attachments != expected[phase].attachments ||
+            nxvm_product_test_composition_creations != expected[phase].creations ||
+            nxvm_product_test_composition_descriptions != expected[phase].descriptions ||
+            nxvm_product_test_composition_destroy_calls != expected[phase].destroys) return 3;
     }
+    nxvm_product_test_composition_speed_status = LIB_STATUS_OK;
     if (nxvm_product_test_composition_observed.cpu_profile != binding.cpu || nxvm_product_test_composition_observed.bios_count != 2u ||
         nxvm_product_test_composition_observed.memory_bytes != request.memory_bytes ||
         nxvm_product_test_composition_observed.floppy_image[0] != (const char *)request.floppy[0] ||

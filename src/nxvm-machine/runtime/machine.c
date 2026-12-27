@@ -126,7 +126,7 @@ lib_status nxvm_machine_runtime_set_speed(nxvm_machine_runtime_instance *session
         (speed != NXVM_MACHINE_RUNTIME_SPEED_STANDARD && speed != NXVM_MACHINE_RUNTIME_SPEED_TURBO)) {
         return LIB_STATUS_INVALID_ARGUMENT;
     }
-    if (nxvm_machine_runtime_control_is_running(&session->control)) return LIB_STATUS_INVALID_STATE;
+    if (nxvm_machine_runtime_executor_state_is_active(&session->control)) return LIB_STATUS_INVALID_STATE;
     session->speed = speed;
     return LIB_STATUS_OK;
 }
@@ -144,7 +144,7 @@ lib_status nxvm_machine_runtime_set_emulator_media(nxvm_machine_runtime_instance
 {
     if (session == LIB_NULL || !session->active) return LIB_STATUS_INVALID_STATE;
     if (session->construction.floppy_slot_count == 0u) return LIB_STATUS_UNSUPPORTED;
-    if (nxvm_machine_runtime_control_is_running(&session->control)) return LIB_STATUS_INVALID_STATE;
+    if (nxvm_machine_runtime_executor_state_is_active(&session->control)) return LIB_STATUS_INVALID_STATE;
     if (path != LIB_NULL && path[0] != '\0')
         return nxvm_machine_runtime_insert_floppy_at(session, 0u, path, mode);
     return nxvm_machine_media_fdd_remove_for(session->floppy[0u]);

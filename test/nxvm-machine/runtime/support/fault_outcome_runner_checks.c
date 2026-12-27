@@ -44,8 +44,8 @@ lib_i32 nxvm_machine_test_runtime_support_check_fault_outcome_runner(nxvm_machin
 
     if (create(LIB_NULL, &session) != LIB_STATUS_OK ||
         !nxvm_machine_test_runtime_support_fault_outcome_prepare(session)) goto fail;
-    nxvm_machine_runtime_control_start(&session->control);
-    if (nxvm_machine_runtime_control_is_running(&session->control) ||
+    nxvm_machine_runtime_control_start(session);
+    if (nxvm_machine_runtime_executor_state_is_active(&session->control) ||
         nxvm_machine_runtime_fault_get(session, &outcome) != 0 || outcome.valid ||
         x86_core_base_machine_get_lifecycle(session->x86_core_base_machine_context, &lifecycle) !=
         LIB_STATUS_OK || lifecycle != X86_CORE_BASE_MACHINE_PAUSED ||

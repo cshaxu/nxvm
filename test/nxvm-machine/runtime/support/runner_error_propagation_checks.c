@@ -38,7 +38,7 @@ static lib_i32 nxvm_machine_test_runtime_support_runner_reset_failure_reports_er
         nxvm_machine_runtime_resume(machine) != LIB_STATUS_OK ||
         !nxvm_machine_test_runtime_support_emulator_machine_wait_state(machine, &waiter,
             EMULATOR_MACHINE_RUNNING, 2000u)) goto done;
-    if (nxvm_machine_runtime_control_reset(&machine->control) != LIB_STATUS_OK ||
+    if (nxvm_machine_runtime_control_reset(machine) != LIB_STATUS_OK ||
         !nxvm_machine_test_runtime_support_runner_error_wait(machine, &waiter)) goto done;
     succeeded = machine->runner_failed == LIB_TRUE && !nxvm_machine_test_runtime_support_runner_failure_pending();
 

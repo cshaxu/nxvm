@@ -78,7 +78,7 @@ static lib_bool nxvm_machine_runtime_driver_reset(void *context)
         machine->construction.profile.before_reset(machine->construction.profile.context,
             machine->board) != LIB_STATUS_OK)
         return LIB_FALSE;
-    status = nxvm_machine_runtime_control_reset(&machine->control);
+    status = nxvm_machine_runtime_control_reset(machine);
     return nxvm_machine_runtime_finish_reset(machine, status) == LIB_STATUS_OK;
 }
 
@@ -88,14 +88,14 @@ static lib_bool nxvm_machine_runtime_driver_run(void *context)
 
     if (machine == LIB_NULL) return LIB_FALSE;
     machine->runner_failed = LIB_FALSE;
-    nxvm_machine_runtime_control_start(&machine->control);
+    nxvm_machine_runtime_control_start(machine);
     return !machine->runner_failed;
 }
 
 static void nxvm_machine_runtime_driver_request_stop(void *context)
 {
     nxvm_machine_runtime_instance *machine = context;
-    nxvm_machine_runtime_control_stop(&machine->control);
+    nxvm_machine_runtime_control_stop(machine);
     if (machine->construction.profile.output_interrupt != LIB_NULL)
         machine->construction.profile.output_interrupt(machine->construction.profile.context);
 }
@@ -174,7 +174,7 @@ lib_status nxvm_machine_runtime_finish_reset(nxvm_machine_runtime_instance *mach
     if (machine->construction.profile.notify != LIB_NULL)
         machine->construction.profile.notify(machine->construction.profile.context,
             NXVM_MACHINE_RUNTIME_PROFILE_RESET_COMPLETED);
-    if (!nxvm_machine_runtime_control_is_running(&machine->control)) {
+    if (!nxvm_machine_runtime_executor_state_is_active(&machine->control)) {
         return nxvm_machine_runtime_publish_display(machine, LIB_TRUE);
     }
     return LIB_STATUS_OK;
@@ -189,7 +189,7 @@ lib_status nxvm_machine_runtime_reset(nxvm_machine_runtime_instance *machine) {
      * Once a Common run exists, lifecycle remains exclusively Common-owned. */
     if (machine != LIB_NULL && (machine->executor == LIB_NULL ||
         emulator_machine_state_get(machine->executor) == EMULATOR_MACHINE_STOPPED)) {
-        status = nxvm_machine_runtime_control_reset(&machine->control);
+        status = nxvm_machine_runtime_control_reset(machine);
         return nxvm_machine_runtime_finish_reset(machine, status);
     }
     return machine != LIB_NULL && emulator_machine_reset(machine->executor) ?
@@ -205,7 +205,7 @@ void nxvm_machine_runtime_stop(nxvm_machine_runtime_instance *machine) {
     /* An uncomposed machine has no Common lifecycle owner yet. This is the
      * matching construction/test state already handled by nxvm_machine_runtime_reset;
      * stopping it must still wake a direct bounded runner. */
-    nxvm_machine_runtime_control_stop(&machine->control);
+    nxvm_machine_runtime_control_stop(machine);
 }
 
 lib_status nxvm_machine_runtime_request_pause(nxvm_machine_runtime_instance *machine)
@@ -261,7 +261,7 @@ lib_status nxvm_machine_runtime_initialize(nxvm_machine_runtime_instance *machin
     if (machine->active) return LIB_STATUS_INVALID_STATE;
     status = nxvm_machine_runtime_storage_initialize(machine);
     if (status != LIB_STATUS_OK) return status;
-    status = nxvm_machine_runtime_control_initialize(&machine->control, machine);
+    status = nxvm_machine_runtime_control_initialize(machine);
     if (status != LIB_STATUS_OK) {
         nxvm_machine_runtime_finalize(machine);
         return status;
@@ -280,6 +280,6 @@ lib_status nxvm_machine_runtime_finalize(nxvm_machine_runtime_instance *machine)
     }
     lib_status status = nxvm_machine_runtime_storage_finalize(machine);
     if (status != LIB_STATUS_OK) return status;
-    nxvm_machine_runtime_control_finalize(&machine->control, machine);
+    nxvm_machine_runtime_control_finalize(machine);
     return LIB_STATUS_OK;
 }

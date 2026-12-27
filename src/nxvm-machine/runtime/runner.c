@@ -41,14 +41,14 @@ static x86_core_base_machine_run_budget nxvm_machine_runtime_runner_budget(
 
 void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
 {
-    nxvm_machine_runtime_control_state *control = &session->control;
+    nxvm_machine_runtime_executor_state *control = &session->control;
     const nxvm_machine_runtime_profile_binding *profile = &session->construction.profile;
     const lib_bool service = session->construction.core_config.retirement_time_contract ==
         X86_CORE_BASE_MACHINE_RETIREMENT_TIME_HOST_SERVICE;
-    while (nxvm_machine_runtime_executor_state_is_active(&control->state)) {
+    while (nxvm_machine_runtime_executor_state_is_active(control)) {
         if (session->executor_callback != LIB_NULL)
             session->executor_callback(session->executor_callback_context);
-        if (!nxvm_machine_runtime_executor_state_is_active(&control->state)) break;
+        if (!nxvm_machine_runtime_executor_state_is_active(control)) break;
         if (profile->output_pump != LIB_NULL) {
             lib_status status = profile->output_pump(profile->context);
             if (status == LIB_STATUS_LIMIT_EXCEEDED && profile->output_wait != LIB_NULL) {
@@ -57,12 +57,12 @@ void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
             }
             if (status != LIB_STATUS_OK) goto failed;
         }
-        if (nxvm_machine_runtime_executor_state_take_reset(&control->state)) {
-            lib_status reset_status = nxvm_machine_runtime_control_reset_at_boundary(control);
+        if (nxvm_machine_runtime_executor_state_take_reset(control)) {
+            lib_status reset_status = nxvm_machine_runtime_control_reset_at_boundary(session);
             if (nxvm_machine_runtime_finish_reset(session, reset_status) != LIB_STATUS_OK) goto failed;
         }
         if (!service) {
-            nxvm_machine_runtime_control_refresh_debug(control);
+            nxvm_machine_runtime_control_refresh_debug(session);
             if (nxvm_machine_runtime_debug_breakpoint_due(&session->debug)) {
                 nxvm_machine_runtime_debug_complete_breakpoint(&session->debug);
                 continue;
@@ -77,7 +77,7 @@ void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
                 nxvm_machine_runtime_fault_capture(session, &result);
             goto failed;
         }
-        if (!service) nxvm_machine_runtime_control_refresh_debug(control);
+        if (!service) nxvm_machine_runtime_control_refresh_debug(session);
         if (result.reason == X86_CORE_BASE_MACHINE_STOP_PAUSED &&
             session->debug.observation_valid && session->debug.observation.watch_hit) {
             nxvm_machine_runtime_debug_complete_watchpoint(&session->debug);
@@ -90,21 +90,21 @@ void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
          * Core is no longer executing. */
         if (session->executor_callback != LIB_NULL)
             session->executor_callback(session->executor_callback_context);
-        if (!nxvm_machine_runtime_executor_state_is_active(&control->state)) break;
+        if (!nxvm_machine_runtime_executor_state_is_active(control)) break;
         if (nxvm_machine_runtime_pacing_wait(session) != LIB_STATUS_OK ||
             nxvm_machine_runtime_publish_display(session, LIB_FALSE) != LIB_STATUS_OK) goto failed;
         if (result.reason == X86_CORE_BASE_MACHINE_STOP_RESET_REQUESTED) {
             /* Core reset the requested processor state before returning. */
             nxvm_machine_runtime_debug_reset(&session->debug);
         } else if (result.reason == X86_CORE_BASE_MACHINE_STOP_REQUESTED) {
-            nxvm_machine_runtime_control_stop(control);
+            nxvm_machine_runtime_control_stop(session);
         } else if (result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             /* Architectural shutdown is a resident CPU state, not a normal
              * HLT wait and not a Core fault.  End this host run without
              * requesting product stop, so only CPU reset, a qualified NMI,
              * or an explicit board reset can release the chip state. */
             if (result.detail == X86_CORE_BASE_VCPUINS_EXCEPT_SHUTDOWN) {
-                nxvm_machine_runtime_control_end_run(control);
+                nxvm_machine_runtime_executor_state_stop(control);
                 continue;
             }
             lib_bool advanced = LIB_FALSE;
@@ -124,5 +124,5 @@ void nxvm_machine_runtime_runner_run(nxvm_machine_runtime_instance *session)
 
 failed:
     session->runner_failed = LIB_TRUE;
-    nxvm_machine_runtime_control_end_run(control);
+    nxvm_machine_runtime_executor_state_stop(control);
 }

@@ -5,8 +5,8 @@
 
 int main(void)
 {
-    nxvm_machine_runtime_control_state control = {0};
-    nxvm_machine_runtime_executor_state *state = &control.state;
+    nxvm_machine_runtime_executor_state control = {0};
+    nxvm_machine_runtime_executor_state *state = &control;
 
     lib_atomic_i32_initialize(&state->active, LIB_FALSE);
     lib_atomic_i32_initialize(&state->reset_requested, LIB_FALSE);

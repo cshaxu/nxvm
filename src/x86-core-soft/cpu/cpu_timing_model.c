@@ -1756,6 +1756,51 @@ static const x86_core_soft_cpu_fixed_timing x86_core_soft_cpu_fixed_forms[256] =
     [0xfdu] = {X86_CORE_SOFT_CPU_SOURCE_TIMING_STD, 2u, 2u},
 };
 
+/* Base clocks per register/memory form, before EA, prefix and bus
+ * adjustments. Zero leaves the form to a dynamic rule or unsupported.
+ * The 8088 shares the 8086 base and Am386SXLV shares the 386 base. */
+typedef struct x86_core_soft_cpu_primary_clocks {
+    lib_u8 clocks8086[2], clocks186[2], clocks286[2], clocks386[2];
+} x86_core_soft_cpu_primary_clocks;
+
+static const x86_core_soft_cpu_primary_clocks
+    x86_core_soft_cpu_primary_forms[X86_CORE_SOFT_CPU_SOURCE_TIMING_FORM_COUNT] = {
+    /* Form                                                        8086        186         286         386 */
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_IMMEDIATE]             = {{ 4u,  4u}, { 4u,  4u}, { 2u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_REGISTER_REGISTER]     = {{ 2u,  2u}, { 0u,  0u}, { 2u,  2u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_REGISTER]           = {{ 9u,  9u}, { 0u,  0u}, { 2u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_REGISTER_RM]           = {{ 8u,  8u}, { 0u,  0u}, { 2u,  5u}, { 2u,  4u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_MOFFS_READ]            = {{ 0u,  0u}, { 0u,  0u}, { 5u,  5u}, { 2u,  4u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_MOFFS_WRITE]           = {{ 0u,  0u}, { 0u,  0u}, { 3u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER]       = {{ 3u, 16u}, { 3u, 10u}, { 2u,  7u}, { 2u,  7u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_REGISTER_RM]       = {{ 3u,  9u}, { 3u, 10u}, { 2u,  7u}, { 2u,  6u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_RM_REGISTER]       = {{ 3u, 16u}, { 3u, 10u}, { 2u,  7u}, { 2u,  6u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_REGISTER_RM]       = {{ 3u,  9u}, { 3u, 10u}, { 2u,  7u}, { 2u,  7u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ACCUMULATOR_IMMEDIATE] = {{ 4u,  4u}, { 4u,  4u}, { 3u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_REGISTER_IMMEDIATE]    = {{ 4u,  4u}, { 4u,  4u}, { 3u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_RM_IMMEDIATE]          = {{ 4u, 17u}, { 4u, 16u}, { 3u,  7u}, { 2u,  7u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_REGISTER]           = {{ 3u,  9u}, { 3u, 10u}, { 2u,  7u}, { 2u,  5u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_REGISTER_RM]           = {{ 3u,  9u}, { 3u, 10u}, { 2u,  6u}, { 2u,  6u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE]          = {{ 4u, 10u}, { 0u,  0u}, { 3u,  6u}, { 2u,  5u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_REGISTER]          = {{ 3u,  9u}, { 3u, 10u}, { 2u,  6u}, { 2u,  5u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_ACCUMULATOR_IMMEDIATE] = {{ 4u,  4u}, { 4u,  4u}, { 3u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_REGISTER_IMMEDIATE]   = {{ 5u,  5u}, { 4u,  4u}, { 3u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_IMMEDIATE]         = {{ 5u, 11u}, { 4u, 10u}, { 3u,  6u}, { 2u,  5u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_REGISTER]             = {{ 0u,  0u}, { 0u,  0u}, { 3u,  3u}, { 3u,  3u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_RM_REGISTER]          = {{17u, 17u}, {17u, 17u}, { 3u,  5u}, { 3u,  5u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_REGISTER]          = {{ 0u,  0u}, { 3u,  3u}, { 2u,  2u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_RM]                = {{15u, 15u}, {15u, 15u}, { 2u,  7u}, { 2u,  6u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_IMMEDIATE]          = {{ 4u, 10u}, { 4u, 13u}, { 2u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_LEA]                       = {{ 2u,  2u}, { 6u,  6u}, { 3u,  3u}, { 2u,  2u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_SIMPLE]             = {{ 4u,  4u}, { 0u,  0u}, { 3u,  3u}, { 4u,  4u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAM]                = {{83u, 83u}, {19u, 19u}, {16u, 16u}, {17u, 17u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAD]                = {{60u, 60u}, {15u, 15u}, {14u, 14u}, {19u, 19u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_CONVERSION]                = {{ 0u,  0u}, { 0u,  0u}, { 2u,  2u}, { 3u,  3u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NOT]                = {{ 3u, 16u}, { 3u,  3u}, { 2u,  7u}, { 2u,  6u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NEG]                = {{ 3u, 16u}, { 3u,  3u}, { 2u,  7u}, { 2u,  6u}},
+    [X86_CORE_SOFT_CPU_SOURCE_TIMING_SETCC]                     = {{ 0u,  0u}, { 0u,  0u}, { 0u,  0u}, { 4u,  5u}},
+};
+
 lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
     x86_core_base_machine_cpu_execution_context *context, lib_u64 *out_ticks, lib_u32 prefixes)
 {
@@ -1977,6 +2022,7 @@ lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
     if (!x86_core_soft_cpu_source_timing_primary_shape(data, prefixes, &shape)) {
         return 0;
     }
+    const x86_core_soft_cpu_primary_clocks *base = &x86_core_soft_cpu_primary_forms[shape.form];
     transfers = uses_386_ledger ? 0u :
         x86_core_soft_cpu_source_timing_primary_word_transfers(&shape);
 
@@ -1984,85 +2030,14 @@ lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
     case X86_CORE_BASE_CPU_PROFILE_8086:
     case X86_CORE_BASE_CPU_PROFILE_8088:
         switch (shape.form) {
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_RM_REGISTER:
-            ticks = shape.memory ? 16u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_REGISTER_RM:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_REGISTER_RM:
-            ticks = shape.memory ? 9u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ACCUMULATOR_IMMEDIATE:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_REGISTER_IMMEDIATE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_RM_IMMEDIATE:
-            ticks = shape.memory ? 17u : 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_REGISTER_RM:
-            ticks = shape.memory ? 9u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE:
-            ticks = shape.memory ? 10u : 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_REGISTER:
-            ticks = shape.memory ? 9u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_ACCUMULATOR_IMMEDIATE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_REGISTER_IMMEDIATE:
-            ticks = 5u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_IMMEDIATE:
-            ticks = shape.memory ? 11u : 5u;
-            break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_REGISTER:
             ticks = opcode >= 0x91u && opcode <= 0x97u ? 3u : 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_RM_REGISTER:
-            ticks = 17u;
             break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_REGISTER:
             ticks = shape.word ? 2u : 3u;
             break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_RM:
-            ticks = 15u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_IMMEDIATE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_REGISTER_REGISTER:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_REGISTER:
-            ticks = 9u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_REGISTER_RM:
-            ticks = 8u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_IMMEDIATE:
-            ticks = shape.memory ? 10u : 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_LEA:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_SIMPLE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAM:
-            ticks = 83u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAD:
-            ticks = 60u;
-            break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_CONVERSION:
             ticks = opcode == 0x99u ? 5u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NOT:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NEG:
-            ticks = shape.memory ? 16u : 3u;
             break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_MUL:
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_IMUL:
@@ -2075,7 +2050,8 @@ lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
                 X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
             break;
         default:
-            return 0;
+            ticks = base->clocks8086[shape.memory];
+            if (!ticks) return 0;
         }
         if (shape.memory) {
             ticks += x86_core_soft_cpu_8086_timing_effective_address(data, prefixes);
@@ -2088,85 +2064,28 @@ lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
         break;
     case X86_CORE_BASE_CPU_PROFILE_80186:
         switch (shape.form) {
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_REGISTER_RM:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_RM_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_REGISTER_RM:
-            ticks = shape.memory ? 10u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ACCUMULATOR_IMMEDIATE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_REGISTER_IMMEDIATE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_RM_IMMEDIATE:
-            ticks = shape.memory ? 16u : 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_REGISTER_RM:
-            ticks = shape.memory ? 10u : 3u;
-            break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE:
             ticks = (opcode == 0x3cu || opcode == 0x3du) ? 4u :
                 (shape.memory ? 10u : (shape.word ? 4u : 3u));
             break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_REGISTER:
-            ticks = shape.memory ? 10u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_ACCUMULATOR_IMMEDIATE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_REGISTER_IMMEDIATE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_IMMEDIATE:
-            ticks = shape.memory ? 10u : 4u;
-            break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_REGISTER:
             ticks = opcode >= 0x91u ? 3u : 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_RM_REGISTER:
-            ticks = 17u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_REGISTER:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_RM:
-            ticks = 15u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_IMMEDIATE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_IMMEDIATE:
-            ticks = shape.memory ? 13u : 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_LEA:
-            ticks = 6u;
             break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_SIMPLE:
             if (opcode == 0x37u) ticks = 8u;
             else if (opcode == 0x3fu) ticks = 7u;
             else ticks = 4u;
             break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAM:
-            ticks = 19u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAD:
-            ticks = 15u;
-            break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_CONVERSION:
             ticks = opcode == 0x99u ? 4u : 2u;
             break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NOT:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NEG:
-            ticks = 3u;
-            break;
         default:
-            if (!x86_core_soft_cpu_80186_dynamic_cost(opcode, &shape, &ticks)) return 0;
-            context->timing_result.retirement_origin =
-                X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
-            break;
+            ticks = base->clocks186[shape.memory];
+            if (!ticks) {
+                if (!x86_core_soft_cpu_80186_dynamic_cost(opcode, &shape, &ticks)) return 0;
+                context->timing_result.retirement_origin =
+                    X86_CORE_BASE_CPU_RETIREMENT_TIMING_ORIGIN_L2_DYNAMIC_ARITHMETIC;
+            }
         }
         /* Table 2-9 excludes EA work but assumes even word transfers.
          * Table 1-16 supplies the independent odd-word and segment terms. */
@@ -2184,88 +2103,6 @@ lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
         break;
     case X86_CORE_BASE_CPU_PROFILE_80286:
         switch (shape.form) {
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_REGISTER_RM:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_RM_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_REGISTER_RM:
-            ticks = shape.memory ? 7u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ACCUMULATOR_IMMEDIATE:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_REGISTER_IMMEDIATE:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_RM_IMMEDIATE:
-            ticks = shape.memory ? 7u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_REGISTER:
-            ticks = shape.memory ? 7u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_REGISTER_RM:
-            ticks = shape.memory ? 6u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE:
-            ticks = shape.memory ? 6u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_REGISTER:
-            ticks = shape.memory ? 6u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_ACCUMULATOR_IMMEDIATE:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_REGISTER_IMMEDIATE:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_IMMEDIATE:
-            ticks = shape.memory ? 6u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_REGISTER:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_RM_REGISTER:
-            ticks = shape.memory ? 5u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_REGISTER:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_RM:
-            ticks = shape.memory ? 7u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_IMMEDIATE:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_IMMEDIATE:
-            ticks = shape.memory ? 3u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_REGISTER_REGISTER:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_REGISTER:
-            ticks = shape.memory ? 3u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_REGISTER_RM:
-            ticks = shape.memory ? 5u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_MOFFS_READ:
-            ticks = 5u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_MOFFS_WRITE:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_LEA:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_SIMPLE:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAM:
-            ticks = 16u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAD:
-            ticks = 14u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CONVERSION:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NOT:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NEG:
-            ticks = shape.memory ? 7u : 2u;
-            break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_MUL:
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_IMUL:
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_IMUL_IMMEDIATE:
@@ -2281,7 +2118,8 @@ lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
                 (shape.memory ? 20u : 17u);
             break;
         default:
-            return 0;
+            ticks = base->clocks286[shape.memory];
+            if (!ticks) return 0;
         }
         if (shape.memory) {
             ticks += x86_core_soft_cpu_80286_timing_effective_address(data, prefixes);
@@ -2292,90 +2130,6 @@ lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
     case X86_CORE_BASE_CPU_PROFILE_AM386SXLV:
     case X86_CORE_BASE_CPU_PROFILE_80386:
         switch (shape.form) {
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_RM_REGISTER:
-            ticks = shape.memory ? 7u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ADD_REGISTER_RM:
-            ticks = shape.memory ? 6u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_RM_REGISTER:
-            ticks = shape.memory ? 6u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_SUB_REGISTER_RM:
-            ticks = shape.memory ? 7u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_ACCUMULATOR_IMMEDIATE:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_REGISTER_IMMEDIATE:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ALU_RM_IMMEDIATE:
-            ticks = shape.memory ? 7u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_REGISTER:
-            ticks = shape.memory ? 5u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_REGISTER_RM:
-            ticks = shape.memory ? 6u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CMP_RM_IMMEDIATE:
-            ticks = shape.memory ? 5u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_RM_IMMEDIATE:
-            ticks = shape.memory ? 5u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_ACCUMULATOR_IMMEDIATE:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_TEST_REGISTER_IMMEDIATE:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_REGISTER:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_XCHG_RM_REGISTER:
-            ticks = shape.memory ? 5u : 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_REGISTER:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_INC_DEC_RM:
-            ticks = shape.memory ? 6u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_REGISTER_REGISTER:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_IMMEDIATE:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_REGISTER:
-            ticks = shape.memory ? 2u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_REGISTER_RM:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_MOFFS_READ:
-            ticks = shape.memory ? 4u : 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_MOFFS_WRITE:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_MOV_RM_IMMEDIATE:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_LEA:
-            ticks = 2u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_SIMPLE:
-            ticks = 4u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAM:
-            ticks = 17u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_ADJUST_AAD:
-            ticks = 19u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_CONVERSION:
-            ticks = 3u;
-            break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NOT:
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_NEG:
-            ticks = shape.memory ? 6u : 2u;
-            break;
         case X86_CORE_SOFT_CPU_SOURCE_TIMING_GROUP3_DIV:
             if (!shape.word) ticks = shape.memory ? 17u : 14u;
             else if (data->prefix_oprsize) ticks = shape.memory ? 41u : 38u;
@@ -2386,11 +2140,9 @@ lib_i32 x86_core_soft_cpu_primary_source_instruction_cost(
             else if (data->prefix_oprsize) ticks = shape.memory ? 46u : 43u;
             else ticks = shape.memory ? 30u : 27u;
             break;
-        case X86_CORE_SOFT_CPU_SOURCE_TIMING_SETCC:
-            ticks = shape.memory ? 5u : 4u;
-            break;
         default:
-            return 0;
+            ticks = base->clocks386[shape.memory];
+            if (!ticks) return 0;
         }
         break;
     default:

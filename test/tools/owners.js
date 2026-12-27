@@ -115,6 +115,19 @@ async function check() {
         events.push(row.task);
     });
     assert.deepEqual(events, [gate.task, work[0].task, component.task]);
+    for (const owner of ['x86-core-soft', 'nxvm-hardware']) {
+        const scan = owner + '.test-types-boundary';
+        const vectors = Array.from({ length: 97 }, (_, i) => owner + '.vector-' + i);
+        const expected = [...vectors, scan];
+        const cases = new Map(expected.map(name => [name, { name, properties: [] }]));
+        const chunks = () => split([{ id, owner, expected, group: 'unit', covers: [], purposes: {}, task: owner }],
+            new Map([[id, cases]])).map(row => row.expected);
+        assert.deepEqual(chunks().map(part => part.length), [33, 32, 32, 1]);
+        assert.deepEqual(chunks().flat().sort(), [...expected].sort());
+        assert.deepEqual(chunks()[0].slice(0, 3), [vectors[0], vectors[3], vectors[6]]);
+        cases.get(scan).properties.push({ name: 'DEPENDS', value: [vectors[0]] });
+        assert(chunks().some(part => part.includes(scan) && part.includes(vectors[0])));
+    }
     const probes = ['x86-core-whp.integration/executor', 'x86-core-whp.integration/machine'];
     const rows = [{ id, expected: probes, group: 'integration', covers: [], purposes: {}, task: 'whp' }];
     const cases = new Map(probes.map(name => [name, { name, properties: [] }]));
