@@ -1,4 +1,10 @@
 set(lib_test_desktop ${WIN32})
+# Set per directory, even when the helper functions are already registered.
+set(lib_test_work "${CMAKE_CURRENT_BINARY_DIR}")
+if(DEFINED REPOSITORY_TEST_WORK)
+    get_filename_component(lib_test_owner "${CMAKE_CURRENT_SOURCE_DIR}" NAME)
+    set(lib_test_work "${REPOSITORY_TEST_WORK}/${lib_test_owner}")
+endif()
 include_guard(GLOBAL)
 include("${CMAKE_CURRENT_LIST_DIR}/../../../src/lib/verify_system_links.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/verify_names.cmake")

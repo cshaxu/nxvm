@@ -93,16 +93,16 @@ foreach(check IN ITEMS corpus manifest)
         "-DKVM_ROOT=${KVM_ROOT}" -P "${KVM_ROOT}/verify_${check}.cmake")
 endforeach()
 add_test(NAME kvm.corpus-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DKVM_ROOT=${KVM_ROOT}" "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+    "-DKVM_ROOT=${KVM_ROOT}" "-DTEST_WORK_DIR=${lib_test_work}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_corpus_selftest.cmake")
 lib_test_positive_check(kvm.naming kvm
     "-DKVM_NAMING_ROOT=${CMAKE_CURRENT_SOURCE_DIR}/../.." -P "${KVM_ROOT}/verify_kvm_naming.cmake")
 add_test(NAME kvm.naming-forbidden COMMAND "${CMAKE_COMMAND}"
-    "-DKVM_NAMING_ROOT=${CMAKE_CURRENT_BINARY_DIR}/fixtures/naming"
+    "-DKVM_NAMING_ROOT=${lib_test_work}/fixtures/naming"
     "-DKVM_NAMING_VERIFIER=${KVM_ROOT}/verify_kvm_naming.cmake"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/kvm_naming_forbidden_smoke.cmake")
 add_test(NAME kvm.test-boundaries-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DTEST_SOURCE_ROOT=${KVM_ROOT}"
+    "-DTEST_WORK_DIR=${lib_test_work}" "-DTEST_SOURCE_ROOT=${KVM_ROOT}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/test_boundaries_selftest.cmake")
 set_tests_properties(kvm.test-boundaries kvm.test-types-boundary kvm.test-manifest
     kvm.corpus kvm.manifest kvm.corpus-selftest

@@ -18,23 +18,16 @@ endif()
 set(SHARED_LIB_TEST_TARGETS)
 include("${CMAKE_CURRENT_LIST_DIR}/support/register.cmake")
 
-# Flat tracked inputs; only the disposable negative corpus needs owner paths.
-foreach(fixture IN ITEMS "dag/console-broker/forbidden_include.c"
-        "relative/console-broker/forbidden_relative_include.c")
-    get_filename_component(name "${fixture}" NAME)
-    configure_file("fixtures/${name}.in" "fixtures/${fixture}" COPYONLY)
-endforeach()
-
 add_test(NAME lib.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=lib"
     "-DTEST_SOURCE_ROOT=${LIB_ROOT}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/support/verify_test_boundaries.cmake")
 add_test(NAME lib.test-boundaries-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+    "-DTEST_WORK_DIR=${lib_test_work}"
     "-DTEST_SOURCE_ROOT=${LIB_ROOT}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/support/test_boundaries_selftest.cmake")
 add_test(NAME lib.test-registration COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+    "-DTEST_WORK_DIR=${lib_test_work}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/support/registration_selftest.cmake")
 
 lib_test_register(lib console/lib_console lib-console)
@@ -133,27 +126,24 @@ lib_test_positive_check(lib.component-dag lib "-DLIBRARY_ROOT:PATH=${LIB_ROOT}"
 function(lib_test_reject_dependency name fixture expected)
     add_test(NAME lib.${name}
         COMMAND "${CMAKE_COMMAND}"
-            -DLIBRARY_ROOT:PATH=${CMAKE_CURRENT_BINARY_DIR}/fixtures/${fixture}
+            -DLIBRARY_ROOT:PATH=${lib_test_work}/fixtures/${fixture}
             -DLIBRARY_VERIFIER:FILEPATH=${LIB_ROOT}/verify_component_dependencies.cmake
             "-DLIBRARY_EXPECTED_ERROR:STRING=${expected}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/component_dag_forbidden_include_smoke.cmake")
 endfunction()
 
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base")
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/fixtures/unknown/base/probe.c"
-    "#include \"lib/unknown/probe.h\"\n")
 lib_test_reject_dependency(component-dag-forbidden-include dag
     "Forbidden component edge: console-broker -> storage")
 lib_test_reject_dependency(component-dag-relative-include relative "canonical lib/")
 lib_test_reject_dependency(component-dag-unknown-include unknown "Unknown component edge: base -> unknown")
 add_test(NAME lib.types-layout-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DLIBRARY_ROOT=${LIB_ROOT}" "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+    "-DLIBRARY_ROOT=${LIB_ROOT}" "-DTEST_WORK_DIR=${lib_test_work}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/types_layout_selftest.cmake")
 add_test(NAME lib.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/support/verify_types_boundary.cmake")
 add_test(NAME lib.test-types-boundary-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+    "-DTEST_WORK_DIR=${lib_test_work}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/support/types_boundary_selftest.cmake")
 set_tests_properties(
     lib.test-boundaries

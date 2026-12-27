@@ -101,6 +101,8 @@ function graphScratch(cwd) {
 
 function equivalence({ name, command, properties }, target) {
     const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
+    const graph = graphScratch(cwd);
+    const base = graph ? graph + '/' + target : cwd;
     let work;
     let fixture;
     if (scratch.has(name)) {
@@ -109,23 +111,22 @@ function equivalence({ name, command, properties }, target) {
     } else if (fixtureDirs.has(name)) {
         // Generated negative inputs are only equivalent with the same
         // complete relative file set and bytes. Never erase a runner path.
-        const root = cwd + '/fixtures/' + fixtureDirs.get(name);
-        const variable = name === 'kvm.naming-forbidden' ? 'KVM_NAMING' : 'LIBRARY';
-        work = '-D' + variable + '_ROOT:PATH=' + root;
+        const root = base + '/fixtures/' + fixtureDirs.get(name);
+        const option = name === 'kvm.naming-forbidden' ? '-DKVM_NAMING_ROOT=' : '-DLIBRARY_ROOT:PATH=';
+        work = option + root;
         if (!command.includes(work)) return;
-        fixture = fs.readdirSync(root, { recursive: true, withFileTypes: true })
+        if (graph && !fs.existsSync(root)) fixture = fixtureDirs.get(name);
+        else fixture = fs.readdirSync(root, { recursive: true, withFileTypes: true })
             .map(entry => {
                 const file = path.join(entry.parentPath, entry.name);
                 return [path.relative(root, file), entry.isDirectory() ? null : hash(file)];
             }).sort();
     } else if (!checks.has(name)) {
         if (!command.includes('-P')) return;
-        if (target === 'lib' && probes.has(name)) work = '-DTEST_WORK_DIR=' + cwd;
+        if (target === 'lib' && probes.has(name)) work = '-DTEST_WORK_DIR=' + base;
         else if (probeDirs.has(name)) {
-            const graph = graphScratch(cwd);
-            const base = graph && ['nxvm-hardware', 'x86-core-soft'].includes(target) ? graph + '/' + target : cwd;
             work = '-DPROBE_ROOT=' + base + '/' + probeDirs.get(name);
-        } else if (workDirs.has(name)) work = '-DWORK=' + (graphScratch(cwd) || cwd) + '/' + workDirs.get(name);
+        } else if (workDirs.has(name)) work = '-DWORK=' + (graph || cwd) + '/' + workDirs.get(name);
         else if (!sources.has(name) && name !== target + '.test-types-boundary') return;
         if (work && !command.includes(work)) return;
     }

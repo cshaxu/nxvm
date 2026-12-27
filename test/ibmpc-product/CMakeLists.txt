@@ -43,7 +43,7 @@ add_test(NAME ibmpc-product.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")
 set_tests_properties(ibmpc-product.corpus PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
 add_test(NAME ibmpc-product.corpus-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
+    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${lib_test_work}/corpus-negative"
     "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
 set_tests_properties(ibmpc-product.corpus-negative PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
 add_test(NAME ibmpc-product.test-manifest COMMAND "${CMAKE_COMMAND}"
