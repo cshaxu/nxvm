@@ -43,10 +43,10 @@ const { root, limit } = parse(fs.readFileSync(ini, 'utf8'));
 const archive = path.join(root, 'archive');
 const current = path.join(root, 'current');
 
-function check() {
+function check(scope = root) {
     checkCache(cache);
-    directory(root);
-    const bytes = usage(root);
+    directory(scope);
+    const bytes = usage(scope);
     if (bytes > limit) throw Error('temp.ini quota exceeded: ' + bytes + ' > ' + limit);
     return bytes;
 }
@@ -142,7 +142,17 @@ function finish(ids) {
 
 if (require.main === module) {
     prepare();
-    check();
+    // The coordinator checks the entire quota before and after qualification.
+    // Nested CMake must not traverse live fixtures in unrelated test slots.
+    const slot = process.env.NXVM_TEST_OUTPUT;
+    if (slot) {
+        const owner = JSON.parse(fs.readFileSync(path.join(root, '.qualification-lock', 'owner.json')));
+        const parts = path.relative(current, slot).split(path.sep);
+        if (parts.length !== 3 || parts.includes('..') || !/^slot-\d+$/.test(parts[2]) ||
+            fs.readFileSync(path.join(slot, '.lease'), 'utf8') !== String(owner.pid))
+            throw Error('Unowned test output: ' + slot);
+    }
+    check(slot);
     console.log(root.replaceAll('\\', '/'));
 }
 

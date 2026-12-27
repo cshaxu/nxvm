@@ -90,6 +90,16 @@ try {
     run([name, ...reviewed], 'Git data');
     fs.rmdirSync(git);
     fs.symlinkSync(path.join(repository, 'src'), link, 'junction');
+    assert.throws(() => temp.check(scratch), /Linked workspace entry/);
+    if (process.env.NXVM_TEST_OUTPUT) {
+        const policy = require.resolve('../../tools/shared/temp.js');
+        const { execFileSync } = require('node:child_process');
+        assert.equal(execFileSync(process.execPath, [policy], { encoding: 'utf8' }).trim(),
+            temp.root.replaceAll('\\', '/'));
+        assert.throws(() => execFileSync(process.execPath, [policy], {
+            env: { ...process.env, NXVM_TEST_OUTPUT: scratch }, stdio: 'pipe'
+        }), /Unowned test output/);
+    }
     run([name, ...reviewed], 'link/junction');
     run([name + '/ordinary.txt', name + '/junction', '--apply', '--tasks-exited'], 'link/junction');
     assert.equal(run([name + '/ordinary.txt'])[0].Files, 1);
