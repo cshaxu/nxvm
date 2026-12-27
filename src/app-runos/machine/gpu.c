@@ -112,6 +112,11 @@ static const char app_runos_machine_strip_source[] =
     "else if(op==10)v=min(x,y); else if(op==11)v=max(x,y);"
     "else if(op==12)v=(x<y)?1.0:0.0; else if(op==13)v=(x>=y)?1.0:0.0;"
     "else if(op==14)v=exp2(x.x); else if(op==15)v=x.x==0?-largest:log2(abs(x.x));"
+    /* VS LIT clamps the exponent to the signed 8.8 range. */
+    "else if(!pixel && op==16){"
+    "float power=clamp(x.w,-127.99609375,127.99609375);"
+    "float spec=x.x>0 && x.y>0?pow(abs(x.y),power):0;"
+    "v=float4(1,max(x.x,0),spec,1);}"
     "else if(op==18)v=lerp(z,y,x); else if(op==19)v=frac(x);"
     "else if(op==35)v=abs(x);"
     "else if(op==36){float len=dot(x.xyz,x.xyz);v=x*(len==0?largest:rsqrt(len));}"
@@ -138,6 +143,7 @@ static lib_bool app_runos_machine_instruction(const app_runos_board_instruction 
 {
     /* These are the shader model 2 opcode numbers, after guest decoding. */
     switch (op->opcode) {
+    case 16: return !pixel;
     case 36: return op->destination < 12 && op->destination != op->source[0].slot;
     case 66: return pixel && texture;
     case 88: return pixel;

@@ -64,6 +64,7 @@ static int app_runos_addon_wddm_slot(app_runos_addon_wddm_program_data *program,
 static UINT app_runos_addon_wddm_operands(UINT opcode)
 {
     switch (opcode) {
+    case D3DSIO_LIT:
     case D3DSIO_RCP:
     case D3DSIO_RSQ:
     case D3DSIO_EXP:
@@ -103,6 +104,7 @@ static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_program_data *pr
     op->mask = (BYTE)((dst & D3DSP_WRITEMASK_ALL) >> 16);
     op->saturate = !!(dst & D3DSPDM_SATURATE);
     if (!op->mask || (op->opcode == D3DSIO_CMP && !pixel)) return FALSE;
+    if (op->opcode == D3DSIO_LIT && pixel) return FALSE;
     if (op->opcode == D3DSIO_NRM && op->destination >= APP_RUNOS_ADDON_WDDM_INPUT) return FALSE;
     if (op->opcode == D3DSIO_TEX) {
         UINT sampler = words[3];

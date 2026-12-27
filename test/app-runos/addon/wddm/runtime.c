@@ -209,7 +209,8 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
         0x05000051, 0xa00f0080, 0x3f800000, 0, 0, 0,
         0x03000005, 0x800f0000, 0x90e40000, 0xa0e400ff,
         0x04000004, 0x800f0001, 0x80e40000, 0xa0e40080, 0xa0e400ff,
-        0x03000014, 0xc00f0000, 0x80e40001, 0xa0e400fc, D3DSIO_END
+        0x03000014, 0xc00f0000, 0x80e40001, 0xa0e400fc,
+        0x02000000 | D3DSIO_LIT, 0xe00f0000, 0x80e40001, D3DSIO_END
     };
     static const UINT words[] = {
         D3DPS_VERSION(2, 0), 0x02000001, 0x800f0800, 0xa0e40000, D3DSIO_END
@@ -244,7 +245,7 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[0].source[1].slot ==
         strip->vertex.code[1].source[2].slot);
     /* M4x4 rows c252..255. c255 already occupies packed slot 1. */
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == 6 &&
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.count == 7 && strip->vertex.code[6].opcode == D3DSIO_LIT &&
         strip->vertex.code[2].opcode == D3DSIO_DP4 && strip->vertex.code[2].mask == 1 &&
         strip->vertex.code[5].mask == 8 && strip->vertex.code[5].source[1].slot ==
         strip->vertex.code[0].source[1].slot);
@@ -323,6 +324,9 @@ static void app_runos_test_addon_wddm_local_constants(HANDLE device, const D3DDD
     D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(words)};
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, words) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
+    words[7] = 0x02000000 | D3DSIO_LIT;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, words) == D3DERR_INVALIDCALL);
+    words[7] = 0x02000000 | D3DSIO_ABS;
     words[11] = 0x800f0000;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, words) == D3DERR_INVALIDCALL);
     words[11] = 0x800f0001;

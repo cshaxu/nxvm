@@ -127,14 +127,27 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_submit(&engine);
     app_runos_test_machine_gpu_finish(&engine, 8);
     lib_test_assert(pixels[6] == 0xffffffffu && pixels[5] == 1);
+    /* Pipeline the vertex light coefficients through TEXCOORD0 into RGB. */
+    control->strip.vertex.count = 5;
+    control->strip.vertex.code[4] = (app_runos_board_instruction){16, 49, 15, 0, {{20, 0xe4, 0, 0}}};
+    control->strip.pixel.code[0].source[0].slot = 12;
+    const float light[4] = {0.5f, 0.5f, 0, 2};
+    lib_memory_copy(control->strip.constants[0][4], light, sizeof(light));
+    app_runos_test_machine_gpu_submit(&engine);
+    app_runos_test_machine_gpu_finish(&engine, 9);
+    lib_test_assert(pixels[6] == 0xffff8040u);
+    control->strip.constants[0][4][0] = 0xbf000000u;
+    app_runos_test_machine_gpu_submit(&engine);
+    app_runos_test_machine_gpu_finish(&engine, 10);
+    lib_test_assert(pixels[6] == 0xffff0000u);
     control->strip.pixel.code[0] = (app_runos_board_instruction){66, 48, 15, 0, {{12, 0xe4, 0, 0}}};
     app_runos_test_machine_gpu_submit(&engine);
-    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 8);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 10);
     control->strip.pixel.code[0].opcode = 1;
     control->strip.pixel.code[0].source[0].slot = 17;
     control->strip.vertex.code[0].opcode = 88;
     app_runos_test_machine_gpu_submit(&engine);
-    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 8);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 10);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }
