@@ -149,6 +149,44 @@ static BOOL app_runos_addon_wddm_define(app_runos_addon_wddm_program_data *progr
     return TRUE;
 }
 
+/* A matrix instruction emits one masked dot per result component.
+ * Remap each row independently: consecutive D3D registers need not
+ * occupy consecutive packet slots after constant packing. */
+static BOOL app_runos_addon_wddm_matrix(app_runos_addon_wddm_program_data *program,
+    const UINT *words, UINT opcode, BOOL pixel)
+{
+    static const BYTE rows[] = {4, 3, 4, 3, 2}; /* M4x4 through M3x2 */
+    app_runos_board_program *shader = &program->shader;
+    UINT count = rows[opcode - D3DSIO_M4x4], i;
+    UINT dot[4] = {opcode <= D3DSIO_M4x3 ? D3DSIO_DP4 : D3DSIO_DP3, 0, words[2], 0};
+    if (count > APP_RUNOS_BOARD_INSTRUCTIONS - shader->count ||
+        (words[1] & D3DSP_WRITEMASK_ALL) != ((1u << count) - 1u) << 16 ||
+        (words[3] & (D3DSP_SWIZZLE_MASK | D3DSP_SRCMOD_MASK)) != D3DSP_NOSWIZZLE)
+        return FALSE;
+    for (i = 0; i < count; ++i) {
+        app_runos_board_instruction *op = &shader->code[shader->count++];
+        dot[1] = (words[1] & ~D3DSP_WRITEMASK_ALL) | (D3DSP_WRITEMASK_0 << i);
+        dot[3] = words[3] + i;
+        if (!app_runos_addon_wddm_decode_op(program, op, dot, 3, pixel) ||
+            op->destination == op->source[0].slot || op->destination == op->source[1].slot)
+            return FALSE;
+    }
+    return TRUE;
+}
+
+static BOOL app_runos_addon_wddm_emit(app_runos_addon_wddm_program_data *program,
+    const UINT *words, UINT count, BOOL pixel)
+{
+    app_runos_board_program *shader = &program->shader;
+    UINT opcode = words[0] & D3DSI_OPCODE_MASK;
+    if (opcode >= D3DSIO_M4x4 && opcode <= D3DSIO_M3x2)
+        return count == 3 && app_runos_addon_wddm_matrix(program, words, opcode, pixel);
+    if (shader->count == APP_RUNOS_BOARD_INSTRUCTIONS ||
+        count != app_runos_addon_wddm_operands(opcode)) return FALSE;
+    if (opcode == D3DSIO_TEX) program->samples = TRUE;
+    return app_runos_addon_wddm_decode_op(program, &shader->code[shader->count++], words, count, pixel);
+}
+
 static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *program,
     const UINT *words, UINT bytes, BOOL pixel)
 {
@@ -173,13 +211,9 @@ static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *progr
                 if (count != 2 || !app_runos_addon_wddm_declaration(words + pos + 1, pixel))
                     return FALSE;
             } else {
-                app_runos_board_instruction *op;
-                if (shader->count == APP_RUNOS_BOARD_INSTRUCTIONS ||
-                    count != app_runos_addon_wddm_operands(opcode)) return FALSE;
-                op = &shader->code[shader->count++];
-                if (!app_runos_addon_wddm_decode_op(program, op, words + pos, count, pixel)) return FALSE;
-                if (opcode == D3DSIO_TEX) program->samples = TRUE;
-                if (op->destination == APP_RUNOS_ADDON_WDDM_OUTPUT) output = TRUE;
+                if (!app_runos_addon_wddm_emit(program, words + pos, count, pixel)) return FALSE;
+                if (shader->code[shader->count - 1].destination == APP_RUNOS_ADDON_WDDM_OUTPUT)
+                    output = TRUE;
             }
         }
         pos += count + 1;

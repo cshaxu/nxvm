@@ -112,6 +112,14 @@ int app_runos_test_machine_gpu(void)
         app_runos_test_machine_gpu_finish(&engine, 5 + i);
         lib_test_assert(pixels[6] == (i == 1 ? 0xff345678u : pixels[20]));
     }
+    /* Identity M4x4 lowered to four independent masked dot products. */
+    control->strip.vertex.count = 4;
+    for (unsigned i = 0; i < 4; ++i) {
+        control->strip.constants[0][i][i] = 0x3f800000u;
+        control->strip.vertex.code[i] = (app_runos_board_instruction){
+            9, 48, (lib_u8)(1u << i), 0, {{12, 0xe4, 0, 0}, {(lib_u8)(16 + i), 0xe4, 0, 0}}
+        };
+    }
     /* Switch directly from sampled ARGB to a solid draw on the same GPU. */
     control->render.source_width = control->render.source_height = 0;
     control->render.source_pitch = control->render.operand = 0;
