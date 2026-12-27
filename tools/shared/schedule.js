@@ -106,7 +106,8 @@ function priority(row) {
     if (row.locks.includes('cmake-mutations')) return 6;
     if (row.owner === 'repository' && row.group === 'unit') return 5;
     if (row.group === 'checks') return 4;
-    if (row.group === 'unit' && ['mypc110', 'myob300'].includes(row.owner)) return 5;
+    // Release both widths before the long profile and guest chains queue up.
+    if (row.group === 'unit' && ['mypc110', 'myob300', 'my5160', 'my5170', 'runos'].includes(row.owner)) return 5;
     if (row.group === 'unit') return row.owner === 'x86-core-soft' || row.owner === 'nxvm-hardware' ? 2 : 1;
     const name = row.expected[0];
     if (name.endsWith('/desktop') || row.locks.includes('pc110-firmware')) return 7;

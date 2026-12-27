@@ -168,7 +168,7 @@ if(TEST_LAYER STREQUAL "nxvm-hardware" AND link_source MATCHES
    "lib_test_register[ \t\r\n]*\\([ \t\r\n]*nxvm-hardware[ \t\r\n]+board-(at|xt)/[^)]*[ \t\r\n]+(nxvm-hardware-board-base|nxvm-machine|nxvm-product)")
     lib_reject("Outward test component link: ${root}")
 endif()
-string(REGEX MATCHALL "(^|[ \t\r\n])((target_)?link_libraries|lib_test_register)[ \t\r\n]*\\([^)]*\\)" links "${link_source}")
+string(REGEX MATCHALL "(^|[ \t\r\n])((target_)?link_libraries|lib_test_register|shared_test_suite)[ \t\r\n]*\\([^)]*\\)" links "${link_source}")
 # The destination of target_link_libraries is a local test, not a dependency.
 string(REGEX REPLACE "target_link_libraries[ \t\r\n]*\\([ \t\r\n]*[^ \t\r\n)]+"
     "(" links "${links}")

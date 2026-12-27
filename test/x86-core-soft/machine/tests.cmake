@@ -42,58 +42,49 @@ add_test(NAME x86-core-soft.machine/neutral-link-smoke COMMAND x86-core-soft-mac
 set_tests_properties(x86-core-soft.machine/neutral-link-smoke PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
 list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS x86-core-soft-machine-neutral-link-smoke)
 
-foreach(core_case IN ITEMS
-    "x86-core-soft-test-machine-machine-port-registration|machine_port_registration_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-attachment-phases|machine_attachment_phases_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-real-mode-386-address|real_mode_386_address_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-real-mode-386-rep-cmps|real_mode_386_rep_cmps_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-real-mode-corpus|real_mode_corpus_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-real-mode-tick|real_mode_tick_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-cpu-int-ivt|cpu_int_ivt_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-configuration|machine_configuration_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-memory-device-registration|machine_memory_device_registration_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-retirement-observation|machine_retirement_observation_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-fpu-8087|machine_fpu_8087_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-transaction-lifecycle|machine_transaction_lifecycle_smoke.c|x86-core-soft-observable"
-    "x86-core-soft-test-machine-machine-transaction|machine_transaction_smoke.c|x86-core-soft-observable"
-    "x86-core-soft-test-machine-machine-instruction-timing-ledger|machine_instruction_timing_ledger_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-scheduler|machine_scheduler_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-cpu-timing-preview|machine_cpu_timing_preview_smoke.c|x86-core-soft-observable"
-    "x86-core-soft-test-machine-machine-rom-route-transaction|machine_rom_route_transaction_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-immutable-rom-mapping|machine_immutable_rom_mapping_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-rational-clock|machine_rational_clock_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-executor-run|executor_run_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-memory-inspection|memory_inspection_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-80386-protected-io-timing|machine_80386_protected_io_timing_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-string-io-timing|machine_string_io_timing_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-80386-privileged-timing|machine_80386_privileged_timing_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-8086-instruction-timing-ledger|machine_8086_instruction_timing_ledger_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-80186-instruction-timing-ledger|machine_80186_instruction_timing_ledger_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-80386-secondary-integer-timing|machine_80386_secondary_integer_timing_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-cpu-profile-gate|machine_cpu_profile_gate_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-instruction-timing|machine_instruction_timing_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-descriptor-system|descriptor_system_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-80386-paging|80386_paging_smoke.c|x86-core-soft-observable"
-    "x86-core-soft-test-machine-core-contract|core_contract_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-lifecycle|machine_lifecycle_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-stopped-lifecycle|machine_stopped_lifecycle_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-memory-reconfigure|machine_memory_reconfigure_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-machine-trace|machine_trace_smoke.c|x86-core-soft-observable"
-    "x86-core-soft-test-machine-machine-external-time-trace|machine_external_time_trace_smoke.c|x86-core-soft-observable"
-    "x86-core-soft-test-machine-machine-debug|machine_debug_smoke.c|x86-core-soft"
-    "x86-core-soft-test-machine-non-pc-board|non_pc_board_smoke.c|x86-core-soft"
-)
-    string(REPLACE "|" ";" core_fields "${core_case}")
-    list(GET core_fields 0 core_target)
-    list(GET core_fields 1 core_source)
-    list(GET core_fields 2 core_library)
-    string(REGEX REPLACE "_smoke[.]c$" "" core_test "${core_source}")
-    add_executable(${core_target} "${CMAKE_CURRENT_LIST_DIR}/${core_source}")
-    target_link_libraries(${core_target} PRIVATE ${core_library})
-    add_test(NAME "x86-core-soft.machine/${core_test}" COMMAND ${core_target})
-    set_tests_properties("x86-core-soft.machine/${core_test}" PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
-    list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS ${core_target})
-endforeach()
+shared_test_suite(x86-core-soft machine-state DEFAULT_WORK LINK x86-core-soft CASES
+    machine/machine_port_registration
+    machine/machine_attachment_phases
+    machine/machine_configuration
+    machine/machine_memory_device_registration
+    machine/machine_retirement_observation
+    machine/machine_scheduler
+    machine/machine_rom_route_transaction
+    machine/machine_immutable_rom_mapping
+    machine/machine_rational_clock
+    machine/executor_run
+    machine/memory_inspection
+    machine/machine_cpu_profile_gate
+    machine/machine_lifecycle
+    machine/machine_stopped_lifecycle
+    machine/machine_memory_reconfigure
+    machine/machine_debug
+    machine/non_pc_board)
+shared_test_suite(x86-core-soft machine-execution DEFAULT_WORK LINK x86-core-soft CASES
+    machine/real_mode_386_address
+    machine/real_mode_386_rep_cmps
+    machine/real_mode_corpus
+    machine/real_mode_tick
+    machine/cpu_int_ivt
+    machine/machine_fpu_8087
+    machine/descriptor_system
+    machine/core_contract)
+shared_test_suite(x86-core-soft machine-observable DEFAULT_WORK LINK x86-core-soft-observable CASES
+    machine/machine_transaction_lifecycle
+    machine/machine_transaction
+    machine/machine_cpu_timing_preview
+    machine/80386_paging
+    machine/machine_trace
+    machine/machine_external_time_trace)
+shared_test_suite(x86-core-soft machine-timing DEFAULT_WORK LINK x86-core-soft CASES
+    machine/machine_instruction_timing_ledger
+    machine/machine_80386_protected_io_timing
+    machine/machine_string_io_timing
+    machine/machine_80386_privileged_timing
+    machine/machine_8086_instruction_timing_ledger
+    machine/machine_80186_instruction_timing_ledger
+    machine/machine_80386_secondary_integer_timing
+    machine/machine_instruction_timing)
 
 lib_test_register(x86-core-soft machine/system_power x86-core-soft)
 lib_test_register(x86-core-soft machine/machine_v30_time x86-core-soft)

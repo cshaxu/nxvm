@@ -64,6 +64,7 @@ file(MAKE_DIRECTORY "${ownership_probe}/board-at" "${ownership_probe}/nested")
 file(WRITE "${ownership_probe}/CMakeLists.txt" "include(\"\${CMAKE_CURRENT_LIST_DIR}/nested/tests.cmake\")\n")
 foreach(build IN ITEMS
         "TARGET_LINK_LIBRARIES(probe PRIVATE app-probe)"
+        "shared_test_suite(nxvm-hardware probe LINK app-probe CASES board-base/probe)"
         "lib_test_register(nxvm-hardware probe app-probe)")
     file(WRITE "${ownership_probe}/nested/tests.cmake" "${build}\n")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DTEST_ROOT=${ownership_probe}" -DTEST_LAYER=nxvm-hardware

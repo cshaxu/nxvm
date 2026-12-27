@@ -56,6 +56,7 @@ const sources = new Set([
     'emulator.test-boundaries', 'x86-debug.test-boundaries', 'ibmpc-product.test-boundaries',
     'emulator.corpus', 'x86-debug.corpus', 'ibmpc-product.corpus', 'nxvm-machine.corpus', 'nxvm-product.corpus', 'nxvm-hardware.corpus', 'x86-core-soft.corpus',
     'x86-core-base.src-ownership', 'x86-core-base.test-ownership', 'x86-core-soft.test-ownership',
+    'nxvm-machine.test-ownership', 'nxvm-product.test-ownership',
     'nxvm-hardware.test-ownership', 'nxvm-hardware.app-test-support-boundary',
     'x86-core-soft.cpu/address-span-boundary', 'x86-core-soft.cpu/decode-admission-boundary',
     'x86-core-soft.cpu/host-arithmetic-boundary', 'x86-core-soft.cpu/stack-frame-boundary',

@@ -59,100 +59,107 @@ lib_test_register(x86-core-soft cpu/cpu_v30_mode_transition x86-core-soft-cpu)
 set_tests_properties(x86-core-soft.cpu/cpu_v30_mode_transition PROPERTIES TIMEOUT 90)
 lib_test_register(x86-core-soft cpu/cpu_v30_emulation x86-core-soft-cpu)
 set_tests_properties(x86-core-soft.cpu/cpu_v30_emulation PROPERTIES TIMEOUT 90)
-lib_test_register(x86-core-soft cpu/cpu_inc_dec_first_group x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_inc_dec_second_group x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_inc_dec_final_group x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_legacy_alu x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_rotate x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_direct_flags x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_lahf_sahf x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_pushf_popf x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_xchg x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_gpr_mov x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_fpu_profile_closure x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_bswap x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_xadd x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_cmpxchg x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_test_register x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_tlb x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_cache x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_cpuid_flags x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_486_nominal_timing x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_486_repeat_timing x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_gpr_push_pop x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_push_immediate x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_pusha_popa x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_enter_leave x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_fs_gs_stack x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_legacy_sreg_stack x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_les_lds x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_les_lds_profile_matrix x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_lss_lfs_lgs x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_sreg_mov x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_segment_selector x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_moffs x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_movs x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_lods x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_stos x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_scas x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_cmps x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_port_io x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_port_strings x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_arpl x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_bound x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_lar_lsl x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_verr_verw x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_descriptor_system x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_descriptor_table_register x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_lgdt_lidt x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_sgdt_sidt x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_control_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_rmw_access x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_integer_multiply_divide x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_alignment_access x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_debug_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_execution_bus x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_bus_timing x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_execution_lifecycle x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_smm x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_execution_signal_prefetch x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_execution_paging x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_execution_fault_event x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_decode_admission x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_address_span x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_transfer_boundary x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_outer_return x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_protected_far x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_protected_data_access x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_task_switch16 x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_task_switch32_decode x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_task_switch32_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_setcc x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_movx x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_lea x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_bit_test x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_sign_extend x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_double_shift x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_bit_scan x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_imul2 x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_operand_address x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_prefix_attributes x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_legacy_lock x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_imul_immediate x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_control_transfer_branch x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_control_transfer_near x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_control_transfer_far x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_idt_privilege_entry x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_software_int_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_fpu_interface_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_vme x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_vm86_delivery_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_vm86_iret_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_protected_iret_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_iret_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_task_switch_cross_width_state x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_eflags_local x86-core-soft-cpu)
-lib_test_register(x86-core-soft cpu/cpu_execution_context x86-core-soft-cpu)
+shared_test_suite(x86-core-soft alu LINK x86-core-soft-cpu CASES
+    cpu/cpu_inc_dec_first_group
+    cpu/cpu_inc_dec_second_group
+    cpu/cpu_inc_dec_final_group
+    cpu/cpu_legacy_alu
+    cpu/cpu_rotate
+    cpu/cpu_direct_flags
+    cpu/cpu_lahf_sahf
+    cpu/cpu_pushf_popf
+    cpu/cpu_xchg
+    cpu/cpu_gpr_mov
+    cpu/cpu_fpu_profile_closure
+    cpu/cpu_bswap
+    cpu/cpu_xadd
+    cpu/cpu_cmpxchg
+    cpu/cpu_test_register
+    cpu/cpu_tlb
+    cpu/cpu_cache
+    cpu/cpu_cpuid_flags
+    cpu/cpu_486_nominal_timing
+    cpu/cpu_486_repeat_timing)
+shared_test_suite(x86-core-soft stack LINK x86-core-soft-cpu CASES
+    cpu/cpu_gpr_push_pop
+    cpu/cpu_push_immediate
+    cpu/cpu_pusha_popa
+    cpu/cpu_enter_leave
+    cpu/cpu_fs_gs_stack
+    cpu/cpu_legacy_sreg_stack
+    cpu/cpu_les_lds
+    cpu/cpu_les_lds_profile_matrix
+    cpu/cpu_lss_lfs_lgs
+    cpu/cpu_sreg_mov
+    cpu/cpu_segment_selector)
+shared_test_suite(x86-core-soft strings LINK x86-core-soft-cpu CASES
+    cpu/cpu_moffs
+    cpu/cpu_movs
+    cpu/cpu_lods
+    cpu/cpu_stos
+    cpu/cpu_scas
+    cpu/cpu_cmps
+    cpu/cpu_port_io
+    cpu/cpu_port_strings)
+shared_test_suite(x86-core-soft system LINK x86-core-soft-cpu CASES
+    cpu/cpu_arpl
+    cpu/cpu_bound
+    cpu/cpu_lar_lsl
+    cpu/cpu_verr_verw
+    cpu/cpu_descriptor_system
+    cpu/cpu_descriptor_table_register
+    cpu/cpu_lgdt_lidt
+    cpu/cpu_sgdt_sidt
+    cpu/cpu_control_state
+    cpu/cpu_rmw_access
+    cpu/cpu_integer_multiply_divide
+    cpu/cpu_alignment_access
+    cpu/cpu_debug_state)
+shared_test_suite(x86-core-soft execution LINK x86-core-soft-cpu CASES
+    cpu/cpu_execution_bus
+    cpu/cpu_bus_timing
+    cpu/cpu_execution_lifecycle
+    cpu/cpu_smm
+    cpu/cpu_execution_signal_prefetch
+    cpu/cpu_execution_paging
+    cpu/cpu_execution_fault_event
+    cpu/cpu_decode_admission
+    cpu/cpu_address_span
+    cpu/cpu_transfer_boundary
+    cpu/cpu_outer_return
+    cpu/cpu_protected_far
+    cpu/cpu_protected_data_access
+    cpu/cpu_task_switch16
+    cpu/cpu_task_switch32_decode
+    cpu/cpu_task_switch32_state)
+shared_test_suite(x86-core-soft transfer LINK x86-core-soft-cpu CASES
+    cpu/cpu_setcc
+    cpu/cpu_movx
+    cpu/cpu_lea
+    cpu/cpu_bit_test
+    cpu/cpu_sign_extend
+    cpu/cpu_double_shift
+    cpu/cpu_bit_scan
+    cpu/cpu_imul2
+    cpu/cpu_operand_address
+    cpu/cpu_prefix_attributes
+    cpu/cpu_legacy_lock
+    cpu/cpu_imul_immediate)
+shared_test_suite(x86-core-soft control LINK x86-core-soft-cpu CASES
+    cpu/cpu_control_transfer_branch
+    cpu/cpu_control_transfer_near
+    cpu/cpu_control_transfer_far
+    cpu/cpu_idt_privilege_entry
+    cpu/cpu_software_int_state
+    cpu/cpu_fpu_interface_state
+    cpu/cpu_vme
+    cpu/cpu_vm86_delivery_state
+    cpu/cpu_vm86_iret_state
+    cpu/cpu_protected_iret_state
+    cpu/cpu_iret_state
+    cpu/cpu_task_switch_cross_width_state
+    cpu/cpu_eflags_local
+    cpu/cpu_execution_context)
 
 foreach(profile IN ITEMS 80186 80286 80386)
     set(target "x86-core-soft-inventory-${profile}")

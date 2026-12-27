@@ -108,6 +108,13 @@ async function check() {
     await schedule(pair, 4, row => assert.equal(row.jobs, 2));
     const gate = { ...work[0], group: 'unit', task: 'app-unit' };
     const component = { ...gate, owner: 'x86-core-soft', task: 'component' };
+    for (const owner of ['my5160', 'my5170', 'runos']) {
+        const order = [];
+        const unit = { ...gate, owner };
+        const guest = { ...work[0], owner };
+        await schedule([component, guest, unit], 1, row => order.push(row.task));
+        assert.deepEqual(order, [unit.task, guest.task, component.task]);
+    }
     const events = [];
     await schedule([gate, component, work[0]], 2, async row => {
         if (row.task === component.task)
