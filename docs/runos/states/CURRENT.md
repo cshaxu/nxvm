@@ -137,33 +137,32 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T42 S1 Direct3D 9Ex runtime diagnosis
+### M2 T42 S2 Runtime resource and stream contracts
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | New. T41 [closed at S15](../history/M2-T41-wddm.md#s15-disposition). |
-| Admission And Approval | Owner approved T42 after the four installed guest measurements. Target runos only. |
-| Original Owner Request | 好了就这样吧 准入t42 |
-| Objective | Separate the diagnostic process failure from the runtime HAL refusal. Establish the first failing call and ownership on each guest. |
-| Non-goals | No capability sweeps, software fallback, Glass claim, new adapter, shared edits or installed disk changes. |
-| Reference Baseline | b3beb0ee50, [entry evidence](../history/M2-T42-9ex.md). Keep the T45 timing gaps. |
-| Candidate Proposal | [9Ex scope and sequence](../proposals/m2-9ex.md). P1 admission, P2 minimal probe and matching checks, P3 evidence and disposition. |
-| Files And ABI Surface | S1 covers RunOS WDDM probes under test/app-runos/addon/wddm, their existing package tools and records. Inspect the addon and Board. No production ABI change. |
+| Identifier Mode | Continuation. T42 [S1 completed](../history/M2-T42-9ex.md#s1-disposition). |
+| Admission And Approval | Owner T42 implementation and hardware Glass goal, continued from bfd516fe16. RunOS only. |
+| Original Owner Request | 自行设定目标 多agent并行预研 主线负责合入完成验收 |
+| Objective | Reconcile 9Ex stream offsets, resource lifetime, formats and shader capability bounds before HAL admission. |
+| Non-goals | No fabricated caps, software fallback, second GPU, frozen edits or installed disk changes. |
+| Reference Baseline | bfd516fe16. Keep S1 dual runtime refusals and T45 performance debt. |
+| Candidate Proposal | [9Ex sequence](../proposals/m2-9ex.md). P1 admission, P2 contracts and tests, P3 evidence. |
+| Files And ABI Surface | src and test app-runos/addon/wddm, matching build wiring and records. Keep board protocol and public ABI. |
 | Applicable Rules | [RunOS reading set](../README.md#task-reading-set), [graphics design](../design/WDDM.md), source policy, performance, execution, architecture, coding and documentation. |
-| Verification | P1 documentation gates and diff. S1 check x86 builds, repeatable public API sequence, failure cleanup and both installed Overlays. Use RunOS integration scope. |
-| Expected Markers | Per guest record adapter, request sizes, lifetime, last successful callback, first failure, HRESULT or process exit, and cleanup. |
-| Asset Needs | Vista Ultimate SP2 and Windows 7 Ultimate SP1 x86, existing WDK, visible desktop, Z-backed scratch, serial Overlay, one VP, 2048/256 MiB, NAT and LSI. |
-| Reporting Requirements | Eight gates, timing and size changes, evidence limits, preview identity and cleanup. |
-| Stop Conditions | Lost Basic display or rollback, media ambiguity, unsupported claims, missing evidence, new owner scope or O below 275 GiB. |
-| Exit Criteria | Reproduce or explicitly bound each failure independently and identify the next verifiable change. Unresolved HAL creation blocks T42. |
-| Similar-Issue Sweep | Compare runtime, offscreen and direct driver probes for ownership, structure sizes, release order and error results. |
-
-[S1 closed](../history/M2-T42-9ex.md#s1-disposition) after 6b17df79f4. T42 open. S2 pending.
+| Verification | Strict Vista and Win7 x86 addon builds, driver callback tests and RunOS Large. Use S1 for unchanged installed drivers. |
+| Expected Markers | Valid offsets and ownership, exact negative results, no unsupported format claims, balanced release. |
+| Asset Needs | Existing WDK, Z scratch and RunOS qualification media. No Direct. |
+| Reporting Requirements | Eight gates, timing, size, failures, remaining HAL prerequisites and cleanup. |
+| Stop Conditions | Scope loss, unsupported claims, lost Basic or O below 275 GiB. |
+| Exit Criteria | Fix demonstrated contract gaps with matching tests. Explicitly map remaining requirements to S3 before enabling HAL. |
+| Similar-Issue Sweep | Compare indexed and plain draws, user and resource streams, created and opened resources, format and state callbacks. |
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T42 S1 | [HAL diagnosis](../history/M2-T42-9ex.md#s1-disposition) closed after 6b17df79f4. |
 | T41 | [Display quality correction](../history/M2-T41-wddm.md#s15-disposition) closed after 8652298a0e. Basic display. Keep T45 exceptions. |
 | T41 S4 through S9 | [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition) after e0ba6c8c1d. Owner accepts the first WDDM baseline with Vista latency and resize follow-up in T45. No Glass claim. |
 | T41 S2 and S3 | [Host prototype and memory](../history/M2-T41-wddm.md#s3-disposition). Preview 0.1.0018. |
