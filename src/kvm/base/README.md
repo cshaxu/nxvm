@@ -80,12 +80,12 @@ The same ledger retains each pending modifier record until the chord
 resolves. A match consumes the prefix. Otherwise the matcher replays
 records in source order, preserving each repeat count.
 
-Base owns keyboard decoding and layout queries. KVM leaves own decoder
-lifetimes. All keyboard input uses KEY and the same Lib Types definitions.
-A missing physical identity never creates a held key. Only native decoding
-distinguishes UNMAPPED. No KVM leaf decodes native key values itself.
-Window message decoding and key-state queries belong only to kvm-window.
-Base owns the default Event implementation; no KVM platform wake duplicate remains.
+Lib Window translates native messages and queries key state. Lib Console
+copies raw key records. Lib Base decodes both sources and queries the
+keyboard layout. Each KVM leaf owns its decoder state. KVM Base matches
+hotkeys on the resulting KEY events. A missing physical identity never
+creates a held key.
+Lib Base supplies the default Event implementation.
 Take removes pending ownership and optionally exposes the previous displayed
 input. Both inputs remain immutable through finish. Successful finish retires
 the previous displayed input; failure preserves it.

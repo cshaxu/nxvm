@@ -12,10 +12,10 @@ static void emulator_machine_test_lock_queue(lib_base_sync_mutex *lock)
     }
     lib_base_sync_mutex_lock(lock);
 }
-static lib_status emulator_machine_test_create_mutex(lib_base_sync_mutex **out)
+static lib_status emulator_machine_test_create_mutex(lib_base_sync_mutex **out_mutex)
 {
-    if (!emulator_machine_test_fail_mutex) return lib_base_sync_mutex_create(out);
-    *out = LIB_NULL;
+    if (!emulator_machine_test_fail_mutex) return lib_base_sync_mutex_create(out_mutex);
+    *out_mutex = LIB_NULL;
     return LIB_STATUS_NO_MEMORY;
 }
 #define lib_base_sync_mutex_create emulator_machine_test_create_mutex

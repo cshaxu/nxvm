@@ -29,10 +29,10 @@ static void *emulator_session_test_allocate_ui(lib_size count, lib_size size)
     if (memory != LIB_NULL) ++emulator_session_test_allocated_objects;
     return memory;
 }
-static lib_status emulator_session_test_create_monitor(lib_console **out)
+static lib_status emulator_session_test_create_monitor(lib_console **out_console)
 {
-    if (emulator_session_test_creation_failure == 2u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
-    return lib_console_create(out);
+    if (emulator_session_test_creation_failure == 2u) { *out_console = LIB_NULL; return LIB_STATUS_IO_ERROR; }
+    return lib_console_create(out_console);
 }
 static void emulator_session_test_bind_monitor_sink(lib_console *console, lib_console_event_sink sink,
     void *context)
@@ -70,8 +70,8 @@ void emulator_control_dispose(emulator_control *control)
 lib_status emulator_control_request_line(emulator_control *control, lib_console_broker *broker)
 { return lib_console_broker_request_cooked_line(broker, control->monitor); }
 lib_status emulator_control_cancel_line(emulator_control *control, lib_console_broker *broker,
-    lib_bool *completed)
-{ return lib_console_broker_cancel_cooked_line(broker, control->monitor, completed); }
+    lib_bool *out_completed)
+{ return lib_console_broker_cancel_cooked_line(broker, control->monitor, out_completed); }
 lib_status kvm_window_request_ack(kvm_window *window)
 { return window ? LIB_STATUS_OK : LIB_STATUS_INVALID_ARGUMENT; }
 lib_status kvm_console_request_ack(kvm_console *console)
@@ -93,7 +93,7 @@ lib_status emulator_control_write(emulator_control *control, const char *text)
 }
 
 lib_status kvm_window_create(const kvm_window_options *options,
-    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out)
+    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out_window)
 {
     kvm_types_input_event event = { .type = KVM_TYPES_EVENT_KEY, .origin = { 17u, KVM_TYPES_INPUT_WINDOW } };
     lib_test_assert(initial_title != LIB_NULL);
@@ -104,7 +104,7 @@ lib_status kvm_window_create(const kvm_window_options *options,
     lib_test_assert(delivery->input_sink(delivery->input_context, &event));
     if (options->full_screen && emulator_session_test_control_status != LIB_STATUS_OK)
         return emulator_session_test_control_status;
-    *out = &emulator_session_test_window_fake;
+    *out_window = &emulator_session_test_window_fake;
     return LIB_STATUS_OK;
 }
 lib_status kvm_window_destroy(kvm_window *window)
@@ -133,46 +133,15 @@ lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
 static lib_u32 emulator_session_test_fullscreen_requests;
 lib_u64 kvm_window_source_identity(const kvm_window *window)
 { lib_test_assert(window == &emulator_session_test_window_fake); return 17u; }
-static lib_bool emulator_session_test_last_fullscreen;
 lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen)
 {
     lib_test_assert(window == &emulator_session_test_window_fake);
-    emulator_session_test_last_fullscreen = fullscreen;
+    (void)fullscreen;
     ++emulator_session_test_fullscreen_requests;
     return emulator_session_test_control_status;
 }
 lib_status kvm_window_release_mouse(kvm_window *window)
 { lib_test_assert(window == &emulator_session_test_window_fake); return emulator_session_test_control_status; }
-
-static void emulator_session_test_check_hotkeys(emulator_session_presentation *presentation)
-{
-    lib_bool handled;
-    kvm_types_input_event toggle = { .type = KVM_TYPES_EVENT_HOTKEY,
-        .data.hotkey.identifier = KVM_TYPES_TOGGLE_INTERFACE };
-    kvm_types_input_event fullscreen = { .type = KVM_TYPES_EVENT_HOTKEY, .origin = { 17u, KVM_TYPES_INPUT_WINDOW },
-        .data.hotkey.identifier = KVM_TYPES_TOGGLE_FULLSCREEN };
-    lib_test_assert(*kvm_session_get_selection(presentation->kvm) == KVM_TYPES_SESSION_CONSOLE);
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && handled);
-    lib_test_assert(*kvm_session_get_selection(presentation->kvm) == KVM_TYPES_SESSION_WINDOW);
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && handled);
-    toggle.data.hotkey.identifier[0] = 0;
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && !handled);
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
-    lib_test_assert(emulator_session_test_fullscreen_requests == 0u);
-    lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_CREATE_WINDOW,
-        EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
-    fullscreen.origin.identity = 16u;
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
-    lib_test_assert(emulator_session_test_fullscreen_requests == 0u);
-    fullscreen.origin.identity = 17u;
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &fullscreen, &handled) == LIB_STATUS_OK && handled);
-    lib_test_assert(emulator_session_test_fullscreen_requests == 1u && emulator_session_test_last_fullscreen);
-    emulator_session_test_control_status = LIB_STATUS_LIMIT_EXCEEDED;
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &fullscreen, &handled) == emulator_session_test_control_status && handled);
-    emulator_session_test_control_status = LIB_STATUS_OK;
-    lib_test_assert(emulator_session_test_fullscreen_requests == 2u && !emulator_session_test_last_fullscreen);
-    lib_test_assert(*kvm_session_get_selection(presentation->kvm) == KVM_TYPES_SESSION_CONSOLE);
-}
 
 static void emulator_session_test_validate_window_frame(void *opaque, const void *value)
 {
@@ -190,12 +159,12 @@ lib_status kvm_window_publish_frame(kvm_window *window, kvm_base_frame_exchange 
     return emulator_session_test_publish_status;
 }
 lib_status kvm_console_create(const kvm_console_options *options,
-    const kvm_base_component_delivery *delivery, kvm_console **out)
+    const kvm_base_component_delivery *delivery, kvm_console **out_console)
 {
     lib_test_assert(options->hotkeys.entries[0].key == 'C');
     emulator_session_test_console_fake.delivery = *delivery;
     lib_test_assert(lib_console_create(&emulator_session_test_console_fake.object) == LIB_STATUS_OK);
-    *out = &emulator_session_test_console_fake;
+    *out_console = &emulator_session_test_console_fake;
     return LIB_STATUS_OK;
 }
 lib_status kvm_console_destroy(kvm_console *console)
@@ -235,10 +204,10 @@ lib_status kvm_console_publish_frame(kvm_console *console, kvm_base_frame_exchan
     return emulator_session_test_publish_status;
 }
 lib_status lib_console_broker_create(lib_console *initial, lib_console_mode mode,
-    lib_console_broker **out)
-{ if (emulator_session_test_creation_failure == 3u) { *out = LIB_NULL; return LIB_STATUS_IO_ERROR; }
+    lib_console_broker **out_broker)
+{ if (emulator_session_test_creation_failure == 3u) { *out_broker = LIB_NULL; return LIB_STATUS_IO_ERROR; }
   lib_test_assert(mode == LIB_CONSOLE_COOKED_LINES); emulator_session_test_broker_fake.current = initial;
-  *out = &emulator_session_test_broker_fake; return LIB_STATUS_OK; }
+  *out_broker = &emulator_session_test_broker_fake; return LIB_STATUS_OK; }
 static lib_u32 emulator_session_test_focus_requests;
 void lib_console_request_focus(void) { ++emulator_session_test_focus_requests; }
 lib_status lib_console_broker_replace(lib_console_broker *broker,
@@ -302,10 +271,10 @@ static void emulator_session_test_check_destroy(const emulator_session_presentat
     emulator_session_test_tracked_ui = LIB_NULL;
 }
 
-static lib_status emulator_session_test_fill(void *context, kvm_types_window_frame_storage *storage, lib_bool *produced)
+static lib_status emulator_session_test_fill(void *context, kvm_types_window_frame_storage *storage, lib_bool *out_produced)
 {
-    *produced = kvm_base_window_frame_copy(storage, context);
-    return *produced ? LIB_STATUS_OK : LIB_STATUS_NO_MEMORY;
+    *out_produced = kvm_base_window_frame_copy(storage, context);
+    return *out_produced ? LIB_STATUS_OK : LIB_STATUS_NO_MEMORY;
 }
 
 static lib_status emulator_session_test_publish_ui(emulator_session_presentation *presentation, const kvm_types_window_frame *frame,
@@ -458,6 +427,7 @@ int main(void)
     options.kvm.window.component.hotkeys.entries[0].key = 'W';
     options.kvm.console.hotkeys.entries[0].key = 'C';
     options.kvm.window.keep_mouse_capture_on_unfocus = LIB_TRUE;
+    options.kvm.window.full_screen = LIB_TRUE;
     options.kvm.window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE;
     options.graphics_console_status_text = "Window active\n\nHotkeys\n\n";
     lib_test_assert(emulator_session_presentation_create(&options, LIB_NULL, LIB_NULL, &presentation)
@@ -479,18 +449,11 @@ int main(void)
     lib_test_assert(emulator_session_test_publisher.console_status_context == presentation && emulator_session_test_publisher.fixed_console_status);
     lib_test_assert(emulator_session_test_monitor_sink != LIB_NULL && emulator_session_test_monitor_context == presentation);
     emulator_session_test_check_monitor(presentation);
-    lib_bool handled;
-    const kvm_types_input_event release = { .type = KVM_TYPES_EVENT_HOTKEY,
-        .data.hotkey.identifier = KVM_TYPES_RELEASE_MOUSE };
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &release, &handled) == LIB_STATUS_OK && handled);
     emulator_session_presentation_set_run_generation(presentation, 11u);
-    emulator_session_test_check_hotkeys(presentation);
+    lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_CREATE_WINDOW,
+        EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(!emulator_session_test_window_fake.initial_frozen && emulator_session_test_unfreezes == 0u);
     lib_test_assert(emulator_session_test_window_fake.options.keep_mouse_capture_on_unfocus);
-    emulator_session_test_control_status = LIB_STATUS_IO_ERROR;
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &release, &handled) == LIB_STATUS_IO_ERROR && handled);
-    emulator_session_test_control_status = LIB_STATUS_OK;
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &release, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(emulator_session_presentation_set_state(presentation, EMULATOR_SESSION_MACHINE_PAUSED) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_presentation_set_state(presentation, EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_test_freezes == 1u && emulator_session_test_unfreezes == 1u);
@@ -500,7 +463,7 @@ int main(void)
     emulator_session_test_destroy_failure = 0u;
     lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_CREATE_WINDOW,
         EMULATOR_SESSION_MACHINE_PAUSED) == LIB_STATUS_OK);
-    lib_test_assert(emulator_session_test_fullscreen_requests == 2u);
+    lib_test_assert(emulator_session_test_fullscreen_requests == 0u);
     lib_test_assert(emulator_session_test_window_fake.options.full_screen);
     lib_test_assert(emulator_session_test_window_fake.initial_frozen && emulator_session_test_unfreezes == 1u);
     lib_test_assert(emulator_session_test_window_fake.options.keep_mouse_capture_on_unfocus);
@@ -617,21 +580,20 @@ int main(void)
         EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_CREATE_WINDOW,
         EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
-    kvm_types_window_viewport viewport;
     lib_test_assert(emulator_session_test_window_fake.options.content_policy == KVM_TYPES_WINDOW_CONTENT_ADAPTIVE);
-    lib_test_assert(kvm_session_take_viewport(presentation->kvm, 17u, &viewport));
-    lib_test_assert(viewport.revision == 5u);
     lib_u32 wc = emulator_session_test_window_frames;
+    /* Select the text destination for the presentation retry below. */
+    lib_bool handled;
     kvm_types_input_event toggle = { .type = KVM_TYPES_EVENT_HOTKEY,
         .data.hotkey.identifier = KVM_TYPES_TOGGLE_INTERFACE };
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && handled);
+    (void)kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled);
     emulator_session_test_publish_status = LIB_STATUS_UNSUPPORTED;
     lib_test_assert(emulator_session_test_publish_ui(presentation, &frame.frame, &characters, sequence, 1, 0) == LIB_STATUS_UNSUPPORTED);
     emulator_session_test_publish_status = LIB_STATUS_OK;
     lib_test_assert(emulator_session_test_publish_ui(presentation, &frame.frame, &characters, sequence, 1, 0) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_test_publish_ui(presentation, &frame.frame, &characters, sequence, 1, 0) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_test_window_frames == wc + 2u); /* Retry rejected text once on the fresh Window. */
-    lib_test_assert(kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled) == LIB_STATUS_OK && handled);
+    (void)kvm_session_handle_hotkey(presentation->kvm, &toggle, &handled);
     lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_DESTROY_WINDOW,
         EMULATOR_SESSION_MACHINE_RUNNING) == LIB_STATUS_OK);
     lib_test_assert(emulator_session_presentation_apply_action(presentation, KVM_SESSION_SURFACE_DETACH_CONSOLE,

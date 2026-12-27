@@ -26,8 +26,10 @@ caller-owned storage and a live Machine, initialize both registries as follows.
     options->presentation.kvm.window.component.hotkeys = keys->registry;
     options->presentation.kvm.console.hotkeys = keys->registry;
 
-Monitor now has the help map. The product's handle_hotkey callback calls
-ibmpc_product_hotkey_dispatch(keys, monitor, state, identifier, out).
+Use the registry and Monitor help map only after successful configuration.
+A failed registration can leave a partial registry and help rows in the
+context. The product's handle_hotkey callback calls
+ibmpc_product_hotkey_dispatch(keys, monitor, state, identifier, out_result).
 KVM consumes interface, fullscreen and mouse identifiers before this callback.
 If a product changes its capture source instead of toggling KVM selection,
 assign its own unique identifier to the interface registration in the

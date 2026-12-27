@@ -7,13 +7,13 @@
 static lib_base_sync_event *lib_fixtures_test_blocked;
 static lib_base_sync_mutex *lib_fixtures_test_expected_gate;
 static lib_u32 lib_fixtures_test_mutex_creates, lib_fixtures_test_fail_mutex, lib_fixtures_test_live_mutexes;
-static lib_status lib_fixtures_test_tracked_create(lib_base_sync_mutex **out)
+static lib_status lib_fixtures_test_tracked_create(lib_base_sync_mutex **out_mutex)
 {
     if (++lib_fixtures_test_mutex_creates == lib_fixtures_test_fail_mutex) {
-        *out = LIB_NULL;
+        *out_mutex = LIB_NULL;
         return LIB_STATUS_NO_MEMORY;
     }
-    lib_status status = lib_base_sync_mutex_create(out);
+    lib_status status = lib_base_sync_mutex_create(out_mutex);
     if (status == LIB_STATUS_OK) ++lib_fixtures_test_live_mutexes;
     return status;
 }

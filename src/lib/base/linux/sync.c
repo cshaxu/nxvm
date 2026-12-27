@@ -34,6 +34,35 @@ void lib_base_sync_mutex_lock(lib_base_sync_mutex *mutex)
 void lib_base_sync_mutex_unlock(lib_base_sync_mutex *mutex)
 { (void)lib_linux_pthread_mutex_unlock(&mutex->gate); }
 
+struct lib_base_sync_condition { lib_linux_pthread_cond_t native; };
+
+lib_status lib_base_sync_condition_create(lib_base_sync_condition **out_condition)
+{
+    lib_base_sync_condition *condition = lib_allocate(sizeof(*condition));
+    *out_condition = LIB_NULL;
+    if (condition == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    if (lib_linux_pthread_cond_init(&condition->native, LIB_NULL) != 0) {
+        lib_release(condition);
+        return LIB_STATUS_IO_ERROR;
+    }
+    *out_condition = condition;
+    return LIB_STATUS_OK;
+}
+
+void lib_base_sync_condition_destroy(lib_base_sync_condition *condition)
+{
+    if (condition == LIB_NULL) return;
+    (void)lib_linux_pthread_cond_destroy(&condition->native);
+    lib_release(condition);
+}
+
+lib_bool lib_base_sync_condition_wait(lib_base_sync_condition *condition,
+    lib_base_sync_mutex *mutex)
+{ return lib_linux_pthread_cond_wait(&condition->native, &mutex->gate) == 0; }
+
+void lib_base_sync_condition_notify(lib_base_sync_condition *condition)
+{ (void)lib_linux_pthread_cond_signal(&condition->native); }
+
 struct lib_base_sync_event {
     lib_bool signaled;
     lib_bool manual_reset;

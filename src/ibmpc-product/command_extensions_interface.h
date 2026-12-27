@@ -12,14 +12,14 @@
 typedef lib_bool (*ibmpc_product_command_extension_submit)(void *context,
     emulator_machine *machine, emulator_session_machine_state state,
     const char *name, const emulator_product_monitor_arguments *arguments,
-    emulator_session_command_result *out);
+    emulator_session_command_result *out_result);
 
 /* Emulator Product recognizes the shared snapshot grammar. The selected App
  * owns the machine image and supplies its already-parsed SAVE/LOAD operation. */
 typedef lib_bool (*ibmpc_product_command_snapshot_submit)(void *context,
     emulator_machine *machine, emulator_product_monitor_command command,
     emulator_session_machine_state state, const emulator_product_monitor_arguments *arguments,
-    emulator_session_command_result *out);
+    emulator_session_command_result *out_result);
 
 typedef struct ibmpc_product_command_extensions {
     ibmpc_product_command_extension_submit submit;

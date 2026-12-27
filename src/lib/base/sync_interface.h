@@ -17,6 +17,7 @@ typedef enum lib_base_sync_event_mode {
     LIB_BASE_SYNC_EVENT_AUTO_RESET
 } lib_base_sync_event_mode;
 typedef struct lib_base_sync_mutex lib_base_sync_mutex;
+typedef struct lib_base_sync_condition lib_base_sync_condition;
 typedef struct lib_base_sync_task lib_base_sync_task;
 
 /* All create calls require a writable result slot. Task entry must be valid.
@@ -29,6 +30,16 @@ lib_status lib_base_sync_mutex_create(lib_base_sync_mutex **out_mutex);
 void lib_base_sync_mutex_destroy(lib_base_sync_mutex *mutex);
 void lib_base_sync_mutex_lock(lib_base_sync_mutex *mutex);
 void lib_base_sync_mutex_unlock(lib_base_sync_mutex *mutex);
+
+/* Wait atomically releases the held mutex and reacquires it before
+ * returning, including on failure (false). Recheck the predicate in a
+ * loop. Notify wakes one waiter and is not stored. Destroy only after
+ * all users have left; destroying NULL is harmless. */
+lib_status lib_base_sync_condition_create(lib_base_sync_condition **out_condition);
+void lib_base_sync_condition_destroy(lib_base_sync_condition *condition);
+lib_bool lib_base_sync_condition_wait(lib_base_sync_condition *condition,
+    lib_base_sync_mutex *mutex);
+void lib_base_sync_condition_notify(lib_base_sync_condition *condition);
 
 typedef void (*lib_base_sync_task_entry)(void *context,
     const lib_base_sync_task *task);

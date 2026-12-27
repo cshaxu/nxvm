@@ -13,8 +13,8 @@ lib_status kvm_base_publisher_initialize(kvm_base_publisher *publisher)
     lib_status status = lib_base_sync_mutex_create(&publisher->frame_lock);
     if (status == LIB_STATUS_OK)
         status = kvm_base_frame_exchange_create_pair(sizeof(kvm_types_window_frame_storage),
-            kvm_base_window_frame_retire, &publisher->frames, sizeof(kvm_types_text_frame),
-            kvm_base_console_frame_retire, &publisher->console_frames);
+            kvm_base_window_frame_retire, sizeof(kvm_types_text_frame),
+            kvm_base_console_frame_retire, &publisher->frames, &publisher->console_frames);
     if (status != LIB_STATUS_OK) kvm_base_publisher_dispose(publisher);
     return status;
 }

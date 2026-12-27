@@ -119,11 +119,14 @@ lib_status lib_window_notify(void *opaque)
     lib_window *context = opaque;
     if (lib_win32_interlocked_exchange(&context->notification_pending, 1))
         return LIB_STATUS_OK;
-    /* Asynchronous across threads, also delivered by native modal loops.
-     * Unlike posted messages this does not consume the posted-message quota.
-     * Same-thread delivery can reenter; the sole consumer below guards it. */
-    if (lib_win32_send_notify_message_w(context->window,
-            LIB_WINDOW_WIN32_WAKE, 0, 0)) return LIB_STATUS_OK;
+    /* Cross-thread sends are asynchronous, including in modal loops.
+     * The owner cannot retire during its own synchronous, reentrant send. */
+    lib_bool remote = lib_win32_get_current_thread_id() != context->owner_thread;
+    if (remote) lib_win32_acquire_srwlock_exclusive(&context->notification_lock);
+    lib_bool sent = !context->window || lib_win32_send_notify_message_w(
+        context->window, LIB_WINDOW_WIN32_WAKE, 0, 0);
+    if (remote) lib_win32_release_srwlock_exclusive(&context->notification_lock);
+    if (sent) return LIB_STATUS_OK;
     lib_win32_interlocked_exchange(&context->notification_pending, 0);
     return LIB_STATUS_IO_ERROR;
 }
@@ -266,6 +269,7 @@ static lib_win32_lresult LIB_WIN32_CALLBACK lib_window_win32_proc(lib_win32_hwnd
         lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, (lib_win32_long_ptr)create->lpCreateParams);
         context = create->lpCreateParams;
         if (lib_window_win32_context(window) != context) return LIB_WIN32_FALSE;
+        context->owner_thread = lib_win32_get_current_thread_id();
         context->window = window;
     } else {
         context = lib_window_win32_context(window);
@@ -341,7 +345,11 @@ static lib_win32_lresult LIB_WIN32_CALLBACK lib_window_win32_proc(lib_win32_hwnd
 
 static lib_status lib_window_win32_destroy(lib_window *context)
 {
+    /* A previous wake can drain the mailbox before the final sender runs. */
+    lib_win32_acquire_srwlock_exclusive(&context->notification_lock);
     lib_win32_hwnd window = context->window;
+    context->window = LIB_NULL;
+    lib_win32_release_srwlock_exclusive(&context->notification_lock);
     lib_status status = LIB_STATUS_OK;
     if (window != LIB_NULL && lib_win32_is_window(window) && !lib_win32_destroy_window(window))
         status = LIB_STATUS_IO_ERROR;
@@ -463,8 +471,10 @@ lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context
     lib_win32_handle completion[2];
     lib_win32_dword wait;
 
+    *out_window = LIB_NULL;
     state = lib_allocate_zero(1u, sizeof(*state));
     if (state == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    state->context.notification_lock = (lib_win32_srwlock)LIB_WIN32_SRWLOCK_INIT;
     state->context.callbacks = callbacks;
     state->context.context = context;
     state->ready = lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_FALSE, LIB_NULL);

@@ -45,17 +45,21 @@ lib_window *lib_window_test_keyboard_attach(const lib_window_callbacks *callback
 
 void lib_window_test_keyboard_key(lib_bool down, lib_key key, lib_u16 scan, lib_u16 count)
 {
+    lib_u32 before = lib_window_win32_test_translations;
     lib_window_win32_proc((lib_win32_hwnd)1, down ? LIB_WIN32_WM_KEYDOWN : LIB_WIN32_WM_KEYUP,
         key, ((lib_win32_lparam)scan << 16) | count);
+    lib_test_assert(lib_window_win32_test_translations == before);
 }
 
 void lib_window_test_keyboard_text(lib_u16 unit, lib_u16 count)
 { lib_window_win32_proc((lib_win32_hwnd)1, LIB_WIN32_WM_CHAR, unit, count); }
 
 void lib_window_test_keyboard_packet(void)
-{ lib_window_win32_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, LIB_WIN32_KEY_PACKET, 0); }
+{
+    lib_u32 before = lib_window_win32_test_translations;
+    lib_window_win32_proc((lib_win32_hwnd)1, LIB_WIN32_WM_KEYDOWN, LIB_WIN32_KEY_PACKET, 0);
+    lib_test_assert(lib_window_win32_test_translations == before + 1);
+}
 
 void lib_window_test_keyboard_unfocus(lib_bool deactivate)
 { lib_window_win32_proc((lib_win32_hwnd)1, deactivate ? LIB_WIN32_WM_ACTIVATEAPP : LIB_WIN32_WM_KILLFOCUS, 0, 0); }
-
-lib_u32 lib_window_test_keyboard_translations(void) { return lib_window_win32_test_translations; }

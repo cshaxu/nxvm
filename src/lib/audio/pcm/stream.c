@@ -474,9 +474,9 @@ static lib_status lib_audio_pcm_stream_control_request(lib_audio_pcm_stream *str
     result = lib_base_sync_wait_any(&stream->control_done, 1u, stream->worker,
         LIB_UINT32_MAX, LIB_NULL);
     lib_base_sync_mutex_lock(stream->lock);
+    if (result != LIB_BASE_SYNC_WAIT_SIGNALED)
+        lib_audio_pcm_stream_fail_locked(stream, LIB_STATUS_IO_ERROR);
     status = stream->failure;
-    if (status == LIB_STATUS_OK && result != LIB_BASE_SYNC_WAIT_SIGNALED)
-        status = LIB_STATUS_IO_ERROR;
     if (status == LIB_STATUS_OK && control == LIB_AUDIO_PCM_STREAM_CONTROL_CLEAR) {
         if (pending) {
             *pending = (lib_u32)stream->discarded;

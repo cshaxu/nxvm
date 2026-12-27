@@ -12,7 +12,7 @@ typedef struct lib_console_test_display_probe_state {
 } lib_console_test_display_probe_state;
 extern lib_console_test_display_probe_state lib_console_test_display_probe;
 
-lib_status lib_console_test_display_create_mutex(lib_base_sync_mutex **out);
+lib_status lib_console_test_display_create_mutex(lib_base_sync_mutex **out_mutex);
 void lib_console_test_display_destroy_mutex(lib_base_sync_mutex *mutex);
 void lib_console_test_display_prepare(lib_i16 columns, lib_i16 rows, lib_i32 scrolled);
 void lib_console_test_display_origin(lib_console_backend *backend);

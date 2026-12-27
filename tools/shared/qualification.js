@@ -224,11 +224,23 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         }
     }
     if (!common && !layers.length) {
+        for (const width of ['x64', 'x86']) {
+            for (const [owner, cases] of [
+                ['lib', ['native_midi_output', 'console_broker_display']],
+                ['kvm', ['console_broker_display', 'kvm_frontend', 'kvm_window_modal', 'kvm_window_retirement']],
+                ['x86-core-whp', width === 'x64' ?
+                    ['layers', 'executor', 'machine', 'management', 'deadline', 'mapping', 'poll', 'cleanup'] : []]
+            ]) {
+                const key = width + '-default.' + owner;
+                for (const probe of cases)
+                    if (plans.get(key)?.get(owner + '.integration/' + probe) !== 'integration')
+                        throw Error('Missing integration: ' + key + '/' + probe);
+            }
+        }
         for (const key of ['x64-at', 'x64-xt'])
             if (!plans.has(key)) throw Error('Missing profile: ' + key);
         for (const width of ['x64', 'x86']) {
             for (const name of ['repository.coverage', 'repository.handoff', 'repository.publication', 'repository.impact',
-                'lib.integration/native_midi_output', 'kvm.integration/kvm_window_modal',
                 'mynes.integration/NROM', 'myraidenii.integration/window', 'nxvm.integration/window']) {
                 const key = width + '-default.' + name.split('.')[0];
                 if (!plans.get(key)?.has(name)) throw Error('Missing registration: ' + key + '/' + name);

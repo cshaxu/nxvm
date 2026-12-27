@@ -27,7 +27,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
 add_test(NAME emulator.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=emulator"
     "-DTEST_SOURCE_ROOT=${EMULATOR_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_test_boundaries.cmake")
 
 lib_test_register(emulator session/sync emulator-session)
 lib_test_register(emulator session/session_queue_failure emulator-session)
@@ -59,7 +59,7 @@ foreach(check IN ITEMS manifest corpus)
 endforeach()
 add_test(NAME emulator.verifier-negative COMMAND "${CMAKE_COMMAND}"
     "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
-    "-Dcompiler=${CMAKE_C_COMPILER}" "-DPROBE_ROOT=${lib_test_work}/verifier-probe"
+    "-Dcompiler=${CMAKE_C_COMPILER}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_negative.cmake")
 add_test(NAME emulator.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"

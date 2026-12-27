@@ -52,10 +52,10 @@ static void kvm_window_events_motion(void *context, lib_bool absolute, lib_i32 x
         kvm_window_flush_mouse(state);
 }
 
-static lib_bool kvm_window_events_initial_bounds(const lib_window_rect *work, lib_window_rect *out)
+static lib_bool kvm_window_events_initial_bounds(const lib_window_rect *work, lib_window_rect *out_bounds)
 {
-    *out = (lib_window_rect){ 0, 0, KVM_WINDOW_DEFAULT_WIDTH, KVM_WINDOW_DEFAULT_HEIGHT };
-    return kvm_window_fit_outer_rect(work, out->right, out->bottom, out);
+    *out_bounds = (lib_window_rect){ 0, 0, KVM_WINDOW_DEFAULT_WIDTH, KVM_WINDOW_DEFAULT_HEIGHT };
+    return kvm_window_fit_outer_rect(work, out_bounds->right, out_bounds->bottom, out_bounds);
 }
 
 static lib_status kvm_window_events_sizing(void *context, lib_window_edge edge, lib_window_rect *outer)

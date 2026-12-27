@@ -51,7 +51,7 @@ add_test(NAME x86-debug.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")
 set_tests_properties(x86-debug.corpus PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.corpus-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${lib_test_work}/corpus-negative"
+    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
     "-Dcompiler=${CMAKE_C_COMPILER}" -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
 set_tests_properties(x86-debug.corpus-negative PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 add_test(NAME x86-debug.test-manifest COMMAND "${CMAKE_COMMAND}"

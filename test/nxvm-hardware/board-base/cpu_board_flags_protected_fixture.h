@@ -12,17 +12,17 @@ typedef struct nxvm_hardware_test_board_base_cpu_board_flags_protected_result {
 
 static lib_i32 nxvm_hardware_test_board_base_cpu_board_flags_protected_run(const lib_u8 *code,
     lib_size bytes, lib_u32 eax, lib_u32 flags,
-    nxvm_hardware_test_board_base_cpu_board_flags_protected_result *out)
+    nxvm_hardware_test_board_base_cpu_board_flags_protected_result *out_result)
 {
     x86_core_base_machine_context *machine = LIB_NULL;
     x86_core_base_cpu_debug_register_patch patch = {0};
     x86_core_base_machine_run_result result = {0};
-    lib_i32 failed = out == LIB_NULL ||
+    lib_i32 failed = out_result == LIB_NULL ||
         !nxvm_hardware_test_board_base_cpu_board_limit_prepare(&machine, code, bytes, LIB_TRUE,
             LIB_FALSE);
 
     if (!failed) {
-        lib_memory_set(out, 0, sizeof(*out));
+        lib_memory_set(out_result, 0, sizeof(*out_result));
         patch.mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EAX) |
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_ECX) |
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EDX) |
@@ -44,15 +44,15 @@ static lib_i32 nxvm_hardware_test_board_base_cpu_board_flags_protected_run(const
         failed = x86_core_base_machine_debug_patch_registers(machine, &patch) !=
                 LIB_STATUS_OK ||
             x86_core_base_machine_debug_capture_cpu_snapshot(machine,
-                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &out->before) !=
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &out_result->before) !=
                 LIB_STATUS_OK ||
             x86_core_base_machine_run(machine, (x86_core_base_machine_run_budget){1u,0u},
                 &result) != LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET ||
-            x86_core_base_machine_get_cpu_diagnostic(machine, &out->diagnostic) !=
+            x86_core_base_machine_get_cpu_diagnostic(machine, &out_result->diagnostic) !=
                 LIB_STATUS_OK ||
             x86_core_base_machine_debug_capture_cpu_snapshot(machine,
-                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &out->after) !=
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &out_result->after) !=
                 LIB_STATUS_OK;
     }
     x86_core_base_machine_destroy(machine);

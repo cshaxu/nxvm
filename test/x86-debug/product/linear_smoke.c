@@ -8,23 +8,23 @@ static lib_u32 x86_debug_product_test_memory_base;
 static lib_u16 x86_debug_product_test_code_segment, x86_debug_product_test_data_segment;
 static lib_u32 x86_debug_product_test_reads, x86_debug_product_test_writes, x86_debug_product_test_transfers;
 static lib_bool x86_debug_product_test_short_response, x86_debug_product_test_resume_after_batch;
-static lib_status x86_debug_product_test_acquire(emulator_machine *m, emulator_machine_debug_lease *lease)
+static lib_status x86_debug_product_test_acquire(emulator_machine *m, emulator_machine_debug_lease *out_lease)
 {
     (void)m;
-    *lease = (emulator_machine_debug_lease){0};
+    *out_lease = (emulator_machine_debug_lease){0};
     return x86_debug_product_test_resume_after_batch && x86_debug_product_test_transfers ? LIB_STATUS_INVALID_STATE : LIB_STATUS_OK;
 }
 static void x86_debug_product_test_cancel(emulator_machine *m) { (void)m; }
 static lib_status x86_debug_product_test_execute_x86(emulator_machine *m, const emulator_machine_debug_lease *lease,
-    const x86_debug_request *request, x86_debug_response *result)
+    const x86_debug_request *request, x86_debug_response *out_response)
 {
     (void)m; (void)lease;
-    *result = (x86_debug_response){0};
+    *out_response = (x86_debug_response){0};
     if (request->operation == X86_DEBUG_READ_REGISTER) {
-        if (request->register_id == X86_DEBUG_CS) result->value = x86_debug_product_test_code_segment;
-        if (request->register_id == X86_DEBUG_DS) result->value = x86_debug_product_test_data_segment;
+        if (request->register_id == X86_DEBUG_CS) out_response->value = x86_debug_product_test_code_segment;
+        if (request->register_id == X86_DEBUG_DS) out_response->value = x86_debug_product_test_data_segment;
     } else if (request->operation == X86_DEBUG_GET_CODE_DEFAULT_SIZE) {
-        result->value = 1u;
+        out_response->value = 1u;
     } else if (request->operation == X86_DEBUG_SEARCH_LINEAR) {
         lib_u32 start = request->address - x86_debug_product_test_memory_base;
         lib_test_assert(request->windows && request->windows <= X86_DEBUG_SEARCH_WINDOWS);
@@ -32,7 +32,7 @@ static lib_status x86_debug_product_test_execute_x86(emulator_machine *m, const 
             ++x86_debug_product_test_reads;
             if (start + i + request->bytes > sizeof(x86_debug_product_test_memory)) return LIB_STATUS_INVALID_ARGUMENT;
             if (!lib_memory_compare(x86_debug_product_test_memory + start + i, request->data, request->bytes))
-                result->value |= 1u << i;
+                out_response->value |= 1u << i;
         }
     } else if (request->operation >= X86_DEBUG_DUMP_LINEAR &&
             request->operation <= X86_DEBUG_FILL_LINEAR) {
@@ -42,7 +42,7 @@ static lib_status x86_debug_product_test_execute_x86(emulator_machine *m, const 
         ++x86_debug_product_test_transfers;
         lib_test_assert(n && n <= X86_DEBUG_TRANSFER_BYTES && a <= sizeof(x86_debug_product_test_memory) - n);
         if (request->operation == X86_DEBUG_DUMP_LINEAR) {
-            lib_memory_copy(result->data, x86_debug_product_test_memory + a, n);
+            lib_memory_copy(out_response->data, x86_debug_product_test_memory + a, n);
             x86_debug_product_test_reads += n;
         } else if (request->operation == X86_DEBUG_FILL_LINEAR) {
             lib_memory_copy(x86_debug_product_test_memory + a, request->data, n);
@@ -55,13 +55,13 @@ static lib_status x86_debug_product_test_execute_x86(emulator_machine *m, const 
                 x86_debug_product_test_writes += n;
             } else {
                 for (lib_u32 i = 0; i < n; ++i) {
-                    result->data[2u*i] = x86_debug_product_test_memory[a+i];
-                    result->data[2u*i+1u] = x86_debug_product_test_memory[b+i];
+                    out_response->data[2u*i] = x86_debug_product_test_memory[a+i];
+                    out_response->data[2u*i+1u] = x86_debug_product_test_memory[b+i];
                 }
                 x86_debug_product_test_reads += 2u*n;
             }
         }
-        result->bytes = request->bytes;
+        out_response->bytes = request->bytes;
     } else if (request->operation == X86_DEBUG_READ_LINEAR ||
                request->operation == X86_DEBUG_WRITE_LINEAR ||
                request->operation == X86_DEBUG_READ_REAL ||
@@ -78,21 +78,21 @@ static lib_status x86_debug_product_test_execute_x86(emulator_machine *m, const 
             lib_memory_copy(x86_debug_product_test_memory + address - x86_debug_product_test_memory_base, request->data, request->bytes);
         } else {
             lib_test_assert(++x86_debug_product_test_reads <= sizeof(x86_debug_product_test_memory));
-            lib_memory_copy(result->data, x86_debug_product_test_memory + address - x86_debug_product_test_memory_base, request->bytes);
+            lib_memory_copy(out_response->data, x86_debug_product_test_memory + address - x86_debug_product_test_memory_base, request->bytes);
         }
     }
     return LIB_STATUS_OK;
 }
 static lib_status x86_debug_product_test_execute(emulator_machine *m, const emulator_machine_debug_lease *lease,
-    const void *bytes, lib_size size, void *response, lib_size capacity, lib_size *response_size)
+    const void *bytes, lib_size size, void *out_response, lib_size capacity, lib_size *out_response_size)
 {
     x86_debug_request request;
     x86_debug_response result;
     lib_test_assert(size == sizeof(request) && capacity == sizeof(result));
     lib_memory_copy(&request, bytes, size);
     lib_status status = x86_debug_product_test_execute_x86(m, lease, &request, &result);
-    lib_memory_copy(response, &result, sizeof(result));
-    *response_size = x86_debug_product_test_short_response ? sizeof(result) - 1u : sizeof(result);
+    lib_memory_copy(out_response, &result, sizeof(result));
+    *out_response_size = x86_debug_product_test_short_response ? sizeof(result) - 1u : sizeof(result);
     return status;
 }
 #define emulator_machine_debug_acquire x86_debug_product_test_acquire

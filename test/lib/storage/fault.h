@@ -50,13 +50,17 @@ static lib_i32 lib_storage_test_close_stream(lib_c_file *stream)
 #define lib_c_fclose lib_storage_test_close_stream
 static lib_bool lib_storage_test_reject_read;
 static lib_size lib_storage_test_read_stream(void *bytes, lib_size size, lib_size count, lib_c_file *stream)
-{ return lib_storage_test_reject_read ? 0u : lib_c_fread(bytes, size, count, stream); }
+{
+    lib_test_assert(count != 0u);
+    return lib_storage_test_reject_read ? 0u : lib_c_fread(bytes, size, count, stream);
+}
 #undef lib_c_fread
 #define lib_c_fread lib_storage_test_read_stream
 static lib_u32 lib_storage_test_write_calls, lib_storage_test_flush_calls, lib_storage_test_fail_write_at;
 static lib_bool lib_storage_test_reject_flush;
 static lib_size lib_storage_test_write_stream(const void *bytes, lib_size size, lib_size count, lib_c_file *stream)
 {
+    lib_test_assert(count != 0u);
     if (++lib_storage_test_write_calls == lib_storage_test_fail_write_at) count /= 2u;
     return lib_c_fwrite(bytes, size, count, stream);
 }

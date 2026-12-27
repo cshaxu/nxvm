@@ -25,7 +25,7 @@ target_link_libraries(nxvm-hardware-test-board-base-composition-cpu-fault-diagno
 
 add_custom_target(build-common-units DEPENDS ${PROJECT_SHARED_CORPUS_TEST_TARGETS}
     nxvm-hardware-test-board-base-composition-cpu-fault-diagnostic-observable)
-add_custom_target(build-common-integrations DEPENDS shared-lib-tests shared-kvm-tests)
+add_custom_target(build-common-integrations)
 get_property(base_tests DIRECTORY test/x86-core-base PROPERTY BUILDSYSTEM_TARGETS)
 add_dependencies(build-common-units ${base_tests} ${NXVM_X86_TEST_TARGETS})
 if(REPOSITORY_BUILD_WHP)
@@ -61,6 +61,7 @@ endif()
 foreach(owner IN ITEMS lib kvm emulator x86-debug ibmpc-product)
     add_custom_target(check-package-${owner} DEPENDS shared-${owner}-tests)
 endforeach()
+include("${CMAKE_CURRENT_LIST_DIR}/HostTests.cmake")
 add_custom_target(check-package-x86-core-base DEPENDS ${base_tests})
 add_custom_target(check-package-x86-core-soft DEPENDS x86-core-soft-tests)
 add_custom_target(check-package-nxvm-machine DEPENDS shared-nxvm-machine-tests)

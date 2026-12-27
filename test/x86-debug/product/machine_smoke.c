@@ -61,11 +61,11 @@ static void x86_debug_product_test_fixture_callback(void *opaque,
 static void x86_debug_product_test_fixture_input(void *opaque, const kvm_types_input_event *event)
 { (void)opaque; (void)event; }
 static lib_status x86_debug_product_test_fixture_frame(void *opaque, kvm_types_window_frame_storage *frame,
-    lib_bool *produced)
+    lib_bool *out_produced)
 {
     (void)opaque;
     (void)frame;
-    *produced = LIB_FALSE;
+    *out_produced = LIB_FALSE;
     return LIB_STATUS_OK;
 }
 static void x86_debug_product_test_invalidate(void *context) { (void)context; }
@@ -81,13 +81,13 @@ static lib_status x86_debug_product_test_capture(void *context, lib_u32 generati
 }
 
 static lib_status x86_debug_product_test_fixture_debug(void *opaque, const void *request, lib_size size,
-    void *response, lib_size capacity, lib_size *response_size)
+    void *out_response, lib_size capacity, lib_size *out_response_size)
 {
     x86_debug_product_test_machine_fake *fake = opaque;
     lib_test_assert(x86_debug_product_test_executor_fixture == fake);
     lib_atomic_i32_fetch_add_explicit(&fake->debug_calls, 1, LIB_MEMORY_ORDER_SEQ_CST);
-    return fake->debug(fake->debug_context, request, size, response, capacity,
-        response_size);
+    return fake->debug(fake->debug_context, request, size, out_response, capacity,
+        out_response_size);
 }
 static void x86_debug_product_test_machine_fake_note_state(void *opaque, emulator_machine_state state,
     lib_u32 generation)
@@ -99,14 +99,14 @@ static void x86_debug_product_test_machine_fake_note_state(void *opaque, emulato
         lib_base_sync_event_signal(fake->reset_completed);
 }
 static void x86_debug_product_test_machine_fake_initialize(x86_debug_product_test_machine_fake *fake,
-    emulator_machine_driver *driver)
+    emulator_machine_driver *out_driver)
 {
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->stopped) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->wake) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->running) == LIB_STATUS_OK);
     lib_test_assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_MANUAL_RESET, &fake->reset_completed) == LIB_STATUS_OK);
     lib_atomic_i32_initialize(&fake->debug_calls, 0);
-    *driver = (emulator_machine_driver) { .context = fake, .reset = x86_debug_product_test_fixture_reset,
+    *out_driver = (emulator_machine_driver) { .context = fake, .reset = x86_debug_product_test_fixture_reset,
         .run = x86_debug_product_test_fixture_run, .request_stop = x86_debug_product_test_fixture_stop,
         .request_wake = x86_debug_product_test_fixture_wake, .set_heartbeat = x86_debug_product_test_fixture_heartbeat,
         .set_executor_callback = x86_debug_product_test_fixture_callback, .deliver_input = x86_debug_product_test_fixture_input,
@@ -130,11 +130,11 @@ typedef struct x86_debug_product_test_debug_fake {
 
 static lib_status x86_debug_product_test_fake_execute_x86(void *opaque,
     const x86_debug_request *request,
-    x86_debug_response *result)
+    x86_debug_response *out_response)
 {
     x86_debug_product_test_debug_fake *fake = (x86_debug_product_test_debug_fake *)opaque;
-    if (request == LIB_NULL || result == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    *result = (x86_debug_response) { .value = request->address };
+    if (request == LIB_NULL || out_response == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    *out_response = (x86_debug_response) { .value = request->address };
     if (fake->memory_fixture && (request->operation == X86_DEBUG_READ_REAL ||
         request->operation == X86_DEBUG_WRITE_REAL ||
         request->operation == X86_DEBUG_DUMP_LINEAR ||
@@ -145,39 +145,39 @@ static lib_status x86_debug_product_test_fake_execute_x86(void *opaque,
             ((lib_u32)request->segment << 4) + request->offset : request->address;
         lib_test_assert(address + request->bytes <= sizeof(fake->memory));
         if (request->operation == X86_DEBUG_DUMP_LINEAR) ++fake->linear_reads;
-        result->bytes = request->bytes;
+        out_response->bytes = request->bytes;
         if (request->operation == X86_DEBUG_WRITE_REAL ||
             request->operation == X86_DEBUG_WRITE_LINEAR)
             lib_memory_copy(fake->memory + address, request->data, request->bytes);
-        else lib_memory_copy(result->data, fake->memory + address, request->bytes);
+        else lib_memory_copy(out_response->data, fake->memory + address, request->bytes);
         return LIB_STATUS_OK;
     }
     if (fake->register_fixture) {
         switch (request->operation) {
         case X86_DEBUG_READ_REGISTER:
             ++fake->register_reads;
-            result->value = fake->registers[request->register_id];
+            out_response->value = fake->registers[request->register_id];
             break;
         case X86_DEBUG_WRITE_REGISTER:
             fake->registers[request->register_id] = request->address;
             break;
         case X86_DEBUG_READ_REAL:
             ++fake->real_reads;
-            lib_memory_set(result->data, 0x90, sizeof(result->data));
+            lib_memory_set(out_response->data, 0x90, sizeof(out_response->data));
             break;
         case X86_DEBUG_READ_LINEAR:
             ++fake->linear_reads;
-            lib_memory_set(result->data, 0x90, sizeof(result->data));
+            lib_memory_set(out_response->data, 0x90, sizeof(out_response->data));
             break;
         case X86_DEBUG_GET_CODE_BASE:
-            result->value = 0x10000000u;
+            out_response->value = 0x10000000u;
             break;
         case X86_DEBUG_GET_CODE_DEFAULT_SIZE:
-            result->value = 1u;
+            out_response->value = 1u;
             break;
         case X86_DEBUG_GET_EXECUTION_RESULT:
-            result->enabled = LIB_TRUE;
-            result->value = 1u;
+            out_response->enabled = LIB_TRUE;
+            out_response->value = 1u;
             break;
         default:
             break;
@@ -187,7 +187,7 @@ static lib_status x86_debug_product_test_fake_execute_x86(void *opaque,
 }
 
 static lib_status x86_debug_product_test_fake_execute_debug(void *opaque, const void *bytes, lib_size size,
-    void *response, lib_size capacity, lib_size *response_size)
+    void *out_response, lib_size capacity, lib_size *out_response_size)
 {
     x86_debug_request request;
     x86_debug_response result;
@@ -196,20 +196,20 @@ static lib_status x86_debug_product_test_fake_execute_debug(void *opaque, const 
     lib_memory_copy(&request, bytes, size);
     status = x86_debug_product_test_fake_execute_x86(opaque, &request, &result);
     if (status == LIB_STATUS_OK) {
-        lib_memory_copy(response, &result, sizeof(result));
-        *response_size = sizeof(result);
+        lib_memory_copy(out_response, &result, sizeof(result));
+        *out_response_size = sizeof(result);
     }
     return status;
 }
 
 static lib_status x86_debug_product_test_execute_x86(emulator_machine *machine,
     const emulator_machine_debug_lease *lease, const x86_debug_request *request,
-    x86_debug_response *response)
+    x86_debug_response *out_response)
 {
     lib_size size;
     lib_status status = emulator_machine_debug_execute_with_lease(machine, lease,
-        request, sizeof(*request), response, sizeof(*response), &size);
-    lib_test_assert(size == (status == LIB_STATUS_OK ? sizeof(*response) : 0u));
+        request, sizeof(*request), out_response, sizeof(*out_response), &size);
+    lib_test_assert(size == (status == LIB_STATUS_OK ? sizeof(*out_response) : 0u));
     return status;
 }
 

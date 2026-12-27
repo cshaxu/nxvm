@@ -140,16 +140,32 @@ static void kvm_window_test_frozen_reset(void)
     kvm_window_test_initialize();
     lib_test_assert(kvm_window_test_key(LIB_KEY_CONTROL, 0x1d, 1, 1));
     lib_test_assert(kvm_window_test_window.base.hotkey_matcher.held_count == 1 && kvm_window_test_count == 0u);
+    lib_window_test_keyboard_text(0xd83d, 2);
     kvm_window_test_set_frozen(LIB_TRUE);
     lib_test_assert(kvm_window_test_resets == 1u && kvm_window_test_count == 0u &&
         kvm_window_test_window.base.hotkey_matcher.held_count == 0u);
-    lib_test_assert(!kvm_window_test_context.keyboard_normalizer.pending_high_surrogate &&
-        !kvm_window_test_context.keyboard_normalizer.pending_repeat_count);
     kvm_window_test_set_frozen(LIB_FALSE);
+    lib_window_test_keyboard_text(0xde00, 2);
+    lib_test_assert(kvm_window_test_count == 0u);
     lib_test_assert(kvm_window_test_key('A', 0x1e, 1, 0));
     lib_test_assert(kvm_window_test_count == 1u && kvm_window_test_delivered[0].data.key.key == 'A');
     lib_test_assert(kvm_window_reset_input(&kvm_window_test_context));
     lib_test_assert(kvm_window_test_resets == 2u && kvm_window_test_window.base.hotkey_matcher.held_count == 0u);
+
+    kvm_window_test_set_frozen(LIB_TRUE);
+    lib_window_test_keyboard_text(0xd83d, 2);
+    lib_window_test_keyboard_text(0xde00, 2);
+    lib_window_test_keyboard_text(0xd83d, 2);
+    kvm_window_test_set_frozen(LIB_FALSE);
+    lib_window_test_keyboard_text(0xde00, 2);
+    lib_test_assert(kvm_window_test_count == 1u && kvm_window_test_resets == 3u);
+
+    lib_window_test_keyboard_text(0xd83d, 2);
+    kvm_window_test_set_frozen(LIB_FALSE);
+    lib_window_test_keyboard_text(0xde00, 2);
+    lib_test_assert(kvm_window_test_count == 2u && kvm_window_test_delivered[1].type == KVM_TYPES_EVENT_KEY &&
+        kvm_window_test_delivered[1].data.key.scalar == 0x1f600u &&
+        kvm_window_test_delivered[1].data.key.repeat_count == 2u);
     lib_test_assert(kvm_base_component_destroy(&kvm_window_test_window.base) == LIB_STATUS_OK);
 }
 

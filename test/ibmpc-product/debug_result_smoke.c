@@ -6,22 +6,22 @@ static lib_status ibmpc_product_test_result_status;
 static lib_bool ibmpc_product_test_result_ready;
 static x86_debug_machine_state ibmpc_product_test_observed_state;
 
-static lib_status ibmpc_product_test_result_value(x86_debug_result *out)
+static lib_status ibmpc_product_test_result_value(x86_debug_result *out_result)
 {
-    *out = (x86_debug_result){.text = "Debug result", .prompt = "-",
+    *out_result = (x86_debug_result){.text = "Debug result", .prompt = "-",
         .prompt_ready = ibmpc_product_test_result_ready, .keep_active = LIB_TRUE};
     return ibmpc_product_test_result_status;
 }
 
-static lib_status ibmpc_product_test_submit(x86_debug *debug, const char *line, x86_debug_result *out)
-{ (void)debug; (void)line; return ibmpc_product_test_result_value(out); }
+static lib_status ibmpc_product_test_submit(x86_debug *debug, const char *line, x86_debug_result *out_result)
+{ (void)debug; (void)line; return ibmpc_product_test_result_value(out_result); }
 static lib_status ibmpc_product_test_observe(x86_debug *debug, x86_debug_machine_state state,
-    lib_status status, x86_debug_result *out)
+    lib_status status, x86_debug_result *out_result)
 {
     (void)debug;
     lib_test_assert(status == LIB_STATUS_OK);
     ibmpc_product_test_observed_state = state;
-    return ibmpc_product_test_result_value(out);
+    return ibmpc_product_test_result_value(out_result);
 }
 
 #define x86_debug_submit_line ibmpc_product_test_submit

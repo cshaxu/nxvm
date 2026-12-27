@@ -12,8 +12,8 @@ static void *x86_debug_product_test_allocate(lib_size count, lib_size size)
 static void *x86_debug_product_test_grow(void *memory, lib_size bytes)
 { return x86_debug_product_test_fail_allocation ? LIB_NULL : lib_reallocate(memory, bytes); }
 static void x86_debug_product_test_cancel(emulator_machine *machine) { if (machine != LIB_NULL) ++x86_debug_product_test_cancellations; }
-static lib_status x86_debug_product_test_acquire(emulator_machine *machine, emulator_machine_debug_lease *lease)
-{ (void)machine; (void)lease; return x86_debug_product_test_access_status; }
+static lib_status x86_debug_product_test_acquire(emulator_machine *machine, emulator_machine_debug_lease *out_lease)
+{ (void)machine; (void)out_lease; return x86_debug_product_test_access_status; }
 #define lib_reallocate x86_debug_product_test_grow
 #define lib_allocate_zero x86_debug_product_test_allocate
 #define emulator_machine_debug_cancel x86_debug_product_test_cancel

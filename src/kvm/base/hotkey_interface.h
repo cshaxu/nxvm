@@ -12,6 +12,9 @@ typedef struct kvm_base_hotkey_registration {
     lib_bool on_release; /* Consume repeats and emit once on the trigger break. */
 } kvm_base_hotkey_registration;
 
+/* Supply a zero-initialized or statically populated registry, or use initialize.
+ * The first count entries have unique key/modifier pairs and terminated identifiers.
+ * Keep count within KVM_BASE_HOTKEY_CAPACITY. Use register to append bindings. */
 typedef struct kvm_base_hotkey_registry {
     kvm_base_hotkey_registration entries[KVM_BASE_HOTKEY_CAPACITY];
     lib_u32 count;

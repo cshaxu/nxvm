@@ -7,9 +7,26 @@
 #include "lib/types/os_sync_interface.h"
 #include "lib/console/binding_interface.h"
 
-static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_failed_read(lib_win32_handle input, lib_win32_lpvoid bytes, lib_win32_dword length,
+static lib_i32 lib_console_win32_test_line_size = -1;
+static lib_bool lib_console_win32_test_cancel_after_wait;
+static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_read_line(lib_win32_handle input, lib_win32_lpvoid bytes, lib_win32_dword length,
     lib_win32_lpdword read, lib_win32_lpvoid reserved)
-{ (void)input; (void)bytes; (void)length; (void)read; (void)reserved; return LIB_WIN32_FALSE; }
+{
+    (void)input; (void)length; (void)reserved;
+    if (lib_console_win32_test_line_size < 0) return LIB_WIN32_FALSE;
+    *(lib_win32_wchar *)bytes = '\n';
+    *read = (lib_win32_dword)lib_console_win32_test_line_size;
+    return LIB_WIN32_TRUE;
+}
+static lib_win32_dword LIB_WIN32_WINAPI lib_console_win32_test_wait(lib_win32_handle handle, lib_win32_dword timeout)
+{
+    lib_win32_dword result = lib_win32_wait_for_single_object(handle, timeout);
+    if (lib_console_win32_test_cancel_after_wait) {
+        lib_console_win32_test_cancel_after_wait = LIB_FALSE;
+        lib_test_assert(result == LIB_WIN32_WAIT_TIMEOUT && lib_win32_set_event(handle));
+    }
+    return result;
+}
 static lib_win32_input_record lib_console_win32_test_records[9];
 static lib_u32 lib_console_win32_test_record_count, lib_console_win32_test_record_index, lib_console_win32_test_raw_count;
 static lib_key_record lib_console_win32_test_raw_keys[16];
@@ -26,7 +43,9 @@ static lib_win32_dword LIB_WIN32_WINAPI lib_console_win32_test_failed_wait(lib_w
 #define lib_win32_read_console_input_w lib_console_win32_test_read_wide
 #undef lib_win32_read_console_w
 #undef lib_win32_wait_for_multiple_objects
-#define lib_win32_read_console_w lib_console_win32_test_failed_read
+#undef lib_win32_wait_for_single_object
+#define lib_win32_wait_for_single_object lib_console_win32_test_wait
+#define lib_win32_read_console_w lib_console_win32_test_read_line
 #define lib_win32_wait_for_multiple_objects lib_console_win32_test_failed_wait
 #include "lib/console/win32/reader.c"
 
@@ -170,6 +189,22 @@ int main(void)
     lib_test_assert(lib_console_win32_test_failures == 2 && !lib_console_win32_test_redraws);
     lib_console_win32_test_check_raw_input(&backend);
     lib_console_win32_test_check_mouse(&backend);
+    /* Cancel immediately after the stop check. Neither a failed read, EOF
+     * nor a complete line rejected by a missing sink was delivered. */
+    backend.mode = LIB_CONSOLE_COOKED_LINES;
+    for (lib_i32 size = -1; size <= 1; ++size) {
+        lib_i32 failures = lib_console_win32_test_failures;
+        lib_console_win32_test_cancel_after_wait = LIB_TRUE;
+        lib_console_win32_test_line_size = size;
+        if (size == 1) lib_console_set_event_sink(backend.console, LIB_NULL, LIB_NULL);
+        lib_win32_reset_event(backend.stop_event);
+        backend.cooked_line_pending = 1;
+        backend.reader_status = LIB_STATUS_OK;
+        lib_console_win32_reader(&backend);
+        lib_test_assert(!lib_console_win32_test_cancel_after_wait);
+        lib_test_assert(!backend.cooked_line_pending && backend.reader_status == LIB_STATUS_IO_ERROR);
+        lib_test_assert(lib_console_win32_test_failures == failures + (size != 1));
+    }
     lib_win32_close_handle(backend.stop_event);
     lib_console_release(backend.console);
     return 0;

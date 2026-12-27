@@ -67,24 +67,6 @@ static void emulator_session_presentation_monitor_receive(void *opaque, const li
     (void)emulator_session_presentation_emit(presentation, &event);
 }
 
-static lib_status emulator_session_presentation_emit_component(emulator_session_presentation *presentation,
-    emulator_session_presentation_component component, lib_bool exists)
-{
-    emulator_session_presentation_event event = { 0 };
-    event.kind = EMULATOR_SESSION_PRESENTATION_EVENT_COMPONENT_COMPLETED;
-    event.value.component.component = component;
-    event.value.component.exists = exists;
-    return emulator_session_presentation_emit(presentation, &event) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
-}
-
-static lib_status emulator_session_presentation_emit_broker(emulator_session_presentation *presentation, lib_bool vm_current)
-{
-    emulator_session_presentation_event event = { 0 };
-    event.kind = EMULATOR_SESSION_PRESENTATION_EVENT_BROKER_COMPLETED;
-    event.value.broker_vm_console_current = vm_current;
-    return emulator_session_presentation_emit(presentation, &event) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
-}
-
 static const char *emulator_session_presentation_title(const emulator_session_presentation *presentation, emulator_session_machine_state state)
 {
     return state == EMULATOR_SESSION_MACHINE_PAUSED ? presentation->paused_window_title :
@@ -161,18 +143,20 @@ lib_status emulator_session_presentation_apply_action(emulator_session_presentat
     emulator_session_machine_state state)
 {
     lib_status status;
-    emulator_session_presentation_component component;
+    emulator_session_presentation_event event = { .kind = EMULATOR_SESSION_PRESENTATION_EVENT_COMPONENT_COMPLETED };
     if (presentation == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     switch (action) {
     case KVM_SESSION_SURFACE_NONE: return LIB_STATUS_OK;
     case KVM_SESSION_SURFACE_CREATE_WINDOW:
         status = kvm_session_create_window(presentation->kvm, emulator_session_presentation_title(presentation, state),
             state != EMULATOR_SESSION_MACHINE_RUNNING);
-        component = EMULATOR_SESSION_PRESENTATION_COMPONENT_WINDOW;
+        event.value.component.component = EMULATOR_SESSION_PRESENTATION_COMPONENT_WINDOW;
+        event.value.component.exists = LIB_TRUE;
         break;
     case KVM_SESSION_SURFACE_CREATE_CONSOLE:
         status = kvm_session_create_console(presentation->kvm);
-        component = EMULATOR_SESSION_PRESENTATION_COMPONENT_VM_CONSOLE;
+        event.value.component.component = EMULATOR_SESSION_PRESENTATION_COMPONENT_VM_CONSOLE;
+        event.value.component.exists = LIB_TRUE;
         break;
     case KVM_SESSION_SURFACE_ATTACH_CONSOLE:
     case KVM_SESSION_SURFACE_DETACH_CONSOLE: {
@@ -183,24 +167,25 @@ lib_status emulator_session_presentation_apply_action(emulator_session_presentat
         status = lib_console_broker_replace(presentation->broker,
             raw ? monitor : vm, raw ? vm : monitor,
             raw ? LIB_CONSOLE_RAW_EVENTS : LIB_CONSOLE_COOKED_LINES);
-        if (status != LIB_STATUS_OK) return status;
-        if (!raw && state != EMULATOR_SESSION_MACHINE_RUNNING) lib_console_request_focus();
-        return emulator_session_presentation_emit_broker(presentation, raw);
+        event.kind = EMULATOR_SESSION_PRESENTATION_EVENT_BROKER_COMPLETED;
+        event.value.broker_vm_console_current = raw;
+        break;
     }
     case KVM_SESSION_SURFACE_DESTROY_CONSOLE:
         status = kvm_session_destroy_console(presentation->kvm);
         presentation->console_text_active = LIB_FALSE;
-        component = EMULATOR_SESSION_PRESENTATION_COMPONENT_VM_CONSOLE;
+        event.value.component.component = EMULATOR_SESSION_PRESENTATION_COMPONENT_VM_CONSOLE;
         break;
     case KVM_SESSION_SURFACE_DESTROY_WINDOW:
         status = kvm_session_destroy_window(presentation->kvm);
-        component = EMULATOR_SESSION_PRESENTATION_COMPONENT_WINDOW;
+        event.value.component.component = EMULATOR_SESSION_PRESENTATION_COMPONENT_WINDOW;
         break;
     default: return LIB_STATUS_INVALID_ARGUMENT;
     }
     if (status != LIB_STATUS_OK) return status;
-    return emulator_session_presentation_emit_component(presentation, component,
-        action == KVM_SESSION_SURFACE_CREATE_WINDOW || action == KVM_SESSION_SURFACE_CREATE_CONSOLE);
+    if (action == KVM_SESSION_SURFACE_DETACH_CONSOLE && state != EMULATOR_SESSION_MACHINE_RUNNING)
+        lib_console_request_focus();
+    return emulator_session_presentation_emit(presentation, &event) ? LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
 
 lib_status emulator_session_presentation_set_state(emulator_session_presentation *presentation, emulator_session_machine_state state)

@@ -107,11 +107,11 @@ lib_status kvm_base_component_request_ack(kvm_base_component *component)
     return kvm_base_component_enqueue_control(component, &control);
 }
 
-lib_bool kvm_base_component_take_control(kvm_base_component *component, kvm_base_component_control *control)
+lib_bool kvm_base_component_take_control(kvm_base_component *component, kvm_base_component_control *out_control)
 {
     if (lib_atomic_i32_load_explicit(&component->stopping, LIB_MEMORY_ORDER_ACQUIRE))
         return LIB_FALSE;
-    kvm_base_control_result result = kvm_base_component_mailboxes_take_control(&component->mailboxes, control);
+    kvm_base_control_result result = kvm_base_component_mailboxes_take_control(&component->mailboxes, out_control);
     if (result == KVM_BASE_CONTROL_CLOSED)
         lib_atomic_i32_store_explicit(&component->stopping, 1, LIB_MEMORY_ORDER_RELEASE);
     return result == KVM_BASE_CONTROL_READY;

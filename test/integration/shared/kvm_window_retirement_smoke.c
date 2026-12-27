@@ -1,6 +1,6 @@
 #include "lib/types/test_interface.h"
-#include "../fixtures/window_frame_interface.h"
-#include "../window/retirement_interface.h"
+#include "../../kvm/fixtures/window_frame_interface.h"
+#include "../../kvm/window/retirement_interface.h"
 
 int main(void)
 {

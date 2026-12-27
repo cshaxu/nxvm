@@ -282,8 +282,8 @@ static void kvm_base_test_concurrent_turnover(void)
 static void kvm_base_test_stalled_pair(lib_bool secondary_first)
 {
     kvm_base_frame_exchange *primary, *secondary;
-    lib_test_assert(kvm_base_frame_exchange_create_pair(sizeof(kvm_base_test_frame), LIB_NULL, &primary,
-        sizeof(lib_u32), LIB_NULL, &secondary) == LIB_STATUS_OK);
+    lib_test_assert(kvm_base_frame_exchange_create_pair(sizeof(kvm_base_test_frame), LIB_NULL,
+        sizeof(lib_u32), LIB_NULL, &primary, &secondary) == LIB_STATUS_OK);
     kvm_base_frame_exchange *first = secondary_first ? secondary : primary;
     kvm_base_frame_exchange *second = secondary_first ? primary : secondary;
     const lib_u32 *held_frames[4];
@@ -350,8 +350,8 @@ int main(void)
     for (kvm_base_test_fail_at = 1u; kvm_base_test_fail_at <= 12u; ++kvm_base_test_fail_at) {
         kvm_base_frame_exchange *secondary;
         kvm_base_test_allocation = 0u;
-        lib_test_assert(kvm_base_frame_exchange_create_pair(sizeof(kvm_base_test_frame), LIB_NULL, &exchange,
-            sizeof(lib_u32), LIB_NULL, &secondary) == LIB_STATUS_NO_MEMORY);
+        lib_test_assert(kvm_base_frame_exchange_create_pair(sizeof(kvm_base_test_frame), LIB_NULL,
+            sizeof(lib_u32), LIB_NULL, &exchange, &secondary) == LIB_STATUS_NO_MEMORY);
         lib_test_assert(!exchange && !secondary && !kvm_base_test_live_allocations);
     }
     kvm_base_test_fail_at = 0u;

@@ -25,15 +25,15 @@ _Static_assert(lib_offsetof(ibmpc_product_context, monitor) == 0,
 
 static lib_bool ibmpc_product_handle_hotkey(void *opaque,
     emulator_session_machine_state state, const lib_u8 *identifier,
-    emulator_session_command_result *out)
+    emulator_session_command_result *out_result)
 {
     ibmpc_product_context *product = opaque;
-    return ibmpc_product_hotkey_dispatch(&product->hotkey, &product->monitor, state, identifier, out);
+    return ibmpc_product_hotkey_dispatch(&product->hotkey, &product->monitor, state, identifier, out_result);
 }
 
 lib_status ibmpc_product_initialize(ibmpc_product_context *product,
     emulator_machine *machine, const ibmpc_product_extensions *extensions,
-    emulator_session_command_provider *provider)
+    emulator_session_command_provider *out_provider)
 {
     lib_status status;
     emulator_session_command_provider callbacks = {
@@ -41,7 +41,7 @@ lib_status ibmpc_product_initialize(ibmpc_product_context *product,
         .handle_window_close = ibmpc_product_close
     };
 
-    if (!product || !machine || !provider) return LIB_STATUS_INVALID_ARGUMENT;
+    if (!product || !machine || !out_provider) return LIB_STATUS_INVALID_ARGUMENT;
     *product = (ibmpc_product_context){.command.machine = machine, .hotkey.machine = machine};
     if (extensions) {
         product->command.extensions = extensions->command;
@@ -52,7 +52,7 @@ lib_status ibmpc_product_initialize(ibmpc_product_context *product,
     status = ibmpc_product_hotkey_configure(&product->hotkey, &product->monitor);
     if (status == LIB_STATUS_OK)
         status = ibmpc_product_command_initialize(&product->command, &product->monitor, &callbacks);
-    if (status == LIB_STATUS_OK) *provider = callbacks;
+    if (status == LIB_STATUS_OK) *out_provider = callbacks;
     return status;
 }
 

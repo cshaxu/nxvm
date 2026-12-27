@@ -39,7 +39,6 @@ static void kvm_window_test_adapter_lifetime(lib_u32 scan)
     lib_window_test_keyboard_key(LIB_FALSE, 'A', scan, 0);
     lib_test_assert(w.count == 2);
     kvm_fixtures_test_key_sequence(&w, "AA", 1u);
-    lib_test_assert(lib_window_test_keyboard_translations() == 0);
     /* Physical keys with supplied PC scans emit no extra characters.
      * Scan-less RDP resolution is verified by Base.
      * Interleave releases to verify that no correlation credits can be lost. */
@@ -48,9 +47,9 @@ static void kvm_window_test_adapter_lifetime(lib_u32 scan)
     lib_window_test_keyboard_key(LIB_FALSE, 'B', 0x30, 0);
     lib_window_test_keyboard_key(LIB_FALSE, 'A', 0x1e, 0);
     kvm_fixtures_test_key_sequence(&w, "AAABBA", 13u);
-    lib_test_assert(w.count == 6 && lib_window_test_keyboard_translations() == 0);
+    lib_test_assert(w.count == 6);
     lib_window_test_keyboard_packet();
-    lib_test_assert(lib_window_test_keyboard_translations() == 1 && w.count == 6);
+    lib_test_assert(w.count == 6);
     w.count = w.attempts = 0;
     for (lib_u32 i = 0; i < 2; ++i) {
         lib_u32 unit = i ? 0xde00 : 0xd83d;
@@ -96,7 +95,9 @@ static void kvm_window_test_adapter_lifetime(lib_u32 scan)
                 total += key->repeat_count ? key->repeat_count : 1u;
             }
             lib_test_assert(total == cases[n].expected);
-            lib_test_assert(context.keyboard_normalizer.pending_high_surrogate == 0);
+            lib_u32 emitted = w.count;
+            lib_window_test_keyboard_text(0xde00, cases[n].repeats[cases[n].length - 1]);
+            lib_test_assert(w.count == emitted);
         }
     }
     /* A physical record cancels an unfinished text prefix on this input. */

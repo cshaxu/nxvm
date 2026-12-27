@@ -8,8 +8,8 @@
 
 typedef struct x86_core_soft_test_machine_debug_port_probe { lib_status status; lib_u32 value; } x86_core_soft_test_machine_debug_port_probe;
 static lib_status x86_core_soft_test_machine_debug_port_read(void *owner, lib_u16 port, lib_u64 tick,
-    lib_u32 *out)
-{ (void)tick; x86_core_soft_test_machine_debug_port_probe *probe = owner; (void)port; if (probe->status != LIB_STATUS_OK) return probe->status; *out = probe->value; return LIB_STATUS_OK; }
+    lib_u32 *out_value)
+{ (void)tick; x86_core_soft_test_machine_debug_port_probe *probe = owner; (void)port; if (probe->status != LIB_STATUS_OK) return probe->status; *out_value = probe->value; return LIB_STATUS_OK; }
 static lib_status x86_core_soft_test_machine_debug_port_write(void *owner, lib_u16 port,
     lib_u8 access_bytes, lib_u32 value)
 { (void)access_bytes; x86_core_soft_test_machine_debug_port_probe *probe = owner; (void)port; if (probe->status != LIB_STATUS_OK) return probe->status; probe->value = value; return LIB_STATUS_OK; }

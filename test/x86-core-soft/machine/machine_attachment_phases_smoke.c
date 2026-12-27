@@ -116,10 +116,10 @@ typedef struct x86_core_soft_test_machine_deadline_probe {
 } x86_core_soft_test_machine_deadline_probe;
 
 static void x86_core_soft_test_machine_probe_deadline(void *owner, lib_u64 now,
-    x86_core_base_machine_attachment_deadline_observation *out)
+    x86_core_base_machine_attachment_deadline_observation *out_observation)
 {
     x86_core_soft_test_machine_deadline_probe *probe = owner;
-    *out = (x86_core_base_machine_attachment_deadline_observation){
+    *out_observation = (x86_core_base_machine_attachment_deadline_observation){
         .source_ticks = probe->due > now ? probe->due - now : 0u,
         .immediate_due = probe->due <= now,
         .l1_compatibility = now < probe->l1_until,

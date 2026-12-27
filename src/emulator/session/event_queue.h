@@ -49,7 +49,7 @@ typedef struct emulator_session_pressed_key {
 
 typedef struct emulator_session_queue {
     lib_base_sync_mutex *lock;
-    lib_base_sync_event *available;
+    lib_base_sync_condition *available;
     emulator_session_event *events;
     lib_size first;
     lib_size count;
@@ -60,6 +60,7 @@ typedef struct emulator_session_queue {
     kvm_types_input_origin mouse_drag; /* Sole consumer's held-button source. */
     emulator_session_event faults[2];
     lib_bool fault_pending[2];
+    lib_size fault_prefix; /* FIFO entries preceding the first pending failure. */
 } emulator_session_queue;
 
 /* Caller owns zeroed or disposed storage; failure releases partial resources. */
@@ -74,14 +75,11 @@ lib_bool emulator_session_queue_push_runtime_completed(emulator_session_queue *q
     emulator_session_machine_state state, lib_u32 run_generation);
 lib_bool emulator_session_queue_push_frame_completed(emulator_session_queue *queue,
     lib_u32 run_generation);
-lib_bool emulator_session_queue_push_component_completed(emulator_session_queue *queue,
-    emulator_session_presentation_component component, lib_bool exists);
-lib_bool emulator_session_queue_push_broker_completed(emulator_session_queue *queue,
-    lib_bool vm_console_current);
-lib_bool emulator_session_queue_push_kvm_delivery_failed(emulator_session_queue *queue,
-    lib_u64 source_identity, lib_status status, lib_u32 run_generation);
+lib_bool emulator_session_queue_push(emulator_session_queue *queue, const emulator_session_event *event);
+/* Snapshot the pending diagnostic without consuming it. COUNT means none. */
+emulator_session_event_kind emulator_session_queue_pending_failure(emulator_session_queue *queue);
 lib_bool emulator_session_queue_take(emulator_session_queue *queue,
-    emulator_session_event *out_event, lib_u32 timeout_ms);
+    lib_bool wait, emulator_session_event *out_event);
 /* A KVM producer belongs to one VM run. Paused admits cleanup/lifecycle and
  * registered-hotkey records for product handling, but ordinary guest input
  * remains rejected. Monitor lines and completion facts use separate rules. */

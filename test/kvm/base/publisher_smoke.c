@@ -17,16 +17,16 @@ static lib_status kvm_base_test_produce_status(void *context, kvm_types_text_fra
     kvm_base_test_produced_console = console;
     return LIB_STATUS_OK;
 }
-static lib_status kvm_base_test_copied_frame(void *context, kvm_types_window_frame_storage *out,
-    lib_bool *produced)
+static lib_status kvm_base_test_copied_frame(void *context, kvm_types_window_frame_storage *window,
+    lib_bool *out_produced)
 {
     lib_test_assert(context == &kvm_base_test_candidate);
-    *produced = kvm_base_test_candidate_ready;
-    if (!*produced) return LIB_STATUS_OK;
+    *out_produced = kvm_base_test_candidate_ready;
+    if (!*out_produced) return LIB_STATUS_OK;
     lib_status status = kvm_base_window_frame_validate(&kvm_base_test_candidate.frame);
     if (status != LIB_STATUS_OK) return status;
-    lib_test_assert(kvm_base_window_frame_copy(out, &kvm_base_test_candidate.frame));
-    if (out->frame.text) kvm_base_test_produced_console = out->frame.text;
+    lib_test_assert(kvm_base_window_frame_copy(window, &kvm_base_test_candidate.frame));
+    if (window->frame.text) kvm_base_test_produced_console = window->frame.text;
     return LIB_STATUS_OK;
 }
 
@@ -50,8 +50,15 @@ int main(void)
     lib_test_assert(kvm_base_publisher_initialize(&kvm_base_test_publisher) == LIB_STATUS_OK);
     kvm_types_frame_output output = kvm_base_publisher_output(&kvm_base_test_publisher);
     kvm_base_publisher_set_console_status_source(&kvm_base_test_publisher, kvm_base_test_produce_status, &kvm_base_test_status_calls, LIB_TRUE);
+    lib_test_assert(!kvm_base_publisher_read_presentation(LIB_NULL, 0u, &sequence, &graphics));
+    lib_test_assert(sequence == 77u && graphics);
     lib_test_assert(!kvm_base_publisher_read_presentation(&kvm_base_test_publisher, 0u, &sequence, &graphics));
     lib_test_assert(sequence == 77u && graphics);
+    lib_test_assert(kvm_base_window_frame_prepare_text(&kvm_base_test_captured, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
+    kvm_base_test_captured.frame.sequence = 77u;
+    lib_test_assert(!kvm_base_publisher_copy_published_frame(&kvm_base_test_publisher, 0u, &kvm_base_test_captured));
+    lib_test_assert(kvm_base_test_captured.frame.text && kvm_base_test_captured.frame.sequence == 77u);
+    kvm_base_window_frame_release(&kvm_base_test_captured);
     output.invalidate(output.context);
     ++generation;
     lib_test_assert(kvm_base_test_publish(output, generation) == LIB_STATUS_OK); /* Not ready. */
@@ -103,6 +110,9 @@ int main(void)
         kvm_base_test_captured.data.text->cells[3999] == kvm_base_text_glyph('Z', 0u));
     lib_test_assert(kvm_base_test_publish(output, generation) == LIB_STATUS_OK);
     lib_test_assert(kvm_base_test_publisher.published_frame_sequence == 19);
+    lib_test_assert(!kvm_base_publisher_copy_published_frame(&kvm_base_test_publisher,
+        generation + 1u, &kvm_base_test_captured));
+    lib_test_assert(kvm_base_test_captured.frame.text && kvm_base_test_captured.frame.sequence == 18u);
     kvm_base_test_publisher.published_frame_sequence = LIB_UINT32_MAX - 1u;
     kvm_base_test_candidate.data.text->cells[0] = kvm_base_text_glyph(256u + 'Y', 0x21u);
     lib_test_assert(kvm_base_test_publish(output, generation) == LIB_STATUS_OK);

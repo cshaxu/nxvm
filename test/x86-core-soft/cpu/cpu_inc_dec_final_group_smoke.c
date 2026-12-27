@@ -21,11 +21,11 @@ static lib_i32 x86_core_soft_test_cpu_inc_dec_prepare(x86_core_base_cpu_profile 
 }
 
 static lib_i32 x86_core_soft_test_cpu_inc_dec_run_xlat_es(x86_core_soft_test_cpu_inc_dec_machine *state, const lib_u8 *code,
-    x86_core_soft_cpu_registers *out, x86_core_base_cpu_diagnostic *diagnostic)
+    x86_core_soft_cpu_registers *out_registers, x86_core_base_cpu_diagnostic *diagnostic)
 {
     if (x86_core_soft_cpu_execution_load_segment(&state->execution,
         &state->cpu.data.es, 0x10u) != LIB_STATUS_OK) return 0;
-    return x86_core_soft_test_cpu_support_instruction_inc_dec_run(state, code, 2u, LIB_FALSE, out, diagnostic);
+    return x86_core_soft_test_cpu_support_instruction_inc_dec_run(state, code, 2u, LIB_FALSE, out_registers, diagnostic);
 }
 
 static lib_i32 x86_core_soft_test_cpu_inc_dec_test_or_rm_reg_forms(void)

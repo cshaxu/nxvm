@@ -23,7 +23,6 @@ static void kvm_window_test_check_frame_scale(kvm_window_state *c)
 {
     kvm_window_test_resize_frame(c,1280,960);
     lib_test_assert(lib_window_test_host.sized.right==600 && lib_window_test_host.sized.bottom==477);
-    lib_window_test_probe_limits();
     lib_window_rect outer = {0,0,1616,1239};
     (void)lib_window_test_probe_size(LIB_WINDOW_EDGE_BOTTOMRIGHT, &outer);
     lib_test_assert(outer.right==1616 && outer.bottom==1239);
@@ -904,9 +903,6 @@ static void kvm_window_test_check_raw_delivery(kvm_window *window, kvm_window_st
     lib_window_test_probe_packet(2, LIB_WINDOW_TEST_RELATIVE, 4, -2);
     lib_test_assert(!lib_window_test_probe_captured() && kvm_window_test_events==before);
     lib_window_test_host.raw_read_ok=1;
-    lib_test_assert(lib_window_capture(c->window)==0);
-    lib_window_test_probe_short_record();
-    lib_test_assert(lib_window_release(c->window)==0);
 }
 
 static void kvm_window_test_expect_motion(kvm_window_state *c, lib_u32 device, lib_window_test_coordinates kind,
@@ -998,39 +994,29 @@ static void kvm_window_test_check_raw_motion(kvm_window *window, kvm_window_stat
     lib_window_test_host.clip_to_desktop = LIB_FALSE;
 }
 
-int main(int argc, char **argv)
+int main(void)
 {
     kvm_base_component_delivery callbacks = { .input_sink = kvm_window_test_input, .failure_sink = kvm_window_test_failure };
     kvm_window_options lifetime_options = {0};
     kvm_window *instance = LIB_NULL;
-    if (argc == 2) {
-        lib_window_test_probe_lifetime((lib_u32)(argv[1][0] - '0'));
-        (void)kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance);
-        (void)kvm_window_destroy(instance);
-        return 90;
-    }
     lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(instance == LIB_NULL && lib_window_test_host.closed_handles == 3u);
+    lib_test_assert(instance == LIB_NULL);
     lib_window_test_probe_lifetime(5);
     lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_OK);
-    lib_test_assert(kvm_window_destroy(instance) == LIB_STATUS_IO_ERROR && lib_window_test_host.closed_handles == 6u);
-    /* Ready, stop and thread failures close only the preceding handles. */
+    lib_test_assert(kvm_window_destroy(instance) == LIB_STATUS_IO_ERROR);
     for (lib_u32 fault = 6u; fault <= 8u; ++fault) {
-        lib_u32 closed = lib_window_test_host.closed_handles;
         lib_window_test_probe_lifetime(fault);
         lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_IO_ERROR);
-        lib_test_assert(!instance && lib_window_test_host.closed_handles == closed + fault - 6u);
+        lib_test_assert(!instance);
     }
     lib_window_test_probe_lifetime(9u);
     lib_test_assert(kvm_window_create(&lifetime_options, &callbacks, "", LIB_FALSE, &instance) == LIB_STATUS_NO_MEMORY);
-    lib_test_assert(!instance && lib_window_test_host.closed_handles == 9u);
+    lib_test_assert(!instance);
     lib_window_test_probe_lifetime(0);
     kvm_window_test_check_sizing_policy();
     lib_test_assert(kvm_base_frame_exchange_create(sizeof(kvm_types_window_frame_storage),
         kvm_base_window_frame_retire, &kvm_window_test_frames) == LIB_STATUS_OK);
-    lib_window_test_probe_title();
     kvm_window_test_check_unknown_control();
-    lib_window_test_probe_cleanup();
     static kvm_window window;
     static kvm_window_state c;
     kvm_window_test_ack_probe ack;
@@ -1038,7 +1024,6 @@ int main(int argc, char **argv)
     kvm_window_test_check_capture_bounds(&window, &c, &ack);
     kvm_window_test_check_blink_and_controls(&window, &c, &ack, &cursor_frame);
     kvm_window_test_check_raw_motion(&window, &c, &ack);
-    lib_window_test_probe_registration();
     lib_test_assert(kvm_base_component_destroy(&window.base) == LIB_STATUS_OK);
     kvm_window_test_check_fullscreen(KVM_TYPES_WINDOW_CONTENT_SCALE, LIB_TRUE);
     kvm_window_test_check_fullscreen(KVM_TYPES_WINDOW_CONTENT_ADAPTIVE, LIB_TRUE);
@@ -1048,6 +1033,8 @@ int main(int argc, char **argv)
     kvm_window_test_check_surface_damage();
     kvm_window_test_check_adaptive_drag();
     kvm_window_test_check_split_paint();
+    lib_test_assert(lib_window_test_host.timer_starts && !lib_window_test_host.timer_changed &&
+        lib_window_test_host.timer_interval == 250u);
     kvm_base_frame_exchange_destroy(kvm_window_test_frames);
     kvm_base_window_frame_release(&cursor_frame);
     return 0;

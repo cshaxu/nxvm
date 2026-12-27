@@ -53,10 +53,10 @@ static lib_i32 nxvm_hardware_test_board_base_debug_board_patch(x86_core_base_mac
 }
 
 static lib_i32 nxvm_hardware_test_board_base_debug_board_snapshot(x86_core_base_machine_context *machine,
-    x86_core_base_cpu_debug_cpu_snapshot *out)
+    x86_core_base_cpu_debug_cpu_snapshot *out_snapshot)
 {
     return x86_core_base_machine_debug_capture_cpu_snapshot(machine,
-        X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, out) == LIB_STATUS_OK;
+        X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, out_snapshot) == LIB_STATUS_OK;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_debug_board_install_real_vector(x86_core_base_machine_context *machine,
@@ -71,10 +71,10 @@ static lib_i32 nxvm_hardware_test_board_base_debug_board_install_real_vector(x86
 }
 
 static lib_i32 nxvm_hardware_test_board_base_debug_board_read_real_frame(x86_core_base_machine_context *machine,
-    const x86_core_base_cpu_debug_cpu_snapshot *after, lib_u16 *out)
+    const x86_core_base_cpu_debug_cpu_snapshot *after, lib_u16 *out_words)
 {
     return x86_core_base_machine_debug_read_memory(machine, after->ss.base +
-        (lib_u16)after->esp, out, 3u * sizeof(*out)) == LIB_STATUS_OK;
+        (lib_u16)after->esp, out_words, 3u * sizeof(*out_words)) == LIB_STATUS_OK;
 }
 
 static lib_i32 nxvm_hardware_test_board_base_debug_board_run_at(x86_core_base_machine_context *machine, lib_u32 address,

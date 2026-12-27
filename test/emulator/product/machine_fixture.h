@@ -43,7 +43,7 @@ typedef struct emulator_product_test_machine_fake {
     lib_atomic_i32 fail_run;
 } emulator_product_test_machine_fake;
 
-void emulator_product_test_machine_fake_initialize(emulator_product_test_machine_fake *fake, emulator_machine_driver *driver);
+void emulator_product_test_machine_fake_initialize(emulator_product_test_machine_fake *fake, emulator_machine_driver *out_driver);
 void emulator_product_test_machine_fake_dispose(emulator_product_test_machine_fake *fake);
 void emulator_product_test_machine_fake_note_state(void *opaque, emulator_machine_state state,
     lib_u32 generation);

@@ -57,7 +57,7 @@ function(lib_check_shared_vocabulary path source layer)
     lib_check_atomic_dependency("${path}" "${source}")
     lib_c_tokens(tokens "${source}")
     lib_check_fixed_scalars("${path}" "${tokens}")
-    lib_check_interface_order("${path}" "${tokens}")
+    lib_check_interface_order("${path}" "${tokens}" "${layer}")
     list(JOIN types_crt "|" raw_crt)
     set(raw_types
         "BYTE|DWORD|BOOL|LONG|LONGLONG|UINT|WORD|SHORT|WCHAR|SIZE_T|LP[A-Z][A-Z0-9_]*|P(C?RAWINPUTDEVICE|CONSOLE_SCREEN_BUFFER_INFO(EX)?|INPUT_RECORD|UINT|SMALL_RECT)|H(WND|ANDLE|DC|BITMAP|CURSOR|MENU|ICON|BRUSH|FONT|INSTANCE)|WPARAM|LPARAM|LRESULT|FILE")
@@ -102,8 +102,23 @@ function(lib_check_types_aliases path tokens pattern)
     endif()
 endfunction()
 
-# Check public and audio provider parameters. Callback prototypes retain their ABI.
+# Require a role only for explicit output names. Mutable buffers may be in/out.
 function(lib_check_interface_order path tokens)
+    if(NOT "${ARGV2}" STREQUAL "HISTORICAL" AND tokens MATCHES "[^A-Za-z0-9_]out_*[^A-Za-z0-9_]")
+        string(REGEX REPLACE "[ \t\r\n]+" " " fields "${tokens}")
+        # Treat callback declarators like ordinary signatures, leaving calls alone.
+        string(REGEX REPLACE "[(] *[*] *([A-Za-z0-9_]+) *[)] *[(]" "\\1(" fields "${fields}")
+        string(REGEX MATCHALL "[A-Za-z0-9_]+[ *]+[A-Za-z0-9_]+ *[(][^;(){}]*[)]" signatures "${fields}")
+        foreach(signature IN LISTS signatures)
+            # Exempt the stream itself, leaving any adjacent outputs visible.
+            string(REGEX REPLACE "([(,] *)(lib_c_file|FILE) *[*] *out *([,)])" "\\1stream\\3" parameters "${signature}")
+            if(NOT signature MATCHES "^(return|else) " AND
+               parameters MATCHES "[(,] *(const |struct )?[A-Za-z0-9_]+( *[*][ *]*out_* *[,)]|[ *]+out_* *[[])")
+                lib_reject("Missing output parameter role in ${path}: ${signature}")
+            endif()
+        endforeach()
+    endif()
+    # Only public and audio provider declarations prescribe parameter order.
     if(NOT path MATCHES "(_interface|^audio/(pcm/stream|midi/output))[.]h$")
         return()
     endif()

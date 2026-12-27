@@ -1,9 +1,9 @@
 #include "lib/types/test_interface.h"
 #include "kvm/console/console.h"
 
-static lib_status kvm_console_test_unavailable(lib_base_sync_task_entry entry, void *context, lib_base_sync_task **out)
+static lib_status kvm_console_test_unavailable(lib_base_sync_task_entry entry, void *context, lib_base_sync_task **out_task)
 {
-    (void)entry; (void)context; (void)out;
+    (void)entry; (void)context; (void)out_task;
     return LIB_STATUS_UNSUPPORTED;
 }
 #define lib_base_sync_task_create kvm_console_test_unavailable

@@ -44,6 +44,14 @@ static void lib_audio_midi_win32_test_complete(void)
     lib_audio_midi_win32_test_signals[0] = LIB_TRUE;
 }
 
+static lib_audio_midi_output *lib_audio_midi_win32_test_cancel_on_wait;
+
+static lib_win32_dword LIB_WIN32_WINAPI lib_audio_midi_win32_test_cancel(void *output)
+{
+    lib_test_assert(lib_audio_midi_output_cancel_wait(output) == LIB_STATUS_OK);
+    return 0;
+}
+
 static lib_win32_dword lib_audio_midi_win32_test_wait_events(lib_win32_dword count,
     const lib_win32_handle *events, lib_win32_bool all, lib_win32_dword timeout)
 {
@@ -51,6 +59,15 @@ static lib_win32_dword lib_audio_midi_win32_test_wait_events(lib_win32_dword cou
     lib_test_assert(!all && timeout == LIB_WIN32_INFINITE);
     ++lib_audio_midi_win32_test_waits;
     if (lib_audio_midi_win32_test_fail_wait) return LIB_WIN32_WAIT_FAILED;
+    if (lib_audio_midi_win32_test_cancel_on_wait) {
+        lib_test_assert(lib_audio_midi_win32_test_pending_count == 1 &&
+            lib_audio_midi_win32_test_pending[0]->dwBufferLength == 1);
+        lib_win32_handle thread = lib_win32_create_thread(LIB_NULL, 0,
+            lib_audio_midi_win32_test_cancel, lib_audio_midi_win32_test_cancel_on_wait, 0, LIB_NULL);
+        lib_test_assert(thread && lib_win32_wait_for_single_object(thread, 2000u) == LIB_WIN32_WAIT_OBJECT_0);
+        lib_test_assert(lib_win32_close_handle(thread));
+        lib_audio_midi_win32_test_cancel_on_wait = LIB_NULL;
+    }
     if (lib_audio_midi_win32_test_signals[1]) { lib_audio_midi_win32_test_signals[1] = LIB_FALSE; return LIB_WIN32_WAIT_OBJECT_0; }
     /* A host completion event, not a producer call, drains the accepted tail. */
     lib_audio_midi_win32_test_complete();
@@ -133,8 +150,8 @@ static lib_win32_mmresult lib_audio_midi_win32_test_close_output(lib_win32_midi_
     return lib_audio_midi_win32_test_close_error;
 }
 
-static lib_win32_mmresult lib_audio_midi_win32_test_get_volume(lib_win32_midi_output handle, lib_win32_dword *out)
-{ (void)handle; if (!lib_audio_midi_win32_test_volume_error) *out = lib_audio_midi_win32_test_volume; return lib_audio_midi_win32_test_volume_error; }
+static lib_win32_mmresult lib_audio_midi_win32_test_get_volume(lib_win32_midi_output handle, lib_win32_dword *out_volume)
+{ (void)handle; if (!lib_audio_midi_win32_test_volume_error) *out_volume = lib_audio_midi_win32_test_volume; return lib_audio_midi_win32_test_volume_error; }
 static lib_win32_mmresult lib_audio_midi_win32_test_set_volume(lib_win32_midi_output handle, lib_win32_dword value)
 { (void)handle; if (!lib_audio_midi_win32_test_volume_error) lib_audio_midi_win32_test_volume = value; return lib_audio_midi_win32_test_volume_error; }
 
@@ -181,6 +198,31 @@ static void lib_audio_midi_win32_test_destroy(lib_audio_midi_output **output)
     lib_test_assert(lib_audio_midi_output_destroy(output) == LIB_STATUS_OK);
     lib_test_assert(!*output);
     lib_test_assert(lib_audio_midi_win32_test_closed_events == 2 && lib_audio_midi_win32_test_prepared == lib_audio_midi_win32_test_unprepared);
+}
+
+static void lib_audio_midi_win32_test_terminal_reset(void)
+{
+    lib_audio_midi_output *output = lib_audio_midi_win32_test_create();
+    const lib_u8 sysex[] = {0xf0, 0xf7}, clock[] = {0xf8};
+    lib_test_assert(lib_audio_midi_output_send_sysex(output, sysex, sizeof(sysex)) == LIB_STATUS_OK);
+    lib_audio_midi_win32_test_short_error = 1;
+    lib_test_assert(lib_audio_midi_output_send_short(output, clock, 1) == LIB_STATUS_IO_ERROR);
+    lib_audio_midi_win32_test_short_error = 0;
+    lib_test_assert(lib_audio_midi_output_cancel_wait(output) == LIB_STATUS_OK);
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(lib_audio_midi_win32_test_pending_count == 1 && !lib_audio_midi_win32_test_closed_events);
+    /* Repeat cancellation from another thread only after entering the EOX wait. */
+    lib_audio_midi_win32_test_cancel_on_wait = output;
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(!lib_audio_midi_win32_test_cancel_on_wait && lib_audio_midi_win32_test_pending_count == 1);
+    lib_audio_midi_win32_test_reset_error = LIB_WIN32_MM_NO_MEMORY;
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_NO_MEMORY);
+    lib_audio_midi_win32_test_reset_error = 0;
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_OK);
+    lib_u32 resets = lib_audio_midi_win32_test_resets;
+    lib_test_assert(lib_audio_midi_output_reset(output) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(lib_audio_midi_output_destroy_prepared(&output) == LIB_STATUS_OK && !output);
+    lib_test_assert(lib_audio_midi_win32_test_resets == resets && lib_audio_midi_win32_test_closed_events == 2);
 }
 
 int main(void)
@@ -286,5 +328,6 @@ int main(void)
     lib_audio_midi_win32_test_fail_wait = LIB_FALSE;
     lib_audio_midi_win32_test_destroy(&output);
     lib_test_assert(lib_audio_midi_output_destroy(&output) == LIB_STATUS_OK);
+    lib_audio_midi_win32_test_terminal_reset();
     return 0;
 }

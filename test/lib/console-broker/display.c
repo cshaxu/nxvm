@@ -57,6 +57,7 @@ static void lib_console_broker_test_check_frame_extent(lib_i16 columns, lib_i16 
 lib_console_broker *lib_console_broker_test_display_monitor(lib_console *cooked)
 {
     lib_console_broker *broker;
+    lib_console_test_display_open();
     lib_console_test_display_prepare(30, 30, 0);
     lib_test_assert(lib_console_broker_create(cooked, LIB_CONSOLE_COOKED_LINES,
         &broker) == LIB_STATUS_OK);
@@ -90,7 +91,7 @@ static void lib_console_broker_test_check_handoff(lib_console_broker *broker, li
     lib_console_test_display_end_input(broker->backend, old);
 }
 
-void lib_console_broker_test_display_setup(void)
+void lib_console_broker_test_display_check(void)
 {
     lib_console_broker *broker;
     lib_console *cooked, *raw, *other;

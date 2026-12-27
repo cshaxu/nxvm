@@ -33,6 +33,30 @@ void lib_base_sync_mutex_lock(lib_base_sync_mutex *mutex)
 void lib_base_sync_mutex_unlock(lib_base_sync_mutex *mutex)
 { lib_win32_leave_critical_section(&mutex->gate); }
 
+struct lib_base_sync_condition { lib_win32_condition_variable native; };
+
+lib_status lib_base_sync_condition_create(lib_base_sync_condition **out_condition)
+{
+    lib_base_sync_condition *condition = lib_allocate(sizeof(*condition));
+    *out_condition = condition;
+    if (condition == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    lib_win32_initialize_condition_variable(&condition->native);
+    return LIB_STATUS_OK;
+}
+
+void lib_base_sync_condition_destroy(lib_base_sync_condition *condition)
+{ lib_release(condition); }
+
+lib_bool lib_base_sync_condition_wait(lib_base_sync_condition *condition,
+    lib_base_sync_mutex *mutex)
+{
+    return lib_win32_sleep_condition_variable_cs(&condition->native,
+        &mutex->gate, LIB_WIN32_INFINITE) != 0;
+}
+
+void lib_base_sync_condition_notify(lib_base_sync_condition *condition)
+{ lib_win32_wake_condition_variable(&condition->native); }
+
 struct lib_base_win32_sync_task {
     lib_base_sync_task task;
     lib_win32_handle thread;

@@ -117,9 +117,8 @@ lib_bool emulator_machine_set_removable_media(emulator_machine *machine,
 /* Synchronous state I/O uses the same sole control caller as other requests.
  * Missing capabilities return UNSUPPORTED without borrowing a stream or waking the executor.
  * Writer/reader descriptors are copied; their contexts remain caller-owned
- * and valid through completion. On failure, retain contexts until successful
- * shutdown unless completion is independently established: a failed native
- * wait alone does not establish executor quiescence.
+ * and may be released on return. If the completion wait fails and executor
+ * retirement cannot be confirmed, the process exits immediately.
  * Callbacks run on the existing executor and must not reenter request APIs.
  * This restriction does not apply to input enqueue or published-frame reads. */
 lib_status emulator_machine_read_state(emulator_machine *machine,
@@ -152,9 +151,9 @@ lib_status emulator_machine_debug_execute_with_lease(emulator_machine *machine,
 void emulator_machine_debug_cancel(emulator_machine *machine);
 /* Permanently stop/join the worker, including all in-flight callbacks, but
  * retain the object. LIB_NULL/repeated calls are harmless. The owner serializes
- * this with other API calls; never call from a worker callback. Callback
- * contexts and the driver must remain alive until this succeeds. Failure
- * retains the machine and worker; destroy also retains them on failure. It uses
+ * this with other API calls; never call from a worker callback. On return,
+ * callbacks have ended. A returned error retains the machine and worker
+ * for retry. Unconfirmed retirement terminates the process. Destroy uses
  * this same path; product stop remains a separate restartable operation. */
 lib_status emulator_machine_shutdown(emulator_machine *machine);
 lib_status emulator_machine_destroy(emulator_machine *machine);

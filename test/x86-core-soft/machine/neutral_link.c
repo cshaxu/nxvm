@@ -55,14 +55,14 @@ typedef struct x86_core_soft_test_machine_neutral_deadline_probe {
 } x86_core_soft_test_machine_neutral_deadline_probe;
 
 static void x86_core_soft_test_machine_neutral_deadline_observe(void *owner, lib_u64 now,
-    x86_core_base_machine_attachment_deadline_observation *out)
+    x86_core_base_machine_attachment_deadline_observation *out_observation)
 {
     const x86_core_soft_test_machine_neutral_deadline_probe *probe = owner;
     if (!probe->armed) return;
     if (probe->due_tick <= now) {
-        out->immediate_due = LIB_TRUE;
+        out_observation->immediate_due = LIB_TRUE;
     } else {
-        out->source_ticks = probe->due_tick - now;
+        out_observation->source_ticks = probe->due_tick - now;
     }
 }
 
@@ -220,13 +220,13 @@ typedef struct x86_core_soft_test_machine_bank_probe {
     lib_u32 reads, writes;
     lib_bool fail_second;
 } x86_core_soft_test_machine_bank_probe;
-static lib_status x86_core_soft_test_machine_bank_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
+static lib_status x86_core_soft_test_machine_bank_read(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out_value)
 {
     x86_core_soft_test_machine_bank_probe *probe = owner;
     if (port < 0x2000u || port > 0x2001u || tick != 7u) return LIB_STATUS_INVALID_ARGUMENT;
     if (port == 0x2001u && probe->fail_second) return LIB_STATUS_IO_ERROR;
     ++probe->reads;
-    *out = probe->values[port - 0x2000u];
+    *out_value = probe->values[port - 0x2000u];
     return LIB_STATUS_OK;
 }
 static lib_status x86_core_soft_test_machine_bank_write(void *owner, lib_u16 port,

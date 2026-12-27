@@ -43,7 +43,7 @@ lib_bool kvm_base_component_emit_to(kvm_base_component *component, const kvm_typ
 lib_bool kvm_base_component_reset_input(kvm_base_component *component);
 lib_status kvm_base_component_enqueue_control(kvm_base_component *component,
     const kvm_base_component_control *control);
-lib_bool kvm_base_component_take_control(kvm_base_component *component, kvm_base_component_control *control);
+lib_bool kvm_base_component_take_control(kvm_base_component *component, kvm_base_component_control *out_control);
 void kvm_base_component_acknowledge(kvm_base_component *component, lib_status status);
 void kvm_base_component_retire(kvm_base_component *component, lib_status status);
 /* Terminal failure: closes admission and reports once on the detecting thread,

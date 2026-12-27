@@ -1,4 +1,5 @@
 #include "lib/types/memory_interface.h"
+#include "lib/types/process_interface.h"
 #include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
 #include "emulator/machine/machine_interface.h"
@@ -14,7 +15,13 @@ static lib_bool emulator_machine_test_fail_heartbeat;
 static emulator_machine_executor_callback emulator_machine_test_executor;
 static void *emulator_machine_test_executor_context;
 static emulator_machine_state emulator_machine_test_observed[8];
-static lib_bool emulator_machine_test_reject_destroy;
+static lib_bool emulator_machine_test_reject_join;
+static lib_u32 emulator_machine_test_exits;
+static void emulator_machine_test_exit(lib_status status)
+{
+    lib_test_assert(status == LIB_STATUS_INTERNAL_ERROR);
+    ++emulator_machine_test_exits;
+}
 static lib_status emulator_machine_test_frame_status;
 static lib_u32 emulator_machine_test_pending_kind;
 static lib_bool emulator_machine_test_terminate_before_submit;
@@ -29,20 +36,23 @@ static lib_status emulator_machine_test_signal_event(lib_base_sync_event *event)
 static lib_status emulator_machine_test_reset_event(lib_base_sync_event *event)
 { return event == emulator_machine_test_reject_reset ? LIB_STATUS_IO_ERROR : lib_base_sync_event_reset(event); }
 static lib_status emulator_machine_test_join_task(lib_base_sync_task *task)
-{ ++emulator_machine_test_joins; return lib_base_sync_task_join(task); }
+{
+    ++emulator_machine_test_joins;
+    return emulator_machine_test_reject_join ? LIB_STATUS_IO_ERROR : lib_base_sync_task_join(task);
+}
 static void emulator_machine_test_request_lock(lib_base_sync_mutex *mutex);
 static void emulator_machine_test_register_pending(void);
 static lib_status emulator_machine_test_destroy_task(lib_base_sync_task *task)
 {
-    if (emulator_machine_test_reject_destroy) return LIB_STATUS_IO_ERROR;
+    if (emulator_machine_test_reject_join) return LIB_STATUS_IO_ERROR;
     return task == (lib_base_sync_task *)1 ? LIB_STATUS_OK : lib_base_sync_task_destroy(task);
 }
 static lib_base_sync_wait_result emulator_machine_test_paused_wait(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index);
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index);
 static lib_base_sync_wait_result emulator_machine_test_idle_wait(lib_base_sync_event *event, lib_u32 timeout);
 static lib_status emulator_machine_test_no_thread(lib_base_sync_task_entry entry, void *context,
-    lib_base_sync_task **out)
-{ (void)entry; (void)context; *out = LIB_NULL; return LIB_STATUS_OK; }
+    lib_base_sync_task **out_task)
+{ (void)entry; (void)context; *out_task = LIB_NULL; return LIB_STATUS_OK; }
 #define lib_base_sync_task_create emulator_machine_test_no_thread
 #define lib_base_sync_task_destroy emulator_machine_test_destroy_task
 #define lib_base_sync_event_wait emulator_machine_test_idle_wait
@@ -51,7 +61,10 @@ static lib_status emulator_machine_test_no_thread(lib_base_sync_task_entry entry
 #define lib_base_sync_event_signal emulator_machine_test_signal_event
 #define lib_base_sync_event_reset emulator_machine_test_reset_event
 #define lib_base_sync_task_join emulator_machine_test_join_task
+#undef lib_process_exit_immediate
+#define lib_process_exit_immediate emulator_machine_test_exit
 #include "emulator/machine/machine.c"
+#undef lib_process_exit_immediate
 #undef lib_base_sync_task_join
 #undef lib_base_sync_event_reset
 #undef lib_base_sync_event_signal
@@ -120,11 +133,12 @@ static lib_base_sync_wait_result emulator_machine_test_idle_wait(lib_base_sync_e
 }
 
 static lib_base_sync_wait_result emulator_machine_test_paused_wait(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index)
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index)
 {
     if (count == 1u) {
+        if (emulator_machine_test_reject_join) return LIB_BASE_SYNC_WAIT_CANCELLED;
         if (emulator_machine_test_reject_signal == events[0])
-            return lib_base_sync_wait_any(events, count, task, 0u, index);
+            return lib_base_sync_wait_any(events, count, task, 0u, out_event_index);
         if (events[0] == emulator_machine_test_active->completion_event)
             return emulator_machine_test_idle_wait(events[0], timeout);
         lib_test_assert(events[0] == emulator_machine_test_active->command_event && timeout == LIB_UINT32_MAX);
@@ -132,7 +146,7 @@ static lib_base_sync_wait_result emulator_machine_test_paused_wait(lib_base_sync
             lib_test_assert(task == emulator_machine_test_active->worker);
             lib_test_assert(lib_base_sync_event_wait(events[0], 0u) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
             ++emulator_machine_test_idle_waits;
-            return lib_base_sync_wait_any(events, count, task, 0u, index);
+            return lib_base_sync_wait_any(events, count, task, 0u, out_event_index);
         }
         return emulator_machine_test_idle_wait(events[0], timeout);
     }
@@ -149,13 +163,13 @@ static lib_base_sync_wait_result emulator_machine_test_paused_wait(lib_base_sync
         if (emulator_machine_test_paused_waits == 1u) {
             lib_atomic_i32_store_explicit(&emulator_machine_test_active->state_read_requested, 1,
                 LIB_MEMORY_ORDER_SEQ_CST);
-            *index = 1u;
+            *out_event_index = 1u;
         } else {
             lib_test_assert(emulator_machine_test_active->state_status == LIB_STATUS_OK);
             lib_test_assert(!emulator_machine_test_active->state_read_continuing && emulator_machine_test_active->read_phase == EMULATOR_MACHINE_READ_IDLE);
             lib_test_assert(lib_base_sync_event_wait(emulator_machine_test_active->completion_event, 0u) == LIB_BASE_SYNC_WAIT_SIGNALED);
             lib_test_assert(emulator_machine_stop(emulator_machine_test_active));
-            *index = 0u;
+            *out_event_index = 0u;
         }
         return LIB_BASE_SYNC_WAIT_SIGNALED;
     }
@@ -166,7 +180,7 @@ static lib_base_sync_wait_result emulator_machine_test_paused_wait(lib_base_sync
         lib_atomic_i32_store_explicit(&emulator_machine_test_active->terminate_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
         lib_test_assert(lib_base_sync_event_signal(emulator_machine_test_active->command_event) == LIB_STATUS_OK);
         lib_test_assert(lib_base_sync_task_request_cancel(emulator_machine_test_active->worker) == LIB_STATUS_OK);
-        *index = 1u;
+        *out_event_index = 1u;
         return LIB_BASE_SYNC_WAIT_SIGNALED;
     }
     emulator_machine_test_register_pending();
@@ -179,7 +193,7 @@ static lib_base_sync_wait_result emulator_machine_test_paused_wait(lib_base_sync
         lib_atomic_i32_store_explicit(&emulator_machine_test_active->state_read_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
     }
     else lib_test_assert(emulator_machine_stop(emulator_machine_test_active));
-    *index = 0u;
+    *out_event_index = 0u;
     return LIB_BASE_SYNC_WAIT_SIGNALED;
 }
 
@@ -220,12 +234,12 @@ static lib_status emulator_machine_test_begin_state_read(void *context,
     lib_test_assert(!emulator_machine_test_heartbeat);
     return LIB_STATUS_OK;
 }
-static lib_bool emulator_machine_test_take_state_read_result(void *context, lib_status *status)
+static lib_bool emulator_machine_test_take_state_read_result(void *context, lib_status *out_status)
 {
     (void)context;
     if (!emulator_machine_test_active->state_read_continuing) return LIB_FALSE;
     lib_test_assert(emulator_machine_test_heartbeat);
-    *status = LIB_STATUS_OK;
+    *out_status = LIB_STATUS_OK;
     return LIB_TRUE;
 }
 static lib_bool emulator_machine_test_run(void *context)
@@ -292,8 +306,8 @@ static void emulator_machine_test_unexpected_publication(void *context, const kv
     lib_test_assert(LIB_FALSE);
 }
 
-static lib_status emulator_machine_test_frame(void *context, kvm_types_window_frame_storage *value, lib_bool *produced)
-{ (void)context; (void)value; *produced = LIB_FALSE; return emulator_machine_test_frame_status; }
+static lib_status emulator_machine_test_frame(void *context, kvm_types_window_frame_storage *value, lib_bool *out_produced)
+{ (void)context; (void)value; *out_produced = LIB_FALSE; return emulator_machine_test_frame_status; }
 static void emulator_machine_test_state(void *context, emulator_machine_state value, lib_u32 generation)
 {
     (void)context;
@@ -335,6 +349,33 @@ static lib_status emulator_machine_test_unexpected_write(void *context, const li
 { (void)context; (void)bytes; (void)count; lib_test_assert(0); return LIB_STATUS_IO_ERROR; }
 static lib_status emulator_machine_test_unexpected_read(void *context, lib_u8 *bytes, lib_size count)
 { (void)context; (void)bytes; (void)count; lib_test_assert(0); return LIB_STATUS_IO_ERROR; }
+
+/* Intercept the terminal decision only in the scripted, threadless fixture. */
+static void emulator_machine_test_reclamation(emulator_machine *machine, lib_u32 expected_exits)
+{
+    lib_u32 before = emulator_machine_test_exits;
+    machine->worker = (lib_base_sync_task *)1;
+    emulator_machine_test_reject_join = LIB_TRUE;
+    lib_test_assert(emulator_machine_wait_request(machine) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_machine_test_exits == before + expected_exits);
+    lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_machine_test_exits == before + 2u * expected_exits);
+    lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(emulator_machine_test_exits == before + 3u * expected_exits);
+    lib_test_assert(machine->worker == (lib_base_sync_task *)1 && machine->output.capture == emulator_machine_test_frame_output.capture);
+    lib_test_assert(lib_base_sync_event_signal(machine->command_event) == LIB_STATUS_OK);
+    emulator_machine_test_reject_join = LIB_FALSE;
+    lib_test_assert(emulator_machine_shutdown(machine) == LIB_STATUS_OK && !machine->worker);
+}
+
+static void emulator_machine_test_last_callback(void *context, emulator_machine_state state,
+    lib_u32 generation)
+{
+    (void)generation;
+    lib_test_assert(state == EMULATOR_MACHINE_ERROR);
+    lib_test_assert(!lib_atomic_i32_load_explicit(&emulator_machine_test_active->retired, LIB_MEMORY_ORDER_ACQUIRE));
+    *(lib_bool *)context = LIB_TRUE;
+}
 
 static void emulator_machine_test_check_request_failures(void)
 {
@@ -381,6 +422,7 @@ static void emulator_machine_test_check_request_failures(void)
         lib_test_assert(emulator_machine_take_request(emulator_machine_test_active, requests[i]));
         lib_test_assert(!emulator_machine_take_request(emulator_machine_test_active, requests[i]));
     }
+    emulator_machine_test_reclamation(emulator_machine_test_active, 1u);
     lib_test_assert(emulator_machine_destroy(emulator_machine_test_active) == LIB_STATUS_OK);
     /* A fault concurrent with startup cannot be overwritten by RUNNING. */
     lib_test_assert(emulator_machine_create(&driver, emulator_machine_test_frame_output, &emulator_machine_test_active) == LIB_STATUS_OK);
@@ -454,7 +496,10 @@ static void emulator_machine_test_check_request_failures(void)
     emulator_machine_test_action = 1u; emulator_machine_test_idle_waits = emulator_machine_test_resets = 0u;
     lib_test_assert(emulator_machine_begin_run(emulator_machine_test_active, EMULATOR_MACHINE_START));
     emulator_machine_test_reject_reset = emulator_machine_test_active->command_event;
+    lib_bool notified = LIB_FALSE;
+    emulator_machine_set_state_sink(emulator_machine_test_active, emulator_machine_test_last_callback, &notified);
     emulator_machine_worker(emulator_machine_test_active, LIB_NULL);
+    lib_test_assert(notified);
     lib_test_assert(emulator_machine_state_get(emulator_machine_test_active) == EMULATOR_MACHINE_ERROR && emulator_machine_test_resets == 0u);
     emulator_machine_test_reject_reset = LIB_NULL;
     lib_test_assert(emulator_machine_destroy(emulator_machine_test_active) == LIB_STATUS_OK);
@@ -531,15 +576,8 @@ static void emulator_machine_test_check(lib_base_sync_wait_result result, lib_u3
         1u << EMULATOR_MACHINE_RUNNING) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(!emulator_machine_test_terminate_before_submit && !lib_atomic_i32_load_explicit(
         &emulator_machine_test_active->state_read_requested, LIB_MEMORY_ORDER_SEQ_CST));
-    /* A failed join must retain the worker and every referenced machine field. */
-    emulator_machine_test_active->worker = (lib_base_sync_task *)1;
-    emulator_machine_test_reject_destroy = LIB_TRUE;
-    lib_test_assert(emulator_machine_shutdown(emulator_machine_test_active) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(emulator_machine_destroy(emulator_machine_test_active) == LIB_STATUS_IO_ERROR);
-    lib_test_assert(emulator_machine_test_active->worker == (lib_base_sync_task *)1 && emulator_machine_test_active->output.capture == emulator_machine_test_frame_output.capture);
-    lib_test_assert(lib_base_sync_event_signal(emulator_machine_test_active->command_event) == LIB_STATUS_OK);
-    emulator_machine_test_reject_destroy = LIB_FALSE;
-    lib_test_assert(emulator_machine_shutdown(emulator_machine_test_active) == LIB_STATUS_OK && !emulator_machine_test_active->worker);
+    /* Even an error reported after the last callback must allow return. */
+    emulator_machine_test_reclamation(emulator_machine_test_active, 0u);
     lib_test_assert(emulator_machine_destroy(emulator_machine_test_active) == LIB_STATUS_OK);
 }
 
@@ -577,17 +615,17 @@ static void emulator_machine_test_check_publication(void)
  * Scheduling is deterministic here; emulator_machine_smoke proves native thread
  * identity through the same public rendezvous with a neutral token protocol. */
 static lib_status emulator_machine_test_debug_bytes(void *context, const void *request, lib_size size,
-    void *response, lib_size capacity, lib_size *response_size)
+    void *out_response, lib_size capacity, lib_size *out_response_size)
 {
     const lib_u8 *source = request;
-    lib_u8 *destination = response;
+    lib_u8 *destination = out_response;
     (void)context;
     ++emulator_machine_test_debug_calls;
-    lib_test_assert(request == emulator_machine_test_active->debug_request && response == emulator_machine_test_active->debug_response);
+    lib_test_assert(request == emulator_machine_test_active->debug_request && out_response == emulator_machine_test_active->debug_response);
     lib_test_assert(emulator_machine_test_debug_source == LIB_NULL || source[0] != *emulator_machine_test_debug_source);
     if (size > capacity) return LIB_STATUS_INVALID_ARGUMENT;
     for (lib_size i = 0; i < size; ++i) destination[i] = source[size - 1u - i];
-    *response_size = emulator_machine_test_debug_oversize ? capacity + 1u : size;
+    *out_response_size = emulator_machine_test_debug_oversize ? capacity + 1u : size;
     return emulator_machine_test_debug_status;
 }
 
@@ -607,6 +645,19 @@ static void emulator_machine_test_check_debug(void)
     lib_test_assert(emulator_machine_create(&driver, emulator_machine_test_frame_output, &emulator_machine_test_active) == LIB_STATUS_OK);
     lib_test_assert(emulator_machine_begin_run(emulator_machine_test_active, EMULATOR_MACHINE_START));
     lib_atomic_i32_store_explicit(&emulator_machine_test_active->state, EMULATOR_MACHINE_PAUSED, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&emulator_machine_test_active->pause_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_test_assert(emulator_machine_debug_acquire(emulator_machine_test_active, &lease) == LIB_STATUS_OK);
+    /* Resume has returned, but the executor has not published RUNNING yet. */
+    lib_test_assert(emulator_machine_resume(emulator_machine_test_active));
+    lib_test_assert(emulator_machine_state_get(emulator_machine_test_active) == EMULATOR_MACHINE_PAUSED);
+    lib_test_assert(emulator_machine_debug_execute_with_lease(emulator_machine_test_active, &lease,
+        request, 1, response, 1, &size) == LIB_STATUS_INVALID_STATE && size == 0u);
+    lib_test_assert(emulator_machine_debug_acquire(emulator_machine_test_active, &lease) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(emulator_machine_submit_request(emulator_machine_test_active, &emulator_machine_test_active->media_requested,
+        (1u << EMULATOR_MACHINE_STOPPED) | (1u << EMULATOR_MACHINE_PAUSED)) == LIB_STATUS_INVALID_STATE);
+    lib_test_assert(emulator_machine_submit_request(emulator_machine_test_active, &emulator_machine_test_active->state_read_requested,
+        (1u << EMULATOR_MACHINE_RUNNING) | (1u << EMULATOR_MACHINE_PAUSED)) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_take_request(emulator_machine_test_active, &emulator_machine_test_active->state_read_requested));
     lib_atomic_i32_store_explicit(&emulator_machine_test_active->pause_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
     lib_test_assert(emulator_machine_debug_acquire(emulator_machine_test_active, &lease) == LIB_STATUS_OK);
     emulator_machine_test_debug_source = request;

@@ -138,10 +138,18 @@ static lib_i32 lib_window_win32_test_focus_ok=1, lib_window_win32_test_capture_o
 static lib_bool lib_window_win32_test_lose_focus_on_capture, lib_window_win32_test_replace_capture;
 
 static lib_win32_uint_ptr LIB_WIN32_WINAPI lib_window_win32_test_start_timer(lib_win32_hwnd w,lib_win32_uint_ptr id,lib_win32_uint ms,lib_win32_timer_proc fn)
-{ (void)w; lib_test_assert(id==1 && ms==250 && !fn); ++lib_window_test_host.timer_starts; return lib_window_test_host.timer_ok ? id : 0; }
+{
+    (void)w;
+    lib_test_assert(id == 1 && !fn);
+    if (lib_window_test_host.timer_starts && ms != lib_window_test_host.timer_interval)
+        lib_window_test_host.timer_changed = LIB_TRUE;
+    lib_window_test_host.timer_interval = ms;
+    ++lib_window_test_host.timer_starts;
+    return lib_window_test_host.timer_ok ? id : 0;
+}
 static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_stop_timer(lib_win32_hwnd w,lib_win32_uint_ptr id)
 { (void)w; lib_test_assert(id==1); ++lib_window_test_host.timer_stops; return lib_window_test_host.timer_ok; }
-static lib_i32 lib_window_win32_test_selection_ok;
+static lib_i32 lib_window_win32_test_selection_ok = 1;
 static lib_u32 lib_window_win32_test_cleanup_fault, lib_window_win32_test_deleted_cursors;
 static lib_u32 lib_window_win32_test_selections, lib_window_win32_test_deleted_bitmaps, lib_window_win32_test_deleted_dcs;
 
@@ -495,9 +503,10 @@ static lib_win32_dword LIB_WIN32_WINAPI lib_window_win32_test_idle_worker(void *
     return 0;
 }
 
-void lib_window_test_probe_cleanup(void)
+static void lib_window_win32_test_cleanup(void)
 {
     static lib_window_win32_surface surface;
+    lib_window_win32_test_selection_ok = 0;
     lib_test_assert(!lib_window_win32_ensure_surface((lib_win32_hwnd)1,&surface,8,8));
     lib_test_assert(!surface.width && !surface.height && !surface.dc && !surface.pixels);
     lib_test_assert(lib_window_win32_test_selections==1 && lib_window_win32_test_deleted_bitmaps==1 && lib_window_win32_test_deleted_dcs==1);
@@ -542,7 +551,7 @@ void lib_window_test_probe_lifetime(lib_u32 fault)
     lib_fixtures_test_lifetime_fault = fault;
     if (fault && fault < 5u) lib_test_assert(lib_test_at_exit(lib_fixtures_test_unexpected_cleanup) == 0);
 }
-void lib_window_test_probe_title(void)
+static void lib_window_win32_test_title(void)
 {
     lib_window title_context = { .window=(lib_win32_hwnd)1 };
     lib_test_assert(lib_window_title(&title_context,"\xe6\xb5\x8b\xf0\x9f\x8e\xb5"));
@@ -590,7 +599,7 @@ lib_bool lib_window_test_probe_bound(void)
     return LIB_TRUE;
 }
 lib_bool lib_window_test_probe_refresh(void) { return lib_window_win32_mouse_refresh_bounds(&lib_window_win32_test_native.mouse); }
-void lib_window_test_probe_limits(void)
+static void lib_window_win32_test_limits(void)
 {
     lib_win32_hwnd w = lib_window_win32_test_native.window;
     lib_win32_minmaxinfo limits = {0};
@@ -648,14 +657,14 @@ void lib_window_test_probe_button(lib_size i, lib_u32 action)
     };
     lib_window_win32_proc(lib_window_win32_test_native.window, buttons[i][action], buttons[i][3], 0);
 }
-void lib_window_test_probe_short_record(void)
+static void lib_window_win32_test_short_record(void)
 {
     lib_win32_raw_input record = {0};
     lib_window_win32_test_raw_size = sizeof(lib_win32_raw_input_header);
     lib_test_assert(!lib_window_win32_mouse_move(&lib_window_win32_test_native.mouse, &lib_window_win32_test_native, (lib_win32_lparam)&record));
     lib_window_win32_test_raw_size = sizeof(lib_win32_raw_input);
 }
-void lib_window_test_probe_registration(void)
+static void lib_window_win32_test_registration(void)
 {
     lib_window *c = &lib_window_win32_test_native;
     /* Registration failures/foreign consumers are never stolen or hidden. */
@@ -715,4 +724,15 @@ void lib_window_test_probe_registration(void)
     lib_test_assert(lib_window_win32_mouse_release(&c->mouse) == LIB_STATUS_OK);
     lib_window_win32_test_contend_on_callback = LIB_FALSE;
     lib_window_win32_test_check_competing_bindings();
+}
+
+void lib_window_test_probe_host(void)
+{
+    lib_window_win32_test_title();
+    lib_window_win32_test_cleanup();
+    lib_window_win32_test_limits();
+    lib_test_assert(lib_window_capture(&lib_window_win32_test_native) == LIB_STATUS_OK);
+    lib_window_win32_test_short_record();
+    lib_test_assert(lib_window_release(&lib_window_win32_test_native) == LIB_STATUS_OK);
+    lib_window_win32_test_registration();
 }

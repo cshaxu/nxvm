@@ -30,13 +30,13 @@ usage:
 static lib_bool ibmpc_product_floppy_submit(void *context, emulator_machine *machine,
     emulator_session_machine_state state, const char *name,
     const emulator_product_monitor_arguments *arguments,
-    emulator_session_command_result *out)
+    emulator_session_command_result *out_result)
 {
     (void)context;
     if (!lib_base_text_ascii_equal(name, "floppy")) return LIB_FALSE;
-    (void)lib_c_snprintf(out->text, sizeof(out->text), "%s\r\n",
+    (void)lib_c_snprintf(out_result->text, sizeof(out_result->text), "%s\r\n",
         ibmpc_product_floppy_change(machine, state, arguments));
-    out->arm_prompt = LIB_TRUE;
+    out_result->arm_prompt = LIB_TRUE;
     return LIB_TRUE;
 }
 

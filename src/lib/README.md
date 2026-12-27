@@ -29,7 +29,9 @@ or changed library file.
 
 ## Header visibility
 
-Base's public synchronization contract includes opaque blocking mutexes.
+Base provides opaque blocking mutexes and separately owned conditions.
+Wait with the mutex held and recheck the predicate after every wake.
+Notify wakes one waiter. The caller owns the predicate and its lock.
 Lock/unlock require a live object, same-thread ownership and no recursive
 locking; destroy requires all users to have stopped. Platform implementations
 own the allocation and native lock directly, without an outer pointer wrapper.
@@ -57,7 +59,7 @@ Types declaration headers are the explicit naming exception. Consumers include t
 contract explicitly. Common scalar declarations import no platform SDK headers.
 
 Types owns neutral input definitions. Base decodes native keys and UTF-16 into neutral
-values. Console Broker copies the original records without expanding repeats.
+values. Console copies the original key records without expanding repeats.
 Callers can query the Base layout for character-only keys. External
 declarations remain types-owned; actual consumers declare OS link libraries.
 
@@ -109,8 +111,8 @@ native binding above Console. No service depends on a presentation frontend.
   buffered output visible without claiming durable-media persistence. Neither
   flush failure nor close failure makes accepted bytes safe to replay.
   Base directory capacity counts UTF-8 bytes including NUL and must fit the
-  full executable path; failure leaves caller output unchanged. Root/separator
-  interpretation belongs to each native implementation, not the shared root.
+  full executable path. Use the directory only on success. Each native
+  implementation interprets roots and separators.
 - `audio/pcm` (target `lib-audio-pcm`) provides bounded copied PCM playback. The Windows delivery worker
   owns one shared WASAPI endpoint from COM initialization through release and
   waits on its endpoint event without invoking producer code; one concurrent
@@ -169,7 +171,8 @@ and rollback; an incomplete restore never replaces a saved snapshot. Destruction
 restores the original buffer before closing the alternate. No new public API,
 input owner, reader, or command-specific clearing is involved.
 
-Logical Console text frames carry BMP Unicode cells. No Lib component owns a PC code page.
+Each logical Console cell holds one UTF-16 unit. A surrogate pair occupies
+adjacent cells in the same row. No Lib component owns a PC code page.
 Palette caches advance only after successful native palette application;
 unavailable palette support may retry without terminating text output. Text
 and cursor I/O failures remain explicit.

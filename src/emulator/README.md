@@ -32,8 +32,12 @@ and optional dirty tracking belong to the driver; consumers optimize drawing.
 Explicit diagnostic snapshot copies remain available, with the expected run and
 unchanged destination on rejection; they are not the presentation transport.
 
-Session constructs and destroys Presentation around its event queue. Product supplies
-one configuration callback. Embed the KVM Session options in presentation.kvm
+Session constructs and destroys Presentation around its event queue.
+A single consumer waits under the queue mutex until a record or latched
+fault is available. Producers publish before notifying. Records preceding
+the first fault remain ahead of both fault classes.
+
+Product supplies one configuration callback. Embed the KVM Session options in presentation.kvm
 including each input registry. Leave callback binding to Presentation. KVM Session selects surfaces and orders actions. Emulator Session owns the shared Broker and grants raw Console access against cooked demand. Its FIFO orders
 mouse admission with Window creation and retirement. Host completions survive guest generation changes. Guest frames remain generation-scoped. A source handoff
 releases any held drag. Keyboard and hotkeys remain available on both leaves.
@@ -117,17 +121,17 @@ Request admission and executor claiming share one lock. Failed completion reset
 or command wake rejects admission without executing the request. Completion
 notification failure permanently faults the executor; synchronous callers also
 wait on its independent task cancellation and join before returning an error.
-Commands are never replayed. Concurrent failure of native completion and task
-cancellation, or inability to prove thread exit, is outside recoverable operation:
-retain all callback/stream contexts until successful shutdown. Debug cancellation
+Commands are never replayed. The worker publishes retirement after its final
+callback. If join fails, only confirmed retirement permits return. Otherwise
+the process exits immediately to protect borrowed streams. Debug cancellation
 clears frontend plans, not in-flight requests. Emulator builds only its five neutral components; products separately
 select any architecture-specific frontend.
 
 Machine shutdown synchronously joins its worker and all callbacks without
 freeing the machine object. The serialized owner may then release callback
 targets and finally destroy the machine/driver; destroy reuses shutdown.
-Both return status. Failed shutdown/destroy retains ownership; callback targets
-and the driver must remain alive until shutdown succeeds.
+Both return status. A returned failure retains ownership for cleanup retry.
+Retirement ends callback access but does not release the worker handle.
 Shutdown is permanent and idempotent, unlike the restartable product stop.
 After Machine shutdown, presentation destruction quiesces all native inputs and consumes
 the presentation on every normal return. Cleanup errors do not retain it or prevent Product

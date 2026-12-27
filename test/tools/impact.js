@@ -78,6 +78,11 @@ try {
     fs.mkdirSync('docs/runos/states', { recursive: true });
     write('docs/runos/states/CURRENT.md', '## Active packet\n');
     assert.equal(selectBase().baseline, base);
+    const closed = '## Active packet\r\n\r\nNo active RunOS task. T41 closed.\r\n';
+    write('docs/runos/states/CURRENT.md', closed + '\r\n## Earlier deliveries\r\n### M2 T41 S9');
+    assert(!selectBase().reliable);
+    write('docs/runos/states/CURRENT.md', closed + '\r\n### M2 T42 S1');
+    assert.equal(selectBase().baseline, base);
     write('docs/runos/states/CURRENT.md', '## Status\n');
     assert(!selectBase().reliable);
     fs.unlinkSync('docs/runos/states/CURRENT.md');

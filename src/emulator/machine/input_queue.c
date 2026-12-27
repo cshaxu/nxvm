@@ -40,13 +40,13 @@ lib_status emulator_machine_input_queue_push(emulator_machine_input_queue *queue
 }
 
 lib_bool emulator_machine_input_queue_pop(emulator_machine_input_queue *queue,
-    kvm_types_input_event *event)
+    kvm_types_input_event *out_event)
 {
     lib_bool pending;
     lib_base_sync_mutex_lock(queue->lock);
     pending = queue->tail != queue->head;
     if (pending) {
-        *event = queue->entries[queue->tail];
+        *out_event = queue->entries[queue->tail];
         queue->tail = (queue->tail + 1u) % EMULATOR_MACHINE_INPUT_QUEUE_CAPACITY;
     }
     lib_base_sync_mutex_unlock(queue->lock);

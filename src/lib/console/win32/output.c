@@ -10,25 +10,25 @@ static lib_win32_colorref lib_console_win32_colorref_from_rgb(lib_u32 rgb)
     return lib_win32_rgb((rgb >> 16u) & 0xffu, (rgb >> 8u) & 0xffu, rgb & 0xffu);
 }
 
-static lib_bool lib_console_win32_fit_viewport(lib_win32_small_rect *viewport,
-    const lib_win32_small_rect *target, lib_win32_coord buffer,
-    lib_win32_coord maximum)
+static lib_bool lib_console_win32_fit_viewport(const lib_win32_small_rect *target,
+    lib_win32_coord buffer, lib_win32_coord maximum,
+    lib_win32_small_rect *out_viewport)
 {
     lib_i32 width, height;
 
-    *viewport = *target;
-    width = viewport->Right - viewport->Left + 1;
-    height = viewport->Bottom - viewport->Top + 1;
+    *out_viewport = *target;
+    width = out_viewport->Right - out_viewport->Left + 1;
+    height = out_viewport->Bottom - out_viewport->Top + 1;
     if (width > maximum.X) width = maximum.X;
     if (height > maximum.Y) height = maximum.Y;
     if (width <= 0 || height <= 0 || buffer.X < width || buffer.Y < height)
         return LIB_FALSE;
-    if (viewport->Left < 0) viewport->Left = 0;
-    if (viewport->Top < 0) viewport->Top = 0;
-    if (viewport->Left + width > buffer.X) viewport->Left = buffer.X - width;
-    if (viewport->Top + height > buffer.Y) viewport->Top = buffer.Y - height;
-    viewport->Right = viewport->Left + width - 1;
-    viewport->Bottom = viewport->Top + height - 1;
+    if (out_viewport->Left < 0) out_viewport->Left = 0;
+    if (out_viewport->Top < 0) out_viewport->Top = 0;
+    if (out_viewport->Left + width > buffer.X) out_viewport->Left = buffer.X - width;
+    if (out_viewport->Top + height > buffer.Y) out_viewport->Top = buffer.Y - height;
+    out_viewport->Right = out_viewport->Left + width - 1;
+    out_viewport->Bottom = out_viewport->Top + height - 1;
     return LIB_TRUE;
 }
 
@@ -45,8 +45,8 @@ static lib_status lib_console_win32_apply_display(lib_win32_handle output,
     lib_win32_small_rect temporary, viewport;
 
     if (!lib_win32_get_console_screen_buffer_info(output, &current) ||
-        !lib_console_win32_fit_viewport(&temporary, &source->srWindow,
-            display.dwSize, current.dwMaximumWindowSize)) return LIB_STATUS_IO_ERROR;
+        !lib_console_win32_fit_viewport(&source->srWindow, display.dwSize,
+            current.dwMaximumWindowSize, &temporary)) return LIB_STATUS_IO_ERROR;
     display.srWindow = temporary;
     /* This metadata setter takes exclusive right/bottom endpoints. */
     ++display.srWindow.Right;
@@ -67,8 +67,8 @@ static lib_status lib_console_win32_apply_display(lib_win32_handle output,
      * rectangle from the saved target after cursor movement and the new
      * backing buffer are active. */
     if (!lib_win32_get_console_screen_buffer_info(output, &current) ||
-        !lib_console_win32_fit_viewport(&viewport, &source->srWindow,
-            current.dwSize, current.dwMaximumWindowSize) ||
+        !lib_console_win32_fit_viewport(&source->srWindow, current.dwSize,
+            current.dwMaximumWindowSize, &viewport) ||
         !lib_win32_set_console_window_info(output, LIB_WIN32_TRUE, &viewport))
         return LIB_STATUS_IO_ERROR;
     /* Some hosts couple viewport and buffer size. A screen handoff must not
@@ -82,7 +82,7 @@ static lib_status lib_console_win32_apply_display(lib_win32_handle output,
 }
 
 static lib_bool lib_console_win32_ensure_text_surface(lib_console_backend *backend,
-    lib_u32 columns, lib_u32 rows, lib_win32_coord *cursor)
+    lib_u32 columns, lib_u32 rows, lib_win32_coord *out_cursor)
 {
     lib_win32_handle output = backend->output;
     lib_win32_console_screen_buffer_info info;
@@ -113,7 +113,7 @@ static lib_bool lib_console_win32_ensure_text_surface(lib_console_backend *backe
         if (!lib_win32_set_console_screen_buffer_size(output, required)) return LIB_FALSE;
     }
     if (!lib_win32_get_console_screen_buffer_info(output, &info)) return LIB_FALSE;
-    *cursor = info.dwCursorPosition;
+    *out_cursor = info.dwCursorPosition;
     return info.dwSize.X >= required.X && info.dwSize.Y >= required.Y;
 }
 
@@ -194,7 +194,7 @@ lib_status lib_console_backend_write_bound(void *context,
 }
 
 static lib_status lib_console_win32_prepare_surface_locked(lib_console_backend *backend,
-    const lib_console_text_frame *frame, lib_win32_coord *cursor)
+    const lib_console_text_frame *frame, lib_win32_coord *out_cursor)
 {
     if (lib_memory_compare(frame->palette, backend->previous_palette,
             sizeof(frame->palette)) != 0) {
@@ -222,7 +222,7 @@ static lib_status lib_console_win32_prepare_surface_locked(lib_console_backend *
     }
     /* Palette application can also change native buffer/viewport geometry.
      * Establish the write surface after that operation, never before it. */
-    if (!lib_console_win32_ensure_text_surface(backend, frame->columns, frame->rows, cursor))
+    if (!lib_console_win32_ensure_text_surface(backend, frame->columns, frame->rows, out_cursor))
         return LIB_STATUS_IO_ERROR;
     return LIB_STATUS_OK;
 }

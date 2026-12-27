@@ -8,17 +8,18 @@
 static kvm_base_publisher kvm_session_test_publisher;
 static lib_u64 kvm_session_test_identity;
 static lib_bool kvm_session_test_fullscreen, kvm_session_test_create_failure;
-static lib_u32 kvm_session_test_destroyed;
+static lib_u32 kvm_session_test_destroyed, kvm_session_test_fullscreen_requests;
+static lib_status kvm_session_test_control_status = LIB_STATUS_OK;
 static lib_u32 kvm_session_test_window_calls, kvm_session_test_console_calls;
 
 lib_status kvm_window_create(const kvm_window_options *options,
-    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **window)
+    const kvm_base_component_delivery *delivery, const char *initial_title, lib_bool initial_frozen, kvm_window **out_window)
 {
     lib_test_assert(delivery->input_context == &kvm_session_test_publisher);
     lib_test_assert(initial_title && !initial_frozen);
     lib_test_assert(options->content_policy == KVM_TYPES_WINDOW_CONTENT_ADAPTIVE);
     if (kvm_session_test_create_failure) return LIB_STATUS_INVALID_STATE;
-    *window = (kvm_window *)&kvm_session_test_identity;
+    *out_window = (kvm_window *)&kvm_session_test_identity;
     ++kvm_session_test_identity;
     kvm_session_test_fullscreen = options->full_screen;
     return LIB_STATUS_OK;
@@ -29,8 +30,10 @@ lib_u64 kvm_window_source_identity(const kvm_window *window)
 
 lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool enabled)
 {
-    (void)window;
+    lib_test_assert(window == (kvm_window *)&kvm_session_test_identity);
     lib_test_assert(enabled != kvm_session_test_fullscreen);
+    ++kvm_session_test_fullscreen_requests;
+    if (kvm_session_test_control_status != LIB_STATUS_OK) return kvm_session_test_control_status;
     kvm_session_test_fullscreen = enabled;
     return LIB_STATUS_OK;
 }
@@ -42,11 +45,11 @@ lib_status kvm_window_publish_frame(kvm_window *window, kvm_base_frame_exchange 
 }
 
 lib_status kvm_console_create(const kvm_console_options *options,
-    const kvm_base_component_delivery *delivery, kvm_console **console)
+    const kvm_base_component_delivery *delivery, kvm_console **out_console)
 {
     (void)options;
     lib_test_assert(delivery->input_context == &kvm_session_test_publisher);
-    *console = (kvm_console *)&kvm_session_test_console_calls;
+    *out_console = (kvm_console *)&kvm_session_test_console_calls;
     return LIB_STATUS_OK;
 }
 
@@ -72,13 +75,18 @@ lib_status kvm_window_set_title(kvm_window *window, const char *title)
 lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)
 { (void)window; (void)frozen; return LIB_STATUS_OK; }
 lib_status kvm_window_release_mouse(kvm_window *window)
-{ lib_test_assert(window != LIB_NULL); return LIB_STATUS_OK; }
+{ lib_test_assert(window == (kvm_window *)&kvm_session_test_identity); return kvm_session_test_control_status; }
 lib_status kvm_window_request_ack(kvm_window *window)
 { (void)window; return LIB_STATUS_OK; }
 lib_status kvm_console_request_ack(kvm_console *console)
 { (void)console; return LIB_STATUS_OK; }
-lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source, kvm_types_window_viewport *viewport)
-{ (void)viewport; return window && source == kvm_session_test_identity; }
+lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity, kvm_types_window_viewport *out_viewport)
+{
+    if (!window || source_identity != kvm_session_test_identity) return LIB_FALSE;
+    lib_test_assert(window == (kvm_window *)&kvm_session_test_identity);
+    out_viewport->revision = 5u;
+    return LIB_TRUE;
+}
 
 static void kvm_session_test_check_routing(void)
 {
@@ -103,9 +111,9 @@ static void kvm_session_test_check_routing(void)
     lib_test_assert(kvm_session_next_action(route, 0, 1, 0, 0) == KVM_SESSION_SURFACE_DESTROY_WINDOW);
 }
 
-static lib_status kvm_session_test_fill(void *context, kvm_types_window_frame_storage *storage, lib_bool *produced)
+static lib_status kvm_session_test_fill(void *context, kvm_types_window_frame_storage *storage, lib_bool *out_produced)
 {
-    *produced = LIB_TRUE;
+    *out_produced = LIB_TRUE;
     return *(lib_bool *)context ?
         kvm_base_window_frame_prepare_graphics(storage, 1, 1, 1) :
         kvm_base_window_frame_prepare_text(storage, 1, 1, 1, LIB_FALSE);
@@ -137,7 +145,7 @@ int main(void)
     kvm_types_input_event select = { .type = KVM_TYPES_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TYPES_TOGGLE_INTERFACE };
     kvm_types_input_event toggle = { .type = KVM_TYPES_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TYPES_TOGGLE_FULLSCREEN };
     const kvm_types_input_event release = { .type = KVM_TYPES_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TYPES_RELEASE_MOUSE };
-    const kvm_types_input_event product = { .type = KVM_TYPES_EVENT_HOTKEY, .data.hotkey.identifier = "product" };
+    kvm_types_input_event product = { .type = KVM_TYPES_EVENT_HOTKEY, .data.hotkey.identifier = "product" };
     kvm_session *session;
     kvm_types_window_viewport viewport;
     lib_bool handled;
@@ -149,6 +157,12 @@ int main(void)
     lib_test_assert(kvm_session_handle_hotkey(session, &product, &handled) == LIB_STATUS_OK && !handled);
     lib_test_assert(*kvm_session_get_selection(session) == KVM_TYPES_SESSION_CONSOLE);
     lib_test_assert(kvm_session_release_window_mouse(session) == LIB_STATUS_OK);
+    product.data.hotkey.identifier[0] = 0;
+    lib_test_assert(kvm_session_handle_hotkey(session, &product, &handled) == LIB_STATUS_OK && !handled);
+    lib_test_assert(kvm_session_handle_hotkey(session, &release, &handled) == LIB_STATUS_OK && handled);
+    toggle.origin = (kvm_types_input_origin){ .identity = 17u, .source = KVM_TYPES_INPUT_WINDOW };
+    lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(kvm_session_test_fullscreen_requests == 0u);
     lib_test_assert(kvm_session_publish_frame(session, frame) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_base_publisher_initialize(&kvm_session_test_publisher) == LIB_STATUS_OK);
     kvm_base_publisher_set_console_status_source(&kvm_session_test_publisher, kvm_session_test_status_page, LIB_NULL, LIB_FALSE);
@@ -157,15 +171,30 @@ int main(void)
     lib_test_assert(kvm_session_create_console(session) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_bind_publisher(session, LIB_NULL) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(*kvm_session_get_selection(session) == KVM_TYPES_SESSION_WINDOW);
     lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(kvm_session_test_fullscreen_requests == 0u);
+    kvm_session_test_control_status = LIB_STATUS_IO_ERROR;
+    lib_test_assert(kvm_session_handle_hotkey(session, &release, &handled) == LIB_STATUS_IO_ERROR && handled);
+    kvm_session_test_control_status = LIB_STATUS_OK;
     lib_test_assert(kvm_session_handle_hotkey(session, &release, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(kvm_session_publish_frame(session, frame) == LIB_STATUS_IO_ERROR);
     lib_test_assert(kvm_session_publish_frame(session, frame) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_publish_frame(session, frame) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_test_window_calls == 2 && kvm_session_test_console_calls == 1);
     toggle.origin = (kvm_types_input_origin){ .identity = kvm_session_test_identity, .source = KVM_TYPES_INPUT_WINDOW };
+    lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
+    lib_test_assert(kvm_session_test_fullscreen_requests == 1u && kvm_session_test_fullscreen);
+    lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK && handled);
+    /* A graphics Window handles CAF even with Console selected for text. */
+    lib_test_assert(*kvm_session_get_selection(session) == KVM_TYPES_SESSION_CONSOLE);
+    lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && !kvm_session_test_fullscreen);
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && kvm_session_test_fullscreen);
-    lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK);
+    kvm_session_test_control_status = LIB_STATUS_LIMIT_EXCEEDED;
+    lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_LIMIT_EXCEEDED && handled);
+    kvm_session_test_control_status = LIB_STATUS_OK;
+    lib_test_assert(kvm_session_test_fullscreen_requests == 4u && kvm_session_test_fullscreen);
     lib_test_assert(*kvm_session_get_selection(session) == KVM_TYPES_SESSION_CONSOLE);
     lib_test_assert(kvm_session_destroy_window(session) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
@@ -179,6 +208,7 @@ int main(void)
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && kvm_session_test_fullscreen);
     lib_test_assert(!kvm_session_take_viewport(session, toggle.origin.identity, &viewport));
     lib_test_assert(kvm_session_take_viewport(session, kvm_session_test_identity, &viewport));
+    lib_test_assert(viewport.revision == 5u);
     toggle.origin = (kvm_types_input_origin){ .identity = kvm_session_test_identity, .source = KVM_TYPES_INPUT_WINDOW };
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && !kvm_session_test_fullscreen);
     lib_test_assert(kvm_session_publish_frame(session, frame) == LIB_STATUS_OK);

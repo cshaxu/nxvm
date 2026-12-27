@@ -10,14 +10,14 @@ static lib_u32 emulator_session_test_delivered_sequence;
 static lib_bool emulator_session_test_delivered_graphics, emulator_session_test_delivered_status;
 static lib_u32 emulator_session_test_fake_run(const emulator_machine *machine)
 { (void)machine; return emulator_session_test_current_run; }
-lib_bool emulator_session_presentation_observe(emulator_session_presentation *presentation, lib_u32 run,
-    lib_u32 *sequence, lib_bool *graphics)
+lib_bool emulator_session_presentation_observe(emulator_session_presentation *presentation, lib_u32 run_generation,
+    lib_u32 *out_sequence, lib_bool *out_graphics)
 {
     lib_test_assert(presentation == (emulator_session_presentation *)&emulator_session_test_published);
     ++emulator_session_test_copies;
-    if (!emulator_session_test_publication_ready || run != emulator_session_test_published_run) return LIB_FALSE;
-    *sequence = emulator_session_test_published.sequence;
-    *graphics = emulator_session_test_published.graphics != LIB_NULL;
+    if (!emulator_session_test_publication_ready || run_generation != emulator_session_test_published_run) return LIB_FALSE;
+    *out_sequence = emulator_session_test_published.sequence;
+    *out_graphics = emulator_session_test_published.graphics != LIB_NULL;
     return LIB_TRUE;
 }
 
@@ -28,9 +28,9 @@ lib_bool emulator_session_presentation_observe(emulator_session_presentation *pr
 #undef emulator_machine_run_generation
 
 lib_status emulator_session_presentation_create(const emulator_session_presentation_options *options,
-    emulator_session_presentation_event_sink sink, void *context, emulator_session_presentation **out)
+    emulator_session_presentation_event_sink sink, void *context, emulator_session_presentation **out_presentation)
 {
-    (void)options; (void)sink; (void)context; (void)out;
+    (void)options; (void)sink; (void)context; (void)out_presentation;
     lib_test_assert(LIB_FALSE); /* Invalid session options must fail before UI creation. */
     return LIB_STATUS_INTERNAL_ERROR;
 }
@@ -50,11 +50,11 @@ const kvm_types_session_selection *kvm_session_get_selection(const kvm_session *
 static lib_status emulator_session_test_hotkey_status;
 
 lib_status kvm_session_handle_hotkey(kvm_session *presentation,
-    const kvm_types_input_event *event, lib_bool *handled)
+    const kvm_types_input_event *event, lib_bool *out_handled)
 {
     (void)presentation;
     (void)event;
-    *handled = LIB_TRUE;
+    *out_handled = LIB_TRUE;
     return emulator_session_test_hotkey_status;
 }
 
@@ -111,10 +111,10 @@ static void emulator_session_test_note_viewport(void *context, const kvm_types_w
 }
 
 static void emulator_session_test_note_reset(void *context, emulator_session_machine_state prior,
-    emulator_session_machine_state completed, emulator_session_command_result *result)
+    emulator_session_machine_state completed, emulator_session_command_result *out_result)
 {
     (void)context;
-    (void)result;
+    (void)out_result;
     lib_test_assert(prior == EMULATOR_SESSION_MACHINE_RUNNING &&
         completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED);
 }

@@ -1,9 +1,11 @@
 # Configure once per actual Ninja graph. Build-time tools, including scripts
 # registered with CTest, are not configure inputs unless CMake consumed them.
+include("${CMAKE_CURRENT_LIST_DIR}/SharedWorkspace.cmake")
+file(SHA256 "${CMAKE_CURRENT_LIST_DIR}/SharedWorkspace.cmake" routing)
 file(SHA256 "${CMAKE_COMMAND}" cmake_id)
 file(SHA256 "${ninja}" ninja_id)
 file(SHA256 "${ccache}" ccache_id)
-set(identity "${CMAKE_VERSION}|${CMAKE_COMMAND}:${cmake_id}|${ninja}:${ninja_id}|${ccache}:${ccache_id}")
+set(identity "${routing}|${NXVM_TEMP}|${CMAKE_VERSION}|${CMAKE_COMMAND}:${cmake_id}|${ninja}:${ninja_id}|${ccache}:${ccache_id}")
 foreach(name IN ITEMS PATH CFLAGS LDFLAGS RC RCFLAGS CMAKE_TOOLCHAIN_FILE CMAKE_PREFIX_PATH)
     string(APPEND identity "|${name}=$ENV{${name}}")
 endforeach()
@@ -74,6 +76,7 @@ function(configure_graph arch tree source)
         graph_key(current "${tree}" "${key}" "${prior}")
         if(current AND current STREQUAL prior)
             message(STATUS "Reusing configuration ${tree}")
+            shared_workspace("${tree}" "${source}")
             return()
         endif()
         file(REMOVE "${marker}")
@@ -82,6 +85,7 @@ function(configure_graph arch tree source)
         "-DCMAKE_MAKE_PROGRAM=${ninja}" "-DCMAKE_C_COMPILER=${compiler_${arch}}"
         -DCMAKE_BUILD_TYPE=Release -DREPOSITORY_USE_CCACHE=ON
         ${ARGN} COMMAND_ERROR_IS_FATAL ANY)
+    shared_workspace("${tree}" "${source}")
     record_graph_inputs("${tree}")
     graph_key(current "${tree}" "${key}" "")
     if(NOT current)

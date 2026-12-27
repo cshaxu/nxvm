@@ -26,12 +26,12 @@ lib_test_register(kvm base/kvm_mailbox_selection kvm-base)
 lib_test_register(kvm base/frame_exchange kvm-base)
 lib_test_register(kvm base/publisher kvm-base)
 lib_test_register(kvm base/text_cursor kvm-base)
-lib_test_register(kvm window/kvm_frame_copy kvm-window)
-lib_test_register(kvm window/window_failure_output kvm-window)
-lib_test_register(kvm console/text_frame_contract kvm-console)
-lib_test_register(kvm console/console_failure_output kvm-console)
+lib_test_register(kvm base/kvm_frame_copy kvm-base)
+lib_test_register(kvm base/text_frame_contract kvm-base)
 lib_test_register(kvm base/hotkey_policy kvm-base)
 lib_test_register(kvm base/input_delivery kvm-base)
+lib_test_register(kvm window/window_failure_output kvm-window)
+lib_test_register(kvm console/console_failure_output kvm-console)
 lib_test_register(kvm window/geometry kvm-window)
 lib_test_register(kvm session/session kvm-session)
 lib_test_register(kvm console/worker_unavailable kvm-console)
@@ -44,44 +44,29 @@ if(lib_test_desktop)
     lib_test_register(kvm base/kvm_keyboard_lifetime kvm-base)
     lib_test_register(kvm console/console_keyboard_lifetime kvm-console)
     lib_test_register(kvm console/kvm_shutdown_failure kvm-console FAULT_COUNT 4)
-    lib_test_register(kvm window/kvm_window_capture_contract kvm-window FAULT_COUNT 4)
-    foreach(probe IN ITEMS window/kvm_frame_damage_mouse integration/kvm_window_retirement
-            integration/kvm_window_modal window/kvm_input_admission
-            window/window_keyboard_lifetime)
-        lib_test_register(kvm ${probe} kvm-window)
-    endforeach()
+    lib_test_register(kvm window/kvm_window_capture_contract kvm-window)
+    lib_test_register(kvm window/kvm_frame_damage_mouse kvm-window)
+    lib_test_register(kvm window/kvm_input_admission kvm-window)
+    lib_test_register(kvm window/window_keyboard_lifetime kvm-window)
     lib_window_test_fixture(kvm-test-window-kvm-window-capture-contract capture)
     lib_window_test_fixture(kvm-test-window-kvm-input-admission keyboard)
     lib_window_test_fixture(kvm-test-window-window-keyboard-lifetime keyboard)
-    lib_window_test_fixture(kvm-test-integration-kvm-window-retirement retirement)
-    lib_window_test_fixture(kvm-test-integration-kvm-window-modal desktop)
-    lib_console_broker_test_display()
-    lib_test_register(kvm integration/console_broker_display
-        lib-test-console-broker-display lib-console-broker kvm-console)
-    target_sources(kvm-test-integration-kvm-window-retirement PRIVATE window/retirement.c)
-    # Real native windows/consoles can affect the user's desktop even when hidden.
-    set_property(TEST kvm.integration/kvm_window_modal kvm.integration/kvm_window_retirement
-        kvm.integration/console_broker_display APPEND PROPERTY LABELS desktop)
-    # These tests create real native Console/Window state. Serialize only that
-    # shared desktop resource; independent tests still run concurrently.
-    set_property(TEST kvm.integration/kvm_window_modal kvm.integration/kvm_window_retirement
-        kvm.integration/console_broker_display PROPERTY RESOURCE_LOCK native_desktop)
 endif()
 
 if(lib_test_desktop AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
-    add_test(NAME kvm.integration/kvm_frontend COMMAND "${CMAKE_COMMAND}"
+    add_test(NAME kvm.session/frontend_link COMMAND "${CMAKE_COMMAND}"
         "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
         "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
         "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-        -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/standalone.cmake")
-    set_tests_properties(kvm.integration/kvm_frontend PROPERTIES
-        LABELS "integration;kvm;desktop" TIMEOUT 90 PROCESSORS 2 RESOURCE_LOCK native_desktop)
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/session/frontend_link.cmake")
+    set_tests_properties(kvm.session/frontend_link PROPERTIES
+        LABELS "unit;kvm" TIMEOUT 90 PROCESSORS 2)
 endif()
 
 add_test(NAME kvm.test-boundaries COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=kvm"
     "-DTEST_SOURCE_ROOT=${KVM_ROOT}"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_test_boundaries.cmake")
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_test_boundaries.cmake")
 add_test(NAME kvm.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_types_boundary.cmake")
@@ -93,16 +78,16 @@ foreach(check IN ITEMS corpus manifest)
         "-DKVM_ROOT=${KVM_ROOT}" -P "${KVM_ROOT}/verify_${check}.cmake")
 endforeach()
 add_test(NAME kvm.corpus-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DKVM_ROOT=${KVM_ROOT}" "-DTEST_WORK_DIR=${lib_test_work}"
+    "-DKVM_ROOT=${KVM_ROOT}" "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_corpus_selftest.cmake")
 lib_test_positive_check(kvm.naming kvm
     "-DKVM_NAMING_ROOT=${CMAKE_CURRENT_SOURCE_DIR}/../.." -P "${KVM_ROOT}/verify_kvm_naming.cmake")
 add_test(NAME kvm.naming-forbidden COMMAND "${CMAKE_COMMAND}"
-    "-DKVM_NAMING_ROOT=${lib_test_work}/fixtures/naming"
+    "-DKVM_NAMING_ROOT=${CMAKE_CURRENT_BINARY_DIR}/fixtures/naming"
     "-DKVM_NAMING_VERIFIER=${KVM_ROOT}/verify_kvm_naming.cmake"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/kvm_naming_forbidden_smoke.cmake")
 add_test(NAME kvm.test-boundaries-selftest COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${lib_test_work}" "-DTEST_SOURCE_ROOT=${KVM_ROOT}"
+    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}" "-DTEST_SOURCE_ROOT=${KVM_ROOT}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/test_boundaries_selftest.cmake")
 set_tests_properties(kvm.test-boundaries kvm.test-types-boundary kvm.test-manifest
     kvm.corpus kvm.manifest kvm.corpus-selftest

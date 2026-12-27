@@ -64,23 +64,23 @@ lib_status ibmpc_product_hotkey_configure(ibmpc_product_hotkey_context *context,
 
 lib_bool ibmpc_product_hotkey_dispatch(ibmpc_product_hotkey_context *context,
     emulator_product_monitor_provider *monitor, emulator_session_machine_state state,
-    const lib_u8 *identifier, emulator_session_command_result *out)
+    const lib_u8 *identifier, emulator_session_command_result *out_result)
 {
     if (identifier == LIB_NULL) return LIB_FALSE;
     if (lib_text_compare((const char *)identifier, "pause-toggle") == 0)
         return emulator_product_monitor_request_lifecycle(monitor,
             state == EMULATOR_SESSION_MACHINE_PAUSED ? EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME :
-                EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, state, out);
+                EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, state, out_result);
     for (lib_size index = 0u; index < context->extensions.hotkey_count; ++index) {
         const kvm_base_hotkey_registration *binding = &context->extensions.hotkeys[index].registration;
 
         if (binding->key != 0u &&
             lib_text_compare((const char *)identifier, (const char *)binding->identifier) == 0) {
-            *out = (emulator_session_command_result){0};
+            *out_result = (emulator_session_command_result){0};
             return context->extensions.submit_hotkey(context->extensions.context,
-                context->machine, state, (const char *)identifier, out);
+                context->machine, state, (const char *)identifier, out_result);
         }
     }
     return ibmpc_product_hotkey_handle(context->machine, state,
-        identifier, out);
+        identifier, out_result);
 }

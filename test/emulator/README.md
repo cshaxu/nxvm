@@ -9,9 +9,8 @@ The suite uses registration and verification scripts under
 
 Unit directories mirror machine, snapshot, control, session and product. Each unit tests its
 owner's responsibility using legal inward production dependencies; unrelated
-inner-contract assertions belong to that inner owner. Cross-component calls
-alone do not justify integration/. No current test here requires real desktop,
-audio or external guest media; those requirements remain with their owners.
+inner-contract assertions belong to that inner owner. The importing application owns real desktop, audio and guest media
+workflows. All Emulator units run without them.
 
 ```text
 cmake -S test/emulator -B build/emulator-tests -DCMAKE_BUILD_TYPE=Release

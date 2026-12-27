@@ -23,10 +23,10 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_console_win32_test_set_frame_cursor(l
 #undef lib_win32_set_console_cursor_info
 #define lib_win32_set_console_cursor_info lib_console_win32_test_set_frame_cursor
 
-lib_status lib_console_test_display_create_mutex(lib_base_sync_mutex **out)
+lib_status lib_console_test_display_create_mutex(lib_base_sync_mutex **out_mutex)
 {
-    if (++lib_console_test_display_probe.mutex_creates == lib_console_test_display_probe.fail_mutex) { *out = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    lib_status status = lib_base_sync_mutex_create(out);
+    if (++lib_console_test_display_probe.mutex_creates == lib_console_test_display_probe.fail_mutex) { *out_mutex = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
+    lib_status status = lib_base_sync_mutex_create(out_mutex);
     if (status == LIB_STATUS_OK) ++lib_console_test_display_probe.live_mutexes;
     return status;
 }
@@ -72,36 +72,15 @@ static lib_win32_handle LIB_WIN32_WINAPI lib_console_win32_test_start_reader(lib
     if (lib_console_test_display_probe.fail_reader) { lib_console_test_display_probe.fail_reader = 0; return LIB_NULL; }
     return lib_win32_create_event_a(LIB_NULL, LIB_WIN32_TRUE, LIB_WIN32_TRUE, LIB_NULL);
 }
-/* Record the exact host sequence without activating a desktop window. */
 static void lib_console_win32_test_hide_owned_console(void)
 { lib_win32_show_window(lib_win32_get_console_window(), LIB_WIN32_SW_HIDE); }
-static lib_win32_hwnd lib_console_win32_test_focus_window;
-static lib_win32_bool lib_console_win32_test_minimized, lib_console_win32_test_accepted;
-static const char *lib_console_win32_test_focus_steps = "";
-
-static void lib_console_win32_test_focus_step(lib_win32_hwnd window, char step)
-{
-    lib_test_assert(window == lib_console_win32_test_focus_window && *lib_console_win32_test_focus_steps == step);
-    ++lib_console_win32_test_focus_steps;
-}
 #undef lib_win32_create_console_screen_buffer
 #define lib_win32_create_console_screen_buffer lib_console_win32_test_allocate_screen
 #undef lib_win32_set_console_active_screen_buffer
 #define lib_win32_set_console_active_screen_buffer lib_console_win32_test_select_screen
 #undef lib_win32_create_thread
 #define lib_win32_create_thread lib_console_win32_test_start_reader
-#undef lib_win32_get_console_window
-#define lib_win32_get_console_window() (lib_console_win32_test_focus_step(lib_console_win32_test_focus_window, 'W'), lib_console_win32_test_focus_window)
-#undef lib_win32_is_iconic
-#define lib_win32_is_iconic(w) (lib_console_win32_test_focus_step(w, 'I'), lib_console_win32_test_minimized)
-#undef lib_win32_show_window
-#define lib_win32_show_window(w, cmd) (lib_console_win32_test_focus_step(w, (cmd) == LIB_WIN32_SW_RESTORE ? 'R' : '?'), lib_console_win32_test_accepted)
-#undef lib_win32_set_foreground_window
-#define lib_win32_set_foreground_window(w) (lib_console_win32_test_focus_step(w, 'F'), lib_console_win32_test_accepted)
-#undef lib_win32_set_active_window
-#define lib_win32_set_active_window(w) (lib_console_win32_test_focus_step(w, 'A'), lib_console_win32_test_accepted ? (w) : LIB_NULL)
-#undef lib_win32_set_focus
-#define lib_win32_set_focus(w) (lib_console_win32_test_focus_step(w, 'K'), lib_console_win32_test_accepted ? (w) : LIB_NULL)
+#include "focus.h"
 #undef lib_win32_get_console_screen_buffer_info_ex
 #define lib_win32_get_console_screen_buffer_info_ex lib_console_win32_test_query_display
 #undef lib_win32_set_console_screen_buffer_info_ex
@@ -113,25 +92,6 @@ static void lib_console_win32_test_focus_step(lib_win32_hwnd window, char step)
 #include "lib/console/win32/reader.c"
 #include "lib/console/win32/output.c"
 #include "lib/console/win32/console.c"
-
-static void lib_console_win32_test_expect_focus(const char *steps)
-{
-    lib_console_win32_test_focus_steps = steps;
-    lib_console_request_focus();
-    lib_test_assert(!*lib_console_win32_test_focus_steps);
-}
-
-static void lib_console_win32_test_display_focus(void)
-{
-    lib_console_win32_test_expect_focus("W");
-    lib_console_win32_test_focus_window = (lib_win32_hwnd)&lib_console_win32_test_focus_window;
-    lib_console_win32_test_accepted = LIB_WIN32_TRUE;
-    lib_console_win32_test_expect_focus("WIFAK");
-    lib_console_win32_test_minimized = LIB_WIN32_TRUE;
-    lib_console_win32_test_expect_focus("WIRFAK");
-    lib_console_win32_test_minimized = lib_console_win32_test_accepted = LIB_WIN32_FALSE;
-    lib_console_win32_test_expect_focus("WIFAK");
-}
 
 /* A Console buffer can be wider or taller than the native window which its
  * current font and display can show. Keep the requested viewport shape where
@@ -225,9 +185,9 @@ static void lib_console_win32_test_expect_display(const lib_console_win32_test_d
      * visible cell that the current native geometry can expose; it cannot make
      * an unavailable physical row visible. */
     normalized.info.dwMaximumWindowSize = actual.info.dwMaximumWindowSize;
-    lib_test_assert(lib_console_win32_fit_viewport(&normalized.info.srWindow,
-        &expected->info.srWindow, normalized.info.dwSize,
-        normalized.info.dwMaximumWindowSize));
+    lib_test_assert(lib_console_win32_fit_viewport(&expected->info.srWindow,
+        normalized.info.dwSize, normalized.info.dwMaximumWindowSize,
+        &normalized.info.srWindow));
     normalized.columns = normalized.info.srWindow.Right - normalized.info.srWindow.Left + 1;
     normalized.rows = normalized.info.srWindow.Bottom - normalized.info.srWindow.Top + 1;
     cells = (lib_size)normalized.columns * (lib_size)normalized.rows;
@@ -375,7 +335,8 @@ void lib_console_test_display_read(lib_console_backend *backend)
 
 void lib_console_test_display_shutdown(void)
 {
-    lib_win32_close_handle(lib_console_win32_test_frame_drawn);
+    if (lib_console_win32_test_frame_drawn)
+        lib_test_assert(lib_win32_close_handle(lib_console_win32_test_frame_drawn));
     lib_console_win32_test_frame_drawn = LIB_NULL;
     lib_test_assert(lib_win32_free_console());
 }
@@ -434,7 +395,6 @@ void lib_console_test_display_end_input(lib_console_backend *backend, lib_consol
 
 void lib_console_test_display_open(void)
 {
-    lib_console_win32_test_display_focus();
     /* FreeConsole only detaches this test process, never its parent. */
     (void)lib_win32_free_console(); /* An attached pseudoconsole need not have an lib_win32_hwnd. */
     lib_test_assert(lib_win32_alloc_console());

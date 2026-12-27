@@ -2,20 +2,20 @@
 #include "kvm/base/mailbox_interface.h"
 
 static lib_u32 kvm_base_test_mutex_creates, kvm_base_test_reject_mutex;
-static lib_status kvm_base_test_create_mutex(lib_base_sync_mutex **out)
+static lib_status kvm_base_test_create_mutex(lib_base_sync_mutex **out_mutex)
 {
-    if (++kvm_base_test_mutex_creates == kvm_base_test_reject_mutex) { *out = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
-    return lib_base_sync_mutex_create(out);
+    if (++kvm_base_test_mutex_creates == kvm_base_test_reject_mutex) { *out_mutex = LIB_NULL; return LIB_STATUS_NO_MEMORY; }
+    return lib_base_sync_mutex_create(out_mutex);
 }
 /* Count actual wake requests at the platform boundary, including failures. */
 static lib_u32 kvm_base_test_creates, kvm_base_test_destroys, kvm_base_test_signals, kvm_base_test_notifications;
 static lib_status kvm_base_test_allocation = LIB_STATUS_NO_MEMORY;
 static lib_i32 kvm_base_test_token;
-lib_status kvm_base_test_create_event(lib_base_sync_event_mode mode, lib_base_sync_event **out)
+lib_status kvm_base_test_create_event(lib_base_sync_event_mode mode, lib_base_sync_event **out_event)
 {
     lib_test_assert(mode == LIB_BASE_SYNC_EVENT_AUTO_RESET);
     ++kvm_base_test_creates;
-    *out = kvm_base_test_allocation == LIB_STATUS_OK ? (lib_base_sync_event *)&kvm_base_test_token : LIB_NULL;
+    *out_event = kvm_base_test_allocation == LIB_STATUS_OK ? (lib_base_sync_event *)&kvm_base_test_token : LIB_NULL;
     return kvm_base_test_allocation;
 }
 static void kvm_base_test_destroy_event(lib_base_sync_event *wake)

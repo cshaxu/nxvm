@@ -31,22 +31,22 @@ static lib_status ibmpc_product_test_fixture_destroy(void *machine)
 }
 
 static lib_status ibmpc_product_test_fixture_extensions(const emulator_product_machine *machine,
-    ibmpc_product_extensions *extensions)
+    ibmpc_product_extensions *out_extensions)
 {
     ++ibmpc_product_test_extension_calls;
     if (machine != ibmpc_product_test_expected_machine || machine->machine != &ibmpc_product_test_fixture || ibmpc_product_test_failure == 5u) return LIB_STATUS_INVALID_ARGUMENT;
-    extensions->command.context = &ibmpc_product_test_fixture;
-    extensions->hotkey.context = &ibmpc_product_test_fixture;
+    out_extensions->command.context = &ibmpc_product_test_fixture;
+    out_extensions->hotkey.context = &ibmpc_product_test_fixture;
     return LIB_STATUS_OK;
 }
 
 lib_bool ibmpc_product_hotkey_dispatch(ibmpc_product_hotkey_context *hotkey,
     emulator_product_monitor_provider *monitor, emulator_session_machine_state state,
-    const lib_u8 *identifier, emulator_session_command_result *out)
+    const lib_u8 *identifier, emulator_session_command_result *out_result)
 {
     (void)state;
     (void)identifier;
-    (void)out;
+    (void)out_result;
     return hotkey->registry.count == 1u && monitor->hotkeys.rows == &ibmpc_product_test_fixture_hotkey;
 }
 

@@ -80,8 +80,7 @@ void kvm_window_request_close(kvm_window_state *state)
 lib_bool kvm_window_reset_input(kvm_window_state *state)
 {
     if (!kvm_base_component_reset_input(&state->component->base)) return LIB_FALSE;
-    lib_memory_set(&state->keyboard_normalizer, 0,
-        sizeof(state->keyboard_normalizer));
+    state->keyboard_normalizer = (lib_base_keyboard_decoder){0};
     return LIB_TRUE;
 }
 
@@ -122,6 +121,7 @@ static lib_bool kvm_window_set_frozen_state(kvm_window_state *context, lib_bool 
         if (!kvm_window_reset_input(context)) return LIB_FALSE;
     } else {
         if (!lib_window_focus(context->window)) return LIB_FALSE;
+        context->keyboard_normalizer = (lib_base_keyboard_decoder){0};
         kvm_window_reset_blink(context);
     }
     context->mode.frozen = frozen;

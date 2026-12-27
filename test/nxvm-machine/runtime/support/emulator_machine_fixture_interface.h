@@ -25,7 +25,7 @@ lib_bool nxvm_machine_test_runtime_support_emulator_machine_wait_state(const nxv
 extern kvm_base_publisher nxvm_machine_test_runtime_support_publisher;
 lib_status nxvm_machine_test_runtime_support_emulator_machine_create(const emulator_machine_driver *driver,
     kvm_base_publisher *publisher,
-    emulator_machine **out);
+    emulator_machine **out_machine);
 lib_status nxvm_machine_test_runtime_support_emulator_machine_bind(nxvm_machine_runtime_instance *machine, kvm_base_publisher *publisher);
 void nxvm_machine_test_runtime_support_emulator_machine_unbind(nxvm_machine_runtime_instance *machine, kvm_base_publisher *publisher);
 

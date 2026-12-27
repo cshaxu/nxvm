@@ -1,21 +1,21 @@
 #include "lib/types/memory_interface.h"
 #include "kvm/window/render.h"
 
-lib_bool kvm_window_frame_size(const kvm_types_window_frame *frame, lib_u32 *width, lib_u32 *height)
+lib_bool kvm_window_frame_size(const kvm_types_window_frame *frame, lib_u32 *out_width, lib_u32 *out_height)
 {
-    if (frame == LIB_NULL || (frame->text == LIB_NULL && frame->graphics == LIB_NULL) || !width || !height) return LIB_FALSE;
+    if (frame == LIB_NULL || (frame->text == LIB_NULL && frame->graphics == LIB_NULL) || !out_width || !out_height) return LIB_FALSE;
     if (frame->graphics) {
-        *width = frame->graphics->width; *height = frame->graphics->height;
+        *out_width = frame->graphics->width; *out_height = frame->graphics->height;
     } else {
         lib_u32 font_height = frame->text->font_height ?
             frame->text->font_height : KVM_TYPES_TEXT_FONT_DEFAULT_HEIGHT;
         if (frame->text->text_columns > LIB_INT32_MAX / 8u ||
             frame->text->text_rows > LIB_INT32_MAX / font_height) return LIB_FALSE;
-        *width = frame->text->text_columns * 8u;
-        *height = frame->text->text_rows * font_height;
+        *out_width = frame->text->text_columns * 8u;
+        *out_height = frame->text->text_rows * font_height;
     }
-    if (*width == 0u || *height == 0u || *width > LIB_INT32_MAX || *height > LIB_INT32_MAX ||
-        (lib_size)*width > LIB_SIZE_MAX / *height / sizeof(lib_u32)) return LIB_FALSE;
+    if (*out_width == 0u || *out_height == 0u || *out_width > LIB_INT32_MAX || *out_height > LIB_INT32_MAX ||
+        (lib_size)*out_width > LIB_SIZE_MAX / *out_height / sizeof(lib_u32)) return LIB_FALSE;
     return LIB_TRUE;
 }
 
@@ -86,7 +86,7 @@ static inline void kvm_window_render_draw_scan(lib_u32 *pixels, const lib_u32 co
 /* One host strip may mix narrow and wide scalars. Apply palette and
  * decoration here, with exactly the same pixel comparison as VGA glyphs. */
 static const lib_u32 *kvm_window_render_raster_strip(lib_window *window,
-    const kvm_types_text_cell *cells, lib_u32 columns, lib_u32 height, lib_u32 *covered)
+    const kvm_types_text_cell *cells, lib_u32 columns, lib_u32 height, lib_u32 *out_covered)
 {
     lib_u32 scalars[LIB_WINDOW_MASK_WIDTH / 8u];
     lib_u32 edges[LIB_WINDOW_MASK_WIDTH / 8u + 1u] = {0};
@@ -99,7 +99,7 @@ static const lib_u32 *kvm_window_render_raster_strip(lib_window *window,
         edges[count] = next * 8u;
         i = next;
     }
-    *covered = i;
+    *out_covered = i;
     return lib_window_raster(window, scalars, edges, count, height);
 }
 
@@ -151,8 +151,8 @@ static lib_bool kvm_window_render_text(const kvm_types_text_frame *text,
 }
 
 lib_bool kvm_window_render_frame(const kvm_types_window_frame *frame, lib_u32 *pixels,
-    lib_u32 width, lib_u32 height, lib_bool *valid, lib_window_rect *changed,
-    lib_window *window)
+    lib_u32 width, lib_u32 height, lib_bool *valid,
+    lib_window *window, lib_window_rect *out_changed)
 {
     lib_window_rect damage = {(lib_i32)width, (lib_i32)height, 0, 0};
     /* Compare against the rendered surface even after dropped frames. */
@@ -164,6 +164,6 @@ lib_bool kvm_window_render_frame(const kvm_types_window_frame *frame, lib_u32 *p
     }
     *valid = LIB_TRUE;
     if (damage.right == 0) return LIB_FALSE;
-    *changed = damage;
+    *out_changed = damage;
     return LIB_TRUE;
 }

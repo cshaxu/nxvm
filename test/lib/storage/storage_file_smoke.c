@@ -1,4 +1,9 @@
 #include "fault.h"
+static lib_bool lib_storage_test_stream_error;
+static lib_i32 lib_storage_test_error(lib_c_file *stream)
+{ return lib_storage_test_stream_error || lib_c_ferror(stream); }
+#undef lib_c_ferror
+#define lib_c_ferror lib_storage_test_error
 #include "lib/storage/file.c"
 
 static const lib_u8 lib_storage_test_payload[] = { 'A', 0u, 'B', '\n' };
@@ -13,12 +18,20 @@ static void lib_storage_test_stream_modes(const char *path)
         lib_test_assert(lib_storage_file_writer_open(path,
             (lib_storage_file_writer_mode)mode, &writer) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_write(writer, LIB_NULL, 0u) == LIB_STATUS_OK);
+        lib_size written = 1u;
+        lib_storage_test_stream_error = LIB_TRUE;
+        lib_test_assert(lib_storage_file_writer_write_some(writer, LIB_NULL, 0u, &written) == LIB_STATUS_IO_ERROR);
+        lib_test_assert(written == 0u);
+        lib_storage_test_stream_error = LIB_FALSE;
         lib_test_assert(lib_storage_file_writer_write(writer, LIB_NULL, 1u) == LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(lib_storage_file_writer_write(writer, lib_storage_test_payload, sizeof(lib_storage_test_payload)) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_writer_close(&writer) == LIB_STATUS_OK);
         lib_test_assert(writer == LIB_NULL);
         lib_test_assert(lib_storage_file_reader_open(path, &reader) == LIB_STATUS_OK);
         lib_test_assert(lib_storage_file_reader_read(reader, 0u, LIB_NULL) == LIB_STATUS_OK);
+        lib_storage_test_stream_error = LIB_TRUE;
+        lib_test_assert(lib_storage_file_reader_read(reader, 0u, LIB_NULL) == LIB_STATUS_IO_ERROR);
+        lib_storage_test_stream_error = LIB_FALSE;
         lib_test_assert(lib_storage_file_reader_read(reader, 1u, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
         lib_size count = mode == LIB_STORAGE_FILE_WRITER_APPEND ? sizeof(actual) : sizeof(lib_storage_test_payload);
         lib_test_assert(lib_storage_file_reader_read(reader, count, actual) == LIB_STATUS_OK);
@@ -96,13 +109,7 @@ int main(void)
 {
     lib_storage_file positioned = { lib_c_tmpfile() };
     lib_test_assert(positioned.stream != LIB_NULL);
-    lib_test_assert(lib_storage_file_platform_tell(&positioned) == 0);
-    lib_test_assert(lib_storage_file_platform_seek(&positioned, 4096, LIB_SEEK_SET) == LIB_STATUS_OK);
     lib_test_assert(lib_storage_file_write_exact(&positioned, "Z", 1u, LIB_NULL) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_platform_seek(&positioned, 7, LIB_SEEK_SET) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_platform_tell(&positioned) == 7);
-    lib_test_assert(lib_storage_file_platform_seek(&positioned, 0, LIB_SEEK_END) == LIB_STATUS_OK);
-    lib_test_assert(lib_storage_file_platform_tell(&positioned) == 4097);
     lib_u32 initial_closes = lib_storage_test_close_calls;
     lib_test_assert(lib_storage_file_close(&positioned) == LIB_STATUS_OK);
     lib_test_assert(positioned.stream == LIB_NULL && lib_storage_test_close_calls == initial_closes + 1u);

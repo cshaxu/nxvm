@@ -8,20 +8,20 @@ typedef struct nxvm_hardware_test_firmware_vbe_adapter {
     nxvm_hardware_chips_svga_device chip;
 } nxvm_hardware_test_firmware_vbe_adapter;
 
-static lib_status nxvm_hardware_test_firmware_vbe_read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out)
+static lib_status nxvm_hardware_test_firmware_vbe_read_io(void *owner, lib_u16 port, lib_u64 tick, lib_u32 *out_value)
 {
     nxvm_hardware_test_firmware_vbe_adapter *card = owner;
     (void)tick;
-    if (port == 0xcf8) *out = card->selector;
-    else if (port == 0xc000) *out = nxvm_hardware_chips_svga_read(&card->chip, 0);
-    else if (port >= 0xc020) *out = nxvm_hardware_chips_svga_extended_read(&card->chip, port);
+    if (port == 0xcf8) *out_value = card->selector;
+    else if (port == 0xc000) *out_value = nxvm_hardware_chips_svga_read(&card->chip, 0);
+    else if (port >= 0xc020) *out_value = nxvm_hardware_chips_svga_extended_read(&card->chip, port);
     else switch (card->selector) {
-        case 0x80002800: *out = card->identity; break;
-        case 0x80002804: *out = 3; break;
-        case 0x80002810: *out = 0xe0000008; break;
-        case 0x80002814: *out = 0xc001; break;
-        case 0x80002818: *out = 0xc021; break;
-        default: *out = LIB_UINT32_MAX; break;
+        case 0x80002800: *out_value = card->identity; break;
+        case 0x80002804: *out_value = 3; break;
+        case 0x80002810: *out_value = 0xe0000008; break;
+        case 0x80002814: *out_value = 0xc001; break;
+        case 0x80002818: *out_value = 0xc021; break;
+        default: *out_value = LIB_UINT32_MAX; break;
     }
     return LIB_STATUS_OK;
 }

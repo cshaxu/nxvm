@@ -442,14 +442,14 @@ static lib_status x86_core_soft_test_machine_executor_smm_memory_control(void *c
 }
 
 static void x86_core_soft_test_machine_executor_smm_deadline(void *owner, lib_u64 now,
-    x86_core_base_machine_attachment_deadline_observation *out)
+    x86_core_base_machine_attachment_deadline_observation *out_observation)
 {
     const x86_core_soft_test_machine_executor_smm_probe *probe = owner;
     if (probe->due_tick == 0u) return;
     if (probe->due_tick <= now) {
-        out->immediate_due = LIB_TRUE;
+        out_observation->immediate_due = LIB_TRUE;
     } else {
-        out->source_ticks = probe->due_tick - now;
+        out_observation->source_ticks = probe->due_tick - now;
     }
 }
 

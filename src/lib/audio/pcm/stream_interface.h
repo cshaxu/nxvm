@@ -31,7 +31,8 @@ enum {
  * The library owns a
  * private bounded producer queue and delegates output to its platform backend.
  * The caller owns sample storage and serializes operations on a
- * stream, except that one other thread may call cancel_wait. */
+ * stream, except that one other thread may call cancel_wait. Failure to
+ * confirm an issued control is terminal. The stream must then be destroyed. */
 lib_status lib_audio_pcm_stream_create(const lib_audio_pcm_stream_options *options,
     lib_audio_pcm_stream **out_stream);
 /* Copies an ordered prefix without waiting. accepted_frames is authoritative:

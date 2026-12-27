@@ -6,6 +6,10 @@
 
 typedef LPTHREAD_START_ROUTINE lib_win32_thread_start_routine;
 typedef CRITICAL_SECTION lib_win32_critical_section;
+typedef CONDITION_VARIABLE lib_win32_condition_variable;
+#define lib_win32_initialize_condition_variable InitializeConditionVariable
+#define lib_win32_sleep_condition_variable_cs SleepConditionVariableCS
+#define lib_win32_wake_condition_variable WakeConditionVariable
 typedef SRWLOCK lib_win32_srwlock;
 #define LIB_WIN32_SRWLOCK_INIT SRWLOCK_INIT
 #define lib_win32_acquire_srwlock_exclusive AcquireSRWLockExclusive

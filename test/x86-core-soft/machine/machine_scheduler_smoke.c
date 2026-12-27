@@ -32,12 +32,12 @@ typedef struct x86_core_soft_test_machine_scheduler_attachment_probe {
 } x86_core_soft_test_machine_scheduler_attachment_probe;
 
 static void x86_core_soft_test_machine_scheduler_deadline(void *owner, lib_u64 now,
-    x86_core_base_machine_attachment_deadline_observation *out)
+    x86_core_base_machine_attachment_deadline_observation *out_observation)
 {
     x86_core_soft_test_machine_scheduler_attachment_probe *probe = owner;
     (void)now;
     ++probe->deadline_calls;
-    *out = probe->deadline;
+    *out_observation = probe->deadline;
 }
 
 static void x86_core_soft_test_machine_scheduler_before(void *owner, lib_u64 ticks, lib_u64 due)

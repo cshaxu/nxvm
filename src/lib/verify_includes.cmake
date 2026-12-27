@@ -54,8 +54,7 @@ function(lib_includes file output)
     endif()
     if(normalized MATCHES "input_adapter_interface[.]h" AND
        NOT file MATCHES "^src/lib/(base/input|window/window_interface)[.]h$" AND
-       (NOT DEFINED shared_adapter OR NOT file MATCHES "${shared_adapter}") AND
-       NOT file MATCHES "^test/lib/base/keyboard_character_interface[.]h$")
+       (NOT DEFINED shared_adapter OR NOT file MATCHES "${shared_adapter}"))
         lib_reject("Unauthorized Base input adapter consumer: ${file}")
     endif()
     set(${output} "${headers}" PARENT_SCOPE)

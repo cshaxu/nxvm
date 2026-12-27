@@ -34,6 +34,12 @@ lib_status lib_audio_midi_output_cancel_wait(lib_audio_midi_output *output);
 /* Stops notes, cancels pending messages and terminates interrupted SysEx.
  * Native output errors are terminal; reset is not an automatic reopen. */
 lib_status lib_audio_midi_output_reset(lib_audio_midi_output *output);
+/* Cancellable reset for disposal, even on a terminal output. Reports cleanup
+ * without clearing the original error or releasing the output. */
+lib_status lib_audio_midi_output_prepare_destroy(lib_audio_midi_output *output);
+/* Requires a live owner slot and successful reset or prepare_destroy with
+ * no subsequent messages. Close without another reset. Failure retains ownership. */
+lib_status lib_audio_midi_output_destroy_prepared(lib_audio_midi_output **output);
 /* Optional host device volume: 0..65535 per left/right channel. May affect
  * other clients of the same device. UNSUPPORTED does not fault the output. */
 lib_status lib_audio_midi_output_get_volume(lib_audio_midi_output *output,

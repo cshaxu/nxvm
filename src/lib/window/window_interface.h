@@ -47,7 +47,8 @@ typedef struct lib_window_callbacks {
     void (*wheel)(void *context, lib_bool captured, lib_i32 x, lib_i32 y);
     void (*pointer_motion)(void *context, lib_bool absolute, lib_i32 x, lib_i32 y);
     lib_bool (*paint)(void *context, lib_window_paint *out_paint);
-    /* Always set the extent. False selects the system default position. */
+    /* Initial geometry depends only on the work area, so no instance context is needed.
+     * Always set the extent. False selects the system default position. */
     lib_bool (*initial_bounds)(const lib_window_rect *work, lib_window_rect *out_bounds);
     lib_bool (*zoom)(void *context, lib_bool natural);
     /* UNSUPPORTED delegates to the host. Bounds may be absent on malformed input. */
@@ -55,11 +56,12 @@ typedef struct lib_window_callbacks {
     void (*end_move)(void *context, lib_bool sizing);
 } lib_window_callbacks;
 
-/* Start binds *out_window before the first callback. Join consumes the
- * instance after shutdown, including on resource cleanup failure. */
+/* Start binds *out_window before the first callback and clears it on failure.
+ * Join consumes the instance even on resource cleanup failure. */
 lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context,
     lib_window **out_window);
 lib_status lib_window_join(lib_window *window);
+/* A final wake after native retirement and before join is a successful no-op. */
 lib_status lib_window_notify(void *window);
 lib_bool lib_window_post_motion(lib_window *window);
 lib_status lib_window_capture(lib_window *window);

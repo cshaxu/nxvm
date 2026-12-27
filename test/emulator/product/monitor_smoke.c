@@ -12,7 +12,7 @@ static lib_size emulator_product_test_last_fixed_count;
 
 static lib_bool emulator_product_test_submit_fixed(void *opaque, emulator_product_monitor_command command,
                              emulator_session_machine_state state, const emulator_product_monitor_arguments *arguments,
-                             emulator_session_command_result *out)
+                             emulator_session_command_result *out_result)
 {
     (void)opaque;
     (void)state;
@@ -21,25 +21,25 @@ static lib_bool emulator_product_test_submit_fixed(void *opaque, emulator_produc
     emulator_product_test_last_fixed_count = arguments->count;
     lib_c_snprintf(emulator_product_test_last_fixed_arguments, sizeof(emulator_product_test_last_fixed_arguments), "%s",
         arguments->count != 0u ? arguments->values[0] : "");
-    out->request = command == EMULATOR_PRODUCT_MONITOR_COMMAND_START ? EMULATOR_SESSION_REQUEST_START : EMULATOR_SESSION_REQUEST_NONE;
+    out_result->request = command == EMULATOR_PRODUCT_MONITOR_COMMAND_START ? EMULATOR_SESSION_REQUEST_START : EMULATOR_SESSION_REQUEST_NONE;
     return LIB_TRUE;
 }
 
 static lib_bool emulator_product_test_submit_extension(void *opaque, emulator_session_machine_state state,
                                  const char *name, const emulator_product_monitor_arguments *arguments,
-                                 emulator_session_command_result *out)
+                                 emulator_session_command_result *out_result)
 {
     (void)opaque;
     (void)state;
     ++emulator_product_test_extension_calls;
     if (lib_text_compare(name, "capture") == 0)
-        return emulator_product_test_submit_fixed(opaque, EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE, state, arguments, out);
+        return emulator_product_test_submit_fixed(opaque, EMULATOR_PRODUCT_MONITOR_COMMAND_SAVE, state, arguments, out_result);
     if (lib_text_compare(name, "media") != 0 || arguments->count != 2u ||
         lib_text_compare(arguments->values[0], "attach") != 0 ||
         lib_text_compare(arguments->values[1], "disk.img") != 0)
         return LIB_FALSE;
-    (void)lib_c_snprintf(out->text, sizeof(out->text), "Media attached.\r\n");
-    out->arm_prompt = LIB_TRUE;
+    (void)lib_c_snprintf(out_result->text, sizeof(out_result->text), "Media attached.\r\n");
+    out_result->arm_prompt = LIB_TRUE;
     return LIB_TRUE;
 }
 
@@ -362,12 +362,12 @@ static void emulator_product_test_fixed_argument_contract(void)
 }
 
 static lib_status emulator_product_test_reject_start(void *context, emulator_product_monitor_command command,
-    emulator_session_command_result *result)
+    emulator_session_command_result *out_result)
 {
     lib_test_assert(command == EMULATOR_PRODUCT_MONITOR_COMMAND_START);
     if (context != LIB_NULL) {
-        lib_memory_copy(result->text, "Not ready.\r\n", sizeof("Not ready.\r\n"));
-        result->arm_prompt = LIB_TRUE;
+        lib_memory_copy(out_result->text, "Not ready.\r\n", sizeof("Not ready.\r\n"));
+        out_result->arm_prompt = LIB_TRUE;
     }
     return LIB_STATUS_INVALID_STATE;
 }

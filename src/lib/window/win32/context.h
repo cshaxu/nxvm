@@ -38,13 +38,15 @@ struct lib_window {
     lib_win32_window_placement windowed;
     lib_win32_hcursor transparent_cursor;
     lib_win32_hwnd window;
+    lib_win32_dword owner_thread;
+    lib_win32_srwlock notification_lock;
     lib_bool consuming;
     lib_bool notified;
     volatile lib_win32_long notification_pending;
 };
 
 void lib_window_win32_initial_bounds(const lib_window_callbacks *callbacks,
-    lib_i32 *left, lib_i32 *top, lib_i32 *width,
-    lib_i32 *height);
+    lib_i32 *out_left, lib_i32 *out_top, lib_i32 *out_width,
+    lib_i32 *out_height);
 
 #endif

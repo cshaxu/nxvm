@@ -27,15 +27,15 @@ static const nxvm_hardware_chips_hdc_geometry nxvm_hardware_test_chips_hdc_geome
     .cylinders = 1u, .heads = 1u, .sectors_per_track = 2u
 };
 
-static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_query(void *context, lib_u8 unit, nxvm_hardware_chips_hdc_medium *out)
+static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_query(void *context, lib_u8 unit, nxvm_hardware_chips_hdc_medium *out_medium)
 {
     nxvm_hardware_test_chips_hdc_fixture *f = context;
     ++f->queries;
-    *out = (nxvm_hardware_chips_hdc_medium){.geometry = f->geometry != LIB_NULL ? *f->geometry : nxvm_hardware_test_chips_hdc_geometry,
+    *out_medium = (nxvm_hardware_chips_hdc_medium){.geometry = f->geometry != LIB_NULL ? *f->geometry : nxvm_hardware_test_chips_hdc_geometry,
         .present = unit < 2u &&
             ((f->unit_mask != 0u ? f->unit_mask : 1u) & (1u << unit)) != 0u,
         .geometry_known = LIB_TRUE, .read_only = f->read_only};
-    return out->present ? NXVM_HARDWARE_CHIPS_HDC_RECORD_OK : NXVM_HARDWARE_CHIPS_HDC_RECORD_ABSENT;
+    return out_medium->present ? NXVM_HARDWARE_CHIPS_HDC_RECORD_OK : NXVM_HARDWARE_CHIPS_HDC_RECORD_ABSENT;
 }
 
 static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_read_sector(void *context, lib_u8 unit,
@@ -102,7 +102,7 @@ static nxvm_hardware_chips_hdc_record_result nxvm_hardware_test_chips_hdc_format
 static void nxvm_hardware_test_chips_hdc_irq(void *context, lib_bool asserted) { ((nxvm_hardware_test_chips_hdc_fixture *)context)->irq = asserted; }
 static void nxvm_hardware_test_chips_hdc_drq(void *context, lib_bool asserted) { ((nxvm_hardware_test_chips_hdc_fixture *)context)->drq = asserted; }
 
-static lib_status nxvm_hardware_test_chips_hdc_create(nxvm_hardware_chips_hdc_protocol protocol, nxvm_hardware_test_chips_hdc_fixture *f, nxvm_hardware_chips_hdc_device **out)
+static lib_status nxvm_hardware_test_chips_hdc_create(nxvm_hardware_chips_hdc_protocol protocol, nxvm_hardware_test_chips_hdc_fixture *f, nxvm_hardware_chips_hdc_device **out_device)
 {
     const nxvm_hardware_chips_hdc_config config = {.protocol = protocol,
         .extension = protocol == NXVM_HARDWARE_CHIPS_HDC_PROTOCOL_XEBEC_XT ? &nxvm_hardware_chips_hdc_xebec :
@@ -111,7 +111,7 @@ static lib_status nxvm_hardware_test_chips_hdc_create(nxvm_hardware_chips_hdc_pr
     const nxvm_hardware_chips_hdc_connection connection = {.query = nxvm_hardware_test_chips_hdc_query, .read = nxvm_hardware_test_chips_hdc_read_sector,
         .write = nxvm_hardware_test_chips_hdc_write_sector, .irq = nxvm_hardware_test_chips_hdc_irq, .drq = nxvm_hardware_test_chips_hdc_drq, .context = f,
         .format_track = nxvm_hardware_test_chips_hdc_format_track};
-    return nxvm_hardware_chips_hdc_create(&config, &connection, out);
+    return nxvm_hardware_chips_hdc_create(&config, &connection, out_device);
 }
 
 static lib_bool nxvm_hardware_test_chips_hdc_send_dcb(nxvm_hardware_chips_hdc_device *hdc, lib_bool write)

@@ -24,7 +24,7 @@ void emulator_machine_input_queue_admit(emulator_machine_input_queue *queue, lib
 lib_status emulator_machine_input_queue_push(emulator_machine_input_queue *queue,
     const kvm_types_input_event *event);
 lib_bool emulator_machine_input_queue_pop(emulator_machine_input_queue *queue,
-    kvm_types_input_event *event);
+    kvm_types_input_event *out_event);
 lib_bool emulator_machine_input_queue_pending(emulator_machine_input_queue *queue);
 /* Close admission and discard the previous run in one critical section. */
 void emulator_machine_input_queue_clear(emulator_machine_input_queue *queue);

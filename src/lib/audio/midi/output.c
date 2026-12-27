@@ -98,11 +98,16 @@ lib_status lib_audio_midi_output_send_sysex(lib_audio_midi_output *output,
     return lib_audio_midi_failure(output, status);
 }
 
-lib_status lib_audio_midi_output_reset(lib_audio_midi_output *output)
+lib_status lib_audio_midi_output_prepare_destroy(lib_audio_midi_output *output)
 {
     if (!output) return LIB_STATUS_INVALID_ARGUMENT;
-    if (output->failure != LIB_STATUS_OK) return output->failure;
     return lib_audio_midi_failure(output, lib_audio_midi_platform_reset(output));
+}
+
+lib_status lib_audio_midi_output_reset(lib_audio_midi_output *output)
+{
+    if (output && output->failure != LIB_STATUS_OK) return output->failure;
+    return lib_audio_midi_output_prepare_destroy(output);
 }
 
 lib_status lib_audio_midi_output_get_volume(lib_audio_midi_output *output,
@@ -127,8 +132,13 @@ lib_status lib_audio_midi_output_destroy(lib_audio_midi_output **output)
 {
     if (!output) return LIB_STATUS_INVALID_ARGUMENT;
     if (!*output) return LIB_STATUS_OK;
-    lib_status status = lib_audio_midi_platform_reset(*output);
-    if (status == LIB_STATUS_OK) status = lib_audio_midi_platform_close(*output);
+    lib_status status = lib_audio_midi_output_prepare_destroy(*output);
+    return status == LIB_STATUS_OK ? lib_audio_midi_output_destroy_prepared(output) : status;
+}
+
+lib_status lib_audio_midi_output_destroy_prepared(lib_audio_midi_output **output)
+{
+    lib_status status = lib_audio_midi_platform_close(*output);
     if (status != LIB_STATUS_OK) return lib_audio_midi_failure(*output, status);
     *output = LIB_NULL;
     return LIB_STATUS_OK;

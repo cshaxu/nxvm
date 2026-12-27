@@ -74,7 +74,7 @@ void kvm_base_frame_exchange_destroy(kvm_base_frame_exchange *exchange)
 }
 
 static lib_status kvm_base_frame_exchange_create_exchange(lib_size frame_size, kvm_base_frame_exchange_retire retire,
-    kvm_base_frame_exchange **out_exchange, lib_u32 count, kvm_base_frame_exchange *owner)
+    lib_u32 count, kvm_base_frame_exchange *owner, kvm_base_frame_exchange **out_exchange)
 {
     kvm_base_frame_exchange *exchange = lib_allocate_zero(1u, sizeof(*exchange));
     lib_status status = LIB_STATUS_OK;
@@ -104,21 +104,21 @@ lib_status kvm_base_frame_exchange_create(lib_size frame_size, kvm_base_frame_ex
     if (out_exchange == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_exchange = LIB_NULL;
     if (frame_size == 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    return kvm_base_frame_exchange_create_exchange(frame_size, retire, out_exchange, 4u, LIB_NULL);
+    return kvm_base_frame_exchange_create_exchange(frame_size, retire, 4u, LIB_NULL, out_exchange);
 }
 
 lib_status kvm_base_frame_exchange_create_pair(lib_size size, kvm_base_frame_exchange_retire retire,
-    kvm_base_frame_exchange **primary, lib_size auxiliary_size, kvm_base_frame_exchange_retire auxiliary_retire,
-    kvm_base_frame_exchange **secondary)
+    lib_size auxiliary_size, kvm_base_frame_exchange_retire auxiliary_retire,
+    kvm_base_frame_exchange **out_primary, kvm_base_frame_exchange **out_secondary)
 {
-    *primary = *secondary = LIB_NULL;
-    lib_status status = kvm_base_frame_exchange_create_exchange(size, retire, primary, 6u, LIB_NULL);
+    *out_primary = *out_secondary = LIB_NULL;
+    lib_status status = kvm_base_frame_exchange_create_exchange(size, retire, 6u, LIB_NULL, out_primary);
     if (status == LIB_STATUS_OK) {
-        status = kvm_base_frame_exchange_create_exchange(auxiliary_size, auxiliary_retire, secondary, 4u, *primary);
-        if (status == LIB_STATUS_OK) (*primary)->peer = *secondary;
+        status = kvm_base_frame_exchange_create_exchange(auxiliary_size, auxiliary_retire, 4u, *out_primary, out_secondary);
+        if (status == LIB_STATUS_OK) (*out_primary)->peer = *out_secondary;
         else {
-            kvm_base_frame_exchange_destroy(*primary);
-            *primary = LIB_NULL;
+            kvm_base_frame_exchange_destroy(*out_primary);
+            *out_primary = LIB_NULL;
         }
     }
     return status;

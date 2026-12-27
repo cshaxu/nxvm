@@ -7,7 +7,7 @@ static lib_i32 kvm_window_scale_extent(lib_i32 extent, lib_u32 numerator, lib_u3
 }
 
 void kvm_window_map_dirty_rect(const lib_window_rect *source, const lib_window_rect *display,
-    lib_u32 source_width, lib_u32 source_height, lib_window_rect *target)
+    lib_u32 source_width, lib_u32 source_height, lib_window_rect *out_target)
 {
     lib_i32 width;
     lib_i32 height;
@@ -15,18 +15,18 @@ void kvm_window_map_dirty_rect(const lib_window_rect *source, const lib_window_r
     if (source_width == 0u || source_height == 0u) return;
     width = display->right - display->left;
     height = display->bottom - display->top;
-    target->left = display->left + (lib_i32)((lib_i64)source->left * width / source_width);
-    target->top = display->top + (lib_i32)((lib_i64)source->top * height / source_height);
-    target->right = display->left + (lib_i32)(((lib_i64)source->right * width +
+    out_target->left = display->left + (lib_i32)((lib_i64)source->left * width / source_width);
+    out_target->top = display->top + (lib_i32)((lib_i64)source->top * height / source_height);
+    out_target->right = display->left + (lib_i32)(((lib_i64)source->right * width +
         source_width - 1u) / source_width);
-    target->bottom = display->top + (lib_i32)(((lib_i64)source->bottom * height +
+    out_target->bottom = display->top + (lib_i32)(((lib_i64)source->bottom * height +
         source_height - 1u) / source_height);
-    if (target->right <= target->left) target->right = target->left + 1;
-    if (target->bottom <= target->top) target->bottom = target->top + 1;
+    if (out_target->right <= out_target->left) out_target->right = out_target->left + 1;
+    if (out_target->bottom <= out_target->top) out_target->bottom = out_target->top + 1;
 }
 
 lib_bool kvm_window_fit_outer_rect(const lib_window_rect *work_area, lib_i32 desired_width,
-    lib_i32 desired_height, lib_window_rect *fitted)
+    lib_i32 desired_height, lib_window_rect *out_fitted)
 {
     lib_i32 available_width;
     lib_i32 available_height;
@@ -37,16 +37,16 @@ lib_bool kvm_window_fit_outer_rect(const lib_window_rect *work_area, lib_i32 des
             &width, &height)) return LIB_FALSE;
     available_width = work_area->right - work_area->left;
     available_height = work_area->bottom - work_area->top;
-    fitted->left = work_area->left + (available_width - width) / 2;
-    fitted->top = work_area->top + (available_height - height) / 2;
-    fitted->right = fitted->left + width;
-    fitted->bottom = fitted->top + height;
+    out_fitted->left = work_area->left + (available_width - width) / 2;
+    out_fitted->top = work_area->top + (available_height - height) / 2;
+    out_fitted->right = out_fitted->left + width;
+    out_fitted->bottom = out_fitted->top + height;
     return LIB_TRUE;
 }
 
 lib_bool kvm_window_fit_client_size(const lib_window_rect *work_area, lib_i32 decoration_width,
     lib_i32 decoration_height, lib_i32 desired_width, lib_i32 desired_height,
-    lib_i32 *fitted_width, lib_i32 *fitted_height)
+    lib_i32 *out_width, lib_i32 *out_height)
 {
     lib_i32 available_width;
     lib_i32 available_height;
@@ -57,35 +57,35 @@ lib_bool kvm_window_fit_client_size(const lib_window_rect *work_area, lib_i32 de
     available_height = (work_area->bottom - work_area->top) - decoration_height;
     if (available_width <= 0 || available_height <= 0) return LIB_FALSE;
     if (desired_width <= available_width && desired_height <= available_height) {
-        *fitted_width = desired_width;
-        *fitted_height = desired_height;
+        *out_width = desired_width;
+        *out_height = desired_height;
         return LIB_TRUE;
     }
     return kvm_window_fit_aspect_size(available_width, available_height,
-        (lib_u32)desired_width, (lib_u32)desired_height, fitted_width,
-        fitted_height);
+        (lib_u32)desired_width, (lib_u32)desired_height, out_width,
+        out_height);
 }
 
 lib_bool kvm_window_fit_aspect_size(lib_i32 available_width, lib_i32 available_height,
-    lib_u32 source_width, lib_u32 source_height, lib_i32 *fitted_width,
-    lib_i32 *fitted_height)
+    lib_u32 source_width, lib_u32 source_height, lib_i32 *out_width,
+    lib_i32 *out_height)
 {
     if (available_width <= 0 || available_height <= 0 || source_width == 0u ||
         source_height == 0u)
         return LIB_FALSE;
     if ((lib_u64)available_width * source_height <=
         (lib_u64)available_height * source_width) {
-        *fitted_width = available_width;
-        *fitted_height = kvm_window_scale_extent(available_width, source_height, source_width);
+        *out_width = available_width;
+        *out_height = kvm_window_scale_extent(available_width, source_height, source_width);
     } else {
-        *fitted_height = available_height;
-        *fitted_width = kvm_window_scale_extent(available_height, source_width, source_height);
+        *out_height = available_height;
+        *out_width = kvm_window_scale_extent(available_height, source_width, source_height);
     }
     return LIB_TRUE;
 }
 
 lib_u32 kvm_window_cursor_rects(const kvm_types_window_frame *frame, const lib_window_rect *display,
-    lib_window_rect cursors[2])
+    lib_window_rect out_cursors[2])
 {
     lib_i32 width, height, cell_top, cell_bottom;
     lib_u32 font_height, count, written = 0u;
@@ -100,7 +100,7 @@ lib_u32 kvm_window_cursor_rects(const kvm_types_window_frame *frame, const lib_w
     cell_top = (lib_i32)((lib_i64)frame->text->cursor_row*height/frame->text->text_rows);
     cell_bottom = (lib_i32)(((lib_i64)frame->text->cursor_row+1)*height/frame->text->text_rows);
     for (lib_u32 i = 0u; i < count; ++i) {
-        lib_window_rect *cursor = &cursors[written];
+        lib_window_rect *cursor = &out_cursors[written];
         lib_u32 top = spans[i].start, bottom = top + spans[i].height;
         cursor->left = display->left+(lib_i32)((lib_i64)frame->text->cursor_column*width/frame->text->text_columns);
         cursor->right = display->left+(lib_i32)(((lib_i64)frame->text->cursor_column+1)*width/frame->text->text_columns);
@@ -110,20 +110,20 @@ lib_u32 kvm_window_cursor_rects(const kvm_types_window_frame *frame, const lib_w
             ((lib_i64)(cell_bottom-cell_top)*bottom+font_height-1u)/font_height);
         if (cursor->right <= cursor->left || cursor->bottom <= cursor->top) continue;
         /* Scaling can join disjoint scanlines. Invert each output pixel once. */
-        if (written && cursor->top <= cursors[0].bottom) cursors[0].bottom = cursor->bottom;
+        if (written && cursor->top <= out_cursors[0].bottom) out_cursors[0].bottom = cursor->bottom;
         else ++written;
     }
     return written;
 }
 
 lib_bool kvm_window_cursor_rect(const kvm_types_window_frame *frame, const lib_window_rect *display,
-    lib_window_rect *cursor)
+    lib_window_rect *out_cursor)
 {
     lib_window_rect spans[2];
     lib_u32 count = kvm_window_cursor_rects(frame, display, spans);
     if (!count) return LIB_FALSE;
-    *cursor = spans[0];
-    cursor->bottom = spans[count - 1u].bottom;
+    *out_cursor = spans[0];
+    out_cursor->bottom = spans[count - 1u].bottom;
     return LIB_TRUE;
 }
 

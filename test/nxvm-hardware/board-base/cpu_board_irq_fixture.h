@@ -26,7 +26,7 @@ typedef struct nxvm_hardware_test_board_base_cpu_board_irq_result {
 } nxvm_hardware_test_board_base_cpu_board_irq_result;
 
 static lib_i32 nxvm_hardware_test_board_base_cpu_board_irq_run(const nxvm_hardware_test_board_base_cpu_board_irq_case *entry,
-    nxvm_hardware_test_board_base_cpu_board_irq_result *out)
+    nxvm_hardware_test_board_base_cpu_board_irq_result *out_result)
 {
     static const lib_u8 hlt = 0xf4u;
     const nxvm_hardware_board_base_config config = {
@@ -41,11 +41,11 @@ static lib_i32 nxvm_hardware_test_board_base_cpu_board_irq_run(const nxvm_hardwa
     x86_core_base_machine_run_result result = {0};
     lib_u16 offset = 0x100u;
     lib_u16 segment = 0u;
-    lib_i32 failed = entry == LIB_NULL || out == LIB_NULL ||
+    lib_i32 failed = entry == LIB_NULL || out_result == LIB_NULL ||
         nxvm_hardware_board_base_create(&config, &machine, &board) != LIB_STATUS_OK;
 
     if (!failed) {
-        lib_memory_set(out, 0, sizeof(*out));
+        lib_memory_set(out_result, 0, sizeof(*out_result));
         patch.mask = X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_CS) |
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_SS) |
             X86_CORE_BASE_CPU_DEBUG_REGISTER_MASK(X86_CORE_BASE_CPU_DEBUG_EIP) |
@@ -85,7 +85,7 @@ static lib_i32 nxvm_hardware_test_board_base_cpu_board_irq_run(const nxvm_hardwa
                     &entry->stack_image, sizeof(entry->stack_image)) !=
                     LIB_STATUS_OK) ||
             x86_core_base_machine_debug_capture_cpu_snapshot(machine,
-                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &out->before) !=
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &out_result->before) !=
                 LIB_STATUS_OK;
     }
     if (!failed) {
@@ -99,17 +99,17 @@ static lib_i32 nxvm_hardware_test_board_base_cpu_board_irq_run(const nxvm_hardwa
                 LIB_STATUS_OK ||
             result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT ||
             x86_core_base_machine_debug_capture_cpu_snapshot(machine,
-                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &out->after) !=
+                X86_CORE_BASE_CPU_SNAPSHOT_CURRENT, &out_result->after) !=
                 LIB_STATUS_OK ||
             x86_core_base_machine_debug_read_memory(machine,
-                out->after.ss.base + (lib_u16)out->after.esp,
-                &out->frame_ip, sizeof(out->frame_ip)) != LIB_STATUS_OK;
+                out_result->after.ss.base + (lib_u16)out_result->after.esp,
+                &out_result->frame_ip, sizeof(out_result->frame_ip)) != LIB_STATUS_OK;
         nxvm_hardware_board_base_pic_irq_source_deassert(irq);
         if (!failed) {
-            out->isr = nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu);
-            out->irr = nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au);
+            out_result->isr = nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0bu);
+            out_result->irr = nxvm_hardware_test_board_base_pic_read(board->shared_pic_master, 0x0au);
             failed = x86_core_base_machine_debug_read_memory(machine, 0x7ffeu,
-                &out->stack_word, sizeof(out->stack_word)) != LIB_STATUS_OK;
+                &out_result->stack_word, sizeof(out_result->stack_word)) != LIB_STATUS_OK;
         }
     }
 done:

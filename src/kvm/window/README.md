@@ -19,9 +19,9 @@ request for the same state is a no-op. Only the caller can retain a preference
 across Window destruction. Use `kvm_window_source_identity`
 to compare copied input with a live Window before routing a control.
 
-Window owns capture transitions, keyboard normalization and cursor timing in
+Window owns capture transitions, decoder state and cursor timing in
 worker.c. layout.c chooses placement and reports the viewport. presentation.c
-plans damage and cursor spans. Native code translates messages, measures
+plans damage and cursor spans. Lib Window translates messages, measures
 rectangles and applies the resulting window and drawing operations.
 
 The following geometry rules apply to windowed Scale.
@@ -111,12 +111,12 @@ frozen/due checks.
 Checked destroy requests terminal stop, wakes the native message wait, then
 joins the actual worker exit. If exit cannot be confirmed, the process terminates
 without application callbacks; no live worker is freed or returned as a half object.
-`freeze()` submits one control; the Window worker prevents capture, releases any
-capture, and holds the cursor at its current drawn state; `unfreeze()` resumes
-the blink but waits for a later client-area click before it captures. A real
-frozen-to-unfrozen transition requests foreground/focus once, subject to host
-policy. Repeated unfreeze changes neither focus nor blink phase/deadline. Native
-Raw Console cursor blinking remains outside this component.
+`kvm_window_set_frozen` submits one control. Freezing releases and prevents
+capture and holds the cursor at its current drawn state. Thaw requests focus
+once, subject to host policy, and restarts the blink. A fullscreen Window
+also requests capture once on thaw. A windowed one waits for a client-area
+click. Repeating the control leaves focus, capture and blink timing alone.
+The native raw Console owns its cursor blink.
 
 Frozen Window keyboard transitions still enter the shared registered-hotkey
 matcher. A matched hotkey is delivered to the application sink; ordinary

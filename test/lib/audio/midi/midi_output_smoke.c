@@ -15,6 +15,7 @@ static void lib_audio_midi_test_check_empty_output(void)
     lib_test_assert(lib_audio_midi_output_wait_writable(output) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_audio_midi_output_cancel_wait(output) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_audio_midi_output_reset(output) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(lib_audio_midi_output_prepare_destroy(output) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_audio_midi_output_get_volume(output, &left, &right) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_audio_midi_output_set_volume(output, 0, 0) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(lib_audio_midi_output_destroy(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);

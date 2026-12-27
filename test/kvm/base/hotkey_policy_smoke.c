@@ -47,6 +47,36 @@ static void kvm_base_test_check_trigger_release(void)
     kvm_base_hotkey_matcher_discard(&matcher);
 }
 
+static void kvm_base_test_check_chords(void)
+{
+    const lib_u8 chord = LIB_KEY_MODIFIER_CONTROL | LIB_KEY_MODIFIER_ALT;
+    const kvm_base_hotkey_registry registry = {
+        .entries = { { 'F', chord, KVM_TYPES_TOGGLE_FULLSCREEN, LIB_TRUE },
+            { 'W', chord, "fixture-action", LIB_FALSE } }, .count = 2u
+    };
+    kvm_base_hotkey_matcher matcher;
+    kvm_base_test_capture capture = { 0 };
+    kvm_types_input_event key = { .type = KVM_TYPES_EVENT_KEY,
+        .data.key = { .key = LIB_KEY_ENTER, .scan_code = 0x1c, .pressed = LIB_TRUE,
+            .modifiers = LIB_KEY_MODIFIER_ALT } };
+    kvm_base_hotkey_matcher_initialize(&matcher, &registry);
+    lib_test_assert(kvm_base_hotkey_matcher_submit(&matcher, &key, kvm_base_test_capture_event, &capture, LIB_TRUE));
+    lib_test_assert(capture.count == 1u && capture.events[0].type == KVM_TYPES_EVENT_KEY &&
+        capture.events[0].data.key.key == LIB_KEY_ENTER);
+    key.data.key = (lib_key_event){ .key = 'F', .scan_code = 0x21, .modifiers = chord, .pressed = LIB_TRUE };
+    lib_test_assert(kvm_base_hotkey_matcher_submit(&matcher, &key, kvm_base_test_capture_event, &capture, LIB_TRUE));
+    lib_test_assert(capture.count == 1u);
+    key.data.key.pressed = LIB_FALSE;
+    lib_test_assert(kvm_base_hotkey_matcher_submit(&matcher, &key, kvm_base_test_capture_event, &capture, LIB_TRUE));
+    lib_test_assert(capture.count == 2u && capture.events[1].type == KVM_TYPES_EVENT_HOTKEY &&
+        lib_text_compare((const char *)capture.events[1].data.hotkey.identifier, KVM_TYPES_TOGGLE_FULLSCREEN) == 0);
+    key.data.key = (lib_key_event){ .key = 'W', .modifiers = chord, .pressed = LIB_TRUE };
+    lib_test_assert(kvm_base_hotkey_matcher_submit(&matcher, &key, kvm_base_test_capture_event, &capture, LIB_TRUE));
+    lib_test_assert(capture.count == 3u && capture.events[2].type == KVM_TYPES_EVENT_HOTKEY &&
+        lib_text_compare((const char *)capture.events[2].data.hotkey.identifier, "fixture-action") == 0);
+    kvm_base_hotkey_matcher_discard(&matcher);
+}
+
 static void kvm_base_test_check_record_prefix(const kvm_base_hotkey_registry *registry)
 {
     kvm_base_hotkey_matcher matcher;
@@ -275,6 +305,7 @@ int main(void)
     lib_test_assert(matcher.held_count == 0 && capture.count == 64);
     kvm_base_hotkey_matcher_discard(&matcher);
     kvm_base_test_check_trigger_release();
+    kvm_base_test_check_chords();
     kvm_base_test_check_record_prefix(&registry);
     return 0;
 }

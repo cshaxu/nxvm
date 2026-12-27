@@ -65,11 +65,11 @@ kvm_base_publisher nxvm_machine_test_runtime_support_publisher;
 
 lib_status nxvm_machine_test_runtime_support_emulator_machine_create(const emulator_machine_driver *driver,
     kvm_base_publisher *publisher,
-    emulator_machine **out)
+    emulator_machine **out_machine)
 {
     lib_status status = kvm_base_publisher_initialize(publisher);
     if (status != LIB_STATUS_OK) return status;
-    status = emulator_machine_create(driver, kvm_base_publisher_output(publisher), out);
+    status = emulator_machine_create(driver, kvm_base_publisher_output(publisher), out_machine);
     if (status != LIB_STATUS_OK) kvm_base_publisher_dispose(publisher);
     return status;
 }

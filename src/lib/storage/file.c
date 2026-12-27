@@ -21,7 +21,7 @@ lib_status lib_storage_file_read_exact(const lib_storage_file *file, lib_size by
     lib_size transferred;
 
     if (out_bytes == LIB_NULL && byte_count != 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    transferred = lib_c_fread(out_bytes, 1u, byte_count, file->stream);
+    transferred = byte_count ? lib_c_fread(out_bytes, 1u, byte_count, file->stream) : 0u;
     return transferred == byte_count && !lib_c_ferror(file->stream) ?
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;
 }
@@ -32,7 +32,7 @@ lib_status lib_storage_file_write_exact(lib_storage_file *file,
     lib_size transferred;
 
     if (bytes == LIB_NULL && byte_count != 0u) return LIB_STATUS_INVALID_ARGUMENT;
-    transferred = lib_c_fwrite(bytes, 1u, byte_count, file->stream);
+    transferred = byte_count ? lib_c_fwrite(bytes, 1u, byte_count, file->stream) : 0u;
     if (out_written != LIB_NULL) *out_written = transferred;
     return transferred == byte_count && !lib_c_ferror(file->stream) ?
         LIB_STATUS_OK : LIB_STATUS_IO_ERROR;

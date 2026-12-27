@@ -41,15 +41,13 @@ static lib_status lib_console_win32_emit_mouse(lib_console_backend *backend,
 
 static void lib_console_win32_reader_failed(lib_console_backend *backend)
 {
-    if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
-        return;
     backend->reader_status = LIB_STATUS_IO_ERROR;
     /* Last notification attempt. A broken event gate cannot notify itself;
      * reader_status also makes subsequent rearm/retirement return the fault. */
     lib_console_failure(backend->console, backend->generation);
 }
 
-static void lib_console_win32_deliver_line(lib_console_backend *backend,
+static lib_status lib_console_win32_deliver_line(lib_console_backend *backend,
     lib_console_input_line *line)
 {
     lib_console_event event = { 0 };
@@ -63,10 +61,7 @@ static void lib_console_win32_deliver_line(lib_console_backend *backend,
         if (bytes == 0) line->rejected = LIB_TRUE;
         else event.value.line.length = (lib_u32)bytes;
     }
-    lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
-    if (lib_console_finish_line(backend->console, backend->generation,
-            &event, line->rejected) != LIB_STATUS_OK)
-        lib_console_win32_reader_failed(backend);
+    return lib_console_finish_line(backend->console, backend->generation, &event, line->rejected);
 }
 
 static void lib_console_win32_read_line(lib_console_backend *backend)
@@ -78,18 +73,16 @@ static void lib_console_win32_read_line(lib_console_backend *backend)
     lib_win32_dword read;
     do {
         if (!lib_win32_read_console_w(backend->input, text,
-                LIB_CONSOLE_LINE_CAPACITY - 1u, &read, LIB_NULL) || read == 0u) {
-            if (lib_win32_wait_for_single_object(backend->stop_event, 0u) !=
-                    LIB_WIN32_WAIT_OBJECT_0)
-                lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
-            lib_console_win32_reader_failed(backend);
-            return;
-        }
-    } while (!lib_console_append_line(&line, text, read));
-    /* Retire only after draining the native line, including its tail. */
+                LIB_CONSOLE_LINE_CAPACITY - 1u, &read, LIB_NULL))
+            read = 0u;
+    } while (read != 0u && !lib_console_append_line(&line, text, read));
+    /* Decide cancellation once. After clearing pending, the reader owes
+     * the caller either a line event or an error visible at join. */
     if (lib_win32_wait_for_single_object(backend->stop_event, 0u) == LIB_WIN32_WAIT_OBJECT_0)
         return;
-    lib_console_win32_deliver_line(backend, &line);
+    lib_win32_interlocked_exchange(&backend->cooked_line_pending, 0);
+    if (read == 0u || lib_console_win32_deliver_line(backend, &line) != LIB_STATUS_OK)
+        lib_console_win32_reader_failed(backend);
 }
 
 static void lib_console_win32_read_raw(lib_console_backend *backend)
@@ -112,7 +105,8 @@ static void lib_console_win32_read_raw(lib_console_backend *backend)
             !record.Event.FocusEvent.bSetFocus &&
             lib_console_reset(backend->console, backend->generation) != LIB_STATUS_OK) break;
     }
-    lib_console_win32_reader_failed(backend);
+    if (lib_win32_wait_for_single_object(backend->stop_event, 0u) != LIB_WIN32_WAIT_OBJECT_0)
+        lib_console_win32_reader_failed(backend);
 }
 
 static lib_win32_dword LIB_WIN32_WINAPI lib_console_win32_reader(void *context)

@@ -123,8 +123,10 @@ static void kvm_console_test_record_fidelity(void)
     kvm_base_component_control control;
     lib_test_assert(kvm_base_component_request_stop(&console.base) == LIB_STATUS_OK);
     lib_test_assert(!kvm_base_component_take_control(&console.base, &control));
+    lib_base_keyboard_decoder before;
+    lib_memory_copy(&before, &console.keyboard, sizeof(before));
     kvm_console_test_console_record(&console, 0, 0, 0xd83d, 1, 1);
-    lib_test_assert(c.count == 2 && !console.keyboard.pending_high_surrogate);
+    lib_test_assert(c.count == 2 && !lib_memory_compare(&before, &console.keyboard, sizeof(before)));
     lib_test_assert(kvm_base_component_destroy(&console.base) == LIB_STATUS_OK);
 
     console = (kvm_console){0};

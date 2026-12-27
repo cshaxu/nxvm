@@ -164,9 +164,29 @@ static lib_win32_handle LIB_WIN32_WINAPI lib_console_win32_test_start_reader(lib
 #define lib_win32_set_console_cursor_position lib_console_win32_test_cursor_position
 #undef lib_win32_close_handle
 #define lib_win32_close_handle lib_console_win32_test_close_handle
+#include "focus.h"
 #include "lib/console/win32/reader.c"
 #include "lib/console/win32/output.c"
 #include "lib/console/win32/console.c"
+
+static void lib_console_win32_test_expect_focus(const char *steps)
+{
+    lib_console_win32_test_focus_steps = steps;
+    lib_console_request_focus();
+    lib_test_assert(!*lib_console_win32_test_focus_steps);
+}
+
+static void lib_console_win32_test_check_focus(void)
+{
+    lib_console_win32_test_expect_focus("W");
+    lib_console_win32_test_focus_window = (lib_win32_hwnd)&lib_console_win32_test_focus_window;
+    lib_console_win32_test_accepted = LIB_WIN32_TRUE;
+    lib_console_win32_test_expect_focus("WIFAK");
+    lib_console_win32_test_minimized = LIB_WIN32_TRUE;
+    lib_console_win32_test_expect_focus("WIRFAK");
+    lib_console_win32_test_minimized = lib_console_win32_test_accepted = LIB_WIN32_FALSE;
+    lib_console_win32_test_expect_focus("WIFAK");
+}
 
 static lib_u32 lib_console_win32_test_delivered;
 static lib_console_event lib_console_win32_test_received;
@@ -608,6 +628,7 @@ int main(void)
     lib_console_backend b={0};
     lib_console_cell cells[80u * 50u] = {0};
     lib_console_text_frame f={.stride=80u, .capacity=80u*50u, .cells = cells};
+    lib_console_win32_test_check_focus();
     lib_console_win32_test_check_cooked_input(&b);
     lib_test_assert(lib_base_sync_mutex_create(&b.output_lock)==LIB_STATUS_OK);
     b.output=(lib_win32_handle)1;

@@ -84,13 +84,13 @@ static void emulator_product_test_fake_deliver_input(void *opaque, const kvm_typ
     lib_base_sync_event_signal(fake->input);
 }
 static lib_status emulator_product_test_fake_copy_frame(void *opaque, kvm_types_window_frame_storage *frame,
-    lib_bool *produced)
+    lib_bool *out_produced)
 {
     emulator_product_test_machine_fake *fake = opaque;
     if (lib_atomic_i32_load_explicit(&fake->fail_frame, LIB_MEMORY_ORDER_SEQ_CST))
         return LIB_STATUS_IO_ERROR;
     lib_test_assert(kvm_base_window_frame_prepare_text(frame, 80u, 50u, 80u, LIB_TRUE) == LIB_STATUS_OK);
-    *produced = LIB_TRUE;
+    *out_produced = LIB_TRUE;
     frame->data.text->text_columns = 80u;
     frame->data.text->text_rows = 50u;
     return LIB_STATUS_OK;
@@ -122,12 +122,12 @@ static lib_status emulator_product_test_fake_begin_state_read(void *opaque,
     return LIB_STATUS_OK;
 }
 
-static lib_bool emulator_product_test_fake_take_state_read_result(void *opaque, lib_status *status)
+static lib_bool emulator_product_test_fake_take_state_read_result(void *opaque, lib_status *out_status)
 {
     emulator_product_test_machine_fake *fake = (emulator_product_test_machine_fake *)opaque;
-    if (status == LIB_NULL) return LIB_FALSE;
+    if (out_status == LIB_NULL) return LIB_FALSE;
     if (lib_atomic_i32_exchange_explicit(&fake->state_read_ready, 0, LIB_MEMORY_ORDER_SEQ_CST) == 0) return LIB_FALSE;
-    *status = LIB_STATUS_OK;
+    *out_status = LIB_STATUS_OK;
     return LIB_TRUE;
 }
 
@@ -145,13 +145,13 @@ static lib_status emulator_product_test_fake_write_state(void *opaque,
 }
 
 static lib_status emulator_product_test_fake_execute_debug(void *opaque, const void *bytes, lib_size size,
-    void *response, lib_size capacity, lib_size *response_size)
+    void *out_response, lib_size capacity, lib_size *out_response_size)
 {
     emulator_product_test_machine_fake *fake = opaque;
     lib_test_assert(emulator_product_test_executor_fixture == fake);
     lib_atomic_i32_fetch_add_explicit(&fake->debug_calls, 1, LIB_MEMORY_ORDER_SEQ_CST);
-    return fake->debug(fake->debug_context, bytes, size, response, capacity,
-        response_size);
+    return fake->debug(fake->debug_context, bytes, size, out_response, capacity,
+        out_response_size);
 }
 
 void emulator_product_test_machine_fake_note_state(void *opaque, emulator_machine_state state,
@@ -198,23 +198,23 @@ static void emulator_product_test_machine_fake_events(emulator_product_test_mach
     }
 }
 
-void emulator_product_test_machine_fake_initialize(emulator_product_test_machine_fake *fake, emulator_machine_driver *driver)
+void emulator_product_test_machine_fake_initialize(emulator_product_test_machine_fake *fake, emulator_machine_driver *out_driver)
 {
     emulator_product_test_machine_fake_events(fake, LIB_TRUE);
-    driver->context = fake;
-    driver->reset = emulator_product_test_fake_reset;
-    driver->run = emulator_product_test_fake_run;
-    driver->request_stop = emulator_product_test_fake_request_stop;
-    driver->request_wake = emulator_product_test_fake_request_wake;
-    driver->set_heartbeat = emulator_product_test_fake_heartbeat;
-    driver->set_executor_callback = emulator_product_test_fake_set_callback;
-    driver->deliver_input = emulator_product_test_fake_deliver_input;
-    driver->copy_frame = emulator_product_test_fake_copy_frame;
-    driver->set_removable_media = emulator_product_test_fake_set_media;
-    driver->begin_state_read = emulator_product_test_fake_begin_state_read;
-    driver->take_state_read_result = emulator_product_test_fake_take_state_read_result;
-    driver->write_state = emulator_product_test_fake_write_state;
-    driver->execute_debug = emulator_product_test_fake_execute_debug;
+    out_driver->context = fake;
+    out_driver->reset = emulator_product_test_fake_reset;
+    out_driver->run = emulator_product_test_fake_run;
+    out_driver->request_stop = emulator_product_test_fake_request_stop;
+    out_driver->request_wake = emulator_product_test_fake_request_wake;
+    out_driver->set_heartbeat = emulator_product_test_fake_heartbeat;
+    out_driver->set_executor_callback = emulator_product_test_fake_set_callback;
+    out_driver->deliver_input = emulator_product_test_fake_deliver_input;
+    out_driver->copy_frame = emulator_product_test_fake_copy_frame;
+    out_driver->set_removable_media = emulator_product_test_fake_set_media;
+    out_driver->begin_state_read = emulator_product_test_fake_begin_state_read;
+    out_driver->take_state_read_result = emulator_product_test_fake_take_state_read_result;
+    out_driver->write_state = emulator_product_test_fake_write_state;
+    out_driver->execute_debug = emulator_product_test_fake_execute_debug;
 }
 
 void emulator_product_test_machine_fake_dispose(emulator_product_test_machine_fake *fake)

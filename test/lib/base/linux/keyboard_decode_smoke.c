@@ -1,4 +1,4 @@
-#include "../keyboard_character_interface.h"
+#include "lib/types/test_interface.h"
 #include "lib/base/linux/input.c"
 #include "lib/base/keyboard_interface.h"
 
@@ -34,7 +34,6 @@ int main(void)
             0u, LIB_BASE_LINUX_KEY_UP, 0u, 0u, 0u, 1, 1u }, &received) == LIB_BASE_KEYBOARD_EMITTED);
     lib_test_assert(received.key == LIB_KEY_UP &&
         received.scan_code == 0u);
-    lib_base_test_check_keyboard_characters(state);
     lib_test_assert(lib_base_keyboard_decode(&(lib_base_keyboard_decoder){ 0 }, &(lib_base_keyboard_record){ LIB_BASE_KEYBOARD_TRANSITION,
             0u, 0xffffu, 0u, 0u, 0u, 1, 1u }, &received) == LIB_BASE_KEYBOARD_UNMAPPED);
     return 0;

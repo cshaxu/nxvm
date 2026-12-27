@@ -53,24 +53,24 @@ static lib_bool emulator_product_monitor_clear_result(
     return LIB_TRUE;
 }
 
-static void emulator_product_monitor_message(emulator_session_command_result *out_result,
-    const char *text)
+static void emulator_product_monitor_message(const char *text,
+    emulator_session_command_result *out_result)
 {
     (void)lib_c_snprintf(out_result->text, sizeof(out_result->text), "%s\r\n", text);
     out_result->arm_prompt = LIB_TRUE;
 }
 
-static void emulator_product_monitor_set_prompt(emulator_session_command_result *out_result)
+static void emulator_product_monitor_set_prompt(emulator_session_command_result *result)
 {
-    if (!out_result->arm_prompt || out_result->prompt[0] != '\0') return;
-    (void)lib_c_snprintf(out_result->prompt, sizeof(out_result->prompt), "%s",
+    if (!result->arm_prompt || result->prompt[0] != '\0') return;
+    (void)lib_c_snprintf(result->prompt, sizeof(result->prompt), "%s",
         EMULATOR_SESSION_MONITOR_PROMPT);
 }
 
 static void emulator_product_monitor_prompted_message(
-    emulator_session_command_result *out_result, const char *text)
+    const char *text, emulator_session_command_result *out_result)
 {
-    emulator_product_monitor_message(out_result, text);
+    emulator_product_monitor_message(text, out_result);
     emulator_product_monitor_set_prompt(out_result);
 }
 
@@ -123,14 +123,14 @@ static lib_bool emulator_product_monitor_submit_lifecycle(
         default:
             message = "Machine has failed; exit and restart the program.";
         }
-        emulator_product_monitor_prompted_message(out_result, message);
+        emulator_product_monitor_prompted_message(message, out_result);
         return LIB_TRUE;
     }
     if (provider->lifecycle_preflight != LIB_NULL)
         status = provider->lifecycle_preflight(provider->context, command, out_result);
     if (status != LIB_STATUS_OK) {
         if (out_result->text[0] == '\0')
-            emulator_product_monitor_prompted_message(out_result, "Feature not implemented.");
+            emulator_product_monitor_prompted_message("Feature not implemented.", out_result);
         else emulator_product_monitor_set_prompt(out_result);
         return LIB_TRUE;
     }
@@ -180,22 +180,22 @@ static const emulator_product_command_description *emulator_product_monitor_look
     return LIB_NULL;
 }
 
-static lib_bool emulator_product_monitor_parse(char *line, const char **words,
-    lib_size *count)
+static lib_bool emulator_product_monitor_parse(char *line, const char **out_words,
+    lib_size *out_count)
 {
-    *count = 0u;
+    *out_count = 0u;
     while (*line != '\0') {
         while (emulator_product_monitor_space(*line)) ++line;
         if (*line == '\0') break;
         if (*line == '"') {
-            words[(*count)++] = ++line;
+            out_words[(*out_count)++] = ++line;
             while (*line != '\0' && *line != '"') ++line;
             if (*line == '\0') return LIB_FALSE;
             *line++ = '\0';
             if (*line != '\0' && !emulator_product_monitor_space(*line))
                 return LIB_FALSE;
         } else {
-            words[(*count)++] = line;
+            out_words[(*out_count)++] = line;
             while (*line != '\0' && !emulator_product_monitor_space(*line)) {
                 if (*line == '"') return LIB_FALSE;
                 ++line;
@@ -212,7 +212,7 @@ static void emulator_product_monitor_help(const emulator_product_monitor_provide
     if (provider == LIB_NULL ||
         emulator_product_monitor_format_help(provider->extension_commands,
             provider->hotkeys, out_result->text, sizeof(out_result->text)) != LIB_STATUS_OK) {
-        emulator_product_monitor_message(out_result, "Help text is unavailable.");
+        emulator_product_monitor_message("Help text is unavailable.", out_result);
         return;
     }
     out_result->arm_prompt = LIB_TRUE;
@@ -231,7 +231,7 @@ void emulator_product_monitor_provider_reject_line(void *opaque,
 {
     (void)opaque;
     if (!emulator_product_monitor_clear_result(out_result)) return;
-    emulator_product_monitor_prompted_message(out_result, emulator_product_line_too_long);
+    emulator_product_monitor_prompted_message(emulator_product_line_too_long, out_result);
 }
 
 void emulator_product_monitor_provider_submit_line(void *opaque,
@@ -249,17 +249,17 @@ void emulator_product_monitor_provider_submit_line(void *opaque,
 
     if (!emulator_product_monitor_clear_result(out_result)) return;
     if (provider == LIB_NULL || line == LIB_NULL) {
-        emulator_product_monitor_message(out_result, "Invalid command context.");
+        emulator_product_monitor_message("Invalid command context.", out_result);
         return;
     }
     length = lib_text_length(line);
     if (length >= sizeof(buffer)) {
-        emulator_product_monitor_prompted_message(out_result, emulator_product_line_too_long);
+        emulator_product_monitor_prompted_message(emulator_product_line_too_long, out_result);
         return;
     }
     lib_memory_copy(buffer, line, length + 1u);
     if (!emulator_product_monitor_parse(buffer, words, &count)) {
-        emulator_product_monitor_prompted_message(out_result, "Invalid command syntax.");
+        emulator_product_monitor_prompted_message("Invalid command syntax.", out_result);
         return;
     }
     if (count == 0u) {
@@ -275,7 +275,7 @@ void emulator_product_monitor_provider_submit_line(void *opaque,
         return;
     }
     if (description == LIB_NULL || (!description->accepts_arguments && arguments.count != 0u)) {
-        emulator_product_monitor_prompted_message(out_result, "Unknown command.");
+        emulator_product_monitor_prompted_message("Unknown command.", out_result);
         return;
     }
     command = description->command;
@@ -291,10 +291,10 @@ void emulator_product_monitor_provider_submit_line(void *opaque,
         (void)emulator_product_monitor_submit_lifecycle(provider, command, state, out_result);
     } else if (state == EMULATOR_SESSION_MACHINE_ERROR &&
         description->group == EMULATOR_PRODUCT_GROUP_SNAPSHOT) {
-        emulator_product_monitor_message(out_result, "Machine has failed; exit and restart the program.");
+        emulator_product_monitor_message("Machine has failed; exit and restart the program.", out_result);
     } else if (provider->submit_fixed == LIB_NULL ||
         !provider->submit_fixed(provider->context, command, state, &arguments, out_result)) {
-        emulator_product_monitor_message(out_result, "Feature not implemented.");
+        emulator_product_monitor_message("Feature not implemented.", out_result);
     }
     emulator_product_monitor_set_prompt(out_result);
 }
@@ -308,43 +308,43 @@ void emulator_product_monitor_provider_note_runtime(void *opaque,
     if (completed == EMULATOR_SESSION_MACHINE_INIT)
         return;
     if (completed == EMULATOR_SESSION_MACHINE_RESET_COMPLETED)
-        emulator_product_monitor_message(out_result, "Machine reset and paused.");
+        emulator_product_monitor_message("Machine reset and paused.", out_result);
     else if (completed == EMULATOR_SESSION_MACHINE_PAUSED &&
         prior == EMULATOR_SESSION_MACHINE_RUNNING)
-        emulator_product_monitor_message(out_result, "Machine paused.");
+        emulator_product_monitor_message("Machine paused.", out_result);
     else if (completed == EMULATOR_SESSION_MACHINE_RUNNING &&
         prior == EMULATOR_SESSION_MACHINE_STOPPED)
-        emulator_product_monitor_message(out_result, "Machine started.");
+        emulator_product_monitor_message("Machine started.", out_result);
     else if (completed == EMULATOR_SESSION_MACHINE_RUNNING &&
         prior == EMULATOR_SESSION_MACHINE_PAUSED)
-        emulator_product_monitor_message(out_result, "Machine resumed.");
+        emulator_product_monitor_message("Machine resumed.", out_result);
     else if (completed == EMULATOR_SESSION_MACHINE_STOPPED &&
         prior != EMULATOR_SESSION_MACHINE_STOPPED)
-        emulator_product_monitor_message(out_result, "Machine stopped.");
+        emulator_product_monitor_message("Machine stopped.", out_result);
     else if (completed == EMULATOR_SESSION_MACHINE_ERROR)
-        emulator_product_monitor_message(out_result, "Machine error.");
+        emulator_product_monitor_message("Machine error.", out_result);
     emulator_product_monitor_set_prompt(out_result);
 }
 
-static lib_status emulator_product_monitor_append(char *out_text, lib_size capacity,
+static lib_status emulator_product_monitor_append(char *buffer, lib_size capacity,
     lib_size *used, const char *text)
 {
     lib_size length = lib_text_length(text);
     if (length >= capacity - *used)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    lib_memory_copy(out_text + *used, text, length + 1u);
+    lib_memory_copy(buffer + *used, text, length + 1u);
     *used += length;
     return LIB_STATUS_OK;
 }
 
-static lib_status emulator_product_monitor_append_spaces(char *out_text, lib_size capacity,
+static lib_status emulator_product_monitor_append_spaces(char *buffer, lib_size capacity,
     lib_size *used, lib_size count)
 {
     if (count >= capacity - *used)
         return LIB_STATUS_LIMIT_EXCEEDED;
-    lib_memory_set(out_text + *used, ' ', count);
+    lib_memory_set(buffer + *used, ' ', count);
     *used += count;
-    out_text[*used] = '\0';
+    buffer[*used] = '\0';
     return LIB_STATUS_OK;
 }
 
@@ -370,7 +370,7 @@ static lib_status emulator_product_monitor_validate_rows(emulator_product_help_m
 }
 
 static lib_status emulator_product_monitor_append_rows(emulator_product_help_map rows,
-    char *out_text, lib_size capacity, lib_size *used)
+    char *buffer, lib_size capacity, lib_size *used)
 {
     lib_size index;
 
@@ -379,22 +379,22 @@ static lib_status emulator_product_monitor_append_rows(emulator_product_help_map
         const char *description = row->description;
         lib_size start = *used;
 
-        if (emulator_product_monitor_append(out_text, capacity, used, "  ") != LIB_STATUS_OK ||
-            emulator_product_monitor_append(out_text, capacity, used, row->key) != LIB_STATUS_OK)
+        if (emulator_product_monitor_append(buffer, capacity, used, "  ") != LIB_STATUS_OK ||
+            emulator_product_monitor_append(buffer, capacity, used, row->key) != LIB_STATUS_OK)
             return LIB_STATUS_LIMIT_EXCEEDED;
         if (description != LIB_NULL && description[0] != '\0') {
             lib_size column = *used - start;
             if (column >= EMULATOR_PRODUCT_HELP_DESCRIPTION_COLUMN) {
-                if (emulator_product_monitor_append(out_text, capacity, used, "\r\n") != LIB_STATUS_OK)
+                if (emulator_product_monitor_append(buffer, capacity, used, "\r\n") != LIB_STATUS_OK)
                     return LIB_STATUS_LIMIT_EXCEEDED;
                 column = 0u;
             }
-            if (emulator_product_monitor_append_spaces(out_text, capacity, used,
+            if (emulator_product_monitor_append_spaces(buffer, capacity, used,
                     EMULATOR_PRODUCT_HELP_DESCRIPTION_COLUMN - column) != LIB_STATUS_OK ||
-                emulator_product_monitor_append(out_text, capacity, used, description) != LIB_STATUS_OK)
+                emulator_product_monitor_append(buffer, capacity, used, description) != LIB_STATUS_OK)
                 return LIB_STATUS_LIMIT_EXCEEDED;
         }
-        if (emulator_product_monitor_append(out_text, capacity, used, "\r\n") != LIB_STATUS_OK)
+        if (emulator_product_monitor_append(buffer, capacity, used, "\r\n") != LIB_STATUS_OK)
             return LIB_STATUS_LIMIT_EXCEEDED;
     }
     return LIB_STATUS_OK;

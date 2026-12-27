@@ -7,9 +7,9 @@ static lib_bool emulator_control_test_fail;
 static lib_u32 emulator_control_test_released;
 static lib_console_event_sink emulator_control_test_bound;
 static void *emulator_control_test_receiver;
-static lib_status emulator_control_test_create(lib_console **out)
+static lib_status emulator_control_test_create(lib_console **out_console)
 {
-    return emulator_control_test_fail ? LIB_STATUS_IO_ERROR : lib_console_create(out);
+    return emulator_control_test_fail ? LIB_STATUS_IO_ERROR : lib_console_create(out_console);
 }
 static void emulator_control_test_release(lib_console *console)
 {
@@ -53,9 +53,9 @@ lib_status lib_console_broker_request_cooked_line(lib_console_broker *broker, li
     return emulator_control_test_fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
 lib_status lib_console_broker_cancel_cooked_line(lib_console_broker *broker, lib_console *expected,
-    lib_bool *completed)
+    lib_bool *out_completed)
 {
-    *completed = LIB_TRUE;
+    *out_completed = LIB_TRUE;
     return lib_console_broker_request_cooked_line(broker, expected);
 }
 

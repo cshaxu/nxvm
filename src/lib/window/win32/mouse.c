@@ -5,11 +5,11 @@
 #include "lib/window/win32/context.h"
 
 /* Raw mouse registration is process-wide. Never replace an existing consumer. */
-static lib_status lib_window_win32_mouse_registration(lib_win32_raw_input_device *mouse)
+static lib_status lib_window_win32_mouse_registration(lib_win32_raw_input_device *out_mouse)
 {
     lib_win32_uint count = 0u, received;
     lib_win32_raw_input_device *devices;
-    lib_memory_set(mouse, 0, sizeof(*mouse));
+    lib_memory_set(out_mouse, 0, sizeof(*out_mouse));
     if (lib_win32_get_registered_raw_input_devices(LIB_NULL, &count,
             sizeof(*devices)) == (lib_win32_uint)-1) return LIB_STATUS_IO_ERROR;
     if (count == 0u) return LIB_STATUS_OK;
@@ -19,7 +19,7 @@ static lib_status lib_window_win32_mouse_registration(lib_win32_raw_input_device
     if (received != (lib_win32_uint)-1) {
         for (lib_win32_uint i = 0; i < received; ++i)
             if (devices[i].usUsagePage == 1u && devices[i].usUsage == 2u)
-                *mouse = devices[i];
+                *out_mouse = devices[i];
     }
     lib_release(devices);
     return received == (lib_win32_uint)-1 ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;

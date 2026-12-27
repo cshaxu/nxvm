@@ -171,6 +171,9 @@ void lib_window_test_retirement_wait(lib_window *window)
     lib_window_win32_state *state = (lib_window_win32_state *)window;
     lib_test_assert(lib_win32_wait_for_single_object(state->worker, 5000u) == LIB_WIN32_WAIT_OBJECT_0);
     lib_test_assert(!lib_win32_is_window(lib_window_win32_test_created));
+    /* An earlier wake can finish shutdown before the last sender runs. */
+    if (lib_window_win32_test_scenario == 0)
+        lib_test_assert(lib_window_notify(window) == LIB_STATUS_OK);
     if (lib_window_win32_test_scenario==10 || lib_window_win32_test_scenario==11) lib_test_assert(lib_window_win32_test_paint_ends>0);
 }
 void lib_window_test_retirement_dispose(void)

@@ -44,6 +44,8 @@ function resolve(files, file, name) {
     }
     const roots = [path.dirname(file), '.', 'src', 'test'];
     roots.push('src/' + file.split('/')[1], 'src/x86-core-base/machine');
+    if (/^test\/app-runos\/addon\/wddm\/(allocation|mode|runtime|transfer)\.c$/.test(file))
+        roots.push('src/app-runos/addon/wddm');
     for (const root of roots) {
         const candidate = path.join(root, name);
         if (files.has(candidate)) return candidate;
@@ -71,7 +73,21 @@ function isTest(file) {
     return file.startsWith('test/');
 }
 
+const hostFixtures = {
+    'lib/console-broker/display': ['lib_console_broker_display', 'kvm_console_broker_display'],
+    'lib/window/desktop': ['kvm_frontend', 'kvm_window_modal'],
+    'kvm/fixtures/window_frame': ['kvm_window_modal', 'kvm_window_retirement'],
+    'kvm/window/retirement': ['kvm_window_retirement']
+};
+
 function verify(file, target) {
+    if (file.startsWith('test/integration/shared/') && isTest(target)) {
+        const allowed = Object.entries(hostFixtures).some(([fixture, consumers]) =>
+            target === 'test/' + fixture + '_interface.h' &&
+            consumers.some(name => file === 'test/integration/shared/' + name + '_smoke.c'));
+        if (!allowed) throw Error('foreign host fixture');
+        return;
+    }
     const from = owner(file);
     const to = owner(target);
     const test = isTest(target);
@@ -153,6 +169,8 @@ for (const file of files) {
     }
 }
 
+assert.throws(() => verify('test/integration/shared/kvm_frontend_smoke.c',
+    'test/kvm/window/retirement_interface.h'), /foreign host fixture/);
 ownership.finish();
 if (process.argv[2]) require('./ownership.js').verifyGraph(process.argv[2]);
 assert.throws(() => verify('src/nxvm-machine/runtime/fake.c',

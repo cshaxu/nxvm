@@ -49,7 +49,7 @@ void kvm_window_test_text_raster(void)
     text->cells[67] = kvm_base_text_glyph(256u, 2u);
     text->font->secondary[0] = 0x80u;
     lib_test_assert(kvm_base_window_frame_validate(&storage.frame) == LIB_STATUS_OK);
-    lib_test_assert(kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, &damage, context));
+    lib_test_assert(kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, context, &damage));
     lib_u32 ink = 0u, paper = 0u;
     for (lib_size y = 0; y < 16; ++y) {
         lib_u32 *line = pixels + y * 544u;
@@ -63,11 +63,11 @@ void kvm_window_test_text_raster(void)
             lib_test_assert(line[x] == (!y && x == 67u * 8u ? 0x0000ffu : 0u));
     }
     lib_test_assert(ink && ink < 128u && paper);
-    lib_test_assert(!kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, &damage, context) && valid);
+    lib_test_assert(!kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, context, &damage) && valid);
     lib_window_test_retirement_raster(LIB_TRUE);
-    lib_test_assert(!kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, &damage, context) && !valid);
+    lib_test_assert(!kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, context, &damage) && !valid);
     lib_window_test_retirement_raster(LIB_FALSE);
-    lib_test_assert(kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, &damage, context));
+    lib_test_assert(kvm_window_render_frame(&storage.frame, pixels, 544, 16, &valid, context, &damage));
     lib_test_assert(damage.left == 0 && damage.right == 544 && damage.top == 0 && damage.bottom == 16);
     kvm_base_window_frame_release(&storage);
     lib_window_test_retirement_dispose_raster(context);

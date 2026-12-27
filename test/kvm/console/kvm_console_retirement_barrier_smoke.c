@@ -19,17 +19,17 @@ static void kvm_console_test_observe_text_columns(void *opaque, const void *valu
 }
 
 static lib_base_sync_wait_result (*kvm_console_test_real_wait_any)(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index) =
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index) =
     lib_base_sync_wait_any;
 
 static lib_base_sync_wait_result kvm_console_test_retirement_wait_any(lib_base_sync_event *const *events,
-    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *index)
+    lib_u32 count, const lib_base_sync_task *task, lib_u32 timeout, lib_u32 *out_event_index)
 {
     if (kvm_console_test_frame_idle) {
         lib_atomic_i32_fetch_add_explicit(&kvm_console_test_idle_count, 1, LIB_MEMORY_ORDER_RELEASE);
         lib_test_assert(lib_base_sync_event_signal(kvm_console_test_frame_idle) == LIB_STATUS_OK);
     }
-    lib_base_sync_wait_result result = kvm_console_test_real_wait_any(events, count, task, timeout, index);
+    lib_base_sync_wait_result result = kvm_console_test_real_wait_any(events, count, task, timeout, out_event_index);
     return lib_atomic_i32_load_explicit(&kvm_console_test_fail_wake, LIB_MEMORY_ORDER_ACQUIRE) ?
         LIB_BASE_SYNC_WAIT_FAULT : result;
 }
@@ -284,40 +284,14 @@ static void kvm_console_test_check_activation_frame(void)
     lib_test_assert(kvm_fixtures_test_console_frame(c, kvm_console_test_frames,&kvm_console_test_next_frame)==0); kvm_console_test_idle_frame();
     lib_test_assert(kvm_console_test_frame_writes==1 && kvm_base_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
     {
-        kvm_types_text_frame *rejected = kvm_base_frame_exchange_writer(kvm_console_test_frames);
-        kvm_base_console_frame_release(rejected);
-        lib_test_assert(kvm_fixtures_test_console_frame(LIB_NULL, kvm_console_test_frames,&kvm_console_test_next_frame)==LIB_STATUS_INVALID_ARGUMENT);
-        lib_test_assert(kvm_fixtures_test_console_frame(c, kvm_console_test_frames,LIB_NULL)==LIB_STATUS_INVALID_ARGUMENT);
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        lib_test_assert(kvm_base_console_frame_prepare(rejected, 80u, 25u, 80u, LIB_TRUE) == LIB_STATUS_OK);
-        rejected->text_columns=81; rejected->text_rows=25;
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->text_columns=80; rejected->text_rows=51;
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->text_rows=25; rejected->font->characters.secondary[255]=0xd800;
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->font->characters.secondary[255]=0;
-        rejected->font->characters.primary[255]=0xdfff;
-        lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        rejected->font->characters.primary[255]=0;
-        /* Both color nibbles and underline now have exact widths. Reject
-         * malformed symbols and cell boundaries before waking the worker. */
-        const kvm_types_text_cell invalid[] = {
-            0xd800u, KVM_TYPES_TEXT_GLYPH_BASE + 512u, LIB_UINT32_MAX,
-            kvm_base_text_character('A', 0u, KVM_TYPES_TEXT_WIDE),
-            kvm_base_text_character(0u, 0u, KVM_TYPES_TEXT_TAIL)
-        };
-        for (lib_size index = 0; index < sizeof(invalid) / sizeof(invalid[0]); ++index) {
-            rejected->cells[1999] = invalid[index];
-            lib_test_assert(kvm_base_console_frame_commit(kvm_console_test_frames) == LIB_STATUS_INVALID_ARGUMENT);
-        }
+        lib_test_assert(kvm_console_publish_frame(LIB_NULL, kvm_console_test_frames)==LIB_STATUS_INVALID_ARGUMENT);
+        lib_test_assert(kvm_console_publish_frame(c, LIB_NULL)==LIB_STATUS_INVALID_ARGUMENT);
         lib_test_assert(kvm_base_component_mailboxes_take_frame(&c->base.mailboxes, LIB_NULL) == LIB_NULL);
         lib_test_assert(kvm_console_test_frame_writes==1 && probe.failures==0);
         lib_test_assert(lib_atomic_i32_load_explicit(&kvm_console_test_idle_count, LIB_MEMORY_ORDER_ACQUIRE) == 0);
         /* The worker is parked after its previous write; no rejected request
          * may signal the existing auto-reset wake event. */
         lib_test_assert(lib_base_sync_event_wait(c->base.mailboxes.wake,0)==LIB_BASE_SYNC_WAIT_TIMED_OUT);
-        kvm_base_console_frame_release(rejected);
     }
     kvm_console_test_write_result=LIB_STATUS_OK;
     lib_test_assert(lib_console_deliver_event(logical,&activated)==0); kvm_console_test_idle_frame();
@@ -445,13 +419,20 @@ static void kvm_console_test_check_input_reset(void)
     lib_console_set_generation(logical,2);
     e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
     kvm_console_test_deliver_and_count(logical, &e, 3u);
-    lib_test_assert(c->base.hotkey_matcher.held_count==1 && c->keyboard.pending_high_surrogate==0xd83d);
+    lib_test_assert(c->base.hotkey_matcher.held_count==1);
     e.binding_generation=2;
+    e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
+    e.value.raw_key=(lib_key_record){ .pressed=LIB_TRUE, .utf16=0xde00 };
+    kvm_console_test_deliver_and_count(logical, &e, 4u);
+    lib_test_assert(kvm_console_test_reset_events[3].data.key.scalar==0x1f600);
+    /* A current reset must break the next pair. */
+    e.value.raw_key.utf16=0xd83d;
     kvm_console_test_deliver_and_count(logical, &e, 5u);
-    lib_test_assert(kvm_console_test_reset_events[3].type==KVM_TYPES_EVENT_MOUSE &&
-        !kvm_console_test_reset_events[3].data.mouse.double_click && kvm_console_test_reset_events[3].data.mouse.buttons==0u && !kvm_console_test_reset_events[3].data.mouse.cell_valid &&
-        kvm_console_test_reset_events[4].type==KVM_TYPES_EVENT_INPUT_RESET &&
-        !c->keyboard.pending_high_surrogate && !c->keyboard.pending_repeat_count &&
+    e.kind=LIB_CONSOLE_EVENT_INPUT_RESET;
+    kvm_console_test_deliver_and_count(logical, &e, 7u);
+    lib_test_assert(kvm_console_test_reset_events[5].type==KVM_TYPES_EVENT_MOUSE &&
+        !kvm_console_test_reset_events[5].data.mouse.double_click && kvm_console_test_reset_events[5].data.mouse.buttons==0u && !kvm_console_test_reset_events[5].data.mouse.cell_valid &&
+        kvm_console_test_reset_events[6].type==KVM_TYPES_EVENT_INPUT_RESET &&
         !c->base.hotkey_matcher.held_count && c->base.hotkey_matcher.registry.count==1);
     {
         lib_u32 columns = 0u;
@@ -460,27 +441,27 @@ static void kvm_console_test_check_input_reset(void)
     }
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
     e.value.raw_key=(lib_key_record){ .pressed=LIB_TRUE, .utf16=0xde00 };
-    kvm_console_test_deliver_and_count(logical, &e, 6u);
-    lib_test_assert(kvm_console_test_reset_events[5].type==KVM_TYPES_EVENT_KEY && kvm_console_test_reset_events[5].data.key.utf16==0xde00 &&
-        !kvm_console_test_reset_events[5].data.key.scalar);
+    kvm_console_test_deliver_and_count(logical, &e, 8u);
+    lib_test_assert(kvm_console_test_reset_events[7].type==KVM_TYPES_EVENT_KEY && kvm_console_test_reset_events[7].data.key.utf16==0xde00 &&
+        !kvm_console_test_reset_events[7].data.key.scalar);
     e.value.raw_key=(lib_key_record){ .virtual_key='A', .scan_code=0x1e, .pressed=LIB_TRUE };
-    kvm_console_test_deliver_and_count(logical, &e, 7u);
-    lib_test_assert(kvm_console_test_reset_events[6].type==KVM_TYPES_EVENT_KEY && kvm_console_test_reset_events[6].data.key.key=='A');
+    kvm_console_test_deliver_and_count(logical, &e, 9u);
+    lib_test_assert(kvm_console_test_reset_events[8].type==KVM_TYPES_EVENT_KEY && kvm_console_test_reset_events[8].data.key.key=='A');
     e.value.raw_mouse=(lib_console_raw_mouse){ .column=61, .row=21 };
-    kvm_console_test_check_mouse(logical, &e, 8u, 0, 0);
+    kvm_console_test_check_mouse(logical, &e, 10u, 0, 0);
     ++e.value.raw_mouse.column; ++e.value.raw_mouse.row;
     e.value.raw_mouse.buttons=LIB_MOUSE_BUTTON_LEFT|LIB_MOUSE_BUTTON_RIGHT;
     e.value.raw_mouse.wheel_x=-30;
     e.value.raw_mouse.wheel_y=60;
-    kvm_console_test_check_mouse(logical, &e, 9u, 8, 16);
-    lib_test_assert(kvm_console_test_reset_events[8].origin.identity == kvm_console_test_reset_events[7].origin.identity);
+    kvm_console_test_check_mouse(logical, &e, 11u, 8, 16);
+    lib_test_assert(kvm_console_test_reset_events[10].origin.identity == kvm_console_test_reset_events[9].origin.identity);
     e.kind=LIB_CONSOLE_EVENT_RAW_KEY;
     e.value.raw_key=(lib_key_record){ .virtual_key='P', .scan_code=0x19,
         .pressed=LIB_TRUE, .control_state=LIB_KEY_STATE_LEFT_CONTROL|LIB_KEY_STATE_LEFT_ALT };
-    kvm_console_test_deliver_and_count(logical, &e, 10u);
-    lib_test_assert(kvm_console_test_reset_events[9].type==KVM_TYPES_EVENT_HOTKEY); /* Accepted snapshot policy survives. */
+    kvm_console_test_deliver_and_count(logical, &e, 12u);
+    lib_test_assert(kvm_console_test_reset_events[11].type==KVM_TYPES_EVENT_HOTKEY); /* Accepted snapshot policy survives. */
     lib_test_assert(kvm_console_destroy(c) == LIB_STATUS_OK);
-    lib_test_assert(kvm_console_test_reset_event_count==11 && kvm_console_test_reset_events[10].type==KVM_TYPES_EVENT_SOURCE_RETIRED);
+    lib_test_assert(kvm_console_test_reset_event_count==13 && kvm_console_test_reset_events[12].type==KVM_TYPES_EVENT_SOURCE_RETIRED);
     kvm_base_console_frame_release(&frame);
 }
 

@@ -28,10 +28,10 @@ static lib_win32_hresult lib_audio_pcm_win32_test_initialize(void *reserved, lib
     return status;
 }
 
-static lib_win32_hresult lib_audio_pcm_win32_test_obtain(void **out, lib_size slot)
+static lib_win32_hresult lib_audio_pcm_win32_test_obtain(lib_size slot, void **out_object)
 {
     lib_win32_hresult status = lib_audio_pcm_win32_test_result();
-    if (status >= 0) { *out = &lib_audio_pcm_win32_test_objects[slot]; ++lib_audio_pcm_win32_test_acquired; }
+    if (status >= 0) { *out_object = &lib_audio_pcm_win32_test_objects[slot]; ++lib_audio_pcm_win32_test_acquired; }
     return status;
 }
 
@@ -51,20 +51,20 @@ static lib_win32_hresult lib_audio_pcm_win32_test_format_check(const lib_win32_w
 static lib_win32_handle lib_audio_pcm_win32_test_event_create(void)
 { return lib_audio_pcm_win32_test_result() < 0 ? LIB_NULL : &lib_audio_pcm_win32_test_objects[4 + lib_audio_pcm_win32_test_events_created++]; }
 
-static lib_win32_hresult lib_audio_pcm_win32_test_buffer_size(lib_win32_uint32 *frames)
-{ *frames = 4; return lib_audio_pcm_win32_test_result(); }
+static lib_win32_hresult lib_audio_pcm_win32_test_buffer_size(lib_win32_uint32 *out_frames)
+{ *out_frames = 4; return lib_audio_pcm_win32_test_result(); }
 
-static lib_win32_hresult lib_audio_pcm_win32_test_get_padding(lib_win32_uint32 *frames)
-{ ++lib_audio_pcm_win32_test_padding_queries; *frames = lib_audio_pcm_win32_test_padding; return lib_audio_pcm_win32_test_result(); }
+static lib_win32_hresult lib_audio_pcm_win32_test_get_padding(lib_win32_uint32 *out_frames)
+{ ++lib_audio_pcm_win32_test_padding_queries; *out_frames = lib_audio_pcm_win32_test_padding; return lib_audio_pcm_win32_test_result(); }
 
-static lib_win32_hresult lib_audio_pcm_win32_test_get_buffer(lib_win32_uint32 frames, lib_win32_byte **out)
+static lib_win32_hresult lib_audio_pcm_win32_test_get_buffer(lib_win32_uint32 frames, lib_win32_byte **out_buffer)
 {
     lib_test_assert(frames > 0 && frames <= 4);
     lib_win32_hresult status = lib_audio_pcm_win32_test_result();
     if (status >= 0) {
         lib_audio_pcm_win32_test_pending_frames = frames;
         lib_memory_set(lib_audio_pcm_win32_test_native_buffer, 0x5a, sizeof(lib_audio_pcm_win32_test_native_buffer));
-        *out = (lib_win32_byte *)lib_audio_pcm_win32_test_native_buffer;
+        *out_buffer = (lib_win32_byte *)lib_audio_pcm_win32_test_native_buffer;
     }
     return status;
 }
@@ -104,15 +104,15 @@ static lib_win32_dword lib_audio_pcm_win32_test_wait_events(lib_win32_dword coun
 #undef lib_win32_co_uninitialize
 #define lib_win32_co_uninitialize() ((void)++lib_audio_pcm_win32_test_uninitialized)
 #undef lib_win32_co_create_instance
-#define lib_win32_co_create_instance(c,o,f,i,p) ((void)(c),(void)(o),(void)(f),(void)(i),lib_audio_pcm_win32_test_obtain(p,0))
+#define lib_win32_co_create_instance(c,o,f,i,p) ((void)(c),(void)(o),(void)(f),(void)(i),lib_audio_pcm_win32_test_obtain(0,p))
 #undef lib_win32_audio_device_enumerator_get_default_endpoint
-#define lib_win32_audio_device_enumerator_get_default_endpoint(e,d,r,p) ((void)(e),(void)(d),(void)(r),lib_audio_pcm_win32_test_obtain((void **)(p),1))
+#define lib_win32_audio_device_enumerator_get_default_endpoint(e,d,r,p) ((void)(e),(void)(d),(void)(r),lib_audio_pcm_win32_test_obtain(1,(void **)(p)))
 #undef lib_win32_audio_device_activate
-#define lib_win32_audio_device_activate(d,i,f,p,o) ((void)(d),(void)(i),(void)(f),(void)(p),lib_audio_pcm_win32_test_obtain(o,2))
+#define lib_win32_audio_device_activate(d,i,f,p,o) ((void)(d),(void)(i),(void)(f),(void)(p),lib_audio_pcm_win32_test_obtain(2,o))
 #undef lib_win32_audio_client_initialize
 #define lib_win32_audio_client_initialize(c,m,f,b,p,w,g) ((void)(c),(void)(m),(void)(b),(void)(p),(void)(g),lib_audio_pcm_win32_test_format_check(w,f))
 #undef lib_win32_audio_client_get_service
-#define lib_win32_audio_client_get_service(c,i,p) ((void)(c),(void)(i),lib_audio_pcm_win32_test_obtain(p,3))
+#define lib_win32_audio_client_get_service(c,i,p) ((void)(c),(void)(i),lib_audio_pcm_win32_test_obtain(3,p))
 #undef lib_win32_audio_client_get_buffer_size
 #define lib_win32_audio_client_get_buffer_size(c,p) ((void)(c),lib_audio_pcm_win32_test_buffer_size(p))
 #undef lib_win32_audio_client_get_current_padding

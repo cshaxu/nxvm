@@ -1,11 +1,9 @@
-#ifndef LIB_BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
-#define LIB_BASE_TEST_KEYBOARD_CHARACTER_INTERFACE_H
-
 #include "lib/types/test_interface.h"
-#include "lib/base/input_adapter_interface.h"
+#include "lib/base/input.h"
 
-static void lib_base_test_check_keyboard_characters(lib_base_keyboard_decoder decoder)
+int main(void)
 {
+    lib_base_keyboard_decoder decoder = { 0 };
     lib_key_event input;
     lib_base_keyboard_record record = { .kind = LIB_BASE_KEYBOARD_CHARACTER, .utf16 = 0xd83d, .repeat_count = 1 };
     lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
@@ -56,6 +54,18 @@ static void lib_base_test_check_keyboard_characters(lib_base_keyboard_decoder de
         lib_test_assert(characters==cases[n].characters && repeats==cases[n].repeats_total);
         lib_test_assert(decoder.pending_high_surrogate==0);
     }
-}
 
-#endif
+    record = (lib_base_keyboard_record){ .kind = LIB_BASE_KEYBOARD_COMBINED,
+        .key = 0xffffu, .scan = 0x1cu, .pressed = LIB_TRUE };
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
+    record.utf16 = 0xdbffu;
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
+    record.pressed = LIB_FALSE;
+    record.utf16 = 0xdfffu;
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
+    lib_test_assert(!input.scalar && decoder.pending_high_surrogate==0xdbffu);
+    record.pressed = LIB_TRUE;
+    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_EMITTED);
+    lib_test_assert(input.scalar==0x10ffffu && !input.key && !input.scan_code);
+    return 0;
+}

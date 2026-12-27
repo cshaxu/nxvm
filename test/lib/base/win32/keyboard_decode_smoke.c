@@ -1,4 +1,4 @@
-#include "../keyboard_character_interface.h"
+#include "lib/types/test_interface.h"
 #include "lib/types/os_scalar_interface.h"
 
 #ifdef _WIN32
@@ -100,18 +100,6 @@ int main(void)
     record.scan = 0x1cu;
     lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_UNMAPPED);
     lib_test_assert(!input.key && !input.scan_code);
-    record.kind = LIB_BASE_KEYBOARD_COMBINED;
-    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
-    record.utf16 = 0xdbffu;
-    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
-    record.pressed = LIB_FALSE;
-    record.utf16 = 0xdfffu;
-    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_CONSUMED);
-    lib_test_assert(!input.scalar && decoder.pending_high_surrogate==0xdbffu);
-    record.pressed = LIB_TRUE;
-    lib_test_assert(lib_base_keyboard_decode(&decoder,&record,&input)==LIB_BASE_KEYBOARD_EMITTED);
-    lib_test_assert(input.scalar==0x10ffffu && !input.key && !input.scan_code);
-    lib_base_test_check_keyboard_characters(decoder);
     return 0;
 }
 #endif

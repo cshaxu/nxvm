@@ -136,6 +136,12 @@ static lib_bool emulator_session_apply_result(emulator_session *session,
     return LIB_TRUE;
 }
 
+static const char *const emulator_session_failures[EMULATOR_SESSION_EVENT_COUNT] = {
+    [EMULATOR_SESSION_EVENT_CONSOLE_FAILED] = "Console input failed.\r\n",
+    [EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED] = "KVM input delivery failed.\r\n",
+    [EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED] = "Control queue delivery failed.\r\n"
+};
+
 static lib_bool emulator_session_drive(emulator_session *session)
 {
     kvm_session_surface_action action;
@@ -150,8 +156,13 @@ static lib_bool emulator_session_drive(emulator_session *session)
     action = emulator_session_state_take_action(&session->state);
     if (action != KVM_SESSION_SURFACE_NONE &&
         emulator_session_presentation_apply_action(session->presentation, action,
-            session->state.runtime_actual) != LIB_STATUS_OK)
+            session->state.runtime_actual) != LIB_STATUS_OK) {
+        /* Synchronous completion may fail before the next queue take. */
+        emulator_session_event_kind kind = emulator_session_queue_pending_failure(&session->queue);
+        if (kind != EMULATOR_SESSION_EVENT_COUNT)
+            (void)emulator_session_presentation_write_monitor(session->presentation, emulator_session_failures[kind]);
         return LIB_FALSE;
+    }
     if (!available || !emulator_session_state_frame_targets_ready(&session->state))
         return LIB_TRUE;
     vm_console_current = session->state.vm_console_actual &&
@@ -329,15 +340,18 @@ lib_bool emulator_session_enqueue_presentation_event(void *context, const emulat
         return emulator_session_queue_push_monitor_line(&session->queue, &event->value.line,
             event->monitor_line_rejected);
     case EMULATOR_SESSION_PRESENTATION_EVENT_COMPONENT_COMPLETED:
-        return emulator_session_queue_push_component_completed(&session->queue,
-            event->value.component.component, event->value.component.exists);
+        return emulator_session_queue_push(&session->queue, &(emulator_session_event){
+            .kind = EMULATOR_SESSION_EVENT_COMPONENT_COMPLETED,
+            .value.component = { event->value.component.component, event->value.component.exists } });
     case EMULATOR_SESSION_PRESENTATION_EVENT_BROKER_COMPLETED:
-        return emulator_session_queue_push_broker_completed(&session->queue,
-            event->value.broker_vm_console_current);
+        return emulator_session_queue_push(&session->queue, &(emulator_session_event){
+            .kind = EMULATOR_SESSION_EVENT_BROKER_COMPLETED,
+            .value.broker_vm_console_current = event->value.broker_vm_console_current });
     case EMULATOR_SESSION_PRESENTATION_EVENT_KVM_DELIVERY_FAILED:
-        return emulator_session_queue_push_kvm_delivery_failed(&session->queue,
-            event->value.delivery_failure.source_identity,
-            event->value.delivery_failure.status, event->run_generation);
+        return emulator_session_queue_push(&session->queue, &(emulator_session_event){
+            .kind = EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED, .run_generation = event->run_generation,
+            .value.delivery_failure = { event->value.delivery_failure.source_identity,
+                event->value.delivery_failure.status } });
     case EMULATOR_SESSION_PRESENTATION_EVENT_CONSOLE_FAILED:
         return emulator_session_queue_push_console_failed(&session->queue);
     }
@@ -384,15 +398,10 @@ lib_bool emulator_session_run(emulator_session *session)
     if (result.exit_requested) return LIB_TRUE;
     if (!emulator_session_apply_result(session, &result) || !emulator_session_arm_if_ready(session))
         return LIB_FALSE;
-    static const char *const failures[EMULATOR_SESSION_EVENT_COUNT] = {
-        [EMULATOR_SESSION_EVENT_CONSOLE_FAILED] = "Console input failed.\r\n",
-        [EMULATOR_SESSION_EVENT_KVM_DELIVERY_FAILED] = "KVM input delivery failed.\r\n",
-        [EMULATOR_SESSION_EVENT_QUEUE_DELIVERY_FAILED] = "Control queue delivery failed.\r\n"
-    };
     for (;;) {
         emulator_session_event event;
         /* No periodic work: a failed indefinite wait is terminal, not idle. */
-        if (!emulator_session_queue_take(&session->queue, &event, LIB_UINT32_MAX)) return LIB_FALSE;
+        if (!emulator_session_queue_take(&session->queue, LIB_TRUE, &event)) return LIB_FALSE;
         if (event.kind == EMULATOR_SESSION_EVENT_KVM_INPUT) {
             if (!emulator_session_accept_kvm_event(&event,
                     emulator_machine_run_generation(session->machine),
@@ -402,8 +411,8 @@ lib_bool emulator_session_run(emulator_session *session)
             if (!emulator_session_drive(session) || !emulator_session_arm_if_ready(session)) return LIB_FALSE;
             continue;
         }
-        if (failures[event.kind]) {
-            (void)emulator_session_presentation_write_monitor(session->presentation, failures[event.kind]);
+        if (emulator_session_failures[event.kind]) {
+            (void)emulator_session_presentation_write_monitor(session->presentation, emulator_session_failures[event.kind]);
             return LIB_FALSE;
         }
         if (event.kind == EMULATOR_SESSION_EVENT_RUNTIME_COMPLETED) {

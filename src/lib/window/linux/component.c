@@ -8,7 +8,7 @@ lib_status lib_window_start(const lib_window_callbacks *callbacks, void *context
 {
     (void)callbacks;
     (void)context;
-    (void)out_window;
+    *out_window = LIB_NULL;
     return LIB_STATUS_UNSUPPORTED;
 }
 

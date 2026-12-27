@@ -17,7 +17,7 @@ typedef struct ibmpc_product_context {
 
 lib_status ibmpc_product_initialize(ibmpc_product_context *product,
     emulator_machine *machine, const ibmpc_product_extensions *extensions,
-    emulator_session_command_provider *provider);
+    emulator_session_command_provider *out_provider);
 void ibmpc_product_dispose(ibmpc_product_context *product);
 
 /* Borrow the App's descriptor only for this call. */

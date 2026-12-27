@@ -106,10 +106,10 @@ file(WRITE "${probe}/actual.c" [=[
 #error "Hotkey can see the excluded product"
 #endif
 static lib_bool submit(void *context, emulator_machine *machine,
-    emulator_session_machine_state state, const char *id, emulator_session_command_result *out)
+    emulator_session_machine_state state, const char *id, emulator_session_command_result *out_result)
 {
     (void)machine;
-    (void)out;
+    (void)out_result;
     return context && state == EMULATOR_SESSION_MACHINE_RUNNING && !lib_text_compare(id, "custom");
 }
 int main(void)

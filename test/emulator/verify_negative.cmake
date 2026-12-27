@@ -2,7 +2,8 @@ cmake_minimum_required(VERSION 3.23)
 if(NOT DEFINED EMULATOR_ROOT OR NOT DEFINED PROBE_ROOT)
     message(FATAL_ERROR "Explicit Emulator and probe roots required")
 endif()
-file(REMOVE_RECURSE "${PROBE_ROOT}")
+string(RANDOM LENGTH 12 child)
+set(PROBE_ROOT "${PROBE_ROOT}/probe-${child}")
 file(MAKE_DIRECTORY "${PROBE_ROOT}/machine")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
 set(verifier "${EMULATOR_ROOT}/verify_corpus.cmake")
@@ -173,11 +174,21 @@ function(emulator_test_check_driver path header expected)
     set(TEST_ROOT "${PROBE_ROOT}")
     set(TEST_LAYER emulator)
     set(TEST_SOURCE_ROOT "${EMULATOR_ROOT}")
-    file(WRITE "${TEST_ROOT}/${path}" "#include \"${header}\"\n")
-    lib_test_verify("${expected}" include "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")
+    file(WRITE "${TEST_ROOT}/${path}" "#include \"${header}\"\n${ARGV3}")
+    lib_test_verify("${expected}" include "${CMAKE_CURRENT_LIST_DIR}/verify_test_boundaries.cmake")
     file(REMOVE "${TEST_ROOT}/${path}")
 endfunction()
 emulator_test_check_driver(machine/probe.c lib/types/test_interface.h "")
+emulator_test_check_driver(session/probe.c kvm/session/session_interface.h "Direct hotkey assertions"
+    "lib_test_assert (\n kvm_session_handle_hotkey (session, &event, &handled) == LIB_STATUS_OK);")
+emulator_test_check_driver(session/probe.c kvm/session/session_interface.h ""
+    "kvm_session_handle_hotkey(session, &event, &handled); /* lib_test_assert(kvm_session_handle_hotkey( */")
+emulator_test_check_driver(session/probe.c kvm/session/session_interface.h "Direct hotkey assertions"
+    "lib_test_assert(LIB_STATUS_OK == (kvm_session_handle_hotkey(session, &event, &handled)));")
+emulator_test_check_driver(session/probe.c kvm/session/session_interface.h "Direct hotkey assertions"
+    "lib_test_assert((kvm_session_handle_hotkey /* label */\n(session, &event, &handled)) == LIB_STATUS_OK);")
+emulator_test_check_driver(session/probe.c kvm/session/session_interface.h ""
+    "lib_test_assert(kvm_session_handle_hotkey_extra() && f()); kvm_session_handle_hotkey(session, &event, &handled);")
 emulator_test_check_driver(snapshot/probe.c lib/storage/file_interface.h "")
 emulator_test_check_driver(snapshot/probe.c emulator/machine/machine_interface.h "")
 emulator_test_check_driver(snapshot/probe.c emulator/machine/input_queue.h "Foreign private implementation")
@@ -264,3 +275,4 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -S "${leaf}" -B "${leaf}/out" -G Ninj
     "-DCMAKE_C_COMPILER=${compiler}" "-Ddriver=${CMAKE_CURRENT_LIST_DIR}/product/monitor_smoke.c"
     COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${leaf}/out" COMMAND_ERROR_IS_FATAL ANY)
+file(REMOVE_RECURSE "${PROBE_ROOT}")

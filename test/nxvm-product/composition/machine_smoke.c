@@ -4,10 +4,10 @@
 static nxvm_machine_runtime_speed nxvm_product_test_composition_current = NXVM_MACHINE_RUNTIME_SPEED_STANDARD;
 
 static lib_status nxvm_product_test_composition_information(const void *context, const void *machine,
-    nxvm_product_composition_information *out)
+    nxvm_product_composition_information *out_information)
 {
     lib_test_assert(context == machine);
-    *out = (nxvm_product_composition_information){
+    *out_information = (nxvm_product_composition_information){
         .machine_name = "fixture", .cpu_name = "fixture-cpu",
         .memory_bytes = 1024u, .floppy_image_bytes = 512u,
         .floppy_media_inserted = LIB_TRUE, .fixed_disk_present = LIB_TRUE,
@@ -16,10 +16,10 @@ static lib_status nxvm_product_test_composition_information(const void *context,
     return LIB_STATUS_OK;
 }
 
-static lib_status nxvm_product_test_composition_get_speed(const void *machine, nxvm_machine_runtime_speed *out)
+static lib_status nxvm_product_test_composition_get_speed(const void *machine, nxvm_machine_runtime_speed *out_speed)
 {
     lib_test_assert(machine == &nxvm_product_test_composition_current);
-    *out = nxvm_product_test_composition_current;
+    *out_speed = nxvm_product_test_composition_current;
     return LIB_STATUS_OK;
 }
 

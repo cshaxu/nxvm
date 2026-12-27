@@ -15,7 +15,6 @@ static void lib_base_linux_test_release(void *memory)
 #define lib_allocate lib_base_linux_test_allocate_plain
 #define lib_release lib_base_linux_test_release
 #include "lib/base/linux/sync.c"
-#include "../sync_contract_interface.h"
 
 static lib_base_sync_event *lib_base_linux_test_signal_event;
 static void lib_base_linux_test_task_entry(void *context, const lib_base_sync_task *task)
@@ -44,6 +43,23 @@ int main(void)
     lib_test_assert(lib_base_linux_test_live_mutexes == 1);
     lib_base_sync_mutex_lock(mutex);
     lib_test_assert(mutex->gate.locked);
+    lib_base_sync_condition *condition = (void *)1;
+    lib_base_linux_test_default_attributes = LIB_TRUE;
+    lib_base_linux_test_fail_init_step = lib_base_linux_test_init_step + 1;
+    lib_test_assert(lib_base_sync_condition_create(&condition) == LIB_STATUS_IO_ERROR);
+    lib_test_assert(condition == LIB_NULL);
+    lib_base_sync_condition_destroy(condition);
+    lib_test_assert(lib_base_sync_condition_create(&condition) == LIB_STATUS_OK);
+    lib_base_linux_test_default_attributes = LIB_FALSE;
+    lib_test_assert(lib_base_sync_condition_wait(condition, mutex) && mutex->gate.locked);
+    lib_base_linux_test_wait_result = 5;
+    lib_test_assert(!lib_base_sync_condition_wait(condition, mutex));
+    lib_test_assert(mutex->gate.locked);
+    lib_base_linux_test_wait_result = 0;
+    lib_base_sync_condition_notify(condition);
+    lib_base_sync_condition_destroy(condition);
+    lib_test_assert(lib_base_linux_test_live_conditions == 0);
+    lib_base_linux_test_wait_calls = 0;
     lib_base_sync_mutex_unlock(mutex);
     lib_test_assert(!mutex->gate.locked);
     lib_base_sync_mutex_destroy(mutex);
@@ -128,12 +144,13 @@ int main(void)
         lib_u32 before = lib_base_linux_test_allocations;
         lib_test_assert(lib_base_sync_task_create(lib_base_linux_test_task_entry, &task, &task) == LIB_STATUS_OK);
         lib_test_assert(lib_base_linux_test_allocations == before + 2); /* Task + existing cancellation Event. */
-        lib_base_test_check_sync_contract(task, events[0], events[1]);
         lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_TIMED_OUT);
         lib_test_assert(index == LIB_UINT32_MAX);
         lib_test_assert(lib_base_sync_event_signal(events[1]) == LIB_STATUS_OK);
         lib_test_assert(lib_base_sync_wait_any(events, 2, task, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 1);
-        lib_base_test_check_cancel_priority(task, events);
+        lib_test_assert(lib_base_sync_event_signal(events[0]) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_platform_event_wait_many(events, 2, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 0);
+        lib_test_assert(lib_base_sync_platform_event_wait_many(events, 2, 0, &index) == LIB_BASE_SYNC_WAIT_SIGNALED && index == 1);
         lib_base_sync_event_destroy(events[0]);
         lib_base_sync_event_destroy(events[1]);
         lib_base_linux_test_fail_join = 1;

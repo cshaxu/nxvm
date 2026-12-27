@@ -22,6 +22,7 @@ typedef struct { lib_linux_time_t tv_sec; lib_i64 tv_nsec; } lib_linux_timespec;
 #define LIB_LINUX_EINTR 4
 
 static lib_i32 lib_linux_errno;
+static lib_bool lib_base_linux_test_default_attributes;
 static lib_i32 lib_base_linux_test_fail_init_step, lib_base_linux_test_init_step, lib_base_linux_test_live_mutexes, lib_base_linux_test_live_conditions, lib_base_linux_test_live_attributes;
 static lib_i32 lib_base_linux_test_wait_calls, lib_base_linux_test_wait_result, lib_base_linux_test_clock_failure, lib_base_linux_test_sleep_calls;
 static lib_i32 lib_base_linux_test_interrupt_sleep;
@@ -47,13 +48,13 @@ static inline lib_i32 lib_linux_pthread_condattr_setclock(lib_linux_pthread_cond
 static inline lib_i32 lib_linux_pthread_condattr_destroy(lib_linux_pthread_condattr_t *a)
 { lib_test_assert(a->alive); a->alive = LIB_FALSE; --lib_base_linux_test_live_attributes; return 0; }
 static inline lib_i32 lib_linux_pthread_cond_init(lib_linux_pthread_cond_t *c, const lib_linux_pthread_condattr_t *a)
-{ lib_test_assert(a && a->alive && a->clock == LIB_LINUX_CLOCK_MONOTONIC); if (lib_base_linux_test_init_failed()) return 1; c->alive = LIB_TRUE; ++lib_base_linux_test_live_conditions; return 0; }
-static inline lib_i32 lib_base_linux_test_pthread_cond_destroy(lib_linux_pthread_cond_t *c)
+{ lib_test_assert(a == LIB_NULL ? lib_base_linux_test_default_attributes : a->alive && a->clock == LIB_LINUX_CLOCK_MONOTONIC); if (lib_base_linux_test_init_failed()) return 1; c->alive = LIB_TRUE; ++lib_base_linux_test_live_conditions; return 0; }
+static inline lib_i32 lib_linux_pthread_cond_destroy(lib_linux_pthread_cond_t *c)
 { lib_test_assert(c->alive); c->alive = LIB_FALSE; --lib_base_linux_test_live_conditions; return 0; }
-static inline lib_i32 lib_base_linux_test_pthread_cond_signal(lib_linux_pthread_cond_t *c)
+static inline lib_i32 lib_linux_pthread_cond_signal(lib_linux_pthread_cond_t *c)
 { lib_test_assert(c->alive); return lib_base_linux_test_fail_signal; }
 static inline lib_i32 lib_linux_pthread_cond_broadcast(lib_linux_pthread_cond_t *c)
-{ return lib_base_linux_test_pthread_cond_signal(c); }
+{ return lib_linux_pthread_cond_signal(c); }
 static inline lib_i32 lib_linux_pthread_once(lib_linux_pthread_once_t *once, void (*fn)(void))
 { if (!*once) { *once = 1; fn(); } return 0; }
 static inline lib_i32 lib_linux_pthread_cond_wait(lib_linux_pthread_cond_t *c, lib_linux_pthread_mutex_t *m)

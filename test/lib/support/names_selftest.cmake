@@ -18,7 +18,12 @@ lib_test_name_probe(src-linear-good src x86-debug "add_library(@owner@-product-l
 lib_test_name_probe(src-linear-bad src x86-debug "add_library(@owner@-linear INTERFACE)" "Invalid shared target")
 lib_test_name_probe(test-lib-good test lib "add_custom_target(shared-lib-tests)" "")
 lib_test_name_probe(test-group-bad test kvm "add_custom_target(shared-lib-tests-old)" "Invalid shared target")
-lib_test_name_probe(test-registration-good test ibmpc-product "add_test(NAME ibmpc-product.debug_result COMMAND probe)" "")
+lib_test_name_probe(test-helper-late test lib "add_library(lib-test-late INTERFACE)" "Unregistered test target")
+lib_test_name_probe(test-registration-good test ibmpc-product [[
+add_test(NAME ibmpc-product.debug_result COMMAND probe)
+set_tests_properties(ibmpc-product.debug_result PROPERTIES LABELS "unit;ibmpc-product")
+lib_test_verify_registration(ibmpc-product)
+]] "")
 lib_test_name_probe(test-registration-bad test emulator "add_test(NAME emulator.invalid__id COMMAND probe)" "Invalid shared CTest")
 lib_test_name_probe(test-lib-object test lib [[
 file(WRITE probe.c "")

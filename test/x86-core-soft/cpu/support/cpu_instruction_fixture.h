@@ -396,13 +396,13 @@ static inline void x86_core_soft_test_cpu_support_instruction_seed_stack(x86_cor
 }
 
 static inline lib_bool x86_core_soft_test_cpu_support_instruction_inc_dec_run(x86_core_soft_test_cpu_support_instruction_fixture *state, const lib_u8 *code,
-    lib_size bytes, lib_bool fault, x86_core_soft_cpu_registers *out,
+    lib_size bytes, lib_bool fault, x86_core_soft_cpu_registers *out_registers,
     x86_core_base_cpu_diagnostic *diagnostic)
 {
     lib_status status;
 
     if (fault) state->cpu.data.idtr.limit = 0x17u;
-    status = x86_core_soft_test_cpu_support_instruction_run(state, code, (lib_u8)bytes, out);
+    status = x86_core_soft_test_cpu_support_instruction_run(state, code, (lib_u8)bytes, out_registers);
     *diagnostic = (x86_core_base_cpu_diagnostic){0};
     diagnostic->first_fault = state->fault;
     return status == (fault ? LIB_STATUS_INTERNAL_ERROR : LIB_STATUS_OK);

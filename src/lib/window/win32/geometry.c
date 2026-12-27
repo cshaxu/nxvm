@@ -169,8 +169,8 @@ lib_bool lib_window_set_fullscreen(lib_window *context, lib_bool enabled)
 }
 
 void lib_window_win32_initial_bounds(const lib_window_callbacks *callbacks,
-    lib_i32 *left, lib_i32 *top, lib_i32 *width,
-    lib_i32 *height)
+    lib_i32 *out_left, lib_i32 *out_top, lib_i32 *out_width,
+    lib_i32 *out_height)
 {
     lib_win32_point point = { 0, 0 };
     lib_win32_monitorinfo monitor_info;
@@ -184,8 +184,8 @@ void lib_window_win32_initial_bounds(const lib_window_callbacks *callbacks,
     if (monitor && lib_win32_get_monitor_info_a(monitor, &monitor_info))
         work = lib_window_win32_rect_value(&monitor_info.rcWork);
     lib_bool positioned = callbacks->initial_bounds(&work, &fitted);
-    *left = positioned ? fitted.left : LIB_WIN32_CW_USEDEFAULT;
-    *top = positioned ? fitted.top : 0;
-    *width = fitted.right - fitted.left;
-    *height = fitted.bottom - fitted.top;
+    *out_left = positioned ? fitted.left : LIB_WIN32_CW_USEDEFAULT;
+    *out_top = positioned ? fitted.top : 0;
+    *out_width = fitted.right - fitted.left;
+    *out_height = fitted.bottom - fitted.top;
 }

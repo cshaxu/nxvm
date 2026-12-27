@@ -16,11 +16,11 @@ static lib_status x86_debug_product_test_access_bytes(void *context, lib_u32 add
     return LIB_STATUS_OK;
 }
 
-static lib_status x86_debug_product_test_execute(x86_debug_request request, x86_debug_response *result)
+static lib_status x86_debug_product_test_execute(x86_debug_request request, x86_debug_response *out_response)
 {
     x86_debug_product_test_calls = 0;
-    *result = (x86_debug_response){0};
-    return x86_debug_linear_execute(x86_debug_product_test_access_bytes, x86_debug_product_test_memory, &request, result);
+    *out_response = (x86_debug_response){0};
+    return x86_debug_linear_execute(x86_debug_product_test_access_bytes, x86_debug_product_test_memory, &request, out_response);
 }
 
 int main(void)

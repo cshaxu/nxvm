@@ -20,7 +20,13 @@ const empty = reason => ({ reason, baseline: null, reliable: false });
 // Task ownership is independent of changed paths and the release owners.
 function runosTask() {
     const file = 'docs/runos/states/CURRENT.md';
-    return fs.existsSync(file) && /^## Active packet[ \t]*\r?$/m.test(fs.readFileSync(file, 'utf8'));
+    if (!fs.existsSync(file)) return false;
+    const packet = fs.readFileSync(file, 'utf8').split(/^## Active packet[ \t]*\r?$/m);
+    // Retain the restriction on incomplete or ambiguous packets. T41 kept
+    // the heading after closure and recorded inactivity in its first line.
+    if (packet.length !== 2) return packet.length > 2;
+    const body = packet[1].split(/^## /m, 1)[0].trim();
+    return !/^No active RunOS task\.[^\r\n]*$/.test(body);
 }
 
 function selectBase(explicit, verifierKey) {
