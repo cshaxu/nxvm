@@ -108,26 +108,7 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-### M5 T617 S1 Shared package import
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | New T after T616 closure, first S. |
-| Admission And Approval | Owner approved exact import and Windows full delivery at befaa9d094. |
-| Objective | Import five SoftPC src/test pairs and preserve repository integration coverage and isolation. |
-| Non-goals | No upstream edits, guest changes, Linux builds or version changes. |
-| Reference Baseline | SoftPC ca831d44 after S33, NXVM T616 and T41 acceptance. |
-| Candidate Proposal | [Shared import](../proposals/m5-shared-import.md). |
-| Files And ABI Surface | Shared packages, host tests, registration, tools, NXVM pin and all Windows releases. |
-| Applicable Rules | NXVM reading set, shared rules, source policy, T616 workspace and toolchain. |
-| Verification | Focused boundary and inventory checks then one Windows full delivery after code completion. |
-| Expected Markers | Ten identical trees, native probes and WHP integrations, receiver hashes and exact cases. |
-| Asset Needs | Existing media and Windows environment only. |
-| Reporting Requirements | Eight quality checks, workspace, failures, coverage and remote evidence. |
-| Stop Conditions | Upstream drift, missing coverage, unsafe output, competing delivery or budget failure. |
-| Exit Criteria | Reviewed owner commits, matched remote and clean workspace. |
-| Original Owner Request | Import latest SoftPC public ten unchanged and adapt NXVM without disrupting RunOS. |
-| Similar-Issue Sweep | Both widths, all owners, native locks, package consumers and negative fixtures. |
+No active NXVM product task. See [T617 S1](../history/M5-T617-shared.md#s1-closure).
 
 ### M5 Td S213 temporary output policy
 
@@ -172,6 +153,7 @@ matrix. See the final T review for performance limits and inherited failures. Ru
 | T603 | [Owner-local registration](../history/M5-T603-owner-local-registration.md#s2-acceptance-and-t-closure) closed after S2 P6 f851877f4. |
 | T604 | [Canonical Windows graphs and qualification](../history/M5-T604-deduplication.md#s5-to-s8-canonical-delivery) through S8. S9 through S13 delivered. Closed. |
 | T613 S1–S18 | [Windows Large passed and series closed](../history/M5-T613-class-b.md#s18-windows-large). |
+| T617 S1 | [Windows full delivery and closure](../history/M5-T617-shared.md#s1-closure). |
 | T616 | [Windows workspace migration and closure](../history/M5-T616-temp.md#s1-closure). |
 | T615 | [Full Windows acceptance and closure](../history/M5-T615-softpc-refresh.md#s1-closure). |
 | T614 S1 | [T614 S1](../history/M5-T614-softpc-refresh.md) closed with RunOS-scoped Windows acceptance. |
