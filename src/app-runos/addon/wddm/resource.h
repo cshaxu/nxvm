@@ -21,6 +21,7 @@ typedef struct app_runos_addon_wddm_client {
     UINT stride;
     const BYTE *indices;
     UINT index_size;
+    UINT vs_bool;
     UINT vs_constants[APP_RUNOS_ADDON_WDDM_VS_CONSTANTS][4];
     UINT ps_constants[APP_RUNOS_ADDON_WDDM_PS_CONSTANTS][4];
     app_runos_board_draw_state state;

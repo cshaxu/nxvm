@@ -1,4 +1,4 @@
-/* Accept only arithmetic and 2D sampling with explicit operand lengths.
+/* Decode arithmetic, static vertex choices and 2D sampling.
  * Registers are lowered to independent temporary, input, constant and
  * output slots. No original shader tokens cross the device boundary. */
 enum {
@@ -7,8 +7,15 @@ enum {
     APP_RUNOS_ADDON_WDDM_INPUT = 12,
     APP_RUNOS_ADDON_WDDM_CONSTANT = 16,
     APP_RUNOS_ADDON_WDDM_OUTPUT = 48,
-    APP_RUNOS_ADDON_WDDM_ADDRESS = 50
+    APP_RUNOS_ADDON_WDDM_ADDRESS = 50,
+    APP_RUNOS_ADDON_WDDM_BOOLS = 16,
+    APP_RUNOS_ADDON_WDDM_FLOW_LIMIT = 16,
+    APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT = 1u << 4
 };
+
+typedef struct app_runos_addon_wddm_arm {
+    UINT first, end, bit, value;
+} app_runos_addon_wddm_arm;
 
 /* DEF overrides application constants only while this program is bound.
  * Keep literals on the client, outside the DMA command layout. */
@@ -16,7 +23,8 @@ typedef struct app_runos_addon_wddm_program_data {
     UINT count, limit;
     app_runos_board_instruction code[APP_RUNOS_BOARD_VERTEX_OPS];
     BOOL samples, indexed;
-    UINT address_mask;
+    UINT written, defined_bool, literal_bool, arms;
+    app_runos_addon_wddm_arm arm[APP_RUNOS_ADDON_WDDM_FLOW_LIMIT];
     UINT used;
     BYTE registers[256], defined[256];
     UINT literals[256][4];
@@ -194,7 +202,7 @@ static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_program_data *pr
         op->source[i].swizzle = (BYTE)(src >> D3DSP_SWIZZLE_SHIFT);
         op->source[i].negate = !!(src & D3DSPSM_NEG);
     }
-    if (op->opcode == D3DSIO_MOVA) program->address_mask |= op->mask;
+    if (op->opcode == D3DSIO_MOVA) program->written |= op->mask;
     return app_runos_addon_wddm_arithmetic(op, pixel);
 }
 
@@ -267,7 +275,7 @@ static BOOL app_runos_addon_wddm_indexed_sources(app_runos_addon_wddm_program_da
         address = words[pos++];
         component = (address >> D3DSP_SWIZZLE_SHIFT) & 3u;
         if (address != (0x80000000u | (D3DSPR_ADDR << D3DSP_REGTYPE_SHIFT) |
-            (component * 0x55u << D3DSP_SWIZZLE_SHIFT)) || !(program->address_mask & (1u << component)))
+            (component * 0x55u << D3DSP_SWIZZLE_SHIFT)) || !(program->written & (1u << component)))
             return FALSE;
         decoded[i] &= ~D3DVS_ADDRMODE_RELATIVE;
         relative[i - 2] = (BYTE)(component + 1);
@@ -283,7 +291,7 @@ static BOOL app_runos_addon_wddm_emit(app_runos_addon_wddm_program_data *program
     BOOL matrix = opcode >= D3DSIO_M4x4 && opcode <= D3DSIO_M3x2;
     UINT operands = matrix ? 3 : app_runos_addon_wddm_operands(opcode);
     BYTE relative[3] = {0};
-    if (!operands || program->count == program->limit) return FALSE;
+    if (!operands || count < operands || program->count == program->limit) return FALSE;
     if (count != operands) {
         if (pixel || !app_runos_addon_wddm_indexed_sources(program, words, count, decoded, operands, relative))
             return FALSE;
@@ -294,18 +302,120 @@ static BOOL app_runos_addon_wddm_emit(app_runos_addon_wddm_program_data *program
     return app_runos_addon_wddm_decode_op(program, &program->code[program->count++], words, operands, pixel, relative);
 }
 
+/* Track definite writes across both arms during shader creation. */
+typedef struct app_runos_addon_wddm_choice {
+    UINT arm, before, taken;
+    BOOL alternate;
+} app_runos_addon_wddm_choice;
+
+typedef struct app_runos_addon_wddm_flow {
+    app_runos_addon_wddm_choice stack[APP_RUNOS_ADDON_WDDM_FLOW_LIMIT];
+    UINT depth;
+} app_runos_addon_wddm_flow;
+
+static BOOL app_runos_addon_wddm_if(app_runos_addon_wddm_program_data *program,
+    app_runos_addon_wddm_flow *flow, UINT source)
+{
+    app_runos_addon_wddm_choice *choice;
+    app_runos_addon_wddm_arm *arm;
+    UINT index = source & D3DSP_REGNUM_MASK, swizzle = source & D3DSP_SWIZZLE_MASK;
+    UINT modifier = source & D3DSP_SRCMOD_MASK;
+    if (program->arms == ARRAYSIZE(program->arm) || index >= APP_RUNOS_ADDON_WDDM_BOOLS ||
+        app_runos_addon_wddm_register(source) != D3DSPR_CONSTBOOL ||
+        (source & ~(D3DSP_REGTYPE_MASK | D3DSP_REGTYPE_MASK2 | D3DSP_REGNUM_MASK |
+            D3DSP_SWIZZLE_MASK | D3DSP_SRCMOD_MASK)) != 0x80000000u ||
+        (swizzle && swizzle != D3DSP_NOSWIZZLE) || (modifier && modifier != D3DSPSM_NOT))
+        return FALSE;
+    choice = &flow->stack[flow->depth++];
+    choice->arm = program->arms++;
+    choice->before = program->written;
+    choice->alternate = FALSE;
+    arm = &program->arm[choice->arm];
+    arm->first = program->count;
+    arm->bit = 1u << index;
+    arm->value = modifier ? 0 : arm->bit;
+    return TRUE;
+}
+
+static BOOL app_runos_addon_wddm_merge(app_runos_addon_wddm_program_data *program,
+    app_runos_addon_wddm_flow *flow, UINT opcode)
+{
+    app_runos_addon_wddm_choice *choice;
+    if (!flow->depth) return FALSE;
+    choice = &flow->stack[flow->depth - 1];
+    program->arm[choice->arm].end = program->count;
+    if (opcode == D3DSIO_ELSE) {
+        app_runos_addon_wddm_arm *arm;
+        if (choice->alternate || program->arms == ARRAYSIZE(program->arm)) return FALSE;
+        arm = &program->arm[program->arms];
+        *arm = program->arm[choice->arm];
+        arm->first = program->count;
+        arm->value ^= arm->bit;
+        choice->arm = program->arms++;
+        choice->alternate = TRUE;
+        choice->taken = program->written;
+        program->written = choice->before;
+    } else {
+        /* Only writes on both paths are available after ENDIF. */
+        program->written &= choice->alternate ? choice->taken : choice->before;
+        --flow->depth;
+    }
+    return TRUE;
+}
+
+static BOOL app_runos_addon_wddm_define_bool(app_runos_addon_wddm_program_data *program,
+    UINT dst, UINT value)
+{
+    UINT index = dst & D3DSP_REGNUM_MASK, bit;
+    if (index >= APP_RUNOS_ADDON_WDDM_BOOLS || app_runos_addon_wddm_register(dst) != D3DSPR_CONSTBOOL ||
+        (dst & ~(D3DSP_REGNUM_MASK | D3DSP_REGTYPE_MASK | D3DSP_REGTYPE_MASK2)) !=
+            (0x80000000u | D3DSP_WRITEMASK_ALL)) return FALSE;
+    bit = 1u << index;
+    if (program->defined_bool & bit) return FALSE;
+    program->defined_bool |= bit;
+    if (value) program->literal_bool |= bit;
+    return TRUE;
+}
+
+static BOOL app_runos_addon_wddm_statement(app_runos_addon_wddm_program_data *program,
+    app_runos_addon_wddm_flow *flow, const UINT *words, UINT count, BOOL pixel)
+{
+    UINT first = program->count;
+    switch (words[0] & D3DSI_OPCODE_MASK) {
+    case D3DSIO_IF:
+        return !pixel && count == 1 && app_runos_addon_wddm_if(program, flow, words[1]);
+    case D3DSIO_ELSE:
+    case D3DSIO_ENDIF:
+        return !count && app_runos_addon_wddm_merge(program, flow, words[0]);
+    case D3DSIO_DEFB:
+        return !pixel && !first && !program->arms && count == 2 &&
+            app_runos_addon_wddm_define_bool(program, words[1], words[2]);
+    case D3DSIO_DEF:
+        return !first && !program->arms && count == 5 &&
+            app_runos_addon_wddm_define(program, words + 1, pixel);
+    case D3DSIO_DCL:
+        return count == 2 && !flow->depth && app_runos_addon_wddm_declaration(words + 1, pixel);
+    default:
+        if (!app_runos_addon_wddm_emit(program, words, count, pixel)) return FALSE;
+        if (program->code[first].destination == APP_RUNOS_ADDON_WDDM_OUTPUT)
+            program->written |= APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT;
+        return TRUE;
+    }
+}
+
 static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *program,
     const UINT *words, UINT bytes, BOOL pixel)
 {
     UINT pos = 1, size = bytes / sizeof(*words);
-    BOOL output = FALSE;
+    app_runos_addon_wddm_flow flow;
+    flow.depth = 0;
     program->limit = pixel ? APP_RUNOS_BOARD_PIXEL_OPS : APP_RUNOS_BOARD_VERTEX_OPS;
     if (bytes % sizeof(*words) || size < 2 ||
         words[0] != (pixel ? D3DPS_VERSION(2, 0) : D3DVS_VERSION(2, 0))) return FALSE;
     while (pos < size) {
         UINT word = words[pos], opcode = word & D3DSI_OPCODE_MASK;
         UINT count = (word & D3DSI_INSTLENGTH_MASK) >> D3DSI_INSTLENGTH_SHIFT;
-        if (word == D3DSIO_END) return output && pos == size - 1;
+        if (word == D3DSIO_END) return !flow.depth && (program->written & APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT) && pos == size - 1;
         if (word == D3DSIO_NOP) {
             ++pos;
             continue;
@@ -314,18 +424,8 @@ static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *progr
             count = (word & D3DSI_COMMENTSIZE_MASK) >> D3DSI_COMMENTSIZE_SHIFT;
         } else {
             if ((word & ~(D3DSI_INSTLENGTH_MASK | D3DSI_OPCODE_MASK)) ||
-                count >= size - pos || !count) return FALSE;
-            if (opcode == D3DSIO_DEF) {
-                if (count != 5 || program->count || !app_runos_addon_wddm_define(program, words + pos + 1, pixel))
-                    return FALSE;
-            } else if (opcode == D3DSIO_DCL) {
-                if (count != 2 || !app_runos_addon_wddm_declaration(words + pos + 1, pixel))
-                    return FALSE;
-            } else {
-                if (!app_runos_addon_wddm_emit(program, words + pos, count, pixel)) return FALSE;
-                if (program->code[program->count - 1].destination == APP_RUNOS_ADDON_WDDM_OUTPUT)
-                    output = TRUE;
-            }
+                count >= size - pos) return FALSE;
+            if (!app_runos_addon_wddm_statement(program, &flow, words + pos, count, pixel)) return FALSE;
         }
         pos += count + 1;
     }

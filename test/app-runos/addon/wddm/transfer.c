@@ -164,7 +164,12 @@ static HRESULT app_runos_test_addon_wddm_long_vertex(D3DDDIARG_CREATEVERTEXSHADE
         0x02000000 | D3DSIO_MOVA, 0xb0010000, 0xa0000000
     };
     static const UINT tail[] = {
+        /* Skip the degenerate position at the boundary between packet sections. */
+        0x01000000 | D3DSIO_IF, 0xe0e40800,
         0x04000000 | D3DSIO_MUL, 0xc00f0000, 0x80e40000, 0xa0e420fd, 0xb0000000,
+        D3DSIO_ELSE,
+        0x02000000 | D3DSIO_MOV, 0xc00f0000, 0xa0e400ff,
+        D3DSIO_ENDIF,
         0x02000000 | D3DSIO_MOV, 0xe0030000, 0x90e40001,
         D3DSIO_END
     };
@@ -231,6 +236,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         {0, 8, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0}
     };
     D3DDDIARG_CREATEVERTEXSHADERDECL layout = {2};
+    const BOOL use_position = TRUE;
+    D3DDDIARG_SETVERTEXSHADERCONSTB condition = {0, 1};
     D3DDDIARG_CREATEVERTEXSHADERFUNC extended = {0};
     D3DDDIARG_CREATEVERTEXSHADERFUNC vertex = {sizeof(app_runos_test_addon_wddm_vs)};
     D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(app_runos_test_addon_wddm_ps)};
@@ -303,6 +310,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_long_vertex(&extended));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetVertexShaderFunc(
         app_runos_test_addon_wddm_client.hDevice, extended.ShaderHandle));
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetVertexShaderConstB(
+        app_runos_test_addon_wddm_client.hDevice, &condition, &use_position));
     /* Half-size viewport, with scissor in absolute surface coordinates. */
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetViewport(app_runos_test_addon_wddm_client.hDevice, &viewport));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetZRange(app_runos_test_addon_wddm_client.hDevice, &depth));

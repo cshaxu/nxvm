@@ -118,6 +118,51 @@ static BYTE app_runos_addon_wddm_opaque_factor(BYTE factor)
     return factor;
 }
 
+static HRESULT APIENTRY app_runos_addon_wddm_vs_bool(HANDLE handle,
+    const D3DDDIARG_SETVERTEXSHADERCONSTB *args, const BOOL *values)
+{
+    app_runos_addon_wddm_client *device = handle;
+    UINT i;
+    if (args->Register >= APP_RUNOS_ADDON_WDDM_BOOLS ||
+        args->Count > APP_RUNOS_ADDON_WDDM_BOOLS - args->Register) return D3DERR_INVALIDCALL;
+    for (i = 0; i < args->Count; ++i) {
+        UINT bit = 1u << (args->Register + i);
+        if (values[i]) device->vs_bool |= bit;
+        else device->vs_bool &= ~bit;
+    }
+    return S_OK;
+}
+
+/* Static conditions are uniform for all vertices. The ranges are in
+ * source order. Skipping an outer range also skips any nested ranges. */
+static void app_runos_addon_wddm_pack_program(const app_runos_addon_wddm_program_data *program,
+    UINT flags, app_runos_board_program *out, app_runos_board_instruction *tail)
+{
+    UINT i, first = 0;
+    flags = (flags & ~program->defined_bool) | program->literal_bool;
+    for (i = 0; i <= program->arms; ++i) {
+        UINT end = program->count, head;
+        if (i < program->arms) {
+            const app_runos_addon_wddm_arm *arm = &program->arm[i];
+            if (arm->first < first || (flags & arm->bit) == arm->value) continue;
+            end = arm->first;
+        }
+        if (out->count < APP_RUNOS_BOARD_INSTRUCTIONS) {
+            head = min(end - first, APP_RUNOS_BOARD_INSTRUCTIONS - out->count);
+            __movsb((BYTE *)(out->code + out->count), (const BYTE *)(program->code + first),
+                head * sizeof(*out->code));
+            out->count += head;
+            first += head;
+        }
+        if (end > first) {
+            __movsb((BYTE *)(tail + (out->count - APP_RUNOS_BOARD_INSTRUCTIONS)),
+                (const BYTE *)(program->code + first), (end - first) * sizeof(*tail));
+            out->count += end - first;
+        }
+        if (i < program->arms) first = program->arm[i].end;
+    }
+}
+
 static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices, UINT bytes)
 {
@@ -127,12 +172,8 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
         const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
         app_runos_board_program *out = i ? &strip->pixel : &strip->vertex;
         const UINT (*values)[4] = i ? device->ps_constants : device->vs_constants;
-        UINT head = min(program->count, APP_RUNOS_BOARD_INSTRUCTIONS);
-        out->count = program->count;
-        __movsb((BYTE *)out->code, (const BYTE *)program->code, head * sizeof(*out->code));
-        if (program->count > head)
-            __movsb((BYTE *)(i ? strip->pixel_tail : strip->vertex_tail),
-                (const BYTE *)(program->code + head), (program->count - head) * sizeof(*out->code));
+        app_runos_addon_wddm_pack_program(program, device->vs_bool, out,
+            i ? strip->pixel_tail : strip->vertex_tail);
         for (j = 0; j < program->used; ++j) {
             UINT *dest = j < 32 ? strip->constants[i][j] : strip->vertex_constants[j - 32];
             UINT index = program->registers[j];

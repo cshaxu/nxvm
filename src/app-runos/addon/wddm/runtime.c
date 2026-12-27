@@ -114,6 +114,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     ops->pfnCreateVertexShaderDecl = app_runos_addon_wddm_layout;
     ops->pfnSetVertexShaderDecl = app_runos_addon_wddm_bind_layout;
     ops->pfnDeleteVertexShaderDecl = app_runos_addon_wddm_delete_shader;
+    ops->pfnSetVertexShaderConstB = app_runos_addon_wddm_vs_bool;
     ops->pfnSetVertexShaderConst = app_runos_addon_wddm_vs_const;
     ops->pfnSetPixelShaderConst = app_runos_addon_wddm_ps_const;
     ops->pfnSetIndicesUm = app_runos_addon_wddm_indices;
