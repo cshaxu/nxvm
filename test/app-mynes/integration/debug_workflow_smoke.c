@@ -89,8 +89,16 @@ static void app_mynes_test_integration_wait_for_instruction_count(emulator_machi
     lib_u32 attempt;
     app_mynes_test_integration_header(request, 1u, 0u);
     for (attempt = 0u; attempt < 1000u; ++attempt) {
-        if (emulator_machine_state_get(machine) == EMULATOR_MACHINE_PAUSED) {
-            if (app_mynes_test_integration_execute(machine, request, sizeof(request), response, sizeof(response)) == 52u &&
+        /* Resume closes debug admission before the executor publishes RUNNING.
+         * A fast breakpoint can also arrive before we observe RUNNING. */
+        emulator_machine_debug_lease lease;
+        lib_status status = emulator_machine_debug_acquire(machine, &lease);
+        if (status != LIB_STATUS_INVALID_STATE) {
+            lib_size size = 0u;
+            lib_test_assert(status == LIB_STATUS_OK);
+            lib_test_assert(emulator_machine_debug_execute_with_lease(machine, &lease, request,
+                sizeof(request), response, sizeof(response), &size) == LIB_STATUS_OK);
+            if (size == 52u &&
                 ((lib_u64)app_mynes_test_integration_read_u32(response + 28u) |
                 ((lib_u64)app_mynes_test_integration_read_u32(response + 32u) << 32u)) == expected)
                 return;
