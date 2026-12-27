@@ -20,3 +20,14 @@ Use Vista RTM and Win7 SP1 x86, normal NT5 fallback and the [performance
 rules](../design/PERFORMANCE.md). Keep recovery, guest isolation and
 negative tests. No broad game compatibility claim from a single scene.
 Preserve both [T44 Glass results](m2-glass.md) when extending the renderer beyond DWM.
+
+## T41 follow-up
+
+Use the [accepted first WDDM results](../history/M2-T41-wddm.md#s9-integrated-results).
+Distinguish Vista early X, taskbar plus 20 seconds and long-settled
+exit. Correlate service and device activity with pre-submit waits,
+IRQ delivery and S5. Preserve the slow samples. Identify the extra
+cold boot work independently of the USB wizard. Measure both guests
+from settled viewport request to complete repaint at p95, goal 200 ms.
+Record stale frames, GPU activity, CPU, exits, interrupts, bytes and
+distinct 60 Hz output. A Start icon alone cannot qualify repaint.

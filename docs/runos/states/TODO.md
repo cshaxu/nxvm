@@ -2,6 +2,8 @@
 
 [Queue](QUEUE.md) owns planned acceptance. Revisit these only with a concrete caller.
 
+- **T41 baseline.** [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition) records Vista early X at 22.113 s and bar +20 s at 10.190–10.303 s. Preserve the 4.903 s settled sample separately. [T45](../proposals/m2-gpu.md) owns attribution and resize completion. T42 retains the HAL and earlier application failures.
+
 - **T40 single-VP Windows 7 SP1.** [S11](../history/M2-T40-performance.md#t40-closure) accepted 13.075–15.507 s at the 4 GiB setting against 10 s. Clean and learned cold starts on a fresh installation remain unverified. Revisit with an authorized target. Preserve the installed profile and normal learning. Track shutdown spread separately.
 
 - **T39 inbox resolution.** [Clean Setup](../history/M2-T39-win7.md#t39-closure)

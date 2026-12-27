@@ -50,3 +50,7 @@ copied, failure cases and tails. Report boot to interactive Start,
 early and settled X to exit and idle cost. Block unexplained regressions.
 Use targeted development checks then one affected Windows acceptance
 on completed code with RunOS integrations. Do not claim accelerated composition at this boundary. Preserve each failure and its owner. A crash on the normal display path blocks basic delivery.
+
+## Delivery
+
+[T41 closed](../history/M2-T41-wddm.md#s9-disposition) at the owner-approved first display baseline. [T45](m2-gpu.md#t41-follow-up) retains the timing exceptions.

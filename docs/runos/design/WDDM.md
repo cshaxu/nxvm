@@ -46,8 +46,8 @@ resize and exit on all four guests and preserve DOS boot.
 
 ### Control resources
 
-Prototype one optional BAR3 control page on this adapter only if it can
-be assigned on all profiles. The six-entry PCI array alone proves no
+T41 assigns a 4096-byte BAR3 control page on the same adapter.
+Protocol 1 accepts one list at a time and latches completion until acknowledgment. The six-entry PCI array alone proves no
 routing. Verify sizing probes, decode enable, relocation, BIOS allocation,
 ACPI ranges, reserved holes, bus mastering and DMA limits at 1/2/4 GiB.
 Require an explicit negotiated version, capability intersection and
@@ -95,8 +95,7 @@ growth. Preserve boot devices if resources are unavailable.
 
 ## Notifications and recovery
 
-Current BAR1+12 tests the asserted display IRQ as a viewport event.
-A render fence would impersonate resize. Preserve legacy behavior while
+Keep legacy BAR1+12 scoped to viewport changes. A render fence must never impersonate resize. Preserve legacy behavior while
 enhanced IRQs are disabled. In negotiated operation distinguish viewport,
 completion, fault and vblank pending causes, acknowledge only serviced
 causes and derive the line from unmasked pending causes. Test simultaneous
@@ -106,14 +105,11 @@ stale completions, reset and restart through Dxgkrnl. On removal drain
 callbacks and release mappings before handing ownership back. No invented
 successful completion for lost work.
 
-RunGuest currently consumes the RunVBE viewport mailslot and service
-registry value, then calls ChangeDisplaySettingsW. Retain its interactive
-session policy and settled-only behavior. For WDDM prove a separate
-notification binding through the active driver and a supported mode
-refresh before requesting the size. Try a documented adapter escape
-for querying the current hint with event notification, no polling.
-Do not assume [active VidPN invalidation](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/nf-d3dkmthk-d3dkmtinvalidateactivevidpn)
-works on both. Test 1280x649, maximize, restore, fullscreen and return.
+RunGuest consumes settled sizes through the viewport mailslot and the active
+miniport service key. Keep the legacy RunVBE binding. RunWDM uses its own
+Viewport key. Win7 can refresh the active display configuration when GDI
+still caches a previous mode. Keep the enumerated ChangeDisplaySettingsW
+path on Vista. Use notifications, with no periodic mode polling. Test 1280x649, maximize, restore, fullscreen and return.
 During drag clip or show black borders at 1:1. Never reprogram modes
 per mouse movement. A missing custom mode is a visible capability gap.
 

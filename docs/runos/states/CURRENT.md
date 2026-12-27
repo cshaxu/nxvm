@@ -137,31 +137,13 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T41 S4 NT6 adapter bring-up
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation after S3 P4 23ba04c436. |
-| Admission And Approval | Owner requests continuation on S4. Join S5 paging and S6 user-mode driver work for bring-up. Owner reassigned hardware Glass to T44. Resume S4 through S6 as one bring-up, then S7 resize, S8 recovery and S9 combined acceptance. |
-| Objective | One PCI adapter, assigned BAR3, bounded guest submission, real completion IRQ, WDDM 1.0 initialization, VidPN, scanout, pointer and power. |
-| Non-goals | No second adapter, fake completions, WARP substitution, installed image change or S4-only Glass claim. Keep the [Glass](../proposals/m2-glass.md) requirement for both guests at T44. |
-| Reference Baseline | [S3](../history/M2-T41-wddm.md#s3-disposition). |
-| Candidate Proposal | [WDDM](../proposals/m2-wddm.md). P1 admission, control and IRQ, submission, independent x86 package, guest bring-up, qualification by owner. |
-| Files And ABI Surface | App board, Machine, addon, matched tests and packaging, PCI and guest ABI, preview, records. No frozen changes. |
-| Applicable Rules | Reading set, execution, architecture, coding, source policy, display firmware, performance and WDDM design. |
-| Verification | Development checks then combined Windows delivery with RunOS integrations. Vista RTM and Win7 SP1 x86 Overlay. Check NT5 fallback. |
-| Expected Markers | BIOS placement and decode, interrupt ownership, actual driver selection, desktop, modes, unload, fallback. |
-| Asset Needs | Existing media only. Local WDK and staging in the configured T41 workspace up to 3 GiB. Remove after use. |
-| Reporting Requirements | Baseline, CPU, boot and X, driver load and failures. For performance acceptance 20 inputs and 20 settled resizes per NT6 guest, QPC resolution reported, p95 30/200 ms. |
-| Stop Conditions | Media mismatch, missing dependency, unsafe ownership or O below 275 GiB. |
-| Exit Criteria | Both real desktops and recovery per [delivery ledger](../proposals/m2-wddm.md#delivery-sequence). Retain the HAL failure for T42. |
-| Original Owner Request | 好 你继续。请你自行设定目标，把本T做扎实，实现aero glass完全开启。 |
-| Similar-Issue Sweep | Shared IRQ, concurrent causes, decode disable, reset, legacy handback. |
+No active RunOS task. [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition) closes the first NT6 WDDM display baseline. T42 awaits admission.
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T41 S4 through S9 | [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition) after e0ba6c8c1d. Owner accepts the first WDDM baseline with Vista latency and resize follow-up in T45. No Glass claim. |
 | T41 S2 and S3 | [Host prototype and memory](../history/M2-T41-wddm.md#s3-disposition). Preview 0.1.0018. |
 | T41 S1 | [Design complete](../history/M2-T41-wddm.md#s1-disposition). Toolchain and guest proof outstanding. |
 | T40 | [Closed at S11 P2](../history/M2-T40-performance.md#t40-closure) with startup debt after S10 P3 4b2b705827. |
