@@ -3,6 +3,11 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(shared-test-nxvm-hardware LANGUAGES C)
     enable_testing()
 endif()
+if(DEFINED REPOSITORY_TEST_WORK)
+    set(test_work "${REPOSITORY_TEST_WORK}/nxvm-hardware")
+else()
+    set(test_work "${CMAKE_CURRENT_BINARY_DIR}")
+endif()
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -84,7 +89,7 @@ add_test(NAME nxvm-hardware.manifest COMMAND "${CMAKE_COMMAND}"
 add_test(NAME nxvm-hardware.corpus COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${NXVM_ROOT}" -P "${NXVM_ROOT}/verify_corpus.cmake")
 add_test(NAME nxvm-hardware.verifier-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${NXVM_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
+    "-DCORPUS_ROOT=${NXVM_ROOT}" "-DPROBE_ROOT=${test_work}/verifier-probe"
     -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
 add_test(NAME nxvm-hardware.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")

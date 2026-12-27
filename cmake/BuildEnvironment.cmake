@@ -1,4 +1,7 @@
 include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/Temp.cmake")
+get_filename_component(graph_name "${CMAKE_BINARY_DIR}" NAME)
+set(REPOSITORY_TEST_WORK "${NXVM_TEMP}/current/graphs/${graph_name}")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include("${CMAKE_CURRENT_LIST_DIR}/WindowsToolchainVersion.cmake")
 

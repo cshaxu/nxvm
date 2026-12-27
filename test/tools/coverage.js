@@ -44,7 +44,7 @@ for (const bad of [[], [real, real], [entry('a')], [entry('a', 'unit', 'integrat
 const fs = require('node:fs');
 const path = require('node:path');
 const { executeBatch } = require('../../tools/shared/coverage.js');
-const { privateRoot, ownerTrees } = require('../../tools/shared/qualification.js');
+const { privateRoot, ownerTrees, discoverTree } = require('../../tools/shared/qualification.js');
 const { cmake, ctest } = require('../../tools/shared/cmake.js');
 
 // A root and a nested registration from one graph run concurrently.
@@ -129,6 +129,11 @@ async function isolatedWriters() {
                 'add_test(' + name + ' [[' + cmake.replaceAll('\\', '/') + ']] -E cat ' + name + ')\n' +
                 (cwd === graph ? 'subdirs("nested")\n' : ''));
         }
+        const id = 'contract-inventory';
+        const scratch = id + '-' + path.basename(path.dirname(dir));
+        await discoverTree({ dir, id, tree: graph, ctest, scratch });
+        const listing = JSON.parse(fs.readFileSync(path.join(dir, id + '-list.log')));
+        assert.deepEqual(listing.tests.map(test => test.name), ['top', 'child']);
         async function run(name, slot, tree) {
             const root = privateRoot(dir, slot, tree);
             await executeBatch(dir, name, [ctest, '--test-dir', root, '-R', '^' + name + '$',

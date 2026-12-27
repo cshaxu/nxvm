@@ -7,8 +7,11 @@ const path = require('node:path');
 const { git, head, branch } = require('./handoff.js');
 const { hash } = require('./publication.js');
 const { createHash } = require('node:crypto');
-const ledger = 'build/.tools/accepted';
-const recordPath = (ref = branch()) => path.join(ledger, createHash('sha256')
+const temp = require('./temp.js');
+// Nested fixture repositories keep their acceptance indexes inside the lease.
+const ledger = () => path.join(process.cwd().startsWith(temp.current + path.sep) ?
+    process.cwd() : temp.archive, 'accepted');
+const recordPath = (ref = branch()) => path.join(ledger(), createHash('sha256')
     .update(JSON.stringify([fs.realpathSync('.'), ref, git('remote', 'get-url', 'origin')]))
     .digest('hex') + '.json');
 const read = file => JSON.parse(fs.readFileSync(file));
@@ -30,9 +33,10 @@ function selectBase(explicit, verifierKey) {
         if (index.version !== 1) return empty('unknown receipt version');
         const runos = runosTask();
         for (const record of index.records) {
-            if (!/^[a-f0-9]{40}$/.test(record.head) || !fs.existsSync(record.file)) continue;
-            const proof = read(record.file);
-            if (hash(record.file) !== record.digest || proof.rc !== 0 || !['push', 'commit-push'].includes(proof.action) ||
+            const file = temp.evidence(record.file);
+            if (!/^[a-f0-9]{40}$/.test(record.head) || !fs.existsSync(file)) continue;
+            const proof = read(file);
+            if (hash(file) !== record.digest || proof.rc !== 0 || !['push', 'commit-push'].includes(proof.action) ||
                 proof.entry !== 'delivery' || proof.state.phase !== 'tested' ||
                 !(proof.state.acceptance?.depth === 'full' || (runos && proof.state.acceptance?.depth === 'runos')) ||
                 proof.state.head !== record.head ||
@@ -40,10 +44,10 @@ function selectBase(explicit, verifierKey) {
             if (verifierKey && proof.state.acceptance.results?.verifiers?.key !== verifierKey) continue;
             if (git('merge-base', record.head, 'HEAD') !== record.head) continue;
             const { test, results } = proof.state.acceptance;
-            const selection = path.resolve('build', test, 'selection.json');
+            const selection = temp.evidence(path.resolve(path.dirname(record.file), '..', test, 'selection.json'));
             if (!results?.total || !fs.existsSync(selection) || hash(selection) !== results.selection) continue;
             if (verifierKey) return results.verifiers;
-            return { baseline: record.head, reliable: true, reason: 'verified ' + record.file };
+            return { baseline: record.head, reliable: true, reason: 'verified ' + file };
         }
         return empty('no accepted ancestor after history or receipt change');
     } catch {
@@ -63,7 +67,7 @@ function recordPush(file, receipt) {
     if (state.layers.length && (!state.baseProof.reliable || state.baseProof.explicit &&
         selectBase().baseline !== state.baseline)) return;
     const key = recordPath();
-    fs.mkdirSync(ledger, { recursive: true });
+    fs.mkdirSync(ledger(), { recursive: true });
     let previous;
     try { previous = read(key); } catch { /* Replace unavailable cache with this complete proof. */ }
     if (previous?.version !== 1 || !Array.isArray(previous.records)) previous = { records: [] };
@@ -78,7 +82,7 @@ function recordPush(file, receipt) {
 // acceptance or removes any source path from impact analysis.
 function recordPublication(file, receipt) {
     if (receipt.action !== 'publish' || receipt.rc || receipt.state.phase !== 'publish') return;
-    fs.mkdirSync(ledger, { recursive: true });
+    fs.mkdirSync(ledger(), { recursive: true });
     fs.writeFileSync(recordPath() + '.pending', JSON.stringify({ file, digest: hash(file) }));
 }
 
@@ -86,7 +90,8 @@ function pendingOutputs(baseline, outputs) {
     try {
         const index = recordPath() + '.pending';
         if (!fs.existsSync(index)) return [];
-        const { file, digest } = read(index);
+        const { file: recorded, digest } = read(index);
+        const file = temp.evidence(recorded);
         if (hash(file) !== digest) return [];
         const { action, rc, entry, state } = read(file);
         if (entry !== 'delivery' || rc !== 0 || action !== 'publish' || state.phase !== 'publish' ||

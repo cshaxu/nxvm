@@ -2,7 +2,32 @@
 
 Run from CMD in the repository. See the [entry boundaries](../docs/rules/ARCHITECTURE.md#windows-entry-ownership)
 and [delivery contract](../docs/rules/EXECUTION.md#verification-tiers).
-Use an idle desktop and one writer. The commands report their build/run-* ID.
+Use an idle desktop and one writer. The commands report a run-* ID.
+
+## Local workspace
+
+Create an ignored temp.ini at the repository root before running tools.
+Use the assigned dedicated NXVM volume, separate from the RunOS VHDs.
+The file uses three lines in this order, replacing DRIVE with the assigned letter.
+
+```ini
+[temp]
+Path=DRIVE:\nxvm
+MaxMB=10240
+```
+
+Run `node tools/shared/temp.js` to prepare the root and check its budget.
+Only .ninja and .ccache belong in build. The shared gate checks logical
+file bytes across current, run-* and archive at entry and completion.
+Account for peak scratch before starting a job. Keep final product receivers
+and external read-only inputs in their established locations.
+
+After all producers exit and any publication recovery is complete, use
+`node tools/shared/clear_build.js --finish --tasks-exited --apply run-ID`
+with all settled run IDs from the S. This archives the named evidence,
+checks staged bytes and removes recognized spent outputs. Resolve any
+reported unknown files by owner before closure. Retained proofs and tools
+still count towards the quota. Never archive an active resume chain.
 
 ```cmd
 tools\build.cmd --no-pause
@@ -41,7 +66,7 @@ Get the names from the qualification selection or CTest JSON receipts.
 Delivery compares the index, working tree and new files with the accepted
 base. The default comes from a local successful full-depth delivery with a
 verified final push, scoped to this checkout, branch and origin. The index
-in build/.tools/accepted links the push receipt, exact selection and test
+in the configured archive/accepted links the push receipt, exact selection and test
 run. Inspect baseProof in the impact record. A failed, unpushed or partial
 handoff does not advance the base. A history rewrite requires a verified
 ancestor. Set NXVM_ACCEPTED_BASE to an explicit accepted full commit ID

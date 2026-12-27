@@ -12,8 +12,9 @@ const { execute } = require('./coverage.js');
 const [entry, action = 'full', ...rest] = process.argv.slice(2);
 const runos = require('./baseline.js').runosTask();
 const delivery = entry === 'delivery';
-const dir = path.resolve('build', 'run-' + randomUUID());
-const lock = path.resolve('build/.qualification-lock');
+const temp = require('./temp.js');
+const dir = path.resolve(temp.root, 'run-' + randomUUID());
+const lock = path.join(temp.root, '.qualification-lock');
 const started = Date.now();
 const receipt = { entry, action, rest, started, rc: 1 };
 const read = file => JSON.parse(fs.readFileSync(file));
@@ -31,7 +32,7 @@ function mark(key) {
 // publication. The snapshot precedes any mutable test state.
 function checkpoint(state) {
     const publication = 'run-' + randomUUID();
-    const root = path.resolve('build', publication);
+    const root = path.resolve(temp.root, publication);
     fs.mkdirSync(root);
     const file = path.join(root, 'receipt.json');
     const record = { ...receipt, action: 'publish', rest: [path.basename(dir)],
@@ -45,7 +46,7 @@ function checkpoint(state) {
 
 function prior(id, phases) {
     if (!/^run-[a-f0-9-]{36}$/.test(id)) throw new Error('Expected run ID');
-    const previous = read(path.resolve('build', id, 'receipt.json'));
+    const previous = read(path.resolve(temp.root, id, 'receipt.json'));
     if (previous.rc || previous.entry !== 'delivery' || !phases.includes(previous.state?.phase))
         throw new Error('Unsuccessful or inapplicable predecessor');
     return previous.state;
@@ -178,7 +179,7 @@ function scopeOf([name = 'full', ...names]) {
 
 function recover(id) {
     if (!/^run-[a-f0-9-]{36}$/.test(id)) throw new Error('Expected interrupted run ID');
-    const transaction = path.resolve('build', id, 'release');
+    const transaction = path.resolve(temp.root, id, 'release');
     if (['complete', 'rolled-back'].some(file => fs.existsSync(path.join(transaction, file))))
         throw new Error('Transaction already settled');
     const targets = git('ls-files', '-z').split('\0').filter(f => /^assets\/[^/]+\/[^/]+\.exe$/.test(f));
@@ -223,7 +224,7 @@ async function main() {
         checkGraph(state);
         return handoff(state, action, args, committed => {
             const id = 'run-' + randomUUID();
-            const root = path.resolve('build', id);
+            const root = path.resolve(temp.root, id);
             fs.mkdirSync(root);
             save(path.join(root, 'receipt.json'), { ...receipt, action: 'commit', rc: 0,
                 seconds: (Date.now() - started) / 1000, state: committed });
@@ -265,7 +266,7 @@ async function main() {
             const failed = args.pop();
             args.pop();
             if (!/^run-[a-f0-9-]{36}$/.test(failed)) throw Error('Expected failed test ID');
-            recovery.source = path.resolve('build', failed);
+            recovery.source = path.resolve(temp.root, failed);
             const old = read(path.join(recovery.source, 'receipt.json'));
             const publication = old.action === 'test' ? old.rest[0] : old.publication;
             if (old.entry !== 'delivery' || old.rc !== 1 || publication !== id)
@@ -312,7 +313,9 @@ async function main() {
 
 async function start() {
     if ('NXVM_TEST_OUTPUT' in process.env) throw Error('NXVM_TEST_OUTPUT is reserved for leased slots');
-    fs.mkdirSync(dir, { recursive: true });
+    temp.prepare();
+    temp.check();
+    fs.mkdirSync(dir);
     console.log('Evidence', path.basename(dir));
     let owned = false;
     try {
@@ -321,6 +324,7 @@ async function start() {
         save(path.join(lock, 'owner.json'), { pid: process.pid, dir });
         receipt.state = await main();
         require('./workspace.js').verify();
+        temp.check();
         receipt.rc = 0;
     } catch (error) {
         receipt.error = error.stack;

@@ -55,7 +55,7 @@ try {
     git('add', '--', 'tools/nxvm/shared_baseline.json');
     git('commit', '-m', 'fixture');
     const base = head();
-    fs.appendFileSync('.git/info/exclude', '\n/build/\n');
+    fs.appendFileSync('.git/info/exclude', '\n/build/\n/accepted/\n');
     const { selectBase, recordPush } = require('../../tools/shared/baseline.js');
     const proof = path.resolve('build/run-verified/receipt.json');
     fs.mkdirSync(path.dirname(proof), { recursive: true });

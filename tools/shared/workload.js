@@ -74,9 +74,10 @@ function obligations(dir) {
     return tests;
 }
 
-const dir = path.join('build', process.argv[2]);
+const temp = require('./temp.js');
+const dir = temp.evidence(path.join(temp.root, process.argv[2]));
 const state = read(path.join(dir, 'receipt.json')).state;
 if (state.phase !== 'tested') throw Error('Expected completed test receipt');
-const work = compilations(state.build);
+const work = compilations(temp.evidence(state.build));
 const tests = obligations(dir);
 console.log(JSON.stringify({ ...work, tests }, null, 2));

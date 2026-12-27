@@ -47,6 +47,20 @@ try {
     }
     assert.equal(read('a.exe'), 'old');
     assert(!fs.existsSync(file('b.exe')));
+    // Exercise the cross-volume path without creating a second scratch root.
+    try {
+        fs.linkSync = (source, target) => {
+            if (target === file('b.exe')) throw Error('second receiver failed');
+            if (target === file('a.exe')) throw Object.assign(Error('volume'), { code: 'EXDEV' });
+            link(source, target);
+        };
+        assert.throws(() => publish(file('volumes'), rows), /second receiver/);
+        assert.equal(read('a.exe'), 'old');
+        assert(!fs.existsSync(file('b.exe')));
+        assert(fs.existsSync(file('volumes/0.installed')));
+    } finally {
+        fs.linkSync = link;
+    }
     // Interruption after one receiver was installed, before the next move.
     const interrupted = file('interrupted');
     fs.mkdirSync(interrupted);

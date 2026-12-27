@@ -3,6 +3,11 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     project(shared-test-x86-core-soft LANGUAGES C)
     enable_testing()
 endif()
+if(DEFINED REPOSITORY_TEST_WORK)
+    set(test_work "${REPOSITORY_TEST_WORK}/x86-core-soft")
+else()
+    set(test_work "${CMAKE_CURRENT_BINARY_DIR}")
+endif()
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
@@ -158,12 +163,12 @@ foreach(profile IN ITEMS 80186 80286 80386)
     else()
         target_compile_options(${target} PRIVATE -UNDEBUG)
     endif()
-    set(output "${CMAKE_BINARY_DIR}/generated/test-results/${profile}-decoder-inventory.json")
-    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/test-results")
+    set(output "${test_work}/results/${profile}-decoder-inventory.json")
+    file(MAKE_DIRECTORY "${test_work}/results")
     target_compile_definitions(${target} PRIVATE PROJECT_TEST_${profile}_DECODER_PATH="${output}")
     add_test(NAME "x86-core-soft.cpu/inventory-${profile}" COMMAND "${CMAKE_COMMAND}"
         "-DRUNNER=$<TARGET_FILE:${target}>" "-DINVENTORY=${output}"
-        "-DLOCAL_COPY=${CMAKE_CURRENT_BINARY_DIR}/decoder-${profile}.json"
+        "-DLOCAL_COPY=${test_work}/decoder-${profile}.json"
         -P "${CMAKE_CURRENT_LIST_DIR}/decoder_inventory.cmake")
     set_tests_properties("x86-core-soft.cpu/inventory-${profile}" PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
     list(APPEND SHARED_X86_CORE_SOFT_TEST_TARGETS ${target})
@@ -178,7 +183,7 @@ endforeach()
 foreach(check IN ITEMS host_arithmetic stack_frame)
     string(REPLACE "_" "-" name "${check}")
     add_test(NAME "x86-core-soft.cpu/${name}-verifier-negative" COMMAND "${CMAKE_COMMAND}"
-        "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/${name}-negative"
+        "-DPROBE_ROOT=${test_work}/${name}-negative"
         -P "${CMAKE_CURRENT_LIST_DIR}/cpu/verify_${check}_negative.cmake")
     set_tests_properties("x86-core-soft.cpu/${name}-verifier-negative" PROPERTIES LABELS "unit;x86-core-soft" TIMEOUT 30)
 endforeach()
@@ -202,7 +207,7 @@ add_test(NAME x86-core-soft.test-ownership COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_LIST_DIR}" -DTEST_LAYER=x86-core-soft
     -P "${CMAKE_CURRENT_LIST_DIR}/../verify_test_boundaries.cmake")
 add_test(NAME x86-core-soft.verifier-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${X86_CORE_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
+    "-DCORPUS_ROOT=${X86_CORE_ROOT}" "-DPROBE_ROOT=${test_work}/verifier-probe"
     -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
 set_tests_properties(x86-core-soft.corpus x86-core-soft.test-types-boundary x86-core-soft.test-ownership
     x86-core-soft.verifier-negative

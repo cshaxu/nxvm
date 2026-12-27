@@ -6,9 +6,10 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const clearBuild = require('../../tools/shared/clear_build.js');
 const repository = path.resolve(__dirname, '../..');
-const build = path.join(repository, 'build');
-const scratch = path.join(build, 'cleanup-contract');
+const temp = require('../../tools/shared/temp.js');
+const scratch = path.join(temp.root, 'cleanup-contract');
 fs.mkdirSync(scratch);
+const build = scratch;
 const name = path.basename(scratch);
 const ordinary = path.join(scratch, 'ordinary.txt');
 const media = path.join(scratch, 'fixture.img');
@@ -17,16 +18,28 @@ const link = path.join(scratch, 'junction');
 
 function run(args, expected) {
     const results = [];
-    const execute = () => clearBuild(args, row => results.push(row));
+    const execute = () => clearBuild(args, row => results.push(row), build);
     if (expected) assert.throws(execute, new RegExp(expected));
     else execute();
     return results;
 }
 
 try {
+    const config = '[temp]\r\nPath=Z:\\nxvm\r\nMaxMB=10240\r\n';
+    assert.equal(temp.parse(config).limit, 10 * 1024 ** 3);
+    for (const other of ['Z:\\runos', '..', 'Z:\\nxvm\\..', 'Z:\\nxvm-old'])
+        assert.throws(() => temp.parse(config.replace('Z:\\nxvm', other)), /temp.ini/);
+    for (const other of ['0', '-1', '10241', '1.5'])
+        assert.throws(() => temp.parse(config.replace('10240', other)), /temp.ini/);
+    temp.checkCache(scratch);
+    fs.writeFileSync(ordinary, 'pollution');
+    assert.throws(() => temp.checkCache(scratch), /Non-cache/);
+    fs.unlinkSync(ordinary);
     const tree = path.join(build, '.ninja', name);
     const testDir = path.join(tree, 'test-app-example-unit');
     const sample = '.ninja/' + name + '/test-app-example-unit/fixture.nes';
+    run(['run-example'], 'receipts');
+    fs.mkdirSync(path.dirname(tree));
     fs.mkdirSync(tree);
     fs.mkdirSync(testDir);
     try {
@@ -45,6 +58,7 @@ try {
         fs.rmSync(path.join(build, sample), { force: true });
         fs.rmdirSync(testDir);
         fs.rmdirSync(tree);
+        fs.rmdirSync(path.dirname(tree));
     }
     fs.writeFileSync(ordinary, 'owned disposable fixture');
     assert.equal(run([`${name}/ordinary.txt`])[0].Deleted, false);
@@ -57,7 +71,7 @@ try {
         run([`${name}/COM${digit}.txt`], 'nonliteral');
         run([`${name}/LPT${digit}`], 'nonliteral');
     }
-    for (const target of ['.ccache', '.ninja/nested', '.tools/headless-run']) {
+    for (const target of ['.ccache', '.ninja/nested', '.tools/headless-run', 'archive/accepted', '.qualification-lock']) {
         run([target], 'persistent cache');
     }
     run([`${name}/ordinary.txt`, '--require-clean'], 'do not cover');

@@ -93,7 +93,7 @@ if (!isMainThread && require.main === module) {
 
 // CTest includes child registrations. Bind discovery to every generated
 // test file, the graph identity and the actual CTest executable.
-function discoverTree({ dir, id, tree, ctest, pcUnitsOnly, files, ctestHash }) {
+function discoverTree({ dir, id, scratch, tree, ctest, pcUnitsOnly, files, ctestHash }) {
     const name = id + '-list';
     const start = performance.now();
     const registration = [...new Set([tree, ...(files || [])].map(f => path.resolve(f)))].flatMap(root =>
@@ -114,7 +114,8 @@ function discoverTree({ dir, id, tree, ctest, pcUnitsOnly, files, ctestHash }) {
             return;
         }
     }
-    return enumerate({ dir, name, tree, ctest, key, output, cache, manifest });
+    return require('./workspace.js').batch(dir, { owner: 'discovery', id: scratch, slot: 0, task: name }, work =>
+        enumerate({ dir, name, tree: privateRoot(work, 0, tree), ctest, key, output, cache, manifest }));
 }
 
 // Choose native CTest directories before launching CTest. The graph ID
@@ -171,11 +172,16 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
         for (const [key, tree] of ownerTrees(id, graph, targets, layers)) trees.set(key, tree);
     }
     const ctestHash = hash(ctest);
-    const queue = [...trees].map(([id, { tree, files }]) => ({ dir, id, tree, files, ctest, pcUnitsOnly, ctestHash }));
+    const queue = [...trees].map(([id, { tree, files, scratch }]) => ({ dir, id, scratch, tree, files, ctest, pcUnitsOnly, ctestHash }));
     await pool(queue, Math.min(4, Number(process.env.NXVM_JOBS || 4)), discoverTree);
     const groups = new Map();
+    const scratch = path.join(require('./temp.js').current, 'graphs');
+    const directories = new Set();
     for (const [key, { id, count, receiver }] of trees) {
-        const { applies } = graphsById.get(id);
+        const { applies, tree } = graphsById.get(id);
+        const base = path.join(scratch, path.basename(tree));
+        directories.add(path.join(base, 'results'));
+        directories.add(path.join(base, 'x86-core-soft', 'results'));
         const source = JSON.parse(fs.readFileSync(path.join(dir, key + '-list.log')));
         const { tests } = source;
         if (count !== undefined && tests.length !== count) throw Error('Registration count changed: ' + key);
@@ -184,6 +190,8 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
             const labels = test.properties.find(p => p.name === 'LABELS').value;
             if (owner(id, test.name, labels) !== receiver || selected.has(test.name))
                 throw Error('Wrong owner or duplicate: ' + key + '/' + test.name);
+            const cwd = test.properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
+            if (cwd && path.resolve(cwd).startsWith(base + path.sep)) directories.add(cwd);
             selected.set(test.name, test);
         }
         registrations.set(key, selected);
@@ -196,6 +204,7 @@ async function discover(dir, rows, build, app, component, layers = [], pcUnitsOn
     for (const [id, graph] of graphsById)
         for (const group of graph.required)
             if (!groups.get(id)?.has(group)) throw Error(id + ' missing ' + group);
+    for (const output of directories) fs.mkdirSync(output, { recursive: true });
     if (app && app !== 'runos') return { plans, trees, registrations };
     const common = rows.every(row => row.id.endsWith('-common'));
     const runos = plans.get('x64-runos');
@@ -268,7 +277,7 @@ function privateRoot(dir, slot, tree) {
 
 function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, slot }, registrations, graph) {
     const root = privateRoot(work, slot, tree);
-    const env = { ...process.env, NXVM_TEST_OUTPUT: work };
+    const env = { ...process.env, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work };
     if (expected.includes('repository.automation')) {
         env.NXVM_AUTOMATION_COMMANDS = path.join(dir, id + '-automation.txt');
         const commands = [...registrations].filter(([key]) => key.startsWith(graph.id + '.'))
@@ -290,6 +299,7 @@ function batch(work, { dir, supervisor, id, tree, jobs, ctest, expected, task, s
 // original receipt, even when intervening deliveries were App-only.
 function verifierProofs(dir, requests, session, recovery) {
     const { completed } = require('./recovery.js');
+    const temp = require('./temp.js');
     const { ledger } = session;
     const rows = requests.filter(r => r.expected.length === 1 && mutations.has(r.expected[0]));
     if (!rows.length) return;
@@ -300,7 +310,7 @@ function verifierProofs(dir, requests, session, recovery) {
         const old = prior?.tasks?.[row.task];
         const current = ledger.tasks[row.task];
         if (!current.from && old?.input === current.input &&
-            completed(path.join('build', old.run), row, old)) {
+            completed(temp.evidence(path.join(temp.root, old.run)), row, old)) {
             current.from = old.run;
             tasks[row.task] = old;
         }
@@ -334,7 +344,7 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
             const log = await executeBatch(dir, width + '-checks',
                 [supervisor, '--tray=false', '--timeout', '7200s', '--', cmake, '--build', tree,
                     '--parallel', budget, '--target', 'verify-current-specialized-gates'],
-                undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work });
+                undefined, { ...process.env, NXVM_JOBS: budget, NXVM_TEST_OUTPUT: work, TMP: work, TEMP: work, TMPDIR: work });
             for (const marker of [/Strict CPU smoke command audit passed: 44 target-local compile commands/,
                 /Direct-compilation matrix passed: [1-9]\d* rows, \d+ retained strict, \d+ deferred/,
                 /Verified [1-9]\d* code and script files, 29 scalar probes/])
@@ -364,4 +374,4 @@ async function prove(dir, supervisor, { chosen, trees, requests, registrations }
     return { selection: hash(path.join(dir, 'selection.json')), total: chosen.length, verifiers: proofs?.() };
 }
 
-module.exports = { prove, validate, privateRoot, verifierProofs, receivers, ownerTrees };
+module.exports = { prove, validate, privateRoot, discoverTree, verifierProofs, receivers, ownerTrees };

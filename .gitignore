@@ -28,3 +28,6 @@
 /assets/mypc110/mypc110-tft.cmos
 /assets/mypc110/mypc110-host-dstn.cmos
 /assets/mypc110/mypc110-host-tft.cmos
+
+# Local Windows workspace policy
+/temp.ini

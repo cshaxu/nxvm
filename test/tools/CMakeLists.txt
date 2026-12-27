@@ -46,7 +46,7 @@ set_tests_properties(repository.build-environment PROPERTIES LABELS "checks;repo
 if(WIN32 AND PROJECT_ARTIFACT_ARCHITECTURE STREQUAL "x64" AND CMAKE_GENERATOR STREQUAL "Ninja")
     add_test(NAME repository.machine-provider-conflict
         COMMAND "${CMAKE_COMMAND}" "-DROOT=${CMAKE_SOURCE_DIR}"
-            "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/provider-conflict"
+            "-DWORK=${REPOSITORY_TEST_WORK}/provider-conflict"
             "-DCC=${CMAKE_C_COMPILER}" "-DNINJA=${CMAKE_MAKE_PROGRAM}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/machine_provider.cmake")
     set_tests_properties(repository.machine-provider-conflict PROPERTIES
@@ -56,7 +56,7 @@ endif()
 if(WIN32)
     add_test(NAME repository.product-publication
         COMMAND "${CMAKE_COMMAND}" -DREPOSITORY_ROOT=${CMAKE_SOURCE_DIR}
-            -DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -DTEST_WORK_DIR=${REPOSITORY_TEST_WORK}
             -DINPUT=$<TARGET_FILE:lib-test-base-win32-keyboard-decode>
             -DARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}
             -P "${CMAKE_CURRENT_SOURCE_DIR}/publish_product.cmake")
@@ -76,7 +76,7 @@ if(WIN32 AND REPOSITORY_ENABLE_HEADLESS_RUN_TESTS)
 endif()
 
 add_test(NAME repository.shared-boundaries COMMAND "${CMAKE_COMMAND}"
-    "-DTEST_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/shared-boundaries"
+    "-DTEST_WORK_DIR=${REPOSITORY_TEST_WORK}/shared-boundaries"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/shared_boundaries.cmake")
 set_tests_properties(repository.shared-boundaries PROPERTIES LABELS "checks;repository" TIMEOUT 90)
 

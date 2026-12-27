@@ -92,6 +92,13 @@ const probeDirs = new Map([
     ['x86-core-soft.verifier-negative', 'verifier-probe']
 ]);
 
+function graphScratch(cwd) {
+    if (!cwd) return;
+    const relative = path.relative(path.resolve(__dirname, '../../build/.ninja'), cwd);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) return;
+    return path.join(require('./temp.js').current, 'graphs', relative.split(path.sep)[0]).replaceAll('\\', '/');
+}
+
 function equivalence({ name, command, properties }, target) {
     const cwd = properties.find(p => p.name === 'WORKING_DIRECTORY')?.value;
     let work;
@@ -114,8 +121,11 @@ function equivalence({ name, command, properties }, target) {
     } else if (!checks.has(name)) {
         if (!command.includes('-P')) return;
         if (target === 'lib' && probes.has(name)) work = '-DTEST_WORK_DIR=' + cwd;
-        else if (probeDirs.has(name)) work = '-DPROBE_ROOT=' + cwd + '/' + probeDirs.get(name);
-        else if (workDirs.has(name)) work = '-DWORK=' + cwd + '/' + workDirs.get(name);
+        else if (probeDirs.has(name)) {
+            const graph = graphScratch(cwd);
+            const base = graph && ['nxvm-hardware', 'x86-core-soft'].includes(target) ? graph + '/' + target : cwd;
+            work = '-DPROBE_ROOT=' + base + '/' + probeDirs.get(name);
+        } else if (workDirs.has(name)) work = '-DWORK=' + (graphScratch(cwd) || cwd) + '/' + workDirs.get(name);
         else if (!sources.has(name) && name !== target + '.test-types-boundary') return;
         if (work && !command.includes(work)) return;
     }

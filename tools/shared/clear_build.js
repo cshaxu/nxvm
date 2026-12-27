@@ -7,8 +7,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const repository = path.resolve(__dirname, '../..');
-const build = path.join(repository, 'build');
-const persistent = new Set(['.ccache', '.ninja', '.tools']);
+const temp = require('./temp.js');
+const persistent = new Set(['.ccache', '.ninja', '.tools', 'archive', '.qualification-lock']);
 const sensitive = /^\.(ini|cfg|conf|toml|yaml|yml|rom|bin|nes|mns|sav|img|ima|iso|dsk|vhdx?|vdi|vmdk|qcow2|raw|flp|pdf|zip|7z|tar)$/i;
 const lower = value => value.toLowerCase();
 const reservedDevice = /^(con|prn|aux|nul|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3])(?:[ .]|$)/i;
@@ -50,7 +50,7 @@ function checkDirectories(dirs, checked) {
         const batch = pending.slice(i, i + 48);
         const env = { ...process.env };
         const script = batch.map((dir, n) => {
-            env['NXVM_DIR_' + n] = dir;
+            env['NXVM_DIR_' + n] = dir.replace(/\\$/, '');
             return 'dir /b /a:-l "!NXVM_DIR_' + n + '!\\*" 2>nul & echo :';
         }).join('& ');
         const result = spawnSync('cmd.exe', ['/d', '/u', '/v:on', '/c', script],
@@ -82,7 +82,7 @@ function runtimeFile(name) {
         /^(?:[\w.-]+\/)*Testing\/Temporary\/LastTests?(Failed)?\.log(?:\.tmp[\da-f]+)?$/.test(file);
 }
 
-function inspect(file, reviewed, checked, runtime = false) {
+function inspect(file, reviewed, checked, build, runtime = false) {
     const item = fs.lstatSync(file);
     checkLink(file, item, checked);
     if (['.git', '.gitmodules', '.gitconfig'].includes(lower(path.basename(file))) ||
@@ -106,7 +106,7 @@ function inspect(file, reviewed, checked, runtime = false) {
             checkDirectories(children, checked);
         }
         for (const { name } of entries) {
-            const child = inspect(path.join(file, name), reviewed, checked);
+            const child = inspect(path.join(file, name), reviewed, checked, build);
             bytes += child.bytes;
             files += child.files;
         }
@@ -122,23 +122,29 @@ function inspect(file, reviewed, checked, runtime = false) {
     return { bytes: item.size, files: 1 };
 }
 
-function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
+function clearBuild(args, report = row => console.log(JSON.stringify(row)), cache = path.join(repository, 'build')) {
+    if (args[0] === '--finish') {
+        if (args[1] !== '--tasks-exited' || args[2] !== '--apply') reject('Expected --finish --tasks-exited --apply [run IDs]');
+        return temp.finish(args.slice(3));
+    }
     if (args[0] === '--verify-slot') {
         if (args.length !== 2) reject('Expected one current slot');
-        const root = path.resolve(build, args[1]);
+        const root = path.resolve(temp.root, args[1]);
         require('./workspace.js').verifySlot(root);
-        report({ Clean: path.relative(build, root) });
+        report({ Clean: path.relative(temp.root, root) });
         return;
     }
     const checked = new Map();
     const { targets, reviewed, apply, requireClean, testOutput } = argumentsFrom(args);
+    const build = testOutput ? cache : temp.root;
     const selections = targets.map(target => {
         const parts = target.split(/[\\/]/);
         if (!target.trim() || path.isAbsolute(target) || /[:*?~]/.test(target) ||
             parts.some(part => !part || /[. ]$/.test(part) || reservedDevice.test(part))) reject(`Refusing nonliteral build-relative target: ${target}`);
+        if (lower(parts[0]).startsWith('run-')) reject('Use --finish for receipts');
         if (lower(parts[0]) === 'current') reject('Use --verify-slot for managed workspaces');
         const runtime = testOutput && parts[0] === '.ninja' && runtimeFile(parts.join('/'));
-        if (persistent.has(lower(parts[0])) && !runtime) reject(`Refusing persistent cache: ${target}`);
+        if ((testOutput || persistent.has(lower(parts[0]))) && !runtime) reject(`Refusing persistent cache: ${target}`);
         return { target, parts, runtime };
     });
     checkLink(repository, fs.lstatSync(repository), checked);
@@ -159,7 +165,7 @@ function clearBuild(args, report = row => console.log(JSON.stringify(row))) {
         }
         const key = lower(file);
         if (plans.has(key)) reject(`Overlapping targets: ${target}`);
-        plans.set(key, { file, target: parts.join('/'), size: inspect(file, reviewed, checked, runtime) });
+        plans.set(key, { file, target: parts.join('/'), size: inspect(file, reviewed, checked, build, runtime) });
     }
     for (const plan of plans.values()) {
         for (let ancestor = path.dirname(plan.file); ancestor !== build; ancestor = path.dirname(ancestor)) {

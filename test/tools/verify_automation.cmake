@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Temp.cmake")
 
 # Inspect source launchers and effective commands. Historical evidence is not executable input.
 set(script "[.]([p]y[wz]?|ps1|psm1|psd1|ps1xml)$")
@@ -89,7 +90,7 @@ if(GENERATOR MATCHES "^Ninja")
 endif()
 # Qualification already resolved every test command. Only the current
 # graph in the active run can supply that decoded argument list.
-set(owner "${REPOSITORY_ROOT}/build/.qualification-lock/owner.json")
+set(owner "${NXVM_TEMP}/.qualification-lock/owner.json")
 if(DEFINED ENV{NXVM_AUTOMATION_COMMANDS} AND EXISTS "${owner}")
     file(READ "${owner}" session)
     string(JSON output GET "${session}" dir)

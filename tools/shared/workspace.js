@@ -2,8 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const build = path.resolve(__dirname, '../../build');
-const current = path.join(build, 'current');
+const { root: build, current } = require('./temp.js');
 const active = new Set();
 
 function directory(parent, name) {

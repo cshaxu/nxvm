@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 4.4.1)
 include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/WindowsToolchainVersion.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../cmake/Temp.cmake")
 
 # Ninja supplies a Windows command line. Parse it using CMake's Windows
 # argument rules, then invoke GCC directly to bypass the compiler launcher.
@@ -52,7 +53,7 @@ set(objects
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${tree}" --target x86-core-soft --parallel 2
     WORKING_DIRECTORY "${repository}" TIMEOUT 1200 COMMAND_ERROR_IS_FATAL ANY)
 string(RANDOM LENGTH 16 ALPHABET 0123456789abcdef suffix)
-set(work "${build}/core-pgo-${suffix}")
+set(work "${NXVM_TEMP}/current/core-pgo-${suffix}")
 if(EXISTS "${work}" OR IS_SYMLINK "${work}")
     message(FATAL_ERROR "Training scratch path already exists: ${work}")
 endif()
@@ -144,9 +145,14 @@ run(unused "${repository}" 180 "${compiler}" -O3 -flto=auto ${inputs} -o "${exec
 run(unused "${work}" 90 "${executable}")
 cmake_path(GET destination PARENT_PATH destination_parent)
 file(MAKE_DIRECTORY "${destination_parent}")
-file(RENAME "${counters}" "${destination}" NO_REPLACE RESULT status)
-file(REMOVE_RECURSE "${work}")
-if(NOT status STREQUAL "0")
-    message(FATAL_ERROR "Could not move profile counters to ${destination}: ${status}")
+set(staging "${destination}.pending-${suffix}")
+if(EXISTS "${staging}" OR IS_SYMLINK "${staging}")
+    message(FATAL_ERROR "Occupied profile destination")
 endif()
+file(MAKE_DIRECTORY "${staging}")
+foreach(counter IN LISTS expected)
+    file(COPY_FILE "${counters}/${counter}" "${staging}/${counter}")
+endforeach()
+file(RENAME "${staging}" "${destination}" NO_REPLACE)
+file(REMOVE_RECURSE "${work}")
 message("${destination}")

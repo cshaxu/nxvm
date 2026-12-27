@@ -1,8 +1,8 @@
 'use strict';
 
 // Only the delivery coordinator supplies the checked graph and receiver set.
-// Keep new and old files in the journal volume. Hard links install without
-// overwriting a receiver created between the backup and install operations.
+// Journal and staged bytes stay on the configured volume. Install only
+// into vacant receiver names. Recovery checks identity as well as content.
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -32,10 +32,28 @@ function verify(rows, published) {
     }
 }
 
-function sameFile(a, b) {
-    const x = fs.statSync(a, { bigint: true });
-    const y = fs.statSync(b, { bigint: true });
-    return x.dev === y.dev && x.ino === y.ino;
+function identity(file) {
+    const item = fs.lstatSync(file, { bigint: true });
+    if (!item.isFile()) throw Error('Unsafe receiver: ' + file);
+    return item.dev + '/' + item.ino;
+}
+
+function install(source, target, marker) {
+    try {
+        fs.linkSync(source, target);
+    } catch (error) {
+        if (error.code !== 'EXDEV') throw error;
+        fs.copyFileSync(source, target, fs.constants.COPYFILE_EXCL);
+        if (marker) fs.writeFileSync(marker, identity(target), { flag: 'wx', flush: true });
+    }
+}
+
+function backup(target, old, original) {
+    const before = identity(target);
+    fs.copyFileSync(target, old, fs.constants.COPYFILE_EXCL);
+    if (hash(old) !== original || hash(target) !== original || identity(target) !== before)
+        throw Error('Receiver changed: ' + target);
+    fs.unlinkSync(target);
 }
 
 function rollback(dir, targets) {
@@ -45,9 +63,12 @@ function rollback(dir, targets) {
         if (!targets.includes(target)) throw new Error('Unexpected receiver: ' + target);
         const old = path.join(dir, i + '.old');
         const staged = path.join(dir, i + '.new');
-        if (fs.existsSync(target) && sameFile(target, staged) && hash(target) === digest)
+        const marker = path.join(dir, i + '.installed');
+        const expected = fs.existsSync(marker) ? fs.readFileSync(marker, 'utf8') : identity(staged);
+        if (fs.existsSync(target) && identity(target) === expected && hash(target) === digest)
             fs.unlinkSync(target);
-        if (fs.existsSync(old) && !fs.existsSync(target)) fs.linkSync(old, target);
+        if (fs.existsSync(old) && !fs.existsSync(target) && hash(old) === original)
+            install(old, target);
         if ((fs.existsSync(target) ? hash(target) : null) !== original) conflicts.push(target);
     }
     if (conflicts.length) throw new Error('Preserved conflicts and backups in ' + dir + ': ' + conflicts);
@@ -82,10 +103,9 @@ function publish(dir, rows) {
             const start = performance.now();
             if (original !== null) {
                 const old = path.join(dir, i + '.old');
-                fs.renameSync(target, old);
-                if (hash(old) !== original) throw new Error('Receiver changed: ' + target);
+                backup(target, old, original);
             }
-            fs.linkSync(path.join(dir, i + '.new'), target);
+            install(path.join(dir, i + '.new'), target, path.join(dir, i + '.installed'));
             journal[i].installMs = performance.now() - start;
             console.log('Installed', target, digest);
         }

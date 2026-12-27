@@ -1,0 +1,124 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const repo = path.resolve(__dirname, '../..');
+const cache = path.join(repo, 'build');
+const ini = path.join(repo, 'temp.ini');
+
+function parse(text) {
+    const match = /^\[temp\]\r?\nPath=(Z:[\\/]nxvm)\r?\nMaxMB=([1-9]\d*)\r?\n?$/i.exec(text);
+    if (!match || Number(match[2]) > 10240) throw Error('Expected temp.ini [temp], Path=Z:\\nxvm and MaxMB=1..10240');
+    return { root: path.normalize(match[1]), limit: Number(match[2]) * 1024 * 1024 };
+}
+
+function directory(dir) {
+    if (!fs.lstatSync(dir).isDirectory() || path.relative(dir, fs.realpathSync.native(dir)))
+        throw Error('Redirected workspace: ' + dir);
+}
+
+function checkCache(dir) {
+    if (!fs.existsSync(dir)) return;
+    directory(dir);
+    for (const name of fs.readdirSync(dir)) {
+        if (!['.ccache', '.ninja'].includes(name)) throw Error('Non-cache build entry: ' + name);
+        directory(path.join(dir, name));
+    }
+}
+
+function usage(dir) {
+    let bytes = 0;
+    for (const name of fs.readdirSync(dir)) {
+        const file = path.join(dir, name);
+        const info = fs.lstatSync(file, { throwIfNoEntry: false });
+        if (!info) continue;
+        if (info.isSymbolicLink()) throw Error('Linked workspace entry: ' + file);
+        bytes += info.isDirectory() ? usage(file) : info.size;
+    }
+    return bytes;
+}
+
+if (!fs.lstatSync(ini).isFile()) throw Error('Expected a regular temp.ini');
+const { root, limit } = parse(fs.readFileSync(ini, 'utf8'));
+const archive = path.join(root, 'archive');
+const current = path.join(root, 'current');
+
+function check() {
+    checkCache(cache);
+    directory(root);
+    const bytes = usage(root);
+    if (bytes > limit) throw Error('temp.ini quota exceeded: ' + bytes + ' > ' + limit);
+    return bytes;
+}
+
+function prepare() {
+    for (const dir of [root, archive, current]) {
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        directory(dir);
+    }
+    for (const key of ['TMP', 'TEMP', 'TMPDIR']) process.env[key] = current;
+}
+
+
+function evidence(file) {
+    const relative = path.relative(root, file);
+    if (!/^run-[a-f0-9-]{36}(?:[\\/]|$)/.test(relative) || fs.existsSync(file)) return file;
+    return path.join(archive, relative);
+}
+
+// Close only named, settled evidence chains. Do not infer ownership from age.
+function retain(id) {
+    if (!/^run-[a-f0-9-]{36}$/.test(id)) throw Error('Expected run ID: ' + id);
+    const dir = path.join(root, id);
+    directory(dir);
+    const receipt = JSON.parse(fs.readFileSync(path.join(dir, 'receipt.json')));
+    if (![0, 1].includes(receipt.rc)) throw Error('Incomplete receipt: ' + id);
+    const release = path.join(dir, 'release');
+    if (fs.existsSync(release) && !['complete', 'rolled-back'].some(
+        name => fs.existsSync(path.join(release, name)))) throw Error('Recover publication first: ' + id);
+    const destination = path.join(archive, id);
+    if (fs.existsSync(destination)) throw Error('Existing archive: ' + id);
+    fs.renameSync(dir, destination);
+}
+
+function spent(file) {
+    const name = path.relative(current, file).replaceAll('\\', '/');
+    if (/^[\w.-]+\/[\w.-]+\/(slot-\d+)\/\1\.ctest\/CTestTestfile\.cmake$/.test(name))
+        return /^subdirs\(\[\[.+\]\]\)\n$/.test(fs.readFileSync(file, 'utf8'));
+    if (!/^(products|packages)\/x(64|86)\/[\w-]+\/[\w.-]+\.(exe|ini)(\.sha256)?$/.test(name))
+        return false;
+    const output = file.replace(/\.sha256$/, '');
+    return require('./publication.js').hash(output) === fs.readFileSync(output + '.sha256', 'utf8');
+}
+
+function finish(ids) {
+    directory(root);
+    usage(root);
+    if (fs.existsSync(path.join(root, '.qualification-lock'))) throw Error('Qualification in progress');
+    const files = fs.readdirSync(current, { recursive: true }).map(name => path.join(current, name));
+    const dirs = [];
+    const outputs = [];
+    for (const file of files) {
+        if (fs.lstatSync(file).isDirectory()) dirs.push(file);
+        else if (spent(file)) outputs.push(file);
+        else throw Error('Live or unowned temporary output: ' + file);
+    }
+    for (const id of ids) retain(id);
+    for (const file of outputs) fs.unlinkSync(file);
+    for (const dir of dirs.sort((a, b) => b.length - a.length)) fs.rmdirSync(dir);
+    for (const width of ['x64','x86']) {
+        const file = path.join(root, '.windows-' + width + '.lock');
+        if (fs.existsSync(file) && fs.statSync(file).size === 0) fs.unlinkSync(file);
+    }
+    const remaining = fs.readdirSync(root).filter(name => !['archive', 'current'].includes(name));
+    if (remaining.length) throw Error('Unresolved workspace entries: ' + remaining.join(', '));
+    console.log('Retained bytes', check(), 'removed files', outputs.length);
+}
+
+if (require.main === module) {
+    prepare();
+    check();
+    console.log(root.replaceAll('\\', '/'));
+}
+
+module.exports = { parse, root, archive, current, checkCache, check, prepare, evidence, finish };
