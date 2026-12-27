@@ -137,7 +137,26 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-No active RunOS task. T42 awaits admission.
+### M2 T42 S1 Direct3D 9Ex runtime diagnosis
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New. T41 [closed at S15](../history/M2-T41-wddm.md#s15-disposition). |
+| Admission And Approval | Owner approved T42 after the four installed guest measurements. Target runos only. |
+| Original Owner Request | 好了就这样吧 准入t42 |
+| Objective | Separate the diagnostic process failure from the runtime HAL refusal. Establish the first failing call and ownership on each guest. |
+| Non-goals | No capability sweeps, software fallback, Glass claim, new adapter, shared edits or installed disk changes. |
+| Reference Baseline | b3beb0ee50, [entry evidence](../history/M2-T42-9ex.md). Keep the T45 timing gaps. |
+| Candidate Proposal | [9Ex scope and sequence](../proposals/m2-9ex.md). P1 admission, P2 minimal probe and matching checks, P3 evidence and disposition. |
+| Files And ABI Surface | S1 covers RunOS WDDM probes under test/app-runos/addon/wddm, their existing package tools and records. Inspect the addon and Board. No production ABI change. |
+| Applicable Rules | [RunOS reading set](../README.md#task-reading-set), [graphics design](../design/WDDM.md), source policy, performance, execution, architecture, coding and documentation. |
+| Verification | P1 documentation gates and diff. S1 check x86 builds, repeatable public API sequence, failure cleanup and both installed Overlays. Use RunOS integration scope. |
+| Expected Markers | Per guest record adapter, request sizes, lifetime, last successful callback, first failure, HRESULT or process exit, and cleanup. |
+| Asset Needs | Vista Ultimate SP2 and Windows 7 Ultimate SP1 x86, existing WDK, visible desktop, Z-backed scratch, serial Overlay, one VP, 2048/256 MiB, NAT and LSI. |
+| Reporting Requirements | Eight gates, timing and size changes, evidence limits, preview identity and cleanup. |
+| Stop Conditions | Lost Basic display or rollback, media ambiguity, unsupported claims, missing evidence, new owner scope or O below 275 GiB. |
+| Exit Criteria | Reproduce or explicitly bound each failure independently and identify the next verifiable change. Unresolved HAL creation blocks T42. |
+| Similar-Issue Sweep | Compare runtime, offscreen and direct driver probes for ownership, structure sizes, release order and error results. |
 
 ## Earlier deliveries
 

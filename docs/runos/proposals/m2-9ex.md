@@ -1,6 +1,6 @@
 # Direct3D 9Ex runtime
 
-T42 consumes the [T41 adapter](m2-wddm.md) and its queue on Vista RTM
+T42 consumes the [T41 adapter](m2-wddm.md) and its queue on Vista SP2
 and Win7 SP1 x86. Preserve the [single adapter](../design/WDDM.md).
 
 1. Separate the diagnostic heap failure from HAL rejection. Reduce to
@@ -15,3 +15,13 @@ and Win7 SP1 x86. Preserve the [single adapter](../design/WDDM.md).
 
 Missing evidence or software rendering blocks delivery. Hand actual
 capabilities and gaps to [desktop rendering](m2-composition.md).
+
+## Delivery sequence
+
+S1 isolates probe and HAL failures. S2 reconciles reported formats,
+states and resource ownership with implemented operations. S3 proves
+hardware device creation through the Windows runtime. S4 verifies
+two textured draws, readback, presentation and host GPU execution.
+S5 exercises reset, rejection and cleanup. S6 joins both installed
+guest results with the RunOS qualification and eight review gates.
+Only S1 is admitted. Preserve Basic display and the NT5 recovery path.

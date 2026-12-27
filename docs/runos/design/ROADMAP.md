@@ -114,7 +114,7 @@ T31 brings host CD/DVD discovery, media changes and optical boot forward from M4
 8. [Windows 7 Ultimate RTM x86](../history/M2-T39-win7.md#t39-closure) installation, inbox first desktop, boot and recovery closed as T39.
 9. [Windows 7 performance](../history/M2-T40-performance-proposal.md) [closed](../history/M2-T40-performance.md#t40-closure) on one VP with timing debt. Keep RTM evidence separate from the T40 S3 in-place SP1 update.
 10. T41 [WDDM display and recovery](../proposals/m2-wddm.md). Preserve [offline Setup](../etc/display-firmware.md#vista-and-windows-7), NT5 rollback, dynamic resize and power transitions.
-11. T42 [Direct3D 9Ex runtime](../proposals/m2-9ex.md). Resolve the probe heap failure and prove actual HAL creation, draw, readback and present.
+11. T42 [Direct3D 9Ex runtime](../proposals/m2-9ex.md) on Vista SP2 and Win7 SP1 x86. Resolve the probe heap failure and prove actual HAL creation, draw, readback and present.
 12. T43 [Desktop rendering and shared resources](../proposals/m2-composition.md). Verify the DWM shader, state and sharing requirements through the same queue.
 13. T44 [Hardware Aero Glass on both guests](../proposals/m2-glass.md). Require visible transparency, hardware 9Ex, DWM and GPU activity together per guest.
 14. T45 [GPU performance and recovery across hosts](../proposals/m2-gpu.md). Keep a portable backend, measure frame tails and recover from device loss.

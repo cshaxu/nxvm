@@ -172,16 +172,17 @@ S7 and S8 verified disk classification and learning. Retain the [startup gap](TO
 
 T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 quality audit](../history/M2-T41-wddm.md#s15-disposition) after [T41 acceptance](../history/M2-T41-wddm.md#s9-disposition). Keep the Vista timing spread and both resize tails in T45.
 
+[T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) is active at [S1](../states/CURRENT.md#active-packet). See the [task record](../history/M2-T42-9ex.md).
+
 ## Next M2 candidates
 
-Owner approved this order. Numbers below are planning references pending admission. Keep one VP through combined acceptance.
+Keep one VP through combined acceptance. Allocate identifiers at admission.
 
-1. T42 [Direct3D 9Ex runtime](../proposals/m2-9ex.md).
-2. T43 [Desktop rendering and shared resources](../proposals/m2-composition.md).
-3. T44 [Hardware Aero Glass on both guests](../proposals/m2-glass.md).
-4. T45 [GPU performance and recovery across hosts](../proposals/m2-gpu.md).
-5. T46 [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-6. T47 [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+1. [Desktop rendering and shared resources](../proposals/m2-composition.md).
+2. [Hardware Aero Glass on both guests](../proposals/m2-glass.md).
+3. [GPU performance and recovery across hosts](../proposals/m2-gpu.md).
+4. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+5. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 

@@ -27,11 +27,12 @@
 
 [T41 WDDM](m2-wddm.md).
 
-Planned sequence after basic display, with identifiers confirmed at admission.
+[T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) is active at [S1](../states/CURRENT.md#active-packet). See the [task record](../history/M2-T42-9ex.md).
 
-1. T42 [Direct3D 9Ex runtime](m2-9ex.md).
-2. T43 [Desktop rendering and shared resources](m2-composition.md).
-3. T44 [Hardware Aero Glass on both guests](m2-glass.md).
-4. T45 [GPU performance and recovery across hosts](m2-gpu.md).
-5. T46 [NT6 combined acceptance and M1 regression](m2-acceptance.md).
-6. T47 [Optional dual vCPU](m2-dual-vcpu.md).
+Keep one VP through combined acceptance. Allocate identifiers at admission.
+
+1. [Desktop rendering and shared resources](m2-composition.md).
+2. [Hardware Aero Glass on both guests](m2-glass.md).
+3. [GPU performance and recovery across hosts](m2-gpu.md).
+4. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
+5. [Optional dual vCPU](m2-dual-vcpu.md).

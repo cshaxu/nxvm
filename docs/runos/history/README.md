@@ -87,3 +87,5 @@ documentation scope does not change or requalify the T5 executable.
 [M2 T36 Vista RTM closure](M2-T36-vista.md#t36-closure) and [proposal](M2-T36-vista-proposal.md).
 
 [T41 WDDM](M2-T41-wddm.md).
+
+[T42 Direct3D 9Ex runtime](M2-T42-9ex.md).
