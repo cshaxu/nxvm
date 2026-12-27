@@ -110,7 +110,7 @@ function registrations(directory) {
 
 function underBuild(directory) {
     const resolved = fs.realpathSync(directory);
-    const relative = path.relative(path.resolve(__dirname, '../../build'), resolved);
+    const relative = path.relative(require('../shared/temp.js').root, resolved);
     check(relative && !relative.startsWith('..') && !path.isAbsolute(relative),
         'expected current repository build input');
     return resolved;

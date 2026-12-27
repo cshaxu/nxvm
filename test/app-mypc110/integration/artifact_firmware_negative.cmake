@@ -1,4 +1,14 @@
-set(missing_bios "${CMAKE_CURRENT_BINARY_DIR}/mypc110-absent-firmware-${PROJECT_ARTIFACT_ARCHITECTURE}.bin")
+cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../../cmake/Temp.cmake")
+if(NOT PROJECT_ARTIFACT_ARCHITECTURE MATCHES "^x(64|86)$")
+    message(FATAL_ERROR "Expected PC110 architecture")
+endif()
+set(work "${NXVM_TEMP}/current/mypc110/${PROJECT_ARTIFACT_ARCHITECTURE}/artifact-firmware-negative")
+file(MAKE_DIRECTORY "${work}")
+set(missing_bios "${work}/mypc110-absent-firmware-${PROJECT_ARTIFACT_ARCHITECTURE}.bin")
+if(EXISTS "${missing_bios}" OR IS_SYMLINK "${missing_bios}")
+    message(FATAL_ERROR "Occupied PC110 firmware fixture")
+endif()
 file(WRITE "${missing_bios}" "not a PC110 BIOS: absent fixture 6ec073d4")
 execute_process(COMMAND "${CMAKE_COMMAND}"
     "-DPROJECT_ARTIFACT_PATH=${PROJECT_ARTIFACT_PATH}"

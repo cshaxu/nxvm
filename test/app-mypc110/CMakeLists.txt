@@ -219,7 +219,7 @@ if(WIN32 AND TARGET app-mypc110)
                 COMMAND "${CMAKE_COMMAND}"
                     "-DPROJECT_ARTIFACT_PATH=$<TARGET_FILE:${target}>"
                     "-DPROJECT_ARTIFACT_ARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}"
-                    "-DDEPLOYED_PATH=${CMAKE_CURRENT_BINARY_DIR}/artifact-firmware-positive/${filename}"
+                    "-DDEPLOYED_PATH=${NXVM_TEMP}/current/mypc110/${PROJECT_ARTIFACT_ARCHITECTURE}/artifact-firmware-positive/${filename}"
                     "-DEXPECTED_BIOS=${bios}"
                     "-DFONT_FILE=${font}"
                     "-DSOURCE_ROOT=${CMAKE_SOURCE_DIR}"
@@ -234,7 +234,7 @@ if(WIN32 AND TARGET app-mypc110)
             COMMAND "${CMAKE_COMMAND}"
                 "-DPROJECT_ARTIFACT_PATH=$<TARGET_FILE:app-mypc110>"
                 "-DPROJECT_ARTIFACT_ARCHITECTURE=${PROJECT_ARTIFACT_ARCHITECTURE}"
-                "-DDEPLOYED_PATH=${CMAKE_CURRENT_BINARY_DIR}/artifact-firmware-negative/${artifact}"
+                "-DDEPLOYED_PATH=${NXVM_TEMP}/current/mypc110/${PROJECT_ARTIFACT_ARCHITECTURE}/artifact-firmware-negative/${artifact}"
                 "-DFONT_FILE=${font}"
                 "-DSOURCE_ROOT=${CMAKE_SOURCE_DIR}"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/integration/artifact_firmware_negative.cmake")

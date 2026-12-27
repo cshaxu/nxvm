@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.23)
+include("${CMAKE_CURRENT_LIST_DIR}/../../../cmake/Temp.cmake")
 foreach(name IN ITEMS PROJECT_ARTIFACT_PATH PROJECT_ARTIFACT_ARCHITECTURE
         DEPLOYED_PATH EXPECTED_BIOS FONT_FILE SOURCE_ROOT)
     if(NOT DEFINED ${name})
@@ -8,11 +9,11 @@ endforeach()
 
 set(output "${DEPLOYED_PATH}")
 cmake_path(ABSOLUTE_PATH output NORMALIZE)
-set(build_root "${SOURCE_ROOT}/build")
+set(build_root "${NXVM_TEMP}/current/mypc110")
 cmake_path(NORMAL_PATH build_root)
 cmake_path(IS_PREFIX build_root "${output}" NORMALIZE in_build)
 if(NOT in_build)
-    message(FATAL_ERROR "Firmware integration requires a build-tree deployment path")
+    message(FATAL_ERROR "Firmware integration requires a managed deployment path")
 endif()
 get_filename_component(output_parent "${output}" DIRECTORY)
 file(MAKE_DIRECTORY "${output_parent}")
@@ -20,7 +21,7 @@ file(REAL_PATH "${output_parent}" resolved_parent)
 file(REAL_PATH "${build_root}" resolved_build)
 cmake_path(IS_PREFIX resolved_build "${resolved_parent}" NORMALIZE in_build)
 if(NOT in_build OR EXISTS "${output}" OR IS_SYMLINK "${output}")
-    message(FATAL_ERROR "Firmware integration deployment path is already in use or outside the build tree")
+    message(FATAL_ERROR "Firmware integration deployment path is already in use or outside the managed workspace")
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}"
     "-DINPUT=${PROJECT_ARTIFACT_PATH}" "-DOUTPUT=${output}"

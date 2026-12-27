@@ -113,7 +113,12 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 Identifier Mode: New after T615 S1. Owner requests the
 [budgeted workspace](../proposals/m5-temp.md) across products.
 Baseline 43e3a7e86d. P1 admission, Shared path policy and qualification,
-App consumers by owner, NXVM review. Follow the guide, execution, coding,
+Shared owns the cache, temporary paths, public test consumers and tools.
+NXVM owns PC configuration, MyPC110 fixtures, audit and status. MyNES
+owns standalone verification. MyRaidenII uses the shared path checks.
+runos owns firmware, network and disk test routing only. Validate common
+configuration and both ABIs, then affected products and release recovery.
+Follow the guide, execution, coding,
 architecture and documentation rules. Cover Node, CMake, launcher paths,
 handoff and cleanup. No guest ABI, frozen changes or media writes.
 Preserve concurrent T41 work. Use the configured 10 GiB root with
@@ -121,6 +126,28 @@ verified evidence transfer and release recovery. Stop on unsafe links,
 lost ownership, an active producer, insufficient space or policy failure.
 Check real configuration, cleanup, publication and impact contracts,
 document migration counts, performance, quality and any outstanding gates.
+
+Migration evidence at P1 plus working changes. The coordinator archived
+176637 files (4743922674 bytes) in 14 checked ZIPs (1754367459 bytes)
+with a local migration index. Verified the original file digests before
+retiring source copies. The baseline resolver verified 665aafa188 after
+transfer. Preserve the tool and acceptance indexes for reuse and retain
+the T41 tools until RunOS resumes and releases them. Only the two cache
+directories remain directly under build. No guest disk moved.
+
+Focused Windows runs, separate from release acceptance.
+
+| Component | Run | x86 | x64 | Wall seconds |
+| --- | --- | ---: | ---: | ---: |
+| nxvm-machine | run-f004adf0-fd58-4f5f-87f0-fbd638e48231 | 10 | 14 | 38.702 |
+| x86-core-base | run-eb85b184-4469-4d46-918b-21e5c219889a | 13 | 17 | 11.353 |
+
+Both receipts are archived. The second reused inventory. A separate nested
+CTest contract checked fresh discovery through a private slot. Configuration,
+publication recovery, selection, ownership, cleanup and handoff fixtures
+passed. Full acceptance remains open. The five frozen test registrations
+still select their binary directories for probes. Keep T41 WDDM changes
+out of the delivery and its release claims.
 
 
 ### M5 Td S213 temporary output policy

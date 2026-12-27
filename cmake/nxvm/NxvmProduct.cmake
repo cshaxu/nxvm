@@ -59,7 +59,7 @@ add_custom_command(OUTPUT "${nxvm_default_firmware_rom}"
     DEPENDS nxvm-firmware-build ${nxvm_default_firmware_sources} "${NXVM_PROFILE_FONT}"
     COMMENT "Assembling project-owned default BIOS with selected BYOB font" VERBATIM)
 
-set(PROJECT_PROBE_DIR "${CMAKE_BINARY_DIR}/probes")
+set(PROJECT_PROBE_DIR "${REPOSITORY_TEST_WORK}/probes")
 add_executable(app-nxvm-test-machine-config
     test/app-nxvm/machine_config_smoke.c)
 target_link_libraries(app-nxvm-test-machine-config PRIVATE app-nxvm-machine)
@@ -1356,7 +1356,7 @@ function(project_add_ini_boot_case session_file)
     endif()
     set_property(GLOBAL APPEND PROPERTY PROJECT_INI_BOOT_REGISTERED_CASES
         "${project_ini_boot_test_suffix}")
-    set(project_ini_boot_workspace "${CMAKE_CURRENT_BINARY_DIR}/test/${project_ini_boot_test}")
+    set(project_ini_boot_workspace "${REPOSITORY_TEST_WORK}/test/${project_ini_boot_test}")
     file(MAKE_DIRECTORY "${project_ini_boot_workspace}")
     owner_test(${NXVM_PRODUCT_ARTIFACT_NAME} "${project_ini_boot_test}" "$<TARGET_FILE:${pc_prefix}vm-profile-floppy-boot-matrix>"
             "${NXVM_PRODUCT_ARTIFACT_DIRECTORY}" "${project_ini_boot_session_path}"
@@ -1371,7 +1371,7 @@ endfunction()
 
 function(project_add_ini_integration_test target session_file)
     set(project_ini_boot_test "integration.${target}")
-    set(project_ini_boot_workspace "${CMAKE_CURRENT_BINARY_DIR}/test/${pc_prefix}${project_ini_boot_test}")
+    set(project_ini_boot_workspace "${REPOSITORY_TEST_WORK}/test/${pc_prefix}${project_ini_boot_test}")
 
     set(project_ini_boot_session_path "${NXVM_PRODUCT_INI_NAME}")
     if(NOT EXISTS
@@ -1431,14 +1431,14 @@ foreach(target IN LISTS PROJECT_UNIT_TEST_TARGETS)
 endforeach()
 
 owner_test(nxvm unit.nxvm-firmware-embedding "${CMAKE_COMMAND}"
-        "-DWORK=${CMAKE_BINARY_DIR}/test/nxvm-firmware-embedding"
+        "-DWORK=${REPOSITORY_TEST_WORK}/test/nxvm-firmware-embedding"
         "-DEMBED_SCRIPT=${CMAKE_SOURCE_DIR}/src/nxvm-product/composition/embed_firmware.cmake"
         -P "${CMAKE_SOURCE_DIR}/test/app-nxvm/firmware/firmware_embedding.cmake")
 owner_properties(unit.nxvm-firmware-embedding PROPERTIES LABELS "unit;app-nxvm")
 owner_test(nxvm unit.nxvm-firmware-build "${CMAKE_COMMAND}"
         "-DBUILDER=$<TARGET_FILE:nxvm-firmware-build>"
         "-DSOURCE=${CMAKE_SOURCE_DIR}/src/app-nxvm/firmware"
-        "-DWORK=${CMAKE_BINARY_DIR}/test/nxvm-firmware-build"
+        "-DWORK=${REPOSITORY_TEST_WORK}/test/nxvm-firmware-build"
         -P "${CMAKE_SOURCE_DIR}/test/app-nxvm/firmware/firmware_build.cmake")
 owner_properties(unit.nxvm-firmware-build PROPERTIES LABELS "unit;app-nxvm" TIMEOUT 30)
 # Fixed-write unit smokes need an owned build-tree directory so CTest jobs
@@ -1446,7 +1446,7 @@ owner_properties(unit.nxvm-firmware-build PROPERTIES LABELS "unit;app-nxvm" TIME
 foreach(target IN ITEMS
     app-my5160-test-machine)
     set(project_console_smoke_workspace
-        "${CMAKE_CURRENT_BINARY_DIR}/test/${target}")
+        "${REPOSITORY_TEST_WORK}/test/${target}")
     file(MAKE_DIRECTORY "${project_console_smoke_workspace}")
     owner_properties("unit.${target}" PROPERTIES
         WORKING_DIRECTORY "${project_console_smoke_workspace}")
@@ -1527,9 +1527,9 @@ set(PROJECT_CURRENT_VM_ARTIFACT_TARGET "app-${NXVM_PRODUCT_ARTIFACT_NAME}")
 add_current_vm_artifact("${PROJECT_CURRENT_VM_ARTIFACT_TARGET}" "${NXVM_PC_PRODUCT_VERSION}")
 
 function(pc_identity_case)
-    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/test/${pc_prefix}pc-product-ini-identity")
+    file(MAKE_DIRECTORY "${REPOSITORY_TEST_WORK}/test/${pc_prefix}pc-product-ini-identity")
     project_add_test(nxvm-product-test-integration-product-ini-identity integration "$<TARGET_FILE:${PROJECT_CURRENT_VM_ARTIFACT_TARGET}>"
-            "${NXVM_PRODUCT_INI_NAME}" "${CMAKE_BINARY_DIR}/test/${pc_prefix}pc-product-ini-identity")
+            "${NXVM_PRODUCT_INI_NAME}" "${REPOSITORY_TEST_WORK}/test/${pc_prefix}pc-product-ini-identity")
     owner_properties(integration.nxvm-product-test-integration-product-ini-identity PROPERTIES
         LABELS "nxvm-product;integration" TIMEOUT 45 RUN_SERIAL TRUE)
 endfunction()
@@ -1537,7 +1537,7 @@ pc_identity_case()
 include("${CMAKE_SOURCE_DIR}/cmake/nxvm/verify_selected_composition.cmake")
 
 function(project_add_console_integration_test target)
-    set(project_console_workspace "${CMAKE_CURRENT_BINARY_DIR}/test/integration.${target}")
+    set(project_console_workspace "${REPOSITORY_TEST_WORK}/test/integration.${target}")
     get_filename_component(project_console_runtime_directory
         "${PROJECT_CURRENT_VM_RUNTIME_PATH}" DIRECTORY)
     set(runtime "${PROJECT_CURRENT_VM_RUNTIME_PATH}")
@@ -1546,7 +1546,7 @@ function(project_add_console_integration_test target)
             message(FATAL_ERROR "Expected the current test package root")
         endif()
         set(package "packages/${PROJECT_ARTIFACT_ARCHITECTURE}/${NXVM_PRODUCT_ARTIFACT_NAME}")
-        set(project_console_runtime_directory "${CMAKE_SOURCE_DIR}/build/current/${package}")
+        set(project_console_runtime_directory "${NXVM_TEMP}/current/${package}")
         get_filename_component(filename "${runtime}" NAME)
         set(runtime "${project_console_runtime_directory}/${filename}")
         add_custom_target(stage-${target}
