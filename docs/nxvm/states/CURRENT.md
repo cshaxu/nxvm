@@ -108,7 +108,14 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. See [T615 S1](../history/M5-T615-softpc-refresh.md).
+### M5 Td S213 temporary output policy
+
+Identifier Mode: Governance after S212. Owner requires a single budgeted
+temporary root for all Windows entry points. Baseline 461a73f169. Preserve
+the T41 working changes, media, receipts, release identities and both caches.
+NXVM P1 admission, Shared P2 execution rules, NXVM P3 review and proposal.
+Check the four guides, RunOS governance, LF, diff and remote. Stop on unsafe
+ownership. No build graph or release change in Td.
 
 ## Status
 
