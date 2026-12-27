@@ -108,7 +108,27 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. See [T617 S6](../history/M5-T617-shared.md#s6-closure).
+### M5 T617 S22 Joint Windows acceptance
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation after S21. S7 and S8 await joint qualification. |
+| Admission And Approval | Owner approved continuous S9 through S22 and one final Windows delivery. |
+| Objective | Joint Windows acceptance. Review against the S8 findings and preserve all applicable contracts. |
+| Non-goals | No changes to ten frozen trees, RunOS session or Linux products. |
+| Reference Baseline | NXVM 527b39eae1 plus the S7 SoftPC b32db7db import and S8 inventory. |
+| Candidate Proposal | [Delivery ledger](../proposals/m5-shared-import.md#s9-through-s22-delivery). |
+| Files And ABI Surface | Six C and D pairs and local gates. Preserve external ABI, products and test semantics. |
+| Applicable Rules | NXVM reading set, shared coding, execution, architecture and documentation. |
+| Verification | Focused checks and independent review, then tools/delivery.cmd full at S22. |
+| Expected Markers | Negative parity, complete Windows selection and matching releases. |
+| Asset Needs | Existing local inputs and isolated temp.ini scratch only. |
+| Reporting Requirements | Eight gates per S, actual diff, receipts, remote and cleanup. |
+| Stop Conditions | Scope conflict, unverified behavior, drift, lost coverage or resource limit. |
+| Exit Criteria | Component checks, joint Windows proof and scoped verified pushes. |
+| Original Owner Request | Complete S9 through S22 in parallel with frozen shared packages. |
+| Similar-Issue Sweep | All six packages, eight Apps, CPU variants and fixture owners. |
+| Assignments | Wave one Hardware, Soft and WHP. Wave two Base, Machine and Product. Each owns its named src/test pair except verifier and CMake files owned by main. Limits and join per ledger. |
 
 ### M5 Td S213 temporary output policy
 

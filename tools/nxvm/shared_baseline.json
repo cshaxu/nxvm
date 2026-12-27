@@ -1,13 +1,13 @@
 {
-  "softpc_base": "ca831d44f1b8bfb5668b9240c80cb8cffe3a168e",
-  "revision": "ca831d44f1b8bfb5668b9240c80cb8cffe3a168e",
+  "softpc_base": "b32db7db3e76b87efbec13643cc8ce8af94b5ae3",
+  "revision": "b32db7db3e76b87efbec13643cc8ce8af94b5ae3",
   "trees": {
-    "src/lib": "b41ac1851d9c49e8c5d5028ba5d93493815927fe",
+    "src/lib": "3de9ff8523cdc5c163428e2dd72926a1b727ba1d",
     "src/kvm": "f022280e72896805d688d0d821bfda3129a72b06",
     "src/emulator": "2165fca3884849c5ae422d9df18fc30fe72b99dc",
     "src/x86-debug": "6cdb9bdef5a61db5a43f3dbae0b3887f09b6d19d",
     "src/ibmpc-product": "8e1a102796d8b2f4d065e8b1e01113f115b72256",
-    "test/lib": "f215c5b4c7d3a96e7300523747da74be85084f2e",
+    "test/lib": "607f9f7bc28fc7339b4dff4fb55ae6fcaaf4dc45",
     "test/kvm": "10ce8cb9d5dd2bc324f8d62aa3d198d8c030126f",
     "test/emulator": "265a280ef33f5e0dff0f4aa656db7db950599ef0",
     "test/x86-debug": "69c4fa8f7ec75c05dbab2ce8816476c8219a745a",
