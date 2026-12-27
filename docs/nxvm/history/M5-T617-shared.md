@@ -89,3 +89,87 @@ Earlier attempts retained by receipt prefix and corrected before acceptance.
 | Exit Criteria | Reviewed owner commits, matched remote and clean workspace. |
 | Original Owner Request | Import latest SoftPC public ten unchanged and adapt NXVM without disrupting RunOS. |
 | Similar-Issue Sweep | Both widths, all owners, native locks, package consumers and negative fixtures. |
+
+### M5 T617 S2 Deduplicate outer test policy and retain stronger NXVM negatives
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T617 after S1. S2 through S6 share a final qualification. |
+| Admission And Approval | Owner approved parallel component work and one Windows full round at S6. |
+| Objective | Deduplicate outer test policy and retain stronger NXVM negatives. |
+| Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
+| Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
+| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Files And ABI Surface | S2 assignment below the proposal heading. Preserve public semantics and ABI. |
+| Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
+| Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
+| Expected Markers | All legacy negative cases, all Windows receivers, exact coverage and unchanged pins. |
+| Asset Needs | Existing local inputs only, temp.ini budget, current workspace and stable caches. |
+| Reporting Requirements | Eight gates by component, failures, cleanup, remote and final diff. |
+| Stop Conditions | Overlap, frozen drift, budget violation, scope restriction or unverified behavior. |
+| Exit Criteria | Reviewed component, then combined proof and verified owner pushes before closure. |
+| Original Owner Request | Execute S2 through S6 continuously with parallel component audits and fixes. |
+| Similar-Issue Sweep | Both widths, directory roots, protocol consumers, fixture authority and cache hits. |
+
+### M5 T617 S3 Consolidate MyNES protocol encoding and monitor composition
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T617 after S2. S2 through S6 share a final qualification. |
+| Admission And Approval | Owner approved parallel component work and one Windows full round at S6. |
+| Objective | Consolidate MyNES protocol encoding and monitor composition. |
+| Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
+| Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
+| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Files And ABI Surface | S3 assignment below the proposal heading. Preserve public semantics and ABI. |
+| Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
+| Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
+| Expected Markers | All legacy negative cases, all Windows receivers, exact coverage and unchanged pins. |
+| Asset Needs | Existing local inputs only, temp.ini budget, current workspace and stable caches. |
+| Reporting Requirements | Eight gates by component, failures, cleanup, remote and final diff. |
+| Stop Conditions | Overlap, frozen drift, budget violation, scope restriction or unverified behavior. |
+| Exit Criteria | Reviewed component, then combined proof and verified owner pushes before closure. |
+| Original Owner Request | Execute S2 through S6 continuously with parallel component audits and fixes. |
+| Similar-Issue Sweep | Both widths, directory roots, protocol consumers, fixture authority and cache hits. |
+
+### M5 T617 S4 Eliminate repeated MyRaidenII directory discovery
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T617 after S3. S2 through S6 share a final qualification. |
+| Admission And Approval | Owner approved parallel component work and one Windows full round at S6. |
+| Objective | Eliminate repeated MyRaidenII directory discovery. |
+| Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
+| Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
+| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Files And ABI Surface | S4 assignment below the proposal heading. Preserve public semantics and ABI. |
+| Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
+| Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
+| Expected Markers | All legacy negative cases, all Windows receivers, exact coverage and unchanged pins. |
+| Asset Needs | Existing local inputs only, temp.ini budget, current workspace and stable caches. |
+| Reporting Requirements | Eight gates by component, failures, cleanup, remote and final diff. |
+| Stop Conditions | Overlap, frozen drift, budget violation, scope restriction or unverified behavior. |
+| Exit Criteria | Reviewed component, then combined proof and verified owner pushes before closure. |
+| Original Owner Request | Execute S2 through S6 continuously with parallel component audits and fixes. |
+| Similar-Issue Sweep | Both widths, directory roots, protocol consumers, fixture authority and cache hits. |
+
+### M5 T617 S5 Unify traditional PC INI media resolution with Lib where equivalent
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continue T617 after S4. S2 through S6 share a final qualification. |
+| Admission And Approval | Owner approved parallel component work and one Windows full round at S6. |
+| Objective | Unify traditional PC INI media resolution with Lib where equivalent. |
+| Non-goals | Frozen five src/test pairs, no RunOS session changes, no Linux products. |
+| Reference Baseline | NXVM f864107e48 and SoftPC ca831d44. |
+| Candidate Proposal | [Scope, roles and ledger](../proposals/m5-shared-import.md#outer-cleanup). |
+| Files And ABI Surface | S5 assignment below the proposal heading. Preserve public semantics and ABI. |
+| Applicable Rules | Product reading sets, shared execution, architecture, coding and documentation rules. |
+| Verification | Static review and focused checks per assignment, then tools/delivery.cmd full at S6. |
+| Expected Markers | All legacy negative cases, all Windows receivers, exact coverage and unchanged pins. |
+| Asset Needs | Existing local inputs only, temp.ini budget, current workspace and stable caches. |
+| Reporting Requirements | Eight gates by component, failures, cleanup, remote and final diff. |
+| Stop Conditions | Overlap, frozen drift, budget violation, scope restriction or unverified behavior. |
+| Exit Criteria | Reviewed component, then combined proof and verified owner pushes before closure. |
+| Original Owner Request | Execute S2 through S6 continuously with parallel component audits and fixes. |
+| Similar-Issue Sweep | Both widths, directory roots, protocol consumers, fixture authority and cache hits. |
