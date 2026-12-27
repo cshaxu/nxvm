@@ -49,6 +49,25 @@ lib_i32 main(void)
     if (!nxvm_product_test_composition_parse(literal, &request) ||
         !nxvm_product_test_composition_text_equal(request.fixed_disk[0], "unit-root/disk#1;2.img")) return 1;
 
+    lib_u8 paths[] = "[media]\nfloppy0=C:boot.img|readonly\nfloppy1=\\\\server\\share\\a.img|overlay\n";
+    if (!nxvm_product_test_composition_parse(paths, &request) ||
+        !nxvm_product_test_composition_text_equal(request.floppy[0], "C:boot.img") ||
+        !nxvm_product_test_composition_text_equal(request.floppy[1], "\\\\server\\share\\a.img")) return 1;
+    lib_u8 empty[] = "[media]\nfixed_disk0=|direct\n";
+    if (nxvm_product_test_composition_parse(empty, &request) ||
+        lib_memory_compare(&request, &cleared_request, sizeof(request))) return 1;
+
+    lib_u8 oversized[NXVM_PRODUCT_COMPOSITION_REQUEST_PATH_MAX + 1u];
+    lib_memory_set(oversized, 'a', sizeof(oversized) - 1u);
+    oversized[sizeof(oversized) - 1u] = 0;
+    lib_u8 absolute[] = "[media]\nfloppy0=/a.img|direct\n";
+    lib_u8 relative[] = "[media]\nfloppy0=a.img|direct\n";
+    if (nxvm_product_composition_ini_parse(oversized, (const lib_u8 *)"p.ini", absolute,
+            &request) != LIB_STATUS_OK ||
+        !nxvm_product_test_composition_text_equal(request.floppy[0], "/a.img") ||
+        nxvm_product_composition_ini_parse(oversized, (const lib_u8 *)"p.ini", relative,
+            &request) != LIB_STATUS_INVALID_ARGUMENT) return 1;
+
     static const char *const boolean_values[] = {
         "0", "1", "true", "false", "TRUE", "FALSE", "2", "-1", "01", "", "yes", "on"
     };
