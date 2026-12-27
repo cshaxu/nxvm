@@ -1,3 +1,5 @@
+#include "../../board/transfer_interface.h"
+
 #define APP_RUNOS_ADDON_WDDM_ABI 5u
 
 typedef struct app_runos_addon_wddm_info {
@@ -12,6 +14,19 @@ typedef struct app_runos_addon_wddm_surface {
     D3DDDI_RATIONAL refresh;
 } app_runos_addon_wddm_surface;
 
+static __inline int app_runos_addon_wddm_surface_format(D3DDDIFORMAT format)
+{
+    return format == D3DDDIFMT_A8R8G8B8 || format == D3DDDIFMT_X8R8G8B8;
+}
+
+/* Transfers cover a nonempty area. Each consumer checks bounds against
+ * its own allocation. Scissor state can independently be empty. */
+static __inline int app_runos_addon_wddm_valid_rect(const RECT *rect)
+{
+    return rect->left >= 0 && rect->top >= 0 &&
+        rect->right > rect->left && rect->bottom > rect->top;
+}
+
 /* Index 0 is the destination. Copies additionally name source index 1.
  * Only allocation-relative coordinates cross the user/kernel boundary. */
 enum { APP_RUNOS_ADDON_WDDM_CLEAR = 1, APP_RUNOS_ADDON_WDDM_COPY = 2, APP_RUNOS_ADDON_WDDM_DRAW = 3, APP_RUNOS_ADDON_WDDM_MARKER = 4 };
@@ -22,4 +37,4 @@ typedef struct app_runos_addon_wddm_command {
 } app_runos_addon_wddm_command;
 
 /* Draw-only extension, exactly 91 additional DMA records. */
-enum { APP_RUNOS_ADDON_WDDM_DRAW_BYTES = 3276 };
+enum { APP_RUNOS_ADDON_WDDM_DRAW_BYTES = sizeof(app_runos_board_strip) };

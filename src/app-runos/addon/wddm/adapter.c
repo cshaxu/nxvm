@@ -1,15 +1,11 @@
 #include <ntddk.h>
 #include <dispmprt.h>
-#include "queue.h"
 #include "contract.h"
+#include "queue.h"
 #include "../winnt/viewport.h"
 
 enum {
-    APP_RUNOS_ADDON_WDDM_VIEWPORT = 1,
-    APP_RUNOS_ADDON_WDDM_COMPLETED = 2,
-    APP_RUNOS_ADDON_WDDM_FAULT = 4,
-    APP_RUNOS_ADDON_WDDM_VSYNC = 8,
-    APP_RUNOS_ADDON_WDDM_DMA = APP_RUNOS_ADDON_WDDM_COMPLETED | APP_RUNOS_ADDON_WDDM_FAULT
+    APP_RUNOS_ADDON_WDDM_DMA = APP_RUNOS_BOARD_COMPLETE | APP_RUNOS_BOARD_FAULT
 };
 
 /* Vista 1.0, one adapter and one virtual connector. */
@@ -87,12 +83,12 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
     if (!NT_SUCCESS(status)) return status;
     adapter->kernel = *kernel;
     adapter->control = page;
-    WRITE_REGISTER_ULONG(adapter->control, 1);
-    if (READ_REGISTER_ULONG(adapter->control) != 0x80000001u) {
+    WRITE_REGISTER_ULONG(adapter->control, APP_RUNOS_BOARD_PROTOCOL);
+    if (READ_REGISTER_ULONG(adapter->control) != (APP_RUNOS_BOARD_ACTIVE | APP_RUNOS_BOARD_PROTOCOL)) {
         app_runos_addon_wddm_stop(adapter);
         return STATUS_DEVICE_PROTOCOL_ERROR;
     }
-    adapter->capacity = READ_REGISTER_ULONG(adapter->control + 5);
+    adapter->capacity = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_CAPACITY);
     if (!adapter->capacity || adapter->capacity > adapter->aperture) {
         app_runos_addon_wddm_stop(adapter);
         return STATUS_DEVICE_CONFIGURATION_ERROR;
@@ -102,8 +98,8 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
         app_runos_addon_wddm_stop(adapter);
         return status;
     }
-    adapter->interrupt_mask = APP_RUNOS_ADDON_WDDM_DMA | APP_RUNOS_ADDON_WDDM_VIEWPORT;
-    WRITE_REGISTER_ULONG(adapter->control + 1, adapter->interrupt_mask);
+    adapter->interrupt_mask = APP_RUNOS_ADDON_WDDM_DMA | APP_RUNOS_BOARD_VIEWPORT;
+    WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_MASK, adapter->interrupt_mask);
     *sources = 1;
     *children = 1;
     return STATUS_SUCCESS;
@@ -186,23 +182,23 @@ static BOOLEAN app_runos_addon_wddm_interrupt(PVOID context, ULONG message)
     ULONG causes;
     UNREFERENCED_PARAMETER(message);
     if (!adapter->control) return FALSE;
-    causes = READ_REGISTER_ULONG(adapter->control + 2) & READ_REGISTER_ULONG(adapter->control + 1);
+    causes = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_PENDING) & READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_MASK);
     if (!causes) return FALSE;
-    if (causes & APP_RUNOS_ADDON_WDDM_VSYNC) {
+    if (causes & APP_RUNOS_BOARD_VSYNC) {
         event.InterruptType = DXGK_INTERRUPT_CRTC_VSYNC;
         event.CrtcVsync.VidPnTargetId = 1;
-        event.CrtcVsync.PhysicalAddress.LowPart = READ_REGISTER_ULONG(adapter->control + 7);
+        event.CrtcVsync.PhysicalAddress.LowPart = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_SCANOUT);
         adapter->kernel.DxgkCbNotifyInterrupt(adapter->kernel.DeviceHandle, &event);
         RtlZeroMemory(&event, sizeof(event));
     }
-    WRITE_REGISTER_ULONG(adapter->control + 2, causes);
-    if (causes & APP_RUNOS_ADDON_WDDM_VIEWPORT) InterlockedExchange(&adapter->viewport_pending, 1);
+    WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_PENDING, causes);
+    if (causes & APP_RUNOS_BOARD_VIEWPORT) InterlockedExchange(&adapter->viewport_pending, 1);
     if (!(causes & APP_RUNOS_ADDON_WDDM_DMA) || !adapter->queue.count) {
         adapter->kernel.DxgkCbQueueDpc(adapter->kernel.DeviceHandle);
         return TRUE;
     }
-    if (!(causes & APP_RUNOS_ADDON_WDDM_FAULT) && app_runos_addon_wddm_retire(&adapter->queue,
-            READ_REGISTER_ULONG(adapter->control + 4))) {
+    if (!(causes & APP_RUNOS_BOARD_FAULT) && app_runos_addon_wddm_retire(&adapter->queue,
+            READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_FENCE))) {
         event.InterruptType = DXGK_INTERRUPT_DMA_COMPLETED;
         event.DmaCompleted.SubmissionFenceId = adapter->queue.completed;
         adapter->kernel.DxgkCbNotifyInterrupt(adapter->kernel.DeviceHandle, &event);
@@ -247,9 +243,9 @@ static NTSTATUS app_runos_addon_wddm_fence(HANDLE context, DXGKARG_QUERYCURRENTF
 static NTSTATUS app_runos_addon_wddm_restart(HANDLE context)
 {
     app_runos_addon_wddm_adapter *adapter = context;
-    WRITE_REGISTER_ULONG(adapter->control, 1);
-    if (READ_REGISTER_ULONG(adapter->control) != 0x80000001u) return STATUS_DEVICE_PROTOCOL_ERROR;
-    WRITE_REGISTER_ULONG(adapter->control + 1, adapter->interrupt_mask);
+    WRITE_REGISTER_ULONG(adapter->control, APP_RUNOS_BOARD_PROTOCOL);
+    if (READ_REGISTER_ULONG(adapter->control) != (APP_RUNOS_BOARD_ACTIVE | APP_RUNOS_BOARD_PROTOCOL)) return STATUS_DEVICE_PROTOCOL_ERROR;
+    WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_MASK, adapter->interrupt_mask);
     return STATUS_SUCCESS;
 }
 
@@ -264,7 +260,7 @@ static NTSTATUS app_runos_addon_wddm_power(PVOID context, ULONG uid, DEVICE_POWE
             if (!NT_SUCCESS(status)) return status;
         } else {
             if (adapter->queue.count) return STATUS_DEVICE_BUSY;
-            WRITE_REGISTER_ULONG(adapter->control + 1, 0);
+            WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_MASK, 0);
         }
     }
     WRITE_PORT_ULONG(adapter->ports, state == PowerDeviceD0 ? adapter->mode : 0);
@@ -353,7 +349,7 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     }
     extra = command.operation == APP_RUNOS_ADDON_WDDM_DRAW ? APP_RUNOS_ADDON_WDDM_DRAW_BYTES : 0;
     if (args->CommandLength != sizeof(command) + extra) return STATUS_INVALID_PARAMETER;
-    if (args->DmaSize < sizeof(app_runos_addon_wddm_upload) + extra)
+    if (args->DmaSize < sizeof(app_runos_board_packet) + extra)
         return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
     status = app_runos_addon_wddm_translate(args, &command);
     if (!NT_SUCCESS(status) || !extra) return status;

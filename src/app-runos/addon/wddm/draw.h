@@ -14,7 +14,7 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
         return D3DERR_OUTOFVIDEOMEMORY;
     if (strip) {
         hr = app_runos_addon_wddm_pack_strip(device,
-            (app_runos_addon_wddm_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)),
+            (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)),
             strip);
         if (FAILED(hr)) return hr;
     }
@@ -109,8 +109,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG
 {
     const RECT *r = &args->DstRect;
     app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_CLEAR, args->Color};
-    if (args->SubResourceIndex || args->Flags.Value || r->left < 0 || r->top < 0 ||
-        r->right <= r->left || r->bottom <= r->top) return D3DERR_INVALIDCALL;
+    if (args->SubResourceIndex || args->Flags.Value || !app_runos_addon_wddm_valid_rect(r))
+        return D3DERR_INVALIDCALL;
     cmd.x = r->left;
     cmd.y = r->top;
     cmd.width = r->right - r->left;
@@ -123,8 +123,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_
     const RECT *dst = &args->DstRect, *src = &args->SrcRect;
     app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_COPY};
     if (args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Value != args->Flags.Point ||
-        dst->left < 0 || dst->top < 0 || dst->right <= dst->left || dst->bottom <= dst->top ||
-        src->left < 0 || src->top < 0 || src->right <= src->left || src->bottom <= src->top) return D3DERR_INVALIDCALL;
+        !app_runos_addon_wddm_valid_rect(dst) || !app_runos_addon_wddm_valid_rect(src))
+        return D3DERR_INVALIDCALL;
     cmd.x = dst->left;
     cmd.y = dst->top;
     cmd.width = dst->right - dst->left;

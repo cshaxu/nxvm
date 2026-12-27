@@ -3,15 +3,7 @@ void __cdecl __movsb(unsigned char *, const unsigned char *, SIZE_T);
 
 /* A single strip carries two float4 input registers per vertex. Pack
  * each draw into the current runtime buffer, never into driver stack. */
-typedef struct app_runos_addon_wddm_strip {
-    app_runos_addon_wddm_shader vertex, pixel;
-    UINT constants[2][32][4];
-    UINT inputs[4][2][4];
-    UINT count;
-    app_runos_addon_wddm_state state;
-} app_runos_addon_wddm_strip;
-
-C_ASSERT(sizeof(app_runos_addon_wddm_strip) == APP_RUNOS_ADDON_WDDM_DRAW_BYTES);
+C_ASSERT(sizeof(app_runos_board_strip) == 3276);
 
 static HRESULT APIENTRY app_runos_addon_wddm_bind_vertex(HANDLE handle, HANDLE shader)
 {
@@ -114,7 +106,7 @@ typedef struct app_runos_addon_wddm_vertices {
 } app_runos_addon_wddm_vertices;
 
 static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
-    app_runos_addon_wddm_strip *strip, const app_runos_addon_wddm_vertices *vertices)
+    app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices)
 {
     UINT i, j;
     if (!device->vertex || !device->pixel || !device->declaration || !device->stream ||
@@ -122,7 +114,7 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
     SecureZeroMemory(strip, sizeof(*strip));
     for (i = 0; i < 2; ++i) {
         const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
-        app_runos_addon_wddm_shader *out = i ? &strip->pixel : &strip->vertex;
+        app_runos_board_program *out = i ? &strip->pixel : &strip->vertex;
         UINT defined = program->defined;
         __movsb((BYTE *)out, (const BYTE *)&program->shader, sizeof(*out));
         __movsb((BYTE *)strip->constants[i], (const BYTE *)device->constants[i], sizeof(strip->constants[i]));
@@ -131,9 +123,9 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
     }
     strip->count = vertices->count;
     strip->state = device->state;
-    if (!strip->state.viewport.Width) {
-        strip->state.viewport.Width = device->target->width;
-        strip->state.viewport.Height = device->target->height;
+    if (!strip->state.width) {
+        strip->state.width = device->target->width;
+        strip->state.height = device->target->height;
     }
     for (j = 0; j < 2; ++j) {
         const D3DDDIVERTEXELEMENT *field = device->declaration + j;

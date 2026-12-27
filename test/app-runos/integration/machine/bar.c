@@ -312,12 +312,23 @@ static void app_runos_test_integration_machine_surface(app_runos_board_display *
     lib_test_assert(app_runos_board_display_raster(display, &view) && view.pixels == display->chip.pixels + 1024u);
 }
 
+/* Fixed wire vectors independent of the host and guest C layouts. */
+typedef lib_u32 app_runos_test_integration_machine_gpu_record[9];
+
+static void app_runos_test_integration_machine_gpu_submit(x86_core_base_machine_context *core,
+    app_runos_board_display *display, const app_runos_test_integration_machine_gpu_record *record)
+{
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000, record, sizeof(*record)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
+    app_runos_board_display_service(display);
+}
+
 static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus, app_runos_board_display *display)
 {
     x86_core_base_machine_context *core = bus->core;
     app_runos_board_pci_bar *bar = &display->pci.bars[3];
     nxvm_hardware_board_base_pic_irq_source *irq = display->pci.interrupt;
-    lib_u32 upload[] = {1, 36, 1, 0x30000, 64, 4, 0, 0, 0};
+    const app_runos_test_integration_machine_gpu_record upload = {1, 36, 1, 0x30000, 64, 4, 0, 0, 0};
     const lib_u32 pixel = 0x10203040u;
     lib_u32 result;
     lib_test_assert(app_runos_board_pci_move(bus, bar, display->pci.bars[0].base, 2) == LIB_STATUS_OK);
@@ -363,37 +374,24 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     app_runos_test_integration_machine_gpu_write(core, 8, 1);
     lib_test_assert(!nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
-    upload[4] = display->chip.bytes - 3u;
-    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000, upload, sizeof(upload)) == LIB_STATUS_OK);
-    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
-    app_runos_board_display_service(display);
+    const app_runos_test_integration_machine_gpu_record overrun = {
+        1, 36, 1, 0x30000, display->chip.bytes - 3u, 4, 0, 0, 0
+    };
+    app_runos_test_integration_machine_gpu_submit(core, display, &overrun);
     lib_test_assert(display->control.completed == 1 && display->control.pending == APP_RUNOS_BOARD_FAULT);
     /* A valid destination must not authorize a partial source row. */
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
-    upload[2] = 7;
-    upload[3] = display->chip.bytes - 4u;
-    upload[4] = 64;
-    upload[5] = (2u << 16) | 4u;
-    upload[6] = (1u << 16) | 2u;
-    upload[7] = 4;
-    upload[8] = 8;
-    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000, upload, sizeof(upload)) == LIB_STATUS_OK);
-    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
-    app_runos_board_display_service(display);
+    const app_runos_test_integration_machine_gpu_record partial = {
+        1, 36, 7, display->chip.bytes - 4u, 64, (2u << 16) | 4u, (1u << 16) | 2u, 4, 8
+    };
+    app_runos_test_integration_machine_gpu_submit(core, display, &partial);
     lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.render.bytes);
-    upload[5] = 4;
     /* A render submission cannot complete before readback. Revoking
      * decode drops the pending write as well as its interrupt. */
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
-    upload[2] = 6;
-    upload[3] = 0xff336699u;
-    upload[4] = 64;
-    upload[6] = 2;
-    upload[7] = 8;
-    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000, upload, sizeof(upload)) == LIB_STATUS_OK);
-    app_runos_test_integration_machine_gpu_write(core, 12, 0x20000);
-    app_runos_board_display_service(display);
-    lib_test_assert(display->control.queued && display->control.render.operand == upload[3]);
+    const app_runos_test_integration_machine_gpu_record clear = {1, 36, 6, 0xff336699u, 64, 4, 2, 8, 8};
+    app_runos_test_integration_machine_gpu_submit(core, display, &clear);
+    lib_test_assert(display->control.queued && display->control.render.operand == clear[3]);
     lib_test_assert(display->control.completed == 1 && !display->control.pending);
     lib_test_assert(app_runos_board_pci_move(bus, bar, 0, 0) == LIB_STATUS_OK);
     lib_test_assert(!display->control.render.bytes && !display->control.queued && display->chip.pixels[16] == pixel);

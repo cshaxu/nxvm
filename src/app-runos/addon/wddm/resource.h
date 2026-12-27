@@ -7,17 +7,6 @@ typedef struct app_runos_addon_wddm_resource {
     BYTE *vertices;
 } app_runos_addon_wddm_resource;
 
-/* Serialized with each draw, in D3D9 enumeration order. */
-typedef struct app_runos_addon_wddm_state {
-    BYTE source, destination, operation, write_mask;
-    BYTE cull, clip, blend, reserved;
-    BYTE address_u, address_v, min_filter, mag_filter;
-    RECT scissor;
-    D3DDDIARG_VIEWPORTINFO viewport;
-    D3DDDIARG_ZRANGE depth;
-    UINT padding[3];
-} app_runos_addon_wddm_state;
-
 typedef struct app_runos_addon_wddm_client {
     HANDLE runtime;
     const D3DDDI_DEVICECALLBACKS *callbacks;
@@ -32,7 +21,7 @@ typedef struct app_runos_addon_wddm_client {
     const BYTE *indices;
     UINT index_size;
     UINT constants[2][32][4];
-    app_runos_addon_wddm_state state;
+    app_runos_board_draw_state state;
 } app_runos_addon_wddm_client;
 
 static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
@@ -56,8 +45,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_open_resource(HANDLE handle, D3DDDI
     if (args->NumAllocations != 1 || info->PrivateDriverDataSize != sizeof(*data))
         return D3DERR_NOTAVAILABLE;
     data = info->pPrivateDriverData;
-    if (data->format != D3DDDIFMT_A8R8G8B8 && data->format != D3DDDIFMT_X8R8G8B8)
-        return D3DERR_NOTAVAILABLE;
+    if (!app_runos_addon_wddm_surface_format(data->format)) return D3DERR_NOTAVAILABLE;
     resource = app_runos_addon_wddm_view(args->hResource, data);
     if (!resource) return E_OUTOFMEMORY;
     resource->allocation = info->hAllocation;
@@ -96,7 +84,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
         return D3DERR_NOTAVAILABLE;
     if (args->Flags.VertexBuffer) return app_runos_addon_wddm_create_vertices(args);
     if (args->Pool == D3DDDIPOOL_SYSTEMMEM || args->pSurfList->pSysMem ||
-        (args->Format != D3DDDIFMT_A8R8G8B8 && args->Format != D3DDDIFMT_X8R8G8B8))
+        !app_runos_addon_wddm_surface_format(args->Format))
         return D3DERR_NOTAVAILABLE;
     data.width = args->pSurfList->Width;
     data.height = args->pSurfList->Height;
@@ -165,8 +153,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     }
     if (args->Flags.RangeValid || args->Flags.NotifyOnly || args->Flags.Discard)
         return D3DERR_INVALIDCALL;
-    if (args->Flags.AreaValid && (args->Area.left < 0 || args->Area.top < 0 ||
-        args->Area.right <= args->Area.left || args->Area.bottom <= args->Area.top ||
+    if (args->Flags.AreaValid && (!app_runos_addon_wddm_valid_rect(&args->Area) ||
         (UINT)args->Area.right > resource->width || (UINT)args->Area.bottom > resource->height))
         return D3DERR_INVALIDCALL;
     request.hAllocation = resource->allocation;

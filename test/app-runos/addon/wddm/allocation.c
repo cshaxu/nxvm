@@ -42,7 +42,7 @@ static VOID app_runos_test_addon_wddm_check_present(VOID)
     static D3DDDI_PATCHLOCATIONLIST patches[2];
     static DXGKARG_PRESENT present;
     static DXGKARG_PATCH patch;
-    static app_runos_addon_wddm_upload packet;
+    static app_runos_board_packet packet;
     list[1].hDeviceSpecificAllocation = &src;
     list[1].SegmentId = 1;
     list[1].PhysicalAddress.LowPart = PAGE_SIZE;
@@ -92,7 +92,7 @@ static VOID app_runos_test_addon_wddm_check_render(VOID)
     static app_runos_addon_wddm_surface dst = {32, 16}, src = {64, 16};
     static DXGK_ALLOCATIONLIST list[2];
     static D3DDDI_PATCHLOCATIONLIST patches[2];
-    static app_runos_addon_wddm_upload packet;
+    static app_runos_board_packet packet;
     static app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_CLEAR, 0xffab0033, 4, 3, 2, 1, 8, 6};
     DXGKARG_RENDER fill = {&cmd, sizeof(cmd), &packet, sizeof(packet), NULL, 0, list, 1, NULL, 0, patches, 1};
     DXGKARG_RENDER copy = {&cmd, sizeof(cmd), &packet, sizeof(packet), NULL, 0, list, 2, NULL, 0, patches, 2};
@@ -130,8 +130,8 @@ static VOID app_runos_test_addon_wddm_check_paging(VOID)
     static app_runos_addon_wddm_adapter adapter = {16u << 20};
     static DXGKARG_BUILDPAGINGBUFFER request;
     static struct { MDL mdl; PFN_NUMBER pages[3]; } source;
-    static app_runos_addon_wddm_upload packet;
-    static app_runos_addon_wddm_upload pair[2];
+    static app_runos_board_packet packet;
+    static app_runos_board_packet pair[2];
     source.mdl.ByteCount = 3 * PAGE_SIZE;
     source.pages[0] = 10;
     source.pages[1] = 11;

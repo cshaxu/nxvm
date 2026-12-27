@@ -16,24 +16,16 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
     return TRUE;
 }
 
-typedef struct app_runos_addon_wddm_runtime {
-    HANDLE runtime;
-    D3DDDI_ADAPTERCALLBACKS callbacks;
-    app_runos_addon_wddm_info info;
-} app_runos_addon_wddm_runtime;
-
 static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIARG_GETCAPS *query)
 {
     /* The bounded strip path is not yet a full shader model. */
     FORMATOP *format = query->pData;
     UNREFERENCED_PARAMETER(adapter);
     switch (query->Type) {
-    case D3DDDICAPS_GETD3D9CAPS: {
-        D3DCAPS9 *caps = query->pData;
-        if (query->DataSize != sizeof(*caps)) return E_INVALIDARG;
+    case D3DDDICAPS_GETD3D9CAPS:
+        if (query->DataSize != sizeof(D3DCAPS9)) return E_INVALIDARG;
         /* Until the runtime contract is complete, expose no HAL. */
         return D3DERR_NOTAVAILABLE;
-    }
     case D3DDDICAPS_GETD3DQUERYCOUNT:
     case D3DDDICAPS_GETD3DQUERYDATA:
         if (query->DataSize != sizeof(UINT)) return E_INVALIDARG;
@@ -85,7 +77,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     UNREFERENCED_PARAMETER(adapter);
     device = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*device));
     if (!device) return E_OUTOFMEMORY;
-    device->state.depth.MaxZ = 1;
+    device->state.far_z = 1;
     device->state.source = D3DBLEND_ONE;
     device->state.destination = D3DBLEND_ZERO;
     device->state.operation = D3DBLENDOP_ADD;
@@ -152,7 +144,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_close(HANDLE handle)
 
 HRESULT APIENTRY OpenAdapter(D3DDDIARG_OPENADAPTER *open)
 {
-    app_runos_addon_wddm_runtime *adapter;
+    HANDLE adapter;
     app_runos_addon_wddm_info info = {0};
     D3DDDICB_QUERYADAPTERINFO query = { &info, sizeof(info) };
     HRESULT status;
@@ -161,11 +153,10 @@ HRESULT APIENTRY OpenAdapter(D3DDDIARG_OPENADAPTER *open)
     status = open->pAdapterCallbacks->pfnQueryAdapterInfoCb(open->hAdapter, &query);
     if (FAILED(status)) return status;
     if (info.version != APP_RUNOS_ADDON_WDDM_ABI) return E_NOINTERFACE;
-    adapter = HeapAlloc(GetProcessHeap(), 0, sizeof(*adapter));
+    /* OpenAdapter needs a unique handle until CloseAdapter. All mutable
+     * state belongs to the device. No callback or capability snapshot. */
+    adapter = HeapAlloc(GetProcessHeap(), 0, sizeof(BYTE));
     if (!adapter) return E_OUTOFMEMORY;
-    adapter->runtime = open->hAdapter;
-    adapter->callbacks = *open->pAdapterCallbacks;
-    adapter->info = info;
     open->hAdapter = adapter;
     open->DriverVersion = D3D_UMD_INTERFACE_VERSION;
     open->pAdapterFuncs->pfnGetCaps = app_runos_addon_wddm_caps;

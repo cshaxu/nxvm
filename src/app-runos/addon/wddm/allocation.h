@@ -50,8 +50,7 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
     if (args->NumAllocations != 1 || info->PrivateDriverDataSize != sizeof(data))
         return STATUS_NOT_SUPPORTED;
     RtlCopyMemory(&data, info->pPrivateDriverData, sizeof(data));
-    if (data.format != D3DDDIFMT_X8R8G8B8 && data.format != D3DDDIFMT_A8R8G8B8)
-        return STATUS_NOT_SUPPORTED;
+    if (!app_runos_addon_wddm_surface_format(data.format)) return STATUS_NOT_SUPPORTED;
     if (!data.width || !data.height || data.width > adapter->capacity / 4u / data.height)
         return STATUS_INVALID_PARAMETER;
     surface = ExAllocatePoolWithTag(NonPagedPool, sizeof(data), 'SBVR');

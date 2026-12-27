@@ -108,6 +108,7 @@ static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DE
     app_runos_addon_wddm_surface data = {64, 32, D3DDDIFMT_X8R8G8B8};
     D3DDDI_OPENALLOCATIONINFO info = {17, &data, sizeof(data)};
     D3DDDIARG_OPENRESOURCE args = {0};
+    D3DDDIARG_LOCK lock = {0};
     args.NumAllocations = 1;
     args.pOpenAllocationInfo = &info;
     args.hResource = &app_runos_test_addon_wddm_view_id;
@@ -116,7 +117,18 @@ static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DE
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == D3DERR_NOTAVAILABLE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(args.hResource == &app_runos_test_addon_wddm_view_id && !app_runos_test_addon_wddm_released);
     ++info.PrivateDriverDataSize;
+    data.format = D3DDDIFMT_UNKNOWN;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == D3DERR_NOTAVAILABLE);
+    data.format = D3DDDIFMT_X8R8G8B8;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == S_OK);
+    lock.hResource = args.hResource;
+    lock.Flags.AreaValid = lock.Flags.ReadOnly = lock.Flags.DoNotWait = 1;
+    lock.Area.bottom = data.height;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
+    lock.Area.right = data.width + 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
+    lock.Area.right = data.width;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DDDIERR_WASSTILLDRAWING);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_released == 1);
 }
@@ -299,6 +311,13 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == E_NOINTERFACE && open.hAdapter == &adapter);
     open.Interface = 9;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == S_OK);
+    {
+        D3DDDIARG_OPENADAPTER other = open;
+        other.hAdapter = &adapter;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(open.hAdapter && other.hAdapter && other.hAdapter != open.hAdapter);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
+    }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(open.hAdapter, &request) == D3DERR_NOTAVAILABLE);
     --request.DataSize;

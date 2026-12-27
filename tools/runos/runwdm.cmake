@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 # Independent x86 guest build. Run in the authorized scratch directory
 # with the x86 MSVC tools on PATH and the WDK 7.1 include and lib paths.
 find_program(RUNOS_CL32 cl REQUIRED)
-include("${CMAKE_CURRENT_LIST_DIR}/runvbe.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/addon.cmake")
 get_filename_component(bin "${RUNOS_CL32}" DIRECTORY)
 set(src "${CMAKE_CURRENT_LIST_DIR}/../../src/app-runos/addon/wddm")
 if(RUNOS_NT STREQUAL "vista")
@@ -35,7 +35,6 @@ execute_process(COMMAND "${bin}/link.exe" /nologo /dll /entry:DllMain@12 /subsys
     runtime.obj "${WDK_LIB}/kernel32.lib" "${WDK_LIB}/BufferOverflowU.lib"
     WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
 configure_file("${src}/runwdm.inf" "${out}/runwdm.inf" @ONLY NEWLINE_STYLE CRLF)
-runos_build_runguest("${out}")
 
 if(RUNOS_VERIFY_ADDON)
     set(test "${CMAKE_CURRENT_LIST_DIR}/../../test/app-runos/addon/wddm")
@@ -68,6 +67,4 @@ if(RUNOS_VERIFY_ADDON)
 endif()
 
 # RunOS mounts one read-only add-on disk. Keep verification programs off it.
-find_program(NODE node REQUIRED)
-execute_process(COMMAND "${NODE}" "${CMAKE_CURRENT_LIST_DIR}/runvbe.cjs" "${out}" --wddm
-    COMMAND_ERROR_IS_FATAL ANY)
+runos_pack_addon("${out}" --wddm)

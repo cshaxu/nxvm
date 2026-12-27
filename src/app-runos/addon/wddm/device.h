@@ -2,7 +2,6 @@
  * owns the allocation lifetime across opens on different devices. */
 typedef struct app_runos_addon_wddm_device {
     app_runos_addon_wddm_adapter *adapter;
-    HANDLE kernel;
 } app_runos_addon_wddm_device;
 
 static NTSTATUS app_runos_addon_wddm_create_device(HANDLE adapter, DXGKARG_CREATEDEVICE *args)
@@ -10,7 +9,6 @@ static NTSTATUS app_runos_addon_wddm_create_device(HANDLE adapter, DXGKARG_CREAT
     app_runos_addon_wddm_device *device = ExAllocatePoolWithTag(NonPagedPool, sizeof(*device), 'DBVR');
     if (!device) return STATUS_INSUFFICIENT_RESOURCES;
     device->adapter = adapter;
-    device->kernel = args->hDevice;
     args->hDevice = device;
     return STATUS_SUCCESS;
 }

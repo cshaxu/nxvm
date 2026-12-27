@@ -6,8 +6,8 @@ typedef struct app_runos_addon_wddm_submit_args {
 static VOID app_runos_addon_wddm_kick(app_runos_addon_wddm_adapter *adapter)
 {
     const app_runos_addon_wddm_submission *head = &adapter->queue.entries[adapter->queue.head];
-    WRITE_REGISTER_ULONG(adapter->control + 6, head->packets);
-    WRITE_REGISTER_ULONG(adapter->control + 3, head->physical);
+    WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_PACKET_COUNT, head->packets);
+    WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_SUBMIT, head->physical);
 }
 
 static BOOLEAN app_runos_addon_wddm_submit_locked(PVOID context)
@@ -34,10 +34,10 @@ static NTSTATUS app_runos_addon_wddm_submit(HANDLE context, const DXGKARG_SUBMIT
         return STATUS_NOT_SUPPORTED;
     if (begin > end || (begin == end && !args->Flags.Paging) ||
         end > args->DmaBufferSize || end > PAGE_SIZE || (end && end - 1u > MAXULONG - base) ||
-        (end - begin) % sizeof(app_runos_addon_wddm_upload)) return STATUS_INVALID_PARAMETER;
+        (end - begin) % sizeof(app_runos_board_packet)) return STATUS_INVALID_PARAMETER;
     submit.adapter = adapter;
     submit.item.physical = base + begin;
-    submit.item.packets = (end - begin) / sizeof(app_runos_addon_wddm_upload);
+    submit.item.packets = (end - begin) / sizeof(app_runos_board_packet);
     submit.item.fence = args->SubmissionFenceId;
     status = adapter->kernel.DxgkCbSynchronizeExecution(adapter->kernel.DeviceHandle,
         app_runos_addon_wddm_submit_locked, &submit, 0, &accepted);

@@ -1,5 +1,5 @@
 static NTSTATUS app_runos_addon_wddm_transfer(const app_runos_addon_wddm_adapter *adapter,
-    DXGKARG_BUILDPAGINGBUFFER *args, app_runos_addon_wddm_upload *packet)
+    DXGKARG_BUILDPAGINGBUFFER *args, app_runos_board_packet *packet)
 {
     MDL *mdl;
     const PFN_NUMBER *pages;
@@ -7,11 +7,11 @@ static NTSTATUS app_runos_addon_wddm_transfer(const app_runos_addon_wddm_adapter
     ULONG length, offset;
     LARGE_INTEGER vram;
     if (!args->Transfer.Source.SegmentId && args->Transfer.Destination.SegmentId == 1) {
-        packet->operation = 1;
+        packet->operation = APP_RUNOS_BOARD_UPLOAD;
         mdl = args->Transfer.Source.pMdl;
         vram = args->Transfer.Destination.SegmentAddress;
     } else if (args->Transfer.Source.SegmentId == 1 && !args->Transfer.Destination.SegmentId) {
-        packet->operation = 2;
+        packet->operation = APP_RUNOS_BOARD_READBACK;
         mdl = args->Transfer.Destination.pMdl;
         vram = args->Transfer.Source.SegmentAddress;
     } else return STATUS_NOT_SUPPORTED;
@@ -43,7 +43,7 @@ static NTSTATUS app_runos_addon_wddm_transfer(const app_runos_addon_wddm_adapter
 static NTSTATUS app_runos_addon_wddm_paging(HANDLE context, DXGKARG_BUILDPAGINGBUFFER *args)
 {
     const app_runos_addon_wddm_adapter *adapter = context;
-    app_runos_addon_wddm_upload packet = {1, sizeof(packet)};
+    app_runos_board_packet packet = {APP_RUNOS_BOARD_PROTOCOL, sizeof(packet)};
     NTSTATUS status = STATUS_SUCCESS;
     /* Linear surfaces own no compression tags or cached host copies.
      * Discard drops contents, not the allocation or its queued fence. */
@@ -58,7 +58,7 @@ static NTSTATUS app_runos_addon_wddm_paging(HANDLE context, DXGKARG_BUILDPAGINGB
             break;
         case DXGK_OPERATION_FILL:
             if (args->Fill.Destination.SegmentId != 1) return STATUS_NOT_SUPPORTED;
-            packet.operation = 3;
+            packet.operation = APP_RUNOS_BOARD_FILL;
             packet.offset = args->Fill.Destination.SegmentAddress.LowPart;
             packet.source = args->Fill.FillPattern;
             packet.bytes = args->Fill.FillSize;

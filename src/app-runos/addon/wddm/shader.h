@@ -4,24 +4,13 @@
 enum {
     APP_RUNOS_ADDON_WDDM_INPUT = 12,
     APP_RUNOS_ADDON_WDDM_CONSTANT = 16,
-    APP_RUNOS_ADDON_WDDM_OUTPUT = 48,
-    APP_RUNOS_ADDON_WDDM_INSTRUCTIONS = 64
+    APP_RUNOS_ADDON_WDDM_OUTPUT = 48
 };
-
-typedef struct app_runos_addon_wddm_instruction {
-    BYTE opcode, destination, mask, saturate;
-    struct { BYTE slot, swizzle, negate, reserved; } source[3];
-} app_runos_addon_wddm_instruction;
-
-typedef struct app_runos_addon_wddm_shader {
-    UINT count;
-    app_runos_addon_wddm_instruction code[APP_RUNOS_ADDON_WDDM_INSTRUCTIONS];
-} app_runos_addon_wddm_shader;
 
 /* DEF overrides application constants only while this program is bound.
  * Keep literals on the client, outside the DMA command layout. */
 typedef struct app_runos_addon_wddm_program_data {
-    app_runos_addon_wddm_shader shader;
+    app_runos_board_program shader;
     UINT defined;
     UINT literals[32][4];
 } app_runos_addon_wddm_program_data;
@@ -77,7 +66,7 @@ static UINT app_runos_addon_wddm_operands(UINT opcode)
     }
 }
 
-static BOOL app_runos_addon_wddm_decode_op(app_runos_addon_wddm_instruction *op,
+static BOOL app_runos_addon_wddm_decode_op(app_runos_board_instruction *op,
     const UINT *words, UINT count, BOOL pixel)
 {
     const UINT reg = 0x80000000u | D3DSP_REGTYPE_MASK | D3DSP_REGTYPE_MASK2 | D3DSP_REGNUM_MASK;
@@ -138,7 +127,7 @@ static BOOL app_runos_addon_wddm_define(app_runos_addon_wddm_program_data *progr
 static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *program,
     const UINT *words, UINT bytes, BOOL pixel)
 {
-    app_runos_addon_wddm_shader *shader = &program->shader;
+    app_runos_board_program *shader = &program->shader;
     UINT pos = 1, size = bytes / sizeof(*words);
     BOOL output = FALSE;
     if (bytes % sizeof(*words) || size < 2 ||
@@ -159,8 +148,8 @@ static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *progr
                 if (count != 2 || !app_runos_addon_wddm_declaration(words + pos + 1, pixel))
                     return FALSE;
             } else {
-                app_runos_addon_wddm_instruction *op;
-                if (shader->count == APP_RUNOS_ADDON_WDDM_INSTRUCTIONS ||
+                app_runos_board_instruction *op;
+                if (shader->count == APP_RUNOS_BOARD_INSTRUCTIONS ||
                     count != app_runos_addon_wddm_operands(opcode)) return FALSE;
                 op = &shader->code[shader->count++];
                 if (!app_runos_addon_wddm_decode_op(op, words + pos, count, pixel)) return FALSE;

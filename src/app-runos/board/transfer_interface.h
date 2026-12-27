@@ -1,0 +1,78 @@
+#ifndef APP_RUNOS_BOARD_TRANSFER_INTERFACE_H
+#define APP_RUNOS_BOARD_TRANSFER_INTERFACE_H
+
+/* BAR3 belongs to the enhanced driver only after explicit negotiation.
+ * One DMA list at a time. Completion remains latched until acknowledged. */
+enum {
+    APP_RUNOS_BOARD_PROTOCOL = 1
+};
+
+/* BAR3 register indices in 32-bit words. */
+enum {
+    APP_RUNOS_BOARD_CONTROL = 0,
+    APP_RUNOS_BOARD_MASK = 1,
+    APP_RUNOS_BOARD_PENDING = 2,
+    APP_RUNOS_BOARD_SUBMIT = 3,
+    APP_RUNOS_BOARD_FENCE = 4,
+    APP_RUNOS_BOARD_CAPACITY = 5,
+    APP_RUNOS_BOARD_PACKET_COUNT = 6,
+    APP_RUNOS_BOARD_SCANOUT = 7
+};
+
+enum {
+    APP_RUNOS_BOARD_UPLOAD = 1,
+    APP_RUNOS_BOARD_READBACK = 2,
+    APP_RUNOS_BOARD_FILL = 3,
+    APP_RUNOS_BOARD_BLIT = 4,
+    APP_RUNOS_BOARD_COLOR = 5,
+    APP_RUNOS_BOARD_RENDER_CLEAR = 6,
+    APP_RUNOS_BOARD_STRETCH = 7,
+    APP_RUNOS_BOARD_DRAW = 8
+};
+
+typedef struct app_runos_board_packet {
+    unsigned int version, size, operation;
+    unsigned int source, offset, bytes, rows, pitch, source_pitch;
+} app_runos_board_packet;
+
+enum {
+    APP_RUNOS_BOARD_VIEWPORT = 1u,
+    APP_RUNOS_BOARD_COMPLETE = 2u,
+    APP_RUNOS_BOARD_FAULT = 4u,
+    APP_RUNOS_BOARD_VSYNC = 8u
+};
+
+#define APP_RUNOS_BOARD_ACTIVE 0x80000000u
+
+/* One bounded draw extension, transferred immediately after its header. */
+enum { APP_RUNOS_BOARD_INSTRUCTIONS = 64 };
+
+typedef struct app_runos_board_instruction {
+    unsigned char opcode, destination, mask, saturate;
+    struct { unsigned char slot, swizzle, negate, reserved; } source[3];
+} app_runos_board_instruction;
+
+typedef struct app_runos_board_program {
+    unsigned int count;
+    app_runos_board_instruction code[APP_RUNOS_BOARD_INSTRUCTIONS];
+} app_runos_board_program;
+
+typedef struct app_runos_board_draw_state {
+    unsigned char source, destination, operation, write_mask;
+    unsigned char cull, clip, blend, reserved;
+    unsigned char address_u, address_v, min_filter, mag_filter;
+    int scissor[4];
+    unsigned int x, y, width, height;
+    float near_z, far_z;
+    unsigned int padding[3];
+} app_runos_board_draw_state;
+
+typedef struct app_runos_board_strip {
+    app_runos_board_program vertex, pixel;
+    unsigned int constants[2][32][4];
+    unsigned int inputs[4][2][4];
+    unsigned int count;
+    app_runos_board_draw_state state;
+} app_runos_board_strip;
+
+#endif

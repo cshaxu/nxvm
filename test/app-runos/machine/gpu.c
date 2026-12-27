@@ -30,22 +30,25 @@ static void app_runos_test_machine_gpu_strip(app_runos_board_strip *strip)
     };
     const float constants[][4] = {{-4, 0, 0, 0}, {1, 1, 1, 1}, {-1, 1, -1, 1}};
     *strip = (app_runos_board_strip){
-        .count = 4, .source = 2, .destination = 1, .operation = 1, .write_mask = 15,
-        .cull = 1, .clip = 1, .address_u = 3, .address_v = 3, .min_filter = 1, .mag_filter = 1,
-        .scissor = {-1, 1, 3, 3}, .x = 1, .width = 3, .height = 4, .far_z = 1,
-        .vertex = {.count = 1, .code = {{1, 48, 15, 0, 12, 0xe4}}},
+        .count = 4,
+        .state = {
+            .source = 2, .destination = 1, .operation = 1, .write_mask = 15,
+            .cull = 1, .clip = 1, .address_u = 3, .address_v = 3, .min_filter = 1, .mag_filter = 1,
+            .scissor = {-1, 1, 3, 3}, .x = 1, .width = 3, .height = 4, .far_z = 1
+        },
+        .vertex = {.count = 1, .code = {{1, 48, 15, 0, {{12, 0xe4}}}}},
         .pixel = {.count = 11, .code = {
-            {35, 0, 15, 0, 16, 0xe4},  /* abs(c0) */
-            {36, 1, 15, 0, 0, 0xe4},   /* normalize -> (1,0,0,0) */
-            {6, 2, 15, 0, 0},          /* reciprocal -> 0.25 */
-            {7, 3, 15, 0, 2},          /* reciprocal square root -> 2 */
-            {15, 4, 15, 0, 3},         /* log2 -> 1 */
-            {14, 5, 15, 0, 4},         /* exp2 -> 2 */
-            {19, 6, 15, 0, 2},         /* fractional part -> 0.25 */
-            {12, 7, 15, 0, 6, 0xe4, 0, 0, 1, 0xe4},
-            {13, 8, 15, 0, 5, 0xe4, 0, 0, 17, 0xe4},
-            {18, 9, 15, 0, 6, 0xe4, 0, 0, 7, 0xe4, 0, 0, 8, 0xe4},
-            {88, 48, 15, 0, 18, 0xe4, 0, 0, 8, 0xe4, 0, 0, 9, 0xe4}
+            {35, 0, 15, 0, {{16, 0xe4}}},  /* abs(c0) */
+            {36, 1, 15, 0, {{0, 0xe4}}},   /* normalize -> (1,0,0,0) */
+            {6, 2, 15, 0, {{0}}},          /* reciprocal -> 0.25 */
+            {7, 3, 15, 0, {{2}}},          /* reciprocal square root -> 2 */
+            {15, 4, 15, 0, {{3}}},         /* log2 -> 1 */
+            {14, 5, 15, 0, {{4}}},         /* exp2 -> 2 */
+            {19, 6, 15, 0, {{2}}},         /* fractional part -> 0.25 */
+            {12, 7, 15, 0, {{6, 0xe4, 0, 0}, {1, 0xe4}}},
+            {13, 8, 15, 0, {{5, 0xe4, 0, 0}, {17, 0xe4}}},
+            {18, 9, 15, 0, {{6, 0xe4, 0, 0}, {7, 0xe4, 0, 0}, {8, 0xe4}}},
+            {88, 48, 15, 0, {{18, 0xe4, 0, 0}, {8, 0xe4, 0, 0}, {9, 0xe4}}}
         }}
     };
     lib_memory_copy(strip->inputs, inputs, sizeof(inputs));
@@ -82,13 +85,23 @@ int app_runos_test_machine_gpu(void)
     lib_test_assert(pixels[5] == 1 && pixels[3] == 2 && pixels[4] == 0 && pixels[16] == 0xff112233u);
     lib_test_assert(pixels[6] == 0xffffffbfu && pixels[7] == pixels[6] &&
         pixels[11] == pixels[6] && pixels[12] == pixels[6]);
-    control->strip.scissor[2] = 0;
+    control->strip.state.scissor[2] = 0;
     app_runos_test_machine_gpu_submit(&engine);
     lib_test_assert(!engine.gpu.submitted && pixels[6] == 0xffffffbfu);
     app_runos_test_machine_gpu_finish(&engine, 3);
-    control->strip.vertex.code[0][0] = 88;
+    /* A full-target stretch must not inherit the preceding draw's
+     * empty clip, shader, viewport or readback offset. Preserve padding. */
+    control->strip.count = 0;
+    control->render.offset = 4;
+    pixels[20] = 0xff345678u;
     app_runos_test_machine_gpu_submit(&engine);
-    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 3);
+    app_runos_test_machine_gpu_finish(&engine, 4);
+    lib_test_assert(pixels[1] == 0xff345678u && pixels[19] == pixels[1]);
+    lib_test_assert(pixels[0] == 0xff112233u && pixels[5] == 1);
+    control->strip.count = 4;
+    control->strip.vertex.code[0].opcode = 88;
+    app_runos_test_machine_gpu_submit(&engine);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 4);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

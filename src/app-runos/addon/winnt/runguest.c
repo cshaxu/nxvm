@@ -107,8 +107,9 @@ static void CALLBACK app_runos_addon_winnt_desktop(HWINEVENTHOOK hook, DWORD eve
  * and logoff. Sent messages must not extend the single login retry. */
 static DWORD app_runos_addon_winnt_wait_update(const HANDLE events[3], BOOL retry)
 {
+    const DWORD login_retry_ms = 2000;
     DWORD start = retry ? GetTickCount() : 0;
-    DWORD timeout = retry ? 2000 : INFINITE;
+    DWORD timeout = retry ? login_retry_ms : INFINITE;
     for (;;) {
         DWORD event = MsgWaitForMultipleObjectsEx(3, events, timeout, retry ? QS_ALLINPUT : QS_SENDMESSAGE, MWMO_INPUTAVAILABLE);
         if (event != WAIT_OBJECT_0 + 3) return event;
@@ -116,8 +117,8 @@ static DWORD app_runos_addon_winnt_wait_update(const HANDLE events[3], BOOL retr
         PeekMessageW(&msg, NULL, 0, 0, retry ? PM_REMOVE : PM_NOREMOVE);
         if (retry) {
             DWORD elapsed = GetTickCount() - start;
-            if (app_runos_addon_winnt_switched || elapsed >= 2000) return WaitForMultipleObjects(3, events, FALSE, 0);
-            timeout = 2000 - elapsed;
+            if (app_runos_addon_winnt_switched || elapsed >= login_retry_ms) return WaitForMultipleObjects(3, events, FALSE, 0);
+            timeout = login_retry_ms - elapsed;
         }
     }
 }

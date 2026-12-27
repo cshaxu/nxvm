@@ -133,31 +133,31 @@ typedef struct app_runos_machine_parameters {
     float adjust[2];
 } app_runos_machine_parameters;
 
-static lib_bool app_runos_machine_instruction(const lib_u8 *op, lib_bool pixel)
+static lib_bool app_runos_machine_instruction(const app_runos_board_instruction *op, lib_bool pixel)
 {
     /* These are the shader model 2 opcode numbers, after guest decoding. */
-    switch (op[0]) {
-    case 36: return op[1] < 12 && op[1] != op[4];
+    switch (op->opcode) {
+    case 36: return op->destination < 12 && op->destination != op->source[0].slot;
     case 66: case 88: return pixel;
-    default: return (op[0] >= 1 && op[0] <= 15) || op[0] == 18 || op[0] == 19 || op[0] == 35;
+    default: return (op->opcode >= 1 && op->opcode <= 15) || op->opcode == 18 || op->opcode == 19 || op->opcode == 35;
     }
 }
 
 static lib_bool app_runos_machine_program_valid(const app_runos_board_program *program, lib_bool pixel)
 {
     lib_bool output = LIB_FALSE;
-    if (!program->count || program->count > 64) return LIB_FALSE;
+    if (!program->count || program->count > APP_RUNOS_BOARD_INSTRUCTIONS) return LIB_FALSE;
     for (lib_u32 i = 0; i < program->count; ++i) {
-        const lib_u8 *op = program->code[i];
+        const app_runos_board_instruction *op = &program->code[i];
         if (!app_runos_machine_instruction(op, pixel)) return LIB_FALSE;
-        if (op[1] >= 12 && op[1] != 48 && !(op[1] == 49 && !pixel)) return LIB_FALSE;
-        if (!op[2] || op[2] > 15 || op[3] > 1) return LIB_FALSE;
-        for (unsigned j = 4; j < 16; j += 4) {
-            const lib_u8 slot = op[j];
+        if (op->destination >= 12 && op->destination != 48 && !(op->destination == 49 && !pixel)) return LIB_FALSE;
+        if (!op->mask || op->mask > 15 || op->saturate > 1) return LIB_FALSE;
+        for (unsigned j = 0; j < 3; ++j) {
+            const lib_u8 slot = op->source[j].slot;
             if ((slot > (pixel ? 12u : 13u) && slot < 16) || slot >= 48 ||
-                op[j + 2] > 1 || op[j + 3]) return LIB_FALSE;
+                op->source[j].negate > 1 || op->source[j].reserved) return LIB_FALSE;
         }
-        if (op[1] == 48) output = LIB_TRUE;
+        if (op->destination == 48) output = LIB_TRUE;
     }
     return output;
 }
@@ -179,17 +179,17 @@ static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_run
 {
     D3D11_BLEND_DESC desc = {0};
     D3D11_RENDER_TARGET_BLEND_DESC *target = desc.RenderTarget;
-    if (strip->source < D3D11_BLEND_ZERO || strip->source > D3D11_BLEND_INV_DEST_COLOR ||
-        strip->destination < D3D11_BLEND_ZERO || strip->destination > D3D11_BLEND_INV_DEST_COLOR ||
-        strip->operation < D3D11_BLEND_OP_ADD || strip->operation > D3D11_BLEND_OP_MAX ||
-        strip->write_mask > D3D11_COLOR_WRITE_ENABLE_ALL) return E_INVALIDARG;
-    target->BlendEnable = strip->blend != 0;
-    target->SrcBlend = (D3D11_BLEND)strip->source;
-    target->DestBlend = (D3D11_BLEND)strip->destination;
+    if (strip->state.source < D3D11_BLEND_ZERO || strip->state.source > D3D11_BLEND_INV_DEST_COLOR ||
+        strip->state.destination < D3D11_BLEND_ZERO || strip->state.destination > D3D11_BLEND_INV_DEST_COLOR ||
+        strip->state.operation < D3D11_BLEND_OP_ADD || strip->state.operation > D3D11_BLEND_OP_MAX ||
+        strip->state.write_mask > D3D11_COLOR_WRITE_ENABLE_ALL) return E_INVALIDARG;
+    target->BlendEnable = strip->state.blend != 0;
+    target->SrcBlend = (D3D11_BLEND)strip->state.source;
+    target->DestBlend = (D3D11_BLEND)strip->state.destination;
     target->SrcBlendAlpha = app_runos_machine_alpha_factor(target->SrcBlend);
     target->DestBlendAlpha = app_runos_machine_alpha_factor(target->DestBlend);
-    target->BlendOp = target->BlendOpAlpha = (D3D11_BLEND_OP)strip->operation;
-    target->RenderTargetWriteMask = strip->write_mask;
+    target->BlendOp = target->BlendOpAlpha = (D3D11_BLEND_OP)strip->state.operation;
+    target->RenderTargetWriteMask = strip->state.write_mask;
     ID3D11BlendState *state;
     HRESULT hr = ID3D11Device_CreateBlendState(gpu->device, &desc, &state);
     if (FAILED(hr)) return hr;
@@ -201,18 +201,18 @@ static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_run
 static HRESULT app_runos_machine_raster(app_runos_machine_gpu *gpu, const app_runos_board_strip *strip)
 {
     D3D11_RASTERIZER_DESC desc = {0};
-    if (strip->cull < D3D11_CULL_NONE || strip->cull > D3D11_CULL_BACK) return E_INVALIDARG;
+    if (strip->state.cull < D3D11_CULL_NONE || strip->state.cull > D3D11_CULL_BACK) return E_INVALIDARG;
     desc.FillMode = D3D11_FILL_SOLID;
-    desc.CullMode = (D3D11_CULL_MODE)strip->cull;
+    desc.CullMode = (D3D11_CULL_MODE)strip->state.cull;
     desc.DepthClipEnable = TRUE;
-    desc.ScissorEnable = strip->clip != 0;
+    desc.ScissorEnable = strip->state.clip != 0;
     ID3D11RasterizerState *state;
     HRESULT hr = ID3D11Device_CreateRasterizerState(gpu->device, &desc, &state);
     if (FAILED(hr)) return hr;
     ID3D11DeviceContext_RSSetState(gpu->context, state);
     ID3D11RasterizerState_Release(state);
-    if (strip->clip) {
-        const lib_i32 *r = strip->scissor;
+    if (strip->state.clip) {
+        const lib_i32 *r = strip->state.scissor;
         D3D11_RECT rect = {r[0], r[1], r[2], r[3]};
         if (rect.left > rect.right || rect.top > rect.bottom) return E_INVALIDARG;
         ID3D11DeviceContext_RSSetScissorRects(gpu->context, 1, &rect);
@@ -223,16 +223,16 @@ static HRESULT app_runos_machine_raster(app_runos_machine_gpu *gpu, const app_ru
 static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, const app_runos_board_strip *strip)
 {
     D3D11_SAMPLER_DESC desc = {0};
-    if (strip->address_u < D3D11_TEXTURE_ADDRESS_WRAP || strip->address_u > D3D11_TEXTURE_ADDRESS_CLAMP ||
-        strip->address_v < D3D11_TEXTURE_ADDRESS_WRAP || strip->address_v > D3D11_TEXTURE_ADDRESS_CLAMP ||
-        strip->min_filter < 1 || strip->min_filter > 2 ||
-        strip->mag_filter < 1 || strip->mag_filter > 2) return E_INVALIDARG;
-    desc.AddressU = (D3D11_TEXTURE_ADDRESS_MODE)strip->address_u;
-    desc.AddressV = (D3D11_TEXTURE_ADDRESS_MODE)strip->address_v;
+    if (strip->state.address_u < D3D11_TEXTURE_ADDRESS_WRAP || strip->state.address_u > D3D11_TEXTURE_ADDRESS_CLAMP ||
+        strip->state.address_v < D3D11_TEXTURE_ADDRESS_WRAP || strip->state.address_v > D3D11_TEXTURE_ADDRESS_CLAMP ||
+        strip->state.min_filter < 1 || strip->state.min_filter > 2 ||
+        strip->state.mag_filter < 1 || strip->state.mag_filter > 2) return E_INVALIDARG;
+    desc.AddressU = (D3D11_TEXTURE_ADDRESS_MODE)strip->state.address_u;
+    desc.AddressV = (D3D11_TEXTURE_ADDRESS_MODE)strip->state.address_v;
     desc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
     desc.ComparisonFunc = D3D11_COMPARISON_NEVER;
     desc.MaxAnisotropy = 1;
-    desc.Filter = (D3D11_FILTER)(((strip->min_filter - 1u) << 4) | ((strip->mag_filter - 1u) << 2));
+    desc.Filter = (D3D11_FILTER)(((strip->state.min_filter - 1u) << 4) | ((strip->state.mag_filter - 1u) << 2));
     ID3D11SamplerState *state;
     HRESULT hr = ID3D11Device_CreateSamplerState(gpu->device, &desc, &state);
     if (FAILED(hr)) return hr;
@@ -244,9 +244,9 @@ static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, const app_r
 static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     const app_runos_board_strip *strip)
 {
-    if (!strip->width || strip->width > gpu->width || strip->x > gpu->width - strip->width ||
-        !strip->height || strip->height > gpu->height || strip->y > gpu->height - strip->height ||
-        !(strip->near_z >= 0 && strip->near_z <= strip->far_z && strip->far_z <= 1)) return E_INVALIDARG;
+    if (!strip->state.width || strip->state.width > gpu->width || strip->state.x > gpu->width - strip->state.width ||
+        !strip->state.height || strip->state.height > gpu->height || strip->state.y > gpu->height - strip->state.height ||
+        !(strip->state.near_z >= 0 && strip->state.near_z <= strip->state.far_z && strip->state.far_z <= 1)) return E_INVALIDARG;
     if (!app_runos_machine_program_valid(&strip->vertex, LIB_FALSE) ||
         !app_runos_machine_program_valid(&strip->pixel, LIB_TRUE)) return E_INVALIDARG;
     HRESULT state = app_runos_machine_blend(gpu, strip);
@@ -270,8 +270,8 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     data.lengths[0] = strip->vertex.count;
     data.lengths[1] = strip->pixel.count;
     /* D3D9 samples integer pixel centers, D3D11 adds half a pixel. */
-    data.adjust[0] = 1.f / (float)strip->width;
-    data.adjust[1] = -1.f / (float)strip->height;
+    data.adjust[0] = 1.f / (float)strip->state.width;
+    data.adjust[1] = -1.f / (float)strip->state.height;
     ID3D11DeviceContext *ctx = gpu->context;
     ID3D11DeviceContext_UpdateSubresource(ctx, (ID3D11Resource *)gpu->parameters, 0,
         LIB_NULL, &data, 0, 0);
@@ -316,13 +316,13 @@ static HRESULT app_runos_machine_stretch_input(app_runos_machine_gpu *gpu, UINT 
  * while the command is running, including other pixels on the same row. */
 static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, D3D11_BOX *box)
 {
-    lib_i32 left = (lib_i32)strip->x, top = (lib_i32)strip->y;
-    lib_i32 right = left + (lib_i32)strip->width, bottom = top + (lib_i32)strip->height;
-    if (strip->clip) {
-        if (strip->scissor[0] > left) left = strip->scissor[0];
-        if (strip->scissor[1] > top) top = strip->scissor[1];
-        if (strip->scissor[2] < right) right = strip->scissor[2];
-        if (strip->scissor[3] < bottom) bottom = strip->scissor[3];
+    lib_i32 left = (lib_i32)strip->state.x, top = (lib_i32)strip->state.y;
+    lib_i32 right = left + (lib_i32)strip->state.width, bottom = top + (lib_i32)strip->state.height;
+    if (strip->state.clip) {
+        if (strip->state.scissor[0] > left) left = strip->state.scissor[0];
+        if (strip->state.scissor[1] > top) top = strip->state.scissor[1];
+        if (strip->state.scissor[2] < right) right = strip->state.scissor[2];
+        if (strip->state.scissor[3] < bottom) bottom = strip->state.scissor[3];
     }
     if (left >= right || top >= bottom) return LIB_FALSE;
     *box = (D3D11_BOX){(UINT)left, (UINT)top, 0, (UINT)right, (UINT)bottom, 1};
@@ -333,21 +333,34 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     const app_runos_board_control *control, const lib_u8 *base, D3D11_BOX *box)
 {
     const app_runos_board_render *job = &control->render;
-    const lib_u32 count = control->strip.count;
+    const app_runos_board_strip *strip = &control->strip;
     ID3D11DeviceContext *ctx = gpu->context;
+    D3D11_VIEWPORT viewport;
+    ID3D11VertexShader *vertex;
+    ID3D11PixelShader *pixel;
+    UINT count = strip->count;
     if (count) {
-        HRESULT hr = app_runos_machine_strip_bind(gpu, &control->strip);
+        HRESULT hr = app_runos_machine_strip_bind(gpu, strip);
         if (FAILED(hr)) return hr;
-        if (!app_runos_machine_draw_box(&control->strip, box)) return S_FALSE;
+        if (!app_runos_machine_draw_box(strip, box)) return S_FALSE;
+        gpu->read_offset += box->top * job->pitch + box->left * 4u;
         ID3D11DeviceContext_UpdateSubresource(ctx, (ID3D11Resource *)gpu->surface, 0,
-            box, base + job->offset + box->top * job->pitch + box->left * 4u, job->pitch, 0);
-    } else if (!gpu->pixel) {
-        HRESULT hr = app_runos_machine_stretch_program(gpu);
-        if (FAILED(hr)) return hr;
-    }
-    if (!count) {
+            box, base + gpu->read_offset, job->pitch, 0);
+        viewport = (D3D11_VIEWPORT){(float)strip->state.x, (float)strip->state.y,
+            (float)strip->state.width, (float)strip->state.height, strip->state.near_z, strip->state.far_z};
+        vertex = gpu->strip_vertex;
+        pixel = gpu->strip_pixel;
+    } else {
+        if (!gpu->pixel) {
+            HRESULT hr = app_runos_machine_stretch_program(gpu);
+            if (FAILED(hr)) return hr;
+        }
         ID3D11DeviceContext_RSSetState(ctx, LIB_NULL);
         ID3D11DeviceContext_OMSetBlendState(ctx, LIB_NULL, LIB_NULL, LIB_UINT32_MAX);
+        viewport = (D3D11_VIEWPORT){0, 0, (float)gpu->width, (float)gpu->height, 0, 1};
+        vertex = gpu->vertex;
+        pixel = gpu->pixel;
+        count = 3;
     }
     HRESULT hr = app_runos_machine_stretch_input(gpu, job->source_width, job->source_height);
     if (FAILED(hr)) return hr;
@@ -356,18 +369,13 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     ID3D11DeviceContext_UpdateSubresource(ctx, source, 0, LIB_NULL, base + job->operand,
         job->source_pitch, 0);
     ID3D11Resource_Release(source);
-    const app_runos_board_strip *strip = &control->strip;
-    const D3D11_VIEWPORT viewport = count ?
-        (D3D11_VIEWPORT){(float)strip->x, (float)strip->y, (float)strip->width,
-            (float)strip->height, strip->near_z, strip->far_z} :
-        (D3D11_VIEWPORT){0, 0, (float)gpu->width, (float)gpu->height, 0, 1};
     ID3D11DeviceContext_RSSetViewports(ctx, 1, &viewport);
     ID3D11DeviceContext_OMSetRenderTargets(ctx, 1, &gpu->view, LIB_NULL);
     ID3D11DeviceContext_IASetPrimitiveTopology(ctx, D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
-    ID3D11DeviceContext_VSSetShader(ctx, count ? gpu->strip_vertex : gpu->vertex, LIB_NULL, 0);
-    ID3D11DeviceContext_PSSetShader(ctx, count ? gpu->strip_pixel : gpu->pixel, LIB_NULL, 0);
+    ID3D11DeviceContext_VSSetShader(ctx, vertex, LIB_NULL, 0);
+    ID3D11DeviceContext_PSSetShader(ctx, pixel, LIB_NULL, 0);
     ID3D11DeviceContext_PSSetShaderResources(ctx, 0, 1, &gpu->input);
-    ID3D11DeviceContext_Draw(ctx, count ? count : 3, 0);
+    ID3D11DeviceContext_Draw(ctx, count, 0);
     ID3D11DeviceContext_OMSetRenderTargets(ctx, 0, LIB_NULL, LIB_NULL);
     return S_OK;
 }
@@ -382,6 +390,7 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
     HRESULT hr = app_runos_machine_gpu_target(gpu, job->bytes / 4u, job->rows);
     if (FAILED(hr)) return hr;
     D3D11_BOX box = {0, 0, 0, gpu->width, gpu->height, 1};
+    gpu->read_offset = job->offset;
     if (job->source_width) {
         hr = app_runos_machine_stretch(gpu, &display->control, (const lib_u8 *)display->chip.pixels, &box);
         if (hr == S_FALSE) return S_OK; /* Empty clip, nothing to collect. */
@@ -392,7 +401,6 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
             (c & 255u) / 255.f, (c >> 24) / 255.f};
         ID3D11DeviceContext_ClearRenderTargetView(gpu->context, gpu->view, rgba);
     }
-    gpu->read_offset = job->offset + box.top * job->pitch + box.left * 4u;
     gpu->read_bytes = (box.right - box.left) * 4u;
     gpu->read_rows = box.bottom - box.top;
     ID3D11DeviceContext_CopySubresourceRegion(gpu->context, (ID3D11Resource *)gpu->staging,

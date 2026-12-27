@@ -110,7 +110,9 @@ access from the presence of a linear aperture.
 private PCI identity and cached BAR0 mapping. It is retired with that
 identity. Historical results remain scoped to the old adapter.
 
-[NT6 WDDM design](WDDM.md) is proposed. No enhanced GPU ABI ships yet.
+[NT6 WDDM Basic](WDDM.md) uses one optional BAR3 on the existing adapter.
+Board owns the transfer layout. The guest package and host consume that
+contract separately. Hardware 9Ex and Glass remain unqualified.
 
 ## Disk-equipped PCI profile
 

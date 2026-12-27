@@ -51,9 +51,7 @@ static lib_bool app_runos_machine_arm_deadline(app_runos_machine_engine *engine,
      * the private one-shot and clears any previous signal. */
     LARGE_INTEGER due;
     due.QuadPart = -(lib_i64)delay_us * 10;
-    if (!SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE))
-        return LIB_FALSE;
-    return LIB_TRUE;
+    return SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE) != FALSE;
 }
 
 static void app_runos_machine_drain_deadline(app_runos_machine_engine *engine)
@@ -62,19 +60,16 @@ static void app_runos_machine_drain_deadline(app_runos_machine_engine *engine)
     WaitForThreadpoolWaitCallbacks(engine->listener, TRUE);
 }
 
-static lib_bool app_runos_machine_wait_halted(app_runos_machine_engine *engine)
+static lib_bool app_runos_machine_wait_halted(app_runos_machine_engine *engine, lib_u32 delay)
 {
-    const lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock,
-        (engine->display.control.mask & APP_RUNOS_BOARD_VSYNC) != 0);
     if (!engine->timer)
         return lib_win32_wait_for_single_object(engine->wake, (delay + 999u) / 1000u) != LIB_WIN32_WAIT_FAILED;
     /* The VP listener has drained. Wait directly, giving control priority
      * when both objects are ready. Rearming clears any late timer signal. */
     if (!app_runos_machine_arm_deadline(engine, delay)) return LIB_FALSE;
     const lib_win32_handle events[] = {engine->wake, engine->timer};
-    const lib_u32 result = lib_win32_wait_for_multiple_objects(2u, events, FALSE, APP_RUNOS_MACHINE_MAX_WAIT_MS);
-    if (result == LIB_WIN32_WAIT_FAILED) return LIB_FALSE;
-    return LIB_TRUE;
+    return lib_win32_wait_for_multiple_objects(2u, events, FALSE, APP_RUNOS_MACHINE_MAX_WAIT_MS)
+        != LIB_WIN32_WAIT_FAILED;
 }
 
 static lib_bool app_runos_machine_failed(app_runos_machine_engine *engine, const char *stage, int status,
@@ -90,6 +85,14 @@ static lib_bool app_runos_machine_failed(app_runos_machine_engine *engine, const
 }
 
 enum { APP_RUNOS_MACHINE_BUTTON_OFF, APP_RUNOS_MACHINE_BUTTON_READY, APP_RUNOS_MACHINE_BUTTON_PENDING, APP_RUNOS_MACHINE_BUTTON_SENT };
+
+/* A new time origin also invalidates the previous raster comparison. */
+static void app_runos_machine_reset_epoch(app_runos_machine_engine *engine)
+{
+    engine->indexed_frame = LIB_FALSE;
+    kvm_base_window_frame_release(&engine->previous);
+    engine->clock = (app_runos_machine_heartbeat){0};
+}
 
 static lib_status app_runos_machine_reset_devices(app_runos_machine_engine *engine)
 {
@@ -111,9 +114,7 @@ static lib_bool app_runos_machine_reset(void *context)
     lib_atomic_i32_store_explicit(&engine->button, APP_RUNOS_MACHINE_BUTTON_OFF, LIB_MEMORY_ORDER_RELEASE);
     engine->failure[0] = 0;
     lib_atomic_i32_store_explicit(&engine->started, 0, LIB_MEMORY_ORDER_RELEASE);
-    engine->indexed_frame = LIB_FALSE;
-    kvm_base_window_frame_release(&engine->previous);
-    engine->clock = (app_runos_machine_heartbeat){0};
+    app_runos_machine_reset_epoch(engine);
     lib_status status = app_runos_machine_reset_devices(engine);
     if (status != LIB_STATUS_OK) return app_runos_machine_failed(engine, "PCI reset", status, LIB_NULL);
     engine->halted = LIB_FALSE;
@@ -188,53 +189,52 @@ static lib_bool app_runos_machine_run(void *context)
         app_runos_board_display_viewport(&engine->display, size);
         engine->halted = LIB_FALSE;
     }
+    /* Both the halted and busy VP must wake for the next display edge. */
+    lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock,
+        (engine->display.control.mask & APP_RUNOS_BOARD_VSYNC) != 0);
     if (engine->halted) {
-        if (!app_runos_machine_wait_halted(engine)) return app_runos_machine_failed(engine, "halt wait", (int)GetLastError(), LIB_NULL);
+        if (!app_runos_machine_wait_halted(engine, delay))
+            return app_runos_machine_failed(engine, "halt wait", (int)GetLastError(), LIB_NULL);
         engine->halted = LIB_FALSE;
     } else {
         x86_core_base_machine_run_result result = {0};
-        /* A busy VP may outlive the next device edge on a coarse host
-         * timer. Use the same deadline as HLT, capped for pending input. */
-        lib_u32 delay = app_runos_machine_frame_wait_us(&engine->clock,
-            (engine->display.control.mask & APP_RUNOS_BOARD_VSYNC) != 0);
-        if (engine->clock.motion_frames && delay > 1000u) delay = 1000u;
-        /* Amortize partition clock transitions until the next edge.
-         * Core still caps individual VP entries at 1 ms. DMA, input
-         * and stop yield early. Retain polling without a wake timer. */
-        const lib_u32 span = engine->timer && delay ? (delay > 4000u ? 4000u : delay) : 1000u;
         /* A DMA write needs one real VP slice before completion. Wake a
          * blocked VP at that same deadline, even without a display edge. */
         const lib_bool writing = engine->ide.write_phase == APP_RUNOS_BOARD_WRITE_SLICE;
-        const lib_u32 budget_us = writing ? 100u : span;
-        const lib_u32 wake_us = writing ? budget_us : delay;
+        if (writing) delay = 100u;
+        else if (engine->clock.motion_frames && delay > 1000u) delay = 1000u;
+        /* Amortize partition clock transitions until the next edge.
+         * Core still caps individual VP entries at 1 ms. DMA, input
+         * and stop yield early. Retain polling without a wake timer. */
+        const lib_bool armed = engine->timer && delay;
+        const lib_u32 budget_us = armed || writing ? (delay > 4000u ? 4000u : delay) : 1000u;
         const x86_core_base_machine_run_budget slice = {
             .ticks = budget_us * (APP_RUNOS_BOARD_TICKS_PER_SECOND / 1000000u)
         };
-        if (engine->timer && wake_us) {
-            if (!app_runos_machine_arm_deadline(engine, wake_us))
+        if (armed) {
+            if (!app_runos_machine_arm_deadline(engine, delay))
                 return app_runos_machine_failed(engine, "timer", (int)GetLastError(), LIB_NULL);
             SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
         }
         const lib_status status = x86_core_base_machine_run(engine->core, slice, &result);
-        if (engine->timer && wake_us) app_runos_machine_drain_deadline(engine);
-        if (status == LIB_STATUS_OK && engine->power && engine->power->shutdown)
+        if (armed) app_runos_machine_drain_deadline(engine);
+        if (status != LIB_STATUS_OK) return app_runos_machine_failed(engine, "execution", status, &result);
+        if (engine->power && engine->power->shutdown)
             return emulator_machine_stop(engine->host);
         /* CF9 is the only Machine stop producer here. Core has already
          * cold-reset the board. Start the new clock without resetting twice. */
-        if (status == LIB_STATUS_OK && result.reason == X86_CORE_BASE_MACHINE_STOP_REQUESTED) {
+        if (result.reason == X86_CORE_BASE_MACHINE_STOP_REQUESTED) {
             lib_atomic_i32_store_explicit(&engine->button, APP_RUNOS_MACHINE_BUTTON_OFF, LIB_MEMORY_ORDER_RELEASE);
             const lib_status pci = app_runos_machine_reset_devices(engine);
             if (pci != LIB_STATUS_OK) return app_runos_machine_failed(engine, "CF9 PCI", pci, &result);
-            engine->indexed_frame = LIB_FALSE;
-            kvm_base_window_frame_release(&engine->previous);
-            engine->clock = (app_runos_machine_heartbeat){0};
+            app_runos_machine_reset_epoch(engine);
             app_runos_machine_heartbeat_set(&engine->clock, LIB_TRUE);
             if (engine->clock.status != LIB_STATUS_OK)
                 return app_runos_machine_failed(engine, "CF9 clock", engine->clock.status, &result);
             return LIB_TRUE;
         }
-        if (status != LIB_STATUS_OK || (result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET &&
-            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT)) {
+        if (result.reason != X86_CORE_BASE_MACHINE_STOP_BUDGET &&
+            result.reason != X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT) {
             return app_runos_machine_failed(engine, "execution", status, &result);
         }
         engine->halted = result.reason == X86_CORE_BASE_MACHINE_STOP_WAITING_FOR_INTERRUPT &&

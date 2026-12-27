@@ -1,6 +1,6 @@
 /* Paging records already carry physical addresses. Present and render
  * records need allocation-relative offsets resolved by the scheduler. */
-static BOOLEAN app_runos_addon_wddm_resolve(const DXGK_ALLOCATIONLIST *entry, ULONG offset, ULONG *address)
+static BOOLEAN app_runos_addon_wddm_resolve(const DXGK_ALLOCATIONLIST *entry, ULONG offset, UINT *address)
 {
     if (entry->SegmentId != 1 || entry->PhysicalAddress.HighPart ||
         entry->PhysicalAddress.LowPart > MAXULONG - offset) return FALSE;
@@ -19,7 +19,7 @@ static NTSTATUS app_runos_addon_wddm_patch(HANDLE context, const DXGKARG_PATCH *
     for (i = 0; i < length; ++i) {
         const D3DDDI_PATCHLOCATIONLIST *fix = &args->pPatchLocationList[first + i];
         const DXGK_ALLOCATIONLIST *entry;
-        ULONG address;
+        UINT address;
         if (fix->AllocationIndex >= args->AllocationListSize ||
             fix->PatchOffset < args->DmaBufferSubmissionStartOffset ||
             args->DmaBufferSubmissionEndOffset > args->DmaBufferSize ||
@@ -36,7 +36,7 @@ static NTSTATUS app_runos_addon_wddm_patch(HANDLE context, const DXGKARG_PATCH *
 
 static BOOLEAN app_runos_addon_wddm_location(const DXGK_ALLOCATIONLIST *list,
     D3DDDI_PATCHLOCATIONLIST **out, UINT index,
-    UINT field, LONG x, LONG y, ULONG bytes, ULONG rows, ULONG *pitch, ULONG *address)
+    UINT field, LONG x, LONG y, ULONG bytes, ULONG rows, UINT *pitch, UINT *address)
 {
     const app_runos_addon_wddm_surface *surface = list[index].hDeviceSpecificAllocation;
     D3DDDI_PATCHLOCATIONLIST *fix = *out;
@@ -69,22 +69,21 @@ static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *ar
         return STATUS_NOT_SUPPORTED;
     for (; i < count; ++i) {
         const RECT *rect = args->SubRectCnt ? &args->pDstSubRects[i] : &args->DstRect;
-        app_runos_addon_wddm_upload packet = {1, sizeof(packet)};
+        app_runos_board_packet packet = {APP_RUNOS_BOARD_PROTOCOL, sizeof(packet)};
         UINT base = emitted * sizeof(packet);
         if (args->DmaSize - base < sizeof(packet) || args->PatchLocationListOutSize / patches <= emitted) {
             args->MultipassOffset = i;
             return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
         }
-        if (rect->left < 0 || rect->top < 0 || rect->right <= rect->left ||
-            rect->bottom <= rect->top || (UINT)(rect->right - rect->left) > MAXULONG / 4)
+        if (!app_runos_addon_wddm_valid_rect(rect) || (UINT)(rect->right - rect->left) > MAXULONG / 4)
             return STATUS_INVALID_PARAMETER;
         packet.bytes = (rect->right - rect->left) * 4u;
         packet.rows = rect->bottom - rect->top;
-        packet.operation = args->Flags.Blt ? 4 : 5;
+        packet.operation = args->Flags.Blt ? APP_RUNOS_BOARD_BLIT : APP_RUNOS_BOARD_COLOR;
         packet.source = args->Color;
         if (!app_runos_addon_wddm_location(args->pAllocationList, &args->pPatchLocationListOut,
                 DXGK_PRESENT_DESTINATION_INDEX,
-                base + FIELD_OFFSET(app_runos_addon_wddm_upload, offset), rect->left, rect->top,
+                base + FIELD_OFFSET(app_runos_board_packet, offset), rect->left, rect->top,
                 packet.bytes, packet.rows, &packet.pitch, &packet.offset)) return STATUS_INVALID_PARAMETER;
         if (args->Flags.Blt) {
             LONGLONG x = (LONGLONG)args->SrcRect.left + rect->left - args->DstRect.left;
@@ -92,7 +91,7 @@ static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *ar
             if (x < 0 || y < 0 || x > MAXLONG || y > MAXLONG ||
                 !app_runos_addon_wddm_location(args->pAllocationList, &args->pPatchLocationListOut,
                     DXGK_PRESENT_SOURCE_INDEX,
-                    base + FIELD_OFFSET(app_runos_addon_wddm_upload, source), (LONG)x, (LONG)y,
+                    base + FIELD_OFFSET(app_runos_board_packet, source), (LONG)x, (LONG)y,
                     packet.bytes, packet.rows, &packet.source_pitch, &packet.source)) return STATUS_INVALID_PARAMETER;
         }
         RtlCopyMemory(args->pDmaBuffer, &packet, sizeof(packet));
@@ -107,7 +106,7 @@ static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *ar
 static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     const app_runos_addon_wddm_command *command)
 {
-    app_runos_addon_wddm_upload packet = {1, sizeof(packet)};
+    app_runos_board_packet packet = {APP_RUNOS_BOARD_PROTOCOL, sizeof(packet)};
     D3DDDI_PATCHLOCATIONLIST *out = args->pPatchLocationListOut;
     BOOLEAN draw = command->operation == APP_RUNOS_ADDON_WDDM_DRAW;
     BOOLEAN copy = draw || command->operation == APP_RUNOS_ADDON_WDDM_COPY;
@@ -120,18 +119,18 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
         return STATUS_INVALID_PARAMETER;
     if (args->PatchLocationListOutSize < count || args->DmaSize < sizeof(packet))
         return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
-    packet.operation = copy ? 4 : marker ? 5 : 6;
+    packet.operation = copy ? APP_RUNOS_BOARD_BLIT : marker ? APP_RUNOS_BOARD_COLOR : APP_RUNOS_BOARD_RENDER_CLEAR;
     packet.bytes = command->width * 4;
     packet.rows = command->height;
     if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 0,
-            FIELD_OFFSET(app_runos_addon_wddm_upload, offset), command->x, command->y,
+            FIELD_OFFSET(app_runos_board_packet, offset), command->x, command->y,
             packet.bytes, packet.rows, &packet.pitch, &packet.offset))
         return STATUS_INVALID_PARAMETER;
     if (copy) {
         if (!command->source_width || !command->source_height ||
             command->source_width > MAXULONG / 4) return STATUS_INVALID_PARAMETER;
         if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 1,
-                FIELD_OFFSET(app_runos_addon_wddm_upload, source), command->source_x,
+                FIELD_OFFSET(app_runos_board_packet, source), command->source_x,
                 command->source_y, command->source_width * 4u, command->source_height,
                 &packet.source_pitch, &packet.source)) return STATUS_INVALID_PARAMETER;
         if (draw || command->width != command->source_width || command->height != command->source_height) {
@@ -139,7 +138,7 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
             if (packet.bytes > MAXUSHORT || packet.rows > MAXUSHORT ||
                 command->source_width > MAXUSHORT || command->source_height > MAXUSHORT)
                 return STATUS_INVALID_PARAMETER;
-            packet.operation = draw ? 8 : 7;
+            packet.operation = draw ? APP_RUNOS_BOARD_DRAW : APP_RUNOS_BOARD_STRETCH;
             packet.bytes |= command->source_width << 16;
             packet.rows |= command->source_height << 16;
         }

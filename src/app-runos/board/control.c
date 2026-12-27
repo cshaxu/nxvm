@@ -3,32 +3,8 @@
 #include "lib/types/memory_interface.h"
 #include "x86-core-base/machine/yield_interface.h"
 
-/* BAR3 belongs to the enhanced driver only after explicit negotiation.
- * One DMA list at a time. Completion remains latched until acknowledged. */
-enum {
-    APP_RUNOS_BOARD_PROTOCOL = 1,
-    APP_RUNOS_BOARD_CONTROL = 0,
-    APP_RUNOS_BOARD_MASK = 4,
-    APP_RUNOS_BOARD_PENDING = 8,
-    APP_RUNOS_BOARD_SUBMIT = 12,
-    APP_RUNOS_BOARD_FENCE = 16,
-    APP_RUNOS_BOARD_CAPACITY = 20,
-    APP_RUNOS_BOARD_PACKET_COUNT = 24,
-    APP_RUNOS_BOARD_SCANOUT = 28,
-    APP_RUNOS_BOARD_UPLOAD = 1,
-    APP_RUNOS_BOARD_READBACK = 2,
-    APP_RUNOS_BOARD_FILL = 3,
-    APP_RUNOS_BOARD_BLIT = 4,
-    APP_RUNOS_BOARD_COLOR = 5,
-    APP_RUNOS_BOARD_RENDER_CLEAR = 6,
-    APP_RUNOS_BOARD_STRETCH = 7,
-    APP_RUNOS_BOARD_DRAW = 8
-};
-
-typedef struct app_runos_board_packet {
-    lib_u32 version, size, operation;
-    lib_u32 operand, offset, bytes, rows, pitch, source_pitch;
-} app_runos_board_packet;
+_Static_assert(sizeof(app_runos_board_packet) == 36, "BAR3 packet");
+_Static_assert(sizeof(app_runos_board_strip) == 3276, "BAR3 draw");
 
 void app_runos_board_display_interrupt(app_runos_board_display *display)
 {
@@ -74,8 +50,8 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
     (void)observe;
     const app_runos_board_control *control = owner;
     lib_u32 value = 0;
-    switch (address & 0xffcu) {
-    case APP_RUNOS_BOARD_CONTROL: value = APP_RUNOS_BOARD_PROTOCOL | (control->active ? 0x80000000u : 0u); break;
+    switch ((address & 4095u) / 4u) {
+    case APP_RUNOS_BOARD_CONTROL: value = APP_RUNOS_BOARD_PROTOCOL | (control->active ? APP_RUNOS_BOARD_ACTIVE : 0u); break;
     case APP_RUNOS_BOARD_MASK: value = control->mask; break;
     case APP_RUNOS_BOARD_PENDING: value = control->pending; break;
     case APP_RUNOS_BOARD_SUBMIT: value = control->queued; break;
@@ -90,8 +66,9 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
 static lib_status app_runos_board_control_write(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
 {
     app_runos_board_control *control = owner;
+    /* The route rejects accesses spanning adjacent registers. */
     if (bytes != 4u) return LIB_STATUS_OK;
-    const unsigned reg = address & 4095u;
+    const unsigned reg = (address & 4095u) / 4u;
     lib_u32 value;
     lib_memory_copy(&value, lib_uptr_to_pointer(source), sizeof(value));
     if (reg == APP_RUNOS_BOARD_CONTROL) {
@@ -142,16 +119,16 @@ static lib_bool app_runos_board_present(nxvm_hardware_chips_svga_device *chip,
     if (!app_runos_board_rectangle(chip->bytes, p->offset, p->bytes, p->pitch, p->rows))
         return LIB_FALSE;
     const lib_bool copy = p->operation == APP_RUNOS_BOARD_BLIT;
-    if (copy && !app_runos_board_rectangle(chip->bytes, p->operand, p->bytes, p->source_pitch, p->rows))
+    if (copy && !app_runos_board_rectangle(chip->bytes, p->source, p->bytes, p->source_pitch, p->rows))
         return LIB_FALSE;
     if (!copy && ((p->offset | p->pitch | p->bytes) & 3u)) return LIB_FALSE;
     lib_u8 *base = (lib_u8 *)chip->pixels;
     for (lib_u32 i = 0; i < p->rows; ++i) {
-        const lib_u32 row = copy && p->offset > p->operand ? p->rows - i - 1u : i;
+        const lib_u32 row = copy && p->offset > p->source ? p->rows - i - 1u : i;
         lib_u8 *dest = base + p->offset + row * p->pitch;
-        if (copy) lib_memory_move(dest, base + p->operand + row * p->source_pitch, p->bytes);
+        if (copy) lib_memory_move(dest, base + p->source + row * p->source_pitch, p->bytes);
         else for (lib_u32 j = 0; j < p->bytes; j += 4)
-            lib_memory_copy(dest + j, &p->operand, sizeof(p->operand));
+            lib_memory_copy(dest + j, &p->source, sizeof(p->source));
     }
     return LIB_TRUE;
 }
@@ -161,7 +138,7 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
 {
     const lib_u32 size = control->display->chip.bytes;
     app_runos_board_render job = {
-        .offset = p->offset, .pitch = p->pitch, .bytes = p->bytes, .rows = p->rows, .operand = p->operand
+        .offset = p->offset, .pitch = p->pitch, .bytes = p->bytes, .rows = p->rows, .operand = p->source
     };
     if (p->operation != APP_RUNOS_BOARD_RENDER_CLEAR) {
         job.source_width = p->bytes >> 16;
@@ -212,11 +189,11 @@ static lib_bool app_runos_board_transfer_pixels(app_runos_board_control *control
     case APP_RUNOS_BOARD_FILL:
         if ((packet.offset | packet.bytes) & 3u) return LIB_FALSE;
         for (lib_u32 i = 0; i < packet.bytes; i += 4)
-            lib_memory_copy(surface + i, &packet.operand, sizeof(packet.operand));
+            lib_memory_copy(surface + i, &packet.source, sizeof(packet.source));
         break;
     case APP_RUNOS_BOARD_UPLOAD:
     case APP_RUNOS_BOARD_READBACK:
-        if (app_runos_board_pci_transfer(control->bus, &display->pci, packet.operand,
+        if (app_runos_board_pci_transfer(control->bus, &display->pci, packet.source,
                 surface, packet.bytes, packet.operation == APP_RUNOS_BOARD_UPLOAD
                     ? X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ
                     : X86_CORE_BASE_MACHINE_MEMORY_ACCESS_WRITE) != LIB_STATUS_OK) return LIB_FALSE;

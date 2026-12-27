@@ -2,7 +2,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     const D3DDDIARG_RENDERSTATE *args)
 {
     app_runos_addon_wddm_client *device = handle;
-    app_runos_addon_wddm_state *state = &device->state;
+    app_runos_board_draw_state *state = &device->state;
     UINT value = args->Value;
     switch (args->State) {
     case D3DDDIRS_SRCBLEND:
@@ -44,7 +44,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_viewport(HANDLE handle, const D3DDD
 {
     app_runos_addon_wddm_client *device = handle;
     if (!args->Width || !args->Height) return D3DERR_INVALIDCALL;
-    device->state.viewport = *args;
+    device->state.x = args->X;
+    device->state.y = args->Y;
+    device->state.width = args->Width;
+    device->state.height = args->Height;
     return S_OK;
 }
 
@@ -52,7 +55,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_depth_range(HANDLE handle, const D3
 {
     app_runos_addon_wddm_client *device = handle;
     if (!(args->MinZ >= 0 && args->MinZ <= args->MaxZ && args->MaxZ <= 1)) return D3DERR_INVALIDCALL;
-    device->state.depth = *args;
+    device->state.near_z = args->MinZ;
+    device->state.far_z = args->MaxZ;
     return S_OK;
 }
 
@@ -66,7 +70,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_scissor(HANDLE handle, const RECT *
 {
     app_runos_addon_wddm_client *device = handle;
     if (rect->left > rect->right || rect->top > rect->bottom) return D3DERR_INVALIDCALL;
-    device->state.scissor = *rect;
+    CopyMemory(device->state.scissor, rect, sizeof(*rect));
     return S_OK;
 }
 
@@ -74,7 +78,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
     const D3DDDIARG_TEXTURESTAGESTATE *args)
 {
     app_runos_addon_wddm_client *device = handle;
-    app_runos_addon_wddm_state *state = &device->state;
+    app_runos_board_draw_state *state = &device->state;
     UINT value = args->Value;
     if (args->Stage) return D3DERR_INVALIDCALL;
     switch (args->State) {

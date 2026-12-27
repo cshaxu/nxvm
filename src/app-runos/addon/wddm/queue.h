@@ -1,9 +1,4 @@
-/* One contiguous MDL run per descriptor. The scheduler can split an
- * upload across submissions. The device sees only kernel-built records. */
-typedef struct app_runos_addon_wddm_upload {
-    ULONG version, size, operation, source, offset, bytes;
-    ULONG rows, pitch, source_pitch;
-} app_runos_addon_wddm_upload;
+C_ASSERT(sizeof(app_runos_board_packet) == 36);
 
 /* Serialized with the adapter ISR. Each slot names a KMD-owned DMA
  * buffer. Hardware takes just the head until the matching completion. */

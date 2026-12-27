@@ -6,7 +6,10 @@ floor. Both guests must demonstrate hardware D3D9Ex, composition and
 visible transparency under the [Glass gate](../proposals/m2-glass.md).
 T41 establishes the display, paging, synchronization, resize and rollback contract. T42 owns hardware device creation and the first runtime render. T43 extends the same interface for DWM. T44 qualifies both Glass desktops. T45 covers multi-host performance and recovery before T46 regression. Defer optional dual vCPU to T47. A direct driver test cannot substitute for a runtime draw.
 
-RunGPU is a working name. No stable wire ABI or new device yet.
+Protocol 1 uses the Board [transfer contract](../../../src/app-runos/board/transfer_interface.h).
+The KMD builds 36-byte records and the UMD packs a 3276-byte draw
+extension. The host checks the same layout without importing WDK types.
+The UMD/KMD allocation contract remains private to the guest.
 
 ## One adapter
 
@@ -31,9 +34,7 @@ actual mapping, alignment, aperture and paging model.
 
 Use 2048 MiB default RAM and a 256 MiB graphics memory budget on one
 board for Windows 2000, XP, Vista and Windows 7. S3 selects these defaults.
-Keep explicit memory_mib=1024 and 4096 valid. The current parser treats
-1024 as an unchanged default, so assign it explicitly when changing the
-default. Do not select by OS or VHD. Under [machine], vram_mib accepts every integer from 16 through 256. Default 256. Round only the PCI aperture up to a power of two.
+Keep explicit memory_mib=1024 and 4096 valid. Do not select by OS or VHD. Under [machine], vram_mib accepts every integer from 16 through 256. Default 256. Round only the PCI aperture up to a power of two.
 
 Count scanout once within 256 MiB. Distinguish real backed capacity,
 PCI aperture, VBE-visible bytes and WDDM residency. Test a full aligned
