@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <shellapi.h>
 #include <d3d9.h>
 #include <dwmapi.h>
 #include "program.h"
@@ -139,34 +140,53 @@ done:
 #undef APP_RUNOS_TEST_ADDON_WDDM_REQUIRE
 }
 
-static BOOL app_runos_test_addon_wddm_hardware(HWND window)
+static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
 {
-    IDirect3D9Ex *api;
-    IDirect3DDevice9Ex *device;
-    D3DPRESENT_PARAMETERS params = {0};
+    D3DADAPTER_IDENTIFIER9 id;
     D3DCAPS9 caps;
     D3DDISPLAYMODE mode = {0};
-    HRESULT hr = Direct3DCreate9Ex(D3D_SDK_VERSION, &api);
-    app_runos_test_addon_wddm_report("Direct3DCreate9Ex %08lx\n", (DWORD)hr);
-    if (FAILED(hr)) return FALSE;
-    app_runos_test_addon_wddm_report("Adapters %u\n", IDirect3D9Ex_GetAdapterCount(api));
+    HRESULT hr = IDirect3D9Ex_GetAdapterIdentifier(api, D3DADAPTER_DEFAULT, 0, &id);
+    BOOL ok = SUCCEEDED(hr);
+    app_runos_test_addon_wddm_report("Adapter %08lx", (DWORD)hr);
+    if (ok) app_runos_test_addon_wddm_report(" %04lx:%04lx", id.VendorId, id.DeviceId);
+    app_runos_test_addon_wddm_report("\n");
     hr = IDirect3D9Ex_GetAdapterDisplayMode(api, D3DADAPTER_DEFAULT, &mode);
     app_runos_test_addon_wddm_report("Mode %08lx %ux%u fmt %u\n", (DWORD)hr, mode.Width, mode.Height, mode.Format);
+    ok &= SUCCEEDED(hr);
     if (SUCCEEDED(hr)) {
         hr = IDirect3D9Ex_CheckDeviceType(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
             mode.Format, D3DFMT_X8R8G8B8, TRUE);
         app_runos_test_addon_wddm_report("Windowed XRGB %08lx\n", (DWORD)hr);
+        ok &= SUCCEEDED(hr);
         hr = IDirect3D9Ex_CheckDeviceFormat(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
             mode.Format, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8);
         app_runos_test_addon_wddm_report("ARGB target %08lx\n", (DWORD)hr);
+        ok &= SUCCEEDED(hr);
     }
     hr = IDirect3D9Ex_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
     app_runos_test_addon_wddm_report("GetDeviceCaps %08lx\n", (DWORD)hr);
+    return ok && SUCCEEDED(hr);
+}
+
+/* /hal isolates device creation from readback requirements and DWM. */
+static BOOL app_runos_test_addon_wddm_hardware(HWND window, BOOL probe)
+{
+    IDirect3D9Ex *api;
+    IDirect3DDevice9Ex *device;
+    D3DPRESENT_PARAMETERS params = {0};
+    D3DCAPS9 caps = {0};
+    HRESULT hr = Direct3DCreate9Ex(D3D_SDK_VERSION, &api);
+    BOOL ok;
+    app_runos_test_addon_wddm_report("Direct3DCreate9Ex %08lx caps %u params %u\n",
+        (DWORD)hr, (UINT)sizeof(caps), (UINT)sizeof(params));
+    if (FAILED(hr)) return FALSE;
+    app_runos_test_addon_wddm_report("Adapters %u\n", IDirect3D9Ex_GetAdapterCount(api));
+    ok = app_runos_test_addon_wddm_check_adapter(api);
     params.Windowed = TRUE;
     params.BackBufferWidth = 320;
     params.BackBufferHeight = 240;
     params.BackBufferFormat = D3DFMT_X8R8G8B8;
-    params.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
+    if (!probe) params.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
     params.SwapEffect = D3DSWAPEFFECT_DISCARD;
     params.hDeviceWindow = window;
     hr = IDirect3D9Ex_CreateDeviceEx(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
@@ -174,11 +194,14 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window)
     app_runos_test_addon_wddm_report("D3D9Ex HAL %08lx\n", (DWORD)hr);
     if (SUCCEEDED(hr)) {
         hr = IDirect3DDevice9Ex_GetDeviceCaps(device, &caps);
-        if (SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_render(device);
+        if (!probe && SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_render(device);
         IDirect3DDevice9Ex_Release(device);
+        app_runos_test_addon_wddm_report("Device released %08lx\n", (DWORD)hr);
     }
     IDirect3D9Ex_Release(api);
-    if (hr != S_OK) return FALSE;
+    app_runos_test_addon_wddm_report("API released\n");
+    if (!ok || hr != S_OK) return FALSE;
+    if (probe) return TRUE;
     app_runos_test_addon_wddm_report("VS %08lx PS %08lx\n", caps.VertexShaderVersion, caps.PixelShaderVersion);
     return caps.PixelShaderVersion >= D3DPS_VERSION(2, 0) &&
         caps.VertexShaderVersion >= D3DVS_VERSION(2, 0);
@@ -189,16 +212,28 @@ void WINAPI start(void)
     BOOL enabled = FALSE, opaque = TRUE, hal, visible;
     DWORD color = 0;
     HWND back;
+    int count;
+    LPWSTR *args = CommandLineToArgvW(GetCommandLineW(), &count);
+    if (!args) ExitProcess(2);
+    BOOL probe = count == 2 && !lstrcmpW(args[1], L"/hal");
+    LocalFree(args);
+    if (count != 1 && !probe) ExitProcess(2);
     SetProcessDPIAware();
     back = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"", WS_POPUP | SS_BLACKRECT,
         32, 32, 320, 240, NULL, NULL, NULL, NULL);
     if (!back) ExitProcess(2);
     ShowWindow(back, SW_SHOW);
+    if (probe) {
+        hal = app_runos_test_addon_wddm_hardware(back, TRUE);
+        if (!DestroyWindow(back)) ExitProcess(2);
+        app_runos_test_addon_wddm_report("Window destroyed, exit %d\n", !hal);
+        ExitProcess(!hal);
+    }
     DEVMODEW info = {.dmSize = sizeof(info)};
     for (DWORD i = 0; EnumDisplaySettingsW(NULL, i, &info); ++i)
         if (info.dmBitsPerPel == 32) app_runos_test_addon_wddm_report("Available %lux%lu %lu Hz\n",
             info.dmPelsWidth, info.dmPelsHeight, info.dmDisplayFrequency);
-    hal = app_runos_test_addon_wddm_hardware(back);
+    hal = app_runos_test_addon_wddm_hardware(back, FALSE);
     visible = SUCCEEDED(DwmIsCompositionEnabled(&enabled)) && enabled &&
         SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_glass(back);
     DestroyWindow(back);
