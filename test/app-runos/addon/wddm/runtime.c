@@ -373,7 +373,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
 {
     UINT count, pass;
     FORMATOP formats[2];
-    D3DDDIQUERYTYPE event;
+    D3DDDIQUERYTYPE event = D3DDDIQUERYTYPE_OCCLUSION;
     DDIGAMMACAPS gamma = {~0u};
     D3DCAPS9 caps;
     const UINT scanout = FORMATOP_DISPLAYMODE;
@@ -387,7 +387,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &hardware) == D3DERR_NOTAVAILABLE);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == ARRAYSIZE(formats));
         size.Type = D3DDDICAPS_GETD3DQUERYCOUNT;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == 1);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == 0);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &ramp) == S_OK && !gamma.GammaCaps);
     }
     request.Type = D3DDDICAPS_GETFORMATDATA;
@@ -403,7 +403,8 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     request.Type = D3DDDICAPS_GETD3DQUERYDATA;
     request.pData = &event;
     request.DataSize = sizeof(event);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK && event == D3DDDIQUERYTYPE_EVENT);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == D3DERR_NOTAVAILABLE &&
+        event == D3DDDIQUERYTYPE_OCCLUSION);
 }
 
 void WINAPI app_runos_test_addon_wddm_run(void)
