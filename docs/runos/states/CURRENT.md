@@ -135,7 +135,7 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
-## Active packet
+## Suspended for NXVM T616
 
 ### M2 T41 S4 NT6 adapter bring-up
 
@@ -151,7 +151,7 @@ queue. Closed with this documentation delivery.
 | Applicable Rules | Reading set, execution, architecture, coding, source policy, display firmware, performance and WDDM design. |
 | Verification | Development checks then combined Windows delivery with RunOS integrations. Vista RTM and Win7 SP1 x86 Overlay. Check NT5 fallback. |
 | Expected Markers | BIOS placement and decode, interrupt ownership, actual driver selection, desktop, modes, unload, fallback. |
-| Asset Needs | Existing media only. Local WDK and staging under media volume .test-t41s4 up to 3 GiB. Remove after use. |
+| Asset Needs | Existing media only. Local WDK and staging in the configured T41 workspace up to 3 GiB. Remove after use. |
 | Reporting Requirements | Baseline, CPU, boot and X, driver load and failures. For performance acceptance 20 inputs and 20 settled resizes per NT6 guest, QPC resolution reported, p95 30/200 ms. |
 | Stop Conditions | Media mismatch, missing dependency, unsafe ownership or O below 275 GiB. |
 | Exit Criteria | Real guest proof per proposal, no credit for a stub or probe alone. |
