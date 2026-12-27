@@ -11,6 +11,7 @@ enum {
  * Keep literals on the client, outside the DMA command layout. */
 typedef struct app_runos_addon_wddm_program_data {
     app_runos_board_program shader;
+    BOOL samples;
     UINT defined;
     UINT literals[32][4];
 } app_runos_addon_wddm_program_data;
@@ -153,6 +154,7 @@ static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *progr
                     count != app_runos_addon_wddm_operands(opcode)) return FALSE;
                 op = &shader->code[shader->count++];
                 if (!app_runos_addon_wddm_decode_op(op, words + pos, count, pixel)) return FALSE;
+                if (opcode == D3DSIO_TEX) program->samples = TRUE;
                 if (op->destination == APP_RUNOS_ADDON_WDDM_OUTPUT) output = TRUE;
             }
         }

@@ -45,19 +45,42 @@ static HRESULT APIENTRY app_runos_addon_wddm_indices(HANDLE handle, UINT size, c
     return S_OK;
 }
 
+static BOOL app_runos_addon_wddm_vertex_offset(const app_runos_addon_wddm_client *device,
+    const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed, UINT vertex, INT base, UINT *offset)
+{
+    if (indexed) {
+        UINT size = device->index_size;
+        if (vertex >= MAXDWORD / size) return FALSE;
+        vertex = size == 2 ? ((const WORD *)device->indices)[vertex] :
+            ((const UINT *)device->indices)[vertex];
+        if (vertex - indexed->MinIndex >= indexed->NumVertices ||
+            (LONGLONG)vertex + base < 0 || (LONGLONG)vertex + base > MAXDWORD)
+            return FALSE;
+        vertex += base;
+    }
+    if (device->stride && vertex > MAXDWORD / device->stride) return FALSE;
+    *offset = vertex * device->stride;
+    return TRUE;
+}
+
 static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device,
     D3DPRIMITIVETYPE type, UINT count, INT base, UINT start, const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed)
 {
     app_runos_addon_wddm_command command = {APP_RUNOS_ADDON_WDDM_DRAW};
+    const app_runos_addon_wddm_resource *source = NULL;
     UINT n = 0;
     if ((type != D3DPT_TRIANGLESTRIP && type != D3DPT_TRIANGLELIST && type != D3DPT_TRIANGLEFAN) ||
-        !count || count > 65535 || !device->target || !device->texture ||
+        !count || count > 65535 || !device->target || !device->pixel ||
         (!device->stride && !device->buffer) ||
-        device->target == device->texture || (indexed && !device->indices)) return D3DERR_INVALIDCALL;
+        (indexed && !device->indices)) return D3DERR_INVALIDCALL;
     command.width = device->target->width;
     command.height = device->target->height;
-    command.source_width = device->texture->width;
-    command.source_height = device->texture->height;
+    if (device->pixel->samples) {
+        source = device->texture;
+        if (!source || source == device->target) return D3DERR_INVALIDCALL;
+        command.source_width = source->width;
+        command.source_height = source->height;
+    }
 
     /* Advance strips in pairs so each new packet retains the original winding. */
     while (n < count) {
@@ -67,24 +90,11 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
         packet.count = type == D3DPT_TRIANGLESTRIP && n + 1 < count ? 4 : 3;
         for (i = 0; i < packet.count; ++i) {
             UINT relative = (type == D3DPT_TRIANGLELIST ? 3 * n : n) + i;
-            UINT vertex;
             if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
-            if (start > MAXDWORD - relative) return D3DERR_INVALIDCALL;
-            vertex = start + relative;
-            if (indexed) {
-                UINT size = device->index_size;
-                if (vertex >= MAXDWORD / size) return D3DERR_INVALIDCALL;
-                vertex = size == 2 ? ((const WORD *)device->indices)[vertex] :
-                    ((const UINT *)device->indices)[vertex];
-                if (vertex - indexed->MinIndex >= indexed->NumVertices ||
-                    (LONGLONG)vertex + base < 0 || (LONGLONG)vertex + base > MAXDWORD)
-                    return D3DERR_INVALIDCALL;
-                vertex += base;
-            }
-            if (device->stride && vertex > MAXDWORD / device->stride) return D3DERR_INVALIDCALL;
-            packet.offset[i] = vertex * device->stride;
+            if (start > MAXDWORD - relative || !app_runos_addon_wddm_vertex_offset(
+                    device, indexed, start + relative, base, &packet.offset[i])) return D3DERR_INVALIDCALL;
         }
-        hr = app_runos_addon_wddm_send(device, device->target, device->texture, &command, &packet);
+        hr = app_runos_addon_wddm_send(device, device->target, source, &command, &packet);
         if (FAILED(hr)) return hr;
         n += packet.count - 2;
     }

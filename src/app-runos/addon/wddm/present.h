@@ -101,6 +101,20 @@ static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *ar
     return STATUS_SUCCESS;
 }
 
+/* Stretch and draw pack both extents. Zero source dimensions denote a solid draw. */
+static BOOLEAN app_runos_addon_wddm_extents(app_runos_board_packet *packet,
+    const app_runos_addon_wddm_command *command)
+{
+    if (packet->bytes > MAXUSHORT || packet->rows > MAXUSHORT ||
+        command->source_width > MAXUSHORT || command->source_height > MAXUSHORT)
+        return FALSE;
+    packet->operation = command->operation == APP_RUNOS_ADDON_WDDM_DRAW ?
+        APP_RUNOS_BOARD_DRAW : APP_RUNOS_BOARD_STRETCH;
+    packet->bytes |= command->source_width << 16;
+    packet->rows |= command->source_height << 16;
+    return TRUE;
+}
+
 /* Translate one complete operation. Build every relocation from the
  * kernel's allocation list, never from a guest-provided physical address. */
 static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
@@ -109,11 +123,12 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     app_runos_board_packet packet = {APP_RUNOS_BOARD_PROTOCOL, sizeof(packet)};
     D3DDDI_PATCHLOCATIONLIST *out = args->pPatchLocationListOut;
     BOOLEAN draw = command->operation == APP_RUNOS_ADDON_WDDM_DRAW;
-    BOOLEAN copy = draw || command->operation == APP_RUNOS_ADDON_WDDM_COPY;
-    UINT count = copy ? 2u : 1u;
+    BOOLEAN copy = command->operation == APP_RUNOS_ADDON_WDDM_COPY;
+    BOOLEAN source = copy || (draw && (command->source_width || command->source_height));
+    UINT count = source ? 2u : 1u;
     BOOLEAN marker = command->operation == APP_RUNOS_ADDON_WDDM_MARKER;
     if (marker && (command->width != 1 || command->height != 1)) return STATUS_INVALID_PARAMETER;
-    if ((!copy && !marker && command->operation != APP_RUNOS_ADDON_WDDM_CLEAR) ||
+    if ((!draw && !copy && !marker && command->operation != APP_RUNOS_ADDON_WDDM_CLEAR) ||
         args->AllocationListSize != count || !args->pAllocationList[0].WriteOperation ||
         !command->width || command->width > MAXULONG / 4 || !command->height)
         return STATUS_INVALID_PARAMETER;
@@ -126,23 +141,18 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
             FIELD_OFFSET(app_runos_board_packet, offset), command->x, command->y,
             packet.bytes, packet.rows, &packet.pitch, &packet.offset))
         return STATUS_INVALID_PARAMETER;
-    if (copy) {
+    if (source) {
         if (!command->source_width || !command->source_height ||
             command->source_width > MAXULONG / 4) return STATUS_INVALID_PARAMETER;
         if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 1,
                 FIELD_OFFSET(app_runos_board_packet, source), command->source_x,
                 command->source_y, command->source_width * 4u, command->source_height,
                 &packet.source_pitch, &packet.source)) return STATUS_INVALID_PARAMETER;
-        if (draw || command->width != command->source_width || command->height != command->source_height) {
-            /* Stretch records pack source pixel dimensions above the destination extents. */
-            if (packet.bytes > MAXUSHORT || packet.rows > MAXUSHORT ||
-                command->source_width > MAXUSHORT || command->source_height > MAXUSHORT)
-                return STATUS_INVALID_PARAMETER;
-            packet.operation = draw ? APP_RUNOS_BOARD_DRAW : APP_RUNOS_BOARD_STRETCH;
-            packet.bytes |= command->source_width << 16;
-            packet.rows |= command->source_height << 16;
-        }
-    } else packet.source = command->color;
+    } else if (!draw) packet.source = command->color;
+    if (draw || (copy && (command->width != command->source_width ||
+                         command->height != command->source_height))) {
+        if (!app_runos_addon_wddm_extents(&packet, command)) return STATUS_INVALID_PARAMETER;
+    }
     RtlCopyMemory(args->pDmaBuffer, &packet, sizeof(packet));
     args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + sizeof(packet);
     args->pPatchLocationListOut = out;

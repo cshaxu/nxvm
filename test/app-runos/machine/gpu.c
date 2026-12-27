@@ -112,9 +112,21 @@ int app_runos_test_machine_gpu(void)
         app_runos_test_machine_gpu_finish(&engine, 5 + i);
         lib_test_assert(pixels[6] == (i == 1 ? 0xff345678u : pixels[20]));
     }
+    /* Switch directly from sampled ARGB to a solid draw on the same GPU. */
+    control->render.source_width = control->render.source_height = 0;
+    control->render.source_pitch = control->render.operand = 0;
+    control->strip.pixel.code[0] = (app_runos_board_instruction){1, 48, 15, 0, {{17, 0xe4, 0, 0}}};
+    app_runos_test_machine_gpu_submit(&engine);
+    app_runos_test_machine_gpu_finish(&engine, 8);
+    lib_test_assert(pixels[6] == 0xffffffffu && pixels[5] == 1);
+    control->strip.pixel.code[0] = (app_runos_board_instruction){66, 48, 15, 0, {{12, 0xe4, 0, 0}}};
+    app_runos_test_machine_gpu_submit(&engine);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 8);
+    control->strip.pixel.code[0].opcode = 1;
+    control->strip.pixel.code[0].source[0].slot = 17;
     control->strip.vertex.code[0].opcode = 88;
     app_runos_test_machine_gpu_submit(&engine);
-    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 7);
+    lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == 8);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

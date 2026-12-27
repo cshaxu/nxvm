@@ -207,36 +207,56 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, BOOL probe)
         caps.VertexShaderVersion >= D3DVS_VERSION(2, 0);
 }
 
+static BOOL app_runos_test_addon_wddm_desktop(HWND back)
+{
+    BOOL enabled = FALSE, opaque = TRUE, visible;
+    DWORD color = 0;
+    DEVMODEW info = {.dmSize = sizeof(info)};
+    for (DWORD i = 0; EnumDisplaySettingsW(NULL, i, &info); ++i)
+        if (info.dmBitsPerPel == 32) app_runos_test_addon_wddm_report("Available %lux%lu %lu Hz\n",
+            info.dmPelsWidth, info.dmPelsHeight, info.dmDisplayFrequency);
+    BOOL hal = app_runos_test_addon_wddm_hardware(back, FALSE);
+    visible = SUCCEEDED(DwmIsCompositionEnabled(&enabled)) && enabled &&
+        SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_glass(back);
+
+    app_runos_test_addon_wddm_report("DWM %d opaque %d color %08lx visible %d\n", enabled, opaque, color, visible);
+    return hal && visible;
+}
+
+/* Keep adapter teardown independent of format checks and CreateDeviceEx. */
+static BOOL app_runos_test_addon_wddm_enumerate(void)
+{
+    IDirect3D9Ex *api;
+    HRESULT hr = Direct3DCreate9Ex(D3D_SDK_VERSION, &api);
+    UINT count;
+    app_runos_test_addon_wddm_report("Direct3DCreate9Ex %08lx\n", (DWORD)hr);
+    if (FAILED(hr)) return FALSE;
+    count = IDirect3D9Ex_GetAdapterCount(api);
+    app_runos_test_addon_wddm_report("Adapters %u\n", count);
+    IDirect3D9Ex_Release(api);
+    app_runos_test_addon_wddm_report("API released\n");
+    return count == 1;
+}
+
 void WINAPI start(void)
 {
-    BOOL enabled = FALSE, opaque = TRUE, hal, visible;
-    DWORD color = 0;
-    HWND back;
     int count;
+    HWND back;
+    BOOL ok, adapter, probe;
     LPWSTR *args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) ExitProcess(2);
-    BOOL probe = count == 2 && !lstrcmpW(args[1], L"/hal");
+    adapter = count == 2 && !lstrcmpW(args[1], L"/adapter");
+    probe = count == 2 && !lstrcmpW(args[1], L"/hal");
     LocalFree(args);
+    if (adapter) ExitProcess(!app_runos_test_addon_wddm_enumerate());
     if (count != 1 && !probe) ExitProcess(2);
     SetProcessDPIAware();
     back = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"", WS_POPUP | SS_BLACKRECT,
         32, 32, 320, 240, NULL, NULL, NULL, NULL);
     if (!back) ExitProcess(2);
     ShowWindow(back, SW_SHOW);
-    if (probe) {
-        hal = app_runos_test_addon_wddm_hardware(back, TRUE);
-        if (!DestroyWindow(back)) ExitProcess(2);
-        app_runos_test_addon_wddm_report("Window destroyed, exit %d\n", !hal);
-        ExitProcess(!hal);
-    }
-    DEVMODEW info = {.dmSize = sizeof(info)};
-    for (DWORD i = 0; EnumDisplaySettingsW(NULL, i, &info); ++i)
-        if (info.dmBitsPerPel == 32) app_runos_test_addon_wddm_report("Available %lux%lu %lu Hz\n",
-            info.dmPelsWidth, info.dmPelsHeight, info.dmDisplayFrequency);
-    hal = app_runos_test_addon_wddm_hardware(back, FALSE);
-    visible = SUCCEEDED(DwmIsCompositionEnabled(&enabled)) && enabled &&
-        SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_glass(back);
-    DestroyWindow(back);
-    app_runos_test_addon_wddm_report("DWM %d opaque %d color %08lx visible %d\n", enabled, opaque, color, visible);
-    ExitProcess(hal && visible ? 0 : 1);
+    ok = probe ? app_runos_test_addon_wddm_hardware(back, TRUE) : app_runos_test_addon_wddm_desktop(back);
+    if (!DestroyWindow(back)) ExitProcess(2);
+    app_runos_test_addon_wddm_report("Window destroyed, exit %d\n", !ok);
+    ExitProcess(!ok);
 }

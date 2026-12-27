@@ -103,8 +103,17 @@ static VOID app_runos_test_addon_wddm_check_render(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&fill, &cmd) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.operation == 6 && packet.source == cmd.color && packet.pitch == 128);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(patches[0].AllocationOffset == 400 && fill.pPatchLocationListOut == patches + 1);
-    cmd.operation = APP_RUNOS_ADDON_WDDM_COPY;
+    fill.pDmaBuffer = &packet;
+    fill.pPatchLocationListOut = patches;
+    cmd.operation = APP_RUNOS_ADDON_WDDM_DRAW;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&fill, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.operation == APP_RUNOS_BOARD_DRAW && !packet.source && !packet.source_pitch);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.bytes == cmd.width * 4 && packet.rows == cmd.height);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(fill.pPatchLocationListOut == patches + 1);
     cmd.source_width = cmd.width;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);
+    cmd.operation = APP_RUNOS_ADDON_WDDM_COPY;
     cmd.source_height = cmd.height;
     cmd.source_x = 57;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);

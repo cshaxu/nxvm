@@ -146,7 +146,9 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
         job.source_pitch = p->source_pitch;
         job.bytes &= 0xffffu;
         job.rows &= 0xffffu;
-        if ((job.operand | job.source_pitch) & 3u ||
+        if (p->operation == APP_RUNOS_BOARD_DRAW && !job.source_width && !job.source_height) {
+            if (job.operand || job.source_pitch) return LIB_FALSE;
+        } else if ((job.operand | job.source_pitch) & 3u ||
             !app_runos_board_rectangle(size, job.operand, job.source_width * 4u,
                 job.source_pitch, job.source_height)) return LIB_FALSE;
     }

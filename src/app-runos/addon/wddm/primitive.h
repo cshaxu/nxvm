@@ -59,8 +59,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_layout(HANDLE handle,
     UINT i;
     D3DDDIVERTEXELEMENT *layout;
     UNREFERENCED_PARAMETER(handle);
-    if (args->NumVertexElements != 2) return D3DERR_INVALIDCALL;
-    for (i = 0; i < 2; ++i) {
+    if (!args->NumVertexElements || args->NumVertexElements > 2) return D3DERR_INVALIDCALL;
+    for (i = 0; i < args->NumVertexElements; ++i) {
         const D3DDDIVERTEXELEMENT *field = elements + i;
         if (field->Stream || field->Method || field->UsageIndex ||
             field->Usage != (i ? D3DDECLUSAGE_TEXCOORD : D3DDECLUSAGE_POSITION) ||
@@ -68,7 +68,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_layout(HANDLE handle,
     }
     layout = HeapAlloc(GetProcessHeap(), 0, sizeof(*layout) * 2);
     if (!layout) return E_OUTOFMEMORY;
-    __movsb((BYTE *)layout, (const BYTE *)elements, sizeof(*layout) * 2);
+    /* A POSITION-only declaration leaves the second input absent. */
+    layout[1].Type = D3DDECLTYPE_UNUSED;
+    __movsb((BYTE *)layout, (const BYTE *)elements, sizeof(*layout) * args->NumVertexElements);
     args->ShaderHandle = layout;
     return S_OK;
 }
@@ -116,7 +118,7 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
     app_runos_board_strip *strip, const app_runos_addon_wddm_vertices *vertices)
 {
     UINT i, j;
-    if (!device->vertex || !device->pixel || !device->declaration || !device->stream) return D3DERR_INVALIDCALL;
+    if (!device->vertex || !device->declaration || !device->stream) return D3DERR_INVALIDCALL;
     SecureZeroMemory(strip, sizeof(*strip));
     for (i = 0; i < 2; ++i) {
         const app_runos_addon_wddm_program_data *program = i ? device->pixel : device->vertex;
@@ -129,7 +131,7 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
     }
     strip->count = vertices->count;
     strip->state = device->state;
-    strip->state.source_xrgb = device->texture->format == D3DDDIFMT_X8R8G8B8;
+    strip->state.source_xrgb = device->pixel->samples && device->texture->format == D3DDDIFMT_X8R8G8B8;
     if (device->target->format == D3DDDIFMT_X8R8G8B8) {
         strip->state.source = app_runos_addon_wddm_opaque_factor(strip->state.source);
         strip->state.destination = app_runos_addon_wddm_opaque_factor(strip->state.destination);
@@ -138,7 +140,7 @@ static HRESULT app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *devi
         strip->state.width = device->target->width;
         strip->state.height = device->target->height;
     }
-    for (j = 0; j < 2; ++j) {
+    for (j = 0; j < 2 && device->declaration[j].Type != D3DDECLTYPE_UNUSED; ++j) {
         const D3DDDIVERTEXELEMENT *field = device->declaration + j;
         UINT bytes = (field->Type + 1u) * sizeof(FLOAT);
         UINT end = field->Offset + bytes;
