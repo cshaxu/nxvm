@@ -108,7 +108,20 @@ Governance closed after 06fdbfe77f and 3da7947af2. The [toolchain guide](../etc/
 
 ## Active packet
 
-No active NXVM product task. See [T615 S1](../history/M5-T615-softpc-refresh.md).
+### M5 T616 S1 Windows workspace migration
+
+Identifier Mode: New after T615 S1. Owner requests the
+[budgeted workspace](../proposals/m5-temp.md) across products.
+Baseline 43e3a7e86d. P1 admission, Shared path policy and qualification,
+App consumers by owner, NXVM review. Follow the guide, execution, coding,
+architecture and documentation rules. Cover Node, CMake, launcher paths,
+handoff and cleanup. No guest ABI, frozen changes or media writes.
+Preserve concurrent T41 work. Use the configured 10 GiB root with
+verified evidence transfer and release recovery. Stop on unsafe links,
+lost ownership, an active producer, insufficient space or policy failure.
+Check real configuration, cleanup, publication and impact contracts,
+document migration counts, performance, quality and any outstanding gates.
+
 
 ### M5 Td S213 temporary output policy
 
