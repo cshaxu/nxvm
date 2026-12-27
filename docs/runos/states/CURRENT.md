@@ -142,9 +142,9 @@ queue. Closed with this documentation delivery.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation after S3 P4 23ba04c436. |
-| Admission And Approval | Owner requests continuation on S4. Join S5 paging and S6 user-mode driver work for bring-up. Require hardware Glass for T41. |
+| Admission And Approval | Owner requests continuation on S4. Join S5 paging and S6 user-mode driver work for bring-up. Owner reassigned hardware Glass to T44. Resume S4 through S6 as one bring-up, then S7 resize, S8 recovery and S9 combined acceptance. |
 | Objective | One PCI adapter, assigned BAR3, bounded guest submission, real completion IRQ, WDDM 1.0 initialization, VidPN, scanout, pointer and power. |
-| Non-goals | No second adapter, fake completions, WARP substitution, installed image change or S4-only Glass claim. T41 now requires [Glass](../proposals/m2-glass.md) on both guests. |
+| Non-goals | No second adapter, fake completions, WARP substitution, installed image change or S4-only Glass claim. Keep the [Glass](../proposals/m2-glass.md) requirement for both guests at T44. |
 | Reference Baseline | [S3](../history/M2-T41-wddm.md#s3-disposition). |
 | Candidate Proposal | [WDDM](../proposals/m2-wddm.md). P1 admission, control and IRQ, submission, independent x86 package, guest bring-up, qualification by owner. |
 | Files And ABI Surface | App board, Machine, addon, matched tests and packaging, PCI and guest ABI, preview, records. No frozen changes. |
@@ -154,7 +154,7 @@ queue. Closed with this documentation delivery.
 | Asset Needs | Existing media only. Local WDK and staging in the configured T41 workspace up to 3 GiB. Remove after use. |
 | Reporting Requirements | Baseline, CPU, boot and X, driver load and failures. For performance acceptance 20 inputs and 20 settled resizes per NT6 guest, QPC resolution reported, p95 30/200 ms. |
 | Stop Conditions | Media mismatch, missing dependency, unsafe ownership or O below 275 GiB. |
-| Exit Criteria | Real guest proof per proposal, no credit for a stub or probe alone. |
+| Exit Criteria | Both real desktops and recovery per [delivery ledger](../proposals/m2-wddm.md#delivery-sequence). Retain the HAL failure for T42. |
 | Original Owner Request | 好 你继续。请你自行设定目标，把本T做扎实，实现aero glass完全开启。 |
 | Similar-Issue Sweep | Shared IRQ, concurrent causes, decode disable, reset, legacy handback. |
 

@@ -1,6 +1,6 @@
 # Combined NT6 acceptance
 
-Follow [Glass](m2-glass.md) on one VP before optional [SMP](m2-dual-vcpu.md).
+T46 follows [multi-host qualification](m2-gpu.md) and [Glass](m2-glass.md) on one VP before optional [SMP](m2-dual-vcpu.md).
 Use the [M2 roadmap](../design/ROADMAP.md#m2--vista-and-windows-7),
 [media rules](../etc/operations/policy/source-policy.md#local-test-disks)
 and [M1 record](../history/M1-T29-acceptance.md).

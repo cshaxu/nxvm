@@ -4,6 +4,8 @@ Required for [T41](../proposals/m2-wddm.md). See [evidence and limits](../histor
 Scope is Vista RTM and Windows 7 SP1 x86. Use the shared 1.0 DDI
 floor. Both guests must demonstrate hardware D3D9Ex, composition and
 visible transparency under the [Glass gate](../proposals/m2-glass.md).
+T41 establishes the display, paging, synchronization, resize and rollback contract. T42 owns hardware device creation and the first runtime render. T43 extends the same interface for DWM. T44 qualifies both Glass desktops. T45 covers multi-host performance and recovery before T46 regression. Defer optional dual vCPU to T47. A direct driver test cannot substitute for a runtime draw.
+
 RunGPU is a working name. No stable wire ABI or new device yet.
 
 ## One adapter

@@ -4,7 +4,7 @@ T41 follows [single-VP qualification](../history/M2-T40-performance.md#t40-closu
 Target Vista Ultimate RTM and Windows 7 Ultimate SP1 x86. Preserve one
 PCI adapter, VGA, VBE, RunVBE and settled resize. Establish real driver
 and presentation requirements before implementation. Verify mode changes,
-DWM transitions, fallback and reset on both guests. Preserve the
+desktop transitions, fallback and reset on both guests. Preserve the
 [offline Setup gates](../etc/display-firmware.md#vista-and-windows-7).
 
 ## Delivery sequence
@@ -20,10 +20,10 @@ implementation stage. Replan on evidence before committing a wire version.
 | S3 | First qualify the [common memory target](../design/WDDM.md#common-memory-target) across NT5 and NT6. Prototype one adapter, one outstanding draw and host resource release. Test synthetic invalid inputs and real pixel output before expanding commands. |
 | S4 | Verify control BAR assignment, guest queue, completion IRQ and KMD start, power, enumeration, VidPN, scanout, cursor and unload. Inspect real loader, selected driver and fallback on both guests in Overlay. |
 | S5 | Segment accounting, allocation and paging, DMA, patch, submission, fence, preemption and interrupt races. Stress cancellation and reset. |
-| S6 | Paired UMD. Verify independent 9Ex device creation, textured draw, changed shader parameters, present and pixel readback through actual guest submissions. Trace desktop requirements on each OS. |
+| S6 | Validate queue submission, buffer transfers and completion through the paired driver. Keep the development renderer separate from the default package until [runtime acceptance](m2-9ex.md). |
 | S7 | Event-driven RunGuest modes and resize. Verify real desktop dimensions, complete first paint, pointer and hidden or restored window states. |
-| S8 | Recover from TDR, loss, logoff, restart, low resolution, uninstall and S5. Verify DWM state changes, record Basic separately from composition. |
-| S9 | Run [Glass qualification](m2-glass.md) on both guests using the hardware 9Ex subset required by DWM. Review installed and fallback paths, NT5 and Setup evidence, cumulative performance and eight gates. Publish host and guest package separately. |
+| S8 | Recover from TDR, loss, logoff, restart, low resolution, uninstall and S5. Record the actual DWM state. Verify the Basic desktop independently. |
+| S9 | Join both x86 guest records, fallback, NT5 and Setup evidence, performance and eight gates. Publish host and guest package separately. Preserve the [Glass gate](m2-glass.md) for T44. |
 
 If S4 needs a working UMD, join the bring-up with S5 and S6. A failed
 driver start is diagnostic only. Bring necessary real rendering forward
@@ -49,4 +49,4 @@ on a declared 60 Hz workload. Record CPU, GPU, interrupts, exits, bytes
 copied, failure cases and tails. Report boot to interactive Start,
 early and settled X to exit and idle cost. Block unexplained regressions.
 Use targeted development checks then one affected Windows acceptance
-on completed code with RunOS integrations. Require Glass and hardware-backed DWM on both guests before closing T41. No silent reduction of DWM and recovery checks.
+on completed code with RunOS integrations. Do not claim accelerated composition at this boundary. Preserve each failure and its owner. A crash on the normal display path blocks basic delivery.

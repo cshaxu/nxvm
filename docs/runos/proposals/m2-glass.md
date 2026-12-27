@@ -1,6 +1,6 @@
 # Aero Glass and desktop performance
 
-Part of [T41](m2-wddm.md). Require hardware-backed Glass separately on
+T44 follows [desktop rendering](m2-composition.md) on the [T41 adapter](m2-wddm.md). Require hardware-backed Glass separately on
 Windows 7 Ultimate SP1 x86 and Vista Ultimate RTM x86. Do not extrapolate across drivers or editions.
 
 1. Record edition, desktop theme, DWM and actual GPU identity, DDI,
@@ -21,6 +21,6 @@ Windows 7 Ultimate SP1 x86 and Vista Ultimate RTM x86. Do not extrapolate across
    Measure actual distinct paints, idle submissions, CPU/GPU, tails,
    input, boot and exit. Explain all regressions. Keep failed samples.
 
-Deliver both Glass records to
+Deliver both Glass records to [multi-host qualification](m2-gpu.md) and
 [combined acceptance](m2-acceptance.md). Missing composition on either OS blocks
 closure. Do not count an attractive static desktop as evidence.

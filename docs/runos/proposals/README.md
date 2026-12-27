@@ -27,4 +27,11 @@
 
 [T41 WDDM](m2-wddm.md).
 
-T41 includes [Aero Glass and performance qualification](m2-glass.md). After T41 follow [3D and host GPU virtualization](m2-gpu.md), [NT6 combined acceptance and M1 regression](m2-acceptance.md).
+Planned sequence after basic display, with identifiers confirmed at admission.
+
+1. T42 [Direct3D 9Ex runtime](m2-9ex.md).
+2. T43 [Desktop rendering and shared resources](m2-composition.md).
+3. T44 [Hardware Aero Glass on both guests](m2-glass.md).
+4. T45 [GPU performance and recovery across hosts](m2-gpu.md).
+5. T46 [NT6 combined acceptance and M1 regression](m2-acceptance.md).
+6. T47 [Optional dual vCPU](m2-dual-vcpu.md).

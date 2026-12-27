@@ -170,13 +170,18 @@ T39 [Windows 7 Ultimate RTM x86](../proposals/m2-win7.md) [closed at S4](../hist
 T40 [Windows 7 performance](../history/M2-T40-performance-proposal.md) [closed at S11](../history/M2-T40-performance.md#t40-closure) on one VP before WDDM. [S3](../history/M2-T40-performance.md#s3-windows-7-sp1-in-place-servicing) serviced the installed Windows 7 guest to SP1. Keep T39 and T40 S1/S2 RTM results separate.
 S7 and S8 verified disk classification and learning. Retain the [startup gap](TODO.md) for NT6 review.
 
-T41 [WDDM](../proposals/m2-wddm.md) open after [S3](../history/M2-T41-wddm.md#s3-disposition). S4 active for NT6 adapter bring-up. Include required 9Ex acceleration and [Glass](../proposals/m2-glass.md) on both guests before T41 closure.
+T41 [WDDM display and recovery](../proposals/m2-wddm.md) open after [S3](../history/M2-T41-wddm.md#s3-disposition). Resume joined S4 through S6. Qualify desktop resize and lifecycle before handing off the renderer.
 
 ## Next M2 candidates
 
-1. [3D and host GPU virtualization](../proposals/m2-gpu.md).
-2. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-3. [Optional dual vCPU](../proposals/m2-dual-vcpu.md) deferred to the M2 queue tail after all remaining [M2 roadmap work](../design/ROADMAP.md), including combined acceptance. No prerequisite for Windows 7. Keep the single-VP baseline.
+Owner approved this order. Numbers below are planning references pending admission. Keep one VP through combined acceptance.
+
+1. T42 [Direct3D 9Ex runtime](../proposals/m2-9ex.md).
+2. T43 [Desktop rendering and shared resources](../proposals/m2-composition.md).
+3. T44 [Hardware Aero Glass on both guests](../proposals/m2-glass.md).
+4. T45 [GPU performance and recovery across hosts](../proposals/m2-gpu.md).
+5. T46 [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+6. T47 [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 
