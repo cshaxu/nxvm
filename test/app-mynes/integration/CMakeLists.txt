@@ -66,7 +66,10 @@ if(WIN32)
 endif()
 
 get_property(MYNES_INTEGRATION_TESTS DIRECTORY PROPERTY TESTS)
-set_tests_properties(${MYNES_INTEGRATION_TESTS} PROPERTIES LABELS "integration;app-mynes")
+set(work "${REPOSITORY_TEST_WORK}/mynes/integration")
+file(MAKE_DIRECTORY "${work}")
+set_tests_properties(${MYNES_INTEGRATION_TESTS} PROPERTIES LABELS "integration;app-mynes"
+    WORKING_DIRECTORY "${work}")
 if(WIN32)
     set_property(TEST
         mynes.integration.native-window-smoke

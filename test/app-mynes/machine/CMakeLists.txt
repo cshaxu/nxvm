@@ -17,7 +17,10 @@ app_mynes_test_add_machine_smoke(app-mynes-test-machine-palette palette_smoke.c)
 target_link_libraries(app-mynes-test-machine-palette PRIVATE app-mynes-test-core-machine-fixture)
 
 get_property(MYNES_MACHINE_UNIT_TESTS DIRECTORY PROPERTY TESTS)
-set_tests_properties(${MYNES_MACHINE_UNIT_TESTS} PROPERTIES LABELS "unit;app-mynes")
+set(work "${REPOSITORY_TEST_WORK}/mynes/machine")
+file(MAKE_DIRECTORY "${work}")
+set_tests_properties(${MYNES_MACHINE_UNIT_TESTS} PROPERTIES LABELS "unit;app-mynes"
+    WORKING_DIRECTORY "${work}")
 
 add_library(app-mynes-test-machine-rom-fixture STATIC rom_fixture.c)
 target_link_libraries(app-mynes-test-machine-rom-fixture PUBLIC app-mynes-machine-driver app-mynes-test-core-machine-fixture)
