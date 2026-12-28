@@ -5,6 +5,7 @@
 #include <d3dumddi.h>
 #include <d3dkmthk.h>
 #include "program.h"
+#include "contract.h"
 
 
 static D3DKMT_OPENADAPTERFROMHDC app_runos_test_addon_wddm_adapter;
@@ -45,6 +46,30 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_destroy_context(HANDLE handle,
     D3DKMT_DESTROYCONTEXT request = {(D3DKMT_HANDLE)args->hContext};
     (void)handle;
     return D3DKMTDestroyContext(&request);
+}
+
+/* Exercise the kernel share separately from Direct3D runtime policy. */
+static HRESULT app_runos_test_addon_wddm_share_allocation(void)
+{
+    app_runos_addon_wddm_surface data = {16, 16, D3DDDIFMT_A8R8G8B8};
+    D3DDDI_ALLOCATIONINFO info = {0};
+    D3DKMT_CREATEALLOCATION request = {0};
+    D3DKMT_DESTROYALLOCATION release = {0};
+    NTSTATUS status;
+    info.pPrivateDriverData = &data;
+    info.PrivateDriverDataSize = sizeof(data);
+    request.hDevice = app_runos_test_addon_wddm_device.hDevice;
+    request.NumAllocations = 1;
+    request.pAllocationInfo = &info;
+    request.Flags.CreateResource = 1;
+    request.Flags.CreateShared = 1;
+    status = D3DKMTCreateAllocation(&request);
+    if (status < 0) return status;
+    release.hDevice = request.hDevice;
+    release.hResource = request.hResource;
+    status = D3DKMTDestroyAllocation(&release);
+    if (status < 0) return status;
+    return request.hGlobalShare ? S_OK : E_FAIL;
 }
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE handle, D3DDDICB_ALLOCATE *args)
@@ -456,6 +481,15 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_display());
     app_runos_test_addon_wddm_device.hAdapter = app_runos_test_addon_wddm_adapter.hAdapter;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTCreateDevice(&app_runos_test_addon_wddm_device));
+    /* Run the KMT reproducer independently of the transfer suite. */
+    {
+        const WCHAR *line = GetCommandLineW();
+        int length = lstrlenW(line);
+        if (length >= 7 && !lstrcmpW(line + length - 7, L" /share")) {
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_share_allocation());
+            goto done;
+        }
+    }
     callbacks.pfnQueryAdapterInfoCb = app_runos_test_addon_wddm_query;
     open.hAdapter = &app_runos_test_addon_wddm_adapter;
     open.pAdapterCallbacks = &callbacks;

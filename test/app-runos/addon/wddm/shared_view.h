@@ -12,6 +12,7 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_allocate_shared(HANDLE handle,
     D3DDDI_ALLOCATIONINFO *info = args->pAllocationInfo;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hResource == owner && args->NumAllocations == 1);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(info->PrivateDriverDataSize == sizeof(owner->surface));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!info->Flags.Primary && !info->VidPnSourceId);
     if (FAILED(owner->result)) return owner->result;
     owner->surface = *(const app_runos_addon_wddm_surface *)info->pPrivateDriverData;
     info->hAllocation = 20;
@@ -70,6 +71,7 @@ static void app_runos_test_addon_wddm_share(HANDLE adapter, const D3DDDI_ADAPTER
     create.Format = D3DDDIFMT_A8R8G8B8;
     create.Pool = D3DDDIPOOL_VIDEOMEMORY;
     create.Flags.SharedResource = 1;
+    create.VidPnSourceId = (UINT)-1; /* Not a primary, ignore source id. */
     create.SurfCount = 1;
     create.pSurfList = &pixel;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnCreateResource(a.hDevice, &create) == D3DERR_INVALIDCALL);

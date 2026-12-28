@@ -39,3 +39,23 @@ Four additional bytes of shared flags failed to help and were
 removed. Win7 KMT shared allocation returned C000000D. Win7
 /share failed in d3d9.dll with C0000005 before create returned.
 See win7-kmt.png and win7-share-fault.png. Keep S2 open.
+
+Win7 check.exe isolated CreateAllocation from DestroyAllocation.
+An ordinary 16x16 ARGB resource returned a device handle and freed
+successfully. The shared variant returned C000000D from create with
+both handles zero. An explicit driver resource handle did not help.
+The second probe counted successful handle lookups inside OpenAllocation
+only. Four failing shared creates advanced allocation, lookup and free
+from 3/3/1 to 7/7/5, with describe unchanged at two. Supplying both
+resource and allocation private data did not solve it. See
+win7-handles.png and win7-open.png. Both Overlay sessions exited
+normally. No diagnostic handle or counter belongs in the driver.
+
+The optional allocation usage hint made no difference. Both ARGB
+16x16 and XRGB 1024x768 failed with paging fixed at eight calls
+and standard requests fixed at four. The query counter was missing
+and its column is unusable. See win7-usage.png and win7-page.png.
+Win7 9Ex also returned 8876086C once with matching guest DLL bytes
+(win7-share-invalid.png). The earlier exception remains unexplained.
+Use transfer.exe /share to separate KMT create from glass.exe /share.
+Both are required to pass before accepting shared resources.

@@ -116,7 +116,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     info.pPrivateDriverData = &data;
     info.PrivateDriverDataSize = sizeof(data);
     info.Flags.Primary = args->Flags.Primary;
-    info.VidPnSourceId = args->VidPnSourceId;
+    if (args->Flags.Primary) info.VidPnSourceId = args->VidPnSourceId;
     request.hResource = args->hResource;
     request.NumAllocations = 1;
     request.pAllocationInfo = &info;
