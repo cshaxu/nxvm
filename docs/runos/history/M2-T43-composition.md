@@ -714,3 +714,18 @@ Application Error 1000 names Dwm.exe 2080 and d3d9.dll, C0000005.
 See vista-ops17-match, -result and -error. The last completed
 callback does not identify the cause. Preserve the fullscreen
 reproducer separately. RunOS exited 0. No system dumps collected.
+Vista scratch-only completion logging then recorded successful
+CreateResource and Flush for PIDs 1596 and 1684. None of the
+instrumented missing pre-video entries reported a call. A new
+application error was visible. This rules out neither
+other operations nor failures before callback return. See
+vista-op18-match, -result and -wide. No diagnostic stubs retained.
+
+The separate Vista /flip probe stopped working with an error
+dialog. Resizing left portions of the prior surface visible.
+The obscured callback trace was not recovered before normal
+ACPI shutdown. See vista-primary19-flip and -wide. Both host
+processes exited 0. Do not infer a shared cause from the Win7
+fullscreen and Vista desktop observations. Next isolate the
+primary handoff with durable probe observations independent
+of the guest screen. No performance or release claim.
