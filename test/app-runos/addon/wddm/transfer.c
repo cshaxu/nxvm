@@ -364,6 +364,27 @@ static HRESULT app_runos_test_addon_wddm_long_pixel(D3DDDIARG_CREATEPIXELSHADER 
         app_runos_test_addon_wddm_client.hDevice, pixel, words);
 }
 
+/* Exercise source ownership independently of D3D9 swap-chain creation.
+ * Release before asking Windows for the desktop primary again. */
+static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type)
+{
+    D3DKMT_SETVIDPNSOURCEOWNER owner = {app_runos_test_addon_wddm_device.hDevice,
+        &type, &app_runos_test_addon_wddm_adapter.VidPnSourceId, 1};
+    NTSTATUS status = D3DKMTSetVidPnSourceOwner(&owner);
+    DWORD written;
+    char text[96];
+    NTSTATUS release;
+    if (status) return status;
+    owner.VidPnSourceCount = 0;
+    owner.pType = NULL;
+    owner.pVidPnSourceId = NULL;
+    release = D3DKMTSetVidPnSourceOwner(&owner);
+    wsprintfA(text, "Source owner %u acquired, release %08lx\n", type, release);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    if (release) return release;
+    return app_runos_test_addon_wddm_primary();
+}
+
 static HRESULT app_runos_test_addon_wddm_display(void)
 {
     const D3DKMT_OPENADAPTERFROMHDC *adapter = &app_runos_test_addon_wddm_adapter;
@@ -547,6 +568,14 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     {
         const WCHAR *line = GetCommandLineW();
         int length = lstrlenW(line);
+        if (length >= 7 && !lstrcmpW(line + length - 7, L" /owner")) {
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_SHARED));
+            goto done;
+        }
+        if (length >= 11 && !lstrcmpW(line + length - 11, L" /exclusive")) {
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE));
+            goto done;
+        }
         if (length >= 9 && !lstrcmpW(line + length - 9, L" /primary")) {
             APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_primary());
             goto done;

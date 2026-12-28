@@ -392,3 +392,23 @@ insufficient. Inspect exclusive source ownership and the primary
 handoff before attributing a failure to the display engine or DWM.
 See win7-callseq-result, win7-callseq-halfirst, win7-callseq-hal and
 win7-discard-result. Both hosts exited 0, no persistent disk changes.
+
+## S3 source ownership
+
+The standalone transfer probe uses the documented
+[ownership and release](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/nf-d3dkmthk-d3dkmtsetvidpnsourceowner)
+calls, then reopens the standard desktop primary. Strict builds and
+fixtures took 6.489/6.141 s Vista/Win7. A combined test stopped at
+the shared request on Win7. Disregard the host-expanded echo in
+win7-owner-result. Split the two requests into independent commands
+(+29 test lines total, unchanged production). Strict builds and checks
+passed in 6.819/7.388 s. In-guest batch results on Win7 SP1 Overlay:
+
+- /exclusive obtained source 0, released it successfully and reopened
+  the shared desktop primary, exit 0. Start menu interaction recovered.
+- /owner requested shared ownership from an ordinary process and
+  returned C0000022, exit -1073741790. Do not infer DWM's access from
+  that result or elevate the probe. No workaround for access checks.
+
+See win7-exclusive-result and win7-exclusive-menu. Exclusive acquisition
+alone works. The test does not set a new primary while exclusive.
