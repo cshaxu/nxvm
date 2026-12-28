@@ -23,11 +23,15 @@ const fat = image.subarray(512, 5120)
 fat.set([0xf0, 0xff, 0xff])
 let cluster = 2
 let entry = 19 * 512
-const files = process.argv[3] === '--wddm'
-    ? [['runwdm', 'inf'], ['runwdm', 'sys'], ['runumd', 'dll'], ['runguest', 'exe']]
-    : [['runvbe', 'inf'], ['runvbe', 'sys'], ['runguest', 'exe'], ['runcom', 'inf'], ['runcom', 'dll'], ['runcom', 'exe']]
-if (process.argv[3] === '--check') files.push(['check', 'exe'])
-for (const [name, ext] of files) {
+const mode = process.argv[3] ?? '--vbe'
+const files = {
+    '--glass': [['glass', 'exe'], ['transfer', 'exe']],
+    '--wddm': [['runwdm', 'inf'], ['runwdm', 'sys'], ['runumd', 'dll'], ['runguest', 'exe']],
+    '--vbe': [['runvbe', 'inf'], ['runvbe', 'sys'], ['runguest', 'exe'], ['runcom', 'inf'], ['runcom', 'dll'], ['runcom', 'exe']]
+}
+const entries = files[mode === '--check' ? '--vbe' : mode]
+if (mode === '--check') entries.push(['check', 'exe'])
+for (const [name, ext] of entries) {
     const bytes = fs.readFileSync(dir + '/' + name + '.' + ext)
     image.write(name.toUpperCase().padEnd(8) + ext.toUpperCase(), entry)
     image[entry + 11] = 0x21
@@ -44,4 +48,4 @@ for (const [name, ext] of files) {
     }
 }
 image.set(fat, 5120)
-fs.writeFileSync(dir + '/runvbe.img', image)
+fs.writeFileSync(dir + (mode === '--glass' ? '/glass.img' : '/runvbe.img'), image)

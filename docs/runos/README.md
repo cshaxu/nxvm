@@ -297,7 +297,7 @@ cd /d "%TEMP%"
 Use the x86 MSVC build tools and WDK 7.1. Set `WDK_INCLUDE` to the
 header directory and `WDK_LIB` to the x86 library directory for the
 selected OS, including the matching displib.lib. Choose `vista` for
-Vista RTM or `win7` for Windows 7 SP1.
+Vista x86 (including SP2) or `win7` for Windows 7 SP1.
 
 ```cmd
 set "RUNOS_NT=win7"
@@ -318,7 +318,29 @@ confirm `sc query runwdm` reports RUNNING. For adaptive resizing, stop
 any earlier RunGuest instance by running its existing copy again, then
 start `A:\runguest.exe`. Check the actual desktop dimensions after
 maximizing and restoring the window. This [basic display package](proposals/m2-wddm.md)
-alone does not establish acceleration. The [9Ex probe](history/M2-T42-9ex.md#s5-disposition) accepts /hal for device creation and /reset for 1:1 drawing and recovery. Its default mode additionally requires visible Glass, still pending.
+alone does not establish acceleration. The [9Ex probe](history/M2-T42-9ex.md#s5-disposition) accepts /hal for device creation and /reset for 1:1 drawing and recovery. Its default mode additionally requires visible Glass.
+
+For a reproducible desktop check, add `-DRUNOS_VERIFY_ADDON=ON` to the
+build above. This also builds a separate `glass.img` in the same output
+directory. Use an installed WDDM guest with the matching RunOS preview.
+With RunOS stopped, stage only this test image under the attachment
+name `runvbe.img` beside the temporary preview. Leave the generated
+driver package intact. Boot in Overlay and open a guest command prompt.
+
+```cmd
+A:\glass.exe
+A:\glass.exe /recover
+```
+
+On Win7 SP1 x86 select the Windows Aero theme for initial setup.
+For persistence testing start from a cold boot without reselecting it.
+Expect the RunUMD hardware adapter, matching draw and blend pixels,
+composition enabled, opaque zero, visible one and exit zero. Recovery
+must observe composition off and on before repeating the desktop check.
+Keep the matching host submission and completion evidence. A successful
+windowed draw alone does not prove desktop composition. Win7 passed
+the [S3 desktop checks](history/M2-T43-composition.md#s3-desktop-hardware-and-blend-gate).
+Vista SP2 still fails composition. Keep its Basic fallback.
 
 To revert the trial, shut down the guest, exit RunOS and remove the
 image. Overlay discards the guest changes on process exit. For an

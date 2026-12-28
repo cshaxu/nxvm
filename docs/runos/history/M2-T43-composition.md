@@ -2469,3 +2469,19 @@ Device complexity remains 7, test run 69 to 24, compatibility 36
 (count CHECK once). No new dependencies or production hot loop.
 Removed temporary media, helper and raw capture after host exit.
 O free 280.42 GiB. No joint acceptance credit.
+
+### S3 reproducible guest probe media
+
+Replace the one-off guest media recipe with the existing FAT12 packer.
+Only the verification build requests glass.img. No driver files in that
+image and no probe files in the WDDM driver package. The guide covers
+cold verification and recovery on installed guests. On the strict P81
+outputs, read the two FAT copies and follow each file chain. Both tests
+and all four package files per OS matched their input bytes. Driver
+image hashes unchanged. Combined packing and readback took 254 ms
+Vista and 235 ms Win7. The NT5 verification build retained seven
+entries and the normal package six. Removed the NT5 scratch outputs.
+No guest rerun, host or guest binary delta, or release credit.
+Tool scripts +12/-6. Existing JS packer keeps a single file loop and
+FAT writer. One new output-name decision and one default mode
+selection. No C or guest dependency changes.
