@@ -1972,7 +1972,7 @@ static void app_runos_test_addon_wddm_blend(HANDLE device, const D3DDDI_DEVICEFU
         {D3DDDIRS_BLENDOPALPHA, D3DBLENDOP_REVSUBTRACT}, {D3DDDIRS_MULTISAMPLEMASK, 0},
         {D3DDDIRS_SEPARATEALPHABLENDENABLE, TRUE}, {D3DDDIRS_ALPHABLENDENABLE, TRUE}
     };
-    D3DDDIARG_RENDERSTATE change = {D3DDDIRS_SRCBLENDALPHA, D3DBLEND_BLENDFACTOR};
+    D3DDDIARG_RENDERSTATE change = {D3DDDIRS_SRCBLENDALPHA, D3DBLEND_SRCALPHASAT};
     UINT i;
     for (i = 0; i < ARRAYSIZE(setup); ++i)
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, setup + i) == S_OK);
@@ -1982,6 +1982,22 @@ static void app_runos_test_addon_wddm_blend(HANDLE device, const D3DDDI_DEVICEFU
         strip->state.source == (D3DBLEND_ONE | (D3DBLEND_SRCALPHA << 4)) &&
         strip->state.destination == (D3DBLEND_ZERO | (D3DBLEND_ONE << 4)) &&
         strip->state.operation == (D3DBLENDOP_ADD | (D3DBLENDOP_REVSUBTRACT << 4)));
+    change.Value = D3DBLEND_BLENDFACTOR;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &change) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, draw, NULL) == S_OK &&
+        strip->blend_factor == 0xffffffffu && strip->state.source == (D3DBLEND_ONE | (D3DBLEND_BLENDFACTOR << 4)));
+    change.State = D3DDDIRS_BLENDFACTOR;
+    change.Value = 0x80402010u;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &change) == S_OK);
+    change.State = D3DDDIRS_DESTBLEND;
+    change.Value = D3DBLEND_INVBLENDFACTOR;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &change) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, draw, NULL) == S_OK &&
+        strip->blend_factor == 0x80402010u && strip->state.destination == (D3DBLEND_INVBLENDFACTOR | (D3DBLEND_ONE << 4)));
+    change.Value = D3DBLEND_ZERO;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &change) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
     change.State = D3DDDIRS_MULTISAMPLEMASK;
     change.Value = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &change) == S_OK);
@@ -2320,6 +2336,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
             (caps.DevCaps & D3DDEVCAPS_DRAWPRIMITIVES2) && (caps.DevCaps & D3DDEVCAPS_DRAWPRIMITIVES2EX));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & D3DPMISCCAPS_FOGANDSPECULARALPHA);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.SrcBlendCaps & caps.DestBlendCaps & D3DPBLENDCAPS_BLENDFACTOR);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & 0x00002000u); /* FOGINFVF */
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PresentationIntervals ==
             (D3DPRESENT_INTERVAL_IMMEDIATE | D3DPRESENT_INTERVAL_ONE));
@@ -2518,6 +2535,13 @@ void WINAPI app_runos_test_addon_wddm_run(void)
             !(caps.Caps2 & D3DCAPS2_CANAUTOGENMIPMAP) &&
             !(caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
+        previous = APP_RUNOS_ADDON_WDDM_BLEND_ABI;
+        other.hAdapter = &previous;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &hardware) == S_OK &&
+            (caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND) &&
+            !((caps.SrcBlendCaps | caps.DestBlendCaps) & D3DPBLENDCAPS_BLENDFACTOR));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
     }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);
     app_runos_test_addon_wddm_share(open.hAdapter, &api);
@@ -2545,8 +2569,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         D3DDDIARG_ZRANGE reversed = {1, 0};
         RECT invalid = {5, 0, 4, 1};
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetRenderState(client.hDevice, &state) == S_OK);
-        state.Value = D3DBLEND_BLENDFACTOR;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetRenderState(client.hDevice, &state) == D3DERR_INVALIDCALL);
+        for (state.Value = D3DBLEND_SRCALPHASAT; state.Value <= D3DBLEND_BOTHINVSRCALPHA; ++state.Value)
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetRenderState(client.hDevice, &state) == D3DERR_INVALIDCALL);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetViewport(client.hDevice, &empty) == S_OK);
         empty.Width = 1;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetViewport(client.hDevice, &empty) == D3DERR_INVALIDCALL);

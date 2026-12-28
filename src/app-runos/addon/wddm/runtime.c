@@ -65,11 +65,13 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
         caps->StencilCaps = D3DSTENCILCAPS_KEEP | D3DSTENCILCAPS_ZERO | D3DSTENCILCAPS_REPLACE |
             D3DSTENCILCAPS_INCRSAT | D3DSTENCILCAPS_DECRSAT | D3DSTENCILCAPS_INVERT |
             D3DSTENCILCAPS_INCR | D3DSTENCILCAPS_DECR | D3DSTENCILCAPS_TWOSIDED;
-    caps->SrcBlendCaps = caps->DestBlendCaps = D3DPBLENDCAPS_ZERO | D3DPBLENDCAPS_ONE |
+    caps->SrcBlendCaps = D3DPBLENDCAPS_ZERO | D3DPBLENDCAPS_ONE |
         D3DPBLENDCAPS_SRCCOLOR | D3DPBLENDCAPS_INVSRCCOLOR |
         D3DPBLENDCAPS_SRCALPHA | D3DPBLENDCAPS_INVSRCALPHA |
         D3DPBLENDCAPS_DESTALPHA | D3DPBLENDCAPS_INVDESTALPHA |
         D3DPBLENDCAPS_DESTCOLOR | D3DPBLENDCAPS_INVDESTCOLOR;
+    if (abi >= APP_RUNOS_ADDON_WDDM_FACTOR_ABI) caps->SrcBlendCaps |= D3DPBLENDCAPS_BLENDFACTOR;
+    caps->DestBlendCaps = caps->SrcBlendCaps;
     caps->ShadeCaps = D3DPSHADECAPS_COLORGOURAUDRGB | D3DPSHADECAPS_ALPHAGOURAUDBLEND |
         D3DPSHADECAPS_SPECULARGOURAUDRGB | D3DPSHADECAPS_FOGGOURAUD;
     caps->VertexShaderVersion = D3DVS_VERSION(2, 0);
@@ -241,6 +243,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     device->alpha_source = device->state.source = D3DBLEND_ONE;
     device->alpha_destination = device->state.destination = D3DBLEND_ZERO;
     device->alpha_operation = device->state.operation = D3DBLENDOP_ADD;
+    device->blend_factor = 0xffffffffu; /* D3DRS_BLENDFACTOR defaults to opaque white. */
     device->state.write_mask = 15;
     device->state.cull = D3DCULL_CCW;
     for (i = 0; i < ARRAYSIZE(device->sampler); ++i) {

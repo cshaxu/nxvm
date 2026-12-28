@@ -67,7 +67,6 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_ADAPTIVETESS_W:
     case D3DDDIRS_ALPHAREF:
     case D3DDDIRS_ALPHAFUNC:
-    case D3DDDIRS_BLENDFACTOR:
     case D3DDDIRS_COLORWRITEENABLE1:
     case D3DDDIRS_COLORWRITEENABLE2:
     case D3DDDIRS_COLORWRITEENABLE3:
@@ -118,7 +117,9 @@ static HRESULT app_runos_addon_wddm_blend(app_runos_addon_wddm_client *device,
         else state->operation = (BYTE)value;
         return S_OK;
     }
-    if (value < D3DBLEND_ZERO || value > D3DBLEND_INVDESTCOLOR) return D3DERR_INVALIDCALL;
+    if (value == D3DBLEND_BLENDFACTOR || value == D3DBLEND_INVBLENDFACTOR) {
+        if (device->abi < APP_RUNOS_ADDON_WDDM_FACTOR_ABI) return D3DERR_NOTAVAILABLE;
+    } else if (value < D3DBLEND_ZERO || value > D3DBLEND_INVDESTCOLOR) return D3DERR_INVALIDCALL;
     switch (field) {
     case D3DDDIRS_SRCBLEND: state->source = (BYTE)value; break;
     case D3DDDIRS_DESTBLEND: state->destination = (BYTE)value; break;
@@ -180,6 +181,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     case D3DDDIRS_DESTBLENDALPHA:
     case D3DDDIRS_BLENDOPALPHA:
         return app_runos_addon_wddm_blend(device, args->State, value);
+    case D3DDDIRS_BLENDFACTOR:
+        device->blend_factor = value;
+        break;
     case D3DDDIRS_COLORWRITEENABLE:
         state->write_mask = (BYTE)((state->write_mask & APP_RUNOS_BOARD_SRGB_WRITE) | (value & 15));
         break;

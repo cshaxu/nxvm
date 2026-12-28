@@ -37,7 +37,7 @@ typedef struct app_runos_addon_wddm_client {
     INT vs_int[APP_RUNOS_ADDON_WDDM_INTS][4];
     UINT vs_constants[APP_RUNOS_ADDON_WDDM_VS_CONSTANTS][4];
     UINT ps_constants[APP_RUNOS_ADDON_WDDM_PS_CONSTANTS][4];
-    UINT fog_rgb;
+    UINT fog_rgb, blend_factor;
     app_runos_board_draw_state state;
 } app_runos_addon_wddm_client;
 

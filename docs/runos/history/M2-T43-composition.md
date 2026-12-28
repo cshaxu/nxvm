@@ -1218,3 +1218,23 @@ Step 49 now records successful source address changes to
 0x300000 and back to zero. At job 1200 the actual display and
 latched scanout were both 0x300000 while rendering to zero.
 The desktop still returned to black. No visible composition pass.
+
+### S3 P38 constant blend color
+
+Win7 SP1 step 49 did not recover. Steps 50–52 correlated scratch
+user and kernel callback results. The first probe missed multiline
+declarations. With 49 callbacks covered, step 51 confirmed successful
+DrawPrimitive, DrawIndexedPrimitive and Present, failed SetRenderState
+8876086C and Blt 8876086A. Step 52 recorded states 19 and 207 with
+factor 14. The blit failure did not recur in that sample. All four
+Overlay sessions required termination after close timeout.
+
+Revision 24 and ABI 29 transport ARGB through the old extended padding
+word, retaining packet sizes. Source and destination accept constant
+and inverse constant in both equations. Short packets cannot use
+either. Default white, explicit color, older capability limits,
+invalid factors and hardware output BF123456 covered. The first
+fixture compile found an incorrect short packet constant name.
+After correction strict Vista and Win7 builds and fixtures passed
+in 8.079 and 7.460 seconds. Incremental host GPU test 3.383 s.
+Production +58/-17, tests +43/-3.

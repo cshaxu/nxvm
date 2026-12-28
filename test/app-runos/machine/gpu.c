@@ -1175,6 +1175,22 @@ static void app_runos_test_machine_gpu_blend(app_runos_machine_engine *engine, l
     state->operation = 1u | (1u << 4);
     state->blend |= 8;
     app_runos_test_machine_gpu_reject(engine);
+
+    /* A constant needs an extended packet. Values 11..13 are not factors. */
+    state->blend = APP_RUNOS_BOARD_BLEND | APP_RUNOS_BOARD_SEPARATE_ALPHA;
+    state->source = 14u | (15u << 4);
+    state->destination = 1u | (1u << 4);
+    control->packets = 1;
+    app_runos_test_machine_gpu_reject(engine);
+    control->packets = 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
+    state->source = 13u | (15u << 4);
+    app_runos_test_machine_gpu_reject(engine);
+    state->source = 14u | (15u << 4);
+    control->strip.blend_factor = 0x40123456u;
+    pixels[20] = 0xffffffffu;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 104);
+    lib_test_assert(pixels[6] == 0xbf123456u);
 }
 
 int app_runos_test_machine_gpu(void)

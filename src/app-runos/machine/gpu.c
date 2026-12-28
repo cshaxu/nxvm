@@ -540,15 +540,36 @@ static lib_bool app_runos_machine_blend_field(UINT field, UINT limit, lib_bool s
     return rgb && rgb <= limit && alpha <= limit && (alpha != 0) == separate;
 }
 
-static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_runos_board_strip *strip)
+static lib_bool app_runos_machine_factor(UINT value, lib_bool extended)
+{
+    return (value >= D3D11_BLEND_ZERO && value <= D3D11_BLEND_INV_DEST_COLOR) ||
+        (extended && (value == D3D11_BLEND_BLEND_FACTOR || value == D3D11_BLEND_INV_BLEND_FACTOR));
+}
+
+static lib_bool app_runos_machine_factors(UINT field, lib_bool separate, lib_bool extended)
+{
+    return app_runos_machine_factor(field & 15u, extended) &&
+        (separate ? app_runos_machine_factor(field >> 4, extended) : !(field >> 4));
+}
+
+static void app_runos_machine_rgba(UINT color, float rgba[4])
+{
+    rgba[0] = ((color >> 16) & 255u) / 255.f;
+    rgba[1] = ((color >> 8) & 255u) / 255.f;
+    rgba[2] = (color & 255u) / 255.f;
+    rgba[3] = (color >> 24) / 255.f;
+}
+
+static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_runos_board_strip *strip,
+    lib_bool extended)
 {
     D3D11_BLEND_DESC desc = {0};
     D3D11_RENDER_TARGET_BLEND_DESC *target = desc.RenderTarget;
     const app_runos_board_draw_state *s = &strip->state;
     const lib_bool separate = (s->blend & APP_RUNOS_BOARD_SEPARATE_ALPHA) != 0;
     if ((s->blend & ~(APP_RUNOS_BOARD_BLEND | APP_RUNOS_BOARD_SEPARATE_ALPHA | APP_RUNOS_BOARD_MASK_SAMPLE)) ||
-        !app_runos_machine_blend_field(s->source, D3D11_BLEND_INV_DEST_COLOR, separate) ||
-        !app_runos_machine_blend_field(s->destination, D3D11_BLEND_INV_DEST_COLOR, separate) ||
+        !app_runos_machine_factors(s->source, separate, extended) ||
+        !app_runos_machine_factors(s->destination, separate, extended) ||
         !app_runos_machine_blend_field(s->operation, D3D11_BLEND_OP_MAX, separate) ||
         (s->write_mask & ~(D3D11_COLOR_WRITE_ENABLE_ALL | APP_RUNOS_BOARD_SRGB_WRITE))) return APP_RUNOS_MACHINE_BAD_DRAW;
     const UINT shift = separate ? 4u : 0u;
@@ -564,7 +585,9 @@ static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_run
     HRESULT hr = ID3D11Device_CreateBlendState(gpu->device, &desc, &state);
     if (FAILED(hr)) return hr;
     const UINT mask = s->blend & APP_RUNOS_BOARD_MASK_SAMPLE ? 0 : LIB_UINT32_MAX;
-    ID3D11DeviceContext_OMSetBlendState(gpu->context, state, LIB_NULL, mask);
+    float factor[4];
+    app_runos_machine_rgba(extended ? strip->blend_factor : LIB_UINT32_MAX, factor);
+    ID3D11DeviceContext_OMSetBlendState(gpu->context, state, factor, mask);
     ID3D11BlendState_Release(state);
     return S_OK;
 }
@@ -663,7 +686,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     if (!app_runos_machine_program_valid(strip, LIB_FALSE, sampled, extended, wide ? 285u : 0u) ||
         !app_runos_machine_program_valid(strip, LIB_TRUE, sampled, extended, 280u) ||
         (!full && *sampled > 1)) return APP_RUNOS_MACHINE_BAD_DRAW;
-    HRESULT state = app_runos_machine_blend(gpu, strip);
+    HRESULT state = app_runos_machine_blend(gpu, strip, extended);
     if (SUCCEEDED(state)) state = app_runos_machine_raster(gpu, strip);
     if (FAILED(state)) return state;
     lib_u32 sample_flags = 0, volumes = 0;
@@ -960,9 +983,8 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
         if (hr == S_FALSE) return S_OK; /* Empty clip, nothing to collect. */
         if (FAILED(hr)) return hr;
     } else {
-        const lib_u32 c = job->operand;
-        const float rgba[] = {((c >> 16) & 255u) / 255.f, ((c >> 8) & 255u) / 255.f,
-            (c & 255u) / 255.f, (c >> 24) / 255.f};
+        float rgba[4];
+        app_runos_machine_rgba(job->operand, rgba);
         ID3D11DeviceContext_ClearRenderTargetView(gpu->context, gpu->view, rgba);
     }
     gpu->read_x = box.left;

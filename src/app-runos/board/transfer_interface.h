@@ -24,7 +24,8 @@ enum {
     APP_RUNOS_BOARD_OUTPUT_REVISION = 21,
     APP_RUNOS_BOARD_RG16_REVISION = 22,
     APP_RUNOS_BOARD_BLEND_REVISION = 23,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_BLEND_REVISION,
+    APP_RUNOS_BOARD_FACTOR_REVISION = 24,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_FACTOR_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -282,7 +283,7 @@ typedef struct app_runos_board_strip {
     unsigned int vertex_constants[256 - 32][4];
     float depth_bias, slope_bias;
     app_runos_board_stencil stencil;
-    unsigned int volume_depth, padding; /* round up to a whole number of 36-byte records */
+    unsigned int volume_depth, blend_factor; /* packed ARGB in the former padding word */
     /* Only wide input draws append these 25 records. */
     unsigned int extra_inputs[4][14][4];
     unsigned int reserved;
