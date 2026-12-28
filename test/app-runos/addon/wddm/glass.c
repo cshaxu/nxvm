@@ -1500,11 +1500,8 @@ static BOOL app_runos_test_addon_wddm_handoff(void)
 }
 
 /* Keep GDI background painting off the swap-chain HWND. */
-static HWND app_runos_test_addon_wddm_window(app_runos_test_addon_wddm_probe probe)
+static HWND app_runos_test_addon_wddm_window(void)
 {
-    if (probe != APP_RUNOS_TEST_ADDON_WDDM_FLIPEX && probe != APP_RUNOS_TEST_ADDON_WDDM_DXGI)
-        return CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"", WS_POPUP | SS_BLACKRECT,
-            32, 32, 320, 240, NULL, NULL, NULL, NULL);
     WNDCLASSW cls = {.lpfnWndProc = DefWindowProcW,
         .hInstance = GetModuleHandleW(NULL), .lpszClassName = L"RunGlassSwap"};
     if (!RegisterClassW(&cls)) return NULL;
@@ -1554,7 +1551,7 @@ void WINAPI start(void)
     } else ExitProcess(2);
     LocalFree(args);
     SetProcessDPIAware();
-    back = app_runos_test_addon_wddm_window(probe);
+    back = app_runos_test_addon_wddm_window();
     if (!back) ExitProcess(2);
     ShowWindow(back, SW_SHOW);
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP) ok = app_runos_test_addon_wddm_desktop(back);

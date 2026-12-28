@@ -2810,3 +2810,28 @@ taskkill, then X exit zero. See vista-sdk-names93, -restore93 and
 -proof93. No host SDK installation or replacement of guest system
 libraries. This localizes the missing primary in the debug runtime.
 It does not establish the cause or prove DWM composition on 6002.
+
+### S3 P93 Source format order and swap window
+
+Vista SP2 isolated Overlay, disposable XRGB-first source mode list,
+both formats kept. Strict scratch compile and link succeeded. FC /b
+matched the installed miniport. At 800x600, KMT listed format 22
+before 21. Both had refresh 40000000/663168. Current and shared
+primary remained 21, source 0, one allocation. The fullscreen probe
+still stopped. Order is insufficient to select the GDI format. No
+inference about forcing a different desktop format. Rejected the
+change. See vista-sdk-order93b, -order93c and -order93e.
+
+Use the existing background-free swap window in all glass probes.
+One top-level window class, no additional dependencies or state.
+Remove selection of an independently painting static control from
+the fullscreen and windowed cases. Thumbnail and transparency
+witness windows unchanged. Tests +2/-5, window helper complexity
+3 to 1. No runtime path, performance claim or assertion change.
+Strict package and addon tests 7.264 s Vista, 6.958 s Win7. New
+Vista SP2 Overlay with P90 driver. Windowed hardware returned all
+four exact RGB values with zero references. DWM 0 opaque 1 visible 0.
+Exclusive /flip still stopped. See vista-sdk-win93b, -win93c and
+-win93d. Background painting is unnecessary to reproduce the
+failure. Closed only the failed glass probes via guest Task Manager.
+Both hosts exited zero via X. No installed disk changes or release.
