@@ -50,22 +50,22 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Governance following Td S8. Correct scope after T608 S8 P10 06e36772c. |
 | Admission And Approval | Owner at 77dfb902b directs T25, M1 and later milestone planning. P1 separates the draft from P9 e26e6b037. P2 delivers the reviewed plan. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Reconcile S8 with S9–S16, plan full VBE, reliability, NT5 device recognition and later graphics. |
 | Non-goals | No runtime, media, publication, shared edit, timing waiver or T608 selector change. |
 | Reference Baseline | [S16](../history/M1-T25-native.md#s16-mouse-capture), S8 timing hold and T608 S8 handoff. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Display and native devices](../history/M1-T25-native-proposal.md#t25-remaining-sequence). |
 | Files And ABI Surface | RunOS CURRENT, QUEUE, proposal and index, ROADMAP, ARCHITECTURE and PERFORMANCE. No ABI. |
 | Applicable Rules | Product reading set, shared execution, documentation, architecture, coding and source policy. |
 | Verification | Four document gates, RunOS check, link and diff review. Verify scoped delivery and remote separately. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | One pending S8 gate, ordered follow-up, independent device and GPU exits. |
 | Asset Needs | Documentation only. No guest, new disk or release. |
 | Reporting Requirements | Record timing attribution limits, ownership, unresolved evidence and handoff. |
 | Stop Conditions | Concurrent edits to these paths, mixed delivery or loss of an existing requirement. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Review sequence, dependencies and evidence against owner annotations. Leave T25 suspended until handback. |
 | Original Owner Request | 按照我的审计意见，修改本T的S任务序列、本M的T任务序列，以及后续M任务的对应T任务安排。 |
-| Parallel ownership | present43 owns scaled KMD Present, Board and Machine with allocation, bar and gpu tests. share43 owns shared allocation, resource and shared_view tests. Coordinator owns remaining code, guests, verification and Git. |
+| Parallel ownership | Coordinator owns guest sessions, integration, gates and Git. share43 owns glass.c and shared_process.h. present43 reviews packet and clip handling. dwm43 reviews activation. No independent builds. |
 | Similar-Issue Sweep | Check stale ATI, BAR2, Adaptive toggle, old timing claims, NT6 and legacy placement. |
 
 Closed after P1 d25ef384d. T608 S8 P9 inadvertently included seven
@@ -451,20 +451,20 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | New after [S9](../history/M1-T25-native.md#s9-workspace-modes) ddfc58162 within T25. S8 remains pending. |
 | Admission And Approval | Owner requests independent add-on, VBE expansion and standard NT5 miniport. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Separate portable mode logic and NT adapter, validate firmware discovery and setup before retiring legacy control. |
 | Non-goals | No login helper, new disk, full VBE compliance claim, NT3/4 or Win9x qualification. |
 | Reference Baseline | S9 installed media and performance. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Display](../etc/display-firmware.md). |
 | Files And ABI Surface | RunOS isolated add-on, firmware, board, matching tests and tools. P1 brief, P2 add-on and VBE, P3 acceptance. No Core ABI. |
 | Applicable Rules | [Guide](../README.md#task-reading-set), source policy, execution, architecture and code rules. |
 | Verification | Independent guest build and tests, Windows RunOS Large, installed XP and SP2 probes, switching, recovery, cold start, GDI and power. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Real controller and mode responses, verified LFB bounds, direct pixels, legacy resume. |
 | Asset Needs | Five disks, Overlay first, free space at least 275 GiB. |
 | Reporting Requirements | Separate firmware services, adapter binding, direct mapping, residual dependencies, time, size and captures. |
 | Stop Conditions | Unsafe mapping, regression or lost boot display. Keep live legacy consumers working. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Tested VBE path or evidenced minimum compatibility exception, verified preview and documented limits. |
 | Original Owner Request | Separate the guest code and prefer standard VBE over private mode MMIO. |
 | Similar-Issue Sweep | API availability, buffers, resources, pitch, origin, reset, palette, workspace and old installed drivers. |
 
@@ -474,20 +474,20 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | New within T25 at e913bbf8b. Preserve suspended S8 and its XP timing debt. |
 | Admission And Approval | Owner requests multi-mode RunVid and both installed driver updates. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Measure current DPI and physical size, recommend a fitting native mode and keep manual switching. |
 | Non-goals | No disk-dependent hardware, automatic helper installation, dynamic drag protocol or guest bypass. |
 | Reference Baseline | [S8](../history/M1-T25-native.md#s8-standard-display), current installed guests. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Firmware and sizing](../etc/display-firmware.md). |
 | Files And ABI Surface | RunOS guest kit, board MMIO, host sizing, tests and docs. No shared ABI. P1 admission, P2 selector correction, P3 implementation and preview, P4 evidence. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), source, execution, architecture, coding and performance. |
 | Verification | Overlay discovery, authorized direct updates, normal shutdown, cold persistence, small workspace, low and high switch, pointer, frame and timing. Windows RunOS Large. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Actual guest pixels and settings agree. Retain VGA and VBE. |
 | Asset Needs | Five approved disks, no backup. Maintain 275 GiB free. |
 | Reporting Requirements | Screens, modes, DPI, startup, display, code size, verification times and residuals. |
 | Stop Conditions | Unsafe media, lost handoff, missing evidence, stale modes or unexplained regressions. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Both installed drivers verified and preview delivered. Retain S8 unresolved items. |
 | Original Owner Request | Fit the host work area and let both guests select real resolutions. |
 | Similar-Issue Sweep | VRAM mapping, pitch, current query, reset, monitor limits, cursor and test geometry. |
 
@@ -497,20 +497,20 @@ T25 [S1 inventory](../history/M1-T25-native.md#s1-display-first-inventory) close
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after S7 P4 593f3e96a. No successor. |
 | Admission And Approval | Owner reopens T25 for VGA, VBE and independent RunVid, retiring ATI after verification. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | One virtual PCI adapter, legacy VGA handoff, standard VBE discovery and linear modes, optional independent NT5 miniport. |
 | Non-goals | No disk detection, second adapter, new historical GPU, NT6 qualification or guest bypass. |
 | Reference Baseline | [S7](../history/M1-T25-native.md#s7-optional-runvid), T24 fastest Start 6.453/10.593 s. Audit shutdown minima separately. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Display firmware](../etc/display-firmware.md) revised by owner to remove the ATI dependency. |
 | Files And ABI Surface | RunOS board, firmware, driver kit, scanout, matching tests and documentation only. No Machine ABI change. P1 admission, P2 implementation and release, P3 evidence. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), architecture, execution, coding, source and performance. |
 | Verification | Windows RunOS Large after code complete. Real VGA and VBE rendering, mode handoff and performance. Installed XP and SP2 Start and normal power off. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Relocation, reset, real pixels, visible animation, interactive menu and guest power off. |
 | Asset Needs | Five local VHDs. Overlay first, no backups. Preserve 275 GiB. |
 | Reporting Requirements | Runtime, workload, code size, release identity, verification and remote. |
 | Stop Conditions | Lost graphics, unsafe installation, invalid timing, regression or missed mandatory targets. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | All three measured, no residual ATI implementation, both RunVid boot and shutdown at least historical best. |
 | Original Owner Request | Implement VGA, VBE and RunVid. Measure all three and require best boot and shutdown with RunVid. |
 | Similar-Issue Sweep | PCI decode, ROM, reset, legacy and linear drawing, both NT5 packages, checks and references. |
 
@@ -522,20 +522,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Continuation after S13 P5 28577a6a5. No successor. |
 | Admission And Approval | Owner requests S14, preserve startup gains, no controls, code first then one joint qualification. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Separate guest work, host waits and instrumentation. Improve input response, XP power-off and SP2 service cost. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [Prior evidence and historical minima](../history/M1-T24-execution.md#s12-and-s13-joint-functional-delivery), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests, RunOS driver, input and scanout and affected outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. Include NXVM Td S208 at 7052f41d6 in the reviewed parent. Its [hardware isolation proposal](../../nxvm/proposals/m5-hardware-dependency-isolation.md) stays queued under NXVM. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s12 work until exit. |
 | Reporting Requirements | Runtime, build and test cost, code size deltas by owner, stop totals, evidence and residuals. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Target historical minima XP and SP2 menu 7.328 and 10.593 s, CPU 6.781 and 6.984 s, input 16 and 203 ms, power 4.156 and 20.734 s, diagnostic exits may increase to reduce real cost. Explain SP2 cost and report direct exits, guest waits and sampling limits. Zero VGA and string SDK. Report configuration differences. |
 | Original Owner Request | Preserve S13 gains and meet best historical results without control runs. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -543,20 +543,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Continuation after S12 P1 1dd889c52. No successor. |
 | Admission And Approval | Owner approves trading exits for installed performance in S13. Joint delivery with S12. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Use paid page walks and useful operations per origin to decide when to defer speculation. Retry and recover after phase changes. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S11 evidence and historical minima](../history/M1-T24-execution.md#s11-disposition), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests, RunOS driver service budget and affected outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. Include NXVM Td S208 at 7052f41d6 in the reviewed parent. Its [hardware isolation proposal](../../nxvm/proposals/m5-hardware-dependency-isolation.md) stays queued under NXVM. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s12 work until exit. |
 | Reporting Requirements | Runtime, build and test cost, code size deltas by owner, stop totals, evidence and residuals. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Target historical minima XP and SP2 menu 7.812 and 11.094 s, CPU 7.078 and 7.671 s, power 4.156 and 20.734 s, diagnostic exits may increase to reduce real cost. Report exit and translation deltas separately from installed performance. Zero VGA and string SDK. Report configuration differences. |
 | Original Owner Request | Minimize total cost and meet best historical results without control runs. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -564,20 +564,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after ca8ee9359. Last closed T24, no successor. |
 | Admission And Approval | Owner reopens T24 for S12. Extend executor efficiency and qualify jointly with S13. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Recover productive PCI prefixes, lower translation costs and reuse decoded instruction structure. Count logical and native operations independently. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S11 evidence and historical minima](../history/M1-T24-execution.md#s11-disposition), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests, affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. Include NXVM Td S208 at 7052f41d6 in the reviewed parent. Its [hardware isolation proposal](../../nxvm/proposals/m5-hardware-dependency-isolation.md) stays queued under NXVM. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s12 work until exit. |
 | Reporting Requirements | Runtime, build and test cost, code size deltas by owner, stop totals, evidence and residuals. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Target historical minima XP and SP2 menu 7.812 and 11.094 s, CPU 7.078 and 7.671 s, power 4.156 and 20.734 s, diagnostic exits may increase to reduce real cost. Report S12 executor efficiency separately from installed performance. Zero VGA and string SDK. Report configuration differences. |
 | Original Owner Request | Preserve S11 gains and meet best historical results without control runs. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -585,20 +585,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after 062a8be28. Last closed T24, no successor. |
 | Admission And Approval | Owner reopens T24 for S11. Code complete before one RunOS Large. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Attribute every attempted continuation miss on both installed guests and remove avoidable stops using existing Base semantics. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S10 measurement](../history/M1-T24-execution.md#s10-installed-guests), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests, affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. Include NXVM Td S208 at 7052f41d6 in the reviewed parent. Its [hardware isolation proposal](../../nxvm/proposals/m5-hardware-dependency-isolation.md) stays queued under NXVM. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s11 work until exit. |
 | Reporting Requirements | Runtime, build and test cost, code size deltas by owner, stop totals, evidence and residuals. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Reconcile attempts, hits and all stop classes by origin, prove safe improvements, verify power and menus. Retain legitimate boundaries. |
 | Original Owner Request | Complete coverage audit and corrective delivery without control runs. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -606,20 +606,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Continuation after S9 P1 6a82889a8 with bounded code and store tests ready. Deliver both under S10 after joint acceptance. |
 | Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP and SP2 measurements. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Reduce work on every Machine turn and device deadline, preserve access order, stop, interrupt and time publication. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S8 measurement](../history/M1-T24-execution.md#s8-installed-guests), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests, affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. Include NXVM Td S208 at 7052f41d6 in the reviewed parent. Its [hardware isolation proposal](../../nxvm/proposals/m5-hardware-dependency-isolation.md) stays queued under NXVM. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s10 work until exit. |
 | Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Account for scheduling costs, verify S9 on both guests, preserve normal shutdown and issue one reviewed Windows release. |
 | Original Owner Request | Resolve both yellow execution areas. No control run. Code complete first. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -627,20 +627,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after T24 closed at ff29df4f2 with no successor. |
 | Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP and SP2 measurements. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Complete memory extension, real ES, near indirect branches and port probe policy. S10 follows for Machine scheduling with owner-approved joint qualification. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S8 measurement](../history/M1-T24-execution.md#s8-installed-guests), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests, affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. Include NXVM Td S208 at 7052f41d6 in the reviewed parent. Its [hardware isolation proposal](../../nxvm/proposals/m5-hardware-dependency-isolation.md) stays queued under NXVM. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s9 work until exit. |
 | Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Demonstrate safe coverage of XP stop sites, separate PCI device traffic from exits, retain scalar and VGA coverage and audit both guests with S10. |
 | Original Owner Request | Resolve both yellow execution areas. No control run. Code complete first. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -648,20 +648,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after T24 closed at 8c0674c20 with no successor. |
 | Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP and SP2 measurements. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Unify MOVS, STOS, INS and OUTS across guest modes and widths. Then tune port probes, register publication and Machine scheduling. Combine the proposed three workstreams under one final qualification. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S7 measurement](../history/M1-T24-execution.md#s7-installed-guests), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests, RunOS ATA test command sequencing and affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. Include NXVM Td S208 at 7052f41d6 in the reviewed parent. Its [hardware isolation proposal](../../nxvm/proposals/m5-hardware-dependency-isolation.md) stays queued under NXVM. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s8 work until exit. |
 | Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Explain per-class costs with actual counters, retain scalar gains and verify zero SDK callbacks for SP2 text fills, retain coverage, correct remaining exit paths and audit before closure. |
 | Original Owner Request | Remove all four SP2 text fill fallbacks and complete the whole family symmetrically. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -669,20 +669,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after T24 closed at dc27acf02 with no successor. |
 | Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP and SP2 measurements. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Isolate and remove the S6 scalar cost regression. Then reduce polling and MMIO exits, string work, register and scheduling overhead. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S6 measurement](../history/M1-T24-execution.md#s6-final-installed-guests), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private Core Base port routing and WHP executor, matching tests, manifests and affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. Include NXVM Td S208 at 7052f41d6 in the reviewed parent. Its [hardware isolation proposal](../../nxvm/proposals/m5-hardware-dependency-isolation.md) stays queued under NXVM. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s7 work until exit. |
 | Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Explain per-class costs with actual counters, recover scalar performance on both guests, retain coverage, correct remaining exit paths and audit before closure. |
 | Original Owner Request | Reopen T24 and resolve the scalar regression first, then address remaining execution costs. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -690,20 +690,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after T24 closed at 736749db6 with no successor. |
 | Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP and SP2 measurements. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Reduce port and memory exits, SDK traffic and per-transfer cost. Audit strings, register traffic and Machine service before considering hardware choices. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S5 measurement](../history/M1-T24-execution.md#s5-final-observations), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests and affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s6 work until exit. |
 | Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Preserve observed scalar coverage. Prove actual savings and document residual paths, risks and unmatched QEMU comparisons. |
 | Original Owner Request | Follow priority order on remaining WHPX performance gaps. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -711,20 +711,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after T24 closed at fb59a2a22 with no successor. |
 | Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP and SP2 measurements. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Complete scalar handling for VM86, TF, RF, debug and interruption states. Prove privilege, restart and event ordering before credit. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S4 measurement](../history/M1-T24-execution.md#s4-installed-guests), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests and affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s5 work until exit. |
 | Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Audit each iteration. Verify actual VM86 grants and denials, traps, shadow retirement, exact operands and installed menu and shutdown. Aim for 100% scalar coverage. |
 | Original Owner Request | Reopen T24 for complete scalar handling and qualify both installed guests. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -732,20 +732,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after T24 closed at d1fca034c with no successor. |
 | Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP measurement. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Retire ordinary scalar I/O directly and eliminate redundant per-transfer work. Preserve one device completion and Machine arbitration. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S3 measurement](../history/M1-T24-execution.md#s3-installed-guests), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests and affected product outputs. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared code and tests, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24s4 work until exit. |
 | Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Audit direct paths, error and IRQ behavior, transaction savings and actual XP benefit. Continue corrections on any failure. Disclose unmet challenges. |
 | Original Owner Request | Reopen T24 for direct I/O and Machine overhead. Self-review every round. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -753,20 +753,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Continuation after S2 P5 eb89ce828. |
 | Admission And Approval | Owner authorizes code completion followed by one joint RunOS Large and installed XP measurement. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Combine proposed short execution, port coverage, scheduling and joint review in one delivery. Reduce hardware crossings using shared CPU operations. |
 | Non-goals | No guest, ROM, HAL, API, Soft, frozen or time-policy changes. |
 | Reference Baseline | [S2 measurement](../history/M1-T24-execution.md#s2-installed-guests), S16 and S1. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [Ledger](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). |
 | Files And ABI Surface | Shared private WHP executor, matching tests, manifests and correction of native-only selection in PublishProducts. NXVM, MyNES and MyRaidenII own affected Windows artifacts. runos owns preview and records. No ABI change. |
 | Applicable Rules | S2 reading set, execution and source policy. |
 | Verification | Windows affected build, unit and release, RunOS integrations only, installed XP and SP2 serialized. P1 packet, Shared execution and publication fixes, affected artifacts by target, then runos evidence. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Correct partial registers, one transfer per arbitration, fault restart, no stale translation, menu, guest power, exit and service costs. |
 | Asset Needs | Existing installed disks on Overlay. RunOS owns temporary build/t24 work until exit. |
 | Reporting Requirements | Separate diagnostic and preview. Compare XP to historical records. No unsupported parity claim. |
 | Stop Conditions | Incorrect access, hidden failure, unaccounted regression or uncertain ownership. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Preserve S2 gates and all joint obligations. Disclose unmet challenges. |
 | Original Owner Request | Prioritize software executor cost, reuse shared calculation cores, deliver T24. |
 | Similar-Issue Sweep | Isolated, paired, repeated, mixed I/O, MMIO, gating, map changes, IRQ, reset and shutdown. |
 
@@ -774,20 +774,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Continuation after S1 inventory 0a8064f97. |
 | Admission And Approval | Owner requests code-first optimization. Defer runtime comparison. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Consume [scalar and port continuation batches](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). Reduce avoidable hardware returns and work per operand. Include VGA and Machine work in this same delivery before a single joint qualification. |
 | Non-goals | No driver, firmware, disk, Soft, frozen tree or public ABI change. |
 | Reference Baseline | [S1 inventory](../history/M1-T24-execution.md#native-exit-census). |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [WHP I/O and VGA](../proposals/m1-whp-io-vga.md). |
 | Files And ABI Surface | Shared WHP private execution, Machine service budgeting, x86-nxvm planar video and matched tests. NXVM publishes the five PC products. runos publishes the preview. No public ABI change. |
 | Applicable Rules | S1 reading set plus shared architecture, coding and delivery contracts. |
 | Verification | Implement first. At qualification run affected Windows gates, RunOS integrations only, installed XP comparison and SP2 regression. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Exact accumulator, port order, width, completion, committed IP, IRQ boundary, deadlines, VGA latches and pixels. |
 | Asset Needs | None during implementation. Installed guests on Overlay later. |
 | Reporting Requirements | Structural savings separate from measured outcomes. |
 | Stop Conditions | Ambiguous state, device side effects or regression. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Prove operand correctness, real benefit and residual coverage before delivery. |
 | Original Owner Request | Optimize by code analysis before running comparisons. |
 | Similar-Issue Sweep | Immediate and DX, byte, word and dword, REP, paging, debug state and interrupts. |
 
@@ -795,20 +795,20 @@ Closed through b0391c571. Owner accepted the measured misses and the input tail.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | New after T23 closed at 39f316abe. |
 | Admission And Approval | Owner starts T24 with per-metric QEMU parity as design target. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Consume [inventory batch](../proposals/m1-whp-io-vga.md#t24-convergence-ledger). Attribute current VP exit work and comparison readiness. |
 | Non-goals | No runtime patch, firmware, profile change, guest write or comparative claim from estimates. |
 | Reference Baseline | T23 S16 delivered preview d4e1b6a57 and updated SP2, XP SP3. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [WHP I/O and VGA execution](../proposals/m1-whp-io-vga.md). |
 | Files And ABI Surface | RunOS records and disposable diagnostic only. No ABI change. |
 | Applicable Rules | RunOS guide reading set, source policy, performance, execution, architecture and coding. |
 | Verification | Check T20, T21, T23 and live source. Verify preview identity and capture diagnostic guest evidence separately. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Counts by path, graphic boot, interactive desktop, clean quit and original disk digests. |
 | Asset Needs | Installed SP2 and XP Overlay only, serial. Maintain 275 GiB free. |
 | Reporting Requirements | Workload, wall and CPU boundaries, missing comparison inputs, planned fixes. |
 | Stop Conditions | Invalid attribution, disk or space risk, uncertain comparison. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Classify inventory rows and identify evidence-based implementation order. Never substitute estimates for QEMU observations. |
 | Original Owner Request | Aim to meet or exceed QEMU across all performance measures. |
 | Similar-Issue Sweep | Separate port, MMIO, VGA, frame and scheduling costs. Include early and settled shutdown. |
 
@@ -818,20 +818,20 @@ Closed after d4e1b6a57. Both installed guests verified.
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after 07dc2802d. No successor. |
 | Admission And Approval | P5 owner authorized persistent APM enablement on win2k_installed.vhd after board qualification. Supersedes the initial unchanged guest constraint. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Supply SeaBIOS PM discovery and power-off. Verify installed SP2 shutdown and preserve XP ACPI S5. |
 | Non-goals | No other disk, service tuning, HAL replacement or ROM edits. Never infer power-off from pixels or HLT. |
 | Reference Baseline | [S13](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off) and S15 release. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) interactive boot and power. |
 | Files And ABI Surface | RunOS Board, monitor, firmware contract and tests. No shared ABI change. |
 | Applicable Rules | S15 reading set, source policy, architecture, coding, execution and performance. |
 | Verification | Direct SP2 maintenance, update the test digest, RunOS Large and Overlay cold shutdown of SP2 and XP. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Actual APM power write and ACPI S5 distinguished from safe halt. |
 | Asset Needs | Existing five disks only. Keep 275 GiB free. |
 | Reporting Requirements | PCI decode, shutdown path and times, actual installed guest outcomes. |
 | Stop Conditions | No guest request, disk risk or ACPI regression. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Verify real power requests and require automatic SP2 and XP power-off for full closure. |
 | Original Owner Request | Update installed hardware support in place and preserve XP. |
 | Similar-Issue Sweep | Reset, ACPI disabled, PM timer and SCI. |
 
@@ -841,20 +841,20 @@ Closed after 7d4b6a4cb. See [release timing](../history/M1-T23-xp.md#s15-guest-c
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after dda00d0b3. No successor. |
 | Admission And Approval | Owner requested continuing shutdown work without changing services. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Deliver device deadlines promptly without unconditional millisecond wakes. |
 | Non-goals | No service, disk, HAL, APM or firmware edits. |
 | Reference Baseline | [S14](../history/M1-T23-xp.md#s14-automatic-service-shutdown). |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) interactive boot and power. |
 | Files And ABI Surface | RunOS Machine driver and tests. No ABI change. |
 | Applicable Rules | S14 reading set, execution, architecture, coding and performance. |
 | Verification | Private probes, then one RunOS Large for retained implementation. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Guest ticks, CPU time, animated boot, menu, safe halt or S5. |
 | Asset Needs | Installed SP2 and XP Overlay, no copies. Keep 275 GiB free. |
 | Reporting Requirements | Timing, remaining loss and wake cost. |
 | Stop Conditions | Disk risk or incompatible timing. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Verify clock progress and shutdown and publish only supported changes. |
 | Original Owner Request | Continue from S14, retain automatic Removable Storage. |
 | Similar-Issue Sweep | Compare busy and halted paths, input and reset. |
 
@@ -864,20 +864,20 @@ Investigation closed. See [timing evidence](../history/M1-T23-xp.md#s14-automati
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after 02a873f84. No successor. |
 | Admission And Approval | Owner requires retaining automatic Removable Storage. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Separate service startup delay from device presence and shutdown cost. |
 | Non-goals | No implementation change, HAL edits, shortcuts or baseline reruns. |
 | Reference Baseline | [S13](../history/M1-T23-xp.md#s13-shutdown-attribution-and-power-off), unchanged default preview. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) interactive boot and power. |
 | Files And ABI Surface | RunOS records and disposable observer only. No ABI change. |
 | Applicable Rules | S13 reading set, execution, performance and five-disk policy. |
 | Verification | Serial private desktop launches, Overlay, hash and documentation checks. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Animation, Ctrl+Esc menu, shutdown confirmation, S5 or safe screen and monitor quit. |
 | Asset Needs | Installed SP2 only. No backups. Keep 275 GiB free. |
 | Reporting Requirements | Stage times, observed limits and optimization priorities. |
 | Stop Conditions | Disk risk, wrong preview or ambiguous evidence. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Correct the earlier attribution and check shutdown after startup has settled. |
 | Original Owner Request | Preserve guest settings and future removable device support. |
 | Similar-Issue Sweep | Observe console even after window loss. Distinguish safe halt from S5. |
 
@@ -887,20 +887,20 @@ Closed. See [S13 evidence](../history/M1-T23-xp.md#s13-shutdown-attribution-and-
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after 907fa9d10. No successor. |
 | Admission And Approval | Owner requested shutdown investigation including automatic SP2 power-off. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Attribute SP2 and XP waits and identify a real automatic power-off path. |
 | Non-goals | No persistent guest changes, forced shutdown, clock edits or installation. |
 | Reference Baseline | [S12](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing) and T22 takeover. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) interactive boot and power. |
 | Files And ABI Surface | RunOS records and disposable observer only. No ABI change. |
 | Applicable Rules | S12 reading set, execution, performance and five-disk policy. |
 | Verification | Serial private desktop launches, Overlay, hash and documentation checks. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Animation, Ctrl+Esc menu, shutdown confirmation, S5 or safe screen and monitor quit. |
 | Asset Needs | Installed SP2 and SP3 only. No backups. Keep 275 GiB free. |
 | Reporting Requirements | Stage times, observed limits and optimization priorities. |
 | Stop Conditions | Disk risk, wrong preview or ambiguous evidence. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Explain evidence, limits, feasible fixes and automatic power-off prerequisites. |
 | Original Owner Request | Continue shutdown work and explain how to power off SP2 automatically. |
 | Similar-Issue Sweep | Compare installed HAL, ACPI and legacy APM with observed device completion. |
 
@@ -910,20 +910,20 @@ Closed. See [S12 timing](../history/M1-T23-xp.md#s12-boot-and-shutdown-timing).
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after b4ec1e9e3. No successor. |
 | Admission And Approval | Owner requested a new measurement after S11. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Repeat graphical cold starts and time guest shutdown through host cleanup. |
 | Non-goals | No implementation change, HAL edits, shortcuts or baseline reruns. |
 | Reference Baseline | [S11](../history/M1-T23-xp.md#s11-common-default-board), unchanged default preview. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md) interactive boot and power. |
 | Files And ABI Surface | RunOS records and disposable observer only. No ABI change. |
 | Applicable Rules | S11 reading set, execution, performance and five-disk policy. |
 | Verification | Serial private desktop launches, Overlay, hash and documentation checks. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Animation, Ctrl+Esc menu, shutdown confirmation, S5 or safe screen and monitor quit. |
 | Asset Needs | Installed SP2 and SP3 only. No backups. Keep 275 GiB free. |
 | Reporting Requirements | Stage times, observed limits and optimization priorities. |
 | Stop Conditions | Disk risk, wrong preview or ambiguous evidence. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Document both paths and distinguish guest completion from host exit. |
 | Original Owner Request | Retest startup and shutdown and evaluate speedups. |
 | Similar-Issue Sweep | Observe console even after window loss. Distinguish safe halt from S5. |
 
@@ -933,20 +933,20 @@ Closed. See [S11 delivery and one-time owner exception](../history/M1-T23-xp.md#
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective after 06073069d. No successor. |
 | Admission And Approval | Owner reopened T23 for one default hardware configuration. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Switch only fixed_disk0 between DOS, installed SP2 and installed SP3. |
 | Non-goals | No OS detection, HAL or image edits, ROM replacement or clock changes. |
 | Reference Baseline | [S9 desktop results](../history/M1-T23-xp.md#s9-joint-acceptance) and S10. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md), one board with ACPI, PIC and APIC by default. |
 | Files And ABI Surface | RunOS board, product, firmware, tests and guide. Include Shared x86-core-whp native APIC halt observation under standing non-frozen approval after run-c089acc8 failed the DOS masked halt check. No shared ABI changes. |
 | Applicable Rules | S10 reading set, [disk policy](../etc/operations/policy/source-policy.md#local-test-disks), architecture, coding and execution. |
 | Verification | One RunOS Windows gate. Serial Overlay checks without machine section. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | DOS input, graphical menus, real interrupts, shutdown appropriate to installed HAL. |
 | Asset Needs | Canonical three disks only, no backup. Keep 275 GiB free. |
 | Reporting Requirements | Existing timings, raw new observations, regressions, preview hash and remote. |
 | Stop Conditions | Hardware divergence, false capability, media risk or unexplained regression. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | All three work under identical default wiring, release and reclose. |
 | Original Owner Request | Separate ACPI, APIC and drive-less FDC. Change only the disk. |
 | Similar-Issue Sweep | MADT, SCI, cascaded PIC, IRQ6, DMA2, reset, empty media and explicit ACPI setting. |
 
@@ -956,20 +956,20 @@ Closed. See the [build audit and delivery](../history/M1-T23-xp.md#s10-build-dep
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Corrective. Latest numeric T23 closed at b81f62ae7. No successor admitted. |
 | Admission And Approval | Owner explicitly reopened T23 after S9 to correct excessive build invalidation. Shared and RunOS only within this boundary. No rule exceptions. |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Contain the rebuild and relink impact of the T23 sector input and budget wake changes for consumers that do not use them. |
 | Non-goals | No general T604 redesign, new runtime dispatch, guest tuning, timestamp bypass, frozen edits or queue reorder. |
 | Reference Baseline | [S9 acceptance](../history/M1-T23-xp.md#s9-joint-acceptance). Of 411 retry links, 403 were first attempts and eight repeated product links. Of 395 successful first-time checks, 391 linked a Base variant. |
-| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
+| Candidate Proposal | [XP](../proposals/m1-xp.md). Trace actual includes and archive membership. Narrow optional port declarations and isolate pure CPU checks from unrelated Machine link inputs where proven safe. |
 | Files And ABI Surface | Relevant non-frozen Core, Board, RunOS and matching test headers and build descriptions. Preserve public contracts, Soft/WHP interchangeability and independent packages. |
 | Applicable Rules | [Execution](../../rules/EXECUTION.md), [architecture](../../rules/ARCHITECTURE.md), [seven gates](../../rules/CODING.md#seven-review-gates), [documentation](../../rules/DOCUMENT.md) and [media](../etc/operations/policy/source-policy.md#local-test-disks). |
 | Verification | Use existing S9 logs and Ninja graphs. Check dependency propagation and affected paths before one combined Windows qualification at code completion. Both applicable ABIs, RunOS-only integration, frozen identities, manifests, release and preview checks. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Account for header fan-out, object rebuilds, library-only relinks, stamp refresh and incomplete work separately. Prove true consumers still rebuild. Check sector transfers, wake and both graphical desktops. |
 | Asset Needs | Canonical installed disks in Overlay only. Keep 275 GiB free on O: and retain Ninja and ccache. |
 | Reporting Requirements | Per ABI and component report compile and link counts, wall time, residual dependencies and actual preview SHA-256. Retain failure evidence and verify remote by owner. |
 | Stop Conditions | Missing dependency proof, stale outputs, changed device or CPU behavior, lost coverage, frozen drift or space risk. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
+| Exit Criteria | Demonstrate reduced unrelated invalidation, explain residuals, pass affected gates, verify preview, clean temporary outputs and reclose T23 before any successor. |
 | Original Owner Request | Reopen T23 and add S10 for build governance. |
 | Similar-Issue Sweep | Check port, runtime, executor and HDC interfaces across both backends, trained and untrained archives, CPU-only tests and product entries. |
 
