@@ -1993,3 +1993,31 @@ after and pair with the live glass probe. No production change.
 All isolated Overlay hosts exited zero. Test +94/-9. No driver,
 protocol or disk change. Direct scanout success does not establish
 9Ex exclusive creation or Vista composition. Joint gate pending.
+
+### S3 P67 Single-command composed desktop handoff
+
+Run glass.exe /handoff beside transfer.exe in the guest test directory.
+Require active composition and one adapter, execute transfer.exe /scanout
+with the existing message-aware child wait, then open a fresh 9Ex instance
+and require the same adapter LUID and active composition. Run the full
+desktop HAL, live transparency, thumbnail and timing checks after release.
+This keeps raw scanout separate from 9Ex /flip device creation.
+
+Strict build initially rejected EqualLuid in the guest toolchain.
+Compare both fields directly. Strict addon tests and builds took
+8.278 s Vista and 8.378 s Win7. Compared all 18 single-probe option
+and enum pairs to P66, identical after conversion to a lookup table.
+
+Win7 SP1 x86 step 101, isolated Overlay, 1024x768. Basic rejected
+handoff with exit 1. After stock Aero selection transfer reported
+flip, release and both destroys zero. Adapter 5255:0004, KMT and
+9Ex LUID 00000000:00038062. HAL readbacks 220000, 000088, 052949.
+Thumbnail BGR 0000ff, ff0000, 0000ff. Glass 6969ff, ff6969, 6969ff.
+Submitted 7519 to 7580, confirmed 7517 to 7574. Opaque zero, visible
+one and process exit zero. The existing /share exchange read ff226688
+and ff884422, both processes exited zero. See win7-step101-negative,
+-selected, -result, -exit and -share. Host exited zero after X.
+
+Tests +78/-24. Reuse the child launcher, bounded wait and desktop
+assertions. No runtime, release package or persistent guest changes.
+No Vista composition or performance claim. S3 and joint gate remain open.

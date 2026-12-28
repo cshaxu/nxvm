@@ -1203,6 +1203,68 @@ static BOOL app_runos_test_addon_wddm_level9(void)
     return ok;
 }
 
+static BOOL app_runos_test_addon_wddm_select_probe(LPCWSTR name, app_runos_test_addon_wddm_probe *probe)
+{
+    static const struct {
+        LPCWSTR name;
+        app_runos_test_addon_wddm_probe probe;
+    } options[] = {
+        {L"/hal", APP_RUNOS_TEST_ADDON_WDDM_HAL},
+        {L"/reset", APP_RUNOS_TEST_ADDON_WDDM_RESET},
+        {L"/depth", APP_RUNOS_TEST_ADDON_WDDM_DEPTH},
+        {L"/stencil", APP_RUNOS_TEST_ADDON_WDDM_STENCIL},
+        {L"/luma", APP_RUNOS_TEST_ADDON_WDDM_LUMA},
+        {L"/bc", APP_RUNOS_TEST_ADDON_WDDM_BC},
+        {L"/formats", APP_RUNOS_TEST_ADDON_WDDM_FORMATS},
+        {L"/output", APP_RUNOS_TEST_ADDON_WDDM_OUTPUT},
+        {L"/mip", APP_RUNOS_TEST_ADDON_WDDM_MIP},
+        {L"/cube", APP_RUNOS_TEST_ADDON_WDDM_CUBE},
+        {L"/volume", APP_RUNOS_TEST_ADDON_WDDM_VOLUME},
+        {L"/scaled", APP_RUNOS_TEST_ADDON_WDDM_SCALED},
+        {L"/front", APP_RUNOS_TEST_ADDON_WDDM_FRONT},
+        {L"/resetflip", APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP},
+        {L"/flip", APP_RUNOS_TEST_ADDON_WDDM_FLIP},
+        {L"/discard", APP_RUNOS_TEST_ADDON_WDDM_DISCARD},
+        {L"/target", APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET},
+        {L"/share", APP_RUNOS_TEST_ADDON_WDDM_SHARE},
+    };
+    for (UINT i = 0; i < ARRAYSIZE(options); ++i) {
+        if (lstrcmpW(name, options[i].name)) continue;
+        *probe = options[i].probe;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Reopen 9Ex after changing owners. A cached adapter list cannot
+ * establish that the compositor recovered on the original adapter. */
+static BOOL app_runos_test_addon_wddm_active(LUID *id)
+{
+    IDirect3D9Ex *api;
+    BOOL enabled = FALSE;
+    if (FAILED(DwmIsCompositionEnabled(&enabled)) || !enabled) return FALSE;
+    if (FAILED(Direct3DCreate9Ex(D3D_SDK_VERSION, &api))) return FALSE;
+    BOOL ok = IDirect3D9Ex_GetAdapterCount(api) == 1 &&
+        SUCCEEDED(IDirect3D9Ex_GetAdapterLUID(api, D3DADAPTER_DEFAULT, id));
+    IDirect3D9Ex_Release(api);
+    return ok;
+}
+
+static BOOL app_runos_test_addon_wddm_handoff(void)
+{
+    WCHAR path[MAX_PATH], command[] = L"transfer.exe /scanout";
+    LUID before, after;
+    DWORD length = GetModuleFileNameW(NULL, path, MAX_PATH);
+    if (!length || length == MAX_PATH) return FALSE;
+    while (length && path[length - 1] != L'\\') --length;
+    if (!length || length + ARRAYSIZE(L"transfer.exe") > MAX_PATH) return FALSE;
+    lstrcpyW(path + length, L"transfer.exe");
+    return app_runos_test_addon_wddm_active(&before) &&
+        SUCCEEDED(app_runos_test_addon_wddm_child(path, command)) &&
+        app_runos_test_addon_wddm_active(&after) &&
+        before.LowPart == after.LowPart && before.HighPart == after.HighPart;
+}
+
 void WINAPI start(void)
 {
     int count;
@@ -1225,25 +1287,12 @@ void WINAPI start(void)
     } else if (count == 2 && !lstrcmpW(args[1], L"/adapter")) {
         LocalFree(args);
         ExitProcess(!app_runos_test_addon_wddm_enumerate());
-    } else if (count == 2 && !lstrcmpW(args[1], L"/hal")) probe = APP_RUNOS_TEST_ADDON_WDDM_HAL;
-    else if (count == 2 && !lstrcmpW(args[1], L"/reset")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET;
-    else if (count == 2 && !lstrcmpW(args[1], L"/depth")) probe = APP_RUNOS_TEST_ADDON_WDDM_DEPTH;
-    else if (count == 2 && !lstrcmpW(args[1], L"/stencil")) probe = APP_RUNOS_TEST_ADDON_WDDM_STENCIL;
-    else if (count == 2 && !lstrcmpW(args[1], L"/luma")) probe = APP_RUNOS_TEST_ADDON_WDDM_LUMA;
-    else if (count == 2 && !lstrcmpW(args[1], L"/bc")) probe = APP_RUNOS_TEST_ADDON_WDDM_BC;
-    else if (count == 2 && !lstrcmpW(args[1], L"/formats")) probe = APP_RUNOS_TEST_ADDON_WDDM_FORMATS;
-    else if (count == 2 && !lstrcmpW(args[1], L"/output")) probe = APP_RUNOS_TEST_ADDON_WDDM_OUTPUT;
-    else if (count == 2 && !lstrcmpW(args[1], L"/mip")) probe = APP_RUNOS_TEST_ADDON_WDDM_MIP;
-    else if (count == 2 && !lstrcmpW(args[1], L"/cube")) probe = APP_RUNOS_TEST_ADDON_WDDM_CUBE;
-    else if (count == 2 && !lstrcmpW(args[1], L"/volume")) probe = APP_RUNOS_TEST_ADDON_WDDM_VOLUME;
-    else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
-    else if (count == 2 && !lstrcmpW(args[1], L"/front")) probe = APP_RUNOS_TEST_ADDON_WDDM_FRONT;
-    else if (count == 2 && !lstrcmpW(args[1], L"/resetflip")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP;
-    else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;
-    else if (count == 2 && !lstrcmpW(args[1], L"/discard")) probe = APP_RUNOS_TEST_ADDON_WDDM_DISCARD;
-    else if (count == 2 && !lstrcmpW(args[1], L"/target")) probe = APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET;
-    else if (count == 2 && !lstrcmpW(args[1], L"/share")) probe = APP_RUNOS_TEST_ADDON_WDDM_SHARE;
-    else if (count == 3 && !lstrcmpW(args[1], L"/peer")) {
+    } else if (count == 2 && !lstrcmpW(args[1], L"/handoff")) {
+        if (!app_runos_test_addon_wddm_handoff()) ExitProcess(1);
+        probe = APP_RUNOS_TEST_ADDON_WDDM_DESKTOP;
+    } else if (count == 2) {
+        if (!app_runos_test_addon_wddm_select_probe(args[1], &probe)) ExitProcess(2);
+    } else if (count == 3 && !lstrcmpW(args[1], L"/peer")) {
         DWORD value = 0;
         for (const WCHAR *s = args[2]; *s; ++s) {
             DWORD digit = *s - L'0';

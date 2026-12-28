@@ -37,21 +37,26 @@ static HRESULT app_runos_test_addon_wddm_wait_peer(HANDLE process)
     }
 }
 
-static HRESULT app_runos_test_addon_wddm_peer(HANDLE token)
+static HRESULT app_runos_test_addon_wddm_child(LPCWSTR path, LPWSTR command)
 {
-    WCHAR path[MAX_PATH], command[48];
     STARTUPINFOW startup = {0};
     PROCESS_INFORMATION child;
-    DWORD length = GetModuleFileNameW(NULL, path, MAX_PATH);
-    if (!length || length == MAX_PATH) return HRESULT_FROM_WIN32(GetLastError());
     startup.cb = sizeof(startup);
-    wsprintfW(command, L"glass.exe /peer %lu", (DWORD)(ULONG_PTR)token);
     if (!CreateProcessW(path, command, NULL, NULL, FALSE, 0, NULL, NULL, &startup, &child))
         return HRESULT_FROM_WIN32(GetLastError());
     CloseHandle(child.hThread);
     HRESULT hr = app_runos_test_addon_wddm_wait_peer(child.hProcess);
     CloseHandle(child.hProcess);
     return hr;
+}
+
+static HRESULT app_runos_test_addon_wddm_peer(HANDLE token)
+{
+    WCHAR path[MAX_PATH], command[48];
+    DWORD length = GetModuleFileNameW(NULL, path, MAX_PATH);
+    if (!length || length == MAX_PATH) return HRESULT_FROM_WIN32(GetLastError());
+    wsprintfW(command, L"glass.exe /peer %lu", (DWORD)(ULONG_PTR)token);
+    return app_runos_test_addon_wddm_child(path, command);
 }
 
 static HRESULT app_runos_test_addon_wddm_exchange(IDirect3DDevice9Ex *device, HANDLE token)
