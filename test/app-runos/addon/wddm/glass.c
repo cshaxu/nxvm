@@ -342,6 +342,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
     APP_RUNOS_TEST_ADDON_WDDM_FRONT,
     APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP,
+    APP_RUNOS_TEST_ADDON_WDDM_FLIPEX,
     APP_RUNOS_TEST_ADDON_WDDM_FLIP,
     APP_RUNOS_TEST_ADDON_WDDM_DISCARD,
     APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET,
@@ -846,6 +847,31 @@ static HRESULT app_runos_test_addon_wddm_front(IDirect3DDevice9Ex *device, HWND 
     return hr;
 }
 
+/* Observe the composed desktop, without drawing into the flip HWND. */
+static BOOL app_runos_test_addon_wddm_visible(HWND window, D3DCOLOR color)
+{
+    POINT center = {160, 120};
+    COLORREF expected = RGB(color >> 16, color >> 8, color);
+    if (!ClientToScreen(window, &center)) return FALSE;
+    HDC dc = GetDC(NULL);
+    if (!dc) return FALSE;
+    COLORREF pixel;
+    MSG msg;
+    ULONGLONG start = GetTickCount64();
+    do {
+        while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+            DispatchMessage(&msg);
+        pixel = GetPixel(dc, center.x, center.y);
+        if (pixel == expected) break;
+        MsgWaitForMultipleObjects(0, NULL, FALSE, 16, QS_ALLINPUT);
+    } while (GetTickCount64() - start < 3000);
+    ReleaseDC(NULL, dc);
+    BOOL composed = FALSE;
+    HRESULT hr = DwmIsCompositionEnabled(&composed);
+    app_runos_test_addon_wddm_report("FlipEx BGR %06lx expected %06lx DWM %d\n", pixel, expected, composed);
+    return hr == S_OK && composed && pixel == expected;
+}
+
 static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     D3DPRESENT_PARAMETERS *params, app_runos_test_addon_wddm_probe probe, HANDLE token)
 {
@@ -853,15 +879,17 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
         HRESULT result = app_runos_test_addon_wddm_convert(device);
         if (FAILED(result)) return result;
     }
-    if (!params->Windowed) {
+    if (!params->Windowed || probe == APP_RUNOS_TEST_ADDON_WDDM_FLIPEX) {
         const D3DCOLOR colors[] = {0xff226688, 0xff884422};
         for (UINT i = 0; i < ARRAYSIZE(colors); ++i) {
             HRESULT result = IDirect3DDevice9Ex_Clear(device, 0, NULL, D3DCLEAR_TARGET, colors[i], 1.0f, 0);
             app_runos_test_addon_wddm_report("Clear %u %08lx\n", i, (DWORD)result);
             if (FAILED(result)) return result;
             result = IDirect3DDevice9Ex_PresentEx(device, NULL, NULL, NULL, NULL, 0);
-            app_runos_test_addon_wddm_report("Full screen %u %08lx\n", i, (DWORD)result);
+            app_runos_test_addon_wddm_report("PresentEx %u %08lx\n", i, (DWORD)result);
             if (result != S_OK) return result;
+            if (params->Windowed && !app_runos_test_addon_wddm_visible(params->hDeviceWindow, colors[i]))
+                return E_FAIL;
         }
         return app_runos_test_addon_wddm_fence(device);
     }
@@ -952,8 +980,12 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
         params.EnableAutoDepthStencil = TRUE;
         params.AutoDepthStencilFormat = probe == APP_RUNOS_TEST_ADDON_WDDM_STENCIL ? D3DFMT_D24S8 : D3DFMT_D16;
     }
-    if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL) params.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
     params.SwapEffect = D3DSWAPEFFECT_DISCARD;
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIPEX) {
+        params.SwapEffect = D3DSWAPEFFECT_FLIPEX;
+        params.BackBufferCount = 2;
+        params.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
+    } else if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL) params.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
     params.hDeviceWindow = window;
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP || probe == APP_RUNOS_TEST_ADDON_WDDM_DISCARD) {
         hr = app_runos_test_addon_wddm_fullscreen(api, &params, &mode, probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP);
@@ -1234,6 +1266,7 @@ static BOOL app_runos_test_addon_wddm_select_probe(LPCWSTR name, app_runos_test_
         {L"/scaled", APP_RUNOS_TEST_ADDON_WDDM_SCALED},
         {L"/front", APP_RUNOS_TEST_ADDON_WDDM_FRONT},
         {L"/resetflip", APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP},
+        {L"/flipex", APP_RUNOS_TEST_ADDON_WDDM_FLIPEX},
         {L"/flip", APP_RUNOS_TEST_ADDON_WDDM_FLIP},
         {L"/discard", APP_RUNOS_TEST_ADDON_WDDM_DISCARD},
         {L"/target", APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET},

@@ -2101,3 +2101,31 @@ and -result. No performance comparison. All hosts exited zero.
 No installed disk change. Removed the temporary probes, extra object,
 media image, loose binaries and raw capture. Test +19/-9. Production
 unchanged. No credit for 9Ex exclusive creation or Vista composition.
+
+### S3 P70 Win7 composed flip boundary
+
+Add an explicit /flipex diagnostic using the
+[9Ex windowed flip model](https://learn.microsoft.com/en-us/windows/win32/direct3darticles/direct3d-9ex-improvements).
+One window, two non-lockable buffers, interval one, no destination
+override. Reuse the exclusive clear and present sequence. Require
+both visible center colors with active composition and the event
+fence. Leave normal desktop, exclusive and KMT checks independent.
+
+Win7 SP1 x86 isolated Overlay, stock Aero at 1024x768.
+Strict MinGW probe 1.996 s, 31744 bytes. Step 109 HAL creation and
+first clear succeeded. First PresentEx did not return. Windows
+reported GLASS.EXE stopped. See win7-step109-flipex and -after.
+Subsequent windows were partially obscured. No usable event attribution.
+Step 110 added a temporary process-only error reporter (1.891 s).
+The same first present failed with c0000005 in d3d9.dll at 0001bf53,
+distinct from the exclusive 000497d3 site. No dump or inference
+of a common cause. See win7-step110-report.
+
+Same boot and adapter LUID 00000000:00037e56, regular desktop
+returned zero with RGB 220000, 000088, 052949 and zero references.
+Thumbnail BGR 0000ff, ff0000, 0000ff. Glass 6969ff, ff6969, 6969ff.
+DWM submitted and confirmed 7855 to 7874, opaque zero, visible one.
+See win7-step110-final. Both hosts exited zero. Removed the reporter,
+temporary media, loose binaries and raw frame. Test +36/-3,
+production unchanged. No new performance claim. Composed FlipEx
+remains failing. No credit for exclusive 9Ex or Vista DWM.
