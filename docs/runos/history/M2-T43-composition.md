@@ -1505,3 +1505,38 @@ installed disk, mode table, runtime or production code.
 See vista-step68-classic-log, -ex-log and -offsets. The normal desktop
 returned after closing the two error dialogs. Host launcher exited
 zero. No Large, release, protocol change or production line delta.
+
+### S3 short texture programs
+
+Step 69 captured short validated pixel instruction words and host QPC
+intervals on the Win7 SP1 Overlay. An earlier boot was shut down before
+setup because its scratch floppy still contained Vista files. Repacked
+and checked the Win7 SYS, DLL and probe bytes before installation.
+3779 samples used TEXLD r0,t1,s0 then MUL r0,r0,t2 and MOV oC0,r0.
+1234 omitted MUL. Specialize these two complete patterns for flat
+ARGB/XRGB without depth or fog. Keep all normal validation, sampler,
+blend, scissor and vertex processing. Compile the image entry offline,
+create it on demand and release it with the D3D11 device.
+
+Initial constant-index fetch failed X3507. The restricted 2D entry now
+samples slot zero directly. Filled explicit source fields after strict
+C initialization warnings. Incremental build 6.224 s, hardware fixture
+0.951 s including tint, changed swizzle fallback and copy. The previous
+LTO cache locking warning remains. Host and generator +32/-2, tests
++35, no protocol, guest or frozen changes.
+
+Step 70 used that implementation. In win7-step69-cost and -70-cost
+JSON, group by vertices, pixel and vertex lengths, clip and input
+dimensions and pixel words. Values are count, mean host submit,
+return through collection and nested source comparison in microseconds.
+Weight common groups by the smaller count. Four vertices, 3/15
+modulation (2548) took 1246 then 1208 us. Four vertices with the
+two-op copy (487) took 1092 then 1040 us. The 1024x768 modulation
+group alone (598 each) took 1758 then 1749 us. Four vertices with
+3/10 (91) took 2663 then 2687 us. These are observed command costs,
+not shader-only times, confirmed selection counts or desktop FPS.
+
+Both overlays passed HAL RGB 220000, 000088, 052949 and Glass BGR
+6969ff ff6969 6969ff with DWM 1 opaque 0 visible 1. Probe and host
+exits zero. See win7-step69-glass, win7-step70-result and both menu
+captures. No installed disk updates. Vista and joint acceptance open.

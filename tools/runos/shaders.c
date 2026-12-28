@@ -38,6 +38,7 @@ int wmain(int argc, wchar_t **argv)
     static const struct { const wchar_t *source; const char *entry, *name; } programs[] = {
         {L"strip.hlsl", "vs", "strip_vs"},
         {L"strip.hlsl", "ps", "strip_ps"},
+        {L"strip.hlsl", "psImage", "image_ps"},
         {L"strip.hlsl", "psDepth", "depth_ps"},
         {L"stretch.hlsl", "vs", "stretch_vs"},
         {L"stretch.hlsl", "ps", "stretch_ps"},

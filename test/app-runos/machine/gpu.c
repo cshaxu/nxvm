@@ -1216,6 +1216,40 @@ static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine,
     }
 }
 
+static void app_runos_test_machine_gpu_image(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const lib_u32 before = control->completed;
+    const float tint[] = {1, 0, 1, 1};
+    app_runos_test_machine_gpu_strip(strip);
+    control->packets = 1 + APP_RUNOS_BOARD_WIDE_BYTES / sizeof(app_runos_board_packet);
+    control->render = (app_runos_board_render){.pitch = 20, .rows = 4, .operand = 80,
+        .source_width = 1, .source_height = 1, .source_pitch = 4};
+    pixels[20] = 0x804468aau;
+    lib_memory_copy(strip->constants[0][0], tint, sizeof(tint));
+    strip->vertex.count = 3;
+    strip->vertex.code[1] = (app_runos_board_instruction){1, 51, 15, 0, {{13, 0xe4, 0, 0}}};
+    strip->vertex.code[2] = (app_runos_board_instruction){1, 52, 15, 0, {{16, 0xe4, 0, 0}}};
+    strip->pixel = (app_runos_board_program){.count = 3, .code = {
+        {66, 0, 15, 0, {{16, 0xe4, 0, 1}}},
+        {5, 0, 15, 0, {{0, 0xe4, 0, 0}, {17, 0xe4, 0, 1}}},
+        {1, 48, 15, 0, {{0, 0xe4, 0, 0}}}
+    }};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 1);
+    lib_test_assert(engine->gpu.image_pixel && pixels[6] == 0x804400aau);
+    strip->pixel.code[1].source[1].swizzle = 0x55; /* Green is zero on all lanes. */
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 2);
+    lib_test_assert(!pixels[6]);
+    strip->pixel.count = 2;
+    strip->pixel.code[1] = strip->pixel.code[2];
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, before + 3);
+    lib_test_assert(pixels[6] == pixels[20]);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -1352,6 +1386,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_autogen(&engine, pixels);
     app_runos_test_machine_gpu_blend(&engine, pixels);
     app_runos_test_machine_gpu_refresh(&engine, pixels);
+    app_runos_test_machine_gpu_image(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

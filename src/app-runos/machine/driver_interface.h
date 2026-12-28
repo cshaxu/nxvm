@@ -56,7 +56,7 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11DeviceContext3 *notifier;
     lib_win32_handle ready;
     struct ID3D11VertexShader *strip_vertex;
-    struct ID3D11PixelShader *strip_pixel, *depth_pixel;
+    struct ID3D11PixelShader *strip_pixel, *depth_pixel, *image_pixel;
     struct ID3D11Buffer *parameters;
     struct ID3D11VertexShader *vertex;
     struct ID3D11PixelShader *pixel, *linear_pixel;

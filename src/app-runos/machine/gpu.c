@@ -48,6 +48,7 @@ void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu)
     if (gpu->strip_vertex) ID3D11VertexShader_Release(gpu->strip_vertex);
     if (gpu->depth_pixel) ID3D11PixelShader_Release(gpu->depth_pixel);
     if (gpu->strip_pixel) ID3D11PixelShader_Release(gpu->strip_pixel);
+    if (gpu->image_pixel) ID3D11PixelShader_Release(gpu->image_pixel);
     for (unsigned i = 0; i < APP_RUNOS_BOARD_SAMPLERS; ++i)
         app_runos_machine_release_input(gpu, i);
     if (gpu->vertex) ID3D11VertexShader_Release(gpu->vertex);
@@ -791,6 +792,20 @@ static lib_bool app_runos_machine_draw_box(const app_runos_board_strip *strip, D
     return LIB_TRUE;
 }
 
+/* Match complete instructions after normal validation. No guest identifiers
+ * or cached handles participate in shader selection. */
+static lib_bool app_runos_machine_image_program(const app_runos_board_program *program)
+{
+    static const app_runos_board_instruction sample = {66, 0, 15, 0, {{16, 0xe4, 0, 1}}};
+    static const app_runos_board_instruction multiply = {5, 0, 15, 0, {{0, 0xe4, 0, 0}, {17, 0xe4, 0, 1}}};
+    static const app_runos_board_instruction output = {1, 48, 15, 0, {{0, 0xe4, 0, 0}}};
+    const lib_u32 n = program->count;
+    return (n == 2 || n == 3) &&
+        !lib_memory_compare(program->code, &sample, sizeof(sample)) &&
+        !lib_memory_compare(program->code + n - 1, &output, sizeof(output)) &&
+        (n == 2 || !lib_memory_compare(program->code + 1, &multiply, sizeof(multiply)));
+}
+
 static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     const app_runos_board_control *control, const lib_u8 *base, D3D11_BOX *box)
 {
@@ -825,6 +840,15 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
             (float)strip->state.width, (float)strip->state.height, strip->state.near_z, strip->state.far_z};
         vertex = gpu->strip_vertex;
         pixel = depth ? gpu->depth_pixel : gpu->strip_pixel;
+        if (!depth && !strip->state.fog && app_runos_machine_texture(control, 0).xrgb <= APP_RUNOS_BOARD_XRGB &&
+            app_runos_machine_image_program(&strip->pixel)) {
+            if (!gpu->image_pixel) {
+                hr = ID3D11Device_CreatePixelShader(gpu->device, app_runos_machine_image_ps,
+                    sizeof(app_runos_machine_image_ps), LIB_NULL, &gpu->image_pixel);
+                if (FAILED(hr)) return hr;
+            }
+            pixel = gpu->image_pixel;
+        }
     } else {
         HRESULT hr = app_runos_machine_stretch_program(gpu, job->linear);
         if (FAILED(hr)) return hr;

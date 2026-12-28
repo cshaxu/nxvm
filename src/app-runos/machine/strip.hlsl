@@ -1,5 +1,5 @@
 /* The GPU interprets a bounded vector program. Source selection and
- * opcodes use integer fields only. Only the fixed interpreter is compiled. */
+ * opcodes use integer fields only. All entry points are compiled offline. */
 cbuffer Params {
     uint4 vsCode[256];
     uint4 psCode[96];
@@ -227,6 +227,11 @@ float4 shade(V v, out float d) {
 float4 ps(V v) : SV_Target {
     float d;
     return shade(v, d);
+}
+/* Full-mask TEXLD, optional modulation and MOV, without depth or fog. */
+float4 psImage(V v) : SV_Target {
+    float4 c = image[0].SampleBias(smp[0], v.link[1].xy, 0);
+    return len2.y == 3 ? c * v.link[2] : c;
 }
 float4 psDepth(V v, out float d : SV_Depth) : SV_Target {
     float z = v.pos.z;
