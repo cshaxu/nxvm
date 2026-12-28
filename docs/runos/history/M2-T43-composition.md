@@ -1453,3 +1453,33 @@ This trace predates deferral. Both revisions passed targeted
 hardware checks including packed, padded, repeated and single-bit
 changes on row two. Final incremental graph seven steps. Machine
 +31/-1 and fixture +24. No guest or protocol changes. No Large yet.
+
+### S3 fixed shader compilation
+
+Step 66 first four-vertex draw (2/9 pixel/vertex, 54x40 input,
+1024x768 clip) spent 1322.476 ms submitting. Timing the two
+D3DCompile calls in the hardware fixture gave 743.790 and
+879.912 ms versus 1.119 and 1.706 ms creating the objects.
+These are separate samples. Move all six fixed entry points to
+a single Ninja rule. No new SDK installation or runtime files.
+
+Extracting the existing shader strings initially gave byte-identical
+output at all six entries. X4000 also occurred on the original fetch
+switch. Put the zero fallback inside the switch. The two affected
+pixel blobs each shrank by 976 bytes. The other four instruction
+streams matched. With warnings fatal all six SHDR chunks match the
+corrected sources. The warning case exited 1 without leaving an
+output header. Final incremental build 11.867 s. Hardware GPU fixture
+1.803 s. LTO linker still warns about missing cache file locking.
+
+Step 67 isolated Win7 SP1 Overlay, same first draw fields, 187.911 ms
+submission (-85.8 percent). No total boot claim. The P47 deferred
+copy hit 2864 of 2912 1357x780 4/3/15 draws, mean submission 765 us
+including 215 us comparison/copy, return through collection 479 us.
+HAL and Glass pixels matched step 66, DWM 1 opaque 0 visible 1,
+exit zero, menu opened with the console visible through it. Launcher
+exit zero. See win7-step67.txt, -aero, -glass and -menu.
+
+GPU C +15/-164, extracted HLSL +256, generator +57, product CMake
++16/-2, test CMake +5/-5. No changes to guest binaries or PCI ABI.
+This is targeted evidence. Vista admission and joint Large remain open.
