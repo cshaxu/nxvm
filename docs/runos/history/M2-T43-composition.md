@@ -1283,3 +1283,31 @@ margins in the captured frame. No adaptive latency claim.
 Personalization close animation was visibly slow. See
 win7-step55-aero, -test, -max2 and -restored. This is an
 Overlay development result, not an installed driver release.
+
+### S3 Vista resource boundary
+
+Vista SP2 step 55, same driver sources and isolated Overlay.
+Windowed HAL pixels matched. The Windows Aero selection returned
+to Basic. Both Dwm.exe application events 1000 named d3d9.dll
+6.0.6002.18005, C0000005. See vista-step55-result,
+-colors, -aero and -events. In step 56 the separate /flip probe
+also stopped working. The stale desktop prevented a reliable
+event read. Both hosts exited zero.
+
+The Vista public symbol identifier from the guest debug directory
+was F2F2C4AF28264AE38E0F6B59235D37F22. Microsoft symbol server
+d3d9.pdb, local DbgHelp attribution only, no redistribution or
+import. See vista-step56-guid and -flipdone.
+
+Step 57 used the same production driver with a scratch version
+of our /flip application reporting only D3D9 frame positions via
+StackWalk64. The 800x600 XRGB 60 Hz device type succeeded. The
+process failed with C0000005. The public call path resolved to
+CreateDeviceEx, CreateDeviceImpl, Init, EnableFullscreen,
+D3D9SetDisplayMode and D3D9SetDisplayModeLH +94. Repeating the
+Aero selection on that desktop and fitting the event text within
+the visible window confirmed 0003CC60 in Dwm.exe, identical to
+the probe. Discard the cropped reading CC60. No resource constructor
+attribution. See vista-step57-functions, -frames and -desktop.
+Host exit zero. This localizes the transition and does not yet
+identify the missing prerequisite. No memory dumps or disk updates.
