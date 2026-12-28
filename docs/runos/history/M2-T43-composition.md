@@ -2187,3 +2187,33 @@ It does not test system ownership of a presentation queue or prove a
 FlipEx or exclusive present. Keep both failures open. No benchmark.
 Both launchers exited zero. Removed temporary media, loose binaries
 and raw capture. Installed disks unchanged. O free 280.72 GiB.
+
+### S3 P73 Visible exclusive page order
+
+P69 used the same fill on both pages. Retain both present counts,
+intervals and release assertions but distinguish synchronized back
+RGB 226688 from immediate primary RGB 884422. Strict x86 transfer
+build Vista 0.438 s and Win7 0.464 s. Test +4/-4, production unchanged.
+
+Independent temporary host observation checked the window PID and
+image path, then sampled GetPixel at 1/6, 1/3 and 1/2 of each client
+dimension. Require all three points to agree on BGR 886622 followed
+by 224488, within ten seconds. No delay added to the guest. Fixed
+signedness and indentation warnings before the strict observer build.
+
+| Isolated Overlay | Host observations in ms from input completion | Result |
+| --- | --- | --- |
+| Vista SP2 Basic step 115 /scanout | 3234 then 3250 | 217 samples, two pages, desktop primary reopened at 664x521 |
+| Win7 SP1 Aero step 116 /handoff | 4313 then 4329 | 286 samples, two pages, composition restored |
+
+These are host sample times including process startup, not flip
+latencies or sustained cadence. Both releases and both pairs of
+destroys returned zero. Win7 thumbnail BGR 0000ff, ff0000, 0000ff.
+Glass 6969ff, ff6969, 6969ff. DWM submitted 6304 to 6333, confirmed
+6302 to 6332. Opaque zero, visible one, peer and desktop exit zero.
+See vista-step115-result and win7-step116-result. Only the direct
+DDI/KMT path has this two-page proof. Keep 9Ex exclusive initialization,
+Vista composition and windowed FlipEx failures distinct and open.
+
+Both hosts exited zero. Installed disks unchanged. Removed temporary
+observer, raw capture, loose binaries and media. O free 280.70 GiB.

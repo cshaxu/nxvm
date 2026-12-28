@@ -459,10 +459,10 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_flip(HANDLE handle, const D3DD
     return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
 }
 
-static HRESULT app_runos_test_addon_wddm_page(HANDLE device, HANDLE back)
+static HRESULT app_runos_test_addon_wddm_page(HANDLE device, HANDLE back, D3DCOLOR color)
 {
     D3DDDIARG_COLORFILL fill = {back, 0, {0, 0, app_runos_test_addon_wddm_current.Width,
-        app_runos_test_addon_wddm_current.Height}, 0xff226688};
+        app_runos_test_addon_wddm_current.Height}, color};
     D3DDDIARG_PRESENT present = {0};
     HRESULT hr = app_runos_test_addon_wddm_ops.pfnColorFill(device, &fill);
     if (hr) return app_runos_test_addon_wddm_failed("Fill", hr);
@@ -501,10 +501,10 @@ static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary, HANDLE *back)
     if (hr) return app_runos_test_addon_wddm_failed("Back", hr);
     *back = args.hResource;
     app_runos_test_addon_wddm_interval = D3DDDI_FLIPINTERVAL_ONE;
-    hr = app_runos_test_addon_wddm_page(device, *back);
+    hr = app_runos_test_addon_wddm_page(device, *back, 0xff226688);
     if (hr) return hr;
     app_runos_test_addon_wddm_interval = D3DDDI_FLIPINTERVAL_IMMEDIATE;
-    hr = app_runos_test_addon_wddm_page(device, *primary);
+    hr = app_runos_test_addon_wddm_page(device, *primary, 0xff884422);
     if (hr) return hr;
     return app_runos_test_addon_wddm_count == 2 ? S_OK : E_FAIL;
 }
