@@ -11,7 +11,8 @@
 #define APP_RUNOS_ADDON_WDDM_MIP_ABI 22u
 #define APP_RUNOS_ADDON_WDDM_CUBE_ABI 23u
 #define APP_RUNOS_ADDON_WDDM_VOLUME_ABI 24u
-#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_VOLUME_ABI
+#define APP_RUNOS_ADDON_WDDM_FORMAT_ABI 25u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_FORMAT_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -36,11 +37,20 @@ static __inline int app_runos_addon_wddm_depth_format(D3DDDIFORMAT format)
     return format == D3DDDIFMT_D16 || format == D3DDDIFMT_D24S8;
 }
 
+static __inline int app_runos_addon_wddm_signed_format(D3DDDIFORMAT format)
+{
+    return format == D3DDDIFMT_V8U8 || format == D3DDDIFMT_Q8W8V8U8;
+}
+
 static __inline UINT app_runos_addon_wddm_encoding(D3DDDIFORMAT format)
 {
     switch (format) {
+    case D3DDDIFMT_V8U8: return APP_RUNOS_BOARD_V8U8;
+    case D3DDDIFMT_Q8W8V8U8: return APP_RUNOS_BOARD_Q8W8V8U8;
     case D3DDDIFMT_DXT1: return APP_RUNOS_BOARD_BC1;
+    case D3DDDIFMT_DXT2:
     case D3DDDIFMT_DXT3: return APP_RUNOS_BOARD_BC2;
+    case D3DDDIFMT_DXT4:
     case D3DDDIFMT_DXT5: return APP_RUNOS_BOARD_BC3;
     case D3DDDIFMT_L8: return APP_RUNOS_BOARD_L8;
     case D3DDDIFMT_X8R8G8B8: return APP_RUNOS_BOARD_XRGB;
@@ -50,7 +60,7 @@ static __inline UINT app_runos_addon_wddm_encoding(D3DDDIFORMAT format)
 
 static __inline int app_runos_addon_wddm_compressed(D3DDDIFORMAT format)
 {
-    return app_runos_addon_wddm_encoding(format) >= APP_RUNOS_BOARD_BC1;
+    return app_runos_board_block_format(app_runos_addon_wddm_encoding(format));
 }
 
 static __inline int app_runos_addon_wddm_aligned(UINT pixels, D3DDDIFORMAT format)
@@ -66,7 +76,7 @@ static __inline UINT app_runos_addon_wddm_units(UINT pixels, D3DDDIFORMAT format
 static __inline int app_runos_addon_wddm_texture_format(D3DDDIFORMAT format)
 {
     return format == D3DDDIFMT_L8 || app_runos_addon_wddm_surface_format(format) ||
-        app_runos_addon_wddm_compressed(format);
+        app_runos_addon_wddm_signed_format(format) || app_runos_addon_wddm_compressed(format);
 }
 
 static __inline UINT app_runos_addon_wddm_block_bytes(D3DDDIFORMAT format)

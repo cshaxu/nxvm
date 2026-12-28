@@ -56,6 +56,9 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
     if (app_runos_addon_wddm_compressed(data.format) && (data.shared ||
         adapter->draw_revision < APP_RUNOS_BOARD_BC_REVISION ||
         !app_runos_addon_wddm_aligned(data.width | data.height, data.format))) return STATUS_NOT_SUPPORTED;
+    if ((app_runos_addon_wddm_signed_format(data.format) ||
+        data.format == D3DDDIFMT_DXT2 || data.format == D3DDDIFMT_DXT4) &&
+        (data.shared || adapter->draw_revision < APP_RUNOS_BOARD_FORMAT_REVISION)) return STATUS_NOT_SUPPORTED;
     if (data.format == D3DDDIFMT_L8 && (data.shared || adapter->draw_revision < APP_RUNOS_BOARD_LUMA_REVISION))
         return STATUS_NOT_SUPPORTED;
     if (data.format == D3DDDIFMT_D24S8 && adapter->draw_revision < APP_RUNOS_BOARD_STENCIL_REVISION)

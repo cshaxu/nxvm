@@ -145,7 +145,11 @@ static BOOL app_runos_addon_wddm_surface_supported(const D3DDDIARG_CREATERESOURC
 {
     const D3DDDI_RESOURCEFLAGS flags = args->Flags;
     BOOL compressed = app_runos_addon_wddm_compressed(args->Format);
-    if (flags.Volume && (flags.CubeMap || flags.ZBuffer || compressed)) return FALSE;
+    BOOL vector = app_runos_addon_wddm_signed_format(args->Format);
+    if (abi < APP_RUNOS_ADDON_WDDM_FORMAT_ABI &&
+        (vector || args->Format == D3DDDIFMT_DXT2 || args->Format == D3DDDIFMT_DXT4)) return FALSE;
+    if (flags.CubeMap && args->Format == D3DDDIFMT_V8U8) return FALSE;
+    if (flags.Volume && (flags.CubeMap || flags.ZBuffer || compressed || vector)) return FALSE;
     if (flags.ZBuffer)
         return args->Pool != D3DDDIPOOL_SYSTEMMEM && !flags.SharedResource && !flags.Texture && !flags.CubeMap &&
             !flags.Primary && !flags.RenderTarget && app_runos_addon_wddm_depth_format(args->Format) &&
@@ -155,7 +159,7 @@ static BOOL app_runos_addon_wddm_surface_supported(const D3DDDIARG_CREATERESOURC
         return FALSE;
     if (args->Format == D3DDDIFMT_L8 && abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI) return FALSE;
     if (args->Pool == D3DDDIPOOL_SYSTEMMEM || args->SurfCount > 1 || flags.Volume ||
-        compressed || args->Format == D3DDDIFMT_L8)
+        compressed || vector || args->Format == D3DDDIFMT_L8)
         return (flags.Texture || flags.CubeMap || flags.Volume) && !flags.SharedResource && !flags.Primary && !flags.RenderTarget &&
             app_runos_addon_wddm_texture_format(args->Format);
     return app_runos_addon_wddm_surface_format(args->Format);

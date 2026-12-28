@@ -55,6 +55,15 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 20 and ABI 25 add V8U8 and Q8W8V8U8 signed normalized
+sampling. V8U8 uses two bytes per texel and only 2D views.
+Q8W8V8U8 uses four and also supports cubes. Only codes 3 through
+5 use block layout. DXT2 and DXT4 share BC2 and BC3 storage with
+DXT3 and DXT5. The driver preserves premultiplied data as supplied.
+Bit 7 of address V selects native sRGB decoding for RGB and BC
+inputs, independently of W addressing and mip selection. The texture
+view cache includes this bit. Render target writes remain linear.
+
 Revision 19 and ABI 24 support RGB and L8 volumes up to 256 texels
 per axis. Each mip level contains all its depth slices. Depth halves
 alongside width and height down to one. Allocation and board validation

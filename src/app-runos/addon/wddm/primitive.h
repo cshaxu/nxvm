@@ -439,20 +439,27 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         strip->stencil.d24s8 = 1;
     }
     strip->state.address_u = device->sampler[0].address_u;
-    strip->state.address_v = device->sampler[0].address_v;
+    strip->state.address_v = (BYTE)(device->sampler[0].address_v & ~APP_RUNOS_BOARD_SRGB_READ);
     strip->state.min_filter = device->sampler[0].min_filter;
     strip->state.mag_filter = device->sampler[0].mag_filter;
     for (i = 0; i < vertices->sources; ++i) {
         UINT slot = vertices->slot[i];
         const app_runos_addon_wddm_resource *resource = device->texture[slot];
         UINT encoding = app_runos_addon_wddm_encoding(resource->format);
+        BYTE address_v = device->sampler[slot].address_v;
+        if (!app_runos_addon_wddm_srgb_read(resource->format))
+            address_v = (BYTE)(address_v & ~APP_RUNOS_BOARD_SRGB_READ);
         if (slot) {
             app_runos_board_texture *texture = &strip->textures[slot - 1];
             *texture = device->sampler[slot];
+            texture->address_v = address_v;
             texture->width = resource->width;
             texture->height = resource->height;
             texture->xrgb = encoding;
-        } else strip->state.source_xrgb = (BYTE)encoding;
+        } else {
+            strip->state.address_v = address_v;
+            strip->state.source_xrgb = (BYTE)encoding;
+        }
     }
     if (device->target->format == D3DDDIFMT_X8R8G8B8) {
         strip->state.source = app_runos_addon_wddm_opaque_factor(strip->state.source);

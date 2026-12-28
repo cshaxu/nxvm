@@ -989,6 +989,74 @@ static void app_runos_test_machine_gpu_volume(app_runos_machine_engine *engine, 
     lib_test_assert(pixels[6] == 0xff797979u);
 }
 
+static void app_runos_test_machine_gpu_signed(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    app_runos_test_machine_gpu_sample(control, 2, 4, 0.75f);
+    /* Bias signed components into [0,1] before the UNORM target clamps them. */
+    const float half[] = {0.5f, 0.5f, 0.5f, 0.5f};
+    lib_memory_copy(strip->constants[1][0], half, sizeof(half));
+    strip->pixel = (app_runos_board_program){.count = 2, .code = {
+        {66, 0, 15, 0, {{12, 0xe4}}},
+        {4, 48, 15, 0, {{0, 0xe4}, {16, 0xe4}, {16, 0xe4}}}
+    }};
+    strip->state.source_xrgb = APP_RUNOS_BOARD_V8U8;
+    pixels[21] = 0x7f800000u; /* U=-128, V=127 in the second texel of row 1. */
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 84);
+    lib_test_assert((pixels[6] & 0x00ffff00u) == 0x0000ff00u);
+
+    control->render.source_pitch = 8;
+    strip->state.source_xrgb = APP_RUNOS_BOARD_Q8W8V8U8;
+    pixels[23] = 0x8140807fu; /* U=127, V=-128, W=64, Q=-127. */
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 85);
+    lib_test_assert(pixels[6] == 0x00ff00c0u);
+}
+
+static void app_runos_test_machine_gpu_srgb(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    app_runos_test_machine_gpu_sample(control, 1, 4, 0);
+    pixels[20] = 0x80808080u;
+    /* Only the transfer function changes. Alpha stays linear. */
+    for (unsigned i = 0; i < 3; ++i) {
+        strip->state.address_v = 3u | (i == 1 ? APP_RUNOS_BOARD_SRGB_READ : 0);
+        app_runos_test_machine_gpu_submit(engine);
+        app_runos_test_machine_gpu_finish(engine, 86 + i);
+        lib_test_assert(pixels[6] == (i == 1 ? 0x80373737u : pixels[20]));
+    }
+    /* Clamp W to the last XRGB slice with the sRGB bit set. */
+    const float uvw[] = {0, 0, 1.25f, 1};
+    lib_memory_copy(strip->constants[0][0], uvw, sizeof(uvw));
+    strip->state.source_xrgb = APP_RUNOS_BOARD_XRGB;
+    strip->state.address_v = 3u | (3u << 4) | APP_RUNOS_BOARD_SRGB_READ;
+    strip->volume_depth = 2;
+    pixels[21] = 0x008000ffu;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 89);
+    lib_test_assert(pixels[6] == 0xff3700ffu);
+
+    /* Red 16/31 decodes near 59/255. Alpha comes from the compressed block. */
+    app_runos_test_machine_gpu_sample(control, 4, 8, 0);
+    strip->state.address_v = 3u | APP_RUNOS_BOARD_SRGB_READ;
+    for (unsigned i = 0; i < 3; ++i) {
+        strip->state.source_xrgb = APP_RUNOS_BOARD_BC1 + i;
+        control->render.source_pitch = i ? 16 : 8;
+        pixels[20] = i ? 0xaau : 0x8000u;
+        pixels[21] = 0;
+        pixels[22] = 0x8000u;
+        pixels[23] = 0;
+        app_runos_test_machine_gpu_submit(engine);
+        app_runos_test_machine_gpu_finish(engine, 90 + i);
+        const lib_u32 red = (pixels[6] >> 16) & 255u;
+        lib_test_assert(red >= 58 && red <= 60);
+        lib_test_assert((pixels[6] & 0xff00ffffu) == (i ? 0xaa000000u : 0xff000000u));
+    }
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -1114,6 +1182,8 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_mips(&engine, pixels);
     app_runos_test_machine_gpu_cube(&engine, pixels);
     app_runos_test_machine_gpu_volume(&engine, pixels);
+    app_runos_test_machine_gpu_signed(&engine, pixels);
+    app_runos_test_machine_gpu_srgb(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

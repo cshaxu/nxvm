@@ -453,6 +453,21 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     lib_test_assert(display->control.queued && display->control.strip.textures[14].offset == display->chip.bytes - 4);
     app_runos_board_display_finish(display, LIB_TRUE);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    /* A pair of signed RG texels fits the last word. RGBA needs two. */
+    strip.textures[14].width = 2;
+    strip.textures[14].xrgb = APP_RUNOS_BOARD_Q8W8V8U8;
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
+        sizeof(strip)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_submit(core, display, &luma);
+    lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    strip.textures[14].xrgb = APP_RUNOS_BOARD_V8U8;
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
+        sizeof(strip)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_submit(core, display, &luma);
+    lib_test_assert(display->control.queued);
+    app_runos_board_display_finish(display, LIB_TRUE);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     /* One BC1 block must fit exactly. BC3 needs twice as much space. */
     const app_runos_test_integration_machine_gpu_record bc = {
         1, 36, 8, display->chip.bytes - 8, 64, (4u << 16) | 4u, (4u << 16) | 2u, 8, 16
@@ -594,7 +609,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_solid_draw(core, display);
     app_runos_test_integration_machine_clipped_stretch(core, display);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
-    lib_test_assert(display->control.completed == 12); /* upload, five compact, extended, wide, multi, L8, BC1 and stretch */
+    lib_test_assert(display->control.completed == 13); /* upload, five compact, extended, wide, multi, L8, RG, BC1 and stretch */
     const app_runos_test_integration_machine_gpu_record z = {1, 36, 13, 0xff123456u, 80, 4, 2, 8, 0};
     const app_runos_test_integration_machine_gpu_record mask = {1, 36, 14, 0x78ffffffu, 80, 4, 1, 8, 0};
     display->chip.pixels[20] = display->chip.pixels[21] = display->chip.pixels[22] = 0xab000000u;

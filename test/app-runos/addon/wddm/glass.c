@@ -268,6 +268,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_STENCIL,
     APP_RUNOS_TEST_ADDON_WDDM_LUMA,
     APP_RUNOS_TEST_ADDON_WDDM_BC,
+    APP_RUNOS_TEST_ADDON_WDDM_FORMATS,
     APP_RUNOS_TEST_ADDON_WDDM_MIP,
     APP_RUNOS_TEST_ADDON_WDDM_CUBE,
     APP_RUNOS_TEST_ADDON_WDDM_VOLUME,
@@ -284,18 +285,41 @@ typedef enum app_runos_test_addon_wddm_probe {
  * bits per texel. BC3 selects its first alpha endpoint throughout. */
 static void app_runos_test_addon_wddm_blocks(const D3DLOCKED_RECT *map, D3DFORMAT format)
 {
+    /* Premultiplied DXT2/4 use red and blue at 8/31, below either alpha. */
+    const DWORD endpoints = format == D3DFMT_DXT2 || format == D3DFMT_DXT4 ? 0x00084000 : 0x001ff800;
     for (int y = 0; y < 4; ++y) {
         DWORD *block = (DWORD *)((BYTE *)map->pBits + y * map->Pitch);
         for (int x = 0; x < 4; ++x) {
-            if (format == D3DFMT_DXT3) {
+            if (format == D3DFMT_DXT2 || format == D3DFMT_DXT3) {
                 *block++ = 0xaaaaaaaa;
                 *block++ = 0xaaaaaaaa;
-            } else if (format == D3DFMT_DXT5) {
+            } else if (format == D3DFMT_DXT4 || format == D3DFMT_DXT5) {
                 *block++ = 0x00000066;
                 *block++ = 0;
             }
-            *block++ = 0x001ff800; /* RGB565 red and blue endpoints */
+            *block++ = endpoints;
             *block++ = x < 2 ? 0 : 0x55555555;
+        }
+    }
+}
+
+static void app_runos_test_addon_wddm_texels(const D3DLOCKED_RECT *map, D3DFORMAT format)
+{
+    DWORD left, right;
+    int half;
+    /* Eight texels per half, packed into complete words. */
+    switch (format) {
+    case D3DFMT_L8: half = 2; left = 0x33333333; right = 0xcccccccc; break;
+    case D3DFMT_V8U8: half = 4; left = 0x7f817f81; right = 0x7f7f7f7f; break;
+    case D3DFMT_Q8W8V8U8: half = 8; left = 0x7f818181; right = 0x7f817f7f; break;
+    case D3DFMT_A8R8G8B8: half = 8; left = right = 0xff808080; break;
+    default: app_runos_test_addon_wddm_blocks(map, format); return;
+    }
+    for (int y = 0; y < 16; ++y) {
+        DWORD *row = (DWORD *)((BYTE *)map->pBits + y * map->Pitch);
+        for (int x = 0; x < half; ++x) {
+            row[x] = left;
+            row[x + half] = right;
         }
     }
 }
@@ -305,6 +329,9 @@ static HRESULT app_runos_test_addon_wddm_sample_texture(IDirect3DDevice9Ex *devi
     D3DFORMAT format, DWORD left, DWORD right)
 {
     static const float white[] = {1, 1, 1, 1};
+    /* Reverse U and W before UNORM clamping to distinguish -1 from zero. */
+    static const float reverse[] = {-1, 1, -1, 1};
+    const BOOL bump = format == D3DFMT_V8U8 || format == D3DFMT_Q8W8V8U8;
     IDirect3DTexture9 *texture = NULL;
     D3DLOCKED_RECT map;
     HRESULT hr;
@@ -312,20 +339,52 @@ static HRESULT app_runos_test_addon_wddm_sample_texture(IDirect3DDevice9Ex *devi
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_DYNAMIC,
         format, D3DPOOL_DEFAULT, &texture, NULL));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_LockRect(texture, 0, &map, NULL, 0));
-    if (format == D3DFMT_L8) {
-        for (int y = 0; y < 16; ++y) {
-            BYTE *row = (BYTE *)map.pBits + y * map.Pitch;
-            for (int x = 0; x < 16; ++x) row[x] = x < 8 ? 0x33 : 0xcc;
-        }
-    } else app_runos_test_addon_wddm_blocks(&map, format);
+    app_runos_test_addon_wddm_texels(&map, format);
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_UnlockRect(texture, 0));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, white, 0.f, 1.f));
+    if (format == D3DFMT_A8R8G8B8) {
+        /* sRGB 128 decodes to linear 55. Reuse the same bound texture. */
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetSamplerState(device, 0, D3DSAMP_SRGBTEXTURE, TRUE));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, white, 0x373737));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetSamplerState(device, 0, D3DSAMP_SRGBTEXTURE, FALSE));
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, bump ? reverse : white, 0.f, 1.f));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_readback(back, 80, left));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_readback(back, 240, right));
     hr = IDirect3DDevice9Ex_PresentEx(device, NULL, NULL, NULL, NULL, 0);
 done:
     if (texture) IDirect3DTexture9_Release(texture);
+    return hr;
+}
+
+static HRESULT app_runos_test_addon_wddm_formats(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
+    BOOL extended)
+{
+    HRESULT hr;
+    if (extended) {
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
+            D3DFMT_V8U8, 0xffff00, 0x00ff00));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
+            D3DFMT_Q8W8V8U8, 0xff00ff, 0x00ffff));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
+            D3DFMT_A8R8G8B8, 0x808080, 0x808080));
+    }
+    /* Weight the stored RGB by source alpha to observe both on XRGB. */
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_SRCBLEND, D3DBLEND_SRCALPHA));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_DESTBLEND, D3DBLEND_ZERO));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_ALPHABLENDENABLE, TRUE));
+    if (extended) {
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
+            D3DFMT_DXT2, 0x2c0000, 0x00002c));
+        hr = app_runos_test_addon_wddm_sample_texture(device, back, D3DFMT_DXT4, 0x1a0000, 0x00001a);
+    } else {
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
+            D3DFMT_DXT1, 0xff0000, 0x0000ff));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
+            D3DFMT_DXT3, 0xaa0000, 0x0000aa));
+        hr = app_runos_test_addon_wddm_sample_texture(device, back, D3DFMT_DXT5, 0x660000, 0x000066);
+    }
+done:
     return hr;
 }
 
@@ -484,18 +543,8 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_
         hr = app_runos_test_addon_wddm_sample_texture(device, back, D3DFMT_L8, 0x333333, 0xcccccc);
         goto done;
     }
-    if (probe == APP_RUNOS_TEST_ADDON_WDDM_BC) {
-        /* Source alpha distinguishes BC2 from BC3 on the XRGB back buffer. */
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device,
-            D3DRS_SRCBLEND, D3DBLEND_SRCALPHA));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device,
-            D3DRS_DESTBLEND, D3DBLEND_ZERO));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_ALPHABLENDENABLE, TRUE));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
-            D3DFMT_DXT1, 0xff0000, 0x0000ff));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
-            D3DFMT_DXT3, 0xaa0000, 0x0000aa));
-        hr = app_runos_test_addon_wddm_sample_texture(device, back, D3DFMT_DXT5, 0x660000, 0x000066);
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_BC || probe == APP_RUNOS_TEST_ADDON_WDDM_FORMATS) {
+        hr = app_runos_test_addon_wddm_formats(device, back, probe == APP_RUNOS_TEST_ADDON_WDDM_FORMATS);
         goto done;
     }
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_RENDERTARGET,
@@ -962,6 +1011,7 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/stencil")) probe = APP_RUNOS_TEST_ADDON_WDDM_STENCIL;
     else if (count == 2 && !lstrcmpW(args[1], L"/luma")) probe = APP_RUNOS_TEST_ADDON_WDDM_LUMA;
     else if (count == 2 && !lstrcmpW(args[1], L"/bc")) probe = APP_RUNOS_TEST_ADDON_WDDM_BC;
+    else if (count == 2 && !lstrcmpW(args[1], L"/formats")) probe = APP_RUNOS_TEST_ADDON_WDDM_FORMATS;
     else if (count == 2 && !lstrcmpW(args[1], L"/mip")) probe = APP_RUNOS_TEST_ADDON_WDDM_MIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/cube")) probe = APP_RUNOS_TEST_ADDON_WDDM_CUBE;
     else if (count == 2 && !lstrcmpW(args[1], L"/volume")) probe = APP_RUNOS_TEST_ADDON_WDDM_VOLUME;

@@ -121,6 +121,11 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
     return S_OK;
 }
 
+static BOOL app_runos_addon_wddm_srgb_read(D3DDDIFORMAT format)
+{
+    return app_runos_addon_wddm_surface_format(format) || app_runos_addon_wddm_compressed(format);
+}
+
 /* The count and data queries describe the same immutable adapter tables.
  * Only XRGB is a scanout mode. */
 static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIARG_GETCAPS *query)
@@ -136,7 +141,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         {D3DDDIFMT_L8, FORMATOP_TEXTURE},
         {D3DDDIFMT_DXT1, FORMATOP_TEXTURE},
         {D3DDDIFMT_DXT3, FORMATOP_TEXTURE},
-        {D3DDDIFMT_DXT5, FORMATOP_TEXTURE}
+        {D3DDDIFMT_DXT5, FORMATOP_TEXTURE},
+        {D3DDDIFMT_DXT2, FORMATOP_TEXTURE},
+        {D3DDDIFMT_DXT4, FORMATOP_TEXTURE},
+        {D3DDDIFMT_V8U8, FORMATOP_TEXTURE},
+        {D3DDDIFMT_Q8W8V8U8, FORMATOP_TEXTURE}
     };
     static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
     static const UINT query_count = ARRAYSIZE(queries);
@@ -147,7 +156,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     const DDRAW_MODE_SPECIFIC_CAPS output = {0,
         abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI ? MODE_CAPS_READSCANLINE : 0};
     const DDIGAMMACAPS gamma = {abi >= APP_RUNOS_ADDON_WDDM_GAMMA_ABI ? GAMMA_CAP_RGB256x3x16 : 0};
-    const UINT format_count = ARRAYSIZE(formats) - 3u * (abi < APP_RUNOS_ADDON_WDDM_BC_ABI)
+    const UINT format_count = ARRAYSIZE(formats) - 4u * (abi < APP_RUNOS_ADDON_WDDM_FORMAT_ABI)
+        - 3u * (abi < APP_RUNOS_ADDON_WDDM_BC_ABI)
         - (abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI)
         - (abi < APP_RUNOS_ADDON_WDDM_STENCIL_ABI);
     switch (query->Type) {
@@ -167,10 +177,14 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         HRESULT hr = app_runos_addon_wddm_reply(query, formats, format_count * sizeof(*formats));
         if (FAILED(hr) || abi < APP_RUNOS_ADDON_WDDM_CUBE_ABI) return hr;
         for (i = 0; i < format_count; ++i) {
-            if (!(entries[i].Operations & FORMATOP_TEXTURE)) continue;
+            D3DDDIFORMAT format = entries[i].Format;
+            if (!(entries[i].Operations & FORMATOP_TEXTURE) || format == D3DDDIFMT_V8U8) continue;
             entries[i].Operations |= FORMATOP_CUBETEXTURE;
-            if (abi >= APP_RUNOS_ADDON_WDDM_VOLUME_ABI && !app_runos_addon_wddm_compressed(entries[i].Format))
+            if (abi >= APP_RUNOS_ADDON_WDDM_VOLUME_ABI &&
+                (format == D3DDDIFMT_L8 || app_runos_addon_wddm_surface_format(format)))
                 entries[i].Operations |= FORMATOP_VOLUMETEXTURE;
+            if (abi >= APP_RUNOS_ADDON_WDDM_FORMAT_ABI && app_runos_addon_wddm_srgb_read(format))
+                entries[i].Operations |= FORMATOP_SRGBREAD;
         }
         return S_OK;
     }

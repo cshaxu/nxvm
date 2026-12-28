@@ -299,7 +299,13 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
         if (device->abi < APP_RUNOS_ADDON_WDDM_VOLUME_ABI)
             return value == D3DTADDRESS_WRAP ? S_OK : D3DERR_NOTAVAILABLE;
         if (value < D3DTADDRESS_WRAP || value > D3DTADDRESS_CLAMP) return D3DERR_INVALIDCALL;
-        state->address_v = (BYTE)((state->address_v & 15) | (value == D3DTADDRESS_WRAP ? 0 : value << 4));
+        state->address_v = (BYTE)((state->address_v & (APP_RUNOS_BOARD_SRGB_READ | 15)) |
+            (value == D3DTADDRESS_WRAP ? 0 : value << 4));
+        break;
+    case D3DDDITSS_SRGBTEXTURE:
+        if (value && device->abi < APP_RUNOS_ADDON_WDDM_FORMAT_ABI) return D3DERR_NOTAVAILABLE;
+        state->address_v = (BYTE)((state->address_v & ~APP_RUNOS_BOARD_SRGB_READ) |
+            (value ? APP_RUNOS_BOARD_SRGB_READ : 0));
         break;
     case D3DDDITSS_MAXANISOTROPY:
         if (!value || value > (mip ? 2u : 1u)) return D3DERR_NOTAVAILABLE;
@@ -315,7 +321,6 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
         break;
     case D3DDDITSS_BORDERCOLOR:
     case D3DDDITSS_MIPMAPLODBIAS:
-    case D3DDDITSS_SRGBTEXTURE:
     case D3DDDITSS_ELEMENTINDEX:
     case D3DDDITSS_DMAPOFFSET:
         return !value ? S_OK : D3DERR_NOTAVAILABLE;

@@ -1070,3 +1070,26 @@ Vista SP2 Overlay /volume returned the same four colors in order,
 event complete, zero references after release and process exit zero
 (vista-vol36-check). Both guests used isolated networking. No
 installed disk updates or desktop composition claim.
+
+### S3 P32 signed, premultiplied and sRGB input formats
+
+Revision 20 and ABI 25 expand the format table from eight to twelve.
+GPU checks 84 through 92 cover signed channel arithmetic, sRGB cache
+changes, volume addressing and compressed reads. BAR checks distinguish
+the last two RG texels from an oversized RGBA pair. Both passed.
+The allocation fixture initially inherited eight additional levels
+from the prior volume case. Reset the level count before the single
+level odd-width V8U8 test. Strict Vista and Win7 builds including
+fixtures passed in 9.436 and 9.142 seconds. Production +88/-32,
+tests +211/-30.
+
+Win7 SP1 and Vista SP2 Overlay /formats both returned the expected
+eleven RGB values. The shader reversed signed U and W before
+clamping. Identical grey input decoded to 373737 with sRGB and
+808080 after clearing the flag. Alpha-weighted DXT2 and DXT4
+red and blue samples returned channel values 2C and 1A. Both events
+completed with zero device references. See win7-formats37-check and
+vista-formats37-check. Win7 /level9 still failed with 80004002
+(win7-formats37-level). [sRGB writes](https://learn.microsoft.com/en-us/windows/win32/direct3d9/gamma)
+and [automatic mip generation](https://learn.microsoft.com/en-us/windows/win32/direct3d9/automatic-generation-of-mipmaps)
+remain separate capabilities. No DWM or Glass claim.

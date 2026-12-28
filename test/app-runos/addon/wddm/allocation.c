@@ -564,6 +564,25 @@ VOID __stdcall entry(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
     data.volume_depth = data.width = data.height = 256;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
+    data.volume_depth = 0;
+    data.extra_levels = 0;
+    data.width = 3;
+    data.height = 513;
+    data.format = D3DDDIFMT_V8U8;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_NOT_SUPPORTED);
+    adapter.draw_revision = APP_RUNOS_BOARD_FORMAT_REVISION;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == 2 * PAGE_SIZE &&
+        app_runos_addon_wddm_sample_view(&data, 0) == APP_RUNOS_BOARD_V8U8);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS);
+    data.height = 3;
+    data.cube = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
+    data.format = D3DDDIFMT_Q8W8V8U8;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_sample_view(&data, 0) ==
+        (APP_RUNOS_BOARD_Q8W8V8U8 | APP_RUNOS_BOARD_CUBE));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS);
     {
         static DXGKARG_PRESENT flip;
         static DXGK_ALLOCATIONLIST list[DXGK_PRESENT_MAX_INDEX + 1];

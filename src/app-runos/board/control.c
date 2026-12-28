@@ -179,8 +179,8 @@ static lib_bool app_runos_board_sample_area(lib_u32 size, lib_u32 offset, lib_u3
         if (!bytes || offset > size || bytes > size - offset ||
             pitch != app_runos_board_level_pitch(width, format)) return LIB_FALSE;
     }
-    if (format >= APP_RUNOS_BOARD_BC1) {
-        if (format > APP_RUNOS_BOARD_BC3 || ((width | height) & 3u) || pitch % step) return LIB_FALSE;
+    if (app_runos_board_block_format(format)) {
+        if (((width | height) & 3u) || pitch % step) return LIB_FALSE;
         width /= 4u;
         height /= 4u;
     }

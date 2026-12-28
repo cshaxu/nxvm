@@ -580,14 +580,14 @@ static app_runos_board_texture app_runos_machine_texture(const app_runos_board_c
     if (control->strip.count && app_runos_machine_extended(control))
         format |= control->strip.volume_depth << 8;
     return (app_runos_board_texture){job->operand, job->source_pitch, job->source_width, job->source_height,
-        s->address_u, s->address_v, s->min_filter, s->mag_filter, format};
+        s->address_u, control->strip.count ? s->address_v : 0, s->min_filter, s->mag_filter, format};
 }
 
 static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, unsigned unit, const app_runos_board_texture *tex)
 {
     D3D11_SAMPLER_DESC desc = {0};
     const UINT u = tex->address_u & 15u, first = tex->address_u >> 4;
-    const UINT v = tex->address_v & 15u, w = tex->address_v >> 4;
+    const UINT v = tex->address_v & 15u, w = (tex->address_v >> 4) & 7u;
     const UINT minify = tex->min_filter & 15u, mip = tex->min_filter >> 4;
     const UINT magnify = tex->mag_filter & 15u, anisotropy = 1u + (tex->mag_filter >> 4);
     const UINT last = app_runos_board_sample_levels(tex->xrgb) - 1u;
@@ -712,20 +712,24 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     const app_runos_board_texture *tex)
 {
     /* Native XRGB sampling supplies opaque alpha. Only L8 needs a shader swizzle. */
-    static const DXGI_FORMAT formats[] = {
-        [APP_RUNOS_BOARD_ARGB] = DXGI_FORMAT_B8G8R8A8_UNORM,
-        [APP_RUNOS_BOARD_XRGB] = DXGI_FORMAT_B8G8R8X8_UNORM,
-        [APP_RUNOS_BOARD_L8] = DXGI_FORMAT_R8_UNORM,
-        [APP_RUNOS_BOARD_BC1] = DXGI_FORMAT_BC1_UNORM,
-        [APP_RUNOS_BOARD_BC2] = DXGI_FORMAT_BC2_UNORM,
-        [APP_RUNOS_BOARD_BC3] = DXGI_FORMAT_BC3_UNORM
+    static const DXGI_FORMAT formats[][2] = {
+        [APP_RUNOS_BOARD_ARGB] = {DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_B8G8R8A8_UNORM_SRGB},
+        [APP_RUNOS_BOARD_XRGB] = {DXGI_FORMAT_B8G8R8X8_UNORM, DXGI_FORMAT_B8G8R8X8_UNORM_SRGB},
+        [APP_RUNOS_BOARD_L8] = {DXGI_FORMAT_R8_UNORM},
+        [APP_RUNOS_BOARD_BC1] = {DXGI_FORMAT_BC1_UNORM, DXGI_FORMAT_BC1_UNORM_SRGB},
+        [APP_RUNOS_BOARD_BC2] = {DXGI_FORMAT_BC2_UNORM, DXGI_FORMAT_BC2_UNORM_SRGB},
+        [APP_RUNOS_BOARD_BC3] = {DXGI_FORMAT_BC3_UNORM, DXGI_FORMAT_BC3_UNORM_SRGB},
+        [APP_RUNOS_BOARD_V8U8] = {DXGI_FORMAT_R8G8_SNORM},
+        [APP_RUNOS_BOARD_Q8W8V8U8] = {DXGI_FORMAT_R8G8B8A8_SNORM}
     };
+    const UINT srgb = (tex->address_v & APP_RUNOS_BOARD_SRGB_READ) != 0;
+    const lib_u32 key = (tex->xrgb << 1) | srgb;
     if (gpu->input_width[unit] == tex->width && gpu->input_height[unit] == tex->height &&
-        gpu->input_format[unit] == tex->xrgb) return S_OK;
+        gpu->input_format[unit] == key) return S_OK;
     app_runos_machine_release_input(gpu, unit);
     const UINT levels = app_runos_board_sample_levels(tex->xrgb);
     const UINT depth = app_runos_board_sample_depth(tex->xrgb);
-    const DXGI_FORMAT format = formats[app_runos_board_sample_format(tex->xrgb)];
+    const DXGI_FORMAT format = formats[app_runos_board_sample_format(tex->xrgb)][srgb];
     ID3D11Resource *resource;
     D3D11_SHADER_RESOURCE_VIEW_DESC cube = {0};
     HRESULT hr;
@@ -757,7 +761,7 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     if (FAILED(hr)) return hr;
     gpu->input_width[unit] = tex->width;
     gpu->input_height[unit] = tex->height;
-    gpu->input_format[unit] = tex->xrgb;
+    gpu->input_format[unit] = key;
     return S_OK;
 }
 

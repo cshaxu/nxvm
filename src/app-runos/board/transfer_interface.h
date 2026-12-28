@@ -20,7 +20,8 @@ enum {
     APP_RUNOS_BOARD_MIP_REVISION = 17,
     APP_RUNOS_BOARD_CUBE_REVISION = 18,
     APP_RUNOS_BOARD_VOLUME_REVISION = 19,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_VOLUME_REVISION,
+    APP_RUNOS_BOARD_FORMAT_REVISION = 20,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_FORMAT_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -125,13 +126,21 @@ typedef struct app_runos_board_program {
 enum {
     APP_RUNOS_BOARD_ARGB = 0, APP_RUNOS_BOARD_XRGB = 1, APP_RUNOS_BOARD_L8 = 2,
     APP_RUNOS_BOARD_BC1 = 3, APP_RUNOS_BOARD_BC2 = 4, APP_RUNOS_BOARD_BC3 = 5,
+    APP_RUNOS_BOARD_V8U8 = 6, APP_RUNOS_BOARD_Q8W8V8U8 = 7,
+    APP_RUNOS_BOARD_SRGB_READ = 128,
     APP_RUNOS_BOARD_CUBE = 8, APP_RUNOS_BOARD_CUBE_FACES = 6, APP_RUNOS_BOARD_VOLUME_LIMIT = 256
 };
+
+static __inline int app_runos_board_block_format(unsigned int format)
+{
+    return format >= APP_RUNOS_BOARD_BC1 && format <= APP_RUNOS_BOARD_BC3;
+}
 
 static __inline unsigned int app_runos_board_sample_bytes(unsigned int format)
 {
     if (format == APP_RUNOS_BOARD_L8) return 1;
-    if (format < APP_RUNOS_BOARD_BC1) return 4;
+    if (format == APP_RUNOS_BOARD_V8U8) return 2;
+    if (!app_runos_board_block_format(format)) return 4;
     return format == APP_RUNOS_BOARD_BC1 ? 8 : 16;
 }
 
@@ -154,7 +163,7 @@ static __inline unsigned int app_runos_board_sample_depth(unsigned int code)
 
 static __inline unsigned int app_runos_board_level_rows(unsigned int pixels, unsigned int format)
 {
-    return format >= APP_RUNOS_BOARD_BC1 ? (pixels + 3u) / 4u : pixels;
+    return app_runos_board_block_format(format) ? (pixels + 3u) / 4u : pixels;
 }
 
 static __inline unsigned int app_runos_board_level_pitch(unsigned int width, unsigned int format)
@@ -198,7 +207,7 @@ static __inline unsigned int app_runos_board_texture_bytes(unsigned int width, u
     const unsigned int limit = depth ? APP_RUNOS_BOARD_VOLUME_LIMIT : 2048;
     if (!width || !height || width > limit || height > limit || depth > limit ||
         levels > app_runos_board_level_count(width | depth, height)) return 0;
-    if (cube && (depth || width != height)) return 0;
+    if (cube && (depth || width != height || format == APP_RUNOS_BOARD_V8U8)) return 0;
     if (depth && format > APP_RUNOS_BOARD_L8) return 0;
     return app_runos_board_volume_bytes(width, height, depth ? depth : 1, format, levels) *
         (cube ? APP_RUNOS_BOARD_CUBE_FACES : 1);
