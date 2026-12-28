@@ -89,45 +89,73 @@ static HRESULT app_runos_test_addon_wddm_convert(IDirect3DDevice9Ex *device)
     return hr;
 }
 
+/* The background is an independent GDI window. Retain its color on
+ * WM_PAINT, including repaints during theme and focus transitions. */
+static LRESULT CALLBACK app_runos_test_addon_wddm_paint(HWND window, UINT msg, WPARAM wp, LPARAM lp)
+{
+    if (msg == WM_PAINT) {
+        PAINTSTRUCT paint;
+        HDC dc = BeginPaint(window, &paint);
+        SetDCBrushColor(dc, (COLORREF)GetWindowLongPtrW(window, GWLP_USERDATA));
+        FillRect(dc, &paint.rcPaint, (HBRUSH)GetStockObject(DC_BRUSH));
+        EndPaint(window, &paint);
+        return 0;
+    }
+    return DefWindowProcW(window, msg, wp, lp);
+}
+
 /* Test the interactive desktop. The inner popup must track changes to the
  * uncovered background without becoming either opaque or invisible. */
 static BOOL app_runos_test_addon_wddm_sample(HWND back, HDC screen, COLORREF color, COLORREF previous,
                    COLORREF *result)
 {
-    RECT client;
-    HDC dc = GetDC(back);
-    HBRUSH brush = CreateSolidBrush(color);
+    COLORREF outside = CLR_INVALID;
     ULONGLONG start = GetTickCount64();
     POINT point = { 0, 0 };
     MSG message;
-    GetClientRect(back, &client);
     ClientToScreen(back, &point);
-    FillRect(dc, &client, brush);
-    DeleteObject(brush);
-    ReleaseDC(back, dc);
+    SetWindowLongPtrW(back, GWLP_USERDATA, color);
+    InvalidateRect(back, NULL, FALSE);
+    UpdateWindow(back);
     GdiFlush();
     do {
         while (PeekMessage(&message, NULL, 0, 0, PM_REMOVE))
             DispatchMessage(&message);
-        if (GetPixel(screen, point.x + 32, point.y + 32) == color) {
+        outside = GetPixel(screen, point.x + 32, point.y + 32);
+        if (outside == color) {
             *result = GetPixel(screen, point.x + 160, point.y + 120);
             if (*result != CLR_INVALID && *result != previous && *result != color)
                 return TRUE;
         }
         MsgWaitForMultipleObjects(0, NULL, FALSE, 16, QS_ALLINPUT);
     } while (GetTickCount64() - start < 3000);
+    app_runos_test_addon_wddm_report("Background expected %06lx got %06lx inside %06lx\n",
+        color, outside, *result);
     return FALSE;
 }
 
-static BOOL app_runos_test_addon_wddm_glass(HWND back)
+static BOOL app_runos_test_addon_wddm_glass(void)
 {
+    WNDCLASSW cls = {0};
+    HWND back;
     MARGINS margins = { -1, -1, -1, -1 };
     COLORREF red = 0, blue = 0, again = 0;
-    HWND front = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"",
-        WS_POPUP | SS_BLACKRECT, 112, 112, 160, 80, back, NULL, NULL, NULL);
+    HWND front;
     HDC screen;
     BOOL ok;
-    if (!front) return FALSE;
+    cls.lpfnWndProc = app_runos_test_addon_wddm_paint;
+    cls.hInstance = GetModuleHandleW(NULL);
+    cls.lpszClassName = L"RunGlassBackground";
+    if (!RegisterClassW(&cls)) return FALSE;
+    back = CreateWindowExW(WS_EX_TOPMOST, cls.lpszClassName, L"", WS_POPUP,
+        32, 32, 320, 240, NULL, NULL, cls.hInstance, NULL);
+    if (!back) return FALSE;
+    front = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"",
+        WS_POPUP | SS_BLACKRECT, 112, 112, 160, 80, back, NULL, NULL, NULL);
+    if (!front) {
+        DestroyWindow(back);
+        return FALSE;
+    }
     ShowWindow(back, SW_SHOW);
     ShowWindow(front, SW_SHOW);
     UpdateWindow(front);
@@ -138,6 +166,7 @@ static BOOL app_runos_test_addon_wddm_glass(HWND back)
         app_runos_test_addon_wddm_sample(back, screen, RGB(255, 0, 0), blue, &again);
     ReleaseDC(NULL, screen);
     DestroyWindow(front);
+    DestroyWindow(back);
     app_runos_test_addon_wddm_report("Glass BGR %06lx %06lx %06lx\n", red, blue, again);
     return ok && GetRValue(red) > GetRValue(blue) &&
         GetBValue(blue) > GetBValue(red) && red == again;
@@ -887,8 +916,9 @@ static BOOL app_runos_test_addon_wddm_desktop(HWND back)
         if (info.dmBitsPerPel == 32) app_runos_test_addon_wddm_report("Available %lux%lu %lu Hz\n",
             info.dmPelsWidth, info.dmPelsHeight, info.dmDisplayFrequency);
     BOOL hal = app_runos_test_addon_wddm_hardware(back, APP_RUNOS_TEST_ADDON_WDDM_DESKTOP, NULL);
+    ShowWindow(back, SW_HIDE);
     visible = SUCCEEDED(DwmIsCompositionEnabled(&enabled)) && enabled &&
-        SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_glass(back);
+        SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_glass();
 
     app_runos_test_addon_wddm_report("DWM %d opaque %d color %08lx visible %d\n", enabled, opaque, color, visible);
     return hal && visible;

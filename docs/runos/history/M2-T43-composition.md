@@ -1261,3 +1261,25 @@ release succeeded and DWM reported enabled and nonopaque. The
 three background samples were zero, visible 0 and exit 1. X closed
 normally. See win7-step54-theme, -full and -colors. Glass remains
 unverified.
+
+### S3 P40 independent desktop witness
+
+Keep the 9Ex swap chain separate from the GDI background.
+The old static control could repaint black over the foreground
+test's requested background. The new window paints its selected
+color on WM_PAINT. Report the outside and inside samples on
+timeout. Preserve the 3000 ms bound per change, red/blue/red
+channel and equality tests and the independent 9Ex requirements.
+Strict Vista and Win7 builds and fixtures passed in 7.038 and
+6.928 seconds. Test +43/-13, production unchanged.
+
+Step 55, uninstrumented Win7 SP1 isolated Overlay, selected the
+stock Aero theme, closed personalization and ran glass.exe on
+the settled desktop. 9Ex HAL at 1024x768 returned 220000, 000088,
+052949 and released to zero. DWM 1 opaque 0 color 140c131a
+visible 1. BGR 6969ff ff6969 6969ff, process exit zero.
+The window restored with desktop content. Maximize had black
+margins in the captured frame. No adaptive latency claim.
+Personalization close animation was visibly slow. See
+win7-step55-aero, -test, -max2 and -restored. This is an
+Overlay development result, not an installed driver release.
