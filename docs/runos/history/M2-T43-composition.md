@@ -686,3 +686,31 @@ Separated texture and color lowering after this observation.
 Strict builds with valid, truncated and invalid-register tests
 passed in 6.899 s Vista, 6.629 s Win7. Production +81/-3, tests +32.
 Real composition remains open on both systems.
+
+## S3 desktop process attribution
+
+Temporary UMD callbacks on isolated Overlays recorded process,
+interface, capability query and device completion. DLL bytes
+matched in both guests. Win7 Dwm.exe 1168 after service restart
+logged 21 records, including three D3D9 capability queries. The
+observed format and query lists succeeded. No device completion
+in that capture before assessment. See win7-cap16-service and
+-count. Do not extend this observation to the post-WinSAT interval.
+
+Vista SP2 Dwm.exe 1488 also queried gamma capabilities. No device
+completion before assessment. WinSAT dwm completed in 14.09 s,
+5.62 frames/s and 297.16 MB/s. Then the log showed three successful
+WinSAT device creations, one each for Dwm.exe 1488 and 3572 and
+one for the probe. Three HAL pixels passed but DWM stayed off.
+Event 9016 is a generic assessment notice. See vista-cap16-first,
+-count, -sat, -devices, -dwm and -event. Both hosts exited 0.
+No production or test size change. No formal acceptance yet.
+A second Vista Overlay logged completed creation, presentation,
+device destruction and failed callbacks for Dwm.exe only. The DLL
+matched. After starting WinSAT, both desktop PIDs (1488 and 2080)
+recorded device and resource success without a recorded Present
+or device destruction. Tasklist subsequently found no compositor.
+Application Error 1000 names Dwm.exe 2080 and d3d9.dll, C0000005.
+See vista-ops17-match, -result and -error. The last completed
+callback does not identify the cause. Preserve the fullscreen
+reproducer separately. RunOS exited 0. No system dumps collected.
