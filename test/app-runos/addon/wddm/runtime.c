@@ -7,13 +7,11 @@
 
 #define APP_RUNOS_TEST_ADDON_WDDM_CHECK(expr) do { if (!(expr)) ExitProcess(__LINE__); } while (0)
 
-static BYTE previous = APP_RUNOS_ADDON_WDDM_DEPTH_ABI;
-
 static HRESULT APIENTRY app_runos_test_addon_wddm_query(HANDLE handle, const D3DDDICB_QUERYADAPTERINFO *args)
 {
     app_runos_addon_wddm_info *info = args->pPrivateDriverData;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && args->PrivateDriverDataSize == sizeof(*info));
-    info->version = handle == &previous ? previous : APP_RUNOS_ADDON_WDDM_ABI;
+    info->version = *(const BYTE *)handle;
     info->capacity = 16u << 20;
     return S_OK;
 }
@@ -2579,8 +2577,71 @@ static void app_runos_test_addon_wddm_render_defaults(HANDLE device, const D3DDD
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &unsupported[i]) == D3DERR_NOTAVAILABLE);
 }
 
+/* Keep the current adapter open while checking earlier negotiated capabilities.
+ * Each simulated runtime handle supplies its own version to QueryAdapterInfo. */
+static void app_runos_test_addon_wddm_compatibility(PFND3DDDI_OPENADAPTER start,
+    const D3DDDIARG_OPENADAPTER *current)
+{
+    static const struct { BYTE version; UINT formats; } cases[] = {
+        {APP_RUNOS_ADDON_WDDM_DEPTH_ABI, 3},
+        {APP_RUNOS_ADDON_WDDM_STENCIL_ABI, 4},
+        {APP_RUNOS_ADDON_WDDM_LUMA_ABI, 5},
+        {APP_RUNOS_ADDON_WDDM_BC_ABI, 8},
+        {APP_RUNOS_ADDON_WDDM_VOLUME_ABI, 8},
+        {APP_RUNOS_ADDON_WDDM_FORMAT_ABI, 12},
+        {APP_RUNOS_ADDON_WDDM_BLEND_ABI, 13}
+    };
+    const D3DDDI_ADAPTERFUNCS *api = current->pAdapterFuncs;
+    UINT i;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(current->DriverVersion == D3D_UMD_INTERFACE_VERSION);
+    for (i = 0; i < ARRAYSIZE(cases); ++i) {
+        BYTE version = cases[i].version;
+        D3DDDIARG_OPENADAPTER other = *current;
+        DDRAW_MODE_SPECIFIC_CAPS output = {0};
+        D3DCAPS9 caps;
+        UINT count;
+        FORMATOP formats[3];
+        D3DDDIARG_GETCAPS size = {D3DDDICAPS_GETFORMATCOUNT, NULL, &count, sizeof(count)};
+        D3DDDIARG_GETCAPS data = {D3DDDICAPS_GETFORMATDATA, NULL, formats, sizeof(formats)};
+        D3DDDIARG_GETCAPS hardware = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps)};
+        D3DDDIARG_GETCAPS mode = {D3DDDICAPS_DDRAW_MODE_SPECIFIC, NULL, &output, sizeof(output)};
+        other.hAdapter = &version;
+        other.DriverVersion = 0;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(other.DriverVersion == current->DriverVersion);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(current->hAdapter && other.hAdapter && other.hAdapter != current->hAdapter);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(other.hAdapter, &size) == S_OK && count == cases[i].formats);
+        switch (version) {
+        case APP_RUNOS_ADDON_WDDM_DEPTH_ABI:
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(other.hAdapter, &mode) == S_OK && !output.Caps);
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(other.hAdapter, &data) == S_OK &&
+                formats[2].Format == D3DDDIFMT_D16 && !(formats[0].Operations & FORMATOP_CUBETEXTURE));
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(other.hAdapter, &hardware) == S_OK && !caps.StencilCaps);
+            break;
+        case APP_RUNOS_ADDON_WDDM_BC_ABI:
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(other.hAdapter, &hardware) == S_OK &&
+                !(caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA) && !(caps.TextureCaps & D3DPTEXTURECAPS_MIPMAP) &&
+                caps.MaxAnisotropy == 1 && !(caps.TextureCaps & D3DPTEXTURECAPS_CUBEMAP) && !caps.CubeTextureFilterCaps &&
+                !caps.MaxVolumeExtent && !caps.VolumeTextureFilterCaps);
+            break;
+        case APP_RUNOS_ADDON_WDDM_FORMAT_ABI:
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(other.hAdapter, &hardware) == S_OK &&
+                !(caps.Caps2 & D3DCAPS2_CANAUTOGENMIPMAP) &&
+                !(caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND));
+            break;
+        case APP_RUNOS_ADDON_WDDM_BLEND_ABI:
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(other.hAdapter, &hardware) == S_OK &&
+                (caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND) &&
+                !((caps.SrcBlendCaps | caps.DestBlendCaps) & D3DPBLENDCAPS_BLENDFACTOR));
+            break;
+        }
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnCloseAdapter(other.hAdapter) == S_OK);
+    }
+}
+
 void WINAPI app_runos_test_addon_wddm_run(void)
 {
+    BYTE current = APP_RUNOS_ADDON_WDDM_ABI;
     static D3DDDI_ADAPTERCALLBACKS adapter;
     static D3DDDI_DEVICECALLBACKS callbacks;
     static D3DDDI_ADAPTERFUNCS api;
@@ -2593,74 +2654,15 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     start = (PFND3DDDI_OPENADAPTER)GetProcAddress(module, "OpenAdapter");
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(start);
     adapter.pfnQueryAdapterInfoCb = app_runos_test_addon_wddm_query;
-    open.hAdapter = &adapter;
+    open.hAdapter = &current;
     open.pAdapterCallbacks = &adapter;
     open.pAdapterFuncs = &api;
     open.Interface = 7;
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == E_NOINTERFACE && open.hAdapter == &adapter);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == E_NOINTERFACE && open.hAdapter == &current);
     open.Interface = 9;
     open.Version = D3D_UMD_INTERFACE_VERSION;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&open) == S_OK);
-    {
-        D3DDDIARG_OPENADAPTER other = open;
-        DDRAW_MODE_SPECIFIC_CAPS output = {0};
-        D3DCAPS9 caps;
-        UINT count;
-        FORMATOP formats[3];
-        D3DDDIARG_GETCAPS size = {D3DDDICAPS_GETFORMATCOUNT, NULL, &count, sizeof(count)};
-        D3DDDIARG_GETCAPS data = {D3DDDICAPS_GETFORMATDATA, NULL, formats, sizeof(formats)};
-        D3DDDIARG_GETCAPS hardware = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps)};
-        D3DDDIARG_GETCAPS mode = {D3DDDICAPS_DDRAW_MODE_SPECIFIC, NULL, &output, sizeof(output)};
-        other.hAdapter = &previous;
-        other.DriverVersion = 0;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(open.DriverVersion == D3D_UMD_INTERFACE_VERSION &&
-            other.DriverVersion == open.DriverVersion);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(open.hAdapter && other.hAdapter && other.hAdapter != open.hAdapter);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &mode) == S_OK && !output.Caps);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &size) == S_OK && count == ARRAYSIZE(formats));
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &data) == S_OK &&
-            formats[2].Format == D3DDDIFMT_D16 && !(formats[0].Operations & FORMATOP_CUBETEXTURE));
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &hardware) == S_OK && !caps.StencilCaps);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
-        previous = APP_RUNOS_ADDON_WDDM_STENCIL_ABI;
-        other.hAdapter = &previous;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &size) == S_OK && count == 4);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
-        previous = APP_RUNOS_ADDON_WDDM_LUMA_ABI;
-        other.hAdapter = &previous;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &size) == S_OK && count == 5);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
-        previous = APP_RUNOS_ADDON_WDDM_BC_ABI;
-        other.hAdapter = &previous;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &hardware) == S_OK &&
-            !(caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA) && !(caps.TextureCaps & D3DPTEXTURECAPS_MIPMAP) &&
-            caps.MaxAnisotropy == 1 && !(caps.TextureCaps & D3DPTEXTURECAPS_CUBEMAP) && !caps.CubeTextureFilterCaps &&
-            !caps.MaxVolumeExtent && !caps.VolumeTextureFilterCaps);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
-        previous = APP_RUNOS_ADDON_WDDM_VOLUME_ABI;
-        other.hAdapter = &previous;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &size) == S_OK && count == 8);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
-        previous = APP_RUNOS_ADDON_WDDM_FORMAT_ABI;
-        other.hAdapter = &previous;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &hardware) == S_OK &&
-            !(caps.Caps2 & D3DCAPS2_CANAUTOGENMIPMAP) &&
-            !(caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND));
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
-        previous = APP_RUNOS_ADDON_WDDM_BLEND_ABI;
-        other.hAdapter = &previous;
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &hardware) == S_OK &&
-            (caps.PrimitiveMiscCaps & D3DPMISCCAPS_SEPARATEALPHABLEND) &&
-            !((caps.SrcBlendCaps | caps.DestBlendCaps) & D3DPBLENDCAPS_BLENDFACTOR));
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
-    }
+    app_runos_test_addon_wddm_compatibility(start, &open);
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);
     app_runos_test_addon_wddm_share(open.hAdapter, &api);
     callbacks.pfnSetPriorityCb = app_runos_test_addon_wddm_priority;
@@ -2676,8 +2678,11 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     callbacks.pfnDestroyContextCb = app_runos_test_addon_wddm_destroy;
     client.hDevice = &client;
     client.pCallbacks = &callbacks;
+    /* Exercise the output contract with nonzero caller storage. */
+    __stosb((BYTE *)&ops, 0xa5, sizeof(ops));
     client.pDeviceFuncs = &ops;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCreateDevice(open.hAdapter, &client) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!ops.pfnSetPalette && !ops.pfnGetInfo && !ops.pfnRename);
     /* No later DDI may depend on the caller retaining its input table. */
     SecureZeroMemory(&callbacks, sizeof(callbacks));
     {

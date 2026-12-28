@@ -267,6 +267,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
         return hr;
     }
     args->hDevice = device;
+    /* The negotiated DDI table is output. Leave unsupported entries null. */
+    SecureZeroMemory(ops, sizeof(*ops));
     ops->pfnSetRenderState = app_runos_addon_wddm_render_state;
     ops->pfnSetTextureStageState = app_runos_addon_wddm_sampler;
     ops->pfnSetViewport = app_runos_addon_wddm_viewport;

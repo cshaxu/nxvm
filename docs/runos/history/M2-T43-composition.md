@@ -2447,3 +2447,25 @@ factor 7, adapter match 2 to 4, identity 5 to 4, adapter check 8
 unchanged. Render still owns references and cleanup. No new production
 state or dependency. Removed test media and scratch output. O free
 280.48 GiB. No Vista, full qualification or performance credit.
+
+### S3 device output table and negotiated adapters
+
+CreateDevice initializes the complete negotiated Vista callback table on
+success before installing its supported functions. No ABI change, no
+placeholder callbacks. A nonzero destination now checks three unused
+slots. Strict addon builds Vista 9.773 s and Win7 7.402 s. Step 131
+Vista SP2 isolated Overlay with this DLL still failed exclusive 9Ex
+XRGB 800x600 60 Hz at d3d9.dll +3cc60 (c0000005). Windowed HAL passed
+all four colors. Composition off, opaque, not visible. Host exited
+zero. See vista-step131-ready, -flip and -basic. This rules out stale
+table contents as a sufficient fix. Installed Win7 remains at P79.
+
+Replaced seven duplicated open and close sequences and the mutable
+test version global with per-handle versions. Kept the current adapter
+open throughout, checked distinct handles, versions, counts and
+version-specific capabilities. Both x86 runtime fixtures rebuilt
+and passed after refactoring. Production +2/-0, tests +70/-65.
+Device complexity remains 7, test run 69 to 24, compatibility 36
+(count CHECK once). No new dependencies or production hot loop.
+Removed temporary media, helper and raw capture after host exit.
+O free 280.42 GiB. No joint acceptance credit.
