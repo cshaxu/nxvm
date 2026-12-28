@@ -453,14 +453,17 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     lib_test_assert(display->control.queued && display->control.strip.textures[14].offset == display->chip.bytes - 4);
     app_runos_board_display_finish(display, LIB_TRUE);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
-    /* A pair of signed RG texels fits the last word. RGBA needs two. */
+    /* Two RG8 texels fit the last word. RGBA8 and RG16 need two. */
     strip.textures[14].width = 2;
-    strip.textures[14].xrgb = APP_RUNOS_BOARD_Q8W8V8U8;
-    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
-        sizeof(strip)) == LIB_STATUS_OK);
-    app_runos_test_integration_machine_gpu_submit(core, display, &luma);
-    lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
-    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    const lib_u32 wide[] = {APP_RUNOS_BOARD_Q8W8V8U8, APP_RUNOS_BOARD_V16U16};
+    for (unsigned i = 0; i < 2; ++i) {
+        strip.textures[14].xrgb = wide[i];
+        lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
+            sizeof(strip)) == LIB_STATUS_OK);
+        app_runos_test_integration_machine_gpu_submit(core, display, &luma);
+        lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
+        app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    }
     strip.textures[14].xrgb = APP_RUNOS_BOARD_V8U8;
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
         sizeof(strip)) == LIB_STATUS_OK);

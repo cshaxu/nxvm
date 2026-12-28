@@ -55,6 +55,12 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 22 and ABI 27 assign low nibble 14 to flat V16U16.
+Earlier revisions rejected that combination as a V8U8 cube.
+Both signed two-channel formats remain 2D only. Decode the low
+nibble before deciding the number of faces or bytes per texel.
+V16U16 uses four bytes and a native R16G16 signed normalized view.
+
 Revision 21 and ABI 26 add linear mip generation and sRGB output.
 Bit 6 of address V requests automatic levels for a single guest
 RGB level per 2D texture or cube face. The host uploads the top of
@@ -84,7 +90,7 @@ the W mode. The host uses a native Texture3D view in a third resource
 bank and includes depth in its cache key. The packet size is unchanged.
 
 Revision 18 and ABI 23 add square cube maps. Sampler bit 3 selects
-a cube. Bits 0 through 2 retain the format. Store the six faces in
+a cube except for the later flat V16U16 code. Bits 0 through 2 retain the format. Store the six faces in
 positive and negative X, Y and Z order, all levels of each face
 consecutive. The miniport derives shape from allocation data and
 rejects cubes for scanout. The board checks space for all six chains.

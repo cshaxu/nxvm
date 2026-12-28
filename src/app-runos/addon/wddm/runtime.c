@@ -146,7 +146,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         {D3DDDIFMT_DXT2, FORMATOP_TEXTURE},
         {D3DDDIFMT_DXT4, FORMATOP_TEXTURE},
         {D3DDDIFMT_V8U8, FORMATOP_TEXTURE},
-        {D3DDDIFMT_Q8W8V8U8, FORMATOP_TEXTURE}
+        {D3DDDIFMT_Q8W8V8U8, FORMATOP_TEXTURE},
+        {D3DDDIFMT_V16U16, FORMATOP_TEXTURE}
     };
     static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
     static const UINT query_count = ARRAYSIZE(queries);
@@ -157,7 +158,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     const DDRAW_MODE_SPECIFIC_CAPS output = {0,
         abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI ? MODE_CAPS_READSCANLINE : 0};
     const DDIGAMMACAPS gamma = {abi >= APP_RUNOS_ADDON_WDDM_GAMMA_ABI ? GAMMA_CAP_RGB256x3x16 : 0};
-    const UINT format_count = ARRAYSIZE(formats) - 4u * (abi < APP_RUNOS_ADDON_WDDM_FORMAT_ABI)
+    const UINT format_count = ARRAYSIZE(formats) - (abi < APP_RUNOS_ADDON_WDDM_RG16_ABI)
+        - 4u * (abi < APP_RUNOS_ADDON_WDDM_FORMAT_ABI)
         - 3u * (abi < APP_RUNOS_ADDON_WDDM_BC_ABI)
         - (abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI)
         - (abi < APP_RUNOS_ADDON_WDDM_STENCIL_ABI);
@@ -179,7 +181,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         if (FAILED(hr) || abi < APP_RUNOS_ADDON_WDDM_CUBE_ABI) return hr;
         for (i = 0; i < format_count; ++i) {
             D3DDDIFORMAT format = entries[i].Format;
-            if (!(entries[i].Operations & FORMATOP_TEXTURE) || format == D3DDDIFMT_V8U8) continue;
+            if (!(entries[i].Operations & FORMATOP_TEXTURE) ||
+                format == D3DDDIFMT_V8U8 || format == D3DDDIFMT_V16U16) continue;
             entries[i].Operations |= FORMATOP_CUBETEXTURE;
             if (abi >= APP_RUNOS_ADDON_WDDM_VOLUME_ABI &&
                 (format == D3DDDIFMT_L8 || app_runos_addon_wddm_surface_format(format)))

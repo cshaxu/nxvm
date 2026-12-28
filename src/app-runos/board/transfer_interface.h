@@ -22,7 +22,8 @@ enum {
     APP_RUNOS_BOARD_VOLUME_REVISION = 19,
     APP_RUNOS_BOARD_FORMAT_REVISION = 20,
     APP_RUNOS_BOARD_OUTPUT_REVISION = 21,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_OUTPUT_REVISION,
+    APP_RUNOS_BOARD_RG16_REVISION = 22,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_RG16_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -131,6 +132,7 @@ enum {
     /* address_v holds V, W and texture flags. write_mask holds color channels and output transfer. */
     APP_RUNOS_BOARD_AUTOGEN = 64, APP_RUNOS_BOARD_SRGB_READ = 128,
     APP_RUNOS_BOARD_SRGB_WRITE = 128,
+    APP_RUNOS_BOARD_V16U16 = 14, /* reserved V8U8 cube code, flat RG16 only */
     APP_RUNOS_BOARD_CUBE = 8, APP_RUNOS_BOARD_CUBE_FACES = 6, APP_RUNOS_BOARD_VOLUME_LIMIT = 256
 };
 
@@ -147,10 +149,15 @@ static __inline unsigned int app_runos_board_sample_bytes(unsigned int format)
     return format == APP_RUNOS_BOARD_BC1 ? 8 : 16;
 }
 
-/* Bits 0..2 select format, bit 3 selects a cube, bits 4..7 count additional levels. */
+/* The low nibble selects a view. Two-channel signed formats are flat only. */
 static __inline unsigned int app_runos_board_sample_format(unsigned int code)
 {
-    return code & 7u;
+    return (code & 15u) == APP_RUNOS_BOARD_V16U16 ? APP_RUNOS_BOARD_V16U16 : code & 7u;
+}
+
+static __inline unsigned int app_runos_board_sample_cube(unsigned int code)
+{
+    return (code & APP_RUNOS_BOARD_CUBE) && (code & 15u) != APP_RUNOS_BOARD_V16U16;
 }
 
 static __inline unsigned int app_runos_board_sample_levels(unsigned int code)
@@ -210,7 +217,8 @@ static __inline unsigned int app_runos_board_texture_bytes(unsigned int width, u
     const unsigned int limit = depth ? APP_RUNOS_BOARD_VOLUME_LIMIT : 2048;
     if (!width || !height || width > limit || height > limit || depth > limit ||
         levels > app_runos_board_level_count(width | depth, height)) return 0;
-    if (cube && (depth || width != height || format == APP_RUNOS_BOARD_V8U8)) return 0;
+    if (cube && (depth || width != height || format == APP_RUNOS_BOARD_V8U8 ||
+        format == APP_RUNOS_BOARD_V16U16)) return 0;
     if (depth && format > APP_RUNOS_BOARD_L8) return 0;
     return app_runos_board_volume_bytes(width, height, depth ? depth : 1, format, levels) *
         (cube ? APP_RUNOS_BOARD_CUBE_FACES : 1);

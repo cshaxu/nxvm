@@ -1914,6 +1914,7 @@ static void app_runos_test_addon_wddm_sparse(HANDLE device, const D3DDDI_DEVICEF
     sampler.Stage = 15;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTextureStageState(device, &sampler) == S_OK);
     app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_L8, APP_RUNOS_BOARD_L8, 1);
+    app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_V16U16, APP_RUNOS_BOARD_V16U16, 4);
     app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_V8U8, APP_RUNOS_BOARD_V8U8, 2);
     app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_Q8W8V8U8, APP_RUNOS_BOARD_Q8W8V8U8, 4);
     app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_DXT1, APP_RUNOS_BOARD_BC1, 8);
@@ -2257,7 +2258,7 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)
 {
     UINT count, pass;
-    FORMATOP formats[12];
+    FORMATOP formats[13];
     D3DDDIQUERYTYPE event = D3DDDIQUERYTYPE_OCCLUSION;
     DDRAW_CAPS legacy = {~0u};
     DDRAW_MODE_SPECIFIC_CAPS output = {1, ~0u};
@@ -2327,6 +2328,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         formats[10].Format == D3DDDIFMT_V8U8 && formats[11].Format == D3DDDIFMT_Q8W8V8U8);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[4].Operations ==
         (FORMATOP_TEXTURE | FORMATOP_CUBETEXTURE | FORMATOP_VOLUMETEXTURE));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[12].Format == D3DDDIFMT_V16U16 && formats[12].Operations == FORMATOP_TEXTURE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[10].Operations == FORMATOP_TEXTURE &&
         formats[11].Operations == (FORMATOP_TEXTURE | FORMATOP_CUBETEXTURE));
     for (pass = 0; pass < ARRAYSIZE(formats); ++pass) {

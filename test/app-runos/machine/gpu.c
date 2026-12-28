@@ -1013,6 +1013,11 @@ static void app_runos_test_machine_gpu_signed(app_runos_machine_engine *engine, 
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 85);
     lib_test_assert(pixels[6] == 0x00ff00c0u);
+    strip->state.source_xrgb = APP_RUNOS_BOARD_V16U16;
+    pixels[23] = 0x7fff8000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 86);
+    lib_test_assert((pixels[6] & 0x00ffff00u) == 0x0000ff00u);
 }
 
 static void app_runos_test_machine_gpu_srgb(app_runos_machine_engine *engine, lib_u32 *pixels)
@@ -1025,7 +1030,7 @@ static void app_runos_test_machine_gpu_srgb(app_runos_machine_engine *engine, li
     for (unsigned i = 0; i < 3; ++i) {
         strip->state.address_v = 3u | (i == 1 ? APP_RUNOS_BOARD_SRGB_READ : 0);
         app_runos_test_machine_gpu_submit(engine);
-        app_runos_test_machine_gpu_finish(engine, 86 + i);
+        app_runos_test_machine_gpu_finish(engine, 87 + i);
         lib_test_assert(pixels[6] == (i == 1 ? 0x80373737u : pixels[20]));
     }
     /* Clamp W to the last XRGB slice with the sRGB bit set. */
@@ -1036,7 +1041,7 @@ static void app_runos_test_machine_gpu_srgb(app_runos_machine_engine *engine, li
     strip->volume_depth = 2;
     pixels[21] = 0x008000ffu;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, 89);
+    app_runos_test_machine_gpu_finish(engine, 90);
     lib_test_assert(pixels[6] == 0xff3700ffu);
 
     /* Red 16/31 decodes near 59/255. Alpha comes from the compressed block. */
@@ -1050,7 +1055,7 @@ static void app_runos_test_machine_gpu_srgb(app_runos_machine_engine *engine, li
         pixels[22] = 0x8000u;
         pixels[23] = 0;
         app_runos_test_machine_gpu_submit(engine);
-        app_runos_test_machine_gpu_finish(engine, 90 + i);
+        app_runos_test_machine_gpu_finish(engine, 91 + i);
         const lib_u32 red = (pixels[6] >> 16) & 255u;
         lib_test_assert(red >= 58 && red <= 60);
         lib_test_assert((pixels[6] & 0xff00ffffu) == (i ? 0xaa000000u : 0xff000000u));
@@ -1067,18 +1072,18 @@ static void app_runos_test_machine_gpu_srgb_write(app_runos_machine_engine *engi
     /* Encode red, keep alpha linear, preserve masked green and blue. */
     strip->state.write_mask = APP_RUNOS_BOARD_SRGB_WRITE | 9;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, 93);
+    app_runos_test_machine_gpu_finish(engine, 94);
     lib_test_assert(pixels[6] == 0x80bc3456u);
     /* The same target and stale draw flags must not encode a stretch or clear. */
     strip->count = 0;
     strip->state.address_v |= APP_RUNOS_BOARD_SRGB_READ;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, 94);
+    app_runos_test_machine_gpu_finish(engine, 95);
     lib_test_assert(pixels[6] == pixels[20]);
     control->render.source_width = 0;
     control->render.operand = 0xff123456u;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, 95);
+    app_runos_test_machine_gpu_finish(engine, 96);
     lib_test_assert(pixels[6] == 0xff123456u);
 }
 
@@ -1095,15 +1100,15 @@ static void app_runos_test_machine_gpu_autogen(app_runos_machine_engine *engine,
     /* A normal one-level view clamps to the base. The same base with
      * AUTOGEN must read the average, never the guest word after it. */
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, 96);
+    app_runos_test_machine_gpu_finish(engine, 97);
     lib_test_assert(pixels[6] == pixels[20]);
     strip->state.address_v |= APP_RUNOS_BOARD_AUTOGEN;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, 97);
+    app_runos_test_machine_gpu_finish(engine, 98);
     lib_test_assert(pixels[6] == 0xff224400u);
     pixels[22] = pixels[23] = 0xff000088u;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, 98);
+    app_runos_test_machine_gpu_finish(engine, 99);
     lib_test_assert(pixels[6] == 0xff220044u);
 
     /* The -Z base starts at guest word 40 but host subresource 10. */
@@ -1113,7 +1118,7 @@ static void app_runos_test_machine_gpu_autogen(app_runos_machine_engine *engine,
     pixels[40] = pixels[41] = 0x00000000u;
     pixels[42] = pixels[43] = 0x00884422u;
     app_runos_test_machine_gpu_submit(engine);
-    app_runos_test_machine_gpu_finish(engine, 99);
+    app_runos_test_machine_gpu_finish(engine, 100);
     lib_test_assert(pixels[6] == 0xff442211u);
     strip->state.write_mask |= 16;
     app_runos_test_machine_gpu_reject(engine);

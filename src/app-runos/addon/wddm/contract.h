@@ -13,7 +13,8 @@
 #define APP_RUNOS_ADDON_WDDM_VOLUME_ABI 24u
 #define APP_RUNOS_ADDON_WDDM_FORMAT_ABI 25u
 #define APP_RUNOS_ADDON_WDDM_OUTPUT_ABI 26u
-#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_OUTPUT_ABI
+#define APP_RUNOS_ADDON_WDDM_RG16_ABI 27u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_RG16_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -40,12 +41,13 @@ static __inline int app_runos_addon_wddm_depth_format(D3DDDIFORMAT format)
 
 static __inline int app_runos_addon_wddm_signed_format(D3DDDIFORMAT format)
 {
-    return format == D3DDDIFMT_V8U8 || format == D3DDDIFMT_Q8W8V8U8;
+    return format == D3DDDIFMT_V8U8 || format == D3DDDIFMT_V16U16 || format == D3DDDIFMT_Q8W8V8U8;
 }
 
 static __inline UINT app_runos_addon_wddm_encoding(D3DDDIFORMAT format)
 {
     switch (format) {
+    case D3DDDIFMT_V16U16: return APP_RUNOS_BOARD_V16U16;
     case D3DDDIFMT_V8U8: return APP_RUNOS_BOARD_V8U8;
     case D3DDDIFMT_Q8W8V8U8: return APP_RUNOS_BOARD_Q8W8V8U8;
     case D3DDDIFMT_DXT1: return APP_RUNOS_BOARD_BC1;

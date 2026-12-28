@@ -1114,3 +1114,24 @@ declarations alone do not cover that texture format.
 Vista SP2 Overlay /output returned the same three values with
 a completed event, zero references and exit zero (vista-output38-check).
 Both guests used isolated networking. No DWM or Glass claim.
+
+### S3 P34 two-channel signed 16-bit input
+
+Revision 22 and ABI 27 use the previously invalid V8U8 cube code
+for flat V16U16. Test rejection on old hosts and for cube allocation.
+Both BAR and GPU passed, including the last-word boundary and
+signed 16-bit channel readback. Strict Vista and Win7 addon builds
+and fixtures passed in 8.599 and 8.331 seconds. Production +34/-16,
+tests +41/-19.
+
+Win7 SP1 Overlay /formats exited zero with all thirteen colors.
+The separate 9_1 hardware request changed from 80004002 to
+8876086A. See win7-rg39-final. This is still a failed request.
+
+A second isolated Win7 Overlay with diagnostic logging in the UMD
+recorded successful CreateDevice calls for Dwm.exe and GLASS.EXE,
+followed by DestroyDevice. The probe logged failures in
+SetTextureStageState. A search for 8876 in the result log gave
+375 matches for DWM and 75 for the probe. These counts alone do
+not identify the failing state. See win7-gate39-check, -ddi and
+-stat. Both Overlay sessions exited zero. No composition claim.

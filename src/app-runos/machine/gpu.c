@@ -655,7 +655,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
         state = app_runos_machine_sampler(gpu, i, &tex);
         if (FAILED(state)) return state;
         if (app_runos_board_sample_format(tex.xrgb) == APP_RUNOS_BOARD_L8) sample_flags |= 1u << i;
-        if (tex.xrgb & APP_RUNOS_BOARD_CUBE) sample_flags |= 1u << (APP_RUNOS_BOARD_SAMPLERS + i);
+        if (app_runos_board_sample_cube(tex.xrgb)) sample_flags |= 1u << (APP_RUNOS_BOARD_SAMPLERS + i);
         if (app_runos_board_sample_depth(tex.xrgb)) volumes |= 1u << i;
     }
     if (!gpu->parameters) {
@@ -738,6 +738,7 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
         [APP_RUNOS_BOARD_BC1] = {DXGI_FORMAT_BC1_UNORM, DXGI_FORMAT_BC1_UNORM_SRGB},
         [APP_RUNOS_BOARD_BC2] = {DXGI_FORMAT_BC2_UNORM, DXGI_FORMAT_BC2_UNORM_SRGB},
         [APP_RUNOS_BOARD_BC3] = {DXGI_FORMAT_BC3_UNORM, DXGI_FORMAT_BC3_UNORM_SRGB},
+        [APP_RUNOS_BOARD_V16U16] = {DXGI_FORMAT_R16G16_SNORM},
         [APP_RUNOS_BOARD_V8U8] = {DXGI_FORMAT_R8G8_SNORM},
         [APP_RUNOS_BOARD_Q8W8V8U8] = {DXGI_FORMAT_R8G8B8A8_SNORM}
     };
@@ -769,7 +770,7 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
             desc.BindFlags |= D3D11_BIND_RENDER_TARGET;
             desc.MiscFlags |= D3D11_RESOURCE_MISC_GENERATE_MIPS;
         }
-        if (tex->xrgb & APP_RUNOS_BOARD_CUBE) {
+        if (app_runos_board_sample_cube(tex->xrgb)) {
             desc.ArraySize = APP_RUNOS_BOARD_CUBE_FACES;
             desc.MiscFlags |= D3D11_RESOURCE_MISC_TEXTURECUBE;
             cube.Format = format;
@@ -798,7 +799,7 @@ static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *s
     const UINT format = app_runos_board_sample_format(tex->xrgb);
     const UINT levels = app_runos_board_sample_levels(tex->xrgb);
     const UINT host_levels = app_runos_machine_texture_levels(tex);
-    const UINT faces = tex->xrgb & APP_RUNOS_BOARD_CUBE ? APP_RUNOS_BOARD_CUBE_FACES : 1;
+    const UINT faces = app_runos_board_sample_cube(tex->xrgb) ? APP_RUNOS_BOARD_CUBE_FACES : 1;
     UINT width = tex->width, height = tex->height, pitch = tex->pitch;
     UINT depth = app_runos_board_sample_depth(tex->xrgb);
     const UINT stride = faces > 1 ? app_runos_board_chain_bytes(width, height, format, levels) : 0;
@@ -832,7 +833,7 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
         HRESULT hr = app_runos_machine_texture_view(gpu, i, &tex);
         if (FAILED(hr)) return hr;
         ID3D11Resource *source;
-        const unsigned bank = app_runos_board_sample_depth(tex.xrgb) ? 2 : (tex.xrgb & APP_RUNOS_BOARD_CUBE ? 1 : 0);
+        const unsigned bank = app_runos_board_sample_depth(tex.xrgb) ? 2 : (app_runos_board_sample_cube(tex.xrgb) ? 1 : 0);
         views[i + bank * APP_RUNOS_BOARD_SAMPLERS] = gpu->input[i];
         ID3D11ShaderResourceView_GetResource(gpu->input[i], &source);
         app_runos_machine_upload(gpu->context, source, gpu->input[i], &tex, base);

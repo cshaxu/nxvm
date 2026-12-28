@@ -578,6 +578,15 @@ VOID __stdcall entry(VOID)
     data.height = 3;
     data.cube = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
+    data.format = D3DDDIFMT_V16U16;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_NOT_SUPPORTED);
+    adapter.draw_revision = APP_RUNOS_BOARD_RG16_REVISION;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
+    data.cube = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_sample_view(&data, 0) == APP_RUNOS_BOARD_V16U16);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS);
+    data.cube = 1;
     data.format = D3DDDIFMT_Q8W8V8U8;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_sample_view(&data, 0) ==

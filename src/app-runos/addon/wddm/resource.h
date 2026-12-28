@@ -153,7 +153,8 @@ static BOOL app_runos_addon_wddm_surface_supported(const D3DDDIARG_CREATERESOURC
             app_runos_addon_wddm_surface_format(args->Format);
     if (abi < APP_RUNOS_ADDON_WDDM_FORMAT_ABI &&
         (vector || args->Format == D3DDDIFMT_DXT2 || args->Format == D3DDDIFMT_DXT4)) return FALSE;
-    if (flags.CubeMap && args->Format == D3DDDIFMT_V8U8) return FALSE;
+    if (args->Format == D3DDDIFMT_V16U16 && abi < APP_RUNOS_ADDON_WDDM_RG16_ABI) return FALSE;
+    if (flags.CubeMap && vector && args->Format != D3DDDIFMT_Q8W8V8U8) return FALSE;
     if (flags.Volume && (flags.CubeMap || flags.ZBuffer || compressed || vector)) return FALSE;
     if (flags.ZBuffer)
         return args->Pool != D3DDDIPOOL_SYSTEMMEM && !flags.SharedResource && !flags.Texture && !flags.CubeMap &&

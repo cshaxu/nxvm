@@ -311,6 +311,7 @@ static void app_runos_test_addon_wddm_texels(const D3DLOCKED_RECT *map, D3DFORMA
     /* Eight texels per half, packed into complete words. */
     switch (format) {
     case D3DFMT_L8: half = 2; left = 0x33333333; right = 0xcccccccc; break;
+    case D3DFMT_V16U16: half = 8; left = 0x7fff8001; right = 0x7fff7fff; break;
     case D3DFMT_V8U8: half = 4; left = 0x7f817f81; right = 0x7f7f7f7f; break;
     case D3DFMT_Q8W8V8U8: half = 8; left = 0x7f818181; right = 0x7f817f7f; break;
     case D3DFMT_A8R8G8B8: half = 8; left = right = 0xff808080; break;
@@ -332,7 +333,7 @@ static HRESULT app_runos_test_addon_wddm_sample_texture(IDirect3DDevice9Ex *devi
     static const float white[] = {1, 1, 1, 1};
     /* Reverse U and W before UNORM clamping to distinguish -1 from zero. */
     static const float reverse[] = {-1, 1, -1, 1};
-    const BOOL bump = format == D3DFMT_V8U8 || format == D3DFMT_Q8W8V8U8;
+    const BOOL bump = format == D3DFMT_V16U16 || format == D3DFMT_V8U8 || format == D3DFMT_Q8W8V8U8;
     IDirect3DTexture9 *texture = NULL;
     D3DLOCKED_RECT map;
     HRESULT hr;
@@ -363,6 +364,8 @@ static HRESULT app_runos_test_addon_wddm_formats(IDirect3DDevice9Ex *device, IDi
 {
     HRESULT hr;
     if (extended) {
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
+            D3DFMT_V16U16, 0xffff00, 0x00ff00));
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,
             D3DFMT_V8U8, 0xffff00, 0x00ff00));
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_sample_texture(device, back,

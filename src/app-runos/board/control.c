@@ -172,7 +172,7 @@ static lib_bool app_runos_board_sample_area(lib_u32 size, lib_u32 offset, lib_u3
     const lib_u32 format = app_runos_board_sample_format(code);
     const lib_u32 levels = app_runos_board_sample_levels(code);
     const lib_u32 step = app_runos_board_sample_bytes(format);
-    const lib_u32 cube = code & APP_RUNOS_BOARD_CUBE;
+    const lib_u32 cube = app_runos_board_sample_cube(code);
     const lib_u32 depth = app_runos_board_sample_depth(code);
     if (levels > 1 || cube || depth) {
         const lib_u32 bytes = app_runos_board_texture_bytes(width, height, depth, cube, format, levels);
