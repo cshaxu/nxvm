@@ -285,32 +285,41 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
     app_runos_addon_wddm_client *device = handle;
     app_runos_board_texture *state;
     UINT value = args->Value;
+    BOOL mip = device->abi >= APP_RUNOS_ADDON_WDDM_MIP_ABI;
     if (args->Stage >= ARRAYSIZE(device->sampler)) return D3DERR_INVALIDCALL;
     state = device->sampler + args->Stage;
     switch (args->State) {
     case D3DDDITSS_ADDRESSU:
     case D3DDDITSS_ADDRESSV:
         if (value < D3DTADDRESS_WRAP || value > D3DTADDRESS_CLAMP) return D3DERR_INVALIDCALL;
-        if (args->State == D3DDDITSS_ADDRESSU) state->address_u = (BYTE)value;
+        if (args->State == D3DDDITSS_ADDRESSU) state->address_u = (BYTE)((state->address_u & 0xf0) | value);
         else state->address_v = (BYTE)value;
         break;
     case D3DDDITSS_ADDRESSW:
         return value == D3DTADDRESS_WRAP ? S_OK : D3DERR_NOTAVAILABLE;
     case D3DDDITSS_MAXANISOTROPY:
-        return value == 1 ? S_OK : D3DERR_NOTAVAILABLE;
-    case D3DDDITSS_BORDERCOLOR:
+        if (!value || value > (mip ? 2u : 1u)) return D3DERR_NOTAVAILABLE;
+        state->mag_filter = (BYTE)((state->mag_filter & 15) | ((value - 1) << 4));
+        break;
     case D3DDDITSS_MIPFILTER:
-    case D3DDDITSS_MIPMAPLODBIAS:
+        if (value > D3DTEXF_LINEAR || (value && !mip)) return D3DERR_NOTAVAILABLE;
+        state->min_filter = (BYTE)((state->min_filter & 15) | (value << 4));
+        break;
     case D3DDDITSS_MAXMIPLEVEL:
+        if (value > 15 || (value && !mip)) return D3DERR_NOTAVAILABLE;
+        state->address_u = (BYTE)((state->address_u & 15) | (value << 4));
+        break;
+    case D3DDDITSS_BORDERCOLOR:
+    case D3DDDITSS_MIPMAPLODBIAS:
     case D3DDDITSS_SRGBTEXTURE:
     case D3DDDITSS_ELEMENTINDEX:
     case D3DDDITSS_DMAPOFFSET:
         return !value ? S_OK : D3DERR_NOTAVAILABLE;
     case D3DDDITSS_MINFILTER:
     case D3DDDITSS_MAGFILTER:
-        if (value != D3DTEXF_POINT && value != D3DTEXF_LINEAR) return D3DERR_INVALIDCALL;
-        if (args->State == D3DDDITSS_MINFILTER) state->min_filter = (BYTE)value;
-        else state->mag_filter = (BYTE)value;
+        if (!value || value > (UINT)(mip ? D3DTEXF_ANISOTROPIC : D3DTEXF_LINEAR)) return D3DERR_INVALIDCALL;
+        if (args->State == D3DDDITSS_MINFILTER) state->min_filter = (BYTE)((state->min_filter & 0xf0) | value);
+        else state->mag_filter = (BYTE)((state->mag_filter & 0xf0) | value);
         break;
     default:
         return app_runos_addon_wddm_fixed_stage(device, args);

@@ -826,6 +826,72 @@ static void app_runos_test_machine_gpu_blocks(app_runos_machine_engine *engine, 
     lib_test_assert(pixels[6] == 0x400000ffu);
 }
 
+static void app_runos_test_machine_gpu_mips(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    app_runos_test_machine_gpu_sample(control, 8, 24, 0.5f);
+    /* Two padded rows of BC1 red, then green 4x4, blue 2x2, white 1x1.
+     * Small levels still occupy a whole block. */
+    const lib_u32 chain[] = {
+        0xf800u, 0, 0xf800u, 0, 0, 0, 0xf800u, 0, 0xf800u, 0, 0, 0,
+        0x07e0u, 0, 0x001fu, 0, 0xffffu, 0
+    };
+    lib_memory_copy(pixels + 20, chain, sizeof(chain));
+    strip->state.source_xrgb = APP_RUNOS_BOARD_BC1 | (3u << 4);
+    strip->state.address_u = 3u | (2u << 4);
+    strip->state.min_filter = 1u | (1u << 4);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 62);
+    lib_test_assert(pixels[6] == 0xff0000ffu);
+
+    /* Hardware anisotropy with the minimum LOD set to the smallest level. */
+    strip->state.min_filter = 3u | (2u << 4);
+    strip->state.mag_filter = 3u | (1u << 4);
+    strip->state.address_u = 3u | (3u << 4);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 63);
+    lib_test_assert(pixels[6] == 0xffffffffu);
+
+    /* Identical extent and format with two levels must drop the old tail. */
+    strip->state.source_xrgb = APP_RUNOS_BOARD_BC1 | (1u << 4);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 64);
+    lib_test_assert(pixels[6] == 0xff00ff00u);
+
+    /* One texel per pixel with a half-level bias mixes red and green. */
+    strip->state.x = 0;
+    strip->state.width = 4;
+    strip->state.address_u = 3;
+    strip->state.min_filter = 2u | (2u << 4);
+    strip->state.mag_filter = 2;
+    strip->vertex.code[1].source[0].slot = 13;
+    for (unsigned i = 0; i < 4; ++i) {
+        strip->inputs[i][1][0] = (i & 1u) ? 0x3f000000u : 0;
+        strip->inputs[i][1][1] = (i & 2u) ? 0x3f000000u : 0;
+        strip->inputs[i][1][3] = 0x3f000000u;
+    }
+    strip->pixel = (app_runos_board_program){.count = 2, .code = {
+        {66, 0, 15, 0, {{12, 0xe4}, {2}}},
+        {1, 48, 15, 0, {{0, 0xe4}}}
+    }};
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 65);
+    lib_test_assert(pixels[6] == 0xff808000u || pixels[6] == 0xff7f7f00u);
+    strip->state.min_filter = 2; /* Mip filtering disabled despite shader bias. */
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 66);
+    lib_test_assert(pixels[6] == 0xffff0000u);
+
+    /* Reuse the same texture allocation after the guest replaces level 1. */
+    pixels[32] = 0x001fu;
+    strip->state.min_filter = 1u | (1u << 4);
+    strip->state.address_u = 3u | (1u << 4);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 67);
+    lib_test_assert(pixels[6] == 0xff0000ffu);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -948,6 +1014,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_stencil(&engine, pixels);
     app_runos_test_machine_gpu_luma(&engine, pixels);
     app_runos_test_machine_gpu_blocks(&engine, pixels);
+    app_runos_test_machine_gpu_mips(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

@@ -17,7 +17,8 @@ enum {
     APP_RUNOS_BOARD_LUMA_REVISION = 14,
     APP_RUNOS_BOARD_BC_REVISION = 15,
     APP_RUNOS_BOARD_GAMMA_REVISION = 16,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_GAMMA_REVISION,
+    APP_RUNOS_BOARD_MIP_REVISION = 17,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_MIP_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -129,6 +130,48 @@ static __inline unsigned int app_runos_board_sample_bytes(unsigned int format)
     if (format == APP_RUNOS_BOARD_L8) return 1;
     if (format < APP_RUNOS_BOARD_BC1) return 4;
     return format == APP_RUNOS_BOARD_BC1 ? 8 : 16;
+}
+
+/* Sampler code packs the format below the number of additional levels. */
+static __inline unsigned int app_runos_board_sample_format(unsigned int code)
+{
+    return code & 15u;
+}
+
+static __inline unsigned int app_runos_board_sample_levels(unsigned int code)
+{
+    return 1u + (code >> 4);
+}
+
+static __inline unsigned int app_runos_board_level_rows(unsigned int pixels, unsigned int format)
+{
+    return format >= APP_RUNOS_BOARD_BC1 ? (pixels + 3u) / 4u : pixels;
+}
+
+static __inline unsigned int app_runos_board_level_pitch(unsigned int width, unsigned int format)
+{
+    return (app_runos_board_level_rows(width, format) * app_runos_board_sample_bytes(format) + 3u) & ~3u;
+}
+
+static __inline unsigned int app_runos_board_level_count(unsigned int width, unsigned int height)
+{
+    unsigned int levels = 0;
+    unsigned int extent;
+    for (extent = width | height; extent; extent >>= 1) ++levels;
+    return levels;
+}
+
+/* Bounded by the 2048 texel limit at both allocation and packet ingress. */
+static __inline unsigned int app_runos_board_chain_bytes(unsigned int width, unsigned int height,
+    unsigned int format, unsigned int levels)
+{
+    unsigned int bytes = 0;
+    while (levels--) {
+        bytes += app_runos_board_level_pitch(width, format) * app_runos_board_level_rows(height, format);
+        if (width > 1) width >>= 1;
+        if (height > 1) height >>= 1;
+    }
+    return bytes;
 }
 
 typedef struct app_runos_board_draw_state {

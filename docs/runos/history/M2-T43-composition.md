@@ -991,3 +991,29 @@ vista-gamma33-result. Neither guest test changed installed media.
 The remaining level 9_1 capability gaps include cube maps, mipmaps,
 volume extent and anisotropy. Format tables are still limited to
 the tested layouts. No desktop admission or performance claim.
+
+### S3 P29 explicit mip chains
+
+Revision 17 and ABI 22 keep one allocation for all 2D levels. The
+miniport supplies the level count, including for slot zero. The board
+rejects chains crossing VRAM even when their first BC block fits.
+Upload handles whole chains and individual level updates. Fixtures
+cover descriptor lifetime, padded system rows, invalid geometry,
+sublevel locking and the final one-block BC levels. GPU cases 62 to
+67 cover filter selection, fractional LOD blending and changed contents
+with a reused texture. No claim of automatic mip generation.
+
+The first BAR build caught a duplicate fixture identifier. Strict WDK
+caught a signed comparison and CRT-free linkage caught an implicit
+memset in the lock fixture. Explicit initialization fixed the latter
+without adding runtime dependencies. BAR and hardware GPU passed.
+Vista and Windows 7 strict addon builds including fixtures took
+8.271 and 7.742 seconds respectively.
+
+Win7 SP1 and Vista SP2 Overlay both returned green, blue and red
+through 9Ex HAL for implicit level one, minimum level two and level
+zero with anisotropic minification. Events completed and device
+references returned to zero. See win7-mip34-check and vista-mip34-check.
+This checks level selection, not anisotropy quality. Win7 hardware
+9_1 still returned 80004002 (win7-mip34-level). Vista HAL succeeded.
+Production +290/-110 and tests +220/-10. DWM remains unproven.

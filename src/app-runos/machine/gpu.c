@@ -562,15 +562,24 @@ static app_runos_board_texture app_runos_machine_texture(const app_runos_board_c
 static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, unsigned unit, const app_runos_board_texture *tex)
 {
     D3D11_SAMPLER_DESC desc = {0};
-    if (!tex->width || tex->address_u < D3D11_TEXTURE_ADDRESS_WRAP || tex->address_u > D3D11_TEXTURE_ADDRESS_CLAMP ||
+    const UINT u = tex->address_u & 15u, first = tex->address_u >> 4;
+    const UINT minify = tex->min_filter & 15u, mip = tex->min_filter >> 4;
+    const UINT magnify = tex->mag_filter & 15u, anisotropy = 1u + (tex->mag_filter >> 4);
+    const UINT last = app_runos_board_sample_levels(tex->xrgb) - 1u;
+    if (!tex->width || u < D3D11_TEXTURE_ADDRESS_WRAP || u > D3D11_TEXTURE_ADDRESS_CLAMP ||
         tex->address_v < D3D11_TEXTURE_ADDRESS_WRAP || tex->address_v > D3D11_TEXTURE_ADDRESS_CLAMP ||
-        tex->min_filter < 1 || tex->min_filter > 2 || tex->mag_filter < 1 || tex->mag_filter > 2) return E_INVALIDARG;
-    desc.AddressU = (D3D11_TEXTURE_ADDRESS_MODE)tex->address_u;
+        minify < 1 || minify > 3 || magnify < 1 || magnify > 3 || mip > 2 || anisotropy > 2) return E_INVALIDARG;
+    desc.AddressU = (D3D11_TEXTURE_ADDRESS_MODE)u;
     desc.AddressV = (D3D11_TEXTURE_ADDRESS_MODE)tex->address_v;
     desc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
     desc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-    desc.MaxAnisotropy = 1;
-    desc.Filter = (D3D11_FILTER)(((tex->min_filter - 1u) << 4) | ((tex->mag_filter - 1u) << 2));
+    desc.MinLOD = (float)(first < last ? first : last);
+    desc.MaxLOD = mip ? (float)last : desc.MinLOD;
+    desc.MaxAnisotropy = anisotropy;
+    /* D3D11 selects anisotropy for the whole sampler. Otherwise its
+     * minification, magnification and mip bits are independent. */
+    desc.Filter = minify == 3 || magnify == 3 ? D3D11_FILTER_ANISOTROPIC :
+        (D3D11_FILTER)(((minify - 1u) << 4) | ((magnify - 1u) << 2) | (mip == 2));
     ID3D11SamplerState *state;
     HRESULT hr = ID3D11Device_CreateSamplerState(gpu->device, &desc, &state);
     if (FAILED(hr)) return hr;
@@ -601,7 +610,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
         const app_runos_board_texture tex = app_runos_machine_texture(control, i);
         state = app_runos_machine_sampler(gpu, i, &tex);
         if (FAILED(state)) return state;
-        if (tex.xrgb == APP_RUNOS_BOARD_L8) luma |= 1u << i;
+        if (app_runos_board_sample_format(tex.xrgb) == APP_RUNOS_BOARD_L8) luma |= 1u << i;
     }
     if (!gpu->parameters) {
         const D3D11_BUFFER_DESC desc = {sizeof(app_runos_machine_parameters), D3D11_USAGE_DYNAMIC,
@@ -687,7 +696,8 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     if (gpu->input_width[unit] == tex->width && gpu->input_height[unit] == tex->height &&
         gpu->input_format[unit] == tex->xrgb) return S_OK;
     app_runos_machine_release_input(gpu, unit);
-    D3D11_TEXTURE2D_DESC desc = {tex->width, tex->height, 1, 1, formats[tex->xrgb],
+    D3D11_TEXTURE2D_DESC desc = {tex->width, tex->height, app_runos_board_sample_levels(tex->xrgb),
+        1, formats[app_runos_board_sample_format(tex->xrgb)],
         {1, 0}, D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE, 0, 0};
     ID3D11Texture2D *texture;
     HRESULT hr = ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &texture);
@@ -700,6 +710,24 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     gpu->input_height[unit] = tex->height;
     gpu->input_format[unit] = tex->xrgb;
     return S_OK;
+}
+
+/* Upload every level on each use. Only the top level has a guest-selected pitch. */
+static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *source,
+    const app_runos_board_texture *tex, const lib_u8 *base)
+{
+    const UINT format = app_runos_board_sample_format(tex->xrgb);
+    const UINT levels = app_runos_board_sample_levels(tex->xrgb);
+    UINT width = tex->width, height = tex->height, pitch = tex->pitch;
+    const lib_u8 *data = base + tex->offset;
+    for (UINT level = 0; ; ++level) {
+        ID3D11DeviceContext_UpdateSubresource(ctx, source, level, LIB_NULL, data, pitch, 0);
+        if (level + 1 == levels) break;
+        data += pitch * app_runos_board_level_rows(height, format);
+        if (width > 1) width >>= 1;
+        if (height > 1) height >>= 1;
+        pitch = app_runos_board_level_pitch(width, format);
+    }
 }
 
 static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_runos_board_control *control,
@@ -717,7 +745,7 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
         ID3D11Resource *source;
         views[i] = gpu->input[i];
         ID3D11ShaderResourceView_GetResource(views[i], &source);
-        ID3D11DeviceContext_UpdateSubresource(gpu->context, source, 0, LIB_NULL, base + tex.offset, tex.pitch, 0);
+        app_runos_machine_upload(gpu->context, source, &tex, base);
         ID3D11Resource_Release(source);
     }
     ID3D11DeviceContext_PSSetShaderResources(gpu->context, 0, APP_RUNOS_BOARD_SAMPLERS, views);

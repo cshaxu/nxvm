@@ -55,6 +55,20 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 17 and ABI 22 add explicit 2D mip chains in one allocation.
+The low nibble of the sampler code selects the format. The high nibble
+counts additional levels. Halve each dimension down to one, round
+compressed tails up to whole blocks and align rows to four bytes.
+The kernel derives the chain from the allocation. The board checks
+the entire range before the host uploads each level to D3D11.
+
+Sampler high nibbles carry MAXMIPLEVEL in address U, mip filtering
+in minification and maximum anisotropy minus one in magnification.
+Zero preserves single-level packets. Anisotropy up to 2 uses one
+native D3D11 filter for the whole sampler, without independent point
+magnification in mixed anisotropic modes. Automatic generation,
+shared chains and rendering into lower levels remain unsupported.
+
 Revision 16 and ABI 21 add the standard 256-entry RGB gamma ramp.
 The miniport validates the borrowed VidPn path, packs the high byte
 of each 16-bit channel for 8-bit scanout and publishes the staged

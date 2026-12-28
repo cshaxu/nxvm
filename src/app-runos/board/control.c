@@ -167,9 +167,17 @@ static lib_bool app_runos_board_present(nxvm_hardware_chips_svga_device *chip,
 }
 
 static lib_bool app_runos_board_sample_area(lib_u32 size, lib_u32 offset, lib_u32 width,
-    lib_u32 pitch, lib_u32 height, lib_u32 format)
+    lib_u32 pitch, lib_u32 height, lib_u32 code)
 {
+    const lib_u32 format = app_runos_board_sample_format(code);
+    const lib_u32 levels = app_runos_board_sample_levels(code);
     const lib_u32 step = app_runos_board_sample_bytes(format);
+    if (levels > 1) {
+        if (!width || !height || width > 2048 || height > 2048 ||
+            levels > app_runos_board_level_count(width, height) || offset > size ||
+            pitch != app_runos_board_level_pitch(width, format) ||
+            app_runos_board_chain_bytes(width, height, format, levels) > size - offset) return LIB_FALSE;
+    }
     if (format >= APP_RUNOS_BOARD_BC1) {
         if (format > APP_RUNOS_BOARD_BC3 || ((width | height) & 3u) || pitch % step) return LIB_FALSE;
         width /= 4u;

@@ -436,12 +436,15 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     const app_runos_test_integration_machine_gpu_record bc = {
         1, 36, 8, display->chip.bytes - 8, 64, (4u << 16) | 4u, (4u << 16) | 2u, 8, 16
     };
-    strip.state.source_xrgb = APP_RUNOS_BOARD_BC3;
-    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(bc), &strip,
-        sizeof(strip)) == LIB_STATUS_OK);
-    app_runos_test_integration_machine_gpu_submit(core, display, &bc);
-    lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.render.bytes);
-    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    const unsigned int invalid_views[] = {APP_RUNOS_BOARD_BC3, APP_RUNOS_BOARD_BC1 | (1u << 4)};
+    for (unsigned int index = 0; index < 2; ++index) {
+        strip.state.source_xrgb = invalid_views[index];
+        lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(bc), &strip,
+            sizeof(strip)) == LIB_STATUS_OK);
+        app_runos_test_integration_machine_gpu_submit(core, display, &bc);
+        lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.render.bytes);
+        app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    }
     strip.state.source_xrgb = APP_RUNOS_BOARD_BC1;
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(bc), &strip,
         sizeof(strip)) == LIB_STATUS_OK);

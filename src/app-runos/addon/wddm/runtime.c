@@ -84,8 +84,15 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
     caps->MaxVertexShaderConst = APP_RUNOS_ADDON_WDDM_VS_CONSTANTS;
     caps->MaxTextureAspectRatio = 2048;
     caps->MaxTextureRepeat = 2048;
-    caps->MaxAnisotropy = 1;
     caps->TextureCaps = D3DPTEXTURECAPS_ALPHA | D3DPTEXTURECAPS_PERSPECTIVE;
+    caps->MaxAnisotropy = 1;
+    if (abi >= APP_RUNOS_ADDON_WDDM_MIP_ABI) {
+        caps->TextureCaps |= D3DPTEXTURECAPS_MIPMAP;
+        caps->TextureFilterCaps |= D3DPTFILTERCAPS_MIPFPOINT | D3DPTFILTERCAPS_MIPFLINEAR |
+            D3DPTFILTERCAPS_MINFANISOTROPIC | D3DPTFILTERCAPS_MAGFANISOTROPIC;
+        caps->RasterCaps |= D3DPRASTERCAPS_ANISOTROPY;
+        caps->MaxAnisotropy = 2;
+    }
     caps->MaxStreams = APP_RUNOS_ADDON_WDDM_STREAMS;
     caps->MaxStreamStride = APP_RUNOS_ADDON_WDDM_MAX_STRIDE;
     caps->MaxSimultaneousTextures = APP_RUNOS_ADDON_WDDM_STAGES;

@@ -523,6 +523,17 @@ VOID __stdcall entry(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == 512u * 512u * 8u && info.Flags.CpuVisible);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS);
+    data.width = data.height = 128;
+    data.extra_levels = 7;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_NOT_SUPPORTED);
+    adapter.draw_revision = APP_RUNOS_BOARD_MIP_REVISION;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == 12288 && app_runos_addon_wddm_sample_view(&data, 0) ==
+        (APP_RUNOS_BOARD_BC1 | (7u << 4)));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS);
+    ++data.extra_levels;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
+    data.extra_levels = 0;
     {
         static DXGKARG_PRESENT flip;
         static DXGK_ALLOCATIONLIST list[DXGK_PRESENT_MAX_INDEX + 1];

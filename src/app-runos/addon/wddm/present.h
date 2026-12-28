@@ -140,7 +140,7 @@ static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *ar
             args->Flags.Value != 4 || args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE)
             return STATUS_NOT_SUPPORTED;
         source = args->pAllocationList[DXGK_PRESENT_SOURCE_INDEX].hDeviceSpecificAllocation;
-        if (!source || !app_runos_addon_wddm_surface_format(source->format) ||
+        if (!source || source->extra_levels || !app_runos_addon_wddm_surface_format(source->format) ||
             source->width != (device->adapter->mode & 0xfffu) ||
             source->height != ((device->adapter->mode >> 12) & 0xfffu))
             return STATUS_INVALID_PARAMETER;
@@ -199,10 +199,11 @@ static BOOLEAN app_runos_addon_wddm_extents(app_runos_board_packet *packet,
 }
 
 /* A color view may suppress alpha. Storage determines all other formats. */
-static UINT app_runos_addon_wddm_sample_view(D3DDDIFORMAT format, UINT view)
+static UINT app_runos_addon_wddm_sample_view(const app_runos_addon_wddm_surface *surface, UINT view)
 {
-    UINT encoding = app_runos_addon_wddm_encoding(format);
-    return encoding == APP_RUNOS_BOARD_ARGB && view ? APP_RUNOS_BOARD_XRGB : encoding;
+    UINT encoding = app_runos_addon_wddm_encoding(surface->format);
+    if (encoding == APP_RUNOS_BOARD_ARGB && view) encoding = APP_RUNOS_BOARD_XRGB;
+    return encoding | ((UINT)surface->extra_levels << 4);
 }
 
 /* Additional sampled surfaces follow the optional slot zero in ascending
@@ -223,7 +224,7 @@ static BOOLEAN app_runos_addon_wddm_textures(DXGKARG_RENDER *args,
         surface = args->pAllocationList[index].hDeviceSpecificAllocation;
         if (!surface || surface->width != texture->width || surface->height != texture->height)
             return FALSE;
-        texture->xrgb = app_runos_addon_wddm_sample_view(surface->format, texture->xrgb);
+        texture->xrgb = app_runos_addon_wddm_sample_view(surface, texture->xrgb);
         if (!app_runos_addon_wddm_region(args->pAllocationList, out, index,
                 (UINT)((PUCHAR)&texture->offset - base), 0, 0, texture->width, texture->height,
                 &texture->pitch, &texture->offset)) return FALSE;
@@ -267,6 +268,9 @@ static BOOLEAN app_runos_addon_wddm_source_location(const DXGK_ALLOCATIONLIST *l
     const app_runos_addon_wddm_surface *src = list[1].hDeviceSpecificAllocation;
     if (!src || !command->source_width || !command->source_height || command->source_width > MAXULONG / 4)
         return FALSE;
+    if (src->extra_levels && (packet->operation != APP_RUNOS_BOARD_DRAW || command->source_x ||
+        command->source_y || command->source_width != src->width || command->source_height != src->height))
+        return FALSE;
     if (packet->operation != APP_RUNOS_BOARD_DRAW) {
         const app_runos_addon_wddm_surface *dst = list[0].hDeviceSpecificAllocation;
         if (src->format != dst->format && (app_runos_addon_wddm_encoding(src->format) > APP_RUNOS_BOARD_XRGB ||
@@ -292,7 +296,7 @@ static BOOLEAN app_runos_addon_wddm_draw_locations(DXGKARG_RENDER *args,
     UINT pitch;
     if (index == 2) {
         const app_runos_addon_wddm_surface *src = args->pAllocationList[1].hDeviceSpecificAllocation;
-        state->source_xrgb = (BYTE)app_runos_addon_wddm_sample_view(src->format, state->source_xrgb);
+        state->source_xrgb = (BYTE)app_runos_addon_wddm_sample_view(src, state->source_xrgb);
     }
     if (args->CommandLength == sizeof(*command) + sizeof(*strip) &&
         !app_runos_addon_wddm_textures(args, out, &index)) return FALSE;

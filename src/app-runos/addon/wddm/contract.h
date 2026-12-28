@@ -8,7 +8,8 @@
 #define APP_RUNOS_ADDON_WDDM_LUMA_ABI 19u
 #define APP_RUNOS_ADDON_WDDM_BC_ABI 20u
 #define APP_RUNOS_ADDON_WDDM_GAMMA_ABI 21u
-#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_GAMMA_ABI
+#define APP_RUNOS_ADDON_WDDM_MIP_ABI 22u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_MIP_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -20,7 +21,7 @@ typedef struct app_runos_addon_wddm_surface {
     UINT width, height;
     D3DDDIFORMAT format;
     D3DDDI_RATIONAL refresh;
-    UINT shared;
+    USHORT shared, extra_levels;
 } app_runos_addon_wddm_surface;
 
 static __inline int app_runos_addon_wddm_surface_format(D3DDDIFORMAT format)
@@ -57,7 +58,7 @@ static __inline int app_runos_addon_wddm_aligned(UINT pixels, D3DDDIFORMAT forma
 
 static __inline UINT app_runos_addon_wddm_units(UINT pixels, D3DDDIFORMAT format)
 {
-    return app_runos_addon_wddm_compressed(format) ? pixels / 4u : pixels;
+    return app_runos_board_level_rows(pixels, app_runos_addon_wddm_encoding(format));
 }
 
 static __inline int app_runos_addon_wddm_texture_format(D3DDDIFORMAT format)
@@ -82,6 +83,21 @@ static __inline UINT app_runos_addon_wddm_pitch(UINT width, D3DDDIFORMAT format)
 {
     UINT units = app_runos_addon_wddm_units(width, format);
     return (units * app_runos_addon_wddm_block_bytes(format) + 3u) & ~3u;
+}
+
+static __inline UINT app_runos_addon_wddm_extent(UINT pixels, UINT index)
+{
+    return (pixels >> index) ? pixels >> index : 1u;
+}
+
+static __inline UINT app_runos_addon_wddm_level_count(UINT width, UINT height)
+{
+    return app_runos_board_level_count(width, height);
+}
+
+static __inline UINT app_runos_addon_wddm_level_offset(UINT width, UINT height, D3DDDIFORMAT format, UINT index)
+{
+    return app_runos_board_chain_bytes(width, height, app_runos_addon_wddm_encoding(format), index);
 }
 
 /* Transfers cover a nonempty area. Each consumer checks bounds against

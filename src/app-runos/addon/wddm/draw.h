@@ -214,38 +214,60 @@ static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG
         args->Color, 1, &args->DstRect);
 }
 
+static HRESULT app_runos_addon_wddm_upload(HANDLE handle, const D3DDDIARG_TEXBLT *args,
+    UINT first, UINT target_level, UINT count)
+{
+    const app_runos_addon_wddm_resource *src = args->hSrcResource, *dst = args->hDstResource;
+    const RECT *r = &args->SrcRect;
+    D3DDDIARG_LOCK lock = {0};
+    D3DDDIARG_UNLOCK unlock = {0};
+    UINT width, height, i;
+    HRESULT hr;
+    if (dst->data || dst->format != src->format) return D3DERR_INVALIDCALL;
+    width = r->right - r->left;
+    height = r->bottom - r->top;
+    lock.hResource = unlock.hResource = args->hDstResource;
+    lock.SubResourceIndex = unlock.SubResourceIndex = target_level;
+    lock.Flags.WriteOnly = 1;
+    hr = app_runos_addon_wddm_lock(handle, &lock);
+    if (FAILED(hr)) return hr;
+    for (i = 0; i < count; ++i) {
+        const D3DDDI_SURFACEINFO *s = src->system + first + i;
+        UINT pitch = i ? app_runos_addon_wddm_pitch(s->Width, src->format) : lock.Pitch;
+        UINT bytes = app_runos_addon_wddm_units(i ? s->Width : width, src->format) *
+            app_runos_addon_wddm_block_bytes(src->format);
+        UINT rows = app_runos_addon_wddm_units(i ? s->Height : height, src->format), row;
+        const BYTE *source = (const BYTE *)s->pSysMem +
+            app_runos_addon_wddm_byte_offset(r->left, r->top, s->SysMemPitch, src->format);
+        BYTE *target = (BYTE *)lock.pSurfData +
+            app_runos_addon_wddm_level_offset(dst->width, dst->height, dst->format, i) +
+            app_runos_addon_wddm_byte_offset(args->DstPoint.x, args->DstPoint.y, pitch, dst->format);
+        for (row = 0; row < rows; ++row)
+            __movsb(target + row * pitch, source + row * s->SysMemPitch, bytes);
+    }
+    return app_runos_addon_wddm_unlock(handle, &unlock);
+}
+
+/* TexBlt names a chain, Blt names individual subresources. Match chains
+ * from the smallest level and use a single lock for the entire upload. */
 static HRESULT APIENTRY app_runos_addon_wddm_tex_blt(HANDLE handle, const D3DDDIARG_TEXBLT *args)
 {
     const app_runos_addon_wddm_resource *src = args->hSrcResource, *dst = args->hDstResource;
     const RECT *r = &args->SrcRect;
-    D3DDDIARG_LOCK lock;
-    D3DDDIARG_UNLOCK unlock = {0};
-    UINT width, height, row, bytes;
-    BYTE *target;
-    const BYTE *source;
-    HRESULT hr;
-    if (!src->system_pitch || dst->data || dst->format != src->format || args->CubeMapFace ||
-        !app_runos_addon_wddm_region_valid(src, r) ||
-        !app_runos_addon_wddm_aligned(args->DstPoint.x | args->DstPoint.y, dst->format))
+    UINT first, width, height;
+    if (!src->system || args->CubeMapFace || src->extra_levels < dst->extra_levels)
         return D3DERR_INVALIDCALL;
+    first = src->extra_levels - dst->extra_levels;
+    if (!app_runos_addon_wddm_region_valid(src, first, r)) return D3DERR_INVALIDCALL;
     width = r->right - r->left;
     height = r->bottom - r->top;
     if (width > dst->width || height > dst->height ||
-        (UINT)args->DstPoint.x > dst->width - width || (UINT)args->DstPoint.y > dst->height - height)
+        (UINT)args->DstPoint.x > dst->width - width || (UINT)args->DstPoint.y > dst->height - height ||
+        !app_runos_addon_wddm_aligned(args->DstPoint.x | args->DstPoint.y, dst->format))
         return D3DERR_INVALIDCALL;
-    SecureZeroMemory(&lock, sizeof(lock));
-    lock.hResource = unlock.hResource = args->hDstResource;
-    lock.Flags.WriteOnly = 1;
-    hr = app_runos_addon_wddm_lock(handle, &lock);
-    if (FAILED(hr)) return hr;
-    bytes = app_runos_addon_wddm_units(width, src->format) * app_runos_addon_wddm_block_bytes(src->format);
-    height = app_runos_addon_wddm_units(height, src->format);
-    source = src->data + app_runos_addon_wddm_byte_offset(r->left, r->top, src->system_pitch, src->format);
-    target = (BYTE *)lock.pSurfData +
-        app_runos_addon_wddm_byte_offset(args->DstPoint.x, args->DstPoint.y, lock.Pitch, dst->format);
-    for (row = 0; row < height; ++row)
-        __movsb(target + row * lock.Pitch, source + row * src->system_pitch, bytes);
-    return app_runos_addon_wddm_unlock(handle, &unlock);
+    if (src->extra_levels && (width != dst->width || height != dst->height ||
+        width != src->system[first].Width || height != src->system[first].Height)) return D3DERR_NOTAVAILABLE;
+    return app_runos_addon_wddm_upload(handle, args, first, 0, dst->extra_levels + 1);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_BLT *args)
@@ -253,17 +275,18 @@ static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_
     const RECT *dst = &args->DstRect, *src = &args->SrcRect;
     const app_runos_addon_wddm_resource *from = args->hSrcResource, *to = args->hDstResource;
     app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_COPY};
-    if (args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Value > D3DTEXF_LINEAR ||
-        !app_runos_addon_wddm_region_valid(to, dst) || !app_runos_addon_wddm_region_valid(from, src))
+    if (args->Flags.Value > D3DTEXF_LINEAR ||
+        !app_runos_addon_wddm_region_valid(to, args->DstSubResourceIndex, dst) ||
+        !app_runos_addon_wddm_region_valid(from, args->SrcSubResourceIndex, src))
         return D3DERR_INVALIDCALL;
-    if (from->system_pitch) {
+    if (from->system) {
         D3DDDIARG_TEXBLT upload = {args->hDstResource, args->hSrcResource, 0,
             {dst->left, dst->top}, *src};
         if (dst->right - dst->left != src->right - src->left ||
             dst->bottom - dst->top != src->bottom - src->top) return D3DERR_NOTAVAILABLE;
-        return app_runos_addon_wddm_tex_blt(handle, &upload);
+        return app_runos_addon_wddm_upload(handle, &upload, args->SrcSubResourceIndex, args->DstSubResourceIndex, 1);
     }
-    if (to->data) return D3DERR_NOTAVAILABLE;
+    if (to->data || args->SrcSubResourceIndex || args->DstSubResourceIndex) return D3DERR_NOTAVAILABLE;
     /* X is undefined storage, never an alpha value, even on a 1:1 copy. */
     if (from->format == D3DDDIFMT_X8R8G8B8 && to->format == D3DDDIFMT_A8R8G8B8)
         cmd.operation = APP_RUNOS_ADDON_WDDM_COPY_XRGB;

@@ -47,6 +47,7 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
     const app_runos_addon_wddm_adapter *adapter = context;
     DXGK_ALLOCATIONINFO *info = args->pAllocationInfo;
     app_runos_addon_wddm_surface data, *surface;
+    UINT bytes;
     if (args->NumAllocations != 1 || info->PrivateDriverDataSize != sizeof(data))
         return STATUS_NOT_SUPPORTED;
     RtlCopyMemory(&data, info->pPrivateDriverData, sizeof(data));
@@ -61,12 +62,23 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
         return STATUS_NOT_SUPPORTED;
     if (!data.width || !data.height || data.width > adapter->capacity / 4u / data.height)
         return STATUS_INVALID_PARAMETER;
+    if (data.extra_levels) {
+        if (adapter->draw_revision < APP_RUNOS_BOARD_MIP_REVISION || data.shared ||
+            !app_runos_addon_wddm_texture_format(data.format)) return STATUS_NOT_SUPPORTED;
+        if (data.width > 2048 || data.height > 2048 ||
+            data.extra_levels >= app_runos_addon_wddm_level_count(data.width, data.height))
+            return STATUS_INVALID_PARAMETER;
+        bytes = app_runos_addon_wddm_level_offset(data.width, data.height, data.format, 1u + data.extra_levels);
+        if (bytes > adapter->capacity) return STATUS_INVALID_PARAMETER;
+    } else {
+        bytes = app_runos_addon_wddm_pitch(data.width, data.format) *
+            app_runos_addon_wddm_units(data.height, data.format);
+    }
     surface = ExAllocatePoolWithTag(NonPagedPool, sizeof(data), 'SBVR');
     if (!surface) return STATUS_INSUFFICIENT_RESOURCES;
     *surface = data;
     info->hAllocation = surface;
-    info->Size = ROUND_TO_PAGES(app_runos_addon_wddm_pitch(data.width, data.format) *
-        app_runos_addon_wddm_units(data.height, data.format));
+    info->Size = ROUND_TO_PAGES(bytes);
     info->PitchAlignedSize = 0;
     info->Alignment = PAGE_SIZE;
     info->PreferredSegment.Value = 0;
