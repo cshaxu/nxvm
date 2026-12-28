@@ -138,31 +138,32 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T43 S2 Sharing and presentation
+### M2 T43 S3 Desktop admission and rendering
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation after S1 at 334b549a0f. |
+| Identifier Mode | Continuation after S2 at c0a1900744. |
 | Admission And Approval | Owner approved RunOS T43 after 6f43cd4ecd. Parallel research, main integration. |
 | Original Owner Request | 优先让DWM真正调用我们的GPU，补齐实际缺失的能力。先整体code complete再统一验收一次，用Vista SP2和Win7 SP1实测，做好八项质量自审。 |
-| Objective | Implement 1:1 and clipped scaled Present, cross-process resource ownership and identify DWM admission requirements. |
+| Objective | Isolate fullscreen primary acquisition and actual DWM admission. Implement observed rendering and synchronization requirements. |
 | Non-goals | No forced scores, system binary changes, software renderer, installed disk mutation or frozen edits. T44 owns visible Glass. |
-| Reference Baseline | 6f43cd4ecd. Preserve 1:1 rendering and Basic fallback. |
+| Reference Baseline | c0a1900744. Preserve cross-process sharing, scaled presentation and Basic fallback. |
 | Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
 | Files And ABI Surface | RunOS WDDM addon and matching tests, Board packet, Machine GPU, package tooling and records. |
 | Applicable Rules | [Reading set](../README.md#task-reading-set), [WDDM](../design/WDDM.md), source policy, architecture, coding, execution, documentation and performance. |
 | Verification | Strict addon builds, targeted tests, visible serial Overlay on Vista SP2 and Win7 SP1 x86. Joint RunOS Large after implementation. |
-| Expected Markers | Exact clipped mapping, two-process texture and balanced cleanup. |
+| Expected Markers | Fullscreen clears, Present and event, actual composition workload, ordered completion and recovery. |
 | Asset Needs | Existing WDK and installed NT6 media. Temporary outputs within local budget. |
 | Reporting Requirements | Evidence per OS, host proof, timings, size, failures, eight gates and cleanup. |
 | Stop Conditions | Incorrect claims, lost fallback, unauthorized scope or O below 275 GiB. |
-| Exit Criteria | Shared texture exchange and scaled presentation pass on both systems. |
-| Similar-Issue Sweep | Review clip mapping, allocation lifetime, queue ordering and rejection across host and guest. |
+| Exit Criteria | Prove the observed DWM rendering path with real submissions and recovery on both guests. Record remaining Glass requirements for T44. |
+| Similar-Issue Sweep | Audit primary creation, device selection, queue and loss across guest and host. |
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T43 S2 | [S2 disposition](../history/M2-T43-composition.md#s2-disposition) after c0a1900744. |
 | T42 S6 | [Joint qualification](../history/M2-T42-9ex.md#s6-disposition) after 8d8f70a85c. |
 | T42 S5 | [S5 evidence](../history/M2-T42-9ex.md#s5-disposition) closed after 64421bc3a9. |
 | T42 S4 | [S4 evidence](../history/M2-T42-9ex.md#s4-disposition) closed after 85687a98d8. |
