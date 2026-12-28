@@ -120,3 +120,31 @@ vista-flipresult43d and vista-flip-event43 in the S2 archive.
 Both visible Overlay sessions shut down normally. No installed image
 or release changed. Keep guest flip advertising out of the board
 delivery. Shared creation, fullscreen and DWM remain unaccepted.
+
+## S2 isolated target and flip diagnostics
+
+Separate /target from /share and /flip. The first requests one shared
+ARGB render target through CreateRenderTargetEx, checks its token and
+releases it. It never substitutes a system-memory texture. The second
+still requires a two-process exchange. The last requires two fullscreen
+clears, two successful presents and an event. The 12,800-byte x86 probe
+built with warnings as errors. Test delta +45/-1.
+
+Win7 SP1 Overlay on the board revision 7 candidate with the candidate
+driver returned HAL success, device caps A0000000 (sharing bit present),
+shared target 80070057, token zero, device references zero and exit 1
+on the stock runtime. See win7-target43-run. No crash is needed to
+reproduce rejection. A separate diagnostic observed no calls to the
+31 additional typed graphics callbacks in the retained window
+(win7-missing-confirm). No diagnostic stubs retained.
+
+The licensed June 2010 SDK 6.1 x86 debug runtime was process-local.
+Its render target result agreed with stock. A texture attempt separately
+reported a system-memory condition and 8876086C (win7-dbg43-share).
+Discard the flip labels in win7-dbg43-fliptext and win7-ex43-done.
+A space before output redirection selected share in the scratch launcher.
+Corrected fullscreen invocation reported a missing primary surface
+before HAL returned (win7-realflip43text). The earlier DirectDraw blit
+warning also appears for successful windowed HAL creation. No attribution
+to that warning. Both shared resource admission and primary acquisition
+remain open. This is development evidence, not a driver release.

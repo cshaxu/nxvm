@@ -227,6 +227,8 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_HAL,
     APP_RUNOS_TEST_ADDON_WDDM_RESET,
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
+    APP_RUNOS_TEST_ADDON_WDDM_FLIP,
+    APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET,
     APP_RUNOS_TEST_ADDON_WDDM_SHARE
 } app_runos_test_addon_wddm_probe;
 
@@ -257,6 +259,28 @@ static HRESULT app_runos_test_addon_wddm_fence(IDirect3DDevice9Ex *device)
 static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     D3DPRESENT_PARAMETERS *params, app_runos_test_addon_wddm_probe probe, HANDLE token)
 {
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP) {
+        const D3DCOLOR colors[] = {0xff226688, 0xff884422};
+        for (UINT i = 0; i < ARRAYSIZE(colors); ++i) {
+            HRESULT result = IDirect3DDevice9Ex_Clear(device, 0, NULL, D3DCLEAR_TARGET, colors[i], 1.0f, 0);
+            app_runos_test_addon_wddm_report("Clear %u %08lx\n", i, (DWORD)result);
+            if (FAILED(result)) return result;
+            result = IDirect3DDevice9Ex_PresentEx(device, NULL, NULL, NULL, NULL, 0);
+            app_runos_test_addon_wddm_report("Flip %u %08lx\n", i, (DWORD)result);
+            if (result != S_OK) return result;
+        }
+        return app_runos_test_addon_wddm_fence(device);
+    }
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET) {
+        IDirect3DSurface9 *surface;
+        HANDLE shared = NULL;
+        HRESULT hr = IDirect3DDevice9Ex_CreateRenderTargetEx(device, 16, 16, D3DFMT_A8R8G8B8,
+            D3DMULTISAMPLE_NONE, 0, FALSE, &surface, &shared, 0);
+        app_runos_test_addon_wddm_report("Shared target %08lx token %u\n", (DWORD)hr, !!shared);
+        if (FAILED(hr)) return hr;
+        ULONG refs = IDirect3DSurface9_Release(surface);
+        return shared && !refs ? S_OK : E_FAIL;
+    }
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_SHARE)
         return app_runos_test_addon_wddm_exchange(device, token);
     HRESULT hr = app_runos_test_addon_wddm_render(device);
@@ -280,6 +304,7 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
     if (FAILED(hr)) return FALSE;
     app_runos_test_addon_wddm_report("Adapters %u\n", IDirect3D9Ex_GetAdapterCount(api));
     ok = app_runos_test_addon_wddm_check_adapter(api);
+    D3DDISPLAYMODEEX mode = {0};
     params.Windowed = TRUE;
     params.BackBufferWidth = 320;
     params.BackBufferHeight = 240;
@@ -287,12 +312,29 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
     if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL) params.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
     params.SwapEffect = D3DSWAPEFFECT_DISCARD;
     params.hDeviceWindow = window;
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP) {
+        mode.Size = sizeof(mode);
+        hr = IDirect3D9Ex_GetAdapterDisplayModeEx(api, 0, &mode, NULL);
+        if (FAILED(hr)) {
+            IDirect3D9Ex_Release(api);
+            return FALSE;
+        }
+        params.Windowed = FALSE;
+        params.Flags = 0;
+        params.SwapEffect = D3DSWAPEFFECT_FLIP;
+        params.BackBufferCount = 1;
+        params.BackBufferWidth = mode.Width;
+        params.BackBufferHeight = mode.Height;
+        params.FullScreen_RefreshRateInHz = mode.RefreshRate;
+        params.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
+    }
     hr = IDirect3D9Ex_CreateDeviceEx(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
-        window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, NULL, &device);
+        window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, params.Windowed ? NULL : &mode, &device);
     app_runos_test_addon_wddm_report("D3D9Ex HAL %08lx%s\n", (DWORD)hr,
         hr == D3DERR_NOTAVAILABLE ? " NOTAVAILABLE" : hr == D3DERR_INVALIDCALL ? " INVALIDCALL" : "");
     if (SUCCEEDED(hr)) {
         hr = IDirect3DDevice9Ex_GetDeviceCaps(device, &caps);
+        app_runos_test_addon_wddm_report("Device caps %08lx Caps2 %08lx\n", (DWORD)hr, caps.Caps2);
         if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL && SUCCEEDED(hr))
             hr = app_runos_test_addon_wddm_exercise(device, &params, probe, token);
         ULONG refs = IDirect3DDevice9Ex_Release(device);
@@ -355,6 +397,8 @@ void WINAPI start(void)
     } else if (count == 2 && !lstrcmpW(args[1], L"/hal")) probe = APP_RUNOS_TEST_ADDON_WDDM_HAL;
     else if (count == 2 && !lstrcmpW(args[1], L"/reset")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET;
     else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
+    else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;
+    else if (count == 2 && !lstrcmpW(args[1], L"/target")) probe = APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET;
     else if (count == 2 && !lstrcmpW(args[1], L"/share")) probe = APP_RUNOS_TEST_ADDON_WDDM_SHARE;
     else if (count == 3 && !lstrcmpW(args[1], L"/peer")) {
         DWORD value = 0;
