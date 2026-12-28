@@ -7,6 +7,8 @@ buffers, blending, depth, clipping, locks, copies and presentation.
 Verify expected pixels, shared allocations across processes, access
 boundaries, ordered fences and loss while work is outstanding.
 
+Cover the [T42 resize failure](../history/M2-T42-9ex.md#s5-disposition) with a 384x288 buffer presented into a 320x240 client, including clipping and source mapping.
+
 Require a reproducible composition workload, explicit unsupported
 results and bounded resources. Retain the Basic fallback. Deliver
 the implementation and measured feature set to [Glass](m2-glass.md).

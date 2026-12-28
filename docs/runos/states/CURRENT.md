@@ -135,33 +135,15 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
-## Active packet
+## Current status
 
-### M2 T42 S6 Joint acceptance
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation. T42 [S5 completed](../history/M2-T42-9ex.md#s5-disposition). |
-| Admission And Approval | Owner T42 implementation and hardware Glass goal, continued from 64421bc3a9. RunOS only. |
-| Original Owner Request | 自行设定目标 多agent并行预研 主线负责合入完成验收 |
-| Objective | Qualify the combined T42 implementation and hand rendering gaps to T43. |
-| Non-goals | No fabricated caps, software fallback, second GPU, frozen edits or installed disk changes. |
-| Reference Baseline | 64421bc3a9. Keep S1 dual runtime refusals and T45 performance debt. |
-| Candidate Proposal | [9Ex sequence](../proposals/m2-9ex.md). Admission, focused verification and disposition. |
-| Files And ABI Surface | RunOS addon/wddm, Board transfer layout, Machine GPU input and matching tests, build wiring and records. Keep one adapter and the existing queue. Preserve Basic display and NT5. |
-| Applicable Rules | [RunOS reading set](../README.md#task-reading-set), [graphics design](../design/WDDM.md), source policy, performance, execution, architecture, coding and documentation. |
-| Verification | Strict Vista and Win7 x86 addon builds, driver callback tests and RunOS Large. Use Win7 SP1 and Vista SP2 x86 serial visible Overlays with the installed WDDM stack and candidate driver. |
-| Expected Markers | RunOS Large, publication, both guest hardware and reset proofs, eight quality checks. |
-| Asset Needs | Existing WDK, Z scratch and RunOS qualification media. No Direct. |
-| Reporting Requirements | Eight gates, size, timing, outstanding gaps and cleanup. |
-| Stop Conditions | Scope loss, unsupported claims, lost Basic or O below 275 GiB. |
-| Exit Criteria | RunOS Large, publication, both guest hardware and reset proofs, eight quality checks. Record failures and cleanup before advancing. |
-| Similar-Issue Sweep | Audit runtime, host hardware, fallback and guest tests together. |
+No active T. [T42 closed](../history/M2-T42-9ex.md#s6-disposition). See the [queue](QUEUE.md#next-m2-candidates).
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T42 S6 | [Joint qualification](../history/M2-T42-9ex.md#s6-disposition) after 8d8f70a85c. |
 | T42 S5 | [S5 evidence](../history/M2-T42-9ex.md#s5-disposition) closed after 64421bc3a9. |
 | T42 S4 | [S4 evidence](../history/M2-T42-9ex.md#s4-disposition) closed after 85687a98d8. |
 | T42 S3 | [S3 evidence](../history/M2-T42-9ex.md#s3-disposition) closed after 430bdf149b. |

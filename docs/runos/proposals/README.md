@@ -27,7 +27,7 @@
 
 [T41 WDDM](m2-wddm.md).
 
-[T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) is active at [S1](../states/CURRENT.md#active-packet). See the [task record](../history/M2-T42-9ex.md).
+[T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) closed at [S6](../history/M2-T42-9ex.md#s6-disposition).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 

@@ -318,7 +318,7 @@ confirm `sc query runwdm` reports RUNNING. For adaptive resizing, stop
 any earlier RunGuest instance by running its existing copy again, then
 start `A:\runguest.exe`. Check the actual desktop dimensions after
 maximizing and restoring the window. This [basic display package](proposals/m2-wddm.md)
-does not establish hardware 9Ex or Aero Glass support.
+alone does not establish acceleration. The [9Ex probe](history/M2-T42-9ex.md#s5-disposition) accepts /hal for device creation and /reset for 1:1 drawing and recovery. Its default mode additionally requires visible Glass, still pending.
 
 To revert the trial, shut down the guest, exit RunOS and remove the
 image. Overlay discards the guest changes on process exit. For an
