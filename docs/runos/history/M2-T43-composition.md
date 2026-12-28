@@ -1612,3 +1612,33 @@ exit zero. See win7-step76-kmt, -exclusive, -switcher and -result.
 All three launchers exited zero. Overlay only. Removed the temporary
 observer, diagnostic build and capture scratch. Keep the S3 fixture
 for Vista investigation. Joint Large and release still pending.
+
+### S3 Vista primary callback ordering
+
+Step 77, Vista SP2 did not export D3DKMTCheckVidPnExclusiveOwnership
+by that name from GDI32. No ownership inference and no fullscreen
+attempt in this session. See vista-step77-observer.
+
+Step 78, temporary paired host and guest observation in an isolated
+Vista SP2 Overlay. The scratch miniport emitted numeric markers on
+the unused active-mode BAR1+12 writes. The temporary host logged those
+and existing mode/origin writes. Marker high nibbles 1 to 7 mean
+standard request, allocated format, width, height, described format,
+refresh numerator and denominator respectively. Host ticks are for
+ordering only. See vista-step78-ddi.txt (one-based lines).
+
+| Path | Lines | Observed sequence at 800x600 |
+| --- | --- | --- |
+| Direct KMT /scanout | 44-71 | Hide, allocate XRGB, describe XRGB 40000000/663168, enable, release and restore ARGB |
+| 9Ex /flip | 72-112 | Allocate XRGB before hide, then standard shadow and primary ARGB restoration twice |
+| Stock Windows Aero selection | 113-156 | Two XRGB allocation and hide sequences, each followed by ARGB restoration |
+
+Neither failed path reached a description of a new XRGB primary.
+Do not change DescribeAllocation refresh rounding to explain a call
+that never arrived. Hide alone does not identify the exclusive owner.
+The final windowed HAL check still matched 220000, 000088 and 052949.
+DWM 0, opaque 1, visible 0, exit 1. Preserve this failure and Basic
+fallback. See vista-step78-scanout, -flip, -return, -color, -aero and
+-result. Both launchers exited normally. No installed media writes,
+production or test changes. Removed scratch binaries, local observers
+and raw frames. Retain the active fixture and selected evidence.
