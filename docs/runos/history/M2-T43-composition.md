@@ -2243,3 +2243,22 @@ fix for primary acquisition. Retained vista-step118-results and
 win7-step119-selected, trace and exclusive captures. Both processes
 exited zero after shutdown. Removed the temporary instruments and media.
 S3 remains open. No joint acceptance or installed disk changes.
+
+### S3 P75 Outstanding event completion
+
+Use the existing x86 UMD fixture to observe an event still drawing
+before each terminal result. Cover destruction while pending, a lost
+device on lock, removal on unlock and successful completion of a new
+event. Require exact callback results, no unlock after failed lock
+and no completion on error. Keep the rejected Begin and unsupported
+query checks. Reset injected results before unrelated tests.
+
+The first Vista fixture stopped at line 449 on the next IssueQuery.
+The simulated runtime returned success for a marker without returning
+the next command buffer or allocation list. Real submission adopts
+the returned buffers. Route the marker through the same fixture return
+as draws and check write ownership. No production change. Strict addon
+builds and allocation, mode and runtime tests passed on both targets
+(Vista 6.431 s, Win7 6.366 s). Tests +49/-23 lines. This covers the
+driver callback boundary, not a hardware reset. No guest boot, package
+release or joint qualification in this step.

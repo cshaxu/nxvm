@@ -28,13 +28,11 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
     const app_runos_addon_wddm_command *cmd = (const app_runos_addon_wddm_command *)app_runos_test_addon_wddm_buffer;
     const app_runos_board_strip *strip = (const app_runos_board_strip *)(cmd + 1);
     const D3DDDI_ALLOCATIONLIST *list = app_runos_test_addon_wddm_allocations;
-    if (cmd->operation == APP_RUNOS_ADDON_WDDM_MARKER) {
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->NumAllocations == 1 && app_runos_test_addon_wddm_allocations[0].hAllocation == 17);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd));
-        return S_OK;
-    }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && list[0].Value == 1);
-    if (cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR || cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH ||
+    if (cmd->operation == APP_RUNOS_ADDON_WDDM_MARKER) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->NumAllocations == 1 && list[0].hAllocation == 17);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd));
+    } else if (cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR || cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH ||
         cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd) && args->NumAllocations == 1);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->width == 64 && cmd->height == 32);
@@ -246,6 +244,8 @@ static void app_runos_test_addon_wddm_primary(HANDLE device, const D3DDDI_DEVICE
 
 static UINT app_runos_test_addon_wddm_pixels[8][16];
 static D3DKMT_HANDLE app_runos_test_addon_wddm_unlocked;
+static HRESULT app_runos_test_addon_wddm_marker_lock = D3DDDIERR_WASSTILLDRAWING;
+static HRESULT app_runos_test_addon_wddm_marker_unlock;
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_lock(HANDLE handle, D3DDDICB_LOCK *args)
 {
@@ -269,14 +269,15 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_lock(HANDLE handle, D3DDDICB_L
         return S_OK;
     }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && args->hAllocation == 17 && args->Flags.ReadOnly && args->Flags.DonotWait);
-    return D3DDDIERR_WASSTILLDRAWING;
+    if (SUCCEEDED(app_runos_test_addon_wddm_marker_lock)) args->pData = app_runos_test_addon_wddm_pixels;
+    return app_runos_test_addon_wddm_marker_lock;
 }
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_unlock(HANDLE handle, const D3DDDICB_UNLOCK *args)
 {
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && args->NumAllocations == 1);
     app_runos_test_addon_wddm_unlocked = args->phAllocations[0];
-    return S_OK;
+    return app_runos_test_addon_wddm_marker_unlock;
 }
 
 static void app_runos_test_addon_wddm_upload(HANDLE device, const D3DDDI_DEVICEFUNCS *ops, HANDLE target)
@@ -414,24 +415,49 @@ static void app_runos_test_addon_wddm_dynamic(HANDLE device, const D3DDDI_DEVICE
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, texture.hResource) == S_OK);
 }
 
-static void app_runos_test_addon_wddm_pending_event(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+/* Every marker starts busy. A failed lock must not unlock, and a
+ * failed unlock must not publish completion. Use a fresh query after loss. */
+static void app_runos_test_addon_wddm_event_completion(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
+    static const struct {
+        HRESULT lock;
+        HRESULT unlock;
+        HRESULT result;
+    } cases[] = {
+        {D3DDDIERR_WASSTILLDRAWING, S_OK, S_FALSE},
+        {D3DERR_DEVICELOST, S_OK, D3DERR_DEVICELOST},
+        {S_OK, D3DERR_DEVICEREMOVED, D3DERR_DEVICEREMOVED},
+        {S_OK, S_OK, S_OK}
+    };
     D3DDDIARG_CREATEQUERY unsupported = {D3DDDIQUERYTYPE_OCCLUSION};
-    D3DDDIARG_CREATEQUERY event = {D3DDDIQUERYTYPE_EVENT};
-    D3DDDIARG_ISSUEQUERY begin = {0};
-    BOOL complete = FALSE;
-    D3DDDIARG_GETQUERYDATA read = {0};
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateQuery(device, &event) == S_OK);
-    read.hQuery = begin.hQuery = event.hQuery;
-    read.pData = &complete;
-    begin.Flags.Begin = 1;
+    UINT i;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateQuery(device, &unsupported) == D3DERR_NOTAVAILABLE);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnIssueQuery(device, &begin) == D3DERR_INVALIDCALL);
-    begin.Flags.Begin = 0;
-    begin.Flags.End = 1;
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnIssueQuery(device, &begin) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnGetQueryData(device, &read) == S_FALSE && !complete);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyQuery(device, event.hQuery) == S_OK);
+    for (i = 0; i < ARRAYSIZE(cases); ++i) {
+        D3DDDIARG_CREATEQUERY event = {D3DDDIQUERYTYPE_EVENT};
+        D3DDDIARG_ISSUEQUERY issue = {0};
+        D3DDDIARG_GETQUERYDATA read = {0};
+        BOOL complete = FALSE;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateQuery(device, &event) == S_OK);
+        read.hQuery = issue.hQuery = event.hQuery;
+        read.pData = &complete;
+        issue.Flags.Begin = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnIssueQuery(device, &issue) == D3DERR_INVALIDCALL);
+        issue.Flags.Begin = 0;
+        issue.Flags.End = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnIssueQuery(device, &issue) == S_OK);
+        app_runos_test_addon_wddm_unlocked = 0;
+        app_runos_test_addon_wddm_marker_lock = D3DDDIERR_WASSTILLDRAWING;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnGetQueryData(device, &read) == S_FALSE && !complete);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_test_addon_wddm_unlocked);
+        app_runos_test_addon_wddm_marker_lock = cases[i].lock;
+        app_runos_test_addon_wddm_marker_unlock = cases[i].unlock;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnGetQueryData(device, &read) == cases[i].result);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(complete == (cases[i].result == S_OK));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_unlocked == (SUCCEEDED(cases[i].lock) ? 17 : 0));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyQuery(device, event.hQuery) == S_OK);
+    }
+    app_runos_test_addon_wddm_marker_lock = D3DDDIERR_WASSTILLDRAWING;
+    app_runos_test_addon_wddm_marker_unlock = S_OK;
 }
 
 static void app_runos_test_addon_wddm_shared_retry(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -2689,7 +2715,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_matrix_limit(client.hDevice, &ops);
     app_runos_test_addon_wddm_invalid_semantics(client.hDevice, &ops);
     app_runos_test_addon_wddm_shaders(client.hDevice, &ops);
-    app_runos_test_addon_wddm_pending_event(client.hDevice, &ops);
+    app_runos_test_addon_wddm_event_completion(client.hDevice, &ops);
     app_runos_test_addon_wddm_vs11(client.hDevice, &ops);
     app_runos_test_addon_wddm_ps11(client.hDevice, &ops);
     app_runos_test_addon_wddm_dynamic(client.hDevice, &ops);
