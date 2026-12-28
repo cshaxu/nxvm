@@ -2485,3 +2485,32 @@ No guest rerun, host or guest binary delta, or release credit.
 Tool scripts +12/-6. Existing JS packer keeps a single file loop and
 FAT writer. One new output-name decision and one default mode
 selection. No C or guest dependency changes.
+
+### S3 P83 published host and Win7 cold verification
+
+The desktop preview was previously staged only in temporary storage.
+The owner requested immediate delivery and authorized replacing the
+running preview. The old Overlay process remained after WM_CLOSE and
+was terminated. Automatic selection could not isolate pending historical
+outputs (run-0e1a164f-c61f-462d-a531-9ffd274e6191). Used accepted T42
+close 6f43cd4ecd as the cumulative base. RunOS only.
+
+- run-292a7cfa-e783-4eec-94a9-82f6a1fb521d passed 32 checks including
+  one governance, nine unit and all 22 integrations. Total 75.230 s,
+  build 33.119 s, publication 0.027 s, tests 28.840 s.
+- Publication run-bde2990e-b368-4892-a877-ca9d8bbdfc03, review
+  run-aac1bc7b-005f-4658-a419-365dea5b0ad8, commit e86a5e39fc,
+  push run-d6d8b0ec-3226-4f78-b13d-03d0f3e4367b. Only runos.exe
+  changed, 898107 to 953411 bytes. SHA-256
+  141d0ceb66af376f364930bf5f1addeb4a9ef9952643b8eef98223428791ecef.
+
+Step 132. Noninteractive console input ended during firmware startup.
+Interactive cold boot with identical published bytes, isolated network,
+LSI, Win7 SP1 x86 Overlay and verification floppy. No driver or theme
+change. Transparent Start menu. Recovery messages off 125 ms and on
+47 ms. Four colors matched. Live thumbnail and glass changed and
+returned. DWM submitted 4068 to 4172 and confirmed 4046 to 4171,
+enabled one, opaque zero, visible one. Guest check and normal host
+exit zero. See win7-step132-console, -recover and -end. Installation
+mtime unchanged. Removed old scratch preview, staged test host, floppy
+and raw view. O free 280.42 GiB. Vista composition remains open.
