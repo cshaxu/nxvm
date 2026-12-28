@@ -434,3 +434,29 @@ on return. Do not claim complete redraw. Both hosts exited 0 via
 window close. There is still no observed fullscreen D3D9Ex primary
 request. Raw KMT selection is insufficient to explain this difference
 or to demonstrate DWM use.
+
+## S3 legacy capability diagnosis
+
+Win7 SP1 x86 Overlay with a disposable interface 7 adapter, using
+the existing T42 DirectDraw hardware probe. On the P3 implementation
+context creation was available and device creation succeeded.
+DirectDraw returned 02000000 flags and zero video memory. Queries
+8 (192 bytes) and 11 (116 bytes) returned E_NOTIMPL. The following
+desktop check was interrupted by RunOS settle status 4, VP 0, detail
+0, linear 0, BAR0 E0000000/1, mode 20300400, armed 0, IDE 00, faults 0,
+clock 4. Exited via monitor. Status 4 is LIB_STATUS_NO_MEMORY,
+also possible on input queue saturation. No proven cause. Retain
+win7-dd7ctx-result and do not count a desktop result from that boot.
+
+The WDK size assertion rejected the nested description alone.
+The [query contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ne-d3dumddi-_d3dddicaps_type)
+requires D3DHAL_GLOBALDRIVERDATA and D3DHAL_D3DEXTENDEDCAPS.
+The corrected scratch build reported both sizes exactly, with a
+legacy d3dtypes include advisory. Reporting the existing 32-bit
+render and texture limits made both queries succeed. DirectDraw
+returned 848007C1 flags, 268435456 bytes and exit 0. This does not
+prove rendering. Fullscreen 9Ex still failed after Flush. WinSAT
+still skipped DWM and a UxSms restart left DWM 0, opaque 1, visible 0.
+See win7-dd7data-result, -log, -winsat and -dwm. Normal host exit.
+No legacy code retained in production. No evidence of DWM benefit
+or justification for a second interface in this delivery.
