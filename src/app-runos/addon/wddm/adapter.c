@@ -160,7 +160,8 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         static const UINT versions[] = {
             APP_RUNOS_ADDON_WDDM_DEPTH_ABI, APP_RUNOS_ADDON_WDDM_RASTER_ABI,
             APP_RUNOS_ADDON_WDDM_LINEAR_ABI, APP_RUNOS_ADDON_WDDM_BIAS_ABI,
-            APP_RUNOS_ADDON_WDDM_STENCIL_ABI, APP_RUNOS_ADDON_WDDM_LUMA_ABI, APP_RUNOS_ADDON_WDDM_BC_ABI
+            APP_RUNOS_ADDON_WDDM_STENCIL_ABI, APP_RUNOS_ADDON_WDDM_LUMA_ABI, APP_RUNOS_ADDON_WDDM_BC_ABI,
+            APP_RUNOS_ADDON_WDDM_GAMMA_ABI
         };
         C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
         ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
@@ -177,6 +178,8 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         caps->WDDMVersion = DXGKDDI_WDDMv1;
         caps->PresentationCaps.AlignmentShift = 2;
 #endif
+        if (adapter->draw_revision >= APP_RUNOS_BOARD_GAMMA_REVISION)
+            caps->GammaRampCaps.Gamma_Rgb256x3x16 = 1;
         caps->HighestAcceptableAddress.LowPart = MAXULONG;
         if (adapter->draw_revision >= APP_RUNOS_BOARD_FLIP_REVISION) {
             caps->FlipCaps.FlipOnVSyncMmIo = 1;

@@ -25,7 +25,8 @@ static void app_runos_test_machine_capture(kvm_base_frame_exchange *frames, lib_
     lib_bool produced;
     kvm_types_window_frame_storage *writer = kvm_base_frame_exchange_writer(frames);
     const nxvm_hardware_chips_svga_raster raster = {app_runos_test_machine_pixels, LIB_NULL, NXVM_HARDWARE_CHIPS_SVGA_WIDTH, NXVM_HARDWARE_CHIPS_SVGA_HEIGHT, NXVM_HARDWARE_CHIPS_SVGA_WIDTH, 32u};
-    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer, &raster, &produced) == LIB_STATUS_OK);
+    lib_test_assert(app_runos_machine_scanout(&app_runos_test_machine_previous, writer,
+        &raster, LIB_NULL, &produced) == LIB_STATUS_OK);
     lib_test_assert(produced == expected);
     if (!produced) return;
     lib_test_assert(kvm_base_window_frame_validate(&writer->frame) == LIB_STATUS_OK);

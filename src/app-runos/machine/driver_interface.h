@@ -118,7 +118,7 @@ lib_bool app_runos_machine_frame_due(app_runos_machine_heartbeat *clock, lib_u32
 lib_u32 app_runos_machine_frame_wait_us(const app_runos_machine_heartbeat *clock, lib_bool vsync);
 lib_bool app_runos_machine_vga_transition(app_runos_machine_heartbeat *clock, lib_status capture);
 lib_status app_runos_machine_scanout(kvm_types_window_frame_storage *previous, kvm_types_window_frame_storage *writer,
-    const nxvm_hardware_chips_svga_raster *view, lib_bool *produced);
+    const nxvm_hardware_chips_svga_raster *view, const lib_u32 *ramp, lib_bool *produced);
 lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_storage *window,
     lib_bool *produced);
 void app_runos_machine_print_frame(void *context, const kvm_types_window_frame *frame);

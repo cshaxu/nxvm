@@ -700,6 +700,60 @@ static BOOL app_runos_test_addon_wddm_enumerate(void)
     return ok && count == 1;
 }
 
+/* GDI can report success without changing the ramp. Check every entry. */
+static BOOL app_runos_test_addon_wddm_ramp(HDC dc, WORD expected[3][256])
+{
+    WORD actual[3][256];
+    if (!SetDeviceGammaRamp(dc, expected) || !GetDeviceGammaRamp(dc, actual)) return FALSE;
+    for (UINT c = 0; c < 3; ++c)
+        for (UINT i = 0; i < 256; ++i)
+            if (actual[c][i] != expected[c][i]) {
+                app_runos_test_addon_wddm_report("Gamma channel %u index %u got %04x expected %04x\n",
+                    c, i, actual[c][i], expected[c][i]);
+                return FALSE;
+            }
+    return TRUE;
+}
+
+/* This operation affects the interactive display. Only exercise the
+ * single RunOS guest adapter, independently of exclusive mode creation. */
+static BOOL app_runos_test_addon_wddm_gamma(void)
+{
+    IDirect3D9 *api = Direct3DCreate9(D3D_SDK_VERSION);
+    D3DADAPTER_IDENTIFIER9 id;
+    D3DCAPS9 caps;
+    if (!api) return FALSE;
+    BOOL guest = IDirect3D9_GetAdapterCount(api) == 1 &&
+        SUCCEEDED(IDirect3D9_GetAdapterIdentifier(api, D3DADAPTER_DEFAULT, 0, &id)) &&
+        id.VendorId == 0x5255 && id.DeviceId == 0x0004;
+    HRESULT hr = IDirect3D9_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
+    IDirect3D9_Release(api);
+    if (!guest || FAILED(hr)) return FALSE;
+    BOOL full = !!(caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA);
+    app_runos_test_addon_wddm_report("Gamma Caps2 %08lx fullscreen %d\n", caps.Caps2, full);
+
+    static WORD original[3][256], trial[3][256];
+    HDC dc = GetDC(NULL);
+    if (!dc) return FALSE;
+    BOOL saved = GetDeviceGammaRamp(dc, original), applied = FALSE, restored = FALSE;
+    if (saved) {
+        /* Fix black and white. Bend each curve by at most 2.4 percent of
+         * full scale, moving red away from the saved midpoint. */
+        int red = original[0][128] > 0x8080 ? -8 : 8;
+        for (int i = 0; i < 256; ++i) {
+            int level = i * 257, weight = i < 128 ? i : 255 - i;
+            trial[0][i] = (WORD)(level + red * weight);
+            trial[1][i] = (WORD)(level - 4 * weight);
+            trial[2][i] = (WORD)(level + 12 * weight);
+        }
+        applied = app_runos_test_addon_wddm_ramp(dc, trial);
+        restored = app_runos_test_addon_wddm_ramp(dc, original);
+    }
+    ReleaseDC(NULL, dc);
+    app_runos_test_addon_wddm_report("Gamma saved %d applied %d restored %d\n", saved, applied, restored);
+    return full && applied && restored;
+}
+
 /* Probe the Win7 desktop API independently of the 9Ex checks.
  * Late binding keeps the Vista probe usable without the platform update. */
 static BOOL app_runos_test_addon_wddm_level9(void)
@@ -739,6 +793,9 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/level9")) {
         LocalFree(args);
         ExitProcess(!app_runos_test_addon_wddm_level9());
+    } else if (count == 2 && !lstrcmpW(args[1], L"/gamma")) {
+        LocalFree(args);
+        ExitProcess(!app_runos_test_addon_wddm_gamma());
     } else if (count == 2 && !lstrcmpW(args[1], L"/adapter")) {
         LocalFree(args);
         ExitProcess(!app_runos_test_addon_wddm_enumerate());

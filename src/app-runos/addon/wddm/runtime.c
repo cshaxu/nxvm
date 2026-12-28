@@ -38,6 +38,7 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
     SecureZeroMemory(caps, sizeof(*caps));
     if (abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI) caps->Caps = D3DCAPS_READ_SCANLINE;
     caps->Caps2 = D3DCAPS2_CANSHARERESOURCE | D3DCAPS2_DYNAMICTEXTURES;
+    if (abi >= APP_RUNOS_ADDON_WDDM_GAMMA_ABI) caps->Caps2 |= D3DCAPS2_FULLSCREENGAMMA;
     caps->PresentationIntervals = D3DPRESENT_INTERVAL_IMMEDIATE | D3DPRESENT_INTERVAL_ONE;
     caps->DeviceType = D3DDEVTYPE_HAL;
     caps->DevCaps = D3DDEVCAPS_HWRASTERIZATION | D3DDEVCAPS_TEXTUREVIDEOMEMORY;
@@ -127,7 +128,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     const BYTE abi = *(const BYTE *)adapter;
     const DDRAW_MODE_SPECIFIC_CAPS output = {0,
         abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI ? MODE_CAPS_READSCANLINE : 0};
-    static const DDIGAMMACAPS gamma = {0};
+    const DDIGAMMACAPS gamma = {abi >= APP_RUNOS_ADDON_WDDM_GAMMA_ABI ? GAMMA_CAP_RGB256x3x16 : 0};
     const UINT format_count = ARRAYSIZE(formats) - 3u * (abi < APP_RUNOS_ADDON_WDDM_BC_ABI)
         - (abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI)
         - (abi < APP_RUNOS_ADDON_WDDM_STENCIL_ABI);

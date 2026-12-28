@@ -61,6 +61,25 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
     return LIB_STATUS_OK;
 }
 
+const lib_u32 *app_runos_board_display_gamma(const app_runos_board_display *display)
+{
+    return display->control.gamma_enabled ? display->control.ramp : LIB_NULL;
+}
+
+/* Publish a complete ramp between frames. The default linear mapping
+ * needs no conversion even if the guest explicitly uploads it. */
+static void app_runos_board_gamma(app_runos_board_control *control, lib_u32 enable)
+{
+    control->gamma_enabled = LIB_FALSE;
+    if (!enable) return;
+    for (lib_u32 i = 0; i < APP_RUNOS_BOARD_GAMMA_ENTRIES; ++i) {
+        if (control->staging[i] == i * 0x010101u) continue;
+        lib_memory_copy(control->ramp, control->staging, sizeof(control->ramp));
+        control->gamma_enabled = LIB_TRUE;
+        return;
+    }
+}
+
 static lib_status app_runos_board_control_write(void *owner, lib_u32 address, lib_uptr source, lib_uptr bytes)
 {
     app_runos_board_control *control = owner;
@@ -79,7 +98,15 @@ static lib_status app_runos_board_control_write(void *owner, lib_u32 address, li
         return LIB_STATUS_OK;
     }
     if (!control->active) return LIB_STATUS_OK;
+    if (reg >= APP_RUNOS_BOARD_GAMMA_TABLE &&
+        reg < APP_RUNOS_BOARD_GAMMA_TABLE + APP_RUNOS_BOARD_GAMMA_ENTRIES) {
+        control->staging[reg - APP_RUNOS_BOARD_GAMMA_TABLE] = value & 0xffffffu;
+        return LIB_STATUS_OK;
+    }
     switch (reg) {
+    case APP_RUNOS_BOARD_GAMMA_ENABLE:
+        app_runos_board_gamma(control, value);
+        break;
     case APP_RUNOS_BOARD_MASK:
         control->mask = value & (APP_RUNOS_BOARD_VIEWPORT | APP_RUNOS_BOARD_COMPLETE | APP_RUNOS_BOARD_FAULT | APP_RUNOS_BOARD_VSYNC);
         if (!(control->mask & APP_RUNOS_BOARD_VSYNC)) control->pending &= ~(lib_u32)APP_RUNOS_BOARD_VSYNC;

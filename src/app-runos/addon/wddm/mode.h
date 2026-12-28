@@ -279,16 +279,57 @@ static NTSTATUS app_runos_addon_wddm_path(const DXGK_VIDPN_INTERFACE *api,
     return changed ? paths->pfnUpdatePathSupportInfo(topology, &path) : STATUS_SUCCESS;
 }
 
+static NTSTATUS app_runos_addon_wddm_check_gamma(const D3DKMDT_GAMMA_RAMP *ramp)
+{
+    switch (ramp->Type) {
+    case D3DDDI_GAMMARAMP_UNINITIALIZED:
+        return STATUS_SUCCESS;
+    case D3DDDI_GAMMARAMP_DEFAULT:
+        if (ramp->DataSize || ramp->Data.pRaw) return STATUS_GRAPHICS_INVALID_GAMMA_RAMP;
+        return STATUS_SUCCESS;
+    case D3DDDI_GAMMARAMP_RGB256x3x16:
+        if (ramp->DataSize != sizeof(*ramp->Data.pRgb256x3x16) || !ramp->Data.pRgb256x3x16)
+            return STATUS_GRAPHICS_INVALID_GAMMA_RAMP;
+        return STATUS_SUCCESS;
+    default:
+        return STATUS_GRAPHICS_GAMMA_RAMP_NOT_SUPPORTED;
+    }
+}
+
+/* Only publish complete tables. The path owns the input until release. */
+static void app_runos_addon_wddm_gamma(app_runos_addon_wddm_adapter *adapter,
+    const D3DKMDT_GAMMA_RAMP *ramp)
+{
+    const D3DDDI_GAMMA_RAMP_RGB256x3x16 *rgb;
+    ULONG i;
+    C_ASSERT(RTL_NUMBER_OF(rgb->Red) == APP_RUNOS_BOARD_GAMMA_ENTRIES);
+    if (ramp->Type == D3DDDI_GAMMARAMP_UNINITIALIZED) return;
+    if (ramp->Type == D3DDDI_GAMMARAMP_DEFAULT) {
+        WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_GAMMA_ENABLE, 0);
+        return;
+    }
+    rgb = ramp->Data.pRgb256x3x16;
+    for (i = 0; i < APP_RUNOS_BOARD_GAMMA_ENTRIES; ++i) {
+        ULONG color = ((rgb->Red[i] & 0xff00u) << 8) | (rgb->Green[i] & 0xff00u) | (rgb->Blue[i] >> 8);
+        WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_GAMMA_TABLE + i, color);
+    }
+    WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_GAMMA_ENABLE, 1);
+}
+
 static NTSTATUS app_runos_addon_wddm_update(HANDLE context,
     const DXGKARG_UPDATEACTIVEVIDPNPRESENTPATH *args)
 {
     const D3DKMDT_VIDPN_PRESENT_PATH *path = &args->VidPnPresentPathInfo;
-    UNREFERENCED_PARAMETER(context);
+    app_runos_addon_wddm_adapter *adapter = context;
+    NTSTATUS status;
     if (path->VidPnSourceId || path->VidPnTargetId != 1 ||
         path->ContentTransformation.Scaling != D3DKMDT_VPPS_IDENTITY ||
         path->ContentTransformation.Rotation != D3DKMDT_VPPR_IDENTITY)
         return STATUS_GRAPHICS_INVALID_VIDPN;
-    return STATUS_SUCCESS;
+    if (adapter->draw_revision < APP_RUNOS_BOARD_GAMMA_REVISION) return STATUS_SUCCESS;
+    status = app_runos_addon_wddm_check_gamma(&path->GammaRamp);
+    if (NT_SUCCESS(status)) app_runos_addon_wddm_gamma(adapter, &path->GammaRamp);
+    return status;
 }
 
 #if DXGKDDI_INTERFACE_VERSION >= DXGKDDI_INTERFACE_VERSION_WIN7
@@ -329,6 +370,35 @@ static NTSTATUS app_runos_addon_wddm_enum(HANDLE context, const DXGKARG_ENUMVIDP
     return app_runos_addon_wddm_path(api, plan, args->EnumPivotType);
 }
 
+static NTSTATUS app_runos_addon_wddm_set_mode(app_runos_addon_wddm_adapter *adapter, ULONG mode)
+{
+    WRITE_PORT_ULONG(adapter->ports, mode);
+    if (READ_PORT_ULONG(adapter->ports) != mode) return STATUS_GRAPHICS_INVALID_VIDPN;
+    adapter->mode = mode;
+    adapter->origin = 0;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS app_runos_addon_wddm_commit_path(app_runos_addon_wddm_adapter *adapter,
+    const DXGK_VIDPN_INTERFACE *api, D3DKMDT_HVIDPN plan, ULONG mode)
+{
+    const DXGK_VIDPNTOPOLOGY_INTERFACE *paths;
+    D3DKMDT_HVIDPNTOPOLOGY topology;
+    const D3DKMDT_VIDPN_PRESENT_PATH *path;
+    NTSTATUS status, released;
+    if (adapter->draw_revision < APP_RUNOS_BOARD_GAMMA_REVISION)
+        return app_runos_addon_wddm_set_mode(adapter, mode);
+    status = api->pfnGetTopology(plan, &topology, &paths);
+    if (!NT_SUCCESS(status)) return status;
+    status = paths->pfnAcquirePathInfo(topology, 0, 1, &path);
+    if (!NT_SUCCESS(status)) return status;
+    status = app_runos_addon_wddm_check_gamma(&path->GammaRamp);
+    if (NT_SUCCESS(status)) status = app_runos_addon_wddm_set_mode(adapter, mode);
+    if (NT_SUCCESS(status)) app_runos_addon_wddm_gamma(adapter, &path->GammaRamp);
+    released = paths->pfnReleasePathInfo(topology, path);
+    return NT_SUCCESS(status) ? released : status;
+}
+
 static NTSTATUS app_runos_addon_wddm_commit(HANDLE context, const DXGKARG_COMMITVIDPN *args)
 {
     app_runos_addon_wddm_adapter *adapter = context;
@@ -353,11 +423,7 @@ static NTSTATUS app_runos_addon_wddm_commit(HANDLE context, const DXGKARG_COMMIT
     if (!NT_SUCCESS(status)) return status;
     if (source.cx != target.cx || source.cy != target.cy) return STATUS_GRAPHICS_INVALID_VIDPN;
     mode = (32u << 24) | (source.cy << 12) | source.cx;
-    WRITE_PORT_ULONG(adapter->ports, mode);
-    if (READ_PORT_ULONG(adapter->ports) != mode) return STATUS_GRAPHICS_INVALID_VIDPN;
-    adapter->mode = mode;
-    adapter->origin = 0;
-    return STATUS_SUCCESS;
+    return app_runos_addon_wddm_commit_path(adapter, api, args->hFunctionalVidPn, mode);
 }
 
 static NTSTATUS app_runos_addon_wddm_address(HANDLE context, const DXGKARG_SETVIDPNSOURCEADDRESS *args)

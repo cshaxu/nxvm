@@ -452,6 +452,26 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
 }
 
+static void app_runos_test_integration_machine_gamma(x86_core_base_machine_context *core,
+    const app_runos_board_display *display)
+{
+    const lib_u32 table = 4u * APP_RUNOS_BOARD_GAMMA_TABLE;
+    const lib_u32 enable = 4u * APP_RUNOS_BOARD_GAMMA_ENABLE;
+    for (lib_u32 i = 0; i < APP_RUNOS_BOARD_GAMMA_ENTRIES; ++i)
+        app_runos_test_integration_machine_gpu_write(core, table + 4u * i, i * 0x010101u);
+    app_runos_test_integration_machine_gpu_write(core, enable, 1);
+    lib_test_assert(!app_runos_board_display_gamma(display));
+    app_runos_test_integration_machine_gpu_write(core, table, 0xff123456u);
+    lib_test_assert(!app_runos_board_display_gamma(display));
+    app_runos_test_integration_machine_gpu_write(core, enable, 1);
+    const lib_u32 *ramp = app_runos_board_display_gamma(display);
+    lib_test_assert(ramp && ramp[0] == 0x123456u && ramp[255] == 0xffffffu);
+    app_runos_test_integration_machine_gpu_write(core, table, 0);
+    lib_test_assert(ramp[0] == 0x123456u);
+    app_runos_test_integration_machine_gpu_write(core, enable, 0);
+    lib_test_assert(!app_runos_board_display_gamma(display));
+}
+
 static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus, app_runos_board_display *display)
 {
     x86_core_base_machine_context *core = bus->core;
@@ -484,6 +504,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(result == sizeof(app_runos_board_strip));
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf0000028u, &result, 4) == LIB_STATUS_OK);
     lib_test_assert(result == APP_RUNOS_BOARD_DRAW_REVISION);
+    app_runos_test_integration_machine_gamma(core, display);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf000001cu, &result, 4) == LIB_STATUS_OK);
     lib_test_assert(result == 4096u && !display->control.completed);
     lib_u32 remaining;

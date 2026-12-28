@@ -962,3 +962,32 @@ still returned 80004002. See win7-bc32-result and -level. Host exit 0.
 Vista SP2 Overlay returned the same six colors with event completion,
 zero references and exit 0. See vista-bc32-result. Host exit 0.
 Neither result proves desktop composition or full format coverage.
+
+### S3 P28 scanout gamma
+
+[Level 9_1](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/required-direct3d-9-capabilities)
+requires FULLSCREENGAMMA. Advertise it with the matching RGB256x3x16
+DDI capability only after negotiation. Commit and live update borrow
+the path, validate its table and stage 256 RGB values before publication.
+The identity mapping bypasses per-pixel conversion. No raster rewrite,
+polling, extra worker or persistent guest change. Production +145/-21,
+tests +197/-14.
+
+BAR, GPU, draw and scanout passed including mid-upload visibility,
+unchanged frames, channel ordering and identity restoration. The first
+CRT-free mode fixture build needed memset for automatic WDK structures.
+Use test-local static storage. Strict builds and fixtures passed in
+6.892 s on the Vista target and 7.829 s on the Win7 target.
+
+Win7 SP1 Overlay identified Caps2 A0020000 and matched all 768 words
+after applying and restoring the test curves. See win7-gamma33-result.
+A GDI round trip alone does not establish scanout behavior. Hardware
+9_1 still returned 80004002 and /resetflip still failed in the
+application (win7-gamma33-exclusive). Gamma alone is insufficient.
+
+Vista SP2 Overlay also reported A0020000. At 800x600, HAL and scan
+line, all three ramp operations and release passed. See
+vista-gamma33-result. Neither guest test changed installed media.
+The remaining level 9_1 capability gaps include cube maps, mipmaps,
+volume extent and anisotropy. Format tables are still limited to
+the tested layouts. No desktop admission or performance claim.

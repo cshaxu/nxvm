@@ -55,6 +55,15 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 16 and ABI 21 add the standard 256-entry RGB gamma ramp.
+The miniport validates the borrowed VidPn path, packs the high byte
+of each 16-bit channel for 8-bit scanout and publishes the staged
+table with one BAR3 write. Both active updates and committed paths
+can carry a ramp. A reset or identity table uses unmodified output.
+The display applies the table only to the 32-bit scanout copy.
+Render targets and guest VRAM retain their input values. The DXGI
+floating point ramp is unsupported.
+
 Revision 15 and ABI 20 add single-level DXT1, DXT3 and DXT5 textures.
 Sampler values 3, 4 and 5 select native BC1, BC2 and BC3 views.
 Use whole 4 by 4 blocks. The DDI retains pixel coordinates. Convert

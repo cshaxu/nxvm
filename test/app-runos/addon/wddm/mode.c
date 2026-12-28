@@ -9,7 +9,7 @@ __declspec(dllimport) VOID __stdcall ExitProcess(UINT code);
 typedef struct app_runos_addon_wddm_adapter {
     DXGKRNL_INTERFACE kernel;
     PULONG ports, control;
-    ULONG capacity;
+    ULONG capacity, draw_revision;
     ULONG mode, origin;
 } app_runos_addon_wddm_adapter;
 
@@ -88,10 +88,83 @@ static void app_runos_test_addon_wddm_scanline(app_runos_addon_wddm_adapter *ada
     adapter->mode = saved;
 }
 
+static ULONG app_runos_test_addon_wddm_paths_released;
+
+static NTSTATUS APIENTRY app_runos_test_addon_wddm_acquire_path(D3DKMDT_HVIDPNTOPOLOGY topology,
+    D3DDDI_VIDEO_PRESENT_SOURCE_ID source, D3DDDI_VIDEO_PRESENT_TARGET_ID target,
+    const D3DKMDT_VIDPN_PRESENT_PATH **out)
+{
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!source && target == 1);
+    *out = (const D3DKMDT_VIDPN_PRESENT_PATH *)topology;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS APIENTRY app_runos_test_addon_wddm_release_path(D3DKMDT_HVIDPNTOPOLOGY topology,
+    const D3DKMDT_VIDPN_PRESENT_PATH *path)
+{
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(path == (const D3DKMDT_VIDPN_PRESENT_PATH *)topology);
+    ++app_runos_test_addon_wddm_paths_released;
+    return STATUS_SUCCESS;
+}
+
+static NTSTATUS APIENTRY app_runos_test_addon_wddm_topology(D3DKMDT_HVIDPN plan,
+    D3DKMDT_HVIDPNTOPOLOGY *topology, const DXGK_VIDPNTOPOLOGY_INTERFACE **out)
+{
+    static DXGK_VIDPNTOPOLOGY_INTERFACE paths;
+    paths.pfnAcquirePathInfo = app_runos_test_addon_wddm_acquire_path;
+    paths.pfnReleasePathInfo = app_runos_test_addon_wddm_release_path;
+    *topology = (D3DKMDT_HVIDPNTOPOLOGY)plan;
+    *out = &paths;
+    return STATUS_SUCCESS;
+}
+
+static void app_runos_test_addon_wddm_gamma(app_runos_addon_wddm_adapter *adapter)
+{
+    static D3DDDI_GAMMA_RAMP_RGB256x3x16 rgb;
+    static DXGKARG_UPDATEACTIVEVIDPNPRESENTPATH args;
+    static DXGK_VIDPN_INTERFACE api;
+    D3DKMDT_VIDPN_PRESENT_PATH *path = &args.VidPnPresentPathInfo;
+    D3DKMDT_HVIDPN plan = (D3DKMDT_HVIDPN)path;
+    D3DKMDT_GAMMA_RAMP *ramp = &path->GammaRamp;
+    ULONG *enabled = adapter->control + APP_RUNOS_BOARD_GAMMA_ENABLE;
+    ULONG *table = adapter->control + APP_RUNOS_BOARD_GAMMA_TABLE;
+    ULONG i, mode = adapter->mode;
+    api.pfnGetTopology = app_runos_test_addon_wddm_topology;
+    path->VidPnTargetId = 1;
+    path->ContentTransformation.Scaling = D3DKMDT_VPPS_IDENTITY;
+    path->ContentTransformation.Rotation = D3DKMDT_VPPR_IDENTITY;
+    ramp->Type = D3DDDI_GAMMARAMP_RGB256x3x16;
+    ramp->DataSize = sizeof(rgb);
+    ramp->Data.pRgb256x3x16 = &rgb;
+    for (i = 0; i < RTL_NUMBER_OF(rgb.Red); ++i) {
+        rgb.Red[i] = (USHORT)((255 - i) << 8);
+        rgb.Green[i] = (USHORT)((i << 8) | 0xff);
+        rgb.Blue[i] = 0x37ad;
+    }
+    adapter->draw_revision = APP_RUNOS_BOARD_GAMMA_REVISION - 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_update(adapter, &args) && !*enabled && !table[0]);
+    adapter->draw_revision = APP_RUNOS_BOARD_GAMMA_REVISION;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_update(adapter, &args) && *enabled == 1);
+    for (i = 0; i < RTL_NUMBER_OF(rgb.Red); ++i)
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(table[i] == (((255 - i) << 16) | (i << 8) | 0x37));
+    --ramp->DataSize;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_commit_path(adapter, &api, plan, 0) ==
+        STATUS_GRAPHICS_INVALID_GAMMA_RAMP && *enabled && adapter->mode == mode &&
+        app_runos_test_addon_wddm_paths_released == 1);
+    ramp->Type = D3DDDI_GAMMARAMP_DXGI_1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_update(adapter, &args) ==
+        STATUS_GRAPHICS_GAMMA_RAMP_NOT_SUPPORTED && *enabled);
+    ramp->Type = D3DDDI_GAMMARAMP_DEFAULT;
+    ramp->DataSize = 0;
+    ramp->Data.pRaw = NULL;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_commit_path(adapter, &api, plan, mode) &&
+        !*enabled && table[0] == 0xff0037 && app_runos_test_addon_wddm_paths_released == 2);
+}
+
 VOID __stdcall app_runos_test_addon_wddm_run(VOID)
 {
     static app_runos_addon_wddm_adapter adapter;
-    static ULONG ports[4], control[APP_RUNOS_BOARD_FRAME_REMAINING + 1];
+    static ULONG ports[4], control[APP_RUNOS_BOARD_GAMMA_TABLE + APP_RUNOS_BOARD_GAMMA_ENTRIES];
     app_runos_addon_wddm_modes list;
     DXGKARG_SETVIDPNSOURCEVISIBILITY visibility = {0};
     adapter.ports = ports;
@@ -102,6 +175,7 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
 
     adapter.mode = (32u << 24) | (521u << 12) | 664;
     app_runos_test_addon_wddm_scanline(&adapter);
+    app_runos_test_addon_wddm_gamma(&adapter);
     adapter.origin = 1024;
     ports[3] = 0x80000000u | (649u << 16) | 1280;
     app_runos_test_addon_wddm_check_monitor(&adapter);

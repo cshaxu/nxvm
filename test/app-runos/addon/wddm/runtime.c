@@ -1956,7 +1956,8 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == ARRAYSIZE(formats));
         size.Type = D3DDDICAPS_GETD3DQUERYCOUNT;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &size) == S_OK && count == 1);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &ramp) == S_OK && !gamma.GammaCaps);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &ramp) == S_OK &&
+            gamma.GammaCaps == GAMMA_CAP_RGB256x3x16 && (caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA));
     }
     request.Type = D3DDDICAPS_GETFORMATDATA;
     request.pData = formats;
@@ -2092,6 +2093,12 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         other.hAdapter = &previous;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &size) == S_OK && count == 5);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
+        previous = APP_RUNOS_ADDON_WDDM_BC_ABI;
+        other.hAdapter = &previous;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &hardware) == S_OK &&
+            !(caps.Caps2 & D3DCAPS2_FULLSCREENGAMMA));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
     }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);

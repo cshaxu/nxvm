@@ -20,7 +20,8 @@ typedef struct app_runos_board_control {
     app_runos_board_pci_bus *bus;
     struct app_runos_board_display *display;
     lib_u32 pending, mask, surface, scanout, next_surface, descriptor, completed, packets;
-    lib_bool active, queued;
+    lib_bool active, queued, gamma_enabled;
+    lib_u32 ramp[APP_RUNOS_BOARD_GAMMA_ENTRIES], staging[APP_RUNOS_BOARD_GAMMA_ENTRIES];
 } app_runos_board_control;
 
 typedef struct app_runos_board_display {
@@ -34,6 +35,7 @@ typedef struct app_runos_board_display {
     lib_u32 palette[256];
 } app_runos_board_display;
 
+const lib_u32 *app_runos_board_display_gamma(const app_runos_board_display *display);
 lib_status app_runos_board_control_install(app_runos_board_pci_bus *bus, app_runos_board_display *display);
 lib_bool app_runos_board_display_retrace(app_runos_board_display *display);
 void app_runos_board_display_interrupt(app_runos_board_display *display);

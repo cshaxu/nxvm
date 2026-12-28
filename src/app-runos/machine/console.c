@@ -50,8 +50,8 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
                 engine->display.palette);
             if (copy != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "palette", copy);
         }
-        lib_status status = app_runos_machine_scanout(&engine->previous,
-            window, &raster, produced);
+        const lib_u32 *ramp = raster.format == 32u ? app_runos_board_display_gamma(&engine->display) : LIB_NULL;
+        lib_status status = app_runos_machine_scanout(&engine->previous, window, &raster, ramp, produced);
         if (status != LIB_STATUS_OK) return app_runos_machine_frame_error(engine, "scanout", status);
         engine->linear_presented = LIB_TRUE;
         return status;
