@@ -2648,3 +2648,36 @@ did not expose GetDpiForWindow. No product changes. X shutdown
 exited zero. INI hash and VHD modification time remained unchanged.
 Removed scoped helpers and raw capture. Temporary root 2.95 GiB,
 O free 280.41 GiB. No new Vista result.
+
+### S3 P87 driver update identity
+
+Step 134 on isolated Win7 SP1 Overlay exposed a package identity
+problem. P79 and P81 shared 7.14.1.3. Windows reported a successful
+install, but the runtime DLL differed from the P81 file before and
+after restart. The first typed comparison after restart lost input.
+Use the comparison in the guest command file for the result. See
+win7-step134-confirm, -result and -checked. No P81 upgrade credit.
+
+Step 135 increased the INF DriverVer to 7.14.1.4 for both generated
+PE resources. Strict addon builds and host fixtures passed in 7.467 s
+Vista and 6.614 s Win7. Same e86a5e39fc host. After selecting the
+driver in a fresh Win7 Overlay, Windows requested a restart. The
+original capture size no longer applied across the guest restart.
+At 664x521 both driver files compared byte for byte with the new
+media using fc /b. See win7-step135-report and -matched.
+
+| Win7 file | SHA-256 |
+| --- | --- |
+| RunWDM.sys | 861bd3bc6588e0c1e7b568858119470f2a3760ad8de3ab6f104507f2aa5d6701 |
+| RunUMD.dll | 8777d90336602176665b238fc0ad9349c2b7d379214a65e86dea64eb3e4fca81 |
+
+Recovery messages off 140 ms and on 32 ms. Four HAL pixels matched,
+references zero, thumbnail and transparent sample returned, DWM
+submitted 3173 to 3260 and confirmed 3164 to 3253. Enabled one,
+opaque zero, visible one. Probe and X exit zero. See win7-step135-recover
+and -verified. This verifies the update path, not a timing gain.
+
+One metadata line replaced, no code, branch, ABI, link or host change.
+Keep the P83 host tests. No changes to the installed P79 disk, mtime
+unchanged. Removed temporary verification files, media, raw capture
+and host copy. O free 280.34 GiB. No Vista desktop credit.

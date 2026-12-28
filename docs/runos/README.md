@@ -314,7 +314,20 @@ Choose Update Driver Software, Browse my computer, Let me pick, Have Disk
 and `A:\runwdm.inf`. Select **RunVBE WDDM development adapter**.
 Install this unsigned driver only in the intended x86 virtual machine.
 Restart the guest without closing RunOS. Check the adapter status and
-confirm `sc query runwdm` reports RUNNING. For adaptive resizing, stop
+confirm `sc query runwdm` reports RUNNING. For an upgrade, keep the
+driver image attached through the restart. Use the following commands
+inside the guest. Require both comparisons to report identical files.
+
+```cmd
+fc /b A:\runumd.dll %windir%\System32\runumd.dll
+fc /b A:\runwdm.sys %windir%\System32\drivers\runwdm.sys
+```
+
+A successful install dialog alone cannot identify the active build.
+When distributing changed driver binaries, increase the INF DriverVer
+revision. Both PE versions are generated from it.
+
+For adaptive resizing, stop
 any earlier RunGuest instance by running its existing copy again, then
 start `A:\runguest.exe`. Check the actual desktop dimensions after
 maximizing and restoring the window. This [basic display package](proposals/m2-wddm.md)
