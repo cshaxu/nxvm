@@ -29,7 +29,7 @@
 
 [T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) closed at [S6](../history/M2-T42-9ex.md#s6-disposition).
 
-[T43 desktop rendering](../proposals/m2-composition.md) is active at [S1](../states/CURRENT.md#active-packet).
+[T43 desktop rendering](../proposals/m2-composition.md) is active at [S2](../states/CURRENT.md#active-packet).
 
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
