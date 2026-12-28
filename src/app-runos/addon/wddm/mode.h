@@ -452,7 +452,7 @@ static NTSTATUS app_runos_addon_wddm_address(HANDLE context, const DXGKARG_SETVI
 static NTSTATUS app_runos_addon_wddm_visibility(HANDLE context, const DXGKARG_SETVIDPNSOURCEVISIBILITY *args)
 {
     app_runos_addon_wddm_adapter *adapter = context;
-    if (args->VidPnSourceId != 0 && args->VidPnSourceId != MAXULONG) return STATUS_INVALID_PARAMETER;
+    if (args->VidPnSourceId != 0 && args->VidPnSourceId != D3DDDI_ID_ALL) return STATUS_INVALID_PARAMETER;
     WRITE_PORT_ULONG(adapter->ports, args->Visible ? adapter->mode : 0);
     if (args->Visible) WRITE_PORT_ULONG(adapter->ports + 2, adapter->origin);
     return STATUS_SUCCESS;

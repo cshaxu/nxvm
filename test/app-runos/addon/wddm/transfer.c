@@ -172,10 +172,15 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE handle, D3DDDI
     NTSTATUS status;
     (void)handle;
     request.hDevice = app_runos_test_addon_wddm_device.hDevice;
+    request.pPrivateDriverData = args->pPrivateDriverData;
+    request.PrivateDriverDataSize = args->PrivateDriverDataSize;
+    request.Flags.CreateResource = args->hResource != NULL;
+    request.hPrivateRuntimeResourceHandle = args->hResource;
     request.NumAllocations = args->NumAllocations;
     request.pAllocationInfo = args->pAllocationInfo;
     status = D3DKMTCreateAllocation(&request);
-    if (status >= 0 && args->hResource) *(D3DKMT_HANDLE *)args->hResource = args->pAllocationInfo->hAllocation;
+    if (status >= 0 && args->hResource)
+        *(D3DKMT_HANDLE *)args->hResource = args->hKMResource = request.hResource;
     return status;
 }
 
@@ -184,8 +189,11 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_deallocate(HANDLE handle, cons
     D3DKMT_DESTROYALLOCATION request = {0};
     (void)handle;
     request.hDevice = app_runos_test_addon_wddm_device.hDevice;
-    request.AllocationCount = 1;
-    request.phAllocationList = args->hResource ? args->hResource : args->HandleList;
+    if (args->hResource) request.hResource = *(const D3DKMT_HANDLE *)args->hResource;
+    else {
+        request.AllocationCount = args->NumAllocations;
+        request.phAllocationList = args->HandleList;
+    }
     return D3DKMTDestroyAllocation(&request);
 }
 
@@ -217,15 +225,8 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_map(HANDLE handle, D3DDDICB_LO
     lock.Flags = args->Flags;
     status = D3DKMTLock(&lock);
     if (status < 0) return status;
-    /* DISCARD may rename the allocation. Unlock and eventual destruction
-     * must both reference the handle returned by the kernel. */
-    if (args->hAllocation != lock.hAllocation) {
-        UINT i;
-        for (i = 0; i < ARRAYSIZE(app_runos_test_addon_wddm_surfaces); ++i)
-            if (app_runos_test_addon_wddm_surfaces[i] == args->hAllocation)
-                app_runos_test_addon_wddm_surfaces[i] = lock.hAllocation;
-        args->hAllocation = lock.hAllocation;
-    }
+    /* DISCARD may rename the allocation without changing its resource. */
+    args->hAllocation = lock.hAllocation;
     args->pData = lock.pData;
     return status;
 }

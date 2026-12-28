@@ -192,6 +192,10 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[0] == adapter.mode && ports[2] == adapter.origin);
     visibility.Visible = FALSE;
+    visibility.VidPnSourceId = D3DDDI_ID_UNINITIALIZED;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_INVALID_PARAMETER);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ports[0] == adapter.mode && ports[2] == adapter.origin);
+    visibility.VidPnSourceId = D3DDDI_ID_ALL;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_visibility(&adapter, &visibility) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!ports[0] && adapter.mode);
     {

@@ -106,14 +106,16 @@ static LRESULT CALLBACK app_runos_test_addon_wddm_paint(HWND window, UINT msg, W
 
 /* Test the interactive desktop. The inner popup must track changes to the
  * uncovered background without becoming either opaque or invisible. */
-static BOOL app_runos_test_addon_wddm_sample(HWND back, HDC screen, COLORREF color, COLORREF previous,
-                   COLORREF *result)
+static BOOL app_runos_test_addon_wddm_sample(HWND back, HWND preview, HDC screen,
+    COLORREF color, COLORREF previous, COLORREF *result)
 {
-    COLORREF outside = CLR_INVALID;
+    COLORREF outside = CLR_INVALID, copy = CLR_INVALID;
     ULONGLONG start = GetTickCount64();
     POINT point = { 0, 0 };
+    POINT center = { 80, 60 };
     MSG message;
     ClientToScreen(back, &point);
+    ClientToScreen(preview, &center);
     SetWindowLongPtrW(back, GWLP_USERDATA, color);
     InvalidateRect(back, NULL, FALSE);
     UpdateWindow(back);
@@ -124,14 +126,38 @@ static BOOL app_runos_test_addon_wddm_sample(HWND back, HDC screen, COLORREF col
         outside = GetPixel(screen, point.x + 32, point.y + 32);
         if (outside == color) {
             *result = GetPixel(screen, point.x + 160, point.y + 120);
-            if (*result != CLR_INVALID && *result != previous && *result != color)
+            copy = GetPixel(screen, center.x, center.y);
+            if (copy == color && *result != CLR_INVALID && *result != previous && *result != color) {
+                app_runos_test_addon_wddm_report("Thumbnail BGR %06lx\n", copy);
                 return TRUE;
+            }
         }
         MsgWaitForMultipleObjects(0, NULL, FALSE, 16, QS_ALLINPUT);
     } while (GetTickCount64() - start < 3000);
-    app_runos_test_addon_wddm_report("Background expected %06lx got %06lx inside %06lx\n",
-        color, outside, *result);
+    app_runos_test_addon_wddm_report("Background expected %06lx got %06lx inside %06lx thumbnail %06lx\n",
+        color, outside, *result, copy);
     return FALSE;
+}
+
+/* The preview lies outside both windows. Its center must show the source
+ * under the glass, not the blended pixel from a desktop screenshot. */
+static BOOL app_runos_test_addon_wddm_preview(HWND back, HWND preview, COLORREF *samples)
+{
+    HTHUMBNAIL thumbnail;
+    DWM_THUMBNAIL_PROPERTIES props = {
+        .dwFlags = DWM_TNP_VISIBLE | DWM_TNP_RECTDESTINATION | DWM_TNP_SOURCECLIENTAREAONLY,
+        .rcDestination = {0, 0, 160, 120}, .fVisible = TRUE, .fSourceClientAreaOnly = TRUE
+    };
+    HRESULT hr = DwmRegisterThumbnail(preview, back, &thumbnail);
+    if (FAILED(hr)) return FALSE;
+    hr = DwmUpdateThumbnailProperties(thumbnail, &props);
+    HDC screen = GetDC(NULL);
+    BOOL ok = SUCCEEDED(hr) &&
+        app_runos_test_addon_wddm_sample(back, preview, screen, RGB(255, 0, 0), CLR_INVALID, samples) &&
+        app_runos_test_addon_wddm_sample(back, preview, screen, RGB(0, 0, 255), samples[0], samples + 1) &&
+        app_runos_test_addon_wddm_sample(back, preview, screen, RGB(255, 0, 0), samples[1], samples + 2);
+    ReleaseDC(NULL, screen);
+    return SUCCEEDED(DwmUnregisterThumbnail(thumbnail)) && ok;
 }
 
 static BOOL app_runos_test_addon_wddm_glass(void)
@@ -139,9 +165,8 @@ static BOOL app_runos_test_addon_wddm_glass(void)
     WNDCLASSW cls = {0};
     HWND back;
     MARGINS margins = { -1, -1, -1, -1 };
-    COLORREF red = 0, blue = 0, again = 0;
-    HWND front;
-    HDC screen;
+    COLORREF samples[3] = {0};
+    HWND front, preview;
     BOOL ok;
     cls.lpfnWndProc = app_runos_test_addon_wddm_paint;
     cls.hInstance = GetModuleHandleW(NULL);
@@ -151,7 +176,7 @@ static BOOL app_runos_test_addon_wddm_glass(void)
         32, 32, 320, 240, NULL, NULL, cls.hInstance, NULL);
     if (!back) return FALSE;
     front = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"",
-        WS_POPUP | SS_BLACKRECT, 112, 112, 160, 80, back, NULL, NULL, NULL);
+        WS_POPUP | SS_BLACKRECT, 112, 112, 160, 80, NULL, NULL, NULL, NULL);
     if (!front) {
         DestroyWindow(back);
         return FALSE;
@@ -159,17 +184,16 @@ static BOOL app_runos_test_addon_wddm_glass(void)
     ShowWindow(back, SW_SHOW);
     ShowWindow(front, SW_SHOW);
     UpdateWindow(front);
-    screen = GetDC(NULL);
-    ok = SUCCEEDED(DwmExtendFrameIntoClientArea(front, &margins)) &&
-        app_runos_test_addon_wddm_sample(back, screen, RGB(255, 0, 0), CLR_INVALID, &red) &&
-        app_runos_test_addon_wddm_sample(back, screen, RGB(0, 0, 255), red, &blue) &&
-        app_runos_test_addon_wddm_sample(back, screen, RGB(255, 0, 0), blue, &again);
-    ReleaseDC(NULL, screen);
+    preview = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"", WS_POPUP | WS_VISIBLE | SS_BLACKRECT,
+        384, 32, 160, 120, NULL, NULL, cls.hInstance, NULL);
+    ok = preview && SUCCEEDED(DwmExtendFrameIntoClientArea(front, &margins)) &&
+        app_runos_test_addon_wddm_preview(back, preview, samples);
+    if (preview) DestroyWindow(preview);
     DestroyWindow(front);
     DestroyWindow(back);
-    app_runos_test_addon_wddm_report("Glass BGR %06lx %06lx %06lx\n", red, blue, again);
-    return ok && GetRValue(red) > GetRValue(blue) &&
-        GetBValue(blue) > GetBValue(red) && red == again;
+    app_runos_test_addon_wddm_report("Glass BGR %06lx %06lx %06lx\n", samples[0], samples[1], samples[2]);
+    return ok && GetRValue(samples[0]) > GetRValue(samples[1]) &&
+        GetBValue(samples[1]) > GetBValue(samples[0]) && samples[0] == samples[2];
 }
 
 static HRESULT app_runos_test_addon_wddm_strip(IDirect3DDevice9Ex *device, const float *constant,

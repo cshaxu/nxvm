@@ -1540,3 +1540,44 @@ Both overlays passed HAL RGB 220000, 000088, 052949 and Glass BGR
 6969ff ff6969 6969ff with DWM 1 opaque 0 visible 1. Probe and host
 exits zero. See win7-step69-glass, win7-step70-result and both menu
 captures. No installed disk updates. Vista and joint acceptance open.
+
+### S3 live thumbnail and source visibility
+
+The WDK defines D3DDDI_ID_ALL separately from D3DDDI_ID_UNINITIALIZED.
+Accept source zero and the former on visibility changes. Exercise
+all-source hide and restore, including a changed address while hidden.
+Reject the uninitialized sentinel without changing scanout. No new
+capabilities. The transfer fixture now passes driver data, creates
+a KMT resource when given a runtime handle and returns hKMResource.
+Destroy by resource, not by the allocation that can change on discard.
+Keep the handle-list path for standalone allocations.
+
+Add a [live DWM thumbnail](https://learn.microsoft.com/en-us/windows/win32/dwm/thumbnail-ovw)
+outside both test windows, sampling its center on the same three
+background changes as the transparency test. In Win7 step 71 the
+owned glass popup also appeared in the thumbnail (6969ff instead of
+0000ff). Keep the strict pixel requirement and give the glass popup
+independent ownership. Step 71 restore was not demonstrated: the
+command shell consumed the caret. No timing claim.
+
+Step 72 Win7 SP1 Overlay, /scanout acquired exclusive ownership,
+created, selected, released and destroyed successfully. The shared
+desktop primary reopened but areas of the screen were black until
+the theme transition. Preserve win7-step72-kmt-end as a recovery
+gap. After normal Aero selection the guest reported 1024x768,
+1280x649 maximized and 664x521 restored. All three HAL RGB sequences
+matched. Thumbnail BGR 0000ff ff0000 0000ff, glass 6969ff ff6969
+6969ff, DWM 1 opaque 0 visible 1, exit zero in each mode. See
+win7-step72-result, -max and -restore. Both Win7 launchers exited
+zero. Strict Vista/Win7 WDK builds and fixtures 8.075/7.942 s.
+
+Step 73 Vista SP2 Overlay, transfer reached GetQueryData with
+00000000, 30 blanks in 500 ms. The resource-backed exclusive
+/scanout acquired, selected, released and destroyed successfully
+and reopened the 800x600 primary. Black areas visible after release.
+9Ex /flip still stopped at fullscreen entry. Closing the error dialog
+restored background pixels. No cause inferred from that redraw.
+See vista-step73-transfer-end, -scanout, -flip and -closed. Host
+exit zero. No update to installed disks. Production +1/-1 and tests
++60/-31. Neither the sentinel correction nor the KMT result closes
+Vista admission. Joint Large and release remain pending.
