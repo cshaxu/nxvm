@@ -147,9 +147,14 @@ static VOID app_runos_test_addon_wddm_check_render(VOID)
     static DXGK_ALLOCATIONLIST list[2];
     static D3DDDI_PATCHLOCATIONLIST patches[2];
     static app_runos_board_packet packet;
+    static struct { app_runos_board_packet header; app_runos_board_strip strip; } dma;
     static app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_CLEAR, 0xffab0033, 4, 3, 2, 1, 8, 6};
     DXGKARG_RENDER fill = {&cmd, sizeof(cmd), &packet, sizeof(packet), NULL, 0, list, 1, NULL, 0, patches, 1};
     DXGKARG_RENDER copy = {&cmd, sizeof(cmd), &packet, sizeof(packet), NULL, 0, list, 2, NULL, 0, patches, 2};
+    DXGKARG_RENDER solid = {&cmd, sizeof(cmd) + APP_RUNOS_BOARD_COMPACT_BYTES,
+        &dma, sizeof(dma), NULL, 0, list, 1, NULL, 0, patches, 1};
+    DXGKARG_RENDER sampled = {&cmd, sizeof(cmd) + APP_RUNOS_BOARD_COMPACT_BYTES,
+        &dma, sizeof(dma), NULL, 0, list, 2, NULL, 0, patches, 2};
     list[0].hDeviceSpecificAllocation = &dst;
     list[1].hDeviceSpecificAllocation = &src;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&fill, &cmd) == STATUS_INVALID_PARAMETER);
@@ -157,16 +162,15 @@ static VOID app_runos_test_addon_wddm_check_render(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&fill, &cmd) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.operation == 6 && packet.source == cmd.color && packet.pitch == 128);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(patches[0].AllocationOffset == 400 && fill.pPatchLocationListOut == patches + 1);
-    fill.pDmaBuffer = &packet;
-    fill.pPatchLocationListOut = patches;
     cmd.operation = APP_RUNOS_ADDON_WDDM_DRAW;
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&fill, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&sampled, &cmd) == STATUS_INVALID_PARAMETER);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&solid, &cmd) == STATUS_SUCCESS);
+    packet = dma.header;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.operation == APP_RUNOS_BOARD_DRAW && !packet.source && !packet.source_pitch);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.bytes == cmd.width * 4 && packet.rows == cmd.height);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(fill.pPatchLocationListOut == patches + 1);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(solid.pPatchLocationListOut == patches + 1);
     cmd.source_width = cmd.width;
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&sampled, &cmd) == STATUS_INVALID_PARAMETER);
     cmd.operation = APP_RUNOS_ADDON_WDDM_COPY;
     cmd.source_height = cmd.height;
     cmd.source_x = 57;
@@ -186,6 +190,43 @@ static VOID app_runos_test_addon_wddm_check_render(VOID)
     cmd.source_width = 4;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.operation == 7 && packet.bytes == (4u << 16 | 32u) && packet.rows == (6u << 16 | 6u));
+}
+
+static VOID app_runos_test_addon_wddm_check_depth(VOID)
+{
+    static app_runos_addon_wddm_surface dst = {32, 16}, depth = {33, 16, D3DDDIFMT_D16};
+    static DXGK_ALLOCATIONLIST list[2];
+    static D3DDDI_PATCHLOCATIONLIST patches[2];
+    static struct { app_runos_board_packet packet; app_runos_board_strip strip; } dma;
+    static app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_DRAW, 0, 0, 0, 0, 0, 32, 16};
+    DXGKARG_RENDER draw = {&cmd, sizeof(cmd) + APP_RUNOS_BOARD_COMPACT_BYTES, &dma,
+        sizeof(dma), NULL, 0, list, 2, NULL, 0, patches, 2};
+    list[0].hDeviceSpecificAllocation = &dst;
+    list[0].WriteOperation = 1;
+    list[1].hDeviceSpecificAllocation = &depth;
+    list[1].SegmentId = 1;
+    list[1].PhysicalAddress.LowPart = PAGE_SIZE;
+    dma.strip.state.depth_func = 4;
+    dma.strip.state.depth_write = 1;
+    dma.strip.state.depth_offset = MAXULONG;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_INVALID_PARAMETER);
+    list[1].WriteOperation = 1;
+    ++cmd.height;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_INVALID_PARAMETER);
+    --cmd.height;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.strip.state.depth_offset == PAGE_SIZE &&
+        dma.strip.state.depth_pitch == 68 && patches[1].AllocationIndex == 1);
+    cmd.operation = APP_RUNOS_ADDON_WDDM_CLEAR;
+    cmd.x = cmd.y = 1;
+    cmd.height = 1;
+    draw.pDmaBuffer = &dma;
+    draw.pPatchLocationListOut = patches;
+    draw.AllocationListSize = 1;
+    ++draw.pAllocationList;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.packet.operation == APP_RUNOS_BOARD_CLEAR_D16 &&
+        dma.packet.offset == PAGE_SIZE + 70 && dma.packet.bytes == 64 && dma.packet.pitch == 68);
 }
 
 static VOID app_runos_test_addon_wddm_check_textures(VOID)
@@ -414,6 +455,7 @@ VOID __stdcall entry(VOID)
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_INVALID_PARAMETER);
     }
     app_runos_test_addon_wddm_check_render();
+    app_runos_test_addon_wddm_check_depth();
     app_runos_test_addon_wddm_check_textures();
     app_runos_test_addon_wddm_check_queue();
     app_runos_test_addon_wddm_check_paging();

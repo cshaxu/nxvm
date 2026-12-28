@@ -30,7 +30,7 @@ static HRESULT app_runos_addon_wddm_reply(const D3DDDIARG_GETCAPS *query,
     return S_OK;
 }
 
-/* SM2 path with one color target and no depth surface. */
+/* SM2 path with one color target and optional D16 depth. */
 static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
 {
     D3DCAPS9 *caps = query->pData;
@@ -49,7 +49,10 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
         D3DPTFILTERCAPS_MINFLINEAR | D3DPTFILTERCAPS_MAGFLINEAR;
     caps->TextureAddressCaps = D3DPTADDRESSCAPS_CLAMP | D3DPTADDRESSCAPS_WRAP |
         D3DPTADDRESSCAPS_MIRROR | D3DPTADDRESSCAPS_INDEPENDENTUV;
-    caps->RasterCaps = D3DPRASTERCAPS_SCISSORTEST;
+    caps->RasterCaps = D3DPRASTERCAPS_SCISSORTEST | D3DPRASTERCAPS_ZTEST;
+    caps->ZCmpCaps = D3DPCMPCAPS_NEVER | D3DPCMPCAPS_LESS | D3DPCMPCAPS_EQUAL |
+        D3DPCMPCAPS_LESSEQUAL | D3DPCMPCAPS_GREATER | D3DPCMPCAPS_NOTEQUAL |
+        D3DPCMPCAPS_GREATEREQUAL | D3DPCMPCAPS_ALWAYS;
     caps->SrcBlendCaps = caps->DestBlendCaps = D3DPBLENDCAPS_ZERO | D3DPBLENDCAPS_ONE |
         D3DPBLENDCAPS_SRCCOLOR | D3DPBLENDCAPS_INVSRCCOLOR |
         D3DPBLENDCAPS_SRCALPHA | D3DPBLENDCAPS_INVSRCALPHA |
@@ -80,7 +83,7 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
     caps->TextureOpCaps = D3DTEXOPCAPS_DISABLE | D3DTEXOPCAPS_SELECTARG1 |
         D3DTEXOPCAPS_SELECTARG2 | D3DTEXOPCAPS_MODULATE;
     caps->PixelShader1xMaxValue = 1.0f;
-    caps->PrimitiveMiscCaps = D3DPMISCCAPS_CULLCCW | D3DPMISCCAPS_CULLCW |
+    caps->PrimitiveMiscCaps = D3DPMISCCAPS_MASKZ | D3DPMISCCAPS_CULLCCW | D3DPMISCCAPS_CULLCW |
         D3DPMISCCAPS_CULLNONE | D3DPMISCCAPS_COLORWRITEENABLE | D3DPMISCCAPS_BLENDOP |
         D3DPMISCCAPS_FOGANDSPECULARALPHA | APP_RUNOS_ADDON_WDDM_FOG_IN_FVF;
     caps->MaxTextureWidth = 2048;
@@ -99,7 +102,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     static const FORMATOP formats[] = {
         {D3DDDIFMT_A8R8G8B8, surface | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET},
         {D3DDDIFMT_X8R8G8B8, surface | FORMATOP_SAME_FORMAT_RENDERTARGET |
-            FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION}
+            FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION},
+        {D3DDDIFMT_D16, FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH}
     };
     static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
     static const UINT query_count = ARRAYSIZE(queries);
@@ -159,6 +163,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     device = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*device));
     if (!device) return E_OUTOFMEMORY;
     device->state.far_z = 1;
+    device->state.depth_func = D3DCMP_LESSEQUAL;
+    device->state.depth_write = TRUE;
     device->state.source = D3DBLEND_ONE;
     device->state.destination = D3DBLEND_ZERO;
     device->state.operation = D3DBLENDOP_ADD;

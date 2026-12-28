@@ -50,14 +50,15 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
     if (args->NumAllocations != 1 || info->PrivateDriverDataSize != sizeof(data))
         return STATUS_NOT_SUPPORTED;
     RtlCopyMemory(&data, info->pPrivateDriverData, sizeof(data));
-    if (!app_runos_addon_wddm_surface_format(data.format)) return STATUS_NOT_SUPPORTED;
+    if (!app_runos_addon_wddm_surface_format(data.format) &&
+        (data.format != D3DDDIFMT_D16 || data.shared)) return STATUS_NOT_SUPPORTED;
     if (!data.width || !data.height || data.width > adapter->capacity / 4u / data.height)
         return STATUS_INVALID_PARAMETER;
     surface = ExAllocatePoolWithTag(NonPagedPool, sizeof(data), 'SBVR');
     if (!surface) return STATUS_INSUFFICIENT_RESOURCES;
     *surface = data;
     info->hAllocation = surface;
-    info->Size = ROUND_TO_PAGES(data.width * data.height * 4u);
+    info->Size = ROUND_TO_PAGES(app_runos_addon_wddm_pitch(data.width, data.format) * data.height);
     info->PitchAlignedSize = 0;
     info->Alignment = PAGE_SIZE;
     info->PreferredSegment.Value = 0;

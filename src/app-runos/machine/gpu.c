@@ -7,6 +7,12 @@
  * No guest memory is referenced by Direct3D. */
 static void app_runos_machine_release_target(app_runos_machine_gpu *gpu)
 {
+    if (gpu->depth_view) ID3D11DepthStencilView_Release(gpu->depth_view);
+    if (gpu->depth_staging) ID3D11Texture2D_Release(gpu->depth_staging);
+    if (gpu->depth_upload) ID3D11Texture2D_Release(gpu->depth_upload);
+    if (gpu->depth) ID3D11Texture2D_Release(gpu->depth);
+    gpu->depth_view = LIB_NULL;
+    gpu->depth = gpu->depth_upload = gpu->depth_staging = LIB_NULL;
     if (gpu->view) ID3D11RenderTargetView_Release(gpu->view);
     if (gpu->staging) ID3D11Texture2D_Release(gpu->staging);
     if (gpu->surface) ID3D11Texture2D_Release(gpu->surface);
@@ -27,6 +33,7 @@ void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu)
     app_runos_machine_release_target(gpu);
     if (gpu->parameters) ID3D11Buffer_Release(gpu->parameters);
     if (gpu->strip_vertex) ID3D11VertexShader_Release(gpu->strip_vertex);
+    if (gpu->depth_pixel) ID3D11PixelShader_Release(gpu->depth_pixel);
     if (gpu->strip_pixel) ID3D11PixelShader_Release(gpu->strip_pixel);
     for (unsigned i = 0; i < APP_RUNOS_BOARD_SAMPLERS; ++i)
         app_runos_machine_release_input(gpu, i);
@@ -69,6 +76,65 @@ static HRESULT app_runos_machine_gpu_target(app_runos_machine_gpu *gpu, UINT wid
     return S_OK;
 }
 
+/* Depth resources cannot receive UpdateSubresource or a partial copy.
+ * Keep one same-size transfer pair for the lifetime of this target. */
+static HRESULT app_runos_machine_depth_target(app_runos_machine_gpu *gpu)
+{
+    D3D11_TEXTURE2D_DESC desc = {gpu->width, gpu->height, 1, 1, DXGI_FORMAT_R16_TYPELESS,
+        {1, 0}, D3D11_USAGE_DEFAULT, D3D11_BIND_DEPTH_STENCIL, 0, 0};
+    D3D11_DEPTH_STENCIL_VIEW_DESC view = {0};
+    view.Format = DXGI_FORMAT_D16_UNORM;
+    view.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+    HRESULT hr = ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &gpu->depth);
+    if (FAILED(hr)) return hr;
+    hr = ID3D11Device_CreateDepthStencilView(gpu->device, (ID3D11Resource *)gpu->depth,
+        &view, &gpu->depth_view);
+    if (FAILED(hr)) return hr;
+    desc.BindFlags = 0;
+    hr = ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &gpu->depth_upload);
+    if (FAILED(hr)) return hr;
+    desc.Usage = D3D11_USAGE_STAGING;
+    desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+    return ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &gpu->depth_staging);
+}
+
+static HRESULT app_runos_machine_depth_bind(app_runos_machine_gpu *gpu,
+    const app_runos_board_draw_state *state, const lib_u8 *base)
+{
+    if (!gpu->depth) {
+        HRESULT hr = app_runos_machine_depth_target(gpu);
+        if (FAILED(hr)) return hr;
+    }
+    /* D3D9 and D3D11 use identical comparison codes. */
+    D3D11_DEPTH_STENCIL_DESC desc = {0};
+    desc.DepthEnable = TRUE;
+    desc.DepthFunc = (D3D11_COMPARISON_FUNC)state->depth_func;
+    desc.DepthWriteMask = state->depth_write ? D3D11_DEPTH_WRITE_MASK_ALL : D3D11_DEPTH_WRITE_MASK_ZERO;
+    ID3D11DepthStencilState *depth;
+    HRESULT hr = ID3D11Device_CreateDepthStencilState(gpu->device, &desc, &depth);
+    if (FAILED(hr)) return hr;
+    ID3D11DeviceContext_OMSetDepthStencilState(gpu->context, depth, 0);
+    ID3D11DepthStencilState_Release(depth);
+    ID3D11DeviceContext_UpdateSubresource(gpu->context, (ID3D11Resource *)gpu->depth_upload, 0,
+        LIB_NULL, base + state->depth_offset, state->depth_pitch, 0);
+    ID3D11DeviceContext_CopyResource(gpu->context, (ID3D11Resource *)gpu->depth,
+        (ID3D11Resource *)gpu->depth_upload);
+    return S_OK;
+}
+
+static HRESULT app_runos_machine_compile_pixel(ID3D11Device *device, const char *program, SIZE_T bytes,
+    const char *entry, ID3D11PixelShader **pixel)
+{
+    ID3DBlob *code;
+    HRESULT hr = D3DCompile(program, bytes, LIB_NULL, LIB_NULL, LIB_NULL,
+        entry, "ps_4_0", 0, 0, &code, LIB_NULL);
+    if (FAILED(hr)) return hr;
+    hr = ID3D11Device_CreatePixelShader(device, code->lpVtbl->GetBufferPointer(code),
+        code->lpVtbl->GetBufferSize(code), LIB_NULL, pixel);
+    code->lpVtbl->Release(code);
+    return hr;
+}
+
 static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *program, SIZE_T bytes,
     ID3D11VertexShader **vertex, ID3D11PixelShader **pixel)
 {
@@ -80,13 +146,7 @@ static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *progr
         code->lpVtbl->GetBufferSize(code), LIB_NULL, vertex);
     code->lpVtbl->Release(code);
     if (FAILED(hr)) return hr;
-    hr = D3DCompile(program, bytes, LIB_NULL, LIB_NULL, LIB_NULL,
-        "ps", "ps_4_0", 0, 0, &code, LIB_NULL);
-    if (FAILED(hr)) return hr;
-    hr = ID3D11Device_CreatePixelShader(device, code->lpVtbl->GetBufferPointer(code),
-        code->lpVtbl->GetBufferSize(code), LIB_NULL, pixel);
-    code->lpVtbl->Release(code);
-    return hr;
+    return app_runos_machine_compile_pixel(device, program, bytes, "ps", pixel);
 }
 
 /* Shader model 4 requires literal sampler and resource indices. */
@@ -95,7 +155,7 @@ static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *progr
 static const char app_runos_machine_strip_source[] =
     "cbuffer Params { uint4 vsCode[256]; uint4 psCode[96];"
     "float4 vc[256]; float4 pc[32]; float4 inputs[8]; float4 extra[56];"
-    "uint2 lengths; float2 adjust; uint xrgb,fog; };"
+    "uint2 len2; float2 adjust; uint xrgb,fog; };"
     "Texture2D image[16]:register(t0); SamplerState filterState[16]:register(s0);"
     "\n#define TAP(n) case n:return image[n].SampleBias(filterState[n],uv,bias);\n"
     "float4 fetch(uint unit,float2 uv,float bias){switch(unit){"
@@ -108,41 +168,41 @@ static const char app_runos_machine_strip_source[] =
     "uint4 q=(s>>uint4(8,10,12,14))&3;"
     "float4 v=float4(value[q.x],value[q.y],value[q.z],value[q.w]);"
     "return (s&65536)?-v:v;}"
-    "V run(bool pixel,uint id,V input,out float zOut){zOut=input.pos.z;"
+    "V run(bool px,uint id,V input,out float dz){dz=input.pos.z;"
     "float4 r[12]=(float4[12])0;int4 a0=0;V result=(V)0;result.f=1;"
     "int4 frames[4]=(int4[4])0;uint depth=0,back=0;int aL=0;"
     "float4 ch[10];"
     "[unroll] for(uint n=0;n<10;n++)ch[n]=input.link[n];"
-    "[loop] for(uint i=0;i<(pixel?lengths.y:lengths.x);i++){"
-    "uint4 t=pixel?psCode[i]:vsCode[i]; uint op=t.x&255;"
+    "[loop] for(uint i=0;i<(px?len2.y:len2.x);i++){"
+    "uint4 t=px?psCode[i]:vsCode[i]; uint op=t.x&255;"
     "uint dest=(t.x>>8)&255; uint mask=t.x>>16;"
-    "if(!pixel && op==25){back=i+1;i=dest-1;continue;}"
-    "if(!pixel && op==28){if(!back)break;i=back-1;back=0;continue;}"
+    "if(!px && op==25){back=i+1;i=dest-1;continue;}"
+    "if(!px && op==28){if(!back)break;i=back-1;back=0;continue;}"
     /* The for increment advances past the header on a back edge. REP
      * preserves the enclosing aL and LOOP restores it on the way out. */
-    "if(!pixel && op==27){uint count=mask&255;"
+    "if(!px && op==27){uint count=mask&255;"
     "if(!count){i+=dest+1;continue;}"
     "bool indexed=(t.y&256)!=0;"
     "frames[depth]=int4(i,count,indexed?((int)(t.y<<24)>>24):0,aL);"
     "depth++;if(indexed)aL=int(mask>>8);continue;}"
-    "if(!pixel && op==29){int4 f=frames[depth-1];f.y--;"
+    "if(!px && op==29){int4 f=frames[depth-1];f.y--;"
     "if(f.y){frames[depth-1]=f;aL+=f.z;i=uint(f.x);}"
     "else{depth--;aL=f.w;}continue;}"
-    "if(pixel && op==65){"
+    "if(px && op==65){"
     "if(dest<12)clip(r[dest].xyz);else clip(ch[dest-12].xyz);continue;}"
     "float4 arg[3];"
     "[unroll] for(uint j=0;j<3;j++){uint s=t[j+1];uint k=(s&255)|((s>>16)&256);"
     "float4 v;"
     "if(k<12)v=r[k];"
-    "else if(k>=272)v=pixel?ch[k-271]:extra[id*14+k-272];"
-    "else if(k<16)v=pixel?ch[0]:inputs[id*2+k-12];"
+    "else if(k>=272)v=px?ch[k-271]:extra[id*14+k-272];"
+    "else if(k<16)v=px?ch[0]:inputs[id*2+k-12];"
     "else {uint n=k-16,rel=s>>25;"
-    "if(!pixel && rel)n+=rel==5?aL:a0[(rel-1)&3];"
-    "v=pixel?pc[k-16]:(n<256?vc[n&255]:0);}"
+    "if(!px && rel)n+=rel==5?aL:a0[(rel-1)&3];"
+    "v=px?pc[k-16]:(n<256?vc[n&255]:0);}"
     "arg[j]=readArg(s,v);}"
     "float4 x=arg[0],y=arg[1],z=arg[2],v=x;"
     /* Larger offsets cannot address any constant. Keep them out of range. */
-    "if(!pixel && op==46){int4 index=(int4)clamp(round(x),-256,256);"
+    "if(!px && op==46){int4 index=(int4)clamp(round(x),-256,256);"
     "a0=(mask&uint4(1,2,4,8))?index:a0;continue;}"
     "const float largest=asfloat(0x7f7fffff);"
     "if(op==2)v=x+y; else if(op==3)v=x-y; else if(op==4)v=x*y+z;"
@@ -154,30 +214,30 @@ static const char app_runos_machine_strip_source[] =
     "else if(op==12)v=(x<y)?1.0:0.0; else if(op==13)v=(x>=y)?1.0:0.0;"
     "else if(op==14)v=exp2(x.x); else if(op==15)v=x.x==0?-largest:log2(abs(x.x));"
     /* VS LIT clamps the exponent to the signed 8.8 range. */
-    "else if(!pixel && op==16){"
+    "else if(!px && op==16){"
     "float power=clamp(x.w,-127.99609375,127.99609375);"
     "float spec=x.x>0 && x.y>0?pow(abs(x.y),power):0;"
     "v=float4(1,max(x.x,0),spec,1);}"
-    "else if(!pixel && op==17)v=float4(1,x.y*y.y,x.z,y.w);"
+    "else if(!px && op==17)v=float4(1,x.y*y.y,x.z,y.w);"
     "else if(op==18)v=lerp(z,y,x); else if(op==19)v=frac(x);"
     "else if(op==32)v=y.x==0?1:pow(abs(x.x),y.x);"
     "else if(op==33)v=float4(cross(x.xyz,y.xyz),0);"
-    "else if(!pixel && op==34)v=sign(x);"
+    "else if(!px && op==34)v=sign(x);"
     "else if(op==35)v=abs(x);"
     "else if(op==36){float len=dot(x.xyz,x.xyz);v=x*(len==0?largest:rsqrt(len));}"
     "else if(op==37)v=float4(cos(x.x),sin(x.x),0,0);"
-    "else if(pixel && op==66){uint mode=t.z&255,unit=(t.z>>8)&255;"
+    "else if(px && op==66){uint mode=t.z&255,unit=(t.z>>8)&255;"
     "float2 uv=mode==1?x.xy/x.w:x.xy;"
     "v=fetch(unit,uv,mode==2?x.w:0);if(xrgb&(1u<<unit))v.a=1;}"
-    "else if(pixel && op==88)v=(x>=0)?y:z;"
-    "else if(pixel && op==90)v=dot(x.xy,y.xy)+z.x;"
+    "else if(px && op==88)v=(x>=0)?y:z;"
+    "else if(px && op==90)v=dot(x.xy,y.xy)+z.x;"
     "if(t.x>>24)v=saturate(v);"
     "bool4 write=(mask&uint4(1,2,4,8))!=0;"
     "if(dest<12)r[dest]=write?v:r[dest];"
     "else if(dest==48)result.pos=write?v:result.pos;"
     /* oFog is separate from oD1.a. Point size remains fixed at one pixel. */
     "else if(dest==60)result.f=saturate(v.x);"
-    "else if(dest==62)zOut=saturate(v.x);"
+    "else if(dest==62)dz=saturate(v.x);"
     "else if(dest<60){uint n=dest==49?0:dest-50;ch[n]=write?v:ch[n];}"
     "}[unroll] for(uint m=0;m<10;m++)result.link[m]=ch[m];return result;}"
     "V vs(uint id:SV_VertexID){float d;V v=run(false,id,(V)0,d);"
@@ -185,8 +245,10 @@ static const char app_runos_machine_strip_source[] =
      * PS v1.w even when the vertex shader writes oD1.w. */
     "v.link[8]=saturate(v.link[8]);v.link[9]=float4(saturate(v.link[9].rgb),0);"
     "v.pos.xy+=adjust*v.pos.w;return v;}"
-    "float4 ps(V v,out float d:SV_Depth):SV_Target{float4 c=run(true,0,v,d).pos;"
-    "if(fog)c.rgb=lerp(((fog>>uint3(16,8,0))&255)/255.,c.rgb,v.f);return c;}";
+    "float4 shade(V v,out float d){float4 c=run(true,0,v,d).pos;"
+    "if(fog)c.rgb=lerp(((fog>>uint3(16,8,0))&255)/255.,c.rgb,v.f);return c;}"
+    "float4 ps(V v):SV_Target{float d;return shade(v,d);}"
+    "float4 psDepth(V v,out float d:SV_Depth):SV_Target{return shade(v,d);}";
 
 typedef struct app_runos_machine_parameters {
     app_runos_board_instruction vs[APP_RUNOS_BOARD_VERTEX_OPS], ps[APP_RUNOS_BOARD_PIXEL_OPS];
@@ -633,19 +695,29 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     D3D11_VIEWPORT viewport;
     ID3D11VertexShader *vertex;
     ID3D11PixelShader *pixel;
+    ID3D11DepthStencilView *depth = LIB_NULL;
     lib_u32 sampled = 0;
     UINT count = strip->count;
     if (count) {
         HRESULT hr = app_runos_machine_strip_bind(gpu, control, &sampled);
         if (FAILED(hr)) return hr;
         if (!app_runos_machine_draw_box(strip, box)) return S_FALSE;
-        gpu->read_offset += box->top * job->pitch + box->left * 4u;
+        if (strip->state.depth_func) {
+            hr = app_runos_machine_depth_bind(gpu, &strip->state, base);
+            if (FAILED(hr)) return hr;
+            if (!gpu->depth_pixel) {
+                hr = app_runos_machine_compile_pixel(gpu->device, app_runos_machine_strip_source,
+                    sizeof(app_runos_machine_strip_source) - 1, "psDepth", &gpu->depth_pixel);
+                if (FAILED(hr)) return hr;
+            }
+            depth = gpu->depth_view;
+        }
         ID3D11DeviceContext_UpdateSubresource(ctx, (ID3D11Resource *)gpu->surface, 0,
-            box, base + gpu->read_offset, job->pitch, 0);
+            box, base + job->offset + box->top * job->pitch + box->left * 4u, job->pitch, 0);
         viewport = (D3D11_VIEWPORT){(float)strip->state.x, (float)strip->state.y,
             (float)strip->state.width, (float)strip->state.height, strip->state.near_z, strip->state.far_z};
         vertex = gpu->strip_vertex;
-        pixel = gpu->strip_pixel;
+        pixel = depth ? gpu->depth_pixel : gpu->strip_pixel;
     } else {
         if (!gpu->pixel) {
             HRESULT hr = app_runos_machine_stretch_program(gpu);
@@ -662,13 +734,16 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     HRESULT inputs = app_runos_machine_inputs(gpu, control, base, sampled);
     if (FAILED(inputs)) return inputs;
     ID3D11DeviceContext_RSSetViewports(ctx, 1, &viewport);
-    ID3D11DeviceContext_OMSetRenderTargets(ctx, 1, &gpu->view, LIB_NULL);
+    ID3D11DeviceContext_OMSetRenderTargets(ctx, 1, &gpu->view, depth);
     ID3D11DeviceContext_IASetPrimitiveTopology(ctx, count == 1 ? D3D11_PRIMITIVE_TOPOLOGY_POINTLIST :
         count == 2 ? D3D11_PRIMITIVE_TOPOLOGY_LINELIST : D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     ID3D11DeviceContext_VSSetShader(ctx, vertex, LIB_NULL, 0);
     ID3D11DeviceContext_PSSetShader(ctx, pixel, LIB_NULL, 0);
     ID3D11DeviceContext_Draw(ctx, count, 0);
     ID3D11DeviceContext_OMSetRenderTargets(ctx, 0, LIB_NULL, LIB_NULL);
+    if (depth && strip->state.depth_write)
+        ID3D11DeviceContext_CopyResource(ctx, (ID3D11Resource *)gpu->depth_staging,
+            (ID3D11Resource *)gpu->depth);
     return S_OK;
 }
 
@@ -686,7 +761,6 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
     if (FAILED(hr)) return hr;
     /* The destination address already includes the visible region's origin. */
     D3D11_BOX box = {clip->x, clip->y, 0, clip->x + width, clip->y + job->rows, 1};
-    gpu->read_offset = job->offset;
     if (job->source_width || display->control.strip.count) {
         hr = app_runos_machine_stretch(gpu, &display->control, (const lib_u8 *)display->chip.pixels, &box);
         if (hr == S_FALSE) return S_OK; /* Empty clip, nothing to collect. */
@@ -697,7 +771,9 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
             (c & 255u) / 255.f, (c >> 24) / 255.f};
         ID3D11DeviceContext_ClearRenderTargetView(gpu->context, gpu->view, rgba);
     }
-    gpu->read_bytes = (box.right - box.left) * 4u;
+    gpu->read_x = box.left;
+    gpu->read_y = box.top;
+    gpu->read_width = box.right - box.left;
     gpu->read_rows = box.bottom - box.top;
     ID3D11DeviceContext_CopySubresourceRegion(gpu->context, (ID3D11Resource *)gpu->staging,
         0, 0, 0, 0, (ID3D11Resource *)gpu->surface, 0, &box);
@@ -707,6 +783,14 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
     return S_FALSE;
 }
 
+static void app_runos_machine_collect_rows(const app_runos_machine_gpu *gpu,
+    const D3D11_MAPPED_SUBRESOURCE *map, lib_u8 *dest, UINT pitch, UINT pixel_bytes, UINT origin)
+{
+    const lib_u8 *source = (const lib_u8 *)map->pData + origin;
+    for (lib_u32 row = 0; row < gpu->read_rows; ++row)
+        lib_memory_copy(dest + row * pitch, source + row * map->RowPitch, gpu->read_width * pixel_bytes);
+}
+
 static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_runos_board_display *display)
 {
     BOOL ready = FALSE;
@@ -714,15 +798,31 @@ static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_run
         &ready, sizeof(ready), D3D11_ASYNC_GETDATA_DONOTFLUSH);
     if (hr != S_OK) return hr;
     if (!ready) return S_FALSE;
-    D3D11_MAPPED_SUBRESOURCE map;
+    D3D11_MAPPED_SUBRESOURCE map, depth;
     hr = ID3D11DeviceContext_Map(gpu->context, (ID3D11Resource *)gpu->staging, 0,
         D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &map);
     if (hr == DXGI_ERROR_WAS_STILL_DRAWING) return S_FALSE;
     if (FAILED(hr)) return hr;
+    const app_runos_board_strip *strip = &display->control.strip;
     const app_runos_board_render *job = &display->control.render;
-    lib_u8 *base = (lib_u8 *)display->chip.pixels + gpu->read_offset;
-    for (lib_u32 row = 0; row < gpu->read_rows; ++row)
-        lib_memory_copy(base + row * job->pitch, (lib_u8 *)map.pData + row * map.RowPitch, gpu->read_bytes);
+    lib_u8 *base = (lib_u8 *)display->chip.pixels;
+    /* Map both outputs before publishing either. Only depth staging
+     * covers the entire surface. Color staging starts at the clip. */
+    if (strip->count && strip->state.depth_write) {
+        hr = ID3D11DeviceContext_Map(gpu->context, (ID3D11Resource *)gpu->depth_staging, 0,
+            D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &depth);
+        if (FAILED(hr)) {
+            ID3D11DeviceContext_Unmap(gpu->context, (ID3D11Resource *)gpu->staging, 0);
+            return hr == DXGI_ERROR_WAS_STILL_DRAWING ? S_FALSE : hr;
+        }
+        const UINT pitch = strip->state.depth_pitch;
+        app_runos_machine_collect_rows(gpu, &depth,
+            base + strip->state.depth_offset + gpu->read_y * pitch + gpu->read_x * 2u,
+            pitch, 2u, gpu->read_y * depth.RowPitch + gpu->read_x * 2u);
+        ID3D11DeviceContext_Unmap(gpu->context, (ID3D11Resource *)gpu->depth_staging, 0);
+    }
+    UINT offset = strip->count ? gpu->read_y * job->pitch + gpu->read_x * 4u : 0;
+    app_runos_machine_collect_rows(gpu, &map, base + job->offset + offset, job->pitch, 4u, 0);
     ID3D11DeviceContext_Unmap(gpu->context, (ID3D11Resource *)gpu->staging, 0);
     gpu->submitted = LIB_FALSE;
     return S_OK;

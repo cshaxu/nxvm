@@ -19,7 +19,8 @@ typedef struct app_runos_addon_wddm_client {
     HANDLE runtime;
     D3DDDI_DEVICECALLBACKS callbacks;
     D3DDDICB_CREATECONTEXT context;
-    app_runos_addon_wddm_resource *target, *texture[APP_RUNOS_BOARD_SAMPLERS];
+    app_runos_addon_wddm_resource *target, *depth, *texture[APP_RUNOS_BOARD_SAMPLERS];
+    BOOL depth_enabled;
     app_runos_board_texture sampler[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_addon_wddm_program_data *vertex, *pixel;
     BYTE stage[APP_RUNOS_ADDON_WDDM_STAGES][D3DDDITSS_ALPHAARG2 + 1];
@@ -106,8 +107,12 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
         args->MultisampleType != D3DDDIMULTISAMPLE_NONE || args->pSurfList->Depth > 1)
         return D3DERR_NOTAVAILABLE;
     if (args->Flags.VertexBuffer || args->Flags.IndexBuffer) return app_runos_addon_wddm_create_buffer(args);
-    if (args->Pool == D3DDDIPOOL_SYSTEMMEM || args->pSurfList->pSysMem ||
-        !app_runos_addon_wddm_surface_format(args->Format))
+    if (args->Pool == D3DDDIPOOL_SYSTEMMEM || args->pSurfList->pSysMem)
+        return D3DERR_NOTAVAILABLE;
+    if (args->Flags.ZBuffer) {
+        if (args->Format != D3DDDIFMT_D16 || args->Flags.SharedResource || args->Flags.Texture ||
+            args->Flags.Primary || args->Flags.RenderTarget) return D3DERR_NOTAVAILABLE;
+    } else if (!app_runos_addon_wddm_surface_format(args->Format))
         return D3DERR_NOTAVAILABLE;
     data.width = args->pSurfList->Width;
     data.height = args->pSurfList->Height;
@@ -197,6 +202,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
     hr = device->callbacks.pfnDeallocateCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
     if (device->target == resource) device->target = NULL;
+    if (device->depth == resource) device->depth = NULL;
     for (i = 0; i < ARRAYSIZE(device->texture); ++i)
         if (device->texture[i] == resource) device->texture[i] = NULL;
     HeapFree(GetProcessHeap(), 0, resource);
@@ -209,7 +215,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     app_runos_addon_wddm_resource *resource = args->hResource;
     D3DDDICB_LOCK request = {0};
     HRESULT hr;
-    if (args->SubResourceIndex || args->Flags.BoxValid) return D3DERR_INVALIDCALL;
+    if (args->SubResourceIndex || args->Flags.BoxValid || resource->format == D3DDDIFMT_D16)
+        return D3DERR_INVALIDCALL;
     if (resource->data) {
         UINT offset = args->Flags.RangeValid ? args->Range.Offset : 0;
         if (args->Flags.AreaValid || offset >= resource->width ||

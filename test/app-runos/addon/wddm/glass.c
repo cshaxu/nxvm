@@ -96,18 +96,13 @@ static BOOL app_runos_test_addon_wddm_glass(HWND back)
         GetBValue(blue) > GetBValue(red) && red == again;
 }
 
-/* Exercise the system runtime independently of the kernel thunk test.
- * Use a lockable XRGB back buffer. Read before DISCARD PresentEx. */
-static HRESULT app_runos_test_addon_wddm_draw(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
-                    const float *constant, DWORD expected)
+static HRESULT app_runos_test_addon_wddm_strip(IDirect3DDevice9Ex *device, const float *constant)
 {
     static const float vertices[][4] = {
         {-1.f, 1.f, 0.f, 0.f}, {1.f, 1.f, 1.f, 0.f},
         {-1.f,-1.f, 0.f, 1.f}, {1.f,-1.f, 1.f, 1.f}
     };
-    D3DLOCKED_RECT map;
     HRESULT end;
-    DWORD rgb;
     HRESULT hr = IDirect3DDevice9Ex_SetPixelShaderConstantF(device, 0, constant, 1);
     if (FAILED(hr)) return hr;
     hr = IDirect3DDevice9Ex_BeginScene(device);
@@ -115,19 +110,34 @@ static HRESULT app_runos_test_addon_wddm_draw(IDirect3DDevice9Ex *device, IDirec
     hr = IDirect3DDevice9Ex_DrawPrimitiveUP(device, D3DPT_TRIANGLESTRIP, 2,
         vertices, sizeof(vertices[0]));
     end = IDirect3DDevice9Ex_EndScene(device);
-    if (FAILED(hr)) return hr;
-    if (FAILED(end)) return end;
-    hr = IDirect3DSurface9_LockRect(back, &map, NULL, D3DLOCK_READONLY);
+    return FAILED(hr) ? hr : end;
+}
+
+/* Read the lockable XRGB back buffer before DISCARD PresentEx. */
+static HRESULT app_runos_test_addon_wddm_readback(IDirect3DSurface9 *back, DWORD expected)
+{
+    D3DLOCKED_RECT map;
+    DWORD rgb;
+    HRESULT hr = IDirect3DSurface9_LockRect(back, &map, NULL, D3DLOCK_READONLY);
     if (FAILED(hr)) return hr;
     rgb = ((DWORD *)((BYTE *)map.pBits + 120 * map.Pitch))[160] & 0xffffff;
     hr = IDirect3DSurface9_UnlockRect(back);
     if (FAILED(hr)) return hr;
     app_runos_test_addon_wddm_report("D3D9Ex RGB %06lx expected %06lx\n", rgb, expected);
-    if (rgb != expected) return E_FAIL;
+    return rgb == expected ? S_OK : E_FAIL;
+}
+
+static HRESULT app_runos_test_addon_wddm_draw(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
+                    const float *constant, DWORD expected)
+{
+    HRESULT hr = app_runos_test_addon_wddm_strip(device, constant);
+    if (FAILED(hr)) return hr;
+    hr = app_runos_test_addon_wddm_readback(back, expected);
+    if (FAILED(hr)) return hr;
     return IDirect3DDevice9Ex_PresentEx(device, NULL, NULL, NULL, NULL, 0);
 }
 
-static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device)
+static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, BOOL depth)
 {
     static const D3DVERTEXELEMENT9 fields[] = {
         {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0},
@@ -154,6 +164,24 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device)
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexShader(device, vertex));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, pixel));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
+    if (depth) {
+        /* The strip has clip Z zero, so MinZ selects its window depth.
+         * A farther blue strip must fail until the depth-only clear. */
+        D3DVIEWPORT9 view;
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_GetViewport(device, &view));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_Clear(device, 0, NULL,
+            D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1.f, 0));
+        view.MinZ = 0.5f;
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, red));
+        view.MinZ = 0.75f;
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, blue));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_readback(back, 0x220000));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_Clear(device, 0, NULL, D3DCLEAR_ZBUFFER, 0, 1.f, 0));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x000088));
+        goto done;
+    }
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, red, 0x220000));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x000088));
     /* Select the texture, then square CURRENT without a second sampler. */
@@ -254,12 +282,13 @@ static HRESULT app_runos_test_addon_wddm_reset(IDirect3DDevice9Ex *device,
     if (FAILED(hr)) return hr;
     app_runos_test_addon_wddm_report("Reset size %ux%u\n", desc.Width, desc.Height);
     if (desc.Width != 384 || desc.Height != 288) return E_FAIL;
-    return app_runos_test_addon_wddm_render(device);
+    return app_runos_test_addon_wddm_render(device, FALSE);
 }
 
 typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_DESKTOP,
     APP_RUNOS_TEST_ADDON_WDDM_HAL,
+    APP_RUNOS_TEST_ADDON_WDDM_DEPTH,
     APP_RUNOS_TEST_ADDON_WDDM_RESET,
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
     APP_RUNOS_TEST_ADDON_WDDM_FLIP,
@@ -323,10 +352,10 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     }
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_SHARE)
         return app_runos_test_addon_wddm_exchange(device, token);
-    HRESULT hr = app_runos_test_addon_wddm_render(device);
+    HRESULT hr = app_runos_test_addon_wddm_render(device, params->EnableAutoDepthStencil);
     if (hr != S_OK || probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP) return hr;
     hr = app_runos_test_addon_wddm_fence(device);
-    if (hr != S_OK) return hr;
+    if (hr != S_OK || probe == APP_RUNOS_TEST_ADDON_WDDM_DEPTH) return hr;
     return app_runos_test_addon_wddm_reset(device, params, probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED);
 }
 
@@ -349,6 +378,10 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
     params.BackBufferWidth = 320;
     params.BackBufferHeight = 240;
     params.BackBufferFormat = D3DFMT_X8R8G8B8;
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_DEPTH) {
+        params.EnableAutoDepthStencil = TRUE;
+        params.AutoDepthStencilFormat = D3DFMT_D16;
+    }
     if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL) params.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
     params.SwapEffect = D3DSWAPEFFECT_DISCARD;
     params.hDeviceWindow = window;
@@ -456,6 +489,7 @@ void WINAPI start(void)
         ExitProcess(!app_runos_test_addon_wddm_enumerate());
     } else if (count == 2 && !lstrcmpW(args[1], L"/hal")) probe = APP_RUNOS_TEST_ADDON_WDDM_HAL;
     else if (count == 2 && !lstrcmpW(args[1], L"/reset")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET;
+    else if (count == 2 && !lstrcmpW(args[1], L"/depth")) probe = APP_RUNOS_TEST_ADDON_WDDM_DEPTH;
     else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
     else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/discard")) probe = APP_RUNOS_TEST_ADDON_WDDM_DISCARD;

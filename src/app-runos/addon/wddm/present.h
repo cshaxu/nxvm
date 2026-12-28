@@ -34,18 +34,13 @@ static NTSTATUS app_runos_addon_wddm_patch(HANDLE context, const DXGKARG_PATCH *
     return STATUS_SUCCESS;
 }
 
-static BOOLEAN app_runos_addon_wddm_location(const DXGK_ALLOCATIONLIST *list,
-    D3DDDI_PATCHLOCATIONLIST **out, UINT index,
-    UINT field, LONG x, LONG y, ULONG bytes, ULONG rows, UINT *pitch, UINT *address)
+static BOOLEAN app_runos_addon_wddm_relocate(const DXGK_ALLOCATIONLIST *list,
+    D3DDDI_PATCHLOCATIONLIST **out, UINT index, UINT field, UINT offset, UINT *address)
 {
-    const app_runos_addon_wddm_surface *surface = list[index].hDeviceSpecificAllocation;
     D3DDDI_PATCHLOCATIONLIST *fix = *out;
-    if (!surface || x < 0 || y < 0 || (UINT)x >= surface->width || (UINT)y >= surface->height ||
-        bytes / 4 > surface->width - x || rows > surface->height - y) return FALSE;
-    *pitch = surface->width * 4;
     RtlZeroMemory(fix, sizeof(*fix));
     fix->AllocationIndex = index;
-    fix->AllocationOffset = y * *pitch + x * 4;
+    fix->AllocationOffset = offset;
     fix->PatchOffset = field;
     /* A resident surface can go directly to SubmitCommand without Patch. */
     if (list[index].SegmentId &&
@@ -53,6 +48,18 @@ static BOOLEAN app_runos_addon_wddm_location(const DXGK_ALLOCATIONLIST *list,
         return FALSE;
     ++*out;
     return TRUE;
+}
+
+static BOOLEAN app_runos_addon_wddm_location(const DXGK_ALLOCATIONLIST *list,
+    D3DDDI_PATCHLOCATIONLIST **out, UINT index,
+    UINT field, LONG x, LONG y, ULONG bytes, ULONG rows, UINT *pitch, UINT *address)
+{
+    const app_runos_addon_wddm_surface *surface = list[index].hDeviceSpecificAllocation;
+    if (!surface || surface->format == D3DDDIFMT_D16 ||
+         x < 0 || y < 0 || (UINT)x >= surface->width || (UINT)y >= surface->height ||
+        bytes / 4 > surface->width - x || rows > surface->height - y) return FALSE;
+    *pitch = surface->width * 4;
+    return app_runos_addon_wddm_relocate(list, out, index, field, y * *pitch + x * 4, address);
 }
 
 /* Dxgkrnl clips the subrectangles, not the original scale transform.
@@ -182,8 +189,9 @@ static BOOLEAN app_runos_addon_wddm_extents(app_runos_board_packet *packet,
 /* Additional sampled surfaces follow the optional slot zero in ascending
  * slot order. The dimensions must describe the whole allocated texture. */
 static BOOLEAN app_runos_addon_wddm_textures(DXGKARG_RENDER *args,
-    D3DDDI_PATCHLOCATIONLIST **out, UINT index)
+    D3DDDI_PATCHLOCATIONLIST **out, UINT *next)
 {
+    UINT index = *next;
     PUCHAR base = args->pDmaBuffer;
     app_runos_board_strip *strip = (app_runos_board_strip *)(base + sizeof(app_runos_board_packet));
     UINT i;
@@ -202,7 +210,8 @@ static BOOLEAN app_runos_addon_wddm_textures(DXGKARG_RENDER *args,
                 &texture->pitch, &texture->offset)) return FALSE;
         ++index;
     }
-    return index == args->AllocationListSize;
+    *next = index;
+    return TRUE;
 }
 
 static UINT app_runos_addon_wddm_operation(const app_runos_addon_wddm_command *command)
@@ -235,6 +244,31 @@ static BOOLEAN app_runos_addon_wddm_source_location(const DXGK_ALLOCATIONLIST *l
         &packet->source_pitch, &packet->source);
 }
 
+/* A D16 allocation follows all sampled surfaces, even for compact draws. */
+static BOOLEAN app_runos_addon_wddm_draw_locations(DXGKARG_RENDER *args,
+    D3DDDI_PATCHLOCATIONLIST **out, UINT index, const app_runos_addon_wddm_command *command)
+{
+    PUCHAR base = args->pDmaBuffer;
+    app_runos_board_strip *strip = (app_runos_board_strip *)(base + sizeof(app_runos_board_packet));
+    app_runos_board_draw_state *state = &strip->state;
+    const app_runos_addon_wddm_surface *depth;
+    UINT pitch;
+    if (args->CommandLength == sizeof(*command) + sizeof(*strip) &&
+        !app_runos_addon_wddm_textures(args, out, &index)) return FALSE;
+    state->depth_offset = state->depth_pitch = 0;
+    if (!state->depth_func) return !state->depth_write && index == args->AllocationListSize;
+    if (index + 1 != args->AllocationListSize || state->depth_func > 8 || state->depth_write > 1 ||
+        (state->depth_write && !args->pAllocationList[index].WriteOperation)) return FALSE;
+    depth = args->pAllocationList[index].hDeviceSpecificAllocation;
+    if (!depth || depth->format != D3DDDIFMT_D16 ||
+        depth->width < command->width || depth->height < command->height) return FALSE;
+    pitch = app_runos_addon_wddm_pitch(depth->width, depth->format);
+    if (pitch > MAXUSHORT) return FALSE;
+    state->depth_pitch = (USHORT)pitch;
+    return app_runos_addon_wddm_relocate(args->pAllocationList, out, index,
+        (UINT)((PUCHAR)&state->depth_offset - base), 0, &state->depth_offset);
+}
+
 /* Translate one complete operation. Build every relocation from the
  * kernel's allocation list, never from a guest-provided physical address. */
 static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
@@ -243,20 +277,32 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     app_runos_board_packet packet = {APP_RUNOS_BOARD_PROTOCOL, sizeof(packet)};
     D3DDDI_PATCHLOCATIONLIST *out = args->pPatchLocationListOut;
     BOOLEAN draw = command->operation == APP_RUNOS_ADDON_WDDM_DRAW;
-    BOOLEAN multi = draw && args->CommandLength == sizeof(*command) + sizeof(app_runos_board_strip);
+    const app_runos_addon_wddm_surface *target;
     UINT count = 1;
     packet.operation = app_runos_addon_wddm_operation(command);
     if (!packet.operation || !command->width || command->width > MAXULONG / 4 || !command->height)
         return STATUS_INVALID_PARAMETER;
     if (command->operation == APP_RUNOS_ADDON_WDDM_COPY || command->operation == APP_RUNOS_ADDON_WDDM_COPY_XRGB ||
         (draw && (command->source_width || command->source_height))) ++count;
-    if (args->AllocationListSize < count || (!multi && args->AllocationListSize != count) ||
+    if (args->AllocationListSize < count || (!draw && args->AllocationListSize != count) ||
         !args->pAllocationList[0].WriteOperation) return STATUS_INVALID_PARAMETER;
     if (args->PatchLocationListOutSize < args->AllocationListSize || args->DmaSize < sizeof(packet))
         return STATUS_GRAPHICS_INSUFFICIENT_DMA_BUFFER;
     packet.bytes = command->width * 4;
     packet.rows = command->height;
-    if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 0,
+    target = args->pAllocationList[0].hDeviceSpecificAllocation;
+    if (target && target->format == D3DDDIFMT_D16) {
+        if (command->operation != APP_RUNOS_ADDON_WDDM_CLEAR ||
+            command->x < 0 || command->y < 0 || (UINT)command->x >= target->width ||
+            (UINT)command->y >= target->height || command->width > target->width - command->x ||
+            command->height > target->height - command->y) return STATUS_INVALID_PARAMETER;
+        packet.operation = APP_RUNOS_BOARD_CLEAR_D16;
+        packet.bytes = command->width * 2;
+        packet.pitch = app_runos_addon_wddm_pitch(target->width, target->format);
+        if (!app_runos_addon_wddm_relocate(args->pAllocationList, &out, 0,
+                FIELD_OFFSET(app_runos_board_packet, offset), command->y * packet.pitch + command->x * 2,
+                &packet.offset)) return STATUS_INVALID_PARAMETER;
+    } else if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 0,
             FIELD_OFFSET(app_runos_board_packet, offset), command->x, command->y,
             packet.bytes, packet.rows, &packet.pitch, &packet.offset))
         return STATUS_INVALID_PARAMETER;
@@ -264,7 +310,8 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
         if (!app_runos_addon_wddm_source_location(args->pAllocationList, &out, command, &packet))
             return STATUS_INVALID_PARAMETER;
     } else if (!draw) packet.source = command->color;
-    if (multi && !app_runos_addon_wddm_textures(args, &out, count)) return STATUS_INVALID_PARAMETER;
+    if (draw && !app_runos_addon_wddm_draw_locations(args, &out, count, command))
+        return STATUS_INVALID_PARAMETER;
     if ((draw || (count == 2 && packet.operation != APP_RUNOS_BOARD_BLIT)) &&
         !app_runos_addon_wddm_extents(&packet, command)) return STATUS_INVALID_PARAMETER;
     RtlCopyMemory(args->pDmaBuffer, &packet, sizeof(packet));

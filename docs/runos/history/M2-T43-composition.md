@@ -596,3 +596,44 @@ HAL pixel checks passed with zero references remaining. Composition
 was still off. Ranking alone does not resolve this. See win7-cat-finalrank,
 win7-cat-fulllog and win7-cat-glass. Host exited 0. Removed scratch
 media, tools and kit. No signing dependency added. S3 remains open.
+
+## S3 D16 and desktop assessment
+
+Revision 9 and guest ABI 14 use the existing draw, relocation and
+completion path. Keep color-only rendering separate from the pixel
+entry with SV_Depth, sharing the same instruction implementation.
+One D16 attachment, eight comparisons, masked writes and partial
+clears. No stencil or multisample claim. A bound depth attachment
+costs up to six more host bytes per target pixel for view storage,
+upload and staging. Full depth copies are needed for this path.
+
+The initial WDK fixture wrote a const length. Split the inputs.
+The first hardware test failed at completion 36. An unconditional
+write returned 0 even though the calculated depth was 1 and shader
+assembly exported oDepth. A dedicated constant pixel shader returned
+BFFF for 0.75. Rebinding the original shader alone failed. Separate
+entry points passed the original checks including FFFF, preserved
+neighbors and write inhibition. Kept shader model 4 and shortened
+HLSL identifiers after the strict 4095-character limit caught the
+first split. Removed diagnostics and passed GPU again. BAR passed.
+
+Visible x86 Overlay, isolated network. Discarded the console-only
+launch and the Vista comparison before installation completed.
+Strict builds with fixtures took 6.961 s Vista and 7.509 s Win7.
+After installation both kernel and UMD bytes matched, transfer
+passed, 30 vblanks took 500 ms. Vista model query still C000000D.
+Each 9Ex HAL returned 220000 with occlusion then 000088 after a
+depth-only clear. Event complete, zero remaining references. See
+win7-depth13-res, -result and vista-depth13-binary, -final.
+Both retained the three color checks and DWM 0 opaque 1 visible 0
+(-dwm). Both host processes exited 0.
+
+Win7 WinSAT dwm -v now reached DX9Init and OnCreateDevice, then
+reported texture creation failure (win7-depth13-dwmout). The
+8876086A lines in the old log belong to earlier processes. This
+is assessment progress only. Neither compositor admission nor a
+speedup was established. S3 remains open. Production +326/-97,
+tests +211/-34. Matching fixtures cover allocation rights, padded
+pitch, bounds, relocation, GPU readback and real guest pixels.
+No WDK types in Board, no additional thread or wait, no disk writes
+to the installed images. No formal release yet.

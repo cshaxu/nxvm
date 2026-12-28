@@ -533,6 +533,49 @@ static void app_runos_test_machine_gpu_fog(app_runos_machine_engine *engine, lib
     lib_test_assert(pixels[6] == 0x40ff0000u && pixels[7] == pixels[6]);
 }
 
+static void app_runos_test_machine_gpu_depth(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_strip *strip = &engine->display.control.strip;
+    app_runos_test_machine_gpu_strip(strip);
+    strip->state.depth_offset = 88;
+    strip->state.depth_pitch = 12;
+    strip->state.depth_func = 5; /* GREATER */
+    strip->state.depth_write = 1;
+    strip->pixel = (app_runos_board_program){.count = 2, .code = {
+        {1, 48, 15, 0, {{17, 0xe4}}},
+        {1, 62, 1, 0, {{17, 0}}} /* oDepth = 1 despite zero vertex Z */
+    }};
+    /* D16 rows at words 22, 25, 28, 31. Only x=1 on the first
+     * clipped row and x=2 on the second have less than full depth. */
+    pixels[6] = pixels[7] = pixels[11] = pixels[12] = 0;
+    pixels[25] = 0x00001111u;
+    pixels[26] = 0x2222ffffu;
+    pixels[28] = 0xffff3333u;
+    pixels[29] = 0x44440000u;
+    app_runos_test_machine_gpu_submit(engine);
+    pixels[25] = 0x00005555u; /* Adjacent packed pixel outside the scissor. */
+    pixels[27] = 0x12345678u;
+    app_runos_test_machine_gpu_finish(engine, 36);
+    lib_test_assert(pixels[6] == 0xffffffffu && !pixels[7] && !pixels[11] && pixels[12] == 0xffffffffu);
+    lib_test_assert(pixels[25] == 0xffff5555u && pixels[26] == 0x2222ffffu &&
+        pixels[27] == 0x12345678u && pixels[28] == 0xffff3333u && pixels[29] == 0x4444ffffu);
+
+    /* Reload guest changes, test interpolated Z and inhibit writes. */
+    pixels[26] = 0x22220000u;
+    strip->state.depth_func = 2; /* LESS */
+    strip->state.depth_write = 0;
+    strip->pixel.count = 1;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 37);
+    lib_test_assert(!pixels[7] && pixels[11] == 0xffffffffu);
+    lib_test_assert(pixels[25] == 0xffff5555u && pixels[26] == 0x22220000u &&
+        pixels[28] == 0xffff3333u && pixels[29] == 0x4444ffffu);
+    strip->state.depth_func = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 38);
+    lib_test_assert(pixels[7] == 0xffffffffu && pixels[26] == 0x22220000u);
+}
+
 static void app_runos_test_machine_gpu_clipped_stretch(app_runos_machine_engine *engine, lib_u32 *pixels)
 {
     app_runos_board_control *control = &engine->display.control;
@@ -546,7 +589,7 @@ static void app_runos_test_machine_gpu_clipped_stretch(app_runos_machine_engine 
     app_runos_test_machine_gpu_submit(engine);
     pixels[0] = 1;
     pixels[5] = 2;
-    app_runos_test_machine_gpu_finish(engine, 36);
+    app_runos_test_machine_gpu_finish(engine, 39);
     /* Last row of the whole 5x3 image samples columns 0,0,1,2,2.
      * Scaling the visible four pixels separately would sample 0,1,1,2. */
     lib_test_assert(pixels[0] == 1 && pixels[5] == 2);
@@ -557,7 +600,7 @@ static void app_runos_test_machine_gpu_clipped_stretch(app_runos_machine_engine 
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
-    lib_u32 pixels[22] = {0};
+    lib_u32 pixels[34] = {0};
     app_runos_board_control *control = &engine.display.control;
     engine.display.chip.pixels = pixels;
     engine.display.chip.bytes = sizeof(pixels);
@@ -669,6 +712,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_calls(&engine, pixels);
     app_runos_test_machine_gpu_scalars(&engine, pixels);
     app_runos_test_machine_gpu_fog(&engine, pixels);
+    app_runos_test_machine_gpu_depth(&engine, pixels);
     app_runos_test_machine_gpu_clipped_stretch(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;

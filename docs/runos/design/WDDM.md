@@ -29,7 +29,7 @@ carry RGB. Interpolate the clamped vertex factor separately, set
 programmable PS v1.w to zero and blend RGB before output blending.
 Preserve pixel alpha. The SM2 candidate supports one color target,
 whole dynamic texture discard and eight interleaved texture coordinates.
-Point size stays fixed at one and no depth surface is exposed. A
+Point size stays fixed at one. A
 D3D9 capability reply does not establish HAL acceptance.
 Revision 6 adds a 36-byte clipping extension to STRETCH. A clipped
 Present preserves the complete destination extent (up to 2048 on
@@ -46,6 +46,14 @@ Revision 8 and addon ABI 12 distinguish XRGB to ARGB copies from
 ordinary copies. Both 1:1 and scaled conversions read BGRX through
 the hardware stretch path, so the unused byte becomes opaque. Include
 the input format in texture reuse. Same-format blits stay unchanged.
+Revision 9 and addon ABI 14 use the last two reserved state words
+for a D16 address, aligned pitch, comparison and write enable.
+Comparison zero keeps the color-only path. A private non-lockable
+depth allocation follows sampled textures. Only the kernel resolves
+its address. CLEAR_D16 fills a rectangle in 16-bit units. Draws
+use a D3D11 depth view and one completion for both outputs. Publish
+only the affected rows after both mappings succeed. No stencil,
+multisample or depth texture support.
 The host validates reachable
 control flow within the execution budget. A newer driver on an older
 host keeps Basic scanout and declines incompatible draw instructions.

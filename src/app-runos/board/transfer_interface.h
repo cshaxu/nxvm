@@ -9,7 +9,8 @@ enum {
     APP_RUNOS_BOARD_STRETCH_CLIP_REVISION = 6,
     APP_RUNOS_BOARD_FLIP_REVISION = 7,
     APP_RUNOS_BOARD_XRGB_REVISION = 8,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_XRGB_REVISION,
+    APP_RUNOS_BOARD_DEPTH_REVISION = 9,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_DEPTH_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -38,7 +39,8 @@ enum {
     APP_RUNOS_BOARD_RENDER_CLEAR = 6,
     APP_RUNOS_BOARD_STRETCH = 7,
     APP_RUNOS_BOARD_DRAW = 8,
-    APP_RUNOS_BOARD_STRETCH_XRGB = 9
+    APP_RUNOS_BOARD_STRETCH_XRGB = 9,
+    APP_RUNOS_BOARD_CLEAR_D16 = 10
 };
 
 typedef struct app_runos_board_packet {
@@ -109,7 +111,9 @@ typedef struct app_runos_board_draw_state {
     unsigned int x, y, width, height;
     float near_z, far_z;
     unsigned int fog; /* zero disables blending, otherwise opaque RGB */
-    unsigned int padding[2];
+    unsigned int depth_offset;
+    unsigned short depth_pitch;
+    unsigned char depth_func, depth_write; /* zero disables depth, otherwise D3DCMP 1..8 */
 } app_runos_board_draw_state;
 
 /* Slot zero retains the packet source. Width zero omits an extra slot.

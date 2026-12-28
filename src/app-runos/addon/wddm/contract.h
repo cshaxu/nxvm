@@ -1,6 +1,6 @@
 #include "../../board/transfer_interface.h"
 
-#define APP_RUNOS_ADDON_WDDM_ABI 13u
+#define APP_RUNOS_ADDON_WDDM_ABI 14u
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -18,6 +18,11 @@ typedef struct app_runos_addon_wddm_surface {
 static __inline int app_runos_addon_wddm_surface_format(D3DDDIFORMAT format)
 {
     return format == D3DDDIFMT_A8R8G8B8 || format == D3DDDIFMT_X8R8G8B8;
+}
+
+static __inline UINT app_runos_addon_wddm_pitch(UINT width, D3DDDIFORMAT format)
+{
+    return format == D3DDDIFMT_D16 ? (width * 2u + 3u) & ~3u : width * 4u;
 }
 
 /* Transfers cover a nonempty area. Each consumer checks bounds against

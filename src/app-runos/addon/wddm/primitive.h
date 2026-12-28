@@ -27,7 +27,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_texture(HANDLE handle, UINT ind
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *texture = resource;
     if (index >= ARRAYSIZE(device->texture)) return resource ? D3DERR_INVALIDCALL : S_OK;
-    if (texture && texture->data) return D3DERR_INVALIDCALL;
+    if (texture && !app_runos_addon_wddm_surface_format(texture->format)) return D3DERR_INVALIDCALL;
     device->texture[index] = texture;
     return S_OK;
 }
@@ -138,6 +138,7 @@ typedef struct app_runos_addon_wddm_vertices {
     UINT vertex[4], count;
     UINT bytes, last_vertex, fields;
     UINT sources;
+    BOOL depth;
     BYTE slot[APP_RUNOS_BOARD_SAMPLERS];
     UINT fixed_count;
     app_runos_board_instruction fixed[3 * APP_RUNOS_ADDON_WDDM_STAGES]; /* optional sample, RGB, alpha */
@@ -403,6 +404,10 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     }
     strip->count = vertices->count;
     strip->state = device->state;
+    if (!vertices->depth) {
+        strip->state.depth_func = 0;
+        strip->state.depth_write = 0;
+    }
     strip->state.address_u = device->sampler[0].address_u;
     strip->state.address_v = device->sampler[0].address_v;
     strip->state.min_filter = device->sampler[0].min_filter;

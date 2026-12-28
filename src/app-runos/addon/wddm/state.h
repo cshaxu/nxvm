@@ -1,4 +1,4 @@
-/* The runtime initializes inactive functions too. Depth, stencil,
+/* The runtime initializes inactive functions too. Stencil,
  * alpha test and separate alpha cannot be enabled here, so their
  * subordinate parameters never affect a draw. */
 static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *args)
@@ -32,7 +32,9 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_LINEPATTERN:
     case D3DDDIRS_POINTSPRITEENABLE:
     case D3DDDIRS_POINTSCALEENABLE:
-    case D3DDDIRS_ZENABLE:
+    case D3DDDIRS_ZBIAS:
+    case D3DDDIRS_DEPTHBIAS:
+    case D3DDDIRS_SLOPESCALEDEPTHBIAS:
     case D3DDDIRS_ALPHATESTENABLE:
     case D3DDDIRS_STENCILENABLE:
     case D3DDDIRS_SRGBWRITEENABLE:
@@ -68,11 +70,6 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_ADAPTIVETESS_Y:
     case D3DDDIRS_ADAPTIVETESS_Z:
     case D3DDDIRS_ADAPTIVETESS_W:
-    case D3DDDIRS_ZWRITEENABLE:
-    case D3DDDIRS_ZFUNC:
-    case D3DDDIRS_ZBIAS:
-    case D3DDDIRS_DEPTHBIAS:
-    case D3DDDIRS_SLOPESCALEDEPTHBIAS:
     case D3DDDIRS_ALPHAREF:
     case D3DDDIRS_ALPHAFUNC:
     case D3DDDIRS_SRCBLENDALPHA:
@@ -123,6 +120,17 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     app_runos_board_draw_state *state = &device->state;
     UINT value = args->Value;
     switch (args->State) {
+    case D3DDDIRS_ZENABLE:
+        if (value > D3DZB_TRUE) return D3DERR_NOTAVAILABLE;
+        device->depth_enabled = value == D3DZB_TRUE;
+        break;
+    case D3DDDIRS_ZWRITEENABLE:
+        state->depth_write = !!value;
+        break;
+    case D3DDDIRS_ZFUNC:
+        if (value < D3DCMP_NEVER || value > D3DCMP_ALWAYS) return D3DERR_INVALIDCALL;
+        state->depth_func = (BYTE)value;
+        break;
     case D3DDDIRS_SRCBLEND:
     case D3DDDIRS_DESTBLEND:
         if (value < D3DBLEND_ZERO || value > D3DBLEND_INVDESTCOLOR) return D3DERR_INVALIDCALL;
@@ -190,8 +198,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_w_range(HANDLE handle, const D3DDDI
 
 static HRESULT APIENTRY app_runos_addon_wddm_depth(HANDLE handle, const D3DDDIARG_SETDEPTHSTENCIL *args)
 {
-    UNREFERENCED_PARAMETER(handle);
-    return args->hZBuffer ? D3DERR_NOTAVAILABLE : S_OK;
+    app_runos_addon_wddm_client *device = handle;
+    app_runos_addon_wddm_resource *depth = args->hZBuffer;
+    if (depth && depth->format != D3DDDIFMT_D16) return D3DERR_INVALIDCALL;
+    device->depth = depth;
+    return S_OK;
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_scissor(HANDLE handle, const RECT *rect)
