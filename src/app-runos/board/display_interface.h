@@ -18,7 +18,7 @@ typedef struct app_runos_board_control {
     app_runos_board_render render;
     app_runos_board_pci_bus *bus;
     struct app_runos_board_display *display;
-    lib_u32 pending, mask, surface, scanout, descriptor, completed, packets;
+    lib_u32 pending, mask, surface, scanout, next_surface, descriptor, completed, packets;
     lib_bool active, queued;
 } app_runos_board_control;
 

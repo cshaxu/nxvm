@@ -126,12 +126,35 @@ static void app_runos_board_scanout_write(app_runos_board_display *display, lib_
         nxvm_hardware_chips_svga_raster view;
         (void)nxvm_hardware_chips_svga_view(chip, display->palette, &view);
         if ((lib_u64)value + (view.height - 1u) * view.stride + view.width > chip->bytes / 4u) return;
+        display->control.next_surface = 0;
         display->control.surface = value;
         value = 0;
     }
     nxvm_hardware_chips_svga_write(chip, port, bytes, value);
-    if (pitch != chip->pitch || (!reg && bytes == 4u && chip->mode == (value & 0x7fffffffu)))
+    if (pitch != chip->pitch || (!reg && bytes == 4u && chip->mode == (value & 0x7fffffffu))) {
         display->control.surface = 0;
+        display->control.next_surface = 0;
+    }
+}
+
+lib_bool app_runos_board_display_retrace(app_runos_board_display *display)
+{
+    app_runos_board_control *control = &display->control;
+    /* Zero is idle. A posted page may itself begin at byte zero. */
+    if (control->next_surface) {
+        const lib_u32 origin = control->next_surface - 1u;
+        control->next_surface = 0;
+        app_runos_board_scanout_write(display, 8, 4, origin);
+    }
+    if (display->chip.pending) control->surface = 0;
+    nxvm_hardware_chips_svga_retrace(&display->chip);
+    if (!(control->mask & APP_RUNOS_BOARD_VSYNC)) return LIB_FALSE;
+    /* Hiding the WDDM source stops fetches, not the vertical clock.
+     * Keep the last latched address until a surface is visible again. */
+    if (display->chip.mode) control->scanout = app_runos_board_display_origin(display) * 4u;
+    control->pending |= APP_RUNOS_BOARD_VSYNC;
+    app_runos_board_display_interrupt(display);
+    return LIB_TRUE;
 }
 
 static lib_status app_runos_board_port_write(void *owner, lib_u16 port, lib_u8 bytes, lib_u32 value)

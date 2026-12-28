@@ -15,20 +15,6 @@ void app_runos_board_display_interrupt(app_runos_board_display *display)
     else nxvm_hardware_board_base_pic_irq_source_deassert(display->pci.interrupt);
 }
 
-lib_bool app_runos_board_display_retrace(app_runos_board_display *display)
-{
-    app_runos_board_control *control = &display->control;
-    if (display->chip.pending) control->surface = 0;
-    nxvm_hardware_chips_svga_retrace(&display->chip);
-    if (!(control->mask & APP_RUNOS_BOARD_VSYNC)) return LIB_FALSE;
-    /* Hiding the WDDM source stops fetches, not the vertical clock.
-     * Keep the last latched address until a surface is visible again. */
-    if (display->chip.mode) control->scanout = app_runos_board_display_origin(display) * 4u;
-    control->pending |= APP_RUNOS_BOARD_VSYNC;
-    app_runos_board_display_interrupt(display);
-    return LIB_TRUE;
-}
-
 static void app_runos_board_control_decode(void *owner, lib_bool enabled)
 {
     app_runos_board_control *control = owner;
@@ -92,6 +78,11 @@ static lib_status app_runos_board_control_write(void *owner, lib_u32 address, li
         break;
     case APP_RUNOS_BOARD_PENDING:
         control->pending &= ~value;
+        break;
+    case APP_RUNOS_BOARD_NEXT_SCANOUT:
+        if (!(value & 3u) && value < control->display->chip.bytes &&
+            (control->display->chip.mode >> 24) == 32u)
+            control->next_surface = value / 4u + 1u;
         break;
     case APP_RUNOS_BOARD_PACKET_COUNT:
         if (!control->queued) control->packets = value;

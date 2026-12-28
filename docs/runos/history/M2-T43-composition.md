@@ -94,3 +94,29 @@ conversion directions, target blending and filter queries all passed
 (win7-format-hal). These queries do not prove rendering or Flip.
 Keep the earlier shared texture failure open. No tracing in production,
 no claim of DWM submission and no S2 acceptance.
+
+## S2 board scanout and guest qualification boundary
+
+Board revision 7 adds one register to post a byte address for the
+next retrace. The existing scanout path validates the visible extent.
+Immediate origin changes and mode changes cancel the pending page.
+The x64 BAR check passed with zero, 8192 bytes (2048 pixels), a page
+crossing the end of VRAM, immediate replacement and mode cancellation.
+No second clock or worker. The board and BAR delta is +49/-18 lines.
+
+The candidate addon and its strict checks took 5.634 s for Vista and
+5.683 s for Win7. These are development times. KMT reported software
+flip queue length 30 on both, but the Vista SP2 raw shared create still
+returned C000000D. The fullscreen 9Ex probe failed during CreateDeviceEx
+on both guests. Application events identified d3d9.dll and C0000005.
+Win7 logged a successful 0x81 back buffer allocation and Flush, with
+no SetDisplayMode entry. The separate Win7 share probe completed HAL
+creation and failed at a different offset without a logged shared
+texture create. Neither diagnostic priority nor residency was observed.
+No conclusion about the cause from the module name or offset alone.
+
+See win7-entries-list, win7-share-front3, win7-entries-event,
+vista-flipresult43d and vista-flip-event43 in the S2 archive.
+Both visible Overlay sessions shut down normally. No installed image
+or release changed. Keep guest flip advertising out of the board
+delivery. Shared creation, fullscreen and DWM remain unaccepted.
