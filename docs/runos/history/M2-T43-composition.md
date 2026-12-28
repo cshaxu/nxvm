@@ -1790,3 +1790,27 @@ strict builds and allocation, mode and runtime fixtures passed
 (8.420 s Vista, 8.630 s Win7). Driver +3, test +26/-19 including
 unindent. Two mode writes become one read on the duplicate path.
 No measured desktop latency claim.
+
+### S3 P59 Win7 composition recovery
+
+Add an explicit /recover diagnostic for an already composited NT6
+desktop. It temporarily disables composition for that session via
+[DwmEnableComposition](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/nf-dwmapi-dwmenablecomposition).
+Require WM_DWMCOMPOSITIONCHANGED and the matching state on each edge.
+Always request restoration after the disable attempt, including a
+missed notification. Use the window message queue with a bounded
+wait and then the ordinary hardware, live preview and glass checks.
+No configuration edits, guest startup changes or extra polling.
+
+Step 86 Win7 SP1 isolated Overlay with the P58 driver. Strict x86
+probe build 2.194 s, 30208 bytes. Selected the standard Aero theme.
+Off message 187 ms (state 0), on message 94 ms (state 1), both
+queries S_OK. Guest tick times end at observation, not completed
+frame latency. See win7-step86-log and -result. DISPLAY3 5255:0004
+1024x768, HAL pixels 220000 000088 052949, preview red-blue-red,
+glass 6969ff ff6969 6969ff, DWM submitted 8935 to 9001 and confirmed
+8928 to 8992. DWM 1 opaque 0 visible 1, exit zero. A synthetic
+Ctrl+Alt+F afterward left the client at 996x781, so no fullscreen
+return credit. Normal X shutdown, host exit zero. Staging copies
+and raw capture removed. Test +47/-1, no production edits. This
+test cannot establish Vista admission or replace the joint gate.

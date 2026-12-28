@@ -969,6 +969,49 @@ static BOOL app_runos_test_addon_wddm_composition(void)
     return visible && after.cFrameSubmitted > before.cFrameSubmitted;
 }
 
+/* Only /recover temporarily disables desktop composition.
+ * A notification and a matching query are both required on each edge. */
+static LRESULT CALLBACK app_runos_test_addon_wddm_changed(HWND window, UINT msg, WPARAM wp, LPARAM lp)
+{
+    if (msg == WM_DWMCOMPOSITIONCHANGED) SetWindowLongPtrW(window, GWLP_USERDATA, TRUE);
+    return DefWindowProcW(window, msg, wp, lp);
+}
+
+static BOOL app_runos_test_addon_wddm_transition(HWND window, BOOL enable)
+{
+    BOOL active = FALSE;
+    MSG msg;
+    const DWORD start = GetTickCount();
+    const DWORD timeout = 30000;
+    SetWindowLongPtrW(window, GWLP_USERDATA, FALSE);
+    HRESULT hr = DwmEnableComposition(enable ? DWM_EC_ENABLECOMPOSITION : DWM_EC_DISABLECOMPOSITION);
+    if (FAILED(hr)) return FALSE;
+    for (;;) {
+        if (PeekMessageW(&msg, NULL, 0, 0, PM_REMOVE)) DispatchMessageW(&msg);
+        DWORD elapsed = GetTickCount() - start;
+        if (GetWindowLongPtrW(window, GWLP_USERDATA)) break;
+        if (elapsed >= timeout || MsgWaitForMultipleObjectsEx(0, NULL, timeout - elapsed,
+            QS_ALLINPUT, MWMO_INPUTAVAILABLE) != WAIT_OBJECT_0) return FALSE;
+    }
+    hr = DwmIsCompositionEnabled(&active);
+    app_runos_test_addon_wddm_report("Composition message %lu ms state %d hr %08lx\n",
+        GetTickCount() - start, active, (DWORD)hr);
+    return SUCCEEDED(hr) && active == enable;
+}
+
+static BOOL app_runos_test_addon_wddm_recover(void)
+{
+    BOOL active = FALSE;
+    WNDCLASSW cls = {.lpfnWndProc = app_runos_test_addon_wddm_changed,
+        .hInstance = GetModuleHandleW(NULL), .lpszClassName = L"RunGlassRecovery"};
+    if (FAILED(DwmIsCompositionEnabled(&active)) || !active || !RegisterClassW(&cls)) return FALSE;
+    HWND window = CreateWindowW(cls.lpszClassName, L"", WS_POPUP, 0, 0, 0, 0, NULL, NULL, cls.hInstance, NULL);
+    if (!window) return FALSE;
+    BOOL off = app_runos_test_addon_wddm_transition(window, FALSE);
+    BOOL on = app_runos_test_addon_wddm_transition(window, TRUE);
+    return DestroyWindow(window) && off && on;
+}
+
 static BOOL app_runos_test_addon_wddm_desktop(HWND back)
 {
     BOOL enabled = FALSE, opaque = TRUE, visible;
@@ -1137,7 +1180,10 @@ void WINAPI start(void)
     LPWSTR *args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) ExitProcess(2);
     if (count == 1) probe = APP_RUNOS_TEST_ADDON_WDDM_DESKTOP;
-    else if (count == 2 && !lstrcmpW(args[1], L"/level9")) {
+    else if (count == 2 && !lstrcmpW(args[1], L"/recover")) {
+        if (!app_runos_test_addon_wddm_recover()) ExitProcess(1);
+        probe = APP_RUNOS_TEST_ADDON_WDDM_DESKTOP;
+    } else if (count == 2 && !lstrcmpW(args[1], L"/level9")) {
         LocalFree(args);
         ExitProcess(!app_runos_test_addon_wddm_level9());
     } else if (count == 2 && !lstrcmpW(args[1], L"/gamma")) {
