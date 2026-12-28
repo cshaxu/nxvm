@@ -137,31 +137,32 @@ queue. Closed with this documentation delivery.
 
 ## Active packet
 
-### M2 T42 S4 Hardware drawing
+### M2 T42 S5 Reset and recovery
 
 | Field | Required record |
 | --- | --- |
-| Identifier Mode | Continuation. T42 [S3 completed](../history/M2-T42-9ex.md#s3-disposition). |
-| Admission And Approval | Owner T42 implementation and hardware Glass goal, continued from 430bdf149b. RunOS only. |
+| Identifier Mode | Continuation. T42 [S4 completed](../history/M2-T42-9ex.md#s4-disposition). |
+| Admission And Approval | Owner T42 implementation and hardware Glass goal, continued from 85687a98d8. RunOS only. |
 | Original Owner Request | 自行设定目标 多agent并行预研 主线负责合入完成验收 |
-| Objective | Audit the submitted hardware draw through readback on both NT6 guests. |
+| Objective | Exercise runtime rejection, resize, subsequent rendering and balanced release. |
 | Non-goals | No fabricated caps, software fallback, second GPU, frozen edits or installed disk changes. |
-| Reference Baseline | 430bdf149b. Keep S1 dual runtime refusals and T45 performance debt. |
+| Reference Baseline | 85687a98d8. Keep S1 dual runtime refusals and T45 performance debt. |
 | Candidate Proposal | [9Ex sequence](../proposals/m2-9ex.md). Admission, focused verification and disposition. |
 | Files And ABI Surface | RunOS addon/wddm, Board transfer layout, Machine GPU input and matching tests, build wiring and records. Keep one adapter and the existing queue. Preserve Basic display and NT5. |
 | Applicable Rules | [RunOS reading set](../README.md#task-reading-set), [graphics design](../design/WDDM.md), source policy, performance, execution, architecture, coding and documentation. |
 | Verification | Strict Vista and Win7 x86 addon builds, driver callback tests and RunOS Large. Use Win7 SP1 and Vista SP2 x86 serial visible Overlays with the installed WDDM stack and candidate driver. |
-| Expected Markers | Two exact shader outputs, PresentEx and hardware-only submission on both systems. |
+| Expected Markers | Invalid call rejected, ResetEx succeeds, changed size and both draw colors verified after reset on both guests. |
 | Asset Needs | Existing WDK, Z scratch and RunOS qualification media. No Direct. |
 | Reporting Requirements | Eight gates, size, timing, outstanding gaps and cleanup. |
 | Stop Conditions | Scope loss, unsupported claims, lost Basic or O below 275 GiB. |
-| Exit Criteria | Two exact shader outputs, PresentEx and hardware-only submission on both systems. Record failures and cleanup before advancing. |
-| Similar-Issue Sweep | Review host backend selection, readback and failure propagation. |
+| Exit Criteria | Invalid call rejected, ResetEx succeeds, changed size and both draw colors verified after reset on both guests. Record failures and cleanup before advancing. |
+| Similar-Issue Sweep | Review stale back buffers and post-reset cleanup. |
 
 ## Earlier deliveries
 
 | Task | Disposition |
 | --- | --- |
+| T42 S4 | [S4 evidence](../history/M2-T42-9ex.md#s4-disposition) closed after 85687a98d8. |
 | T42 S3 | [S3 evidence](../history/M2-T42-9ex.md#s3-disposition) closed after 430bdf149b. |
 | T42 S2 | [Resource contracts](../history/M2-T42-9ex.md#s2-disposition) closed after 9cc2794484. |
 | T42 S1 | [HAL diagnosis](../history/M2-T42-9ex.md#s1-disposition) closed after 6b17df79f4. |
