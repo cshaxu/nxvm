@@ -1,5 +1,5 @@
-/* Both programs open the same D3D9Ex texture. Only its runtime token
- * crosses the process boundary. A local lockable copy orders each
+/* Both programs open the same D3D9Ex textures. Only their tokens
+ * cross the process boundary. A local lockable copy orders each
  * handoff without requiring a particular D3D query capability. */
 static HRESULT app_runos_test_addon_wddm_shared_pixel(IDirect3DDevice9Ex *device,
     IDirect3DSurface9 *source, IDirect3DSurface9 *copy, DWORD expected)
@@ -50,47 +50,62 @@ static HRESULT app_runos_test_addon_wddm_child(LPCWSTR path, LPWSTR command)
     return hr;
 }
 
-static HRESULT app_runos_test_addon_wddm_peer(HANDLE token)
+static HRESULT app_runos_test_addon_wddm_peer(const HANDLE *tokens)
 {
     WCHAR path[MAX_PATH], command[48];
     DWORD length = GetModuleFileNameW(NULL, path, MAX_PATH);
     if (!length || length == MAX_PATH) return HRESULT_FROM_WIN32(GetLastError());
-    wsprintfW(command, L"glass.exe /peer %lu", (DWORD)(ULONG_PTR)token);
+    wsprintfW(command, L"glass.exe /peer %lu %lu", (DWORD)(ULONG_PTR)tokens[0], (DWORD)(ULONG_PTR)tokens[1]);
     return app_runos_test_addon_wddm_child(path, command);
 }
 
-static HRESULT app_runos_test_addon_wddm_exchange(IDirect3DDevice9Ex *device, HANDLE token)
+typedef struct app_runos_test_addon_wddm_pair {
+    IDirect3DTexture9 *texture;
+    IDirect3DSurface9 *source, *copy;
+} app_runos_test_addon_wddm_pair;
+
+static HRESULT app_runos_test_addon_wddm_shared_open(IDirect3DDevice9Ex *device,
+    app_runos_test_addon_wddm_pair *pair, HANDLE *token, UINT width, UINT height, D3DFORMAT format)
 {
-    const DWORD first = 0xff226688, second = 0xff884422;
-    BOOL producer = !token;
-    /* A non-null texture on entry can select the system-memory source
-     * path when a shared handle is supplied. Only the token is input. */
-    IDirect3DTexture9 *texture = NULL;
-    IDirect3DSurface9 *source = NULL, *copy = NULL;
-    HRESULT hr = IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_RENDERTARGET,
-        D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, &token);
-    app_runos_test_addon_wddm_report("Shared %s %08lx\n", producer ? "create" : "open", (DWORD)hr);
+    BOOL opening = *token != NULL;
+    HRESULT hr = IDirect3DDevice9Ex_CreateTexture(device, width, height, 1, D3DUSAGE_RENDERTARGET,
+        format, D3DPOOL_DEFAULT, &pair->texture, token);
+    app_runos_test_addon_wddm_report("Shared %s %ux%u %08lx\n", opening ? "open" : "create", width, height, (DWORD)hr);
     if (FAILED(hr)) return hr;
-    IDirect3DResource9 *resource = (IDirect3DResource9 *)texture;
+    if (!*token) return E_FAIL;
+    IDirect3DResource9 *resource = (IDirect3DResource9 *)pair->texture;
     hr = IDirect3DDevice9Ex_CheckResourceResidency(device, &resource, 1);
     app_runos_test_addon_wddm_report("Shared texture residency %08lx\n", (DWORD)hr);
-    if (SUCCEEDED(hr)) hr = IDirect3DTexture9_GetSurfaceLevel(texture, 0, &source);
-    if (FAILED(hr)) goto done;
-    hr = IDirect3DDevice9Ex_CreateRenderTarget(device, 16, 16, D3DFMT_A8R8G8B8,
-        D3DMULTISAMPLE_NONE, 0, TRUE, &copy, NULL);
-    if (FAILED(hr)) goto done;
-    if (producer) {
-        hr = IDirect3DDevice9Ex_ColorFill(device, source, NULL, first);
-        if (FAILED(hr)) goto done;
+    if (FAILED(hr)) return hr;
+    hr = IDirect3DTexture9_GetSurfaceLevel(pair->texture, 0, &pair->source);
+    if (FAILED(hr)) return hr;
+    return IDirect3DDevice9Ex_CreateRenderTarget(device, width, height, D3DFMT_A8R8G8B8,
+        D3DMULTISAMPLE_NONE, 0, TRUE, &pair->copy, NULL);
+}
+
+/* Keep both formats live across one process handoff. Distinct colors
+ * detect aliasing. Read XRGB through ARGB to check opaque expansion. */
+static HRESULT app_runos_test_addon_wddm_exchange(IDirect3DDevice9Ex *device, HANDLE *tokens)
+{
+    const DWORD colors[][2] = {{0xff226688, 0xff884422}, {0xff3579ac, 0xffac7935}};
+    app_runos_test_addon_wddm_pair pairs[ARRAYSIZE(colors)] = {0};
+    BOOL producer = !tokens[0];
+    HRESULT hr = app_runos_test_addon_wddm_shared_open(device, &pairs[0], &tokens[0], 16, 16, D3DFMT_A8R8G8B8);
+    if (SUCCEEDED(hr))
+        hr = app_runos_test_addon_wddm_shared_open(device, &pairs[1], &tokens[1], 320, 240, D3DFMT_X8R8G8B8);
+    for (UINT pass = 0; pass < 2 && SUCCEEDED(hr); ++pass) {
+        if (producer && pass) hr = app_runos_test_addon_wddm_peer(tokens);
+        for (UINT i = 0; i < ARRAYSIZE(pairs) && SUCCEEDED(hr); ++i) {
+            if (pass == (producer ? 0u : 1u))
+                hr = IDirect3DDevice9Ex_ColorFill(device, pairs[i].source, NULL, colors[i][pass]);
+            if (SUCCEEDED(hr))
+                hr = app_runos_test_addon_wddm_shared_pixel(device, pairs[i].source, pairs[i].copy, colors[i][pass]);
+        }
     }
-    hr = app_runos_test_addon_wddm_shared_pixel(device, source, copy, first);
-    if (FAILED(hr)) goto done;
-    hr = producer ? app_runos_test_addon_wddm_peer(token)
-                  : IDirect3DDevice9Ex_ColorFill(device, source, NULL, second);
-    if (SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_shared_pixel(device, source, copy, second);
-done:
-    if (copy) IDirect3DSurface9_Release(copy);
-    if (source) IDirect3DSurface9_Release(source);
-    IDirect3DTexture9_Release(texture);
+    for (UINT i = 0; i < ARRAYSIZE(pairs); ++i) {
+        if (pairs[i].copy) IDirect3DSurface9_Release(pairs[i].copy);
+        if (pairs[i].source) IDirect3DSurface9_Release(pairs[i].source);
+        if (pairs[i].texture) IDirect3DTexture9_Release(pairs[i].texture);
+    }
     return hr;
 }

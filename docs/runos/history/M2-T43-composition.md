@@ -2161,3 +2161,29 @@ Both RunOS processes exited normally. No VHD change, performance
 comparison or acceptance credit for FlipEx. Removed temporary trace
 sources, objects, media, loose binaries and raw capture. No production
 or permanent test code change. O free 280.74 GiB.
+
+### S3 P72 Shared XRGB texture transport
+
+Extend /share with a 320x240 XRGB render-target texture matching the
+P71 dimensions and format. Keep the original 16x16 ARGB texture live
+alongside it. Pass only the two runtime tokens to one peer. Write
+different colors and read each through a local lockable ARGB target
+before and after the handoff. Release both partial and complete pairs
+through one cleanup path. No production changes or extra process.
+
+Strict MinGW 1.924 s, 31744 bytes. Test +63/-46. Isolated serial
+Overlays with the normal driver builds, identical probe executable.
+
+| Guest | Create and open | Producer before fill / peer residency | Device refs and exits |
+| --- | --- | --- | --- |
+| Win7 SP1 Aero step 113 | both S_OK | both 08760875 / both S_OK | both zero |
+| Vista SP2 Basic step 114 | both S_OK | both 08760875 / both S_OK | both zero |
+
+Both processes on both systems read ff226688 and ff3579ac before
+the peer update, then ff884422 and ffac7935 after it. See
+win7-step113-result and vista-step114-result. This establishes
+ordinary shared texture exchange at the observed size and format.
+It does not test system ownership of a presentation queue or prove a
+FlipEx or exclusive present. Keep both failures open. No benchmark.
+Both launchers exited zero. Removed temporary media, loose binaries
+and raw capture. Installed disks unchanged. O free 280.72 GiB.

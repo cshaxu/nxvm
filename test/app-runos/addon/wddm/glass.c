@@ -873,7 +873,7 @@ static BOOL app_runos_test_addon_wddm_visible(HWND window, D3DCOLOR color)
 }
 
 static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
-    D3DPRESENT_PARAMETERS *params, app_runos_test_addon_wddm_probe probe, HANDLE token)
+    D3DPRESENT_PARAMETERS *params, app_runos_test_addon_wddm_probe probe, HANDLE *tokens)
 {
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED) {
         HRESULT result = app_runos_test_addon_wddm_convert(device);
@@ -904,7 +904,7 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
         return shared && !refs ? S_OK : E_FAIL;
     }
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_SHARE)
-        return app_runos_test_addon_wddm_exchange(device, token);
+        return app_runos_test_addon_wddm_exchange(device, tokens);
     HRESULT hr = app_runos_test_addon_wddm_render(device, probe);
     if (hr != S_OK || probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP) return hr;
     hr = app_runos_test_addon_wddm_fence(device);
@@ -948,7 +948,7 @@ static HRESULT app_runos_test_addon_wddm_fullscreen(IDirect3D9Ex *api,
 }
 
 /* /hal isolates device creation from readback requirements and DWM. */
-static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon_wddm_probe probe, HANDLE token)
+static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon_wddm_probe probe, HANDLE *tokens)
 {
     IDirect3D9Ex *api;
     IDirect3DDevice9Ex *device;
@@ -1016,7 +1016,7 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
             }
         }
         if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL && SUCCEEDED(hr))
-            hr = app_runos_test_addon_wddm_exercise(device, &params, probe, token);
+            hr = app_runos_test_addon_wddm_exercise(device, &params, probe, tokens);
         ULONG refs = IDirect3DDevice9Ex_Release(device);
         app_runos_test_addon_wddm_report("Device result %08lx refs %lu\n", (DWORD)hr, refs);
         ok &= refs == 0;
@@ -1314,7 +1314,7 @@ void WINAPI start(void)
     int count;
     HWND back;
     BOOL ok;
-    HANDLE token = NULL;
+    HANDLE tokens[2] = {0};
     app_runos_test_addon_wddm_probe probe;
     LPWSTR *args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) ExitProcess(2);
@@ -1336,15 +1336,17 @@ void WINAPI start(void)
         probe = APP_RUNOS_TEST_ADDON_WDDM_DESKTOP;
     } else if (count == 2) {
         if (!app_runos_test_addon_wddm_select_probe(args[1], &probe)) ExitProcess(2);
-    } else if (count == 3 && !lstrcmpW(args[1], L"/peer")) {
-        DWORD value = 0;
-        for (const WCHAR *s = args[2]; *s; ++s) {
-            DWORD digit = *s - L'0';
-            if (digit > 9 || value > (MAXDWORD - digit) / 10u) ExitProcess(2);
-            value = value * 10u + digit;
+    } else if (count == 4 && !lstrcmpW(args[1], L"/peer")) {
+        for (UINT i = 0; i < ARRAYSIZE(tokens); ++i) {
+            DWORD value = 0;
+            for (const WCHAR *s = args[2 + i]; *s; ++s) {
+                DWORD digit = *s - L'0';
+                if (digit > 9 || value > (MAXDWORD - digit) / 10u) ExitProcess(2);
+                value = value * 10u + digit;
+            }
+            if (!value) ExitProcess(2);
+            tokens[i] = (HANDLE)(ULONG_PTR)value;
         }
-        if (!value) ExitProcess(2);
-        token = (HANDLE)(ULONG_PTR)value;
         probe = APP_RUNOS_TEST_ADDON_WDDM_SHARE;
     } else ExitProcess(2);
     LocalFree(args);
@@ -1354,7 +1356,7 @@ void WINAPI start(void)
     if (!back) ExitProcess(2);
     ShowWindow(back, SW_SHOW);
     ok = probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP ? app_runos_test_addon_wddm_desktop(back)
-        : app_runos_test_addon_wddm_hardware(back, probe, token);
+        : app_runos_test_addon_wddm_hardware(back, probe, tokens);
     if (!DestroyWindow(back)) ExitProcess(2);
     app_runos_test_addon_wddm_report("Window destroyed, exit %d\n", !ok);
     ExitProcess(!ok);
