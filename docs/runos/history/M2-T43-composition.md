@@ -2835,3 +2835,38 @@ Exclusive /flip still stopped. See vista-sdk-win93b, -win93c and
 -win93d. Background painting is unnecessary to reproduce the
 failure. Closed only the failed glass probes via guest Task Manager.
 Both hosts exited zero via X. No installed disk changes or release.
+
+### S3 P94 Exclusive ownership at failure
+
+P93 repeated the steps 58/59 ordering test. Reuse those results.
+Do not repeat the mode-order trial. Step 77 found no source-specific
+ownership export. Vista does have the separate system-wide
+[ownership query](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/nf-d3dkmthk-d3dkmtcheckexclusiveownership).
+
+Two P90 Vista SP2 x86 isolated Overlays, P83 host, own 9Ex /flip
+process only. The first command was incomplete, corrected at the
+guest prompt. Before 9Ex creation the query returned false. On
+failure before the error dialog it returned true. The test reported
+the state and left normal error handling in place. See vista-sdk-own94f
+and -own94g. No driver or OS instrumentation.
+
+Second probe retained an adapter reference from the display DC,
+not a surface reference. Pair the above with
+[GetSharedPrimaryHandle](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/nf-d3dkmthk-d3dkmtgetsharedprimaryhandle)
+on source zero. The DC and 9Ex adapter matched, LUID 00000000:00045c37.
+See vista-sdk-own95e and -own95f.
+
+| Observation | Any exclusive | Shared primary handle present | Query NTSTATUS |
+| --- | --- | --- | --- |
+| Before | 0 | 1 | 00000000 |
+| At failure | 1 | 0 | 00000000 |
+
+The two reads are consecutive, not atomic. The first query does
+not identify a process. On this one-source desktop the handoff
+had progressed to exclusive ownership without a shared GDI surface.
+This is consistent with the nonlegacy contract. It does not prove
+a new private primary exists. P91 recorded no such creation request
+in its own run. P92 identified the unmet assertion in a different
+runtime. Do not treat these as a single trace or a driver fix.
+Both failed check processes closed in the guest. Both X exits zero.
+No installed media change, release or performance claim.
