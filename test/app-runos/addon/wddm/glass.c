@@ -190,8 +190,38 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
     return ok;
 }
 
+/* Reject an unavailable back buffer, then replace the swap chain.
+ * render releases its surface references before ResetEx. */
+static HRESULT app_runos_test_addon_wddm_reset(IDirect3DDevice9Ex *device,
+    D3DPRESENT_PARAMETERS *params)
+{
+    IDirect3DSurface9 *surface = NULL;
+    D3DSURFACE_DESC desc;
+    HRESULT hr = IDirect3DDevice9Ex_GetBackBuffer(device, 0, 1, D3DBACKBUFFER_TYPE_MONO, &surface);
+    app_runos_test_addon_wddm_report("Invalid buffer %08lx\n", (DWORD)hr);
+    if (SUCCEEDED(hr)) IDirect3DSurface9_Release(surface);
+    if (hr != D3DERR_INVALIDCALL) return E_FAIL;
+
+    params->BackBufferWidth = 384;
+    params->BackBufferHeight = 288;
+    /* Keep windowed presentation 1:1. Scaling is a separate KMD operation. */
+    if (!SetWindowPos(params->hDeviceWindow, NULL, 0, 0, 384, 288,
+            SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE)) return E_FAIL;
+    hr = IDirect3DDevice9Ex_ResetEx(device, params, NULL);
+    app_runos_test_addon_wddm_report("ResetEx %08lx\n", (DWORD)hr);
+    if (hr != S_OK) return hr;
+    hr = IDirect3DDevice9Ex_GetBackBuffer(device, 0, 0, D3DBACKBUFFER_TYPE_MONO, &surface);
+    if (FAILED(hr)) return hr;
+    hr = IDirect3DSurface9_GetDesc(surface, &desc);
+    IDirect3DSurface9_Release(surface);
+    if (FAILED(hr)) return hr;
+    app_runos_test_addon_wddm_report("Reset size %ux%u\n", desc.Width, desc.Height);
+    if (desc.Width != 384 || desc.Height != 288) return E_FAIL;
+    return app_runos_test_addon_wddm_render(device);
+}
+
 /* /hal isolates device creation from readback requirements and DWM. */
-static BOOL app_runos_test_addon_wddm_hardware(HWND window, BOOL probe)
+static BOOL app_runos_test_addon_wddm_hardware(HWND window, BOOL probe, BOOL reset)
 {
     IDirect3D9Ex *api;
     IDirect3DDevice9Ex *device;
@@ -218,8 +248,10 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, BOOL probe)
     if (SUCCEEDED(hr)) {
         hr = IDirect3DDevice9Ex_GetDeviceCaps(device, &caps);
         if (!probe && SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_render(device);
-        app_runos_test_addon_wddm_report("Device result %08lx refs %lu\n", (DWORD)hr,
-            IDirect3DDevice9Ex_Release(device));
+        if (reset && hr == S_OK) hr = app_runos_test_addon_wddm_reset(device, &params);
+        ULONG refs = IDirect3DDevice9Ex_Release(device);
+        app_runos_test_addon_wddm_report("Device result %08lx refs %lu\n", (DWORD)hr, refs);
+        ok &= refs == 0;
     }
     IDirect3D9Ex_Release(api);
     app_runos_test_addon_wddm_report("API released\n");
@@ -238,7 +270,7 @@ static BOOL app_runos_test_addon_wddm_desktop(HWND back)
     for (DWORD i = 0; EnumDisplaySettingsW(NULL, i, &info); ++i)
         if (info.dmBitsPerPel == 32) app_runos_test_addon_wddm_report("Available %lux%lu %lu Hz\n",
             info.dmPelsWidth, info.dmPelsHeight, info.dmDisplayFrequency);
-    BOOL hal = app_runos_test_addon_wddm_hardware(back, FALSE);
+    BOOL hal = app_runos_test_addon_wddm_hardware(back, FALSE, FALSE);
     visible = SUCCEEDED(DwmIsCompositionEnabled(&enabled)) && enabled &&
         SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_glass(back);
 
@@ -265,20 +297,22 @@ void WINAPI start(void)
 {
     int count;
     HWND back;
-    BOOL ok, adapter, probe;
+    BOOL ok, adapter, probe, reset;
     LPWSTR *args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) ExitProcess(2);
     adapter = count == 2 && !lstrcmpW(args[1], L"/adapter");
     probe = count == 2 && !lstrcmpW(args[1], L"/hal");
+    reset = count == 2 && !lstrcmpW(args[1], L"/reset");
     LocalFree(args);
     if (adapter) ExitProcess(!app_runos_test_addon_wddm_enumerate());
-    if (count != 1 && !probe) ExitProcess(2);
+    if (count != 1 && !probe && !reset) ExitProcess(2);
     SetProcessDPIAware();
     back = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"", WS_POPUP | SS_BLACKRECT,
         32, 32, 320, 240, NULL, NULL, NULL, NULL);
     if (!back) ExitProcess(2);
     ShowWindow(back, SW_SHOW);
-    ok = probe ? app_runos_test_addon_wddm_hardware(back, TRUE) : app_runos_test_addon_wddm_desktop(back);
+    ok = probe || reset ? app_runos_test_addon_wddm_hardware(back, probe, reset)
+                        : app_runos_test_addon_wddm_desktop(back);
     if (!DestroyWindow(back)) ExitProcess(2);
     app_runos_test_addon_wddm_report("Window destroyed, exit %d\n", !ok);
     ExitProcess(!ok);
