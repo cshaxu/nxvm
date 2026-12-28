@@ -1398,3 +1398,26 @@ the subsequent solid draw by its own delta. Opposite winding and
 unrelated indices stay separate. Strict Vista/Win7 builds and
 fixtures 9.498/6.902 seconds. Production +26, tests +26/-1.
 No protocol or new lifecycle. No Large or release yet.
+
+### S3 Vista fullscreen entry isolation
+
+Step 64 Vista SP2 Overlay, standard P45 build, no timing or format
+changes. RunGuest dynamically selected 1280x649. KMT current and
+both listed modes have 64958400/1082640 Hz (exactly 60). One
+shared primary allocation with 24 bytes of private data. The 9Ex
+/flip probe still stopped working. Fractional timing is not
+required to reproduce that symptom. The task scheduler and
+compatibility assistant held shutdown. Confirmed Shut down now
+in the guest. See vista-step64-screen, -flip and -close.
+
+Step 65 same package, separate temporary Direct3DCreate9 (not Ex)
+HAL fullscreen FLIP with one XRGB backbuffer at the current 800x600
+60 Hz and hardware vertex processing. One adapter in group 0,
+ordinal 0. GetDeviceCaps, GetAdapterDisplayMode and CreateDevice
+returned S_OK. The combined Clear/Present result 08760877 is
+S_PRESENT_MODE_CHANGED. This is not proof of a displayed frame.
+9Ex /discard also stopped working, so the symptom is not specific
+to FLIP. See vista-step65-status and -discard. The two paths have
+[different primary acquisition contracts](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/full-screen-mode-behavior).
+No exception offset inferred from the dialogs. Both isolated
+Overlay launchers exited zero. No installed disk or driver changes.
