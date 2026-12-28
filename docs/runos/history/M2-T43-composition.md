@@ -2870,3 +2870,27 @@ in its own run. P92 identified the unmet assertion in a different
 runtime. Do not treat these as a single trace or a driver fix.
 Both failed check processes closed in the guest. Both X exits zero.
 No installed media change, release or performance claim.
+
+### S3 P95 Inherited device creation on the extended object
+
+Test the inherited CreateDevice method on Direct3DCreate9Ex, without
+an extended mode pointer. The temporary Vista SP2 x86 probe requested
+a one-page FLIP back buffer, current mode and hardware vertex processing.
+On return it would have queried the extended interface, cleared and
+presented. No call after creation was reached. Application and trace
+UMD built strictly. Visible isolated Overlay, P83 host.
+
+- Source zero LUID 00045743. Before, exclusive zero and shared handle
+  present. On failure, exclusive one and no shared handle. Both queries
+  succeeded. See vista-sdk-compat95e.
+- Filter corrected after a mistyped bracket. The only device and
+  creation records were PID 0ec0, interface 9 version 0c flags 1,
+  CreateResource 81 format 16 hex count 1. No OpenResource in this
+  capture. See vista-sdk-compat95h. The application did not log its
+  PID so do not attribute unrelated later capability queries to it.
+- A separate extended mode pointer is unnecessary for the symptom.
+  Classic creation in step 65 used a different factory. It is not
+  evidence that the inherited method on the extended object works.
+
+Closed the failed probe in the guest, X shutdown zero. Removed loose
+diagnostic files. No production changes, timing or Glass credit.
