@@ -65,6 +65,7 @@ No numbers reserved or delivery credit transferred. Resume T23 S9.
 | Stop Conditions | Concurrent edits to these paths, mixed delivery or loss of an existing requirement. |
 | Exit Criteria | Review sequence, dependencies and evidence against owner annotations. Leave T25 suspended until handback. |
 | Original Owner Request | 按照我的审计意见，修改本T的S任务序列、本M的T任务序列，以及后续M任务的对应T任务安排。 |
+| Parallel ownership | Coordinator owns guest sessions, integration, gates and Git. share43 owns glass.c and shared_process.h. present43 reviews packet and clip handling. dwm43 reviews activation. No independent builds. |
 | Similar-Issue Sweep | Check stale ATI, BAR2, Adaptive toggle, old timing claims, NT6 and legacy placement. |
 
 Closed after P1 d25ef384d. T608 S8 P9 inadvertently included seven
