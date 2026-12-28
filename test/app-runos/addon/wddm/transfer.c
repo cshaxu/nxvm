@@ -49,6 +49,43 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_destroy_context(HANDLE handle,
     return D3DKMTDestroyContext(&request);
 }
 
+static void app_runos_test_addon_wddm_report_mode(const char *label, const D3DKMT_DISPLAYMODE *mode)
+{
+    DWORD written;
+    char text[192];
+    wsprintfA(text, "%s %ux%u fmt %u Hz %u (%u/%u) scan %u rotation %u prune %u validated %u rounded %u\n",
+        label, mode->Width, mode->Height, mode->Format, mode->IntegerRefreshRate,
+        mode->RefreshRate.Numerator, mode->RefreshRate.Denominator, mode->ScanLineOrdering,
+        mode->DisplayOrientation, mode->Flags.ModePruningReason, mode->Flags.ValidatedAgainstMonitorCaps,
+        mode->Flags.RoundedFakeMode);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+}
+
+/* Preserve both alpha variants and fractional refresh rates at the active size. */
+static HRESULT app_runos_test_addon_wddm_list_modes(void)
+{
+    const D3DKMT_OPENADAPTERFROMHDC *adapter = &app_runos_test_addon_wddm_adapter;
+    const D3DKMT_DISPLAYMODE *current = &app_runos_test_addon_wddm_current;
+    D3DKMT_GETDISPLAYMODELIST list = {adapter->hAdapter, adapter->VidPnSourceId};
+    NTSTATUS status = D3DKMTGetDisplayModeList(&list);
+    UINT i;
+    if (status) return status;
+    if (!list.ModeCount || list.ModeCount > MAXDWORD / sizeof(*list.pModeList)) return E_UNEXPECTED;
+    list.pModeList = HeapAlloc(GetProcessHeap(), 0, list.ModeCount * sizeof(*list.pModeList));
+    if (!list.pModeList) return E_OUTOFMEMORY;
+    app_runos_test_addon_wddm_report_mode("Current", current);
+    status = D3DKMTGetDisplayModeList(&list);
+    if (!status) {
+        for (i = 0; i < list.ModeCount; ++i) {
+            const D3DKMT_DISPLAYMODE *mode = list.pModeList + i;
+            if (mode->Width == current->Width && mode->Height == current->Height)
+                app_runos_test_addon_wddm_report_mode("Listed", mode);
+        }
+    }
+    HeapFree(GetProcessHeap(), 0, list.pModeList);
+    return status;
+}
+
 /* Query the active desktop without taking exclusive ownership. Open
  * one reference to the standard primary and release only that reference. */
 static HRESULT app_runos_test_addon_wddm_primary(void)
@@ -96,8 +133,11 @@ static HRESULT app_runos_test_addon_wddm_primary(void)
     release.hResource = open.hResource;
     status = D3DKMTDestroyAllocation(&release);
     if (status) return status;
-    return allocation.hAllocation && allocation.PrivateDriverDataSize == sizeof(surface) &&
-        surface.width && surface.height && app_runos_addon_wddm_surface_format(surface.format)
+    if (!allocation.hAllocation || allocation.PrivateDriverDataSize != sizeof(surface)) return E_FAIL;
+    wsprintfA(text, "Primary %ux%u fmt %u Hz %u/%u\n", surface.width, surface.height,
+        surface.format, surface.refresh.Numerator, surface.refresh.Denominator);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    return surface.width && surface.height && app_runos_addon_wddm_surface_format(surface.format)
         ? S_OK : E_FAIL;
 }
 
@@ -627,6 +667,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         }
         if (length >= 9 && !lstrcmpW(line + length - 9, L" /primary")) {
             APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_primary());
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_list_modes());
             goto done;
         }
         if (length >= 7 && !lstrcmpW(line + length - 7, L" /share")) {

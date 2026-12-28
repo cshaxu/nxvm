@@ -827,6 +827,17 @@ static HRESULT app_runos_test_addon_wddm_fullscreen(IDirect3D9Ex *api,
     app_runos_test_addon_wddm_report("Exclusive %ux%u Hz %u scan %u type %08lx\n",
         mode->Width, mode->Height, mode->RefreshRate, mode->ScanLineOrdering, (DWORD)hr);
     if (FAILED(hr)) return hr;
+    D3DDISPLAYMODEFILTER filter = {sizeof(filter), mode->Format, D3DSCANLINEORDERING_UNKNOWN};
+    UINT count = IDirect3D9Ex_GetAdapterModeCountEx(api, 0, &filter);
+    for (UINT i = 0; i < count; ++i) {
+        D3DDISPLAYMODEEX entry = {0};
+        entry.Size = sizeof(entry);
+        hr = IDirect3D9Ex_EnumAdapterModesEx(api, 0, &filter, i, &entry);
+        if (FAILED(hr)) return hr;
+        if (entry.Width == mode->Width && entry.Height == mode->Height)
+            app_runos_test_addon_wddm_report("Exclusive entry %u fmt %u Hz %u scan %u\n",
+                i, entry.Format, entry.RefreshRate, entry.ScanLineOrdering);
+    }
     params->Windowed = FALSE;
     params->Flags = 0;
     params->SwapEffect = flip ? D3DSWAPEFFECT_FLIP : D3DSWAPEFFECT_DISCARD;

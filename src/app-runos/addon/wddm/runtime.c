@@ -157,7 +157,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     static const UINT query_count = ARRAYSIZE(queries);
     /* The D3D9 runtime also asks for legacy capabilities. No overlay,
      * color key, or multiple refresh intervals. */
-    static const DDRAW_CAPS legacy = {0, DDRAW_CAPS2_DYNAMICTEXTURES};
+    static const DDRAW_CAPS legacy = {0, DDRAW_CAPS2_DYNAMICTEXTURES | DDRAW_CAPS2_FLIPNOVSYNC};
     const BYTE abi = *(const BYTE *)adapter;
     const DDRAW_MODE_SPECIFIC_CAPS output = {0,
         abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI ? MODE_CAPS_READSCANLINE : 0};

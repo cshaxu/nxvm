@@ -436,6 +436,7 @@ static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DE
     app_runos_addon_wddm_surface data = {64, 32, D3DDDIFMT_X8R8G8B8};
     D3DDDI_OPENALLOCATIONINFO info = {17, &data, sizeof(data)};
     D3DDDIARG_OPENRESOURCE args = {0};
+    D3DDDIARG_SETDISPLAYMODE mode = {0};
     D3DDDIARG_LOCK lock;
     SecureZeroMemory(&lock, sizeof(lock));
     args.NumAllocations = 1;
@@ -450,6 +451,8 @@ static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DE
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == D3DERR_NOTAVAILABLE);
     data.format = D3DDDIFMT_X8R8G8B8;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == S_OK);
+    mode.hResource = args.hResource;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDisplayMode(device, &mode) == D3DERR_INVALIDCALL);
     lock.hResource = args.hResource;
     lock.Flags.Discard = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
@@ -463,6 +466,13 @@ static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DE
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DDDIERR_WASSTILLDRAWING);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_released == 1);
+    args.hResource = &app_runos_test_addon_wddm_view_id;
+    args.Flags.Fullscreen = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == S_OK);
+    mode.hResource = args.hResource;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDisplayMode(device, &mode) == D3DERR_DEVICELOST);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_released == 2);
 }
 
 static void app_runos_test_addon_wddm_index_buffers(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
@@ -2345,7 +2355,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps) - 1};
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &draw) == S_OK &&
-        !legacy.Caps && legacy.Caps2 == DDRAW_CAPS2_DYNAMICTEXTURES);
+        !legacy.Caps && legacy.Caps2 == (DDRAW_CAPS2_DYNAMICTEXTURES | DDRAW_CAPS2_FLIPNOVSYNC));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &mode) == E_INVALIDARG && output.Head == 1);
     output.Head = 0;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &mode) == S_OK &&

@@ -76,7 +76,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_open_resource(HANDLE handle, D3DDDI
         return D3DERR_NOTAVAILABLE;
     resource = app_runos_addon_wddm_view(args->hResource, data, NULL);
     if (!resource) return E_OUTOFMEMORY;
-    /* AlphaOverride belongs to this open, not to the shared allocation. */
+    /* The runtime identifies a fullscreen shared primary on this open.
+     * Neither flag changes the backing allocation or selects scanout. */
+    resource->primary = args->Flags.Fullscreen;
     if (args->Flags.AlphaOverride) resource->format = D3DDDIFMT_X8R8G8B8;
     resource->allocation = info->hAllocation;
     args->hResource = resource;

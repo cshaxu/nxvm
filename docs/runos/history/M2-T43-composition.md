@@ -1311,3 +1311,25 @@ the probe. Discard the cropped reading CC60. No resource constructor
 attribution. See vista-step57-functions, -frames and -desktop.
 Host exit zero. This localizes the transition and does not yet
 identify the missing prerequisite. No memory dumps or disk updates.
+
+### S3 fullscreen shared primary and mode inventory
+
+Apply [Fullscreen](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_d3dddi_openresourceflags)
+to the reopened primary view only. Ordinary shared opens still cannot
+select scanout. Test both paths including error propagation and release.
+Report immediate legacy flipping consistently with existing MMIO
+immediate support. No new synchronization or scanout path.
+The 9Ex test now reports matching modes and /primary lists KMT
+modes at the current dimensions. Strict builds and fixtures took
+8.977 s Vista and 9.137 s Win7. Production +4/-2, tests +65/-3.
+
+Vista steps 58 and 59 on isolated Overlay, diagnostic UMD. KMT
+800x600 ARGB primary and current mode, both ARGB and XRGB listed
+at 40000000/663168 Hz. 9Ex selected XRGB 60 Hz progressive and
+found a matching entry. Reversing source format enumeration left
+the current mode unchanged. Dropped the ordering change. Both
+probes still received only a non-primary 0x81 request, one valid
+allocation and kernel resource, Flush, then the P41 failure.
+Neither called OpenResource nor SetDisplayMode. See vista-step58-list,
+-call and vista-step59-primary, -flip. Both host exits zero. These
+contract corrections do not resolve the 9Ex mode transition.
