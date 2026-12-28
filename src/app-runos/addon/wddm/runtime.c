@@ -103,10 +103,20 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     };
     static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
     static const UINT query_count = ARRAYSIZE(queries);
+    /* The D3D9 runtime also asks for legacy capabilities. No overlay,
+     * color key, multiple refresh intervals or scan-line query. */
+    static const DDRAW_CAPS legacy = {0, DDRAW_CAPS2_DYNAMICTEXTURES};
+    static const DDRAW_MODE_SPECIFIC_CAPS output = {0};
     static const DDIGAMMACAPS gamma = {0};
     static const UINT format_count = ARRAYSIZE(formats);
     UNREFERENCED_PARAMETER(adapter);
     switch (query->Type) {
+    case D3DDDICAPS_DDRAW:
+        return app_runos_addon_wddm_reply(query, &legacy, sizeof(legacy));
+    case D3DDDICAPS_DDRAW_MODE_SPECIFIC:
+        if (query->DataSize != sizeof(output) || ((const DDRAW_MODE_SPECIFIC_CAPS *)query->pData)->Head)
+            return E_INVALIDARG;
+        return app_runos_addon_wddm_reply(query, &output, sizeof(output));
     case D3DDDICAPS_GETD3D9CAPS:
         return app_runos_addon_wddm_hardware(query);
     case D3DDDICAPS_GETFORMATCOUNT:

@@ -323,3 +323,21 @@ the process exited C0000005 before logging an open, mode selection or
 Present (win7-trace3-return). Do not retain the allocation experiment.
 No proof of a successful flip or DWM activity. All Overlay sessions
 exited. No installed disk changes or release. S3 remains open.
+
+## S3 legacy queries from interface 9
+
+Win7's recorded WinSAT query sequence includes DDRAW and
+DDRAW_MODE_SPECIFIC on interface 9 (win7-winsat-calls). Return dynamic
+textures and a single head with no overlay or color key. A nonexistent
+head fails without overwriting the caller's index. Do not open older
+interfaces. Runtime +10 lines, paired tests +10. Strict WDK builds and
+checks passed in 10.825 s Vista and 9.951 s Win7.
+
+In the Win7 SP1 Overlay, fc matched the installed runumd.dll and
+the D3D9Ex HAL probe succeeded. Selecting Aero left composition off
+and the old 21:25:11 event unchanged. WinSAT dwm still skipped graphics
+assessment for no LDDM. Restarting UxSms produced a fresh 9007 at
+21:28:23 reporting WDDM not in use. See win7-dd9-check, -theme, -after,
+-winsat and -restart under the S3 archive. The two queries alone do
+not enable composition. No evidence of a DWM draw or performance gain.
+Normal exit 0, installed disk unchanged. Keep S3 open.

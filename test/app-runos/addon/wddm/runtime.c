@@ -1507,12 +1507,22 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     UINT count, pass;
     FORMATOP formats[2];
     D3DDDIQUERYTYPE event = D3DDDIQUERYTYPE_OCCLUSION;
+    DDRAW_CAPS legacy = {~0u};
+    DDRAW_MODE_SPECIFIC_CAPS output = {1, ~0u};
+    D3DDDIARG_GETCAPS draw = {D3DDDICAPS_DDRAW, NULL, &legacy, sizeof(legacy)};
+    D3DDDIARG_GETCAPS mode = {D3DDDICAPS_DDRAW_MODE_SPECIFIC, NULL, &output, sizeof(output)};
     DDIGAMMACAPS gamma = {~0u};
     D3DCAPS9 caps;
     const UINT scanout = FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION;
     const UINT texture = FORMATOP_OFFSCREENPLAIN | FORMATOP_TEXTURE | FORMATOP_OFFSCREEN_RENDERTARGET;
     D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps) - 1};
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &draw) == S_OK &&
+        !legacy.Caps && legacy.Caps2 == DDRAW_CAPS2_DYNAMICTEXTURES);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &mode) == E_INVALIDARG && output.Head == 1);
+    output.Head = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &mode) == S_OK &&
+        !output.Caps && !output.MaxVisibleOverlays);
     for (pass = 0; pass < 2; ++pass) {
         D3DDDIARG_GETCAPS hardware = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps)};
         D3DDDIARG_GETCAPS size = {D3DDDICAPS_GETFORMATCOUNT, NULL, &count, sizeof(count)};
