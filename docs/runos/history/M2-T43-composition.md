@@ -412,3 +412,25 @@ passed in 6.819/7.388 s. In-guest batch results on Win7 SP1 Overlay:
 
 See win7-exclusive-result and win7-exclusive-menu. Exclusive acquisition
 alone works. The test does not set a new primary while exclusive.
+
+## S3 exclusive primary selection
+
+Add transfer /scanout. Unlike /exclusive it calls the shipping UMD's
+CreateResource and SetDisplayMode while exclusive, using the active
+size, rate, scan order and orientation, then releases ownership,
+destroys the XRGB primary and opens the GDI primary again. This is a
+guest DDI fixture, not a replacement for Direct3D device creation.
+Test +56/-5, no production changes. Strict builds and checks took
+7.338 s Vista and 6.462 s Win7.
+
+Both x86 Overlay runs created a primary, selected it, released the
+source, destroyed the allocation and reopened the desktop primary,
+all with status 0. See win7-scanout-result, vista-scanout-selected.
+The first Vista capture had no usable client area. Cancelled a repeat
+setup prompt and ran the fixture in the same boot. The Start menu
+opened but untouched desktop areas stayed black after dismissal
+(vista-scanout-start, vista-scanout-redraw). Win7 also had black areas
+on return. Do not claim complete redraw. Both hosts exited 0 via
+window close. There is still no observed fullscreen D3D9Ex primary
+request. Raw KMT selection is insufficient to explain this difference
+or to demonstrate DWM use.

@@ -9,6 +9,7 @@
 
 
 static D3DKMT_OPENADAPTERFROMHDC app_runos_test_addon_wddm_adapter;
+static D3DKMT_DISPLAYMODE app_runos_test_addon_wddm_current;
 static D3DKMT_CREATEDEVICE app_runos_test_addon_wddm_device;
 static D3DDDI_DEVICEFUNCS app_runos_test_addon_wddm_ops;
 static D3DDDIARG_CREATEDEVICE app_runos_test_addon_wddm_client;
@@ -364,9 +365,42 @@ static HRESULT app_runos_test_addon_wddm_long_pixel(D3DDDIARG_CREATEPIXELSHADER 
         app_runos_test_addon_wddm_client.hDevice, pixel, words);
 }
 
+static HRESULT APIENTRY app_runos_test_addon_wddm_select(HANDLE handle, D3DDDICB_SETDISPLAYMODE *args)
+{
+    D3DKMT_CREATEDEVICE *device = handle;
+    D3DKMT_SETDISPLAYMODE mode = {device->hDevice, args->hPrimaryAllocation,
+        app_runos_test_addon_wddm_current.ScanLineOrdering, app_runos_test_addon_wddm_current.DisplayOrientation};
+    NTSTATUS status = D3DKMTSetDisplayMode(&mode);
+    args->PrivateDriverFormatAttribute = mode.PrivateDriverFormatAttribute;
+    return status;
+}
+
+static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary)
+{
+    const D3DKMT_DISPLAYMODE *mode = &app_runos_test_addon_wddm_current;
+    D3DDDI_SURFACEINFO surface = {mode->Width, mode->Height, 1};
+    D3DDDIARG_CREATERESOURCE args = {0};
+    D3DDDIARG_SETDISPLAYMODE select = {0};
+    HANDLE device = app_runos_test_addon_wddm_client.hDevice;
+    HRESULT hr;
+    args.Format = D3DDDIFMT_X8R8G8B8;
+    args.Pool = D3DDDIPOOL_VIDEOMEMORY;
+    args.Flags.Primary = 1;
+    args.Flags.RenderTarget = 1;
+    args.VidPnSourceId = app_runos_test_addon_wddm_adapter.VidPnSourceId;
+    args.RefreshRate = mode->RefreshRate;
+    args.pSurfList = &surface;
+    args.SurfCount = 1;
+    args.hResource = app_runos_test_addon_wddm_surfaces;
+    hr = app_runos_test_addon_wddm_ops.pfnCreateResource(device, &args);
+    if (hr) return hr;
+    *primary = select.hResource = args.hResource;
+    return app_runos_test_addon_wddm_ops.pfnSetDisplayMode(device, &select);
+}
+
 /* Exercise source ownership independently of D3D9 swap-chain creation.
  * Release before asking Windows for the desktop primary again. */
-static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type)
+static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type, BOOL scanout)
 {
     D3DKMT_SETVIDPNSOURCEOWNER owner = {app_runos_test_addon_wddm_device.hDevice,
         &type, &app_runos_test_addon_wddm_adapter.VidPnSourceId, 1};
@@ -374,14 +408,25 @@ static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type
     DWORD written;
     char text[96];
     NTSTATUS release;
+    HANDLE primary = NULL;
+    HRESULT selected, destroyed = S_OK;
     if (status) return status;
+    selected = scanout ? app_runos_test_addon_wddm_scanout(&primary) : S_OK;
     owner.VidPnSourceCount = 0;
     owner.pType = NULL;
     owner.pVidPnSourceId = NULL;
     release = D3DKMTSetVidPnSourceOwner(&owner);
     wsprintfA(text, "Source owner %u acquired, release %08lx\n", type, release);
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    if (primary) destroyed = app_runos_test_addon_wddm_ops.pfnDestroyResource(
+        app_runos_test_addon_wddm_client.hDevice, primary);
+    if (scanout) {
+        wsprintfA(text, "Primary created %u select %08lx destroy %08lx\n", !!primary, selected, destroyed);
+        WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    }
     if (release) return release;
+    if (selected) return selected;
+    if (destroyed) return destroyed;
     return app_runos_test_addon_wddm_primary();
 }
 
@@ -418,6 +463,7 @@ static HRESULT app_runos_test_addon_wddm_display(void)
             return status;
         }
     }
+    app_runos_test_addon_wddm_current = mode.DisplayMode;
     wsprintfA(text, "KMT %ux%u fmt %u %u Hz VRAM %u MiB flip hw/sw %u/%u interval %u\n",
         mode.DisplayMode.Width, mode.DisplayMode.Height, mode.DisplayMode.Format,
         mode.DisplayMode.IntegerRefreshRate, (UINT)(memory.DedicatedVideoMemorySize >> 20),
@@ -556,6 +602,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_cadence sample;
     HRESULT result;
     const char *stage;
+    const WCHAR *line = GetCommandLineW();
+    int length = lstrlenW(line);
     HMODULE module = LoadLibraryW(L"runumd.dll");
     PFND3DDDI_OPENADAPTER start = (PFND3DDDI_OPENADAPTER)GetProcAddress(module, "OpenAdapter");
     if (!start) ExitProcess(GetLastError());
@@ -566,14 +614,12 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTCreateDevice(&app_runos_test_addon_wddm_device));
     /* Run the KMT reproducer independently of the transfer suite. */
     {
-        const WCHAR *line = GetCommandLineW();
-        int length = lstrlenW(line);
         if (length >= 7 && !lstrcmpW(line + length - 7, L" /owner")) {
-            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_SHARED));
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_SHARED, FALSE));
             goto done;
         }
         if (length >= 11 && !lstrcmpW(line + length - 11, L" /exclusive")) {
-            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE));
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE, FALSE));
             goto done;
         }
         if (length >= 9 && !lstrcmpW(line + length - 9, L" /primary")) {
@@ -593,6 +639,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(start(&open));
     calls.pfnCreateContextCb = app_runos_test_addon_wddm_create_context;
     calls.pfnDestroyContextCb = app_runos_test_addon_wddm_destroy_context;
+    calls.pfnSetDisplayModeCb = app_runos_test_addon_wddm_select;
     calls.pfnAllocateCb = app_runos_test_addon_wddm_allocate;
     calls.pfnDeallocateCb = app_runos_test_addon_wddm_deallocate;
     calls.pfnRenderCb = app_runos_test_addon_wddm_render;
@@ -602,6 +649,10 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_client.pCallbacks = &calls;
     app_runos_test_addon_wddm_client.pDeviceFuncs = &app_runos_test_addon_wddm_ops;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(api.pfnCreateDevice(open.hAdapter, &app_runos_test_addon_wddm_client));
+    if (length >= 9 && !lstrcmpW(line + length - 9, L" /scanout")) {
+        APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE, TRUE));
+        goto done;
+    }
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_create(0, 32, FALSE, &copy.hSrcResource));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_create(1, 64, FALSE, &copy.hDstResource));
     fill.hResource = copy.hDstResource;
