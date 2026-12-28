@@ -2335,3 +2335,34 @@ Tests +49/-4, production unchanged. Strict guest executable 2.566 s,
 score 8 and 5 by manual decision count. No change to production waits,
 device state or driver dependencies. Both hosts exited zero. Removed
 scratch media, observer and raw capture. O free 280.57 GiB.
+
+### S3 allocation association and exclusive handoff
+
+Step 124 Vista SP2 x86, isolated Overlay. In a temporary UMD only,
+associate standalone nonshared, nonprimary render targets with the
+device instead of a runtime resource via
+[Allocate](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_d3dddicb_allocate).
+Keep the existing allocation-list release path. No change to primary,
+texture or shared allocation handling. At 800x600 60 Hz the 0x81
+XRGB request returned zero kernel resource, a valid allocation and
+S_OK. Flush was still the last observed callback before d3d9.dll
+C0000005 at 0003CC60. See vista-step124-device. This change alone
+did not unblock primary creation. Discarded the diagnostic build.
+Host exited zero. No production change or performance credit.
+
+Step 125 Vista SP2 x86, isolated Overlay. Reused the normal miniport
+and traced the UMD without the step 124 allocation change. Scratch
+/resetflip used a window with no background brush and a nonlockable
+800x600 XRGB DISCARD buffer. Clear and windowed PresentEx returned
+S_OK. ResetEx with fresh parameters for the same enumerated 60 Hz
+mode released the 0x1081 buffer and allocated 0x81 successfully.
+Flush again preceded C0000005 at d3d9.dll 0003CC60 with no primary
+callback. See vista-step125-reset and -tail. This isolates the
+transition from initial HAL creation. It does not identify why the
+runtime has no primary. The earlier mode order investigation at
+step 59 already covered reversed order. No additional boot for it.
+
+Strict probe build 2.611 s, 56320 bytes including diagnostic reporting.
+Host exited zero. Removed scratch binaries, sources, raw frame and
+floppy image. O free 280.52 GiB. Documentation only. No installed
+disk, code, dependency, test coverage or publishing scope change.
