@@ -2917,3 +2917,36 @@ is distinct from a primary allocation, Present and composition.
 The earlier Win7 GetRenderTargetData failure did not isolate the
 stage. This does not retroactively classify that failure. X exited
 zero. Removed loose test files. No source or installed disk change.
+
+### S3 P97 Vista exclusive creation and active display mode
+
+Disposable Vista SP2 x86 Overlays with the published host. No
+installed disk modifications or performance credit.
+
+* Using GetAdapterDisplayModeEx and NOAUTOROTATE with DISCARD
+  did not return a device. Last captured probe output 1280x649,
+  XRGB, 60 Hz, progressive, identity. See vista-sdk-rot97u and
+  -rot97z. The file was redirected twice. No separate claim for
+  the earlier invocation.
+* Temporary ARGB-only VidPN source list, unchanged XRGB API modes.
+  The installed SYS matched by FC /b. At 800x600 identity 60 Hz
+  9Ex still saw XRGB. Exclusive changed 0 to 1 and shared primary
+  presence 1 to 0 with no returned device. Discarded the variant.
+  See vista-sdk-mode98d and -mode98g. That observer's handwritten
+  current mode layout returned C000000D even before the request.
+  Reject both mode queries. Use WDK types for this boundary.
+* On the unmodified P90 package a single COPY backbuffer requested
+  through CreateDeviceEx did not return a device. A scratch WDK
+  observer initially failed to link the MSVC security cookie with GCC.
+  Used process-local query storage and caller text. GNU ld warned
+  about the MSVC directive section. The 48-byte current display mode
+  query now returned success before and at failure. Both samples show
+  source 0 LUID 0004f5e1, 800x600 ARGB, 40000000/663168 Hz,
+  progressive identity. Exclusive changed 0 to 1, shared primary
+  presence 1 to 0 with status zero. See vista-sdk-copy99g, -copy99i
+  and -copy99j. The mode survives loss of the GDI primary. This does
+  not imply creation of a replacement.
+
+The three test sessions closed normally after ending only guest
+CHECK.EXE through Task Manager. No additional swap effect or format
+ordering trials planned. No Win7 rerun or production change. S3 open.
