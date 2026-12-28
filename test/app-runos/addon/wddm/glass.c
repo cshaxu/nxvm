@@ -420,6 +420,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_STENCIL,
     APP_RUNOS_TEST_ADDON_WDDM_RESET,
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
+    APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP,
     APP_RUNOS_TEST_ADDON_WDDM_FLIP,
     APP_RUNOS_TEST_ADDON_WDDM_DISCARD,
     APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET,
@@ -488,6 +489,27 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     return app_runos_test_addon_wddm_reset(device, params, probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED);
 }
 
+static HRESULT app_runos_test_addon_wddm_fullscreen(IDirect3D9Ex *api,
+    D3DPRESENT_PARAMETERS *params, D3DDISPLAYMODEEX *mode, BOOL flip)
+{
+    mode->Size = sizeof(*mode);
+    HRESULT hr = IDirect3D9Ex_GetAdapterDisplayModeEx(api, 0, mode, NULL);
+    if (FAILED(hr)) return hr;
+    hr = IDirect3D9Ex_CheckDeviceType(api, 0, D3DDEVTYPE_HAL, mode->Format, D3DFMT_X8R8G8B8, FALSE);
+    app_runos_test_addon_wddm_report("Exclusive %ux%u Hz %u scan %u type %08lx\n",
+        mode->Width, mode->Height, mode->RefreshRate, mode->ScanLineOrdering, (DWORD)hr);
+    if (FAILED(hr)) return hr;
+    params->Windowed = FALSE;
+    params->Flags = 0;
+    params->SwapEffect = flip ? D3DSWAPEFFECT_FLIP : D3DSWAPEFFECT_DISCARD;
+    params->BackBufferCount = 1;
+    params->BackBufferWidth = mode->Width;
+    params->BackBufferHeight = mode->Height;
+    params->FullScreen_RefreshRateInHz = mode->RefreshRate;
+    params->PresentationInterval = D3DPRESENT_INTERVAL_ONE;
+    return S_OK;
+}
+
 /* /hal isolates device creation from readback requirements and DWM. */
 static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon_wddm_probe probe, HANDLE token)
 {
@@ -515,20 +537,11 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
     params.SwapEffect = D3DSWAPEFFECT_DISCARD;
     params.hDeviceWindow = window;
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP || probe == APP_RUNOS_TEST_ADDON_WDDM_DISCARD) {
-        mode.Size = sizeof(mode);
-        hr = IDirect3D9Ex_GetAdapterDisplayModeEx(api, 0, &mode, NULL);
+        hr = app_runos_test_addon_wddm_fullscreen(api, &params, &mode, probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP);
         if (FAILED(hr)) {
             IDirect3D9Ex_Release(api);
             return FALSE;
         }
-        params.Windowed = FALSE;
-        params.Flags = 0;
-        if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP) params.SwapEffect = D3DSWAPEFFECT_FLIP;
-        params.BackBufferCount = 1;
-        params.BackBufferWidth = mode.Width;
-        params.BackBufferHeight = mode.Height;
-        params.FullScreen_RefreshRateInHz = mode.RefreshRate;
-        params.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
     }
     hr = IDirect3D9Ex_CreateDeviceEx(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
         window, D3DCREATE_HARDWARE_VERTEXPROCESSING, &params, params.Windowed ? NULL : &mode, &device);
@@ -543,6 +556,13 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
             hr = IDirect3DDevice9Ex_GetRasterStatus(device, 0, &raster);
             app_runos_test_addon_wddm_report("Raster %08lx caps %08lx blank %u line %u\n",
                 (DWORD)hr, caps.Caps, raster.InVBlank, raster.ScanLine);
+        }
+        if (SUCCEEDED(hr) && probe == APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP) {
+            hr = app_runos_test_addon_wddm_fullscreen(api, &params, &mode, TRUE);
+            if (SUCCEEDED(hr)) {
+                hr = IDirect3DDevice9Ex_ResetEx(device, &params, &mode);
+                app_runos_test_addon_wddm_report("Exclusive ResetEx %08lx\n", (DWORD)hr);
+            }
         }
         if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL && SUCCEEDED(hr))
             hr = app_runos_test_addon_wddm_exercise(device, &params, probe, token);
@@ -657,6 +677,7 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/depth")) probe = APP_RUNOS_TEST_ADDON_WDDM_DEPTH;
     else if (count == 2 && !lstrcmpW(args[1], L"/stencil")) probe = APP_RUNOS_TEST_ADDON_WDDM_STENCIL;
     else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
+    else if (count == 2 && !lstrcmpW(args[1], L"/resetflip")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/discard")) probe = APP_RUNOS_TEST_ADDON_WDDM_DISCARD;
     else if (count == 2 && !lstrcmpW(args[1], L"/target")) probe = APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET;

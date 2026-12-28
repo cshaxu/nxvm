@@ -891,3 +891,19 @@ Vista SP2 Overlay at 800x600 returned the same five values (black,
 220000, black, 220000, 000088), event complete and zero remaining
 references. See vista-stencil28-check. Host exit 0. Neither installed
 volume was changed. Joint release qualification remains pending.
+
+### S3 P25 window-to-exclusive diagnostic
+
+The new /resetflip probe creates a windowed hardware device and then
+uses ResetEx with the same current display mode and flip parameters
+as /flip. Both check exclusive format support. A successful switch
+still requires two clears, two presentations, event completion and
+release. Strict x86 probe build passed. Tests +31/-10, production unchanged.
+
+Vista SP2 Overlay reported an application failure on this path
+(vista-flip29-check). Redirecting the report inside a second Overlay
+and using process error mode did not recover the final marker on
+screen (vista-flip30-check and -output). Discard the error mode change.
+Neither observation establishes which call failed, nor proves a
+common cause with DWM. Both hosts exited 0 after ACPI close. Retain
+the negative result separately from the P24 hardware pixel evidence.
