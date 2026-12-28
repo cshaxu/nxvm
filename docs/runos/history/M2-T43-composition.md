@@ -499,3 +499,36 @@ the same driver (win7-p9b-result). No evidence of DWM submission,
 priority use by DWM or performance change. No installed disk writes.
 Production +38 lines, tests +46/-1. No extra threads, state caches
 or fallback paths. Joint acceptance remains pending.
+
+## S3 Win7 active path identity
+
+Win7 SP1 x86 visible Overlay. A disposable read-only probe in the
+interactive session compared [QueryDisplayConfig](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-querydisplayconfig)
+with [GetAdapterLUID](https://learn.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3d9ex-getadapterluid)
+on the default 9Ex adapter. One active path, source 0 and target 1
+throughout. Both calls returned success. Compare identifiers only
+within each observation. Reinstallation and reboot can change them.
+
+| Observation | GDI display | Active source and target | 9Ex | Composition |
+| --- | --- | --- | --- | --- |
+| Installed disk | DISPLAY1 | 0:4345 | 0:0 | off |
+| P9 after setup | DISPLAY3 | 0:3e9d7 | 0:3e9d7 | off |
+| P9 after guest restart | DISPLAY1 | 0:3f1b | 0:3f1b | off |
+
+See win7-ccd-installed2, -new, -reloaded. The installed disk's zero
+value has no assigned cause. A fresh event 9007 after restart coexists
+with matching active paths, runumd.dll, Composition preference 1 and
+a working HAL (-event, -prefs and -hal). A resize via RunGuest from
+664x521 through 1023x766 to 1024x768 did not activate composition.
+Control Panel and D3D agree on the final size. Both hardware shader
+pixel checks passed, DWM 0 opaque 1 visible 0, exit 1 (-1024 and
+-1024-dwm). This rules out a persistent wrong adapter on P9 in this
+sample. No evidence that the initial size is sufficient to explain
+the failure. No score, policy, installed driver or host display change.
+
+Report the 9Ex LUID and display name in glass and the KMT LUID and
+source in transfer. These are diagnostic fields. The table above is
+from the standalone probe, not a KMT reading. Strict builds and
+fixture checks passed in 7.073/6.949 s (Vista/Win7). The first scratch
+build caught DWORD instead of UINT32 for CCD counts. Corrected before
+use. Host exited 0. No production delta or speed claim.

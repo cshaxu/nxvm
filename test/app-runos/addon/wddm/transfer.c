@@ -451,7 +451,9 @@ static HRESULT app_runos_test_addon_wddm_display(void)
     /* Report the active kernel adapter separately from package metadata.
      * Earlier kernels may not implement this diagnostic query. */
     NTSTATUS model_status = D3DKMTQueryAdapterInfo(&model);
-    wsprintfA(text, "KMT driver model %u status %08lx\n", (UINT)version, model_status);
+    wsprintfA(text, "KMT driver model %u status %08lx LUID %08lx:%08lx source %u\n",
+        (UINT)version, model_status, (DWORD)adapter->AdapterLuid.HighPart,
+        adapter->AdapterLuid.LowPart, adapter->VidPnSourceId);
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
     SecureZeroMemory(&mode, sizeof(mode));
     mode.VidPnSourceId = adapter->VidPnSourceId;

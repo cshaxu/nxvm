@@ -188,11 +188,15 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
     D3DADAPTER_IDENTIFIER9 id;
     D3DCAPS9 caps;
     D3DDISPLAYMODE mode = {0};
+    LUID luid = {0};
     HRESULT hr = IDirect3D9Ex_GetAdapterIdentifier(api, D3DADAPTER_DEFAULT, 0, &id);
     BOOL ok = SUCCEEDED(hr);
     app_runos_test_addon_wddm_report("Adapter %08lx", (DWORD)hr);
-    if (ok) app_runos_test_addon_wddm_report(" %04lx:%04lx", id.VendorId, id.DeviceId);
+    if (ok) app_runos_test_addon_wddm_report(" %04lx:%04lx %s", id.VendorId, id.DeviceId, id.DeviceName);
     app_runos_test_addon_wddm_report("\n");
+    hr = IDirect3D9Ex_GetAdapterLUID(api, D3DADAPTER_DEFAULT, &luid);
+    app_runos_test_addon_wddm_report("9Ex LUID %08lx:%08lx status %08lx\n",
+        (DWORD)luid.HighPart, luid.LowPart, (DWORD)hr);
     hr = IDirect3D9Ex_GetAdapterDisplayMode(api, D3DADAPTER_DEFAULT, &mode);
     app_runos_test_addon_wddm_report("Mode %08lx %ux%u fmt %u\n", (DWORD)hr, mode.Width, mode.Height, mode.Format);
     BOOL have_mode = SUCCEEDED(hr);
