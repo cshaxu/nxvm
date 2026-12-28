@@ -818,3 +818,23 @@ Test backbuffer versus primary, mip and multisample scope. No claim of
 fixing /flip. Strict builds Vista 8.226 s and Win7 8.115 s. Final
 GDI-match change reran just the two UMD fixtures in 1.385 and 1.408 s.
 Production +11/-5, tests +64/-2. No performance claim.
+
+### S3 P22 linear stretch
+
+Implement the [9_1 filter requirement](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/required-direct3d-9-capabilities)
+through the same relocation and bounds checks. Retain integer Load
+for point sampling. Compile the linear pixel shader on first use and
+bind [linear clamp](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/nf-d3d11-id3d11devicecontext-pssetsamplers)
+without inheriting the preceding draw state. No new threads, staging
+surfaces, frame polling or fallback. Production +62/-27, tests +99.
+
+Ninja 19 steps including host GPU and BAR tests, both passed. Host
+checks cover XRGB, alpha interpolation, minification and return to
+point sampling. Vista fixture compile caught assignment to a structure
+with const members. Reset only output cursors. Strict builds and tests
+7.715 s Vista and 7.413 s Win7. Win7 SP1 Overlay /scaled hardware
+ARGB 2x2 subrect to 3x3 and 1x1 both returned FF808080 at the center,
+four corners correct, reset and release passed. The 9_1 request still
+returned 80004002. Fullscreen /flip still stopped working after the
+P21 resource correction. See win7-linear26-check, -level-result and
+-flip. No desktop or throughput claim.

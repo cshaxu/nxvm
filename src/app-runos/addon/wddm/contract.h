@@ -1,7 +1,9 @@
 #include "../../board/transfer_interface.h"
 
 #define APP_RUNOS_ADDON_WDDM_DEPTH_ABI 14u
-#define APP_RUNOS_ADDON_WDDM_ABI 15u
+#define APP_RUNOS_ADDON_WDDM_RASTER_ABI 15u
+#define APP_RUNOS_ADDON_WDDM_LINEAR_ABI 16u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_LINEAR_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -41,7 +43,9 @@ enum {
     APP_RUNOS_ADDON_WDDM_COPY = 2,
     APP_RUNOS_ADDON_WDDM_DRAW = 3,
     APP_RUNOS_ADDON_WDDM_MARKER = 4,
-    APP_RUNOS_ADDON_WDDM_COPY_XRGB = 5
+    APP_RUNOS_ADDON_WDDM_COPY_XRGB = 5,
+    APP_RUNOS_ADDON_WDDM_LINEAR = 6,
+    APP_RUNOS_ADDON_WDDM_LINEAR_XRGB = 7
 };
 typedef struct app_runos_addon_wddm_command {
     UINT operation, color;

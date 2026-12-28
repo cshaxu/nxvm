@@ -39,6 +39,7 @@ void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu)
         app_runos_machine_release_input(gpu, i);
     if (gpu->vertex) ID3D11VertexShader_Release(gpu->vertex);
     if (gpu->pixel) ID3D11PixelShader_Release(gpu->pixel);
+    if (gpu->linear_pixel) ID3D11PixelShader_Release(gpu->linear_pixel);
     if (gpu->event) ID3D11Query_Release(gpu->event);
     if (gpu->context) ID3D11DeviceContext_Release(gpu->context);
     if (gpu->device) ID3D11Device_Release(gpu->device);
@@ -612,17 +613,31 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     return S_OK;
 }
 
-static HRESULT app_runos_machine_stretch_program(app_runos_machine_gpu *gpu)
+static HRESULT app_runos_machine_stretch_program(app_runos_machine_gpu *gpu, lib_bool linear)
 {
     static const char program[] =
         "Texture2D image : register(t0);"
+        "SamplerState scaling : register(s0);"
         "struct V { float4 pos:SV_Position; float2 uv:TEXCOORD0; };"
         "V vs(uint id:SV_VertexID) { V v;"
         "v.uv=float2((id<<1)&2,id&2);"
         "v.pos=float4(v.uv*float2(2,-2)+float2(-1,1),0,1); return v; }"
         "float4 ps(V v):SV_Target { uint w,h; image.GetDimensions(w,h);"
-        "return image.Load(int3(v.uv*float2(w,h),0)); }";
-    return app_runos_machine_compile(gpu->device, program, sizeof(program) - 1, &gpu->vertex, &gpu->pixel);
+        "return image.Load(int3(v.uv*float2(w,h),0)); }"
+        "float4 psLinear(V v):SV_Target { return image.SampleLevel(scaling,v.uv,0); }";
+    if (!gpu->pixel) {
+        HRESULT hr = app_runos_machine_compile(gpu->device, program, sizeof(program) - 1, &gpu->vertex, &gpu->pixel);
+        if (FAILED(hr)) return hr;
+    }
+    if (linear) {
+        /* D3D11's null sampler is linear clamp. Discard any earlier draw sampler. */
+        ID3D11SamplerState *sampler = LIB_NULL;
+        ID3D11DeviceContext_PSSetSamplers(gpu->context, 0, 1, &sampler);
+        if (!gpu->linear_pixel)
+            return app_runos_machine_compile_pixel(gpu->device, program, sizeof(program) - 1,
+                "psLinear", &gpu->linear_pixel);
+    }
+    return S_OK;
 }
 
 static HRESULT app_runos_machine_stretch_input(app_runos_machine_gpu *gpu, unsigned unit,
@@ -719,15 +734,13 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
         vertex = gpu->strip_vertex;
         pixel = depth ? gpu->depth_pixel : gpu->strip_pixel;
     } else {
-        if (!gpu->pixel) {
-            HRESULT hr = app_runos_machine_stretch_program(gpu);
-            if (FAILED(hr)) return hr;
-        }
+        HRESULT hr = app_runos_machine_stretch_program(gpu, job->linear);
+        if (FAILED(hr)) return hr;
         ID3D11DeviceContext_RSSetState(ctx, LIB_NULL);
         ID3D11DeviceContext_OMSetBlendState(ctx, LIB_NULL, LIB_NULL, LIB_UINT32_MAX);
         viewport = (D3D11_VIEWPORT){0, 0, (float)gpu->width, (float)gpu->height, 0, 1};
         vertex = gpu->vertex;
-        pixel = gpu->pixel;
+        pixel = job->linear ? gpu->linear_pixel : gpu->pixel;
         count = 3;
         sampled = 1;
     }

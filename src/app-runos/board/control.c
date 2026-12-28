@@ -181,7 +181,8 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
     const lib_u32 size = control->display->chip.bytes;
     app_runos_board_render job = {
         .offset = p->offset, .pitch = p->pitch, .bytes = p->bytes, .rows = p->rows, .operand = p->source,
-        .opaque = p->operation == APP_RUNOS_BOARD_STRETCH_XRGB
+        .opaque = p->operation == APP_RUNOS_BOARD_STRETCH_XRGB || p->operation == APP_RUNOS_BOARD_LINEAR_XRGB,
+        .linear = p->operation == APP_RUNOS_BOARD_LINEAR || p->operation == APP_RUNOS_BOARD_LINEAR_XRGB
     };
     if (p->operation != APP_RUNOS_BOARD_RENDER_CLEAR) {
         job.source_width = p->bytes >> 16;
@@ -227,7 +228,8 @@ static lib_bool app_runos_board_transfer_pixels(app_runos_board_control *control
         return LIB_FALSE;
     if (packet.version != APP_RUNOS_BOARD_PROTOCOL || packet.size != sizeof(packet)) return LIB_FALSE;
     if (packet.operation == APP_RUNOS_BOARD_DRAW || packet.operation == APP_RUNOS_BOARD_STRETCH ||
-        packet.operation == APP_RUNOS_BOARD_STRETCH_XRGB || packet.operation == APP_RUNOS_BOARD_RENDER_CLEAR)
+        packet.operation == APP_RUNOS_BOARD_STRETCH_XRGB || packet.operation == APP_RUNOS_BOARD_RENDER_CLEAR ||
+        packet.operation == APP_RUNOS_BOARD_LINEAR || packet.operation == APP_RUNOS_BOARD_LINEAR_XRGB)
         return !index && app_runos_board_render_packet(control, &packet);
     if (!packet.bytes || packet.offset >= display->chip.bytes ||
         packet.bytes > display->chip.bytes - packet.offset) return LIB_FALSE;

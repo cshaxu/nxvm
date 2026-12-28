@@ -597,6 +597,44 @@ static void app_runos_test_machine_gpu_clipped_stretch(app_runos_machine_engine 
         pixels[3] == pixels[21] && pixels[4] == pixels[21]);
 }
 
+static void app_runos_test_machine_gpu_linear(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    control->render = (app_runos_board_render){
+        .pitch = 16, .rows = 4, .operand = 64,
+        .source_pitch = 8, .source_width = 2, .source_height = 2,
+        .opaque = LIB_TRUE, .linear = LIB_TRUE
+    };
+    pixels[16] = 0;
+    pixels[17] = 0x00c00000u;
+    pixels[18] = 0x0000a000u;
+    pixels[19] = 0x00c0a000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 40);
+    /* Pixel centers at the edges clamp. Interior weights are 1/4 and 3/4. */
+    lib_test_assert(pixels[0] == 0xff000000u && pixels[3] == 0xffc00000u &&
+        pixels[12] == 0xff00a000u && pixels[15] == 0xffc0a000u);
+    lib_test_assert(pixels[5] == 0xff302800u && pixels[10] == 0xff907800u);
+    control->render.opaque = LIB_FALSE;
+    pixels[17] = 0xc0c00000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 41);
+    lib_test_assert(pixels[5] == 0x24302800u && pixels[10] == 0x24907800u);
+    control->render.linear = LIB_FALSE;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 42);
+    lib_test_assert(!pixels[5] && pixels[6] == pixels[17] && pixels[10] == pixels[19]);
+    /* Minify 8x2 to 4x1. The first 2x2 footprint averages 0,16,128,144. */
+    control->render.linear = LIB_TRUE;
+    control->render.rows = 1;
+    control->render.source_width = 8;
+    control->render.source_pitch = 32;
+    for (lib_u32 i = 0; i < 16; ++i) pixels[16 + i] = 0xff000000u | (i << 4);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 43);
+    lib_test_assert(pixels[0] == 0xff000048u && pixels[3] == 0xff0000a8u);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -714,6 +752,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_fog(&engine, pixels);
     app_runos_test_machine_gpu_depth(&engine, pixels);
     app_runos_test_machine_gpu_clipped_stretch(&engine, pixels);
+    app_runos_test_machine_gpu_linear(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

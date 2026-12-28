@@ -222,7 +222,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_
     const RECT *dst = &args->DstRect, *src = &args->SrcRect;
     const app_runos_addon_wddm_resource *from = args->hSrcResource, *to = args->hDstResource;
     app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_COPY};
-    if (args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Value != args->Flags.Point ||
+    if (args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Value > D3DTEXF_LINEAR ||
         !app_runos_addon_wddm_valid_rect(dst) || !app_runos_addon_wddm_valid_rect(src))
         return D3DERR_INVALIDCALL;
     if (from->system_pitch) {
@@ -236,6 +236,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_
     /* X is undefined storage, never an alpha value, even on a 1:1 copy. */
     if (from->format == D3DDDIFMT_X8R8G8B8 && to->format == D3DDDIFMT_A8R8G8B8)
         cmd.operation = APP_RUNOS_ADDON_WDDM_COPY_XRGB;
+    if (args->Flags.Linear)
+        cmd.operation = cmd.operation == APP_RUNOS_ADDON_WDDM_COPY_XRGB
+            ? APP_RUNOS_ADDON_WDDM_LINEAR_XRGB : APP_RUNOS_ADDON_WDDM_LINEAR;
     cmd.x = dst->left;
     cmd.y = dst->top;
     cmd.width = dst->right - dst->left;

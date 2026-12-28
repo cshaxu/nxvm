@@ -55,6 +55,12 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Host revision 11 and addon ABI 16 add linear StretchRect for
+color surfaces, with the same two allocation references and
+validated subrectangles as point sampling. The host clamps to
+the source rectangle, preserving ARGB or supplying opaque XRGB
+before sampling. Point copies and scanout use their existing paths.
+
 Revision 8 and addon ABI 12 distinguish XRGB to ARGB copies from
 ordinary copies. Both 1:1 and scaled conversions read BGRX through
 the hardware stretch path, so the unused byte becomes opaque. Include

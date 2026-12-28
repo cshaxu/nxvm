@@ -18,6 +18,50 @@ static void app_runos_test_addon_wddm_report(const char *format, ...)
 
 #include "shared_process.h"
 
+/* Exactly halfway between four texels, each channel is 127.5 before rounding. */
+static BOOL app_runos_test_addon_wddm_midpoint(DWORD argb)
+{
+    for (UINT channel = 0; channel < 3; ++channel, argb >>= 8) {
+        BYTE value = (BYTE)argb;
+        if (value != 127 && value != 128) return FALSE;
+    }
+    return argb == 255;
+}
+
+static HRESULT app_runos_test_addon_wddm_linear(IDirect3DDevice9Ex *device,
+    IDirect3DSurface9 *source, IDirect3DSurface9 *target)
+{
+    const DWORD colors[] = {0xffff0000, 0xff00ff00, 0xff0000ff, 0xffffffff};
+    const RECT input = {4, 6, 6, 8};
+    /* Place both centers on row one for one readback. */
+    const RECT outputs[] = {{0, 0, 3, 3}, {3, 1, 4, 2}};
+    D3DLOCKED_RECT map;
+    HRESULT hr;
+    for (UINT i = 0; i < ARRAYSIZE(colors); ++i) {
+        LONG x = input.left + (LONG)(i % 2), y = input.top + (LONG)(i / 2);
+        RECT texel = {x, y, x + 1, y + 1};
+        hr = IDirect3DDevice9Ex_ColorFill(device, source, &texel, colors[i]);
+        if (FAILED(hr)) return hr;
+    }
+    for (UINT i = 0; i < ARRAYSIZE(outputs); ++i) {
+        hr = IDirect3DDevice9Ex_StretchRect(device, source, &input, target, &outputs[i], D3DTEXF_LINEAR);
+        if (FAILED(hr)) return hr;
+    }
+    hr = IDirect3DSurface9_LockRect(target, &map, NULL, D3DLOCK_READONLY);
+    if (FAILED(hr)) return hr;
+    const DWORD *top = map.pBits;
+    const DWORD *middle = (const DWORD *)((const BYTE *)map.pBits + map.Pitch);
+    const DWORD *bottom = (const DWORD *)((const BYTE *)map.pBits + 2 * map.Pitch);
+    BOOL corners = top[0] == colors[0] && top[2] == colors[1] &&
+        bottom[0] == colors[2] && bottom[2] == colors[3];
+    DWORD up = middle[1], down = middle[3];
+    hr = IDirect3DSurface9_UnlockRect(target);
+    if (FAILED(hr)) return hr;
+    app_runos_test_addon_wddm_report("Linear ARGB up %08lx down %08lx corners %d\n", up, down, corners);
+    return corners && app_runos_test_addon_wddm_midpoint(up) &&
+        app_runos_test_addon_wddm_midpoint(down) ? S_OK : E_FAIL;
+}
+
 /* Alternate views of equal size to catch stale GPU input formats. */
 static HRESULT app_runos_test_addon_wddm_convert(IDirect3DDevice9Ex *device)
 {
@@ -36,6 +80,8 @@ static HRESULT app_runos_test_addon_wddm_convert(IDirect3DDevice9Ex *device)
             hr = IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0x34567890u);
             if (SUCCEEDED(hr)) hr = IDirect3DDevice9Ex_ColorFill(device, target, NULL, 0);
             if (SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_shared_pixel(device, source, target, expected);
+            if (SUCCEEDED(hr) && size == 16 && formats[i] == D3DFMT_A8R8G8B8)
+                hr = app_runos_test_addon_wddm_linear(device, source, target);
             IDirect3DSurface9_Release(source);
         }
     }

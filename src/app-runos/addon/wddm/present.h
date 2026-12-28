@@ -223,6 +223,10 @@ static UINT app_runos_addon_wddm_operation(const app_runos_addon_wddm_command *c
         return APP_RUNOS_BOARD_RENDER_CLEAR;
     case APP_RUNOS_ADDON_WDDM_DRAW:
         return APP_RUNOS_BOARD_DRAW;
+    case APP_RUNOS_ADDON_WDDM_LINEAR:
+        return APP_RUNOS_BOARD_LINEAR;
+    case APP_RUNOS_ADDON_WDDM_LINEAR_XRGB:
+        return APP_RUNOS_BOARD_LINEAR_XRGB;
     case APP_RUNOS_ADDON_WDDM_COPY_XRGB:
         return APP_RUNOS_BOARD_STRETCH_XRGB;
     case APP_RUNOS_ADDON_WDDM_COPY:
@@ -283,6 +287,7 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     if (!packet.operation || !command->width || command->width > MAXULONG / 4 || !command->height)
         return STATUS_INVALID_PARAMETER;
     if (command->operation == APP_RUNOS_ADDON_WDDM_COPY || command->operation == APP_RUNOS_ADDON_WDDM_COPY_XRGB ||
+        command->operation == APP_RUNOS_ADDON_WDDM_LINEAR || command->operation == APP_RUNOS_ADDON_WDDM_LINEAR_XRGB ||
         (draw && (command->source_width || command->source_height))) ++count;
     if (args->AllocationListSize < count || (!draw && args->AllocationListSize != count) ||
         !args->pAllocationList[0].WriteOperation) return STATUS_INVALID_PARAMETER;

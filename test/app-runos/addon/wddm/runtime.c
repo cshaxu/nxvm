@@ -1746,6 +1746,8 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
         (caps->PrimitiveMiscCaps & D3DPMISCCAPS_MASKZ));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->Caps2 & D3DCAPS2_DYNAMICTEXTURES);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->Caps == D3DCAPS_READ_SCANLINE);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->StretchRectFilterCaps == (D3DPTFILTERCAPS_MINFPOINT |
+        D3DPTFILTERCAPS_MAGFPOINT | D3DPTFILTERCAPS_MINFLINEAR | D3DPTFILTERCAPS_MAGFLINEAR));
 }
 
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)

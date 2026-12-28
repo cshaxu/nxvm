@@ -185,6 +185,18 @@ static VOID app_runos_test_addon_wddm_check_render(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(patches[1].AllocationOffset == 264 && copy.pPatchLocationListOut == patches + 2);
     copy.pPatchLocationListOut = patches;
     copy.pDmaBuffer = &packet;
+    {
+        DXGKARG_RENDER linear = copy;
+        cmd.operation = APP_RUNOS_ADDON_WDDM_LINEAR;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&linear, &cmd) == STATUS_SUCCESS);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.operation == APP_RUNOS_BOARD_LINEAR);
+        linear.pPatchLocationListOut = patches;
+        linear.pDmaBuffer = &packet;
+        cmd.operation = APP_RUNOS_ADDON_WDDM_LINEAR_XRGB;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&linear, &cmd) == STATUS_SUCCESS);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.operation == APP_RUNOS_BOARD_LINEAR_XRGB);
+        cmd.operation = APP_RUNOS_ADDON_WDDM_COPY;
+    }
     cmd.source_width = 63;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);
     cmd.source_width = 4;

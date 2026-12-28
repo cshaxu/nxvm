@@ -158,7 +158,8 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         /* Older hosts retain Basic scanout. The draw revision covers
          * instructions as well as the maximum packet layout. */
         info->version = 0;
-        if (adapter->draw_revision >= APP_RUNOS_BOARD_RASTER_REVISION) info->version = APP_RUNOS_ADDON_WDDM_ABI;
+        if (adapter->draw_revision >= APP_RUNOS_BOARD_LINEAR_REVISION) info->version = APP_RUNOS_ADDON_WDDM_ABI;
+        else if (adapter->draw_revision >= APP_RUNOS_BOARD_RASTER_REVISION) info->version = APP_RUNOS_ADDON_WDDM_RASTER_ABI;
         else if (adapter->draw_revision >= APP_RUNOS_BOARD_DEPTH_REVISION) info->version = APP_RUNOS_ADDON_WDDM_DEPTH_ABI;
         info->capacity = adapter->capacity;
         return STATUS_SUCCESS;
@@ -367,7 +368,7 @@ static NTSTATUS app_runos_addon_wddm_acpi(PVOID context, DXGK_EVENT_TYPE type,
 static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args)
 {
     app_runos_addon_wddm_command command;
-    UNREFERENCED_PARAMETER(context);
+    const app_runos_addon_wddm_device *device = context;
     NTSTATUS status;
     UINT extra;
     if (args->CommandLength < sizeof(command)) return STATUS_INVALID_PARAMETER;
@@ -376,6 +377,8 @@ static NTSTATUS app_runos_addon_wddm_render(HANDLE context, DXGKARG_RENDER *args
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return GetExceptionCode();
     }
+    if ((command.operation == APP_RUNOS_ADDON_WDDM_LINEAR || command.operation == APP_RUNOS_ADDON_WDDM_LINEAR_XRGB) &&
+        device->adapter->draw_revision < APP_RUNOS_BOARD_LINEAR_REVISION) return STATUS_NOT_SUPPORTED;
     extra = args->CommandLength - sizeof(command);
     if (command.operation == APP_RUNOS_ADDON_WDDM_DRAW) {
         if (extra != APP_RUNOS_ADDON_WDDM_DRAW_BYTES && extra != APP_RUNOS_BOARD_EXTENDED_BYTES &&
