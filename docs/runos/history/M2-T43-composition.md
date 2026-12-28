@@ -1581,3 +1581,34 @@ See vista-step73-transfer-end, -scanout, -flip and -closed. Host
 exit zero. No update to installed disks. Production +1/-1 and tests
 +60/-31. Neither the sentinel correction nor the KMT result closes
 Vista admission. Joint Large and release remain pending.
+
+### P52 direct ownership probe repaint
+
+Step 74 Vista SP2 Overlay reproduced the black desktop even with
+/exclusive alone, without creating a primary. At 800x600 the temporary
+host observer sampled every 127th pixel. Nonblack samples went from
+1940 to zero across hide and restore, same address zero, no clear
+bit. Opening and closing Start repainted only its area without another
+register write. See vista-step74-registers lines 79-84 and -redraw.
+This isolates a repaint obligation in the direct KMT test, not the
+writer of the cleared surface. Request desktop and child invalidation
+after successful exclusive release, before reopening the primary.
+Keep all resource and status checks. Production unchanged, test +6.
+Strict WDK builds and fixtures Vista 8.166 s and Win7 8.005 s.
+
+Step 75 Vista SP2 /scanout and /exclusive both returned zero with
+the desktop repainted. Separate /flip using temporary UMD diagnostics
+still failed. Caps queries succeeded, resource flags 81 format 16
+(hex), runtime handle present, allocation returned both handles and
+S_OK. Last marker flush, no primary create observed. See
+vista-step75-scanout, -exclusive, -flip and -return. This does not
+explain Vista fullscreen admission yet.
+
+Step 76 Win7 SP1 uninstrumented /scanout and /exclusive returned zero
+with the desktop repainted at 1024x768. Stock Aero then displayed live
+Alt+Tab previews. HAL RGB 220000 000088 052949, thumbnail BGR 0000ff
+ff0000 0000ff, glass 6969ff ff6969 6969ff, DWM 1 opaque 0 visible 1,
+exit zero. See win7-step76-kmt, -exclusive, -switcher and -result.
+All three launchers exited zero. Overlay only. Removed the temporary
+observer, diagnostic build and capture scratch. Keep the S3 fixture
+for Vista investigation. Joint Large and release still pending.

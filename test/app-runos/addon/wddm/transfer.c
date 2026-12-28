@@ -468,6 +468,12 @@ static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type
     if (release) return release;
     if (selected) return selected;
     if (destroyed) return destroyed;
+    /* This probe takes ownership directly, outside the window manager's
+     * fullscreen transition. Let GDI repaint the exposed desktop even
+     * when the exclusive owner did not install a new primary. */
+    if (type == D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE &&
+        !RedrawWindow(NULL, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN))
+        return E_FAIL;
     return app_runos_test_addon_wddm_primary();
 }
 
