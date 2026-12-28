@@ -560,3 +560,39 @@ vista-stages-result and win7-stages-result. Both hosts exited 0.
 No user disk changes or speed claim. Production +57/-48 and tests
 +43/-3. No parallel renderer, extra validation pass or new lifecycle.
 Cleanup verified. S3 remains open.
+
+## S3 WinSAT package selection
+
+Win7 SP1 x86 visible Overlay, P11. Raised only the guest's
+[SetupAPI diagnostic level](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/setting-the-event-level-for-a-text-log)
+to 0x7070 for both logs. The original scratch script encoded it
+incorrectly. Excluded that line before running it. No DWM policy,
+test mode, assessment values or boot configuration changes.
+
+After binary comparison, recorded just the SetupAPI log increment
+for winsat features -xml. The app log explicitly names that command
+and DIF_SELECTBESTCOMPATDRV for PCI 5255:0004. It selected [vga]
+in display.inf (00FE2004) ahead of the two 80F60003 candidates.
+This explains the generic driver version in the inventory despite
+a working HAL. A subsequent UxSms stop and start did not add any
+lines to the 2055-line app log. An extra attempt to filter the
+empty delta lost the plus sign. Only the two identical line counts
+are used. Do not infer that DWM performs the same ranking operation.
+See win7-sat12-admin, -log, -rank, -restart and -dwm.
+
+Isolated Win7 Overlay only. Generated a catalog using the T41 WDK
+7.1 kit (SHA256 5edc723b50ea28a070cad361dd0927df402b7a861a036bbcf11d27ebba77657d).
+Private material removed before packaging. No host trust or persistent
+guest change. A stale medium was closed unused after a packaging error.
+The first guest clock was outside certificate validity (800B0101).
+Corrected guest local time and publisher import before retrying.
+Strict builds took 7.578 s Vista and 7.009 s Win7. No production delta.
+
+With the same binaries the WinSAT features selection explicitly named
+runwdm.inf at 00F60003. The later display.inf line is outside the
+selected block. WinSAT dwm still logged 8876086A in dx9misc.cpp:1030
+and aborted at graphicsop.cpp:263. After restarting UxSms, all three
+HAL pixel checks passed with zero references remaining. Composition
+was still off. Ranking alone does not resolve this. See win7-cat-finalrank,
+win7-cat-fulllog and win7-cat-glass. Host exited 0. Removed scratch
+media, tools and kit. No signing dependency added. S3 remains open.
