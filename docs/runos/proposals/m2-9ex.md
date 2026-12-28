@@ -24,4 +24,4 @@ hardware device creation through the Windows runtime. S4 verifies
 two textured draws, readback, presentation and host GPU execution.
 S5 exercises reset, rejection and cleanup. S6 joins both installed
 guest results with the RunOS qualification and eight review gates.
-S1 through S4 closed. S5 is active. Preserve Basic display and the NT5 recovery path.
+S1 through S5 closed. S6 is active. Preserve Basic display and the NT5 recovery path.
