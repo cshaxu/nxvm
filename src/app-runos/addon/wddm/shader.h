@@ -704,20 +704,98 @@ static BOOL app_runos_addon_wddm_bodies(app_runos_addon_wddm_program_data *progr
     return TRUE;
 }
 
+/* VS 1.1 has implicit operand counts. Only accept the stateless subset
+ * that lowers through the same declarations and arithmetic as VS 2.0. */
+static UINT app_runos_addon_wddm_vs11_length(UINT word)
+{
+    UINT op = word & D3DSI_OPCODE_MASK;
+    if (op == D3DSIO_COMMENT) return app_runos_addon_wddm_length(word);
+    if (word != op) return MAXDWORD;
+    if (op == D3DSIO_END) return 0;
+    if (op == D3DSIO_DCL) return 2;
+    if (op == D3DSIO_DEF) return 5;
+    if (op >= D3DSIO_M4x4 && op <= D3DSIO_M3x2) return 3;
+    if (op <= D3DSIO_FRC && op != D3DSIO_LRP && op != D3DSIO_EXP && op != D3DSIO_LOG)
+        return app_runos_addon_wddm_operands(op);
+    return MAXDWORD;
+}
+
+/* PS 1.1 TEX overwrites tN and implicitly samples stage N. Keep these
+ * results separate from r0/r1, then expose r0 as the color output. */
+static BOOL app_runos_addon_wddm_tex11(app_runos_addon_wddm_program_data *program, UINT dst)
+{
+    UINT unit = dst & 3u;
+    UINT args[] = {D3DSIO_TEX, 0x800f0008u + unit, 0xb0e40000u + unit, 0xa0e40800u + unit};
+    if ((dst & ~3u) != 0xb00f0000u || (program->samplers & (1u << unit))) return FALSE;
+    return app_runos_addon_wddm_emit(program, args, 3, TRUE);
+}
+
+static BOOL app_runos_addon_wddm_color11(app_runos_addon_wddm_program_data *program,
+    const UINT *words, UINT n)
+{
+    UINT i, args[5];
+    if (app_runos_addon_wddm_register(words[1]) != D3DSPR_TEMP ||
+        (words[1] & D3DSP_REGNUM_MASK) > 1) return FALSE;
+    args[0] = words[0];
+    args[1] = words[1];
+    for (i = 2; i <= n; ++i) {
+        UINT src = words[i], index = src & D3DSP_REGNUM_MASK;
+        UINT type = app_runos_addon_wddm_register(src);
+        if (type == D3DSPR_TEXTURE) {
+            if (index >= 4 || !(program->samplers & (1u << index))) return FALSE;
+            src = (src & ~D3DSP_REGTYPE_MASK) + 8u;
+        } else if ((type == D3DSPR_TEMP && index > 1) || (type == D3DSPR_CONST && index >= 8))
+            return FALSE;
+        args[i] = src;
+    }
+    return app_runos_addon_wddm_emit(program, args, n, TRUE);
+}
+
+static BOOL app_runos_addon_wddm_ps11(app_runos_addon_wddm_program_data *program,
+    const UINT *words, UINT size)
+{
+    const UINT color[] = {D3DSIO_MOV, 0x800f0800u, 0x80e40000u}; /* mov oC0, r0 */
+    UINT pos = 1, instructions = 0, output = 0;
+    while (pos < size) {
+        UINT op = words[pos], n;
+        if (op == D3DSIO_END)
+            return pos + 1 == size && output == D3DSP_WRITEMASK_ALL &&
+                app_runos_addon_wddm_emit(program, color, 2, TRUE);
+        if ((op & D3DSI_OPCODE_MASK) == D3DSIO_COMMENT) {
+            n = app_runos_addon_wddm_length(op);
+        } else if (op == D3DSIO_TEX) {
+            if (instructions || pos + 1 >= size || !app_runos_addon_wddm_tex11(program, words[pos + 1]))
+                return FALSE;
+            n = 1;
+        } else {
+            if (op < D3DSIO_MOV || op > D3DSIO_MUL) return FALSE;
+            n = app_runos_addon_wddm_operands(op);
+            if (++instructions > 8 || n >= size - pos ||
+                !app_runos_addon_wddm_color11(program, words + pos, n)) return FALSE;
+            if (!(words[pos + 1] & D3DSP_REGNUM_MASK)) output |= words[pos + 1] & D3DSP_WRITEMASK_ALL;
+        }
+        pos += n + 1;
+    }
+    return FALSE;
+}
+
 static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *program,
     const UINT *words, UINT bytes, BOOL pixel)
 {
     UINT pos = 1, size = bytes / sizeof(*words);
     app_runos_addon_wddm_flow flow;
     app_runos_addon_wddm_routines table;
+    BOOL legacy;
     table.start = 0;
     flow.depth = 0;
     program->limit = pixel ? APP_RUNOS_BOARD_PIXEL_OPS : APP_RUNOS_BOARD_VERTEX_OPS;
-    if (bytes % sizeof(*words) || size < 2 ||
-        words[0] != (pixel ? D3DPS_VERSION(2, 0) : D3DVS_VERSION(2, 0))) return FALSE;
+    if (bytes % sizeof(*words) || size < 2) return FALSE;
+    if (pixel && words[0] == D3DPS_VERSION(1, 1)) return app_runos_addon_wddm_ps11(program, words, size);
+    legacy = !pixel && words[0] == D3DVS_VERSION(1, 1);
+    if (!legacy && words[0] != (pixel ? D3DPS_VERSION(2, 0) : D3DVS_VERSION(2, 0))) return FALSE;
     while (pos < size) {
         UINT word = words[pos], opcode = word & D3DSI_OPCODE_MASK;
-        UINT count = app_runos_addon_wddm_length(word);
+        UINT count = legacy ? app_runos_addon_wddm_vs11_length(word) : app_runos_addon_wddm_length(word);
         if (count >= size - pos) return FALSE;
         if (word == D3DSIO_END || (!pixel && word == D3DSIO_RET)) {
             if (flow.depth || !(program->written & APP_RUNOS_ADDON_WDDM_WROTE_OUTPUT)) return FALSE;

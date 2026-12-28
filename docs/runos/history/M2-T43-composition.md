@@ -660,3 +660,29 @@ reported simple vertex shader creation failure instead. See
 win7-tex14-eval, -status, -dwm and -hw. Three HAL pixels passed,
 DWM remained off. Both hosts exited 0. No throughput claim, Vista
 guest upload remains to verify. Production +65/-9, tests +35/-1.
+
+## S3 WinSAT shader admission
+
+This trial permits 273 GiB free on the repository volume by owner
+exception. Driver experiments remain on the configured temporary
+volume. No change to normal space policy.
+
+Win7 SP1 WinSAT sent a 116-byte VS 1.1, then a 28-byte PS 1.1
+after vertex admission (win7-vs15-shader, win7-vs11-log and
+win7-vs11-sat). Support implicit operand lengths and lower TEX
+and r0 output into the same bounded shader program. This subset
+does not claim all 1.x instructions. Keep guest token handling
+inside the UMD and use the existing host renderer. No new packet,
+runtime log, polling or persistent state.
+
+Isolated Win7 Overlay with scratch logging, runumd.dll matched.
+PID 1144 submitted the vertex program and two PS 1.1 programs.
+WinSAT dwm completed in 15.84 s, video memory throughput 277.38
+MB/s. This is the first successful assessment here, not a speedup
+measurement. Three 9Ex pixel checks passed, DWM 0 opaque 1 visible
+0. A new 9007 followed UxSms restart at 23:47:37. See win7-ps11-log,
+-wait, -sat, -dwm and -event. Host exited 0. No installed disk change.
+Separated texture and color lowering after this observation.
+Strict builds with valid, truncated and invalid-register tests
+passed in 6.899 s Vista, 6.629 s Win7. Production +81/-3, tests +32.
+Real composition remains open on both systems.

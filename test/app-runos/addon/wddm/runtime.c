@@ -225,6 +225,36 @@ static void app_runos_test_addon_wddm_upload(HANDLE device, const D3DDDI_DEVICEF
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, texture.hResource) == S_OK);
 }
 
+static void app_runos_test_addon_wddm_ps11(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    UINT words[] = {D3DPS_VERSION(1, 1), D3DSIO_TEX, 0xb00f0000,
+        D3DSIO_MOV, 0x800f0000, 0xb0e40000, D3DSIO_END};
+    D3DDDIARG_CREATEPIXELSHADER ps = {sizeof(words)};
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &ps, words) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, ps.ShaderHandle) == S_OK);
+    ++words[5];
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &ps, words) == D3DERR_INVALIDCALL);
+    ++words[2];
+    ps.CodeSize -= sizeof(UINT);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &ps, words) == D3DERR_INVALIDCALL);
+}
+
+static void app_runos_test_addon_wddm_vs11(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    UINT words[] = {D3DVS_VERSION(1, 1), 0x0001fffe, 0,
+        D3DSIO_DCL, 0x80000000, 0x900f0000,
+        D3DSIO_M4x4, 0xc00f0000, 0x90e40000, 0xa0e40000,
+        D3DSIO_MOV, 0xe00f0000, 0x90e40000, D3DSIO_END};
+    D3DDDIARG_CREATEVERTEXSHADERFUNC vs = {sizeof(words)};
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vs, words) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vs.ShaderHandle) == S_OK);
+    words[6] |= 0x03000000;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vs, words) == D3DERR_INVALIDCALL);
+    words[6] = D3DSIO_M4x4;
+    vs.Size -= 2 * sizeof(UINT);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vs, words) == D3DERR_INVALIDCALL);
+}
+
 static void app_runos_test_addon_wddm_dynamic(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     D3DDDI_SURFACEINFO surface = {16, 8, 1};
@@ -1868,6 +1898,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_invalid_semantics(client.hDevice, &ops);
     app_runos_test_addon_wddm_shaders(client.hDevice, &ops);
     app_runos_test_addon_wddm_pending_event(client.hDevice, &ops);
+    app_runos_test_addon_wddm_vs11(client.hDevice, &ops);
+    app_runos_test_addon_wddm_ps11(client.hDevice, &ops);
     app_runos_test_addon_wddm_dynamic(client.hDevice, &ops);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
