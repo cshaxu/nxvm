@@ -2722,3 +2722,29 @@ The host session ended during the subsequent color settings check
 (System 1074, StartMenuExperienceHost). No guest shutdown result or
 new application event was collected. Do not infer a guest failure
 from that interruption. No Direct write, Win7 change or timing claim.
+
+### S3 P90 Disconnected display contract
+
+[IsSupportedVidPn](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmddi/nc-d3dkmddi-dxgkddi_issupportedvidpn)
+requires support for a null desired topology, just as for the existing
+zero-path case. Accept it without querying the interface. Non-null
+plans retain every check. Test success and support independently.
+The adapter fixture has no topology callback for this request.
+
+Strict guest package and addon checks passed in 9.557 s Vista and
+7.871 s Win7. Vista SP2 isolated Overlay, P83 host. At replacement the
+window changed size during capture. Discard that capture. A partial
+command in the first prompt failed. The fresh comparison matched both
+files. Selected Windows Aero explicitly in Color Settings. At 1280x649
+the four windowed RGB checks passed, zero references. DWM 0, opaque 1,
+visible 0, exit 1. Application Error 1000 at 13:49:11 names Dwm.exe
+and d3d9.dll 6.0.6002.18005, C0000005 at 0003CC60. The later LoadPerf
+1000 is informational. No Glass credit. See vista-p90-installed2,
+-aero, -applied, -result and -error. X shutdown returned zero.
+
+Driver +2/-2, matching test +3. Same branch count and no new state,
+dependency, repeated validation, host work or shader path. No speed
+claim. P56 already traced CreateResource before validation, including
+two separate backbuffers. A missing primary cannot be attributed to
+the multiple-surface check on that evidence. Installation media and
+private scratch removed. No installed driver replacement or release.

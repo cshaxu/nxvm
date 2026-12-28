@@ -134,8 +134,8 @@ static NTSTATUS app_runos_addon_wddm_supported(HANDLE context, DXGKARG_ISSUPPORT
     const D3DKMDT_VIDPN_PRESENT_PATH *path;
     SIZE_T count;
     NTSTATUS status;
-    args->IsVidPnSupported = FALSE;
-    if (!args->hDesiredVidPn) return STATUS_SUCCESS;
+    args->IsVidPnSupported = !args->hDesiredVidPn;
+    if (args->IsVidPnSupported) return STATUS_SUCCESS;
     status = adapter->kernel.DxgkCbQueryVidPnInterface(args->hDesiredVidPn, DXGK_VIDPN_INTERFACE_VERSION_V1, &api);
     if (!NT_SUCCESS(status)) return status;
     status = api->pfnGetTopology(args->hDesiredVidPn, &topology, &paths);

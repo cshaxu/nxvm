@@ -61,6 +61,9 @@ static VOID app_runos_test_addon_wddm_check_monitor(app_runos_addon_wddm_adapter
 {
     DXGK_MONITORSOURCEMODESET_INTERFACE ops = {0};
     DXGKARG_RECOMMENDMONITORMODES args = {0};
+    DXGKARG_ISSUPPORTEDVIDPN disconnected = {0};
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_supported(adapter, &disconnected) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(disconnected.IsVidPnSupported);
     ops.pfnCreateNewModeInfo = app_runos_test_addon_wddm_create_mode;
     ops.pfnAddMode = app_runos_test_addon_wddm_add_mode;
     ops.pfnReleaseModeInfo = app_runos_test_addon_wddm_release_mode;
