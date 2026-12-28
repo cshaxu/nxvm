@@ -27,8 +27,12 @@ static void app_runos_test_machine_gpu_reject(app_runos_machine_engine *engine)
 {
     const app_runos_board_control *control = &engine->display.control;
     const lib_u32 completed = control->completed;
+    struct ID3D11Device *device = engine->gpu.device;
+    struct ID3D11PixelShader *program = engine->gpu.strip_pixel;
     app_runos_test_machine_gpu_submit(engine);
     lib_test_assert(!control->queued && control->pending == APP_RUNOS_BOARD_FAULT && control->completed == completed);
+    if (device) lib_test_assert(engine->gpu.device == device);
+    if (program) lib_test_assert(engine->gpu.strip_pixel == program);
 }
 
 static void app_runos_test_machine_gpu_strip(app_runos_board_strip *strip)

@@ -334,3 +334,7 @@ per whole-frame copy before overhead. Count actual bytes, stalls and
 dirty regions. Hardware rendering does not imply zero-copy presentation.
 If measured readback dominates, propose shared presentation separately
 with KVM ownership review before changing any frozen boundary.
+
+A malformed draw rejected before submission faults the packet and
+clears partial context bindings. Keep compiled programs and the device.
+A failed graphics API call still invalidates the host device.

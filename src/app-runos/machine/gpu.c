@@ -528,6 +528,10 @@ static D3D11_BLEND app_runos_machine_alpha_factor(D3D11_BLEND factor)
     }
 }
 
+/* A rejected packet has no pending GPU event. Preserve the compiled
+ * programs and device, but discard partial bindings before the next job. */
+#define APP_RUNOS_MACHINE_BAD_DRAW MAKE_HRESULT(SEVERITY_ERROR, FACILITY_ITF, 0x200)
+
 /* Factors and operations start at one. Only a separate equation supplies
  * the upper nibble, even when the draw disables blending. */
 static lib_bool app_runos_machine_blend_field(UINT field, UINT limit, lib_bool separate)
@@ -546,7 +550,7 @@ static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_run
         !app_runos_machine_blend_field(s->source, D3D11_BLEND_INV_DEST_COLOR, separate) ||
         !app_runos_machine_blend_field(s->destination, D3D11_BLEND_INV_DEST_COLOR, separate) ||
         !app_runos_machine_blend_field(s->operation, D3D11_BLEND_OP_MAX, separate) ||
-        (s->write_mask & ~(D3D11_COLOR_WRITE_ENABLE_ALL | APP_RUNOS_BOARD_SRGB_WRITE))) return E_INVALIDARG;
+        (s->write_mask & ~(D3D11_COLOR_WRITE_ENABLE_ALL | APP_RUNOS_BOARD_SRGB_WRITE))) return APP_RUNOS_MACHINE_BAD_DRAW;
     const UINT shift = separate ? 4u : 0u;
     target->BlendEnable = (s->blend & APP_RUNOS_BOARD_BLEND) != 0;
     target->SrcBlend = (D3D11_BLEND)(s->source & 15u);
@@ -568,7 +572,7 @@ static HRESULT app_runos_machine_blend(app_runos_machine_gpu *gpu, const app_run
 static HRESULT app_runos_machine_raster(app_runos_machine_gpu *gpu, const app_runos_board_strip *strip)
 {
     D3D11_RASTERIZER_DESC desc = {0};
-    if (strip->state.cull < D3D11_CULL_NONE || strip->state.cull > D3D11_CULL_BACK) return E_INVALIDARG;
+    if (strip->state.cull < D3D11_CULL_NONE || strip->state.cull > D3D11_CULL_BACK) return APP_RUNOS_MACHINE_BAD_DRAW;
     desc.FillMode = D3D11_FILL_SOLID;
     desc.CullMode = (D3D11_CULL_MODE)strip->state.cull;
     desc.DepthClipEnable = TRUE;
@@ -581,7 +585,7 @@ static HRESULT app_runos_machine_raster(app_runos_machine_gpu *gpu, const app_ru
     if (strip->state.clip) {
         const lib_i32 *r = strip->state.scissor;
         D3D11_RECT rect = {r[0], r[1], r[2], r[3]};
-        if (rect.left > rect.right || rect.top > rect.bottom) return E_INVALIDARG;
+        if (rect.left > rect.right || rect.top > rect.bottom) return APP_RUNOS_MACHINE_BAD_DRAW;
         ID3D11DeviceContext_RSSetScissorRects(gpu->context, 1, &rect);
     }
     return S_OK;
@@ -622,10 +626,10 @@ static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, unsigned un
     const UINT magnify = tex->mag_filter & 15u, anisotropy = 1u + (tex->mag_filter >> 4);
     if ((tex->address_v & APP_RUNOS_BOARD_AUTOGEN) && (app_runos_board_sample_depth(tex->xrgb) ||
         app_runos_board_sample_format(tex->xrgb) > APP_RUNOS_BOARD_XRGB ||
-        app_runos_board_sample_levels(tex->xrgb) != 1)) return E_INVALIDARG;
+        app_runos_board_sample_levels(tex->xrgb) != 1)) return APP_RUNOS_MACHINE_BAD_DRAW;
     if (!tex->width || u < D3D11_TEXTURE_ADDRESS_WRAP || u > D3D11_TEXTURE_ADDRESS_CLAMP ||
         v < D3D11_TEXTURE_ADDRESS_WRAP || v > D3D11_TEXTURE_ADDRESS_CLAMP || w > D3D11_TEXTURE_ADDRESS_CLAMP ||
-        minify < 1 || minify > 3 || magnify < 1 || magnify > 3 || mip > 2 || anisotropy > 2) return E_INVALIDARG;
+        minify < 1 || minify > 3 || magnify < 1 || magnify > 3 || mip > 2 || anisotropy > 2) return APP_RUNOS_MACHINE_BAD_DRAW;
     const UINT last = app_runos_machine_texture_levels(tex) - 1u;
     desc.AddressU = (D3D11_TEXTURE_ADDRESS_MODE)u;
     desc.AddressV = (D3D11_TEXTURE_ADDRESS_MODE)v;
@@ -655,10 +659,10 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     const lib_bool wide = full || packets == 1 + APP_RUNOS_BOARD_WIDE_BYTES / sizeof(app_runos_board_packet);
     if (!strip->state.width || strip->state.width > gpu->width || strip->state.x > gpu->width - strip->state.width ||
         !strip->state.height || strip->state.height > gpu->height || strip->state.y > gpu->height - strip->state.height ||
-        !(strip->state.near_z >= 0 && strip->state.near_z <= strip->state.far_z && strip->state.far_z <= 1)) return E_INVALIDARG;
+        !(strip->state.near_z >= 0 && strip->state.near_z <= strip->state.far_z && strip->state.far_z <= 1)) return APP_RUNOS_MACHINE_BAD_DRAW;
     if (!app_runos_machine_program_valid(strip, LIB_FALSE, sampled, extended, wide ? 285u : 0u) ||
         !app_runos_machine_program_valid(strip, LIB_TRUE, sampled, extended, 280u) ||
-        (!full && *sampled > 1)) return E_INVALIDARG;
+        (!full && *sampled > 1)) return APP_RUNOS_MACHINE_BAD_DRAW;
     HRESULT state = app_runos_machine_blend(gpu, strip);
     if (SUCCEEDED(state)) state = app_runos_machine_raster(gpu, strip);
     if (FAILED(state)) return state;
@@ -765,7 +769,7 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     const UINT depth = app_runos_board_sample_depth(tex->xrgb);
     const UINT code = app_runos_board_sample_format(tex->xrgb);
     const DXGI_FORMAT format = formats[code][srgb];
-    if (format == DXGI_FORMAT_UNKNOWN) return E_INVALIDARG;
+    if (format == DXGI_FORMAT_UNKNOWN) return APP_RUNOS_MACHINE_BAD_DRAW;
     app_runos_machine_release_input(gpu, unit);
     ID3D11Resource *resource;
     D3D11_SHADER_RESOURCE_VIEW_DESC cube = {0};
@@ -1031,7 +1035,8 @@ void app_runos_machine_gpu_service(app_runos_machine_engine *engine)
         HRESULT hr = gpu->submitted ? app_runos_machine_gpu_collect(gpu, display)
                                     : app_runos_machine_gpu_submit(gpu, display);
         if (hr == S_FALSE) return;
-        if (FAILED(hr)) app_runos_machine_gpu_destroy(gpu);
+        if (hr == APP_RUNOS_MACHINE_BAD_DRAW) ID3D11DeviceContext_ClearState(gpu->context);
+        else if (FAILED(hr)) app_runos_machine_gpu_destroy(gpu);
         app_runos_board_display_finish(display, hr == S_OK);
     }
     engine->halted = LIB_FALSE;

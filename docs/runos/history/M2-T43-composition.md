@@ -1177,3 +1177,17 @@ after a prolonged delay with close and pause requests. Do not
 count this as successful recovery or normal shutdown latency.
 See win7-clear43-check, -result, -wide and -late. Production
 +118/-52, tests +101/-8. Vista runtime and composition remain open.
+
+### S3 P36 draw rejection
+
+Timed host fixture diagnostics recorded 1313 and 1828 ms for
+the first shader pair and repeated compilation after malformed
+draws. Local packet rejection now clears context bindings without
+discarding the device and compiled programs. API failures still
+destroy the device. No pending event is retained on rejection.
+The strict fixture build first caught missing struct tags on
+forward declarations. After correction the incremental executable
+and checks built and the hardware GPU fixture passed in 3.239 s,
+including device and pixel program retention, fault, unchanged
+completion and subsequent valid work. This measures the fixture,
+not DWM. Production +14/-9, test +4. No guest ABI change.
