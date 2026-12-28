@@ -82,17 +82,76 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_release_view(HANDLE handle, co
     return S_OK;
 }
 
-static HRESULT APIENTRY app_runos_test_addon_wddm_allocate_marker(HANDLE device, D3DDDICB_ALLOCATE *args)
+static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE device, D3DDDICB_ALLOCATE *args)
 {
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && !args->hResource && args->NumAllocations == 1);
-    args->pAllocationInfo->hAllocation = 17;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && args->NumAllocations == 1 &&
+        (!args->hResource || args->hResource == &app_runos_test_addon_wddm_view_id));
+    args->pAllocationInfo->hAllocation = args->hResource ? 21 : 17;
     return S_OK;
 }
 
-static HRESULT APIENTRY app_runos_test_addon_wddm_busy(HANDLE handle, D3DDDICB_LOCK *args)
+static UINT app_runos_test_addon_wddm_pixels[8][16];
+static D3DKMT_HANDLE app_runos_test_addon_wddm_unlocked;
+
+static HRESULT APIENTRY app_runos_test_addon_wddm_lock(HANDLE handle, D3DDDICB_LOCK *args)
 {
+    if (args->hAllocation == 21) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && args->Flags.LockEntire && args->Flags.Discard &&
+            args->Flags.NoExistingReference && args->Flags.WriteOnly && !args->Flags.ReadOnly);
+        /* Failure must not publish the callback's replacement handle. */
+        args->hAllocation = args->Flags.DonotWait ? 22 : 23;
+        if (args->Flags.DonotWait) return D3DDDIERR_WASSTILLDRAWING;
+        args->pData = app_runos_test_addon_wddm_pixels;
+        return S_OK;
+    }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && args->hAllocation == 17 && args->Flags.ReadOnly && args->Flags.DonotWait);
     return D3DDDIERR_WASSTILLDRAWING;
+}
+
+static HRESULT APIENTRY app_runos_test_addon_wddm_unlock(HANDLE handle, const D3DDDICB_UNLOCK *args)
+{
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && args->NumAllocations == 1);
+    app_runos_test_addon_wddm_unlocked = args->phAllocations[0];
+    return S_OK;
+}
+
+static void app_runos_test_addon_wddm_dynamic(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    D3DDDI_SURFACEINFO surface = {16, 8, 1};
+    D3DDDIARG_CREATERESOURCE texture;
+    D3DDDIARG_LOCK lock;
+    D3DDDIARG_UNLOCK unlock = {0};
+    SecureZeroMemory(&texture, sizeof(texture));
+    SecureZeroMemory(&lock, sizeof(lock));
+    texture.hResource = &app_runos_test_addon_wddm_view_id;
+    texture.Format = D3DDDIFMT_A8R8G8B8;
+    texture.Pool = D3DDDIPOOL_VIDEOMEMORY;
+    texture.Flags.Texture = texture.Flags.Dynamic = 1;
+    texture.pSurfList = &surface;
+    texture.MipLevels = texture.SurfCount = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == S_OK);
+    lock.hResource = unlock.hResource = texture.hResource;
+    lock.Flags.Discard = lock.Flags.ReadOnly = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
+    lock.Flags.ReadOnly = 0;
+    lock.Flags.NoOverwrite = lock.Flags.WriteOnly = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
+    lock.Flags.NoOverwrite = 0;
+    lock.Flags.AreaValid = 1;
+    lock.Area.right = 15;
+    lock.Area.bottom = 8;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
+    lock.Flags.AreaValid = 0;
+    lock.Flags.DoNotWait = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DDDIERR_WASSTILLDRAWING);
+    lock.Flags.DoNotWait = 0;
+    lock.Flags.AreaValid = 1;
+    lock.Area.right = 16;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(lock.pSurfData == app_runos_test_addon_wddm_pixels &&
+        lock.Pitch == sizeof(app_runos_test_addon_wddm_pixels[0]) && lock.SlicePitch == sizeof(app_runos_test_addon_wddm_pixels));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnUnlock(device, &unlock) == S_OK && app_runos_test_addon_wddm_unlocked == 23);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, texture.hResource) == S_OK);
 }
 
 static void app_runos_test_addon_wddm_pending_event(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -120,7 +179,8 @@ static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DE
     app_runos_addon_wddm_surface data = {64, 32, D3DDDIFMT_X8R8G8B8};
     D3DDDI_OPENALLOCATIONINFO info = {17, &data, sizeof(data)};
     D3DDDIARG_OPENRESOURCE args = {0};
-    D3DDDIARG_LOCK lock = {0};
+    D3DDDIARG_LOCK lock;
+    SecureZeroMemory(&lock, sizeof(lock));
     args.NumAllocations = 1;
     args.pOpenAllocationInfo = &info;
     args.hResource = &app_runos_test_addon_wddm_view_id;
@@ -134,6 +194,9 @@ static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DE
     data.format = D3DDDIFMT_X8R8G8B8;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == S_OK);
     lock.hResource = args.hResource;
+    lock.Flags.Discard = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
+    lock.Flags.Discard = 0;
     lock.Flags.AreaValid = lock.Flags.ReadOnly = lock.Flags.DoNotWait = 1;
     lock.Area.bottom = data.height;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
@@ -1265,6 +1328,7 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
         !caps->PS20Caps.DynamicFlowControlDepth && !caps->PS20Caps.StaticFlowControlDepth &&
         caps->MaxPShaderInstructionsExecuted == 96 &&
         !caps->StencilCaps && !caps->ZCmpCaps && (caps->Caps2 & D3DCAPS2_CANSHARERESOURCE));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->Caps2 & D3DCAPS2_DYNAMICTEXTURES);
 }
 
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)
@@ -1285,6 +1349,8 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &hardware) == S_OK);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.DeviceType == D3DDEVTYPE_HAL &&
             (caps.DevCaps & D3DDEVCAPS_HWRASTERIZATION) && (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.FVFCaps == 8 &&
+            (caps.DevCaps & D3DDEVCAPS_DRAWPRIMITIVES2) && (caps.DevCaps & D3DDEVCAPS_DRAWPRIMITIVES2EX));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxStreams == 1 && caps.NumSimultaneousRTs == 1 &&
             caps.MaxSimultaneousTextures == 1 && caps.MaxPrimitiveCount == 65535 && caps.MaxVertexIndex > 65535);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxTextureBlendStages == 1 && caps.PixelShader1xMaxValue == 1.0f &&
@@ -1351,8 +1417,9 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);
     app_runos_test_addon_wddm_share(open.hAdapter, &api);
-    callbacks.pfnAllocateCb = app_runos_test_addon_wddm_allocate_marker;
-    callbacks.pfnLockCb = app_runos_test_addon_wddm_busy;
+    callbacks.pfnAllocateCb = app_runos_test_addon_wddm_allocate;
+    callbacks.pfnLockCb = app_runos_test_addon_wddm_lock;
+    callbacks.pfnUnlockCb = app_runos_test_addon_wddm_unlock;
     callbacks.pfnRenderCb = app_runos_test_addon_wddm_submit;
     callbacks.pfnDeallocateCb = app_runos_test_addon_wddm_release_view;
     callbacks.pfnCreateContextCb = app_runos_test_addon_wddm_create;
@@ -1391,6 +1458,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_invalid_semantics(client.hDevice, &ops);
     app_runos_test_addon_wddm_shaders(client.hDevice, &ops);
     app_runos_test_addon_wddm_pending_event(client.hDevice, &ops);
+    app_runos_test_addon_wddm_dynamic(client.hDevice, &ops);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(client.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(open.hAdapter) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(FreeLibrary(module));

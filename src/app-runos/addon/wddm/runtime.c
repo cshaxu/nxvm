@@ -31,10 +31,13 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
     D3DCAPS9 *caps = query->pData;
     if (query->DataSize != sizeof(*caps)) return E_INVALIDARG;
     SecureZeroMemory(caps, sizeof(*caps));
-    caps->Caps2 = D3DCAPS2_CANSHARERESOURCE;
+    caps->Caps2 = D3DCAPS2_CANSHARERESOURCE | D3DCAPS2_DYNAMICTEXTURES;
     caps->DeviceType = D3DDEVTYPE_HAL;
     caps->DevCaps = D3DDEVCAPS_HWRASTERIZATION | D3DDEVCAPS_TEXTUREVIDEOMEMORY;
-    caps->DevCaps |= D3DDEVCAPS_DRAWPRIMITIVES2EX | D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+    caps->DevCaps |= D3DDEVCAPS_DRAWPRIMITIVES2 | D3DDEVCAPS_DRAWPRIMITIVES2EX |
+        D3DDEVCAPS_HWTRANSFORMANDLIGHT;
+    /* TEXCOORD0 through TEXCOORD7 share one interleaved stream. */
+    caps->FVFCaps = 8;
     caps->DevCaps2 = D3DDEVCAPS2_CAN_STRETCHRECT_FROM_TEXTURES | D3DDEVCAPS2_STREAMOFFSET;
     caps->StretchRectFilterCaps = D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT;
     caps->TextureFilterCaps = caps->StretchRectFilterCaps |

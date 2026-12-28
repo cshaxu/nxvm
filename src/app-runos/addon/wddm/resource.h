@@ -6,6 +6,7 @@ typedef struct app_runos_addon_wddm_resource {
     UINT width, height;
     D3DDDIFORMAT format;
     BYTE *data;
+    BOOL dynamic_texture;
 } app_runos_addon_wddm_resource;
 
 typedef struct app_runos_addon_wddm_client {
@@ -41,6 +42,7 @@ static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
     resource->height = data->height;
     resource->format = data->format;
     resource->data = NULL;
+    resource->dynamic_texture = FALSE;
     return resource;
 }
 
@@ -106,6 +108,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     data.refresh = args->RefreshRate;
     resource = app_runos_addon_wddm_view(args->hResource, &data);
     if (!resource) return E_OUTOFMEMORY;
+    resource->dynamic_texture = args->Flags.Dynamic && args->Flags.Texture;
     info.pPrivateDriverData = &data;
     info.PrivateDriverDataSize = sizeof(data);
     info.Flags.Primary = args->Flags.Primary;
@@ -171,18 +174,29 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
         args->pSurfData = resource->data + offset;
         return S_OK;
     }
-    if (args->Flags.RangeValid || args->Flags.NotifyOnly || args->Flags.Discard)
+    if (args->Flags.RangeValid || args->Flags.NotifyOnly || args->Flags.NoOverwrite)
         return D3DERR_INVALIDCALL;
     if (args->Flags.AreaValid && (!app_runos_addon_wddm_valid_rect(&args->Area) ||
         (UINT)args->Area.right > resource->width || (UINT)args->Area.bottom > resource->height))
         return D3DERR_INVALIDCALL;
     request.hAllocation = resource->allocation;
     request.Flags.LockEntire = 1;
+    if (args->Flags.Discard) {
+        if (!resource->dynamic_texture || args->Flags.ReadOnly ||
+            (args->Flags.AreaValid && (args->Area.left || args->Area.top ||
+            (UINT)args->Area.right != resource->width || (UINT)args->Area.bottom != resource->height)))
+            return D3DERR_INVALIDCALL;
+        /* Each draw submits immediately. No pending command references
+         * the old instance, so VidMm can reuse it or return a new one. */
+        request.Flags.Discard = 1;
+        request.Flags.NoExistingReference = 1;
+    }
     request.Flags.ReadOnly = args->Flags.ReadOnly;
     request.Flags.WriteOnly = args->Flags.WriteOnly;
     request.Flags.DonotWait = args->Flags.DoNotWait;
     hr = device->callbacks->pfnLockCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
+    resource->allocation = request.hAllocation;
     args->Pitch = resource->width * 4;
     args->SlicePitch = resource->height * args->Pitch;
     args->pSurfData = request.pData;
