@@ -797,3 +797,24 @@ passed and all three pixel checks matched. Both reported DWM 0,
 opaque 1. See win7-raster24-hal and -glass, vista-raster24-hal
 and -glass. Both Overlay hosts exited 0. This closes the raster
 query discrepancy only. No performance or composition claim.
+
+### S3 P21 Windows 7 desktop API
+
+[Windows 7 desktop graphics](https://learn.microsoft.com/en-us/windows/win32/direct3darticles/graphics-apis-in-windows-vista)
+motivated an explicit D3D10CreateDevice1 hardware 9_1 probe. Late bind
+to keep prior Vista commands independent. In the Win7 SP1 Overlay the
+probe returned 80004002 before a device. Its post-call module check
+returned zero. An in-call diagnostic in the scratch UMD established
+that d3d10level9.dll was loaded at OpenAdapter in both GLASS.EXE 580
+and Dwm.exe 1224. Both showed two interface 9 opens at 2003 hex,
+then successful queries 13, 3, 4, 6, 7 (D3D9 caps, formats, queries).
+The visible DWM sequence repeated. See win7-level25-check, -order
+and -status. No evidence of which particular capability failed or of
+DWM's HRESULT. No Vista inference. Host exited 0.
+
+Respect [reserved CreateResource inputs](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/nc-d3dumddi-pfnd3dddi_createresource)
+and [GDI primary refresh](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dukmdt/ns-d3dukmdt-_d3dddiarg_createresource).
+Test backbuffer versus primary, mip and multisample scope. No claim of
+fixing /flip. Strict builds Vista 8.226 s and Win7 8.115 s. Final
+GDI-match change reran just the two UMD fixtures in 1.385 and 1.408 s.
+Production +11/-5, tests +64/-2. No performance claim.

@@ -87,6 +87,7 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_destroy(HANDLE handle, const D
 static UINT app_runos_test_addon_wddm_released;
 static UINT app_runos_test_addon_wddm_view_id;
 static HRESULT app_runos_test_addon_wddm_allocation_result;
+static D3DDDI_RATIONAL app_runos_test_addon_wddm_refresh;
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_release_view(HANDLE handle, const D3DDDICB_DEALLOCATE *args)
 {
@@ -101,8 +102,12 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_release_view(HANDLE handle, co
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE device, D3DDDICB_ALLOCATE *args)
 {
+    const D3DDDI_ALLOCATIONINFO *info = args->pAllocationInfo;
+    const app_runos_addon_wddm_surface *surface = info->pPrivateDriverData;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && args->NumAllocations == 1 &&
         (!args->hResource || args->hResource == &app_runos_test_addon_wddm_view_id));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(info->PrivateDriverDataSize == sizeof(*surface));
+    app_runos_test_addon_wddm_refresh = surface->refresh;
     args->pAllocationInfo->hAllocation = args->hResource ? 21 : 17;
     return app_runos_test_addon_wddm_allocation_result;
 }
@@ -153,8 +158,31 @@ static void app_runos_test_addon_wddm_primary(HANDLE device, const D3DDDI_DEVICE
     create.Pool = D3DDDIPOOL_VIDEOMEMORY;
     create.SurfCount = 1;
     create.pSurfList = &surface;
-    create.Flags.Primary = 1;
+    create.MipLevels = MAXDWORD; /* Reserved on a non-texture. */
+    create.RefreshRate.Numerator = 60;
+    create.RefreshRate.Denominator = 1;
+    create.Flags.RenderTarget = create.Flags.NotLockable = 1;
+    create.MultisampleType = D3DDDIMULTISAMPLE_2_SAMPLES;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == D3DERR_NOTAVAILABLE);
+    create.MultisampleType = D3DDDIMULTISAMPLE_NONE;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_test_addon_wddm_refresh.Numerator &&
+        !app_runos_test_addon_wddm_refresh.Denominator);
+    mode.hResource = create.hResource;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDisplayMode(device, &mode) == D3DERR_INVALIDCALL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, create.hResource) == S_OK);
+    create.hResource = NULL;
+    create.Flags.Primary = 1;
+    create.Flags.MatchGdiPrimary = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_test_addon_wddm_refresh.Numerator &&
+        !app_runos_test_addon_wddm_refresh.Denominator);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, create.hResource) == S_OK);
+    create.hResource = NULL;
+    create.Flags.MatchGdiPrimary = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_refresh.Numerator == 60 &&
+        app_runos_test_addon_wddm_refresh.Denominator == 1);
     {
         D3DDDIARG_SETPRIORITY priority = {create.hResource, 42};
         D3DDDIARG_QUERYRESOURCERESIDENCY query = {&create.hResource, 1};
@@ -288,7 +316,11 @@ static void app_runos_test_addon_wddm_dynamic(HANDLE device, const D3DDDI_DEVICE
     texture.Pool = D3DDDIPOOL_VIDEOMEMORY;
     texture.Flags.Texture = texture.Flags.Dynamic = 1;
     texture.pSurfList = &surface;
-    texture.MipLevels = texture.SurfCount = 1;
+    texture.MultisampleType = D3DDDIMULTISAMPLE_2_SAMPLES; /* Reserved on a texture alone. */
+    texture.SurfCount = 1;
+    texture.MipLevels = 2;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == D3DERR_NOTAVAILABLE);
+    texture.MipLevels = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == S_OK);
     lock.hResource = unlock.hResource = texture.hResource;
     lock.Flags.Discard = lock.Flags.ReadOnly = 1;

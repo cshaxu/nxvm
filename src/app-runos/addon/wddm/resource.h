@@ -115,13 +115,17 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
 {
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *resource;
-    app_runos_addon_wddm_surface data;
+    app_runos_addon_wddm_surface data = {0};
     D3DDDI_ALLOCATIONINFO info = {0};
     D3DDDICB_ALLOCATE request = {0};
     HRESULT hr;
     if (args->Flags.SharedResource && !args->hResource) return D3DERR_INVALIDCALL;
-    if (args->SurfCount != 1 || args->MipLevels > 1 ||
-        args->MultisampleType != D3DDDIMULTISAMPLE_NONE || args->pSurfList->Depth > 1)
+    /* CreateResource reserves mip counts, sample type and refresh
+     * outside their respective resource classes. */
+    if (args->SurfCount != 1 || args->pSurfList->Depth > 1 ||
+        ((args->Flags.Texture || args->Flags.CubeMap || args->Flags.Volume) && args->MipLevels > 1) ||
+        ((args->Flags.RenderTarget || args->Flags.DecodeRenderTarget || args->Flags.VideoProcessRenderTarget) &&
+            args->MultisampleType != D3DDDIMULTISAMPLE_NONE))
         return D3DERR_NOTAVAILABLE;
     if (args->Flags.VertexBuffer || args->Flags.IndexBuffer) return app_runos_addon_wddm_create_buffer(args);
     if (args->Pool == D3DDDIPOOL_SYSTEMMEM) return app_runos_addon_wddm_system_texture(args);
@@ -134,7 +138,6 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     data.width = args->pSurfList->Width;
     data.height = args->pSurfList->Height;
     data.format = args->Format;
-    data.refresh = args->RefreshRate;
     data.shared = args->Flags.SharedResource;
     resource = app_runos_addon_wddm_view(args->hResource, &data);
     if (!resource) return E_OUTOFMEMORY;
@@ -143,7 +146,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     info.PrivateDriverDataSize = sizeof(data);
     resource->primary = args->Flags.Primary;
     info.Flags.Primary = args->Flags.Primary;
-    if (args->Flags.Primary) info.VidPnSourceId = args->VidPnSourceId;
+    if (args->Flags.Primary) {
+        if (!args->Flags.MatchGdiPrimary) data.refresh = args->RefreshRate;
+        info.VidPnSourceId = args->VidPnSourceId;
+    }
     request.hResource = args->hResource;
     request.NumAllocations = 1;
     request.pAllocationInfo = &info;

@@ -2,6 +2,7 @@
 #include <shellapi.h>
 #include <d3d9.h>
 #include <dwmapi.h>
+#include <d3d10_1.h>
 #include "program.h"
 /* Stock Vista and Win7 do not ship the universal C runtime. */
 static void app_runos_test_addon_wddm_report(const char *format, ...)
@@ -481,6 +482,32 @@ static BOOL app_runos_test_addon_wddm_enumerate(void)
     return ok && count == 1;
 }
 
+/* Probe the Win7 desktop API independently of the 9Ex checks.
+ * Late binding keeps the Vista probe usable without the platform update. */
+static BOOL app_runos_test_addon_wddm_level9(void)
+{
+    HMODULE runtime = LoadLibraryW(L"d3d10_1.dll");
+    if (!runtime) return FALSE;
+    union {
+        FARPROC entry;
+        HRESULT (WINAPI *create)(IDXGIAdapter *, D3D10_DRIVER_TYPE, HMODULE, UINT,
+            D3D10_FEATURE_LEVEL1, UINT, ID3D10Device1 **);
+    } api;
+    api.entry = GetProcAddress(runtime, "D3D10CreateDevice1");
+    ID3D10Device1 *device = NULL;
+    HRESULT hr = api.entry ? api.create(NULL, D3D10_DRIVER_TYPE_HARDWARE, NULL, 0,
+        D3D10_FEATURE_LEVEL_9_1, D3D10_1_SDK_VERSION, &device) : E_NOINTERFACE;
+    app_runos_test_addon_wddm_report("D3D10.1 hardware 9_1 %08lx level9 loaded %u\n",
+        (DWORD)hr, GetModuleHandleW(L"d3d10level9.dll") != NULL);
+    BOOL ok = SUCCEEDED(hr);
+    if (device) {
+        ok &= ID3D10Device1_GetFeatureLevel(device) == D3D10_FEATURE_LEVEL_9_1;
+        ok &= ID3D10Device1_Release(device) == 0;
+    }
+    FreeLibrary(runtime);
+    return ok;
+}
+
 void WINAPI start(void)
 {
     int count;
@@ -491,7 +518,10 @@ void WINAPI start(void)
     LPWSTR *args = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!args) ExitProcess(2);
     if (count == 1) probe = APP_RUNOS_TEST_ADDON_WDDM_DESKTOP;
-    else if (count == 2 && !lstrcmpW(args[1], L"/adapter")) {
+    else if (count == 2 && !lstrcmpW(args[1], L"/level9")) {
+        LocalFree(args);
+        ExitProcess(!app_runos_test_addon_wddm_level9());
+    } else if (count == 2 && !lstrcmpW(args[1], L"/adapter")) {
         LocalFree(args);
         ExitProcess(!app_runos_test_addon_wddm_enumerate());
     } else if (count == 2 && !lstrcmpW(args[1], L"/hal")) probe = APP_RUNOS_TEST_ADDON_WDDM_HAL;
