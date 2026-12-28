@@ -2894,3 +2894,26 @@ UMD built strictly. Visible isolated Overlay, P83 host.
 
 Closed the failed probe in the guest, X shutdown zero. Removed loose
 diagnostic files. No production changes, timing or Glass credit.
+
+### S3 P96 Non-lockable display-sized target
+
+P90 package, P83 host, visible Vista SP2 x86 isolated Overlay.
+Temporary freestanding HAL probe. Current XRGB mode. Requested
+D3DUSAGE_RENDERTARGET with D3DRTYPE_SURFACE, separately checked
+fullscreen D3DMULTISAMPLE_NONE and received one quality level.
+Created a windowed 9Ex device and a non-lockable CreateRenderTargetEx
+surface at the actual display size. ColorFill FF204080, system-memory
+surface, GetRenderTargetData, read-only LockRect and UnlockRect each
+returned zero. Compared every RGB triplet using the returned pitch,
+ignoring only the undefined X byte. Final device references zero.
+
+| View | Dimensions | Mismatches | Capture |
+| --- | --- | --- | --- |
+| Restored | 664 x 521 | 0 / 345944 | vista-sdk-read96c |
+| Maximized | 1280 x 649 | 0 / 830720 | vista-sdk-read96d |
+
+A normal target of the same format and dimensions is feasible. This
+is distinct from a primary allocation, Present and composition.
+The earlier Win7 GetRenderTargetData failure did not isolate the
+stage. This does not retroactively classify that failure. X exited
+zero. Removed loose test files. No source or installed disk change.
