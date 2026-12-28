@@ -367,6 +367,10 @@ static HRESULT app_runos_test_addon_wddm_long_pixel(D3DDDIARG_CREATEPIXELSHADER 
 static HRESULT app_runos_test_addon_wddm_display(void)
 {
     const D3DKMT_OPENADAPTERFROMHDC *adapter = &app_runos_test_addon_wddm_adapter;
+    D3DKMT_DRIVERVERSION version = (D3DKMT_DRIVERVERSION)0;
+    D3DKMT_QUERYADAPTERINFO model = {
+        adapter->hAdapter, KMTQAITYPE_DRIVERVERSION, &version, sizeof(version)
+    };
     D3DKMT_CURRENTDISPLAYMODE mode;
     D3DKMT_SEGMENTSIZEINFO memory = {0};
     D3DKMT_FLIPQUEUEINFO flips = {0};
@@ -378,6 +382,11 @@ static HRESULT app_runos_test_addon_wddm_display(void)
     DWORD written;
     UINT i;
     char text[160];
+    /* Report the active kernel adapter separately from package metadata.
+     * Earlier kernels may not implement this diagnostic query. */
+    NTSTATUS model_status = D3DKMTQueryAdapterInfo(&model);
+    wsprintfA(text, "KMT driver model %u status %08lx\n", (UINT)version, model_status);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
     SecureZeroMemory(&mode, sizeof(mode));
     mode.VidPnSourceId = adapter->VidPnSourceId;
     for (i = 0; i < ARRAYSIZE(queries); ++i) {

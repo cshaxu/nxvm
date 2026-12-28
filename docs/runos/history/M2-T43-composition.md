@@ -341,3 +341,26 @@ assessment for no LDDM. Restarting UxSms produced a fresh 9007 at
 -winsat and -restart under the S3 archive. The two queries alone do
 not enable composition. No evidence of a DWM draw or performance gain.
 Normal exit 0, installed disk unchanged. Keep S3 open.
+
+## S3 active adapter versus desktop policy
+
+Extend transfer /primary by nine test lines to print the kernel's
+[driver model](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmthk/ne-d3dkmthk-_qai_driverversion)
+and status on the same adapter as the shared primary. This diagnostic
+is independent of the package version and does not replace the required
+mode, memory, flip or shared-primary checks. Strict builds and fixtures
+passed in 7.004 s Vista and 6.708 s Win7. No production change.
+
+| Overlay | Model query | Current mode | Shared primary | Desktop result |
+| --- | --- | --- | --- | --- |
+| Win7 SP1 | success, 1000 (WDDM 1.0) | 1024x768 | opened, exit 0 | same P3 driver as the 9007 observation |
+| Vista SP2 | C000000D, no value | 800x600 | opened, exit 0 | 9016 hardware/configuration assessment, HAL S_OK, DWM off |
+
+Both returned format 21 at 60 Hz, 256 MiB, flip queues 0 hardware and
+30 software, interval flag 0, source 0 and one 24-byte allocation
+descriptor. See win7-model-primary, vista-model-details and
+vista-model-verify. Kernel recognition on Win7 contradicts a literal
+absence of WDDM. It does not prove that desktop admission succeeded.
+The [D3D9 enumeration rules](https://learn.microsoft.com/en-us/windows/win32/direct3d9/converting-to-directx-9)
+treat alpha and non-alpha variants equivalently. Do not infer a
+format rejection or change the format table from that observation.
