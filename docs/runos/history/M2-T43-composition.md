@@ -2217,3 +2217,29 @@ Vista composition and windowed FlipEx failures distinct and open.
 
 Both hosts exited zero. Installed disks unchanged. Removed temporary
 observer, raw capture, loose binaries and media. O free 280.70 GiB.
+
+### S3 P74 Screen fill contract and flip dispatch boundary
+
+The [Present input](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_d3dddiarg_present)
+allows a screen color fill without a source. Forward absent allocations
+as zero and validate subresource indices only for supplied surfaces.
+Keep the existing callback, context, miniport color and result. No new
+packet or fallback. Tests cover implicit and explicit destinations,
+invalid supplied indices, missing flip/blit sources and callback errors.
+Production +6/-3 lines and fixtures +22/-3. Strict Vista and Win7 builds
+with allocation, mode and runtime checks passed in 6.523 and 6.447 s.
+
+In visible isolated Overlays, step 117 recorded no preceding failing
+return among 49 instrumented UMD operations on Vista. Steps 118 and
+119 added temporary typed reporting for 34 unassigned non-video entries
+in the test package only. None reported before failure. Both exclusive
+tests allocated one ordinary XRGB target (flags 0x81), then Flush and
+c0000005 in d3d9.dll at 3cc60 on Vista SP2 (800x600) and 497d3 on
+Win7 SP1 (1024x768). Win7 stock Aero was visible. Its windowed FLIPEX
+allocated three 320x240 shared targets, cleared successfully and failed
+at 1bf53. No Present entry observed. These results narrow dispatch
+in the test process only. Color fill is a separate correction, not a
+fix for primary acquisition. Retained vista-step118-results and
+win7-step119-selected, trace and exclusive captures. Both processes
+exited zero after shutdown. Removed the temporary instruments and media.
+S3 remains open. No joint acceptance or installed disk changes.

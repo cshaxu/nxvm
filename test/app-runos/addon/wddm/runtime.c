@@ -124,8 +124,12 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE device, D3DDDI
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_present(HANDLE device, const D3DDDICB_PRESENT *args)
 {
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hContext == device &&
-        args->hSrcAllocation == 17 && !args->hDstAllocation);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hContext == device);
+    if (!args->hSrcAllocation) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!args->hDstAllocation || args->hDstAllocation == 17);
+        return args->hDstAllocation ? E_OUTOFMEMORY : S_OK;
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hSrcAllocation == 17 && !args->hDstAllocation);
     return D3DERR_DEVICELOST;
 }
 
@@ -207,9 +211,24 @@ static void app_runos_test_addon_wddm_primary(HANDLE device, const D3DDDI_DEVICE
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnQueryResourceResidency(device, &query) == S_NOT_RESIDENT);
     }
     {
+        D3DDDIARG_PRESENT fill = {0};
+        fill.Flags.ColorFill = 1;
+        fill.SrcSubResourceIndex = fill.DstSubResourceIndex = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &fill) == S_OK);
+        fill.hDstResource = create.hResource;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &fill) == D3DERR_INVALIDCALL);
+        fill.DstSubResourceIndex = 0;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &fill) == E_OUTOFMEMORY);
+        fill.Flags.ColorFill = 0;
+        fill.Flags.Blt = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &fill) == D3DERR_INVALIDCALL);
+    }
+    {
         D3DDDIARG_PRESENT flip = {0};
-        flip.hSrcResource = create.hResource;
         flip.Flags.Flip = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &flip) == D3DERR_INVALIDCALL);
+        flip.hSrcResource = create.hResource;
+        flip.DstSubResourceIndex = 1;
         flip.FlipInterval = D3DDDI_FLIPINTERVAL_IMMEDIATE;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &flip) == D3DERR_DEVICELOST);
         flip.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;

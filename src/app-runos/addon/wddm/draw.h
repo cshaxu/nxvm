@@ -445,13 +445,16 @@ static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
     const app_runos_addon_wddm_resource *src = args->hSrcResource;
     const app_runos_addon_wddm_resource *dst = args->hDstResource;
     D3DDDICB_PRESENT request;
-    if (!src || !app_runos_addon_wddm_color_target(src) || (dst && !app_runos_addon_wddm_color_target(dst)) ||
-        args->SrcSubResourceIndex || args->DstSubResourceIndex ||
+    /* Screen fills can omit both surfaces. Only supplied handles
+     * have a subresource index. The miniport receives the color. */
+    if (!src && (!args->Flags.ColorFill || args->Flags.Blt || args->Flags.Flip)) return D3DERR_INVALIDCALL;
+    if ((src && (args->SrcSubResourceIndex || !app_runos_addon_wddm_color_target(src))) ||
+        (dst && (args->DstSubResourceIndex || !app_runos_addon_wddm_color_target(dst))) ||
         (args->Flags.Flip && args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE))
         return D3DERR_INVALIDCALL;
     SecureZeroMemory(&request, sizeof(request));
     request.hContext = device->context.hContext;
-    request.hSrcAllocation = src->allocation;
+    request.hSrcAllocation = src ? src->allocation : 0;
     request.hDstAllocation = dst ? dst->allocation : 0;
     return device->callbacks.pfnPresentCb(device->runtime, &request);
 }
