@@ -2681,3 +2681,27 @@ One metadata line replaced, no code, branch, ABI, link or host change.
 Keep the P83 host tests. No changes to the installed P79 disk, mtime
 unchanged. Removed temporary verification files, media, raw capture
 and host copy. O free 280.34 GiB. No Vista desktop credit.
+
+### S3 P88 Win7 installed package and cold desktop
+
+Step 136 used the owner-approved Direct update of the existing Win7
+Ultimate SP1 x86 installation after P87. Same published e86a5e39fc
+host bytes, same 7.14.1.4 binaries as step 135, LSI and isolated
+network. No backup, theme change, score override or host driver.
+Windows requested a restart. After restarting in Direct, both binary
+comparisons matched. See win7-step136-finish and -check. X shutdown
+exited zero. This replaces P79 on the installed sample.
+
+Step 137 removed the test floppy and started a fresh process in
+Overlay. The translucent menu opened without theme or driver setup.
+Win32_VideoController reported 7.14.1.4. See win7-step137-menu and
+-video. X shutdown exited zero. Full VHD SHA-256 unchanged across
+this Overlay, 32.904 and 33.081 seconds for streaming reads. No extra
+disk copy. Removed staged binaries, media, raw capture and temporary
+comparison script. O free 280.30 GiB.
+
+Use the P87 matching package run for HAL pixels, DWM submission and
+confirmation, thumbnail and recovery. Use P83 for the host suite and
+P85 for the cumulative quality checkpoint. P86 fullscreen evidence
+is for the previous guest package. No executable or code delta here.
+This confirms Win7 persistence only. Vista and joint S4 remain open.
