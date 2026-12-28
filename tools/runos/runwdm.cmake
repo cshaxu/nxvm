@@ -75,7 +75,7 @@ if(RUNOS_VERIFY_ADDON)
     execute_process(COMMAND "${CC32}" -Os -ffreestanding -nostdlib
         -Wall -Wextra -Werror -DCOBJMACROS -D_WIN32_WINNT=0x0600
         -Wl,--entry,_start@0,--subsystem,console:6.00,--strip-all,--no-insert-timestamp
-        -o "${out}/glass.exe" "${test}/glass.c" -lshell32 -ldwmapi -ld3d9 -lgdi32 -luser32 -lkernel32
+        -o "${out}/glass.exe" "${test}/glass.c" -lshell32 -ldwmapi -ld3d9 -ldxguid -lgdi32 -luser32 -lkernel32
         WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
 endif()
 

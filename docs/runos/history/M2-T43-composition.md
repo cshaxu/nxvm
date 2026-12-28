@@ -2262,3 +2262,38 @@ builds and allocation, mode and runtime tests passed on both targets
 (Vista 6.431 s, Win7 6.366 s). Tests +49/-23 lines. This covers the
 driver callback boundary, not a hardware reset. No guest boot, package
 release or joint qualification in this step.
+
+### S3 P76 Win7 feature-level swap chain and 9Ex separation
+
+On Win7 SP1 the same hardware that fails 9Ex exclusive creation can
+acquire a primary through the compositor's 10Level9 interface. Step 120
+used D3D10.1 hardware 9_1, BGRA8 and an instrumented UMD. Windowed
+presentation opened a resource and blitted. The exclusive transition
+sent 0x9001 (primary, discard render target and render target), format
+0x15, 1024x768, followed by SetDisplayMode. Resize, Present and window
+restoration succeeded. This is a separate API and surface contract
+from P74. Do not infer that ordinary 0x81 allocations are primaries.
+
+Keep /dxgi in the existing guest glass program, late bound like
+/level9. The test links the texture interface identifier via dxguid.
+Require exact windowed and fullscreen Present success, actual exclusive
+state on both edges, successful ResizeBuffers, hardware level and final
+reference release. Use a window without background painting for this
+and /flipex following the [flip window guidance](https://learn.microsoft.com/en-us/windows/win32/direct3darticles/direct3d-9ex-improvements).
+Inspect the actual 9Ex chain, surface and device state before Clear.
+Keep the original two color checks and event.
+
+Win7 SP1 step 121 on the normal driver and stock Aero, scratch test
+exception reporting only. /dxgi passed, including actual states 1/0.
+The 9Ex chain reported effect 5, count 2, flags 0, 320x240 XRGB and
+state S_OK. Clear succeeded. PresentEx still failed at 1bf53. Removing
+GDI painting did not resolve it. The subsequent desktop test on the
+same adapter passed, thumbnail and Glass pixels changed and returned,
+submitted and confirmed counts 7464 to 7481, opaque 0, exit 0.
+See win7-step120-dxgi and win7-step121-dxgi, -flipex, -desktop.
+Both Overlays shut down normally. No installed media changes.
+
+Strict addon builds and fixtures passed in 8.556 s Vista, 8.022 s
+Win7. Guest test binary 31744 to 55808 bytes. Test and build +125/-8
+lines, no production edits. No Vista DXGI result or 9Ex fix claimed.
+Temporary media removed. S3 and joint acceptance remain open.

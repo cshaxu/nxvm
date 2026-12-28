@@ -342,6 +342,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
     APP_RUNOS_TEST_ADDON_WDDM_FRONT,
     APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP,
+    APP_RUNOS_TEST_ADDON_WDDM_DXGI,
     APP_RUNOS_TEST_ADDON_WDDM_FLIPEX,
     APP_RUNOS_TEST_ADDON_WDDM_FLIP,
     APP_RUNOS_TEST_ADDON_WDDM_DISCARD,
@@ -872,12 +873,40 @@ static BOOL app_runos_test_addon_wddm_visible(HWND window, D3DCOLOR color)
     return hr == S_OK && composed && pixel == expected;
 }
 
+static HRESULT app_runos_test_addon_wddm_flip_chain(IDirect3DDevice9Ex *device, HWND window)
+{
+    IDirect3DSwapChain9 *chain;
+    D3DPRESENT_PARAMETERS params;
+    IDirect3DSurface9 *buffer;
+    D3DSURFACE_DESC desc;
+    HRESULT hr = IDirect3DDevice9Ex_GetSwapChain(device, 0, &chain);
+    if (FAILED(hr)) return hr;
+    hr = IDirect3DSwapChain9_GetPresentParameters(chain, &params);
+    if (SUCCEEDED(hr)) hr = IDirect3DSwapChain9_GetBackBuffer(chain, 0, D3DBACKBUFFER_TYPE_MONO, &buffer);
+    IDirect3DSwapChain9_Release(chain);
+    if (FAILED(hr)) return hr;
+    hr = IDirect3DSurface9_GetDesc(buffer, &desc);
+    IDirect3DSurface9_Release(buffer);
+    if (FAILED(hr)) return hr;
+    hr = IDirect3DDevice9Ex_CheckDeviceState(device, window);
+    app_runos_test_addon_wddm_report("FlipEx effect %u count %u flags %lx %ux%u fmt %u state %08lx\n",
+        params.SwapEffect, params.BackBufferCount, params.Flags, desc.Width, desc.Height, desc.Format, (DWORD)hr);
+    if (params.SwapEffect != D3DSWAPEFFECT_FLIPEX || params.hDeviceWindow != window ||
+        !params.Windowed || (params.Flags & D3DPRESENTFLAG_LOCKABLE_BACKBUFFER) ||
+        desc.Width != 320 || desc.Height != 240 || desc.Format != D3DFMT_X8R8G8B8) return E_FAIL;
+    return hr;
+}
+
 static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     D3DPRESENT_PARAMETERS *params, app_runos_test_addon_wddm_probe probe, HANDLE *tokens)
 {
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED) {
         HRESULT result = app_runos_test_addon_wddm_convert(device);
         if (FAILED(result)) return result;
+    }
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIPEX) {
+        HRESULT state = app_runos_test_addon_wddm_flip_chain(device, params->hDeviceWindow);
+        if (state != S_OK) return state;
     }
     if (!params->Windowed || probe == APP_RUNOS_TEST_ADDON_WDDM_FLIPEX) {
         const D3DCOLOR colors[] = {0xff226688, 0xff884422};
@@ -1217,9 +1246,82 @@ static void app_runos_test_addon_wddm_runtime_caps(void)
     IDirect3D9Ex_Release(api);
 }
 
+/* Exercise the Win7 compositor's feature level independently of 9Ex.
+ * Release every back-buffer reference before changing ownership. */
+static HRESULT app_runos_test_addon_wddm_dxgi_frame(ID3D10Device1 *device, IDXGISwapChain *chain)
+{
+    const FLOAT color[4] = {0.2f, 0.5f, 0.7f, 1.0f};
+    ID3D10Texture2D *buffer;
+    ID3D10RenderTargetView *target;
+    HRESULT hr = IDXGISwapChain_GetBuffer(chain, 0, &IID_ID3D10Texture2D, (void **)&buffer);
+    if (FAILED(hr)) return hr;
+    hr = ID3D10Device1_CreateRenderTargetView(device, (ID3D10Resource *)buffer, NULL, &target);
+    ID3D10Texture2D_Release(buffer);
+    if (FAILED(hr)) return hr;
+    ID3D10Device1_ClearRenderTargetView(device, target, color);
+    ID3D10RenderTargetView_Release(target);
+    return IDXGISwapChain_Present(chain, 1, 0);
+}
+
+static BOOL app_runos_test_addon_wddm_dxgi_mode(IDXGISwapChain *chain, BOOL exclusive)
+{
+    BOOL actual = !exclusive;
+    HRESULT hr = IDXGISwapChain_SetFullscreenState(chain, exclusive, NULL);
+    if (hr == S_OK) hr = IDXGISwapChain_GetFullscreenState(chain, &actual, NULL);
+    app_runos_test_addon_wddm_report("DXGI exclusive %d actual %d status %08lx\n", exclusive, actual, (DWORD)hr);
+    return hr == S_OK && actual == exclusive;
+}
+
+static BOOL app_runos_test_addon_wddm_dxgi(ID3D10Device1 *device, IDXGISwapChain *chain,
+    const DXGI_MODE_DESC *mode)
+{
+    HRESULT hr = app_runos_test_addon_wddm_dxgi_frame(device, chain);
+    app_runos_test_addon_wddm_report("DXGI window %08lx\n", (DWORD)hr);
+    if (hr != S_OK) return FALSE;
+    BOOL entered = app_runos_test_addon_wddm_dxgi_mode(chain, TRUE);
+    if (entered) {
+        hr = IDXGISwapChain_ResizeBuffers(chain, 1, mode->Width, mode->Height, mode->Format, 0);
+        app_runos_test_addon_wddm_report("DXGI resize %08lx\n", (DWORD)hr);
+        if (hr == S_OK) {
+            hr = app_runos_test_addon_wddm_dxgi_frame(device, chain);
+            app_runos_test_addon_wddm_report("DXGI present %08lx\n", (DWORD)hr);
+        }
+    }
+    BOOL restored = app_runos_test_addon_wddm_dxgi_mode(chain, FALSE);
+    return entered && restored && hr == S_OK;
+}
+
+static HRESULT app_runos_test_addon_wddm_swap_chain(HMODULE runtime, HWND window, ID3D10Device1 **device)
+{
+    union {
+        FARPROC entry;
+        HRESULT (WINAPI *create)(IDXGIAdapter *, D3D10_DRIVER_TYPE, HMODULE, UINT,
+            D3D10_FEATURE_LEVEL1, UINT, DXGI_SWAP_CHAIN_DESC *, IDXGISwapChain **, ID3D10Device1 **);
+    } api;
+    api.entry = GetProcAddress(runtime, "D3D10CreateDeviceAndSwapChain1");
+    if (!api.entry) return E_NOINTERFACE;
+    IDXGISwapChain *chain;
+    DXGI_SWAP_CHAIN_DESC desc = {0};
+    desc.BufferDesc.Width = GetSystemMetrics(SM_CXSCREEN);
+    desc.BufferDesc.Height = GetSystemMetrics(SM_CYSCREEN);
+    desc.BufferDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    desc.BufferCount = 1;
+    desc.SampleDesc.Count = 1;
+    desc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    desc.Windowed = TRUE;
+    desc.OutputWindow = window;
+    desc.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
+    HRESULT hr = api.create(NULL, D3D10_DRIVER_TYPE_HARDWARE, NULL, 0,
+        D3D10_FEATURE_LEVEL_9_1, D3D10_1_SDK_VERSION, &desc, &chain, device);
+    if (FAILED(hr)) return hr;
+    BOOL ok = app_runos_test_addon_wddm_dxgi(*device, chain, &desc.BufferDesc);
+    ULONG refs = IDXGISwapChain_Release(chain);
+    return ok && !refs ? S_OK : E_FAIL;
+}
+
 /* Probe the Win7 desktop API independently of the 9Ex checks.
  * Late binding keeps the Vista probe usable without the platform update. */
-static BOOL app_runos_test_addon_wddm_level9(void)
+static BOOL app_runos_test_addon_wddm_level9(HWND window)
 {
     HMODULE runtime = LoadLibraryW(L"d3d10_1.dll");
     if (!runtime) return FALSE;
@@ -1230,7 +1332,8 @@ static BOOL app_runos_test_addon_wddm_level9(void)
     } api;
     api.entry = GetProcAddress(runtime, "D3D10CreateDevice1");
     ID3D10Device1 *device = NULL;
-    HRESULT hr = api.entry ? api.create(NULL, D3D10_DRIVER_TYPE_HARDWARE, NULL, 0,
+    HRESULT hr = window ? app_runos_test_addon_wddm_swap_chain(runtime, window, &device) :
+        api.entry ? api.create(NULL, D3D10_DRIVER_TYPE_HARDWARE, NULL, 0,
         D3D10_FEATURE_LEVEL_9_1, D3D10_1_SDK_VERSION, &device) : E_NOINTERFACE;
     app_runos_test_addon_wddm_report("D3D10.1 hardware 9_1 %08lx level9 loaded %u\n",
         (DWORD)hr, GetModuleHandleW(L"d3d10level9.dll") != NULL);
@@ -1266,6 +1369,7 @@ static BOOL app_runos_test_addon_wddm_select_probe(LPCWSTR name, app_runos_test_
         {L"/scaled", APP_RUNOS_TEST_ADDON_WDDM_SCALED},
         {L"/front", APP_RUNOS_TEST_ADDON_WDDM_FRONT},
         {L"/resetflip", APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP},
+        {L"/dxgi", APP_RUNOS_TEST_ADDON_WDDM_DXGI},
         {L"/flipex", APP_RUNOS_TEST_ADDON_WDDM_FLIPEX},
         {L"/flip", APP_RUNOS_TEST_ADDON_WDDM_FLIP},
         {L"/discard", APP_RUNOS_TEST_ADDON_WDDM_DISCARD},
@@ -1309,6 +1413,19 @@ static BOOL app_runos_test_addon_wddm_handoff(void)
         before.LowPart == after.LowPart && before.HighPart == after.HighPart;
 }
 
+/* Keep GDI background painting off the swap-chain HWND. */
+static HWND app_runos_test_addon_wddm_window(app_runos_test_addon_wddm_probe probe)
+{
+    if (probe != APP_RUNOS_TEST_ADDON_WDDM_FLIPEX && probe != APP_RUNOS_TEST_ADDON_WDDM_DXGI)
+        return CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"", WS_POPUP | SS_BLACKRECT,
+            32, 32, 320, 240, NULL, NULL, NULL, NULL);
+    WNDCLASSW cls = {.lpfnWndProc = DefWindowProcW,
+        .hInstance = GetModuleHandleW(NULL), .lpszClassName = L"RunGlassSwap"};
+    if (!RegisterClassW(&cls)) return NULL;
+    return CreateWindowExW(WS_EX_TOPMOST, cls.lpszClassName, L"", WS_POPUP,
+        32, 32, 320, 240, NULL, NULL, cls.hInstance, NULL);
+}
+
 void WINAPI start(void)
 {
     int count;
@@ -1324,7 +1441,7 @@ void WINAPI start(void)
         probe = APP_RUNOS_TEST_ADDON_WDDM_DESKTOP;
     } else if (count == 2 && !lstrcmpW(args[1], L"/level9")) {
         LocalFree(args);
-        ExitProcess(!app_runos_test_addon_wddm_level9());
+        ExitProcess(!app_runos_test_addon_wddm_level9(NULL));
     } else if (count == 2 && !lstrcmpW(args[1], L"/gamma")) {
         LocalFree(args);
         ExitProcess(!app_runos_test_addon_wddm_gamma());
@@ -1351,12 +1468,12 @@ void WINAPI start(void)
     } else ExitProcess(2);
     LocalFree(args);
     SetProcessDPIAware();
-    back = CreateWindowExW(WS_EX_TOPMOST, L"STATIC", L"", WS_POPUP | SS_BLACKRECT,
-        32, 32, 320, 240, NULL, NULL, NULL, NULL);
+    back = app_runos_test_addon_wddm_window(probe);
     if (!back) ExitProcess(2);
     ShowWindow(back, SW_SHOW);
-    ok = probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP ? app_runos_test_addon_wddm_desktop(back)
-        : app_runos_test_addon_wddm_hardware(back, probe, tokens);
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_DESKTOP) ok = app_runos_test_addon_wddm_desktop(back);
+    else if (probe == APP_RUNOS_TEST_ADDON_WDDM_DXGI) ok = app_runos_test_addon_wddm_level9(back);
+    else ok = app_runos_test_addon_wddm_hardware(back, probe, tokens);
     if (!DestroyWindow(back)) ExitProcess(2);
     app_runos_test_addon_wddm_report("Window destroyed, exit %d\n", !ok);
     ExitProcess(!ok);
