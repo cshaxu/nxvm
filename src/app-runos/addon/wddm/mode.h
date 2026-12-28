@@ -31,6 +31,31 @@ typedef struct app_runos_addon_wddm_modes {
     ULONG count, preferred, viewport;
 } app_runos_addon_wddm_modes;
 
+enum { APP_RUNOS_ADDON_WDDM_BLANK_ROWS = 45 };
+
+static NTSTATUS app_runos_addon_wddm_scanline(HANDLE context, DXGKARG_GETSCANLINE *args)
+{
+    app_runos_addon_wddm_adapter *adapter = context;
+    ULONG mode = adapter->mode, width = mode & 4095, height = (mode >> 12) & 4095;
+    ULONG rows = height + APP_RUNOS_ADDON_WDDM_BLANK_ROWS;
+    ULONG remaining, line, i;
+    if (args->VidPnTargetId != 1) return STATUS_INVALID_PARAMETER;
+    remaining = READ_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_FRAME_REMAINING);
+    if (!height || !remaining || remaining > 65536u) return STATUS_NOT_SUPPORTED;
+    for (i = 0; i < RTL_NUMBER_OF(app_runos_addon_wddm_timings); ++i) {
+        const app_runos_addon_wddm_timing *timing = app_runos_addon_wddm_timings + i;
+        if (timing->width == width && timing->height == height) {
+            rows = timing->rows;
+            break;
+        }
+    }
+    /* The vertical interrupt marks the beginning of blanking. */
+    line = ((65536u - remaining) * rows) >> 16;
+    args->InVerticalBlank = line < rows - height;
+    args->ScanLine = args->InVerticalBlank ? 0 : line - (rows - height);
+    return STATUS_SUCCESS;
+}
+
 static ULONG app_runos_addon_wddm_offer(app_runos_addon_wddm_modes *list, ULONG w, ULONG h)
 {
     ULONG i;
@@ -42,7 +67,7 @@ static ULONG app_runos_addon_wddm_offer(app_runos_addon_wddm_modes *list, ULONG 
     item->height = h;
     /* Virtual 60 Hz signal, using the blanking interval of 1080p. */
     item->columns = w + 280;
-    item->rows = h + 45;
+    item->rows = h + APP_RUNOS_ADDON_WDDM_BLANK_ROWS;
     item->hz = item->columns * item->rows * 60;
     return i;
 }

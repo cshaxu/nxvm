@@ -13,6 +13,8 @@ typedef struct app_runos_addon_wddm_adapter {
     ULONG mode, origin;
 } app_runos_addon_wddm_adapter;
 
+#undef READ_REGISTER_ULONG
+#define READ_REGISTER_ULONG(port) (*(port))
 #undef WRITE_REGISTER_ULONG
 #define WRITE_REGISTER_ULONG(port,value) (*(port) = (value))
 #undef READ_PORT_ULONG
@@ -66,10 +68,30 @@ static VOID app_runos_test_addon_wddm_check_monitor(app_runos_addon_wddm_adapter
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(added == RTL_NUMBER_OF(app_runos_addon_wddm_timings) + 2 && preferred == 1 && app_runos_test_addon_wddm_released == 1);
 }
 
+static void app_runos_test_addon_wddm_scanline(app_runos_addon_wddm_adapter *adapter)
+{
+    DXGKARG_GETSCANLINE line = {0};
+    ULONG saved = adapter->mode;
+    ULONG *remaining = adapter->control + APP_RUNOS_BOARD_FRAME_REMAINING;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_scanline(adapter, &line) == STATUS_INVALID_PARAMETER);
+    line.VidPnTargetId = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_scanline(adapter, &line) == STATUS_NOT_SUPPORTED);
+    *remaining = 65536;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_scanline(adapter, &line) && line.InVerticalBlank);
+    *remaining = 32768;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_scanline(adapter, &line) &&
+        !line.InVerticalBlank && line.ScanLine == 238);
+    adapter->mode = (32u << 24) | (768u << 12) | 1024;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_scanline(adapter, &line) && line.ScanLine == 365);
+    *remaining = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!app_runos_addon_wddm_scanline(adapter, &line) && line.ScanLine == 767);
+    adapter->mode = saved;
+}
+
 VOID __stdcall app_runos_test_addon_wddm_run(VOID)
 {
     static app_runos_addon_wddm_adapter adapter;
-    static ULONG ports[4], control[APP_RUNOS_BOARD_NEXT_SCANOUT + 1];
+    static ULONG ports[4], control[APP_RUNOS_BOARD_FRAME_REMAINING + 1];
     app_runos_addon_wddm_modes list;
     DXGKARG_SETVIDPNSOURCEVISIBILITY visibility = {0};
     adapter.ports = ports;
@@ -79,6 +101,7 @@ VOID __stdcall app_runos_test_addon_wddm_run(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(list.count == RTL_NUMBER_OF(app_runos_addon_wddm_timings) && list.items[list.preferred].width == 1024);
 
     adapter.mode = (32u << 24) | (521u << 12) | 664;
+    app_runos_test_addon_wddm_scanline(&adapter);
     adapter.origin = 1024;
     ports[3] = 0x80000000u | (649u << 16) | 1280;
     app_runos_test_addon_wddm_check_monitor(&adapter);

@@ -43,6 +43,14 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
     case APP_RUNOS_BOARD_PENDING: value = control->pending; break;
     case APP_RUNOS_BOARD_SUBMIT: value = control->queued; break;
     case APP_RUNOS_BOARD_SCANOUT: value = control->scanout; break;
+    case APP_RUNOS_BOARD_FRAME_REMAINING: {
+        /* Q16 frame fraction, rounded up. Zero means no active raster. */
+        const app_runos_board_display *display = control->display;
+        const lib_u32 period = display->chip.period;
+        if (display->chip.mode && display->until_retrace_ns)
+            value = (lib_u32)(((lib_u64)display->until_retrace_ns * 65536u + period - 1u) / period);
+        break;
+    }
     case APP_RUNOS_BOARD_DRAW_VERSION: value = APP_RUNOS_BOARD_DRAW_REVISION; break;
     case APP_RUNOS_BOARD_DRAW_LIMIT: value = sizeof(control->strip); break;
     case APP_RUNOS_BOARD_DMA_LIMIT: value = APP_RUNOS_BOARD_DMA_BYTES; break;

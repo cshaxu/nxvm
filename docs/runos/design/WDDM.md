@@ -42,6 +42,16 @@ next-vsync flips. Report the effective address at the existing interrupt.
 Present validates geometry. SetVidPnSourceAddress receives the resident
 page. No DMA submission or second timer is needed. Fullscreen runtime
 acceptance is still open.
+
+BAR3 word 12 is read-only. It reports the remaining fraction of
+the current frame in units of 1/65536, rounded up. Zero denotes
+an unavailable raster, including an older host. The sample comes
+from the last Machine settlement and the same next vertical
+deadline used for flips. The miniport maps that sample to the
+active signal's total rows. Blanking comes first, followed by
+zero-based visible lines. This query does not advance the clock,
+acknowledge interrupts or change the draw revision.
+
 Revision 8 and addon ABI 12 distinguish XRGB to ARGB copies from
 ordinary copies. Both 1:1 and scaled conversions read BGRX through
 the hardware stretch path, so the unused byte becomes opaque. Include

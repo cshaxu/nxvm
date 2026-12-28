@@ -600,6 +600,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(vertices[0])};
     D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLESTRIP, 0, 2};
     D3DKMT_WAITFORVERTICALBLANKEVENT blank;
+    D3DKMT_GETSCANLINE raster = {0};
     DWORD written;
     app_runos_test_addon_wddm_cadence sample;
     HRESULT result;
@@ -779,6 +780,13 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     blank.hDevice = app_runos_test_addon_wddm_device.hDevice;
     blank.VidPnSourceId = app_runos_test_addon_wddm_adapter.VidPnSourceId;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTWaitForVerticalBlankEvent(&blank));
+    raster.hAdapter = blank.hAdapter;
+    raster.VidPnSourceId = blank.VidPnSourceId;
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(D3DKMTGetScanLine(&raster));
+    if (!raster.InVerticalBlank && raster.ScanLine >= app_runos_test_addon_wddm_current.Height) {
+        result = E_FAIL;
+        goto done;
+    }
     query_data.hQuery = event.hQuery;
     query_data.pData = &completed;
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_vblanks(&blank, &sample));

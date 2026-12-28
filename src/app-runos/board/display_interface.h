@@ -29,7 +29,7 @@ typedef struct app_runos_board_display {
     app_runos_board_control control;
     nxvm_hardware_chips_svga_device chip;
     struct nxvm_hardware_board_base_state *board;
-    lib_u32 workspace, viewport;
+    lib_u32 workspace, viewport, until_retrace_ns;
     lib_bool armed, resizing;
     lib_u32 palette[256];
 } app_runos_board_display;

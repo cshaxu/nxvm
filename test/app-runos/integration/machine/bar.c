@@ -457,6 +457,13 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(result == APP_RUNOS_BOARD_DRAW_REVISION);
     lib_test_assert(x86_core_base_machine_memory_read(core, 0xf000001cu, &result, 4) == LIB_STATUS_OK);
     lib_test_assert(result == 4096u && !display->control.completed);
+    lib_u32 remaining;
+    const lib_u32 phase = 0xf0000000u + APP_RUNOS_BOARD_FRAME_REMAINING * 4u;
+    display->until_retrace_ns = display->chip.period;
+    lib_test_assert(x86_core_base_machine_memory_read(core, phase, &remaining, 4) == LIB_STATUS_OK && remaining == 65536);
+    display->until_retrace_ns = 1;
+    lib_test_assert(x86_core_base_machine_memory_read(core, phase, &remaining, 4) == LIB_STATUS_OK && remaining == 1);
+    display->until_retrace_ns = 0;
     const lib_u32 next = APP_RUNOS_BOARD_NEXT_SCANOUT * 4u;
     app_runos_test_integration_machine_gpu_write(core, next, 0);
     lib_test_assert(app_runos_board_display_origin(display) == 1024u);

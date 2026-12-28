@@ -57,13 +57,6 @@ static NTSTATUS app_runos_addon_wddm_control_interrupt(HANDLE context, DXGK_INTE
     return STATUS_SUCCESS;
 }
 
-static NTSTATUS app_runos_addon_wddm_scanline(HANDLE context, DXGKARG_GETSCANLINE *args)
-{
-    UNREFERENCED_PARAMETER(context);
-    UNREFERENCED_PARAMETER(args);
-    return STATUS_NOT_SUPPORTED;
-}
-
 /* The adapter exposes no private escapes. Only KMD-generated paging,
  * render and Present records may reach the device. */
 static NTSTATUS app_runos_addon_wddm_escape(HANDLE context, const DXGKARG_ESCAPE *args)

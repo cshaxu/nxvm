@@ -759,3 +759,15 @@ for scheduling two through four syncs. That bit stays clear.
 The /flip test still stopped working. See win7-int21-hal and
 -flip. Host exited 0, no installed disk writes. This aligns the
 capability contract but does not fix fullscreen or prove Glass.
+
+### S3 P19 raster phase
+
+Expose the existing frame deadline to GetScanLine without adding a
+clock or polling. Targeted Ninja 15 steps, BAR_PASS, strict driver
+and fixture builds Vista 7.416 s and Win7 6.791 s. Production +40/-11,
+tests +39/-1. Both Overlay SYS and DLL comparisons matched. Transfer
+including live scan line passed, 30 retraces took 484 and 500 ms
+respectively with variable individual intervals. Both HAL probes
+matched all three pixels. Composition remained off on both and Win7
+fullscreen still stopped working. See vista-phase22-check and -glass,
+win7-phase22-check, -glass and -flip. No speedup inferred.

@@ -37,7 +37,9 @@ lib_status app_runos_machine_capture(void *context, kvm_types_window_frame_stora
     app_runos_machine_engine *engine = context;
     *produced = LIB_FALSE;
     const lib_bool retrace = engine->clock.target_ticks >= engine->clock.next_video;
-    if (!app_runos_machine_frame_due(&engine->clock, engine->display.chip.period)) return LIB_STATUS_OK;
+    const lib_bool due = app_runos_machine_frame_due(&engine->clock, engine->display.chip.period);
+    engine->display.until_retrace_ns = (lib_u32)(engine->clock.next_video - engine->clock.target_ticks);
+    if (!due) return LIB_STATUS_OK;
     if (retrace && app_runos_board_display_retrace(&engine->display)) engine->halted = LIB_FALSE;
     nxvm_hardware_chips_svga_raster raster;
     if (engine->host && app_runos_board_display_raster(&engine->display, &raster)) {
