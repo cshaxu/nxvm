@@ -895,6 +895,12 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
     app_runos_test_addon_wddm_report("Adapters %u\n", IDirect3D9Ex_GetAdapterCount(api));
     ok = app_runos_test_addon_wddm_check_adapter(api, probe == APP_RUNOS_TEST_ADDON_WDDM_OUTPUT);
     D3DDISPLAYMODEEX mode = {0};
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED) {
+        hr = IDirect3D9Ex_CheckDeviceFormatConversion(api, 0, D3DDEVTYPE_HAL,
+            D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8);
+        app_runos_test_addon_wddm_report("XRGB to ARGB %08lx\n", (DWORD)hr);
+        ok &= hr == S_OK;
+    }
     params.Windowed = TRUE;
     params.BackBufferWidth = 320;
     params.BackBufferHeight = 240;

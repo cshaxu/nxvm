@@ -2425,9 +2425,9 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     request.DataSize = sizeof(formats);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[0].Format == D3DDDIFMT_A8R8G8B8 &&
-        formats[0].Operations == (texture | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET));
+        formats[0].Operations == (texture | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET | FORMATOP_MEMBEROFGROUP_ARGB));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[1].Format == D3DDDIFMT_X8R8G8B8 &&
-        formats[1].Operations == (texture | scanout | FORMATOP_SAME_FORMAT_RENDERTARGET));
+        formats[1].Operations == (texture | scanout | FORMATOP_SAME_FORMAT_RENDERTARGET | FORMATOP_CONVERT_TO_ARGB));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[2].Format == D3DDDIFMT_D16 &&
         formats[2].Operations == (FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[3].Format == D3DDDIFMT_D24S8 &&

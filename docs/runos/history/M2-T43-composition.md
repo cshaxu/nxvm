@@ -1737,3 +1737,33 @@ Do not synthesize a primary from either one. The capability alone
 was insufficient. Discard it and the extra probe. No change to the
 published driver, normal test or installed disks. These are diagnostic
 runs, not desktop performance samples. Vista admission remains open.
+
+### S3 P57 expose the implemented XRGB to ARGB conversion
+
+The S2 copy path already expands X to opaque alpha. Pair the source
+and destination [FORMATOP flags](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_formatop)
+for exactly that operation. Only XRGB remains a display mode. No
+new rendering path, packet or feature probe on the hot path. Strict
+x86 WDK builds and direct fixtures took 7.723 s Vista and 7.597 s
+Win7. The shared guest test built in 2.099 s (28672 bytes). Assert
+the exact two masks in the callback fixture. In /scaled, require
+CheckDeviceFormatConversion and still check the actual pixels.
+
+| Isolated Overlay | X to A | X and A at both sizes | Linear up and down | ResetEx |
+| --- | --- | --- | --- | --- |
+| Vista SP2 step 84 | S_OK | FF567890 and 34567890 | FF808080 | 384x288 S_OK |
+| Win7 SP1 step 85 | S_OK | FF567890 and 34567890 | FF808080 | 384x288 S_OK |
+
+See vista-step84-pixels, -select, -aero, -event. Vista /scaled
+exited zero. Selecting stock Windows Aero still produced Dwm.exe
+Application Error 1000 in d3d9.dll at 0003CC60. This capability
+corrects the format description but does not fix primary acquisition.
+Win7-step85-scaled shows the query and pixel results, not the final
+exit line. After the standard Aero theme selection, win7-step85-result
+shows PCI 5255:0004 on DISPLAY3, HAL pixels 220000 000088 052949,
+thumbnail 0000FF FF0000 0000FF, glass 6969FF FF6969 6969FF, DWM 1
+opaque 0 visible 1, submitted and confirmed 8695 to 8712, exit zero.
+These counters are not FPS. Both hosts exited normally. Removed raw
+capture and staging copies. Production +2/-2, test +8/-2, one extra
+test branch and no new production branch. No installed disk changes.
+S3 stays open for Vista. Joint acceptance remains pending.
