@@ -315,15 +315,54 @@ static HRESULT APIENTRY app_runos_addon_wddm_vol_blt(HANDLE handle, const D3DDDI
     return app_runos_addon_wddm_upload(handle, &region, first, 0, dst->levels, args);
 }
 
+/* DWM labels the boundaries of a present sequence. Each rectangle
+ * already goes straight to RenderCb in order, including the last. */
+static BOOL app_runos_addon_wddm_blt_flags(D3DDDI_BLTFLAGS flags)
+{
+    if (flags.ContinuePresentToDwm && (flags.BeginPresentToDwm || flags.EndPresentToDwm)) return FALSE;
+    flags.BeginPresentToDwm = flags.ContinuePresentToDwm = flags.EndPresentToDwm = 0;
+    return flags.Value <= D3DTEXF_LINEAR;
+}
+
+static HRESULT app_runos_addon_wddm_download(HANDLE handle, const D3DDDIARG_BLT *args)
+{
+    const app_runos_addon_wddm_resource *from = args->hSrcResource, *to = args->hDstResource;
+    const D3DDDI_SURFACEINFO *out = to->system + args->DstSubResourceIndex;
+    const RECT *dst = &args->DstRect;
+    D3DDDIARG_LOCK lock = {0};
+    D3DDDIARG_UNLOCK unlock = {0};
+    UINT rows, bytes, y;
+    BYTE *target;
+    HRESULT hr;
+    if (from->format != to->format || from->data ||
+        dst->right - dst->left != args->SrcRect.right - args->SrcRect.left ||
+        dst->bottom - dst->top != args->SrcRect.bottom - args->SrcRect.top) return D3DERR_NOTAVAILABLE;
+    lock.hResource = unlock.hResource = args->hSrcResource;
+    lock.SubResourceIndex = unlock.SubResourceIndex = args->SrcSubResourceIndex;
+    lock.Flags.ReadOnly = lock.Flags.AreaValid = 1;
+    lock.Area = args->SrcRect;
+    hr = app_runos_addon_wddm_lock(handle, &lock);
+    if (FAILED(hr)) return hr;
+    rows = app_runos_addon_wddm_units(dst->bottom - dst->top, to->format);
+    bytes = app_runos_addon_wddm_units(dst->right - dst->left, to->format) *
+        app_runos_addon_wddm_block_bytes(to->format);
+    target = (BYTE *)out->pSysMem +
+        app_runos_addon_wddm_byte_offset(dst->left, dst->top, out->SysMemPitch, to->format);
+    for (y = 0; y < rows; ++y)
+        __movsb(target + y * out->SysMemPitch, (BYTE *)lock.pSurfData + y * lock.Pitch, bytes);
+    return app_runos_addon_wddm_unlock(handle, &unlock);
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_BLT *args)
 {
     const RECT *dst = &args->DstRect, *src = &args->SrcRect;
     const app_runos_addon_wddm_resource *from = args->hSrcResource, *to = args->hDstResource;
     app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_COPY};
-    if (from->volume_depth || to->volume_depth || args->Flags.Value > D3DTEXF_LINEAR ||
+    if (from->volume_depth || to->volume_depth || !app_runos_addon_wddm_blt_flags(args->Flags) ||
         !app_runos_addon_wddm_region_valid(to, args->DstSubResourceIndex, dst) ||
         !app_runos_addon_wddm_region_valid(from, args->SrcSubResourceIndex, src))
         return D3DERR_INVALIDCALL;
+    if (to->system) return app_runos_addon_wddm_download(handle, args);
     if (from->system) {
         D3DDDIARG_TEXBLT upload = {args->hDstResource, args->hSrcResource, 0,
             {dst->left, dst->top}, *src};

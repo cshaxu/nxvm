@@ -348,3 +348,9 @@ Draw revision 24 maps to user ABI 29. Constant blend factors use
 the extended ARGB word after volume depth. Existing packet lengths
 are unchanged. D3D11 consumes normalized RGBA, including a separate
 alpha factor. The default color is opaque white.
+
+[DWM blit markers](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_d3dddi_bltflags)
+delimit ordered rectangles. Each video copy already submits on
+arrival. For a same-format, same-size system memory destination,
+lock the selected source region for reading, copy individual rows
+using each side's pitch and unlock before returning.

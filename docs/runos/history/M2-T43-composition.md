@@ -1238,3 +1238,26 @@ fixture compile found an incorrect short packet constant name.
 After correction strict Vista and Win7 builds and fixtures passed
 in 8.079 and 7.460 seconds. Incremental host GPU test 3.383 s.
 Production +58/-17, tests +43/-3.
+
+### S3 P39 DWM redirection and readback
+
+With P38, step 53 on Win7 SP1 now visibly composed the theme,
+reported DWM 1 opaque 0 and alternated pages zero and 0x300000.
+See win7-step53-late, -ready and -glass2. Hardware draws and
+Present succeeded, but the probe failed at line 618. The diagnostic
+captured a single 320x240 XRGB redirection copy with flags 0x500
+and a 1x1 ARGB readback into system memory. Neither was supported.
+The host exited normally after X.
+
+Use the existing immediate rectangle path for DWM boundaries and
+the existing resource lock for matching region downloads. Retain
+format, pitch, extent and unsupported scaling checks. Vista and
+Win7 strict builds and fixtures passed in 6.966 and 6.818 seconds.
+Production +40/-1, tests +25.
+
+Step 54, uninstrumented Win7 Overlay, reproduced the transparent
+theme. Hardware colors 220000, 000088 and 052949 matched, device
+release succeeded and DWM reported enabled and nonopaque. The
+three background samples were zero, visible 0 and exit 1. X closed
+normally. See win7-step54-theme, -full and -colors. Glass remains
+unverified.

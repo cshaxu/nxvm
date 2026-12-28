@@ -230,6 +230,11 @@ static D3DKMT_HANDLE app_runos_test_addon_wddm_unlocked;
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_lock(HANDLE handle, D3DDDICB_LOCK *args)
 {
+    if (args->hAllocation == 23 && args->Flags.ReadOnly) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->Flags.LockEntire && !args->Flags.WriteOnly);
+        args->pData = app_runos_test_addon_wddm_pixels;
+        return S_OK;
+    }
     if (args->hAllocation == 23 || (args->hAllocation == 17 && args->Flags.WriteOnly)) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->Flags.WriteOnly && args->Flags.LockEntire);
         args->pData = app_runos_test_addon_wddm_pixels;
@@ -281,6 +286,26 @@ static void app_runos_test_addon_wddm_upload(HANDLE device, const D3DDDI_DEVICEF
         app_runos_test_addon_wddm_pixels[3][3] == 3 && !app_runos_test_addon_wddm_pixels[3][4] &&
         app_runos_test_addon_wddm_pixels[4][2] == 5 && app_runos_test_addon_wddm_pixels[4][3] == 6 &&
         app_runos_test_addon_wddm_unlocked == 23);
+    {
+        D3DDDIARG_BLT read = {0};
+        read.hSrcResource = target;
+        read.hDstResource = texture.hResource;
+        read.DstRect = upload.SrcRect;
+        read.SrcRect.left = 2;
+        read.SrcRect.top = 3;
+        read.SrcRect.right = 4;
+        read.SrcRect.bottom = 5;
+        read.Flags.BeginPresentToDwm = read.Flags.EndPresentToDwm = 1;
+        read.Flags.ContinuePresentToDwm = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &read) == D3DERR_INVALIDCALL);
+        read.Flags.ContinuePresentToDwm = 0;
+        pixels[1][1] = pixels[2][2] = app_runos_test_addon_wddm_unlocked = 0;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &read) == S_OK &&
+            pixels[1][1] == 8 && pixels[2][2] == 6 && pixels[1][3] == 99 &&
+            pixels[2][0] == 4 && app_runos_test_addon_wddm_unlocked == 23);
+        --read.SrcRect.right;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnBlt(device, &read) == D3DERR_NOTAVAILABLE);
+    }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, texture.hResource) == S_OK);
 }
 
