@@ -366,19 +366,39 @@ static BOOL app_runos_test_addon_wddm_desktop(HWND back)
     return hal && visible;
 }
 
-/* Keep adapter teardown independent of format checks and CreateDeviceEx. */
+/* Verify the installed UMD through both runtimes before device creation. */
+static BOOL app_runos_test_addon_wddm_identity(IDirect3D9 *api)
+{
+    D3DADAPTER_IDENTIFIER9 id;
+    D3DCAPS9 caps;
+    HRESULT hr = IDirect3D9_GetAdapterIdentifier(api, D3DADAPTER_DEFAULT, 0, &id);
+    if (FAILED(hr)) return FALSE;
+    app_runos_test_addon_wddm_report("Driver %s %u.%u.%u.%u\n", id.Driver,
+        HIWORD(id.DriverVersion.HighPart), LOWORD(id.DriverVersion.HighPart),
+        HIWORD(id.DriverVersion.LowPart), LOWORD(id.DriverVersion.LowPart));
+    hr = IDirect3D9_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
+    if (FAILED(hr)) return FALSE;
+    app_runos_test_addon_wddm_report("HAL PS %08lx Caps2 %08lx\n", caps.PixelShaderVersion, caps.Caps2);
+    return id.DriverVersion.HighPart == MAKELONG(14, 7) &&
+        caps.PixelShaderVersion >= D3DPS_VERSION(2, 0);
+}
+
 static BOOL app_runos_test_addon_wddm_enumerate(void)
 {
+    IDirect3D9 *legacy = Direct3DCreate9(D3D_SDK_VERSION);
     IDirect3D9Ex *api;
+    BOOL ok = legacy && app_runos_test_addon_wddm_identity(legacy);
+    if (legacy) IDirect3D9_Release(legacy);
     HRESULT hr = Direct3DCreate9Ex(D3D_SDK_VERSION, &api);
     UINT count;
     app_runos_test_addon_wddm_report("Direct3DCreate9Ex %08lx\n", (DWORD)hr);
     if (FAILED(hr)) return FALSE;
     count = IDirect3D9Ex_GetAdapterCount(api);
     app_runos_test_addon_wddm_report("Adapters %u\n", count);
+    ok &= app_runos_test_addon_wddm_identity((IDirect3D9 *)api);
     IDirect3D9Ex_Release(api);
     app_runos_test_addon_wddm_report("API released\n");
-    return count == 1;
+    return ok && count == 1;
 }
 
 void WINAPI start(void)

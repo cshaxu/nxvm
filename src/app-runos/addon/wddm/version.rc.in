@@ -1,0 +1,23 @@
+1 VERSIONINFO
+FILEVERSION @version_tuple@
+PRODUCTVERSION @version_tuple@
+FILEOS 0x40004
+FILETYPE @file_type@
+FILESUBTYPE @file_subtype@
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "RunVBE WDDM development driver"
+            VALUE "FileVersion", "@version@"
+            VALUE "OriginalFilename", "@file_name@"
+            VALUE "ProductName", "RunOS"
+            VALUE "ProductVersion", "@version@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

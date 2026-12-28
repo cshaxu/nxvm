@@ -17,6 +17,19 @@ else()
 endif()
 set(out "${CMAKE_CURRENT_BINARY_DIR}/runwdm/${RUNOS_NT}")
 file(MAKE_DIRECTORY "${out}")
+# WDDM 1.0 with DirectX 9 uses the 7.14 series. Keep both PE versions
+# tied to the package the guest installed.
+find_program(RUNOS_WINDRES NAMES i686-w64-mingw32-windres windres REQUIRED)
+file(STRINGS "${src}/runwdm.inf" driver_ver REGEX "^DriverVer=")
+string(REGEX REPLACE "^DriverVer=[^,]+," "" version "${driver_ver}")
+string(REPLACE "." "," version_tuple "${version}")
+function(runos_wddm_version file_name file_type file_subtype)
+    configure_file("${src}/version.rc.in" "${out}/${file_name}.rc" @ONLY)
+    execute_process(COMMAND "${RUNOS_WINDRES}" -O res -i "${file_name}.rc" -o "${file_name}.res"
+        WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
+endfunction()
+runos_wddm_version(runwdm.sys 3 4)
+runos_wddm_version(runumd.dll 2 0)
 set(common /nologo /c /TC /W3 /WX /Zl /Zp8 /D_X86_ /Di386
     /DWINVER=${nt} /D_WIN32_WINNT=${nt} /DNTDDI_VERSION=${nt}0000
     /DD3D_UMD_INTERFACE_VERSION=D3D_UMD_INTERFACE_VERSION_VISTA
@@ -25,14 +38,14 @@ execute_process(COMMAND "${RUNOS_CL32}" ${common} /kernel /DRUNOS_WDDM "${src}/a
     WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${bin}/link.exe" /nologo /driver /machine:x86
     /subsystem:native,6.00 /nodefaultlib /entry:GsDriverEntry@8 /out:runwdm.sys
-    adapter.obj viewport.obj "${WDK_LIB}/displib.lib" "${WDK_LIB}/ntoskrnl.lib"
+    adapter.obj viewport.obj runwdm.sys.res "${WDK_LIB}/displib.lib" "${WDK_LIB}/ntoskrnl.lib"
     "${WDK_LIB}/hal.lib" "${WDK_LIB}/BufferOverflowK.lib"
     WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${RUNOS_CL32}" ${common} "${src}/runtime.c"
     WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${bin}/link.exe" /nologo /dll /entry:DllMain@12 /subsystem:windows,6.00 /machine:x86
     /nodefaultlib /out:runumd.dll /export:OpenAdapter=_OpenAdapter@4
-    runtime.obj "${WDK_LIB}/kernel32.lib" "${WDK_LIB}/BufferOverflowU.lib"
+    runtime.obj runumd.dll.res "${WDK_LIB}/kernel32.lib" "${WDK_LIB}/BufferOverflowU.lib"
     WORKING_DIRECTORY "${out}" COMMAND_ERROR_IS_FATAL ANY)
 configure_file("${src}/runwdm.inf" "${out}/runwdm.inf" @ONLY NEWLINE_STYLE CRLF)
 

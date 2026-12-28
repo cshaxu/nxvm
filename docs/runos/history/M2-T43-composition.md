@@ -190,3 +190,29 @@ failure after an allocation slot was filled, retry with the original
 owner and exactly one release. The two strict addon checks passed
 (Vista 5.362 s, Win7 5.191 s). This is callback coverage only.
 No successful global publication or DWM composition observed.
+
+## S2 adapter inventory and runtime identity
+
+Win7 WMI reported a blank AdapterRAM despite KMT reporting 256 MiB.
+Publish the validated byte capacity at start in the adapter's own
+[software key](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/dispmprt/ns-dispmprt-_dxgk_device_info)
+for [Win32_VideoController](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-videocontroller).
+The package previously used 6.0.0.2 and no PE version. Use the
+[WDDM DirectX 9 series](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/version-numbers-for-windows-vista-display-drivers)
+with INF as the sole version source for both resources. No ABI change.
+
+Strict addon builds with checks took 6.661 s Vista and 6.320 s Win7.
+Both x86 Overlays reported 268435456 bytes, version 7.14.1.3 and one
+openable shared primary. Both Direct3D 9 and 9Ex independently found
+runumd.dll 7.14.1.3 with HAL PS FFFF0200 and Caps2 A0000000.
+See vista714-clear and win7-714-d3dfinal. Development checks only.
+
+Win7 WinSAT dwm returned zero but graphicsop.cpp line 263 aborted the
+test. Even after reboot the features XML paired the RunVBE PCI ID and
+correct memory with a 2006 driver version 6.1.7600.16385, DX9 and LDDM
+both zero. PnP showed only RunVBE at 7.14.1.3. See win7-ver714-run,
+win7-714-tail, win7-714-xmltype and win7-714-pnp. No proof that this
+mismatch causes resource refusal. The independent shared allocation
+still failed C000000D. A disposable blank global texture with NonSecure
+also failed (win7-public43-run). No access policy change retained.
+No installed disk, driver score or formal release changed.

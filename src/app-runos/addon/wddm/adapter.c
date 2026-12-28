@@ -47,6 +47,20 @@ static NTSTATUS app_runos_addon_wddm_stop(PVOID context)
     return adapter->kernel.DxgkCbUnmapMemory(adapter->kernel.DeviceHandle, page);
 }
 
+/* Win32_VideoController reads the adapter software key. Publish usable
+ * VRAM, not the rounded PCI BAR size. Inventory is optional for scanout. */
+static void app_runos_addon_wddm_inventory(PUNICODE_STRING path, ULONG capacity)
+{
+    UNICODE_STRING name = RTL_CONSTANT_STRING(L"HardwareInformation.MemorySize");
+    OBJECT_ATTRIBUTES attributes;
+    HANDLE key;
+    InitializeObjectAttributes(&attributes, path, OBJ_KERNEL_HANDLE | OBJ_CASE_INSENSITIVE, NULL, NULL);
+    if (NT_SUCCESS(ZwOpenKey(&key, KEY_SET_VALUE, &attributes))) {
+        ZwSetValueKey(key, &name, 0, REG_DWORD, &capacity, sizeof(capacity));
+        ZwClose(key);
+    }
+}
+
 static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start,
     PDXGKRNL_INTERFACE kernel, PULONG sources, PULONG children)
 {
@@ -101,6 +115,7 @@ static NTSTATUS app_runos_addon_wddm_start(PVOID context, PDXGK_START_INFO start
         app_runos_addon_wddm_stop(adapter);
         return status;
     }
+    app_runos_addon_wddm_inventory(&info.DeviceRegistryPath, adapter->capacity);
     adapter->interrupt_mask = APP_RUNOS_ADDON_WDDM_DMA | APP_RUNOS_BOARD_VIEWPORT;
     WRITE_REGISTER_ULONG(adapter->control + APP_RUNOS_BOARD_MASK, adapter->interrupt_mask);
     *sources = 1;
