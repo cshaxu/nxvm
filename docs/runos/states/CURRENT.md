@@ -135,9 +135,28 @@ check, diff and actual remote verification.
 Reviewed the network delivery, performance evidence, links and unchanged
 queue. Closed with this documentation delivery.
 
-## Current status
+## Active packet
 
-No active T. [T42 closed](../history/M2-T42-9ex.md#s6-disposition). See the [queue](QUEUE.md#next-m2-candidates).
+### M2 T43 S1 Composition requirements
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | New. [T42 closed](../history/M2-T42-9ex.md#s6-disposition). |
+| Admission And Approval | Owner approved RunOS T43 after 6f43cd4ecd. Parallel research, main integration. |
+| Original Owner Request | 优先让DWM真正调用我们的GPU，补齐实际缺失的能力。先整体code complete再统一验收一次，用Vista SP2和Win7 SP1实测，做好八项质量自审。 |
+| Objective | Observe actual DWM use or rejection on both systems. Reproduce composition, sharing and presentation requirements. |
+| Non-goals | No forced scores, system binary changes, software renderer, installed disk mutation or frozen edits. T44 owns visible Glass. |
+| Reference Baseline | 6f43cd4ecd. Preserve 1:1 rendering and Basic fallback. |
+| Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). P1 admission, P2 probes, P3 findings and transition. |
+| Files And ABI Surface | RunOS WDDM addon and matching tests, Board packet, Machine GPU, package tooling and records. |
+| Applicable Rules | [Reading set](../README.md#task-reading-set), [WDDM](../design/WDDM.md), source policy, architecture, coding, execution, documentation and performance. |
+| Verification | Strict addon builds, targeted tests, visible serial Overlay on Vista SP2 and Win7 SP1 x86. Joint RunOS Large after implementation. |
+| Expected Markers | Actual process, callback or refusal and status, reproducible test requests. |
+| Asset Needs | Existing WDK and installed NT6 media. Temporary outputs within local budget. |
+| Reporting Requirements | Evidence per OS, host proof, timings, size, failures, eight gates and cleanup. |
+| Stop Conditions | Incorrect claims, lost fallback, unauthorized scope or O below 275 GiB. |
+| Exit Criteria | Identify both DWM paths and actionable gaps, preserve negative evidence. |
+| Similar-Issue Sweep | Review clip mapping, allocation lifetime, queue ordering and rejection across host and guest. |
 
 ## Earlier deliveries
 

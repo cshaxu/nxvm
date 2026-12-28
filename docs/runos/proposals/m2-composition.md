@@ -13,3 +13,7 @@ Require a reproducible composition workload, explicit unsupported
 results and bounded resources. Retain the Basic fallback. Deliver
 the implementation and measured feature set to [Glass](m2-glass.md).
 Only T44 accepts visible hardware composition on both desktops.
+
+## Sequence
+
+S1 captures real DWM requests and reproduces missing paths. S2 implements presentation and shared resources. S3 closes observed rendering and synchronization gaps. S4 joins dual guest and RunOS evidence.

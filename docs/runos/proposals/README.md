@@ -29,10 +29,11 @@
 
 [T42 Direct3D 9Ex runtime](../proposals/m2-9ex.md) closed at [S6](../history/M2-T42-9ex.md#s6-disposition).
 
+[T43 desktop rendering](../proposals/m2-composition.md) is active at [S1](../states/CURRENT.md#active-packet).
+
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
-1. [Desktop rendering and shared resources](m2-composition.md).
-2. [Hardware Aero Glass on both guests](m2-glass.md).
-3. [GPU performance and recovery across hosts](m2-gpu.md).
-4. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
-5. [Optional dual vCPU](m2-dual-vcpu.md).
+1. [Hardware Aero Glass on both guests](m2-glass.md).
+2. [GPU performance and recovery across hosts](m2-gpu.md).
+3. [NT6 combined acceptance and M1 regression](m2-acceptance.md).
+4. [Optional dual vCPU](m2-dual-vcpu.md).

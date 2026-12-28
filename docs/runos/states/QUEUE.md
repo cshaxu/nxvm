@@ -176,13 +176,14 @@ T41 [WDDM display and recovery](../proposals/m2-wddm.md) closed with [S15 qualit
 
 ## Next M2 candidates
 
+[T43 desktop rendering](../proposals/m2-composition.md) is active at [S1](../states/CURRENT.md#active-packet).
+
 Keep one VP through combined acceptance. Allocate identifiers at admission.
 
-1. [Desktop rendering and shared resources](../proposals/m2-composition.md).
-2. [Hardware Aero Glass on both guests](../proposals/m2-glass.md).
-3. [GPU performance and recovery across hosts](../proposals/m2-gpu.md).
-4. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
-5. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
+1. [Hardware Aero Glass on both guests](../proposals/m2-glass.md).
+2. [GPU performance and recovery across hosts](../proposals/m2-gpu.md).
+3. [NT6 combined acceptance and M1 regression](../proposals/m2-acceptance.md).
+4. [Optional dual vCPU](../proposals/m2-dual-vcpu.md).
 
 ## Later work
 
