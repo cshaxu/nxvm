@@ -1370,3 +1370,31 @@ No paired speedup claim. Menu dismissed, host X exit zero.
 See win7-step61-theme, -close, -glass, -menu and -return.
 The high interactive latency remains open. No installed disk
 changes or formal release. Vista remains blocked at P41.
+
+### S3 ordered indexed draws on Win7
+
+Step 62 sampled completion of host draws in the P44 development
+build. At 10 MHz the 6,616 three-vertex packets with pixel/vertex
+lengths 3/15 spent 5,814 ms in submission and 3,435 ms from return
+through collection. This includes waiting, not just GPU time.
+No four-vertex packets in that group. Two neighboring triangles
+with a common edge in reverse order fit the existing strip packet.
+Rotate cyclically to preserve winding and vertex attributes. No
+reordering between primitives, draw calls or state changes.
+
+Step 63 same diagnostic, 5,857 four-vertex packets in that group
+and no triples, 6,021 + 3,743 ms. Per triangle 1.398 to 0.834 ms
+(-40.4 percent). Different interactions, no desktop speedup claim.
+The installer dialog remained open behind the desktop. Dismissed
+it explicitly before checking the command prompt. Exclude these
+input timings. HAL results 220000, 000088, 052949 and DWM 1 opaque
+0 visible 1 with BGR 6969ff ff6969 6969ff, probe exit zero.
+See win7-step62.txt, win7-step63.txt and win7-step63-pixels.
+Both used isolated Win7 Overlay. No Vista runtime claim.
+
+The initial fixture displaced a cumulative count at line 625.
+Run pair cases after texture controls, restore bindings and check
+the subsequent solid draw by its own delta. Opposite winding and
+unrelated indices stay separate. Strict Vista/Win7 builds and
+fixtures 9.498/6.902 seconds. Production +26, tests +26/-1.
+No protocol or new lifecycle. No Large or release yet.

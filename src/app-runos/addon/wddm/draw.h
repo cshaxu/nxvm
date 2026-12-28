@@ -125,6 +125,25 @@ static BOOL app_runos_addon_wddm_bind_sources(const app_runos_addon_wddm_client 
     return TRUE;
 }
 
+/* Two ordered triangles sharing a reversed edge fit one strip. Cyclic
+ * rotation preserves winding. Only Gouraud shading is supported. */
+static BOOL app_runos_addon_wddm_pair(UINT *v, const UINT *next)
+{
+    UINT i, j;
+    for (i = 0; i < 3; ++i) {
+        UINT a = v[i], b = v[(i + 1) % 3], c = v[(i + 2) % 3];
+        for (j = 0; j < 3; ++j) {
+            if (next[j] != c || next[(j + 1) % 3] != b) continue;
+            v[0] = a;
+            v[1] = b;
+            v[2] = c;
+            v[3] = next[(j + 2) % 3];
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device,
     D3DPRIMITIVETYPE type, UINT count, INT base, UINT start, const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed)
 {
@@ -167,6 +186,13 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
             if (!app_runos_addon_wddm_vertex_index(device, indexed, start + relative, base,
                     packet.last_vertex, &packet.vertex[i]))
                 return D3DERR_INVALIDCALL;
+        }
+        if (indexed && type == D3DPT_TRIANGLELIST && n + 1 < count) {
+            UINT next[3];
+            for (i = 0; i < 3; ++i)
+                if (!app_runos_addon_wddm_vertex_index(device, indexed, start + 3 * (n + 1) + i,
+                        base, packet.last_vertex, &next[i])) return D3DERR_INVALIDCALL;
+            if (app_runos_addon_wddm_pair(packet.vertex, next)) packet.count = 4;
         }
         hr = app_runos_addon_wddm_send(device, device->target, NULL, &command, &packet);
         if (FAILED(hr)) return hr;

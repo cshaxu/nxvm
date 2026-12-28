@@ -541,6 +541,28 @@ static void app_runos_test_addon_wddm_index_buffers(HANDLE device, const D3DDDI_
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 2);
 }
 
+static void app_runos_test_addon_wddm_pairs(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip)
+{
+    static const WORD triangles[] = {1, 2, 3, 3, 4, 1, 1, 2, 3, 2, 3, 4, 1, 2, 3, 4, 5, 6};
+    static const FLOAT points[6][4] = {{1}, {2}, {3}, {4}, {5}, {6}};
+    D3DDDIARG_SETSTREAMSOURCEUM stream = {0, sizeof(points[0])};
+    D3DDDIARG_DRAWINDEXEDPRIMITIVE draw = {D3DPT_TRIANGLELIST, -1, 1, 6, 0, 2};
+    UINT before = app_runos_test_addon_wddm_submitted;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetIndicesUm(device, 2, triangles) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 4 && app_runos_test_addon_wddm_submitted == before + 1);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[0][0][0] == 0x40000000u && strip->inputs[1][0][0] == 0x40400000u &&
+        strip->inputs[2][0][0] == 0x3f800000u && strip->inputs[3][0][0] == 0x40800000u);
+    draw.StartIndex = 6;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 3 && app_runos_test_addon_wddm_submitted == before + 3);
+    draw.StartIndex = 12;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawIndexedPrimitive(device, &draw) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->count == 3 && app_runos_test_addon_wddm_submitted == before + 5);
+}
+
 static void app_runos_test_addon_wddm_stream_offset(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     static const FLOAT points[3][4] = {{1, 2}, {3, 4}, {5, 6}};
@@ -1142,6 +1164,7 @@ static void app_runos_test_addon_wddm_stencil(HANDLE device, const D3DDDI_DEVICE
 
 static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
+    UINT before = app_runos_test_addon_wddm_submitted;
     static const D3DDDIVERTEXELEMENT position = {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0};
     static const FLOAT points[3][2] = {{-1, -1}, {0, 1}, {1, -1}};
     static const UINT transform[] = {
@@ -1177,7 +1200,7 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderFunc(device, &vertex, transform) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!cmd->source_width && app_runos_test_addon_wddm_submitted == 13);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!cmd->source_width && app_runos_test_addon_wddm_submitted == before + 1);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->constants[0][0][0] == 0x3f800000u &&
         strip->constants[0][1][0] == 0x40000000u && !strip->constants[0][2][0]);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->vertex.code[0].source[1].slot ==
@@ -2183,6 +2206,8 @@ static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVI
     app_runos_test_addon_wddm_stream_offset(device, ops);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetStreamSourceUm(device, &stream, points) == S_OK);
     app_runos_test_addon_wddm_texture_controls(device, ops, strip, args.hResource);
+    app_runos_test_addon_wddm_pairs(device, ops, strip);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetIndicesUm(device, 2, indices) == S_OK);
     app_runos_test_addon_wddm_solid(device, ops);
     app_runos_test_addon_wddm_semantics(device, ops, strip);
     app_runos_test_addon_wddm_implicit(device, ops, strip, layout.ShaderHandle, args.hResource, target.hRenderTarget);
