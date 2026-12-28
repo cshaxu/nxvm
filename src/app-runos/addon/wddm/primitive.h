@@ -447,6 +447,7 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         const app_runos_addon_wddm_resource *resource = device->texture[slot];
         UINT encoding = app_runos_addon_wddm_encoding(resource->format);
         BYTE address_v = device->sampler[slot].address_v;
+        if (resource->autogen) address_v |= APP_RUNOS_BOARD_AUTOGEN;
         if (!app_runos_addon_wddm_srgb_read(resource->format))
             address_v = (BYTE)(address_v & ~APP_RUNOS_BOARD_SRGB_READ);
         if (slot) {

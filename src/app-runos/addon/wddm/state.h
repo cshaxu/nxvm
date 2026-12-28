@@ -34,7 +34,6 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_POINTSCALEENABLE:
     case D3DDDIRS_ZBIAS:
     case D3DDDIRS_ALPHATESTENABLE:
-    case D3DDDIRS_SRGBWRITEENABLE:
     case D3DDDIRS_DITHERENABLE:
     case D3DDDIRS_ANTIALIASEDLINEENABLE:
     case D3DDDIRS_EDGEANTIALIAS:
@@ -169,7 +168,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
         state->operation = (BYTE)value;
         break;
     case D3DDDIRS_COLORWRITEENABLE:
-        state->write_mask = (BYTE)(value & 15);
+        state->write_mask = (BYTE)((state->write_mask & APP_RUNOS_BOARD_SRGB_WRITE) | (value & 15));
+        break;
+    case D3DDDIRS_SRGBWRITEENABLE:
+        if (value && device->abi < APP_RUNOS_ADDON_WDDM_OUTPUT_ABI) return D3DERR_NOTAVAILABLE;
+        state->write_mask = (BYTE)((state->write_mask & 15) | (value ? APP_RUNOS_BOARD_SRGB_WRITE : 0));
         break;
     case D3DDDIRS_ALPHABLENDENABLE:
         state->blend = !!value;
@@ -299,7 +302,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
         if (device->abi < APP_RUNOS_ADDON_WDDM_VOLUME_ABI)
             return value == D3DTADDRESS_WRAP ? S_OK : D3DERR_NOTAVAILABLE;
         if (value < D3DTADDRESS_WRAP || value > D3DTADDRESS_CLAMP) return D3DERR_INVALIDCALL;
-        state->address_v = (BYTE)((state->address_v & (APP_RUNOS_BOARD_SRGB_READ | 15)) |
+        state->address_v = (BYTE)((state->address_v & ~(3u << 4)) |
             (value == D3DTADDRESS_WRAP ? 0 : value << 4));
         break;
     case D3DDDITSS_SRGBTEXTURE:

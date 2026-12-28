@@ -7,7 +7,7 @@ typedef struct app_runos_addon_wddm_resource {
     const D3DDDI_SURFACEINFO *system;
     D3DDDIFORMAT format;
     BYTE *data;
-    BOOL dynamic_texture, primary;
+    BOOL dynamic_texture, primary, autogen;
 } app_runos_addon_wddm_resource;
 
 typedef struct app_runos_addon_wddm_stream {
@@ -146,6 +146,11 @@ static BOOL app_runos_addon_wddm_surface_supported(const D3DDDIARG_CREATERESOURC
     const D3DDDI_RESOURCEFLAGS flags = args->Flags;
     BOOL compressed = app_runos_addon_wddm_compressed(args->Format);
     BOOL vector = app_runos_addon_wddm_signed_format(args->Format);
+    if (flags.AutogenMipmap)
+        return abi >= APP_RUNOS_ADDON_WDDM_OUTPUT_ABI && (flags.Texture || flags.CubeMap) &&
+            !flags.Volume && !flags.ZBuffer && !flags.SharedResource && !flags.Primary &&
+            !(flags.CubeMap && flags.RenderTarget) && args->Pool != D3DDDIPOOL_SYSTEMMEM &&
+            app_runos_addon_wddm_surface_format(args->Format);
     if (abi < APP_RUNOS_ADDON_WDDM_FORMAT_ABI &&
         (vector || args->Format == D3DDDIFMT_DXT2 || args->Format == D3DDDIFMT_DXT4)) return FALSE;
     if (flags.CubeMap && args->Format == D3DDDIFMT_V8U8) return FALSE;
@@ -180,7 +185,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     /* CreateResource reserves mip counts, sample type and refresh
      * outside their respective resource classes. */
     if (!levels || args->SurfCount != faces * levels || (!args->Flags.Volume && args->pSurfList->Depth > 1) ||
-        args->Flags.AutogenMipmap || (texture && args->MipLevels > levels) ||
+        (args->Flags.AutogenMipmap && levels != 1) || (texture && args->MipLevels > levels) ||
         ((args->Flags.RenderTarget || args->Flags.DecodeRenderTarget || args->Flags.VideoProcessRenderTarget) &&
             args->MultisampleType != D3DDDIMULTISAMPLE_NONE))
         return D3DERR_NOTAVAILABLE;
@@ -205,6 +210,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
         return S_OK;
     }
     resource->dynamic_texture = args->Flags.Dynamic && texture;
+    resource->autogen = args->Flags.AutogenMipmap;
     info.pPrivateDriverData = &data;
     info.PrivateDriverDataSize = sizeof(data);
     resource->primary = args->Flags.Primary;
@@ -224,6 +230,17 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     resource->allocation = info.hAllocation;
     args->hResource = resource;
     return S_OK;
+}
+
+/* Only the top level is visible to D3D9. The host generates the linear
+ * chain when the draw binds this allocation, after all top-level writes. */
+static HRESULT APIENTRY app_runos_addon_wddm_generate_mips(HANDLE handle,
+    const D3DDDIARG_GENERATEMIPSUBLEVELS *args)
+{
+    const app_runos_addon_wddm_resource *resource = args->hResource;
+    UNREFERENCED_PARAMETER(handle);
+    if (!resource->autogen) return D3DERR_INVALIDCALL;
+    return args->Filter == D3DDDITEXF_LINEAR ? S_OK : D3DERR_NOTAVAILABLE;
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_priority(HANDLE handle,

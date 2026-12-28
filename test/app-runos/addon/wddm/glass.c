@@ -269,6 +269,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_LUMA,
     APP_RUNOS_TEST_ADDON_WDDM_BC,
     APP_RUNOS_TEST_ADDON_WDDM_FORMATS,
+    APP_RUNOS_TEST_ADDON_WDDM_OUTPUT,
     APP_RUNOS_TEST_ADDON_WDDM_MIP,
     APP_RUNOS_TEST_ADDON_WDDM_CUBE,
     APP_RUNOS_TEST_ADDON_WDDM_VOLUME,
@@ -497,6 +498,36 @@ done:
     return hr;
 }
 
+/* The 8x8 viewport selects level one, where the sampled column averages
+ * columns 8 and 9. Point sampling keeps generation distinct from sampling. */
+static HRESULT app_runos_test_addon_wddm_output(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
+    IDirect3DTexture9 *texture, IDirect3DSurface9 *source)
+{
+    static const float white[] = {1, 1, 1, 1};
+    const D3DVIEWPORT9 view = {156, 116, 8, 8, 0.f, 1.f};
+    const RECT stripe = {9, 0, 10, 16};
+    HRESULT hr;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_SetAutoGenFilterType(texture, D3DTEXF_LINEAR));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0xff404040));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_ColorFill(device, source, &stripe, 0xffd0d0d0));
+    IDirect3DTexture9_GenerateMipSubLevels(texture);
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetSamplerState(device, 0, D3DSAMP_MIPFILTER, D3DTEXF_POINT));
+    /* Linear 136 encodes to 193.009 in sRGB, well away from a rounding tie. */
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, white, 0x888888));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_SRGBWRITEENABLE, TRUE));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, white, 0xc1c1c1));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetRenderState(device, D3DRS_SRGBWRITEENABLE, FALSE));
+    /* A top-level mutation must regenerate the hidden mip without another hint. */
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_ColorFill(device, source, &stripe, 0xff0040c0));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
+    hr = app_runos_test_addon_wddm_draw(device, back, white, 0x204080);
+done:
+    return hr;
+}
+
 static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_runos_test_addon_wddm_probe probe)
 {
     /* ps_2_0: dcl_cube or dcl_volume s0, mov r0,c0, texld r1,r0,s0, mov oC0,r1 */
@@ -547,9 +578,15 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_
         hr = app_runos_test_addon_wddm_formats(device, back, probe == APP_RUNOS_TEST_ADDON_WDDM_FORMATS);
         goto done;
     }
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_RENDERTARGET,
-        D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, NULL));
+    const BOOL output = probe == APP_RUNOS_TEST_ADDON_WDDM_OUTPUT;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateTexture(device, 16, 16, output ? 0 : 1,
+        D3DUSAGE_RENDERTARGET | (output ? D3DUSAGE_AUTOGENMIPMAP : 0), D3DFMT_A8R8G8B8,
+        D3DPOOL_DEFAULT, &texture, NULL));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_GetSurfaceLevel(texture, 0, &source));
+    if (output) {
+        hr = app_runos_test_addon_wddm_output(device, back, texture, source);
+        goto done;
+    }
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0xff226688));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_STENCIL) {
@@ -610,7 +647,7 @@ static void app_runos_test_addon_wddm_modes(IDirect3D9Ex *api, D3DFORMAT format)
     app_runos_test_addon_wddm_report("Fullscreen XRGB %08lx\n", (DWORD)hr);
 }
 
-static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
+static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api, BOOL output)
 {
     D3DADAPTER_IDENTIFIER9 id;
     D3DCAPS9 caps;
@@ -634,6 +671,7 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
         app_runos_test_addon_wddm_report("DevCaps %08lx VS %08lx PS %08lx streams %lu\n",
             caps.DevCaps, caps.VertexShaderVersion, caps.PixelShaderVersion, caps.MaxStreams);
     ok &= SUCCEEDED(hr);
+    if (output && SUCCEEDED(hr)) ok &= !!(caps.Caps2 & D3DCAPS2_CANAUTOGENMIPMAP);
     if (have_mode) {
         app_runos_test_addon_wddm_modes(api, mode.Format);
         hr = IDirect3D9Ex_CheckDeviceType(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
@@ -644,6 +682,12 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api)
             mode.Format, D3DUSAGE_RENDERTARGET, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8);
         app_runos_test_addon_wddm_report("ARGB target %08lx\n", (DWORD)hr);
         ok &= SUCCEEDED(hr);
+        if (output) {
+            hr = IDirect3D9Ex_CheckDeviceFormat(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL,
+                mode.Format, D3DUSAGE_RENDERTARGET | D3DUSAGE_AUTOGENMIPMAP, D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8);
+            app_runos_test_addon_wddm_report("ARGB autogen %08lx\n", (DWORD)hr);
+            ok &= hr == S_OK; /* D3DOK_NOAUTOGEN is a successful fallback. */
+        }
     }
     return ok;
 }
@@ -775,7 +819,7 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
         (DWORD)hr, (UINT)sizeof(caps), (UINT)sizeof(params));
     if (FAILED(hr)) return FALSE;
     app_runos_test_addon_wddm_report("Adapters %u\n", IDirect3D9Ex_GetAdapterCount(api));
-    ok = app_runos_test_addon_wddm_check_adapter(api);
+    ok = app_runos_test_addon_wddm_check_adapter(api, probe == APP_RUNOS_TEST_ADDON_WDDM_OUTPUT);
     D3DDISPLAYMODEEX mode = {0};
     params.Windowed = TRUE;
     params.BackBufferWidth = 320;
@@ -1012,6 +1056,7 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/luma")) probe = APP_RUNOS_TEST_ADDON_WDDM_LUMA;
     else if (count == 2 && !lstrcmpW(args[1], L"/bc")) probe = APP_RUNOS_TEST_ADDON_WDDM_BC;
     else if (count == 2 && !lstrcmpW(args[1], L"/formats")) probe = APP_RUNOS_TEST_ADDON_WDDM_FORMATS;
+    else if (count == 2 && !lstrcmpW(args[1], L"/output")) probe = APP_RUNOS_TEST_ADDON_WDDM_OUTPUT;
     else if (count == 2 && !lstrcmpW(args[1], L"/mip")) probe = APP_RUNOS_TEST_ADDON_WDDM_MIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/cube")) probe = APP_RUNOS_TEST_ADDON_WDDM_CUBE;
     else if (count == 2 && !lstrcmpW(args[1], L"/volume")) probe = APP_RUNOS_TEST_ADDON_WDDM_VOLUME;

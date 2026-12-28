@@ -48,7 +48,7 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11Device *device;
     struct ID3D11DeviceContext *context;
     struct ID3D11Texture2D *surface, *staging;
-    struct ID3D11RenderTargetView *view;
+    struct ID3D11RenderTargetView *view, *srgb_view;
     struct ID3D11Texture2D *depth, *depth_upload, *depth_staging;
     struct ID3D11DepthStencilView *depth_view;
     lib_u32 depth_bytes;

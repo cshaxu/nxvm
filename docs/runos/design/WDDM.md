@@ -55,6 +55,15 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 21 and ABI 26 add linear mip generation and sRGB output.
+Bit 6 of address V requests automatic levels for a single guest
+RGB level per 2D texture or cube face. The host uploads the top of
+each face at the native chain stride and generates the lower levels
+before sampling. Explicit chains retain their original layout.
+Bit 7 of the color write mask selects the sRGB render target view
+for draws. The low four bits still select the channels. Non-draw
+transfers use the linear view of the same storage.
+
 Revision 20 and ABI 25 add V8U8 and Q8W8V8U8 signed normalized
 sampling. V8U8 uses two bytes per texel and only 2D views.
 Q8W8V8U8 uses four and also supports cubes. Only codes 3 through
@@ -62,7 +71,7 @@ Q8W8V8U8 uses four and also supports cubes. Only codes 3 through
 DXT3 and DXT5. The driver preserves premultiplied data as supplied.
 Bit 7 of address V selects native sRGB decoding for RGB and BC
 inputs, independently of W addressing and mip selection. The texture
-view cache includes this bit. Render target writes remain linear.
+view cache includes this bit. Writes remain linear at revision 20.
 
 Revision 19 and ABI 24 support RGB and L8 volumes up to 256 texels
 per axis. Each mip level contains all its depth slices. Depth halves
@@ -70,7 +79,7 @@ alongside width and height down to one. Allocation and board validation
 use the same footprint calculation. A depth of zero means a non-volume
 resource. The kernel supplies slot zero depth in the extended packet
 and the remaining depths above bit 7 of each sampler code. Compact
-draws clear any previous depth. The upper nibble of address V selects
+draws clear any previous depth. Bits 4 and 5 of address V select
 the W mode. The host uses a native Texture3D view in a third resource
 bank and includes depth in its cache key. The packet size is unchanged.
 

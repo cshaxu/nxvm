@@ -1093,3 +1093,24 @@ vista-formats37-check. Win7 /level9 still failed with 80004002
 (win7-formats37-level). [sRGB writes](https://learn.microsoft.com/en-us/windows/win32/direct3d9/gamma)
 and [automatic mip generation](https://learn.microsoft.com/en-us/windows/win32/direct3d9/automatic-generation-of-mipmaps)
 remain separate capabilities. No DWM or Glass claim.
+
+### S3 P33 color output and generated levels
+
+Revision 21 and ABI 26 retain the packet layout. The hardware fixture
+passed checkpoints 93 through 99, covering channel masking, linear
+alpha, stretch and clear isolation, regeneration and cube strides.
+Invalid mask, explicit chain, L8 and volume generation were rejected.
+BAR passed. Strict Vista and Win7 addon builds with fixtures passed
+in 8.908 and 9.127 seconds. Production +86/-27, tests +187/-5.
+
+Win7 SP1 Overlay /output returned 888888 from the generated level,
+C1C1C1 with sRGB write enabled and 204080 after changing the top
+level and disabling conversion. Event complete, zero references.
+Hardware 9_1 still returned 80004002. See win7-output38-check and
+-level. The [format matrix](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/required-dxgi-formats)
+also lists V16U16 for 2D shader loads at 9_1. SHORT2N vertex
+declarations alone do not cover that texture format.
+
+Vista SP2 Overlay /output returned the same three values with
+a completed event, zero references and exit zero (vista-output38-check).
+Both guests used isolated networking. No DWM or Glass claim.

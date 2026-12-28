@@ -39,6 +39,7 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
     if (abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI) caps->Caps = D3DCAPS_READ_SCANLINE;
     caps->Caps2 = D3DCAPS2_CANSHARERESOURCE | D3DCAPS2_DYNAMICTEXTURES;
     if (abi >= APP_RUNOS_ADDON_WDDM_GAMMA_ABI) caps->Caps2 |= D3DCAPS2_FULLSCREENGAMMA;
+    if (abi >= APP_RUNOS_ADDON_WDDM_OUTPUT_ABI) caps->Caps2 |= D3DCAPS2_CANAUTOGENMIPMAP;
     caps->PresentationIntervals = D3DPRESENT_INTERVAL_IMMEDIATE | D3DPRESENT_INTERVAL_ONE;
     caps->DeviceType = D3DDEVTYPE_HAL;
     caps->DevCaps = D3DDEVCAPS_HWRASTERIZATION | D3DDEVCAPS_TEXTUREVIDEOMEMORY;
@@ -185,6 +186,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
                 entries[i].Operations |= FORMATOP_VOLUMETEXTURE;
             if (abi >= APP_RUNOS_ADDON_WDDM_FORMAT_ABI && app_runos_addon_wddm_srgb_read(format))
                 entries[i].Operations |= FORMATOP_SRGBREAD;
+            if (abi >= APP_RUNOS_ADDON_WDDM_OUTPUT_ABI && app_runos_addon_wddm_surface_format(format))
+                entries[i].Operations |= FORMATOP_SRGBWRITE | FORMATOP_AUTOGENMIPMAP;
         }
         return S_OK;
     }
@@ -300,6 +303,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     ops->pfnFlush = app_runos_addon_wddm_flush;
     ops->pfnTexBlt = app_runos_addon_wddm_tex_blt;
     ops->pfnVolBlt = app_runos_addon_wddm_vol_blt;
+    ops->pfnGenerateMipSubLevels = app_runos_addon_wddm_generate_mips;
     ops->pfnBlt = app_runos_addon_wddm_blt;
     ops->pfnSetRenderTarget = app_runos_addon_wddm_target;
     ops->pfnClear = app_runos_addon_wddm_clear;
