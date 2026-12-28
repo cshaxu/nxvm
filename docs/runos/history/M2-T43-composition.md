@@ -2053,3 +2053,51 @@ Both hosts exited zero on X. Removed staged binaries, raw capture
 and temporary image after exit. No installed disk change. This
 closes a missing conversion declaration only. Exclusive creation,
 Vista composition and joint acceptance remain open.
+
+### S3 P69 Source handoff order and both flip intervals
+
+Vista SP2 x86, isolated Overlay. Step 104 lost the preflight text
+behind the /flip error dialog. Step 105 stopped the diagnostic before
+CreateDeviceEx. DISPLAY3 was the primary output, the probe window
+was on it, foreground and top-level. 9Ex XRGB at 800x600 60 Hz
+matched GDI 32-bit dimensions and frequency. CDS_TEST with
+CDS_FULLSCREEN succeeded. This excludes a simple monitor or focus
+mismatch in the sample. It does not validate device creation.
+
+A separate step 105 fixture created an ordinary 0x81 XRGB render
+target and flushed before acquiring exclusive ownership. Creation
+of a distinct Primary, SetDisplayMode and fill succeeded. Present
+of the ordinary page returned c000000d. Release and both destroys
+succeeded. A new process reopened the ARGB desktop on the same LUID.
+See vista-step105-preflight2, -early and -reopen. The initial scratch
+build lacked the test include directory. Corrected build 611 ms,
+preflight 2.386 s. The failure occurs later than the observed 9Ex
+failure before Primary creation. Keep ordinary targets distinct.
+
+Extend /scanout to require a synchronized flip and immediate return
+with completed counts one and two. Request desktop repaint after
+release even if presentation or resource teardown failed.
+
+WDK 7.1 exposes FlipImmediateMmIo for both builds while the current
+[flip caps page](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmddi/ns-d3dkmddi-_dxgk_flipcaps)
+lists Win7 onward. The step 106 candidate cleared that bit only for
+Vista. Strict build 8.690 s. The two-page test caused guest STOP
+119 with first arguments 2 and c00000bb (vista-step106-scanout).
+The [scheduler code](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0x119---video-scheduler-internal-error)
+indicates command submission failure. This is consistent with submit.h
+rejecting DMA flips, not a direct trace of the flag. The Overlay
+rebooted and exited normally after recovery. No dump collected.
+Rejected the candidate and restored adapter.c byte for byte.
+Step 107 rebuilt Vista in 7.125 s. At 800x600 Basic, both counts
+completed, both resources retired and GDI primary reopened.
+See vista-step107-scanout.
+
+Step 108 Win7 SP1 x86 isolated Overlay used the unchanged Win7
+build (8.867 s). At 1024x768 both flips completed. Release, destroys
+and peer all returned zero. Stock Aero recovered, thumbnail and
+transparency changed twice. DWM submitted 8370 to 8435, confirmed
+8336 to 8425, opaque zero and visible one. See win7-step108-counts
+and -result. No performance comparison. All hosts exited zero.
+No installed disk change. Removed the temporary probes, extra object,
+media image, loose binaries and raw capture. Test +19/-9. Production
+unchanged. No credit for 9Ex exclusive creation or Vista composition.

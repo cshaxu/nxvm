@@ -425,6 +425,10 @@ static HRESULT app_runos_test_addon_wddm_failed(const char *stage, HRESULT statu
     return status;
 }
 
+/* The runtime retains the interval while PresentCb supplies the page. */
+static D3DDDI_FLIPINTERVAL_TYPE app_runos_test_addon_wddm_interval;
+static UINT app_runos_test_addon_wddm_count;
+
 static HRESULT APIENTRY app_runos_test_addon_wddm_flip(HANDLE handle, const D3DDDICB_PRESENT *args)
 {
     D3DKMT_CREATEDEVICE *device = handle;
@@ -437,9 +441,9 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_flip(HANDLE handle, const D3DD
     SecureZeroMemory(&present, sizeof(present));
     present.hContext = (D3DKMT_HANDLE)args->hContext;
     present.hSource = args->hSrcAllocation;
-    present.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;
+    present.FlipInterval = app_runos_test_addon_wddm_interval;
     present.Flags.Flip = present.Flags.PresentCountValid = 1;
-    present.PresentCount = 1;
+    present.PresentCount = ++app_runos_test_addon_wddm_count;
     status = D3DKMTPresent(&present);
     if (status) return app_runos_test_addon_wddm_failed("Present", status);
     state.hDevice = device->hDevice;
@@ -464,7 +468,7 @@ static HRESULT app_runos_test_addon_wddm_page(HANDLE device, HANDLE back)
     if (hr) return app_runos_test_addon_wddm_failed("Fill", hr);
     present.hSrcResource = back;
     present.Flags.Flip = 1;
-    present.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;
+    present.FlipInterval = app_runos_test_addon_wddm_interval;
     return app_runos_test_addon_wddm_ops.pfnPresent(device, &present);
 }
 
@@ -496,7 +500,13 @@ static HRESULT app_runos_test_addon_wddm_scanout(HANDLE *primary, HANDLE *back)
     hr = app_runos_test_addon_wddm_ops.pfnCreateResource(device, &args);
     if (hr) return app_runos_test_addon_wddm_failed("Back", hr);
     *back = args.hResource;
-    return app_runos_test_addon_wddm_page(device, *back);
+    app_runos_test_addon_wddm_interval = D3DDDI_FLIPINTERVAL_ONE;
+    hr = app_runos_test_addon_wddm_page(device, *back);
+    if (hr) return hr;
+    app_runos_test_addon_wddm_interval = D3DDDI_FLIPINTERVAL_IMMEDIATE;
+    hr = app_runos_test_addon_wddm_page(device, *primary);
+    if (hr) return hr;
+    return app_runos_test_addon_wddm_count == 2 ? S_OK : E_FAIL;
 }
 
 /* Exercise source ownership independently of D3D9 swap-chain creation.
@@ -524,20 +534,20 @@ static HRESULT app_runos_test_addon_wddm_owner(D3DKMT_VIDPNSOURCEOWNER_TYPE type
     if (primary) destroyed = app_runos_test_addon_wddm_ops.pfnDestroyResource(
         app_runos_test_addon_wddm_client.hDevice, primary);
     if (scanout) {
-        wsprintfA(text, "Primary %u back %u flip %08lx destroy %08lx %08lx\n",
-            !!primary, !!back, selected, retired, destroyed);
+        wsprintfA(text, "Primary %u back %u presents %u flip %08lx destroy %08lx %08lx\n",
+            !!primary, !!back, app_runos_test_addon_wddm_count, selected, retired, destroyed);
         WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
     }
     if (release) return release;
-    if (selected) return selected;
-    if (retired) return retired;
-    if (destroyed) return destroyed;
     /* This probe takes ownership directly, outside the window manager's
      * fullscreen transition. Let GDI repaint the exposed desktop even
      * when the exclusive owner did not install a new primary. */
     if (type == D3DKMT_VIDPNSOURCEOWNER_EXCLUSIVE &&
         !RedrawWindow(NULL, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN))
         return E_FAIL;
+    if (selected) return selected;
+    if (retired) return retired;
+    if (destroyed) return destroyed;
     return scanout ? S_OK : app_runos_test_addon_wddm_primary();
 }
 
