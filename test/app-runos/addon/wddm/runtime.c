@@ -70,6 +70,7 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_destroy(HANDLE handle, const D
 
 static UINT app_runos_test_addon_wddm_released;
 static UINT app_runos_test_addon_wddm_view_id;
+static HRESULT app_runos_test_addon_wddm_allocation_result;
 
 static HRESULT APIENTRY app_runos_test_addon_wddm_release_view(HANDLE handle, const D3DDDICB_DEALLOCATE *args)
 {
@@ -87,7 +88,7 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE device, D3DDDI
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && args->NumAllocations == 1 &&
         (!args->hResource || args->hResource == &app_runos_test_addon_wddm_view_id));
     args->pAllocationInfo->hAllocation = args->hResource ? 21 : 17;
-    return S_OK;
+    return app_runos_test_addon_wddm_allocation_result;
 }
 
 static UINT app_runos_test_addon_wddm_pixels[8][16];
@@ -172,6 +173,30 @@ static void app_runos_test_addon_wddm_pending_event(HANDLE device, const D3DDDI_
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnIssueQuery(device, &begin) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnGetQueryData(device, &read) == S_FALSE && !complete);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyQuery(device, event.hQuery) == S_OK);
+}
+
+static void app_runos_test_addon_wddm_shared_retry(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    D3DDDI_SURFACEINFO surface = {16, 16, 1};
+    D3DDDIARG_CREATERESOURCE args;
+    UINT before = app_runos_test_addon_wddm_released;
+    SecureZeroMemory(&args, sizeof(args));
+    args.Flags.SharedResource = args.Flags.RenderTarget = args.Flags.Texture = 1;
+    args.Pool = D3DDDIPOOL_VIDEOMEMORY;
+    args.Format = D3DDDIFMT_A8R8G8B8;
+    args.SurfCount = args.MipLevels = 1;
+    args.pSurfList = &surface;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &args) == D3DERR_INVALIDCALL);
+    args.hResource = &app_runos_test_addon_wddm_view_id;
+    /* A callback can fill the allocation slot before refusing publication. */
+    app_runos_test_addon_wddm_allocation_result = E_INVALIDARG;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &args) == E_INVALIDARG);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(args.hResource == &app_runos_test_addon_wddm_view_id &&
+        app_runos_test_addon_wddm_released == before);
+    app_runos_test_addon_wddm_allocation_result = S_OK;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &args) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_released == before + 1);
 }
 
 static void app_runos_test_addon_wddm_shared_view(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -1630,6 +1655,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     app_runos_test_addon_wddm_render_defaults(client.hDevice, &ops);
     app_runos_test_addon_wddm_sampler_defaults(client.hDevice, &ops);
     app_runos_test_addon_wddm_shared_view(client.hDevice, &ops);
+    app_runos_test_addon_wddm_shared_retry(client.hDevice, &ops);
     app_runos_test_addon_wddm_local_constants(client.hDevice, &ops);
     app_runos_test_addon_wddm_arithmetic(client.hDevice, &ops);
     app_runos_test_addon_wddm_matrices(client.hDevice, &ops);

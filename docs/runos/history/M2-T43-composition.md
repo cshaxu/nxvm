@@ -172,3 +172,21 @@ tests +70/-2 lines. No installed image or release changed.
 Evidence in the S2 archive includes win7-prim43-run, win7-ntstatus-run,
 vista-primary43-result and vista-primary43-only. Both guests exited
 normally. Publication, fullscreen and actual DWM use remain open.
+
+## S2 creation refusal and retry
+
+A Win7 diagnostic with zero allocations failed for both local and
+shared resources (win7-empty43-run). This cannot isolate sharing.
+A second probe built a DX9 context on node zero, engine affinity one.
+Context creation and destruction succeeded, the intervening single
+allocation share returned C000000D (win7-renderctx43-run). Missing
+context alone cannot explain the error. The first build required a
+CRT helper. Static scratch storage removed that dependency. Discarded
+an intermediate package before testing because the cleanup macro
+would overwrite a shadowed result. Neither scratch probe ships.
+
+The runtime fixture now checks rejection without a runtime owner,
+failure after an allocation slot was filled, retry with the original
+owner and exactly one release. The two strict addon checks passed
+(Vista 5.362 s, Win7 5.191 s). This is callback coverage only.
+No successful global publication or DWM composition observed.
