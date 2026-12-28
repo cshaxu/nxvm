@@ -2366,3 +2366,54 @@ Strict probe build 2.611 s, 56320 bytes including diagnostic reporting.
 Host exited zero. Removed scratch binaries, sources, raw frame and
 floppy image. O free 280.52 GiB. Documentation only. No installed
 disk, code, dependency, test coverage or publishing scope change.
+
+### S3 Win7 installed Aero desktop
+
+Owner authorized installed disk updates as needed after P78. Step 126
+used Direct only on Win7 Ultimate SP1 x86, isolated network. No backup.
+Installed the same development RunWDM package and selected Windows'
+own aero.theme. No score or policy override. The installer reported
+success and Personalization selected Windows 7. The last two captures
+of the console did not show the intended key actions. No input credit
+from these. Window close led to normal process exit zero.
+
+Step 127 started a new host with Overlay on that disk, still isolated.
+The test floppy was present. No setup or theme command. Ctrl+Esc
+opened a transparent Start menu. From there launch cmd and run
+glass.exe. HAL, three expected pixels and zero references on release.
+Thumbnail BGR 0000ff / ff0000 / 0000ff and glass 6969ff / ff6969 /
+6969ff before and after resizing. DWM active, opaque zero, visible
+one, exit zero. Same adapter LUID 00000000:00003ef8.
+
+| Window | Guest | Submitted | Confirmed |
+| --- | --- | --- | --- |
+| Initial | 664x521 | 2473 to 2493 | 2473 to 2493 |
+| Maximized | 1280x649 | HAL and raster only | No counter claim |
+| Restored | 664x521 | 4105 to 4131 | 4101 to 4131 |
+
+Host client 996x781 to 1920x973 and back. The fixed-width crop was
+invalid at maximum. Replaced with a scaled capture using actual host
+dimensions. See win7-step126-ready and -selected, win7-step127-cold,
+-glass, -actual and -restore. Host exited zero. No timing inference
+from differences in counter values or scripted waits.
+
+Step 128 repeated cold startup without installation or probe media in
+a separate four-file engineering preview. Ctrl+Esc opened the translucent
+menu, Escape and Ctrl+Esc reopened it. See win7-step128-menu. The local
+capture helper initially used its previous binary after strict rebuild
+diagnostics. Fixed indentation, unsigned PID conversion and bitmap
+initialization, rebuilt with warnings as errors and recaptured the menu.
+Normal X exit zero. Installed image modification time unchanged through
+both Overlay boots. No changes to Vista or the published XP config.
+
+| Development input | SHA-256 |
+| --- | --- |
+| RunOS | 55be7eed59c0f3868a259efc75c55f85cba8969e2c913e550b16296706ff2c8e |
+| RunWDM | 8589ab8b2ab9e4e04ee0f178bfa72df00e795af310ab3e01f325781e46057dcc |
+| RunUMD | 8df565a021d114f8f5da40327fb1a84defaeac29f5713ddfb61232911b33a7cf |
+
+No product or test source delta. Strict glass probe 2.449 s, 55808
+bytes. Removed temporary helper, raw frame and test media. S3 owns
+the isolated Overlay preview (1254577 bytes) until replacement by
+the qualified host. O free 280.49 GiB. No release or joint acceptance
+credit. Vista remains open.

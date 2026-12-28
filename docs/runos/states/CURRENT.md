@@ -146,7 +146,7 @@ queue. Closed with this documentation delivery.
 | Admission And Approval | Owner approved RunOS T43 after 6f43cd4ecd. Parallel research, main integration. |
 | Original Owner Request | 优先让DWM真正调用我们的GPU，补齐实际缺失的能力。先整体code complete再统一验收一次，用Vista SP2和Win7 SP1实测，做好八项质量自审。 |
 | Objective | Isolate fullscreen primary acquisition and actual DWM admission. Implement observed rendering and synchronization requirements. |
-| Non-goals | No forced scores, system binary changes, software renderer, installed disk mutation or frozen edits. T44 owns visible Glass. |
+| Non-goals | No forced scores, system binary changes, software renderer or frozen edits. Owner permits installed disk updates as needed. S3 deploys the tested Win7 driver and stock Aero theme, then verifies a cold boot. T44 owns dual-system Glass acceptance. |
 | Reference Baseline | c0a1900744. Preserve cross-process sharing, scaled presentation and Basic fallback. |
 | Candidate Proposal | [Desktop rendering](../proposals/m2-composition.md). Admission, shared resources, scaled presentation, joint evidence. |
 | Files And ABI Surface | RunOS WDDM addon and matching tests, Board packet, Machine GPU, package tooling and records. |
