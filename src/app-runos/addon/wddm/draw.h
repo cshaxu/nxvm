@@ -137,6 +137,8 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     command.width = device->target->width;
     command.height = device->target->height;
     packet.depth = device->depth_enabled && device->depth;
+    if (packet.depth && topology[shape].size == 3 && packet.bytes < APP_RUNOS_BOARD_EXTENDED_BYTES &&
+        (device->depth_bias || device->slope_bias)) packet.bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
     if (packet.depth && (device->depth->width < command.width || device->depth->height < command.height))
         return D3DERR_INVALIDCALL;
     if (!app_runos_addon_wddm_bind_sources(device, &command, &packet)) return D3DERR_INVALIDCALL;

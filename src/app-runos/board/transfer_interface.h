@@ -12,7 +12,8 @@ enum {
     APP_RUNOS_BOARD_DEPTH_REVISION = 9,
     APP_RUNOS_BOARD_RASTER_REVISION = 10,
     APP_RUNOS_BOARD_LINEAR_REVISION = 11,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_LINEAR_REVISION,
+    APP_RUNOS_BOARD_BIAS_REVISION = 12,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_BIAS_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -139,7 +140,8 @@ typedef struct app_runos_board_strip {
     app_runos_board_instruction vertex_tail[APP_RUNOS_BOARD_VERTEX_OPS - APP_RUNOS_BOARD_INSTRUCTIONS];
     app_runos_board_instruction pixel_tail[APP_RUNOS_BOARD_PIXEL_OPS - APP_RUNOS_BOARD_INSTRUCTIONS];
     unsigned int vertex_constants[256 - 32][4];
-    unsigned int padding[8]; /* round up to a whole number of 36-byte records */
+    float depth_bias, slope_bias;
+    unsigned int padding[6]; /* round up to a whole number of 36-byte records */
     /* Only wide input draws append these 25 records. */
     unsigned int extra_inputs[4][14][4];
     unsigned int reserved;

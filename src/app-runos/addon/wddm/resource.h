@@ -20,6 +20,7 @@ typedef struct app_runos_addon_wddm_client {
     D3DDDI_DEVICECALLBACKS callbacks;
     D3DDDICB_CREATECONTEXT context;
     app_runos_addon_wddm_resource *target, *depth, *texture[APP_RUNOS_BOARD_SAMPLERS];
+    FLOAT depth_bias, slope_bias;
     BOOL depth_enabled;
     app_runos_board_texture sampler[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_addon_wddm_program_data *vertex, *pixel;

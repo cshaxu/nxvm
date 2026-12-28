@@ -993,6 +993,9 @@ static void app_runos_test_addon_wddm_depth(HANDLE device, const D3DDDI_DEVICEFU
     D3DDDIARG_SETDEPTHSTENCIL depth;
     D3DDDIARG_RENDERSTATE enable = {D3DDDIRS_ZENABLE, D3DZB_TRUE};
     D3DDDIARG_RENDERSTATE compare = {D3DDDIRS_ZFUNC, D3DCMP_GREATER};
+    D3DDDIARG_RENDERSTATE bias = {D3DDDIRS_DEPTHBIAS, 0x3e800000u}; /* 0.25 */
+    D3DDDIARG_RENDERSTATE slope = {D3DDDIRS_SLOPESCALEDEPTHBIAS, 0xbf800000u}; /* -1 */
+    UINT ordinary = app_runos_test_addon_wddm_bytes;
     D3DDDIARG_RENDERSTATE write = {D3DDDIRS_ZWRITEENABLE, FALSE};
     D3DDDIARG_CLEAR clear = {D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0x112233, 0.5f};
     D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLELIST, 0, 1};
@@ -1013,9 +1016,17 @@ static void app_runos_test_addon_wddm_depth(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.depth_func == D3DCMP_LESSEQUAL && strip->state.depth_write);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &compare) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &bias) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &slope) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &write) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.depth_func == D3DCMP_GREATER && !strip->state.depth_write);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->depth_bias == 0.25f && strip->slope_bias == -1.0f);
+    app_runos_test_addon_wddm_bytes = ordinary;
+    bias.Value = slope.Value = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &bias) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &slope) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, depth.hZBuffer) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnClear(device, &clear, 0, NULL) == D3DERR_INVALIDCALL);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 4);
@@ -1745,6 +1756,9 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK((caps->RasterCaps & D3DPRASTERCAPS_ZTEST) &&
         (caps->PrimitiveMiscCaps & D3DPMISCCAPS_MASKZ));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->Caps2 & D3DCAPS2_DYNAMICTEXTURES);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->ShadeCaps & D3DPSHADECAPS_FOGGOURAUD);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->RasterCaps & D3DPRASTERCAPS_DEPTHBIAS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->RasterCaps & D3DPRASTERCAPS_SLOPESCALEDEPTHBIAS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->Caps == D3DCAPS_READ_SCANLINE);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->StretchRectFilterCaps == (D3DPTFILTERCAPS_MINFPOINT |
         D3DPTFILTERCAPS_MAGFPOINT | D3DPTFILTERCAPS_MINFLINEAR | D3DPTFILTERCAPS_MAGFLINEAR));

@@ -55,6 +55,14 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 12 and ABI 17 give two extended padding words to
+[depth bias](https://learn.microsoft.com/en-us/windows/win32/direct3d9/depth-bias).
+Only depth-enabled triangles with nonzero offsets need promotion.
+Add the constant and the slope factor times the larger absolute
+screen-space Z derivative before depth testing. Explicit pixel
+shader depth still replaces the interpolated value. A compact
+packet never reads the optional words.
+
 Host revision 11 and addon ABI 16 add linear StretchRect for
 color surfaces, with the same two allocation references and
 validated subrectangles as point sampling. The host clamps to

@@ -33,8 +33,6 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_POINTSPRITEENABLE:
     case D3DDDIRS_POINTSCALEENABLE:
     case D3DDDIRS_ZBIAS:
-    case D3DDDIRS_DEPTHBIAS:
-    case D3DDDIRS_SLOPESCALEDEPTHBIAS:
     case D3DDDIRS_ALPHATESTENABLE:
     case D3DDDIRS_STENCILENABLE:
     case D3DDDIRS_SRGBWRITEENABLE:
@@ -120,6 +118,12 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     app_runos_board_draw_state *state = &device->state;
     UINT value = args->Value;
     switch (args->State) {
+    case D3DDDIRS_DEPTHBIAS:
+        CopyMemory(&device->depth_bias, &value, sizeof(value));
+        break;
+    case D3DDDIRS_SLOPESCALEDEPTHBIAS:
+        CopyMemory(&device->slope_bias, &value, sizeof(value));
+        break;
     case D3DDDIRS_ZENABLE:
         if (value > D3DZB_TRUE) return D3DERR_NOTAVAILABLE;
         device->depth_enabled = value == D3DZB_TRUE;

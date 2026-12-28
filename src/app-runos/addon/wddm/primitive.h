@@ -407,6 +407,9 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     if (!vertices->depth) {
         strip->state.depth_func = 0;
         strip->state.depth_write = 0;
+    } else if (vertices->count >= 3 && vertices->bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES) {
+        strip->depth_bias = device->depth_bias;
+        strip->slope_bias = device->slope_bias;
     }
     strip->state.address_u = device->sampler[0].address_u;
     strip->state.address_v = device->sampler[0].address_v;

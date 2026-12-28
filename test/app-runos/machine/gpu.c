@@ -635,6 +635,50 @@ static void app_runos_test_machine_gpu_linear(app_runos_machine_engine *engine, 
     lib_test_assert(pixels[0] == 0xff000048u && pixels[3] == 0xff0000a8u);
 }
 
+static void app_runos_test_machine_gpu_bias(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    control->render = (app_runos_board_render){.pitch = 20, .rows = 4};
+    control->packets = 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
+    app_runos_test_machine_gpu_strip(strip);
+    strip->state.depth_offset = 88;
+    strip->state.depth_pitch = 12;
+    strip->state.depth_func = 8; /* ALWAYS */
+    strip->state.depth_write = 1;
+    strip->pixel = (app_runos_board_program){.count = 1, .code = {
+        {1, 48, 15, 0, {{17, 0xe4}}},
+        {1, 62, 1, 0, {{17, 0}}} /* optional oDepth = 1 */
+    }};
+    /* Z decreases from 1 to 0 down four rows. At y=1, Z=.75 and
+     * max(|dz/dx|, |dz/dy|)=.25. D16 x=1 is the high halfword. */
+    strip->inputs[0][0][2] = strip->inputs[1][0][2] = 0x3f800000u;
+    strip->depth_bias = 0.0625f;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 44);
+    lib_test_assert((pixels[25] >> 16) == 0xcfffu);
+    strip->depth_bias = -0.5f;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 45);
+    lib_test_assert((pixels[25] >> 16) == 0x4000u);
+    strip->pixel.count = 2;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 46);
+    lib_test_assert((pixels[25] >> 16) == 0xffffu);
+    strip->pixel.count = 1;
+    strip->depth_bias = 0;
+    strip->slope_bias = 1;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 47);
+    lib_test_assert((pixels[28] >> 16) == 0xbfffu); /* y=2 adds .25 to .5 */
+    /* Only the prefix is valid. Leave both bias values in the discarded tail. */
+    control->packets = 1 + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(app_runos_board_packet);
+    strip->depth_bias = 0.125f;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 48);
+    lib_test_assert((pixels[25] >> 16) == 0xbfffu);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -753,6 +797,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_depth(&engine, pixels);
     app_runos_test_machine_gpu_clipped_stretch(&engine, pixels);
     app_runos_test_machine_gpu_linear(&engine, pixels);
+    app_runos_test_machine_gpu_bias(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

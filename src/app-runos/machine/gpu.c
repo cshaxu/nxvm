@@ -156,7 +156,7 @@ static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *progr
 static const char app_runos_machine_strip_source[] =
     "cbuffer Params { uint4 vsCode[256]; uint4 psCode[96];"
     "float4 vc[256]; float4 pc[32]; float4 inputs[8]; float4 extra[56];"
-    "uint2 len2; float2 adjust; uint xrgb,fog; };"
+    "uint2 len2; float2 adjust; uint xrgb,fog; float2 zBias; };"
     "Texture2D image[16]:register(t0); SamplerState filterState[16]:register(s0);"
     "\n#define TAP(n) case n:return image[n].SampleBias(filterState[n],uv,bias);\n"
     "float4 fetch(uint unit,float2 uv,float bias){switch(unit){"
@@ -248,15 +248,20 @@ static const char app_runos_machine_strip_source[] =
     "v.pos.xy+=adjust*v.pos.w;return v;}"
     "float4 shade(V v,out float d){float4 c=run(true,0,v,d).pos;"
     "if(fog)c.rgb=lerp(((fog>>uint3(16,8,0))&255)/255.,c.rgb,v.f);return c;}"
-    "float4 ps(V v):SV_Target{float d;return shade(v,d);}"
-    "float4 psDepth(V v,out float d:SV_Depth):SV_Target{return shade(v,d);}";
+    "float4 ps(V v):SV_Target{float d;return shade(v,d);}";
+
+static const char app_runos_machine_depth_source[] =
+    "float4 psDepth(V v,out float d:SV_Depth):SV_Target{"
+    "float z=v.pos.z; float slope=max(abs(ddx(z)),abs(ddy(z)));"
+    "v.pos.z=saturate(z+zBias.x+zBias.y*slope);return shade(v,d);}";
 
 typedef struct app_runos_machine_parameters {
     app_runos_board_instruction vs[APP_RUNOS_BOARD_VERTEX_OPS], ps[APP_RUNOS_BOARD_PIXEL_OPS];
     lib_u32 vc[256][4], pc[32][4], inputs[4][2][4], extra[4][14][4];
     lib_u32 lengths[2];
     float adjust[2];
-    lib_u32 source_xrgb, fog, padding[2];
+    lib_u32 source_xrgb, fog;
+    float depth_bias, slope_bias;
 } app_runos_machine_parameters;
 
 static lib_bool app_runos_machine_sample(const app_runos_board_instruction *op)
@@ -607,6 +612,9 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     data->adjust[1] = -1.f / (float)strip->state.height;
     data->source_xrgb = xrgb;
     data->fog = strip->state.fog;
+    const lib_bool biased = extended && strip->count >= 3 && strip->state.depth_func;
+    data->depth_bias = biased ? strip->depth_bias : 0;
+    data->slope_bias = biased ? strip->slope_bias : 0;
     ID3D11DeviceContext_Unmap(ctx, (ID3D11Resource *)gpu->parameters, 0);
     ID3D11DeviceContext_VSSetConstantBuffers(ctx, 0, 1, &gpu->parameters);
     ID3D11DeviceContext_PSSetConstantBuffers(ctx, 0, 1, &gpu->parameters);
@@ -721,8 +729,12 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
             hr = app_runos_machine_depth_bind(gpu, &strip->state, base);
             if (FAILED(hr)) return hr;
             if (!gpu->depth_pixel) {
-                hr = app_runos_machine_compile_pixel(gpu->device, app_runos_machine_strip_source,
-                    sizeof(app_runos_machine_strip_source) - 1, "psDepth", &gpu->depth_pixel);
+                const size_t prefix = sizeof(app_runos_machine_strip_source) - 1;
+                char program[sizeof(app_runos_machine_strip_source) - 1 + sizeof(app_runos_machine_depth_source)];
+                lib_memory_copy(program, app_runos_machine_strip_source, prefix);
+                lib_memory_copy(program + prefix, app_runos_machine_depth_source, sizeof(app_runos_machine_depth_source));
+                hr = app_runos_machine_compile_pixel(gpu->device, program, sizeof(program) - 1,
+                    "psDepth", &gpu->depth_pixel);
                 if (FAILED(hr)) return hr;
             }
             depth = gpu->depth_view;

@@ -838,3 +838,31 @@ four corners correct, reset and release passed. The 9_1 request still
 returned 80004002. Fullscreen /flip still stopped working after the
 P21 resource correction. See win7-linear26-check, -level-result and
 -flip. No desktop or throughput claim.
+
+### S3 P23 triangle depth bias
+
+Extend the existing packet using two former padding words. Ignore
+the tail on compact draws, lines and points. Apply normalized constant
+bias and the larger absolute screen derivative times slope scale to
+interpolated Z before explicit pixel depth. Advertise Gouraud fog
+already exercised by host checks 34 and 35. New checks 44 through 48
+cover D16 positive and negative bias, explicit depth, a descending
+Y gradient and no stale bias after returning to compact draws.
+
+The first build exceeded the C99 string literal limit. Keep the depth
+entry separate and join the two fixed strings once when compiling
+that shader. No guest program enters the compiler. Host BAR and GPU
+checks passed. Strict Vista and Win7 builds with fixtures took 8.501
+and 8.089 s. The final fog report delta reran just the UMD fixtures
+in 1.467 and 1.514 s. Production +41/-13 and tests +98/-10.
+
+Win7 SP1 Overlay at 1024x768 returned black, black and red with
+constant 0.25 and scales 0, -48 and -72. After reset the original
+red and blue checks and release passed. Hardware 9_1 still returned
+80004002. Host exited 0. See win7-bias27-check and -level.
+Vista SP2 Overlay at 800x600 passed the same five depth colors,
+event and release. Both SYS and DLL matched. The P22 linear
+upscale and downscale each returned FF808080 with all four corners
+correct, including reset and release checks. See vista-bias27-files,
+-depth and -scaled. Host exited 0. Neither result proves composition
+or a runtime speedup. No installed disk or frozen changes.

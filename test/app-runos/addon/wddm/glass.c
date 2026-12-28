@@ -143,11 +143,11 @@ static BOOL app_runos_test_addon_wddm_glass(HWND back)
         GetBValue(blue) > GetBValue(red) && red == again;
 }
 
-static HRESULT app_runos_test_addon_wddm_strip(IDirect3DDevice9Ex *device, const float *constant)
+static HRESULT app_runos_test_addon_wddm_strip(IDirect3DDevice9Ex *device, const float *constant, float ramp)
 {
-    static const float vertices[][4] = {
-        {-1.f, 1.f, 0.f, 0.f}, {1.f, 1.f, 1.f, 0.f},
-        {-1.f,-1.f, 0.f, 1.f}, {1.f,-1.f, 1.f, 1.f}
+    const float vertices[][5] = {
+        {-1.f, 1.f, ramp, 0.f, 0.f}, {1.f, 1.f, 0.375f * ramp, 1.f, 0.f},
+        {-1.f,-1.f, 0.625f * ramp, 0.f, 1.f}, {1.f,-1.f, 0.f, 1.f, 1.f}
     };
     HRESULT end;
     HRESULT hr = IDirect3DDevice9Ex_SetPixelShaderConstantF(device, 0, constant, 1);
@@ -177,18 +177,46 @@ static HRESULT app_runos_test_addon_wddm_readback(IDirect3DSurface9 *back, DWORD
 static HRESULT app_runos_test_addon_wddm_draw(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
                     const float *constant, DWORD expected)
 {
-    HRESULT hr = app_runos_test_addon_wddm_strip(device, constant);
+    HRESULT hr = app_runos_test_addon_wddm_strip(device, constant, 0.f);
     if (FAILED(hr)) return hr;
     hr = app_runos_test_addon_wddm_readback(back, expected);
     if (FAILED(hr)) return hr;
     return IDirect3DDevice9Ex_PresentEx(device, NULL, NULL, NULL, NULL, 0);
 }
 
+/* At (160,120) the 320x240 ramp has Z=0.5 and slopes -1/512, -1/640.
+ * Bias +0.25 puts it behind 0.625. A scale of -48 still fails (0.65625),
+ * then -72 passes (0.609375). Using the sum or the smaller slope fails. */
+static HRESULT app_runos_test_addon_wddm_bias(IDirect3DDevice9Ex *device,
+    IDirect3DSurface9 *back, const float *red)
+{
+    static const struct { float scale; DWORD expected; } samples[] = {
+        {0.f, 0}, {-48.f, 0}, {-72.f, 0x220000}
+    };
+    union { float number; DWORD bits; } state = {0.25f};
+    HRESULT hr = IDirect3DDevice9Ex_Clear(device, 0, NULL,
+        D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 0.625f, 0);
+    if (FAILED(hr)) return hr;
+    hr = IDirect3DDevice9Ex_SetRenderState(device, D3DRS_DEPTHBIAS, state.bits);
+    for (UINT i = 0; i < ARRAYSIZE(samples) && SUCCEEDED(hr); ++i) {
+        state.number = samples[i].scale;
+        hr = IDirect3DDevice9Ex_SetRenderState(device, D3DRS_SLOPESCALEDEPTHBIAS, state.bits);
+        if (FAILED(hr)) break;
+        hr = app_runos_test_addon_wddm_strip(device, red, 1.f);
+        if (FAILED(hr)) break;
+        hr = app_runos_test_addon_wddm_readback(back, samples[i].expected);
+    }
+    HRESULT slope = IDirect3DDevice9Ex_SetRenderState(device, D3DRS_SLOPESCALEDEPTHBIAS, 0);
+    HRESULT bias = IDirect3DDevice9Ex_SetRenderState(device, D3DRS_DEPTHBIAS, 0);
+    if (FAILED(hr)) return hr;
+    return FAILED(slope) ? slope : bias;
+}
+
 static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, BOOL depth)
 {
     static const D3DVERTEXELEMENT9 fields[] = {
-        {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0},
-        {0, 8, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0},
+        {0, 0, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0},
+        {0, 12, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0},
         D3DDECL_END()
     };
     static const float red[] = {1, 0, 0, 1}, blue[] = {0, 0, 1, 1};
@@ -212,7 +240,8 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, BOOL
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, pixel));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
     if (depth) {
-        /* The strip has clip Z zero, so MinZ selects its window depth.
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_bias(device, back, red));
+        /* The flat strip has clip Z zero, so MinZ selects its window depth.
          * A farther blue strip must fail until the depth-only clear. */
         D3DVIEWPORT9 view;
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_GetViewport(device, &view));
@@ -220,10 +249,10 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, BOOL
             D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1.f, 0));
         view.MinZ = 0.5f;
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, red));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, red, 0.f));
         view.MinZ = 0.75f;
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetViewport(device, &view));
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, blue));
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_strip(device, blue, 0.f));
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_readback(back, 0x220000));
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_Clear(device, 0, NULL, D3DCLEAR_ZBUFFER, 0, 1.f, 0));
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x000088));
