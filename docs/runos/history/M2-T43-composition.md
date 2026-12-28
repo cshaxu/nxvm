@@ -2621,3 +2621,30 @@ C, HLSL and build helper body scores against 6f43cd4ecd. Prefixes follow the fil
 | test/app-runos/machine/gpu.c | gpu_srgb_write -/1, gpu_autogen -/1, gpu_blend -/1, gpu_refresh -/3, gpu_image -/2 |
 | test/app-runos/machine/scanout.c | capture 3/3 |
 | tools/runos/shaders.c | emit -/3, compile -/4, wmain -/7 |
+
+### S3 P86 installed launch path
+
+Step 133 launched assets/runos/runos.exe directly without arguments
+or guest test media. The ignored configuration selected the installed
+Win7 SP1 x86 disk in Overlay, PCscsi and initial fullscreen. This
+covers a different startup path from the LSI windowed probe in P83.
+Release SHA-256 matches P83. Reconciled the original JUnit files with
+the receipt, 32 distinct names, no failures, errors or skips.
+
+At 144 host DPI the physical client measured 1920x1080, then
+996x781 after the product Ctrl+Alt+F chord, then 1920x1080 on
+return. The same final client measured 1280x720 from the logical
+coordinate space. The transparent menu remained usable at all three
+states. See win7-step133-full, -window, -back and -logical. The first
+window DC capture requested physical dimensions from the logical
+surface. Do not interpret its unfilled margins as physical desktop
+pixels. The foreground check declined a physical screen capture.
+The logical capture used the whole reported client. No exclusive
+swap-chain claim. This supplements the release pixel and timing probe.
+
+The temporary capture helper required gdi32 and used the display
+DPI reported by GetDeviceCaps after the initial header selection
+did not expose GetDpiForWindow. No product changes. X shutdown
+exited zero. INI hash and VHD modification time remained unchanged.
+Removed scoped helpers and raw capture. Temporary root 2.95 GiB,
+O free 280.41 GiB. No new Vista result.
