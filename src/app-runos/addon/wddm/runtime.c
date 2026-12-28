@@ -37,6 +37,7 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
     if (query->DataSize != sizeof(*caps)) return E_INVALIDARG;
     SecureZeroMemory(caps, sizeof(*caps));
     caps->Caps2 = D3DCAPS2_CANSHARERESOURCE | D3DCAPS2_DYNAMICTEXTURES;
+    caps->PresentationIntervals = D3DPRESENT_INTERVAL_IMMEDIATE | D3DPRESENT_INTERVAL_ONE;
     caps->DeviceType = D3DDEVTYPE_HAL;
     caps->DevCaps = D3DDEVCAPS_HWRASTERIZATION | D3DDEVCAPS_TEXTUREVIDEOMEMORY;
     caps->DevCaps |= D3DDEVCAPS_DRAWPRIMITIVES2 | D3DDEVCAPS_DRAWPRIMITIVES2EX |

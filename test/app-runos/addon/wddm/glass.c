@@ -407,7 +407,8 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
         hr == D3DERR_NOTAVAILABLE ? " NOTAVAILABLE" : hr == D3DERR_INVALIDCALL ? " INVALIDCALL" : "");
     if (SUCCEEDED(hr)) {
         hr = IDirect3DDevice9Ex_GetDeviceCaps(device, &caps);
-        app_runos_test_addon_wddm_report("Device caps %08lx Caps2 %08lx\n", (DWORD)hr, caps.Caps2);
+        app_runos_test_addon_wddm_report("Device caps %08lx Caps2 %08lx intervals %08lx\n",
+            (DWORD)hr, caps.Caps2, caps.PresentationIntervals);
         if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL && SUCCEEDED(hr))
             hr = app_runos_test_addon_wddm_exercise(device, &params, probe, token);
         ULONG refs = IDirect3DDevice9Ex_Release(device);

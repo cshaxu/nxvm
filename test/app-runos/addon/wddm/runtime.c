@@ -105,6 +105,13 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_allocate(HANDLE device, D3DDDI
     return app_runos_test_addon_wddm_allocation_result;
 }
 
+static HRESULT APIENTRY app_runos_test_addon_wddm_present(HANDLE device, const D3DDDICB_PRESENT *args)
+{
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hContext == device &&
+        args->hSrcAllocation == 17 && !args->hDstAllocation);
+    return D3DERR_DEVICELOST;
+}
+
 static HRESULT APIENTRY app_runos_test_addon_wddm_display_mode(HANDLE device, D3DDDICB_SETDISPLAYMODE *mode)
 {
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && mode->hPrimaryAllocation == 17);
@@ -158,6 +165,17 @@ static void app_runos_test_addon_wddm_primary(HANDLE device, const D3DDDI_DEVICE
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnQueryResourceResidency(device, &query) == S_RESIDENT_IN_SHARED_MEMORY);
         app_runos_test_addon_wddm_location = D3DDDI_RESIDENCYSTATUS_NOTRESIDENT;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnQueryResourceResidency(device, &query) == S_NOT_RESIDENT);
+    }
+    {
+        D3DDDIARG_PRESENT flip = {0};
+        flip.hSrcResource = create.hResource;
+        flip.Flags.Flip = 1;
+        flip.FlipInterval = D3DDDI_FLIPINTERVAL_IMMEDIATE;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &flip) == D3DERR_DEVICELOST);
+        flip.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &flip) == D3DERR_DEVICELOST);
+        flip.FlipInterval = D3DDDI_FLIPINTERVAL_TWO;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnPresent(device, &flip) == D3DERR_INVALIDCALL);
     }
     mode.hResource = create.hResource;
     mode.SubResourceIndex = 1;
@@ -1727,6 +1745,8 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
             (caps.DevCaps & D3DDEVCAPS_DRAWPRIMITIVES2) && (caps.DevCaps & D3DDEVCAPS_DRAWPRIMITIVES2EX));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & D3DPMISCCAPS_FOGANDSPECULARALPHA);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & 0x00002000u); /* FOGINFVF */
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PresentationIntervals ==
+            (D3DPRESENT_INTERVAL_IMMEDIATE | D3DPRESENT_INTERVAL_ONE));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxStreams == 8 && caps.NumSimultaneousRTs == 1 &&
             caps.MaxSimultaneousTextures == 8 && caps.MaxPrimitiveCount == 65535 && caps.MaxVertexIndex > 65535);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxTextureBlendStages == 8 && caps.PixelShader1xMaxValue == 1.0f &&
@@ -1853,6 +1873,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     callbacks.pfnAllocateCb = app_runos_test_addon_wddm_allocate;
     callbacks.pfnLockCb = app_runos_test_addon_wddm_lock;
     callbacks.pfnUnlockCb = app_runos_test_addon_wddm_unlock;
+    callbacks.pfnPresentCb = app_runos_test_addon_wddm_present;
     callbacks.pfnSetDisplayModeCb = app_runos_test_addon_wddm_display_mode;
     callbacks.pfnRenderCb = app_runos_test_addon_wddm_submit;
     callbacks.pfnDeallocateCb = app_runos_test_addon_wddm_release_view;

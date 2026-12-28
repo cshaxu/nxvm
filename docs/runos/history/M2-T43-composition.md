@@ -729,3 +729,33 @@ processes exited 0. Do not infer a shared cause from the Win7
 fullscreen and Vista desktop observations. Next isolate the
 primary handoff with durable probe observations independent
 of the guest screen. No performance or release claim.
+
+## S3 presentation intervals and primary boundary
+
+Win7 SP1 x86 Overlay, isolated networking. Scratch /flip error UI
+remained despite setting the test process error mode. Rebooting
+inside the same Overlay restored the display and preserved both
+logs. PID 2192 entered and returned from creation of one surface
+with flags 0x81 (not lockable render target, no Primary), then Flush.
+No entry into OpenResource, SetDisplayMode, capture handle query
+or another CreateResource. See win7-primary20-real and -flip.
+The post-reboot WinSAT measurement at 664x521 is not comparable
+to 1024x768. Desktop PID 1220 present, composition still off even
+after selecting Aero. Host exited 0.
+
+Advertise only [immediate and interval one](https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dpresent).
+The UMD ABI already requires depth revision 9, newer than MMIO
+flip revision 7. Both paths pass the same allocation and context
+to PresentCb. Test error propagation and rejection of interval two.
+The new fixture initially missed const on the WDK callback input.
+Strict checks passed in 5.967 s Vista and 5.862 s Win7 after correction.
+Production +1, tests +23/-1. No ABI change or new scheduling.
+
+Win7 non-logging Overlay DLL matched. D3D9Ex HAL reported
+8000000F, not the raw UMD mask 80000001. Do not equate runtime
+support with the separate kernel
+[FlipInterval bit](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmddi/ns-d3dkmddi-_dxgk_flipcaps)
+for scheduling two through four syncs. That bit stays clear.
+The /flip test still stopped working. See win7-int21-hal and
+-flip. Host exited 0, no installed disk writes. This aligns the
+capability contract but does not fix fullscreen or prove Glass.
