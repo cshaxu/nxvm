@@ -47,7 +47,10 @@ BAR3 word 12 is read-only. It reports the remaining fraction of
 the current frame in units of 1/65536, rounded up. Zero denotes
 an unavailable raster, including an older host. The sample comes
 from the last Machine settlement and the same next vertical
-deadline used for flips. The miniport maps that sample to the
+deadline used for flips. Hiding a negotiated source stops pixel
+fetches but preserves the vertical clock. A deadline left over
+from a longer period is unavailable until it fits the current
+period. The miniport maps a valid sample to the
 active signal's total rows. Blanking comes first, followed by
 zero-based visible lines. This query does not advance the clock
 or acknowledge interrupts. Host revision 10 and addon ABI 15

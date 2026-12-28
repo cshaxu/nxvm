@@ -1890,3 +1890,18 @@ but committed source is still enabled. The mode fixture checks all four
 cases. Strict x86 builds and addon checks passed in 8.721 s on the
 Vista target and 8.693 s on the Win7 target. Production net zero lines,
 test +9. No Glass or performance gain claimed. S3 remains open.
+
+### S3 P63 Preserve vertical phase on a hidden source
+
+BAR3 now reports the Machine deadline while an enhanced source is
+hidden, consistent with the vertical interrupt that continues in that
+state. A deadline outside the current period returns unavailable instead
+of overflowing the Q16 frame range. The miniport still checks its own
+committed mode. No new device state or clock. The runos.bar fixture
+checked a full frame while hidden, an obsolete deadline and pending
+IRQ preservation. Two objects rebuilt and one executable linked in
+one targeted build, followed by a successful bar invocation (10.0 s
+combined including tool launch). No parallel link used the LTO cache.
+Production net zero lines and test +5. Step 90 did not observe a
+scanline query in the failing interval, so this fixes a separate
+contract discrepancy. No performance claim or final acceptance.

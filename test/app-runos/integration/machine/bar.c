@@ -577,6 +577,11 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     lib_test_assert(port->ports.write(port->owner, 0, 4, 0) == LIB_STATUS_OK);
     lib_test_assert(!display->control.next_surface);
     lib_test_assert(!display->chip.mode && app_runos_board_display_retrace(display));
+    display->until_retrace_ns = display->chip.period;
+    lib_test_assert(x86_core_base_machine_memory_read(core, phase, &remaining, 4) == LIB_STATUS_OK && remaining == 65536);
+    ++display->until_retrace_ns;
+    lib_test_assert(x86_core_base_machine_memory_read(core, phase, &remaining, 4) == LIB_STATUS_OK && !remaining);
+    display->until_retrace_ns = 0;
     lib_test_assert(nxvm_hardware_board_base_pic_irq_source_is_asserted(irq));
     lib_test_assert(display->control.scanout == result);
     lib_test_assert(port->ports.write(port->owner, 0, 4, visible) == LIB_STATUS_OK);

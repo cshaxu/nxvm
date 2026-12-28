@@ -47,7 +47,7 @@ static lib_status app_runos_board_control_read(void *owner, lib_u32 address, lib
         /* Q16 frame fraction, rounded up. Zero means no active raster. */
         const app_runos_board_display *display = control->display;
         const lib_u32 period = display->chip.period;
-        if (display->chip.mode && display->until_retrace_ns)
+        if ((display->chip.mode || control->active) && display->until_retrace_ns && display->until_retrace_ns <= period)
             value = (lib_u32)(((lib_u64)display->until_retrace_ns * 65536u + period - 1u) / period);
         break;
     }
