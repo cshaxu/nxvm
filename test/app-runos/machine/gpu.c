@@ -1193,6 +1193,29 @@ static void app_runos_test_machine_gpu_blend(app_runos_machine_engine *engine, l
     lib_test_assert(pixels[6] == 0xbf123456u);
 }
 
+/* A padded upload must invalidate the previous packed picture even when
+ * the packed bytes match again. Only the second row changes. */
+static void app_runos_test_machine_gpu_refresh(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    const lib_u32 before = control->completed;
+    control->strip.count = 0;
+    control->render = (app_runos_board_render){.pitch = 20, .rows = 4, .operand = 80,
+        .source_width = 1, .source_height = 2};
+    pixels[20] = 0xff223344u;
+    pixels[21] = 0xff445566u;
+    pixels[22] = 0xff778899u;
+    const lib_u32 pitches[] = {4, 4, 4, 8, 4, 4};
+    for (unsigned i = 0; i < sizeof(pitches) / sizeof(pitches[0]); ++i) {
+        control->render.source_pitch = pitches[i];
+        if (i + 1 == sizeof(pitches) / sizeof(pitches[0])) pixels[21] ^= 1u;
+        pixels[18] = 0;
+        app_runos_test_machine_gpu_submit(engine);
+        app_runos_test_machine_gpu_finish(engine, before + i + 1);
+        lib_test_assert(pixels[18] == pixels[20 + pitches[i] / 4]);
+    }
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -1328,6 +1351,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_srgb_write(&engine, pixels);
     app_runos_test_machine_gpu_autogen(&engine, pixels);
     app_runos_test_machine_gpu_blend(&engine, pixels);
+    app_runos_test_machine_gpu_refresh(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

@@ -32,6 +32,10 @@ static void app_runos_machine_release_target(app_runos_machine_gpu *gpu)
 
 static void app_runos_machine_release_input(app_runos_machine_gpu *gpu, unsigned unit)
 {
+    if (!unit) {
+        lib_release(gpu->source_pixels);
+        gpu->source_pixels = LIB_NULL;
+    }
     if (gpu->input[unit]) ID3D11ShaderResourceView_Release(gpu->input[unit]);
     gpu->input[unit] = LIB_NULL;
     gpu->input_width[unit] = gpu->input_height[unit] = 0;
@@ -798,7 +802,7 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     const UINT autogen = (tex->address_v & APP_RUNOS_BOARD_AUTOGEN) != 0;
     const lib_u32 key = (tex->xrgb << 2) | (autogen << 1) | srgb;
     if (gpu->input_width[unit] == tex->width && gpu->input_height[unit] == tex->height &&
-        gpu->input_format[unit] == key) return S_OK;
+        gpu->input_format[unit] == key) return S_FALSE; /* Existing view and contents. */
     const UINT levels = app_runos_machine_texture_levels(tex);
     const UINT depth = app_runos_board_sample_depth(tex->xrgb);
     const UINT code = app_runos_board_sample_format(tex->xrgb);
@@ -844,6 +848,29 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     return S_OK;
 }
 
+/* The first view often supplies the same desktop image to many draws.
+ * Its lifetime fixes size and format. Compare the pixels themselves:
+ * guest stores and DMA do not have to pass through this renderer. */
+static lib_bool app_runos_machine_same_source(app_runos_machine_gpu *gpu,
+    const app_runos_board_texture *tex, const lib_u8 *base)
+{
+    const UINT pitch = tex->width * 4u;
+    const UINT bytes = pitch * tex->height;
+    const lib_u8 *pixels = base + tex->offset;
+    if (tex->xrgb > APP_RUNOS_BOARD_XRGB) return LIB_FALSE;
+    if (tex->pitch != pitch) {
+        lib_release(gpu->source_pixels);
+        gpu->source_pixels = LIB_NULL;
+        return LIB_FALSE;
+    }
+    if (!gpu->source_pixels) {
+        gpu->source_pixels = lib_allocate(bytes);
+        if (!gpu->source_pixels) return LIB_FALSE;
+    } else if (!lib_memory_compare(gpu->source_pixels, pixels, bytes)) return LIB_TRUE;
+    lib_memory_copy(gpu->source_pixels, pixels, bytes);
+    return LIB_FALSE;
+}
+
 /* Upload every guest level on each use. Only the top level has a guest-selected pitch. */
 static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *source,
     ID3D11ShaderResourceView *view, const app_runos_board_texture *tex, const lib_u8 *base)
@@ -887,6 +914,8 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
         ID3D11Resource *source;
         const unsigned bank = app_runos_board_sample_depth(tex.xrgb) ? 2 : (app_runos_board_sample_cube(tex.xrgb) ? 1 : 0);
         views[i + bank * APP_RUNOS_BOARD_SAMPLERS] = gpu->input[i];
+        /* Do not allocate a snapshot for a one-shot view. */
+        if (!i && hr == S_FALSE && app_runos_machine_same_source(gpu, &tex, base)) continue;
         ID3D11ShaderResourceView_GetResource(gpu->input[i], &source);
         app_runos_machine_upload(gpu->context, source, gpu->input[i], &tex, base);
         ID3D11Resource_Release(source);

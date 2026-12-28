@@ -1421,3 +1421,35 @@ to FLIP. See vista-step65-status and -discard. The two paths have
 [different primary acquisition contracts](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/full-screen-mode-behavior).
 No exception offset inferred from the dialogs. Both isolated
 Overlay launchers exited zero. No installed disk or driver changes.
+
+### S3 desktop texture reuse
+
+Step 66 isolated Win7 SP1 Overlay. The first sampler reuses its
+D3D11 view by dimensions, format, levels and transfer flags. Even
+when that view survived, each packet uploaded the entire source.
+For a tightly packed, flat, single-level ARGB/XRGB image compare
+the actual bytes before reuse. Never infer equality from a guest
+address. The single VP is outside guest execution during submission.
+Keep at most one copy (2048 squared times four bytes). A different
+view, padded upload or device release drops the copy. Other samplers
+and subresource chains retain the unconditional path.
+
+Development trace win7-step66.txt extends step 63 by hit flag,
+comparison/copy ticks and pitch. For 1357x780, 4 vertices and
+pixel/vertex lengths 3/15, 4383 of 4420 uploads skipped. Mean
+submission 736 us including 211 us comparison/copy, collection
+460 us. Step 63 was 1028 and 639 us over 5857 draws. Mean clip
+areas 355019 versus 387824 pixels, so no matched speedup claim.
+A 4/3/10 group with 132 misses spent 755 us per snapshot.
+Therefore defer snapshot creation until a view is used again.
+Grouping the trace by consecutive dimensions and pitch suggests
+7331 of 7776 hits remain. This estimate lacks full format keys.
+The initial 54x40 submission still cost 1.322 s. No attribution yet.
+
+Aero, menu open/close and HAL RGB matched. Glass BGR 6969ff,
+ff6969, 6969ff, DWM 1 opaque 0 visible 1 and probe exit zero.
+See win7-step66-glass, -menu and -return. Launcher exited zero.
+This trace predates deferral. Both revisions passed targeted
+hardware checks including packed, padded, repeated and single-bit
+changes on row two. Final incremental graph seven steps. Machine
++31/-1 and fixture +24. No guest or protocol changes. No Large yet.
