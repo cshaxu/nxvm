@@ -703,6 +703,11 @@ static void app_runos_test_addon_wddm_modes(IDirect3D9Ex *api, D3DFORMAT format)
     app_runos_test_addon_wddm_report("Fullscreen XRGB %08lx\n", (DWORD)hr);
 }
 
+static BOOL app_runos_test_addon_wddm_matches_adapter(const D3DADAPTER_IDENTIFIER9 *id)
+{
+    return id->VendorId == 0x5255 && id->DeviceId == 0x0004;
+}
+
 static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api, BOOL output)
 {
     D3DADAPTER_IDENTIFIER9 id;
@@ -714,9 +719,11 @@ static BOOL app_runos_test_addon_wddm_check_adapter(IDirect3D9Ex *api, BOOL outp
     app_runos_test_addon_wddm_report("Adapter %08lx", (DWORD)hr);
     if (ok) app_runos_test_addon_wddm_report(" %04lx:%04lx %s", id.VendorId, id.DeviceId, id.DeviceName);
     app_runos_test_addon_wddm_report("\n");
+    ok = ok && app_runos_test_addon_wddm_matches_adapter(&id);
     hr = IDirect3D9Ex_GetAdapterLUID(api, D3DADAPTER_DEFAULT, &luid);
     app_runos_test_addon_wddm_report("9Ex LUID %08lx:%08lx status %08lx\n",
         (DWORD)luid.HighPart, luid.LowPart, (DWORD)hr);
+    ok &= SUCCEEDED(hr);
     hr = IDirect3D9Ex_GetAdapterDisplayMode(api, D3DADAPTER_DEFAULT, &mode);
     app_runos_test_addon_wddm_report("Mode %08lx %ux%u fmt %u\n", (DWORD)hr, mode.Width, mode.Height, mode.Format);
     BOOL have_mode = SUCCEEDED(hr);
@@ -942,6 +949,20 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
         caps.VertexShaderVersion >= D3DVS_VERSION(2, 0);
 }
 
+/* Sample the compositor around the live thumbnail and glass changes.
+ * These desktop-wide counters are not a per-window frame rate. */
+static BOOL app_runos_test_addon_wddm_composition(void)
+{
+    DWM_TIMING_INFO before = {.cbSize = sizeof(before)}, after = {.cbSize = sizeof(after)};
+    if (FAILED(DwmGetCompositionTimingInfo(NULL, &before))) return FALSE;
+    BOOL visible = app_runos_test_addon_wddm_glass();
+    if (FAILED(DwmGetCompositionTimingInfo(NULL, &after))) return FALSE;
+    app_runos_test_addon_wddm_report("DWM submitted %lu -> %lu confirmed %lu -> %lu\n",
+        (DWORD)before.cFrameSubmitted, (DWORD)after.cFrameSubmitted,
+        (DWORD)before.cFrameConfirmed, (DWORD)after.cFrameConfirmed);
+    return visible && after.cFrameSubmitted > before.cFrameSubmitted;
+}
+
 static BOOL app_runos_test_addon_wddm_desktop(HWND back)
 {
     BOOL enabled = FALSE, opaque = TRUE, visible;
@@ -953,7 +974,7 @@ static BOOL app_runos_test_addon_wddm_desktop(HWND back)
     BOOL hal = app_runos_test_addon_wddm_hardware(back, APP_RUNOS_TEST_ADDON_WDDM_DESKTOP, NULL);
     ShowWindow(back, SW_HIDE);
     visible = SUCCEEDED(DwmIsCompositionEnabled(&enabled)) && enabled &&
-        SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_glass();
+        SUCCEEDED(DwmGetColorizationColor(&color, &opaque)) && !opaque && app_runos_test_addon_wddm_composition();
 
     app_runos_test_addon_wddm_report("DWM %d opaque %d color %08lx visible %d\n", enabled, opaque, color, visible);
     return hal && visible;
@@ -972,7 +993,7 @@ static BOOL app_runos_test_addon_wddm_identity(IDirect3D9 *api)
     hr = IDirect3D9_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
     if (FAILED(hr)) return FALSE;
     app_runos_test_addon_wddm_report("HAL PS %08lx Caps2 %08lx\n", caps.PixelShaderVersion, caps.Caps2);
-    return id.DriverVersion.HighPart == MAKELONG(14, 7) &&
+    return app_runos_test_addon_wddm_matches_adapter(&id) && id.DriverVersion.HighPart == MAKELONG(14, 7) &&
         caps.PixelShaderVersion >= D3DPS_VERSION(2, 0);
 }
 
@@ -1019,7 +1040,7 @@ static BOOL app_runos_test_addon_wddm_gamma(void)
     if (!api) return FALSE;
     BOOL guest = IDirect3D9_GetAdapterCount(api) == 1 &&
         SUCCEEDED(IDirect3D9_GetAdapterIdentifier(api, D3DADAPTER_DEFAULT, 0, &id)) &&
-        id.VendorId == 0x5255 && id.DeviceId == 0x0004;
+        app_runos_test_addon_wddm_matches_adapter(&id);
     HRESULT hr = IDirect3D9_GetDeviceCaps(api, D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, &caps);
     IDirect3D9_Release(api);
     if (!guest || FAILED(hr)) return FALSE;

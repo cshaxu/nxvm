@@ -1642,3 +1642,34 @@ fallback. See vista-step78-scanout, -flip, -return, -color, -aero and
 -result. Both launchers exited normally. No installed media writes,
 production or test changes. Removed scratch binaries, local observers
 and raw frames. Retain the active fixture and selected evidence.
+
+### S3 P54 Win7 composition progress
+
+The guest test now requires RunOS PCI identity and successful 9Ex
+LUID discovery. Reuse the identity check in classic enumeration and
+gamma. Require the desktop-wide DWM submitted frame number to advance
+across the existing live pixel sequence, reporting the confirmed
+number separately. Compare full counters, print low words. See
+[DWM timing fields](https://learn.microsoft.com/en-us/windows/win32/api/dwmapi/ns-dwmapi-dwm_timing_info).
+This supplements host GPU evidence. It cannot identify individual
+submissions or measure motion FPS.
+
+Step 79 Win7 SP1 x86 isolated Overlay, adapter 5255:0004, LUID low
+00038186. Basic passed all HAL pixels but returned DWM 0 opaque 1
+visible 0 and exit 1 as required. Selected the stock Aero theme.
+Each row below also passed HAL 220000 000088 052949, live thumbnail
+0000ff ff0000 0000ff and glass 6969ff ff6969 6969ff, DWM 1 opaque 0
+visible 1, exit zero.
+
+| Window | Submitted | Confirmed | win7-step79 evidence |
+| --- | --- | --- | --- |
+| Initial 1024x768 | 6826 to 6899 | 6825 to 6899 | result |
+| Maximized 1280x649 | 7617 to 7690 | 7608 to 7690 | max |
+| Restored | 8056 to 8118 | 8051 to 8118 | restore in progress, restored final |
+
+Host exited zero. Strict x86 probe build 2.518 s, 28160 bytes.
+Reused guest driver pair. Production unchanged, test +24/-3.
+Manual branch scores check_adapter 7 to 8, identity 4 to 5, gamma
+14 to 13, desktop 8 unchanged, matches_adapter 2 and composition 4
+new. No new polling or sleeps. Removed staging copies and raw capture.
+Keep active S3 fixtures and screenshots. Vista admission remains open.
