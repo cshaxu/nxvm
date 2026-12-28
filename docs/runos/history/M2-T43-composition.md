@@ -532,3 +532,31 @@ from the standalone probe, not a KMT reading. Strict builds and
 fixture checks passed in 7.073/6.949 s (Vista/Win7). The first scratch
 build caught DWORD instead of UINT32 for CCD counts. Corrected before
 use. Host exited 0. No production delta or speed claim.
+
+## S3 fixed texture cascade
+
+The adapter exposed one fixed blend stage despite 16 programmable
+samplers. The [level 9_1 requirements](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/required-direct3d-9-capabilities)
+identify eight texture stages. This is an interoperability gap,
+not proof that DWM requires level 9_1. No level claim.
+
+Reuse the existing pixel program, texture slot mapping and command
+queue. Eight fixed stages take at most 24 of 64 inline instructions.
+Use r0 for a sample and r1 for the previous result, keeping diffuse
+distinct from CURRENT. Preserve the small packet for slot zero.
+Only the supported select and modulate operations are advertised.
+No new host state or ABI. Tests cover the eighth stage with sparse
+textures and intermediate CURRENT, termination at the second stage,
+the invalid ninth stage and the previous per-channel checks.
+
+Vista SP2 and Win7 SP1 strict builds and fixtures passed in 6.186
+and 6.197 s. On each visible Overlay the verified UMD passed 9Ex HAL,
+220000 and 000088 programmable pixels, then 052949 from squaring
+226688 in the second fixed color stage. This is a real two-stage
+readback. The eight-stage result is from the packet fixture. Both
+returned device success with zero remaining references. Both still
+reported DWM 0 opaque 1 visible 0, overall exit 1. See
+vista-stages-result and win7-stages-result. Both hosts exited 0.
+No user disk changes or speed claim. Production +57/-48 and tests
++43/-3. No parallel renderer, extra validation pass or new lifecycle.
+Cleanup verified. S3 remains open.

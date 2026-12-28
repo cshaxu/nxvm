@@ -4,7 +4,7 @@
 #include "contract.h"
 #include "shader.h"
 
-enum { APP_RUNOS_ADDON_WDDM_STREAMS = 8, APP_RUNOS_ADDON_WDDM_MAX_STRIDE = 0xffff };
+enum { APP_RUNOS_ADDON_WDDM_STREAMS = 8, APP_RUNOS_ADDON_WDDM_STAGES = 8, APP_RUNOS_ADDON_WDDM_MAX_STRIDE = 0xffff };
 
 /* WDK d3dhal.h D3DPMISCCAPS_FOGINFVF, absent from d3d9caps.h. */
 #define APP_RUNOS_ADDON_WDDM_FOG_IN_FVF 0x00002000u
@@ -75,8 +75,8 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
     caps->TextureCaps = D3DPTEXTURECAPS_ALPHA | D3DPTEXTURECAPS_PERSPECTIVE;
     caps->MaxStreams = APP_RUNOS_ADDON_WDDM_STREAMS;
     caps->MaxStreamStride = APP_RUNOS_ADDON_WDDM_MAX_STRIDE;
-    caps->MaxSimultaneousTextures = 1;
-    caps->MaxTextureBlendStages = 1;
+    caps->MaxSimultaneousTextures = APP_RUNOS_ADDON_WDDM_STAGES;
+    caps->MaxTextureBlendStages = APP_RUNOS_ADDON_WDDM_STAGES;
     caps->TextureOpCaps = D3DTEXOPCAPS_DISABLE | D3DTEXOPCAPS_SELECTARG1 |
         D3DTEXOPCAPS_SELECTARG2 | D3DTEXOPCAPS_MODULATE;
     caps->PixelShader1xMaxValue = 1.0f;
@@ -169,10 +169,13 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
         state->address_u = state->address_v = D3DTADDRESS_WRAP;
         state->min_filter = state->mag_filter = D3DTEXF_POINT;
     }
-    device->stage[D3DDDITSS_COLOROP] = D3DTOP_MODULATE;
-    device->stage[D3DDDITSS_ALPHAOP] = D3DTOP_SELECTARG1;
-    device->stage[D3DDDITSS_COLORARG1] = device->stage[D3DDDITSS_ALPHAARG1] = D3DTA_TEXTURE;
-    device->stage[D3DDDITSS_COLORARG2] = device->stage[D3DDDITSS_ALPHAARG2] = D3DTA_CURRENT;
+    for (i = 0; i < ARRAYSIZE(device->stage); ++i) {
+        BYTE *stage = device->stage[i];
+        stage[D3DDDITSS_COLOROP] = i ? D3DTOP_DISABLE : D3DTOP_MODULATE;
+        stage[D3DDDITSS_ALPHAOP] = i ? D3DTOP_DISABLE : D3DTOP_SELECTARG1;
+        stage[D3DDDITSS_COLORARG1] = stage[D3DDDITSS_ALPHAARG1] = D3DTA_TEXTURE;
+        stage[D3DDDITSS_COLORARG2] = stage[D3DDDITSS_ALPHAARG2] = D3DTA_CURRENT;
+    }
     device->runtime = args->hDevice;
     device->callbacks = *args->pCallbacks;
     device->context.EngineAffinity = 1;

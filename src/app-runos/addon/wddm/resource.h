@@ -22,7 +22,7 @@ typedef struct app_runos_addon_wddm_client {
     app_runos_addon_wddm_resource *target, *texture[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_board_texture sampler[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_addon_wddm_program_data *vertex, *pixel;
-    BYTE stage[D3DDDITSS_ALPHAARG2 + 1]; /* stage zero color and alpha states */
+    BYTE stage[APP_RUNOS_ADDON_WDDM_STAGES][D3DDDITSS_ALPHAARG2 + 1];
     const D3DDDIVERTEXELEMENT *declaration;
     app_runos_addon_wddm_stream stream[APP_RUNOS_ADDON_WDDM_STREAMS];
     const BYTE *indices;

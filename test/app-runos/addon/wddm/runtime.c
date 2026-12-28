@@ -1174,7 +1174,7 @@ static void app_runos_test_addon_wddm_fixed_stage(HANDLE device, const D3DDDI_DE
         {0, D3DDDITSS_ALPHAARG1, D3DTA_CURRENT},
         {0, D3DDDITSS_ALPHAARG2, D3DTA_TEXTURE}
     };
-    D3DDDIARG_TEXTURESTAGESTATE stage = {1, D3DDDITSS_COLOROP, D3DTOP_MODULATE};
+    D3DDDIARG_TEXTURESTAGESTATE stage = {8, D3DDDITSS_COLOROP, D3DTOP_MODULATE};
     enum { sampled = 0, diffuse = 279 };
     UINT i;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, NULL) == S_OK);
@@ -1211,6 +1211,38 @@ static void app_runos_test_addon_wddm_fixed_stage(HANDLE device, const D3DDDI_DE
     app_runos_test_addon_wddm_channels(device, ops, strip, 1, diffuse, -1, 0, -1);
 }
 
+static void app_runos_test_addon_wddm_chain(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip, HANDLE last)
+{
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_POINTLIST, 0, 1};
+    D3DDDIARG_TEXTURESTAGESTATE state = {0};
+    const app_runos_board_instruction *code = strip->pixel.code;
+    UINT i;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 7, last) == S_OK);
+    for (i = 0; i < 8; ++i) {
+        state.Stage = i;
+        state.State = D3DDDITSS_COLORARG1;
+        state.Value = i && i < 7 ? D3DTA_CURRENT : D3DTA_TEXTURE;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTextureStageState(device, &state) == S_OK);
+        state.State = D3DDDITSS_COLOROP;
+        state.Value = i == 7 ? D3DTOP_MODULATE : D3DTOP_SELECTARG1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTextureStageState(device, &state) == S_OK);
+    }
+    app_runos_test_addon_wddm_bytes = sizeof(*strip);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->pixel.count == 18 && code[1].destination == 1 &&
+        code[15].opcode == D3DSIO_TEX && code[15].source[1].swizzle == 7 &&
+        code[15].source[0].slot + 256 * code[15].source[0].slot_hi == 278 &&
+        code[16].opcode == D3DSIO_MUL && code[16].source[1].slot == 1 &&
+        code[16].destination == 48 && code[17].source[0].slot == 1);
+    state.Stage = 1;
+    state.Value = D3DTOP_DISABLE;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTextureStageState(device, &state) == S_OK);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
+    app_runos_test_addon_wddm_channels(device, ops, strip, 3, 0, -1, 279, -1);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 7, NULL) == S_OK);
+}
+
 static void app_runos_test_addon_wddm_sparse(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
     const app_runos_board_strip *strip, HANDLE target)
 {
@@ -1234,6 +1266,8 @@ static void app_runos_test_addon_wddm_sparse(HANDLE device, const D3DDDI_DEVICEF
     args.hResource = &app_runos_test_addon_wddm_view_id;
     args.hKMResource = 5;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == S_OK);
+    app_runos_test_addon_wddm_chain(device, ops, strip, args.hResource);
+    before = app_runos_test_addon_wddm_submitted;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPixelShader(device, pixel.ShaderHandle) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
@@ -1575,8 +1609,8 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & D3DPMISCCAPS_FOGANDSPECULARALPHA);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & 0x00002000u); /* FOGINFVF */
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxStreams == 8 && caps.NumSimultaneousRTs == 1 &&
-            caps.MaxSimultaneousTextures == 1 && caps.MaxPrimitiveCount == 65535 && caps.MaxVertexIndex > 65535);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxTextureBlendStages == 1 && caps.PixelShader1xMaxValue == 1.0f &&
+            caps.MaxSimultaneousTextures == 8 && caps.MaxPrimitiveCount == 65535 && caps.MaxVertexIndex > 65535);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxTextureBlendStages == 8 && caps.PixelShader1xMaxValue == 1.0f &&
             caps.TextureOpCaps ==
             (D3DTEXOPCAPS_DISABLE | D3DTEXOPCAPS_SELECTARG1 | D3DTEXOPCAPS_SELECTARG2 | D3DTEXOPCAPS_MODULATE));
         app_runos_test_addon_wddm_shader_caps(&caps);

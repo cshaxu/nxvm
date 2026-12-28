@@ -205,28 +205,20 @@ static HRESULT APIENTRY app_runos_addon_wddm_scissor(HANDLE handle, const RECT *
 static HRESULT app_runos_addon_wddm_fixed_stage(app_runos_addon_wddm_client *device,
     const D3DDDIARG_TEXTURESTAGESTATE *args)
 {
-    /* Only stage zero blends. Resetting a later stage to its disabled
-     * defaults leaves the programmable sampler at that index intact. */
-    static const BYTE disabled[] = {0, D3DTOP_DISABLE, D3DTA_TEXTURE, D3DTA_CURRENT,
-        D3DTOP_DISABLE, D3DTA_TEXTURE, D3DTA_CURRENT};
     UINT value = args->Value;
-    if (args->Stage >= 8) return D3DERR_INVALIDCALL;
-    if (args->Stage && args->State >= D3DDDITSS_COLOROP && args->State <= D3DDDITSS_ALPHAARG2) {
-        if (args->State == D3DDDITSS_ALPHAARG1 && value == D3DTA_DIFFUSE) return S_OK;
-        return value == disabled[args->State] ? S_OK : D3DERR_INVALIDCALL;
-    }
+    if (args->Stage >= ARRAYSIZE(device->stage)) return D3DERR_INVALIDCALL;
     switch (args->State) {
     case D3DDDITSS_COLOROP:
     case D3DDDITSS_ALPHAOP:
         if (value < D3DTOP_DISABLE || value > D3DTOP_MODULATE) return D3DERR_NOTAVAILABLE;
-        device->stage[args->State] = (BYTE)value;
+        device->stage[args->Stage][args->State] = (BYTE)value;
         break;
     case D3DDDITSS_COLORARG1:
     case D3DDDITSS_COLORARG2:
     case D3DDDITSS_ALPHAARG1:
     case D3DDDITSS_ALPHAARG2:
         if (value > D3DTA_TEXTURE) return D3DERR_NOTAVAILABLE;
-        device->stage[args->State] = (BYTE)value;
+        device->stage[args->Stage][args->State] = (BYTE)value;
         break;
     case D3DDDITSS_TEXCOORDINDEX:
         return value == args->Stage ? S_OK : D3DERR_NOTAVAILABLE;

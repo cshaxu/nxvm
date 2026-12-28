@@ -156,6 +156,12 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device)
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, red, 0x220000));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x000088));
+    /* Select the texture, then square CURRENT without a second sampler. */
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 0, D3DTSS_COLOROP, D3DTOP_SELECTARG1));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 1, D3DTSS_COLORARG1, D3DTA_CURRENT));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTextureStageState(device, 1, D3DTSS_COLOROP, D3DTOP_MODULATE));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back, blue, 0x052949));
 done:
     if (pixel) IDirect3DPixelShader9_Release(pixel);
     if (vertex) IDirect3DVertexShader9_Release(vertex);

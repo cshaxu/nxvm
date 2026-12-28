@@ -95,6 +95,7 @@ static BOOL app_runos_addon_wddm_bind_sources(const app_runos_addon_wddm_client 
 {
     UINT mask = device->pixel ? device->pixel->samplers : app_runos_addon_wddm_stage(device, packet);
     UINT slot;
+    if (mask > 1) packet->bytes = sizeof(app_runos_board_strip);
     packet->sources = 0;
     for (slot = 0; mask; ++slot, mask >>= 1) {
         const app_runos_addon_wddm_resource *source;
