@@ -1814,3 +1814,29 @@ Ctrl+Alt+F afterward left the client at 996x781, so no fullscreen
 return credit. Normal X shutdown, host exit zero. Staging copies
 and raw capture removed. Test +47/-1, no production edits. This
 test cannot establish Vista admission or replace the joint gate.
+
+### S3 P60 Win7 window and fullscreen round trips
+
+Step 87 used the P58 driver and P59 probe (2.258 s strict compile)
+on a single isolated Win7 SP1 Overlay. The Step 86 helper posted
+individual messages, but Lib Window observes Ctrl and Alt through
+GetKeyState. Use the existing product native window chord fixture
+for F scan 21 hex, scoped to the guest HWND, PID and executable.
+No changes to the shared window implementation or guest configuration.
+
+| State | Host style | Client pixels | Guest mode | Submitted | Confirmed |
+| --- | --- | --- | --- | --- | --- |
+| Fullscreen | 94000000 | 1920x1080 | 1280x720 | 7508 to 7552 | 7508 to 7552 |
+| Return to ordinary | 14cf0000 | 996x781 | 664x521 | 8214 to 8266 | 8210 to 8266 |
+| Return to maximized | 15cf0000 | 1920x973 | 1280x649 | 9116 to 9147 | 9115 to 9147 |
+
+Ordinary outer size 1020x840 matched the starting window. Maximized
+outer size 1944x1032 and style matched before and after the second
+1920x1080 borderless transition. All three observations were on
+DISPLAY3 5255:0004 LUID low 385b0 hex. HAL pixels 220000 000088
+052949, live thumbnail 0000ff ff0000 0000ff and glass 6969ff ff6969
+6969ff all matched. DWM 1 opaque 0 visible 1 and exit zero each time.
+See win7-step87-ready, -full, -fullhal, -return, -returnhal and
+-max-return. These are settled states, not transition timings or a
+guest exclusive swap chain. Normal X exit zero. Removed the temporary
+chord harness, staged files and raw capture. Documentation only.
