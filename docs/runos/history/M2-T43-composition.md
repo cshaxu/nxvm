@@ -2021,3 +2021,35 @@ and ff884422, both processes exited zero. See win7-step101-negative,
 Tests +78/-24. Reuse the child launcher, bounded wait and desktop
 assertions. No runtime, release package or persistent guest changes.
 No Vista composition or performance claim. S3 and joint gate remain open.
+
+### S3 P68 Bidirectional desktop surface conversion
+
+The two 32-bit color formats already share the copy and stretch path.
+P57 only exposed XRGB to ARGB. Pair source and destination bits on
+both color entries under the Microsoft [FORMATOP contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/ns-d3dumddi-_formatop).
+Keep DISPLAYMODE and 3DACCELERATION on XRGB alone. No new hot path,
+allocation, host packet or ABI. Production +3/-3 and tests +14/-2.
+Check exact masks and both CheckDeviceFormatConversion directions.
+Fill the ARGB target with 12765432, stretch back into XRGB and return
+through ARGB to check RGB replacement and opaque expansion without
+relying on the X byte. Keep the original independent checks.
+
+Strict x86 addon builds and fixtures took 8.052 s Vista, 7.872 s Win7.
+Isolated Overlay evidence on both systems at 16 and 32 pixels:
+
+| Guest | Both conversions | X to A | A to X to A | A to A | Linear | ResetEx |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vista SP2 Basic step 102 | S_OK | ff567890 | ff765432 | 34567890 | ff808080 | 384x288 S_OK |
+| Win7 SP1 Aero step 103 | S_OK | ff567890 | ff765432 | 34567890 | ff808080 | 384x288 S_OK |
+
+See vista-step102-pixels and win7-step103-colors. Win7 /handoff
+passed on 5255:0004 with live glass and thumbnail transitions,
+submitted 7898 to 7934 and confirmed 7895 to 7934. See -handoff.
+Both /flip invocations still produced the application failure dialog
+(see both -flip captures). Vista showed the Start menu over the
+black background and the dialog persisted after keyboard dismissal
+attempts. No clean desktop recovery credited for those failures.
+Both hosts exited zero on X. Removed staged binaries, raw capture
+and temporary image after exit. No installed disk change. This
+closes a missing conversion declaration only. Exclusive creation,
+Vista composition and joint acceptance remain open.

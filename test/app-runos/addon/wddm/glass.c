@@ -80,6 +80,13 @@ static HRESULT app_runos_test_addon_wddm_convert(IDirect3DDevice9Ex *device)
             hr = IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0x34567890u);
             if (SUCCEEDED(hr)) hr = IDirect3DDevice9Ex_ColorFill(device, target, NULL, 0);
             if (SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_shared_pixel(device, source, target, expected);
+            /* The X byte is undefined. Read back through an ARGB view
+             * to check the RGB channels and opaque expansion together. */
+            if (SUCCEEDED(hr) && formats[i] == D3DFMT_X8R8G8B8) {
+                hr = IDirect3DDevice9Ex_ColorFill(device, target, NULL, 0x12765432u);
+                if (SUCCEEDED(hr)) hr = IDirect3DDevice9Ex_StretchRect(device, target, NULL, source, NULL, D3DTEXF_NONE);
+                if (SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_shared_pixel(device, source, target, 0xff765432u);
+            }
             if (SUCCEEDED(hr) && size == 16 && formats[i] == D3DFMT_A8R8G8B8)
                 hr = app_runos_test_addon_wddm_linear(device, source, target);
             IDirect3DSurface9_Release(source);
@@ -931,6 +938,10 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
         hr = IDirect3D9Ex_CheckDeviceFormatConversion(api, 0, D3DDEVTYPE_HAL,
             D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8);
         app_runos_test_addon_wddm_report("XRGB to ARGB %08lx\n", (DWORD)hr);
+        ok &= hr == S_OK;
+        hr = IDirect3D9Ex_CheckDeviceFormatConversion(api, 0, D3DDEVTYPE_HAL,
+            D3DFMT_A8R8G8B8, D3DFMT_X8R8G8B8);
+        app_runos_test_addon_wddm_report("ARGB to XRGB %08lx\n", (DWORD)hr);
         ok &= hr == S_OK;
     }
     params.Windowed = TRUE;

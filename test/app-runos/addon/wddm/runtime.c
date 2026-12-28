@@ -2388,6 +2388,7 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     D3DCAPS9 caps;
     const UINT scanout = FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION;
     const UINT texture = FORMATOP_OFFSCREENPLAIN | FORMATOP_TEXTURE | FORMATOP_OFFSCREEN_RENDERTARGET |
+        FORMATOP_CONVERT_TO_ARGB | FORMATOP_MEMBEROFGROUP_ARGB |
         FORMATOP_CUBETEXTURE | FORMATOP_VOLUMETEXTURE | FORMATOP_SRGBREAD | FORMATOP_SRGBWRITE | FORMATOP_AUTOGENMIPMAP;
     D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps) - 1};
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
@@ -2437,9 +2438,9 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     request.DataSize = sizeof(formats);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[0].Format == D3DDDIFMT_A8R8G8B8 &&
-        formats[0].Operations == (texture | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET | FORMATOP_MEMBEROFGROUP_ARGB));
+        formats[0].Operations == (texture | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[1].Format == D3DDDIFMT_X8R8G8B8 &&
-        formats[1].Operations == (texture | scanout | FORMATOP_SAME_FORMAT_RENDERTARGET | FORMATOP_CONVERT_TO_ARGB));
+        formats[1].Operations == (texture | scanout | FORMATOP_SAME_FORMAT_RENDERTARGET));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[2].Format == D3DDDIFMT_D16 &&
         formats[2].Operations == (FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[3].Format == D3DDDIFMT_D24S8 &&
