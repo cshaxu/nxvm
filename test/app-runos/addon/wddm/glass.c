@@ -269,6 +269,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_LUMA,
     APP_RUNOS_TEST_ADDON_WDDM_BC,
     APP_RUNOS_TEST_ADDON_WDDM_MIP,
+    APP_RUNOS_TEST_ADDON_WDDM_CUBE,
     APP_RUNOS_TEST_ADDON_WDDM_RESET,
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
     APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP,
@@ -327,6 +328,14 @@ done:
     return hr;
 }
 
+static void app_runos_test_addon_wddm_solid(const D3DLOCKED_RECT *map, int side, DWORD argb)
+{
+    for (int y = 0; y < side; ++y) {
+        DWORD *row = (DWORD *)((BYTE *)map->pBits + y * map->Pitch);
+        for (int x = 0; x < side; ++x) row[x] = argb;
+    }
+}
+
 static HRESULT app_runos_test_addon_wddm_mip(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back)
 {
     static const DWORD colors[] = {0xffff0000, 0xff00ff00, 0xff0000ff, 0xffffff00, 0xff00ffff};
@@ -338,12 +347,8 @@ static HRESULT app_runos_test_addon_wddm_mip(IDirect3DDevice9Ex *device, IDirect
         ARRAYSIZE(colors), D3DUSAGE_DYNAMIC, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, NULL));
     for (UINT level = 0; level < ARRAYSIZE(colors); ++level) {
         D3DLOCKED_RECT map;
-        int side = 16 >> level;
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_LockRect(texture, level, &map, NULL, 0));
-        for (int y = 0; y < side; ++y) {
-            DWORD *row = (DWORD *)((BYTE *)map.pBits + y * map.Pitch);
-            for (int x = 0; x < side; ++x) row[x] = colors[level];
-        }
+        app_runos_test_addon_wddm_solid(&map, 16 >> level, colors[level]);
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DTexture9_UnlockRect(texture, level));
     }
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)texture));
@@ -368,8 +373,45 @@ done:
     return hr;
 }
 
+/* D3DCUBEMAP_FACES orders each positive axis before its negative. */
+static HRESULT app_runos_test_addon_wddm_cube(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back)
+{
+    static const struct { float direction[4]; DWORD rgb; } faces[] = {
+        {{ 1, 0, 0, 0}, 0xff0000}, {{-1, 0, 0, 0}, 0x00ffff},
+        {{ 0, 1, 0, 0}, 0x00ff00}, {{ 0,-1, 0, 0}, 0xff00ff},
+        {{ 0, 0, 1, 0}, 0x0000ff}, {{ 0, 0,-1, 0}, 0xffff00}
+    };
+    IDirect3DCubeTexture9 *cube = NULL;
+    HRESULT hr;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateCubeTexture(device, 16, 1,
+        D3DUSAGE_DYNAMIC, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &cube, NULL));
+    for (UINT i = 0; i < ARRAYSIZE(faces); ++i) {
+        D3DCUBEMAP_FACES face = (D3DCUBEMAP_FACES)i;
+        D3DLOCKED_RECT map;
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DCubeTexture9_LockRect(cube, face, 0, &map, NULL, 0));
+        app_runos_test_addon_wddm_solid(&map, 16, 0xff000000 | faces[i].rgb);
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DCubeTexture9_UnlockRect(cube, face, 0));
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)cube));
+    for (UINT i = 0; i < ARRAYSIZE(faces); ++i)
+        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back,
+            faces[i].direction, faces[i].rgb));
+done:
+    if (cube) IDirect3DCubeTexture9_Release(cube);
+    return hr;
+}
+
 static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_runos_test_addon_wddm_probe probe)
 {
+    /* ps_2_0: dcl_cube s0, mov r0,c0, texld r1,r0,s0, mov oC0,r1 */
+    static const DWORD cube_program[] = {
+        D3DPS_VERSION(2, 0),
+        0x0200001f, 0x80000000u | D3DSTT_CUBE, 0xa00f0800,
+        0x02000001, 0x800f0000, 0xa0e40000,
+        0x03000042, 0x800f0001, 0x80e40000, 0xa0e40800,
+        0x02000001, 0x800f0800, 0x80e40001,
+        D3DSIO_END
+    };
     static const D3DVERTEXELEMENT9 fields[] = {
         {0, 0, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0},
         {0, 12, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0},
@@ -385,10 +427,16 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_GetBackBuffer(device, 0, 0, D3DBACKBUFFER_TYPE_MONO, &back));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVertexDeclaration(device, fields, &layout));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVertexShader(device, (const DWORD *)app_runos_test_addon_wddm_vs, &vertex));
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreatePixelShader(device, (const DWORD *)app_runos_test_addon_wddm_ps, &pixel));
+    const DWORD *program = probe == APP_RUNOS_TEST_ADDON_WDDM_CUBE
+        ? cube_program : (const DWORD *)app_runos_test_addon_wddm_ps;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreatePixelShader(device, program, &pixel));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexDeclaration(device, layout));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexShader(device, vertex));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, pixel));
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_CUBE) {
+        hr = app_runos_test_addon_wddm_cube(device, back);
+        goto done;
+    }
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_MIP) {
         hr = app_runos_test_addon_wddm_mip(device, back);
         goto done;
@@ -852,6 +900,7 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/luma")) probe = APP_RUNOS_TEST_ADDON_WDDM_LUMA;
     else if (count == 2 && !lstrcmpW(args[1], L"/bc")) probe = APP_RUNOS_TEST_ADDON_WDDM_BC;
     else if (count == 2 && !lstrcmpW(args[1], L"/mip")) probe = APP_RUNOS_TEST_ADDON_WDDM_MIP;
+    else if (count == 2 && !lstrcmpW(args[1], L"/cube")) probe = APP_RUNOS_TEST_ADDON_WDDM_CUBE;
     else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
     else if (count == 2 && !lstrcmpW(args[1], L"/resetflip")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;

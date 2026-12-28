@@ -3,7 +3,7 @@
 typedef struct app_runos_addon_wddm_resource {
     HANDLE runtime;
     D3DKMT_HANDLE allocation;
-    UINT width, height, extra_levels;
+    UINT width, height, levels, faces;
     const D3DDDI_SURFACEINFO *system;
     D3DDDIFORMAT format;
     BYTE *data;
@@ -44,14 +44,16 @@ typedef struct app_runos_addon_wddm_client {
 static app_runos_addon_wddm_resource *app_runos_addon_wddm_view(HANDLE runtime,
     const app_runos_addon_wddm_surface *data, const D3DDDI_SURFACEINFO *system)
 {
-    UINT bytes = system ? (data->extra_levels + 1u) * sizeof(*system) : 0;
+    UINT levels = data->extra_levels + 1u, faces = data->cube ? APP_RUNOS_BOARD_CUBE_FACES : 1;
+    UINT bytes = system ? faces * levels * sizeof(*system) : 0;
     app_runos_addon_wddm_resource *resource = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*resource) + bytes);
     if (!resource) return NULL;
     resource->runtime = runtime;
     resource->width = data->width;
     resource->height = data->height;
     resource->format = data->format;
-    resource->extra_levels = data->extra_levels;
+    resource->levels = levels;
+    resource->faces = faces;
     if (system) {
         __movsb((BYTE *)(resource + 1), (const BYTE *)system, bytes);
         resource->system = (const D3DDDI_SURFACEINFO *)(resource + 1);
@@ -69,7 +71,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_open_resource(HANDLE handle, D3DDDI
     if (args->NumAllocations != 1 || info->PrivateDriverDataSize != sizeof(*data))
         return D3DERR_NOTAVAILABLE;
     data = info->pPrivateDriverData;
-    if (!app_runos_addon_wddm_surface_format(data->format) || data->extra_levels) return D3DERR_NOTAVAILABLE;
+    if (!app_runos_addon_wddm_surface_format(data->format) || data->extra_levels || data->cube)
+        return D3DERR_NOTAVAILABLE;
     resource = app_runos_addon_wddm_view(args->hResource, data, NULL);
     if (!resource) return E_OUTOFMEMORY;
     /* AlphaOverride belongs to this open, not to the shared allocation. */
@@ -96,6 +99,7 @@ static HRESULT app_runos_addon_wddm_create_buffer(D3DDDIARG_CREATERESOURCE *args
         sizeof(*buffer) + (surface->pSysMem ? 0 : bytes));
     if (!buffer) return E_OUTOFMEMORY;
     buffer->width = bytes;
+    buffer->levels = buffer->faces = 1;
     buffer->format = args->Format;
     buffer->data = surface->pSysMem ? (BYTE *)surface->pSysMem : (BYTE *)(buffer + 1);
     args->hResource = buffer;
@@ -104,18 +108,21 @@ static HRESULT app_runos_addon_wddm_create_buffer(D3DDDIARG_CREATERESOURCE *args
 
 /* All mip levels share one allocation. The runtime owns system texels,
  * but its per-level descriptor list is valid only during creation. */
-static HRESULT app_runos_addon_wddm_levels(const D3DDDIARG_CREATERESOURCE *args, BYTE abi)
+static HRESULT app_runos_addon_wddm_levels(const D3DDDIARG_CREATERESOURCE *args, BYTE abi, UINT levels)
 {
     const D3DDDI_SURFACEINFO *top = args->pSurfList;
     UINT i;
     if (!top->Width || !top->Height) return D3DERR_INVALIDCALL;
-    if (args->SurfCount > 1 && (abi < APP_RUNOS_ADDON_WDDM_MIP_ABI ||
-        args->SurfCount > app_runos_addon_wddm_level_count(top->Width, top->Height) ||
-        args->SurfCount > 16)) return D3DERR_NOTAVAILABLE;
+    if (args->Flags.CubeMap && (abi < APP_RUNOS_ADDON_WDDM_CUBE_ABI || top->Width != top->Height))
+        return D3DERR_NOTAVAILABLE;
+    if (levels > 1 && (abi < APP_RUNOS_ADDON_WDDM_MIP_ABI ||
+        levels > app_runos_addon_wddm_level_count(top->Width, top->Height) || levels > 16))
+        return D3DERR_NOTAVAILABLE;
     for (i = 0; i < args->SurfCount; ++i) {
         const D3DDDI_SURFACEINFO *s = top + i;
-        if (s->Width != app_runos_addon_wddm_extent(top->Width, i) ||
-            s->Height != app_runos_addon_wddm_extent(top->Height, i)) return D3DERR_INVALIDCALL;
+        UINT level = i % levels;
+        if (s->Width != app_runos_addon_wddm_extent(top->Width, level) ||
+            s->Height != app_runos_addon_wddm_extent(top->Height, level)) return D3DERR_INVALIDCALL;
         if (args->Pool == D3DDDIPOOL_SYSTEMMEM) {
             UINT columns = app_runos_addon_wddm_units(s->Width, args->Format);
             UINT rows = app_runos_addon_wddm_units(s->Height, args->Format);
@@ -131,7 +138,7 @@ static BOOL app_runos_addon_wddm_surface_supported(const D3DDDIARG_CREATERESOURC
     const D3DDDI_RESOURCEFLAGS flags = args->Flags;
     BOOL compressed = app_runos_addon_wddm_compressed(args->Format);
     if (flags.ZBuffer)
-        return args->Pool != D3DDDIPOOL_SYSTEMMEM && !flags.SharedResource && !flags.Texture &&
+        return args->Pool != D3DDDIPOOL_SYSTEMMEM && !flags.SharedResource && !flags.Texture && !flags.CubeMap &&
             !flags.Primary && !flags.RenderTarget && app_runos_addon_wddm_depth_format(args->Format) &&
             (args->Format != D3DDDIFMT_D24S8 || abi >= APP_RUNOS_ADDON_WDDM_STENCIL_ABI);
     if (compressed && (abi < APP_RUNOS_ADDON_WDDM_BC_ABI ||
@@ -139,7 +146,7 @@ static BOOL app_runos_addon_wddm_surface_supported(const D3DDDIARG_CREATERESOURC
         return FALSE;
     if (args->Format == D3DDDIFMT_L8 && abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI) return FALSE;
     if (args->Pool == D3DDDIPOOL_SYSTEMMEM || args->SurfCount > 1 || compressed || args->Format == D3DDDIFMT_L8)
-        return flags.Texture && !flags.SharedResource && !flags.Primary && !flags.RenderTarget &&
+        return (flags.Texture || flags.CubeMap) && !flags.SharedResource && !flags.Primary && !flags.RenderTarget &&
             app_runos_addon_wddm_texture_format(args->Format);
     return app_runos_addon_wddm_surface_format(args->Format);
 }
@@ -151,26 +158,29 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     app_runos_addon_wddm_surface data = {0};
     D3DDDI_ALLOCATIONINFO info = {0};
     D3DDDICB_ALLOCATE request = {0};
+    UINT faces = args->Flags.CubeMap ? APP_RUNOS_BOARD_CUBE_FACES : 1;
+    UINT levels = args->SurfCount / faces;
     HRESULT hr;
     if (args->Flags.SharedResource && !args->hResource) return D3DERR_INVALIDCALL;
     /* CreateResource reserves mip counts, sample type and refresh
      * outside their respective resource classes. */
-    if (!args->SurfCount || args->pSurfList->Depth > 1 || args->Flags.CubeMap || args->Flags.Volume ||
-        args->Flags.AutogenMipmap || (args->Flags.Texture && args->MipLevels > args->SurfCount) ||
+    if (!levels || args->SurfCount != faces * levels || args->pSurfList->Depth > 1 || args->Flags.Volume ||
+        args->Flags.AutogenMipmap || (args->Flags.Texture && args->MipLevels > levels) ||
         ((args->Flags.RenderTarget || args->Flags.DecodeRenderTarget || args->Flags.VideoProcessRenderTarget) &&
             args->MultisampleType != D3DDDIMULTISAMPLE_NONE))
         return D3DERR_NOTAVAILABLE;
-    if (args->SurfCount > 1 && (!args->Flags.Texture || args->MipLevels != args->SurfCount ||
+    if (args->SurfCount > 1 && ((!args->Flags.Texture && !args->Flags.CubeMap) || args->MipLevels != levels ||
         args->Flags.VertexBuffer || args->Flags.IndexBuffer)) return D3DERR_NOTAVAILABLE;
     if (args->Flags.VertexBuffer || args->Flags.IndexBuffer) return app_runos_addon_wddm_create_buffer(args);
     if (!app_runos_addon_wddm_surface_supported(args, device->abi)) return D3DERR_NOTAVAILABLE;
-    hr = app_runos_addon_wddm_levels(args, device->abi);
+    hr = app_runos_addon_wddm_levels(args, device->abi, levels);
     if (FAILED(hr)) return hr;
     data.width = args->pSurfList->Width;
     data.height = args->pSurfList->Height;
     data.format = args->Format;
     data.shared = args->Flags.SharedResource;
-    data.extra_levels = (USHORT)(args->SurfCount - 1);
+    data.cube = args->Flags.CubeMap;
+    data.extra_levels = (USHORT)(levels - 1);
     resource = app_runos_addon_wddm_view(args->hResource, &data,
         args->Pool == D3DDDIPOOL_SYSTEMMEM ? args->pSurfList : NULL);
     if (!resource) return E_OUTOFMEMORY;
@@ -178,7 +188,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
         args->hResource = resource;
         return S_OK;
     }
-    resource->dynamic_texture = args->Flags.Dynamic && args->Flags.Texture;
+    resource->dynamic_texture = args->Flags.Dynamic && (args->Flags.Texture || args->Flags.CubeMap);
     info.pPrivateDriverData = &data;
     info.PrivateDriverDataSize = sizeof(data);
     resource->primary = args->Flags.Primary;
@@ -270,10 +280,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
 }
 
 /* DDI rectangles are pixels. Lock and upload address whole storage blocks. */
-static BOOL app_runos_addon_wddm_region_valid(const app_runos_addon_wddm_resource *surface, UINT level, const RECT *r)
+static BOOL app_runos_addon_wddm_region_valid(const app_runos_addon_wddm_resource *surface, UINT index, const RECT *r)
 {
-    UINT width, height;
-    if (level > surface->extra_levels || !app_runos_addon_wddm_valid_rect(r)) return FALSE;
+    UINT width, height, level;
+    if (index >= surface->faces * surface->levels || !app_runos_addon_wddm_valid_rect(r)) return FALSE;
+    level = index % surface->levels;
     width = app_runos_addon_wddm_extent(surface->width, level);
     height = app_runos_addon_wddm_extent(surface->height, level);
     if ((UINT)r->right > width || (UINT)r->bottom > height) return FALSE;
@@ -287,8 +298,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     app_runos_addon_wddm_resource *resource = args->hResource;
     D3DDDICB_LOCK request = {0};
     HRESULT hr;
-    UINT level = args->SubResourceIndex;
-    if (level > resource->extra_levels || args->Flags.BoxValid || app_runos_addon_wddm_depth_format(resource->format))
+    UINT index = args->SubResourceIndex, level;
+    if (index >= resource->faces * resource->levels || args->Flags.BoxValid || app_runos_addon_wddm_depth_format(resource->format))
         return D3DERR_INVALIDCALL;
     if (resource->system) return args->Flags.NotifyOnly ? S_OK : D3DERR_INVALIDCALL;
     if (resource->data) {
@@ -301,8 +312,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     }
     if (args->Flags.RangeValid || args->Flags.NotifyOnly || args->Flags.NoOverwrite)
         return D3DERR_INVALIDCALL;
-    if (args->Flags.AreaValid && !app_runos_addon_wddm_region_valid(resource, level, &args->Area))
+    if (args->Flags.AreaValid && !app_runos_addon_wddm_region_valid(resource, index, &args->Area))
         return D3DERR_INVALIDCALL;
+    level = index % resource->levels;
     request.hAllocation = resource->allocation;
     request.Flags.LockEntire = 1;
     if (args->Flags.Discard) {
@@ -325,7 +337,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     args->SlicePitch = app_runos_addon_wddm_units(app_runos_addon_wddm_extent(resource->height, level),
         resource->format) * args->Pitch;
     args->pSurfData = (BYTE *)request.pData +
-        app_runos_addon_wddm_level_offset(resource->width, resource->height, resource->format, level);
+        app_runos_addon_wddm_subresource_offset(resource->width, resource->height, resource->format,
+            resource->levels, index);
     if (args->Flags.AreaValid)
         args->pSurfData = (BYTE *)args->pSurfData +
             app_runos_addon_wddm_byte_offset(args->Area.left, args->Area.top, args->Pitch, resource->format);
@@ -337,7 +350,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_unlock(HANDLE handle, const D3DDDIA
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *resource = args->hResource;
     D3DDDICB_UNLOCK request = {1, &resource->allocation};
-    if (args->SubResourceIndex > resource->extra_levels) return D3DERR_INVALIDCALL;
+    if (args->SubResourceIndex >= resource->faces * resource->levels) return D3DERR_INVALIDCALL;
     if (resource->data) return S_OK;
     if (args->Flags.Value) return D3DERR_INVALIDCALL;
     return device->callbacks.pfnUnlockCb(device->runtime, &request);

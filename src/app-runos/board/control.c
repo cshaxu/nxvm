@@ -172,11 +172,13 @@ static lib_bool app_runos_board_sample_area(lib_u32 size, lib_u32 offset, lib_u3
     const lib_u32 format = app_runos_board_sample_format(code);
     const lib_u32 levels = app_runos_board_sample_levels(code);
     const lib_u32 step = app_runos_board_sample_bytes(format);
-    if (levels > 1) {
+    const lib_u32 faces = code & APP_RUNOS_BOARD_CUBE ? APP_RUNOS_BOARD_CUBE_FACES : 1;
+    if (faces > 1 && width != height) return LIB_FALSE;
+    if (levels > 1 || faces > 1) {
         if (!width || !height || width > 2048 || height > 2048 ||
             levels > app_runos_board_level_count(width, height) || offset > size ||
             pitch != app_runos_board_level_pitch(width, format) ||
-            app_runos_board_chain_bytes(width, height, format, levels) > size - offset) return LIB_FALSE;
+            app_runos_board_chain_bytes(width, height, format, levels) > (size - offset) / faces) return LIB_FALSE;
     }
     if (format >= APP_RUNOS_BOARD_BC1) {
         if (format > APP_RUNOS_BOARD_BC3 || ((width | height) & 3u) || pitch % step) return LIB_FALSE;

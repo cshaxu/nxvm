@@ -533,7 +533,22 @@ VOID __stdcall entry(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS);
     ++data.extra_levels;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
+    data.cube = 1;
+    --data.extra_levels;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_NOT_SUPPORTED);
+    adapter.draw_revision = APP_RUNOS_BOARD_CUBE_REVISION;
+    data.height = 64;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
+    data.height = 128;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
+    /* 10936 bytes per face, one page rounding for all six. */
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == 17 * PAGE_SIZE && app_runos_addon_wddm_sample_view(&data, 0) ==
+        (APP_RUNOS_BOARD_BC1 | APP_RUNOS_BOARD_CUBE | (7u << 4)));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS);
+    data.width = data.height = 2048;
+    data.format = D3DDDIFMT_A8R8G8B8;
     data.extra_levels = 0;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
     {
         static DXGKARG_PRESENT flip;
         static DXGK_ALLOCATIONLIST list[DXGK_PRESENT_MAX_INDEX + 1];

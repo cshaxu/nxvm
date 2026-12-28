@@ -892,10 +892,52 @@ static void app_runos_test_machine_gpu_mips(app_runos_machine_engine *engine, li
     lib_test_assert(pixels[6] == 0xff0000ffu);
 }
 
+static void app_runos_test_machine_gpu_cube(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    static const float axes[APP_RUNOS_BOARD_CUBE_FACES][4] = {
+        {1, 0, 0, 1}, {-1, 0, 0, 1}, {0, 1, 0, 1}, {0, -1, 0, 1}, {0, 0, 1, 1}, {0, 0, -1, 1}
+    };
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    app_runos_test_machine_gpu_sample(control, 3, 12, 0);
+    strip->state.source_xrgb = APP_RUNOS_BOARD_ARGB | APP_RUNOS_BOARD_CUBE | (1u << 4);
+    /* Each face has a 3x3 base and 1x1 tail in subresource order. */
+    for (unsigned face = 0; face < APP_RUNOS_BOARD_CUBE_FACES; ++face) {
+        for (unsigned i = 0; i < 9; ++i) pixels[20 + face * 10 + i] = 0xff123400u | face;
+        pixels[29 + face * 10] = 0xff678900u | face;
+    }
+    for (unsigned face = 0; face < APP_RUNOS_BOARD_CUBE_FACES; ++face) {
+        lib_memory_copy(strip->constants[0][0], axes[face], sizeof(axes[face]));
+        app_runos_test_machine_gpu_submit(engine);
+        app_runos_test_machine_gpu_finish(engine, 68 + face);
+        lib_test_assert(pixels[6] == (0xff123400u | face));
+    }
+    strip->state.min_filter = 1u | (1u << 4);
+    strip->state.address_u = 3u | (1u << 4);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 74);
+    lib_test_assert(pixels[6] == 0xff678905u);
+
+    /* Same format, geometry and mip count, now bound as 2D in slot zero. */
+    strip->state.source_xrgb = APP_RUNOS_BOARD_ARGB | (1u << 4);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 75);
+    lib_test_assert(pixels[6] == 0xff678900u);
+
+    /* Keep 2D in slot zero and sample the cube on the last sampler. */
+    pixels[29] = 0xffffffffu;
+    strip->textures[14] = (app_runos_board_texture){80, 12, 3, 3, 3, 3, 3u | (2u << 4), 3u | (1u << 4),
+        APP_RUNOS_BOARD_ARGB | APP_RUNOS_BOARD_CUBE | (1u << 4)};
+    strip->pixel = app_runos_test_machine_gpu_modulate;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 76);
+    lib_test_assert(pixels[6] == 0xff123405u);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
-    lib_u32 pixels[42] = {0};
+    lib_u32 pixels[20 + 10 * APP_RUNOS_BOARD_CUBE_FACES] = {0};
     app_runos_board_control *control = &engine.display.control;
     engine.display.chip.pixels = pixels;
     engine.display.chip.bytes = sizeof(pixels);
@@ -1015,6 +1057,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_luma(&engine, pixels);
     app_runos_test_machine_gpu_blocks(&engine, pixels);
     app_runos_test_machine_gpu_mips(&engine, pixels);
+    app_runos_test_machine_gpu_cube(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

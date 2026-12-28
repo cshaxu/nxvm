@@ -18,7 +18,8 @@ enum {
     APP_RUNOS_BOARD_BC_REVISION = 15,
     APP_RUNOS_BOARD_GAMMA_REVISION = 16,
     APP_RUNOS_BOARD_MIP_REVISION = 17,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_MIP_REVISION,
+    APP_RUNOS_BOARD_CUBE_REVISION = 18,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_CUBE_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -122,7 +123,8 @@ typedef struct app_runos_board_program {
 /* Both the first sampler and the additional samplers use this encoding. */
 enum {
     APP_RUNOS_BOARD_ARGB = 0, APP_RUNOS_BOARD_XRGB = 1, APP_RUNOS_BOARD_L8 = 2,
-    APP_RUNOS_BOARD_BC1 = 3, APP_RUNOS_BOARD_BC2 = 4, APP_RUNOS_BOARD_BC3 = 5
+    APP_RUNOS_BOARD_BC1 = 3, APP_RUNOS_BOARD_BC2 = 4, APP_RUNOS_BOARD_BC3 = 5,
+    APP_RUNOS_BOARD_CUBE = 8, APP_RUNOS_BOARD_CUBE_FACES = 6
 };
 
 static __inline unsigned int app_runos_board_sample_bytes(unsigned int format)
@@ -132,10 +134,10 @@ static __inline unsigned int app_runos_board_sample_bytes(unsigned int format)
     return format == APP_RUNOS_BOARD_BC1 ? 8 : 16;
 }
 
-/* Sampler code packs the format below the number of additional levels. */
+/* Bits 0..2 select format, bit 3 selects a cube, bits 4..7 count additional levels. */
 static __inline unsigned int app_runos_board_sample_format(unsigned int code)
 {
-    return code & 15u;
+    return code & 7u;
 }
 
 static __inline unsigned int app_runos_board_sample_levels(unsigned int code)

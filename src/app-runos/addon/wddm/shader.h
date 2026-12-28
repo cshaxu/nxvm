@@ -31,7 +31,7 @@ typedef struct app_runos_addon_wddm_arm {
 typedef struct app_runos_addon_wddm_program_data {
     UINT count, limit;
     app_runos_board_instruction code[APP_RUNOS_BOARD_VERTEX_OPS];
-    UINT samplers;
+    UINT samplers, sampler_2d, sampler_cube;
     BOOL indexed;
     UINT input_mask, declared, semantics[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
     UINT written, defined_bool, literal_bool, arms;
@@ -322,7 +322,14 @@ static BOOL app_runos_addon_wddm_declaration(app_runos_addon_wddm_program_data *
         D3DSP_WRITEMASK_ALL)) != 0x80000000u || !(dst & D3DSP_WRITEMASK_ALL)) return FALSE;
     if (!pixel) return type == D3DSPR_INPUT &&
         app_runos_addon_wddm_vertex_semantic(program, index, args[0]);
-    if (type == D3DSPR_SAMPLER) return index < APP_RUNOS_BOARD_SAMPLERS && args[0] == (0x80000000u | D3DSTT_2D);
+    if (type == D3DSPR_SAMPLER) {
+        if (index >= APP_RUNOS_BOARD_SAMPLERS || ((program->sampler_2d | program->sampler_cube) & (1u << index)))
+            return FALSE;
+        if (args[0] == (0x80000000u | D3DSTT_2D)) program->sampler_2d |= 1u << index;
+        else if (args[0] == (0x80000000u | D3DSTT_CUBE)) program->sampler_cube |= 1u << index;
+        else return FALSE;
+        return TRUE;
+    }
     return args[0] == 0x80000000u && app_runos_addon_wddm_pixel_input(type, index) >= 0;
 }
 
@@ -811,11 +818,11 @@ static BOOL app_runos_addon_wddm_decode(app_runos_addon_wddm_program_data *progr
     return FALSE;
 }
 
-static HRESULT app_runos_addon_wddm_program(HANDLE *result, const UINT *words, UINT bytes, BOOL pixel)
+static HRESULT app_runos_addon_wddm_program(HANDLE *result, const UINT *words, UINT bytes, BOOL pixel, BOOL cube)
 {
     app_runos_addon_wddm_program_data *shader = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*shader));
     if (!shader) return E_OUTOFMEMORY;
-    if (!app_runos_addon_wddm_decode(shader, words, bytes, pixel) ||
+    if (!app_runos_addon_wddm_decode(shader, words, bytes, pixel) || (shader->sampler_cube && !cube) ||
         shader->arms + shader->static_ops > APP_RUNOS_ADDON_WDDM_FLOW_LIMIT) {
         HeapFree(GetProcessHeap(), 0, shader);
         return D3DERR_INVALIDCALL;
@@ -829,12 +836,5 @@ static HRESULT APIENTRY app_runos_addon_wddm_vertex(HANDLE device,
     D3DDDIARG_CREATEVERTEXSHADERFUNC *args, const UINT *words)
 {
     UNREFERENCED_PARAMETER(device);
-    return app_runos_addon_wddm_program(&args->ShaderHandle, words, args->Size, FALSE);
-}
-
-static HRESULT APIENTRY app_runos_addon_wddm_pixel(HANDLE device,
-    D3DDDIARG_CREATEPIXELSHADER *args, const UINT *words)
-{
-    UNREFERENCED_PARAMETER(device);
-    return app_runos_addon_wddm_program(&args->ShaderHandle, words, args->CodeSize, TRUE);
+    return app_runos_addon_wddm_program(&args->ShaderHandle, words, args->Size, FALSE, FALSE);
 }

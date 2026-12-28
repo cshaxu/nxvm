@@ -62,13 +62,16 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
         return STATUS_NOT_SUPPORTED;
     if (!data.width || !data.height || data.width > adapter->capacity / 4u / data.height)
         return STATUS_INVALID_PARAMETER;
-    if (data.extra_levels) {
+    if (data.extra_levels || data.cube) {
+        if (data.cube && adapter->draw_revision < APP_RUNOS_BOARD_CUBE_REVISION) return STATUS_NOT_SUPPORTED;
+        if (data.cube && data.width != data.height) return STATUS_INVALID_PARAMETER;
         if (adapter->draw_revision < APP_RUNOS_BOARD_MIP_REVISION || data.shared ||
             !app_runos_addon_wddm_texture_format(data.format)) return STATUS_NOT_SUPPORTED;
         if (data.width > 2048 || data.height > 2048 ||
             data.extra_levels >= app_runos_addon_wddm_level_count(data.width, data.height))
             return STATUS_INVALID_PARAMETER;
         bytes = app_runos_addon_wddm_level_offset(data.width, data.height, data.format, 1u + data.extra_levels);
+        if (data.cube) bytes *= APP_RUNOS_BOARD_CUBE_FACES;
         if (bytes > adapter->capacity) return STATUS_INVALID_PARAMETER;
     } else {
         bytes = app_runos_addon_wddm_pitch(data.width, data.format) *

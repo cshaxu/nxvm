@@ -15,6 +15,14 @@ static HRESULT APIENTRY app_runos_addon_wddm_bind_vertex(HANDLE handle, HANDLE s
     return S_OK;
 }
 
+static HRESULT APIENTRY app_runos_addon_wddm_pixel(HANDLE handle,
+    D3DDDIARG_CREATEPIXELSHADER *args, const UINT *words)
+{
+    const app_runos_addon_wddm_client *device = handle;
+    return app_runos_addon_wddm_program(&args->ShaderHandle, words, args->CodeSize, TRUE,
+        device->abi >= APP_RUNOS_ADDON_WDDM_CUBE_ABI);
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_bind_pixel(HANDLE handle, HANDLE shader)
 {
     app_runos_addon_wddm_client *device = handle;
@@ -89,7 +97,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_layout(HANDLE handle,
     for (i = 0; i < args->NumVertexElements; ++i) {
         const D3DDDIVERTEXELEMENT *field = elements + i;
         if (field->Stream >= APP_RUNOS_ADDON_WDDM_STREAMS || field->Method || field->UsageIndex > MAXD3DDECLUSAGEINDEX ||
-            field->Usage > MAXD3DDECLUSAGE || field->Type > D3DDECLTYPE_D3DCOLOR)
+            field->Usage > MAXD3DDECLUSAGE || field->Type > D3DDECLTYPE_SHORT4N)
             return D3DERR_INVALIDCALL;
         for (j = 0; j < i; ++j)
             if (app_runos_addon_wddm_semantic(elements + j) == app_runos_addon_wddm_semantic(field))
@@ -142,7 +150,7 @@ typedef struct app_runos_addon_wddm_vertices {
     BYTE slot[APP_RUNOS_BOARD_SAMPLERS];
     UINT fixed_count;
     app_runos_board_instruction fixed[3 * APP_RUNOS_ADDON_WDDM_STAGES]; /* optional sample, RGB, alpha */
-    struct { const BYTE *data; UINT slot, stride, bytes; BOOL color; } input[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
+    struct { const BYTE *data; UINT slot, stride, bytes, type; } input[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
 } app_runos_addon_wddm_vertices;
 
 /* r0 holds this stage's sample. r1 carries CURRENT across stages.
@@ -241,8 +249,9 @@ static BOOL app_runos_addon_wddm_inputs(const app_runos_addon_wddm_client *devic
         stream = device->stream + field->Stream;
         index = packet->fields++;
         packet->input[index].slot = i;
-        packet->input[index].color = field->Type == D3DDECLTYPE_D3DCOLOR;
-        bytes = packet->input[index].color ? sizeof(DWORD) : (field->Type + 1u) * sizeof(FLOAT);
+        packet->input[index].type = field->Type;
+        if (field->Type <= D3DDECLTYPE_FLOAT4) bytes = (field->Type + 1u) * sizeof(FLOAT);
+        else bytes = field->Type == D3DDECLTYPE_SHORT4 || field->Type == D3DDECLTYPE_SHORT4N ? 8 : 4;
         end = field->Offset + bytes;
         if (!stream->data || end > stream->available) return FALSE;
         if (stream->stride) {
@@ -257,14 +266,26 @@ static BOOL app_runos_addon_wddm_inputs(const app_runos_addon_wddm_client *devic
     return TRUE;
 }
 
-static void app_runos_addon_wddm_color(UINT *output, const BYTE *bgra)
+/* Packed declarations expand to the same four floats as FLOATn.
+ * Only D3DCOLOR swaps red and blue. Signed minimum maps to -1. */
+static void app_runos_addon_wddm_unpack(UINT *output, UINT type, const BYTE *data, UINT bytes)
 {
-    FLOAT rgba[4];
-    rgba[0] = bgra[2] / 255.0f;
-    rgba[1] = bgra[1] / 255.0f;
-    rgba[2] = bgra[0] / 255.0f;
-    rgba[3] = bgra[3] / 255.0f;
-    CopyMemory(output, rgba, sizeof(rgba));
+    FLOAT values[4] = {0, 0, 0, 1};
+    UINT i;
+    if (type == D3DDECLTYPE_D3DCOLOR || type == D3DDECLTYPE_UBYTE4 || type == D3DDECLTYPE_UBYTE4N) {
+        FLOAT divisor = type == D3DDECLTYPE_UBYTE4 ? 1.0f : 255.0f;
+        values[0] = data[type == D3DDECLTYPE_D3DCOLOR ? 2 : 0] / divisor;
+        values[1] = data[1] / divisor;
+        values[2] = data[type == D3DDECLTYPE_D3DCOLOR ? 0 : 2] / divisor;
+        values[3] = data[3] / divisor;
+    } else {
+        SHORT components[4];
+        BOOL normalized = type == D3DDECLTYPE_SHORT2N || type == D3DDECLTYPE_SHORT4N;
+        __movsb((BYTE *)components, data, bytes);
+        for (i = 0; i < bytes / sizeof(SHORT); ++i)
+            values[i] = normalized ? max(-32767, components[i]) / 32767.0f : (FLOAT)components[i];
+    }
+    CopyMemory(output, values, sizeof(values));
 }
 
 static BYTE app_runos_addon_wddm_opaque_factor(BYTE factor)
@@ -447,7 +468,8 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
         for (i = 0; i < strip->count; ++i) {
             const BYTE *data = vertices->input[j].data + vertices->vertex[i] * vertices->input[j].stride;
             UINT *out = slot < 2 ? strip->inputs[i][slot] : strip->extra_inputs[i][slot - 2];
-            if (vertices->input[j].color) app_runos_addon_wddm_color(out, data);
+            if (vertices->input[j].type > D3DDECLTYPE_FLOAT4)
+                app_runos_addon_wddm_unpack(out, vertices->input[j].type, data, vertices->input[j].bytes);
             else {
                 out[3] = 0x3f800000u; /* float 1.0 */
                 __movsb((BYTE *)out, data, vertices->input[j].bytes);

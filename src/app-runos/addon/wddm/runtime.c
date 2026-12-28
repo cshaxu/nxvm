@@ -46,6 +46,7 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
         D3DDEVCAPS_HWTRANSFORMANDLIGHT;
     /* TEXCOORD0 through TEXCOORD7 share one interleaved stream. */
     caps->FVFCaps = 8;
+    caps->DeclTypes = D3DDTCAPS_UBYTE4 | D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT2N | D3DDTCAPS_SHORT4N;
     caps->DevCaps2 = D3DDEVCAPS2_CAN_STRETCHRECT_FROM_TEXTURES | D3DDEVCAPS2_STREAMOFFSET;
     caps->StretchRectFilterCaps = D3DPTFILTERCAPS_MINFPOINT | D3DPTFILTERCAPS_MAGFPOINT;
     caps->TextureFilterCaps = caps->StretchRectFilterCaps |
@@ -92,6 +93,10 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
             D3DPTFILTERCAPS_MINFANISOTROPIC | D3DPTFILTERCAPS_MAGFANISOTROPIC;
         caps->RasterCaps |= D3DPRASTERCAPS_ANISOTROPY;
         caps->MaxAnisotropy = 2;
+    }
+    if (abi >= APP_RUNOS_ADDON_WDDM_CUBE_ABI) {
+        caps->TextureCaps |= D3DPTEXTURECAPS_CUBEMAP | D3DPTEXTURECAPS_MIPCUBEMAP;
+        caps->CubeTextureFilterCaps = caps->TextureFilterCaps;
     }
     caps->MaxStreams = APP_RUNOS_ADDON_WDDM_STREAMS;
     caps->MaxStreamStride = APP_RUNOS_ADDON_WDDM_MAX_STRIDE;
@@ -150,8 +155,15 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         return app_runos_addon_wddm_hardware(query, abi);
     case D3DDDICAPS_GETFORMATCOUNT:
         return app_runos_addon_wddm_reply(query, &format_count, sizeof(format_count));
-    case D3DDDICAPS_GETFORMATDATA:
-        return app_runos_addon_wddm_reply(query, formats, format_count * sizeof(*formats));
+    case D3DDDICAPS_GETFORMATDATA: {
+        FORMATOP *entries = query->pData;
+        UINT i;
+        HRESULT hr = app_runos_addon_wddm_reply(query, formats, format_count * sizeof(*formats));
+        if (FAILED(hr) || abi < APP_RUNOS_ADDON_WDDM_CUBE_ABI) return hr;
+        for (i = 0; i < format_count; ++i)
+            if (entries[i].Operations & FORMATOP_TEXTURE) entries[i].Operations |= FORMATOP_CUBETEXTURE;
+        return S_OK;
+    }
     case D3DDDICAPS_GETD3DQUERYCOUNT:
         return app_runos_addon_wddm_reply(query, &query_count, sizeof(query_count));
     case D3DDDICAPS_GETD3DQUERYDATA:

@@ -55,6 +55,21 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 18 and ABI 23 add square cube maps. Sampler bit 3 selects
+a cube. Bits 0 through 2 retain the format. Store the six faces in
+positive and negative X, Y and Z order, all levels of each face
+consecutive. The miniport derives shape from allocation data and
+rejects cubes for scanout. The board checks space for all six chains.
+The host binds either a 2D or a cube resource per sampler, clearing
+the other view on each bind. Shader model 2 cube declarations use
+three coordinates. Neither cube render targets nor shared cubes
+are advertised.
+
+Packed vertex inputs expand in the guest before submission. Byte
+vectors use component order. D3DCOLOR swaps red and blue. Signed
+normalized short inputs clamp the minimum to negative one.
+The vertex packet and host shader still consume float vectors.
+
 Revision 17 and ABI 22 add explicit 2D mip chains in one allocation.
 The low nibble of the sampler code selects the format. The high nibble
 counts additional levels. Halve each dimension down to one, round

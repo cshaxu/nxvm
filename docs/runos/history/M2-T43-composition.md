@@ -1017,3 +1017,28 @@ references returned to zero. See win7-mip34-check and vista-mip34-check.
 This checks level selection, not anisotropy quality. Win7 hardware
 9_1 still returned 80004002 (win7-mip34-level). Vista HAL succeeded.
 Production +290/-110 and tests +220/-10. DWM remains unproven.
+
+### S3 P30 cube maps and packed vertex inputs
+
+Revision 18 and ABI 23 add six face-major chains. GPU cases 68
+through 76 check all six directions on a 3 by 3 cube, a tail level,
+reuse of the same slot for a 2D texture and mixed sampler dimensions.
+The driver fixtures cover multi-level uploads by face, final subresource
+locking, sampler declarations, unsupported shapes and old hosts.
+The packed vertex fixture checks all six extra SHORT and UBYTE
+representations at the packet boundary including -32768 and byte order.
+
+The first host build exceeded the C99 string length guarantee.
+Shorter shader identifiers kept strict compilation. A partial fixture
+failed at line 2088 during concurrent format changes and the completed
+cube fixture required explicit initialization to avoid CRT memset.
+Final targeted BAR and GPU checks passed. Vista and Win7 strict builds
+and fixtures passed in 7.137 and 7.506 seconds. Production +194/-103,
+tests +237/-14.
+
+On both Win7 SP1 and Vista SP2 Overlay, the hardware 9Ex shader
+read FF0000, 00FFFF, 00FF00, FF00FF, 0000FF and FFFF00 from the
+six axes. The event completed and device references reached zero.
+See win7-cube35-check and vista-cube35-result. Hardware 9_1
+creation still returned 80004002 on Win7 (win7-cube35-level).
+Volume textures remain outstanding. No desktop composition claim.

@@ -9,7 +9,8 @@
 #define APP_RUNOS_ADDON_WDDM_BC_ABI 20u
 #define APP_RUNOS_ADDON_WDDM_GAMMA_ABI 21u
 #define APP_RUNOS_ADDON_WDDM_MIP_ABI 22u
-#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_MIP_ABI
+#define APP_RUNOS_ADDON_WDDM_CUBE_ABI 23u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_CUBE_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -21,7 +22,8 @@ typedef struct app_runos_addon_wddm_surface {
     UINT width, height;
     D3DDDIFORMAT format;
     D3DDDI_RATIONAL refresh;
-    USHORT shared, extra_levels;
+    BYTE shared, cube;
+    USHORT extra_levels;
 } app_runos_addon_wddm_surface;
 
 static __inline int app_runos_addon_wddm_surface_format(D3DDDIFORMAT format)
@@ -98,6 +100,15 @@ static __inline UINT app_runos_addon_wddm_level_count(UINT width, UINT height)
 static __inline UINT app_runos_addon_wddm_level_offset(UINT width, UINT height, D3DDDIFORMAT format, UINT index)
 {
     return app_runos_board_chain_bytes(width, height, app_runos_addon_wddm_encoding(format), index);
+}
+
+/* Direct3D numbers all levels of each face before the next face. */
+static __inline UINT app_runos_addon_wddm_subresource_offset(UINT width, UINT height,
+    D3DDDIFORMAT format, UINT levels, UINT index)
+{
+    UINT offset = app_runos_addon_wddm_level_offset(width, height, format, index % levels);
+    if (index < levels) return offset;
+    return offset + (index / levels) * app_runos_addon_wddm_level_offset(width, height, format, levels);
 }
 
 /* Transfers cover a nonempty area. Each consumer checks bounds against

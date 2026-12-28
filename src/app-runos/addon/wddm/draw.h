@@ -107,6 +107,8 @@ static BOOL app_runos_addon_wddm_bind_sources(const app_runos_addon_wddm_client 
         if (!(mask & 1u)) continue;
         source = device->texture[slot];
         if (!source || source->allocation == device->target->allocation) return FALSE;
+        if (device->pixel && ((source->faces == 1 ? device->pixel->sampler_cube :
+            device->pixel->sampler_2d) & (1u << slot))) return FALSE;
         packet->slot[packet->sources++] = (BYTE)slot;
         if (!slot) {
             command->source_width = source->width;
@@ -205,11 +207,17 @@ static HRESULT app_runos_addon_wddm_clear_plane(app_runos_addon_wddm_client *dev
     return S_OK;
 }
 
+/* Display and render-target commands do not select a face or mip level. */
+static BOOL app_runos_addon_wddm_color_target(const app_runos_addon_wddm_resource *surface)
+{
+    return !surface->data && surface->faces == 1 && surface->levels == 1 &&
+        app_runos_addon_wddm_surface_format(surface->format);
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG_COLORFILL *args)
 {
-    const app_runos_addon_wddm_resource *surface = args->hResource;
     if (args->SubResourceIndex || args->Flags.Value ||
-        !app_runos_addon_wddm_surface_format(surface->format)) return D3DERR_INVALIDCALL;
+        !app_runos_addon_wddm_color_target(args->hResource)) return D3DERR_INVALIDCALL;
     return app_runos_addon_wddm_clear_plane(handle, args->hResource, APP_RUNOS_ADDON_WDDM_CLEAR,
         args->Color, 1, &args->DstRect);
 }
@@ -254,10 +262,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_tex_blt(HANDLE handle, const D3DDDI
 {
     const app_runos_addon_wddm_resource *src = args->hSrcResource, *dst = args->hDstResource;
     const RECT *r = &args->SrcRect;
-    UINT first, width, height;
-    if (!src->system || args->CubeMapFace || src->extra_levels < dst->extra_levels)
+    UINT first, width, height, face = args->CubeMapFace;
+    if (!src->system || src->faces != dst->faces || face >= src->faces || src->levels < dst->levels)
         return D3DERR_INVALIDCALL;
-    first = src->extra_levels - dst->extra_levels;
+    first = face * src->levels + (src->levels - dst->levels);
     if (!app_runos_addon_wddm_region_valid(src, first, r)) return D3DERR_INVALIDCALL;
     width = r->right - r->left;
     height = r->bottom - r->top;
@@ -265,9 +273,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_tex_blt(HANDLE handle, const D3DDDI
         (UINT)args->DstPoint.x > dst->width - width || (UINT)args->DstPoint.y > dst->height - height ||
         !app_runos_addon_wddm_aligned(args->DstPoint.x | args->DstPoint.y, dst->format))
         return D3DERR_INVALIDCALL;
-    if (src->extra_levels && (width != dst->width || height != dst->height ||
+    if (src->levels > 1 && (width != dst->width || height != dst->height ||
         width != src->system[first].Width || height != src->system[first].Height)) return D3DERR_NOTAVAILABLE;
-    return app_runos_addon_wddm_upload(handle, args, first, 0, dst->extra_levels + 1);
+    return app_runos_addon_wddm_upload(handle, args, first, face * dst->levels, dst->levels);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_BLT *args)
@@ -286,7 +294,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_
             dst->bottom - dst->top != src->bottom - src->top) return D3DERR_NOTAVAILABLE;
         return app_runos_addon_wddm_upload(handle, &upload, args->SrcSubResourceIndex, args->DstSubResourceIndex, 1);
     }
-    if (to->data || args->SrcSubResourceIndex || args->DstSubResourceIndex) return D3DERR_NOTAVAILABLE;
+    if (to->data || from->faces > 1 || to->faces > 1 || from->levels > 1 || to->levels > 1)
+        return D3DERR_NOTAVAILABLE;
     /* X is undefined storage, never an alpha value, even on a 1:1 copy. */
     if (from->format == D3DDDIFMT_X8R8G8B8 && to->format == D3DDDIFMT_A8R8G8B8)
         cmd.operation = APP_RUNOS_ADDON_WDDM_COPY_XRGB;
@@ -334,8 +343,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
     const app_runos_addon_wddm_resource *src = args->hSrcResource;
     const app_runos_addon_wddm_resource *dst = args->hDstResource;
     D3DDDICB_PRESENT request;
-    if (!src || !app_runos_addon_wddm_surface_format(src->format) ||
-        (dst && !app_runos_addon_wddm_surface_format(dst->format)) ||
+    if (!src || !app_runos_addon_wddm_color_target(src) || (dst && !app_runos_addon_wddm_color_target(dst)) ||
         args->SrcSubResourceIndex || args->DstSubResourceIndex ||
         (args->Flags.Flip && args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE))
         return D3DERR_INVALIDCALL;
@@ -351,7 +359,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_target(HANDLE handle, const D3DDDIA
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *target = args->hRenderTarget;
     if (args->RenderTargetIndex || args->SubResourceIndex ||
-        (target && (target->data || !app_runos_addon_wddm_surface_format(target->format))))
+        (target && !app_runos_addon_wddm_color_target(target)))
         return D3DERR_INVALIDCALL;
     device->target = target;
     return S_OK;

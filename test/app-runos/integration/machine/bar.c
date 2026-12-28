@@ -436,8 +436,10 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     const app_runos_test_integration_machine_gpu_record bc = {
         1, 36, 8, display->chip.bytes - 8, 64, (4u << 16) | 4u, (4u << 16) | 2u, 8, 16
     };
-    const unsigned int invalid_views[] = {APP_RUNOS_BOARD_BC3, APP_RUNOS_BOARD_BC1 | (1u << 4)};
-    for (unsigned int index = 0; index < 2; ++index) {
+    const unsigned int invalid_views[] = {
+        APP_RUNOS_BOARD_BC3, APP_RUNOS_BOARD_BC1 | (1u << 4), APP_RUNOS_BOARD_BC1 | APP_RUNOS_BOARD_CUBE
+    };
+    for (unsigned int index = 0; index < sizeof(invalid_views) / sizeof(invalid_views[0]); ++index) {
         strip.state.source_xrgb = invalid_views[index];
         lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(bc), &strip,
             sizeof(strip)) == LIB_STATUS_OK);
