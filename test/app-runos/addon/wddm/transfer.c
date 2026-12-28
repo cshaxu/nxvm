@@ -114,6 +114,7 @@ static HRESULT app_runos_test_addon_wddm_share_allocation(void)
     request.NumAllocations = 1;
     request.pAllocationInfo = &info;
     request.Flags.CreateResource = 1;
+    data.shared = 1;
     request.Flags.CreateShared = 1;
     status = D3DKMTCreateAllocation(&request);
     if (status < 0) return status;

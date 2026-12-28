@@ -265,3 +265,35 @@ The shared pixel helper checks a local surface here. No cross-process
 claim. Incremental host build included 16.4 s configure and 3.9 s
 generation. No performance comparison. Production +35/-14, tests +29.
 No released image or installed disk change. S2 remains open on sharing.
+
+## S2 disposition
+
+Candidate after cd51328b5a. Win7 SP1 previously returned C000000D after
+creating and opening a shared allocation. A disposable driver distinguished
+only the probe allocation and cleared CpuVisible. The byte-checked
+driver returned a global handle and destroyed the resource successfully
+(win7-cpu43-final). No diagnostic marker in production. The private ABI
+now carries the actual SharedResource bit. No BAR, score or trust change.
+
+Use the existing WDK builds (Vista 6.243 s, Win7 5.934 s). A further
+negative callback check propagates rejected mapping without publishing
+a pointer (focused tests Vista 0.690 s, Win7 0.624 s). Static allocation
+checks cover CPU-visible local surfaces and GPU-only shared textures.
+The existing local readback copy synchronizes exchange on the graphics
+queue. No new thread or polling path.
+
+Win7 SP1 (win7-abi13-result) and Vista SP2 (vista-abi13-clear)
+both passed glass /share. A separate process opened the texture,
+read FF226688 and wrote FF884422. The parent read the second value.
+Both devices released to zero references, peer and parent exited
+zero. Together with the scaled and clipped results above this closes
+S2 implementation. One old setup screenshot name collided on Win7,
+so only the new abi13 captures were used. Preserve both old failures
+and the new results.
+
+The separate desktop probe on each OS returned HAL success and
+DWM 0, opaque 1, visible 0, exit 1 (win7-abi13-dwm and vista-abi13-dwm).
+Keep desktop admission, fullscreen primary acquisition and composition
+work in S3. No hardware Glass claim. Production +6/-3 and test +9/-1.
+No changes to frozen trees, installed disks or release package.
+Joint qualification remains pending after implementation.

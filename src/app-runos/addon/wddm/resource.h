@@ -112,6 +112,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     data.height = args->pSurfList->Height;
     data.format = args->Format;
     data.refresh = args->RefreshRate;
+    data.shared = args->Flags.SharedResource;
     resource = app_runos_addon_wddm_view(args->hResource, &data);
     if (!resource) return E_OUTOFMEMORY;
     resource->dynamic_texture = args->Flags.Dynamic && args->Flags.Texture;

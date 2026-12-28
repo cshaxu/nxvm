@@ -393,8 +393,9 @@ VOID __stdcall entry(VOID)
     data.height = 2049;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_INVALID_PARAMETER);
     data.height = 2048;
+    data.shared = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == adapter.capacity);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == adapter.capacity && !info.Flags.CpuVisible);
     destroy.pAllocationList = &info.hAllocation;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS && !app_runos_test_addon_wddm_busy);
     app_runos_test_addon_wddm_check_render();

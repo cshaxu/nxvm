@@ -1,17 +1,18 @@
 #include "../../board/transfer_interface.h"
 
-#define APP_RUNOS_ADDON_WDDM_ABI 12u
+#define APP_RUNOS_ADDON_WDDM_ABI 13u
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
     UINT capacity;
 } app_runos_addon_wddm_info;
 
-/* Private data for one linear, CPU-visible standard surface. */
+/* Private data for one linear surface. */
 typedef struct app_runos_addon_wddm_surface {
     UINT width, height;
     D3DDDIFORMAT format;
     D3DDDI_RATIONAL refresh;
+    UINT shared;
 } app_runos_addon_wddm_surface;
 
 static __inline int app_runos_addon_wddm_surface_format(D3DDDIFORMAT format)

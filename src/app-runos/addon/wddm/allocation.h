@@ -66,7 +66,8 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
     info->SupportedWriteSegmentSet = 1;
     info->EvictionSegmentSet = 0;
     info->MaximumRenamingListLength = 0;
-    info->Flags.CpuVisible = 1;
+    /* Shared textures stay on the GPU. Readback locks a local copy. */
+    info->Flags.CpuVisible = !data.shared;
     info->AllocationPriority = D3DDDI_ALLOCATIONPRIORITY_NORMAL;
     return STATUS_SUCCESS;
 }

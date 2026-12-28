@@ -15,6 +15,7 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_allocate_shared(HANDLE handle,
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!info->Flags.Primary && !info->VidPnSourceId);
     if (FAILED(owner->result)) return owner->result;
     owner->surface = *(const app_runos_addon_wddm_surface *)info->pPrivateDriverData;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(owner->surface.shared);
     info->hAllocation = 20;
     return S_OK;
 }
@@ -31,6 +32,7 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_lock_shared(HANDLE handle, D3D
 {
     app_runos_test_addon_wddm_owner *owner = handle;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hAllocation == 20 && args->Flags.LockEntire);
+    if (FAILED(owner->result)) return owner->result;
     args->pData = &owner->pixel;
     return S_OK;
 }
@@ -90,6 +92,10 @@ static void app_runos_test_addon_wddm_share(HANDLE adapter, const D3DDDI_ADAPTER
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnDestroyDevice(a.hDevice) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(owner.releases == 1 && !peer.releases);
     lock.hResource = unlock.hResource = view.hResource;
+    peer.result = D3DERR_INVALIDCALL;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnLock(b.hDevice, &lock) == D3DERR_INVALIDCALL && !lock.pSurfData);
+    /* The mock may separately grant a mapping to exercise callback forwarding. */
+    peer.result = S_OK;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnLock(b.hDevice, &lock) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(lock.Pitch == sizeof(UINT) && lock.pSurfData == &peer.pixel);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnUnlock(b.hDevice, &unlock) == S_OK);

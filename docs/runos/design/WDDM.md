@@ -46,6 +46,11 @@ host keeps Basic scanout and declines incompatible draw instructions.
 These limits alone do not imply shader model support. The host checks
 the same layout without importing WDK types.
 The UMD/KMD allocation contract remains private to the guest.
+ABI 13 passes SharedResource in the surface description. Leave
+CpuVisible clear on those allocations. Exchange the kernel token
+and read through a local lockable copy. Standard surfaces and
+local event markers retain their CPU mapping. This flag does not
+select permissions or replace the runtime's ownership checks.
 
 ## One adapter
 
