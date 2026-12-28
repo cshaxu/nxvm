@@ -1673,3 +1673,40 @@ Manual branch scores check_adapter 7 to 8, identity 4 to 5, gamma
 14 to 13, desktop 8 unchanged, matches_adapter 2 and composition 4
 new. No new polling or sleeps. Removed staging copies and raw capture.
 Keep active S3 fixtures and screenshots. Vista admission remains open.
+
+### S3 P55 desktop restart and shell switching
+
+Used the P54 guest test (strict x86 rebuild 2.603 s and 2.476 s)
+with the existing uninstrumented driver pair. Each guest restarted
+normally inside one network-isolated Overlay. No second setup at login.
+These are guest restarts, not cold starts from modified installed media.
+
+Step 80 Vista SP2 returned as DISPLAY1 rather than the live install's
+DISPLAY3. PCI 5255:0004, HAL and raster succeeded at 664x521. At
+1280x649 the stock Windows Aero selection still left DWM 0 opaque 1
+visible 0, exit 1 despite all three HAL pixel matches. A fresh Application
+Error 1000 at 07:57:16 identified Dwm.exe and d3d9.dll 6.0.6002.18005,
+C0000005 at 0003CC60. Live driver replacement is not necessary for
+this failure. See vista-step80-login, -halend, -select, -aero and -event.
+
+Step 81 Win7 SP1 selected the stock Aero theme once before restarting.
+No theme or policy change after login. Both desktop probes passed the
+adapter check, three HAL pixels, independent red-blue-red thumbnail,
+6969ff ff6969 6969ff glass samples and DWM 1 opaque 0 visible 1.
+
+| Window | Submitted | Confirmed | Probe exit |
+| --- | --- | --- | --- |
+| Before restart 1024x768 | 6172 to 6233 | 6169 to 6227 | 0 |
+| After login 664x521 | 1848 to 1934 | 1835 to 1927 | 0 |
+
+See win7-step81-before-end, -after-end, -menu and -previews. The
+synthetic Windows+Tab sequence did not show Flip 3D even with the
+extended key flag. Do not credit that shortcut. The stock Quick Launch
+Window Switcher opened Flip 3D, Tab rotated the stack from the command
+window to Notepad and Enter activated Notepad. See -links, -shellflip,
+-rotate and -selected-pad. X prompted for the test document. Cancel
+returned to the desktop. Closed the unsaved test document without
+saving and a new X exited normally. Exclude the interrupted shutdown
+from timing. See -shutdown, -cancel and -closed-end. Both host processes
+returned zero. Removed the scratch input tool, raw capture and staging
+copies. No production or test source change. S3 remains open for Vista.
