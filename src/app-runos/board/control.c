@@ -142,8 +142,13 @@ static lib_bool app_runos_board_present(nxvm_hardware_chips_svga_device *chip,
 static lib_bool app_runos_board_sample_area(lib_u32 size, lib_u32 offset, lib_u32 width,
     lib_u32 pitch, lib_u32 height, lib_u32 format)
 {
-    const lib_u32 step = format == APP_RUNOS_BOARD_L8 ? 1u : 4u;
-    return format <= APP_RUNOS_BOARD_L8 && width <= size / step && !((offset | pitch) & 3u) &&
+    const lib_u32 step = app_runos_board_sample_bytes(format);
+    if (format >= APP_RUNOS_BOARD_BC1) {
+        if (format > APP_RUNOS_BOARD_BC3 || ((width | height) & 3u) || pitch % step) return LIB_FALSE;
+        width /= 4u;
+        height /= 4u;
+    }
+    return width <= size / step && !((offset | pitch) & 3u) &&
         app_runos_board_rectangle(size, offset, width * step, pitch, height);
 }
 

@@ -52,6 +52,9 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
     RtlCopyMemory(&data, info->pPrivateDriverData, sizeof(data));
     if (!app_runos_addon_wddm_texture_format(data.format) &&
         (!app_runos_addon_wddm_depth_format(data.format) || data.shared)) return STATUS_NOT_SUPPORTED;
+    if (app_runos_addon_wddm_compressed(data.format) && (data.shared ||
+        adapter->draw_revision < APP_RUNOS_BOARD_BC_REVISION ||
+        !app_runos_addon_wddm_aligned(data.width | data.height, data.format))) return STATUS_NOT_SUPPORTED;
     if (data.format == D3DDDIFMT_L8 && (data.shared || adapter->draw_revision < APP_RUNOS_BOARD_LUMA_REVISION))
         return STATUS_NOT_SUPPORTED;
     if (data.format == D3DDDIFMT_D24S8 && adapter->draw_revision < APP_RUNOS_BOARD_STENCIL_REVISION)
@@ -62,7 +65,8 @@ static NTSTATUS app_runos_addon_wddm_allocate(HANDLE context, DXGKARG_CREATEALLO
     if (!surface) return STATUS_INSUFFICIENT_RESOURCES;
     *surface = data;
     info->hAllocation = surface;
-    info->Size = ROUND_TO_PAGES(app_runos_addon_wddm_pitch(data.width, data.format) * data.height);
+    info->Size = ROUND_TO_PAGES(app_runos_addon_wddm_pitch(data.width, data.format) *
+        app_runos_addon_wddm_units(data.height, data.format));
     info->PitchAlignedSize = 0;
     info->Alignment = PAGE_SIZE;
     info->PreferredSegment.Value = 0;

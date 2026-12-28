@@ -327,6 +327,20 @@ static VOID app_runos_test_addon_wddm_check_luma(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.bytes == 3 && packet.pitch == 8 && packet.source_pitch == 8 &&
         patches[0].AllocationOffset == 10 && patches[1].AllocationOffset == 20);
+    src.width = dst.width = 16;
+    src.height = dst.height = 12;
+    src.format = dst.format = D3DDDIFMT_DXT5;
+    copy.pDmaBuffer = &packet;
+    copy.pPatchLocationListOut = patches;
+    cmd.x = cmd.y = cmd.source_y = 4;
+    cmd.source_x = 7;
+    cmd.width = cmd.source_width = 8;
+    cmd.height = cmd.source_height = 4;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_INVALID_PARAMETER);
+    ++cmd.source_x;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&copy, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(packet.bytes == 32 && packet.rows == 1 && packet.pitch == 64 &&
+        patches[0].AllocationOffset == 80 && patches[1].AllocationOffset == 96);
 }
 
 static VOID app_runos_test_addon_wddm_check_paging(VOID)
@@ -498,10 +512,21 @@ VOID __stdcall entry(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == adapter.capacity && !info.Flags.CpuVisible);
     destroy.pAllocationList = &info.hAllocation;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS && !app_runos_test_addon_wddm_busy);
+    data.format = D3DDDIFMT_DXT1;
+    data.shared = 0;
+    adapter.draw_revision = APP_RUNOS_BOARD_LUMA_REVISION;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_NOT_SUPPORTED);
+    adapter.draw_revision = APP_RUNOS_BOARD_BC_REVISION;
+    --data.width;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_NOT_SUPPORTED);
+    ++data.width;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_allocate(&adapter, &create) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(info.Size == 512u * 512u * 8u && info.Flags.CpuVisible);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_free(&adapter, &destroy) == STATUS_SUCCESS);
     {
         static DXGKARG_PRESENT flip;
         static DXGK_ALLOCATIONLIST list[DXGK_PRESENT_MAX_INDEX + 1];
-        static app_runos_addon_wddm_surface page = {640, 480};
+        static app_runos_addon_wddm_surface page = {640, 480, D3DDDIFMT_DXT1};
         static app_runos_addon_wddm_device device = {&adapter};
         adapter.draw_revision = APP_RUNOS_BOARD_FLIP_REVISION;
         adapter.mode = (32u << 24) | (480u << 12) | 640;
@@ -509,6 +534,8 @@ VOID __stdcall entry(VOID)
         flip.Flags.Flip = 1;
         flip.pAllocationList = list;
         flip.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_INVALID_PARAMETER);
+        page.format = D3DDDIFMT_X8R8G8B8;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_SUCCESS);
         --page.height;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_INVALID_PARAMETER);

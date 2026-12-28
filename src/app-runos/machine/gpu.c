@@ -679,7 +679,10 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     static const DXGI_FORMAT formats[] = {
         [APP_RUNOS_BOARD_ARGB] = DXGI_FORMAT_B8G8R8A8_UNORM,
         [APP_RUNOS_BOARD_XRGB] = DXGI_FORMAT_B8G8R8X8_UNORM,
-        [APP_RUNOS_BOARD_L8] = DXGI_FORMAT_R8_UNORM
+        [APP_RUNOS_BOARD_L8] = DXGI_FORMAT_R8_UNORM,
+        [APP_RUNOS_BOARD_BC1] = DXGI_FORMAT_BC1_UNORM,
+        [APP_RUNOS_BOARD_BC2] = DXGI_FORMAT_BC2_UNORM,
+        [APP_RUNOS_BOARD_BC3] = DXGI_FORMAT_BC3_UNORM
     };
     if (gpu->input_width[unit] == tex->width && gpu->input_height[unit] == tex->height &&
         gpu->input_format[unit] == tex->xrgb) return S_OK;

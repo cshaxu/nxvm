@@ -114,7 +114,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
             FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION},
         {D3DDDIFMT_D16, FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH},
         {D3DDDIFMT_D24S8, FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH},
-        {D3DDDIFMT_L8, FORMATOP_TEXTURE}
+        {D3DDDIFMT_L8, FORMATOP_TEXTURE},
+        {D3DDDIFMT_DXT1, FORMATOP_TEXTURE},
+        {D3DDDIFMT_DXT3, FORMATOP_TEXTURE},
+        {D3DDDIFMT_DXT5, FORMATOP_TEXTURE}
     };
     static const D3DDDIQUERYTYPE queries[] = {D3DDDIQUERYTYPE_EVENT};
     static const UINT query_count = ARRAYSIZE(queries);
@@ -125,7 +128,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
     const DDRAW_MODE_SPECIFIC_CAPS output = {0,
         abi >= APP_RUNOS_ADDON_WDDM_RASTER_ABI ? MODE_CAPS_READSCANLINE : 0};
     static const DDIGAMMACAPS gamma = {0};
-    const UINT format_count = ARRAYSIZE(formats) - (abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI)
+    const UINT format_count = ARRAYSIZE(formats) - 3u * (abi < APP_RUNOS_ADDON_WDDM_BC_ABI)
+        - (abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI)
         - (abi < APP_RUNOS_ADDON_WDDM_STENCIL_ABI);
     switch (query->Type) {
     case D3DDDICAPS_DDRAW:

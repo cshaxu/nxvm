@@ -55,6 +55,13 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 15 and ABI 20 add single-level DXT1, DXT3 and DXT5 textures.
+Sampler values 3, 4 and 5 select native BC1, BC2 and BC3 views.
+Use whole 4 by 4 blocks. The DDI retains pixel coordinates. Convert
+to block rows and byte offsets only at the memory boundary. A block
+occupies eight bytes for BC1 and sixteen for BC2 and BC3. These
+textures cannot be shared, scaled by a copy, rendered to or scanned out.
+
 Revision 14 and ABI 19 add single-level L8 textures. The existing
 sampler format field encodes ARGB (0), opaque XRGB (1) or luminance
 (2). A luminance row uses one byte per texel with four-byte pitch

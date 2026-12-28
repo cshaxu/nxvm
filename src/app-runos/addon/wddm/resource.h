@@ -101,12 +101,13 @@ static HRESULT app_runos_addon_wddm_system_texture(D3DDDIARG_CREATERESOURCE *arg
     const D3DDDI_SURFACEINFO *s = args->pSurfList;
     app_runos_addon_wddm_surface data = {s->Width, s->Height, args->Format};
     app_runos_addon_wddm_resource *view;
+    UINT columns = app_runos_addon_wddm_units(s->Width, args->Format);
+    UINT rows = app_runos_addon_wddm_units(s->Height, args->Format);
     if (!args->Flags.Texture || args->Flags.SharedResource || args->Flags.RenderTarget ||
         args->Flags.Primary || args->Flags.ZBuffer || !app_runos_addon_wddm_texture_format(args->Format))
         return D3DERR_NOTAVAILABLE;
-    if (!s->pSysMem || !s->Width || !s->Height ||
-        s->Width > s->SysMemPitch / app_runos_addon_wddm_texel_bytes(args->Format) ||
-        s->SysMemPitch > MAXDWORD / s->Height) return D3DERR_INVALIDCALL;
+    if (!s->pSysMem || !columns || !rows || s->SysMemPitch > MAXDWORD / rows ||
+        columns > s->SysMemPitch / app_runos_addon_wddm_block_bytes(args->Format)) return D3DERR_INVALIDCALL;
     view = app_runos_addon_wddm_view(args->hResource, &data);
     if (!view) return E_OUTOFMEMORY;
     view->data = (BYTE *)s->pSysMem;
@@ -132,10 +133,13 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
             args->MultisampleType != D3DDDIMULTISAMPLE_NONE))
         return D3DERR_NOTAVAILABLE;
     if (args->Flags.VertexBuffer || args->Flags.IndexBuffer) return app_runos_addon_wddm_create_buffer(args);
-    if (args->Format == D3DDDIFMT_L8 &&
-        (device->abi < APP_RUNOS_ADDON_WDDM_LUMA_ABI || !args->Flags.Texture ||
-            args->Flags.Volume || args->Flags.CubeMap || args->Flags.SharedResource ||
-            args->Flags.Primary || args->Flags.RenderTarget)) return D3DERR_NOTAVAILABLE;
+    if (args->Format == D3DDDIFMT_L8 || app_runos_addon_wddm_compressed(args->Format)) {
+        UINT required = args->Format == D3DDDIFMT_L8 ? APP_RUNOS_ADDON_WDDM_LUMA_ABI : APP_RUNOS_ADDON_WDDM_BC_ABI;
+        if (device->abi < required || !args->Flags.Texture || args->Flags.Volume || args->Flags.CubeMap ||
+            args->Flags.SharedResource || args->Flags.Primary || args->Flags.RenderTarget ||
+            !app_runos_addon_wddm_aligned(args->pSurfList->Width | args->pSurfList->Height, args->Format))
+            return D3DERR_NOTAVAILABLE;
+    }
     if (args->Pool == D3DDDIPOOL_SYSTEMMEM) return app_runos_addon_wddm_system_texture(args);
     if (args->pSurfList->pSysMem) return D3DERR_NOTAVAILABLE;
     if (args->Flags.ZBuffer) {
@@ -242,6 +246,14 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
     return S_OK;
 }
 
+/* DDI rectangles are pixels. Lock and upload address whole storage blocks. */
+static BOOL app_runos_addon_wddm_region_valid(const app_runos_addon_wddm_resource *surface, const RECT *r)
+{
+    return app_runos_addon_wddm_valid_rect(r) &&
+        (UINT)r->right <= surface->width && (UINT)r->bottom <= surface->height &&
+        app_runos_addon_wddm_aligned(r->left | r->top | r->right | r->bottom, surface->format);
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK *args)
 {
     app_runos_addon_wddm_client *device = handle;
@@ -261,8 +273,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     }
     if (args->Flags.RangeValid || args->Flags.NotifyOnly || args->Flags.NoOverwrite)
         return D3DERR_INVALIDCALL;
-    if (args->Flags.AreaValid && (!app_runos_addon_wddm_valid_rect(&args->Area) ||
-        (UINT)args->Area.right > resource->width || (UINT)args->Area.bottom > resource->height))
+    if (args->Flags.AreaValid && !app_runos_addon_wddm_region_valid(resource, &args->Area))
         return D3DERR_INVALIDCALL;
     request.hAllocation = resource->allocation;
     request.Flags.LockEntire = 1;
@@ -283,11 +294,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     if (FAILED(hr)) return hr;
     resource->allocation = request.hAllocation;
     args->Pitch = app_runos_addon_wddm_pitch(resource->width, resource->format);
-    args->SlicePitch = resource->height * args->Pitch;
+    args->SlicePitch = app_runos_addon_wddm_units(resource->height, resource->format) * args->Pitch;
     args->pSurfData = request.pData;
     if (args->Flags.AreaValid)
-        args->pSurfData = (BYTE *)request.pData + args->Area.top * args->Pitch +
-            args->Area.left * app_runos_addon_wddm_texel_bytes(resource->format);
+        args->pSurfData = (BYTE *)request.pData +
+            app_runos_addon_wddm_byte_offset(args->Area.left, args->Area.top, args->Pitch, resource->format);
     return S_OK;
 }
 

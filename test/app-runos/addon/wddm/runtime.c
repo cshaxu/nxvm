@@ -55,7 +55,7 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
         if (app_runos_test_addon_wddm_bytes == sizeof(app_runos_board_strip)) {
             APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->source_width == 64 && inputs == 3 &&
                 list[1].hAllocation == 19 &&
-                list[2].hAllocation == (strip->textures[14].xrgb == APP_RUNOS_BOARD_L8 ? 17u : 20u));
+                list[2].hAllocation == (strip->textures[14].xrgb == APP_RUNOS_BOARD_ARGB ? 20u : 17u));
         } else if (cmd->source_width) {
             APP_RUNOS_TEST_ADDON_WDDM_CHECK(inputs == 2 && list[1].hAllocation == 19);
         } else {
@@ -268,6 +268,7 @@ static void app_runos_test_addon_wddm_upload(HANDLE device, const D3DDDI_DEVICEF
     upload.hSrcResource = texture.hResource;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnTexBlt(device, &upload) == D3DERR_INVALIDCALL);
     upload.DstPoint.x = 2;
+    SecureZeroMemory(app_runos_test_addon_wddm_pixels, sizeof(app_runos_test_addon_wddm_pixels));
     pixels[1][1] = 8;
     app_runos_test_addon_wddm_unlocked = 0;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnTexBlt(device, &upload) == S_OK);
@@ -1489,42 +1490,81 @@ static void app_runos_test_addon_wddm_chain(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 7, NULL) == S_OK);
 }
 
-/* Reuse the sparse shader, with padded luminance at s15 and XRGB at s0. */
-static void app_runos_test_addon_wddm_luma(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
-    const app_runos_board_strip *strip, const D3DDDIARG_DRAWPRIMITIVE *draw)
+/* Left and top count pixels in the DDI. All pitches and pointers count bytes. */
+static void app_runos_test_addon_wddm_block_lock(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    HANDLE resource, UINT pitch, UINT bytes)
 {
-    BYTE pixels[3][4] = {{0}, {0, 19, 81, 99}, {0, 137, 244, 99}};
-    BYTE (*mapped)[8] = (BYTE (*)[8])app_runos_test_addon_wddm_pixels; /* Five texels, DWORD pitch. */
-    D3DDDI_SURFACEINFO surface = {5, 3, 1};
+    D3DDDIARG_LOCK lock = {0};
+    D3DDDIARG_UNLOCK unlock = {0};
+    RECT area = {3, 4, 8, 8};
+    lock.hResource = unlock.hResource = resource;
+    lock.Flags.AreaValid = lock.Flags.WriteOnly = 1;
+    lock.Area = area;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == D3DERR_INVALIDCALL);
+    lock.Area.left = 4;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnLock(device, &lock) == S_OK && lock.Pitch == pitch &&
+        lock.SlicePitch == 3 * pitch && lock.pSurfData == (BYTE *)app_runos_test_addon_wddm_pixels + pitch + bytes);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnUnlock(device, &unlock) == S_OK);
+}
+
+/* Copy two blocks per row from a padded system texture. Reuse the sparse
+ * shader, with the uploaded texture at s15 and XRGB at s0. */
+static void app_runos_test_addon_wddm_sample(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip, const D3DDDIARG_DRAWPRIMITIVE *draw,
+    D3DDDIFORMAT format, UINT encoding, UINT bytes)
+{
+    BYTE pixels[3 * 4 * 16];
+    BYTE *mapped = (BYTE *)app_runos_test_addon_wddm_pixels;
+    LONG side = bytes == 1 ? 1 : 4;
+    UINT row, i, pitch = bytes == 1 ? 8 : 5 * bytes;
+    D3DDDI_SURFACEINFO surface = {5 * side, 3 * side, 1};
     D3DDDIARG_CREATERESOURCE texture = {0};
-    D3DDDIARG_TEXBLT upload = {NULL, NULL, 0, {3, 1}, {1, 1, 3, 3}};
+    D3DDDIARG_TEXBLT upload = {NULL, NULL, 0, {3 * side, side}, {side, side, 3 * side, 3 * side}};
     D3DDDIARG_SETRENDERTARGET target = {0};
-    texture.Format = D3DDDIFMT_L8;
+    texture.Format = format;
     texture.Pool = D3DDDIPOOL_VIDEOMEMORY;
     texture.SurfCount = texture.MipLevels = 1;
     texture.pSurfList = &surface;
     texture.Flags.Texture = texture.Flags.RenderTarget = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == D3DERR_NOTAVAILABLE);
     texture.Flags.RenderTarget = 0;
+    if (side == 4) {
+        --surface.Width;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == D3DERR_NOTAVAILABLE);
+        ++surface.Width;
+    }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == S_OK);
     target.hRenderTarget = upload.hDstResource = texture.hResource;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderTarget(device, &target) == D3DERR_INVALIDCALL);
+    if (side == 4) app_runos_test_addon_wddm_block_lock(device, ops, texture.hResource, pitch, bytes);
     texture.hResource = NULL;
     texture.Pool = D3DDDIPOOL_SYSTEMMEM;
-    surface.Width = 3;
+    surface.Width = 3 * side;
+    for (i = 0; i < sizeof(pixels); ++i) pixels[i] = (BYTE)(i + 1);
     surface.pSysMem = pixels;
-    surface.SysMemPitch = sizeof(pixels[0]);
+    surface.SysMemPitch = 4 * bytes;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &texture) == S_OK);
     upload.hSrcResource = texture.hResource;
+    if (side == 4) {
+        --upload.DstPoint.y;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnTexBlt(device, &upload) == D3DERR_INVALIDCALL);
+        ++upload.DstPoint.y;
+    }
     SecureZeroMemory(mapped, sizeof(app_runos_test_addon_wddm_pixels));
+    app_runos_test_addon_wddm_unlocked = 0;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnTexBlt(device, &upload) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(mapped[1][3] == 19 && mapped[1][4] == 81 && !mapped[1][5] &&
-        mapped[2][3] == 137 && mapped[2][4] == 244 && !mapped[2][5] && app_runos_test_addon_wddm_unlocked == 17);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_unlocked == 17);
+    for (row = 1; row <= 2; ++row) {
+        BYTE *start = mapped + row * pitch + 3 * bytes;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(!start[-1] && !start[2 * bytes]);
+        for (i = 0; i < 2 * bytes; ++i)
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(start[i] == pixels[row * surface.SysMemPitch + bytes + i]);
+    }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, upload.hSrcResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 15, upload.hDstResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, draw, NULL) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.source_xrgb == APP_RUNOS_BOARD_XRGB &&
-        strip->textures[14].xrgb == APP_RUNOS_BOARD_L8 && strip->textures[14].width == 5);
+        strip->textures[14].xrgb == encoding && strip->textures[14].width == 5u * side);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, upload.hDstResource) == S_OK);
 }
 
@@ -1573,7 +1613,10 @@ static void app_runos_test_addon_wddm_sparse(HANDLE device, const D3DDDI_DEVICEF
         strip->textures[14].address_v == D3DTADDRESS_CLAMP && !strip->textures[14].pitch && !strip->textures[14].offset);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == D3DERR_INVALIDCALL);
-    app_runos_test_addon_wddm_luma(device, ops, strip, &draw);
+    app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_L8, APP_RUNOS_BOARD_L8, 1);
+    app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_DXT1, APP_RUNOS_BOARD_BC1, 8);
+    app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_DXT3, APP_RUNOS_BOARD_BC2, 16);
+    app_runos_test_addon_wddm_sample(device, ops, strip, &draw, D3DDDIFMT_DXT5, APP_RUNOS_BOARD_BC3, 16);
     app_runos_test_addon_wddm_bytes = APP_RUNOS_ADDON_WDDM_DRAW_BYTES;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeletePixelShader(device, pixel.ShaderHandle) == S_OK);
     ps[13] = 0xa0e40810; /* s16 */
@@ -1873,7 +1916,7 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)
 {
     UINT count, pass;
-    FORMATOP formats[5];
+    FORMATOP formats[8];
     D3DDDIQUERYTYPE event = D3DDDIQUERYTYPE_OCCLUSION;
     DDRAW_CAPS legacy = {~0u};
     DDRAW_MODE_SPECIFIC_CAPS output = {1, ~0u};
@@ -1929,9 +1972,10 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         formats[2].Operations == (FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[3].Format == D3DDDIFMT_D24S8 &&
         formats[3].Operations == formats[2].Operations);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[4].Format == D3DDDIFMT_L8 &&
-        formats[4].Operations == FORMATOP_TEXTURE);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[4].Format == D3DDDIFMT_L8 && formats[5].Format == D3DDDIFMT_DXT1 &&
+        formats[6].Format == D3DDDIFMT_DXT3 && formats[7].Format == D3DDDIFMT_DXT5);
     for (pass = 0; pass < ARRAYSIZE(formats); ++pass) {
+        if (pass >= 4) APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[pass].Operations == FORMATOP_TEXTURE);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(!formats[pass].FlipMsTypes && !formats[pass].BltMsTypes &&
             !formats[pass].PrivateFormatBitCount);
     }
@@ -2043,6 +2087,11 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         other.hAdapter = &previous;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &size) == S_OK && count == 4);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
+        previous = APP_RUNOS_ADDON_WDDM_LUMA_ABI;
+        other.hAdapter = &previous;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(start(&other) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &size) == S_OK && count == 5);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
     }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);

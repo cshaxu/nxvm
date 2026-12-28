@@ -6,7 +6,8 @@
 #define APP_RUNOS_ADDON_WDDM_BIAS_ABI 17u
 #define APP_RUNOS_ADDON_WDDM_STENCIL_ABI 18u
 #define APP_RUNOS_ADDON_WDDM_LUMA_ABI 19u
-#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_LUMA_ABI
+#define APP_RUNOS_ADDON_WDDM_BC_ABI 20u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_BC_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -31,20 +32,55 @@ static __inline int app_runos_addon_wddm_depth_format(D3DDDIFORMAT format)
     return format == D3DDDIFMT_D16 || format == D3DDDIFMT_D24S8;
 }
 
-static __inline int app_runos_addon_wddm_texture_format(D3DDDIFORMAT format)
+static __inline UINT app_runos_addon_wddm_encoding(D3DDDIFORMAT format)
 {
-    return format == D3DDDIFMT_L8 || app_runos_addon_wddm_surface_format(format);
+    switch (format) {
+    case D3DDDIFMT_DXT1: return APP_RUNOS_BOARD_BC1;
+    case D3DDDIFMT_DXT3: return APP_RUNOS_BOARD_BC2;
+    case D3DDDIFMT_DXT5: return APP_RUNOS_BOARD_BC3;
+    case D3DDDIFMT_L8: return APP_RUNOS_BOARD_L8;
+    case D3DDDIFMT_X8R8G8B8: return APP_RUNOS_BOARD_XRGB;
+    default: return APP_RUNOS_BOARD_ARGB;
+    }
 }
 
-static __inline UINT app_runos_addon_wddm_texel_bytes(D3DDDIFORMAT format)
+static __inline int app_runos_addon_wddm_compressed(D3DDDIFORMAT format)
 {
-    if (format == D3DDDIFMT_L8) return 1;
-    return format == D3DDDIFMT_D16 ? 2 : 4;
+    return app_runos_addon_wddm_encoding(format) >= APP_RUNOS_BOARD_BC1;
+}
+
+static __inline int app_runos_addon_wddm_aligned(UINT pixels, D3DDDIFORMAT format)
+{
+    return !(pixels & 3u) || !app_runos_addon_wddm_compressed(format);
+}
+
+static __inline UINT app_runos_addon_wddm_units(UINT pixels, D3DDDIFORMAT format)
+{
+    return app_runos_addon_wddm_compressed(format) ? pixels / 4u : pixels;
+}
+
+static __inline int app_runos_addon_wddm_texture_format(D3DDDIFORMAT format)
+{
+    return format == D3DDDIFMT_L8 || app_runos_addon_wddm_surface_format(format) ||
+        app_runos_addon_wddm_compressed(format);
+}
+
+static __inline UINT app_runos_addon_wddm_block_bytes(D3DDDIFORMAT format)
+{
+    if (format == D3DDDIFMT_D16) return 2;
+    return app_runos_board_sample_bytes(app_runos_addon_wddm_encoding(format));
+}
+
+static __inline UINT app_runos_addon_wddm_byte_offset(UINT x, UINT y, UINT pitch, D3DDDIFORMAT format)
+{
+    return app_runos_addon_wddm_units(y, format) * pitch +
+        app_runos_addon_wddm_units(x, format) * app_runos_addon_wddm_block_bytes(format);
 }
 
 static __inline UINT app_runos_addon_wddm_pitch(UINT width, D3DDDIFORMAT format)
 {
-    return (width * app_runos_addon_wddm_texel_bytes(format) + 3u) & ~3u;
+    UINT units = app_runos_addon_wddm_units(width, format);
+    return (units * app_runos_addon_wddm_block_bytes(format) + 3u) & ~3u;
 }
 
 /* Transfers cover a nonempty area. Each consumer checks bounds against

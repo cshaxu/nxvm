@@ -425,15 +425,14 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     for (i = 0; i < vertices->sources; ++i) {
         UINT slot = vertices->slot[i];
         const app_runos_addon_wddm_resource *resource = device->texture[slot];
-        BYTE encoding = resource->format == D3DDDIFMT_L8 ? APP_RUNOS_BOARD_L8 :
-            resource->format == D3DDDIFMT_X8R8G8B8 ? APP_RUNOS_BOARD_XRGB : APP_RUNOS_BOARD_ARGB;
+        UINT encoding = app_runos_addon_wddm_encoding(resource->format);
         if (slot) {
             app_runos_board_texture *texture = &strip->textures[slot - 1];
             *texture = device->sampler[slot];
             texture->width = resource->width;
             texture->height = resource->height;
             texture->xrgb = encoding;
-        } else strip->state.source_xrgb = encoding;
+        } else strip->state.source_xrgb = (BYTE)encoding;
     }
     if (device->target->format == D3DDDIFMT_X8R8G8B8) {
         strip->state.source = app_runos_addon_wddm_opaque_factor(strip->state.source);

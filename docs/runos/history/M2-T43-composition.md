@@ -937,3 +937,28 @@ Vista SP2 Overlay at 664x521 passed the stencil regression, both
 luminance pixels, event completion and release. Guest DLL matched.
 See vista-luma31-check and -result. Host exit 0. These are targeted
 functional checks only. No throughput or composition claim.
+
+### S3 P27 block-compressed texture sampling
+
+The P26 format reference also requires BC1/2/3. Use D3D11 native
+sampling without CPU decompression. Check allocation, pitch, partial
+lock, padded upload, same-format copy, block alignment and final VRAM
+bounds. The flip path rejects non-color sources. Slot 15 and slot 0
+can mix formats. Revision 15 adds no DMA bytes. Earlier hosts retain
+their existing format tables.
+
+First Vista fixture failed at runtime.c line 277. The larger partial
+upload left data in the shared pixel array at the following ARGB test's
+untouched sentinel. Initialize that test's destination explicitly and
+retain the sentinel assertion. Both strict builds and fixtures passed,
+Vista in 8.474 s and Win7 in 8.124 s. BAR and GPU fixtures passed.
+Production +137/-50, tests +216/-37.
+
+Win7 SP1 Overlay returned FF0000/0000FF, AA0000/0000AA and
+660000/000066 with red and blue weighted by the sampled alpha.
+Presentation, event and release passed. Hardware feature level 9_1
+still returned 80004002. See win7-bc32-result and -level. Host exit 0.
+
+Vista SP2 Overlay returned the same six colors with event completion,
+zero references and exit 0. See vista-bc32-result. Host exit 0.
+Neither result proves desktop composition or full format coverage.
