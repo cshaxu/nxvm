@@ -4,7 +4,8 @@
 #define APP_RUNOS_ADDON_WDDM_RASTER_ABI 15u
 #define APP_RUNOS_ADDON_WDDM_LINEAR_ABI 16u
 #define APP_RUNOS_ADDON_WDDM_BIAS_ABI 17u
-#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_BIAS_ABI
+#define APP_RUNOS_ADDON_WDDM_STENCIL_ABI 18u
+#define APP_RUNOS_ADDON_WDDM_ABI APP_RUNOS_ADDON_WDDM_STENCIL_ABI
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -22,6 +23,11 @@ typedef struct app_runos_addon_wddm_surface {
 static __inline int app_runos_addon_wddm_surface_format(D3DDDIFORMAT format)
 {
     return format == D3DDDIFMT_A8R8G8B8 || format == D3DDDIFMT_X8R8G8B8;
+}
+
+static __inline int app_runos_addon_wddm_depth_format(D3DDDIFORMAT format)
+{
+    return format == D3DDDIFMT_D16 || format == D3DDDIFMT_D24S8;
 }
 
 static __inline UINT app_runos_addon_wddm_pitch(UINT width, D3DDDIFORMAT format)
@@ -46,7 +52,9 @@ enum {
     APP_RUNOS_ADDON_WDDM_MARKER = 4,
     APP_RUNOS_ADDON_WDDM_COPY_XRGB = 5,
     APP_RUNOS_ADDON_WDDM_LINEAR = 6,
-    APP_RUNOS_ADDON_WDDM_LINEAR_XRGB = 7
+    APP_RUNOS_ADDON_WDDM_LINEAR_XRGB = 7,
+    APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH = 8,
+    APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL = 9
 };
 typedef struct app_runos_addon_wddm_command {
     UINT operation, color;

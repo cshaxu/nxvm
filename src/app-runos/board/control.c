@@ -126,13 +126,15 @@ static lib_bool app_runos_board_present(nxvm_hardware_chips_svga_device *chip,
         return LIB_FALSE;
     const lib_u32 step = p->operation == APP_RUNOS_BOARD_CLEAR_D16 ? 2u : 4u;
     if (!copy && ((p->offset | p->pitch | p->bytes) & (step - 1u))) return LIB_FALSE;
+    const lib_u32 first = p->operation == APP_RUNOS_BOARD_CLEAR_STENCIL ? 3u : 0u;
+    const lib_u32 end = p->operation == APP_RUNOS_BOARD_CLEAR_DEPTH ? 3u : step;
     lib_u8 *base = (lib_u8 *)chip->pixels;
     for (lib_u32 i = 0; i < p->rows; ++i) {
         const lib_u32 row = copy && p->offset > p->source ? p->rows - i - 1u : i;
         lib_u8 *dest = base + p->offset + row * p->pitch;
         if (copy) lib_memory_move(dest, base + p->source + row * p->source_pitch, p->bytes);
         else for (lib_u32 j = 0; j < p->bytes; j += step)
-            lib_memory_copy(dest + j, &p->source, step);
+            lib_memory_copy(dest + j + first, (const lib_u8 *)&p->source + first, end - first);
     }
     return LIB_TRUE;
 }
@@ -149,17 +151,30 @@ static lib_bool app_runos_board_textures(const app_runos_board_strip *strip, lib
     return LIB_TRUE;
 }
 
-static lib_bool app_runos_board_depth(const app_runos_board_draw_state *state,
+static lib_bool app_runos_board_face_valid(const app_runos_board_stencil_face *face)
+{
+    return face->fail >= 1 && face->fail <= 8 && face->zfail >= 1 && face->zfail <= 8 &&
+        face->pass >= 1 && face->pass <= 8 && face->func >= 1 && face->func <= 8;
+}
+
+static lib_bool app_runos_board_depth(const app_runos_board_strip *strip, lib_u32 bytes,
     const app_runos_board_render *job, lib_u32 size)
 {
-    if (!state->depth_func) return !state->depth_write;
+    const app_runos_board_draw_state *state = &strip->state;
+    const app_runos_board_stencil *stencil = &strip->stencil;
+    const lib_bool extended = bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES;
+    const lib_bool d24 = extended && stencil->d24s8;
+    if (extended && stencil->enabled && (!d24 || !app_runos_board_face_valid(&stencil->front) ||
+        (stencil->two_sided && !app_runos_board_face_valid(&stencil->back)))) return LIB_FALSE;
+    if (!state->depth_func) return !state->depth_write && !d24;
+    const lib_u32 row = d24 ? job->bytes : job->bytes / 2u;
     if (state->depth_func > 8 || state->depth_write > 1 ||
         ((state->depth_offset | state->depth_pitch) & 3u) ||
-        !app_runos_board_rectangle(size, state->depth_offset, job->bytes / 2u,
+        !app_runos_board_rectangle(size, state->depth_offset, row,
             state->depth_pitch, job->rows)) return LIB_FALSE;
     const lib_u32 last = job->rows - 1u;
     return state->depth_offset >= job->offset + last * job->pitch + job->bytes ||
-        job->offset >= state->depth_offset + last * state->depth_pitch + job->bytes / 2u;
+        job->offset >= state->depth_offset + last * state->depth_pitch + row;
 }
 
 static lib_bool app_runos_board_stretch_region(app_runos_board_control *control,
@@ -206,7 +221,7 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
                 control->descriptor + sizeof(*p), &control->strip, bytes,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
             !control->strip.count || control->strip.count > 4 ||
-            !app_runos_board_depth(&control->strip.state, &job, size)) return LIB_FALSE;
+            !app_runos_board_depth(&control->strip, bytes, &job, size)) return LIB_FALSE;
         if (bytes == sizeof(control->strip) && !app_runos_board_textures(&control->strip, size))
             return LIB_FALSE;
     } else {
@@ -237,6 +252,8 @@ static lib_bool app_runos_board_transfer_pixels(app_runos_board_control *control
     lib_u8 *surface = (lib_u8 *)display->chip.pixels + packet.offset;
     switch (packet.operation) {
     case APP_RUNOS_BOARD_BLIT:
+    case APP_RUNOS_BOARD_CLEAR_DEPTH:
+    case APP_RUNOS_BOARD_CLEAR_STENCIL:
     case APP_RUNOS_BOARD_CLEAR_D16:
     case APP_RUNOS_BOARD_COLOR:
         if (!app_runos_board_present(&display->chip, &packet)) return LIB_FALSE;

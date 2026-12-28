@@ -55,6 +55,15 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 13 and ABI 18 add D24S8. The extended draw uses its last
+16 reserved bytes for format, masks, reference and front/back
+stencil operations. Clockwise primitives use the front state.
+The depth allocation follows the last sampled texture. Each pixel
+has a 24-bit normalized depth below an 8-bit stencil. Clearing one
+plane preserves the other, including rows outside the rectangle.
+Compact draws keep the D16 layout. Older revisions do not expose
+D24S8 or two-sided stencil.
+
 Revision 12 and ABI 17 give two extended padding words to
 [depth bias](https://learn.microsoft.com/en-us/windows/win32/direct3d9/depth-bias).
 Only depth-enabled triangles with nonzero offsets need promotion.

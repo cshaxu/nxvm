@@ -13,7 +13,8 @@ enum {
     APP_RUNOS_BOARD_RASTER_REVISION = 10,
     APP_RUNOS_BOARD_LINEAR_REVISION = 11,
     APP_RUNOS_BOARD_BIAS_REVISION = 12,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_BIAS_REVISION,
+    APP_RUNOS_BOARD_STENCIL_REVISION = 13,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_STENCIL_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -46,7 +47,9 @@ enum {
     APP_RUNOS_BOARD_STRETCH_XRGB = 9,
     APP_RUNOS_BOARD_CLEAR_D16 = 10,
     APP_RUNOS_BOARD_LINEAR = 11,
-    APP_RUNOS_BOARD_LINEAR_XRGB = 12
+    APP_RUNOS_BOARD_LINEAR_XRGB = 12,
+    APP_RUNOS_BOARD_CLEAR_DEPTH = 13,
+    APP_RUNOS_BOARD_CLEAR_STENCIL = 14
 };
 
 typedef struct app_runos_board_packet {
@@ -130,6 +133,22 @@ typedef struct app_runos_board_texture {
     unsigned int xrgb;
 } app_runos_board_texture;
 
+/* D24S8 uses the low 24 bits for depth. Faces use D3D stencil
+ * operation and comparison values. Front is clockwise. */
+typedef struct app_runos_board_stencil_face {
+    unsigned char fail, zfail, pass, func;
+} app_runos_board_stencil_face;
+
+typedef struct app_runos_board_stencil {
+    unsigned char d24s8, enabled, reference, read_mask, write_mask, two_sided, reserved[2];
+    app_runos_board_stencil_face front, back;
+} app_runos_board_stencil;
+
+static __inline int app_runos_board_stencil_writes(const app_runos_board_stencil *stencil)
+{
+    return stencil->enabled && stencil->write_mask;
+}
+
 typedef struct app_runos_board_strip {
     app_runos_board_program vertex, pixel;
     unsigned int constants[2][32][4];
@@ -141,7 +160,8 @@ typedef struct app_runos_board_strip {
     app_runos_board_instruction pixel_tail[APP_RUNOS_BOARD_PIXEL_OPS - APP_RUNOS_BOARD_INSTRUCTIONS];
     unsigned int vertex_constants[256 - 32][4];
     float depth_bias, slope_bias;
-    unsigned int padding[6]; /* round up to a whole number of 36-byte records */
+    app_runos_board_stencil stencil;
+    unsigned int padding[2]; /* round up to a whole number of 36-byte records */
     /* Only wide input draws append these 25 records. */
     unsigned int extra_inputs[4][14][4];
     unsigned int reserved;

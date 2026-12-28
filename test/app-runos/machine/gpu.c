@@ -679,10 +679,70 @@ static void app_runos_test_machine_gpu_bias(app_runos_machine_engine *engine, li
     lib_test_assert((pixels[25] >> 16) == 0xbfffu);
 }
 
+static void app_runos_test_machine_gpu_stencil(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    control->render = (app_runos_board_render){.pitch = 20, .rows = 4};
+    control->packets = 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
+    app_runos_test_machine_gpu_strip(strip);
+    strip->state.depth_offset = 88;
+    strip->state.depth_pitch = 20;
+    strip->state.depth_func = 8; /* ALWAYS, stencil writes only */
+    strip->pixel = (app_runos_board_program){.count = 1, .code = {{1, 48, 15, 0, {{17, 0xe4}}}}};
+    strip->stencil = (app_runos_board_stencil){
+        .d24s8 = 1, .enabled = 1, .reference = 0xa5, .read_mask = 0xf0, .write_mask = 0x0f,
+        .two_sided = 1,
+        .front = {2, 5, 3, 3}, /* ZERO, DECRSAT, REPLACE, EQUAL */
+        .back = {1, 1, 6, 8}   /* KEEP, KEEP, INVERT, ALWAYS */
+    };
+    pixels[6] = pixels[7] = 0;
+    pixels[28] = 0xa1123456u;
+    pixels[29] = 0xb3654321u;
+    app_runos_test_machine_gpu_submit(engine);
+    pixels[27] = 0x88888888u;
+    app_runos_test_machine_gpu_finish(engine, 49);
+    lib_test_assert(pixels[6] == 0xffffffffu && !pixels[7] && pixels[27] == 0x88888888u);
+    lib_test_assert(pixels[28] == 0xa5123456u && pixels[29] == 0xb0654321u);
+
+    strip->state.depth_func = 1; /* NEVER takes the Z-fail operation after stencil passes. */
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 50);
+    lib_test_assert(pixels[28] == 0xa4123456u && pixels[29] == 0xb0654321u);
+
+    /* Reflect X to reverse winding and use the counterclockwise operations. */
+    for (unsigned i = 0; i < 4; ++i) strip->inputs[i][0][0] ^= 0x80000000u;
+    strip->state.depth_func = 8;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 51);
+    lib_test_assert(pixels[28] == 0xab123456u && pixels[29] == 0xbf654321u);
+    strip->stencil.two_sided = 0;
+    strip->state.depth_write = 1;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 52);
+    lib_test_assert(pixels[28] == 0xa5000000u && pixels[29] == 0xb0654321u);
+
+    /* Read-only stencil tests color without scheduling a surface writeback. */
+    strip->state.depth_write = 0;
+    strip->stencil.write_mask = 0;
+    pixels[6] = pixels[7] = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    pixels[28] = 0xc0222222u;
+    app_runos_test_machine_gpu_finish(engine, 53);
+    lib_test_assert(pixels[6] == 0xffffffffu && !pixels[7] && pixels[28] == 0xc0222222u);
+
+    /* Same target extent and pitch. The compact D16 draw ignores the old stencil. */
+    control->packets = 1 + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(app_runos_board_packet);
+    strip->state.depth_write = 1;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 54);
+    lib_test_assert(pixels[27] == 0x00008888u && pixels[28] == 0xc0220000u);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
-    lib_u32 pixels[34] = {0};
+    lib_u32 pixels[42] = {0};
     app_runos_board_control *control = &engine.display.control;
     engine.display.chip.pixels = pixels;
     engine.display.chip.bytes = sizeof(pixels);
@@ -798,6 +858,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_clipped_stretch(&engine, pixels);
     app_runos_test_machine_gpu_linear(&engine, pixels);
     app_runos_test_machine_gpu_bias(&engine, pixels);
+    app_runos_test_machine_gpu_stencil(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

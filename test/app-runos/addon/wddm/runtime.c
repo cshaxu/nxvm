@@ -34,10 +34,11 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
         return S_OK;
     }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(handle && list[0].Value == 1);
-    if (cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR) {
+    if (cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR || cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH ||
+        cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->CommandLength == sizeof(*cmd) && args->NumAllocations == 1);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->width == 64 && cmd->height == 32);
-        APP_RUNOS_TEST_ADDON_WDDM_CHECK((list[0].hAllocation == 17 && cmd->color == 32768) ||
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[0].hAllocation == 17 ||
             (list[0].hAllocation == 18 && cmd->color == 0x112233));
     } else {
         UINT inputs = args->NumAllocations;
@@ -46,7 +47,10 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_submit(HANDLE handle, D3DDDICB
         if (strip->state.depth_func) {
             APP_RUNOS_TEST_ADDON_WDDM_CHECK(inputs > 1);
             --inputs;
-            APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[inputs].hAllocation == 17 && list[inputs].Value == strip->state.depth_write);
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[inputs].hAllocation == 17);
+            APP_RUNOS_TEST_ADDON_WDDM_CHECK(list[inputs].Value == (strip->state.depth_write ||
+                (app_runos_test_addon_wddm_bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES &&
+                    strip->stencil.enabled && strip->stencil.write_mask)));
         }
         if (app_runos_test_addon_wddm_bytes == sizeof(app_runos_board_strip)) {
             APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->source_width == 64 && inputs == 3 &&
@@ -1011,6 +1015,11 @@ static void app_runos_test_addon_wddm_depth(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 0, depth.hZBuffer) == D3DERR_INVALIDCALL);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDepthStencil(device, &depth) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnClear(device, &clear, 0, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(((const app_runos_addon_wddm_command *)
+        app_runos_test_addon_wddm_buffer)->color == 32768);
+    clear.Flags |= D3DCLEAR_STENCIL;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnClear(device, &clear, 0, NULL) == D3DERR_INVALIDCALL);
+    clear.Flags &= ~D3DCLEAR_STENCIL;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 2);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &enable) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
@@ -1032,6 +1041,61 @@ static void app_runos_test_addon_wddm_depth(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_submitted == before + 4);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!strip->state.depth_func && !strip->state.depth_write);
+}
+
+static void app_runos_test_addon_wddm_stencil(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip)
+{
+    static const D3DDDIARG_RENDERSTATE states[] = {
+        {D3DDDIRS_ZENABLE, D3DZB_FALSE}, {D3DDDIRS_ZWRITEENABLE, TRUE},
+        {D3DDDIRS_STENCILENABLE, TRUE}, {D3DDDIRS_STENCILREF, 0x123}, {D3DDDIRS_STENCILMASK, 0x7f},
+        {D3DDDIRS_STENCILWRITEMASK, 0x81}, {D3DDDIRS_TWOSIDEDSTENCILMODE, TRUE},
+        {D3DDDIRS_STENCILFAIL, D3DSTENCILOP_REPLACE}, {D3DDDIRS_STENCILZFAIL, D3DSTENCILOP_ZERO},
+        {D3DDDIRS_STENCILPASS, D3DSTENCILOP_INCRSAT}, {D3DDDIRS_STENCILFUNC, D3DCMP_EQUAL},
+        {D3DDDIRS_CCW_STENCILFAIL, D3DSTENCILOP_INVERT}, {D3DDDIRS_CCW_STENCILZFAIL, D3DSTENCILOP_DECRSAT},
+        {D3DDDIRS_CCW_STENCILPASS, D3DSTENCILOP_INCR}, {D3DDDIRS_CCW_STENCILFUNC, D3DCMP_NOTEQUAL}
+    };
+    const app_runos_addon_wddm_command *cmd = (const app_runos_addon_wddm_command *)app_runos_test_addon_wddm_buffer;
+    const app_runos_board_stencil *s = &strip->stencil;
+    D3DDDI_SURFACEINFO surface = {64, 32, 1};
+    D3DDDIARG_CREATERESOURCE create = {0};
+    D3DDDIARG_SETDEPTHSTENCIL depth;
+    D3DDDIARG_CLEAR clear = {D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, 0, 1.0f, 0x15a};
+    D3DDDIARG_DRAWPRIMITIVE draw = {D3DPT_TRIANGLELIST, 0, 1};
+    D3DDDIARG_RENDERSTATE mask = {D3DDDIRS_STENCILWRITEMASK, 0};
+    UINT i, ordinary = app_runos_test_addon_wddm_bytes;
+    create.Format = D3DDDIFMT_D24S8;
+    create.Pool = D3DDDIPOOL_VIDEOMEMORY;
+    create.SurfCount = 1;
+    create.pSurfList = &surface;
+    create.Flags.ZBuffer = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    depth.hZBuffer = create.hResource;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDepthStencil(device, &depth) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnClear(device, &clear, 0, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR && cmd->color == 0x5affffff);
+    clear.Flags = D3DCLEAR_STENCIL;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnClear(device, &clear, 0, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL && cmd->color == 0x5a000000);
+    clear.Flags = D3DCLEAR_ZBUFFER;
+    clear.FillDepth = 0.5f;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnClear(device, &clear, 0, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(cmd->operation == APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH && cmd->color == 0x800000);
+    app_runos_test_addon_wddm_bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
+    for (i = 0; i < ARRAYSIZE(states); ++i)
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &states[i]) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.depth_func == D3DCMP_ALWAYS && !strip->state.depth_write);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(s->d24s8 && s->enabled && s->two_sided &&
+        s->reference == 0x23 && s->read_mask == 0x7f && s->write_mask == 0x81);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(s->front.fail == D3DSTENCILOP_REPLACE && s->front.zfail == D3DSTENCILOP_ZERO &&
+        s->front.pass == D3DSTENCILOP_INCRSAT && s->front.func == D3DCMP_EQUAL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(s->back.fail == D3DSTENCILOP_INVERT && s->back.zfail == D3DSTENCILOP_DECRSAT &&
+        s->back.pass == D3DSTENCILOP_INCR && s->back.func == D3DCMP_NOTEQUAL);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &mask) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, &draw, NULL) == S_OK && !s->write_mask);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, depth.hZBuffer) == S_OK);
+    app_runos_test_addon_wddm_bytes = ordinary;
 }
 
 static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
@@ -1084,6 +1148,7 @@ static void app_runos_test_addon_wddm_solid(HANDLE device, const D3DDDI_DEVICEFU
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][0] == 0x3f800000u && strip->inputs[2][0][1] == 0xbf800000u);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->inputs[2][0][3] == 0x3f800000u && !strip->inputs[2][1][3]);
     app_runos_test_addon_wddm_depth(device, ops, strip);
+    app_runos_test_addon_wddm_stencil(device, ops, strip);
     app_runos_test_addon_wddm_index_buffers(device, ops, strip);
     app_runos_test_addon_wddm_raster(device, ops);
     app_runos_test_addon_wddm_points_lines(device, ops, strip);
@@ -1752,7 +1817,7 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
         caps->PS20Caps.NumTemps == 12 && caps->PS20Caps.NumInstructionSlots == 96 &&
         !caps->PS20Caps.DynamicFlowControlDepth && !caps->PS20Caps.StaticFlowControlDepth &&
         caps->MaxPShaderInstructionsExecuted == 96 &&
-        !caps->StencilCaps && caps->ZCmpCaps == 0xff && (caps->Caps2 & D3DCAPS2_CANSHARERESOURCE));
+        caps->StencilCaps == 0x1ff && caps->ZCmpCaps == 0xff && (caps->Caps2 & D3DCAPS2_CANSHARERESOURCE));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK((caps->RasterCaps & D3DPRASTERCAPS_ZTEST) &&
         (caps->PrimitiveMiscCaps & D3DPMISCCAPS_MASKZ));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps->Caps2 & D3DCAPS2_DYNAMICTEXTURES);
@@ -1767,7 +1832,7 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)
 {
     UINT count, pass;
-    FORMATOP formats[3];
+    FORMATOP formats[4];
     D3DDDIQUERYTYPE event = D3DDDIQUERYTYPE_OCCLUSION;
     DDRAW_CAPS legacy = {~0u};
     DDRAW_MODE_SPECIFIC_CAPS output = {1, ~0u};
@@ -1821,6 +1886,8 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         formats[1].Operations == (texture | scanout | FORMATOP_SAME_FORMAT_RENDERTARGET));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[2].Format == D3DDDIFMT_D16 &&
         formats[2].Operations == (FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH));
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[3].Format == D3DDDIFMT_D24S8 &&
+        formats[3].Operations == formats[2].Operations);
     for (pass = 0; pass < ARRAYSIZE(formats); ++pass) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(!formats[pass].FlipMsTypes && !formats[pass].BltMsTypes &&
             !formats[pass].PrivateFormatBitCount);
@@ -1910,6 +1977,12 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     {
         D3DDDIARG_OPENADAPTER other = open;
         DDRAW_MODE_SPECIFIC_CAPS output = {0};
+        D3DCAPS9 caps;
+        UINT count;
+        FORMATOP formats[3];
+        D3DDDIARG_GETCAPS size = {D3DDDICAPS_GETFORMATCOUNT, NULL, &count, sizeof(count)};
+        D3DDDIARG_GETCAPS data = {D3DDDICAPS_GETFORMATDATA, NULL, formats, sizeof(formats)};
+        D3DDDIARG_GETCAPS hardware = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps)};
         D3DDDIARG_GETCAPS mode = {D3DDDICAPS_DDRAW_MODE_SPECIFIC, NULL, &output, sizeof(output)};
         other.hAdapter = &previous;
         other.DriverVersion = 0;
@@ -1918,6 +1991,10 @@ void WINAPI app_runos_test_addon_wddm_run(void)
             other.DriverVersion == open.DriverVersion);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(open.hAdapter && other.hAdapter && other.hAdapter != open.hAdapter);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &mode) == S_OK && !output.Caps);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &size) == S_OK && count == ARRAYSIZE(formats));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &data) == S_OK &&
+            formats[2].Format == D3DDDIFMT_D16);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnGetCaps(other.hAdapter, &hardware) == S_OK && !caps.StencilCaps);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCloseAdapter(other.hAdapter) == S_OK);
     }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);

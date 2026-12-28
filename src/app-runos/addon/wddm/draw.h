@@ -4,6 +4,7 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
 {
     D3DDDICB_CREATECONTEXT *context = &device->context;
     D3DDDICB_RENDER request;
+    app_runos_board_strip *packed;
     UINT i, inputs = 1 + (strip ? strip->sources : (src != NULL));
     HRESULT hr;
     SecureZeroMemory(&request, sizeof(request));
@@ -12,9 +13,8 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     request.NumAllocations = inputs + (strip && strip->depth);
     if (context->CommandBufferSize < request.CommandLength || context->AllocationListSize < request.NumAllocations)
         return D3DERR_OUTOFVIDEOMEMORY;
-    if (strip && !app_runos_addon_wddm_pack_strip(device,
-        (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command)), strip))
-        return D3DERR_INVALIDCALL;
+    packed = (app_runos_board_strip *)((BYTE *)context->pCommandBuffer + sizeof(*command));
+    if (strip && !app_runos_addon_wddm_pack_strip(device, packed, strip)) return D3DERR_INVALIDCALL;
     CopyMemory(context->pCommandBuffer, command, sizeof(*command));
     context->pAllocationList[0].hAllocation = dst->allocation;
     context->pAllocationList[0].Value = 1;
@@ -25,7 +25,8 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
     }
     if (inputs < request.NumAllocations) {
         context->pAllocationList[inputs].hAllocation = device->depth->allocation;
-        context->pAllocationList[inputs].Value = device->state.depth_write;
+        context->pAllocationList[inputs].Value = packed->state.depth_write ||
+            (strip->bytes >= APP_RUNOS_BOARD_EXTENDED_BYTES && app_runos_board_stencil_writes(&packed->stencil));
     }
     hr = device->callbacks.pfnRenderCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
@@ -136,9 +137,12 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     packet.bytes = app_runos_addon_wddm_strip_bytes(device);
     command.width = device->target->width;
     command.height = device->target->height;
-    packet.depth = device->depth_enabled && device->depth;
-    if (packet.depth && topology[shape].size == 3 && packet.bytes < APP_RUNOS_BOARD_EXTENDED_BYTES &&
-        (device->depth_bias || device->slope_bias)) packet.bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
+    packet.depth = device->depth && (device->depth_enabled ||
+        (device->depth->format == D3DDDIFMT_D24S8 && device->stencil.enabled));
+    if (packet.depth && packet.bytes < APP_RUNOS_BOARD_EXTENDED_BYTES &&
+        (device->depth->format == D3DDDIFMT_D24S8 ||
+            (topology[shape].size == 3 && (device->depth_bias || device->slope_bias))))
+        packet.bytes = APP_RUNOS_BOARD_EXTENDED_BYTES;
     if (packet.depth && (device->depth->width < command.width || device->depth->height < command.height))
         return D3DERR_INVALIDCALL;
     if (!app_runos_addon_wddm_bind_sources(device, &command, &packet)) return D3DERR_INVALIDCALL;
@@ -177,17 +181,35 @@ static HRESULT APIENTRY app_runos_addon_wddm_indexed(HANDLE handle,
         args->PrimitiveCount, args->BaseVertexIndex, args->StartIndex, args);
 }
 
+static HRESULT app_runos_addon_wddm_clear_plane(app_runos_addon_wddm_client *device,
+    app_runos_addon_wddm_resource *surface, UINT operation, UINT value, UINT count, const RECT *rectangles)
+{
+    app_runos_addon_wddm_command cmd = {operation, value};
+    UINT i;
+    if (!count) {
+        cmd.width = device->target->width;
+        cmd.height = device->target->height;
+        return app_runos_addon_wddm_send(device, surface, NULL, &cmd, NULL);
+    }
+    for (i = 0; i < count; ++i) {
+        const RECT *r = &rectangles[i];
+        HRESULT hr;
+        if (!app_runos_addon_wddm_valid_rect(r)) return D3DERR_INVALIDCALL;
+        cmd.x = r->left;
+        cmd.y = r->top;
+        cmd.width = r->right - r->left;
+        cmd.height = r->bottom - r->top;
+        hr = app_runos_addon_wddm_send(device, surface, NULL, &cmd, NULL);
+        if (FAILED(hr)) return hr;
+    }
+    return S_OK;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG_COLORFILL *args)
 {
-    const RECT *r = &args->DstRect;
-    app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_CLEAR, args->Color};
-    if (args->SubResourceIndex || args->Flags.Value || !app_runos_addon_wddm_valid_rect(r))
-        return D3DERR_INVALIDCALL;
-    cmd.x = r->left;
-    cmd.y = r->top;
-    cmd.width = r->right - r->left;
-    cmd.height = r->bottom - r->top;
-    return app_runos_addon_wddm_send(handle, args->hResource, NULL, &cmd, NULL);
+    if (args->SubResourceIndex || args->Flags.Value) return D3DERR_INVALIDCALL;
+    return app_runos_addon_wddm_clear_plane(handle, args->hResource, APP_RUNOS_ADDON_WDDM_CLEAR,
+        args->Color, 1, &args->DstRect);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_tex_blt(HANDLE handle, const D3DDDIARG_TEXBLT *args)
@@ -300,42 +322,31 @@ static HRESULT APIENTRY app_runos_addon_wddm_target(HANDLE handle, const D3DDDIA
     return S_OK;
 }
 
-static HRESULT app_runos_addon_wddm_clear_plane(app_runos_addon_wddm_client *device,
-    app_runos_addon_wddm_resource *surface, UINT value, UINT count, const RECT *rectangles)
-{
-    D3DDDIARG_COLORFILL fill = {0};
-    UINT i;
-    fill.hResource = surface;
-    fill.Color = value;
-    if (!count) {
-        fill.DstRect.right = device->target->width;
-        fill.DstRect.bottom = device->target->height;
-        return app_runos_addon_wddm_fill(device, &fill);
-    }
-    for (i = 0; i < count; ++i) {
-        HRESULT hr;
-        fill.DstRect = rectangles[i];
-        hr = app_runos_addon_wddm_fill(device, &fill);
-        if (FAILED(hr)) return hr;
-    }
-    return S_OK;
-}
-
 static HRESULT APIENTRY app_runos_addon_wddm_clear(HANDLE handle, const D3DDDIARG_CLEAR *args,
     UINT count, const RECT *rectangles)
 {
     app_runos_addon_wddm_client *device = handle;
     HRESULT hr = S_OK;
-    BOOL depth = (args->Flags & D3DCLEAR_ZBUFFER) != 0;
-    if (!device->target || !args->Flags || (args->Flags & ~(D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER)))
+    UINT planes = args->Flags & (D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
+    UINT operation = APP_RUNOS_ADDON_WDDM_CLEAR, value = 0;
+    BOOL d24s8 = device->depth && device->depth->format == D3DDDIFMT_D24S8;
+    if (!device->target || !args->Flags || (args->Flags & ~(D3DCLEAR_TARGET | planes)))
         return D3DERR_INVALIDCALL;
-    if (depth && (!device->depth || !(args->FillDepth >= 0 && args->FillDepth <= 1)))
-        return D3DERR_INVALIDCALL;
-    if (args->Flags & D3DCLEAR_TARGET)
-        hr = app_runos_addon_wddm_clear_plane(device, device->target, args->FillColor, count, rectangles);
-    if (SUCCEEDED(hr) && depth) {
-        INT value = (INT)(args->FillDepth * 65535.0f + 0.5f);
-        hr = app_runos_addon_wddm_clear_plane(device, device->depth, (UINT)value, count, rectangles);
+    if (planes & D3DCLEAR_ZBUFFER) {
+        if (!device->depth || !(args->FillDepth >= 0 && args->FillDepth <= 1)) return D3DERR_INVALIDCALL;
+        /* Double precision keeps depth 1.0 in the low 24 bits after rounding. */
+        value = (UINT)(INT)(args->FillDepth * (d24s8 ? 16777215.0 : 65535.0) + 0.5);
+        if (d24s8 && planes == D3DCLEAR_ZBUFFER) operation = APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH;
     }
+    if (planes & D3DCLEAR_STENCIL) {
+        if (!d24s8) return D3DERR_INVALIDCALL;
+        value |= args->FillStencil << 24;
+        if (planes == D3DCLEAR_STENCIL) operation = APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL;
+    }
+    if (args->Flags & D3DCLEAR_TARGET)
+        hr = app_runos_addon_wddm_clear_plane(device, device->target, APP_RUNOS_ADDON_WDDM_CLEAR,
+            args->FillColor, count, rectangles);
+    if (SUCCEEDED(hr) && planes)
+        hr = app_runos_addon_wddm_clear_plane(device, device->depth, operation, value, count, rectangles);
     return hr;
 }

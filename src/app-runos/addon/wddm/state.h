@@ -1,5 +1,5 @@
-/* The runtime initializes inactive functions too. Stencil,
- * alpha test and separate alpha cannot be enabled here, so their
+/* The runtime initializes inactive functions too.
+ * Alpha test and separate alpha cannot be enabled here, so their
  * subordinate parameters never affect a draw. */
 static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *args)
 {
@@ -34,7 +34,6 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_POINTSCALEENABLE:
     case D3DDDIRS_ZBIAS:
     case D3DDDIRS_ALPHATESTENABLE:
-    case D3DDDIRS_STENCILENABLE:
     case D3DDDIRS_SRGBWRITEENABLE:
     case D3DDDIRS_DITHERENABLE:
     case D3DDDIRS_ANTIALIASEDLINEENABLE:
@@ -74,18 +73,6 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     case D3DDDIRS_DESTBLENDALPHA:
     case D3DDDIRS_BLENDOPALPHA:
     case D3DDDIRS_BLENDFACTOR:
-    case D3DDDIRS_STENCILFAIL:
-    case D3DDDIRS_STENCILZFAIL:
-    case D3DDDIRS_STENCILPASS:
-    case D3DDDIRS_STENCILFUNC:
-    case D3DDDIRS_STENCILREF:
-    case D3DDDIRS_STENCILMASK:
-    case D3DDDIRS_STENCILWRITEMASK:
-    case D3DDDIRS_TWOSIDEDSTENCILMODE:
-    case D3DDDIRS_CCW_STENCILFAIL:
-    case D3DDDIRS_CCW_STENCILZFAIL:
-    case D3DDDIRS_CCW_STENCILPASS:
-    case D3DDDIRS_CCW_STENCILFUNC:
     case D3DDDIRS_COLORWRITEENABLE1:
     case D3DDDIRS_COLORWRITEENABLE2:
     case D3DDDIRS_COLORWRITEENABLE3:
@@ -111,13 +98,49 @@ static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *ar
     }
 }
 
+/* Both DDI face groups run from FAIL through FUNC in the same order.
+ * Operations and comparisons both occupy the range 1..8. */
+static HRESULT app_runos_addon_wddm_stencil_face(app_runos_board_stencil_face *face,
+    UINT field, UINT value)
+{
+    if (value < D3DSTENCILOP_KEEP || value > D3DSTENCILOP_DECR) return D3DERR_INVALIDCALL;
+    switch (field) {
+    case D3DDDIRS_STENCILFAIL: face->fail = (BYTE)value; break;
+    case D3DDDIRS_STENCILZFAIL: face->zfail = (BYTE)value; break;
+    case D3DDDIRS_STENCILPASS: face->pass = (BYTE)value; break;
+    default: face->func = (BYTE)value; break;
+    }
+    return S_OK;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     const D3DDDIARG_RENDERSTATE *args)
 {
     app_runos_addon_wddm_client *device = handle;
     app_runos_board_draw_state *state = &device->state;
     UINT value = args->Value;
+    if (args->State >= D3DDDIRS_STENCILFAIL && args->State <= D3DDDIRS_STENCILFUNC)
+        return app_runos_addon_wddm_stencil_face(&device->stencil.front, args->State, value);
+    if (args->State >= D3DDDIRS_CCW_STENCILFAIL && args->State <= D3DDDIRS_CCW_STENCILFUNC)
+        return app_runos_addon_wddm_stencil_face(&device->stencil.back,
+            args->State - D3DDDIRS_CCW_STENCILFAIL + D3DDDIRS_STENCILFAIL, value);
     switch (args->State) {
+    case D3DDDIRS_STENCILENABLE:
+        if (value && !device->stencil_supported) return D3DERR_NOTAVAILABLE;
+        device->stencil.enabled = !!value;
+        break;
+    case D3DDDIRS_STENCILREF:
+        device->stencil.reference = (BYTE)value;
+        break;
+    case D3DDDIRS_STENCILMASK:
+        device->stencil.read_mask = (BYTE)value;
+        break;
+    case D3DDDIRS_STENCILWRITEMASK:
+        device->stencil.write_mask = (BYTE)value;
+        break;
+    case D3DDDIRS_TWOSIDEDSTENCILMODE:
+        device->stencil.two_sided = !!value;
+        break;
     case D3DDDIRS_DEPTHBIAS:
         CopyMemory(&device->depth_bias, &value, sizeof(value));
         break;
@@ -204,7 +227,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_depth(HANDLE handle, const D3DDDIAR
 {
     app_runos_addon_wddm_client *device = handle;
     app_runos_addon_wddm_resource *depth = args->hZBuffer;
-    if (depth && depth->format != D3DDDIFMT_D16) return D3DERR_INVALIDCALL;
+    if (depth && !app_runos_addon_wddm_depth_format(depth->format)) return D3DERR_INVALIDCALL;
     device->depth = depth;
     return S_OK;
 }

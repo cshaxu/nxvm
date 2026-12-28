@@ -157,11 +157,15 @@ static NTSTATUS app_runos_addon_wddm_query(HANDLE context, const DXGKARG_QUERYAD
         if (request->OutputDataSize != sizeof(*info)) return STATUS_INVALID_PARAMETER;
         /* Older hosts retain Basic scanout. The draw revision covers
          * instructions as well as the maximum packet layout. */
-        info->version = 0;
-        if (adapter->draw_revision >= APP_RUNOS_BOARD_BIAS_REVISION) info->version = APP_RUNOS_ADDON_WDDM_BIAS_ABI;
-        else if (adapter->draw_revision >= APP_RUNOS_BOARD_LINEAR_REVISION) info->version = APP_RUNOS_ADDON_WDDM_LINEAR_ABI;
-        else if (adapter->draw_revision >= APP_RUNOS_BOARD_RASTER_REVISION) info->version = APP_RUNOS_ADDON_WDDM_RASTER_ABI;
-        else if (adapter->draw_revision >= APP_RUNOS_BOARD_DEPTH_REVISION) info->version = APP_RUNOS_ADDON_WDDM_DEPTH_ABI;
+        static const UINT versions[] = {
+            APP_RUNOS_ADDON_WDDM_DEPTH_ABI, APP_RUNOS_ADDON_WDDM_RASTER_ABI,
+            APP_RUNOS_ADDON_WDDM_LINEAR_ABI, APP_RUNOS_ADDON_WDDM_BIAS_ABI,
+            APP_RUNOS_ADDON_WDDM_STENCIL_ABI
+        };
+        C_ASSERT(ARRAYSIZE(versions) == APP_RUNOS_BOARD_DRAW_REVISION - APP_RUNOS_BOARD_DEPTH_REVISION + 1);
+        ULONG revision = min(adapter->draw_revision, APP_RUNOS_BOARD_DRAW_REVISION);
+        info->version = revision < APP_RUNOS_BOARD_DEPTH_REVISION ? 0 :
+            versions[revision - APP_RUNOS_BOARD_DEPTH_REVISION];
         info->capacity = adapter->capacity;
         return STATUS_SUCCESS;
     }

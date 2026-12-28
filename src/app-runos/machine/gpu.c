@@ -5,7 +5,7 @@
 
 /* A single outstanding render owns the target and readback surface.
  * No guest memory is referenced by Direct3D. */
-static void app_runos_machine_release_target(app_runos_machine_gpu *gpu)
+static void app_runos_machine_release_depth(app_runos_machine_gpu *gpu)
 {
     if (gpu->depth_view) ID3D11DepthStencilView_Release(gpu->depth_view);
     if (gpu->depth_staging) ID3D11Texture2D_Release(gpu->depth_staging);
@@ -13,6 +13,12 @@ static void app_runos_machine_release_target(app_runos_machine_gpu *gpu)
     if (gpu->depth) ID3D11Texture2D_Release(gpu->depth);
     gpu->depth_view = LIB_NULL;
     gpu->depth = gpu->depth_upload = gpu->depth_staging = LIB_NULL;
+    gpu->depth_bytes = 0;
+}
+
+static void app_runos_machine_release_target(app_runos_machine_gpu *gpu)
+{
+    app_runos_machine_release_depth(gpu);
     if (gpu->view) ID3D11RenderTargetView_Release(gpu->view);
     if (gpu->staging) ID3D11Texture2D_Release(gpu->staging);
     if (gpu->surface) ID3D11Texture2D_Release(gpu->surface);
@@ -79,12 +85,17 @@ static HRESULT app_runos_machine_gpu_target(app_runos_machine_gpu *gpu, UINT wid
 
 /* Depth resources cannot receive UpdateSubresource or a partial copy.
  * Keep one same-size transfer pair for the lifetime of this target. */
-static HRESULT app_runos_machine_depth_target(app_runos_machine_gpu *gpu)
+static HRESULT app_runos_machine_depth_target(app_runos_machine_gpu *gpu, lib_bool d24s8)
 {
-    D3D11_TEXTURE2D_DESC desc = {gpu->width, gpu->height, 1, 1, DXGI_FORMAT_R16_TYPELESS,
+    const UINT bytes = d24s8 ? 4u : 2u;
+    if (gpu->depth_bytes == bytes) return S_OK;
+    app_runos_machine_release_depth(gpu);
+    gpu->depth_bytes = bytes;
+    D3D11_TEXTURE2D_DESC desc = {gpu->width, gpu->height, 1, 1,
+        d24s8 ? DXGI_FORMAT_R24G8_TYPELESS : DXGI_FORMAT_R16_TYPELESS,
         {1, 0}, D3D11_USAGE_DEFAULT, D3D11_BIND_DEPTH_STENCIL, 0, 0};
     D3D11_DEPTH_STENCIL_VIEW_DESC view = {0};
-    view.Format = DXGI_FORMAT_D16_UNORM;
+    view.Format = d24s8 ? DXGI_FORMAT_D24_UNORM_S8_UINT : DXGI_FORMAT_D16_UNORM;
     view.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
     HRESULT hr = ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &gpu->depth);
     if (FAILED(hr)) return hr;
@@ -99,27 +110,40 @@ static HRESULT app_runos_machine_depth_target(app_runos_machine_gpu *gpu)
     return ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &gpu->depth_staging);
 }
 
-static HRESULT app_runos_machine_depth_bind(app_runos_machine_gpu *gpu,
-    const app_runos_board_draw_state *state, const lib_u8 *base)
+/* D3D9 and D3D11 use the same stencil operation and comparison codes.
+ * Both use clockwise front faces with the current rasterizer state. */
+static D3D11_DEPTH_STENCILOP_DESC app_runos_machine_stencil_face(app_runos_board_stencil_face face)
 {
-    if (!gpu->depth) {
-        HRESULT hr = app_runos_machine_depth_target(gpu);
-        if (FAILED(hr)) return hr;
-    }
-    /* D3D9 and D3D11 use identical comparison codes. */
+    return (D3D11_DEPTH_STENCILOP_DESC){(D3D11_STENCIL_OP)face.fail,
+        (D3D11_STENCIL_OP)face.zfail, (D3D11_STENCIL_OP)face.pass, (D3D11_COMPARISON_FUNC)face.func};
+}
+
+static HRESULT app_runos_machine_depth_bind(app_runos_machine_gpu *gpu,
+    const app_runos_board_draw_state *state, const app_runos_board_stencil *stencil, const lib_u8 *base)
+{
+    HRESULT hr = app_runos_machine_depth_target(gpu, stencil->d24s8);
+    if (FAILED(hr)) return hr;
     D3D11_DEPTH_STENCIL_DESC desc = {0};
     desc.DepthEnable = TRUE;
     desc.DepthFunc = (D3D11_COMPARISON_FUNC)state->depth_func;
     desc.DepthWriteMask = state->depth_write ? D3D11_DEPTH_WRITE_MASK_ALL : D3D11_DEPTH_WRITE_MASK_ZERO;
+    if (stencil->enabled) {
+        desc.StencilEnable = TRUE;
+        desc.StencilReadMask = stencil->read_mask;
+        desc.StencilWriteMask = stencil->write_mask;
+        desc.FrontFace = app_runos_machine_stencil_face(stencil->front);
+        desc.BackFace = stencil->two_sided ? app_runos_machine_stencil_face(stencil->back) : desc.FrontFace;
+    }
     ID3D11DepthStencilState *depth;
-    HRESULT hr = ID3D11Device_CreateDepthStencilState(gpu->device, &desc, &depth);
+    hr = ID3D11Device_CreateDepthStencilState(gpu->device, &desc, &depth);
     if (FAILED(hr)) return hr;
-    ID3D11DeviceContext_OMSetDepthStencilState(gpu->context, depth, 0);
+    ID3D11DeviceContext_OMSetDepthStencilState(gpu->context, depth, stencil->reference);
     ID3D11DepthStencilState_Release(depth);
     ID3D11DeviceContext_UpdateSubresource(gpu->context, (ID3D11Resource *)gpu->depth_upload, 0,
         LIB_NULL, base + state->depth_offset, state->depth_pitch, 0);
     ID3D11DeviceContext_CopyResource(gpu->context, (ID3D11Resource *)gpu->depth,
         (ID3D11Resource *)gpu->depth_upload);
+    gpu->read_depth = state->depth_write || app_runos_board_stencil_writes(stencil);
     return S_OK;
 }
 
@@ -555,13 +579,12 @@ static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, unsigned un
 }
 
 static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
-    const app_runos_board_control *control, lib_u32 *sampled)
+    const app_runos_board_control *control, lib_bool extended, lib_u32 *sampled)
 {
     const app_runos_board_strip *strip = &control->strip;
     const lib_u32 packets = control->packets;
     const lib_bool full = packets == 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
     const lib_bool wide = full || packets == 1 + APP_RUNOS_BOARD_WIDE_BYTES / sizeof(app_runos_board_packet);
-    const lib_bool extended = wide || packets == 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
     if (!strip->state.width || strip->state.width > gpu->width || strip->state.x > gpu->width - strip->state.width ||
         !strip->state.height || strip->state.height > gpu->height || strip->state.y > gpu->height - strip->state.height ||
         !(strip->state.near_z >= 0 && strip->state.near_z <= strip->state.far_z && strip->state.far_z <= 1)) return E_INVALIDARG;
@@ -722,11 +745,13 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     lib_u32 sampled = 0;
     UINT count = strip->count;
     if (count) {
-        HRESULT hr = app_runos_machine_strip_bind(gpu, control, &sampled);
+        const lib_bool extended = control->packets >= 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
+        HRESULT hr = app_runos_machine_strip_bind(gpu, control, extended, &sampled);
         if (FAILED(hr)) return hr;
         if (!app_runos_machine_draw_box(strip, box)) return S_FALSE;
         if (strip->state.depth_func) {
-            hr = app_runos_machine_depth_bind(gpu, &strip->state, base);
+            static const app_runos_board_stencil plain = {0};
+            hr = app_runos_machine_depth_bind(gpu, &strip->state, extended ? &strip->stencil : &plain, base);
             if (FAILED(hr)) return hr;
             if (!gpu->depth_pixel) {
                 const size_t prefix = sizeof(app_runos_machine_strip_source) - 1;
@@ -766,7 +791,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     ID3D11DeviceContext_PSSetShader(ctx, pixel, LIB_NULL, 0);
     ID3D11DeviceContext_Draw(ctx, count, 0);
     ID3D11DeviceContext_OMSetRenderTargets(ctx, 0, LIB_NULL, LIB_NULL);
-    if (depth && strip->state.depth_write)
+    if (gpu->read_depth)
         ID3D11DeviceContext_CopyResource(ctx, (ID3D11Resource *)gpu->depth_staging,
             (ID3D11Resource *)gpu->depth);
     return S_OK;
@@ -786,6 +811,7 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
     if (FAILED(hr)) return hr;
     /* The destination address already includes the visible region's origin. */
     D3D11_BOX box = {clip->x, clip->y, 0, clip->x + width, clip->y + job->rows, 1};
+    gpu->read_depth = LIB_FALSE;
     if (job->source_width || display->control.strip.count) {
         hr = app_runos_machine_stretch(gpu, &display->control, (const lib_u8 *)display->chip.pixels, &box);
         if (hr == S_FALSE) return S_OK; /* Empty clip, nothing to collect. */
@@ -833,7 +859,7 @@ static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_run
     lib_u8 *base = (lib_u8 *)display->chip.pixels;
     /* Map both outputs before publishing either. Only depth staging
      * covers the entire surface. Color staging starts at the clip. */
-    if (strip->count && strip->state.depth_write) {
+    if (gpu->read_depth) {
         hr = ID3D11DeviceContext_Map(gpu->context, (ID3D11Resource *)gpu->depth_staging, 0,
             D3D11_MAP_READ, D3D11_MAP_FLAG_DO_NOT_WAIT, &depth);
         if (FAILED(hr)) {
@@ -841,9 +867,10 @@ static HRESULT app_runos_machine_gpu_collect(app_runos_machine_gpu *gpu, app_run
             return hr == DXGI_ERROR_WAS_STILL_DRAWING ? S_FALSE : hr;
         }
         const UINT pitch = strip->state.depth_pitch;
+        const UINT left = gpu->read_x * gpu->depth_bytes;
         app_runos_machine_collect_rows(gpu, &depth,
-            base + strip->state.depth_offset + gpu->read_y * pitch + gpu->read_x * 2u,
-            pitch, 2u, gpu->read_y * depth.RowPitch + gpu->read_x * 2u);
+            base + strip->state.depth_offset + gpu->read_y * pitch + left,
+            pitch, gpu->depth_bytes, gpu->read_y * depth.RowPitch + left);
         ID3D11DeviceContext_Unmap(gpu->context, (ID3D11Resource *)gpu->depth_staging, 0);
     }
     UINT offset = strip->count ? gpu->read_y * job->pitch + gpu->read_x * 4u : 0;

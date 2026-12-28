@@ -55,7 +55,7 @@ static BOOLEAN app_runos_addon_wddm_location(const DXGK_ALLOCATIONLIST *list,
     UINT field, LONG x, LONG y, ULONG bytes, ULONG rows, UINT *pitch, UINT *address)
 {
     const app_runos_addon_wddm_surface *surface = list[index].hDeviceSpecificAllocation;
-    if (!surface || surface->format == D3DDDIFMT_D16 ||
+    if (!surface || app_runos_addon_wddm_depth_format(surface->format) ||
          x < 0 || y < 0 || (UINT)x >= surface->width || (UINT)y >= surface->height ||
         bytes / 4 > surface->width - x || rows > surface->height - y) return FALSE;
     *pitch = surface->width * 4;
@@ -219,6 +219,10 @@ static UINT app_runos_addon_wddm_operation(const app_runos_addon_wddm_command *c
     switch (command->operation) {
     case APP_RUNOS_ADDON_WDDM_MARKER:
         return command->width == 1 && command->height == 1 ? APP_RUNOS_BOARD_COLOR : 0;
+    case APP_RUNOS_ADDON_WDDM_CLEAR_DEPTH:
+        return APP_RUNOS_BOARD_CLEAR_DEPTH;
+    case APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL:
+        return APP_RUNOS_BOARD_CLEAR_STENCIL;
     case APP_RUNOS_ADDON_WDDM_CLEAR:
         return APP_RUNOS_BOARD_RENDER_CLEAR;
     case APP_RUNOS_ADDON_WDDM_DRAW:
@@ -248,7 +252,7 @@ static BOOLEAN app_runos_addon_wddm_source_location(const DXGK_ALLOCATIONLIST *l
         &packet->source_pitch, &packet->source);
 }
 
-/* A D16 allocation follows all sampled surfaces, even for compact draws. */
+/* The depth allocation follows all sampled surfaces. Only extended draws carry stencil. */
 static BOOLEAN app_runos_addon_wddm_draw_locations(DXGKARG_RENDER *args,
     D3DDDI_PATCHLOCATIONLIST **out, UINT index, const app_runos_addon_wddm_command *command)
 {
@@ -256,15 +260,20 @@ static BOOLEAN app_runos_addon_wddm_draw_locations(DXGKARG_RENDER *args,
     app_runos_board_strip *strip = (app_runos_board_strip *)(base + sizeof(app_runos_board_packet));
     app_runos_board_draw_state *state = &strip->state;
     const app_runos_addon_wddm_surface *depth;
+    const app_runos_board_stencil *stencil = args->CommandLength >=
+        sizeof(*command) + APP_RUNOS_BOARD_EXTENDED_BYTES ? &strip->stencil : NULL;
+    BOOLEAN d24 = stencil && stencil->d24s8;
+    BOOLEAN writes = state->depth_write || (stencil && app_runos_board_stencil_writes(stencil));
     UINT pitch;
     if (args->CommandLength == sizeof(*command) + sizeof(*strip) &&
         !app_runos_addon_wddm_textures(args, out, &index)) return FALSE;
     state->depth_offset = state->depth_pitch = 0;
-    if (!state->depth_func) return !state->depth_write && index == args->AllocationListSize;
+    if (!state->depth_func) return !writes && !d24 && index == args->AllocationListSize;
+    if (stencil && stencil->enabled && !d24) return FALSE;
     if (index + 1 != args->AllocationListSize || state->depth_func > 8 || state->depth_write > 1 ||
-        (state->depth_write && !args->pAllocationList[index].WriteOperation)) return FALSE;
+        (writes && !args->pAllocationList[index].WriteOperation)) return FALSE;
     depth = args->pAllocationList[index].hDeviceSpecificAllocation;
-    if (!depth || depth->format != D3DDDIFMT_D16 ||
+    if (!depth || depth->format != (d24 ? D3DDDIFMT_D24S8 : D3DDDIFMT_D16) ||
         depth->width < command->width || depth->height < command->height) return FALSE;
     pitch = app_runos_addon_wddm_pitch(depth->width, depth->format);
     if (pitch > MAXUSHORT) return FALSE;
@@ -296,16 +305,21 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     packet.bytes = command->width * 4;
     packet.rows = command->height;
     target = args->pAllocationList[0].hDeviceSpecificAllocation;
-    if (target && target->format == D3DDDIFMT_D16) {
-        if (command->operation != APP_RUNOS_ADDON_WDDM_CLEAR ||
-            command->x < 0 || command->y < 0 || (UINT)command->x >= target->width ||
+    if ((packet.operation == APP_RUNOS_BOARD_CLEAR_DEPTH || packet.operation == APP_RUNOS_BOARD_CLEAR_STENCIL) &&
+        (!target || target->format != D3DDDIFMT_D24S8)) return STATUS_INVALID_PARAMETER;
+    if (target && app_runos_addon_wddm_depth_format(target->format)) {
+        UINT step = target->format == D3DDDIFMT_D16 ? 2 : 4;
+        if (command->operation == APP_RUNOS_ADDON_WDDM_CLEAR)
+            packet.operation = step == 2 ? APP_RUNOS_BOARD_CLEAR_D16 : APP_RUNOS_BOARD_COLOR;
+        else if (packet.operation != APP_RUNOS_BOARD_CLEAR_DEPTH && packet.operation != APP_RUNOS_BOARD_CLEAR_STENCIL)
+            return STATUS_INVALID_PARAMETER;
+        if (command->x < 0 || command->y < 0 || (UINT)command->x >= target->width ||
             (UINT)command->y >= target->height || command->width > target->width - command->x ||
             command->height > target->height - command->y) return STATUS_INVALID_PARAMETER;
-        packet.operation = APP_RUNOS_BOARD_CLEAR_D16;
-        packet.bytes = command->width * 2;
+        packet.bytes = command->width * step;
         packet.pitch = app_runos_addon_wddm_pitch(target->width, target->format);
         if (!app_runos_addon_wddm_relocate(args->pAllocationList, &out, 0,
-                FIELD_OFFSET(app_runos_board_packet, offset), command->y * packet.pitch + command->x * 2,
+                FIELD_OFFSET(app_runos_board_packet, offset), command->y * packet.pitch + command->x * step,
                 &packet.offset)) return STATUS_INVALID_PARAMETER;
     } else if (!app_runos_addon_wddm_location(args->pAllocationList, &out, 0,
             FIELD_OFFSET(app_runos_board_packet, offset), command->x, command->y,

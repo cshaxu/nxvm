@@ -213,7 +213,9 @@ static VOID app_runos_test_addon_wddm_check_depth(VOID)
     static app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_DRAW, 0, 0, 0, 0, 0, 32, 16};
     DXGKARG_RENDER draw = {&cmd, sizeof(cmd) + APP_RUNOS_BOARD_COMPACT_BYTES, &dma,
         sizeof(dma), NULL, 0, list, 2, NULL, 0, patches, 2};
-    list[0].hDeviceSpecificAllocation = &dst;
+    DXGKARG_RENDER wide = {&cmd, sizeof(cmd) + APP_RUNOS_BOARD_EXTENDED_BYTES, &dma,
+        sizeof(dma), NULL, 0, list, 2, NULL, 0, patches, 2};
+        list[0].hDeviceSpecificAllocation = &dst;
     list[0].WriteOperation = 1;
     list[1].hDeviceSpecificAllocation = &depth;
     list[1].SegmentId = 1;
@@ -229,6 +231,16 @@ static VOID app_runos_test_addon_wddm_check_depth(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.strip.state.depth_offset == PAGE_SIZE &&
         dma.strip.state.depth_pitch == 68 && patches[1].AllocationIndex == 1);
+    dma.strip.stencil.d24s8 = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&wide, &cmd) == STATUS_INVALID_PARAMETER);
+    depth.format = D3DDDIFMT_D24S8;
+    list[1].WriteOperation = dma.strip.state.depth_write = 0;
+    dma.strip.stencil.enabled = dma.strip.stencil.write_mask = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&wide, &cmd) == STATUS_INVALID_PARAMETER);
+    list[1].WriteOperation = 1;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&wide, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.strip.state.depth_pitch == 132);
+    depth.format = D3DDDIFMT_D16;
     cmd.operation = APP_RUNOS_ADDON_WDDM_CLEAR;
     cmd.x = cmd.y = 1;
     cmd.height = 1;
@@ -239,6 +251,14 @@ static VOID app_runos_test_addon_wddm_check_depth(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.packet.operation == APP_RUNOS_BOARD_CLEAR_D16 &&
         dma.packet.offset == PAGE_SIZE + 70 && dma.packet.bytes == 64 && dma.packet.pitch == 68);
+    draw.pDmaBuffer = &dma;
+    draw.pPatchLocationListOut = patches;
+    cmd.operation = APP_RUNOS_ADDON_WDDM_CLEAR_STENCIL;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_INVALID_PARAMETER);
+    depth.format = D3DDDIFMT_D24S8;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(dma.packet.operation == APP_RUNOS_BOARD_CLEAR_STENCIL &&
+        dma.packet.offset == PAGE_SIZE + 136 && dma.packet.bytes == 128 && dma.packet.pitch == 132);
 }
 
 static VOID app_runos_test_addon_wddm_check_textures(VOID)

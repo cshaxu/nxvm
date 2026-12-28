@@ -51,6 +51,7 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11RenderTargetView *view;
     struct ID3D11Texture2D *depth, *depth_upload, *depth_staging;
     struct ID3D11DepthStencilView *depth_view;
+    lib_u32 depth_bytes;
     struct ID3D11Query *event;
     struct ID3D11VertexShader *strip_vertex;
     struct ID3D11PixelShader *strip_pixel, *depth_pixel;
@@ -62,7 +63,7 @@ typedef struct app_runos_machine_gpu {
     lib_u32 input_width[APP_RUNOS_BOARD_SAMPLERS], input_height[APP_RUNOS_BOARD_SAMPLERS];
     lib_u32 read_x, read_y, read_width, read_rows;
     lib_u32 width, height;
-    lib_bool submitted;
+    lib_bool read_depth, submitted;
 } app_runos_machine_gpu;
 
 typedef struct app_runos_machine_engine {

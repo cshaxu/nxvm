@@ -518,8 +518,18 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_solid_draw(core, display);
     app_runos_test_integration_machine_clipped_stretch(core, display);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
+    lib_test_assert(display->control.completed == 9); /* upload, four compact, extended, wide, multi and stretch */
+    const app_runos_test_integration_machine_gpu_record z = {1, 36, 13, 0xff123456u, 80, 4, 2, 8, 0};
+    const app_runos_test_integration_machine_gpu_record mask = {1, 36, 14, 0x78ffffffu, 80, 4, 1, 8, 0};
+    display->chip.pixels[20] = display->chip.pixels[21] = display->chip.pixels[22] = 0xab000000u;
+    app_runos_test_integration_machine_gpu_submit(core, display, &z);
+    lib_test_assert(display->chip.pixels[20] == 0xab123456u && display->chip.pixels[22] == 0xab123456u);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    app_runos_test_integration_machine_gpu_submit(core, display, &mask);
+    lib_test_assert(display->chip.pixels[20] == 0x78123456u && display->chip.pixels[21] == 0xab000000u &&
+        display->chip.pixels[22] == 0xab123456u);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
     const lib_u32 before_clear = display->control.completed;
-    lib_test_assert(before_clear == 9); /* upload, four compact, extended, wide, multi and stretch */
     /* A render submission cannot complete before readback. Revoking
      * decode drops the pending write as well as its interrupt. */
     const app_runos_test_integration_machine_gpu_record clear = {1, 36, 6, 0xff336699u, 64, 4, 2, 8, 8};

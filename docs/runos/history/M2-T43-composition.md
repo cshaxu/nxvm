@@ -866,3 +866,28 @@ upscale and downscale each returned FF808080 with all four corners
 correct, including reset and release checks. See vista-bias27-files,
 -depth and -scaled. Host exited 0. Neither result proves composition
 or a runtime speedup. No installed disk or frozen changes.
+
+### S3 P24 D24S8 and two-sided stencil
+
+Extend the existing packet without changing its size. Select D24S8
+only with revision 13 and ABI 18. Older adapters keep D16. Validate
+allocation format and write ownership before relocation. The host
+uses the same depth staging path for both formats. Stencil-only
+and depth-only clears preserve the other plane and row padding.
+
+BAR and hardware GPU fixtures passed including reversed winding,
+masked operations on pass, fail and Z fail, read-only binding and a
+compact draw after an extended draw. Both strict driver builds and
+fixtures passed in 8.577 s for Vista and 9.074 s for Win7. Production
++266/-120 and tests +250/-28. No new guest services or polling.
+
+Win7 SP1 Overlay at 1024x768 passed all five 9Ex hardware stencil
+readbacks, event completion and zero references. Hardware feature
+level 9_1 still returned 80004002. Host exit 0. See win7-stencil28-check
+and -level. This removes a missing render capability without proving
+that it was the admission failure.
+
+Vista SP2 Overlay at 800x600 returned the same five values (black,
+220000, black, 220000, 000088), event complete and zero remaining
+references. See vista-stencil28-check. Host exit 0. Neither installed
+volume was changed. Joint release qualification remains pending.

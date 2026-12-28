@@ -21,7 +21,8 @@ typedef struct app_runos_addon_wddm_client {
     D3DDDICB_CREATECONTEXT context;
     app_runos_addon_wddm_resource *target, *depth, *texture[APP_RUNOS_BOARD_SAMPLERS];
     FLOAT depth_bias, slope_bias;
-    BOOL depth_enabled;
+    BOOL depth_enabled, stencil_supported;
+    app_runos_board_stencil stencil;
     app_runos_board_texture sampler[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_addon_wddm_program_data *vertex, *pixel;
     BYTE stage[APP_RUNOS_ADDON_WDDM_STAGES][D3DDDITSS_ALPHAARG2 + 1];
@@ -132,7 +133,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     if (args->Pool == D3DDDIPOOL_SYSTEMMEM) return app_runos_addon_wddm_system_texture(args);
     if (args->pSurfList->pSysMem) return D3DERR_NOTAVAILABLE;
     if (args->Flags.ZBuffer) {
-        if (args->Format != D3DDDIFMT_D16 || args->Flags.SharedResource || args->Flags.Texture ||
+        if (!app_runos_addon_wddm_depth_format(args->Format) ||
+            (args->Format == D3DDDIFMT_D24S8 && !device->stencil_supported) ||
+            args->Flags.SharedResource || args->Flags.Texture ||
             args->Flags.Primary || args->Flags.RenderTarget) return D3DERR_NOTAVAILABLE;
     } else if (!app_runos_addon_wddm_surface_format(args->Format))
         return D3DERR_NOTAVAILABLE;
@@ -239,7 +242,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     app_runos_addon_wddm_resource *resource = args->hResource;
     D3DDDICB_LOCK request = {0};
     HRESULT hr;
-    if (args->SubResourceIndex || args->Flags.BoxValid || resource->format == D3DDDIFMT_D16)
+    if (args->SubResourceIndex || args->Flags.BoxValid || app_runos_addon_wddm_depth_format(resource->format))
         return D3DERR_INVALIDCALL;
     if (resource->system_pitch) return args->Flags.NotifyOnly ? S_OK : D3DERR_INVALIDCALL;
     if (resource->data) {
