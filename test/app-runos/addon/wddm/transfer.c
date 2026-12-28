@@ -376,9 +376,14 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     static RECT area = {3, 7, 19, 19};
     static D3DDDIARG_BLT copy = {NULL, 0, {3, 7, 19, 19}, NULL, 0, {5, 8, 21, 20}};
     /* D3D9 pixel centers, destination [0,16) x [20,32). */
-    static const FLOAT vertices[][4] = {
-        {-1.015625f, -0.21875f, 3.f/32, 7.f/32}, {-0.515625f, -0.21875f, 19.f/32, 7.f/32},
-        {-1.015625f, -0.96875f, 3.f/32, 19.f/32}, {-0.515625f, -0.96875f, 19.f/32, 19.f/32}
+    static const FLOAT vertices[][2] = {
+        {-1.015625f, -0.21875f}, {-0.515625f, -0.21875f},
+        {-1.015625f, -0.96875f}, {-0.515625f, -0.96875f}
+    };
+    /* Stream seven has a different stride and a nonzero field offset. */
+    static FLOAT coords[][3] = {
+        {0, 3.f/32, 7.f/32}, {0, 19.f/32, 7.f/32},
+        {0, 3.f/32, 19.f/32}, {0, 19.f/32, 19.f/32}
     };
     static const FLOAT tint[] = {1, 0, 1, 1};
     static const FLOAT white[] = {1, 1, 1, 1};
@@ -396,7 +401,7 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     UINT i;
     static const D3DDDIVERTEXELEMENT fields[] = {
         {0, 0, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_POSITION, 0},
-        {0, 8, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0}
+        {7, 4, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0}
     };
     D3DDDIARG_CREATEVERTEXSHADERDECL layout = {2};
     const BOOL use_position = TRUE;
@@ -430,6 +435,9 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     D3DDDIARG_CREATEPIXELSHADER projection = {sizeof(projected)};
     D3DDDIARG_CREATEPIXELSHADER pair = {0};
     HANDLE dynamic_texture = NULL;
+    D3DDDI_SURFACEINFO coordinates = {sizeof(coords), 1, 1};
+    D3DDDIARG_CREATERESOURCE buffer;
+    D3DDDIARG_SETSTREAMSOURCE uv = {7, NULL, 0, sizeof(coords[0])};
     D3DDDIARG_COLORFILL second = {NULL, 0, {0, 0, 16, 32}, 0xff550000};
     D3DDDIARG_CREATEPIXELSHADER pixel = {sizeof(app_runos_test_addon_wddm_ps)};
     D3DDDIARG_SETPIXELSHADERCONST constants = {0, 1};
@@ -491,6 +499,18 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetPixelShader(app_runos_test_addon_wddm_client.hDevice, pixel.ShaderHandle));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetPixelShaderConst(app_runos_test_addon_wddm_client.hDevice, &constants, tint));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetStreamSourceUm(app_runos_test_addon_wddm_client.hDevice, &stream, vertices));
+    SecureZeroMemory(&buffer, sizeof(buffer));
+    coordinates.pSysMem = coords;
+    buffer.Format = D3DDDIFMT_VERTEXDATA;
+    buffer.Pool = D3DDDIPOOL_SYSTEMMEM;
+    buffer.Flags.VertexBuffer = 1;
+    buffer.SurfCount = 1;
+    buffer.pSurfList = &coordinates;
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnCreateResource(
+        app_runos_test_addon_wddm_client.hDevice, &buffer));
+    uv.hVertexBuffer = buffer.hResource;
+    APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetStreamSource(
+        app_runos_test_addon_wddm_client.hDevice, &uv));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnSetTexture(app_runos_test_addon_wddm_client.hDevice, 0, copy.hSrcResource));
     APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_ops.pfnDrawPrimitive(app_runos_test_addon_wddm_client.hDevice, &draw, NULL));
     /* Alpha 128/255 over a zero green channel yields 34 from 68.
@@ -584,6 +604,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     if (!completed) { result = E_FAIL; goto done; }
     app_runos_test_addon_wddm_times(&sample);
 done:
+    if (uv.hVertexBuffer) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyResource(
+        app_runos_test_addon_wddm_client.hDevice, uv.hVertexBuffer));
     if (dynamic_texture) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDestroyResource(
         app_runos_test_addon_wddm_client.hDevice, dynamic_texture));
     if (pair.ShaderHandle) APP_RUNOS_TEST_ADDON_WDDM_CLEAN(app_runos_test_addon_wddm_ops.pfnDeletePixelShader(

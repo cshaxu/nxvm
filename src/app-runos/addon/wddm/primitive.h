@@ -32,16 +32,33 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_texture(HANDLE handle, UINT ind
     return S_OK;
 }
 
+static HRESULT app_runos_addon_wddm_bind_stream(app_runos_addon_wddm_client *device,
+    UINT index, UINT stride, const app_runos_addon_wddm_resource *buffer, const BYTE *data, UINT available)
+{
+    app_runos_addon_wddm_stream *stream;
+    if (index >= ARRAYSIZE(device->stream) ||
+        (data && ((stride & 3u) || stride > APP_RUNOS_ADDON_WDDM_MAX_STRIDE))) return D3DERR_INVALIDCALL;
+    stream = device->stream + index;
+    stream->buffer = buffer;
+    stream->data = data;
+    stream->available = available;
+    stream->stride = stride;
+    return S_OK;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_set_stream(HANDLE handle,
     const D3DDDIARG_SETSTREAMSOURCEUM *args, const VOID *data)
 {
     app_runos_addon_wddm_client *device = handle;
-    if (args->Stream) return D3DERR_INVALIDCALL;
-    device->buffer = NULL;
-    device->available = MAXDWORD;
-    device->stream = data;
-    device->stride = args->Stride;
-    return S_OK;
+    UINT i;
+    if (data) {
+        if (!args->Stride) return D3DERR_INVALIDCALL;
+        for (i = 0; i < ARRAYSIZE(device->stream); ++i)
+            if (i != args->Stream && device->stream[i].data && !device->stream[i].buffer)
+                return D3DERR_INVALIDCALL;
+    }
+    return app_runos_addon_wddm_bind_stream(device, args->Stream, args->Stride, NULL, data,
+        MAXDWORD - (UINT)(UINT_PTR)data);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_set_buffer(HANDLE handle,
@@ -49,13 +66,11 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_buffer(HANDLE handle,
 {
     app_runos_addon_wddm_client *device = handle;
     const app_runos_addon_wddm_resource *buffer = args->hVertexBuffer;
-    if (args->Stream || (buffer && (buffer->format != D3DDDIFMT_VERTEXDATA || args->Offset >= buffer->width)))
+    if (buffer && (buffer->format != D3DDDIFMT_VERTEXDATA || args->Offset >= buffer->width ||
+        (args->Offset & 3u)))
         return D3DERR_INVALIDCALL;
-    device->buffer = buffer;
-    device->stream = buffer ? buffer->data + args->Offset : NULL;
-    device->available = buffer ? buffer->width - args->Offset : 0;
-    device->stride = args->Stride;
-    return S_OK;
+    return app_runos_addon_wddm_bind_stream(device, args->Stream, args->Stride, buffer,
+        buffer ? buffer->data + args->Offset : NULL, buffer ? buffer->width - args->Offset : 0);
 }
 
 static UINT app_runos_addon_wddm_semantic(const D3DDDIVERTEXELEMENT *field)
@@ -73,7 +88,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_layout(HANDLE handle,
         return D3DERR_INVALIDCALL;
     for (i = 0; i < args->NumVertexElements; ++i) {
         const D3DDDIVERTEXELEMENT *field = elements + i;
-        if (field->Stream || field->Method || field->UsageIndex > MAXD3DDECLUSAGEINDEX ||
+        if (field->Stream >= APP_RUNOS_ADDON_WDDM_STREAMS || field->Method || field->UsageIndex > MAXD3DDECLUSAGEINDEX ||
             field->Usage > MAXD3DDECLUSAGE || field->Type > D3DDECLTYPE_D3DCOLOR)
             return D3DERR_INVALIDCALL;
         for (j = 0; j < i; ++j)
@@ -120,13 +135,13 @@ static HRESULT APIENTRY app_runos_addon_wddm_ps_const(HANDLE handle,
 }
 
 typedef struct app_runos_addon_wddm_vertices {
-    UINT offset[4], count;
+    UINT vertex[4], count;
     UINT bytes, last_vertex, fields;
     UINT sources;
     BYTE slot[APP_RUNOS_BOARD_SAMPLERS];
     UINT fixed_count;
     app_runos_board_instruction fixed[3]; /* optional sample, RGB, alpha */
-    struct { UINT slot, offset, bytes; BOOL color; } input[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
+    struct { const BYTE *data; UINT slot, stride, bytes; BOOL color; } input[APP_RUNOS_ADDON_WDDM_VERTEX_INPUTS];
 } app_runos_addon_wddm_vertices;
 
 /* Stage zero CURRENT is the interpolated diffuse color. Only a consumed
@@ -196,27 +211,35 @@ static BOOL app_runos_addon_wddm_inputs(const app_runos_addon_wddm_client *devic
     app_runos_addon_wddm_vertices *packet)
 {
     const app_runos_addon_wddm_program_data *vs = device->vertex;
-    UINT i, end = 0;
-    if (!vs || !device->declaration || !device->stream) return FALSE;
+    UINT i;
+    if (!vs || !device->declaration) return FALSE;
     packet->fields = 0;
+    packet->last_vertex = MAXDWORD;
     for (i = 0; i < ARRAYSIZE(vs->semantics); ++i) {
         const D3DDDIVERTEXELEMENT *field = device->declaration;
-        UINT semantic = vs->semantics[i], index, bytes;
+        const app_runos_addon_wddm_stream *stream;
+        UINT semantic = vs->semantics[i], index, bytes, end;
         if (!(vs->input_mask & (1u << i))) continue;
         /* The decoder only permits undeclared v0/v1 in legacy programs. */
         if (!semantic) semantic = 0x80000000u | (i ? D3DDECLUSAGE_TEXCOORD : D3DDECLUSAGE_POSITION);
         while (field->Type != D3DDECLTYPE_UNUSED && app_runos_addon_wddm_semantic(field) != semantic) ++field;
         if (field->Type == D3DDECLTYPE_UNUSED) return FALSE;
+        stream = device->stream + field->Stream;
         index = packet->fields++;
         packet->input[index].slot = i;
-        packet->input[index].offset = field->Offset;
         packet->input[index].color = field->Type == D3DDECLTYPE_D3DCOLOR;
         bytes = packet->input[index].color ? sizeof(DWORD) : (field->Type + 1u) * sizeof(FLOAT);
+        end = field->Offset + bytes;
+        if (!stream->data || end > stream->available) return FALSE;
+        if (stream->stride) {
+            UINT last = (stream->available - end) / stream->stride;
+            if (end > stream->stride) return FALSE;
+            packet->last_vertex = min(packet->last_vertex, last);
+        }
+        packet->input[index].data = stream->data + field->Offset;
+        packet->input[index].stride = stream->stride;
         packet->input[index].bytes = bytes;
-        end = max(end, field->Offset + bytes);
     }
-    if (end > device->available || (device->stride && end > device->stride)) return FALSE;
-    packet->last_vertex = device->stride ? (device->available - end) / device->stride : MAXDWORD;
     return TRUE;
 }
 
@@ -394,7 +417,7 @@ static BOOL app_runos_addon_wddm_pack_strip(app_runos_addon_wddm_client *device,
     for (j = 0; j < vertices->fields; ++j) {
         UINT slot = vertices->input[j].slot;
         for (i = 0; i < strip->count; ++i) {
-            const BYTE *data = device->stream + vertices->offset[i] + vertices->input[j].offset;
+            const BYTE *data = vertices->input[j].data + vertices->vertex[i] * vertices->input[j].stride;
             UINT *out = slot < 2 ? strip->inputs[i][slot] : strip->extra_inputs[i][slot - 2];
             if (vertices->input[j].color) app_runos_addon_wddm_color(out, data);
             else {

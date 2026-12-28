@@ -4,6 +4,8 @@
 #include "contract.h"
 #include "shader.h"
 
+enum { APP_RUNOS_ADDON_WDDM_STREAMS = 8, APP_RUNOS_ADDON_WDDM_MAX_STRIDE = 0xffff };
+
 /* WDK d3dhal.h D3DPMISCCAPS_FOGINFVF, absent from d3d9caps.h. */
 #define APP_RUNOS_ADDON_WDDM_FOG_IN_FVF 0x00002000u
 
@@ -28,7 +30,7 @@ static HRESULT app_runos_addon_wddm_reply(const D3DDDIARG_GETCAPS *query,
     return S_OK;
 }
 
-/* Single-stream SM2 path with one color target and no depth surface. */
+/* SM2 path with one color target and no depth surface. */
 static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
 {
     D3DCAPS9 *caps = query->pData;
@@ -71,8 +73,8 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
     caps->MaxTextureRepeat = 2048;
     caps->MaxAnisotropy = 1;
     caps->TextureCaps = D3DPTEXTURECAPS_ALPHA | D3DPTEXTURECAPS_PERSPECTIVE;
-    caps->MaxStreams = 1;
-    caps->MaxStreamStride = 0xffff;
+    caps->MaxStreams = APP_RUNOS_ADDON_WDDM_STREAMS;
+    caps->MaxStreamStride = APP_RUNOS_ADDON_WDDM_MAX_STRIDE;
     caps->MaxSimultaneousTextures = 1;
     caps->MaxTextureBlendStages = 1;
     caps->TextureOpCaps = D3DTEXOPCAPS_DISABLE | D3DTEXOPCAPS_SELECTARG1 |

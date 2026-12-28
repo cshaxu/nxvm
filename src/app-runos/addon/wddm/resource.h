@@ -9,6 +9,12 @@ typedef struct app_runos_addon_wddm_resource {
     BOOL dynamic_texture;
 } app_runos_addon_wddm_resource;
 
+typedef struct app_runos_addon_wddm_stream {
+    const BYTE *data;
+    const app_runos_addon_wddm_resource *buffer;
+    UINT available, stride;
+} app_runos_addon_wddm_stream;
+
 typedef struct app_runos_addon_wddm_client {
     HANDLE runtime;
     const D3DDDI_DEVICECALLBACKS *callbacks;
@@ -18,10 +24,7 @@ typedef struct app_runos_addon_wddm_client {
     app_runos_addon_wddm_program_data *vertex, *pixel;
     BYTE stage[D3DDDITSS_ALPHAARG2 + 1]; /* stage zero color and alpha states */
     const D3DDDIVERTEXELEMENT *declaration;
-    const BYTE *stream;
-    const app_runos_addon_wddm_resource *buffer;
-    UINT available;
-    UINT stride;
+    app_runos_addon_wddm_stream stream[APP_RUNOS_ADDON_WDDM_STREAMS];
     const BYTE *indices;
     const app_runos_addon_wddm_resource *index_buffer;
     UINT index_size;
@@ -135,10 +138,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
     UINT i;
     HRESULT hr;
     if (resource->data) {
-        if (device->buffer == resource) {
-            device->buffer = NULL;
-            device->stream = NULL;
-        }
+        for (i = 0; i < ARRAYSIZE(device->stream); ++i)
+            if (device->stream[i].buffer == resource)
+                SecureZeroMemory(&device->stream[i], sizeof(device->stream[i]));
         if (device->index_buffer == resource) {
             device->index_buffer = NULL;
             device->indices = NULL;

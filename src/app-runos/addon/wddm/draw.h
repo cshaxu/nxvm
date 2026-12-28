@@ -56,8 +56,10 @@ static HRESULT APIENTRY app_runos_addon_wddm_set_indices(HANDLE handle, const D3
     return S_OK;
 }
 
-static BOOL app_runos_addon_wddm_vertex_offset(const app_runos_addon_wddm_client *device,
-    const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed, UINT vertex, INT base, UINT last, UINT *offset)
+/* VStart and BaseVertexIndex count vertices. Apply the byte stride later
+ * for each field, after checking the common index against all streams. */
+static BOOL app_runos_addon_wddm_vertex_index(const app_runos_addon_wddm_client *device,
+    const D3DDDIARG_DRAWINDEXEDPRIMITIVE *indexed, UINT vertex, INT base, UINT last, UINT *result)
 {
     if (indexed) {
         UINT size = device->index_size;
@@ -69,7 +71,7 @@ static BOOL app_runos_addon_wddm_vertex_offset(const app_runos_addon_wddm_client
         vertex += base;
     }
     if (vertex > last) return FALSE;
-    *offset = vertex * device->stride;
+    *result = vertex;
     return TRUE;
 }
 
@@ -121,8 +123,8 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
     const UINT shape = (UINT)type - D3DPT_POINTLIST;
     app_runos_addon_wddm_vertices packet;
     UINT n = 0, span;
-    if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target ||
-        (!device->stride && !device->buffer)) return D3DERR_INVALIDCALL;
+    if (shape >= ARRAYSIZE(topology) || !count || count > 65535 || !device->target)
+        return D3DERR_INVALIDCALL;
     span = topology[shape].size + (count - 1) * topology[shape].advance;
     if (!app_runos_addon_wddm_span(device, indexed, start, span) ||
         !app_runos_addon_wddm_inputs(device, &packet)) return D3DERR_INVALIDCALL;
@@ -139,8 +141,8 @@ static HRESULT app_runos_addon_wddm_geometry(app_runos_addon_wddm_client *device
         for (i = 0; i < packet.count; ++i) {
             UINT relative = topology[shape].advance * n + i;
             if (type == D3DPT_TRIANGLEFAN && !i) relative = 0;
-            if (!app_runos_addon_wddm_vertex_offset(device, indexed, start + relative, base,
-                    packet.last_vertex, &packet.offset[i]))
+            if (!app_runos_addon_wddm_vertex_index(device, indexed, start + relative, base,
+                    packet.last_vertex, &packet.vertex[i]))
                 return D3DERR_INVALIDCALL;
         }
         hr = app_runos_addon_wddm_send(device, device->target, NULL, &command, &packet);
