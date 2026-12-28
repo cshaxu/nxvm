@@ -1905,3 +1905,24 @@ combined including tool launch). No parallel link used the LTO cache.
 Production net zero lines and test +5. Step 90 did not observe a
 scanline query in the failing interval, so this fixes a separate
 contract discrepancy. No performance claim or final acceptance.
+
+### S3 P64 Confirmed composition after recovery
+
+The Glass witness now requires both submitted and confirmed desktop
+frame counters to advance around the live pixel checks. No additional
+wait, new guest feature or host polling. Test net +1 line. The strict
+probe build took 2.251 s. Relinked the P63 development host with one
+timestamp object. The LTO cache warning was retained, no concurrent
+link. Verified the four packaged files against their build outputs.
+
+Win7 SP1 step 91, isolated Overlay, P62 driver pair, stock Windows 7
+Aero theme, glass /recover at 1024x768. Device 5255:0004, 9Ex LUID
+00000000:00038e9e. HAL creation and three pixel checks succeeded,
+resource refs zero. Thumbnail BGR 0000ff/ff0000/0000ff and glass
+6969ff/ff6969/6969ff. Submitted 7229 to 7258 and confirmed 7225 to
+7257. Counters have different starting backlogs and imply no FPS.
+DWM enabled, opaque false, visible true, exit zero. See win7-step91
+-selected, -result, -done and -after for the stock theme, live probe,
+result and overlapping transparent window. Host exited zero after X.
+The capture shows a crop of the guest. No persistent disk change or
+Vista result. Joint acceptance remains pending.

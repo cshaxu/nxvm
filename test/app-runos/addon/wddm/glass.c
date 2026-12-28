@@ -966,7 +966,8 @@ static BOOL app_runos_test_addon_wddm_composition(void)
     app_runos_test_addon_wddm_report("DWM submitted %lu -> %lu confirmed %lu -> %lu\n",
         (DWORD)before.cFrameSubmitted, (DWORD)after.cFrameSubmitted,
         (DWORD)before.cFrameConfirmed, (DWORD)after.cFrameConfirmed);
-    return visible && after.cFrameSubmitted > before.cFrameSubmitted;
+    return visible && after.cFrameSubmitted > before.cFrameSubmitted &&
+        after.cFrameConfirmed > before.cFrameConfirmed;
 }
 
 /* Only /recover temporarily disables desktop composition.
