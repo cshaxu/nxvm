@@ -136,8 +136,13 @@ static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *ar
     if (args->Flags.Flip) {
         const app_runos_addon_wddm_device *device = context;
         const app_runos_addon_wddm_surface *source;
+        /* Win7 also marks scheduler-managed MMIO flips as nonblocking.
+         * Neither form queues a wait or a DMA flip in this driver. */
+        DXGK_PRESENTFLAGS extra = args->Flags;
+        extra.Flip = 0;
+        extra.FlipWithNoWait = 0;
         if (device->adapter->draw_revision < APP_RUNOS_BOARD_FLIP_REVISION ||
-            args->Flags.Value != 4 || args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE)
+            extra.Value || args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE)
             return STATUS_NOT_SUPPORTED;
         source = args->pAllocationList[DXGK_PRESENT_SOURCE_INDEX].hDeviceSpecificAllocation;
         if (!source || source->volume_depth || source->cube || source->extra_levels || !app_runos_addon_wddm_surface_format(source->format) ||

@@ -338,3 +338,8 @@ with KVM ownership review before changing any frozen boundary.
 A malformed draw rejected before submission faults the packet and
 clears partial context bindings. Keep compiled programs and the device.
 A failed graphics API call still invalidates the host device.
+
+Win7 can mark an MMIO flip with
+[FlipWithNoWait](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dkmddi/ns-d3dkmddi-_dxgk_presentflags).
+Accept that modifier without enabling command buffer flips. Only
+the scheduler's source address callback selects the visible page.

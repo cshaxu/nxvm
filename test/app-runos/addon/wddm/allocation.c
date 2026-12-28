@@ -606,6 +606,14 @@ VOID __stdcall entry(VOID)
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_INVALID_PARAMETER);
         page.format = D3DDDIFMT_X8R8G8B8;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_SUCCESS);
+        flip.Flags.FlipWithNoWait = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_SUCCESS);
+        flip.Flags.Blt = 1;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_NOT_SUPPORTED);
+        flip.Flags.Blt = 0;
+        flip.FlipInterval = D3DDDI_FLIPINTERVAL_TWO;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_NOT_SUPPORTED);
+        flip.FlipInterval = D3DDDI_FLIPINTERVAL_ONE;
         --page.height;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_present(&device, &flip) == STATUS_INVALID_PARAMETER);
     }

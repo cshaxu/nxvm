@@ -1191,3 +1191,30 @@ and checks built and the hardware GPU fixture passed in 3.239 s,
 including device and pixel program retention, fault, unchanged
 completion and subsequent valid work. This measures the fixture,
 not DWM. Production +14/-9, test +4. No guest ABI change.
+
+### S3 P37 scheduler flip modifier
+
+Win7 SP1 isolated Overlay, Aero theme selection. Steps 44 and
+45 completed thousands of GPU jobs despite a black desktop.
+On job 600 of step 45, 2444 grid samples had nonzero RGB at
+0x300000, zero at the active page 0. Gamma was disabled. No
+sampled pending flip through job 7500. Step 46 lacked firmware
+diagnostic output with a hard disk attached. Step 47 enabled
+the diagnostic sink only in scratch. Of 94 logged kernel events,
+25 Present calls had flags 0x0c, interval one and C00000BB.
+All 23 sampled source address calls selected zero. Steps 44–47
+timed out closing and required termination of the owned Overlay.
+No installation disk was changed.
+
+Accept FlipWithNoWait as a modifier on an MMIO flip. The observed
+Win7 request occurred without advertising command buffer flips.
+Do not claim that capability or insert a wait. Preserve the
+scheduler's source address path, format and size checks. Strict
+Vista and Win7 builds and fixtures passed in 9.778 and 7.936 s,
+including combined flags, conflicting blit and unsupported interval.
+Production +6/-1, tests +8.
+
+Step 49 now records successful source address changes to
+0x300000 and back to zero. At job 1200 the actual display and
+latched scanout were both 0x300000 while rendering to zero.
+The desktop still returned to black. No visible composition pass.
