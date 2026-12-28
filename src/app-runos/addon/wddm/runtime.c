@@ -98,6 +98,12 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query, BYT
         caps->TextureCaps |= D3DPTEXTURECAPS_CUBEMAP | D3DPTEXTURECAPS_MIPCUBEMAP;
         caps->CubeTextureFilterCaps = caps->TextureFilterCaps;
     }
+    if (abi >= APP_RUNOS_ADDON_WDDM_VOLUME_ABI) {
+        caps->TextureCaps |= D3DPTEXTURECAPS_VOLUMEMAP | D3DPTEXTURECAPS_MIPVOLUMEMAP;
+        caps->VolumeTextureAddressCaps = caps->TextureAddressCaps;
+        caps->VolumeTextureFilterCaps = caps->TextureFilterCaps;
+        caps->MaxVolumeExtent = APP_RUNOS_BOARD_VOLUME_LIMIT;
+    }
     caps->MaxStreams = APP_RUNOS_ADDON_WDDM_STREAMS;
     caps->MaxStreamStride = APP_RUNOS_ADDON_WDDM_MAX_STRIDE;
     caps->MaxSimultaneousTextures = APP_RUNOS_ADDON_WDDM_STAGES;
@@ -160,8 +166,12 @@ static HRESULT APIENTRY app_runos_addon_wddm_caps(HANDLE adapter, const D3DDDIAR
         UINT i;
         HRESULT hr = app_runos_addon_wddm_reply(query, formats, format_count * sizeof(*formats));
         if (FAILED(hr) || abi < APP_RUNOS_ADDON_WDDM_CUBE_ABI) return hr;
-        for (i = 0; i < format_count; ++i)
-            if (entries[i].Operations & FORMATOP_TEXTURE) entries[i].Operations |= FORMATOP_CUBETEXTURE;
+        for (i = 0; i < format_count; ++i) {
+            if (!(entries[i].Operations & FORMATOP_TEXTURE)) continue;
+            entries[i].Operations |= FORMATOP_CUBETEXTURE;
+            if (abi >= APP_RUNOS_ADDON_WDDM_VOLUME_ABI && !app_runos_addon_wddm_compressed(entries[i].Format))
+                entries[i].Operations |= FORMATOP_VOLUMETEXTURE;
+        }
         return S_OK;
     }
     case D3DDDICAPS_GETD3DQUERYCOUNT:
@@ -275,6 +285,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     ops->pfnDestroyQuery = app_runos_addon_wddm_destroy_resource;
     ops->pfnFlush = app_runos_addon_wddm_flush;
     ops->pfnTexBlt = app_runos_addon_wddm_tex_blt;
+    ops->pfnVolBlt = app_runos_addon_wddm_vol_blt;
     ops->pfnBlt = app_runos_addon_wddm_blt;
     ops->pfnSetRenderTarget = app_runos_addon_wddm_target;
     ops->pfnClear = app_runos_addon_wddm_clear;

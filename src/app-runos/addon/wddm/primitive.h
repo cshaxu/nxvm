@@ -19,8 +19,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_pixel(HANDLE handle,
     D3DDDIARG_CREATEPIXELSHADER *args, const UINT *words)
 {
     const app_runos_addon_wddm_client *device = handle;
-    return app_runos_addon_wddm_program(&args->ShaderHandle, words, args->CodeSize, TRUE,
-        device->abi >= APP_RUNOS_ADDON_WDDM_CUBE_ABI);
+    return app_runos_addon_wddm_program(&args->ShaderHandle, words, args->CodeSize, TRUE, device->abi);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_bind_pixel(HANDLE handle, HANDLE shader)

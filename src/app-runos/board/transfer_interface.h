@@ -19,7 +19,8 @@ enum {
     APP_RUNOS_BOARD_GAMMA_REVISION = 16,
     APP_RUNOS_BOARD_MIP_REVISION = 17,
     APP_RUNOS_BOARD_CUBE_REVISION = 18,
-    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_CUBE_REVISION,
+    APP_RUNOS_BOARD_VOLUME_REVISION = 19,
+    APP_RUNOS_BOARD_DRAW_REVISION = APP_RUNOS_BOARD_VOLUME_REVISION,
     APP_RUNOS_BOARD_STRETCH_LIMIT = 2048
 };
 
@@ -124,7 +125,7 @@ typedef struct app_runos_board_program {
 enum {
     APP_RUNOS_BOARD_ARGB = 0, APP_RUNOS_BOARD_XRGB = 1, APP_RUNOS_BOARD_L8 = 2,
     APP_RUNOS_BOARD_BC1 = 3, APP_RUNOS_BOARD_BC2 = 4, APP_RUNOS_BOARD_BC3 = 5,
-    APP_RUNOS_BOARD_CUBE = 8, APP_RUNOS_BOARD_CUBE_FACES = 6
+    APP_RUNOS_BOARD_CUBE = 8, APP_RUNOS_BOARD_CUBE_FACES = 6, APP_RUNOS_BOARD_VOLUME_LIMIT = 256
 };
 
 static __inline unsigned int app_runos_board_sample_bytes(unsigned int format)
@@ -142,7 +143,13 @@ static __inline unsigned int app_runos_board_sample_format(unsigned int code)
 
 static __inline unsigned int app_runos_board_sample_levels(unsigned int code)
 {
-    return 1u + (code >> 4);
+    return 1u + ((code >> 4) & 15u);
+}
+
+/* Zero denotes a flat texture, including cube faces. */
+static __inline unsigned int app_runos_board_sample_depth(unsigned int code)
+{
+    return code >> 8;
 }
 
 static __inline unsigned int app_runos_board_level_rows(unsigned int pixels, unsigned int format)
@@ -164,16 +171,37 @@ static __inline unsigned int app_runos_board_level_count(unsigned int width, uns
 }
 
 /* Bounded by the 2048 texel limit at both allocation and packet ingress. */
-static __inline unsigned int app_runos_board_chain_bytes(unsigned int width, unsigned int height,
-    unsigned int format, unsigned int levels)
+static __inline unsigned int app_runos_board_volume_bytes(unsigned int width, unsigned int height,
+    unsigned int depth, unsigned int format, unsigned int levels)
 {
     unsigned int bytes = 0;
     while (levels--) {
-        bytes += app_runos_board_level_pitch(width, format) * app_runos_board_level_rows(height, format);
+        bytes += app_runos_board_level_pitch(width, format) * app_runos_board_level_rows(height, format) * depth;
+        if (depth > 1) depth >>= 1;
         if (width > 1) width >>= 1;
         if (height > 1) height >>= 1;
     }
     return bytes;
+}
+
+static __inline unsigned int app_runos_board_chain_bytes(unsigned int width, unsigned int height,
+    unsigned int format, unsigned int levels)
+{
+    return app_runos_board_volume_bytes(width, height, 1, format, levels);
+}
+
+/* Multi-surface textures always use the canonical pitch. Both allocation
+ * and command validation require a complete, bounded set of subresources. */
+static __inline unsigned int app_runos_board_texture_bytes(unsigned int width, unsigned int height,
+    unsigned int depth, unsigned int cube, unsigned int format, unsigned int levels)
+{
+    const unsigned int limit = depth ? APP_RUNOS_BOARD_VOLUME_LIMIT : 2048;
+    if (!width || !height || width > limit || height > limit || depth > limit ||
+        levels > app_runos_board_level_count(width | depth, height)) return 0;
+    if (cube && (depth || width != height)) return 0;
+    if (depth && format > APP_RUNOS_BOARD_L8) return 0;
+    return app_runos_board_volume_bytes(width, height, depth ? depth : 1, format, levels) *
+        (cube ? APP_RUNOS_BOARD_CUBE_FACES : 1);
 }
 
 typedef struct app_runos_board_draw_state {
@@ -225,7 +253,7 @@ typedef struct app_runos_board_strip {
     unsigned int vertex_constants[256 - 32][4];
     float depth_bias, slope_bias;
     app_runos_board_stencil stencil;
-    unsigned int padding[2]; /* round up to a whole number of 36-byte records */
+    unsigned int volume_depth, padding; /* round up to a whole number of 36-byte records */
     /* Only wide input draws append these 25 records. */
     unsigned int extra_inputs[4][14][4];
     unsigned int reserved;

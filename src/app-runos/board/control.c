@@ -172,13 +172,12 @@ static lib_bool app_runos_board_sample_area(lib_u32 size, lib_u32 offset, lib_u3
     const lib_u32 format = app_runos_board_sample_format(code);
     const lib_u32 levels = app_runos_board_sample_levels(code);
     const lib_u32 step = app_runos_board_sample_bytes(format);
-    const lib_u32 faces = code & APP_RUNOS_BOARD_CUBE ? APP_RUNOS_BOARD_CUBE_FACES : 1;
-    if (faces > 1 && width != height) return LIB_FALSE;
-    if (levels > 1 || faces > 1) {
-        if (!width || !height || width > 2048 || height > 2048 ||
-            levels > app_runos_board_level_count(width, height) || offset > size ||
-            pitch != app_runos_board_level_pitch(width, format) ||
-            app_runos_board_chain_bytes(width, height, format, levels) > (size - offset) / faces) return LIB_FALSE;
+    const lib_u32 cube = code & APP_RUNOS_BOARD_CUBE;
+    const lib_u32 depth = app_runos_board_sample_depth(code);
+    if (levels > 1 || cube || depth) {
+        const lib_u32 bytes = app_runos_board_texture_bytes(width, height, depth, cube, format, levels);
+        if (!bytes || offset > size || bytes > size - offset ||
+            pitch != app_runos_board_level_pitch(width, format)) return LIB_FALSE;
     }
     if (format >= APP_RUNOS_BOARD_BC1) {
         if (format > APP_RUNOS_BOARD_BC3 || ((width | height) & 3u) || pitch % step) return LIB_FALSE;
@@ -269,10 +268,12 @@ static lib_bool app_runos_board_render_packet(app_runos_board_control *control,
                 X86_CORE_BASE_MACHINE_MEMORY_ACCESS_READ) != LIB_STATUS_OK ||
             !control->strip.count || control->strip.count > 4 ||
             !app_runos_board_depth(&control->strip, bytes, &job, size)) return LIB_FALSE;
+        if (bytes == APP_RUNOS_BOARD_COMPACT_BYTES) control->strip.volume_depth = 0;
+        if (control->strip.volume_depth > APP_RUNOS_BOARD_VOLUME_LIMIT) return LIB_FALSE;
         if (!job.source_width && !job.source_height) {
             if (job.operand || job.source_pitch) return LIB_FALSE;
         } else if (!app_runos_board_sample_area(size, job.operand, job.source_width, job.source_pitch,
-                job.source_height, control->strip.state.source_xrgb)) return LIB_FALSE;
+                job.source_height, control->strip.state.source_xrgb | (control->strip.volume_depth << 8))) return LIB_FALSE;
         if (bytes == sizeof(control->strip) && !app_runos_board_textures(&control->strip, size))
             return LIB_FALSE;
     } else {

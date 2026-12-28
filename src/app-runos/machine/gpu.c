@@ -177,18 +177,21 @@ static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *progr
 /* Shader model 4 requires literal sampler and resource indices. */
 /* The GPU interprets a bounded vector program. Source selection and
  * opcodes use integer fields only. No guest bytes enter D3DCompile. */
-static const char app_runos_machine_strip_source[] =
+static const char app_runos_machine_fetch_source[] =
     "cbuffer Params { uint4 vsCode[256];uint4 psCode[96];"
     "float4 vc[256];float4 pc[32];float4 inputs[8];float4 extra[56];"
-    "uint2 len2;float2 adjust;uint flags,fog;float2 zBias;};"
+    "uint2 len2;float2 adjust;uint flags,fog;float2 zBias;uint volumes;};"
     "Texture2D image[16]:register(t0);TextureCube cubeTex[16]:register(t16);"
-    "SamplerState smp[16]:register(s0);"
-    "\n#define T(n) case n:if(flags&(65536u<<n))return cubeTex[n].SampleBias(smp[n],uv,bias);"
+    "Texture3D volumeTex[16]:register(t32);SamplerState smp[16]:register(s0);"
+    "\n#define T(n) case n:if(volumes&(1u<<n))return volumeTex[n].SampleBias(smp[n],uv,bias);"
+    "if(flags&(65536u<<n))return cubeTex[n].SampleBias(smp[n],uv,bias);"
     "return image[n].SampleBias(smp[n],uv.xy,bias);\n"
     "float4 fetch(uint unit,float3 uv,float bias){switch(unit){"
     "T(0) T(1) T(2) T(3) T(4) T(5) T(6) T(7)"
     "T(8) T(9) T(10) T(11) T(12) T(13) T(14) T(15)"
-    "}return 0;}"
+    "}return 0;}";
+
+static const char app_runos_machine_strip_source[] =
     /* TEXCOORD0..7 carry oT0..7. The last two carry saturated oD0..1. */
     "struct V {float4 pos:SV_Position;float4 link[10]:TEXCOORD0;float f:TEXCOORD10;};"
     "float4 readArg(uint s,float4 value){"
@@ -274,12 +277,23 @@ static const char app_runos_machine_strip_source[] =
     "v.pos.xy+=adjust*v.pos.w;return v;}"
     "float4 shade(V v,out float d){float4 c=run(true,0,v,d).pos;"
     "if(fog)c.rgb=lerp(((fog>>uint3(16,8,0))&255)/255.,c.rgb,v.f);return c;}"
-    "float4 ps(V v):SV_Target{float d;return shade(v,d);}";
-
-static const char app_runos_machine_depth_source[] =
+    "float4 ps(V v):SV_Target{float d;return shade(v,d);}"
     "float4 psDepth(V v,out float d:SV_Depth):SV_Target{"
     "float z=v.pos.z; float slope=max(abs(ddx(z)),abs(ddy(z)));"
     "v.pos.z=saturate(z+zBias.x+zBias.y*slope);return shade(v,d);}";
+
+static HRESULT app_runos_machine_compile_strip(app_runos_machine_gpu *gpu, lib_bool depth)
+{
+    const size_t prefix = sizeof(app_runos_machine_fetch_source) - 1;
+    char program[sizeof(app_runos_machine_fetch_source) - 1 + sizeof(app_runos_machine_strip_source)];
+    lib_memory_copy(program, app_runos_machine_fetch_source, prefix);
+    lib_memory_copy(program + prefix, app_runos_machine_strip_source, sizeof(app_runos_machine_strip_source));
+    if (depth)
+        return app_runos_machine_compile_pixel(gpu->device, program, sizeof(program) - 1,
+            "psDepth", &gpu->depth_pixel);
+    return app_runos_machine_compile(gpu->device, program, sizeof(program) - 1,
+        &gpu->strip_vertex, &gpu->strip_pixel);
+}
 
 typedef struct app_runos_machine_parameters {
     app_runos_board_instruction vs[APP_RUNOS_BOARD_VERTEX_OPS], ps[APP_RUNOS_BOARD_PIXEL_OPS];
@@ -288,6 +302,7 @@ typedef struct app_runos_machine_parameters {
     float adjust[2];
     lib_u32 sample_flags, fog;
     float depth_bias, slope_bias;
+    lib_u32 volumes, padding[3];
 } app_runos_machine_parameters;
 
 static lib_bool app_runos_machine_sample(const app_runos_board_instruction *op)
@@ -550,13 +565,20 @@ static HRESULT app_runos_machine_raster(app_runos_machine_gpu *gpu, const app_ru
     return S_OK;
 }
 
+static lib_bool app_runos_machine_extended(const app_runos_board_control *control)
+{
+    return control->packets >= 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
+}
+
 /* Slot zero is the original render operand for both stretch and draw. */
 static app_runos_board_texture app_runos_machine_texture(const app_runos_board_control *control, unsigned unit)
 {
     if (unit) return control->strip.textures[unit - 1];
     const app_runos_board_render *job = &control->render;
     const app_runos_board_draw_state *s = &control->strip.state;
-    const lib_u32 format = control->strip.count ? s->source_xrgb : (lib_u32)job->opaque;
+    lib_u32 format = control->strip.count ? s->source_xrgb : (lib_u32)job->opaque;
+    if (control->strip.count && app_runos_machine_extended(control))
+        format |= control->strip.volume_depth << 8;
     return (app_runos_board_texture){job->operand, job->source_pitch, job->source_width, job->source_height,
         s->address_u, s->address_v, s->min_filter, s->mag_filter, format};
 }
@@ -565,15 +587,16 @@ static HRESULT app_runos_machine_sampler(app_runos_machine_gpu *gpu, unsigned un
 {
     D3D11_SAMPLER_DESC desc = {0};
     const UINT u = tex->address_u & 15u, first = tex->address_u >> 4;
+    const UINT v = tex->address_v & 15u, w = tex->address_v >> 4;
     const UINT minify = tex->min_filter & 15u, mip = tex->min_filter >> 4;
     const UINT magnify = tex->mag_filter & 15u, anisotropy = 1u + (tex->mag_filter >> 4);
     const UINT last = app_runos_board_sample_levels(tex->xrgb) - 1u;
     if (!tex->width || u < D3D11_TEXTURE_ADDRESS_WRAP || u > D3D11_TEXTURE_ADDRESS_CLAMP ||
-        tex->address_v < D3D11_TEXTURE_ADDRESS_WRAP || tex->address_v > D3D11_TEXTURE_ADDRESS_CLAMP ||
+        v < D3D11_TEXTURE_ADDRESS_WRAP || v > D3D11_TEXTURE_ADDRESS_CLAMP || w > D3D11_TEXTURE_ADDRESS_CLAMP ||
         minify < 1 || minify > 3 || magnify < 1 || magnify > 3 || mip > 2 || anisotropy > 2) return E_INVALIDARG;
     desc.AddressU = (D3D11_TEXTURE_ADDRESS_MODE)u;
-    desc.AddressV = (D3D11_TEXTURE_ADDRESS_MODE)tex->address_v;
-    desc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+    desc.AddressV = (D3D11_TEXTURE_ADDRESS_MODE)v;
+    desc.AddressW = w ? (D3D11_TEXTURE_ADDRESS_MODE)w : D3D11_TEXTURE_ADDRESS_WRAP;
     desc.ComparisonFunc = D3D11_COMPARISON_NEVER;
     desc.MinLOD = (float)(first < last ? first : last);
     desc.MaxLOD = mip ? (float)last : desc.MinLOD;
@@ -606,7 +629,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     HRESULT state = app_runos_machine_blend(gpu, strip);
     if (SUCCEEDED(state)) state = app_runos_machine_raster(gpu, strip);
     if (FAILED(state)) return state;
-    lib_u32 sample_flags = 0;
+    lib_u32 sample_flags = 0, volumes = 0;
     for (unsigned i = 0; (*sampled >> i); ++i) {
         if (!(*sampled & (1u << i))) continue;
         const app_runos_board_texture tex = app_runos_machine_texture(control, i);
@@ -614,12 +637,12 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
         if (FAILED(state)) return state;
         if (app_runos_board_sample_format(tex.xrgb) == APP_RUNOS_BOARD_L8) sample_flags |= 1u << i;
         if (tex.xrgb & APP_RUNOS_BOARD_CUBE) sample_flags |= 1u << (APP_RUNOS_BOARD_SAMPLERS + i);
+        if (app_runos_board_sample_depth(tex.xrgb)) volumes |= 1u << i;
     }
     if (!gpu->parameters) {
         const D3D11_BUFFER_DESC desc = {sizeof(app_runos_machine_parameters), D3D11_USAGE_DYNAMIC,
             D3D11_BIND_CONSTANT_BUFFER, D3D11_CPU_ACCESS_WRITE, 0, 0};
-        HRESULT hr = app_runos_machine_compile(gpu->device, app_runos_machine_strip_source,
-            sizeof(app_runos_machine_strip_source) - 1, &gpu->strip_vertex, &gpu->strip_pixel);
+        HRESULT hr = app_runos_machine_compile_strip(gpu, LIB_FALSE);
         if (FAILED(hr)) return hr;
         hr = ID3D11Device_CreateBuffer(gpu->device, &desc, LIB_NULL, &gpu->parameters);
         if (FAILED(hr)) return hr;
@@ -647,6 +670,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     data->adjust[0] = 1.f / (float)strip->state.width;
     data->adjust[1] = -1.f / (float)strip->state.height;
     data->sample_flags = sample_flags;
+    data->volumes = volumes;
     data->fog = strip->state.fog;
     const lib_bool biased = extended && strip->count >= 3 && strip->state.depth_func;
     data->depth_bias = biased ? strip->depth_bias : 0;
@@ -699,23 +723,37 @@ static HRESULT app_runos_machine_texture_view(app_runos_machine_gpu *gpu, unsign
     if (gpu->input_width[unit] == tex->width && gpu->input_height[unit] == tex->height &&
         gpu->input_format[unit] == tex->xrgb) return S_OK;
     app_runos_machine_release_input(gpu, unit);
-    D3D11_TEXTURE2D_DESC desc = {tex->width, tex->height, app_runos_board_sample_levels(tex->xrgb),
-        1, formats[app_runos_board_sample_format(tex->xrgb)],
-        {1, 0}, D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE, 0, 0};
+    const UINT levels = app_runos_board_sample_levels(tex->xrgb);
+    const UINT depth = app_runos_board_sample_depth(tex->xrgb);
+    const DXGI_FORMAT format = formats[app_runos_board_sample_format(tex->xrgb)];
+    ID3D11Resource *resource;
     D3D11_SHADER_RESOURCE_VIEW_DESC cube = {0};
-    if (tex->xrgb & APP_RUNOS_BOARD_CUBE) {
-        desc.ArraySize = APP_RUNOS_BOARD_CUBE_FACES;
-        desc.MiscFlags = D3D11_RESOURCE_MISC_TEXTURECUBE;
-        cube.Format = desc.Format;
-        cube.ViewDimension = D3D11_SRV_DIMENSION_TEXTURECUBE;
-        cube.TextureCube.MipLevels = desc.MipLevels;
+    HRESULT hr;
+    if (depth) {
+        const D3D11_TEXTURE3D_DESC desc = {tex->width, tex->height, depth, levels, format,
+            D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE, 0, 0};
+        ID3D11Texture3D *texture;
+        hr = ID3D11Device_CreateTexture3D(gpu->device, &desc, LIB_NULL, &texture);
+        if (FAILED(hr)) return hr;
+        resource = (ID3D11Resource *)texture;
+    } else {
+        D3D11_TEXTURE2D_DESC desc = {tex->width, tex->height, levels, 1, format,
+            {1, 0}, D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE, 0, 0};
+        if (tex->xrgb & APP_RUNOS_BOARD_CUBE) {
+            desc.ArraySize = APP_RUNOS_BOARD_CUBE_FACES;
+            desc.MiscFlags = D3D11_RESOURCE_MISC_TEXTURECUBE;
+            cube.Format = format;
+            cube.ViewDimension = D3D11_SRV_DIMENSION_TEXTURECUBE;
+            cube.TextureCube.MipLevels = levels;
+        }
+        ID3D11Texture2D *texture;
+        hr = ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &texture);
+        if (FAILED(hr)) return hr;
+        resource = (ID3D11Resource *)texture;
     }
-    ID3D11Texture2D *texture;
-    HRESULT hr = ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &texture);
-    if (FAILED(hr)) return hr;
-    hr = ID3D11Device_CreateShaderResourceView(gpu->device, (ID3D11Resource *)texture,
-        desc.ArraySize > 1 ? &cube : LIB_NULL, &gpu->input[unit]);
-    ID3D11Texture2D_Release(texture);
+    hr = ID3D11Device_CreateShaderResourceView(gpu->device, resource,
+        cube.ViewDimension ? &cube : LIB_NULL, &gpu->input[unit]);
+    ID3D11Resource_Release(resource);
     if (FAILED(hr)) return hr;
     gpu->input_width[unit] = tex->width;
     gpu->input_height[unit] = tex->height;
@@ -731,14 +769,17 @@ static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *s
     const UINT levels = app_runos_board_sample_levels(tex->xrgb);
     const UINT faces = tex->xrgb & APP_RUNOS_BOARD_CUBE ? APP_RUNOS_BOARD_CUBE_FACES : 1;
     UINT width = tex->width, height = tex->height, pitch = tex->pitch;
+    UINT depth = app_runos_board_sample_depth(tex->xrgb);
     const UINT stride = faces > 1 ? app_runos_board_chain_bytes(width, height, format, levels) : 0;
     const lib_u8 *data = base + tex->offset;
     for (UINT level = 0; ; ++level) {
+        const UINT slice = pitch * app_runos_board_level_rows(height, format);
         for (UINT face = 0; face < faces; ++face)
             ID3D11DeviceContext_UpdateSubresource(ctx, source, face * levels + level,
-                LIB_NULL, data + face * stride, pitch, 0);
+                LIB_NULL, data + face * stride, pitch, slice);
         if (level + 1 == levels) break;
-        data += pitch * app_runos_board_level_rows(height, format);
+        data += slice * (depth ? depth : 1);
+        if (depth > 1) depth >>= 1;
         if (width > 1) width >>= 1;
         if (height > 1) height >>= 1;
         pitch = app_runos_board_level_pitch(width, format);
@@ -748,8 +789,8 @@ static void app_runos_machine_upload(ID3D11DeviceContext *ctx, ID3D11Resource *s
 static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_runos_board_control *control,
     const lib_u8 *base, lib_u32 sampled)
 {
-    /* A sampler can change dimension across draws. Clear its other bank too. */
-    ID3D11ShaderResourceView *views[2 * APP_RUNOS_BOARD_SAMPLERS] = {0};
+    /* A sampler can change dimension across draws. Clear unused banks too. */
+    ID3D11ShaderResourceView *views[3 * APP_RUNOS_BOARD_SAMPLERS] = {0};
     for (unsigned i = 0; i < APP_RUNOS_BOARD_SAMPLERS; ++i) {
         if (!(sampled & (1u << i))) {
             if (i && gpu->input[i]) app_runos_machine_release_input(gpu, i);
@@ -759,12 +800,13 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
         HRESULT hr = app_runos_machine_texture_view(gpu, i, &tex);
         if (FAILED(hr)) return hr;
         ID3D11Resource *source;
-        views[i + (tex.xrgb & APP_RUNOS_BOARD_CUBE ? APP_RUNOS_BOARD_SAMPLERS : 0)] = gpu->input[i];
+        const unsigned bank = app_runos_board_sample_depth(tex.xrgb) ? 2 : (tex.xrgb & APP_RUNOS_BOARD_CUBE ? 1 : 0);
+        views[i + bank * APP_RUNOS_BOARD_SAMPLERS] = gpu->input[i];
         ID3D11ShaderResourceView_GetResource(gpu->input[i], &source);
         app_runos_machine_upload(gpu->context, source, &tex, base);
         ID3D11Resource_Release(source);
     }
-    ID3D11DeviceContext_PSSetShaderResources(gpu->context, 0, 2 * APP_RUNOS_BOARD_SAMPLERS, views);
+    ID3D11DeviceContext_PSSetShaderResources(gpu->context, 0, 3 * APP_RUNOS_BOARD_SAMPLERS, views);
     return S_OK;
 }
 
@@ -798,7 +840,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
     lib_u32 sampled = 0;
     UINT count = strip->count;
     if (count) {
-        const lib_bool extended = control->packets >= 1 + APP_RUNOS_BOARD_EXTENDED_BYTES / sizeof(app_runos_board_packet);
+        const lib_bool extended = app_runos_machine_extended(control);
         HRESULT hr = app_runos_machine_strip_bind(gpu, control, extended, &sampled);
         if (FAILED(hr)) return hr;
         if (!app_runos_machine_draw_box(strip, box)) return S_FALSE;
@@ -807,12 +849,7 @@ static HRESULT app_runos_machine_stretch(app_runos_machine_gpu *gpu,
             hr = app_runos_machine_depth_bind(gpu, &strip->state, extended ? &strip->stencil : &plain, base);
             if (FAILED(hr)) return hr;
             if (!gpu->depth_pixel) {
-                const size_t prefix = sizeof(app_runos_machine_strip_source) - 1;
-                char program[sizeof(app_runos_machine_strip_source) - 1 + sizeof(app_runos_machine_depth_source)];
-                lib_memory_copy(program, app_runos_machine_strip_source, prefix);
-                lib_memory_copy(program + prefix, app_runos_machine_depth_source, sizeof(app_runos_machine_depth_source));
-                hr = app_runos_machine_compile_pixel(gpu->device, program, sizeof(program) - 1,
-                    "psDepth", &gpu->depth_pixel);
+                hr = app_runos_machine_compile_strip(gpu, LIB_TRUE);
                 if (FAILED(hr)) return hr;
             }
             depth = gpu->depth_view;

@@ -414,6 +414,14 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
     app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
     strip.textures[14].offset -= 4;
+    /* One slice fits. The second would start at the aperture end. */
+    strip.textures[14].xrgb = 2u << 8;
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
+        sizeof(strip)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_submit(core, display, &solid);
+    lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    strip.textures[14].xrgb = 1u << 8;
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
         sizeof(strip)) == LIB_STATUS_OK);
     app_runos_test_integration_machine_gpu_submit(core, display, &solid);
@@ -426,6 +434,19 @@ static void app_runos_test_integration_machine_solid_draw(x86_core_base_machine_
     const app_runos_test_integration_machine_gpu_record luma = {
         1, 36, 8, display->chip.bytes - 4, 64, (3u << 16) | 4u, (1u << 16) | 2u, 8, 4
     };
+    strip.volume_depth = 2;
+    lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
+        sizeof(strip)) == LIB_STATUS_OK);
+    app_runos_test_integration_machine_gpu_submit(core, display, &luma);
+    lib_test_assert(display->control.pending == APP_RUNOS_BOARD_FAULT && !display->control.queued);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_FAULT);
+    strip.volume_depth = 0;
+    app_runos_test_integration_machine_gpu_write(core, 24, 1 + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(solid));
+    app_runos_test_integration_machine_gpu_submit(core, display, &luma);
+    lib_test_assert(display->control.queued && !display->control.strip.volume_depth);
+    app_runos_board_display_finish(display, LIB_TRUE);
+    app_runos_test_integration_machine_gpu_write(core, 8, APP_RUNOS_BOARD_COMPLETE);
+    app_runos_test_integration_machine_gpu_write(core, 24, 1 + sizeof(strip) / sizeof(solid));
     lib_test_assert(x86_core_base_machine_memory_write(core, 0x20000 + sizeof(solid), &strip,
         sizeof(strip)) == LIB_STATUS_OK);
     app_runos_test_integration_machine_gpu_submit(core, display, &luma);
@@ -573,7 +594,7 @@ static void app_runos_test_integration_machine_gpu(app_runos_board_pci_bus *bus,
     app_runos_test_integration_machine_solid_draw(core, display);
     app_runos_test_integration_machine_clipped_stretch(core, display);
     app_runos_test_integration_machine_gpu_write(core, 24, 1);
-    lib_test_assert(display->control.completed == 11); /* upload, four compact, extended, wide, multi, L8, BC1 and stretch */
+    lib_test_assert(display->control.completed == 12); /* upload, five compact, extended, wide, multi, L8, BC1 and stretch */
     const app_runos_test_integration_machine_gpu_record z = {1, 36, 13, 0xff123456u, 80, 4, 2, 8, 0};
     const app_runos_test_integration_machine_gpu_record mask = {1, 36, 14, 0x78ffffffu, 80, 4, 1, 8, 0};
     display->chip.pixels[20] = display->chip.pixels[21] = display->chip.pixels[22] = 0xab000000u;

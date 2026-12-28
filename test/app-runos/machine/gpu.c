@@ -934,6 +934,61 @@ static void app_runos_test_machine_gpu_cube(app_runos_machine_engine *engine, li
     lib_test_assert(pixels[6] == 0xff123405u);
 }
 
+static void app_runos_test_machine_gpu_volume(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_control *control = &engine->display.control;
+    app_runos_board_strip *strip = &control->strip;
+    const float uvw[] = {0.25f, 0.25f, 1.125f, 1};
+    app_runos_test_machine_gpu_sample(control, 2, 8, 0);
+    lib_memory_copy(strip->constants[0][0], uvw, sizeof(uvw));
+    strip->state.source_xrgb = APP_RUNOS_BOARD_ARGB | (2u << 4);
+    strip->volume_depth = 4;
+    /* 2x2x4, 1x1x2 and 1x1x1. Default W wrap maps 1.125 to slice 0. */
+    pixels[20] = 0x80443322u;
+    pixels[32] = 0xff210304u;
+    pixels[36] = 0xff0000ffu;
+    pixels[37] = 0xff00ff00u;
+    pixels[38] = 0xffff0000u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 77);
+    lib_test_assert(pixels[6] == pixels[20]);
+    strip->state.address_v = 3u | (3u << 4);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 78);
+    lib_test_assert(pixels[6] == pixels[32]);
+    for (unsigned level = 1; level <= 2; ++level) {
+        strip->state.address_u = 3u | (level << 4);
+        app_runos_test_machine_gpu_submit(engine);
+        app_runos_test_machine_gpu_finish(engine, 78 + level);
+        lib_test_assert(pixels[6] == pixels[36 + level]);
+    }
+
+    /* The same sampler slot returns to 2D with stale depth in the absent tail. */
+    strip->state.address_u = 3;
+    strip->state.source_xrgb = APP_RUNOS_BOARD_XRGB;
+    pixels[32] = 0x00210304u;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 81);
+    lib_test_assert(pixels[6] == 0xff210304u);
+    control->packets = 1 + APP_RUNOS_BOARD_COMPACT_BYTES / sizeof(app_runos_board_packet);
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 82);
+    lib_test_assert(pixels[6] == 0xff443322u);
+
+    /* Padded L8 slices in the highest volume slot. Mirror maps W to slice 1. */
+    control->packets = 1 + sizeof(*strip) / sizeof(app_runos_board_packet);
+    strip->volume_depth = 0;
+    pixels[20] = 0xffffffffu;
+    pixels[40] = 0x11;
+    pixels[42] = 0x79;
+    strip->textures[14] = (app_runos_board_texture){160, 4, 2, 2, 3, 3u | (2u << 4), 1, 1,
+        APP_RUNOS_BOARD_L8 | (2u << 8)};
+    strip->pixel = app_runos_test_machine_gpu_modulate;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 83);
+    lib_test_assert(pixels[6] == 0xff797979u);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -1058,6 +1113,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_blocks(&engine, pixels);
     app_runos_test_machine_gpu_mips(&engine, pixels);
     app_runos_test_machine_gpu_cube(&engine, pixels);
+    app_runos_test_machine_gpu_volume(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }

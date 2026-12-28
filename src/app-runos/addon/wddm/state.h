@@ -293,10 +293,14 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
     case D3DDDITSS_ADDRESSV:
         if (value < D3DTADDRESS_WRAP || value > D3DTADDRESS_CLAMP) return D3DERR_INVALIDCALL;
         if (args->State == D3DDDITSS_ADDRESSU) state->address_u = (BYTE)((state->address_u & 0xf0) | value);
-        else state->address_v = (BYTE)value;
+        else state->address_v = (BYTE)((state->address_v & 0xf0) | value);
         break;
     case D3DDDITSS_ADDRESSW:
-        return value == D3DTADDRESS_WRAP ? S_OK : D3DERR_NOTAVAILABLE;
+        if (device->abi < APP_RUNOS_ADDON_WDDM_VOLUME_ABI)
+            return value == D3DTADDRESS_WRAP ? S_OK : D3DERR_NOTAVAILABLE;
+        if (value < D3DTADDRESS_WRAP || value > D3DTADDRESS_CLAMP) return D3DERR_INVALIDCALL;
+        state->address_v = (BYTE)((state->address_v & 15) | (value == D3DTADDRESS_WRAP ? 0 : value << 4));
+        break;
     case D3DDDITSS_MAXANISOTROPY:
         if (!value || value > (mip ? 2u : 1u)) return D3DERR_NOTAVAILABLE;
         state->mag_filter = (BYTE)((state->mag_filter & 15) | ((value - 1) << 4));

@@ -1042,3 +1042,31 @@ six axes. The event completed and device references reached zero.
 See win7-cube35-check and vista-cube35-result. Hardware 9_1
 creation still returned 80004002 on Win7 (win7-cube35-level).
 Volume textures remain outstanding. No desktop composition claim.
+
+### S3 P31 volume textures
+
+Revision 19 and ABI 24 use native D3D11 volumes. A shared layout
+calculation bounds the entire allocation and packet. The BAR test
+rejects a second slice outside VRAM and clears stale depth on the
+next compact draw. GPU cases 77 through 83 cover W addressing, mip
+depth, opacity, switching dimensions and padded L8 on sampler 15.
+Hardware GPU and BAR passed. Driver fixtures verify nontrivial row
+and slice pitches, box locks, upload and mip geometry. Strict addon
+builds with fixtures took 6.920 s on the Vista target and 6.539 s on
+the Win7 target. Production +274/-115, tests +254/-17.
+
+Win7 SP1 Overlay /volume sampled 112233, 445566, 778899, AABBCC,
+completed the event and released the device. /level9 still returned
+80004002. The subsequent public 9Ex caps and earlier 9Ex device
+report contain all 14 required 9_1 flag subsets when compared with
+the WDK d3d9caps definitions. Max dimensions 2048 x 2048 x 256,
+anisotropy 2, eight stages and eight textures. See win7-vol36-check
+and win7-vol36-level. This does not establish format support.
+The [required formats](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/required-dxgi-formats)
+include signed normalized textures, sRGB and mip generation.
+The runtime has not identified an individual rejecting check.
+
+Vista SP2 Overlay /volume returned the same four colors in order,
+event complete, zero references after release and process exit zero
+(vista-vol36-check). Both guests used isolated networking. No
+installed disk updates or desktop composition claim.

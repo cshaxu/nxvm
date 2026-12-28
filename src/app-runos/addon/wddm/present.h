@@ -140,7 +140,7 @@ static NTSTATUS app_runos_addon_wddm_present(HANDLE context, DXGKARG_PRESENT *ar
             args->Flags.Value != 4 || args->FlipInterval > D3DDDI_FLIPINTERVAL_ONE)
             return STATUS_NOT_SUPPORTED;
         source = args->pAllocationList[DXGK_PRESENT_SOURCE_INDEX].hDeviceSpecificAllocation;
-        if (!source || source->cube || source->extra_levels || !app_runos_addon_wddm_surface_format(source->format) ||
+        if (!source || source->volume_depth || source->cube || source->extra_levels || !app_runos_addon_wddm_surface_format(source->format) ||
             source->width != (device->adapter->mode & 0xfffu) ||
             source->height != ((device->adapter->mode >> 12) & 0xfffu))
             return STATUS_INVALID_PARAMETER;
@@ -204,7 +204,7 @@ static UINT app_runos_addon_wddm_sample_view(const app_runos_addon_wddm_surface 
     UINT encoding = app_runos_addon_wddm_encoding(surface->format);
     if (encoding == APP_RUNOS_BOARD_ARGB && view) encoding = APP_RUNOS_BOARD_XRGB;
     if (surface->cube) encoding |= APP_RUNOS_BOARD_CUBE;
-    return encoding | ((UINT)surface->extra_levels << 4);
+    return encoding | ((UINT)surface->extra_levels << 4) | ((UINT)surface->volume_depth << 8);
 }
 
 /* Additional sampled surfaces follow the optional slot zero in ascending
@@ -269,7 +269,7 @@ static BOOLEAN app_runos_addon_wddm_source_location(const DXGK_ALLOCATIONLIST *l
     const app_runos_addon_wddm_surface *src = list[1].hDeviceSpecificAllocation;
     if (!src || !command->source_width || !command->source_height || command->source_width > MAXULONG / 4)
         return FALSE;
-    if ((src->cube || src->extra_levels) && (packet->operation != APP_RUNOS_BOARD_DRAW || command->source_x ||
+    if ((src->cube || src->extra_levels || src->volume_depth) && (packet->operation != APP_RUNOS_BOARD_DRAW || command->source_x ||
         command->source_y || command->source_width != src->width || command->source_height != src->height))
         return FALSE;
     if (packet->operation != APP_RUNOS_BOARD_DRAW) {
@@ -295,8 +295,11 @@ static BOOLEAN app_runos_addon_wddm_draw_locations(DXGKARG_RENDER *args,
     BOOLEAN d24 = stencil && stencil->d24s8;
     BOOLEAN writes = state->depth_write || (stencil && app_runos_board_stencil_writes(stencil));
     UINT pitch;
+    if (stencil) strip->volume_depth = 0;
     if (index == 2) {
         const app_runos_addon_wddm_surface *src = args->pAllocationList[1].hDeviceSpecificAllocation;
+        if (src->volume_depth && !stencil) return FALSE;
+        if (stencil) strip->volume_depth = src->volume_depth;
         state->source_xrgb = (BYTE)app_runos_addon_wddm_sample_view(src, state->source_xrgb);
     }
     if (args->CommandLength == sizeof(*command) + sizeof(*strip) &&
@@ -339,7 +342,7 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     packet.bytes = command->width * 4;
     packet.rows = command->height;
     target = args->pAllocationList[0].hDeviceSpecificAllocation;
-    if (target && target->cube) return STATUS_INVALID_PARAMETER;
+    if (target && (target->cube || target->volume_depth)) return STATUS_INVALID_PARAMETER;
     if ((packet.operation == APP_RUNOS_BOARD_CLEAR_DEPTH || packet.operation == APP_RUNOS_BOARD_CLEAR_STENCIL) &&
         (!target || target->format != D3DDDIFMT_D24S8)) return STATUS_INVALID_PARAMETER;
     if (target && app_runos_addon_wddm_depth_format(target->format)) {

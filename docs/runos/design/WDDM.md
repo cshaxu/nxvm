@@ -55,6 +55,16 @@ allow the UMD to advertise READ_SCANLINE through both D3D9 and
 DirectDraw. Revision 9 hosts retain ABI 14 rendering without
 this query. The driver stores that distinction per open adapter.
 
+Revision 19 and ABI 24 support RGB and L8 volumes up to 256 texels
+per axis. Each mip level contains all its depth slices. Depth halves
+alongside width and height down to one. Allocation and board validation
+use the same footprint calculation. A depth of zero means a non-volume
+resource. The kernel supplies slot zero depth in the extended packet
+and the remaining depths above bit 7 of each sampler code. Compact
+draws clear any previous depth. The upper nibble of address V selects
+the W mode. The host uses a native Texture3D view in a third resource
+bank and includes depth in its cache key. The packet size is unchanged.
+
 Revision 18 and ABI 23 add square cube maps. Sampler bit 3 selects
 a cube. Bits 0 through 2 retain the format. Store the six faces in
 positive and negative X, Y and Z order, all levels of each face

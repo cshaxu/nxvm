@@ -270,6 +270,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_BC,
     APP_RUNOS_TEST_ADDON_WDDM_MIP,
     APP_RUNOS_TEST_ADDON_WDDM_CUBE,
+    APP_RUNOS_TEST_ADDON_WDDM_VOLUME,
     APP_RUNOS_TEST_ADDON_WDDM_RESET,
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
     APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP,
@@ -373,10 +374,24 @@ done:
     return hr;
 }
 
+typedef struct app_runos_test_addon_wddm_tap {
+    float xyz[4];
+    DWORD rgb;
+} app_runos_test_addon_wddm_tap;
+
+static HRESULT app_runos_test_addon_wddm_sample_xyz(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back,
+    IDirect3DBaseTexture9 *texture, const app_runos_test_addon_wddm_tap *samples, UINT count)
+{
+    HRESULT hr = IDirect3DDevice9Ex_SetTexture(device, 0, texture);
+    for (UINT i = 0; i < count && hr == S_OK; ++i)
+        hr = app_runos_test_addon_wddm_draw(device, back, samples[i].xyz, samples[i].rgb);
+    return hr;
+}
+
 /* D3DCUBEMAP_FACES orders each positive axis before its negative. */
 static HRESULT app_runos_test_addon_wddm_cube(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back)
 {
-    static const struct { float direction[4]; DWORD rgb; } faces[] = {
+    static const app_runos_test_addon_wddm_tap faces[] = {
         {{ 1, 0, 0, 0}, 0xff0000}, {{-1, 0, 0, 0}, 0x00ffff},
         {{ 0, 1, 0, 0}, 0x00ff00}, {{ 0,-1, 0, 0}, 0xff00ff},
         {{ 0, 0, 1, 0}, 0x0000ff}, {{ 0, 0,-1, 0}, 0xffff00}
@@ -392,21 +407,45 @@ static HRESULT app_runos_test_addon_wddm_cube(IDirect3DDevice9Ex *device, IDirec
         app_runos_test_addon_wddm_solid(&map, 16, 0xff000000 | faces[i].rgb);
         APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DCubeTexture9_UnlockRect(cube, face, 0));
     }
-    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetTexture(device, 0, (IDirect3DBaseTexture9 *)cube));
-    for (UINT i = 0; i < ARRAYSIZE(faces); ++i)
-        APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(app_runos_test_addon_wddm_draw(device, back,
-            faces[i].direction, faces[i].rgb));
+    hr = app_runos_test_addon_wddm_sample_xyz(device, back, (IDirect3DBaseTexture9 *)cube, faces, ARRAYSIZE(faces));
 done:
     if (cube) IDirect3DCubeTexture9_Release(cube);
     return hr;
 }
 
+/* Hold UV fixed and sample each slice center to isolate W addressing. */
+static HRESULT app_runos_test_addon_wddm_volume(IDirect3DDevice9Ex *device, IDirect3DSurface9 *back)
+{
+    static const app_runos_test_addon_wddm_tap slices[] = {
+        {{0.5f, 0.5f, 0.125f, 0}, 0x112233}, {{0.5f, 0.5f, 0.375f, 0}, 0x445566},
+        {{0.5f, 0.5f, 0.625f, 0}, 0x778899}, {{0.5f, 0.5f, 0.875f, 0}, 0xaabbcc}
+    };
+    IDirect3DVolumeTexture9 *volume = NULL;
+    D3DLOCKED_BOX box;
+    HRESULT hr;
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVolumeTexture(device, 16, 16,
+        ARRAYSIZE(slices), 1, D3DUSAGE_DYNAMIC, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &volume, NULL));
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DVolumeTexture9_LockBox(volume, 0, &box, NULL, 0));
+    for (UINT z = 0; z < ARRAYSIZE(slices); ++z) {
+        D3DLOCKED_RECT map = {box.RowPitch, (BYTE *)box.pBits + z * box.SlicePitch};
+        app_runos_test_addon_wddm_solid(&map, 16, 0xff000000 | slices[z].rgb);
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DVolumeTexture9_UnlockBox(volume, 0));
+    hr = app_runos_test_addon_wddm_sample_xyz(device, back, (IDirect3DBaseTexture9 *)volume,
+        slices, ARRAYSIZE(slices));
+done:
+    if (volume) IDirect3DVolumeTexture9_Release(volume);
+    return hr;
+}
+
 static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_runos_test_addon_wddm_probe probe)
 {
-    /* ps_2_0: dcl_cube s0, mov r0,c0, texld r1,r0,s0, mov oC0,r1 */
-    static const DWORD cube_program[] = {
+    /* ps_2_0: dcl_cube or dcl_volume s0, mov r0,c0, texld r1,r0,s0, mov oC0,r1 */
+    const BOOL volume = probe == APP_RUNOS_TEST_ADDON_WDDM_VOLUME;
+    const BOOL xyz = volume || probe == APP_RUNOS_TEST_ADDON_WDDM_CUBE;
+    const DWORD xyz_program[] = {
         D3DPS_VERSION(2, 0),
-        0x0200001f, 0x80000000u | D3DSTT_CUBE, 0xa00f0800,
+        0x0200001f, 0x80000000u | (volume ? D3DSTT_VOLUME : D3DSTT_CUBE), 0xa00f0800,
         0x02000001, 0x800f0000, 0xa0e40000,
         0x03000042, 0x800f0001, 0x80e40000, 0xa0e40800,
         0x02000001, 0x800f0800, 0x80e40001,
@@ -427,14 +466,14 @@ static HRESULT app_runos_test_addon_wddm_render(IDirect3DDevice9Ex *device, app_
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_GetBackBuffer(device, 0, 0, D3DBACKBUFFER_TYPE_MONO, &back));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVertexDeclaration(device, fields, &layout));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreateVertexShader(device, (const DWORD *)app_runos_test_addon_wddm_vs, &vertex));
-    const DWORD *program = probe == APP_RUNOS_TEST_ADDON_WDDM_CUBE
-        ? cube_program : (const DWORD *)app_runos_test_addon_wddm_ps;
+    const DWORD *program = xyz ? xyz_program : (const DWORD *)app_runos_test_addon_wddm_ps;
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_CreatePixelShader(device, program, &pixel));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexDeclaration(device, layout));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetVertexShader(device, vertex));
     APP_RUNOS_TEST_ADDON_WDDM_REQUIRE(IDirect3DDevice9Ex_SetPixelShader(device, pixel));
-    if (probe == APP_RUNOS_TEST_ADDON_WDDM_CUBE) {
-        hr = app_runos_test_addon_wddm_cube(device, back);
+    if (xyz) {
+        hr = volume ? app_runos_test_addon_wddm_volume(device, back)
+                    : app_runos_test_addon_wddm_cube(device, back);
         goto done;
     }
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_MIP) {
@@ -848,6 +887,29 @@ static BOOL app_runos_test_addon_wddm_gamma(void)
     return full && applied && restored;
 }
 
+/* Report what the guest runtime exposes after a failed hardware request.
+ * The probe never opens a second graphics API before the 9_1 call. */
+static void app_runos_test_addon_wddm_runtime_caps(void)
+{
+    IDirect3D9Ex *api = NULL;
+    D3DCAPS9 c;
+    if (FAILED(Direct3DCreate9Ex(D3D_SDK_VERSION, &api))) return;
+    if (SUCCEEDED(IDirect3D9Ex_GetDeviceCaps(api, 0, D3DDEVTYPE_HAL, &c))) {
+        app_runos_test_addon_wddm_report("Tex %08lx filter %08lx addr %08lx op %08lx\n",
+            c.TextureCaps, c.TextureFilterCaps, c.TextureAddressCaps, c.TextureOpCaps);
+        app_runos_test_addon_wddm_report("Max %lux%lux%lu aniso %lu stages %lu textures %lu decl %08lx\n",
+            c.MaxTextureWidth, c.MaxTextureHeight, c.MaxVolumeExtent, c.MaxAnisotropy,
+            c.MaxTextureBlendStages, c.MaxSimultaneousTextures, c.DeclTypes);
+        app_runos_test_addon_wddm_report("Blend %08lx/%08lx shade %08lx misc %08lx\n",
+            c.SrcBlendCaps, c.DestBlendCaps, c.ShadeCaps, c.PrimitiveMiscCaps);
+        app_runos_test_addon_wddm_report("Raster %08lx stretch %08lx stencil %08lx z %08lx\n",
+            c.RasterCaps, c.StretchRectFilterCaps, c.StencilCaps, c.ZCmpCaps);
+        app_runos_test_addon_wddm_report("Prims %lu index %lu repeat %lu targets %lu\n",
+            c.MaxPrimitiveCount, c.MaxVertexIndex, c.MaxTextureRepeat, c.NumSimultaneousRTs);
+    }
+    IDirect3D9Ex_Release(api);
+}
+
 /* Probe the Win7 desktop API independently of the 9Ex checks.
  * Late binding keeps the Vista probe usable without the platform update. */
 static BOOL app_runos_test_addon_wddm_level9(void)
@@ -871,6 +933,7 @@ static BOOL app_runos_test_addon_wddm_level9(void)
         ok &= ID3D10Device1_Release(device) == 0;
     }
     FreeLibrary(runtime);
+    if (!ok) app_runos_test_addon_wddm_runtime_caps();
     return ok;
 }
 
@@ -901,6 +964,7 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/bc")) probe = APP_RUNOS_TEST_ADDON_WDDM_BC;
     else if (count == 2 && !lstrcmpW(args[1], L"/mip")) probe = APP_RUNOS_TEST_ADDON_WDDM_MIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/cube")) probe = APP_RUNOS_TEST_ADDON_WDDM_CUBE;
+    else if (count == 2 && !lstrcmpW(args[1], L"/volume")) probe = APP_RUNOS_TEST_ADDON_WDDM_VOLUME;
     else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
     else if (count == 2 && !lstrcmpW(args[1], L"/resetflip")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET_FLIP;
     else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;
