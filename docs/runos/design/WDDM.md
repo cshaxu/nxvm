@@ -36,6 +36,10 @@ Present preserves the complete destination extent (up to 2048 on
 each axis) and the visible origin in that extent. Scale once per
 visible rectangle and collect only its staging box. Earlier hosts
 retain revision 5 drawing and reject the extension.
+Revision 8 and addon ABI 12 distinguish XRGB to ARGB copies from
+ordinary copies. Both 1:1 and scaled conversions read BGRX through
+the hardware stretch path, so the unused byte becomes opaque. Include
+the input format in texture reuse. Same-format blits stay unchanged.
 The host validates reachable
 control flow within the execution budget. A newer driver on an older
 host keeps Basic scanout and declines incompatible draw instructions.

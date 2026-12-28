@@ -11,6 +11,7 @@ typedef struct app_runos_board_render {
     lib_u32 offset, pitch, bytes, rows, operand;
     lib_u32 source_pitch, source_width, source_height;
     app_runos_board_stretch_clip clip;
+    lib_bool opaque;
 } app_runos_board_render;
 
 typedef struct app_runos_board_control {

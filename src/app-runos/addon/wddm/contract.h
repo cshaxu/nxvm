@@ -1,6 +1,6 @@
 #include "../../board/transfer_interface.h"
 
-#define APP_RUNOS_ADDON_WDDM_ABI 11u
+#define APP_RUNOS_ADDON_WDDM_ABI 12u
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;
@@ -29,7 +29,13 @@ static __inline int app_runos_addon_wddm_valid_rect(const RECT *rect)
 
 /* Index 0 is the destination. Copies additionally name source index 1.
  * Only allocation-relative coordinates cross the user/kernel boundary. */
-enum { APP_RUNOS_ADDON_WDDM_CLEAR = 1, APP_RUNOS_ADDON_WDDM_COPY = 2, APP_RUNOS_ADDON_WDDM_DRAW = 3, APP_RUNOS_ADDON_WDDM_MARKER = 4 };
+enum {
+    APP_RUNOS_ADDON_WDDM_CLEAR = 1,
+    APP_RUNOS_ADDON_WDDM_COPY = 2,
+    APP_RUNOS_ADDON_WDDM_DRAW = 3,
+    APP_RUNOS_ADDON_WDDM_MARKER = 4,
+    APP_RUNOS_ADDON_WDDM_COPY_XRGB = 5
+};
 typedef struct app_runos_addon_wddm_command {
     UINT operation, color;
     LONG x, y, source_x, source_y;

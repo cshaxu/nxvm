@@ -200,6 +200,8 @@ static UINT app_runos_addon_wddm_operation(const app_runos_addon_wddm_command *c
         return APP_RUNOS_BOARD_RENDER_CLEAR;
     case APP_RUNOS_ADDON_WDDM_DRAW:
         return APP_RUNOS_BOARD_DRAW;
+    case APP_RUNOS_ADDON_WDDM_COPY_XRGB:
+        return APP_RUNOS_BOARD_STRETCH_XRGB;
     case APP_RUNOS_ADDON_WDDM_COPY:
         return command->width == command->source_width && command->height == command->source_height
             ? APP_RUNOS_BOARD_BLIT : APP_RUNOS_BOARD_STRETCH;
@@ -232,7 +234,7 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
     packet.operation = app_runos_addon_wddm_operation(command);
     if (!packet.operation || !command->width || command->width > MAXULONG / 4 || !command->height)
         return STATUS_INVALID_PARAMETER;
-    if (command->operation == APP_RUNOS_ADDON_WDDM_COPY ||
+    if (command->operation == APP_RUNOS_ADDON_WDDM_COPY || command->operation == APP_RUNOS_ADDON_WDDM_COPY_XRGB ||
         (draw && (command->source_width || command->source_height))) ++count;
     if (args->AllocationListSize < count || (!multi && args->AllocationListSize != count) ||
         !args->pAllocationList[0].WriteOperation) return STATUS_INVALID_PARAMETER;
@@ -249,7 +251,7 @@ static NTSTATUS app_runos_addon_wddm_translate(DXGKARG_RENDER *args,
             return STATUS_INVALID_PARAMETER;
     } else if (!draw) packet.source = command->color;
     if (multi && !app_runos_addon_wddm_textures(args, &out, count)) return STATUS_INVALID_PARAMETER;
-    if ((draw || packet.operation == APP_RUNOS_BOARD_STRETCH) &&
+    if ((draw || (count == 2 && packet.operation != APP_RUNOS_BOARD_BLIT)) &&
         !app_runos_addon_wddm_extents(&packet, command)) return STATUS_INVALID_PARAMETER;
     RtlCopyMemory(args->pDmaBuffer, &packet, sizeof(packet));
     args->pDmaBuffer = (PUCHAR)args->pDmaBuffer + sizeof(packet);

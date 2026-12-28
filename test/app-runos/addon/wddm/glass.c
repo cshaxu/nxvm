@@ -17,6 +17,31 @@ static void app_runos_test_addon_wddm_report(const char *format, ...)
 
 #include "shared_process.h"
 
+/* Alternate views of equal size to catch stale GPU input formats. */
+static HRESULT app_runos_test_addon_wddm_convert(IDirect3DDevice9Ex *device)
+{
+    const D3DFORMAT formats[] = {D3DFMT_X8R8G8B8, D3DFMT_A8R8G8B8};
+    IDirect3DSurface9 *target = NULL;
+    HRESULT hr = IDirect3DDevice9Ex_CreateRenderTarget(device, 32, 32, D3DFMT_A8R8G8B8,
+        D3DMULTISAMPLE_NONE, 0, TRUE, &target, NULL);
+    if (FAILED(hr)) return hr;
+    for (UINT size = 16; size <= 32 && SUCCEEDED(hr); size *= 2) {
+        for (UINT i = 0; i < ARRAYSIZE(formats) && SUCCEEDED(hr); ++i) {
+            IDirect3DSurface9 *source = NULL;
+            DWORD expected = formats[i] == D3DFMT_X8R8G8B8 ? 0xff567890u : 0x34567890u;
+            hr = IDirect3DDevice9Ex_CreateRenderTarget(device, size, size, formats[i],
+                D3DMULTISAMPLE_NONE, 0, TRUE, &source, NULL);
+            if (FAILED(hr)) break;
+            hr = IDirect3DDevice9Ex_ColorFill(device, source, NULL, 0x34567890u);
+            if (SUCCEEDED(hr)) hr = IDirect3DDevice9Ex_ColorFill(device, target, NULL, 0);
+            if (SUCCEEDED(hr)) hr = app_runos_test_addon_wddm_shared_pixel(device, source, target, expected);
+            IDirect3DSurface9_Release(source);
+        }
+    }
+    IDirect3DSurface9_Release(target);
+    return hr;
+}
+
 /* Test the interactive desktop. The inner popup must track changes to the
  * uncovered background without becoming either opaque or invisible. */
 static BOOL app_runos_test_addon_wddm_sample(HWND back, HDC screen, COLORREF color, COLORREF previous,
@@ -259,6 +284,10 @@ static HRESULT app_runos_test_addon_wddm_fence(IDirect3DDevice9Ex *device)
 static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
     D3DPRESENT_PARAMETERS *params, app_runos_test_addon_wddm_probe probe, HANDLE token)
 {
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_SCALED) {
+        HRESULT result = app_runos_test_addon_wddm_convert(device);
+        if (FAILED(result)) return result;
+    }
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP) {
         const D3DCOLOR colors[] = {0xff226688, 0xff884422};
         for (UINT i = 0; i < ARRAYSIZE(colors); ++i) {

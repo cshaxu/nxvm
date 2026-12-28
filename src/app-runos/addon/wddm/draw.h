@@ -183,10 +183,14 @@ static HRESULT APIENTRY app_runos_addon_wddm_fill(HANDLE handle, const D3DDDIARG
 static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_BLT *args)
 {
     const RECT *dst = &args->DstRect, *src = &args->SrcRect;
+    const app_runos_addon_wddm_resource *from = args->hSrcResource, *to = args->hDstResource;
     app_runos_addon_wddm_command cmd = {APP_RUNOS_ADDON_WDDM_COPY};
     if (args->SrcSubResourceIndex || args->DstSubResourceIndex || args->Flags.Value != args->Flags.Point ||
         !app_runos_addon_wddm_valid_rect(dst) || !app_runos_addon_wddm_valid_rect(src))
         return D3DERR_INVALIDCALL;
+    /* X is undefined storage, never an alpha value, even on a 1:1 copy. */
+    if (from->format == D3DDDIFMT_X8R8G8B8 && to->format == D3DDDIFMT_A8R8G8B8)
+        cmd.operation = APP_RUNOS_ADDON_WDDM_COPY_XRGB;
     cmd.x = dst->left;
     cmd.y = dst->top;
     cmd.width = dst->right - dst->left;
@@ -195,7 +199,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_blt(HANDLE handle, const D3DDDIARG_
     cmd.source_y = src->top;
     cmd.source_width = src->right - src->left;
     cmd.source_height = src->bottom - src->top;
-    return app_runos_addon_wddm_send(handle, args->hDstResource, args->hSrcResource, &cmd, NULL);
+    return app_runos_addon_wddm_send(handle, to, from, &cmd, NULL);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_flush(HANDLE handle)

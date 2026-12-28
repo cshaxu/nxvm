@@ -563,11 +563,14 @@ static HRESULT app_runos_machine_stretch_program(app_runos_machine_gpu *gpu)
     return app_runos_machine_compile(gpu->device, program, sizeof(program) - 1, &gpu->vertex, &gpu->pixel);
 }
 
-static HRESULT app_runos_machine_stretch_input(app_runos_machine_gpu *gpu, unsigned unit, UINT width, UINT height)
+static HRESULT app_runos_machine_stretch_input(app_runos_machine_gpu *gpu, unsigned unit,
+    UINT width, UINT height, lib_bool opaque)
 {
-    if (gpu->input_width[unit] == width && gpu->input_height[unit] == height) return S_OK;
+    if (gpu->input_width[unit] == width && gpu->input_height[unit] == height &&
+        gpu->input_opaque[unit] == opaque) return S_OK;
     app_runos_machine_release_input(gpu, unit);
-    D3D11_TEXTURE2D_DESC desc = {width, height, 1, 1, DXGI_FORMAT_B8G8R8A8_UNORM,
+    DXGI_FORMAT format = opaque ? DXGI_FORMAT_B8G8R8X8_UNORM : DXGI_FORMAT_B8G8R8A8_UNORM;
+    D3D11_TEXTURE2D_DESC desc = {width, height, 1, 1, format,
         {1, 0}, D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE, 0, 0};
     ID3D11Texture2D *texture;
     HRESULT hr = ID3D11Device_CreateTexture2D(gpu->device, &desc, LIB_NULL, &texture);
@@ -578,6 +581,7 @@ static HRESULT app_runos_machine_stretch_input(app_runos_machine_gpu *gpu, unsig
     if (FAILED(hr)) return hr;
     gpu->input_width[unit] = width;
     gpu->input_height[unit] = height;
+    gpu->input_opaque[unit] = opaque;
     return S_OK;
 }
 
@@ -591,7 +595,7 @@ static HRESULT app_runos_machine_inputs(app_runos_machine_gpu *gpu, const app_ru
             continue;
         }
         const app_runos_board_texture tex = app_runos_machine_texture(control, i);
-        HRESULT hr = app_runos_machine_stretch_input(gpu, i, tex.width, tex.height);
+        HRESULT hr = app_runos_machine_stretch_input(gpu, i, tex.width, tex.height, control->render.opaque);
         if (FAILED(hr)) return hr;
         ID3D11Resource *source;
         views[i] = gpu->input[i];

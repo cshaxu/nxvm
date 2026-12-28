@@ -241,3 +241,27 @@ The WDK's D3DDDI_ID_NOTAPPLICABLE is zero, already the source value
 used by non-primary allocations. No alternate value trial needed.
 Strict Win7 development build 6.662 s. The probe was rebuilt without
 UCRT before use. Normal guest shutdown. No production change.
+
+## S2 XRGB conversion
+
+Win7 SP1 at 3126f931e6 accepted format conversion but preserved the
+undefined X byte 34 in ARGB during both point scaling and 1:1 StretchRect
+(win7-fmt2-result). Earlier GetRenderTargetData returned 8876086A without
+isolating the stage. Use an independently lockable destination instead.
+
+Revision 8 takes the source view from the UMD and carries the conversion
+through the normal two-allocation validation and relocation path. Read
+BGRX with the host GPU instead of copying padding into alpha. Alternate
+XRGB and ARGB at each size in glass /scaled, clearing the destination
+between tests. Keep ordinary same-format copies and Basic scanout.
+
+| x86 Overlay | Strict WDK build and tests | X to A 16→32 and 32→32 | A to A both | ResetEx and exit |
+| --- | ---: | --- | --- | --- |
+| Vista SP2 | 18.560 s | FF567890 | 34567890 | 384×288, 0 |
+| Win7 SP1 | 14.651 s | FF567890 | 34567890 | 384×288, 0 |
+
+Both used hardware 9Ex. See vista-alpha43-clear and win7-alpha43-result.
+The shared pixel helper checks a local surface here. No cross-process
+claim. Incremental host build included 16.4 s configure and 3.9 s
+generation. No performance comparison. Production +35/-14, tests +29.
+No released image or installed disk change. S2 remains open on sharing.
