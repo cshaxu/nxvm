@@ -2748,3 +2748,35 @@ claim. P56 already traced CreateResource before validation, including
 two separate backbuffers. A missing primary cannot be attributed to
 the multiple-surface check on that evidence. Installation media and
 private scratch removed. No installed driver replacement or release.
+
+### S3 P91 Vista native DWM adapter and surface requests
+
+Vista SP2 x86 isolated Overlay. Scratch UMD on P90 recorded PID,
+OpenAdapter interface and versions, GetCaps type, byte count and
+HRESULT, CreateDevice interface and flags, OpenResource and
+CreateResource at entry. The first scratch compile selected a WDK
+event.h instead of the local header. Corrected include order.
+No OS files, installed media or production instrumentation changed.
+
+The native Windows Aero selection produced two sequences, PIDs 05d4
+and 0f78. Application Error 1000 at 14:25:35 identifies 0f78 as
+Dwm.exe with d3d9.dll 6.0.6002.18005 at 0003CC60. All recorded
+adapter opens for both were interface 9, runtime and driver 0x0c.
+All capability returns were S_OK. After CreateDevice the last queries
+included types 13, 3, 6, 34, 4 and 7. A single CreateResource with
+flags 0x81 (non-lockable render target), XRGB, one surface. No
+OpenResource and no Primary. The independent 664x521 exclusive test
+reached the same sequence (0d44), while windowed 0adc also allocated
+vertex and index data. Later interface 7 requests came from different
+PIDs. No evidence for accepting an unsupported legacy interface to
+repair DWM. See vista-p91-nonq, -errors, -event, -dwm-only, -probe
+and -both. X shutdown returned zero.
+
+A second Overlay tested the existing non-overlapping rectangle copy
+path without NoScreenToScreenBlt. Retained NoOverlapScreenBlt. The
+installed SYS matched, production UMD. Windows Aero selection still
+gave Dwm.exe 14:32:42, same module, exception and offset. See
+vista-blt-install-ok, -selection, -selected and -event. Host exit zero.
+Discarded both experiments and removed the staged media, scratch
+sources and outputs. No installed disk writes, production changes,
+performance or acceptance credit. No Win7 run.
