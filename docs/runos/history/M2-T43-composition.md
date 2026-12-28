@@ -1347,3 +1347,26 @@ No change to either supported format. Retain both in production.
 The experiment used disposable Overlay and isolated networking.
 Preserved the three small submission logs and selected screenshots.
 Removed the owned scratch tree after exit. No release or Large run.
+
+### S3 GPU wake and Win7 interactive evidence
+
+The executor checked completion after a VP slice or halt wait.
+Wake it on host GPU completion while retaining scheduled checks,
+the query and reset cancellation. One wait per engine, one event
+per Context3 device. No new thread or guest ABI. Test the first
+submission on a recreated device to exclude a stale notification.
+Signal alone leaves the command queued. Targeted hardware test
+3.908 seconds after moving the assertion. Strict Vista and Win7
+addon builds and fixtures 7.832 and 8.015 seconds. Production
++35/-14, test +5.
+
+Step 61 Win7 SP1 Overlay, isolated network, normal desktop.
+Stock Aero theme at 1024x768. HAL results 220000, 000088, 052949.
+DWM 1 opaque 0 visible 1, BGR 6969ff ff6969 6969ff, exit zero.
+Personalization still fading at 4.521 s, gone at 4.762 s.
+Start menu absent at 1.644 s and visible at 1.878 s. These
+single samples include input helper startup and host capture.
+No paired speedup claim. Menu dismissed, host X exit zero.
+See win7-step61-theme, -close, -glass, -menu and -return.
+The high interactive latency remains open. No installed disk
+changes or formal release. Vista remains blocked at P41.

@@ -1,6 +1,8 @@
 #include "driver_interface.h"
 #include "lib/types/memory_interface.h"
-#include <d3d11.h>
+#include <d3d11_2.h>
+#include <initguid.h>
+#include <d3d11_3.h>
 #include <d3dcompiler.h>
 
 /* A single outstanding render owns the target and readback surface.
@@ -48,8 +50,10 @@ void app_runos_machine_gpu_destroy(app_runos_machine_gpu *gpu)
     if (gpu->pixel) ID3D11PixelShader_Release(gpu->pixel);
     if (gpu->linear_pixel) ID3D11PixelShader_Release(gpu->linear_pixel);
     if (gpu->event) ID3D11Query_Release(gpu->event);
+    if (gpu->notifier) ID3D11DeviceContext3_Release(gpu->notifier);
     if (gpu->context) ID3D11DeviceContext_Release(gpu->context);
     if (gpu->device) ID3D11Device_Release(gpu->device);
+    if (gpu->ready) lib_win32_close_handle(gpu->ready);
     *gpu = (app_runos_machine_gpu){0};
 }
 
@@ -60,6 +64,13 @@ static HRESULT app_runos_machine_gpu_create(app_runos_machine_gpu *gpu)
         D3D11_CREATE_DEVICE_BGRA_SUPPORT, LIB_NULL, 0, D3D11_SDK_VERSION,
         &gpu->device, LIB_NULL, &gpu->context);
     if (FAILED(hr)) return hr;
+    /* Completion can wake the executor early. The query remains the
+     * authority for readback, including on hosts without Context3. */
+    if (SUCCEEDED(ID3D11DeviceContext_QueryInterface(gpu->context, &IID_ID3D11DeviceContext3,
+            (void **)&gpu->notifier))) {
+        gpu->ready = lib_win32_create_event_a(LIB_NULL, FALSE, FALSE, LIB_NULL);
+        if (!gpu->ready) return HRESULT_FROM_WIN32(GetLastError());
+    }
     return ID3D11Device_CreateQuery(gpu->device, &desc, &gpu->event);
 }
 
@@ -994,7 +1005,9 @@ static HRESULT app_runos_machine_gpu_submit(app_runos_machine_gpu *gpu, const ap
     ID3D11DeviceContext_CopySubresourceRegion(gpu->context, (ID3D11Resource *)gpu->staging,
         0, 0, 0, 0, (ID3D11Resource *)gpu->surface, 0, &box);
     ID3D11DeviceContext_End(gpu->context, (ID3D11Asynchronous *)gpu->event);
-    ID3D11DeviceContext_Flush(gpu->context);
+    if (gpu->notifier)
+        ID3D11DeviceContext3_Flush1(gpu->notifier, D3D11_CONTEXT_TYPE_ALL, gpu->ready);
+    else ID3D11DeviceContext_Flush(gpu->context);
     gpu->submitted = LIB_TRUE;
     return S_FALSE;
 }

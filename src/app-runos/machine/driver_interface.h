@@ -53,6 +53,8 @@ typedef struct app_runos_machine_gpu {
     struct ID3D11DepthStencilView *depth_view;
     lib_u32 depth_bytes;
     struct ID3D11Query *event;
+    struct ID3D11DeviceContext3 *notifier;
+    lib_win32_handle ready;
     struct ID3D11VertexShader *strip_vertex;
     struct ID3D11PixelShader *strip_pixel, *depth_pixel;
     struct ID3D11Buffer *parameters;
@@ -74,7 +76,7 @@ typedef struct app_runos_machine_engine {
     struct app_runos_board_power *power;
     lib_win32_handle wake;
     lib_win32_handle timer;
-    PTP_WAIT listener;
+    PTP_WAIT listener, render_listener;
     lib_base_sync_event *transition;
     lib_atomic_i32 stop;
     lib_atomic_i32 started;

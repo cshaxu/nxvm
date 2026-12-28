@@ -6,9 +6,9 @@
 #include "lib/types/file_interface.h"
 #include "driver_interface.h"
 
-/* This one-shot timer only wakes the executor. The heartbeat still
- * decides when the next guest edge is due. */
-static void CALLBACK app_runos_machine_on_deadline(PTP_CALLBACK_INSTANCE instance, void *context,
+/* The timer and GPU only wake the executor. The heartbeat and GPU
+ * query still decide which guest interrupts are due. */
+static void CALLBACK app_runos_machine_yield_slice(PTP_CALLBACK_INSTANCE instance, void *context,
     PTP_WAIT listener, TP_WAIT_RESULT result)
 {
     (void)instance;
@@ -22,6 +22,7 @@ void app_runos_machine_wake_destroy(app_runos_machine_engine *engine)
 {
     app_runos_machine_gpu_destroy(&engine->gpu);
     kvm_base_window_frame_release(&engine->previous);
+    if (engine->render_listener) CloseThreadpoolWait(engine->render_listener);
     if (engine->listener) CloseThreadpoolWait(engine->listener);
     if (engine->timer) lib_win32_close_handle(engine->timer);
     if (engine->wake) lib_win32_close_handle(engine->wake);
@@ -38,8 +39,9 @@ lib_status app_runos_machine_wake_create(app_runos_machine_engine *engine)
     if (!engine->timer) {
         if (GetLastError() == ERROR_INVALID_PARAMETER) return LIB_STATUS_OK;
     } else {
-        engine->listener = CreateThreadpoolWait(app_runos_machine_on_deadline, engine, LIB_NULL);
-        if (engine->listener) return LIB_STATUS_OK;
+        engine->listener = CreateThreadpoolWait(app_runos_machine_yield_slice, engine, LIB_NULL);
+        engine->render_listener = CreateThreadpoolWait(app_runos_machine_yield_slice, engine, LIB_NULL);
+        if (engine->listener && engine->render_listener) return LIB_STATUS_OK;
     }
     app_runos_machine_wake_destroy(engine);
     return LIB_STATUS_IO_ERROR;
@@ -54,10 +56,10 @@ static lib_bool app_runos_machine_arm_deadline(app_runos_machine_engine *engine,
     return SetWaitableTimer(engine->timer, &due, 0, LIB_NULL, LIB_NULL, FALSE) != FALSE;
 }
 
-static void app_runos_machine_drain_deadline(app_runos_machine_engine *engine)
+static void app_runos_machine_drain_wait(PTP_WAIT listener)
 {
-    SetThreadpoolWait(engine->listener, LIB_NULL, LIB_NULL);
-    WaitForThreadpoolWaitCallbacks(engine->listener, TRUE);
+    SetThreadpoolWait(listener, LIB_NULL, LIB_NULL);
+    WaitForThreadpoolWaitCallbacks(listener, TRUE);
 }
 
 static lib_bool app_runos_machine_wait_halted(app_runos_machine_engine *engine, lib_u32 delay)
@@ -67,8 +69,9 @@ static lib_bool app_runos_machine_wait_halted(app_runos_machine_engine *engine, 
     /* The VP listener has drained. Wait directly, giving control priority
      * when both objects are ready. Rearming clears any late timer signal. */
     if (!app_runos_machine_arm_deadline(engine, delay)) return LIB_FALSE;
-    const lib_win32_handle events[] = {engine->wake, engine->timer};
-    return lib_win32_wait_for_multiple_objects(2u, events, FALSE, APP_RUNOS_MACHINE_MAX_WAIT_MS)
+    const lib_win32_handle events[] = {engine->wake, engine->timer, engine->gpu.ready};
+    const lib_bool rendering = engine->gpu.submitted && engine->gpu.ready;
+    return lib_win32_wait_for_multiple_objects(rendering ? 3u : 2u, events, FALSE, APP_RUNOS_MACHINE_MAX_WAIT_MS)
         != LIB_WIN32_WAIT_FAILED;
 }
 
@@ -216,8 +219,11 @@ static lib_bool app_runos_machine_run(void *context)
                 return app_runos_machine_failed(engine, "timer", (int)GetLastError(), LIB_NULL);
             SetThreadpoolWait(engine->listener, engine->timer, LIB_NULL);
         }
+        const lib_bool rendering = engine->render_listener && engine->gpu.submitted && engine->gpu.ready;
+        if (rendering) SetThreadpoolWait(engine->render_listener, engine->gpu.ready, LIB_NULL);
         const lib_status status = x86_core_base_machine_run(engine->core, slice, &result);
-        if (armed) app_runos_machine_drain_deadline(engine);
+        if (rendering) app_runos_machine_drain_wait(engine->render_listener);
+        if (armed) app_runos_machine_drain_wait(engine->listener);
         if (status != LIB_STATUS_OK) return app_runos_machine_failed(engine, "execution", status, &result);
         if (engine->power && engine->power->shutdown)
             return emulator_machine_stop(engine->host);

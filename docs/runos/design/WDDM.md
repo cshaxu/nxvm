@@ -328,7 +328,13 @@ Revisit instead of D3D11 if measured translation or compatibility
 blocks the first workload. Defer Vulkan until another host requires it.
 
 For the first frame use bounded staging and [GPU completion queries](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ne-d3d11-d3d11_query)
-with scheduled checks while work exists. Keep host CPU, GPU duration,
+with scheduled checks while work exists. On Context3 use
+[Flush1](https://learn.microsoft.com/en-us/windows/win32/api/d3d11_3/nf-d3d11_3-id3d11devicecontext3-flush1)
+to signal an auto-reset event for the outstanding render. A busy
+VP can yield and a halted VP can wake. Drain each registered wait
+before collecting or destroying resources. A late signal may only
+shorten a slice. Require the existing query and successful maps
+before publishing pixels or completion. Keep host CPU, GPU duration,
 readback and presentation separate. Full 1080p60 costs about 475 MiB/s
 per whole-frame copy before overhead. Count actual bytes, stalls and
 dirty regions. Hardware rendering does not imply zero-copy presentation.

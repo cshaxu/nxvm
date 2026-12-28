@@ -1210,6 +1210,11 @@ int app_runos_test_machine_gpu(void)
     app_runos_machine_gpu_service(&engine);
     lib_test_assert(!engine.gpu.submitted && !control->completed && !control->pending && !pixels[0]);
     app_runos_test_machine_gpu_submit(&engine);
+    /* A fresh device has no earlier signal to satisfy this wait. */
+    if (engine.gpu.ready) {
+        lib_test_assert(lib_win32_wait_for_single_object(engine.gpu.ready, 3000) == LIB_WIN32_WAIT_OBJECT_0);
+        lib_test_assert(control->queued && !control->pending && engine.gpu.submitted);
+    }
     app_runos_test_machine_gpu_finish(&engine, 1);
     control->render.operand = 80;
     control->render.source_pitch = 4;
