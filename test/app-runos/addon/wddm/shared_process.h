@@ -66,7 +66,10 @@ static HRESULT app_runos_test_addon_wddm_exchange(IDirect3DDevice9Ex *device, HA
         D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, &token);
     app_runos_test_addon_wddm_report("Shared %s %08lx\n", producer ? "create" : "open", (DWORD)hr);
     if (FAILED(hr)) return hr;
-    hr = IDirect3DTexture9_GetSurfaceLevel(texture, 0, &source);
+    IDirect3DResource9 *resource = (IDirect3DResource9 *)texture;
+    hr = IDirect3DDevice9Ex_CheckResourceResidency(device, &resource, 1);
+    app_runos_test_addon_wddm_report("Shared texture residency %08lx\n", (DWORD)hr);
+    if (SUCCEEDED(hr)) hr = IDirect3DTexture9_GetSurfaceLevel(texture, 0, &source);
     if (FAILED(hr)) goto done;
     hr = IDirect3DDevice9Ex_CreateRenderTarget(device, 16, 16, D3DFMT_A8R8G8B8,
         D3DMULTISAMPLE_NONE, 0, TRUE, &copy, NULL);

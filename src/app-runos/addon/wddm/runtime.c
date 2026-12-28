@@ -212,6 +212,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     ops->pfnOpenResource = app_runos_addon_wddm_open_resource;
     ops->pfnCreateResource = app_runos_addon_wddm_create_resource;
     ops->pfnDestroyResource = app_runos_addon_wddm_destroy_resource;
+    ops->pfnSetPriority = app_runos_addon_wddm_priority;
+    ops->pfnQueryResourceResidency = app_runos_addon_wddm_residency;
     ops->pfnLock = app_runos_addon_wddm_lock;
     ops->pfnUnlock = app_runos_addon_wddm_unlock;
     ops->pfnColorFill = app_runos_addon_wddm_fill;

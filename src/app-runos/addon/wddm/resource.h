@@ -135,6 +135,42 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     return S_OK;
 }
 
+static HRESULT APIENTRY app_runos_addon_wddm_priority(HANDLE handle,
+    const D3DDDIARG_SETPRIORITY *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    const app_runos_addon_wddm_resource *resource = args->hResource;
+    D3DDDICB_SETPRIORITY request = {NULL, 1, &resource->allocation, &args->Priority};
+    if (resource->data) return E_INVALIDARG;
+    return device->callbacks.pfnSetPriorityCb(device->runtime, &request);
+}
+
+static HRESULT APIENTRY app_runos_addon_wddm_residency(HANDLE handle,
+    const D3DDDIARG_QUERYRESOURCERESIDENCY *args)
+{
+    app_runos_addon_wddm_client *device = handle;
+    HRESULT result = S_OK;
+    UINT i;
+    for (i = 0; i < args->NumResources; ++i) {
+        const app_runos_addon_wddm_resource *resource = args->pHandleList[i];
+        D3DDDI_RESIDENCYSTATUS status;
+        D3DDDICB_QUERYRESIDENCY request = {resource->runtime, 0, NULL, &status};
+        HRESULT hr;
+        /* CPU vertex/index data has no VidMm allocation. */
+        if (resource->data) return E_INVALIDARG;
+        if (!resource->runtime) {
+            request.NumAllocations = 1;
+            request.HandleList = &resource->allocation;
+        }
+        hr = device->callbacks.pfnQueryResidencyCb(device->runtime, &request);
+        if (FAILED(hr)) return hr;
+        if (status == D3DDDI_RESIDENCYSTATUS_NOTRESIDENT) return S_NOT_RESIDENT;
+        if (status == D3DDDI_RESIDENCYSTATUS_RESIDENTINSHAREDMEMORY)
+            result = S_RESIDENT_IN_SHARED_MEMORY;
+    }
+    return result;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HANDLE value)
 {
     app_runos_addon_wddm_client *device = handle;

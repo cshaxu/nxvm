@@ -460,3 +460,42 @@ still skipped DWM and a UxSms restart left DWM 0, opaque 1, visible 0.
 See win7-dd7data-result, -log, -winsat and -dwm. Normal host exit.
 No legacy code retained in production. No evidence of DWM benefit
 or justification for a second interface in this delivery.
+
+## S3 resource residency
+
+Win7 SP1 Overlay. The real 9Ex device accepts XRGB and ARGB texture,
+render target, post-blend, filter, wrap/mip and dynamic checks. sRGB
+read/write and automatic mip generation returned 8876086A. No evidence
+that any of those failures determines desktop eligibility. A local
+DWM-Core service restart trace had zero lost events. XML identifies
+event 63's first 0xC as pThis, not a documented rejection code.
+See win7-req-res, win7-req-fields, win7-req-xml4 and win7-req-names2.
+
+Implement [priority](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/nc-d3dumddi-pfnd3dddi_setpriority)
+and [residency](https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/d3dumddi/nc-d3dumddi-pfnd3dddi_queryresourceresidency)
+through runtime callbacks for VidMm surfaces, without shadow state.
+Keep CPU-only buffers out of VidMm. Use the runtime resource when
+present for residency and the current allocation otherwise. Unit
+fixtures cover both handle forms, callback failure and all three
+residency results. The Win7 diagnostic CheckResourceResidency call
+on a standalone shared render-target surface returned 8876086C
+with either implementation. An ordinary texture returned 08760875
+(S_NOT_RESIDENT). The failure boundary for standalone surfaces is
+unknown. Preserve /target as the original publication and release
+test. Exercise residency in /share on both texture owners before
+the two-way pixel check. See win7-p9-ready and win7-p9b-result.
+
+Strict Vista/Win7 builds with fixtures took 6.974/7.085 s, then
+7.452/7.563 s for the handle distinction and 6.719/6.292 s for
+the final shared texture fixture. Visible Overlay with the matching
+UMD verified by fc before the exchange. Both peers opened the
+texture, reported S_OK for their residency query and read FF226688
+then FF884422. Producer verified the second color, peer and exchange
+exit 0 on each OS (win7-p9c-exchange and vista-p9-exchange). The
+first Win7 setup confirmation missed focus, completed in the same
+boot. Vista still passed HAL and both shader pixels but composition
+was off, exit 1 (vista-p9-dwm). Win7 9007 and composition off on
+the same driver (win7-p9b-result). No evidence of DWM submission,
+priority use by DWM or performance change. No installed disk writes.
+Production +38 lines, tests +46/-1. No extra threads, state caches
+or fallback paths. Joint acceptance remains pending.

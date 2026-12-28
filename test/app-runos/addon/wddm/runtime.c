@@ -97,6 +97,29 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_display_mode(HANDLE device, D3
     return D3DERR_DEVICELOST;
 }
 
+static HRESULT APIENTRY app_runos_test_addon_wddm_priority(HANDLE device, D3DDDICB_SETPRIORITY *args)
+{
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && !args->hResource && args->NumAllocations == 1 &&
+        *args->HandleList == 17 && *args->pPriorities == 42);
+    return E_INVALIDARG;
+}
+
+static D3DDDI_RESIDENCYSTATUS app_runos_test_addon_wddm_location;
+
+static HRESULT APIENTRY app_runos_test_addon_wddm_residency(HANDLE device, const D3DDDICB_QUERYRESIDENCY *args)
+{
+    if (args->hResource) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(args->hResource == &app_runos_test_addon_wddm_view_id &&
+            !args->NumAllocations && !args->HandleList);
+        *args->pResidencyStatus = D3DDDI_RESIDENCYSTATUS_RESIDENTINGPUMEMORY;
+        return S_OK;
+    }
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(device && args->NumAllocations == 1 && *args->HandleList == 17);
+    if (!app_runos_test_addon_wddm_location) return E_OUTOFMEMORY;
+    *args->pResidencyStatus = app_runos_test_addon_wddm_location;
+    return S_OK;
+}
+
 static void app_runos_test_addon_wddm_primary(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
 {
     D3DDDI_SURFACEINFO surface = {800, 600, 1};
@@ -109,6 +132,19 @@ static void app_runos_test_addon_wddm_primary(HANDLE device, const D3DDDI_DEVICE
     create.pSurfList = &surface;
     create.Flags.Primary = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &create) == S_OK);
+    {
+        D3DDDIARG_SETPRIORITY priority = {create.hResource, 42};
+        D3DDDIARG_QUERYRESOURCERESIDENCY query = {&create.hResource, 1};
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetPriority(device, &priority) == E_INVALIDARG);
+        app_runos_test_addon_wddm_location = 0;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnQueryResourceResidency(device, &query) == E_OUTOFMEMORY);
+        app_runos_test_addon_wddm_location = D3DDDI_RESIDENCYSTATUS_RESIDENTINGPUMEMORY;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnQueryResourceResidency(device, &query) == S_OK);
+        app_runos_test_addon_wddm_location = D3DDDI_RESIDENCYSTATUS_RESIDENTINSHAREDMEMORY;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnQueryResourceResidency(device, &query) == S_RESIDENT_IN_SHARED_MEMORY);
+        app_runos_test_addon_wddm_location = D3DDDI_RESIDENCYSTATUS_NOTRESIDENT;
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnQueryResourceResidency(device, &query) == S_NOT_RESIDENT);
+    }
     mode.hResource = create.hResource;
     mode.SubResourceIndex = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetDisplayMode(device, &mode) == D3DERR_INVALIDCALL);
@@ -221,6 +257,10 @@ static void app_runos_test_addon_wddm_shared_retry(HANDLE device, const D3DDDI_D
         app_runos_test_addon_wddm_released == before);
     app_runos_test_addon_wddm_allocation_result = S_OK;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateResource(device, &args) == S_OK);
+    {
+        D3DDDIARG_QUERYRESOURCERESIDENCY query = {&args.hResource, 1};
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnQueryResourceResidency(device, &query) == S_OK);
+    }
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDestroyResource(device, args.hResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_test_addon_wddm_released == before + 1);
 }
@@ -1653,6 +1693,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     }
     app_runos_test_addon_wddm_adapter_formats(open.hAdapter, &api);
     app_runos_test_addon_wddm_share(open.hAdapter, &api);
+    callbacks.pfnSetPriorityCb = app_runos_test_addon_wddm_priority;
+    callbacks.pfnQueryResidencyCb = app_runos_test_addon_wddm_residency;
     callbacks.pfnAllocateCb = app_runos_test_addon_wddm_allocate;
     callbacks.pfnLockCb = app_runos_test_addon_wddm_lock;
     callbacks.pfnUnlockCb = app_runos_test_addon_wddm_unlock;
