@@ -2421,7 +2421,32 @@ static void app_runos_test_addon_wddm_shader_caps(const D3DCAPS9 *caps)
 static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDDI_ADAPTERFUNCS *api)
 {
     UINT count, pass;
-    FORMATOP formats[13];
+    enum {
+        cube = FORMATOP_TEXTURE | FORMATOP_CUBETEXTURE,
+        volume = cube | FORMATOP_VOLUMETEXTURE,
+        compressed = cube | FORMATOP_SRGBREAD,
+        color = volume | FORMATOP_OFFSCREENPLAIN | FORMATOP_OFFSCREEN_RENDERTARGET |
+            FORMATOP_CONVERT_TO_ARGB | FORMATOP_MEMBEROFGROUP_ARGB |
+            FORMATOP_SRGBREAD | FORMATOP_SRGBWRITE | FORMATOP_AUTOGENMIPMAP,
+        depth = FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH
+    };
+    static const FORMATOP expected[] = {
+        {D3DDDIFMT_A8R8G8B8, color | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET},
+        {D3DDDIFMT_X8R8G8B8, color | FORMATOP_SAME_FORMAT_RENDERTARGET |
+            FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION},
+        {D3DDDIFMT_D16, depth},
+        {D3DDDIFMT_D24S8, depth},
+        {D3DDDIFMT_L8, volume},
+        {D3DDDIFMT_DXT1, compressed},
+        {D3DDDIFMT_DXT3, compressed},
+        {D3DDDIFMT_DXT5, compressed},
+        {D3DDDIFMT_DXT2, compressed},
+        {D3DDDIFMT_DXT4, compressed},
+        {D3DDDIFMT_V8U8, FORMATOP_TEXTURE},
+        {D3DDDIFMT_Q8W8V8U8, cube},
+        {D3DDDIFMT_V16U16, FORMATOP_TEXTURE}
+    };
+    FORMATOP formats[ARRAYSIZE(expected)];
     D3DDDIQUERYTYPE event = D3DDDIQUERYTYPE_OCCLUSION;
     DDRAW_CAPS legacy = {~0u};
     DDRAW_MODE_SPECIFIC_CAPS output = {1, ~0u};
@@ -2429,10 +2454,6 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     D3DDDIARG_GETCAPS mode = {D3DDDICAPS_DDRAW_MODE_SPECIFIC, NULL, &output, sizeof(output)};
     DDIGAMMACAPS gamma = {~0u};
     D3DCAPS9 caps;
-    const UINT scanout = FORMATOP_DISPLAYMODE | FORMATOP_3DACCELERATION;
-    const UINT texture = FORMATOP_OFFSCREENPLAIN | FORMATOP_TEXTURE | FORMATOP_OFFSCREEN_RENDERTARGET |
-        FORMATOP_CONVERT_TO_ARGB | FORMATOP_MEMBEROFGROUP_ARGB |
-        FORMATOP_CUBETEXTURE | FORMATOP_VOLUMETEXTURE | FORMATOP_SRGBREAD | FORMATOP_SRGBWRITE | FORMATOP_AUTOGENMIPMAP;
     D3DDDIARG_GETCAPS request = {D3DDDICAPS_GETD3D9CAPS, NULL, &caps, sizeof(caps) - 1};
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &draw) == S_OK &&
@@ -2480,26 +2501,9 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == E_INVALIDARG);
     request.DataSize = sizeof(formats);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api->pfnGetCaps(handle, &request) == S_OK);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[0].Format == D3DDDIFMT_A8R8G8B8 &&
-        formats[0].Operations == (texture | FORMATOP_SAME_FORMAT_UP_TO_ALPHA_RENDERTARGET));
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[1].Format == D3DDDIFMT_X8R8G8B8 &&
-        formats[1].Operations == (texture | scanout | FORMATOP_SAME_FORMAT_RENDERTARGET));
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[2].Format == D3DDDIFMT_D16 &&
-        formats[2].Operations == (FORMATOP_ZSTENCIL | FORMATOP_ZSTENCIL_WITH_ARBITRARY_COLOR_DEPTH));
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[3].Format == D3DDDIFMT_D24S8 &&
-        formats[3].Operations == formats[2].Operations);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[4].Format == D3DDDIFMT_L8 && formats[5].Format == D3DDDIFMT_DXT1 &&
-        formats[6].Format == D3DDDIFMT_DXT3 && formats[7].Format == D3DDDIFMT_DXT5);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[8].Format == D3DDDIFMT_DXT2 && formats[9].Format == D3DDDIFMT_DXT4 &&
-        formats[10].Format == D3DDDIFMT_V8U8 && formats[11].Format == D3DDDIFMT_Q8W8V8U8);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[4].Operations ==
-        (FORMATOP_TEXTURE | FORMATOP_CUBETEXTURE | FORMATOP_VOLUMETEXTURE));
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[12].Format == D3DDDIFMT_V16U16 && formats[12].Operations == FORMATOP_TEXTURE);
-    APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[10].Operations == FORMATOP_TEXTURE &&
-        formats[11].Operations == (FORMATOP_TEXTURE | FORMATOP_CUBETEXTURE));
     for (pass = 0; pass < ARRAYSIZE(formats); ++pass) {
-        if (pass >= 5 && pass <= 9) APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[pass].Operations ==
-            (FORMATOP_TEXTURE | FORMATOP_CUBETEXTURE | FORMATOP_SRGBREAD));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[pass].Format == expected[pass].Format);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(formats[pass].Operations == expected[pass].Operations);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(!formats[pass].FlipMsTypes && !formats[pass].BltMsTypes &&
             !formats[pass].PrivateFormatBitCount);
     }

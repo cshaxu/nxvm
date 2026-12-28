@@ -2514,3 +2514,110 @@ enabled one, opaque zero, visible one. Guest check and normal host
 exit zero. See win7-step132-console, -recover and -end. Installation
 mtime unchanged. Removed old scratch preview, staged test host, floppy
 and raw view. O free 280.42 GiB. Vista composition remains open.
+
+### S3 P85 cumulative review checkpoint
+
+Base 6f43cd4ecd through P84 plus this fixture correction. This is
+an intermediate review. S4 still needs both desktop paths.
+
+1. Win7 released host e86a5e39fc on the installed driver passed the
+   step 132 cold, recovery and shutdown checks. Notifications 125/47 ms
+   versus 390/32 in step 130 vary in both directions. They do not
+   measure first paint or a performance gain. Vista remains blocked.
+2. Changed C production bodies have 860 to 1738 decisions, peak
+   103 to 80. The added HLSL has 94 decisions, 92 peak in the bounded
+   instruction dispatcher. The build helper adds 11, peak 7. Tests
+   732 to 1987, peak 130 to 149. The transfer sequence retains 77
+   checked operations and 17 conditional releases with first-error
+   preservation. Preserve stage identity and partial cleanup. Neither
+   its score nor the shader score is a target for mechanical splitting.
+3. Board owns packets and limits, Machine owns the hardware D3D11
+   context and completion, the guest runtime owns reported formats.
+   No software fallback was added to the hardware device creation.
+4. Product +2688/-566, tests +4345/-213, tools +86/-9. Replaced
+   positional DXT checks and repeated flag comparisons with one ordered
+   format expectation and a uniform loop. No production table import.
+   Retain all 13 IDs, exact operations, zero multisample and private
+   fields, truncated buffers and repeated capability queries. Fixture
+   score 81 to 59 in this correction. Test only +28/-24.
+5. No new dependency for this correction. Host shader compilation
+   belongs to the build helper. The guest fixture links no host GPU
+   implementation. Tests consume the public adapter entry and exercise
+   negotiated versions independently.
+6. P83 covered 32 registered cases. The separate x86 WDK fixtures
+   exercise the addon outside that CTest inventory. Rebuilt and ran
+   only runtime.exe against each corresponding DLL after the change.
+7. Vista fixture 1.621 s and Win7 0.819 s including compile and link.
+   No product or media regeneration. Reuse P83 for unchanged artifacts.
+8. Compare identical format expectations on both x86 targets, while
+   retaining distinct WDK library and driver interface selections.
+   Win7 success does not qualify Vista exclusive mode or composition.
+
+#### Changed functions through S3 P85
+
+C, HLSL and build helper body scores against 6f43cd4ecd. Prefixes follow the file owner. Dash means absent. Count one plus branches, loops, cases, conditional and short-circuit operators. Ignore comments, literals and fixed macro loops. Include one decision per CHECK, STEP, REQUIRE and RELEASE, two per CLEAN. Compare lexical bodies in both trees.
+
+| Path | Function before/after |
+| --- | --- |
+| src/app-runos/addon/wddm/adapter.c | start 18/18, query 9/11, render 11/14, inventory -/2 |
+| src/app-runos/addon/wddm/allocation.h | allocate 8/36 |
+| src/app-runos/addon/wddm/contract.h | depth_format -/2, signed_format -/3, encoding -/11, compressed -/1, aligned -/2, units -/1, texture_format -/4, block_bytes -/2 |
+| src/app-runos/addon/wddm/contract.h | byte_offset -/1, pitch -/1, extent -/2, level_count -/1, level_offset -/1, volume_offset -/1, subresource_offset -/2 |
+| src/app-runos/addon/wddm/draw.h | send 10/14, bind_sources 7/14, geometry 17/35, fill 4/4, blt 6/24, present_surface 6/15, target 5/5, clear 6/18 |
+| src/app-runos/addon/wddm/draw.h | pair -/5, clear_plane -/5, color_target -/5, upload -/13, tex_blt -/18, vol_blt -/18, blt_flags -/4, download -/7 |
+| src/app-runos/addon/wddm/draw.h | set_display_mode -/4 |
+| src/app-runos/addon/wddm/mode.h | offer 4/4, update 5/7, commit 9/8, address 7/10, visibility 5/7, scanline -/9, check_gamma -/8, gamma -/4 |
+| src/app-runos/addon/wddm/mode.h | set_mode -/2, commit_path -/7, position -/4 |
+| src/app-runos/addon/wddm/output.h | position 3/-, scanline 1/- |
+| src/app-runos/addon/wddm/present.h | location 10/3, present 22/34, textures 8/8, operation 9/14, source_location 4/17, translate 25/53, relocate -/3, region -/10 |
+| src/app-runos/addon/wddm/present.h | stretch -/22, sample_view -/4, draw_locations -/29 |
+| src/app-runos/addon/wddm/primitive.h | set_texture 5/6, layout 12/12, combine 7/8, stage 7/8, strip_bytes 8/7, inputs 15/17, color 1/-, pack_strip 21/31 |
+| src/app-runos/addon/wddm/primitive.h | pixel -/1, uses_factor -/5, unpack -/10, pack_blend -/3 |
+| src/app-runos/addon/wddm/resource.h | view 2/5, open_resource 5/9, create_buffer 11/11, create_resource 15/34, destroy_resource 10/11, lock 26/40, unlock 4/4, levels -/30 |
+| src/app-runos/addon/wddm/resource.h | surface_supported -/55, generate_mips -/3, priority -/2, residency -/7, region_valid -/9, box_valid -/8 |
+| src/app-runos/addon/wddm/runtime.c | hardware 2/13, caps 7/26, device 4/7, OpenAdapter 5/6, srgb_read -/2 |
+| src/app-runos/addon/wddm/shader.h | declaration 10/14, decode 23/28, program 5/9, vertex 1/1, pixel 1/-, vs11_length -/12, tex11 -/3, color11 -/11 |
+| src/app-runos/addon/wddm/shader.h | ps11 -/16 |
+| src/app-runos/addon/wddm/state.h | fixed_raster 103/80, render_state 19/50, viewport 3/7, depth 2/3, fixed_stage 32/26, sampler 24/40, stencil_face -/6, blend -/16 |
+| src/app-runos/board/control.c | display_retrace 4/-, control_read 12/17, control_write 17/24, present 11/14, textures 6/4, render_packet 22/30, transfer_pixels 21/27, display_gamma -/2 |
+| src/app-runos/board/control.c | gamma -/4, sample_area -/13, face_valid -/8, depth -/16, stretch_region -/7 |
+| src/app-runos/board/display.c | scanout_write 10/10, display_retrace -/5 |
+| src/app-runos/board/transfer_interface.h | block_format -/2, sample_bytes -/5, sample_format -/2, sample_cube -/2, sample_levels -/1, sample_depth -/1, level_rows -/2, level_pitch -/1 |
+| src/app-runos/board/transfer_interface.h | level_count -/2, volume_bytes -/5, chain_bytes -/1, texture_bytes -/17, stencil_writes -/2 |
+| src/app-runos/machine/console.c | capture 28/29 |
+| src/app-runos/machine/driver.c | on_deadline 1/-, wake_destroy 4/5, wake_create 5/6, drain_deadline 1/-, wait_halted 3/5, run 45/49, yield_slice -/1, drain_wait -/1 |
+| src/app-runos/machine/gpu.c | release_target 4/5, release_input 2/3, gpu_destroy 10/15, gpu_create 2/4, gpu_target 6/7, compile 4/-, blend 9/10, raster 7/7 |
+| src/app-runos/machine/gpu.c | texture 2/6, sampler 11/23, strip_bind 29/35, stretch_program 1/6, stretch_input 5/-, inputs 6/11, stretch 9/24, gpu_submit 8/11 |
+| src/app-runos/machine/gpu.c | gpu_collect 6/9, gpu_service 9/10, release_depth -/5, depth_target -/8, stencil_face -/1, depth_bind -/7, blend_field -/4, factor -/5 |
+| src/app-runos/machine/gpu.c | factors -/3, rgba -/1, extended -/1, texture_levels -/2, texture_view -/13, same_source -/6, upload -/11, image_program -/6 |
+| src/app-runos/machine/gpu.c | collect_rows -/2 |
+| src/app-runos/machine/scanout.c | same_row 6/9, scanout 15/17, gamma_color -/1 |
+| src/app-runos/machine/stretch.hlsl | vs -/1, ps -/1, psLinear -/1 |
+| src/app-runos/machine/strip.hlsl | fetch -/1, readArg -/2, run -/92, vs -/1, shade -/2, ps -/1, psImage -/2, psDepth -/1 |
+| test/app-runos/addon/wddm/allocation.c | check_present 16/16, check_render 32/36, check_textures 12/19, entry 21/68, scaled_present -/26, check_depth -/22, check_luma -/16 |
+| test/app-runos/addon/wddm/glass.c | sample 7/8, glass 8/10, draw 8/3, render 20/32, check_adapter 4/8, reset 9/10, hardware 14/26, desktop 8/8 |
+| test/app-runos/addon/wddm/glass.c | enumerate 2/5, start 13/28, midpoint -/4, linear -/13, convert -/17, paint -/2, preview -/6, strip -/4 |
+| test/app-runos/addon/wddm/glass.c | pixel -/4, readback -/1, bias -/8, stencil -/20, blocks -/10, texels -/8, sample_texture -/16, formats -/13 |
+| test/app-runos/addon/wddm/glass.c | solid -/3, mip -/17, sample_xyz -/3, cube -/6, volume -/6, output -/14, factor -/7, depth_planes -/10 |
+| test/app-runos/addon/wddm/glass.c | color_stages -/9, matches_adapter -/4, fence -/9, front -/8, visible -/8, flip_chain -/12, exercise -/24, fullscreen -/8 |
+| test/app-runos/addon/wddm/glass.c | composition -/5, changed -/2, transition -/9, recover -/7, identity -/4, ramp -/6, gamma -/13, runtime_caps -/3 |
+| test/app-runos/addon/wddm/glass.c | dxgi_frame -/3, dxgi_confirm -/8, dxgi_pages -/5, dxgi_mode -/3, dxgi -/6, swap_chain -/5, level9 -/6, select_probe -/3 |
+| test/app-runos/addon/wddm/glass.c | active -/5, handoff -/11, window -/4 |
+| test/app-runos/addon/wddm/mode.c | run 21/44, scanline -/12, acquire_path -/3, release_path -/2, topology -/1, gamma -/19 |
+| test/app-runos/addon/wddm/runtime.c | query 3/3, submit 19/38, allocate 6/17, lock 14/24, unlock 3/3, dynamic 13/14, pending_event 8/-, shared_view 12/17 |
+| test/app-runos/addon/wddm/runtime.c | solid 31/31, invalid_semantics 11/11, streams 29/32, fixed_stage 14/14, sparse 30/53, implicit 26/26, triangles 26/28, shader_caps 16/27 |
+| test/app-runos/addon/wddm/runtime.c | adapter_formats 38/59, sampler_defaults 6/6, render_defaults 7/10, run 26/24, present -/8, display_mode -/3, priority -/6, residency -/9 |
+| test/app-runos/addon/wddm/runtime.c | primary -/30, upload -/27, ps11 -/5, vs11 -/5, event_completion -/14, shared_retry -/9, pairs -/16, depth -/30 |
+| test/app-runos/addon/wddm/runtime.c | stencil -/35, packed -/9, chain -/20, block_lock -/7, sample -/29, mips -/33, cube -/20, volume -/20 |
+| test/app-runos/addon/wddm/runtime.c | autogen -/23, blend -/27, compatibility -/36 |
+| test/app-runos/addon/wddm/shared_process.h | shared_pixel -/5, wait_peer -/9, child -/2, peer -/3, shared_open -/6, exchange -/15 |
+| test/app-runos/addon/wddm/shared_view.h | allocate_shared 5/8, lock_shared 3/4, share 20/22 |
+| test/app-runos/addon/wddm/transfer.c | allocate 3/3, deallocate 2/2, map 5/2, display 3/3, run 130/149, report_mode -/1, list_modes -/9, primary -/17 |
+| test/app-runos/addon/wddm/transfer.c | share_allocation -/4, select -/1, failed -/1, flip -/6, page -/2, scanout -/7, owner -/13, desktop_flip -/8 |
+| test/app-runos/integration/machine/bar.c | solid_draw 16/25, gpu 17/29, clipped_stretch -/8, gamma -/4 |
+| test/app-runos/machine/draw.c | verify_row 4/4, formats 1/1, packed_colors 6/6, sparse_rows 7/7, main 1/1, gamma -/1 |
+| test/app-runos/machine/gpu.c | gpu_reject 3/5, gpu_samplers 3/3, gpu 21/24, gpu_depth -/13, gpu_clipped_stretch -/6, gpu_linear -/10, gpu_bias -/1, gpu_stencil -/11 |
+| test/app-runos/machine/gpu.c | gpu_sample -/1, gpu_luma -/1, gpu_blocks -/1, gpu_mips -/5, gpu_cube -/4, gpu_volume -/2, gpu_signed -/1, gpu_srgb -/9 |
+| test/app-runos/machine/gpu.c | gpu_srgb_write -/1, gpu_autogen -/1, gpu_blend -/1, gpu_refresh -/3, gpu_image -/2 |
+| test/app-runos/machine/scanout.c | capture 3/3 |
+| tools/runos/shaders.c | emit -/3, compile -/4, wmain -/7 |
