@@ -23,8 +23,13 @@ BAR3 words 9 and 10 report draw capacity and instruction revision.
 Revision 1 adds bounded LOOP and REP, revision 2 adds sparse samplers
 and revision 3 adds forward CALL and RET. Revision 4 and addon ABI 10
 carry vertex fog and point size and pixel depth as scalar outputs.
-The SM2 candidate supports one color target. Fog remains disabled,
-point size stays fixed at one and no depth surface is exposed. A
+Revision 5 and addon ABI 11 use one reserved draw word for vertex fog.
+Zero disables it. Otherwise the high byte is FF and the low bytes
+carry RGB. Interpolate the clamped vertex factor separately, set
+programmable PS v1.w to zero and blend RGB before output blending.
+Preserve pixel alpha. The SM2 candidate supports one color target,
+whole dynamic texture discard and eight interleaved texture coordinates.
+Point size stays fixed at one and no depth surface is exposed. A
 D3D9 capability reply does not establish HAL acceptance.
 The host validates reachable
 control flow within the execution budget. A newer driver on an older

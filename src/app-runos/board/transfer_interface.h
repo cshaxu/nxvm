@@ -5,7 +5,7 @@
  * One DMA list at a time. Completion remains latched until acknowledged. */
 enum {
     APP_RUNOS_BOARD_PROTOCOL = 1,
-    APP_RUNOS_BOARD_DRAW_REVISION = 4
+    APP_RUNOS_BOARD_DRAW_REVISION = 5
 };
 
 /* BAR3 register indices in 32-bit words. */
@@ -94,7 +94,8 @@ typedef struct app_runos_board_draw_state {
     int scissor[4];
     unsigned int x, y, width, height;
     float near_z, far_z;
-    unsigned int padding[3];
+    unsigned int fog; /* zero disables blending, otherwise opaque RGB */
+    unsigned int padding[2];
 } app_runos_board_draw_state;
 
 /* Slot zero retains the packet source. Width zero omits an extra slot.

@@ -53,6 +53,13 @@ static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
     case D3DDDIRS_SCISSORTESTENABLE:
         state->clip = !!value;
         break;
+    case D3DDDIRS_FOGCOLOR:
+        device->fog_rgb = value & 0x00ffffffu;
+        if (state->fog) state->fog = 0xff000000u | device->fog_rgb;
+        break;
+    case D3DDDIRS_FOGENABLE:
+        state->fog = value ? 0xff000000u | device->fog_rgb : 0;
+        break;
     default:
         return app_runos_addon_wddm_fixed_raster(args);
     }

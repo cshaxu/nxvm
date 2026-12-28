@@ -1,6 +1,6 @@
 #include "../../board/transfer_interface.h"
 
-#define APP_RUNOS_ADDON_WDDM_ABI 10u
+#define APP_RUNOS_ADDON_WDDM_ABI 11u
 
 typedef struct app_runos_addon_wddm_info {
     UINT version;

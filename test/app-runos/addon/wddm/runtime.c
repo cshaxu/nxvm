@@ -877,23 +877,25 @@ static void app_runos_test_addon_wddm_semantics(HANDLE device, const D3DDDI_DEVI
         {0, 12, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0},
         {0, 16, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 7},
         {0, 32, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_TEXCOORD, 1},
-        {0, 36, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_COLOR, 1}
+        {0, 36, D3DDECLTYPE_FLOAT1, 0, D3DDECLUSAGE_FOG, 0},
+        {0, 40, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_COLOR, 1}
     };
     static const struct {
         FLOAT position[3];
         DWORD color;
-        FLOAT uv[4], u, secondary[2];
+        FLOAT uv[4], u, fog, secondary[2];
     } points[] = {
-        {{0}}, {{-1, 2, 3}, 0x55ff0000u, {4, 5, 6, 7}, 8, {9, 10}}
+        {{0}}, {{-1, 2, 3}, 0x55ff0000u, {4, 5, 6, 7}, 8, .25f, {9, 10}}
     };
     static const FLOAT expected[][4] = {
-        {8, 0, 0, 1}, {9, 10, 0, 1}, {1, 0, 0, 1.0f / 3}, {4, 5, 6, 7}, {-1, 2, 3, 1}
+        {8, 0, 0, 1}, {9, 10, 0, 1}, {1, 0, 0, 1.0f / 3}, {4, 5, 6, 7}, {-1, 2, 3, 1}, {.25f, 0, 0, 1}
     };
     const UINT *actual[] = {strip->inputs[0][0], strip->inputs[0][1], strip->extra_inputs[0][0],
-        strip->extra_inputs[0][3], strip->extra_inputs[0][13]};
+        strip->extra_inputs[0][3], strip->extra_inputs[0][13], strip->extra_inputs[0][1]};
     static const UINT vs[] = {
         D3DVS_VERSION(2, 0),
         0x0200001f, 0x80070005, 0x900f0005, /* texcoord7 v5 */
+        0x0200001f, 0x8000000b, 0x900f0003, /* fog v3 */
         0x0200001f, 0x80000000, 0x900f000f, /* position v15 */
         0x0200001f, 0x8001000a, 0x900f0001, /* color1 v1 */
         0x0200001f, 0x80010005, 0x900f0000, /* texcoord1 v0 */
@@ -902,7 +904,8 @@ static void app_runos_test_addon_wddm_semantics(HANDLE device, const D3DDDI_DEVI
         0x02000001, 0xe00f0007, 0x90e40005,
         0x02000001, 0xe00f0001, 0x90e40000,
         0x02000001, 0xd00f0000, 0x90e40002,
-        0x02000001, 0xd00f0001, 0x90e40001, D3DSIO_END
+        0x02000001, 0xd00f0001, 0x90e40001,
+        0x02000001, 0xc0010001, 0x90000003, D3DSIO_END
     };
     static const UINT ps[] = {
         D3DPS_VERSION(2, 0),
@@ -946,6 +949,7 @@ static void app_runos_test_addon_wddm_semantics(HANDLE device, const D3DDDI_DEVI
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(v[0].source[0].slot_hi == 1 && v[0].source[0].slot == 29);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(v[1].destination == 57 && v[2].destination == 51);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(v[3].destination == 58 && v[4].destination == 59);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(v[5].destination == 60 && v[5].source[0].slot == 17);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(p[0].destination == 19);
     for (i = 1; i <= 3; ++i) {
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(p[i].source[0].slot_hi == 1);
@@ -1082,6 +1086,31 @@ static void app_runos_test_addon_wddm_sparse(HANDLE device, const D3DDDI_DEVICEF
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreatePixelShader(device, &pixel, ps) == D3DERR_INVALIDCALL);
 }
 
+static void app_runos_test_addon_wddm_fog(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
+    const app_runos_board_strip *strip, const D3DDDIARG_DRAWPRIMITIVE *draw)
+{
+    static const struct { D3DDDIARG_RENDERSTATE state; UINT fog; } steps[] = {
+        {{D3DDDIRS_FOGENABLE, TRUE}, 0xff000000u},
+        {{D3DDDIRS_FOGCOLOR, 0x80112233u}, 0xff112233u},
+        {{D3DDDIRS_FOGENABLE, FALSE}, 0},
+        {{D3DDDIRS_FOGENABLE, TRUE}, 0xff112233u},
+        {{D3DDDIRS_FOGENABLE, FALSE}, 0},
+        {{D3DDDIRS_FOGCOLOR, 0x00445566u}, 0},
+        {{D3DDDIRS_FOGENABLE, TRUE}, 0xff445566u},
+        {{D3DDDIRS_FOGENABLE, FALSE}, 0}
+    };
+    UINT i;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!strip->state.fog);
+    for (i = 0; i < ARRAYSIZE(steps); ++i) {
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &steps[i].state) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDrawPrimitive(device, draw, NULL) == S_OK);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->state.fog == steps[i].fog &&
+            strip->vertex.code[3].destination == 60 && !strip->vertex.code[3].source[0].swizzle &&
+            strip->vertex.code[5].destination == 59 && strip->vertex.code[5].mask == 8 &&
+            strip->vertex.code[5].source[0].swizzle == 0xff);
+    }
+}
+
 /* Rebind the original layout after the wide draw. With no DCL, v0 and
  * v1 still mean position and texcoord0 in the compact packet. */
 static void app_runos_test_addon_wddm_implicit(HANDLE device, const D3DDDI_DEVICEFUNCS *ops,
@@ -1093,6 +1122,7 @@ static void app_runos_test_addon_wddm_implicit(HANDLE device, const D3DDDI_DEVIC
         0x02000001, 0xe00f0000, 0x90e40001,
         0x02000001, 0xc00f0001, 0x90000000, /* oFog = v0.x */
         0x02000001, 0xc0010002, 0x90550001, /* oPts.x = v1.y */
+        0x02000001, 0xd0080001, 0x90ff0000, /* oD1.a = v0.w */
         D3DSIO_END};
     UINT ps[] = {D3DPS_VERSION(2, 0),
         0x0200001f, 0x80000000, 0xb00f0000,
@@ -1117,6 +1147,7 @@ static void app_runos_test_addon_wddm_implicit(HANDLE device, const D3DDDI_DEVIC
         strip->vertex.code[4].source[0].swizzle == 0x55);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(strip->pixel.code[1].destination == 62 && strip->pixel.code[1].mask == 1 &&
         strip->pixel.code[1].source[0].swizzle == 0xaa);
+    app_runos_test_addon_wddm_fog(device, ops, strip, &draw);
     app_runos_test_addon_wddm_fixed_stage(device, ops, strip, texture);
     app_runos_test_addon_wddm_sparse(device, ops, strip, target);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnDeleteVertexShaderFunc(device, vertex.ShaderHandle) == S_OK);
@@ -1351,6 +1382,8 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
             (caps.DevCaps & D3DDEVCAPS_HWRASTERIZATION) && (caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT));
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.FVFCaps == 8 &&
             (caps.DevCaps & D3DDEVCAPS_DRAWPRIMITIVES2) && (caps.DevCaps & D3DDEVCAPS_DRAWPRIMITIVES2EX));
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & D3DPMISCCAPS_FOGANDSPECULARALPHA);
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.PrimitiveMiscCaps & 0x00002000u); /* FOGINFVF */
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxStreams == 1 && caps.NumSimultaneousRTs == 1 &&
             caps.MaxSimultaneousTextures == 1 && caps.MaxPrimitiveCount == 65535 && caps.MaxVertexIndex > 65535);
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(caps.MaxTextureBlendStages == 1 && caps.PixelShader1xMaxValue == 1.0f &&

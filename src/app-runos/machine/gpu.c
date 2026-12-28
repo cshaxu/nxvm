@@ -95,7 +95,7 @@ static HRESULT app_runos_machine_compile(ID3D11Device *device, const char *progr
 static const char app_runos_machine_strip_source[] =
     "cbuffer Params { uint4 vsCode[256]; uint4 psCode[96];"
     "float4 vc[256]; float4 pc[32]; float4 inputs[8]; float4 extra[56];"
-    "uint2 lengths; float2 adjust; uint sourceXrgb; };"
+    "uint2 lengths; float2 adjust; uint xrgb,fog; };"
     "Texture2D image[16]:register(t0); SamplerState filterState[16]:register(s0);"
     "\n#define TAP(n) case n:return image[n].SampleBias(filterState[n],uv,bias);\n"
     "float4 fetch(uint unit,float2 uv,float bias){switch(unit){"
@@ -103,16 +103,16 @@ static const char app_runos_machine_strip_source[] =
     "TAP(8) TAP(9) TAP(10) TAP(11) TAP(12) TAP(13) TAP(14) TAP(15)"
     "}return 0;}"
     /* TEXCOORD0..7 carry oT0..7. The last two carry saturated oD0..1. */
-    "struct V { float4 pos:SV_Position; float4 link[10]:TEXCOORD0; };"
+    "struct V {float4 pos:SV_Position;float4 link[10]:TEXCOORD0;float f:TEXCOORD10;};"
     "float4 readArg(uint s,float4 value){"
     "uint4 q=(s>>uint4(8,10,12,14))&3;"
     "float4 v=float4(value[q.x],value[q.y],value[q.z],value[q.w]);"
     "return (s&65536)?-v:v;}"
     "V run(bool pixel,uint id,V input,out float zOut){zOut=input.pos.z;"
-    "float4 r[12]=(float4[12])0; int4 a0=0; V result=(V)0;"
+    "float4 r[12]=(float4[12])0;int4 a0=0;V result=(V)0;result.f=1;"
     "int4 frames[4]=(int4[4])0;uint depth=0,back=0;int aL=0;"
-    "float4 channels[10]=(float4[10])0;"
-    "[unroll] for(uint n=0;n<10;n++)channels[n]=input.link[n];"
+    "float4 ch[10];"
+    "[unroll] for(uint n=0;n<10;n++)ch[n]=input.link[n];"
     "[loop] for(uint i=0;i<(pixel?lengths.y:lengths.x);i++){"
     "uint4 t=pixel?psCode[i]:vsCode[i]; uint op=t.x&255;"
     "uint dest=(t.x>>8)&255; uint mask=t.x>>16;"
@@ -129,13 +129,13 @@ static const char app_runos_machine_strip_source[] =
     "if(f.y){frames[depth-1]=f;aL+=f.z;i=uint(f.x);}"
     "else{depth--;aL=f.w;}continue;}"
     "if(pixel && op==65){"
-    "if(dest<12)clip(r[dest].xyz);else clip(channels[dest-12].xyz);continue;}"
+    "if(dest<12)clip(r[dest].xyz);else clip(ch[dest-12].xyz);continue;}"
     "float4 arg[3];"
     "[unroll] for(uint j=0;j<3;j++){uint s=t[j+1];uint k=(s&255)|((s>>16)&256);"
     "float4 v;"
     "if(k<12)v=r[k];"
-    "else if(k>=272)v=pixel?channels[k-271]:extra[id*14+k-272];"
-    "else if(k<16)v=pixel?channels[0]:inputs[id*2+k-12];"
+    "else if(k>=272)v=pixel?ch[k-271]:extra[id*14+k-272];"
+    "else if(k<16)v=pixel?ch[0]:inputs[id*2+k-12];"
     "else {uint n=k-16,rel=s>>25;"
     "if(!pixel && rel)n+=rel==5?aL:a0[(rel-1)&3];"
     "v=pixel?pc[k-16]:(n<256?vc[n&255]:0);}"
@@ -168,29 +168,32 @@ static const char app_runos_machine_strip_source[] =
     "else if(op==37)v=float4(cos(x.x),sin(x.x),0,0);"
     "else if(pixel && op==66){uint mode=t.z&255,unit=(t.z>>8)&255;"
     "float2 uv=mode==1?x.xy/x.w:x.xy;"
-    "v=fetch(unit,uv,mode==2?x.w:0);if(sourceXrgb&(1u<<unit))v.a=1;}"
+    "v=fetch(unit,uv,mode==2?x.w:0);if(xrgb&(1u<<unit))v.a=1;}"
     "else if(pixel && op==88)v=(x>=0)?y:z;"
     "else if(pixel && op==90)v=dot(x.xy,y.xy)+z.x;"
     "if(t.x>>24)v=saturate(v);"
     "bool4 write=(mask&uint4(1,2,4,8))!=0;"
     "if(dest<12)r[dest]=write?v:r[dest];"
     "else if(dest==48)result.pos=write?v:result.pos;"
-    /* Fog is disabled and point size fixed at one pixel. Neither scalar
-     * feeds an interpolator. Pixel depth defaults to rasterized depth. */
+    /* oFog is separate from oD1.a. Point size remains fixed at one pixel. */
+    "else if(dest==60)result.f=saturate(v.x);"
     "else if(dest==62)zOut=saturate(v.x);"
-    "else if(dest<60){uint n=dest==49?0:dest-50;channels[n]=write?v:channels[n];}"
-    "}[unroll] for(uint m=0;m<10;m++)result.link[m]=channels[m];return result;}"
+    "else if(dest<60){uint n=dest==49?0:dest-50;ch[n]=write?v:ch[n];}"
+    "}[unroll] for(uint m=0;m<10;m++)result.link[m]=ch[m];return result;}"
     "V vs(uint id:SV_VertexID){float d;V v=run(false,id,(V)0,d);"
-    "v.link[8]=saturate(v.link[8]);v.link[9]=saturate(v.link[9]);"
+    /* FOGANDSPECULARALPHA with programmable vertices exposes zero in
+     * PS v1.w even when the vertex shader writes oD1.w. */
+    "v.link[8]=saturate(v.link[8]);v.link[9]=float4(saturate(v.link[9].rgb),0);"
     "v.pos.xy+=adjust*v.pos.w;return v;}"
-    "float4 ps(V v,out float d:SV_Depth):SV_Target{return run(true,0,v,d).pos;}";
+    "float4 ps(V v,out float d:SV_Depth):SV_Target{float4 c=run(true,0,v,d).pos;"
+    "if(fog)c.rgb=lerp(((fog>>uint3(16,8,0))&255)/255.,c.rgb,v.f);return c;}";
 
 typedef struct app_runos_machine_parameters {
     app_runos_board_instruction vs[APP_RUNOS_BOARD_VERTEX_OPS], ps[APP_RUNOS_BOARD_PIXEL_OPS];
     lib_u32 vc[256][4], pc[32][4], inputs[4][2][4], extra[4][14][4];
     lib_u32 lengths[2];
     float adjust[2];
-    lib_u32 source_xrgb, padding[3];
+    lib_u32 source_xrgb, fog, padding[2];
 } app_runos_machine_parameters;
 
 static lib_bool app_runos_machine_sample(const app_runos_board_instruction *op)
@@ -540,6 +543,7 @@ static HRESULT app_runos_machine_strip_bind(app_runos_machine_gpu *gpu,
     data->adjust[0] = 1.f / (float)strip->state.width;
     data->adjust[1] = -1.f / (float)strip->state.height;
     data->source_xrgb = xrgb;
+    data->fog = strip->state.fog;
     ID3D11DeviceContext_Unmap(ctx, (ID3D11Resource *)gpu->parameters, 0);
     ID3D11DeviceContext_VSSetConstantBuffers(ctx, 0, 1, &gpu->parameters);
     ID3D11DeviceContext_PSSetConstantBuffers(ctx, 0, 1, &gpu->parameters);

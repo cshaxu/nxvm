@@ -4,6 +4,9 @@
 #include "contract.h"
 #include "shader.h"
 
+/* WDK d3dhal.h D3DPMISCCAPS_FOGINFVF, absent from d3d9caps.h. */
+#define APP_RUNOS_ADDON_WDDM_FOG_IN_FVF 0x00002000u
+
 /* MSVC floating-point linkage marker for a CRT-free x86 DLL. */
 int _fltused = 0x9875;
 
@@ -76,7 +79,8 @@ static HRESULT app_runos_addon_wddm_hardware(const D3DDDIARG_GETCAPS *query)
         D3DTEXOPCAPS_SELECTARG2 | D3DTEXOPCAPS_MODULATE;
     caps->PixelShader1xMaxValue = 1.0f;
     caps->PrimitiveMiscCaps = D3DPMISCCAPS_CULLCCW | D3DPMISCCAPS_CULLCW |
-        D3DPMISCCAPS_CULLNONE | D3DPMISCCAPS_COLORWRITEENABLE | D3DPMISCCAPS_BLENDOP;
+        D3DPMISCCAPS_CULLNONE | D3DPMISCCAPS_COLORWRITEENABLE | D3DPMISCCAPS_BLENDOP |
+        D3DPMISCCAPS_FOGANDSPECULARALPHA | APP_RUNOS_ADDON_WDDM_FOG_IN_FVF;
     caps->MaxTextureWidth = 2048;
     caps->MaxTextureHeight = 2048;
     caps->NumberOfAdaptersInGroup = 1;

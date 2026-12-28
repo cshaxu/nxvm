@@ -268,7 +268,7 @@ static void app_runos_test_machine_gpu_interpolators(app_runos_machine_engine *e
         {1, 59, 15, 0, {{28, 0xe4, 0, 1}}}, /* oD1 = v14 */
         {1, 57, 15, 0, {{29, 0xe4, 0, 1}}}  /* oT7 = v15 */
     }};
-    /* Both colour clamps must precede pixel arithmetic. */
+    /* Vertex color clamps and the v1.w reset precede pixel arithmetic. */
     strip->pixel = (app_runos_board_program){.count = 3, .code = {
         {2, 0, 15, 0, {{23, 0xe4, 0, 1}, {24, 0xe4, 0, 1}}},
         {1, 48, 9, 0, {{0, 0xe4}}},
@@ -276,7 +276,7 @@ static void app_runos_test_machine_gpu_interpolators(app_runos_machine_engine *e
     }};
     app_runos_test_machine_gpu_submit(engine);
     app_runos_test_machine_gpu_finish(engine, 24);
-    lib_test_assert(pixels[6] == 0xff808040u);
+    lib_test_assert(pixels[6] == 0x00808040u);
     strip->pixel.code[0].source[1].slot = 25; /* v2 is not a PS colour. */
     app_runos_test_machine_gpu_reject(engine);
 
@@ -502,6 +502,37 @@ static void app_runos_test_machine_gpu_scalars(app_runos_machine_engine *engine,
     app_runos_test_machine_gpu_reject(engine);
 }
 
+static void app_runos_test_machine_gpu_fog(app_runos_machine_engine *engine, lib_u32 *pixels)
+{
+    app_runos_board_strip *strip = &engine->display.control.strip;
+    const float color[] = {1, 0, 0, 0.25f};
+    app_runos_test_machine_gpu_strip(strip);
+    strip->state.x = 0;
+    strip->state.width = 4;
+    strip->state.fog = 0xff0040ffu;
+    lib_memory_copy(strip->constants[0][0], color, sizeof(color));
+    strip->inputs[1][1][0] = strip->inputs[3][1][0] = 0x3f800000u;
+    strip->vertex = (app_runos_board_program){.count = 3, .code = {
+        {1, 48, 15, 0, {{12, 0xe4}}},
+        {1, 59, 15, 0, {{16, 0xe4}}}, /* oD1 = red, alpha .25 */
+        {1, 60, 1, 0, {{13, 0}}}      /* oFog = 0 at left, 1 at right */
+    }};
+    lib_memory_copy(strip->constants[1][0], color, sizeof(color));
+    strip->pixel = (app_runos_board_program){.count = 2, .code = {
+        {1, 48, 7, 0, {{24, 0xe4, 0, 1}}}, /* oC0.rgb = v1.rgb */
+        {2, 48, 8, 0, {{24, 0xff, 0, 1}, {16, 0xff}}} /* alpha = v1.w + .25 */
+    }};
+    /* Pixel centers x=1,2 give fog factors .25 and .5. The PS reads
+     * zero in v1.w, and fog preserves the resulting .25 output alpha. */
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 34);
+    lib_test_assert(pixels[6] == 0x404030bfu && pixels[7] == 0x40802080u);
+    strip->state.fog = 0;
+    app_runos_test_machine_gpu_submit(engine);
+    app_runos_test_machine_gpu_finish(engine, 35);
+    lib_test_assert(pixels[6] == 0x40ff0000u && pixels[7] == pixels[6]);
+}
+
 int app_runos_test_machine_gpu(void)
 {
     static app_runos_machine_engine engine;
@@ -616,6 +647,7 @@ int app_runos_test_machine_gpu(void)
     app_runos_test_machine_gpu_samplers(&engine, pixels);
     app_runos_test_machine_gpu_calls(&engine, pixels);
     app_runos_test_machine_gpu_scalars(&engine, pixels);
+    app_runos_test_machine_gpu_fog(&engine, pixels);
     app_runos_machine_gpu_destroy(&engine.gpu);
     return 0;
 }
