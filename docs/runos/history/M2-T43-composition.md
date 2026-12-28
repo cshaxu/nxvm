@@ -1710,3 +1710,30 @@ saving and a new X exited normally. Exclude the interrupted shutdown
 from timing. See -shutdown, -cancel and -closed-end. Both host processes
 returned zero. Removed the scratch input tool, raw capture and staging
 copies. No production or test source change. S3 remains open for Vista.
+
+### S3 P56 Vista backbuffer accounting
+
+Steps 82 and 83 used the same temporary Vista SP2 x86 UMD with
+CreateResource entry markers before validation and the fullscreen
+alpha capability enabled for diagnosis only. The second scratch probe
+requested two backbuffers instead of one and checked fullscreen ARGB
+compatibility separately. The initial scratch compile lacked program.h.
+Giving GCC the original test include directory fixed it (2.628 s,
+28160 bytes, strict). Single-buffer probe build 2.309 s, 28160 bytes.
+
+| Requested | CreateResource flags and format | Allocate results | Last callback |
+| --- | --- | --- | --- |
+| 1 | 0x81 XRGB once | S_OK with both handles | Flush |
+| 2 | 0x81 XRGB twice | S_OK with both handles twice | Flush |
+
+See vista-step82-flip, -log, vista-step83-flip and -count. The
+second CheckDeviceType for an ARGB backbuffer succeeded. Both
+CreateDeviceEx attempts still ended in the guest error dialog.
+No Primary entry, OpenResource or SetDisplayMode was logged.
+The extra allocation follows the requested count. Neither allocation
+is evidence of a front buffer under the
+[9Ex contract](https://learn.microsoft.com/en-us/windows-hardware/drivers/display/full-screen-mode-behavior).
+Do not synthesize a primary from either one. The capability alone
+was insufficient. Discard it and the extra probe. No change to the
+published driver, normal test or installed disks. These are diagnostic
+runs, not desktop performance samples. Vista admission remains open.
