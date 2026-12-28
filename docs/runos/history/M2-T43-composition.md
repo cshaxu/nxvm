@@ -1483,3 +1483,25 @@ exit zero. See win7-step67.txt, -aero, -glass and -menu.
 GPU C +15/-164, extracted HLSL +256, generator +57, product CMake
 +16/-2, test CMake +5/-5. No changes to guest binaries or PCI ABI.
 This is targeted evidence. Vista admission and joint Large remain open.
+
+### S3 Vista fullscreen callback boundary
+
+Step 68, isolated Vista SP2 Overlay at 800x600 XRGB 60 Hz. Added
+temporary stdout markers to our UMD callbacks. No changes to the
+installed disk, mode table, runtime or production code.
+
+* Classic HAL FLIP reported four CreateResource entries. CreateDevice
+  and Clear each returned S_OK. First Present returned 08760877
+  (S_PRESENT_MODE_CHANGED), without entering the UMD Present callback.
+  A diagnostic second Present did not return. Application Error 1000
+  recorded CHECK.EXE, d3d9.dll 6.0.6002.18005 at 000555DC.
+* The 9Ex /flip probe passed CheckDeviceType and reported a single
+  CreateResource followed by Flush. No OpenResource, SetDisplayMode
+  or Present marker before the failure. Application Error 1000 for
+  GLASS.EXE recorded 0003CC60, matching the earlier DWM location.
+  The classic retry is a separate symptom. It cannot substitute for
+  validating 9Ex device initialization. No frame or speedup credited.
+
+See vista-step68-classic-log, -ex-log and -offsets. The normal desktop
+returned after closing the two error dialogs. Host launcher exited
+zero. No Large, release, protocol change or production line delta.
