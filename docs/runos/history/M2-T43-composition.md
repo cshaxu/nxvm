@@ -1840,3 +1840,27 @@ See win7-step87-ready, -full, -fullhal, -return, -returnhal and
 -max-return. These are settled states, not transition timings or a
 guest exclusive swap chain. Normal X exit zero. Removed the temporary
 chord harness, staged files and raw capture. Documentation only.
+
+### S3 P61 Vista different-resolution exclusive request
+
+Step 88, Vista SP2 isolated Overlay. The previous /flip probes asked
+for the desktop mode. A temporary x86 probe (2.467 s, 30208 bytes)
+selected the first larger enumerated XRGB mode with matching refresh
+and scan ordering. It requested 1024x768 at 60 Hz progressive from
+800x600 at 60 Hz. The temporary P57 UMD logged one CreateResource
+entry, flags 81 hex, SurfCount 1, XRGB, width 400 and height 300
+hex, runtime resource present. Allocate returned S_OK and both handles.
+Last marker Flush. No Primary entry, OpenResource or SetDisplayMode.
+Application Error 1000 for GLASS.EXE at 08:47:02 still identified
+d3d9.dll 6.0.6002.18005 C0000005 at 0003CC60. See vista-step88-log,
+-event and -providers-end. The failure does not require the requested
+mode to equal the current one. This does not establish a completed
+switch or a driver fix.
+
+Corrected a missing hyphen in the diagnostic provider query.
+The installed DxgKrnl publisher metadata listed HighPagingLevel,
+ExcessiveMemoryTransfer and an unnamed task-zero event. No named
+mode-selection or primary-allocation event there. See -dxgend,
+-metainfo, -meta2 and -meta3. No trace session started. Closed
+normally, host exit zero. Removed scratch source, staging binaries,
+image and raw capture. No code or installed disk change.
