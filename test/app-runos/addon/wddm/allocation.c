@@ -219,6 +219,14 @@ static VOID app_runos_test_addon_wddm_check_textures(VOID)
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(patches[2].PatchOffset == (UINT)((PUCHAR)last - (PUCHAR)&dma));
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(!dma.strip.textures[0].offset);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(last->offset == 2 * PAGE_SIZE && last->pitch == 256 && last->xrgb);
+    /* Two views of the same ARGB surface disagree only about alpha. */
+    src.format = D3DDDIFMT_A8R8G8B8;
+    last->xrgb = 1;
+    dma.strip.textures[0].xrgb = 0;
+    draw.pDmaBuffer = &dma;
+    draw.pPatchLocationListOut = patches;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(app_runos_addon_wddm_translate(&draw, &cmd) == STATUS_SUCCESS);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(!dma.strip.textures[0].xrgb && last->xrgb);
 }
 
 static VOID app_runos_test_addon_wddm_check_paging(VOID)

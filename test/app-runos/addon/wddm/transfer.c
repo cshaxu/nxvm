@@ -48,6 +48,58 @@ static HRESULT APIENTRY app_runos_test_addon_wddm_destroy_context(HANDLE handle,
     return D3DKMTDestroyContext(&request);
 }
 
+/* Query the active desktop without taking exclusive ownership. Open
+ * one reference to the standard primary and release only that reference. */
+static HRESULT app_runos_test_addon_wddm_primary(void)
+{
+    const D3DKMT_OPENADAPTERFROMHDC *adapter = &app_runos_test_addon_wddm_adapter;
+    D3DKMT_GETSHAREDPRIMARYHANDLE primary = {adapter->hAdapter, adapter->VidPnSourceId};
+    D3DKMT_QUERYRESOURCEINFO info = {app_runos_test_addon_wddm_device.hDevice};
+    D3DKMT_OPENRESOURCE open = {0};
+    D3DDDI_OPENALLOCATIONINFO allocation = {0};
+    D3DKMT_DESTROYALLOCATION release = {0};
+    app_runos_addon_wddm_surface surface;
+    NTSTATUS status;
+    DWORD written;
+    char text[128];
+    status = D3DKMTGetSharedPrimaryHandle(&primary);
+    wsprintfA(text, "Primary source %u query %08lx present %u\n",
+        primary.VidPnSourceId, status, !!primary.hSharedPrimary);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    if (status) return status;
+    if (!primary.hSharedPrimary) return E_FAIL;
+    info.hGlobalShare = primary.hSharedPrimary;
+    status = D3DKMTQueryResourceInfo(&info);
+    if (status) return status;
+    wsprintfA(text, "Primary allocations %u runtime %u resource %u data %u\n",
+        info.NumAllocations, info.PrivateRuntimeDataSize, info.ResourcePrivateDriverDataSize,
+        info.TotalPrivateDriverDataSize);
+    WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text, lstrlenA(text), &written, NULL);
+    if (info.NumAllocations != 1 || info.TotalPrivateDriverDataSize != sizeof(surface) ||
+        info.ResourcePrivateDriverDataSize) return E_UNEXPECTED;
+    open.hDevice = info.hDevice;
+    open.hGlobalShare = info.hGlobalShare;
+    open.NumAllocations = 1;
+    open.pOpenAllocationInfo = &allocation;
+    open.TotalPrivateDriverDataBufferSize = sizeof(surface);
+    open.pTotalPrivateDriverDataBuffer = &surface;
+    if (info.PrivateRuntimeDataSize) {
+        open.PrivateRuntimeDataSize = info.PrivateRuntimeDataSize;
+        open.pPrivateRuntimeData = HeapAlloc(GetProcessHeap(), 0, info.PrivateRuntimeDataSize);
+        if (!open.pPrivateRuntimeData) return E_OUTOFMEMORY;
+    }
+    status = D3DKMTOpenResource(&open);
+    if (open.pPrivateRuntimeData) HeapFree(GetProcessHeap(), 0, open.pPrivateRuntimeData);
+    if (status) return status;
+    release.hDevice = open.hDevice;
+    release.hResource = open.hResource;
+    status = D3DKMTDestroyAllocation(&release);
+    if (status) return status;
+    return allocation.hAllocation && allocation.PrivateDriverDataSize == sizeof(surface) &&
+        surface.width && surface.height && app_runos_addon_wddm_surface_format(surface.format)
+        ? S_OK : E_FAIL;
+}
+
 /* Exercise the kernel share separately from Direct3D runtime policy. */
 static HRESULT app_runos_test_addon_wddm_share_allocation(void)
 {
@@ -485,6 +537,10 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     {
         const WCHAR *line = GetCommandLineW();
         int length = lstrlenW(line);
+        if (length >= 9 && !lstrcmpW(line + length - 9, L" /primary")) {
+            APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_primary());
+            goto done;
+        }
         if (length >= 7 && !lstrcmpW(line + length - 7, L" /share")) {
             APP_RUNOS_TEST_ADDON_WDDM_STEP(app_runos_test_addon_wddm_share_allocation());
             goto done;

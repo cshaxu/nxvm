@@ -272,7 +272,7 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
         return app_runos_test_addon_wddm_fence(device);
     }
     if (probe == APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET) {
-        IDirect3DSurface9 *surface;
+        IDirect3DSurface9 *surface = NULL;
         HANDLE shared = NULL;
         HRESULT hr = IDirect3DDevice9Ex_CreateRenderTargetEx(device, 16, 16, D3DFMT_A8R8G8B8,
             D3DMULTISAMPLE_NONE, 0, FALSE, &surface, &shared, 0);

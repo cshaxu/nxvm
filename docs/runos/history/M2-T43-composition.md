@@ -148,3 +148,27 @@ before HAL returned (win7-realflip43text). The earlier DirectDraw blit
 warning also appears for successful windowed HAL creation. No attribution
 to that warning. Both shared resource admission and primary acquisition
 remain open. This is development evidence, not a driver release.
+
+## S2 primary sharing and alpha views
+
+Win7 SP1 and Vista SP2 both returned a shared primary on source zero.
+Query, open and reference release passed on each guest. Both supplied
+one allocation with 20 bytes of driver data and zero bytes of runtime
+and resource data. This establishes existing primary access only.
+The raw new share still returned C000000D. On Win7 a separate diagnostic
+counted one successful create, open, close and destroy callback each
+around the failing request. No failing callback was recorded. The
+temporary counters are absent from delivery.
+
+Initialize the shared texture output before runtime entry. The Win7
+texture probe now exits with 80070057 and zero device references.
+Do not infer a cross-process pass. An AlphaOverride open now keeps
+its opaque view local through texture submission. Tests cover two
+views and unmodified allocation metadata. Fixed the fixture's reused
+DMA cursor after its first failure. Strict development builds and
+checks took 5.988 s for Vista and 6.131 s for Win7. Source +4/-1,
+tests +70/-2 lines. No installed image or release changed.
+
+Evidence in the S2 archive includes win7-prim43-run, win7-ntstatus-run,
+vista-primary43-result and vista-primary43-only. Both guests exited
+normally. Publication, fullscreen and actual DWM use remain open.

@@ -182,7 +182,7 @@ static BOOLEAN app_runos_addon_wddm_textures(DXGKARG_RENDER *args,
         surface = args->pAllocationList[index].hDeviceSpecificAllocation;
         if (!surface || surface->width != texture->width || surface->height != texture->height)
             return FALSE;
-        texture->xrgb = surface->format == D3DDDIFMT_X8R8G8B8;
+        texture->xrgb = texture->xrgb || surface->format == D3DDDIFMT_X8R8G8B8;
         if (!app_runos_addon_wddm_location(args->pAllocationList, out, index,
                 (UINT)((PUCHAR)&texture->offset - base), 0, 0, texture->width * 4, texture->height,
                 &texture->pitch, &texture->offset)) return FALSE;

@@ -62,6 +62,8 @@ static HRESULT APIENTRY app_runos_addon_wddm_open_resource(HANDLE handle, D3DDDI
     if (!app_runos_addon_wddm_surface_format(data->format)) return D3DERR_NOTAVAILABLE;
     resource = app_runos_addon_wddm_view(args->hResource, data);
     if (!resource) return E_OUTOFMEMORY;
+    /* AlphaOverride belongs to this open, not to the shared allocation. */
+    if (args->Flags.AlphaOverride) resource->format = D3DDDIFMT_X8R8G8B8;
     resource->allocation = info->hAllocation;
     args->hResource = resource;
     return S_OK;

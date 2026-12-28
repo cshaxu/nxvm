@@ -1284,7 +1284,10 @@ static void app_runos_test_addon_wddm_triangles(HANDLE device, const D3DDDI_DEVI
     info.hAllocation = 19;
     args.hResource = &app_runos_test_addon_wddm_view_id;
     args.hKMResource = 4;
+    data.format = D3DDDIFMT_A8R8G8B8;
+    args.Flags.AlphaOverride = 1;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnOpenResource(device, &args) == S_OK);
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(data.format == D3DDDIFMT_A8R8G8B8);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTexture(device, 0, args.hResource) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnCreateVertexShaderDecl(device, &layout, fields) == S_OK);
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetVertexShaderDecl(device, layout.ShaderHandle) == S_OK);

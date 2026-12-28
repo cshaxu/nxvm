@@ -58,7 +58,9 @@ static HRESULT app_runos_test_addon_wddm_exchange(IDirect3DDevice9Ex *device, HA
 {
     const DWORD first = 0xff226688, second = 0xff884422;
     BOOL producer = !token;
-    IDirect3DTexture9 *texture;
+    /* A non-null texture on entry can select the system-memory source
+     * path when a shared handle is supplied. Only the token is input. */
+    IDirect3DTexture9 *texture = NULL;
     IDirect3DSurface9 *source = NULL, *copy = NULL;
     HRESULT hr = IDirect3DDevice9Ex_CreateTexture(device, 16, 16, 1, D3DUSAGE_RENDERTARGET,
         D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &texture, &token);
