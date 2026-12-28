@@ -17,7 +17,7 @@ typedef struct app_runos_addon_wddm_stream {
 
 typedef struct app_runos_addon_wddm_client {
     HANDLE runtime;
-    const D3DDDI_DEVICECALLBACKS *callbacks;
+    D3DDDI_DEVICECALLBACKS callbacks;
     D3DDDICB_CREATECONTEXT context;
     app_runos_addon_wddm_resource *target, *texture[APP_RUNOS_BOARD_SAMPLERS];
     app_runos_board_texture sampler[APP_RUNOS_BOARD_SAMPLERS];
@@ -120,7 +120,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_create_resource(HANDLE handle, D3DD
     request.hResource = args->hResource;
     request.NumAllocations = 1;
     request.pAllocationInfo = &info;
-    hr = device->callbacks->pfnAllocateCb(device->runtime, &request);
+    hr = device->callbacks.pfnAllocateCb(device->runtime, &request);
     if (FAILED(hr)) {
         HeapFree(GetProcessHeap(), 0, resource);
         return hr;
@@ -153,7 +153,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_resource(HANDLE handle, HAN
         request.NumAllocations = 1;
         request.HandleList = &resource->allocation;
     }
-    hr = device->callbacks->pfnDeallocateCb(device->runtime, &request);
+    hr = device->callbacks.pfnDeallocateCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
     if (device->target == resource) device->target = NULL;
     for (i = 0; i < ARRAYSIZE(device->texture); ++i)
@@ -197,7 +197,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_lock(HANDLE handle, D3DDDIARG_LOCK 
     request.Flags.ReadOnly = args->Flags.ReadOnly;
     request.Flags.WriteOnly = args->Flags.WriteOnly;
     request.Flags.DonotWait = args->Flags.DoNotWait;
-    hr = device->callbacks->pfnLockCb(device->runtime, &request);
+    hr = device->callbacks.pfnLockCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
     resource->allocation = request.hAllocation;
     args->Pitch = resource->width * 4;
@@ -216,5 +216,5 @@ static HRESULT APIENTRY app_runos_addon_wddm_unlock(HANDLE handle, const D3DDDIA
     if (args->SubResourceIndex) return D3DERR_INVALIDCALL;
     if (resource->data) return S_OK;
     if (args->Flags.Value) return D3DERR_INVALIDCALL;
-    return device->callbacks->pfnUnlockCb(device->runtime, &request);
+    return device->callbacks.pfnUnlockCb(device->runtime, &request);
 }

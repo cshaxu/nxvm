@@ -1,26 +1,119 @@
+/* The runtime initializes inactive functions too. Depth, stencil,
+ * alpha test and separate alpha cannot be enabled here, so their
+ * subordinate parameters never affect a draw. */
 static HRESULT app_runos_addon_wddm_fixed_raster(const D3DDDIARG_RENDERSTATE *args)
 {
     UINT value = args->Value;
+    /* WDK d3dhal.h MAXVERTEXSHADERINST and MAXPIXELSHADERINST.
+     * 9Ex resets these SM3-only limits even on SM2 devices. */
+    enum { max_vertex_instructions = 196, max_pixel_instructions = 197 };
+    if (args->State == max_vertex_instructions || args->State == max_pixel_instructions)
+        return value == MAXDWORD ? S_OK : D3DERR_NOTAVAILABLE;
+    if ((args->State >= D3DDDIRS_WRAP0 && args->State <= D3DDDIRS_WRAP7) ||
+        (args->State >= D3DDDIRS_WRAP8 && args->State <= D3DDDIRS_WRAP15))
+        return value ? D3DERR_NOTAVAILABLE : S_OK;
     switch (args->State) {
     case D3DDDIRS_FILLMODE:
         return value == D3DFILL_SOLID ? S_OK : D3DERR_NOTAVAILABLE;
     case D3DDDIRS_SHADEMODE:
         return value == D3DSHADE_GOURAUD ? S_OK : D3DERR_NOTAVAILABLE;
     case D3DDDIRS_POINTSIZE:
-        if (value != 0x3f800000u) return D3DERR_NOTAVAILABLE; /* one pixel */
-        break;
+        return value == 0x3f800000u ? S_OK : D3DERR_NOTAVAILABLE; /* one pixel */
+    case D3DDDIRS_FOGVERTEXMODE:
+    case D3DDDIRS_RANGEFOGENABLE:
+    case D3DDDIRS_SPECULARENABLE:
+    case D3DDDIRS_VERTEXBLEND:
+    case D3DDDIRS_INDEXEDVERTEXBLENDENABLE:
+    case D3DDDIRS_ZVISIBLE:
+    case D3DDDIRS_OLDALPHABLENDENABLE:
+    case D3DDDIRS_TRANSLUCENTSORTINDEPENDENT:
+    case D3DDDIRS_COLORKEYBLENDENABLE:
+    case D3DDDIRS_SOFTWAREVERTEXPROCESSING:
+    case D3DDDIRS_LINEPATTERN:
     case D3DDDIRS_POINTSPRITEENABLE:
     case D3DDDIRS_POINTSCALEENABLE:
     case D3DDDIRS_ZENABLE:
     case D3DDDIRS_ALPHATESTENABLE:
     case D3DDDIRS_STENCILENABLE:
     case D3DDDIRS_SRGBWRITEENABLE:
-        if (value) return D3DERR_NOTAVAILABLE;
-        break;
+    case D3DDDIRS_DITHERENABLE:
+    case D3DDDIRS_ANTIALIASEDLINEENABLE:
+    case D3DDDIRS_EDGEANTIALIAS:
+    case D3DDDIRS_COLORKEYENABLE:
+    case D3DDDIRS_FOGTABLEMODE:
+    case D3DDDIRS_CLIPPLANEENABLE:
+    case D3DDDIRS_ENABLEADAPTIVETESSELLATION:
+    case D3DDDIRS_SEPARATEALPHABLENDENABLE:
+        return value ? D3DERR_NOTAVAILABLE : S_OK;
+    /* For 9Ex the runtime translates fixed-function transforms and
+     * lighting to vertex programs before submission. */
+    case D3DDDIRS_LIGHTING:
+    case D3DDDIRS_AMBIENT:
+    case D3DDDIRS_COLORVERTEX:
+    case D3DDDIRS_LOCALVIEWER:
+    case D3DDDIRS_NORMALIZENORMALS:
+    case D3DDDIRS_DIFFUSEMATERIALSOURCE:
+    case D3DDDIRS_SPECULARMATERIALSOURCE:
+    case D3DDDIRS_AMBIENTMATERIALSOURCE:
+    case D3DDDIRS_EMISSIVEMATERIALSOURCE:
+    case D3DDDIRS_TEXTUREFACTOR:
+    case D3DDDIRS_PATCHEDGESTYLE:
+    case D3DDDIRS_PATCHSEGMENTS:
+    case D3DDDIRS_TWEENFACTOR:
+    case D3DDDIRS_POSITIONDEGREE:
+    case D3DDDIRS_NORMALDEGREE:
+    case D3DDDIRS_MINTESSELLATIONLEVEL:
+    case D3DDDIRS_MAXTESSELLATIONLEVEL:
+    case D3DDDIRS_ADAPTIVETESS_X:
+    case D3DDDIRS_ADAPTIVETESS_Y:
+    case D3DDDIRS_ADAPTIVETESS_Z:
+    case D3DDDIRS_ADAPTIVETESS_W:
+    case D3DDDIRS_ZWRITEENABLE:
+    case D3DDDIRS_ZFUNC:
+    case D3DDDIRS_ZBIAS:
+    case D3DDDIRS_DEPTHBIAS:
+    case D3DDDIRS_SLOPESCALEDEPTHBIAS:
+    case D3DDDIRS_ALPHAREF:
+    case D3DDDIRS_ALPHAFUNC:
+    case D3DDDIRS_SRCBLENDALPHA:
+    case D3DDDIRS_DESTBLENDALPHA:
+    case D3DDDIRS_BLENDOPALPHA:
+    case D3DDDIRS_BLENDFACTOR:
+    case D3DDDIRS_STENCILFAIL:
+    case D3DDDIRS_STENCILZFAIL:
+    case D3DDDIRS_STENCILPASS:
+    case D3DDDIRS_STENCILFUNC:
+    case D3DDDIRS_STENCILREF:
+    case D3DDDIRS_STENCILMASK:
+    case D3DDDIRS_STENCILWRITEMASK:
+    case D3DDDIRS_TWOSIDEDSTENCILMODE:
+    case D3DDDIRS_CCW_STENCILFAIL:
+    case D3DDDIRS_CCW_STENCILZFAIL:
+    case D3DDDIRS_CCW_STENCILPASS:
+    case D3DDDIRS_CCW_STENCILFUNC:
+    case D3DDDIRS_COLORWRITEENABLE1:
+    case D3DDDIRS_COLORWRITEENABLE2:
+    case D3DDDIRS_COLORWRITEENABLE3:
+    case D3DDDIRS_MULTISAMPLEANTIALIAS:
+    /* Sprite clamping is inactive with point sprites disabled. */
+    case D3DDDIRS_POINTSIZE_MIN:
+    case D3DDDIRS_POINTSIZE_MAX:
+    case D3DDDIRS_POINTSCALE_A:
+    case D3DDDIRS_POINTSCALE_B:
+    case D3DDDIRS_POINTSCALE_C:
+    case D3DDDIRS_FOGSTART:
+    case D3DDDIRS_FOGEND:
+    case D3DDDIRS_FOGDENSITY:
+    case D3DDDIRS_SCENECAPTURE:
+        return S_OK;
+    case D3DDDIRS_MULTISAMPLEMASK:
+        return value & 1u ? S_OK : D3DERR_NOTAVAILABLE;
+    case D3DDDIRS_LASTPIXEL:
+    case D3DDDIRS_CLIPPING:
+        return value ? S_OK : D3DERR_NOTAVAILABLE;
     default:
         return D3DERR_NOTAVAILABLE;
     }
-    return S_OK;
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_render_state(HANDLE handle,
@@ -86,6 +179,15 @@ static HRESULT APIENTRY app_runos_addon_wddm_depth_range(HANDLE handle, const D3
     return S_OK;
 }
 
+/* Vista updates the W range during SetTransform. Accept the notification.
+ * No range is consumed because ZENABLE rejects W buffering. */
+static HRESULT APIENTRY app_runos_addon_wddm_w_range(HANDLE handle, const D3DDDIARG_WINFO *range)
+{
+    UNREFERENCED_PARAMETER(handle);
+    UNREFERENCED_PARAMETER(range);
+    return S_OK;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_depth(HANDLE handle, const D3DDDIARG_SETDEPTHSTENCIL *args)
 {
     UNREFERENCED_PARAMETER(handle);
@@ -100,6 +202,53 @@ static HRESULT APIENTRY app_runos_addon_wddm_scissor(HANDLE handle, const RECT *
     return S_OK;
 }
 
+static HRESULT app_runos_addon_wddm_fixed_stage(app_runos_addon_wddm_client *device,
+    const D3DDDIARG_TEXTURESTAGESTATE *args)
+{
+    /* Only stage zero blends. Resetting a later stage to its disabled
+     * defaults leaves the programmable sampler at that index intact. */
+    static const BYTE disabled[] = {0, D3DTOP_DISABLE, D3DTA_TEXTURE, D3DTA_CURRENT,
+        D3DTOP_DISABLE, D3DTA_TEXTURE, D3DTA_CURRENT};
+    UINT value = args->Value;
+    if (args->Stage >= 8) return D3DERR_INVALIDCALL;
+    if (args->Stage && args->State >= D3DDDITSS_COLOROP && args->State <= D3DDDITSS_ALPHAARG2) {
+        if (args->State == D3DDDITSS_ALPHAARG1 && value == D3DTA_DIFFUSE) return S_OK;
+        return value == disabled[args->State] ? S_OK : D3DERR_INVALIDCALL;
+    }
+    switch (args->State) {
+    case D3DDDITSS_COLOROP:
+    case D3DDDITSS_ALPHAOP:
+        if (value < D3DTOP_DISABLE || value > D3DTOP_MODULATE) return D3DERR_NOTAVAILABLE;
+        device->stage[args->State] = (BYTE)value;
+        break;
+    case D3DDDITSS_COLORARG1:
+    case D3DDDITSS_COLORARG2:
+    case D3DDDITSS_ALPHAARG1:
+    case D3DDDITSS_ALPHAARG2:
+        if (value > D3DTA_TEXTURE) return D3DERR_NOTAVAILABLE;
+        device->stage[args->State] = (BYTE)value;
+        break;
+    case D3DDDITSS_TEXCOORDINDEX:
+        return value == args->Stage ? S_OK : D3DERR_NOTAVAILABLE;
+    case D3DDDITSS_COLORARG0:
+    case D3DDDITSS_ALPHAARG0:
+    case D3DDDITSS_RESULTARG:
+        return value == D3DTA_CURRENT ? S_OK : D3DERR_NOTAVAILABLE;
+    case D3DDDITSS_BUMPENVMAT00:
+    case D3DDDITSS_BUMPENVMAT01:
+    case D3DDDITSS_BUMPENVMAT10:
+    case D3DDDITSS_BUMPENVMAT11:
+    case D3DDDITSS_BUMPENVLSCALE:
+    case D3DDDITSS_BUMPENVLOFFSET:
+    case D3DDDITSS_TEXTURETRANSFORMFLAGS:
+    case D3DDDITSS_CONSTANT:
+        return !value ? S_OK : D3DERR_NOTAVAILABLE;
+    default:
+        return D3DERR_NOTAVAILABLE;
+    }
+    return S_OK;
+}
+
 static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
     const D3DDDIARG_TEXTURESTAGESTATE *args)
 {
@@ -109,28 +258,24 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
     if (args->Stage >= ARRAYSIZE(device->sampler)) return D3DERR_INVALIDCALL;
     state = device->sampler + args->Stage;
     switch (args->State) {
-    case D3DDDITSS_COLOROP:
-    case D3DDDITSS_ALPHAOP:
-        if (args->Stage) return D3DERR_INVALIDCALL;
-        if (value < D3DTOP_DISABLE || value > D3DTOP_MODULATE) return D3DERR_NOTAVAILABLE;
-        device->stage[args->State] = (BYTE)value;
-        break;
-    case D3DDDITSS_COLORARG1:
-    case D3DDDITSS_COLORARG2:
-    case D3DDDITSS_ALPHAARG1:
-    case D3DDDITSS_ALPHAARG2:
-        if (args->Stage) return D3DERR_INVALIDCALL;
-        if (value > D3DTA_TEXTURE) return D3DERR_NOTAVAILABLE;
-        device->stage[args->State] = (BYTE)value;
-        break;
     case D3DDDITSS_ADDRESSU:
     case D3DDDITSS_ADDRESSV:
         if (value < D3DTADDRESS_WRAP || value > D3DTADDRESS_CLAMP) return D3DERR_INVALIDCALL;
         if (args->State == D3DDDITSS_ADDRESSU) state->address_u = (BYTE)value;
         else state->address_v = (BYTE)value;
         break;
+    case D3DDDITSS_ADDRESSW:
+        return value == D3DTADDRESS_WRAP ? S_OK : D3DERR_NOTAVAILABLE;
+    case D3DDDITSS_MAXANISOTROPY:
+        return value == 1 ? S_OK : D3DERR_NOTAVAILABLE;
+    case D3DDDITSS_BORDERCOLOR:
     case D3DDDITSS_MIPFILTER:
-        return value == D3DTEXF_NONE ? S_OK : D3DERR_NOTAVAILABLE;
+    case D3DDDITSS_MIPMAPLODBIAS:
+    case D3DDDITSS_MAXMIPLEVEL:
+    case D3DDDITSS_SRGBTEXTURE:
+    case D3DDDITSS_ELEMENTINDEX:
+    case D3DDDITSS_DMAPOFFSET:
+        return !value ? S_OK : D3DERR_NOTAVAILABLE;
     case D3DDDITSS_MINFILTER:
     case D3DDDITSS_MAGFILTER:
         if (value != D3DTEXF_POINT && value != D3DTEXF_LINEAR) return D3DERR_INVALIDCALL;
@@ -138,7 +283,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_sampler(HANDLE handle,
         else state->mag_filter = (BYTE)value;
         break;
     default:
-        return D3DERR_NOTAVAILABLE;
+        return app_runos_addon_wddm_fixed_stage(device, args);
     }
     return S_OK;
 }

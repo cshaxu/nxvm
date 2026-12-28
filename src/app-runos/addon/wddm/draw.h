@@ -23,7 +23,7 @@ static HRESULT app_runos_addon_wddm_send(app_runos_addon_wddm_client *device,
         context->pAllocationList[i].hAllocation = src->allocation;
         context->pAllocationList[i].Value = 0;
     }
-    hr = device->callbacks->pfnRenderCb(device->runtime, &request);
+    hr = device->callbacks.pfnRenderCb(device->runtime, &request);
     if (FAILED(hr)) return hr;
     context->pCommandBuffer = request.pNewCommandBuffer;
     context->CommandBufferSize = request.NewCommandBufferSize;
@@ -218,7 +218,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_present_surface(HANDLE handle,
     request.hContext = device->context.hContext;
     request.hSrcAllocation = src->allocation;
     request.hDstAllocation = dst ? dst->allocation : 0;
-    return device->callbacks->pfnPresentCb(device->runtime, &request);
+    return device->callbacks.pfnPresentCb(device->runtime, &request);
 }
 
 static HRESULT APIENTRY app_runos_addon_wddm_target(HANDLE handle, const D3DDDIARG_SETRENDERTARGET *args)

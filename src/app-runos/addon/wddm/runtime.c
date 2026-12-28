@@ -135,7 +135,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_destroy_client(HANDLE handle)
 {
     app_runos_addon_wddm_client *device = handle;
     D3DDDICB_DESTROYCONTEXT args = {device->context.hContext};
-    HRESULT hr = device->callbacks->pfnDestroyContextCb(device->runtime, &args);
+    HRESULT hr = device->callbacks.pfnDestroyContextCb(device->runtime, &args);
     if (SUCCEEDED(hr)) HeapFree(GetProcessHeap(), 0, device);
     return hr;
 }
@@ -165,9 +165,9 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     device->stage[D3DDDITSS_COLORARG1] = device->stage[D3DDDITSS_ALPHAARG1] = D3DTA_TEXTURE;
     device->stage[D3DDDITSS_COLORARG2] = device->stage[D3DDDITSS_ALPHAARG2] = D3DTA_CURRENT;
     device->runtime = args->hDevice;
-    device->callbacks = args->pCallbacks;
+    device->callbacks = *args->pCallbacks;
     device->context.EngineAffinity = 1;
-    hr = device->callbacks->pfnCreateContextCb(device->runtime, &device->context);
+    hr = device->callbacks.pfnCreateContextCb(device->runtime, &device->context);
     if (FAILED(hr)) {
         HeapFree(GetProcessHeap(), 0, device);
         return hr;
@@ -176,6 +176,7 @@ static HRESULT APIENTRY app_runos_addon_wddm_device(HANDLE adapter, D3DDDIARG_CR
     ops->pfnSetRenderState = app_runos_addon_wddm_render_state;
     ops->pfnSetTextureStageState = app_runos_addon_wddm_sampler;
     ops->pfnSetViewport = app_runos_addon_wddm_viewport;
+    ops->pfnUpdateWInfo = app_runos_addon_wddm_w_range;
     ops->pfnSetZRange = app_runos_addon_wddm_depth_range;
     ops->pfnSetDepthStencil = app_runos_addon_wddm_depth;
     ops->pfnSetScissorRect = app_runos_addon_wddm_scissor;

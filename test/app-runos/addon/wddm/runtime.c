@@ -1502,6 +1502,56 @@ static void app_runos_test_addon_wddm_adapter_formats(HANDLE handle, const D3DDD
         event == D3DDDIQUERYTYPE_OCCLUSION);
 }
 
+static void app_runos_test_addon_wddm_sampler_defaults(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    /* Eight fixed-function stages and sixteen programmable samplers. */
+    static const D3DDDIARG_TEXTURESTAGESTATE defaults[] = {
+        {1, D3DDDITSS_COLOROP, D3DTOP_DISABLE}, {7, D3DDDITSS_ALPHAOP, D3DTOP_DISABLE},
+        {1, D3DDDITSS_COLORARG1, D3DTA_TEXTURE}, {7, D3DDDITSS_ALPHAARG2, D3DTA_CURRENT},
+        {7, D3DDDITSS_ALPHAARG1, D3DTA_DIFFUSE},
+        {0, D3DDDITSS_COLORARG0, D3DTA_CURRENT}, {7, D3DDDITSS_RESULTARG, D3DTA_CURRENT},
+        {7, D3DDDITSS_TEXCOORDINDEX, 7}, {0, D3DDDITSS_BUMPENVMAT00, 0},
+        {7, D3DDDITSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE},
+        {15, D3DDDITSS_ADDRESSW, D3DTADDRESS_WRAP}, {15, D3DDDITSS_MAXANISOTROPY, 1},
+        {15, D3DDDITSS_BORDERCOLOR, 0}, {15, D3DDDITSS_MIPMAPLODBIAS, 0},
+        {15, D3DDDITSS_MAXMIPLEVEL, 0}, {15, D3DDDITSS_SRGBTEXTURE, 0},
+        {15, D3DDDITSS_ELEMENTINDEX, 0}, {15, D3DDDITSS_DMAPOFFSET, 0}
+    };
+    static const D3DDDIARG_TEXTURESTAGESTATE unsupported[] = {
+        {7, D3DDDITSS_TEXCOORDINDEX, 0}, {0, D3DDDITSS_RESULTARG, D3DTA_TEMP},
+        {7, D3DDDITSS_TEXTURETRANSFORMFLAGS, D3DTTFF_COUNT2},
+        {15, D3DDDITSS_MAXANISOTROPY, 2}, {15, D3DDDITSS_SRGBTEXTURE, 1}
+    };
+    const D3DDDIARG_TEXTURESTAGESTATE invalid = {8, D3DDDITSS_COLOROP, D3DTOP_DISABLE};
+    UINT i;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTextureStageState(device, &invalid) == D3DERR_INVALIDCALL);
+    for (i = 0; i < ARRAYSIZE(defaults); ++i)
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTextureStageState(device, &defaults[i]) == S_OK);
+    for (i = 0; i < ARRAYSIZE(unsupported); ++i)
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetTextureStageState(device, &unsupported[i]) == D3DERR_NOTAVAILABLE);
+}
+
+static void app_runos_test_addon_wddm_render_defaults(HANDLE device, const D3DDDI_DEVICEFUNCS *ops)
+{
+    const D3DDDIARG_WINFO range = {0, 1};
+    static const D3DDDIARG_RENDERSTATE defaults[] = {
+        {196, MAXDWORD}, {197, MAXDWORD}, /* DDI SM3 reset */
+        {D3DDDIRS_POINTSIZE_MAX, 0}, {D3DDDIRS_ZVISIBLE, FALSE}, {D3DDDIRS_LINEPATTERN, 0}, {D3DDDIRS_ZWRITEENABLE, TRUE},
+        {D3DDDIRS_ZFUNC, D3DCMP_LESSEQUAL}, {D3DDDIRS_STENCILMASK, MAXDWORD},
+        {D3DDDIRS_WRAP0, 0}, {D3DDDIRS_WRAP15, 0}, {D3DDDIRS_SEPARATEALPHABLENDENABLE, FALSE}
+    };
+    static const D3DDDIARG_RENDERSTATE unsupported[] = {
+        {D3DDDIRS_ZENABLE, D3DZB_USEW}, {D3DDDIRS_LINEPATTERN, 1}, {D3DDDIRS_WRAP0, 1}, {D3DDDIRS_WRAP15, 1},
+        {D3DDDIRS_SEPARATEALPHABLENDENABLE, TRUE}, {196, 0}, {D3DDDIRS_FORCE_DWORD, 0}
+    };
+    UINT i;
+    APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnUpdateWInfo && ops->pfnUpdateWInfo(device, &range) == S_OK);
+    for (i = 0; i < ARRAYSIZE(defaults); ++i)
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &defaults[i]) == S_OK);
+    for (i = 0; i < ARRAYSIZE(unsupported); ++i)
+        APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops->pfnSetRenderState(device, &unsupported[i]) == D3DERR_NOTAVAILABLE);
+}
+
 void WINAPI app_runos_test_addon_wddm_run(void)
 {
     static D3DDDI_ADAPTERCALLBACKS adapter;
@@ -1547,6 +1597,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
     client.pCallbacks = &callbacks;
     client.pDeviceFuncs = &ops;
     APP_RUNOS_TEST_ADDON_WDDM_CHECK(api.pfnCreateDevice(open.hAdapter, &client) == S_OK);
+    /* No later DDI may depend on the caller retaining its input table. */
+    SecureZeroMemory(&callbacks, sizeof(callbacks));
     {
         D3DDDIARG_RENDERSTATE state = {D3DDDIRS_SRCBLEND, D3DBLEND_SRCALPHA};
         D3DDDIARG_TEXTURESTAGESTATE sampler = {0, D3DDDITSS_MINFILTER, D3DTEXF_LINEAR};
@@ -1569,6 +1621,8 @@ void WINAPI app_runos_test_addon_wddm_run(void)
         sampler.Value = D3DTEXF_LINEAR;
         APP_RUNOS_TEST_ADDON_WDDM_CHECK(ops.pfnSetTextureStageState(client.hDevice, &sampler) == D3DERR_NOTAVAILABLE);
     }
+    app_runos_test_addon_wddm_render_defaults(client.hDevice, &ops);
+    app_runos_test_addon_wddm_sampler_defaults(client.hDevice, &ops);
     app_runos_test_addon_wddm_shared_view(client.hDevice, &ops);
     app_runos_test_addon_wddm_local_constants(client.hDevice, &ops);
     app_runos_test_addon_wddm_arithmetic(client.hDevice, &ops);
