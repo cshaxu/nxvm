@@ -253,6 +253,7 @@ typedef enum app_runos_test_addon_wddm_probe {
     APP_RUNOS_TEST_ADDON_WDDM_RESET,
     APP_RUNOS_TEST_ADDON_WDDM_SCALED,
     APP_RUNOS_TEST_ADDON_WDDM_FLIP,
+    APP_RUNOS_TEST_ADDON_WDDM_DISCARD,
     APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET,
     APP_RUNOS_TEST_ADDON_WDDM_SHARE
 } app_runos_test_addon_wddm_probe;
@@ -288,14 +289,14 @@ static HRESULT app_runos_test_addon_wddm_exercise(IDirect3DDevice9Ex *device,
         HRESULT result = app_runos_test_addon_wddm_convert(device);
         if (FAILED(result)) return result;
     }
-    if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP) {
+    if (!params->Windowed) {
         const D3DCOLOR colors[] = {0xff226688, 0xff884422};
         for (UINT i = 0; i < ARRAYSIZE(colors); ++i) {
             HRESULT result = IDirect3DDevice9Ex_Clear(device, 0, NULL, D3DCLEAR_TARGET, colors[i], 1.0f, 0);
             app_runos_test_addon_wddm_report("Clear %u %08lx\n", i, (DWORD)result);
             if (FAILED(result)) return result;
             result = IDirect3DDevice9Ex_PresentEx(device, NULL, NULL, NULL, NULL, 0);
-            app_runos_test_addon_wddm_report("Flip %u %08lx\n", i, (DWORD)result);
+            app_runos_test_addon_wddm_report("Full screen %u %08lx\n", i, (DWORD)result);
             if (result != S_OK) return result;
         }
         return app_runos_test_addon_wddm_fence(device);
@@ -341,7 +342,7 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
     if (probe != APP_RUNOS_TEST_ADDON_WDDM_HAL) params.Flags = D3DPRESENTFLAG_LOCKABLE_BACKBUFFER;
     params.SwapEffect = D3DSWAPEFFECT_DISCARD;
     params.hDeviceWindow = window;
-    if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP) {
+    if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP || probe == APP_RUNOS_TEST_ADDON_WDDM_DISCARD) {
         mode.Size = sizeof(mode);
         hr = IDirect3D9Ex_GetAdapterDisplayModeEx(api, 0, &mode, NULL);
         if (FAILED(hr)) {
@@ -350,7 +351,7 @@ static BOOL app_runos_test_addon_wddm_hardware(HWND window, app_runos_test_addon
         }
         params.Windowed = FALSE;
         params.Flags = 0;
-        params.SwapEffect = D3DSWAPEFFECT_FLIP;
+        if (probe == APP_RUNOS_TEST_ADDON_WDDM_FLIP) params.SwapEffect = D3DSWAPEFFECT_FLIP;
         params.BackBufferCount = 1;
         params.BackBufferWidth = mode.Width;
         params.BackBufferHeight = mode.Height;
@@ -447,6 +448,7 @@ void WINAPI start(void)
     else if (count == 2 && !lstrcmpW(args[1], L"/reset")) probe = APP_RUNOS_TEST_ADDON_WDDM_RESET;
     else if (count == 2 && !lstrcmpW(args[1], L"/scaled")) probe = APP_RUNOS_TEST_ADDON_WDDM_SCALED;
     else if (count == 2 && !lstrcmpW(args[1], L"/flip")) probe = APP_RUNOS_TEST_ADDON_WDDM_FLIP;
+    else if (count == 2 && !lstrcmpW(args[1], L"/discard")) probe = APP_RUNOS_TEST_ADDON_WDDM_DISCARD;
     else if (count == 2 && !lstrcmpW(args[1], L"/target")) probe = APP_RUNOS_TEST_ADDON_WDDM_SHARED_TARGET;
     else if (count == 2 && !lstrcmpW(args[1], L"/share")) probe = APP_RUNOS_TEST_ADDON_WDDM_SHARE;
     else if (count == 3 && !lstrcmpW(args[1], L"/peer")) {

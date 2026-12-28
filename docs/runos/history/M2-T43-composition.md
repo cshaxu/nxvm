@@ -364,3 +364,31 @@ absence of WDDM. It does not prove that desktop admission succeeded.
 The [D3D9 enumeration rules](https://learn.microsoft.com/en-us/windows/win32/direct3d9/converting-to-directx-9)
 treat alpha and non-alpha variants equivalently. Do not infer a
 format rejection or change the format table from that observation.
+
+## S3 fullscreen exchange boundary
+
+Keep /flip and add /discard to the same probe. Both use the current
+mode, a single non-lockable XRGB buffer, interval one, two clears and
+PresentEx calls, the event fence and release checks. Only the requested
+swap effect differs. Strict x86 build 1.885 s. Test +6/-4, production
+unchanged. A scratch-only callback trace initially duplicated CloseAdapter
+during source assembly. Corrected before building the diagnostic DLL.
+The second FAT12 package contained the exact probe and invocation.
+
+Win7 SP1 Overlay results with the same diagnostic UMD:
+
+| Path | First resource flags | Last observation |
+| --- | --- | --- |
+| Windowed /hal | 1081 | buffer and initial state callbacks, exit 0 |
+| Fullscreen /flip | 81 | allocation succeeded, Flush, exit C0000005 |
+| Fullscreen /discard | 81 | allocation succeeded, Flush, exit C0000005 |
+
+All numbers in the flags column are hexadecimal. Both fullscreen
+sequences opened only interface 9, with successful adapter checks and
+one XRGB surface. Neither entered open-resource, primary creation,
+set-display-mode, clear or present. The last logged entry does not
+identify the faulting operation. Changing the swap effect alone is
+insufficient. Inspect exclusive source ownership and the primary
+handoff before attributing a failure to the display engine or DWM.
+See win7-callseq-result, win7-callseq-halfirst, win7-callseq-hal and
+win7-discard-result. Both hosts exited 0, no persistent disk changes.
